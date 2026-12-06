@@ -631,11 +631,11 @@ export function buildScene(scene: UiContext): void {
             const flight = scene.model.state.flight;
             if (flight) {
               destinationFlight = flight;
-              // Optional art can keep loading over this flight once Phaser presents its first frame.
-              preloadTravelArt(scene, flight, flight.player);
               cancelDraw = scene.afterFlightDraw(flight, () => {
                 destinationDrawn = true;
               });
+              // Optional art can keep loading over this flight once Phaser presents its first frame.
+              preloadTravelArt(scene, flight, flight.player);
             }
           }
         });

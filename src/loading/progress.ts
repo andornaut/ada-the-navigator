@@ -18,8 +18,8 @@ import type {
 // idle.
 
 /**
- * The loads the player waits for, which alone show the bar in the foreground: the boot preload
- * before the first screen, and a galaxy's own art as its first flight starts. On-demand art during
+ * The loads reported in the foreground: the boot preload
+ * before the first screen, and the progress reported while a galaxy starts streaming. On-demand art during
  * play (scenery, rocks, ship parts, paint) loads silently.
  */
 export type WaitedLoad = "boot" | "galaxy";
@@ -28,15 +28,8 @@ export type WaitedLoad = "boot" | "galaxy";
 export const launchProgress = createProgressState();
 /** The waited-for loads, each measured by the kit's loader watch (src/game/scene.ts). */
 export const loadingProgress = createProgressState();
-// The arrival can still be waiting for optional art or a render after the loader settles.
-const arrivalProgress = createProgressState();
 /** The background work: a staging update, Update now's switch and forced updates. */
 export const installProgress = createProgressState();
-
-export function showArrivalProgress(): () => void {
-  const handle = arrivalProgress.begin();
-  return () => handle.finish();
-}
 
 // The boot reads' share, reported to the launch as the boot preload settles (reportBoot).
 let bootReport: ((value: number) => void) | undefined;
@@ -141,7 +134,7 @@ export function requiredUpdateActivity(state: RequiredUpdateState): void {
   showBackground("required", state === "updating");
 }
 
-/** Subscribe to launch over the covered arrival, waited loads and updates for one mounted bar. */
+/** Subscribe to launch over waited loads and updates for one mounted bar. */
 export function subscribeLoadingProgress(
   timer: Timer,
   hold: ProgressHold,
@@ -151,19 +144,14 @@ export function subscribeLoadingProgress(
     background: installProgress,
     foreground: loadingProgress,
   });
-  const arrival = createLayeredProgress(timer, hold, {
-    background: waited,
-    foreground: arrivalProgress,
-  });
   const layered = createLayeredProgress(timer, hold, {
-    background: arrival,
+    background: waited,
     foreground: launchProgress,
   });
   const unsubscribe = layered.subscribe(report);
   return () => {
     unsubscribe();
     layered.dispose();
-    arrival.dispose();
     waited.dispose();
   };
 }

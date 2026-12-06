@@ -1,6 +1,6 @@
 /** The views and component contracts consumed by Scene. */
 export { type BackLayer, createBackStack, pressBack } from "./backStack.ts";
-export { prepareBootReveal, showArrivalSplash } from "./bootReveal.ts";
+export { prepareBootReveal } from "./bootReveal.ts";
 export { createBossHud } from "./bossHud.ts";
 export { type CheatAction } from "./cheatActions.ts";
 export { consumeContextQuestUse, createContextQuestIcon } from "./contextQuestUse.ts";

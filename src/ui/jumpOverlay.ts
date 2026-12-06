@@ -116,6 +116,9 @@ export function sheetFrame(
   };
 }
 
+// Bound recovery if the renderer never reports an arrival. Optional assets stream independently.
+const MAX_ARRIVAL_HOLD_MS = 2500;
+
 const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
 export function createJumpOverlay(
@@ -555,7 +558,8 @@ export function createJumpOverlay(
     }
     const coveredFor = play.coverStartedAt === undefined ? 0 : now - play.coverStartedAt;
     const holding =
-      play.coverStartedAt !== undefined && (!play.switched || play.arrivalReady?.() === false);
+      play.coverStartedAt !== undefined &&
+      (!play.switched || (coveredFor < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
     let visualMs = ms;
     if (play.coverStartedAt !== undefined) {
       if (sequence) {

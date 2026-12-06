@@ -44,13 +44,7 @@ interface RockSheetScene {
 }
 
 interface RockSheetPorts<Scene extends RockSheetScene> {
-  followArrivalLoad(scene: Scene, complete: RockSheetComplete): RockSheetComplete;
   queueRockSvg(scene: Scene, file: string, path: string): void;
-}
-
-export function rockSheetKey(file: string): string | undefined {
-  const frame = rockSheetFrames.get(file);
-  return frame && vectorSheetKey(frame.path);
 }
 
 const loadingRockSheets = new WeakMap<RockSheetScene, Map<string, string[]>>();
@@ -58,7 +52,7 @@ const loadingRockSheets = new WeakMap<RockSheetScene, Map<string, string[]>>();
 /** Queue a registered sheet frame, returning false for standalone SVGs. */
 export function queueRockSheetFrame<Scene extends RockSheetScene>(
   scene: Scene,
-  { followArrivalLoad, queueRockSvg }: RockSheetPorts<Scene>,
+  { queueRockSvg }: RockSheetPorts<Scene>,
   file: string,
 ): boolean {
   const frame = rockSheetFrames.get(file);
@@ -95,15 +89,12 @@ export function queueRockSheetFrame<Scene extends RockSheetScene>(
   const requested = [file];
   loading.set(path, requested);
   // The loader's existing automatic retry repeats the XML request with the same key.
-  scene.load.once(
-    `filecomplete-xml-${key}`,
-    followArrivalLoad(scene, (_key: string, _type: string, source: Document) => {
-      loading.delete(path);
-      for (const logicalFile of requested) {
-        queueFrame(logicalFile, source);
-      }
-    }),
-  );
+  scene.load.once(`filecomplete-xml-${key}`, (_key: string, _type: string, source: Document) => {
+    loading.delete(path);
+    for (const logicalFile of requested) {
+      queueFrame(logicalFile, source);
+    }
+  });
   scene.load.xml(key, path);
   scene.rockQueued = true;
   return true;

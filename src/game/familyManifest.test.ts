@@ -73,15 +73,12 @@ const rockSheets = readSource("./sceneAssets/rockSheets.ts");
 const names = new Set([
   "PHANTOM_CRAFT_JETS_KEY",
   "PHANTOM_CRAFT_JETS_PATH",
-  "arrivalLoads",
-  "arrivalQueues",
   "coralSidecars",
   "enemyArtKey",
   "enemyJetCacheKey",
   "ensureEnemyFamilyManifest",
   "ensureEnemySourceManifest",
   "galaxyNumber",
-  "followArrivalLoad",
   "loadEnemyParts",
   "loadGalaxyArt",
   "loadGalaxyAsset",
@@ -244,11 +241,6 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     context.loadSvg = svg;
   }
   return {
-    arrivalLoads: context.arrivalLoads as (value: typeof scene) => {
-      dispose(): void;
-      pending(): boolean;
-      queue(work: () => void): void;
-    },
     artKey: context.enemyArtKey as (value: typeof scene, archetype: string, id?: string) => string,
     backdrop,
     cache,
@@ -885,7 +877,7 @@ describe("deferred core capital sheets", () => {
     expect(f.xml).toHaveBeenCalledOnce();
   });
 
-  it("tracks rock frame descendants of an arrival and shares one XML request", () => {
+  it("streams requested rock frames from one shared XML request during other loads", () => {
     const f = fixture();
     const { load } = f.scene;
     const queued = (type: string, key: string) => {
@@ -897,29 +889,18 @@ describe("deferred core capital sheets", () => {
     f.xml.mockImplementation((key: string) => queued("xml", key));
     f.loadRaster.mockImplementation((key: string) => queued("svg", key));
 
-    const arrival = f.arrivalLoads(f.scene);
     const first = m1.frames[0]!.file;
     const next = m1.frames[1]!.file;
     const path = m1.svgSheet!;
     const key = vectorSheetKey(path);
-    arrival.queue(() => {
-      f.rockTexture(f.scene, first);
-      f.rockTexture(f.scene, next);
-    });
+    f.rockTexture(f.scene, first);
+    f.rockTexture(f.scene, next);
     expect(f.xml).toHaveBeenCalledExactlyOnceWith(key, path);
-    expect(arrival.pending()).toBe(true);
     load.list.delete([...load.list].find((file) => file.key === key)!);
     const unrelated = queued("svg", "unrelated");
     f.events.emit(`filecomplete-xml-${key}`, key, "xml", {});
     expect(f.loadRaster.mock.calls.map(([file]) => file)).toEqual([first, next]);
-    expect(arrival.pending()).toBe(true);
-    for (const file of load.list) {
-      if (file !== unrelated) {
-        load.list.delete(file);
-      }
-    }
-    expect(arrival.pending()).toBe(false);
-    arrival.dispose();
+    expect(load.list.has(unrelated)).toBe(true);
   });
 
   it("reuses cached XML, deduplicates requests and publishes the whole set after late file success", () => {
@@ -1090,7 +1071,7 @@ describe("deferred core capital sheets", () => {
   });
 });
 
-it("waits for the chosen galaxy and its queued descendants while another batch is active", () => {
+it("streams the chosen galaxy and its queued descendants while another batch is active", () => {
   const f = fixture();
   const { load } = f.scene;
   const queued = (key: string) => {
@@ -1105,20 +1086,10 @@ it("waits for the chosen galaxy and its queued descendants while another batch i
   f.backdrop.mockImplementation(() => {
     queued("backdrop-2");
   });
-  const arrival = f.arrivalLoads(f.scene);
-  arrival.queue(() => f.loadWorld(f.scene, 2));
-  expect(arrival.pending()).toBe(true);
+  f.loadWorld(f.scene, 2);
   f.cache.set(key, { assets: [], sidecars: {}, version: 1 });
   const manifest = [...load.list].find((file) => file.key === key)!;
   load.list.delete(manifest);
   f.events.emit(`filecomplete-json-${key}`);
-  expect(arrival.pending()).toBe(true);
-  load.list.delete([...load.list].find((file) => file.key === "backdrop-2")!);
-  // A failed initial attempt's retry has the same key and a different File.
-  arrival.queue(() => {
-    queued(key);
-  });
-  expect(arrival.pending()).toBe(false);
-  expect(load.list.size).toBe(2);
-  arrival.dispose();
+  expect([...load.list].map(({ key }) => key)).toEqual(["unrelated", "backdrop-2"]);
 });

@@ -9,8 +9,6 @@ import { galaxyLoadsAtOnce, vectorSheetKey, whaleFrameAsset, whaleViewBox } from
 import type { Asset } from "./sceneShared.ts";
 
 const names = new Set([
-  "arrivalQueues",
-  "followArrivalLoad",
   "queueEagerSvgSheets",
   "svgSheets",
   "loadGalaxyAsset",

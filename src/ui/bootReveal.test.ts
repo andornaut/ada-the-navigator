@@ -1,7 +1,7 @@
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { afterEach, expect, it, vi } from "vitest";
 vi.mock("./loading/requiredFonts.ts", () => ({ requireBootFonts: () => () => {} }));
-import { prepareBootReveal, showArrivalSplash } from "./bootReveal.ts";
+import { prepareBootReveal } from "./bootReveal.ts";
 import { requireBootUi } from "./loading/requiredUi.ts";
 async function settle() {
   for (let n = 0; n < 30; n++) {
@@ -115,7 +115,6 @@ it("requires active screen decodes and two paint turns before registration", asy
     shown,
   );
   boot.collect();
-  showArrivalSplash(f.document)();
   expect(f.splash.hidden).toBe(false);
   expect(f.splash.setAttribute).not.toHaveBeenCalled();
   const commit = vi.fn(() => boot.commit());
@@ -134,12 +133,6 @@ it("requires active screen decodes and two paint turns before registration", asy
   expect(shown).not.toHaveBeenCalled();
   f.paint();
   expect(shown).toHaveBeenCalledOnce();
-  const hide = showArrivalSplash(f.document);
-  expect(f.splash.hidden).toBe(false);
-  expect(f.splash.setAttribute).toHaveBeenCalledExactlyOnceWith("data-warp-arrival", "");
-  hide();
-  expect(f.splash.hidden).toBe(true);
-  expect(f.splash.removeAttribute).toHaveBeenCalledExactlyOnceWith("data-warp-arrival");
   f.required.dispose();
   boot.dispose();
 });

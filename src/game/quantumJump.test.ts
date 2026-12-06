@@ -288,7 +288,7 @@ describe("quantum jump data", () => {
 
 it.each([
   { reducedMotion: false, result: "ready after animation" },
-  { reducedMotion: true, result: "ready after animation" },
+  { reducedMotion: true, result: "watchdog" },
   { reducedMotion: false, result: "ready during animation" },
   { reducedMotion: true, result: "disposed" },
 ])(
@@ -392,14 +392,16 @@ it.each([
         expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
         expect(onDone).not.toHaveBeenCalled();
         paints.length = 0;
-        const late = finish + 3000;
+        const late = cover + 2499;
         render(late);
         expect(paints).toContainEqual({ alpha: 1, url: coverArt });
         if (result === "disposed") {
           overlay.dispose();
         } else {
-          arrivalReady.mockReturnValue(true);
-          const reveal = late + 16;
+          if (result !== "watchdog") {
+            arrivalReady.mockReturnValue(true);
+          }
+          const reveal = late + (result === "watchdog" ? 1 : 0);
           render(reveal);
           expect(canvas.style.backgroundColor).toBe("");
           expect(overlay.active()).toBe(true);

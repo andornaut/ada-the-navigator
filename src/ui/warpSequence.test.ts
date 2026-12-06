@@ -186,12 +186,12 @@ it.each([true, false])(
       expect(canvas.width).toBe(720);
       expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
       resetPaint();
-      render(WARP_DURATION_MS + 3000);
+      render(WARP_DURATION_MS + 1000);
       verifyFullCover(4);
       expect(onDone).not.toHaveBeenCalled();
 
       arrivalReady.mockReturnValue(true);
-      const firstArrival = WARP_DURATION_MS + 3016;
+      const firstArrival = WARP_DURATION_MS + 1016;
       const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
       resetPaint();
       render(firstArrival);

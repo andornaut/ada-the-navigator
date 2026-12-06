@@ -24,20 +24,6 @@ interface BootPage {
   >;
 }
 
-/** Put the page's splash over the covered arrival without taking input from the warp canvas. */
-export function showArrivalSplash(document: Document): () => void {
-  const splash = document.getElementById("boot-splash");
-  if (!splash?.hidden) {
-    return () => {};
-  }
-  splash.setAttribute("data-warp-arrival", "");
-  splash.hidden = false;
-  return () => {
-    splash.hidden = true;
-    splash.removeAttribute("data-warp-arrival");
-  };
-}
-
 /** Discover only the first screen's active UI images; hidden/optional world art keeps its fallback. */
 function screenImages(
   page: BootPage,

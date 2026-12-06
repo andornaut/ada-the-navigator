@@ -100,7 +100,7 @@ import {
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
-import { queueRockSheetFrame, rockSheetKey } from "./sceneAssets/rockSheets.ts";
+import { queueRockSheetFrame } from "./sceneAssets/rockSheets.ts";
 import type { Asset } from "./sceneShared.ts";
 
 interface MaterialCache {
@@ -239,9 +239,8 @@ function queueEagerSvgSheets(
       queue(xml);
       continue;
     }
-    scene.load.once(
-      `filecomplete-xml-${key}`,
-      followArrivalLoad(scene, () => queue(scene.cache.xml.get(key) as Document | undefined)),
+    scene.load.once(`filecomplete-xml-${key}`, () =>
+      queue(scene.cache.xml.get(key) as Document | undefined),
     );
     scene.load.xml(key, path);
   }
@@ -471,79 +470,6 @@ function queueFamilyShards(
   }
 }
 
-interface ArrivalQueue {
-  readonly include: (keys: ReadonlySet<string>) => void;
-  readonly run: (work: () => void) => void;
-}
-const arrivalQueues = new WeakMap<AssetsContext, ArrivalQueue>();
-
-/** Track the file instances queued for this arrival, including their dependent SVG frames. */
-export function arrivalLoads(scene: AssetsContext) {
-  const loader = scene.load;
-  const files = new Set<Loader.File>();
-  const attempted = new Set<string>();
-  let active = true;
-  const add = (key: string, type: string, _loader: Loader.LoaderPlugin, file: Loader.File) => {
-    const request = `${type}:${key}`;
-    if (!attempted.has(request)) {
-      attempted.add(request);
-      files.add(file);
-    }
-  };
-  const queue: ArrivalQueue = {
-    include: (keys) => {
-      for (const batch of [loader.list, loader.inflight, loader.queue]) {
-        for (const file of batch) {
-          if (keys.has(file.key)) {
-            add(file.key, file.type, loader, file);
-          }
-        }
-      }
-    },
-    run: (work) => {
-      if (!active || arrivalQueues.get(scene) === queue) {
-        work();
-        return;
-      }
-      arrivalQueues.set(scene, queue);
-      loader.on(Loader.Events.ADD, add);
-      try {
-        work();
-      } finally {
-        loader.off(Loader.Events.ADD, add);
-        arrivalQueues.delete(scene);
-      }
-    },
-  };
-  return {
-    dispose: () => {
-      active = false;
-      attempted.clear();
-      files.clear();
-    },
-    pending: () => {
-      for (const file of files) {
-        if (!loader.list.has(file) && !loader.inflight.has(file) && !loader.queue.has(file)) {
-          files.delete(file);
-        }
-      }
-      return files.size > 0;
-    },
-    queue: queue.run,
-    get requested() {
-      return attempted.size > 0;
-    },
-  };
-}
-
-function followArrivalLoad<Args extends unknown[]>(
-  scene: AssetsContext,
-  callback: (...args: Args) => void,
-): (...args: Args) => void {
-  const queue = arrivalQueues.get(scene);
-  return queue ? (...args) => queue.run(() => callback(...args)) : callback;
-}
-
 /**
  * Queues one galaxy's art on confirmed Jump or its first draw. Optional art keeps its normal
  * placeholders if unavailable.
@@ -567,14 +493,13 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   if (scene.galaxyManifests.has(galaxy) || !path) {
     queueGalaxyArt(scene, galaxy);
   } else {
-    scene.load.once(
-      `filecomplete-json-${galaxyManifestKey(galaxy)}`,
-      followArrivalLoad(scene, () => queueGalaxyArt(scene, galaxy)),
+    scene.load.once(`filecomplete-json-${galaxyManifestKey(galaxy)}`, () =>
+      queueGalaxyArt(scene, galaxy),
     );
     scene.load.json(galaxyManifestKey(galaxy), path);
   }
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
-  // The galaxy's first flight waits on its own art.
+  // Report the optional batch while it streams into the flight.
   scene.loads?.waitFor("galaxy");
   scene.load.start();
 }
@@ -624,21 +549,8 @@ export function preloadTravelArt(
       }
     }
   }
-  const rockFiles = new Set<string>();
   for (const art of rocks) {
     rockFrameTexture(scene, art, 0);
-    for (const { file } of art.frames) {
-      if (!scene.textures.exists(file)) {
-        rockFiles.add(file);
-        const key = rockSheetKey(file);
-        if (key) {
-          rockFiles.add(key);
-        }
-      }
-    }
-  }
-  if (rockFiles.size) {
-    arrivalQueues.get(scene)?.include(rockFiles);
   }
   for (const archetype of parts) {
     loadEnemyParts(scene, archetype);
@@ -877,30 +789,27 @@ export function queueBackdrop(
   if (!path || scene.galaxyBackdrops.has(galaxy) || scene.cache.json.exists(key)) {
     return;
   }
-  scene.load.once(
-    `filecomplete-json-${key}`,
-    followArrivalLoad(scene, () => {
-      const backdrop = readGalaxyBackdrop(scene.cache.json.get(key));
-      if (!backdrop) {
-        return;
+  scene.load.once(`filecomplete-json-${key}`, () => {
+    const backdrop = readGalaxyBackdrop(scene.cache.json.get(key));
+    if (!backdrop) {
+      return;
+    }
+    scene.galaxyBackdrops.set(galaxy, backdrop);
+    if (backdrop.fixed.includes("backdropHaze")) {
+      queueHaze(scene, galaxy, manifest);
+    }
+    if (backdrop.fixed.includes("needleBand")) {
+      queueBand(scene, galaxy, manifest);
+    }
+    for (const id of backdrop.far.flatMap((far) => (far.look === "nebula" ? far.assets : []))) {
+      const asset = manifest.assets.find((entry) => entry.id === id);
+      if (!asset || scene.textures.exists(id)) {
+        continue;
       }
-      scene.galaxyBackdrops.set(galaxy, backdrop);
-      if (backdrop.fixed.includes("backdropHaze")) {
-        queueHaze(scene, galaxy, manifest);
-      }
-      if (backdrop.fixed.includes("needleBand")) {
-        queueBand(scene, galaxy, manifest);
-      }
-      for (const id of backdrop.far.flatMap((far) => (far.look === "nebula" ? far.assets : []))) {
-        const asset = manifest.assets.find((entry) => entry.id === id);
-        if (!asset || scene.textures.exists(id)) {
-          continue;
-        }
-        scene.load.once(`filecomplete-image-${id}`, () => filterTexture(scene, id, "linear"));
-        scene.load.image(id, asset.path);
-      }
-    }),
-  );
+      scene.load.once(`filecomplete-image-${id}`, () => filterTexture(scene, id, "linear"));
+      scene.load.image(id, asset.path);
+    }
+  });
   scene.load.json(key, path);
 }
 
@@ -918,25 +827,22 @@ export function queueHaze(
   if (!path || scene.backdrops.has(galaxy) || scene.cache.json.exists(key)) {
     return;
   }
-  scene.load.once(
-    `filecomplete-json-${key}`,
-    followArrivalLoad(scene, () => {
-      const haze = readBackdropHaze(manifest.assets, scene.cache.json.get(key));
-      if (!haze) {
-        return;
-      }
-      const ready = () => {
-        filterTexture(scene, haze.asset, "linear");
-        scene.backdrops.set(galaxy, haze);
-      };
-      if (scene.textures.exists(haze.asset)) {
-        ready();
-      } else {
-        scene.load.once(`filecomplete-image-${haze.asset}`, ready);
-        scene.load.image(haze.asset, haze.path);
-      }
-    }),
-  );
+  scene.load.once(`filecomplete-json-${key}`, () => {
+    const haze = readBackdropHaze(manifest.assets, scene.cache.json.get(key));
+    if (!haze) {
+      return;
+    }
+    const ready = () => {
+      filterTexture(scene, haze.asset, "linear");
+      scene.backdrops.set(galaxy, haze);
+    };
+    if (scene.textures.exists(haze.asset)) {
+      ready();
+    } else {
+      scene.load.once(`filecomplete-image-${haze.asset}`, ready);
+      scene.load.image(haze.asset, haze.path);
+    }
+  });
   scene.load.json(key, path);
 }
 
@@ -1040,7 +946,7 @@ function queueRockSvg(scene: AssetsContext, file: string, path: string): void {
   queueSvg(scene, { key: file, path, size: (scale) => ({ scale: scale * factor }) });
 }
 
-const rockSheetPorts = { followArrivalLoad, queueRockSvg };
+const rockSheetPorts = { queueRockSvg };
 
 /** Whether a rock or backdrop SVG is ready; a missing one is queued for the next load. */
 export function rockTexture(scene: AssetsContext, file: string): boolean {
@@ -1260,20 +1166,16 @@ function ensureEnemySourceManifest(
   }
   const path = scene.galaxyManifestPaths[galaxy];
   if (!path || scene.galaxyLoads.has(galaxy)) {
-    arrivalQueues.get(scene)?.include(new Set([key]));
     return false;
   }
   // Share the existing in-flight manifest marker; a later own flight still queues its world art.
   scene.galaxyLoads.add(galaxy);
-  scene.load.once(
-    `filecomplete-json-${key}`,
-    followArrivalLoad(scene, () => {
-      queueGalaxyAssets(scene, subset, galaxy);
-      if (scene.galaxyManifests.has(galaxy)) {
-        scene.galaxyLoads.delete(galaxy);
-      }
-    }),
-  );
+  scene.load.once(`filecomplete-json-${key}`, () => {
+    queueGalaxyAssets(scene, subset, galaxy);
+    if (scene.galaxyManifests.has(galaxy)) {
+      scene.galaxyLoads.delete(galaxy);
+    }
+  });
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
   scene.load.json(key, path);
   scene.load.start();
@@ -1292,7 +1194,7 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
     events.off(Scenes.Events.DESTROY, dispose);
     scene.load.off(Loader.Events.FILE_COMPLETE, complete);
   };
-  const queueFrames = followArrivalLoad(scene, (key: string, xml: Document | undefined): void => {
+  const queueFrames = (key: string, xml: Document | undefined): void => {
     const sheet = sheets.get(key);
     if (!sheet) {
       return;
@@ -1322,7 +1224,7 @@ function queueEnemyPartSheets(scene: AssetsContext, parts: readonly Asset[]): vo
       // Optional art keeps the heavy placeholder when a delivered sheet has invalid frames.
       console.warn(error);
     }
-  });
+  };
   const complete = (key: string, type: string): void => {
     if (type === "xml" && sheets.has(key)) {
       queueFrames(key, scene.cache.xml.get(key) as Document | undefined);
@@ -1388,22 +1290,11 @@ export function loadEnemyParts(scene: AssetsContext, archetype: string): void {
     return;
   }
   const key = `${family?.family ?? "coral"}:${archetype}`;
-  const arrival = arrivalQueues.get(scene);
-  if (arrival && parts.length) {
-    arrival.include(
-      new Set(
-        parts.flatMap((part) => (part.svgSheet ? [part.id, vectorSheetKey(part.path)] : [part.id])),
-      ),
-    );
-  }
   if (parts.some((part) => part.svgSheet)) {
     if (!scene.partLoads.has(key)) {
       scene.partLoads.add(key);
       queueEnemyPartSheets(scene, parts);
     }
-    return;
-  }
-  if (arrival && scene.partLoads.has(key)) {
     return;
   }
   scene.partLoads.add(key);

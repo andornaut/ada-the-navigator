@@ -531,7 +531,6 @@ it.each([false, true])(
     );
     expect(options.arrivalReady?.()).toBe(false);
     expect(options.arrivalReady?.()).toBe(false);
-    expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
     const [, rendered] = afterFlightDraw.mock.calls[0]!;
     rendered();
