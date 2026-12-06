@@ -70,6 +70,7 @@ import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
 import { refuse } from "../refusal.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import {
+  chipGlyphInkTop,
   chipRect,
   clampView,
   COMPACT_MAP_HEADER_TOP,
@@ -77,7 +78,6 @@ import {
   innerRegion,
   keepClear,
   MAP_COLORS,
-  chipGlyphInkTop,
   MAP_GLYPHS,
   MAP_PANEL,
   MAP_SCREEN,
@@ -442,7 +442,7 @@ ${selectors[key]}{
 }
 
 // With a detail line, the padded text fills the chip row. The name ends at the first
-// detail's line box. Balance it within that room without moving the chip or details.
+// detail's line box. Balance it within that room while leaving the detail lines in place.
 const placeTitleShift =
   cardTitleInkOffset(capTop(TYPE.body)) - (MAP_PANEL.padding + MAP_PANEL.textTop) / 2;
 const placeGlyphTop =
