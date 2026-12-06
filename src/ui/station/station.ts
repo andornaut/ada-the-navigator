@@ -956,6 +956,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         audit(section);
         return section;
       });
+      shopStock.style.setProperty(
+        "--ada-shop-stock-count",
+        String(Math.max(...groups.map(({ offers }) => offers.length))),
+      );
       shopStock.replaceChildren(...sections);
       audit(shopCard.frame);
     } catch (error) {

@@ -58,6 +58,10 @@ const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-footer";
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
 const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
+const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
+const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
+const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
+const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const HELD_JOB_ROW = `${TILE_ROW}.ada-job-row[data-state=inUse]`;
 const TILE_FACE = `${TILE_ROW}:is([data-state=inUse],:focus-visible):where(
@@ -213,11 +217,50 @@ ${PAGE_FOOTER}::before{
     --ada-station-footer-underline:HighlightText
   }
 }
-${PAGE_CONTENT}[data-shop-stock]{
+${STOCK}{
   overflow:hidden
 }
-${PAGE_CONTENT}[data-shop-stock] h3{
+${STOCK} h3{
+  flex:none;
   color:${TEXT_TOKENS.label}
+}
+/* Shop measures the stock space left below its heading in both panes. Use the longest pane's
+   count for both, so the rows still align and the shorter pane keeps its spare space. */
+${STOCK} .ada-station-panes > section{
+  display:flex;
+  flex-direction:column;
+  min-height:0
+}
+${STOCK} .ada-stock-rows{
+  flex:1 1 0;
+  min-height:0;
+  align-content:start;
+  container-type:size
+}
+${STOCK_TILE}{
+  --ada-stock-row-height:min(${units(PANE_ROW_HEIGHT)},max(0px,calc(
+    (100cqb - (var(--ada-shop-stock-count) - 1) * ${units(SPACING.rowGap)}) /
+    var(--ada-shop-stock-count)
+  )));
+  --ada-stock-row-trim:calc(${units(PANE_ROW_HEIGHT)} - var(--ada-stock-row-height));
+  --ada-stock-well:max(0px,calc(${units(PANE_WELL)} - var(--ada-stock-row-trim)));
+  --ada-stock-name-pitch:min(${units(TYPE.body.lineHeight - SPACING.rowGap)},max(0px,calc(
+    (var(--ada-stock-row-height) - ${units(SPACING.rowGap)}) / 2
+  )));
+  height:var(--ada-stock-row-height)
+}
+${STOCK_TILE} .ada-well,
+${STOCK_TILE} .ada-glyph-swatch{
+  width:var(--ada-stock-well);
+  height:var(--ada-stock-well)
+}
+${STOCK_TILE} .ada-shop-name{
+  font-size:min(${units(TYPE.body.size)},calc(var(--ada-stock-row-height) / 2));
+  line-height:var(--ada-stock-name-pitch);
+  row-gap:max(0px,calc(var(--ada-stock-name-pitch) - 1cap))
+}
+${STOCK_TILE} .ada-price{
+  height:max(0px,calc(${units(SHOP_ROW.pill.pill.height)} - var(--ada-stock-row-trim)))
 }
 /* Shop and Jobs & Projects panes (art/layout.md "Shop panes"): every pane is P, the floor of half
    the inner width less the 8, 1, 8 divider gutter, in whole logical px. Two panes fill the inner
@@ -269,7 +312,7 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 }
 .ada-controls .ada-station-panes .ada-shop-row{
   width:100%;
-  height:${units(SHOP_ROW.height - SPACING.gap)};
+  height:${units(PANE_ROW_HEIGHT)};
   min-height:0
 }
 /* Each name line is trimmed to its ink, from the cap top to the alphabetic baseline, and the lines
@@ -303,8 +346,8 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   border-color:var(--station-task-accent)
 }
 .ada-controls .ada-station-panes .ada-well{
-  width:${units(SHOP_ROW.well - SPACING.rowGap)};
-  height:${units(SHOP_ROW.well - SPACING.rowGap)}
+  width:${units(PANE_WELL)};
+  height:${units(PANE_WELL)}
 }
 
 .ada-controls .ada-station-talk .ada-story-tab{
