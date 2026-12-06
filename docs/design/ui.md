@@ -135,3 +135,5 @@ The same 48-pixel press target handles dismissal.
 | ada-0595 | Balance the space above and below detail titles                                 | [ada-0595.md](../work/ada-0595.md) |
 | ada-0596 | Use the shared heading balance on all modal cards                               | [ada-0596.md](../work/ada-0596.md) |
 | ada-0590 | Recognize PowerVR D-Series graphics in Settings                                 | [ada-0590.md](../work/ada-0590.md) |
+| ada-0597 | Keep warp animation timing independent of arrival loading                      | [ada-0597.md](../work/ada-0597.md) |
+| ada-0598 | Use shared level subtitles in Shop and Ship details                            | [ada-0598.md](../work/ada-0598.md) |
