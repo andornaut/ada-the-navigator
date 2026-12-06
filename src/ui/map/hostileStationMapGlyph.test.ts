@@ -53,7 +53,7 @@ it("presents canonical identified rows without granting services in any current 
     expect(placeLines(labels, { x: 0, y: 0 }, null, GALAXY_SIDE, row)).toEqual([
       labels.typeLine
         .replace("{type}", labels.types.station)
-        .replace("{distance}", labels.distance.replace("{distance}", "5.6K")),
+        .replace("{distance}", labels.distance.replace("{distance}", "6K")),
     ]);
     for (const inDanger of [false, true]) {
       expect(travelState(inDanger, true, true, row).offered).toBe(false);
