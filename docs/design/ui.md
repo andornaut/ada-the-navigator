@@ -139,3 +139,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0598 | Use shared level subtitles in Shop and Ship details                             | [ada-0598.md](../work/ada-0598.md) |
 | ada-0599 | Show the start-screen ship during late warp loading                             | [ada-0599.md](../work/ada-0599.md) |
 | ada-0600 | Align dialogue portrait frames with their container edges                       | [ada-0600.md](../work/ada-0600.md) |
+| ada-0601 | Reuse the boot splash for blocking loading screens                              | [ada-0601.md](../work/ada-0601.md) |
