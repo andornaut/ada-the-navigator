@@ -146,18 +146,23 @@ describe("spawn target catalog", () => {
           );
         }
         const rock = (kind: string) => band.rocks.find((target) => target.kind === kind)!;
-        expect(rock("rock").density).toBeCloseTo(SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS);
-        for (const [size, weight] of Object.entries({
-          huge: 0.05,
-          large: 0.2,
-          medium: 0.35,
-          small: 0.4,
-        })) {
-          const total = rock("rock").shapes.reduce(
+        const ordinary = rock("rock");
+        const { scattered, sizes } = ordinary.clump!;
+        expect(ordinary.density).toBeCloseTo(SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS);
+        for (const [size, weight] of [
+          ["small", 0.4],
+          ["medium", 0.35],
+          ["large", 0.2],
+          ["huge", 0.05],
+        ] as const) {
+          const weightInSlots = ordinary.shapes.reduce(
             (sum, shape) => sum + (shape.size === size ? shape.weight : 0),
             0,
           );
-          expect(total, `${galaxy}:${index}:${size}`).toBeCloseTo(weight);
+          expect(
+            weightInSlots * scattered + sizes[size] * (1 - scattered),
+            `${galaxy}:${index}:${size}`,
+          ).toBeCloseTo(weight, 12);
         }
         expect(band.rocks.map((target) => target.kind)).toEqual(["rock-feature", "rock"]);
         expect(rock("rock-feature").density).toBeCloseTo(table.features / SPAWN_AREA_CHUNKS);
@@ -224,24 +229,12 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
-  it("keeps the requested mix and full silhouettes in every galaxy, scattered and clumped", () => {
+  it("keeps full silhouettes in every galaxy, scattered and clumped", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const local = spawnRules(galaxy, GALAXY_SIDE);
-      const { clump, density, packing, shapes } = local.bands[0]!.rocks.find(
+      const { density, packing, shapes } = local.bands[0]!.rocks.find(
         ({ kind }) => kind === "rock",
       )!;
-      for (const [size, weight] of [
-        ["small", 0.4],
-        ["medium", 0.35],
-        ["large", 0.2],
-        ["huge", 0.05],
-      ] as const) {
-        const variants = shapes.filter((shape) => shape.size === size);
-        const scattered = variants.reduce((sum, shape) => sum + shape.weight, 0);
-        expect(
-          scattered * clump!.scattered + clump!.sizes[size] * (1 - clump!.scattered),
-        ).toBeCloseTo(weight, 12);
-      }
       // Compaction starts at seven per chunk, above every galaxy's density.
       expect(packing!.compactFrom).toBe(SLOT_ROCK_COMPACT_FROM);
       expect(SLOT_ROCK_COMPACT_FROM).toBe(7);
