@@ -18,8 +18,12 @@ it("widens smoothly, hides the turn, reaches the unflashed apex pose and pulls b
   expect(warpFrameAt(380)).toMatchObject({ flash: false, zoom: 0.5 });
   expect(warpFrameAt(790).zoom).toBe(0.75);
   expect(warpFrameAt(1050).zoom).toBe(1);
+  expect(warpFrameAt(1050).ignition).toBe(0);
+  expect(warpFrameAt(1165).ignition).toBe(1);
   expect(warpFrameAt(1199)).toMatchObject({ heading: "source", shipAlpha: 0 });
   expect(warpFrameAt(1200)).toMatchObject({ heading: "warp", shipAlpha: 0 });
+  expect(warpFrameAt(1235).ignition).toBe(1);
+  expect(warpFrameAt(1350).ignition).toBe(0);
   expect(warpFrameAt(2100)).toMatchObject({ flash: false, heading: "warp", ignition: 0 });
   expect(warpFrameAt(2199)).toMatchObject({ flash: false, push: 1, shipAlpha: 1, zoom: 2 });
   expect(warpFrameAt(2200)).toMatchObject({ flash: true, shipAlpha: 0, zoom: 2 });
@@ -34,9 +38,12 @@ it.each([false, true])(
   (lightField) => {
     const fills: unknown[] = [];
     const context = {
+      arc: vi.fn(),
+      beginPath: vi.fn(),
       clearRect: vi.fn(),
       createRadialGradient: () => ({ addColorStop: vi.fn() }),
       drawImage: vi.fn(),
+      fill: vi.fn(),
       fillRect: () => fills.push(context.fillStyle),
       fillStyle: "",
       setTransform: vi.fn(),
@@ -106,6 +113,11 @@ it.each([false, true])(
       }
       expect(onSwitch).not.toHaveBeenCalled();
       expect(fills).not.toContain(flash);
+      const radii = context.arc.mock.calls.map(([, , radius]) => radius);
+      const fullRadius = Math.hypot(360, 180) + 1;
+      expect(Math.max(...radii)).toBe(fullRadius);
+      expect(radii[0]).toBeLessThan(fullRadius);
+      expect(radii.at(-1)).toBeLessThan(fullRadius);
       expect(context.drawImage.mock.lastCall?.slice(-2)).toEqual([
         WARP_SHIP_FRAME,
         WARP_SHIP_FRAME,
@@ -135,11 +147,24 @@ it.each([false, true])(
       expect(finishLoading).toHaveBeenCalledOnce();
       expect(onView).toHaveBeenLastCalledWith(1, 0);
 
-      // A skipped apex still covers exactly one RAF before the model transaction.
+      // Missing the full ignition forces one cover before the new orientation is drawn.
       onSwitch.mockClear();
       onDone.mockClear();
       fills.length = 0;
       overlay.play(play);
+      render(1100);
+      context.arc.mockClear();
+      context.drawImage.mockClear();
+      render(1400);
+      expect(context.arc).toHaveBeenCalledExactlyOnceWith(360, 180, fullRadius, 0, Math.PI * 2);
+      expect(context.drawImage).not.toHaveBeenCalled();
+      render(1416);
+      expect(context.arc).toHaveBeenCalledOnce();
+      expect(context.drawImage).toHaveBeenCalledOnce();
+      expect(onSwitch).not.toHaveBeenCalled();
+
+      // A skipped apex still covers exactly one RAF before the model transaction.
+      fills.length = 0;
       render(WARP_DURATION_MS + 100);
       expect(fills).toEqual([flash]);
       expect(onSwitch).not.toHaveBeenCalled();

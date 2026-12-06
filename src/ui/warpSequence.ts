@@ -7,7 +7,7 @@ export const WARP_DURATION_MS = 3000;
 export const WARP_SHIP_FRAME = 237;
 
 const IGNITION_START_MS = 1050;
-const IGNITION_TURN_MS = 1200;
+export const IGNITION_TURN_MS = 1200;
 const PUSH_START_MS = 1350;
 const RETURN_START_MS = WARP_APEX_MS + WARP_FLASH_MS;
 
@@ -28,7 +28,7 @@ const ease = (from: number, to: number, ms: number): number => {
 
 export function warpFrameAt(ms: number): WarpFrame {
   const wide = ease(0, 360, ms) * (1 - ease(530, IGNITION_START_MS, ms));
-  const flare =
+  const ignition =
     ease(IGNITION_START_MS, IGNITION_TURN_MS - 35, ms) *
     (1 - ease(IGNITION_TURN_MS + 35, PUSH_START_MS, ms));
   const arrival = ms >= RETURN_START_MS;
@@ -39,9 +39,9 @@ export function warpFrameAt(ms: number): WarpFrame {
     distortion: ease(IGNITION_START_MS, PUSH_START_MS, ms) * (arrival || flash ? 0 : 1),
     flash,
     heading: ms < IGNITION_TURN_MS ? "source" : arrival ? "arrival" : "warp",
-    ignition: flare,
+    ignition,
     push,
-    shipAlpha: flash ? 0 : 1 - flare,
+    shipAlpha: flash || ignition === 1 ? 0 : 1,
     zoom: 1 - wide / 2 + push,
   };
 }

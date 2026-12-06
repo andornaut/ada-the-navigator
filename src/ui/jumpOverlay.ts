@@ -25,6 +25,7 @@ import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
 import {
   drawWarpPortal,
+  IGNITION_TURN_MS,
   WARP_APEX_MS,
   WARP_DURATION_MS,
   WARP_SHIP_FRAME,
@@ -161,6 +162,7 @@ export function createJumpOverlay(
     | (JumpPlay & {
         coverStartedAt?: number;
         covered: boolean;
+        ignitionCovered?: true;
         readonly start: number;
         stopLoading?: () => void;
         switched: boolean;
@@ -468,22 +470,15 @@ export function createJumpOverlay(
         white: 0,
       });
     if (frame.ignition > 0) {
-      drawSheet(
-        context,
-        art.glow,
-        images.glow,
-        "full",
-        centred(art.glow, centre, 0.65),
-        frame.ignition,
+      // The peak reaches the farthest backing corner with room for its antialiased edge.
+      const reach = Math.hypot(
+        Math.max(centre.x, view.width - centre.x),
+        Math.max(centre.y, view.height - centre.y),
       );
-      drawSheet(
-        context,
-        art.star,
-        images.star,
-        "jump",
-        centred(art.star, centre, 1),
-        frame.ignition,
-      );
+      context.beginPath();
+      context.arc(centre.x, centre.y, (reach + 1 / pixels) * frame.ignition, 0, Math.PI * 2);
+      context.fillStyle = COLOURS.white;
+      context.fill();
     }
     return drewShip;
   };
@@ -568,8 +563,17 @@ export function createJumpOverlay(
     if (sequence) {
       const frame = warpFrameAt(visualMs);
       sequence(frame.zoom, frame.distortion);
+      const needsIgnitionCover =
+        !play.ignitionCovered &&
+        visualMs >= IGNITION_TURN_MS &&
+        visualMs < WARP_APEX_MS &&
+        frame.ignition < 1;
+      if (needsIgnitionCover || frame.ignition === 1 || frame.flash) {
+        play.ignitionCovered = true;
+      }
       drewShip = drawSequence(context, {
-        frame,
+        // If the full circle was skipped, present it for one RAF before revealing the turn.
+        frame: needsIgnitionCover ? warpFrameAt(IGNITION_TURN_MS) : frame,
         ms: visualMs,
         pixels: ratio * s,
         play,
