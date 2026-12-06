@@ -69,7 +69,7 @@ their text in the spoken row label.
 | Item well  | Ink `#181425` 2 px edge with clear corners, navy face `#262b44`                      |
 | Glyph      | Centred in the well at 20x20, with a 24x24 upgrade composite or a 32x32 paint swatch |
 | Name       | Cream                                                                                |
-| Level line | `level` ("Level {level} of {max}") in row supporting                                 |
+| Level line | "Level {level}" in row supporting                                                    |
 | Price pill | Ink `#181425` with `icon-stardust-20` and the price in cream                         |
 | Owned      | Check mark and `owned` in row supporting                                             |
 | In use     | Check mark and `inUse` in cream on a navy in-face selection treatment                |
@@ -226,6 +226,8 @@ share the same detail card.
 2. A distinct subject, such as the held job name in a Drop confirmation.
 3. The centred description with any category prefix on the same line,
    followed by the keeper's brief when supplied.
+   Equipment and weapon upgrade details show "Level {level} of {max}"
+   before the effect or status text. The level matches the stock row and title.
 4. The applicable amount and refusal text. A Shop quote is centred in cream
    with `icon-stardust-20`, including when Buy is unavailable. Omit the
    projected remaining Stardust balance.
