@@ -1133,46 +1133,58 @@ export function batchCaptures(ctx) {
         ["normal", 1000],
         ["ignition-expand", 1110],
         ["ignition-cover", 1210],
-        ["ignition-collapse", 1290],
+        ["ignition-collapse", 1310],
         ["push-in", 1740],
-        ["close-up", 2170],
+        ["close-up", 2120],
         ["apex", 2250],
-        ["release-tight", 2380],
+        ["release-tight", 2420],
         ["release-wide", 2780],
       ];
       const steps = beats.map(([name, at], index) => [name, at - (beats[index - 1]?.[1] ?? 0)]);
       await inTurn(steps, async ([name, duration]) => {
         await page.clock.runFor(duration);
-        if (name.startsWith("ignition") || name === "apex") {
+        const covered = name === "ignition-cover" || name === "apex";
+        const partial = name === "ignition-expand" || name === "ignition-collapse";
+        const openField = name === "close-up" || name === "release-tight";
+        if (covered || partial || openField) {
           const pixels = await warp.evaluate((canvas) => {
             const ctx = canvas.getContext("2d");
-            const bright = (x, y) => {
-              const [red, green, blue, alpha] = ctx.getImageData(x, y, 1, 1).data;
-              return alpha === 255 && Math.min(red, green, blue) >= 180;
-            };
+            const alpha = (x, y) => ctx.getImageData(x, y, 1, 1).data[3];
             const corners = [
               [2, 2],
               [canvas.width - 3, 2],
               [2, canvas.height - 3],
               [canvas.width - 3, canvas.height - 3],
-            ].map(([x, y]) => bright(x, y));
-            return { centre: bright(canvas.width / 2, canvas.height / 2), corners };
+            ].map(([x, y]) => alpha(x, y));
+            const middle = Math.floor(canvas.height / 2);
+            // The centre can contain the ship even when the iris admits the live scene.
+            const aperture = [0.28, 0.72].map((x) => alpha(Math.floor(canvas.width * x), middle));
+            return {
+              aperture,
+              background: canvas.style.backgroundColor,
+              centre: alpha(Math.floor(canvas.width / 2), middle),
+              corners,
+            };
           });
-          const full = name === "ignition-cover" || name === "apex";
-          assert.ok(pixels.centre, `${direction} ${name} covers the ship`);
-          assert.deepEqual(
-            pixels.corners,
-            [full, full, full, full],
-            `${direction} ${name} corners`,
+          const phase = `${direction} ${name}`;
+          assert.equal(
+            pixels.corners.every((alpha) => (openField ? alpha < 255 : alpha === 255)),
+            true,
+            `${phase} corner alpha: ${pixels.corners}`,
           );
+          if (covered) {
+            assert.equal(pixels.centre, 255, `${phase} covers the centre`);
+            assert.deepEqual(pixels.aperture, [255, 255], `${phase} covers the aperture`);
+          } else {
+            assert.ok(
+              pixels.aperture.every((alpha) => (partial ? alpha === 0 : alpha < 255)),
+              `${phase} aperture alpha: ${pixels.aperture}`,
+            );
+            assert.equal(pixels.background, "", `${phase} has no opaque loading cover`);
+          }
         }
         if (direction === "flight-to-map" && name === "release-tight") {
           assert.ok(await route.isVisible(), "The tight reveal shows Galaxies beneath the ship");
-          assert.equal(
-            await warp.evaluate((canvas) => canvas.style.backgroundColor),
-            "",
-            "The ready Galaxies view has no opaque loading cover during the pullback",
-          );
         }
         if (withLandmarks) {
           if (direction === "map-to-flight" && name === "release-tight") {
@@ -1180,11 +1192,6 @@ export function batchCaptures(ctx) {
             assert.ok(
               await page.locator("#game-canvas > canvas").isVisible(),
               "The tight reveal shows the live flight canvas",
-            );
-            assert.equal(
-              await warp.evaluate((canvas) => canvas.style.backgroundColor),
-              "",
-              "The ready flight has no opaque loading cover during the pullback",
             );
           }
           if (["normal", "push-in", "close-up", "release-tight"].includes(name)) {
