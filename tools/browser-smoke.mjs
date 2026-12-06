@@ -3502,8 +3502,16 @@ try {
       "Continue resumes it; the galaxy map's Earth lands on Ada's room page, whose Menu holds " +
       "Achievements, Settings and Back to title above Close, closing on Escape and its X",
   );
-  // The mining hub is a station: Use deposits the ore Ada carries, then docks, and once
-  // Cartwheel's space quest is complete the shop's Ship tab heads with the holodisk.
+  // Existing 30-ore contracts keep this saved shape and permit smaller deposits.
+  const legacyMiningContract = (deposited) => ({
+    deposited,
+    id: "miningContract",
+    kind: "activity",
+    place: "hub",
+    reward: 180,
+  });
+  // Use completes the saved contract's deposit and then docks. Once Cartwheel's space quest
+  // is complete the shop's Ship tab heads with the holodisk.
   // Cartwheel's story is resolved before its flight starts, as src/model/hubStation.test.ts does,
   // so the world holds the hub with no capital encounter planned around it.
   const hubInput = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -3538,6 +3546,7 @@ try {
   hubFlight.velocity = { x: 0, y: 0 };
   prepareDockFixture(hubFlight, ({ kind }) => kind !== "enemy");
   hubFlight.cargo = 4;
+  hubInput.state.tasks[2] = legacyMiningContract(26);
   hubInput.state.economy.stardust = 600;
   assert.equal(hubInput.contextAction, "deposit", "The hub fixture starts with ore to deposit");
   await seedOnce(hubInput.save(), "ada-browser.hub-station.v1");
@@ -5042,6 +5051,8 @@ try {
   cargoSetup.state.economy.stardust = MAP_JUMP_COST;
   assert.equal(cargoSetup.teleport("hub"), true, "Wide-cargo fixture must reach the Hub");
   cargoSetup.state.flight.cargo = 12345;
+  // A carried-over contract still accepts partial or oversized loads at the completed hub.
+  cargoSetup.state.tasks[2] = legacyMiningContract(0);
   // Relaunched, as the browser loads it: a resolved Cartwheel unlocks its achievement on load.
   const cargoModel = relaunch(CONTENT, cargoSetup.save());
   assert.equal(cargoModel.contextAction, "deposit", "The wide-cargo fixture offers Deposit");
