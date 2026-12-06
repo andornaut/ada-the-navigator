@@ -42,7 +42,10 @@ export function stationDropTree(
           component: "text",
           key: "subject",
           kind: "component",
-          props: { className: "ada-card-note ada-confirm-about", text: data.subject },
+          props: {
+            className: "ada-card-note ada-confirm-about ada-confirm-emphasis",
+            text: data.subject,
+          },
         },
         ...(["detail", "brief"] as const).flatMap((key) => {
           const text = data[key] ?? "";

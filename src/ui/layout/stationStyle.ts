@@ -448,10 +448,10 @@ ${EXCHANGE_DISABLED}:focus-visible{
 .ada-controls [data-station-confirm] .ada-shop-item-description{
   text-align:center
 }
-.ada-controls .ada-card .ada-confirm-about{
+.ada-controls .ada-card .ada-confirm-emphasis{
   color:${TEXT_TOKENS.label}
 }
-.ada-controls .ada-card .ada-confirm-about.ada-confirm-reason{
+.ada-controls .ada-card .ada-confirm-reason{
   color:${COLOURS.unavailableReason}
 }
 /* Keep the label gray between refusal flashes and mark keyboard focus on the label. */

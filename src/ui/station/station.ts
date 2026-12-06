@@ -1199,7 +1199,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       item.dataset.inkTop = "0";
       parts.push(item);
       if (request.about) {
-        parts.push(prose("ada-confirm-about", request.about));
+        parts.push(prose("ada-confirm-about ada-confirm-emphasis", request.about));
       }
     }
     if (request.price !== null) {
@@ -1261,7 +1261,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const noStardust = options.balance().stardust === 0;
     const parts = [
       well(row.glyph, { large: true }),
-      prose("ada-confirm-about", row.projectDetails ?? row.level),
+      prose("ada-confirm-about ada-confirm-emphasis", row.projectDetails ?? row.level),
       donationLine(noStardust ? 0 : (row.price ?? 0)),
     ];
     showConfirmation(row.name, parts, CONTENT.labels.donate ?? "", {
