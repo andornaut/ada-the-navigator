@@ -1626,7 +1626,11 @@ try {
   // The first flight opens on Astra's move lesson in the conversation box: her compact sheet on
   // the right, its speaking loop running, and her teal tab.
   const astraBox = page.locator('.ada-conversation[data-speaker="astra"]:not([hidden])');
-  await astraBox.waitFor({ state: "visible" });
+  const lessonLine = astraBox.locator(".ada-conversation-line");
+  // The New Navigator celebration can precede the lesson in the same box.
+  await lessonLine
+    .filter({ hasText: /^Fly with the left stick\.$/u })
+    .waitFor({ state: "visible" });
   const astraFace = astraBox.locator(".ada-conversation-portrait");
   const firstFrame = await astraFace.getAttribute("data-frame");
   await page.waitForFunction(
@@ -1643,7 +1647,6 @@ try {
   await page.screenshot({ path: `${output}/conversation-astra.png` });
   // On touch the move lesson names the left stick, then shows its icon inline, hidden from screen
   // readers, which read the words alone.
-  const lessonLine = astraBox.locator(".ada-conversation-line");
   assert.equal(await lessonLine.textContent(), "Fly with the left stick.", "Lesson words");
   const lessonScale = await page.evaluate(() =>
     parseFloat(getComputedStyle(document.getElementById("app")).getPropertyValue("--ada-unit")),
