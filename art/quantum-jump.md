@@ -8,10 +8,10 @@
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
   leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
 - Normal-motion transitions between flight and Galaxies use the three-second
-  camera warp below. The shield-failure sequence uses the Earth camera warp
-  after its warning in normal motion. Local Travel, Return to Earth, reduced
-  motion and cold Continue use their existing authored timelines. Boarding
-  from Ada's room uses the rock's glow.
+  camera warp below. In normal motion, shield failure starts the Earth camera
+  warp as the shield ring expands when the warp art is ready. Local Travel,
+  Return to Earth, reduced motion and cold Continue use their existing
+  authored timelines. Boarding from Ada's room uses the rock's glow.
 - Jump ship art comes from the shared [ship model](ship.md) in the selected
   paint.
 
@@ -153,12 +153,19 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 
 ### Emergency jump
 
-When the shield fails, the broken shield ring expands while Astra's warning
-stays visible for three seconds. In normal motion the shared Earth camera warp
-then widens the flight view and pushes in on the ship. The faceted iris covers
-the switch and opens onto Aboard. The warp's ship overlay ends at the apex.
-The ship drawn by Aboard belongs to that scene. Reduced motion uses the
-existing cross-fade through `still-emergency`, with its 15% red tint.
+When the shield fails in normal motion and the warp art is ready, the shared
+Earth camera warp opens as the broken shield ring expands. The camera widens
+around Ada while the ring expands in view units, then the ring fades as the
+camera returns to normal framing before ignition. The iris covers the switch
+to Aboard. The warp ship overlay ends at the apex and Aboard draws its own ship.
+Astra's warning stays fixed in screen space for three visible seconds. Aboard
+controls unlock once both the warning and warp have finished.
+
+If the warp art is still loading at shield failure, the warning plays over
+the held flight view. The warp starts after the warning if its art is then
+ready. Otherwise Aboard appears directly. Reduced motion waits through the
+warning with a static shield ring, then uses the cross-fade through
+`still-emergency` with its 15% red tint when the art is ready.
 
 ### Reduced motion
 
