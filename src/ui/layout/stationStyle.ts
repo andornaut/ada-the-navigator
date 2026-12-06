@@ -443,9 +443,6 @@ ${EXCHANGE_DISABLED}:focus-visible{
   clip-path:inset(50%)
 }
 
-.ada-controls [data-station-confirm] .ada-detail-header{
-  gap:${units(SPACING.rowGap)}
-}
 .ada-controls [data-station-confirm] .ada-detail-header>span:last-child{
   min-width:0;
   text-align:start;

@@ -1,14 +1,25 @@
 import { SPACING, units } from "./core/index.ts";
 import { SHIP_CARD } from "./shipCard.ts";
 
-/** Header and quantity geometry for the shared weapon and resource cards. */
+const TITLE_GLYPH_GAP = 10;
+
+/** Shared detail heading and quantity geometry. */
 export const DETAIL_CARD_STYLE = `
 .ada-controls .ada-detail-body > .ui-layout-stack{
   align-self:stretch;grid-template-columns:minmax(0,1fr)
 }
 .ada-controls .ada-detail-body .ada-detail-quantity{justify-self:center}
 .ada-controls .ada-detail-header,.ada-controls .ada-detail-quantity{
-  display:flex;align-items:center;justify-content:center;gap:${units(SPACING.gap)}
+  display:flex;align-items:center;justify-content:center
+}
+.ada-controls .ada-detail-header>:first-child+span{
+  margin-inline-start:${units(TITLE_GLYPH_GAP)}
+}
+.ada-controls .ada-detail-header>.ada-tracked-badge{
+  margin-inline-start:${units(SPACING.gap)}
+}
+.ada-controls .ada-detail-quantity{
+  gap:${units(SPACING.gap)}
 }
 .ada-controls .ada-detail-header>.ada-status-stardust,
 .ada-controls .ada-detail-header>.ada-status-ore,
