@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createFooterFace } from "./actionFooter.ts";
 import { createKitCard, KIT_CARD_CLOSE } from "./kitCard.ts";
-import { BUTTON_GAP, CARD_CLOSE, CARD_CONTENT } from "./layout/index.ts";
+import { BUTTON_GAP, capTop, CARD_CLOSE, CARD_CONTENT, TYPE } from "./layout/index.ts";
 
 vi.mock("./layoutDom/index.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
@@ -429,6 +429,34 @@ it("measures the title and body only once the Kit has set the rooms they wrap in
   expect(() => f.card.fit()).not.toThrow();
   expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
   expect(f.prop(card, "--ui-modal-body-height")).toBe("40");
+});
+
+it.each([
+  { first: "ada-prose", inkTop: capTop(TYPE.body) },
+  { first: "ada-detail-quantity", inkTop: 0 },
+  { first: "ada-quest-content", inkTop: 0 },
+])("balances a detail heading against $first inside the card rim", ({ first, inkTop }) => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  const stack = new Node(f.body.ownerDocument);
+  stack.className = "ui-layout-stack";
+  const hidden = new Node(f.body.ownerDocument);
+  hidden.className = "ada-prose";
+  hidden.hidden = true;
+  const group = new Node(f.body.ownerDocument);
+  group.className = first;
+  stack.append(hidden, group);
+  f.body.append(stack);
+  f.title.classList.add("ada-detail-header");
+  f.card.fit();
+
+  const titleTop = Number(f.prop(f.card.card, "--ui-modal-title-y"));
+  const bodyTop = Number(f.prop(f.card.card, "--ui-modal-body-y"));
+  const above = titleTop - CARD_CONTENT.frameBorder;
+  const below = bodyTop + inkTop - titleTop - f.title.size.height;
+  expect(Math.abs(above - below)).toBeLessThanOrEqual(1);
+  expect(bodyTop).toBeGreaterThanOrEqual(
+    CARD_CLOSE.hit.y + CARD_CLOSE.hit.height + CARD_CONTENT.gap,
+  );
 });
 
 it("reads the title at its text's height rather than the height the Kit last placed", () => {

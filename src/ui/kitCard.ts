@@ -4,7 +4,14 @@ import type { ModalClose, ModalFrameInsets } from "@andornaut/game-kit/runtime/u
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
 import type { FooterAction } from "./actionFooter.ts";
-import { CARD_CLOSE, CARD_CONTENT, CARD_WIDTH_CAPS, type CardSize } from "./layout/index.ts";
+import { cardBodyInkTop } from "./cardInk.ts";
+import {
+  CARD_CLOSE,
+  CARD_CONTENT,
+  CARD_WIDTH_CAPS,
+  type CardSize,
+  cardTitleInkOffset,
+} from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 
 /**
@@ -214,11 +221,19 @@ export function createKitCard(
       // measures the footer's own actions, so a middle slot measured before then reads empty.
       // The first pass shows the slot, so the middle is measured again for the second.
       middle ??= options.middle?.();
+      const firstInkTop = view.title.classList.contains("ada-detail-header")
+        ? cardBodyInkTop(view.content)
+        : undefined;
       const { units } = view.layout(context, {
         ...parts(middle),
         // A filling body asks for the whole content height, which the Kit caps at its room.
         body: options.fill ? content.height : Math.max(0, whole(view.content) - inset),
-        title: { height: textHeight(view.title) },
+        title: {
+          height: textHeight(view.title),
+          ...(firstInkTop === undefined
+            ? {}
+            : { inkOffset: Math.round(cardTitleInkOffset(firstInkTop)) }),
+        },
       });
       // The card's height less the body's is its header and footer, which the room keeps.
       bodyRoom = content.height - units.card.height + units.body.height;

@@ -39,7 +39,7 @@ import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { setProseText } from "../prose.ts";
+import { createProse, setProseText } from "../prose.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
@@ -923,6 +923,7 @@ function constructedStation(
     },
     createKitCard: kitCard,
     createModalLayer,
+    createProse,
     createStandardCloseAction,
     createStandardTextAction,
     createStationItemIcon: (glyph: { readonly key?: string }) => {

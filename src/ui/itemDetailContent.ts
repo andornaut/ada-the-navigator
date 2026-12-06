@@ -19,6 +19,7 @@ export function renderItemDetailDescription(
   description: HTMLElement,
   text: ItemDetail["description"],
 ): void {
+  description.hidden = text.length === 0;
   if (typeof text === "string") {
     description.textContent = text;
     return;

@@ -4,6 +4,7 @@ export {
   capTop,
   CARD_CLOSE,
   cardHeaderLayout,
+  cardTitleInkOffset,
   cardTitleReserve,
   lineInkTop,
   listCardHeader,

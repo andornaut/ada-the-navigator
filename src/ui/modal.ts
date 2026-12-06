@@ -2,6 +2,7 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setControlPlacement } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 
 import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
+import { cardBodyInkTop } from "./cardInk.ts";
 import {
   type ButtonTag,
   CARD_CONTENT,
@@ -91,16 +92,11 @@ function fitCard(
     return;
   }
   const unit = readViewUnit(card);
-  const groups = [...body.children].filter(
-    (child): child is HTMLElement =>
-      child instanceof HTMLElement && child.getClientRects().length > 0,
-  );
   const text = title.textContent ?? "";
   const titleHeight = text ? logicalSize(title, unit).height : undefined;
-  const first = groups[0];
   const { bodyTop, titleTop } = list
     ? listCardHeader(TYPE.label)
-    : cardHeaderLayout(close, first ? Number(first.dataset.inkTop ?? 0) : undefined, titleHeight);
+    : cardHeaderLayout(close, cardBodyInkTop(body), titleHeight);
   // Layout measures from the card's outer edge; its content starts inside the frame.
   card.style.setProperty("--title-top", units(titleTop - CARD_CONTENT.frameBorder));
   card.style.setProperty("--body-gap", units(bodyTop - titleTop - (titleHeight ?? 0)));

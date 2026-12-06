@@ -49,6 +49,11 @@ export function listCardHeader(first: { readonly lineHeight: number; readonly si
 // under this at every scale the game runs.
 const MEASURE_SLACK = 0.05;
 
+/** Moves the heading from box centering to the midpoint between the inner rim and first ink. */
+export function cardTitleInkOffset(firstInkTop: number): number {
+  return (CARD_CONTENT.frameBorder + firstInkTop) / 2;
+}
+
 // Where the title and the first group start below the card's top: the gap from the title to the
 // first group equals the gap from the frame's inner top edge to the title, unless the close
 // target's clearance pushes the first group lower. DOM measures line boxes, so firstInkTop is
@@ -73,7 +78,7 @@ export function cardHeaderLayout(
   // A 28 line box can measure a hair over 28; that much never rounds the first group a whole px
   // lower.
   const bodyTop = Math.ceil(Math.max(balanced, closeClearance) - MEASURE_SLACK);
-  return { bodyTop, titleTop: (bodyTop + firstInkTop + frameBorder - titleHeight) / 2 };
+  return { bodyTop, titleTop: (bodyTop - titleHeight) / 2 + cardTitleInkOffset(firstInkTop) };
 }
 
 /** A line of text's visible ink top below its line box's top, from the loaded font's metrics. */

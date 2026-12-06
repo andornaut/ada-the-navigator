@@ -35,12 +35,12 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { type CardSize, SCROLL, STATION_FOOTER, units } from "../layout/index.ts";
+import { type CardSize, CONFIRM_ITEM, SCROLL, STATION_FOOTER, units } from "../layout/index.ts";
 import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { setProseText } from "../prose.ts";
+import { createProse, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -314,9 +314,8 @@ function well(glyph: ItemGlyph, { tier = 1 } = {}): HTMLElement {
 }
 
 function prose(className: string, text: DialogueText, lead?: string): HTMLParagraphElement {
-  const node = document.createElement("p");
-  node.className = `ada-prose ada-card-note ${className}`;
-  node.dataset.inkTop = "0";
+  const node = createProse();
+  node.classList.add("ada-card-note", ...className.split(" "));
   setProseText(node, text, lead);
   return node;
 }
@@ -1223,7 +1222,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       } else {
         const price = document.createElement("div");
         price.className = "ada-confirm-price";
-        price.dataset.inkTop = "0";
+        const { icon, text } = CONFIRM_ITEM.price;
+        price.dataset.inkTop = String((text.lineHeight - icon) / 2);
         price.textContent = String(detail.amount.value);
         content.push(price);
       }
