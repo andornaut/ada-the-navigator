@@ -54,8 +54,10 @@ the Start heading. Continuing a saved flight uses its recorded heading.
 | 2200 to 2300 | Full-screen color flash over the switch          |
 | 2300 to 3000 | Reveal the tight destination and pull back       |
 
-The authored sequence ends at 3000 ms. If the destination still needs time
-after the cutoff, the shared startup splash covers the wait.
+The camera warp has a 3000 ms authored timeline. Destination loading begins
+during the warp. The iris reveals the destination after its first usable
+draw, and optional art can finish loading in the live scene. The shared
+startup splash is used for app launch and recovery.
 
 ## Timeline
 
