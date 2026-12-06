@@ -21,8 +21,9 @@ tmpfs, so identity staging remains on that filesystem. Writable exec retains
 The delivery runner and detached receipt adapter keep their direct
 `tests/container/check` categories and their recipes. Hook and type
 checks belong to `lint`; tests use at most four workers; build writes `dist/`
-and performs the Wrangler packaging dry run. The custom Node.js 24.22.2 Dockerfile
-and published kit pins are unchanged.
+and performs the Wrangler packaging dry run. Source checks build with Node.js
+24.23.0. The scheduled runner uses the immutable gate image ID in
+`delivery-kit.json`.
 
 Hook proof uses an owned scratch Git repository and explicit container evidence
 output, preserving dirty caller files, hooks and staged changes. Default native

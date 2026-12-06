@@ -1,7 +1,6 @@
-# The toolchain stage is the scheduled gate image, named by its image ID in delivery-kit.json:
-# Node, ShellCheck and the non-root check user, with no project dependencies. The gate runs its
-# own npm ci, so a dependency change never changes the gate image.
-FROM node:24.22.2@sha256:8fa96264f302f58bbb13aa7339c541547b56975766ce956c875da149452a3e40 AS toolchain
+# The source toolchain provides Node, ShellCheck and the non-root check user.
+# The scheduled gate uses the prepared image ID in delivery-kit.json and runs its own npm ci.
+FROM node:24.23.0@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc AS toolchain
 
 # keep=true exempts the delivery gate image from the host's scheduled Docker image prune.
 LABEL keep=true

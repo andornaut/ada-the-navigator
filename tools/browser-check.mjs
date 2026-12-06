@@ -181,7 +181,7 @@ function start(argument, mode = "browser", sets = []) {
       `${name}-preview`,
       "--network-alias",
       "ada-preview",
-      "node:24.22.2",
+      "node:24.23.0@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc",
       "/source/tools/browser-check.mjs",
       "serve",
     ]);

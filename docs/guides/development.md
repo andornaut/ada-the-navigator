@@ -6,7 +6,7 @@ delivery-kit. The [source architecture](../../src/README.md) describes how the g
 
 ## Run locally
 
-Use Node.js 24.22.2 from [`.nvmrc`](../../.nvmrc). The package also supports Node.js 26 starting
+Use Node.js 24.23.0 from [`.nvmrc`](../../.nvmrc). The package also supports Node.js 26 starting
 at 26.12.0.
 
 ```bash

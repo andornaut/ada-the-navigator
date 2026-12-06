@@ -48,8 +48,8 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 The project launcher `tests/container/run` has SHA-256
 `6284cfd5252877bcc863fabcb8d2f68f7b5375e26f27717c7ed134a751b63968`.
 It builds the repository's custom dependency-cache image from the explicit
-`tests/container/context` inputs. The Node.js 24.22.2 Dockerfile, dependency
-cache, scratch ownership, writable Vite caches and inner categories are unchanged.
+`tests/container/context` inputs. The source Dockerfile uses Node.js 24.23.0 for
+local and CI checks.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs. Its writable parent permits atomic source-identity restoration without
 writing to the read-only container root. Writable exec retains `/work`.
@@ -82,12 +82,12 @@ See [container compatibility](container-adoption.md) for runner boundaries.
 
 ## Scheduled gate image
 
-The scheduled gate uses the immutable local image ID in `delivery-kit.json`: the
-Dockerfile's `toolchain` stage, which holds Node, ShellCheck and the non-root
-check user but no project dependencies. The stage carries `LABEL keep=true`, so
-the host's scheduled Docker image prune (`--filter 'label!=keep'`) keeps it. The gate runs its own `npm ci`, so a
-dependency change never changes the gate image or `delivery-kit.json`. Prepare
-that image on the delivery host before approving config adoption:
+The scheduled gate selects a prepared toolchain image by the immutable local ID
+in `delivery-kit.json`. Changing the source Dockerfile leaves that selection
+in place. The image contains Node, ShellCheck and the non-root check user, and
+the gate installs dependencies with `npm ci`. The toolchain stage carries
+`LABEL keep=true`, so the scheduled Docker image prune keeps it. Prepare a
+toolchain image on the delivery host before approving config adoption.
 
 ```bash
 mkdir -p .check-results
@@ -107,9 +107,10 @@ review and verify that image before changing the pin. Keep the prepared image
 available on the delivery host. Config changes require separate operational
 approval and do not start or restart the runner.
 
-The `toolchain` stage pins `node:24.22.2` and ShellCheck 0.11.0 by digest. Its
-empty entrypoint permits delivery-kit 4.0.0 to start `sleep infinity`. The
-default `check` stage adds the locked dependencies (`npm ci --ignore-scripts`)
+The source Dockerfile's `toolchain` stage pins `node:24.23.0` and ShellCheck
+0.11.0 by digest. Its empty entrypoint permits delivery-kit 4.0.0 to start
+`sleep infinity`. The default `check` stage adds the locked dependencies
+(`npm ci --ignore-scripts`)
 and the inner dispatcher; Make and `tools/checks.mjs` build it on demand, and
 `delivery-kit.json` never names it. Make selects `/bin/sh` explicitly and
 dispatches the same inner checks. The kit copies the read-only checkout into `/tmp/work`, installs locked
@@ -137,7 +138,7 @@ pinning its package does not adopt that runner's producer or runtime binding.
 
 ## Detached receipt compatibility
 
-Use Node.js 24.22.2 (or supported Node.js 26.12.0+) and Docker. The orchestrator
+Use Node.js 24.23.0 (or supported Node.js 26.12.0+) and Docker. The orchestrator
 runs on the host; hook verification, lint, type checks, tests and builds run
 inside Docker.
 
