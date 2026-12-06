@@ -468,7 +468,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const graphics = options.graphicsContext
     ? mountGraphicsStatus(
         {
-          createCopyAction: ({ label, activate }) =>
+          createCopyAction: ({ activate, label }) =>
             textAction("copy-graphics-diagnostics", label, "secondary", activate),
           getContext: options.graphicsContext,
         },
