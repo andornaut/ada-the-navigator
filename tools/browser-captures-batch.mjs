@@ -1098,6 +1098,14 @@ export function batchCaptures(ctx) {
             `${direction} ${name} corners`,
           );
         }
+        if (direction === "flight-to-map" && name === "release-tight") {
+          assert.ok(await route.isVisible(), "The tight reveal shows Galaxies beneath the ship");
+          assert.equal(
+            await warp.evaluate((canvas) => canvas.style.backgroundColor),
+            "",
+            "The ready Galaxies view has no opaque loading cover during the pullback",
+          );
+        }
         await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
       });
       await page.clock.resume();
