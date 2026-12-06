@@ -69,7 +69,7 @@ const CURRENT_PAGE_STRIPE = { focused: 8, rest: 6 } as const;
 // and its descent below the baseline.
 const ABOVE_CAP = `${UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight}em`;
 const BELOW_BASELINE = `${UI_FONT_FACE.descent}em`;
-// A glyph size at the well's scale: 1 in rows, CONFIRM_ITEM.glyphScale in the confirm.
+// A glyph size at the well's scale.
 const scaled = (size: number) => `calc(${units(size)} * var(--glyph-scale,1))`;
 
 export const STATION_STYLE = `
@@ -155,7 +155,8 @@ ${PAGE_FOOTER}::before{
 /* Station text actions already paint focus on the native button face. */
 .ada-controls :is(.ada-station-footer,[data-station-confirm])
   :is([data-action=open-talk],[data-action=open-shop],[data-action=open-jobs],[data-action=open-exchange],
-    [data-action=undock],[data-action=confirm-cancel],[data-action=confirm-buy]):focus-visible
+    [data-action=undock],[data-action=confirm-cancel],[data-action=confirm-buy],
+    [data-action=drop-cancel],[data-action=drop-confirm]):focus-visible
   > .ui-button-face{
   background-color:transparent;
   color:inherit;
@@ -445,6 +446,10 @@ ${EXCHANGE_DISABLED}:focus-visible{
 .ada-controls [data-station-confirm] .ada-detail-header{
   gap:${units(SPACING.rowGap)}
 }
+.ada-controls [data-station-confirm] .ada-detail-header>span:last-child{
+  min-width:0;
+  text-wrap:balance
+}
 .ada-controls [data-station-confirm] .ada-shop-item-description{
   text-align:center
 }
@@ -604,10 +609,6 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   background:${COLOURS.disabledFace};
   color:${TEXT_TOKENS.disabledLabel}
 }
-.ada-controls .ada-well.ada-large{
-  width:${units(CONFIRM_ITEM.well)};
-  height:${units(CONFIRM_ITEM.well)}
-}
 .ada-controls .ada-well:has(> .ada-shop-tier-pips){
   position:relative
 }
@@ -715,10 +716,6 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   .ada-controls [data-state=unaffordable] .ada-glyph-swatch{
     background:GrayText
   }
-}
-.ada-controls .ada-well.ada-large .ada-glyph-swatch{
-  width:${units(CONFIRM_ITEM.swatch)};
-  height:${units(CONFIRM_ITEM.swatch)}
 }
 
 .ada-controls .ada-shop-name{

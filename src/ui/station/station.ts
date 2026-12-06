@@ -35,7 +35,7 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { type CardSize, CONFIRM_ITEM, SCROLL, STATION_FOOTER } from "../layout/index.ts";
+import { type CardSize, SCROLL, STATION_FOOTER } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -44,8 +44,6 @@ import { setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
-import { applyButtonSkin } from "../uiSkin.ts";
-import { mountStationDropDetails } from "./stationDropDetails.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -98,6 +96,46 @@ export interface StationLabels {
 }
 
 type RowCatalogue = "projects" | "shop";
+
+type StationConfirmation =
+  | {
+      readonly catalog: RowCatalogue;
+      readonly key: string;
+      readonly origin: HTMLElement;
+      readonly projectAmount?: number;
+    }
+  | { readonly job: string; readonly origin: HTMLElement }
+  | { readonly drop: string; readonly origin: HTMLElement };
+
+type StationDetailAmount =
+  | { readonly kind: "price"; readonly value: number }
+  | {
+      readonly kind: "stardust";
+      readonly label: string;
+      readonly value: number;
+      readonly spoken: string;
+    };
+
+interface StationDetail {
+  readonly title: string;
+  readonly ariaLabel?: string;
+  readonly glyph: ItemGlyph;
+  readonly tier?: number | undefined;
+  readonly size?: CardSize;
+  readonly subject?: string;
+  readonly description?:
+    | { readonly item: ItemDetail["description"] }
+    | {
+        readonly text: DialogueText;
+        readonly lead?: string | undefined;
+        readonly emphasis?: boolean;
+      };
+  readonly brief?: string | undefined;
+  readonly amount?: StationDetailAmount;
+  readonly reason?: string | undefined;
+  readonly action: string;
+  readonly donation?: number;
+}
 
 export interface StationShopGroup {
   readonly category: "weapons" | "equipment" | "ammo";
@@ -246,12 +284,13 @@ export function stationJobsRows(
   return shown.slice(0, JOB_TUNING.paneRows);
 }
 
-function well(glyph: ItemGlyph, { large = false, tier = 1 } = {}): HTMLElement {
+function jobGlyph(type: string): ItemGlyph {
+  return { key: `icon-job-${type}`, kind: "stateVector" };
+}
+
+function well(glyph: ItemGlyph, { tier = 1 } = {}): HTMLElement {
   const node = document.createElement("span");
-  node.className = large ? "ada-well ada-large" : "ada-well";
-  if (large) {
-    node.style.setProperty("--glyph-scale", String(CONFIRM_ITEM.glyphScale));
-  }
+  node.className = "ada-well";
   node.append(createStationItemIcon(glyph));
   const colour = tierColour(tier);
   if (colour !== null) {
@@ -583,19 +622,20 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     () => render(),
   );
 
+  let confirm: StationConfirmation | null = null;
   const confirmCard = createCard({
     close: closeControl("confirm-cancel-x"),
     size: "small",
     title: "",
   });
   confirmCard.card.dataset.dialog = "confirm";
+  let confirmationRefusal: string | undefined;
   const cancel = textAction(
     labels.confirmCancel,
     "secondary",
     () => back(),
     "confirm-cancel",
   ).element;
-  let confirmationRefusal: string | undefined;
   const buyAction = textAction(
     labels.confirmBuy,
     "primary",
@@ -604,17 +644,38 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     () => confirmationRefusal,
   );
   const buy = buyAction.element;
-  // Cancel and Buy on the Kit action footer, centred under the confirmation.
-  const confirmFooter = createActionFooter(
-    document,
-    { shown: () => !confirmModal.hidden && !confirmCard.frame.hidden },
-    () => [
-      { button: cancel, role: "secondary" },
-      { button: buy, role: "primary" },
-    ],
+  const dropCancel = textAction(
+    labels.jobDropCancel,
+    "secondary",
+    () => back(),
+    "drop-cancel",
+  ).element;
+  const dropAction = textAction(
+    labels.jobDrop,
+    "primary",
+    () => dropConfirmed(),
+    "drop-confirm",
+    () => {
+      const pending = confirm;
+      return pending && "drop" in pending && canDrop(pending.drop) ? undefined : options.busyLine();
+    },
+  );
+  const buyFaces = [createFooterFace(cancel), createFooterFace(buy)];
+  const dropFaces = [createFooterFace(dropCancel), createFooterFace(dropAction.element)];
+  // One Kit footer, with the current intent's native controls in its two slots.
+  const confirmFooter = createActionFooter(document, { shown: () => !confirmModal.hidden }, () =>
+    confirm && "drop" in confirm
+      ? [
+          { button: dropCancel, role: "secondary" },
+          { button: dropAction.element, role: "primary" },
+        ]
+      : [
+          { button: cancel, role: "secondary" },
+          { button: buy, role: "primary" },
+        ],
   );
   const confirmActions = confirmFooter.element;
-  confirmActions.append(createFooterFace(cancel), createFooterFace(buy));
+  confirmActions.append(...buyFaces);
 
   const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
   jobsCard.frame.hidden = true;
@@ -637,7 +698,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   jobsPanes.className = "ada-station-panes";
   const jobsPane = document.createElement("section");
   const projectsPane = document.createElement("section");
-  const donationLabel = CONTENT.labels.projectContribution ?? "";
   for (const [pane, label, term, direction, spoken, category] of [
     [
       jobsPane,
@@ -672,17 +732,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   jobsPanes.append(jobsPane, projectsPane);
   jobsCard.body.append(jobsPanes);
 
-  const dropHost = document.createElement("div");
-  dropHost.hidden = true;
-  let dropDetails: ReturnType<typeof mountStationDropDetails> | undefined;
-  let dropOrigin: HTMLElement | null = null;
-
   const views = { card: stationCard, exchange: exchangeCard, jobs: jobsCard, shop: shopCard };
   for (const parts of Object.values(views)) {
     modal.append(parts.frame);
   }
   placeMenu(stationCard);
-  confirmModal.append(confirmCard.frame, dropHost);
+  confirmModal.append(confirmCard.frame);
   let stationLayer: ReturnType<typeof createModalLayer>;
   let confirmationLayer: ReturnType<typeof createModalLayer>;
 
@@ -720,28 +775,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     focusTarget(next ?? openShop);
   };
 
-  let confirm:
-    | {
-        readonly catalog: RowCatalogue;
-        readonly key: string;
-        readonly origin: HTMLElement;
-        readonly projectAmount?: number;
-      }
-    | { readonly job: string; readonly origin: HTMLElement }
-    | { readonly drop: true }
-    | null = null;
   let pressDialog: HTMLElement | undefined;
   let confirmationDialog: HTMLElement | undefined;
   let leavePress: (() => void) | undefined;
   let leaveConfirmation: (() => void) | undefined;
   const syncPressView = () => {
     const next = open && !disposed ? views[view].card : undefined;
-    const nextConfirmation =
-      !open || disposed || !confirm
-        ? undefined
-        : "drop" in confirm
-          ? (dropHost.querySelector<HTMLElement>(".ui-modal-card") ?? undefined)
-          : confirmCard.frame;
+    const nextConfirmation = open && !disposed && confirm ? confirmCard.frame : undefined;
     if (next !== pressDialog) {
       if (next) {
         audit(next);
@@ -987,10 +1027,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             },
             well: {
               create(initial) {
-                const glyph = createStationItemIcon({
-                  key: `icon-job-${initial.glyphType}`,
-                  kind: "stateVector",
-                });
+                const glyph = createStationItemIcon(jobGlyph(initial.glyphType));
                 glyph.classList.add("ada-job-glyph");
                 glyph.dataset.type = initial.glyphType;
                 const jobWell = document.createElement("span");
@@ -1094,37 +1131,83 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     syncPressView();
   };
 
-  const showConfirmation = (
-    title: string,
-    parts: readonly HTMLElement[],
-    action: string,
-    options: {
-      readonly item?: { readonly name: string; readonly icon: HTMLElement };
-      readonly donation?: number;
-      readonly reason?: string;
-      readonly size?: CardSize;
-    } = {},
-  ): void => {
-    const { donation, item, reason, size = "small" } = options;
-    confirmCard.frame.dataset.cardSize = size;
-    confirmationRefusal = reason;
+  const stardustLine = (amount: Extract<StationDetailAmount, { kind: "stardust" }>) => {
+    const line = document.createElement("div");
+    line.className = "ada-confirm-stardust";
+    line.dataset.inkTop = "0";
+    const visible = document.createElement("span");
+    visible.className = "ada-confirm-stardust-amount";
+    visible.setAttribute("aria-hidden", "true");
+    setDialogueText(
+      visible,
+      authoredDialogue(`${amount.label}: `, { icon: "stardust", text: String(amount.value) })
+        .inlineText,
+    );
+    const spoken = document.createElement("span");
+    spoken.className = "ada-confirm-stardust-spoken";
+    spoken.textContent = `${amount.label}: ${amount.spoken}`;
+    line.append(visible, spoken);
+    return line;
+  };
+
+  const showConfirmation = (pending: StationConfirmation, detail: StationDetail): void => {
+    const drop = "drop" in pending;
+    if (drop !== confirmActions.contains(dropCancel)) {
+      confirmActions.replaceChildren(...(drop ? dropFaces : buyFaces));
+    }
+    confirm = pending;
+    confirmationRefusal = detail.reason;
     confirmCard.frame.hidden = false;
-    dropHost.hidden = true;
-    if (item && reason !== undefined) {
-      confirmCard.title.dataset.state = "unaffordable";
-    } else {
+    confirmCard.frame.dataset.cardSize = detail.size ?? "small";
+    const icon = well(detail.glyph, { tier: detail.tier });
+    icon.setAttribute("aria-hidden", "true");
+    renderItemDetailHeader(confirmCard.title, detail.title, icon);
+    if (detail.reason === undefined) {
       delete confirmCard.title.dataset.state;
-    }
-    if (item) {
-      renderItemDetailHeader(confirmCard.title, item.name, item.icon);
     } else {
-      confirmCard.title.classList.remove("ada-detail-header");
-      confirmCard.title.textContent = title;
+      confirmCard.title.dataset.state = "unaffordable";
     }
-    confirmCard.frame.setAttribute("aria-label", title);
-    if (donation !== undefined && donation > 0) {
+    confirmCard.frame.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
+
+    const content: HTMLElement[] = [];
+    if (detail.subject) {
+      content.push(prose("ada-confirm-about ada-confirm-emphasis", detail.subject));
+    }
+    if (detail.description) {
+      const description = detail.description;
+      content.push(
+        "item" in description
+          ? itemDetailProse(description.item)
+          : prose(
+              description.emphasis ? "ada-confirm-about ada-confirm-emphasis" : "ada-confirm-about",
+              description.text,
+              description.lead,
+            ),
+      );
+    }
+    if (detail.brief) {
+      content.push(prose("ada-confirm-about", detail.brief));
+    }
+    if (detail.amount) {
+      if (detail.amount.kind === "stardust") {
+        content.push(stardustLine(detail.amount));
+      } else {
+        const price = document.createElement("div");
+        price.className = "ada-confirm-price";
+        price.dataset.inkTop = "0";
+        price.textContent = String(detail.amount.value);
+        content.push(price);
+      }
+    }
+    if (detail.reason) {
+      const notice = prose("ada-confirm-about ada-confirm-reason", detail.reason);
+      notice.setAttribute("role", "status");
+      content.push(notice);
+    }
+    const action = drop ? dropAction : buyAction;
+    if (detail.donation !== undefined && detail.donation > 0) {
       const template = CONTENT.labels.donateAmount ?? "";
-      const text = fill(template, { amount: donation });
+      const text = fill(template, { amount: detail.donation });
       buyAction.setLabel(text);
       const label = buy.querySelector<HTMLElement>(".ui-control-label");
       if (label) {
@@ -1134,45 +1217,24 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         });
       }
     } else {
-      buyAction.setLabel(action);
-    }
-    const content = [...parts];
-    if (reason) {
-      const notice = prose("ada-confirm-about ada-confirm-reason", reason);
-      notice.setAttribute("role", "status");
-      content.push(notice);
+      action.setLabel(detail.action);
     }
     confirmCard.body.replaceChildren(...content, confirmActions);
-    buyAction.refresh();
+    action.refresh();
     audit(confirmCard.frame);
     confirmModal.hidden = false;
     syncPressView();
     confirmCard.fit();
     confirmFooter.fit();
-    focusTarget(buy);
+    focusTarget(drop ? dropCancel : buy);
   };
-  const stardustLine = (label: string, value: number, spokenAmount: string): HTMLDivElement => {
-    const line = document.createElement("div");
-    line.className = "ada-confirm-stardust";
-    const amount = document.createElement("span");
-    amount.className = "ada-confirm-stardust-amount";
-    amount.setAttribute("aria-hidden", "true");
-    setDialogueText(
-      amount,
-      authoredDialogue(`${label}: `, { icon: "stardust", text: String(value) }).inlineText,
-    );
-    const spoken = document.createElement("span");
-    spoken.className = "ada-confirm-stardust-spoken";
-    spoken.textContent = `${label}: ${spokenAmount}`;
-    line.append(amount, spoken);
-    return line;
-  };
-  const donationLine = (value: number): HTMLDivElement =>
-    stardustLine(
-      donationLabel,
-      value,
-      fill(CONTENT.labels.stardustAmount ?? "", { amount: value }),
-    );
+
+  const donationAmount = (value: number): StationDetailAmount => ({
+    kind: "stardust",
+    label: CONTENT.labels.projectContribution ?? "",
+    spoken: fill(CONTENT.labels.stardustAmount ?? "", { amount: value }),
+    value,
+  });
 
   const openConfirm = (
     row: StationRow,
@@ -1180,71 +1242,69 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     catalog: RowCatalogue,
     origin: HTMLElement,
   ) => {
-    confirm = {
-      catalog,
-      key: row.key,
-      origin,
-      ...(catalog === "projects" && request.kind === "confirm"
-        ? { projectAmount: request.price }
-        : {}),
-    };
-    const detail = catalog === "shop" ? request.item : undefined;
-    const parts: HTMLElement[] = [];
-    if (detail) {
-      if (detail.description.length > 0) {
-        parts.push(itemDetailProse(detail.description));
-      }
-    } else {
-      const item = well(row.glyph, { large: true });
-      item.dataset.inkTop = "0";
-      parts.push(item);
-      if (request.about) {
-        parts.push(prose("ada-confirm-about ada-confirm-emphasis", request.about));
-      }
-    }
-    if (request.price !== null) {
-      if (catalog === "projects") {
-        parts.push(donationLine(request.price));
-      } else {
-        const price = document.createElement("div");
-        price.className = "ada-confirm-price";
-        price.dataset.inkTop = "0";
-        price.textContent = String(request.price);
-        parts.push(price);
-      }
-    }
-    showConfirmation(request.title, parts, request.action, {
-      ...(catalog === "projects" && request.kind === "confirm" ? { donation: request.price } : {}),
-      ...(detail
-        ? {
-            item: {
-              icon: well(row.glyph, { tier: row.tier ?? detail.level }),
-              name: itemDetailName(detail),
-            },
-          }
-        : {}),
-      ...(detail?.quantity ? { size: "medium" } : {}),
-      ...(request.kind === "inspect" ? { reason: request.reason } : {}),
-    });
+    const item = catalog === "shop" ? request.item : undefined;
+    const donation =
+      catalog === "projects" && request.kind === "confirm" ? request.price : undefined;
+    showConfirmation(
+      {
+        catalog,
+        key: row.key,
+        origin,
+        ...(donation === undefined ? {} : { projectAmount: donation }),
+      },
+      {
+        action: request.action,
+        ariaLabel: request.title,
+        glyph: row.glyph,
+        title: item ? itemDetailName(item) : request.title,
+        ...(item?.quantity ? { size: "medium" } : {}),
+        tier: row.tier ?? item?.level,
+        ...(item
+          ? item.description.length > 0
+            ? { description: { item: item.description } }
+            : {}
+          : request.about
+            ? { description: { emphasis: true, text: request.about } }
+            : {}),
+        ...(request.price === null
+          ? {}
+          : {
+              amount:
+                catalog === "projects"
+                  ? donationAmount(request.price)
+                  : { kind: "price", value: request.price },
+            }),
+        ...(donation === undefined ? {} : { donation }),
+        ...(request.kind === "inspect" ? { reason: request.reason } : {}),
+      },
+    );
   };
 
-  const stationJobDetail = (job: StationJob): DialogueText =>
-    job.kind === "activity" && job.id === "miningContract"
-      ? miningContractOreText(job.detail)
-      : job.detail;
+  const jobDescription = (job: StationJob): NonNullable<StationDetail["description"]> => ({
+    lead: stationJobTypeLabel(job),
+    text:
+      job.kind === "activity" && job.id === "miningContract"
+        ? miningContractOreText(job.detail)
+        : job.detail,
+  });
 
   const openJob = (job: StationJob, origin: HTMLElement): void => {
-    confirm = { job: job.id, origin };
-    const parts = [prose("ada-confirm-about", stationJobDetail(job), stationJobTypeLabel(job))];
-    if (job.brief) {
-      parts.push(prose("ada-confirm-about", job.brief));
-    }
-    parts.push(stardustLine(labels.questReward, job.reward, job.rewardText));
     showConfirmation(
-      job.title,
-      parts,
-      labels.jobAccept,
-      job.state === "busy" ? { reason: options.busyLine() } : {},
+      { job: job.id, origin },
+      {
+        action: labels.jobAccept,
+        amount: {
+          kind: "stardust",
+          label: labels.questReward,
+          spoken: job.rewardText,
+          value: job.reward,
+        },
+        brief: job.brief,
+        description: jobDescription(job),
+        glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
+        reason: job.state === "busy" ? options.busyLine() : undefined,
+        title: job.title,
+      },
     );
   };
 
@@ -1257,94 +1317,65 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       openConfirm(row, request, "projects", origin);
       return;
     }
-    confirm = { catalog: "projects", key: row.key, origin };
     const noStardust = options.balance().stardust === 0;
-    const parts = [
-      well(row.glyph, { large: true }),
-      prose("ada-confirm-about ada-confirm-emphasis", row.projectDetails ?? row.level),
-      donationLine(noStardust ? 0 : (row.price ?? 0)),
-    ];
-    showConfirmation(row.name, parts, CONTENT.labels.donate ?? "", {
-      reason: noStardust
-        ? "You have 0 Stardust. Any amount helps when you return."
-        : (row.reason ?? CONTENT.labels.projectUnavailable!),
-    });
-  };
-
-  // Drop asks first, naming the held job or the active activity.
-  const openDrop = (job: StationJob, origin: HTMLElement): void => {
-    confirm = { drop: true };
-    dropOrigin = origin;
-    const title = job.kind === "activity" ? labels.activityDrop : labels.jobDropTitle;
-    const lead = stationJobTypeLabel(job);
-    const data = {
-      ...(job.brief ? { brief: job.brief } : {}),
-      cancelLabel: labels.jobDropCancel,
-      closeLabel: labels.close,
-      detail: stationJobDetail(job),
-      dropLabel: labels.jobDrop,
-      ...(lead ? { lead } : {}),
-      subject: job.title,
-      title,
-    };
-    if (dropDetails) {
-      dropDetails.update(data);
-    } else {
-      dropDetails = mountStationDropDetails(
-        {
-          actionRoot: parent,
-          active: () => open && !disposed && confirm !== null && "drop" in confirm,
-          artReady: applyButtonSkin(parent),
-          availability: () =>
-            stationJobsShown(options.services()) &&
-            options.jobs().some((job) => job.state === "held")
-              ? { kind: "available" }
-              : { kind: "unavailable", reason: options.busyLine() },
-          onCancel: back,
-          onDrop: () => {
-            const id = dropOrigin?.dataset.job;
-            closeConfirm();
-            if (
-              !stationJobsShown(options.services()) ||
-              !options.jobs().some((row) => row.id === id && row.state === "held")
-            ) {
-              render();
-              return;
-            }
-            options.dropJob();
-            render();
-            if (view === "jobs") {
-              focusJobs(id);
-            } else {
-              focusTarget(openShop.hidden ? undock : openShop);
-            }
-          },
-        },
-        dropHost,
-        data,
-      );
-    }
-    confirmCard.frame.hidden = true;
-    dropHost.hidden = false;
-    confirmModal.hidden = false;
-    syncPressView();
-    void dropDetails.settle().then(
-      () => {
-        if (!disposed && !confirmModal.hidden && confirm && "drop" in confirm) {
-          dropDetails?.focusCancel();
-        }
-      },
-      () => {
-        // Failed art readiness leaves physical inspection unavailable.
+    showConfirmation(
+      { catalog: "projects", key: row.key, origin },
+      {
+        action: CONTENT.labels.donate ?? "",
+        amount: donationAmount(noStardust ? 0 : (row.price ?? 0)),
+        description: { emphasis: true, text: row.projectDetails ?? row.level },
+        glyph: row.glyph,
+        reason: noStardust
+          ? "You have 0 Stardust. Any amount helps when you return."
+          : (row.reason ?? CONTENT.labels.projectUnavailable!),
+        title: row.name,
       },
     );
   };
+
+  const canDrop = (id: string): boolean =>
+    stationJobsShown(options.services()) &&
+    options.jobs().some((job) => job.id === id && job.state === "held");
+
+  const openDrop = (job: StationJob, origin: HTMLElement): void => {
+    showConfirmation(
+      { drop: job.id, origin },
+      {
+        action: labels.jobDrop,
+        brief: job.brief,
+        description: jobDescription(job),
+        glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
+        subject: job.title,
+        title: job.kind === "activity" ? labels.activityDrop : labels.jobDropTitle,
+      },
+    );
+  };
+
   const closeConfirm = (): void => {
     confirm = null;
     confirmModal.hidden = true;
-    dropHost.hidden = true;
-    dropOrigin = null;
     syncPressView();
+  };
+
+  const dropConfirmed = (): void => {
+    const pending = confirm;
+    if (!pending || !("drop" in pending) || !canDrop(pending.drop)) {
+      return;
+    }
+    closeConfirm();
+    if (!canDrop(pending.drop)) {
+      render();
+      return;
+    }
+    options.dropJob();
+    if (open) {
+      render();
+      if (view === "jobs") {
+        focusJobs(pending.drop);
+      } else {
+        focusTarget(openShop.hidden ? undock : openShop);
+      }
+    }
   };
 
   const back = (): void => {
@@ -1354,7 +1385,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       return;
     }
     if (confirm) {
-      const origin = "origin" in confirm ? confirm.origin : dropOrigin;
+      const origin = confirm.origin;
       closeConfirm();
       if (origin?.isConnected && !origin.closest("[hidden], [inert]")) {
         focusTarget(origin);
@@ -1515,13 +1546,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       jobsCard.dispose();
       exchangeCard.dispose();
       confirmCard.dispose();
-      dropDetails?.dispose();
-      dropOrigin = null;
       modal.remove();
       confirmModal.remove();
     },
-    inspectDetails: (viewport: import("@andornaut/game-kit/runtime/rect").Rect) =>
-      dropDetails?.inspect(viewport) ?? null,
     isOpen: () => open,
     /**
      * Back-stack layers: a confirm, the shop and the job board step back toward the station
@@ -1562,7 +1589,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         closeConfirm();
       }
     },
-    settleDetails: () => dropDetails?.settle() ?? Promise.resolve(),
   };
   try {
     const scopes = [

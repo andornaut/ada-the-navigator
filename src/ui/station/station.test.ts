@@ -418,8 +418,7 @@ function strictStation() {
   vi.stubGlobal("HTMLElement", Node);
   const parent = new Node(),
     modal = new Node(),
-    confirmModal = new Node(),
-    dropHost = new Node();
+    confirmModal = new Node();
   // A Station page is a Kit card, its dialog the card inside the frame; the confirmation's
   // legacy frame is its own dialog.
   const part = () => {
@@ -436,15 +435,11 @@ function strictStation() {
   const stationCard = part(),
     shopCard = part(),
     jobsCard = part(),
-    confirmCard = part(),
-    drop = part();
+    confirmCard = part();
   modal.append(stationCard.frame, shopCard.frame, jobsCard.frame);
-  // Drop is a Kit modal frame card.
-  drop.frame.className = "ui-modal-card";
-  dropHost.append(drop.frame);
-  confirmModal.append(confirmCard.frame, dropHost);
+  confirmModal.append(confirmCard.frame);
   parent.append(modal, confirmModal);
-  shopCard.frame.hidden = jobsCard.frame.hidden = confirmModal.hidden = dropHost.hidden = true;
+  shopCard.frame.hidden = jobsCard.frame.hidden = confirmModal.hidden = true;
   const stationLayer = createModalLayer(modal as unknown as HTMLElement),
     confirmationLayer = createModalLayer(confirmModal as unknown as HTMLElement);
   strictCleanup.push(() => {
@@ -455,7 +450,7 @@ function strictStation() {
   strictCleanup.push(
     registerAdaActionRoot({ permits: () => true }, parent as unknown as HTMLElement),
   );
-  for (const parts of [stationCard, shopCard, jobsCard, confirmCard, drop]) {
+  for (const parts of [stationCard, shopCard, jobsCard, confirmCard]) {
     strictCleanup.push(
       bindAdaAction(
         {
@@ -479,7 +474,6 @@ function strictStation() {
     confirmationLayer,
     disposed: false,
     document: doc,
-    dropHost,
     jobsCard,
     leaveConfirmation: undefined,
     leavePress: undefined,
@@ -535,8 +529,6 @@ function strictStation() {
     confirmModal,
     context,
     doc,
-    drop,
-    dropHost,
     jobsCard,
     modal,
     parent: parent as unknown as HTMLElement,
@@ -587,12 +579,16 @@ it("uses the actual purchase or drop card as the strict dialog rather than its b
   expect(currentView(f.parent)).toBe(f.confirmCard.frame);
   expect(currentView(f.parent)).not.toBe(f.confirmModal);
   expect(f.modal.hasAttribute("inert")).toBe(true);
-  f.context.confirm = { drop: true };
-  f.confirmCard.frame.hidden = true;
-  f.dropHost.hidden = false;
+  const purchasePress = rootPressGuard(f.parent).gate.capture();
+  f.context.confirm = null;
+  f.confirmModal.hidden = true;
   f.sync();
-  expect(currentView(f.parent)).toBe(f.drop.frame);
-  expect(f.drop.frame.contains(f.doc.activeElement)).toBe(true);
+  f.context.confirm = { drop: "held" };
+  f.confirmModal.hidden = false;
+  f.sync();
+  expect(purchasePress()).toBe(false);
+  expect(currentView(f.parent)).toBe(f.confirmCard.frame);
+  expect(f.confirmCard.frame.contains(f.doc.activeElement)).toBe(true);
   f.context.confirm = null;
   f.confirmModal.hidden = true;
   f.sync();
@@ -838,13 +834,16 @@ function constructedStation(
       jobs = jobs.map((job) => (job.id === id ? { ...job, state: "held" } : job));
       return true;
     });
+  const dropJob = vi.fn(() => {
+    jobs = jobs.filter((job) => job.state !== "held");
+  });
   const balance = vi.fn(() => ({ ore: 25, stardust: 100 }));
   const options: stationSource.StationOptions = {
     acceptJob,
     balance,
     busyLine: () => "Busy",
     buy,
-    dropJob: vi.fn(),
+    dropJob,
     exchange: {
       exchangeImmediately: () => ({ kind: "refused", reason: "unavailable" }),
       preview: () => ({ kind: "refused", reason: "unavailable" }),
@@ -922,7 +921,11 @@ function constructedStation(
     createModalLayer,
     createStandardCloseAction,
     createStandardTextAction,
-    createStationItemIcon: () => new Node("span", false),
+    createStationItemIcon: (glyph: { readonly key?: string }) => {
+      const icon = new Node("span", false);
+      icon.setAttribute("data-art-key", glyph.key ?? "");
+      return icon;
+    },
     createStationTalk,
     document: doc,
     fill,
@@ -964,7 +967,7 @@ function constructedStation(
     .filter(
       (node) =>
         ts.isFunctionDeclaration(node) &&
-        ["well", "prose", "createStationView"].includes(node.name?.text ?? ""),
+        ["jobGlyph", "well", "prose", "createStationView"].includes(node.name?.text ?? ""),
     )
     .map((node) => node.getText(source).replace(/^export /, ""));
   const station = runInContext(
@@ -989,6 +992,7 @@ function constructedStation(
     buy,
     context,
     doc,
+    dropJob,
     jobs: () => jobs,
     labels,
     native,
@@ -1483,7 +1487,38 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   f.activate(row);
   f.activate(f.action("confirm-buy"));
   expect(f.acceptJob).toHaveBeenCalledExactlyOnceWith("job-1");
-  expect(f.parent.querySelector('[data-state="inUse"]')).toBe(f.doc.activeElement);
+  const held = f.parent.querySelector('[data-state="inUse"]')!;
+  expect(held).toBe(f.doc.activeElement);
+
+  const card = f.native.get("confirm-cancel-x")!;
+  const offerAction = f.action("confirm-buy");
+  f.activate(held);
+  const headerIcon = card.title.children[0]!;
+  expect(headerIcon.getAttribute("aria-hidden")).toBe("true");
+  expect(headerIcon.querySelector('[data-art-key="icon-job-delivery"]')).not.toBeNull();
+  expect(card.title.textContent).toBe(f.labels.jobDropTitle);
+  expect(card.frame.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
+  expect(card.body.children.slice(0, 3).map((part) => part.textContent)).toEqual([
+    "Job",
+    "Delivery · Detail",
+    "Keeper brief.",
+  ]);
+  expect(card.body.querySelector(".ada-confirm-stardust")).toBeNull();
+  expect(card.body.querySelector(".ada-confirm-price")).toBeNull();
+  expect(card.body.querySelectorAll(".ada-well")).toHaveLength(0);
+  expect(card.body.contains(offerAction)).toBe(false);
+  const drop = f.action("drop-confirm");
+  expect(f.doc.activeElement).toBe(f.action("drop-cancel"));
+  close.dispatchEvent(new Event("click"));
+  expect(f.doc.activeElement).toBe(held);
+  drop.dispatchEvent(new Event("click"));
+  expect(f.dropJob).not.toHaveBeenCalled();
+  f.activate(held);
+  expect(f.action("drop-confirm")).toBe(drop);
+  drop.dispatchEvent(new Event("click"));
+  expect(f.dropJob).toHaveBeenCalledOnce();
+  expect(f.jobs()).toEqual([]);
+  expect(f.acceptJob).toHaveBeenCalledOnce();
 });
 
 it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
@@ -1853,6 +1888,8 @@ it("opens Jobs and Projects and can donate at a station with Projects", () => {
   f.activate(f.parent.querySelector('[data-item="project:orchard"]')!);
   const confirmation = f.native.get("confirm-cancel-x")!;
   expect(confirmation.title.textContent).toBe("Orchard");
+  expect(confirmation.title.querySelectorAll(".ada-well")).toHaveLength(1);
+  expect(confirmation.body.querySelectorAll(".ada-well")).toHaveLength(0);
   expect(confirmation.body.querySelector(".ada-confirm-about")?.textContent).toBe(
     "Restore the orchard.",
   );
@@ -1975,7 +2012,9 @@ it("renders all eight ordered fixed Shop offers, using the same guarded Buy and 
   const row = offers()[5]!;
   f.activate(row);
   expect(f.buy).not.toHaveBeenCalled();
-  expect(f.native.get("confirm-cancel-x")!.body.querySelectorAll(".ada-well")).toHaveLength(1);
+  const confirmation = f.native.get("confirm-cancel-x")!;
+  expect(confirmation.title.querySelectorAll(".ada-well")).toHaveLength(1);
+  expect(confirmation.body.querySelectorAll(".ada-well")).toHaveLength(0);
   f.activate(f.action("confirm-cancel"));
   expect(f.doc.activeElement).toBe(row);
   f.activate(row);
