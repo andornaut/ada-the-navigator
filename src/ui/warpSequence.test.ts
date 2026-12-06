@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import { readQuantumJump } from "../art/index.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
+import { COLOURS } from "./layout/index.ts";
 import {
   WARP_APEX_MS,
   WARP_DURATION_MS,
@@ -52,7 +53,7 @@ it.each([false, true])(
       getContext: () => context,
       remove: vi.fn(),
       setAttribute: vi.fn(),
-      style: {},
+      style: { backgroundColor: "" },
       width: 0,
     };
     const makeCanvas = vi.fn(() => ({ ...canvas }));
@@ -94,11 +95,11 @@ it.each([false, true])(
       const onView = vi.fn();
       const onDone = vi.fn();
       const finishLoading = vi.fn();
+      const onArrivalWait = vi.fn(() => finishLoading);
       const play = {
-        arrivalReady,
         destination: () => ({ ...source, heading: 2 }),
         emergency: false,
-        onArrivalWait: () => finishLoading,
+        onArrivalWait,
         onCover: vi.fn(),
         onDone,
         onSwitch,
@@ -106,7 +107,7 @@ it.each([false, true])(
         reducedMotion: false,
         source,
       };
-      overlay.play(play);
+      overlay.play({ ...play, arrivalReady });
       const flash = warpFlashColour(lightField);
       for (let ms = 0; ms < WARP_APEX_MS; ms += 17) {
         render(ms);
@@ -151,7 +152,7 @@ it.each([false, true])(
       onSwitch.mockClear();
       onDone.mockClear();
       fills.length = 0;
-      overlay.play(play);
+      overlay.play({ ...play, arrivalReady });
       render(1100);
       context.arc.mockClear();
       context.drawImage.mockClear();
@@ -173,6 +174,24 @@ it.each([false, true])(
       expect(fills).toEqual([flash]);
       expect(onSwitch).toHaveBeenCalledOnce();
       expect(onDone).toHaveBeenCalledOnce();
+
+      // A route map is ready synchronously and has no arrival-readiness port.
+      onSwitch.mockClear();
+      onDone.mockClear();
+      onArrivalWait.mockClear();
+      overlay.play(play);
+      render(WARP_APEX_MS);
+      expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+      expect(onSwitch).not.toHaveBeenCalled();
+      render(WARP_APEX_MS + 16);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      render(WARP_APEX_MS + WARP_FLASH_MS);
+      expect(canvas.style.backgroundColor).toBe("");
+      expect(overlay.active()).toBe(true);
+      render(WARP_DURATION_MS);
+      expect(overlay.active()).toBe(false);
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(onArrivalWait).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
     }

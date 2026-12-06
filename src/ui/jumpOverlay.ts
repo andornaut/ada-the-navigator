@@ -511,7 +511,7 @@ export function createJumpOverlay(
     const holding =
       play.coverStartedAt !== undefined &&
       (!play.switched ||
-        (now - play.coverStartedAt < MAX_ARRIVAL_HOLD_MS && !play.arrivalReady?.()));
+        (now - play.coverStartedAt < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
     if (!holding) {
       delete play.coverStartedAt;
     }
