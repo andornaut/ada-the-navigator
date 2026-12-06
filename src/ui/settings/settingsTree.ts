@@ -52,7 +52,7 @@ export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayou
         },
         native("build"),
       ],
-      // Centered Back with its optional adjacent Install action.
+      // Back is always present. Optional Install joins it in the Kit footer.
       footer: [native("actions")],
     },
   };

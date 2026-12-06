@@ -553,7 +553,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   const back = actions.querySelector('[data-action="settings-close"]')!;
   const row = button.parent!;
   expect((settings.card as unknown as Element).contains(button)).toBe(false);
-  expect(row.parent?.children).toEqual([row, back]);
+  expect(actions.children).toEqual([row, back.parent]);
   const [icon, label] = button.children;
   const event = new Event("click", { cancelable: true });
   Object.defineProperty(event, "target", { value: label });

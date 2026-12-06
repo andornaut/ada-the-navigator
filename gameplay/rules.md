@@ -1265,9 +1265,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   resumes.
   On the start screen with nothing open, and where the browser cannot hand back to
   the game, back is the browser's own.
+- Settings follows the [shared Install policy](https://github.com/andornaut/game-coordinator/blob/main/docs/design/game-policies.md#installs).
+  Center the footer buttons as a group with a 16 px gap, secondary Install on
+  the left and primary Back on the right. Center Back alone when Install is
+  hidden. Keep the footer visible on initial load at supported phone sizes.
 - The landing page, as in Archie, shows an "Install" button beside Play while the
   game can be installed. It opens the browser's install prompt, or the same
-  browser steps as the Settings Install row in a dialog with a "Close" button.
+  browser steps as the Settings Install button in a dialog with a "Close" button.
 - Apart from the status pill, do not show a top-left information or status panel. Objectives, deposits and
   progression remain part of the game.
 - With no aim input, the ship turns toward its movement direction with the same aim

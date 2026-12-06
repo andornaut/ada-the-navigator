@@ -24,7 +24,6 @@ import {
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
-  BUTTON_GAP,
   FOCUS_RING,
   font,
   fromHudEdge,
@@ -293,12 +292,6 @@ ${DEFAULT_CONTROL_FOCUS}{
   pointer-events:none
 }
 .ada-controls .ada-settings-rows[data-columns="1"] > .ada-page-divider{display:none}
-.ada-controls .ada-install-row{
-  position:absolute;
-  inset-inline-end:calc(100% + ${units(BUTTON_GAP)});
-  inset-block-start:0;
-  width:max-content
-}
 .ada-controls .ada-install-icon{
   flex:none;
   width:${units(CONTROL_ROW.icon)};
@@ -422,8 +415,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       size: "large",
       title: options.labels.settings,
     },
-    // Kit centers Back; Install sits beside its face without shifting the anchor.
-    () => [{ button: dismiss.element, role: "primary" }],
+    () => presentedFooterActions(settingsCard.footer),
   );
   // The frame shows Settings in place of the install steps; the card is the dialog.
   const { body: card, card: cardDialog, frame: cardFrame } = settingsCard;
@@ -500,7 +492,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
   );
-  // The layout tree places Back's face. The optional Install action anchors to its left.
+  // Kit centers the footer's visible actions. Back is always present.
   const actions = settingsCard.footer;
   const dismissFace = createFooterFace(dismiss.element);
   setFooterAction("back", actions);
@@ -521,8 +513,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       )
     : undefined;
   // The button asks for the native prompt or opens the browser's steps in place of Settings.
-  const installRow = document.createElement("div");
-  installRow.className = "ada-install-row";
   const installAction = textAction("install", options.labels.install, "secondary", () =>
     requestInstall(),
   );
@@ -532,7 +522,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   installIcon.className = "ada-install-icon";
   installIcon.setAttribute("aria-hidden", "true");
   installButton.insertBefore(installIcon, installButton.firstChild);
-  installRow.append(installButton);
+  const installFace = createFooterFace(installButton);
+  installFace.classList.add("ada-install-row");
 
   const stepsParts = createKitCard(
     document,
@@ -739,12 +730,14 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const stopInstallRow = options.install
     ? watchInstallRow(options.install.port, (shown) => {
         if (shown) {
-          if (installRow.parentElement !== dismissFace) {
-            dismissFace.insertBefore(installRow, dismiss.element);
+          if (installFace.parentElement !== actions) {
+            actions.insertBefore(installFace, dismissFace);
+            fitSettings();
           }
         } else {
           const focused = document.activeElement === installButton;
-          installRow.remove();
+          installFace.remove();
+          fitSettings();
           if (focused) {
             focusTarget(dismiss.element);
           }

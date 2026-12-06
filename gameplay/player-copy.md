@@ -1712,7 +1712,7 @@ or replay rewards.
   - Aim controls: "Touch still works when hidden"
   - Sound: "Controls gameplay sound effects."
   - Reduced motion: "Reduces animation and disables screen shake and flashes."
-  - Install: "Full screen, offline", with an Install button
+  - Footer buttons: Install when eligible, and Back.
 - Storybook pages use the shared dialogue buttons. Ada's room page, before boarding:
   Narration: "Ada's rock glows softly on her desk." then Pick up the rock.
   When at least one Earth chapter is finished, Ada's room also offers "Replay

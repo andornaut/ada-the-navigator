@@ -947,7 +947,7 @@ token above; strings are Gameplay's.
 
 | Screen        | Groups (top to bottom)                                                                                                                                                                                                                  | Scroll group |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Settings      | Header and close X. Control columns ([Settings card](#settings-card)) and the supporting build label in the body. Footer: centred primary Back                                                                                          | Body         |
+| Settings      | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                           | Body         |
 | Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions in the body. Footer: centred secondary Back                                                                                                    | Body         |
 | Update offer  | Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge                                                                                                                             | None         |
 | Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                           | Body         |
@@ -996,8 +996,8 @@ Escape and back match the primary footer action.
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
 shows the centre divider. The build label follows the controls in the body;
-the footer keeps primary **Back** centred. When offered, secondary
-**Install** sits one `BUTTON_GAP` (16 px) to its left.
+the footer follows the [shared action rule](#modals). When offered, secondary
+**Install** and primary **Back** centre as a pair, with Install on the left.
 
 | Column | Rows in order                              |
 | ------ | ------------------------------------------ |
@@ -1011,7 +1011,7 @@ device preference is saved. The choice persists with the other device
 settings, independently of saved progress. FPS uses the bottom-right
 readout. Install uses a standard 48 px secondary button with a decorative
 down-arrow and tray. Closing Install Steps returns to Settings and restores
-focus to Install. When Install is unavailable, Back keeps its position.
+focus to Install. When Install is unavailable, Back centres on its own.
 
 ### Cheats card
 
