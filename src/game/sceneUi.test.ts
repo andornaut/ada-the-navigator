@@ -320,6 +320,52 @@ it("starts the route warp from Local Map and opens Galaxies only on its covered 
   expect(model.galaxyMapOpen).toBe(false);
 });
 
+it.each([false, true])(
+  "switches to Galaxies under the initiating Local Map unless another modal covers it (%s)",
+  (covered) => {
+    const model = flight();
+    const play = vi.fn<(options: JumpPlay) => void>();
+    const overlay = { removeAttribute: vi.fn(), setAttribute: vi.fn() };
+    const setWarpArrival = vi.fn();
+    const scene = {
+      controls: { focusGalaxies: vi.fn(), navigationCovered: () => covered, overlay },
+      entryCurrent: () => true,
+      galaxies: { setWarpArrival },
+      jumping: false,
+      model,
+      quantum: { play },
+      reducedMotion: false,
+      settingsOpen: true,
+    };
+    const context = createContext({
+      apply: (action: () => void) => action(),
+      blockContinueInput: false,
+      coverShip: vi.fn(),
+      disposeArrival: undefined,
+      endJump: () => {
+        scene.jumping = false;
+      },
+      galaxiesAvailable,
+      jumpAvailable: () => true,
+      jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
+      scene,
+      setRouteWarpView: vi.fn(),
+    });
+    context.jumpThen = runInContext(callback("jumpThen"), context);
+    const openGalaxies = runInContext(callback("scene.openGalaxies"), context);
+
+    openGalaxies();
+    expect(play).toHaveBeenCalledOnce();
+    expect(model.galaxyMapOpen).toBe(false);
+    const jump = play.mock.calls[0]![0];
+    jump.onSwitch();
+    expect(model.galaxyMapShownInFlight).toBe(!covered);
+    jump.onDone();
+    expect(setWarpArrival.mock.calls).toEqual(covered ? [] : [[true], [false]]);
+    expect(overlay.removeAttribute).toHaveBeenCalledExactlyOnceWith("data-route-warp-entering");
+  },
+);
+
 it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
   "ends the cover when the confirmed switch has no drawing flight (%s)",
   (blocked) => {
