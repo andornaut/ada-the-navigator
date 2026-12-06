@@ -281,7 +281,7 @@ describe("ambient encounter rolls", () => {
     const ids = new Set<string>();
     fly(
       flight,
-      60 * 40,
+      60 * 60,
       () => {
         // Every loaded enemy is identified, as if it had been drawn on screen.
         const enemies = flight.objects.filter((object) => object.kind === "enemy");
