@@ -222,6 +222,7 @@ export function createKitCard(
       // The first pass shows the slot, so the middle is measured again for the second.
       middle ??= options.middle?.();
       const measuredBody = Math.max(0, whole(view.content) - inset);
+      const titleHeight = textHeight(view.title);
       const firstInkTop = view.title.textContent?.trim()
         ? (cardBodyInkTop(unit, view.content) ??
           (visible.length > 0 && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
@@ -231,10 +232,10 @@ export function createKitCard(
         // A filling body asks for the whole content height, which the Kit caps at its room.
         body: options.fill ? content.height : measuredBody,
         title: {
-          height: textHeight(view.title),
+          height: titleHeight,
           ...(firstInkTop === undefined
             ? {}
-            : { inkOffset: Math.round(cardTitleInkOffset(firstInkTop)) }),
+            : { inkOffset: Math.round(cardTitleInkOffset(firstInkTop, titleHeight)) }),
         },
       });
       // The card's height less the body's is its header and footer, which the room keeps.

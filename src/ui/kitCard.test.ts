@@ -470,6 +470,25 @@ it("uses the footer as the first visible group for a heading-only card", () => {
   expect(titleTop - CARD_CONTENT.frameBorder).toBe(footerTop - titleTop - f.title.size.height);
 });
 
+it("uses the highest visible content in parallel columns", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  const columns = new Node(f.body.ownerDocument);
+  columns.className = "ui-layout-columns";
+  const left = new Node(f.body.ownerDocument);
+  left.top = CARD_CONTENT.padding;
+  const divider = new Node(f.body.ownerDocument);
+  divider.setAttribute("data-card-ink-skip", "");
+  const right = new Node(f.body.ownerDocument);
+  right.top = CARD_CONTENT.rowGap;
+  columns.append(left, divider, right);
+  f.body.append(columns);
+  f.card.fit();
+
+  const titleTop = Number(f.prop(f.card.card, "--ui-modal-title-y"));
+  const bodyTop = Number(f.prop(f.card.card, "--ui-modal-body-y"));
+  expect(titleTop - CARD_CONTENT.frameBorder).toBe(bodyTop + right.top - titleTop - 28);
+});
+
 it("reads the title at its text's height rather than the height the Kit last placed", () => {
   const f = setup([{ role: "primary", width: 96 }]);
   const card = f.card.card as unknown as Node;

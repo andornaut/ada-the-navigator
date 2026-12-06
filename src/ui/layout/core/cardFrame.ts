@@ -50,8 +50,15 @@ export function listCardHeader(first: { readonly lineHeight: number; readonly si
 const MEASURE_SLACK = 0.05;
 
 /** Moves the heading from box centering to the midpoint between the inner rim and first ink. */
-export function cardTitleInkOffset(firstInkTop: number): number {
-  return (CARD_CONTENT.frameBorder + firstInkTop) / 2;
+export function cardTitleInkOffset(firstInkTop: number, titleHeight = 0): number {
+  // A wrapped title's first cap and the last line's descenders set its outer ink.
+  // A single-line title is already optically centered by its label or leading glyph.
+  const { lineHeight, size } = TYPE.heading;
+  const wrappedTop =
+    titleHeight >= 2 * lineHeight - MEASURE_SLACK
+      ? (UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight) * size
+      : 0;
+  return (CARD_CONTENT.frameBorder + firstInkTop - wrappedTop) / 2;
 }
 
 // Where the title and the first group start below the card's top: the gap from the title to the
@@ -78,7 +85,10 @@ export function cardHeaderLayout(
   // A 28 line box can measure a hair over 28; that much never rounds the first group a whole px
   // lower.
   const bodyTop = Math.ceil(Math.max(balanced, closeClearance) - MEASURE_SLACK);
-  return { bodyTop, titleTop: (bodyTop - titleHeight) / 2 + cardTitleInkOffset(firstInkTop) };
+  return {
+    bodyTop,
+    titleTop: (bodyTop - titleHeight) / 2 + cardTitleInkOffset(firstInkTop, titleHeight),
+  };
 }
 
 /** A line of text's visible ink top below its line box's top, from the loaded font's metrics. */

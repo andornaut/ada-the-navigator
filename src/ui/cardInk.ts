@@ -3,33 +3,40 @@ import { frameBoxIn } from "./layoutDom/frameBox.ts";
 
 /** The first visible group, including any inset from its layout container to its paint. */
 export function cardBodyInkTop(unit: number, body: HTMLElement): number | undefined {
+  const parallel =
+    body.dataset.cardContents === "row" ||
+    body.classList.contains("ui-layout-row") ||
+    body.classList.contains("ui-layout-columns");
+  let first: number | undefined;
   for (const child of body.children as HTMLCollectionOf<HTMLElement>) {
-    if (child.getClientRects().length === 0) {
+    if (child.hasAttribute("data-card-ink-skip") || child.getClientRects().length === 0) {
       continue;
     }
     const top = (frameBoxIn(body, child).y + (body.scrollTop || 0)) / unit;
+    let inset = 0;
     if (child.dataset.inkTop !== undefined) {
-      return top + Number(child.dataset.inkTop);
-    }
-    if (
+      inset = Number(child.dataset.inkTop);
+    } else if (
       child.hasAttribute("data-card-contents") ||
       ["ui-layout-columns", "ui-layout-row", "ui-layout-stack"].some((name) =>
         child.classList.contains(name),
       )
     ) {
       const inner = cardBodyInkTop(unit, child);
-      if (inner !== undefined) {
-        return top + inner;
+      if (inner === undefined) {
+        continue;
       }
-      continue;
+      inset = inner;
+    } else if (child.classList.contains("ada-prose") || child.tagName === "P") {
+      inset = capTop(TYPE.body);
+    } else if (child.tagName === "H3") {
+      inset = capTop(TYPE.label);
     }
-    if (child.classList.contains("ada-prose") || child.tagName === "P") {
-      return top + capTop(TYPE.body);
+    const inkTop = top + inset;
+    if (!parallel) {
+      return inkTop;
     }
-    if (child.tagName === "H3") {
-      return top + capTop(TYPE.label);
-    }
-    return top;
+    first = Math.min(first ?? inkTop, inkTop);
   }
-  return undefined;
+  return first;
 }

@@ -1,7 +1,13 @@
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { describe, expect, it } from "vitest";
 
-import { CARD_CLOSE, CARD_CONTENT, cardHeaderLayout, cardTitleReserve } from "./cardFrame.ts";
+import {
+  CARD_CLOSE,
+  CARD_CONTENT,
+  cardHeaderLayout,
+  cardTitleReserve,
+  UI_FONT_FACE,
+} from "./cardFrame.ts";
 import {
   actionsWidth,
   CARD_WIDTH_CAPS,
@@ -10,7 +16,7 @@ import {
   rowWidth,
 } from "./contentCard.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./controls.ts";
-import { BUTTON_GAP, SPACING } from "./tokens.ts";
+import { BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
 
 describe("fixed modal width", () => {
   it("uses the shared width families and screen margin", () => {
@@ -78,5 +84,17 @@ describe("card header", () => {
     const { bodyTop, titleTop } = cardHeaderLayout(true, 14, 28);
     expect(bodyTop).toBe(50);
     expect(titleTop - CARD_CONTENT.frameBorder).toBeCloseTo(bodyTop + 14 - (titleTop + 28), 9);
+  });
+
+  it("balances a wrapped title's cap and descender edges", () => {
+    const { lineHeight, size } = TYPE.heading;
+    const { ascent, capHeight, descent } = UI_FONT_FACE;
+    const leading = (lineHeight - (ascent + descent) * size) / 2;
+    const firstInkTop = 4;
+    const titleHeight = 2 * lineHeight;
+    const { bodyTop, titleTop } = cardHeaderLayout(true, firstInkTop, titleHeight);
+    const above = titleTop + leading + (ascent - capHeight) * size - CARD_CONTENT.frameBorder;
+    const below = bodyTop + firstInkTop - (titleTop + titleHeight - leading);
+    expect(above).toBeCloseTo(below, 9);
   });
 });

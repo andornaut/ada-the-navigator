@@ -452,7 +452,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     actionBindings.push(control);
     const { row, show } = control;
     row.dataset.setting = setting;
-    row.setAttribute("data-card-contents", "");
+    row.dataset.cardContents = "row";
     const currentState = document.createElement("span");
     currentState.className = "ada-setting-state";
     // The switch's aria-checked already exposes its current state to assistive technology.
@@ -489,6 +489,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     sound: switchRow("sound", options.labels.sound, options.labels.soundNote),
   };
   const divider = createAdaPageDivider(document);
+  divider.setAttribute("data-card-ink-skip", "");
   divider.hidden = true;
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
