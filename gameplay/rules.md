@@ -2078,9 +2078,9 @@ Ships bounce off them, with bump damage as for any asteroid. Placed rocks keep
 the [flight lanes and protected clearances](#spawn-targets). Background objects
 stay muted but carry a light tint of color; asteroids are play objects, not
 background.
-Moving rocks are chosen from placed slot and feature rocks outside moving-rock
-exclusion zones at the densities in [Spawn targets](#spawn-targets). They keep
-their size and shape. A chosen rock has a seeded chance, in the rock value table below, to lead a
+Moving rocks are chosen from placed slot and feature rocks, including rocks in
+ordinary placement clumps, outside moving-rock exclusion zones at the densities
+in [Spawn targets](#spawn-targets). They keep their size and shape. A chosen rock has a seeded chance, in the rock value table below, to lead a
 small cluster. It rolls its follower count with equal weight across the table's
 range and pulls up to that many of the nearest eligible, unassigned slot or
 feature rocks in its own chunk within the cluster pull radius, limited by the remaining moving-rock request. Each member counts
@@ -2111,8 +2111,8 @@ where it settles.
 | 50%             | Seeded chance a moving rock leads a cluster                | Moving rocks   |
 | 1 to 3          | Followers a cluster leader pulls, equal weight             | Moving rocks   |
 | 300             | Cluster pull radius within the leader's chunk, world units | Moving rocks   |
-| 0.3             | Share of closing speed kept along the contact normal       | Ricochet       |
-| about 3 seconds | Time for a struck static rock to slow to rest              | Ricochet       |
+| 0.4             | Share of closing speed kept along the contact normal       | Ricochet       |
+| about 4 seconds | Time for a struck static rock to slow to rest              | Ricochet       |
 
 | Size   | Resource-yield cap | Slot request weight | Moving speed, world units per second |
 | ------ | -----------------: | ------------------: | ------------------------------------ |
@@ -2222,22 +2222,23 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   keep the usual placement gap from the wreck's footprint. Local admission
   (budget, archetype limit and capital count) does not apply to environmental wrecks
   ([Ships](ships.md#ambient-admission)).
-- Half of each chunk's ordinary slot-rock request is scattered and half is
-  clumped. The scattered half follows the slot and quadrant rules below. For the
-  clumped half, each chunk rolls a seeded chance, in the table, to hold a clump: a clump
-  holds the table's multiple of the chunk's full request, rounded down, so
-  clumped rocks average half of all ordinary rocks. Clump rocks are placed
-  within the clump radius of a seeded centre in the chunk, with the usual
-  placement gap and the same size weights, and are exempt from the quadrant
-  rule. A clump rock with no clear position within the table's attempt count
-  spills into the chunk's scattered
-  layer and is placed by the slot and quadrant rules. A spilled rock with no
-  room there goes to a neighbouring chunk's scattered layer by the same rules,
-  trying the eight neighbours in a seeded order, at full art. Placement must not
-  depend on the order chunks are generated in. Each galaxy reaches its full
-  density and clumps stay as full as space allows.
-- Slot rock requests use the size weights in the rock size table in every
-  galaxy. Each chunk orders seeded draws by footprint, largest first.
+- The ordinary slot-rock request targets 65% scattered and 35% clumped rocks.
+  Seeded clumps request three to eight rocks, most often four to six, within
+  350 world units of their centre. Rocks in the same clump keep at least
+  30 world units between footprints. Other placement clearances still apply.
+  Clumps favour small rocks. Their target weights are 55% small, 33% medium,
+  10% large and 2% huge, with at most two large rocks per clump. A clump
+  with a huge rock has at most one huge and only small or medium companions.
+  The scattered layer takes the remaining size budget to keep the overall
+  ordinary size weights in the rock size table.
+- Clump rocks are exempt from the quadrant rule. A rock that cannot fit in
+  its clump spills into the chunk's scattered layer at its drawn size, using
+  the slot and quadrant rules, then tries up to eight neighbouring chunks in
+  seeded order. The planner keeps the same total request and is independent
+  of chunk generation order.
+- Together, scattered and clumped slot rock requests use the size weights in
+  the rock size table in every galaxy. Each chunk orders seeded draws by
+  footprint, largest first.
   When that order drops a rock, the chunk replans from the same seeded stream in
   the table's number of other size orders and keeps the order that admits the most rocks, largest
   first on a tie. When the galaxy's ordinary rocks per chunk (its request over
@@ -2292,15 +2293,12 @@ Count individual rocks in a moving cluster toward that request.
 
 | Value     | Setting                                                                   | Used by                    |
 | --------- | ------------------------------------------------------------------------- | -------------------------- |
-| 30%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
+| 40%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
 | 20        | Placement gap from every placed footprint (Ada's diameter), world units   | All spawns                 |
 | 48        | Seeded positions or attempts per slot, feature or clump rock              | Rocks                      |
 | 24        | Anchors a blocked enemy group retries within its cell                     | Enemy groups               |
 | 60        | Escort station offset added to the leader's r, world units                | Escorts                    |
 | 900       | Local admission radius, world units ([Ships](ships.md#ambient-admission)) | Wreck exclusion zone       |
-| 1 in 3    | Seeded chance a chunk holds a clump                                       | Clumped rocks              |
-| 1.5 times | Clump size as a multiple of the chunk's full request                      | Clumped rocks              |
-| 300       | Clump radius around a seeded centre, world units                          | Clumped rocks              |
 | 5         | Other size orders replanned when an order drops a rock                    | Slot rocks                 |
 | 7         | Ordinary rocks per chunk at which every chunk uses the smallest variants  | Slot rocks                 |
 | about 6.7 | Current maximum ordinary rocks per chunk                                  | Slot rocks                 |
