@@ -11,6 +11,7 @@ import {
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { HOME_COPY } from "../../data/homeCopy.ts";
+import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { controlHelpMarkup, escaped } from "../../ui/controlHelp/index.ts";
 
 interface HomeCopy {
@@ -35,11 +36,12 @@ export function homePageHtml(copy: HomeCopy, html: string): string {
   });
 }
 
-const CLASSIC_SHIP = /%CLASSIC_SHIP_(26|40)%/gu;
+const CLASSIC_SHIP = /%CLASSIC_SHIP_(START|40)%/gu;
 
 export function prebootShipHtml(html: string, sources: ShipMaterialSources): string {
-  return html.replace(CLASSIC_SHIP, (_, heading: string) => {
-    const frame = sources.standaloneClassic(Number(heading));
+  return html.replace(CLASSIC_SHIP, (_, token: string) => {
+    const heading = token === "START" ? START_SHIP_HEADING : Number(token);
+    const frame = sources.standaloneClassic(heading);
     if (!frame) {
       throw new Error(`Required preboot ship heading ${heading} is missing`);
     }
