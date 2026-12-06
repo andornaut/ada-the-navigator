@@ -72,7 +72,7 @@ function setBend(canvas: HTMLCanvasElement, host: HTMLElement, amount: number): 
     svg.classList.add("ada-warp-filter");
     svg.setAttribute("aria-hidden", "true");
     const filter = document.createElementNS(svgNamespace, "filter");
-    filter.id = "ada-route-warp-bend";
+    filter.id = "route-warp-bend";
     const noise = document.createElementNS(svgNamespace, "feTurbulence");
     noise.setAttribute("type", "fractalNoise");
     noise.setAttribute("baseFrequency", "0.009 0.014");

@@ -203,7 +203,7 @@ export const GALAXY_MAP_STYLE = `
 }
 #game-canvas > canvas[data-route-warp-distorted],
 .ada-controls .ada-route[data-warp-distorted] .ada-route-world{
-  filter:url(#ada-route-warp-bend) saturate(calc(1 + 0.25 * var(--ada-warp-distortion,0)));
+  filter:url(#route-warp-bend) saturate(calc(1 + 0.25 * var(--ada-warp-distortion,0)));
   scale:calc(1 + 0.08 * var(--ada-warp-distortion,0))
 }
 .ada-controls .ada-route{

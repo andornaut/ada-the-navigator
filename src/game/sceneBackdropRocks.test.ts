@@ -18,7 +18,7 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 );
-const functions = ["drawBackdrop", "rockWindow", "releaseRock", "releaseSprite"];
+const functions = ["drawBackdrop", "fieldView", "rockWindow", "releaseRock", "releaseSprite"];
 const constants = ["rockWindows", "ROCK_DEPTHS"];
 const code = source.statements
   .filter(
