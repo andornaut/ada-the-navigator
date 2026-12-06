@@ -649,8 +649,7 @@ export function buildScene(scene: UiContext): void {
       onSwitch: () => {
         // Local Map keeps Pause open while Galaxies arrives. Other modal covers still cancel.
         if (
-          (scene.settingsOpen &&
-            (routeWarp !== "to-map" || scene.controls.navigationCovered())) ||
+          (scene.settingsOpen && (routeWarp !== "to-map" || scene.controls.navigationCovered())) ||
           scene.model !== sourceModel ||
           sourceModel.state.flight !== sourceFlight
         ) {
