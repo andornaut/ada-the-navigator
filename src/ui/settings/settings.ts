@@ -1,3 +1,4 @@
+import { HIT_RULE } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -44,6 +45,7 @@ import {
 import {
   CONTROL_ROW,
   frameSize,
+  measureFrame,
   readViewUnit,
   VIEW_SCALE_EVENT,
   WHOLE_PX_EDGES,
@@ -114,8 +116,12 @@ export interface SettingsOptions {
   readonly storage: DeviceStorage | undefined;
 }
 
-const DIAGNOSTICS_ACTION =
-  '.ada-controls [data-dialog=settings] .ada-build-info .ui-standard-button[data-action="copy-graphics-diagnostics"]';
+const DIAGNOSTICS_BUTTON = '.ui-standard-button[data-action="copy-graphics-diagnostics"]';
+const DIAGNOSTICS_ACTION = `.ada-controls [data-dialog=settings] .ada-build-info ${DIAGNOSTICS_BUTTON}`;
+
+const DIAGNOSTICS_OUTSET = HIT_RULE.minTarget - TYPE.body.lineHeight - SPACING.rowGap;
+const DIAGNOSTICS_BODY =
+  ".ada-controls [data-dialog=settings][data-diagnostics-outset] > .ui-modal-body";
 
 const DEFAULT_CONTROL_FOCUS = `.ada-controls button:focus-visible:not(:where(
   .ada-close,.ada-route-marker,.ada-use,.ada-row[role=switch],.ada-quest-endpoint,
@@ -320,12 +326,34 @@ ${DEFAULT_CONTROL_FOCUS}{
   color:${TEXT_TOKENS.supporting}
 }
 
-/* The 20-unit text line sits inside the native 24-unit button. Its padding uses the former
-   gap above the build row, so the rows and Install can keep their full height. */
+/* Keep Kit's live confirmation in the metadata line. The manual fallback remains below it. */
+.ada-controls [data-dialog=settings] .game-kit-graphics-status{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  min-width:0
+}
+.ada-controls [data-dialog=settings] .game-kit-graphics-row{display:contents!important}
+.ada-controls [data-dialog=settings] .game-kit-graphics-status [role=status]:not(:empty){
+  margin-inline-end:${units(SPACING.gap)}
+}
+.ada-controls [data-dialog=settings] .game-kit-graphics-status textarea{
+  order:2;
+  flex-basis:100%
+}
+
+/* Where the footer has room beside Back, the button extends below the metadata line.
+   Keep the line in flow and the full native target in front of the footer's empty space. */
+${DIAGNOSTICS_BODY}{
+  overflow:visible;
+  z-index:1
+}
 ${DIAGNOSTICS_ACTION},
 ${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
-  min-width:0;
-  min-height:${units(TYPE.body.lineHeight + SPACING.rowGap)};
+  order:1;
+  min-width:${units(HIT_RULE.minTarget)};
+  min-height:${units(HIT_RULE.minTarget)};
   padding:${units(SPACING.rowGap / 2)} ${units(SPACING.rowGap)};
   border:0;
   border-image:none;
@@ -337,6 +365,12 @@ ${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
 ${DIAGNOSTICS_ACTION}:is(:focus-visible,[data-ui-pressed]){
   color:${TEXT_TOKENS.title};
   text-decoration-thickness:${units(FOCUS_RING.band)}
+}
+
+${DIAGNOSTICS_BODY} .ada-build-info ${DIAGNOSTICS_BUTTON}{
+  align-items:flex-start;
+  margin-block-end:${units(-DIAGNOSTICS_OUTSET)};
+  padding-block-end:${units(DIAGNOSTICS_OUTSET + SPACING.rowGap / 2)}
 }
 
 .ada-controls .ada-build{
@@ -501,6 +535,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         buildInfo,
       )
     : undefined;
+  const diagnostics = graphics?.element.querySelector<HTMLButtonElement>(DIAGNOSTICS_BUTTON);
   // The button asks for the native prompt or opens the browser's steps in place of Settings.
   const installRow = document.createElement("div");
   installRow.className = "ada-row ada-install-row";
@@ -651,12 +686,28 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
     const room = settingsCard.bodyRoom();
-    if (graphics && room !== undefined) {
+    if (graphics && diagnostics && room !== undefined) {
+      const frame = measureFrame(cardDialog);
+      const copy = frame.box(diagnostics);
+      const back = frame.box(dismiss.element);
+      const outset = cardDialog.hasAttribute("data-diagnostics-outset") ? DIAGNOSTICS_OUTSET : 0;
+      const fullMetadata = frameSize(buildInfo).height / unit + outset;
+      const canOutset =
+        fitted.columns === 2 &&
+        copy.x >= back.x + back.width &&
+        room >= fullMetadata + CONTROL_ROW.height &&
+        !graphics.element.querySelector("textarea:not([hidden])");
+      const changed = cardDialog.hasAttribute("data-diagnostics-outset") !== canOutset;
+      if (changed) {
+        cardDialog.toggleAttribute("data-diagnostics-outset", canOutset);
+      }
       // Reserve the build and diagnostics group above Back. The options scroll on short screens.
       const metadataHeight = frameSize(buildInfo).height / unit;
       const height = units(Math.max(CONTROL_ROW.height, room - metadataHeight));
       if (rows.style.maxHeight !== height) {
         rows.style.maxHeight = height;
+        settingsCard.fit();
+      } else if (changed) {
         settingsCard.fit();
       }
     }
