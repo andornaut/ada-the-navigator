@@ -36,7 +36,7 @@ export { refusalPose } from "./refusal.ts";
 export { createRestartCard } from "./restart/index.ts";
 export { shieldDetails } from "./shieldDetails.ts";
 export { aboardLabel, type ShipView } from "./ship/index.ts";
-export { shopItemDetail, stationRow } from "./shopView.ts";
+export { shopDisplayPrice, shopItemDetail, stationRow } from "./shopView.ts";
 export { createStationView } from "./station/index.ts";
 export { createStatusPill, pillCount, stardustCount, type StatusView } from "./statusPill.ts";
 export { STICK_DEPTHS, stickViews } from "./sticks.ts";

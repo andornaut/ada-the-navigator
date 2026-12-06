@@ -129,6 +129,7 @@ import {
   screenShakes,
   type SheetArt,
   type ShipView,
+  shopDisplayPrice,
   shopItemDetail,
   stardustCount,
   stationRow,
@@ -1174,7 +1175,7 @@ export function buildScene(scene: UiContext): void {
       return {
         ...details,
         kind: "inspect",
-        price: offer.requiresWeapon || offer.full ? null : offer.price,
+        price: shopDisplayPrice(ECONOMY, offer),
         reason:
           request.reason === "cantAfford"
             ? label("shopNotEnoughStardust")

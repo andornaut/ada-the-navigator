@@ -119,6 +119,13 @@ export function shopItemDetail(
   };
 }
 
+/** The displayed quote stays visible even when an ammo pack cannot be bought yet. */
+export function shopDisplayPrice(catalog: EconomyCatalog, row: ShopRow): number | null {
+  return (
+    row.price ?? (row.item.kind === "ammo" && row.requiresWeapon ? catalog.ammo.packPrice : null)
+  );
+}
+
 export function stationRow(
   catalog: EconomyCatalog,
   labels: Readonly<Record<string, string>>,
@@ -144,7 +151,7 @@ export function stationRow(
             ? (labels.holodiskAbout ?? "")
             : "",
     name: itemName(catalog, labels, row.item),
-    price: row.price,
+    price: shopDisplayPrice(catalog, row),
     ...(row.requiresWeapon === undefined
       ? {}
       : {

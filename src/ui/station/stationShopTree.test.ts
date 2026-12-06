@@ -56,22 +56,21 @@ describe("native Shop configuration", () => {
   });
 });
 
-it("shows the caller requirement on a retained locked ammo row instead of a price", () => {
+it("shows the caller requirement and the quoted price on locked ammo", () => {
   const tree = stationShopRowTree(labels, {
     ...row,
     group: "ammo",
-    price: null,
     reason: "Caller requirement",
     requiresWeapon: "rapidMissile",
     state: "unaffordable",
   });
   expect(tree.props).toMatchObject({
-    ariaLabel: "Item, [2], Caller requirement",
+    ariaLabel: "Item, [2], Caller requirement, 17",
     requiresWeapon: "rapidMissile",
     state: "unaffordable",
   });
   expect(tree.slots!.parts![2]).toMatchObject({
-    props: { className: "", text: "" },
+    props: { className: "ada-price", text: "17" },
   });
 });
 

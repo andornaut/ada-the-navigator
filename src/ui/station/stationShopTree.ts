@@ -30,18 +30,14 @@ export function stationShopRowTree(
   row: StationRow,
 ): Extract<ComponentNode<StationShopRowSchema>, { component: "row" }> {
   const owned = row.state === "owned" || row.state === "selectable" || row.state === "inUse";
-  const text =
-    row.requiresWeapon !== undefined
-      ? ""
-      : owned
-        ? row.state === "inUse"
-          ? labels.inUse
-          : row.project
-            ? labels.projectFunded
-            : labels.owned
-        : row.price === null
-          ? ""
-          : String(row.price);
+  const price = row.price === null ? "" : String(row.price);
+  const text = owned
+    ? row.state === "inUse"
+      ? labels.inUse
+      : row.project
+        ? labels.projectFunded
+        : labels.owned
+    : price;
   return {
     component: "row",
     key: row.key,
@@ -78,7 +74,7 @@ export function stationShopRowTree(
           key: "trailing",
           kind: "component",
           props: {
-            className: row.requiresWeapon !== undefined ? "" : owned ? "ada-owned" : "ada-price",
+            className: owned ? "ada-owned" : price ? "ada-price" : "",
             text,
           },
         },

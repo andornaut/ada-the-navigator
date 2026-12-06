@@ -9,7 +9,7 @@ import { type ShopRow, shopRow, shopRows } from "../model/shop.ts";
 import { newEconomy } from "../model/upgrades.ts";
 import { SHIPPED_SHIP_SOURCES } from "../testing/shippedShipSources.ts";
 import { itemDetailName } from "./itemDetailContent.ts";
-import { itemGlyph, shopItemDetail, stationRow } from "./shopView.ts";
+import { itemGlyph, shopDisplayPrice, shopItemDetail, stationRow } from "./shopView.ts";
 
 const publicFile = (path: string) => new URL(`../../public${path}`, import.meta.url);
 
@@ -142,6 +142,7 @@ describe("shop rows on the station view", () => {
     expect(state(row(ammo))).toBe("forSale");
     economy.ammo.multiLaser = ECONOMY.ammo.capacity;
     expect(row(ammo)).toMatchObject({ full: true, price: ECONOMY.ammo.packPrice });
+    expect(shopDisplayPrice(ECONOMY, row(ammo))).toBe(ECONOMY.ammo.packPrice);
     expect(state(row(ammo))).toBe("unaffordable");
     // The same paint is affordable once Ada has the Stardust.
     expect(state(row({ kind: "paint", scheme: "iris" }))).toBe("forSale");
@@ -219,12 +220,14 @@ it("retains selected unsupported ammunition with caller-supplied requirement tex
   );
   expect(view).toMatchObject({
     group: "ammo",
-    price: null,
+    price: ECONOMY.ammo.packPrice,
     reason: "Caller requirement: rapidMissile",
     requiresWeapon: "rapidMissile",
     state: "unaffordable",
   });
   const supported: ShopRow = { ...row };
   delete supported.requiresWeapon;
+  expect(shopDisplayPrice(ECONOMY, row)).toBe(ECONOMY.ammo.packPrice);
+  expect(shopDisplayPrice(ECONOMY, supported)).toBeNull();
   expect(stationRow(ECONOMY, CONTENT.labels, economy.stardust, supported).reason).toBeUndefined();
 });

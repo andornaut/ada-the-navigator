@@ -10,6 +10,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
+import { ECONOMY } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
@@ -1152,7 +1153,7 @@ function shopWithLockedAmmo(): stationSource.StationShopGroups {
           group: "ammo",
           key: "ammo-0",
           name: "Ammo",
-          price: null,
+          price: ECONOMY.ammo.packPrice,
           requiresWeapon: "rapidMissile",
           state: "unaffordable",
         },
@@ -1253,17 +1254,17 @@ it("rejects the click of a drag from a locked Shop row on the row under its rele
 });
 
 it.each([
-  ["ammo-0", "Requires Rapid Missile"],
-  ["item-0", "You don't have enough Stardust to buy this."],
-  ["item-1", "You already own this."],
-])("opens Shop details for %s and refuses only at Buy", (id, reason) => {
+  ["ammo-0", "Requires Rapid Missile", ECONOMY.ammo.packPrice],
+  ["item-0", "You don't have enough Stardust to buy this.", 10],
+  ["item-1", "You already own this.", null],
+] as const)("opens Shop details for %s and refuses only at Buy", (id, reason, price) => {
   const f = stationList("shop");
   const row = f.item(id);
   expect(row.disabled).toBe(false);
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
     kind: "inspect",
-    price: id === "item-0" ? 10 : null,
+    price,
     reason,
     title: "Offer",
   });
@@ -1272,6 +1273,12 @@ it.each([
   const details = f.native.get("confirm-cancel-x")!;
   expect(details.frame.closest("[hidden]")).toBeNull();
   expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
+  expect(details.body.querySelector(".ada-confirm-price")?.textContent).toBe(
+    price === null ? undefined : String(price),
+  );
+  if (id === "ammo-0") {
+    expect(row.querySelector(".ada-price")?.textContent).toBe(String(price));
+  }
   const buy = f.parent.querySelector('[data-action="confirm-buy"]')!;
   expect(buy.getAttribute("aria-disabled")).toBe("true");
   expect(f.context.refuse).not.toHaveBeenCalled();
@@ -1981,6 +1988,35 @@ it("renders all eight ordered fixed Shop offers, using the same guarded Buy and 
   f.activate(f.action("confirm-buy"));
   expect(f.buy).toHaveBeenCalledOnce();
   expect(f.doc.activeElement?.dataset.item).toBe("equipment2");
+});
+
+it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () => {
+  const ammo = { ...stockOffer("ammo"), group: "ammo" as const, price: ECONOMY.ammo.packPrice };
+  const weapon = { ...stockOffer("weapon"), price: ECONOMY.weaponPrices.rapidMissile };
+  const f = stockFixture(() => [
+    { category: "weapons", label: "Weapons", offers: [weapon] },
+    { category: "ammo", label: "Ammo", offers: [ammo] },
+  ]);
+  f.station.setOpen(true);
+  f.activate(f.action("open-shop"));
+  const body = f.native.get("shop-back")!.body;
+
+  for (const offer of [ammo, weapon]) {
+    const row = body.querySelector(`[data-item="${offer.key}"]`)!;
+    expect(row.querySelector(".ada-price")?.textContent).toBe(String(offer.price));
+    f.request.mockReturnValue({
+      action: f.labels.confirmBuy,
+      kind: "confirm",
+      price: offer.price,
+      title: offer.name,
+    });
+    f.activate(row);
+    const detail = f.native.get("confirm-cancel-x")!.body;
+    expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe(String(offer.price));
+    expect(f.action("confirm-buy").getAttribute("aria-disabled")).not.toBe("true");
+    f.activate(f.action("confirm-cancel"));
+  }
+  expect(f.buy).not.toHaveBeenCalled();
 });
 
 it("keeps sparse panes and hides Shop when its provider has no stock", () => {
