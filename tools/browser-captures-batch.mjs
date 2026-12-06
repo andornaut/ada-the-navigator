@@ -1034,9 +1034,61 @@ export function batchCaptures(ctx) {
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+    await page.locator("canvas.ada-jump").waitFor({ state: "detached" });
     await page.locator('.ada-route[data-dialog="galaxies"]').waitFor();
     await page.waitForTimeout(800);
     return page;
+  }
+
+  async function galaxyWarp0602() {
+    const viewport = { width: 720, height: 360 };
+    const model = flightModel(1, { unlocked: [1, 3] });
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    model.state.progress[3].opened = true;
+    model.state.flight.objects = [];
+    await open(canonical(model, "ada-0602-galaxy-warp"), { frozen: false, viewport });
+    const page = ctx.page();
+    const warp = page.locator("canvas.ada-jump");
+    const route = page.locator('.ada-route[data-dialog="galaxies"]');
+    await page.clock.resume();
+    await warp.waitFor({ state: "detached" });
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+
+    async function capture(direction, trigger) {
+      await pauseClock(page);
+      await trigger.click();
+      assert.equal(await warp.count(), 1, `${direction} starts its warp`);
+      let elapsed = 0;
+      for (const [name, at] of [
+        ["wide", 380],
+        ["ignition", 1210],
+        ["push-in", 1740],
+        ["close-up", 2170],
+        ["apex", 2250],
+        ["release-tight", 2380],
+        ["release-wide", 2780],
+      ]) {
+        await page.clock.runFor(at - elapsed);
+        elapsed = at;
+        await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
+      }
+      await page.clock.resume();
+      await warp.waitFor({ state: "detached" });
+      await ctx.pageShot(`ada-0602-${direction}-arrived.png`);
+    }
+
+    await capture(
+      "flight-to-map",
+      page.locator('[data-dialog="map"] [data-action="map-galaxies"]'),
+    );
+    await route.waitFor({ state: "visible" });
+    await selectWhirlpool(page);
+    await capture("map-to-flight", route.locator('[data-action="galaxy-jump"]'));
+    await route.waitFor({ state: "hidden" });
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
   }
   // The local map's bound at 720x360 in Sunflower and Phantom, with every landmark charted:
   // fully zoomed out, then dragged hard toward each of the square's four tips and four seams,
@@ -8451,6 +8503,7 @@ export function batchCaptures(ctx) {
   }
 
   return {
+    "ada-0602-galaxy-warp": galaxyWarp0602,
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
     "focus-order-flight": focusOrderFlight,

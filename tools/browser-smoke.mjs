@@ -3465,11 +3465,18 @@ try {
   await page.screenshot({ path: `${output}/map-earth.png` });
   const galaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
   const localMap = page.locator('[data-dialog="map"]');
+  const warp = page.locator("canvas.ada-jump");
+  const galaxiesAction = localMap.locator('[data-action="map-galaxies"]');
+  async function openGalaxiesFromFlight() {
+    await galaxiesAction.click();
+    await warp.waitFor({ state: "attached" });
+    await warp.waitFor({ state: "detached" });
+    await galaxyMap.waitFor({ state: "visible" });
+  }
   const flightSaved = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.flight ?? null, storageKey);
   const flightBefore = await flightSaved();
-  await localMap.locator('[data-action="map-galaxies"]').click();
-  await galaxyMap.waitFor({ state: "visible" });
+  await openGalaxiesFromFlight();
   assert.equal(
     (await galaxyMap.locator('[data-action="galaxy-jump"]').textContent())?.trim(),
     // Gameplay's "Stay in {galaxy}" (gameplay/player-copy.md).
@@ -3502,13 +3509,12 @@ try {
     `Stay in keeps the same flight: ${JSON.stringify([flightBefore?.seed, flightAfter?.seed])}`,
   );
   // Escape closes the galaxy map back to the local map too, focus again on Galaxies.
-  await localMap.locator('[data-action="map-galaxies"]').click();
-  await galaxyMap.waitFor({ state: "visible" });
+  await openGalaxiesFromFlight();
   await page.keyboard.press("Escape");
   await galaxyMap.waitFor({ state: "hidden" });
   assert.ok(await localMap.isVisible(), "Escape closes the galaxy map back to the local map");
   assert.equal(await focusedAction(), "map-galaxies", "Escape returns focus to Galaxies");
-  await localMap.locator('[data-action="map-galaxies"]').click();
+  await openGalaxiesFromFlight();
   await galaxyMap.locator('[data-action="galaxy-close-x"]').click();
   await galaxyMap.waitFor({ state: "hidden" });
   assert.ok(await localMap.isVisible(), "The X returns to the local map");
@@ -3516,8 +3522,7 @@ try {
   // Jump to another unlocked galaxy: Right moves the ship to Whirlpool, where the action reads Jump to
   // Whirlpool, and
   // the flight there begins.
-  await localMap.locator('[data-action="map-galaxies"]').click();
-  await galaxyMap.waitFor({ state: "visible" });
+  await openGalaxiesFromFlight();
   await galaxyMap.locator('[data-action="galaxy-jump"]').focus();
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(
@@ -3532,7 +3537,9 @@ try {
     "The destination action reads Jump to Whirlpool on another open galaxy",
   );
   await galaxyMap.locator('[data-action="galaxy-jump"]').click();
+  await warp.waitFor({ state: "attached" });
   await galaxyMap.waitFor({ state: "hidden" });
+  await warp.waitFor({ state: "detached" });
   const jumped = await page
     .waitForFunction(
       (key) => {
@@ -3550,8 +3557,7 @@ try {
   // Earth: the flight ends with the jump home.
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
-  await localMap.locator('[data-action="map-galaxies"]').click();
-  await galaxyMap.waitFor({ state: "visible" });
+  await openGalaxiesFromFlight();
   await chooseEarth(galaxyMap, "Jump to Earth");
   await page
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
@@ -3800,6 +3806,7 @@ try {
         }, storageKey);
   assert.equal(towDisabled, null, `Towing keeps Galaxies available: ${JSON.stringify(towDanger)}`);
   await towGalaxies.click();
+  await warp.waitFor({ state: "detached" });
   const towGalaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
   await towGalaxyMap.waitFor({ state: "visible" });
   await chooseEarth(towGalaxyMap, "Jump to Earth");
