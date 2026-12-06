@@ -3,6 +3,7 @@
 import { SCREEN } from "../data/screen.ts";
 import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
+import { playLayout, playView, START_SCREEN } from "../ui/layout/index.ts";
 import { sceneFit, viewShift } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { setWarpBend } from "./warpBend.ts";
@@ -16,6 +17,11 @@ export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
  * route ship, the flight, or a page without her ship.
  */
 export function jumpScene(scene: JumpContext): JumpScene {
+  if (scene.model.screen === "start") {
+    const area = playView(playLayout(scene.scale.displaySize).view);
+    const { x, y } = START_SCREEN.ship.centre;
+    return { center: { x: area.x + x, y: area.y + y }, heading: null, specks: [] };
+  }
   const flight = scene.model.state.flight;
   const map = scene.galaxies.isOpen();
   if (!map && scene.model.state.mode === "space" && flight && !scene.model.storyView) {
