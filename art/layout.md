@@ -996,21 +996,22 @@ Escape and back match the primary footer action.
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
 shows the centre divider. The build label follows the controls in the body;
-primary **Back** is the footer's sole action, centred.
+the footer keeps primary **Back** centred. When offered, secondary
+**Install** sits one `BUTTON_GAP` (16 px) to its left.
 
-| Column | Rows in order                                     |
-| ------ | ------------------------------------------------- |
-| Left   | Move controls, Aim controls, Sound effects        |
-| Right  | FPS counter, Reduced motion, Install when offered |
+| Column | Rows in order                              |
+| ------ | ------------------------------------------ |
+| Left   | Move controls, Aim controls, Sound effects |
+| Right  | FPS counter, Reduced motion                |
 
 Switch rows show a 16 px [icon](settings-icons.md), label and any supporting
 note, then a 32 by 16 switch above its state label. Move and Aim use Shown
 and Hidden. Other switches use On and Off. FPS defaults to Off when no
 device preference is saved. The choice persists with the other device
 settings, independently of saved progress. FPS uses the bottom-right
-readout. Install is a right-aligned standard 48 px
-secondary action with a decorative down-arrow and tray. Closing Install
-Steps returns to Settings and restores focus to Install.
+readout. Install uses a standard 48 px secondary button with a decorative
+down-arrow and tray. Closing Install Steps returns to Settings and restores
+focus to Install. When Install is unavailable, Back keeps its position.
 
 ### Cheats card
 
