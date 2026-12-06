@@ -32,7 +32,6 @@ import {
   GALAXY_MAP_MOVE,
   GALAXY_MAP_PANEL,
   GALAXY_MAP_SKY,
-  pathStamps,
   pixels,
   type Point,
   restingTangent,
@@ -44,7 +43,7 @@ import {
   SCROLL,
   slice,
   SPACING,
-  type Stamp,
+  trimmedRouteLeg,
   TYPE,
   units,
   UNLISTED_COLOURS,
@@ -276,8 +275,7 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
   position:absolute;
   inset:0;
   width:100%;
-  height:100%;
-  shape-rendering:crispEdges
+  height:100%
 }
 .ada-controls .ada-route-marker{
   position:absolute;
@@ -513,33 +511,29 @@ ${PRESSED_LABEL}{
 }
 `;
 
-/** A leg's open and locked stamps in play-view px, and where each sits along the route. */
-interface LegStamps {
-  readonly locked: readonly Stamp[];
-  readonly open: readonly Stamp[];
-  readonly start: number;
-}
-
-const LEG_STAMPS: readonly LegStamps[] = GALAXY_MAP_LEGS.map((curve, index) => ({
-  locked: pathStamps(path.step, path.locked, path.trim, curve),
-  open: pathStamps(path.step, path.open, path.trim, curve),
-  start: routeDistance((index + 1) as RoutePosition),
-}));
+const LEG_PATHS = GALAXY_MAP_LEGS.map((curve, index) => {
+  const { from, length, to } = trimmedRouteLeg(path.trim, curve);
+  const radius = curve.radius;
+  return {
+    d: `M ${from.x} ${from.y} A ${radius} ${radius} 0 0 1 ${to.x} ${to.y}`,
+    length,
+    start: routeDistance((index + 1) as RoutePosition),
+  };
+});
 
 const SVG = "http://www.w3.org/2000/svg";
 
-function stampGroup(color: string, stamps: readonly Stamp[]): SVGGElement {
-  const group = document.createElementNS(SVG, "g");
-  group.setAttribute("fill", color);
-  for (const stamp of stamps) {
-    const rect = document.createElementNS(SVG, "rect");
-    rect.setAttribute("x", String(stamp.x));
-    rect.setAttribute("y", String(stamp.y));
-    rect.setAttribute("width", String(stamp.width));
-    rect.setAttribute("height", String(stamp.height));
-    group.append(rect);
-  }
-  return group;
+function legPath(
+  { color, width }: { readonly color: string; readonly width: number },
+  { d, length }: (typeof LEG_PATHS)[number],
+): SVGPathElement {
+  const line = document.createElementNS(SVG, "path");
+  line.setAttribute("d", d);
+  line.setAttribute("fill", "none");
+  line.setAttribute("stroke", color);
+  line.setAttribute("stroke-width", String(width));
+  line.setAttribute("pathLength", String(length));
+  return line;
 }
 
 /** The ship's place `distance` along the route: its frame's top-left and its direction. */
@@ -594,9 +588,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   legs.classList.add("ada-route-legs");
   legs.setAttribute("viewBox", `0 0 ${SCREEN.width} ${SCREEN.height}`);
   legs.setAttribute("aria-hidden", "true");
-  const legGroups = LEG_STAMPS.map(({ locked, open }) => {
-    const dashes = stampGroup(colors.grey, locked);
-    const line = stampGroup(colors.cream, open);
+  const legGroups = LEG_PATHS.map((leg) => {
+    const dashes = legPath(path.locked, leg);
+    dashes.setAttribute("stroke-dasharray", `${path.locked.on} ${path.locked.off}`);
+    const line = legPath(path.open, leg);
     legs.append(dashes, line);
     return { dashes, line };
   });
@@ -973,17 +968,23 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     const to = routeDistance(flight.to);
     // The new legs draw along the route from the ship's marker.
     const drawn = from + (to - from) * Math.min(1, elapsed / fade);
-    for (const [index, { open, start: legStart }] of LEG_STAMPS.entries()) {
+    for (const [index, { length, start: legStart }] of LEG_PATHS.entries()) {
       if (!flight.opened.includes((index + 2) as RoutePosition)) {
         continue;
       }
-      const group = legGroups[index]!;
-      group.line.style.display = "";
-      for (const [at, rect] of [...group.line.children].entries()) {
-        (rect as SVGElement).style.display = legStart + open[at]!.distance <= drawn ? "" : "none";
+      const { dashes, line } = legGroups[index]!;
+      if (dashes.style.display === "none") {
+        continue;
+      }
+      const visible = drawn - legStart;
+      line.style.display = visible > 0 ? "" : "none";
+      if (visible >= length) {
+        line.removeAttribute("stroke-dasharray");
+      } else if (visible > 0) {
+        line.setAttribute("stroke-dasharray", `${visible} ${length}`);
       }
       if (elapsed >= fade) {
-        group.dashes.style.display = "none";
+        dashes.style.display = "none";
       }
     }
     const p = Math.min(1, elapsed / depart);
@@ -1048,10 +1049,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     drawnLocked = new Set();
     pulse.hidden = true;
     shipSprite.style.opacity = "1";
-    for (const group of legGroups) {
-      for (const rect of group.line.children) {
-        (rect as SVGElement).style.display = "";
-      }
+    for (const { line } of legGroups) {
+      line.removeAttribute("stroke-dasharray");
     }
     restShip(flight.to);
     drawChart();

@@ -126,9 +126,6 @@ export function galaxyMapRects(insets: Insets, view: Size): GalaxyMapRects {
   };
 }
 
-// The route's legs: each the arc of the route's circle from one centre to the next, inked by
-// squares stamped along it as Chibi's map paths are (chibis-way-home src/ui/map/mapPath.ts).
-
 /** A leg: the arc of a circle from one centre to the next, by angle off vertical. */
 export interface Curve {
   readonly centre: Point;
@@ -138,11 +135,6 @@ export interface Curve {
   readonly to: Point;
   readonly toAngle: number;
 }
-
-/** How a leg is inked: squares `width` wide, solid or dashed (on and off in px along it). */
-export type PathStroke =
-  | { readonly kind: "dashes"; readonly off: number; readonly on: number; readonly width: number }
-  | { readonly kind: "solid"; readonly width: number };
 
 const SAMPLES = 1024;
 
@@ -194,58 +186,15 @@ function along({ lengths, points }: Arc, s: number): { point: Point; tangent: Po
   };
 }
 
-/** The first arc length at which the curve is at least `far` from centre, from one end. */
-function trimAt(arc: Arc, centre: Point, far: number, fromEnd: boolean): number {
-  const total = arc.lengths.at(-1) ?? 0;
-  const distance = (s: number) => {
-    const { point } = along(arc, fromEnd ? total - s : s);
-    return Math.hypot(point.x - centre.x, point.y - centre.y);
+/** The painted arc between marker clearances, with trim measured from each marker centre. */
+export function trimmedRouteLeg(trim: number, curve: Curve) {
+  const angle = curve.toAngle - curve.fromAngle;
+  const inset = 2 * Math.asin(trim / (2 * curve.radius));
+  return {
+    from: pointAt(curve, inset / angle),
+    length: (angle - 2 * inset) * curve.radius,
+    to: pointAt(curve, 1 - inset / angle),
   };
-  let low = 0;
-  let high = total;
-  for (let i = 0; i < 40; i++) {
-    const mid = (low + high) / 2;
-    if (distance(mid) < far) {
-      low = mid;
-    } else {
-      high = mid;
-    }
-  }
-  return fromEnd ? total - high : high;
-}
-
-/** A width x width square centred on a point, on whole pixels. */
-function stampAt(width: number, { x, y }: Point): Rect {
-  const corner = (centre: number) => Math.floor(centre - width / 2 + 0.5);
-  return { height: width, width, x: corner(x), y: corner(y) };
-}
-
-/** A stamp along a leg, with its distance from the leg's start, for drawing it on in order. */
-export interface Stamp extends Rect {
-  readonly distance: number;
-}
-
-/** The squares that ink a leg between its trimmed ends, stamped every `step` px, each once. */
-export function pathStamps(step: number, stroke: PathStroke, trim: number, curve: Curve): Stamp[] {
-  const arc = arcOf(curve);
-  const start = trimAt(arc, curve.from, trim, false);
-  const end = trimAt(arc, curve.to, trim, true);
-  const length = Math.max(0, end - start);
-  const seen = new Set<string>();
-  const stamps: Stamp[] = [];
-  for (let i = 0; i * step <= length; i++) {
-    const distance = i * step;
-    if (stroke.kind === "dashes" && distance % (stroke.on + stroke.off) > stroke.on) {
-      continue;
-    }
-    const rect = stampAt(stroke.width, along(arc, start + distance).point);
-    const key = `${rect.x},${rect.y}`;
-    if (!seen.has(key)) {
-      seen.add(key);
-      stamps.push({ ...rect, distance });
-    }
-  }
-  return stamps;
 }
 
 /** The five legs in play-view px: leg i runs from route position i + 1 to i + 2. */

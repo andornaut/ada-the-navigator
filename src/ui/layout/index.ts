@@ -103,13 +103,12 @@ export {
   GALAXY_MAP_PANEL,
   GALAXY_MAP_SKY,
   GALAXY_MAP_SKY_LEFT,
-  pathStamps,
   type Point,
   restingTangent,
   routeDistance,
   routeHeading,
   routePoint,
-  type Stamp,
+  trimmedRouteLeg,
   unlockFlightSeconds,
 } from "./galaxyMap.ts";
 export { ITEM_NOTICE, noticeIconLayout } from "./itemNotice.ts";

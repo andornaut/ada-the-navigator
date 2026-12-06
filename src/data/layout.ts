@@ -819,12 +819,10 @@ export const GALAXY_MAP_LAYOUT = {
     edge: 1.5,
     selectedBackingRadius: 16,
   },
-  // The arc between consecutive markers, stamped every 0.5, stopping 15 from each centre; its
-  // look is its destination's.
+  // The arc stops 15 from each marker centre and takes the destination's open or locked style.
   path: {
     locked: { color: COLOURS.supporting, kind: "dashes", off: 4, on: 6, width: 2 },
     open: { color: COLOURS.cream, kind: "solid", width: 4 },
-    step: 0.5,
     trim: 15,
   },
   // A 48 press area centred on each marker.

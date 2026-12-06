@@ -9,10 +9,10 @@ import {
   GALAXY_MAP_ARC,
   GALAXY_MAP_LEGS,
   galaxyMapRects,
-  pathStamps,
   restingTangent,
   routeDistance,
   routeHeading,
+  trimmedRouteLeg,
   unlockFlightSeconds,
   unlockSeconds,
 } from "./galaxyMap.ts";
@@ -112,24 +112,21 @@ describe("route arc", () => {
 });
 
 describe("route legs", () => {
-  it("stops each leg 15 from both centres and dashes a locked one 6 on and 4 off", () => {
-    const leg = GALAXY_MAP_LEGS[0]!;
-    const open = pathStamps(0.5, GALAXY_MAP.path.open, GALAXY_MAP.path.trim, leg);
-    const locked = pathStamps(0.5, GALAXY_MAP.path.locked, GALAXY_MAP.path.trim, leg);
-    const centre = (stamp: Rect) => ({
-      x: stamp.x + stamp.width / 2,
-      y: stamp.y + stamp.height / 2,
-    });
-    for (const stamp of open) {
-      for (const end of [leg.from, leg.to]) {
-        const { x, y } = centre(stamp);
-        expect(Math.hypot(x - end.x, y - end.y)).toBeGreaterThan(GALAXY_MAP.path.trim - 1);
+  it("trims both ends of every leg on the authored circle", () => {
+    for (const leg of GALAXY_MAP_LEGS) {
+      const trimmed = trimmedRouteLeg(GALAXY_MAP.path.trim, leg);
+      expect(Math.hypot(trimmed.from.x - leg.from.x, trimmed.from.y - leg.from.y)).toBeCloseTo(
+        15,
+        9,
+      );
+      expect(Math.hypot(trimmed.to.x - leg.to.x, trimmed.to.y - leg.to.y)).toBeCloseTo(15, 9);
+      for (const { x, y } of [trimmed.from, trimmed.to]) {
+        expect(Math.hypot(x - leg.centre.x, y - leg.centre.y)).toBeCloseTo(leg.radius, 9);
       }
+      expect(trimmed.length).toBeCloseTo(81.34, 2);
     }
-    expect(open.every(({ width }) => width === 4)).toBe(true);
-    expect(locked.every(({ width }) => width === 2)).toBe(true);
-    expect(locked.every(({ distance }) => distance % 10 <= 6)).toBe(true);
-    expect(locked.length).toBeLessThan(open.length);
+    expect(GALAXY_MAP.path.open.width).toBe(4);
+    expect(GALAXY_MAP.path.locked).toMatchObject({ off: 4, on: 6, width: 2 });
   });
 });
 
