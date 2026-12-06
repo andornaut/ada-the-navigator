@@ -1063,7 +1063,9 @@ export function batchCaptures(ctx) {
       const beats = [
         ["wide", 380],
         ["normal", 1000],
-        ["ignition", 1210],
+        ["ignition-expand", 1110],
+        ["ignition-cover", 1210],
+        ["ignition-collapse", 1290],
         ["push-in", 1740],
         ["close-up", 2170],
         ["apex", 2250],
@@ -1073,20 +1075,24 @@ export function batchCaptures(ctx) {
       const steps = beats.map(([name, at], index) => [name, at - (beats[index - 1]?.[1] ?? 0)]);
       await inTurn(steps, async ([name, duration]) => {
         await page.clock.runFor(duration);
-        if (name === "apex") {
-          const covered = await warp.evaluate((canvas) => {
+        if (name.startsWith("ignition") || name === "apex") {
+          const pixels = await warp.evaluate((canvas) => {
             const ctx = canvas.getContext("2d");
-            return [
+            const bright = (x, y) => {
+              const [red, green, blue, alpha] = ctx.getImageData(x, y, 1, 1).data;
+              return alpha === 255 && Math.min(red, green, blue) >= 180;
+            };
+            const corners = [
               [2, 2],
               [canvas.width - 3, 2],
               [2, canvas.height - 3],
               [canvas.width - 3, canvas.height - 3],
-            ].every(([x, y]) => {
-              const [red, green, blue, alpha] = ctx.getImageData(x, y, 1, 1).data;
-              return alpha === 255 && Math.min(red, green, blue) >= 180;
-            });
+            ].map(([x, y]) => bright(x, y));
+            return { centre: bright(canvas.width / 2, canvas.height / 2), corners };
           });
-          assert.ok(covered, `${direction} covers every corner with the apex flash`);
+          const full = name === "ignition-cover" || name === "apex";
+          assert.ok(pixels.centre, `${direction} ${name} covers the ship`);
+          assert.deepEqual(pixels.corners, [full, full, full, full], `${direction} ${name} corners`);
         }
         await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
       });
