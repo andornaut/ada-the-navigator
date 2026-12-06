@@ -63,3 +63,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0531 | Prune the routine test suite                                              | [ada-0531.md](../work/ada-0531.md) |
 | ada-0560 | Refine source layout and cooperating interfaces                           | [ada-0560.md](../work/ada-0560.md) |
 | ada-0579 | Pin source and test tooling to Node 24.23.0                               | [ada-0579.md](../work/ada-0579.md) |
+| ada-0585 | Pin Markdown checks to markdownlint-cli2 0.24.2                           | [ada-0585.md](../work/ada-0585.md) |
