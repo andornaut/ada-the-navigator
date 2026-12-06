@@ -54,3 +54,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0557 | Award 100 Stardust for completed Phantom finales                             | [ada-0557.md](../work/ada-0557.md) |
 | ada-0575 | Match Station job descriptions to Shop description gray                      | [ada-0575.md](../work/ada-0575.md) |
 | ada-0576 | Share the item detail modal layout                                           | [ada-0576.md](../work/ada-0576.md) |
+| ada-0577 | Add space between detail title icons and labels                              | [ada-0577.md](../work/ada-0577.md) |
