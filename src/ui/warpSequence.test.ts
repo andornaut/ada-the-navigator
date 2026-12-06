@@ -78,7 +78,7 @@ it.each([true, false])(
       style: { backgroundColor: "" },
       width: 0,
     };
-    const makeCanvas = vi.fn(() => ({ ...canvas }));
+    const makeCanvas = vi.fn(() => ({ ...canvas })).mockReturnValueOnce(canvas);
     const host = { append: vi.fn(), clientHeight: 360, clientWidth: 720 };
     let render: FrameRequestCallback = () => {};
     vi.stubGlobal("document", { createElement: makeCanvas, hidden: false });
