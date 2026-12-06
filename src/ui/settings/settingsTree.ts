@@ -4,14 +4,13 @@ import type { DeviceSetting } from "../deviceSettings.ts";
 import { CARD_CONTENT, settingsColumnArrangement } from "../layout/index.ts";
 
 export type SettingsSwitch = DeviceSetting;
-export type SettingsNative = SettingsSwitch | "actions" | "build" | "divider" | "install";
+export type SettingsNative = SettingsSwitch | "actions" | "build" | "divider";
 export type SettingsLayoutSchema = {
   settings: { props: Record<string, never>; slots: "body" | "footer" };
   native: { props: SettingsNative; slots: never };
 };
 export interface SettingsLayoutData {
   readonly columns: 1 | 2;
-  readonly install: boolean;
 }
 
 const native = (id: SettingsNative): LayoutNode<SettingsLayoutSchema> => ({
@@ -46,18 +45,14 @@ export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayou
           children: [
             column("left", ["move", "aim", "sound"]),
             native("divider"),
-            column("right", [
-              "fpsCounter",
-              "reducedMotion",
-              ...(data.install ? (["install"] as const) : []),
-            ]),
+            column("right", ["fpsCounter", "reducedMotion"]),
           ],
           key: "rows",
           padding: 0,
         },
         native("build"),
       ],
-      // Back, the Kit card's pinned footer action.
+      // Centered Back with its optional adjacent Install action.
       footer: [native("actions")],
     },
   };

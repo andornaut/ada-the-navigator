@@ -24,6 +24,7 @@ import {
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
+  BUTTON_GAP,
   FOCUS_RING,
   font,
   fromHudEdge,
@@ -293,8 +294,10 @@ ${DEFAULT_CONTROL_FOCUS}{
 }
 .ada-controls .ada-settings-rows[data-columns="1"] > .ada-page-divider{display:none}
 .ada-controls .ada-install-row{
-  justify-content:flex-end;
-  cursor:default
+  position:absolute;
+  inset-inline-end:calc(100% + ${units(BUTTON_GAP)});
+  inset-block-start:0;
+  width:max-content
 }
 .ada-controls .ada-install-icon{
   flex:none;
@@ -419,14 +422,14 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       size: "large",
       title: options.labels.settings,
     },
-    () => presentedFooterActions(settingsCard.footer),
+    // Kit centers Back; Install sits beside its face without shifting the anchor.
+    () => [{ button: dismiss.element, role: "primary" }],
   );
   // The frame shows Settings in place of the install steps; the card is the dialog.
   const { body: card, card: cardDialog, frame: cardFrame } = settingsCard;
   cardDialog.dataset.dialog = "settings";
   // Rows in Chibi's and Archie's order: Move controls and Aim controls show or hide each
   // joystick's drawing; Sound and Reduced motion are switches with a note under the label.
-  // Install joins last, shown only while the game can be installed.
   const { storage } = options;
   const settings = { ...readDeviceSettings(storage, prefersReducedMotion(window)) };
   const visibility = () => ({ aim: settings.aim, move: settings.move });
@@ -497,7 +500,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>
     setOpen(false),
   );
-  // Back is the pinned footer's sole action; the layout tree places its face there.
+  // The layout tree places Back's face. The optional Install action anchors to its left.
   const actions = settingsCard.footer;
   const dismissFace = createFooterFace(dismiss.element);
   setFooterAction("back", actions);
@@ -519,8 +522,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     : undefined;
   // The button asks for the native prompt or opens the browser's steps in place of Settings.
   const installRow = document.createElement("div");
-  installRow.className = "ada-row ada-install-row";
-  installRow.hidden = true;
+  installRow.className = "ada-install-row";
   const installAction = textAction("install", options.labels.install, "secondary", () =>
     requestInstall(),
   );
@@ -570,13 +572,11 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   let leaveStepsPressView: (() => void) | undefined;
   let previousFocus: HTMLElement | undefined;
   let arrangementColumns: 1 | 2 = 1;
-  let installVisible = false;
   const nativeNodes: Readonly<Record<SettingsNative, HTMLElement>> = {
     ...switches,
     actions: dismissFace,
     build: buildInfo,
     divider,
-    install: installRow,
   };
   const arrangement = mountLayout<SettingsLayoutSchema>(
     {
@@ -597,7 +597,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       },
       host: cardFrame,
     },
-    settingsTree({ columns: arrangementColumns, install: installVisible }),
+    settingsTree({ columns: arrangementColumns }),
   );
   let rows: HTMLElement;
   const bindRows = () => {
@@ -614,7 +614,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
-    arrangement.update(settingsTree({ columns: arrangementColumns, install: installVisible }));
+    arrangement.update(settingsTree({ columns: arrangementColumns }));
     bindRows();
     if (focused && root.contains(focused) && focused !== document.activeElement) {
       focusTarget(focused);
@@ -697,7 +697,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         {
           backdrop: modal,
           close: () => setOpen(false),
-          focus: installButton,
+          focus: installButton.isConnected ? installButton : dismiss.element,
           isolation: "dialog",
           restore: () => previousFocus,
         },
@@ -738,11 +738,16 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   };
   const stopInstallRow = options.install
     ? watchInstallRow(options.install.port, (shown) => {
-        installRow.hidden = !shown;
-        installVisible = shown;
-        updateArrangement();
-        fitSettings();
-        if (!shown) {
+        if (shown) {
+          if (installRow.parentElement !== dismissFace) {
+            dismissFace.insertBefore(installRow, dismiss.element);
+          }
+        } else {
+          const focused = document.activeElement === installButton;
+          installRow.remove();
+          if (focused) {
+            focusTarget(dismiss.element);
+          }
           closeSteps();
         }
       })

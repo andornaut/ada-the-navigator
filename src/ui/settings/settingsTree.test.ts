@@ -4,32 +4,31 @@ import { expect, it } from "vitest";
 import { CARD_CONTENT } from "../layout/core/contentCard.ts";
 import { type SettingsLayoutSchema, settingsTree } from "./settingsTree.ts";
 
-function slots(columns: 1 | 2, install: boolean) {
-  const tree = settingsTree({ columns, install });
+function slots(columns: 1 | 2) {
+  const tree = settingsTree({ columns });
   validateLayoutTree({ native: [], settings: ["body", "footer"] }, tree);
   if (tree.kind !== "component" || tree.component !== "settings") {
     throw Error("Missing Settings port");
   }
   return tree.slots!;
 }
-const body = (columns: 1 | 2, install: boolean) => slots(columns, install).body!;
+const body = (columns: 1 | 2) => slots(columns).body!;
 
 it("stacks existing columns at the original row gap when native labels require one column", () => {
-  const [rows] = body(1, false);
+  const [rows] = body(1);
   expect(rows).toMatchObject({ gap: CARD_CONTENT.rowGap, kind: "stack" });
   expect(rows).not.toHaveProperty("sizing");
 });
 
-it("omits the complete unavailable Install row and retains widget keys across layout changes", () => {
+it("retains the option and footer widget keys across layout changes", () => {
   const keys = (node: LayoutNode<SettingsLayoutSchema>): string[] => [
     node.key,
     ...(node.kind === "component"
       ? Object.values(node.slots ?? {}).flatMap((children) => children!.flatMap(keys))
       : node.children.flatMap(keys)),
   ];
-  const installed = keys(settingsTree({ columns: 2, install: false }));
-  const browser = keys(settingsTree({ columns: 2, install: true }));
-  expect(installed).toEqual([
+  const wide = keys(settingsTree({ columns: 2 }));
+  expect(wide).toEqual([
     "settings",
     "rows",
     "left",
@@ -43,20 +42,5 @@ it("omits the complete unavailable Install row and retains widget keys across la
     "build",
     "actions",
   ]);
-  expect(browser).toEqual([
-    "settings",
-    "rows",
-    "left",
-    "move",
-    "aim",
-    "sound",
-    "divider",
-    "right",
-    "fpsCounter",
-    "reducedMotion",
-    "install",
-    "build",
-    "actions",
-  ]);
-  expect(keys(settingsTree({ columns: 1, install: true }))).toEqual(browser);
+  expect(keys(settingsTree({ columns: 1 }))).toEqual(wide);
 });

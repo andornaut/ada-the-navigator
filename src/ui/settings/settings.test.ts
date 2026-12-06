@@ -548,9 +548,12 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   });
   fixtureActionRoot(settings.root);
   settings.open();
-  const card = settings.card as unknown as Element;
-  const button = card.querySelector('[data-action="install"]')!;
+  const actions = settings.actions as unknown as Element;
+  const button = actions.querySelector('[data-action="install"]')!;
+  const back = actions.querySelector('[data-action="settings-close"]')!;
   const row = button.parent!;
+  expect((settings.card as unknown as Element).contains(button)).toBe(false);
+  expect(row.parent?.children).toEqual([row, back]);
   const [icon, label] = button.children;
   const event = new Event("click", { cancelable: true });
   Object.defineProperty(event, "target", { value: label });
@@ -575,7 +578,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   expect(held?.available()).toBe(true);
   held?.activate();
   expect(install).toHaveBeenCalledTimes(2);
-  (settings.actions as unknown as Element).children[0]!.children[0]!.click();
+  back.click();
   finish("steps");
   await pending;
   expect(settings.stepsOpen()).toBe(false);
@@ -585,7 +588,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   expect(button.listeners.get("click")).toHaveLength(0);
 });
 
-it("retains native widgets while the entire Install row leaves and rejoins the tree", () => {
+it("retains the switches and restores the same footer Install action after a state change", () => {
   let installed = false;
   let notify: (() => void) | undefined;
   const stop = vi.fn();
@@ -616,21 +619,24 @@ it("retains native widgets while the entire Install row leaves and rejoins the t
     (node) => node.className === "ada-modal",
   )!;
   const frame = modal.children[0];
-  const initial = nodes(settings.card as unknown as Element);
-  const install = initial.find((node) => node.className.includes("ada-install-row"))!;
+  const body = settings.card as unknown as Element;
+  const actions = settings.actions as unknown as Element;
+  const initial = nodes(body);
+  const install = actions.querySelector('[data-action="install"]')!;
   const move = initial.find((node) => node.dataset.setting === "move")!;
   const fps = initial.find((node) => node.dataset.setting === "fpsCounter")!;
   expect(fps.parent?.dataset.settingsColumn).toBe("right");
   expect(install).toBeDefined();
   installed = true;
   notify!();
-  expect(nodes(settings.card as unknown as Element)).not.toContain(install);
+  expect(actions.contains(install)).toBe(false);
   expect(nodes(settings.card as unknown as Element)).toContain(fps);
   expect(fps.parent?.dataset.settingsColumn).toBe("right");
   expect(nodes(settings.card as unknown as Element)).toContain(move);
   installed = false;
   notify!();
-  expect(nodes(settings.card as unknown as Element)).toContain(install);
+  expect(actions.querySelector('[data-action="install"]')).toBe(install);
+  expect(body.contains(install)).toBe(false);
   expect(nodes(settings.card as unknown as Element)).toContain(fps);
   expect(fps.parent?.dataset.settingsColumn).toBe("right");
   expect(fps.listeners.get("click")).toHaveLength(1);
@@ -836,7 +842,9 @@ it("audits Settings and Install Steps entry scopes while retaining external bind
   )!;
   const [card, steps] = modal.children;
   expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card]);
-  const install = (settings.card as unknown as Element).querySelector('[data-action="install"]')!;
+  const install = (settings.actions as unknown as Element).querySelector(
+    '[data-action="install"]',
+  )!;
   install.click();
   await Promise.resolve();
   expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card, steps]);
