@@ -537,7 +537,7 @@ export function buildScene(scene: UiContext): void {
     action: () => boolean | void,
     prepare?: () => void,
     continuing = false,
-    routeWarp?: "to-map" | "to-flight",
+    routeWarp?: "to-map" | "to-flight" | "to-earth",
   ): void => {
     if (!jumpAvailable()) {
       return;
@@ -566,7 +566,7 @@ export function buildScene(scene: UiContext): void {
       cancelDraw?.();
       loads?.dispose();
     };
-    blockJumpInput = liveWarp || continuing || routeWarp !== undefined;
+    blockJumpInput = liveWarp || continuing || routeWarp === "to-map" || routeWarp === "to-flight";
     if (concealMap) {
       // Keep Pause's local map and its return target open under the warp.
       scene.controls.overlay.setAttribute("data-route-warp-entering", "");
@@ -628,6 +628,7 @@ export function buildScene(scene: UiContext): void {
           }
         : {}),
       destination: () => jumpScene(scene),
+      ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
       emergency: false,
       onCover: () => coverShip(scene),
       onDone: () => {
@@ -692,7 +693,7 @@ export function buildScene(scene: UiContext): void {
   const leaveFlight = (
     action: () => boolean | void,
     prepare?: () => void,
-    routeWarp?: "to-flight",
+    routeWarp?: "to-flight" | "to-earth",
   ): void => {
     if (scene.model.galaxyMapShownInFlight) {
       scene.controls.closePause();
@@ -1380,7 +1381,7 @@ export function buildScene(scene: UiContext): void {
         if (scene.quantum && !scene.jumping) {
           scene.galaxies.jump();
         }
-        leaveFlight(() => scene.model.leaveCockpit());
+        leaveFlight(() => scene.model.leaveCockpit(), undefined, "to-earth");
       } else {
         apply(() => scene.model.leaveCockpit());
       }

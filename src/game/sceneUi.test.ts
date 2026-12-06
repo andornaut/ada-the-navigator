@@ -1409,7 +1409,16 @@ describe("galaxy map UI navigation", () => {
       }
       const ui = navigation(model);
       ui.onEarth();
-      expect(ui.jumpThen).toHaveBeenCalledTimes(inFlight ? 1 : 0);
+      if (inFlight) {
+        expect(ui.jumpThen).toHaveBeenCalledExactlyOnceWith(
+          expect.any(Function),
+          undefined,
+          false,
+          "to-earth",
+        );
+      } else {
+        expect(ui.jumpThen).not.toHaveBeenCalled();
+      }
       expect(ui.controls.closePause).toHaveBeenCalledTimes(inFlight ? 1 : 0);
       expect(model.screen).toBe("story");
       expect(model.storyView).not.toBeNull();
