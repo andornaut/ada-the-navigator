@@ -7,12 +7,12 @@
   manifest's `quantumJump` path. `--data-only` writes only the effect JSON,
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
   leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
-- Every quantum jump uses this one effect, the warp: galaxy jumps from the
-  route map, Travel to discovered destinations, Return to Earth and Astra's
-  emergency jump when the shield fails. Boarding from Ada's room is the rock's
-  glow, not a jump.
-- Ada's ship shows in every jump, drawn from the shared
-  [ship model](ship.md) in the selected paint.
+- Normal-motion transitions between flight and Galaxies use the three-second
+  camera warp below. Local Travel, Return to Earth, emergency return, reduced
+  motion and cold Continue use their existing authored timelines. Boarding
+  from Ada's room uses the rock's glow.
+- Jump ship art comes from the shared [ship model](ship.md) in the selected
+  paint.
 
 The root requires `shipHeadings: { count: 64, version: 2 }`, independently of
 its version 1 effect and pose geometry encoding. The fixed warp world angle is
@@ -29,9 +29,33 @@ jets are the three-layer teardrop plumes described in
 [speed jets](ship.md#speed-jets), rooted at each pose's projected mouth
 centres with that pose's occluders.
 
+## Flight and Galaxies camera warp
+
+Both directions use the live scene and existing ship art. The camera widens
+around Ada, then returns to normal framing before ignition. The opening camera
+moves stay undistorted. A local ignition burst hides the heading switch at
+1200 ms. The field distorts as the camera and ship push in to the 237 logical
+px Aboard ship frame. The only full-screen flash is the tinted apex, which
+covers the destination switch. The destination appears tight and clear before
+the camera and ship pull back to normal framing.
+
+| Time (ms)    | Beat                                             |
+| ------------ | ------------------------------------------------ |
+| 0 to 360     | Ease out to half scale                           |
+| 360 to 530   | Hold the wide view                               |
+| 530 to 1050  | Return to normal framing                         |
+| 1050 to 1350 | Local ignition and masked heading change         |
+| 1350 to 2130 | Distort the live field and push in with the ship |
+| 2130 to 2200 | Hold the tight view before the flash             |
+| 2200 to 2300 | Full-screen color flash over the switch          |
+| 2300 to 3000 | Reveal the tight destination and pull back       |
+
+The authored sequence ends at 3000 ms. If the destination still needs time
+after the cutoff, the shared startup splash covers the wait.
+
 ## Timeline
 
-1000 ms in seven phases. The game switches to the destination at 520 ms, the
+The normal-motion sprite and tunnel sequence takes 1000 ms in seven phases. The game switches to the destination at 520 ms, the
 start of the `jump` phase, the only bright one. Each phase holds a list of
 steps (`steps`); each step holds for its `ms`, and nothing tweens between
 steps. The data's `frames` list holds the phases and their steps.
@@ -160,8 +184,9 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 
 ## Flashing
 
-One bright step (80 ms) per jump, so at most one flash per second, well under
-three. The emergency charge steps add one red-tinted phase, still under three.
+The camera warp has one 100 ms full-screen flash at the apex. The authored
+normal-motion sequence has one 80 ms bright step. Its emergency charge adds a
+red tint. Reduced motion uses the still cross-fade.
 
 ## In-between field and tunnel
 
