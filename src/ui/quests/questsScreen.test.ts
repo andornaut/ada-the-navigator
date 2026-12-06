@@ -500,8 +500,11 @@ it("stops tracking through the footer and badges only a tracked quest's row and 
   expect(badges()).toEqual([["Tracked", TASK_COLORS.job]]);
   clickQuestAction(row(trackableJob.id));
   // Beside the Quest Details title too.
-  const title = root.querySelectorAll(".ada-quest-objective")[0]!.children[0]!;
-  expect(title.querySelectorAll(".ada-tracked-badge")).toHaveLength(1);
+  const title = root.querySelector("h2")!;
+  const badge = title.querySelector(".ada-tracked-badge");
+  expect(badge?.getAttribute("role")).toBe("img");
+  expect(badge?.getAttribute("aria-label")).toBe("Tracked");
+  expect(title.getAttribute("aria-label")).toBe(trackableJob.line.text);
   clickQuestAction(stopButton(root)!);
   expect(stop).toHaveBeenCalledExactlyOnceWith(trackableJob.id);
   screen.setState([entry, trackableJob], [], 1);
@@ -566,10 +569,26 @@ it("keeps a named delivery item inline in the existing description and the rewar
   } as const;
   const job: QuestEntry = {
     ...trackableJob,
+    id: "job:1:maps",
+    jobType: "delivery",
     line: { ...trackableJob.line, description, inlineDescription, reward: "90 Stardust" },
   };
   screen.setState([job], [], 1);
-  screen.open(job.id, "flight");
+  screen.open();
+  const title = root.querySelector("h2")!;
+  const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === job.id)!;
+  expect(title.textContent).toBe("Quests");
+  expect(title.querySelectorAll("img")).toHaveLength(0);
+  const rowGlyph = row.querySelector("img")?.src;
+  clickQuestAction(row);
+  expect(title.textContent).toBe(job.line.text);
+  expect(title.getAttribute("aria-label")).toBe(job.line.text);
+  expect(title.children[0]?.src).toBe(uiIconUrl("map-job-delivery"));
+  expect(title.children[0]?.src).toBe(rowGlyph);
+  expect(root.querySelector(".ada-quest-content")?.textContent).not.toContain(job.line.text);
+  expect(root.querySelector(".ada-quest-objective")?.querySelector("strong")?.textContent).toBe(
+    "Delivery · ",
+  );
   const prose = root.querySelector(".ada-quest-description");
   const item = prose?.querySelector(".ada-dialogue-inline");
   expect(prose?.textContent).toBe(description);
@@ -586,6 +605,10 @@ it("keeps a named delivery item inline in the existing description and the rewar
     "Story progress",
   );
   expect(root.querySelector(".ada-quest-reward")?.querySelector("img")).toBeNull();
+  screen.back();
+  expect(title.textContent).toBe("Quests");
+  expect(title.getAttribute("aria-label")).toBeNull();
+  expect(title.querySelectorAll("img")).toHaveLength(0);
   screen.dispose();
 });
 

@@ -43,7 +43,6 @@ describe("Quest body configuration", () => {
       mode: "detail",
       objectives: [],
       reward: { name: undefined, text: undefined },
-      text: "Known",
     });
     expect(tree.slots!.content![0]).toMatchObject({ slots: { content: [] } });
     expect(tree.slots!.content![1]).toMatchObject({ slots: { content: [] } });

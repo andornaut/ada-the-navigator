@@ -17,9 +17,7 @@ export interface QuestFlightLogEntry {
 export type QuestsBodyData =
   | {
       readonly mode: "detail";
-      readonly text: string;
-      /** A tracked quest's badge face, beside its title. */
-      readonly trackedFace?: string;
+      readonly category?: string;
       readonly description?: DialogueText;
       readonly objectives: readonly {
         /** The face of the chip a map symbol draws on; null for a bare inventory icon. */
@@ -55,13 +53,18 @@ export type QuestsBodySchema = {
     };
     slots: never;
   };
-  paragraph: { props: { readonly className?: string; readonly text: DialogueText }; slots: never };
+  paragraph: {
+    props: {
+      readonly category?: string;
+      readonly className?: string;
+      readonly text: DialogueText;
+    };
+    slots: never;
+  };
   quest: { props: { readonly entry: QuestEntry }; slots: never };
   route: { props: { readonly endpoints: readonly QuestEndpointBody[] }; slots: never };
   section: {
     props: {
-      /** The tracked badge's face, beside the section's text. */
-      readonly badge?: string;
       readonly className: string;
       readonly name?: string | undefined;
       readonly text?: DialogueText | undefined;
@@ -82,7 +85,11 @@ export function questsBodyTree(
         component: "paragraph",
         key: "description",
         kind: "component",
-        props: { className: "ada-quest-description", text: data.description },
+        props: {
+          ...(data.category ? { category: data.category } : {}),
+          className: "ada-quest-description",
+          text: data.description,
+        },
       });
     }
     if (data.route !== undefined) {
@@ -98,11 +105,7 @@ export function questsBodyTree(
         component: "section",
         key: "objective",
         kind: "component",
-        props: {
-          ...(data.trackedFace ? { badge: data.trackedFace } : {}),
-          className: "ada-quest-objective",
-          text: data.text,
-        },
+        props: { className: "ada-quest-objective" },
         slots: { content: objective },
       },
       {

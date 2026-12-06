@@ -6,6 +6,7 @@ import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refus
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
+import { STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
 import { galaxyProjects } from "../../data/projects.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
@@ -24,6 +25,7 @@ import {
 } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
 import { matchingDialogueText, miningContractOreText, setDialogueText } from "../dialogueText.ts";
+import { renderItemDetailHeader } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
 import {
   COLOURS,
@@ -359,8 +361,7 @@ export function createQuestsScreen(
     } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
-    let objectiveText: HTMLParagraphElement | undefined;
-    let objectiveBadge: HTMLElement | undefined;
+    let titleBadge: HTMLElement | undefined;
     let updateTrackButton: ((label: string) => void) | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
     const scrollTop = focus.track ? card.body.scrollTop : 0;
@@ -379,8 +380,23 @@ export function createQuestsScreen(
     if (!entry) {
       selected = null;
     }
-    const title = showingFlightLog ? FLIGHT_LOG_LABEL : labels.quests;
-    card.setTitle(title);
+    const detail = !showingFlightLog && entry;
+    if (detail) {
+      const title = detail.line.text;
+      card.setTitle(title);
+      renderItemDetailHeader(card.title, title, icon(detail));
+      // The named badge describes tracking without extending the Kit dialog's title.
+      card.title.setAttribute("aria-label", title);
+      const face = trackedFace(detail);
+      if (face) {
+        titleBadge = createTrackedBadge(document, face);
+        card.title.append(titleBadge);
+      }
+    } else {
+      card.setTitle(showingFlightLog ? FLIGHT_LOG_LABEL : labels.quests);
+      card.title.classList.remove("ada-detail-header");
+      card.title.removeAttribute("aria-label");
+    }
     const body = document.createElement("div");
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
     if (showingFlightLog) {
@@ -405,11 +421,24 @@ export function createQuestsScreen(
     } else if (entry) {
       const line = entry.line;
       const endpoints = questRoute(entry, entry.galaxy === galaxy ? places : []);
-      const face = trackedFace(entry);
+      // Only the unadorned synthesized current row can duplicate the detail title.
+      const checklist = [...questChecklist(entry)];
+      if (
+        (!line.objectives?.length || line.objectives.every(({ checked }) => checked)) &&
+        line.nextStep === undefined &&
+        !line.progress &&
+        !line.currentItemKind &&
+        !objectiveLocation(entry, checklist.at(-1)!)
+      ) {
+        checklist.pop();
+      }
+      const category =
+        entry.id.startsWith("job:") && entry.jobType
+          ? STATION_JOB_TYPE_LABELS[entry.jobType]
+          : undefined;
       bodyData = {
+        ...(category ? { category } : {}),
         mode: "detail",
-        text: line.text,
-        ...(face ? { trackedFace: face } : {}),
         ...(line.description && line.description !== line.text
           ? {
               description: miningContract
@@ -417,7 +446,7 @@ export function createQuestsScreen(
                 : matchingDialogueText(line.description, line.inlineDescription),
             }
           : {}),
-        objectives: questChecklist(entry).map((step) => ({
+        objectives: checklist.map((step) => ({
           chipFace: questObjectiveFace(entry, step),
           iconPath: questObjectiveIcon(entry, step),
           step,
@@ -572,10 +601,16 @@ export function createQuestsScreen(
           paragraph: {
             create(initial) {
               const text = document.createElement("p");
+              const prose = initial.category ? document.createElement("span") : text;
               if (initial.className) {
-                text.className = initial.className;
+                prose.className = initial.className;
               }
-              setDialogueText(text, initial.text);
+              if (initial.category) {
+                const category = document.createElement("strong");
+                category.textContent = `${initial.category} · `;
+                text.append(category, prose);
+              }
+              setDialogueText(prose, initial.text);
               return { dispose() {}, element: text, slots: {}, update() {} };
             },
             slots: [],
@@ -731,13 +766,6 @@ export function createQuestsScreen(
               if (initial.text) {
                 const p = document.createElement("p");
                 setDialogueText(p, initial.text);
-                if (initial.className === "ada-quest-objective") {
-                  objectiveText = p;
-                }
-                if (initial.badge) {
-                  objectiveBadge = createTrackedBadge(document, initial.badge);
-                  p.append(objectiveBadge);
-                }
                 section.append(p);
               }
               return { dispose() {}, element: section, slots: { content: section }, update() {} };
@@ -778,12 +806,12 @@ export function createQuestsScreen(
         renderedTrack = trackKey(next);
         updateTrackButton(next.label);
         const face = entry && trackedFace(entry);
-        if (face && !objectiveBadge) {
-          objectiveBadge = createTrackedBadge(document, face);
-          objectiveText?.append(objectiveBadge);
-        } else if (!face && objectiveBadge) {
-          objectiveBadge.remove();
-          objectiveBadge = undefined;
+        if (face && !titleBadge) {
+          titleBadge = createTrackedBadge(document, face);
+          card.title.append(titleBadge);
+        } else if (!face && titleBadge) {
+          titleBadge.remove();
+          titleBadge = undefined;
         }
         card.fit();
         focusTarget(renderedTrackButton);

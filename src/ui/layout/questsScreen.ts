@@ -92,8 +92,7 @@ export const QUESTS_SCREEN_STYLE = `
 .ada-controls .ada-quest-content h3{color:${COLOURS.supporting};
   font-weight:bold;
   margin-bottom:${units(SPACING.rowGap)}}
-.ada-controls .ada-quest-description{margin-top:${units(SPACING.gap)}!important;
-  color:${COLOURS.rowSupporting}}
+.ada-controls .ada-quest-content .ada-quest-objective>p{color:${COLOURS.rowSupporting}}
 .ada-controls .ada-quest-route{display:grid;
   font-size:${units(QUEST_ROUTE_TYPE.size)};
   line-height:${units(QUEST_ROUTE_TYPE.lineHeight)};
@@ -218,7 +217,6 @@ export const QUESTS_SCREEN_STYLE = `
 /* A tracked quest's badge stands at its row's right end (gameplay/quests.md "Tracked quest
    objective"). */
 .ada-controls .ada-quest-list .ada-button>.ada-tracked-badge{margin-left:auto}
-.ada-controls .ada-quest-objective>p>.ada-tracked-badge{margin-left:${units(markGap)}}
 /* Every quest symbol chip, as the Map chip: its face, the ink edge inside it and the ink glyph. */
 .ada-controls .ada-quest-chip{${CHIP_EDGE}}
 .ada-controls .ada-quest-requirement{display:flex;align-items:center;gap:${REQ.gap};margin-top:${REQ.top}}
@@ -231,7 +229,8 @@ export const QUESTS_SCREEN_STYLE = `
 .ada-controls .ada-quest-requirement>strong{margin-left:auto;white-space:nowrap}
 .ada-controls .ada-quest-list h3{font:inherit;margin:0;color:${COLOURS.supporting}}
 .ada-controls .ada-quests-screen .ada-card header h2{color:${COLOURS.cream}}
+.ada-controls .ada-quests-screen .ada-detail-header>span:not(.ada-tracked-badge){
+  min-width:0;overflow-wrap:anywhere}
 .ada-controls .ada-quest-content p{color:${COLOURS.cream}}
-.ada-controls .ada-quest-objective>p:first-of-type,.ada-controls .ada-quest-reward p{font-weight:bold}
-.ada-controls .ada-quest-objective .ada-quest-description{color:${COLOURS.rowSupporting}}
+.ada-controls .ada-quest-reward p{font-weight:bold}
 `;
