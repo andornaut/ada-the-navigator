@@ -75,12 +75,14 @@ import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
 import { taskReward } from "../../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
+import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { STATION_KEEPER_COPY } from "../../data/stationCopy.ts";
 import { galaxyCard, OVERNIGHT_SLEEP } from "../../data/storybook.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
 import { TASK_GUIDANCE_COPY, TASK_REPEAT_ACKNOWLEDGEMENT } from "../../data/taskGuidance.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, Vec, Weapon } from "../../data/types.ts";
+import { rotate } from "../../lib/index.ts";
 import {
   type AchievementEvent,
   achievementUnlockedPercent,
@@ -275,6 +277,7 @@ import {
 } from "../scanOutcomes.ts";
 import { canRechargeShield } from "../shieldRecharge.ts";
 import { SHIP_REACH } from "../shipBody.ts";
+import { SHIP_HEADINGS } from "../shipHeadingContract.ts";
 import {
   buy,
   fill,
@@ -4036,6 +4039,7 @@ export class GameModel {
       this.state.economy,
       seed,
     );
+    flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));

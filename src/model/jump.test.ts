@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import title from "../../public/art/title-screen.json";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, type UpgradeWeapon } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
@@ -10,6 +11,7 @@ import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { shipHeading } from "./nose.ts";
 import { stationStock } from "./shop.ts";
 import { type StationShop, stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
@@ -497,6 +499,15 @@ describe("quantum jump home", () => {
     expect(reloaded.screen).toBe("start");
     expect(reloaded.state.economy.stardust).toBe(123);
     expect(reloaded.state.progress[1].known).toEqual(["growers"]);
+  });
+
+  it("launches facing the authored Start frame and loads the saved facing on Continue", () => {
+    const model = launched();
+    const flight = model.state.flight!;
+    expect(shipHeading(flight.facing)).toBe(title.ship.frame);
+    flight.facing = { x: -1, y: 0 };
+    const restored = relaunch(CONTENT, model.save());
+    expect(restored.state.flight!.facing).toEqual(flight.facing);
   });
 
   it("resumes the same flight on Continue after Back to title, even with a home scene waiting", () => {

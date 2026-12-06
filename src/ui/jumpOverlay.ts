@@ -18,6 +18,7 @@ import {
   warpPoseSize,
 } from "../art/index.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
+import { START_SHIP_HEADING } from "../data/startShip.ts";
 import type { Vec } from "../data/types.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
@@ -502,7 +503,7 @@ export function createJumpOverlay(
       frame.heading === "arrival"
         ? scene.heading
         : frame.heading === "warp" && play.source.heading !== null
-          ? warp.heading
+          ? START_SHIP_HEADING
           : play.source.heading;
     const drewShip =
       heading !== null &&

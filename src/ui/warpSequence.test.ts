@@ -1,6 +1,7 @@
 import { expect, it, vi } from "vitest";
 
 import authored from "../../public/art/quantum-jump.json";
+import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
@@ -167,6 +168,9 @@ it.each([true, false])(
       verifyFullCover(4);
       expect(onSwitch).not.toHaveBeenCalled();
       render(2149);
+      expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain(
+        `ship-${title.ship.frame}`,
+      );
       expect(context.drawImage.mock.lastCall?.slice(-2)).toEqual([
         START_SCREEN.ship.size,
         START_SCREEN.ship.size,
@@ -190,6 +194,7 @@ it.each([true, false])(
       const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
       resetPaint();
       render(firstArrival);
+      expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain("ship-2");
       expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
       expect(context.arc.mock.calls.at(-3)?.[2]).toBe(46);
       expect(onView).toHaveBeenLastCalledWith(2, 1);
