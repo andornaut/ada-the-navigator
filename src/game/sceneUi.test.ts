@@ -1248,7 +1248,6 @@ describe("universal pause caller", () => {
     const context = createContext({
       apply: (action: () => void) => action(),
       galaxiesAvailable,
-      jumpThen: (action: () => void) => action(),
       scene,
     });
     const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
@@ -1289,6 +1288,7 @@ describe("universal pause caller", () => {
     const context = createContext({
       apply: (action: () => void) => action(),
       galaxiesAvailable,
+      jumpThen: (action: () => void) => action(),
       scene,
     });
     const open = runInContext(callback("scene.openGalaxies"), context) as () => void;
