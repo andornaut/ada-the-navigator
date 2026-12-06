@@ -151,3 +151,6 @@ The same 48-pixel press target handles dismissal.
 | ada-0612 | Match the warp ship angle to Start and first galaxy arrival                     | [ada-0612.md](../work/ada-0612.md) |
 | ada-0613 | Match the loading ship to the Start and warp angle                              | [ada-0613.md](../work/ada-0613.md) |
 | ada-0614 | Keep the warp continuous while the destination loads                            | [ada-0614.md](../work/ada-0614.md) |
+| ada-0615 | Smooth the arcs on the Galaxy Map                                               | [ada-0615.md](../work/ada-0615.md) |
+| ada-0616 | Double the world twist during the warp                                          | [ada-0616.md](../work/ada-0616.md) |
+| ada-0617 | Ease the warp close-up into the purple iris                                     | [ada-0617.md](../work/ada-0617.md) |

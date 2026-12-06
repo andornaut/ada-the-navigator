@@ -106,7 +106,7 @@
     "reason": "The capture listener cancels keyboard, pointer and click events during emergency return or cold Continue before they reach their action owners.",
     "probe": {
       "file": "src/game/sceneUi.test.ts",
-      "title": "queues arrival art before the switch and waits for the destination render (reduced motion %s)"
+      "title": "streams arrival art and waits only for the destination render (reduced motion %s)"
     }
   },
   {
