@@ -1,7 +1,7 @@
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { afterEach, expect, it, vi } from "vitest";
 vi.mock("./loading/requiredFonts.ts", () => ({ requireBootFonts: () => () => {} }));
-import { prepareBootReveal } from "./bootReveal.ts";
+import { prepareBootReveal, showArrivalSplash } from "./bootReveal.ts";
 import { requireBootUi } from "./loading/requiredUi.ts";
 async function settle() {
   for (let n = 0; n < 30; n++) {
@@ -60,7 +60,7 @@ function fixture() {
     tagName: "DIV",
   } as unknown as HTMLElement;
   const canvas = { ...ui, querySelectorAll: () => [] } as unknown as HTMLElement;
-  const splash = { remove: vi.fn() };
+  const splash = { hidden: false, removeAttribute: vi.fn(), setAttribute: vi.fn() };
   const document = {
     baseURI: "https://game.test/play/",
     createElement: createImage,
@@ -115,6 +115,9 @@ it("requires active screen decodes and two paint turns before registration", asy
     shown,
   );
   boot.collect();
+  showArrivalSplash(f.document)();
+  expect(f.splash.hidden).toBe(false);
+  expect(f.splash.setAttribute).not.toHaveBeenCalled();
   const commit = vi.fn(() => boot.commit());
   f.required.wait(commit);
   await settle();
@@ -125,12 +128,18 @@ it("requires active screen decodes and two paint turns before registration", asy
   await settle();
   expect(commit).toHaveBeenCalledOnce();
   expect(f.ui.inert).toBe(false);
-  expect(f.splash.remove).toHaveBeenCalledOnce();
+  expect(f.splash.hidden).toBe(true);
   expect(shown).not.toHaveBeenCalled();
   f.paint();
   expect(shown).not.toHaveBeenCalled();
   f.paint();
   expect(shown).toHaveBeenCalledOnce();
+  const hide = showArrivalSplash(f.document);
+  expect(f.splash.hidden).toBe(false);
+  expect(f.splash.setAttribute).toHaveBeenCalledExactlyOnceWith("data-warp-arrival", "");
+  hide();
+  expect(f.splash.hidden).toBe(true);
+  expect(f.splash.removeAttribute).toHaveBeenCalledExactlyOnceWith("data-warp-arrival");
   f.required.dispose();
   boot.dispose();
 });
@@ -148,6 +157,7 @@ it("retries a failed active image while leaving hidden optional art alone", asyn
   const ship = f.images.find((i) => i.src.endsWith("/ship.svg"))!;
   f.images.forEach((i) => (i === ship ? i.reject() : i.resolve()));
   await settle();
+  expect(f.splash.hidden).toBe(false);
   expect(f.required.state.kind).toBe("failed");
   expect(f.ui.inert).toBe(true);
   expect(shown).not.toHaveBeenCalled();

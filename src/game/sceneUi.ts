@@ -131,6 +131,7 @@ import {
   type ShipView,
   shopDisplayPrice,
   shopItemDetail,
+  showArrivalSplash,
   stardustCount,
   stationRow,
   storyPageView,
@@ -138,12 +139,7 @@ import {
 } from "../ui/index.ts";
 import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
-import {
-  mountArrivalLoading,
-  readTitleScreen,
-  StoryShell,
-  type TitleScreenArt,
-} from "../ui/start/index.ts";
+import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
 import type { GameScene } from "./scene.ts";
@@ -605,15 +601,10 @@ export function buildScene(scene: UiContext): void {
         ? {
             arrivalReady,
             onArrivalWait: () => {
-              const paint = sourceModel.state.economy.paint;
-              const remove = mountArrivalLoading(
-                scene.controls.overlay,
-                titleArt,
-                paint === ECONOMY.defaultPaint ? null : paint,
-              );
+              const hideSplash = showArrivalSplash(document);
               const finishProgress = showArrivalProgress();
               return () => {
-                remove();
+                hideSplash();
                 finishProgress();
               };
             },

@@ -22,6 +22,14 @@ html {
   background: var(--ada-boot-field);
 }
 
+#boot-splash[hidden] {
+  display: none;
+}
+
+#boot-splash[data-warp-arrival] {
+  pointer-events: none;
+}
+
 #boot-splash img {
   width: min(40vmin, 280px);
   height: auto;
