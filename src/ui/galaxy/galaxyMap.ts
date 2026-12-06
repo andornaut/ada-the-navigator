@@ -18,6 +18,8 @@ import {
 } from "../actions/index.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
+  capTop,
+  cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
   easeInOutSine,
@@ -184,6 +186,11 @@ const inkAt = (alpha: number) =>
   `${colors.ink}${Math.round(alpha * 255)
     .toString(16)
     .padStart(2, "0")}`;
+
+// The kicker and name share the heading space. Move them together within the space
+// above the first prose line, leaving the preview and the text stack in normal flow.
+const routeTitleShift =
+  cardTitleInkOffset(capTop(TYPE.body)) + (GALAXY_MAP_PANEL.rowGap - GALAXY_MAP_PANEL.padding) / 2;
 
 export const GALAXY_MAP_STYLE = `
 .ada-controls .ada-route{
@@ -423,6 +430,10 @@ ${PRESSED_LABEL}{
   margin:0;
   font:${font(TYPE.heading)};
   color:${GALAXY_MAP_PANEL.colors.name}
+}
+.ada-controls .ada-route-text:has(> .ada-route-name + p:not(:empty)) > :is(h2, .ada-route-name){
+  position:relative;
+  inset-block-start:${units(routeTitleShift)}
 }
 .ada-controls .ada-route-text p{
   margin:0

@@ -39,7 +39,9 @@ import {
 } from "../actions/index.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
+  capTop,
   CARD_CLOSE,
+  cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
   font,
@@ -445,6 +447,11 @@ ${selectors[key]}{
 }`;
 }
 
+// With a detail line, the padded text fills the chip row. The name ends at the first
+// detail's line box. Balance it within that room without moving the chip or details.
+const placeTitleShift =
+  cardTitleInkOffset(capTop(TYPE.body)) - (MAP_PANEL.padding + MAP_PANEL.textTop) / 2;
+
 export const MAP_SCREEN_STYLE = `
 /* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
 .ada-controls .ada-map-screen{
@@ -787,6 +794,10 @@ ${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
 .ada-controls .ada-map-name{
   font:${font(TYPE.label)};
   color:${MAP_COLORS.cream}
+}
+.ada-controls .ada-map-text:has(> .ada-map-detail:not([hidden], :empty)) > .ada-map-name{
+  position:relative;
+  inset-block-start:${units(placeTitleShift)}
 }
 .ada-controls .ada-map-place-actions{
   display:flex;
