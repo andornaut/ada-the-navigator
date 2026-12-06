@@ -113,6 +113,9 @@ export interface SettingsOptions {
   readonly storage: DeviceStorage | undefined;
 }
 
+const DIAGNOSTICS_ACTION =
+  '.ada-controls [data-dialog=settings] .ada-build-info .ui-standard-button[data-action="copy-graphics-diagnostics"]';
+
 const DEFAULT_CONTROL_FOCUS = `.ada-controls button:focus-visible:not(:where(
   .ada-close,.ada-route-marker,.ada-use,.ada-row[role=switch],.ada-quest-endpoint,
   ${NAVIGATION_DISCS},${LEGACY_TEXT_BUTTON},${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
@@ -256,6 +259,10 @@ ${DEFAULT_CONTROL_FOCUS}{
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
 }
+.ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body >
+  .ui-modal-content:has(.ada-build-info [data-action="copy-graphics-diagnostics"]){
+  gap:0
+}
 .ada-controls [data-dialog=settings] .ada-settings-rows{
   box-sizing:border-box;
   grid-auto-rows:max-content;
@@ -307,9 +314,28 @@ ${DEFAULT_CONTROL_FOCUS}{
   flex-wrap:wrap;
   align-items:center;
   justify-content:center;
-  gap:${units(SPACING.rowGap)};
+  gap:${units(SPACING.gap)};
   font:${font(TYPE.body)};
   color:${TEXT_TOKENS.supporting}
+}
+
+/* The 20-unit text line sits inside the native 24-unit button. Its padding uses the former
+   gap above the build row, so the rows and Install can keep their full height. */
+${DIAGNOSTICS_ACTION},
+${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
+  min-width:0;
+  min-height:${units(TYPE.body.lineHeight + SPACING.rowGap)};
+  padding:${units(SPACING.rowGap / 2)} ${units(SPACING.rowGap)};
+  border:0;
+  border-image:none;
+  background:none;
+  color:#d9d3ea;
+  font:inherit;
+  text-decoration:underline
+}
+${DIAGNOSTICS_ACTION}:is(:focus-visible,[data-ui-pressed]){
+  color:${TEXT_TOKENS.title};
+  text-decoration-thickness:${units(2)}
 }
 
 .ada-controls .ada-build{
@@ -627,7 +653,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     if (graphics && room !== undefined) {
       // Reserve the build and diagnostics group above Back. The options scroll on short screens.
       const metadataHeight = frameSize(buildInfo).height / unit;
-      const height = units(Math.max(CONTROL_ROW.height, room - metadataHeight - SPACING.rowGap));
+      const height = units(Math.max(CONTROL_ROW.height, room - metadataHeight));
       if (rows.style.maxHeight !== height) {
         rows.style.maxHeight = height;
         settingsCard.fit();
