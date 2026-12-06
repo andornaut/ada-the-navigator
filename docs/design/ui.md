@@ -132,3 +132,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0586 | Put Settings Install beside Back                                                | [ada-0586.md](../work/ada-0586.md) |
 | ada-0587 | Center Install and Back together in Settings                                    | [ada-0587.md](../work/ada-0587.md) |
 | ada-0589 | Copy diagnostics silently in Settings                                           | [ada-0589.md](../work/ada-0589.md) |
+| ada-0590 | Recognize PowerVR D-Series graphics in Settings                                 | [ada-0590.md](../work/ada-0590.md) |
