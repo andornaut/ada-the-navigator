@@ -148,3 +148,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0608 | Show whole kilometers for nearby map distances                                  | [ada-0608.md](../work/ada-0608.md) |
 | ada-0609 | Use the normal warp for shield escape                                           | [ada-0609.md](../work/ada-0609.md) |
 | ada-0611 | Align icon-led labels and separate toggle state text                            | [ada-0611.md](../work/ada-0611.md) |
+| ada-0612 | Match the warp ship angle to Start and first galaxy arrival                     | [ada-0612.md](../work/ada-0612.md) |
