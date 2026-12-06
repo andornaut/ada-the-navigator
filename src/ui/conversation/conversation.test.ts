@@ -63,13 +63,16 @@ describe("conversation box style", () => {
     );
   });
 
-  it("swaps the portrait's end and the tab's inset for a right-side speaker, never the text's alignment", () => {
-    const sided = [...css].filter(([selector]) => selector.includes('[data-side="right"]'));
-    expect(sided.map(([selector]) => selector)).toEqual([
-      '.ada-conversation[data-side="right"]',
-      '.ada-conversation[data-side="right"] .ada-conversation-name',
-    ]);
-    expect(css.get(".ada-conversation")).toContain("text-align:left");
+  it("puts both portrait frames flush to the box and keeps each name above its text", () => {
+    const box = ".ada-conversation";
+    const left = `${box}[data-side="left"]:not([data-transmission])`;
+    const right = `${box}[data-side="right"]:not([data-transmission])`;
+    expect(css.get(left)).toBe("padding-left:0");
+    expect(css.get(right)).toBe("padding-right:0");
+    expect(css.get(`${box}[data-side="right"]`)).toBe("flex-direction:row-reverse");
+    expect(css.get(`${left} .ada-conversation-name`)).toBe(`left:${squash(units(64))}`);
+    expect(css.get(".ada-conversation-name")).toContain(`left:${squash(units(12))}`);
+    expect(css.get(box)).toContain("text-align:left");
     expect(CONVERSATION_STYLE).not.toMatch(/text-align:\s*right|flex-end/u);
   });
 

@@ -301,6 +301,13 @@ export const CONVERSATION_STYLE = `
   flex-direction:row-reverse
 }
 
+.ada-conversation[data-side="left"]:not([data-transmission]){
+  padding-left:0
+}
+.ada-conversation[data-side="right"]:not([data-transmission]){
+  padding-right:0
+}
+
 .ada-conversation:focus-visible{
   outline:none;
   box-shadow:none;
@@ -338,7 +345,7 @@ export const CONVERSATION_STYLE = `
 }
 ${PORTRAIT_RULES}
 
-/* Keep the portrait's own shorter inset and measure speech from the outer panel edge. */
+/* Vertically centre the speech independently of the portrait's frame height. */
 .ada-conversation-text{
   flex:1;
   min-width:0;
@@ -361,7 +368,7 @@ ${PORTRAIT_RULES}
 .ada-conversation-name{
   position:absolute;
   top:${units(-tab.overhang)};
-  left:${units(textInset + portrait.frame + textInset)};
+  left:${units(textInset)};
   box-sizing:border-box;
   height:${units(tab.height)};
   padding:0 ${units(tab.labelInset - tab.edge)};
@@ -373,8 +380,8 @@ ${PORTRAIT_RULES}
   color:${panel.ink}
 }
 
-.ada-conversation[data-side="right"] .ada-conversation-name{
-  left:${units(textInset)}
+.ada-conversation[data-side="left"]:not([data-transmission]) .ada-conversation-name{
+  left:${units(portrait.frame + textInset)}
 }
 
 ${TAB_RULES}
