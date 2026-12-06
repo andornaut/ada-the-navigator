@@ -79,7 +79,15 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
   recordPoiArtTop(scene, id, 65);
   render(scene, flight);
   expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(35));
+  scene.reducedMotion = false;
+  scene.time.now += USE_CALLOUT_FADE_MS;
   scene.model.useTarget = undefined;
+  landmark.x = 104;
+  landmark.y = 103;
+  render(scene, flight);
+  expect(callout.setPosition).toHaveBeenLastCalledWith(104, 65 - useCalloutLift(0));
+  expect(callout.setVisible).toHaveBeenLastCalledWith(true);
+  scene.time.now += USE_CALLOUT_FADE_MS;
   render(scene, { objects: [] });
   expect(callout.setVisible).toHaveBeenLastCalledWith(false);
 });

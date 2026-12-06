@@ -11,6 +11,7 @@ import {
 } from "../art/spacePalette.ts";
 import { EDGE_MARKERS } from "../data/edgeMarkers.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { SPACING } from "../data/layout.ts";
 import { TASK_COLORS, type TaskCategory } from "../data/taskCategories.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { PennyMarker } from "../model/pennyMarkers.ts";
@@ -435,7 +436,7 @@ it.each([undefined, "Tracked station"])(
         color: "black",
         light: false,
         useCallout: {
-          bounds: { height: 30, width: 26, x: 372, y: 140 },
+          bounds: { height: 34, width: 28, x: 372, y: 140 },
           id: target.id,
         },
       },
@@ -443,10 +444,15 @@ it.each([undefined, "Tracked station"])(
     );
     expect(layer.children).toEqual([node]);
     expect(node.getAttribute("data-use-callout")).not.toBeNull();
-    expect([node.style.left, node.style.top]).toEqual(["371px", "141px"]);
+    expect([node.style.left, node.style.top]).toEqual(["372px", "143px"]);
     expect(node.children[5]).toBe(pill);
     if (pill) {
-      expect(pill.style.top).toBe("-5px");
+      expect(parseFloat(node.style.top) + parseFloat(pill.style.top)).toBe(
+        parseFloat(before.top) - SPACING.rowGap,
+      );
+      expect(parseFloat(node.style.left) + parseFloat(pill.style.left)).toBe(
+        parseFloat(before.left) + PENNY_MARKER.size / 2,
+      );
       expect(pill.children[1]?.textContent).toBe(trackedLabel);
     }
     node.dispatchEvent(new Event("click"));

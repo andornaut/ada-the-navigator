@@ -9,7 +9,7 @@ import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import { TOUCH_CHROME_FRAME, type TouchChromeKind } from "../data/layout.ts";
 import type { UseAction } from "../model/index.ts";
-import { COLOURS } from "./layout/index.ts";
+import { COLOURS, PENNY_MARKER, SPACING } from "./layout/index.ts";
 
 export { TOUCH_CHROME_FRAME, TOUCH_KNOB_FRAME } from "../data/layout.ts";
 
@@ -340,23 +340,22 @@ export function useDiscLayers(
 /** The Use callout's navy face (art/destinations.md "Use callout"). */
 export const USE_CALLOUT_FACE = 0x262b44;
 
-/**
- * The Use callout's frame in logical px: the ink disc of radius 13 about O and its tail to 17
- * below O. O sits USE_CALLOUT_CENTRE from the frame's top left.
- */
-export const USE_CALLOUT_FRAME = { height: 30, width: 26 } as const;
-export const USE_CALLOUT_CENTRE: Point = { x: 13, y: 13 };
-/** From O down to the tail's tip, which sits USE_CALLOUT_GAP above the destination's top. */
-export const USE_CALLOUT_TAIL = 17;
-export const USE_CALLOUT_GAP = 3;
+const CALLOUT_RADIUS = PENNY_MARKER.size / 2;
+const CALLOUT_TAIL = PENNY_MARKER.pointer.apex;
+/** The Use callout shares the world marker's disc, pointer reach and artwork clearance. */
+export const USE_CALLOUT_FRAME = {
+  height: CALLOUT_RADIUS + CALLOUT_TAIL,
+  width: PENNY_MARKER.size,
+} as const;
+export const USE_CALLOUT_CENTRE: Point = { x: CALLOUT_RADIUS, y: CALLOUT_RADIUS };
 /** The callout's fade in and out, with cubicOut; reduced motion shows and hides at once. */
 export const USE_CALLOUT_FADE_MS = 150;
-const CALLOUT_SYMBOL_SCALE = 0.39;
+const CALLOUT_SYMBOL_SCALE = (0.39 * CALLOUT_RADIUS) / 13;
 
 /**
  * The Use callout for an action (art/destinations.md "Use callout"): an ink disc and tail, a
  * cream rim and tail over it, a navy face, and the action's Use disc symbol cores in cream,
- * scaled by 0.39 about the ring centre placed on O, with no ink.
+ * scaled to the disc about the ring centre placed on O, with no ink.
  */
 export function useCalloutLayers(
   colours: TouchChromeColours,
@@ -369,21 +368,21 @@ export function useCalloutLayers(
     y: o.y + (point.y - CENTRE.y) * CALLOUT_SYMBOL_SCALE,
   });
   const layers: TouchChromeLayer[] = [
-    { centre: o, colour: colours.ink, kind: "disc", radius: 13 },
+    { centre: o, colour: colours.ink, kind: "disc", radius: CALLOUT_RADIUS },
     {
       colour: colours.ink,
       grow: 0,
       kind: "polygon",
-      points: [local(-4, 10), local(4, 10), local(0, 17)],
+      points: [local(-4.5, 11), local(4.5, 11), local(0, CALLOUT_TAIL)],
     },
-    { centre: o, colour: colours.cream, kind: "disc", radius: 12 },
+    { centre: o, colour: colours.cream, kind: "disc", radius: CALLOUT_RADIUS - 1 },
     {
       colour: colours.cream,
       grow: 0,
       kind: "polygon",
-      points: [local(-2.6, 9.8), local(2.6, 9.8), local(0, 15.2)],
+      points: [local(-3, 10.8), local(3, 10.8), local(0, CALLOUT_TAIL - 1.8)],
     },
-    { centre: o, colour: USE_CALLOUT_FACE, kind: "disc", radius: 10.5 },
+    { centre: o, colour: USE_CALLOUT_FACE, kind: "disc", radius: CALLOUT_RADIUS - 2.5 },
   ];
   for (const part of USE_SYMBOLS[action]) {
     if (part.kind === "disc") {
@@ -421,11 +420,11 @@ export function useCalloutLayers(
 }
 
 /**
- * The callout's centre O in display px above a destination's pivot: its tail tip USE_CALLOUT_GAP
+ * The callout's centre O in display px above a destination's pivot: its tail tip SPACING.rowGap
  * above the destination's drawn top, `top` display px above the pivot.
  */
 export function useCalloutLift(top: number): number {
-  return top + USE_CALLOUT_GAP + USE_CALLOUT_TAIL;
+  return top + SPACING.rowGap + CALLOUT_TAIL;
 }
 
 /** The callout's alpha `ms` into a fade in (or out) with cubicOut; reduced motion is instant. */

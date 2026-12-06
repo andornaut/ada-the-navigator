@@ -100,9 +100,8 @@ export type HudContext = Partial<Pick<GameScene, "fieldLight">> &
 
 /**
  * The Use callout above the destination Use acts on (art/destinations.md "Use callout"): its
- * action's symbol, O on the pivot's vertical with the tail tip 3 px above the drawn top, fading
- * in and out over 150 ms with cubicOut, at once under reduced motion. It holds its place while
- * it fades out.
+ * action's symbol, O on the pivot's vertical with the same artwork gap as the world marker,
+ * fading in and out over 150 ms with cubicOut, at once under reduced motion.
  */
 export function drawUseCallout(
   scene: HudContext & Pick<GameScene, "destinationPlaceholderTops" | "landmarkSprites">,
@@ -110,10 +109,10 @@ export function drawUseCallout(
 ): void {
   scene.useCallout ??= createUseCallout(scene, scene.rasters.scale).setDepth(USE_CALLOUT_DEPTH);
   const target = flight ? scene.model.useTarget : undefined;
-  const object =
-    target &&
-    (flight?.objects.find((entry) => entry.id === target.id && entry.kind !== "enemy") ??
-      scene.model.jobScenery.landmarks.find((entry) => entry.id === target.id));
+  const findObject = (id: string) =>
+    flight?.objects.find((entry) => entry.id === id && entry.kind !== "enemy") ??
+    scene.model.jobScenery.landmarks.find((entry) => entry.id === id);
+  const object = target && findObject(target.id);
   const now = scene.time.now;
   const state = scene.calloutState;
   if (object && target) {
@@ -122,19 +121,22 @@ export function drawUseCallout(
       state.showing = true;
       state.id = target.id;
     }
-    const point = scene.project(object);
-    const artTop = poiArtTops(scene, flight ?? null, [target.id])?.get(target.id);
-    const top =
-      artTop === undefined
-        ? (scene.destinationPlaceholderTops.get(target.id) ?? drawnTop(scene, target.id, point))
-        : point.y - artTop;
-    state.at = { x: point.x, y: point.y - useCalloutLift(top) };
     scene.useCallout.setFrame(target.action);
   } else if (state.showing) {
     state.edge = now - calloutRemaining(scene, now);
     state.showing = false;
   }
   const alpha = useCalloutAlpha(now - state.edge, scene.reducedMotion, state.showing);
+  const anchored = object ?? (flight && alpha > 0 ? findObject(state.id) : undefined);
+  if (anchored) {
+    const point = scene.project(anchored);
+    const artTop = poiArtTops(scene, flight ?? null, [state.id])?.get(state.id);
+    const top =
+      artTop === undefined
+        ? (scene.destinationPlaceholderTops.get(state.id) ?? drawnTop(scene, state.id, point))
+        : point.y - artTop;
+    state.at = { x: point.x, y: point.y - useCalloutLift(top) };
+  }
   scene.useCallout
     .setPosition(state.at.x, state.at.y)
     .setAlpha(alpha)

@@ -3,8 +3,9 @@ import { readFileSync } from "node:fs";
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
 import { describe, expect, it } from "vitest";
 
-import { TOUCH_CHROME_SHEETS } from "../data/layout.ts";
+import { SPACING, TOUCH_CHROME_SHEETS } from "../data/layout.ts";
 import type { UseAction } from "../model/types.ts";
+import { badgeExtent, PENNY_MARKER } from "./layout/pennyMarkers.ts";
 import {
   isTouchChromePose,
   layerBounds,
@@ -218,41 +219,39 @@ describe("Use callout", () => {
   const callout = (action: UseAction) => useCalloutLayers(TOUCH_CHROME_COLOURS, action);
 
   it("frames an ink disc and tail, a cream rim and tail and a navy face about O", () => {
-    expect(USE_CALLOUT_FRAME).toEqual({ height: 30, width: 26 });
+    const { height, width } = badgeExtent(Math.PI / 2);
+    expect(USE_CALLOUT_FRAME).toEqual({ height, width });
     const o = USE_CALLOUT_CENTRE;
     const layers = callout("dock");
-    expect(layerBounds(layers)).toEqual({ bottom: o.y + 17, left: 0, right: 26, top: 0 });
+    expect(layerBounds(layers)).toEqual({ bottom: height, left: 0, right: width, top: 0 });
     const NAVY = [0x26, 0x2b, 0x44, 255];
-    // The face is navy, the rim cream at 11.25 from O, the ink edge at 12.5.
+    // The face is navy, then a cream rim and an ink edge.
     expect(touchChromePixel(8, layers, { x: o.x + 9.5, y: o.y })).toEqual(NAVY);
-    expect(touchChromePixel(8, layers, { x: o.x + 11.25, y: o.y })).toEqual(CREAM);
-    expect(touchChromePixel(8, layers, { x: o.x + 12.5, y: o.y })).toEqual(INK);
-    // The tail: cream rim down to 15.2, its ink tip at 17.
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 14 })).toEqual(CREAM);
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 16.4 })).toEqual(INK);
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 17.5 })).toEqual([0, 0, 0, 0]);
+    expect(touchChromePixel(8, layers, { x: o.x + 12.25, y: o.y })).toEqual(CREAM);
+    expect(touchChromePixel(8, layers, { x: o.x + 13.5, y: o.y })).toEqual(INK);
+    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 17 })).toEqual(CREAM);
+    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 19.4 })).toEqual(INK);
+    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 20.5 })).toEqual([0, 0, 0, 0]);
   });
 
-  it("shows each action's Use disc symbol cores at 0.39 about O, with no ink", () => {
+  it("shows each action's Use disc symbol cores scaled to the marker's disc", () => {
+    const scale = (0.39 * PENNY_MARKER.size) / 26;
     for (const action of Object.keys(USE_SYMBOLS) as UseAction[]) {
       const symbol = callout(action).slice(5);
       expect(symbol).toHaveLength(USE_SYMBOLS[action].length);
       expect(symbol.every((layer) => layer.colour === 0xead4aa)).toBe(true);
     }
-    // Talk's middle dot sits on O, radius 4 * 0.39.
     expect(callout("talk")[6]).toEqual({
       centre: USE_CALLOUT_CENTRE,
       colour: 0xead4aa,
       kind: "disc",
-      radius: 4 * 0.39,
+      radius: 4 * scale,
     });
-    // Dock's arch stroke 3 draws 1.17.
-    expect(callout("dock")[5]).toMatchObject({ kind: "stroke", width: 3 * 0.39 });
+    expect(callout("dock")[5]).toMatchObject({ kind: "stroke", width: 3 * scale });
   });
 
-  it("puts its tail tip 3 px above the drawn top and fades over 150 ms with cubicOut", () => {
-    // The Whorl's top 54.8 places O 74.8 above its pivot.
-    expect(useCalloutLift(54.8)).toBeCloseTo(74.8, 9);
+  it("uses the marker's artwork clearance and fades over 150 ms with cubicOut", () => {
+    expect(useCalloutLift(54.8) - PENNY_MARKER.pointer.apex - 54.8).toBeCloseTo(SPACING.rowGap);
     expect(USE_CALLOUT_FADE_MS).toBe(150);
     expect(useCalloutAlpha(0, false, true)).toBe(0);
     expect(useCalloutAlpha(75, false, true)).toBeCloseTo(1 - 0.5 ** 3, 9);

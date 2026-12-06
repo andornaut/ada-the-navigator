@@ -670,12 +670,19 @@ export function createPennyMarkerLayer(
         }
         if (trackedAt.target.onScreen) {
           pill.dataset.world = "";
-          pill.style.left = "";
           const callout =
             trackedAt.target.identified && use?.id === entry.id ? use.bounds : undefined;
-          const paint = paintSizes.get(entry.id)!;
+          // The button follows Use ink, while the pill stays at the world pin's anchor.
+          pill.style.left = callout
+            ? pixels(
+                (trackedAt.at.x -
+                  callout.x +
+                  (paintSizes.get(entry.id)!.width - callout.width) / 2) *
+                  unit,
+              )
+            : "";
           pill.style.top = callout
-            ? pixels((paint.height / 2 - callout.height / 2 - TRACKED.gap) * unit)
+            ? pixels((trackedAt.at.y - callout.y - callout.height / 2 - TRACKED.gap) * unit)
             : "";
           continue;
         }
