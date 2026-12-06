@@ -6,48 +6,69 @@ import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
   WARP_APEX_MS,
+  WARP_COVER_MS,
   WARP_DURATION_MS,
-  WARP_FLASH_MS,
-  warpFlashColour,
+  WARP_REOPEN_MS,
+  WARP_RETURN_MS,
   warpFrameAt,
 } from "./warpSequence.ts";
 
-it("widens smoothly, hides the turn, reaches the unflashed apex pose and pulls back from a tight destination", () => {
-  expect(warpFrameAt(0)).toMatchObject({ heading: "source", push: 0, zoom: 1 });
-  expect(warpFrameAt(180).zoom).toBe(0.75);
-  expect(warpFrameAt(380)).toMatchObject({ flash: false, zoom: 0.5 });
-  expect(warpFrameAt(790).zoom).toBe(0.75);
-  expect(warpFrameAt(1050).zoom).toBe(1);
-  expect(warpFrameAt(1050).ignition).toBe(0);
-  expect(warpFrameAt(1165).ignition).toBe(1);
-  expect(warpFrameAt(1199)).toMatchObject({ heading: "source", shipAlpha: 0 });
-  expect(warpFrameAt(1200)).toMatchObject({ heading: "warp", shipAlpha: 0 });
-  expect(warpFrameAt(1235).ignition).toBe(1);
-  expect(warpFrameAt(1350)).toMatchObject({ distortion: 0, ignition: 0, zoom: 1 });
+it("keeps the camera beats and masks the turn and transaction with the iris", () => {
+  expect(warpFrameAt(380)).toMatchObject({ iris: null, zoom: 0.5 });
+  expect(warpFrameAt(1050)).toMatchObject({ iris: { phase: "close" }, zoom: 1 });
+  expect(warpFrameAt(1199)).toMatchObject({
+    heading: "source",
+    iris: { phase: "covered" },
+    shipAlpha: 0,
+  });
+  expect(warpFrameAt(1200)).toMatchObject({
+    heading: "warp",
+    iris: { phase: "covered" },
+    shipAlpha: 0,
+  });
+  expect(warpFrameAt(1235).iris?.phase).toBe("open");
+  expect(warpFrameAt(1350)).toMatchObject({ distortion: 0, iris: null, zoom: 1 });
   expect(warpFrameAt(1740)).toMatchObject({ distortion: 0.5, zoom: 1.5 });
-  expect(warpFrameAt(2100)).toMatchObject({ flash: false, heading: "warp", ignition: 0 });
-  expect(warpFrameAt(2199)).toMatchObject({ flash: false, push: 1, shipAlpha: 1, zoom: 2 });
-  expect(warpFrameAt(2200)).toMatchObject({ flash: true, shipAlpha: 0, zoom: 2 });
-  expect(warpFrameAt(2299).flash).toBe(true);
-  expect(warpFrameAt(2300)).toMatchObject({ distortion: 1, heading: "arrival", push: 1, zoom: 2 });
-  expect(warpFrameAt(2650)).toMatchObject({ distortion: 0.5, flash: false, push: 0.5, zoom: 1.5 });
-  expect(warpFrameAt(3000)).toMatchObject({ distortion: 0, push: 0, zoom: 1 });
+  expect(warpFrameAt(2149)).toMatchObject({ iris: null, push: 1, zoom: 2 });
+  expect(warpFrameAt(2150)).toMatchObject({ iris: { phase: "close" }, zoom: 2 });
+  expect(warpFrameAt(WARP_APEX_MS)).toMatchObject({
+    iris: { phase: "covered" },
+    shipAlpha: 0,
+    zoom: 2,
+  });
+  expect(warpFrameAt(WARP_REOPEN_MS)).toMatchObject({
+    distortion: 1,
+    heading: "arrival",
+    iris: { phase: "open" },
+    push: 1,
+    zoom: 2,
+  });
+  expect(warpFrameAt(WARP_RETURN_MS)).toMatchObject({ iris: null, push: 1, zoom: 2 });
+  expect(warpFrameAt(WARP_RETURN_MS + 350)).toMatchObject({
+    distortion: 0.5,
+    push: 0.5,
+    zoom: 1.5,
+  });
+  expect(warpFrameAt(WARP_DURATION_MS)).toMatchObject({ distortion: 0, push: 0, zoom: 1 });
 });
 
-it.each([false, true])(
-  "renders only one flash window and preserves the first cover, arrival and reset (light source %s)",
-  (lightField) => {
-    const fills: unknown[] = [];
+it.each([true, false])(
+  "uses the authored iris and covers the switch even when tunnel art is unavailable (%s)",
+  (tunnelReady) => {
     const context = {
       arc: vi.fn(),
       beginPath: vi.fn(),
       clearRect: vi.fn(),
+      clip: vi.fn(),
       createRadialGradient: () => ({ addColorStop: vi.fn() }),
       drawImage: vi.fn(),
-      fill: vi.fn(),
-      fillRect: () => fills.push(context.fillStyle),
+      fillRect: vi.fn(),
       fillStyle: "",
+      rect: vi.fn(),
+      restore: vi.fn(),
+      save: vi.fn(),
       setTransform: vi.fn(),
+      stroke: vi.fn(),
     };
     const canvas = {
       getContext: () => context,
@@ -63,7 +84,10 @@ it.each([false, true])(
     vi.stubGlobal(
       "Image",
       class {
-        complete = true;
+        src = "";
+        get complete() {
+          return this.src !== "tunnel" || tunnelReady;
+        }
         naturalWidth = 96;
       },
     );
@@ -77,19 +101,27 @@ it.each([false, true])(
     try {
       const jump = readQuantumJump(authored)!;
       const sheet = { frameHeight: 1, frameWidth: 1, frames: {}, height: 1, url: "", width: 1 };
+      const tunnel = {
+        frameHeight: 540,
+        frameWidth: 960,
+        frames: { t0: 0, t1: 1, t2: 2, t3: 3, t4: 4, t5: 5 },
+        height: 3780,
+        url: "tunnel",
+        width: 960,
+      };
       const overlay = createJumpOverlay(() => 0, host as unknown as HTMLElement, {
         field: sheet,
         glow: sheet,
         jump,
         star: sheet,
-        tunnel: sheet,
+        tunnel,
       });
       overlay.setPaint({
         poses: new Map(),
         scheme: "classic",
         sprites: Array.from({ length: 64 }, (_, heading) => `ship-${heading}`),
       });
-      const source = { center: { x: 360, y: 180 }, heading: 1, lightField, specks: [] };
+      const source = { center: { x: 360, y: 180 }, heading: 1, specks: [] };
       const arrivalReady = vi.fn(() => false);
       const onSwitch = vi.fn();
       const onView = vi.fn();
@@ -107,105 +139,107 @@ it.each([false, true])(
         reducedMotion: false,
         source,
       };
+      const verifyFullCover = (frame: number) => {
+        expect(context.clip).not.toHaveBeenCalled();
+        if (tunnelReady) {
+          expect(context.drawImage).toHaveBeenCalledOnce();
+          expect(context.drawImage.mock.lastCall?.[0]).toMatchObject({ src: "tunnel" });
+          expect(context.drawImage.mock.lastCall?.[2]).toBe(frame * tunnel.frameHeight);
+        } else {
+          expect(context.drawImage).not.toHaveBeenCalled();
+          expect(context.fillStyle).toBe(COLOURS.baseField);
+          expect(context.fillRect).toHaveBeenCalledWith(0, 0, 720, 360);
+        }
+      };
+      const resetPaint = () => {
+        context.drawImage.mockClear();
+        context.fillRect.mockClear();
+        context.clip.mockClear();
+      };
+
       overlay.play({ ...play, arrivalReady });
-      const flash = warpFlashColour(lightField);
-      for (let ms = 0; ms < WARP_APEX_MS; ms += 17) {
-        render(ms);
-      }
+      render(1100);
+      expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
+      expect(context.stroke).toHaveBeenCalledTimes(2);
+      resetPaint();
+      // Skip the entire ignition plateau. Paint one closed iris before the changed heading.
+      render(1400);
+      verifyFullCover(4);
       expect(onSwitch).not.toHaveBeenCalled();
-      expect(fills).not.toContain(flash);
-      const radii = context.arc.mock.calls.map(([, , radius]) => radius);
-      const fullRadius = Math.hypot(360, 180) + 1;
-      expect(Math.max(...radii)).toBe(fullRadius);
-      expect(radii[0]).toBeLessThan(fullRadius);
-      expect(radii.at(-1)).toBeLessThan(fullRadius);
+      render(2149);
       expect(context.drawImage.mock.lastCall?.slice(-2)).toEqual([
         START_SCREEN.ship.size,
         START_SCREEN.ship.size,
       ]);
+      render(2170);
+      expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
+      resetPaint();
       render(WARP_APEX_MS);
-      expect(fills.at(-1)).toBe(flash);
+      verifyFullCover(3);
       expect(onSwitch).not.toHaveBeenCalled();
       render(WARP_APEX_MS + 16);
       expect(onSwitch).toHaveBeenCalledOnce();
-      expect(fills.at(-1)).toBe(flash);
-      const flashPaints = fills.filter((fill) => fill === flash).length;
-      render(WARP_APEX_MS + WARP_FLASH_MS);
-      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      render(WARP_REOPEN_MS);
       expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
       expect(onArrivalWait).toHaveBeenCalledOnce();
-      const buffersBeforeArrival = makeCanvas.mock.calls.length;
-      for (let ms = WARP_APEX_MS + WARP_FLASH_MS + 16; ms < WARP_DURATION_MS; ms += 16) {
-        render(ms);
-      }
-      expect(fills.filter((fill) => fill === flash)).toHaveLength(flashPaints);
-      expect(makeCanvas).toHaveBeenCalledTimes(buffersBeforeArrival);
       render(WARP_DURATION_MS);
       expect(onDone).not.toHaveBeenCalled();
-      expect(onView).toHaveBeenLastCalledWith(2, 1);
+
       arrivalReady.mockReturnValue(true);
       const firstArrival = WARP_DURATION_MS + 16;
-      const pullback = WARP_DURATION_MS - WARP_APEX_MS - WARP_FLASH_MS;
+      const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
+      resetPaint();
       render(firstArrival);
+      expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
+      expect(context.arc.mock.calls.at(-3)?.[2]).toBe(46);
       expect(onView).toHaveBeenLastCalledWith(2, 1);
-      expect(makeCanvas).toHaveBeenCalledTimes(buffersBeforeArrival + 1);
       expect(canvas.style.backgroundColor).toBe("");
       expect(finishLoading).toHaveBeenCalledOnce();
-      expect(onDone).not.toHaveBeenCalled();
-      render(firstArrival + pullback / 2);
+      render(firstArrival + openTime);
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      render(firstArrival + openTime + 350);
       expect(onView).toHaveBeenLastCalledWith(1.5, 0.5);
-      render(firstArrival + pullback - 1);
+      render(firstArrival + openTime + 699);
       expect(context.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
-      render(firstArrival + pullback);
+      render(firstArrival + openTime + 700);
       expect(onDone).toHaveBeenCalledOnce();
       expect(onView).toHaveBeenLastCalledWith(1, 0);
 
-      // Missing the full ignition forces one cover before the new orientation is drawn.
-      onSwitch.mockClear();
-      onDone.mockClear();
-      fills.length = 0;
-      overlay.play({ ...play, arrivalReady });
-      render(1100);
-      context.arc.mockClear();
-      context.drawImage.mockClear();
-      render(1400);
-      expect(context.arc).toHaveBeenCalledExactlyOnceWith(360, 180, fullRadius, 0, Math.PI * 2);
-      expect(context.drawImage).not.toHaveBeenCalled();
-      render(1416);
-      expect(context.arc).toHaveBeenCalledOnce();
-      expect(context.drawImage).toHaveBeenCalledOnce();
-      expect(onSwitch).not.toHaveBeenCalled();
-
-      // A skipped apex still covers before switching and shows a full pullback.
-      fills.length = 0;
-      render(WARP_DURATION_MS + 100);
-      expect(fills).toEqual([flash]);
-      expect(onSwitch).not.toHaveBeenCalled();
-      expect(onDone).not.toHaveBeenCalled();
-      render(WARP_DURATION_MS + 116);
-      expect(fills).toEqual([flash, flash]);
-      expect(onSwitch).toHaveBeenCalledOnce();
-      expect(onDone).not.toHaveBeenCalled();
-      render(WARP_DURATION_MS + 100 + WARP_FLASH_MS);
-      expect(onView).toHaveBeenLastCalledWith(2, 1);
-      render(WARP_DURATION_MS + 100 + WARP_FLASH_MS + pullback);
-      expect(onDone).toHaveBeenCalledOnce();
-
-      // A route map is ready synchronously and has no arrival-readiness port.
+      // A coalesced frame still draws the closed iris before the switch.
       onSwitch.mockClear();
       onDone.mockClear();
       onArrivalWait.mockClear();
       overlay.play(play);
-      render(WARP_APEX_MS);
-      expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
+      resetPaint();
+      const skipped = WARP_DURATION_MS + 100;
+      render(skipped);
+      verifyFullCover(3);
       expect(onSwitch).not.toHaveBeenCalled();
+      render(skipped + 16);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      render(skipped + WARP_COVER_MS);
+      expect(canvas.style.backgroundColor).toBe("");
+      expect(onView).toHaveBeenLastCalledWith(2, 1);
+      render(skipped + WARP_COVER_MS + openTime + 700);
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(onArrivalWait).not.toHaveBeenCalled();
+
+      // An Earth arrival has only the original 400 ms tunnel opening and clear.
+      onDone.mockClear();
+      onSwitch.mockClear();
+      overlay.play({ ...play, earthArrival: true });
+      render(WARP_APEX_MS);
       render(WARP_APEX_MS + 16);
       expect(onSwitch).toHaveBeenCalledOnce();
-      render(WARP_APEX_MS + WARP_FLASH_MS);
-      expect(canvas.style.backgroundColor).toBe("");
-      expect(overlay.active()).toBe(true);
-      render(WARP_DURATION_MS);
-      expect(overlay.active()).toBe(false);
+      resetPaint();
+      render(WARP_REOPEN_MS);
+      expect(context.arc.mock.calls.at(-3)?.[2]).toBe(46);
+      expect(context.drawImage).toHaveBeenCalledTimes(tunnelReady ? 1 : 0);
+      expect(context.fillRect).toHaveBeenCalledTimes(tunnelReady ? 0 : 1);
+      expect(onView).toHaveBeenLastCalledWith(1, 0);
+      render(WARP_REOPEN_MS + 399);
+      expect(onDone).not.toHaveBeenCalled();
+      render(WARP_REOPEN_MS + 400);
       expect(onDone).toHaveBeenCalledOnce();
       expect(onArrivalWait).not.toHaveBeenCalled();
     } finally {

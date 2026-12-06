@@ -27,12 +27,12 @@ import {
   drawWarpPortal,
   IGNITION_TURN_MS,
   WARP_APEX_MS,
+  WARP_COVER_MS,
   WARP_DURATION_MS,
-  WARP_FLASH_MS,
-  WARP_RETURN_MS,
-  warpFlashColour,
+  WARP_REOPEN_MS,
   type WarpFrame,
   warpFrameAt,
+  type WarpIris,
 } from "./warpSequence.ts";
 
 // Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
@@ -71,6 +71,8 @@ export interface JumpPlay {
   /** Lets the covered destination finish its first draw and optional asset batch. */
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
+  /** Enter Earth through its authored tunnel with no live-flight pullback. */
+  readonly earthArrival?: boolean;
   readonly emergency: boolean;
   /** Show the existing loading presentation while the destination is covered. Returns cleanup. */
   readonly onArrivalWait?: () => () => void;
@@ -332,6 +334,75 @@ export function createJumpOverlay(
     return true;
   };
 
+  const drawTunnel = (
+    context: CanvasRenderingContext2D,
+    view: { height: number; width: number },
+    centre: Vec,
+    step: Pick<JumpStep, "iris" | "tunnel">,
+    opaqueFallback = false,
+  ): void => {
+    const scale = tunnelScale(
+      { height: art.tunnel.frameHeight, width: art.tunnel.frameWidth },
+      centre,
+      view,
+    );
+    const radius = step.iris ? irisRadius(view, step.iris) : 0;
+    context.save();
+    if (step.iris) {
+      // The tunnel outside the iris; the scene shows through inside it.
+      context.beginPath();
+      context.rect(0, 0, view.width, view.height);
+      context.arc(centre.x, centre.y, radius, 0, Math.PI * 2, true);
+      context.clip("evenodd");
+    }
+    if (
+      opaqueFallback &&
+      (!step.tunnel || !sheetFrame(art.tunnel, step.tunnel) || !ready(images.tunnel))
+    ) {
+      context.fillStyle = COLOURS.baseField;
+      context.fillRect(0, 0, view.width, view.height);
+    } else if (step.tunnel) {
+      drawSheet(
+        context,
+        art.tunnel,
+        images.tunnel,
+        step.tunnel,
+        centred(art.tunnel, centre, scale),
+      );
+    }
+    context.restore();
+    if (step.iris) {
+      const { line, rim } = jump.iris;
+      context.strokeStyle = rim.colour;
+      context.lineWidth = rim.to - rim.from;
+      context.beginPath();
+      context.arc(centre.x, centre.y, radius + (rim.from + rim.to) / 2, 0, Math.PI * 2);
+      context.stroke();
+      context.strokeStyle = line.colour;
+      context.lineWidth = line.width;
+      context.beginPath();
+      context.arc(centre.x, centre.y, radius + line.at, 0, Math.PI * 2);
+      context.stroke();
+    }
+  };
+
+  const closing = jump.frames.find(({ name }) => name === "close");
+  const covered = jump.frames.find(({ name }) => name === "tight");
+  const opening = jump.frames.find(({ name }) => name === "open");
+  const clearing = jump.frames.find(({ name }) => name === "clear");
+  const lastIris = clearing ?? opening;
+  const earthOpeningMs = opening && lastIris ? lastIris.startMs + lastIris.ms - opening.startMs : 0;
+  const irisStep = ({ phase, progress }: WarpIris): Pick<JumpStep, "iris" | "tunnel"> => {
+    const frame = phase === "close" ? closing : phase === "covered" ? covered : opening;
+    if (!frame) {
+      return {};
+    }
+    const last = phase === "open" ? (lastIris ?? frame) : frame;
+    const end = last.startMs + last.ms;
+    const time = frame.startMs + progress * (end - frame.startMs);
+    return jumpStepAt(jump, time)?.step ?? {};
+  };
+
   const drawStep = (
     context: CanvasRenderingContext2D,
     play: JumpPlay,
@@ -360,41 +431,7 @@ export function createJumpOverlay(
       context.stroke();
     }
     if (step.tunnel) {
-      const scale = tunnelScale(
-        { height: art.tunnel.frameHeight, width: art.tunnel.frameWidth },
-        centre,
-        view,
-      );
-      const radius = step.iris ? irisRadius(view, step.iris) : 0;
-      context.save();
-      if (step.iris) {
-        // The tunnel outside the iris; the scene shows through inside it.
-        context.beginPath();
-        context.rect(0, 0, view.width, view.height);
-        context.arc(centre.x, centre.y, radius, 0, Math.PI * 2, true);
-        context.clip("evenodd");
-      }
-      drawSheet(
-        context,
-        art.tunnel,
-        images.tunnel,
-        step.tunnel,
-        centred(art.tunnel, centre, scale),
-      );
-      context.restore();
-      if (step.iris) {
-        const { line, rim } = jump.iris;
-        context.strokeStyle = rim.colour;
-        context.lineWidth = rim.to - rim.from;
-        context.beginPath();
-        context.arc(centre.x, centre.y, radius + (rim.from + rim.to) / 2, 0, Math.PI * 2);
-        context.stroke();
-        context.strokeStyle = line.colour;
-        context.lineWidth = line.width;
-        context.beginPath();
-        context.arc(centre.x, centre.y, radius + line.at, 0, Math.PI * 2);
-        context.stroke();
-      }
+      drawTunnel(context, view, centre, step);
     }
     const glow = play.emergency ? emergencyGlow(jump, frame, step) : step.glow;
     if (glow) {
@@ -443,12 +480,16 @@ export function createJumpOverlay(
       readonly view: { readonly height: number; readonly width: number };
     },
   ): boolean => {
-    if (frame.flash) {
-      context.fillStyle = warpFlashColour(play.source.lightField === true);
-      context.fillRect(0, 0, view.width, view.height);
+    const centre = scene.center;
+    if (frame.iris?.phase === "covered") {
+      drawTunnel(context, view, centre, irisStep(frame.iris), true);
       return false;
     }
-    const centre = scene.center;
+    if (play.earthArrival && frame.heading === "arrival") {
+      const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / earthOpeningMs });
+      drawTunnel(context, view, centre, iris, true);
+      return false;
+    }
     if (frame.distortion > 0) {
       drawWarpPortal(context, view, centre, ms, frame.distortion, frame.heading === "arrival");
     }
@@ -471,16 +512,8 @@ export function createJumpOverlay(
         scale: frame.zoom,
         white: 0,
       });
-    if (frame.ignition > 0) {
-      // The peak reaches the farthest backing corner with room for its antialiased edge.
-      const reach = Math.hypot(
-        Math.max(centre.x, view.width - centre.x),
-        Math.max(centre.y, view.height - centre.y),
-      );
-      context.beginPath();
-      context.arc(centre.x, centre.y, (reach + 1 / pixels) * frame.ignition, 0, Math.PI * 2);
-      context.fillStyle = COLOURS.white;
-      context.fill();
+    if (frame.iris) {
+      drawTunnel(context, view, centre, irisStep(frame.iris), true);
     }
     return drewShip;
   };
@@ -491,7 +524,8 @@ export function createJumpOverlay(
     }
     const play = running;
     const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
-    const sequence = play.emergency || play.reducedMotion ? undefined : play.onView;
+    const sequence =
+      !play.emergency && !play.reducedMotion && (play.earthArrival || play.onView !== undefined);
     const switchAt = sequence ? WARP_APEX_MS : switchMs(jump, play.reducedMotion);
     if (!play.switched && ms >= switchAt) {
       if ((sequence || play.arrivalReady) && play.coverStartedAt === undefined) {
@@ -511,8 +545,8 @@ export function createJumpOverlay(
       (!play.switched || (coveredFor < MAX_ARRIVAL_HOLD_MS && play.arrivalReady?.() === false));
     let visualMs = ms;
     if (sequence && play.coverStartedAt !== undefined) {
-      if (coveredFor < WARP_FLASH_MS || !play.switched) {
-        visualMs = WARP_APEX_MS;
+      if (coveredFor < WARP_COVER_MS || !play.switched) {
+        visualMs = WARP_APEX_MS + Math.min(coveredFor, WARP_COVER_MS - 1);
       } else if (holding) {
         canvas.style.backgroundColor = COLOURS.baseField;
         if (!play.stopLoading) {
@@ -532,10 +566,10 @@ export function createJumpOverlay(
       delete play.coverStartedAt;
     }
     if (play.arrivalStartedAt !== undefined) {
-      visualMs = WARP_RETURN_MS + now - play.arrivalStartedAt;
+      visualMs = WARP_REOPEN_MS + now - play.arrivalStartedAt;
     }
     const done = sequence
-      ? visualMs >= WARP_DURATION_MS
+      ? visualMs >= (play.earthArrival ? WARP_REOPEN_MS + earthOpeningMs : WARP_DURATION_MS)
       : play.reducedMotion
         ? reducedWeights(jump, ms) === null
         : !jumpStepAt(jump, ms);
@@ -580,17 +614,21 @@ export function createJumpOverlay(
     let drewShip = false;
     if (sequence) {
       const frame = warpFrameAt(visualMs);
-      sequence(frame.zoom, frame.distortion);
+      if (play.earthArrival && frame.heading === "arrival") {
+        play.onView?.(1, 0);
+      } else {
+        play.onView?.(frame.zoom, frame.distortion);
+      }
       const needsIgnitionCover =
         !play.ignitionCovered &&
         visualMs >= IGNITION_TURN_MS &&
         visualMs < WARP_APEX_MS &&
-        frame.ignition < 1;
-      if (needsIgnitionCover || frame.ignition === 1 || frame.flash) {
+        frame.iris?.phase !== "covered";
+      if (needsIgnitionCover || frame.iris?.phase === "covered") {
         play.ignitionCovered = true;
       }
       drewShip = drawSequence(context, {
-        // If the full circle was skipped, present it for one RAF before revealing the turn.
+        // If the closed iris was skipped, present it for one RAF before revealing the turn.
         frame: needsIgnitionCover ? warpFrameAt(IGNITION_TURN_MS) : frame,
         ms: visualMs,
         pixels: ratio * s,
