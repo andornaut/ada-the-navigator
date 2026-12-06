@@ -243,8 +243,8 @@ function located(model, id) {
   return place;
 }
 /** A flight in `galaxy` with its opening played, no dialogue and no shots, held at rest. */
-function flightModel(galaxy, { unlocked = ALL } = {}) {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+function flightModel(galaxy, { entropy = supportEntropy, unlocked = ALL } = {}) {
+  const model = new GameModel(CONTENT, entropy, SAVE_RESTORE);
   model.state.unlocked = unlocked;
   // The highest shield outlasts every capture's hits on Ada.
   model.state.economy.levels.shield = 3;
@@ -1040,19 +1040,87 @@ export function batchCaptures(ctx) {
     return page;
   }
 
-  async function galaxyWarp0602() {
+  async function galaxyWarp(withLandmarks = false) {
     const viewport = { width: 720, height: 360 };
-    const model = flightModel(1, { unlocked: [1, 3] });
+    const model = flightModel(1, {
+      ...(withLandmarks ? { entropy: () => 3101655913 } : {}),
+      unlocked: [1, 3],
+    });
     model.state.prologueSeen = true;
     model.state.progress[1].opened = true;
     model.state.progress[3].opened = true;
-    model.state.flight.objects = [];
-    await open(canonical(model, "ada-0602-galaxy-warp"), { frozen: false, viewport });
+    const flight = model.state.flight;
+    const landmarks = withLandmarks
+      ? [
+          { screen: { x: -105, y: 43 }, sprite: "asteroid-l2" },
+          { screen: { x: 132, y: -52 }, sprite: "asteroid-l1" },
+          { screen: { x: 230, y: 86 }, sprite: "asteroid-s1" },
+        ].map(({ screen, sprite }, index) => {
+          const art = ASTEROID_ART.asteroids.find((entry) => entry.id === sprite);
+          assert.ok(art, `The warp landmark needs ${sprite}`);
+          return { art, id: `browser-warp:rock:${index}`, screen };
+        })
+      : [];
+    flight.objects = landmarks.map(({ art, id, screen }) => ({
+      asteroid: art.id,
+      hp: 99,
+      id,
+      kind: "rock",
+      radius: art.footprintRadius,
+      ...at(flight, screen),
+    }));
+    const prefix = withLandmarks ? "ada-0603" : "ada-0602";
+    await open(canonical(model, `${prefix}-galaxy-warp`), {
+      deviceScaleFactor: withLandmarks ? 2 : 1,
+      frozen: false,
+      viewport,
+    });
     const page = ctx.page();
     const warp = page.locator("canvas.ada-jump");
     const route = page.locator('.ada-route[data-dialog="galaxies"]');
+    const observations = {};
+    const inspectSource = () =>
+      page.evaluate(() => {
+        const box = (node) => {
+          const { height, width, x, y } = node.getBoundingClientRect();
+          return { height, width, x, y };
+        };
+        const shown = (selector) =>
+          [...document.querySelectorAll(selector)]
+            .filter((node) =>
+              node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
+            )
+            .map((node) => ({
+              box: box(node),
+              position: node.closest("[data-position]")?.dataset.position,
+              text: node.textContent.trim(),
+            }));
+        return {
+          bend: {
+            flight: getComputedStyle(document.querySelector("#game-canvas > canvas")).filter,
+            map: getComputedStyle(document.querySelector(".ada-route-world")).filter,
+            rasterField:
+              document
+                .querySelector("#route-warp-bend feImage")
+                ?.getAttribute("href")
+                ?.startsWith("data:image/png") ?? false,
+            scale: document
+              .querySelector("#route-warp-bend feDisplacementMap")
+              ?.getAttribute("scale"),
+          },
+          dialogue: shown(".ada-conversation-line"),
+          hud: shown(".ada-pause, .ada-weapon-group, .ada-shield"),
+          nodes: shown(".ada-route-disc"),
+        };
+      });
     await page.clock.resume();
     await warp.waitFor({ state: "detached" });
+    if (withLandmarks) {
+      await pauseClock(page);
+      observations.flight = await inspectSource();
+      await ctx.pageShot(`${prefix}-flight-source.png`);
+      await page.clock.resume();
+    }
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
 
@@ -1106,11 +1174,33 @@ export function batchCaptures(ctx) {
             "The ready Galaxies view has no opaque loading cover during the pullback",
           );
         }
-        await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
+        if (withLandmarks) {
+          if (direction === "map-to-flight" && name === "release-tight") {
+            assert.equal(await route.isVisible(), false, "The tight reveal leaves Galaxies");
+            assert.ok(
+              await page.locator("#game-canvas > canvas").isVisible(),
+              "The tight reveal shows the live flight canvas",
+            );
+            assert.equal(
+              await warp.evaluate((canvas) => canvas.style.backgroundColor),
+              "",
+              "The ready flight has no opaque loading cover during the pullback",
+            );
+          }
+          if (["normal", "push-in", "close-up", "release-tight"].includes(name)) {
+            observations[`${direction}:${name}`] = await inspectSource();
+          }
+        }
+        if (
+          !withLandmarks ||
+          !["wide", "ignition-expand", "ignition-collapse", "release-wide"].includes(name)
+        ) {
+          await ctx.pageShot(`${prefix}-${direction}-${name}.png`);
+        }
       });
       await page.clock.resume();
       await warp.waitFor({ state: "detached" });
-      await ctx.pageShot(`ada-0602-${direction}-arrived.png`);
+      await ctx.pageShot(`${prefix}-${direction}-arrived.png`);
     }
 
     await capture(
@@ -1119,10 +1209,27 @@ export function batchCaptures(ctx) {
     );
     await route.waitFor({ state: "visible" });
     await selectWhirlpool(page);
+    if (withLandmarks) {
+      await pauseClock(page);
+      observations.map = await inspectSource();
+      assert.deepEqual(
+        observations.map.nodes.map(({ position }) => position).filter((value) => Number(value) > 0),
+        ["1", "2", "3", "4", "5", "6"],
+        "Both comparisons include all six numbered route nodes",
+      );
+      await ctx.pageShot(`${prefix}-map-source.png`);
+      await page.clock.resume();
+    }
     await capture("map-to-flight", route.locator('[data-action="galaxy-jump"]'));
     await route.waitFor({ state: "hidden" });
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
+    if (withLandmarks) {
+      save("ada-0603-source-observations.json", {
+        landmarks: landmarks.map(({ art, id, screen }) => ({ id, screen, sprite: art.id })),
+        observations,
+      });
+    }
   }
   // The local map's bound at 720x360 in Sunflower and Phantom, with every landmark charted:
   // fully zoomed out, then dragged hard toward each of the square's four tips and four seams,
@@ -8537,7 +8644,8 @@ export function batchCaptures(ctx) {
   }
 
   return {
-    "ada-0602-galaxy-warp": galaxyWarp0602,
+    "ada-0602-galaxy-warp": () => galaxyWarp(),
+    "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
     "focus-order-flight": focusOrderFlight,
