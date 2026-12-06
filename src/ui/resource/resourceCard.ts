@@ -178,7 +178,7 @@ export function createResourceCard(
     isOpen: () => !modal.hidden,
     open(title: string, text: string, origin: HTMLElement, details: ResourceDetails = {}) {
       returnFocus = origin;
-      headerIcon = details.count === undefined ? details.icon : undefined;
+      headerIcon = details.icon;
       quantityIcon =
         details.quantity === undefined
           ? (details.icon?.cloneNode(true) as HTMLElement | undefined)
