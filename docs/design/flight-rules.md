@@ -78,3 +78,4 @@ and scan feedback.
 | ada-0473 | Draw points of interest above rocks and let overlapping rocks pass through                                 | [ada-0473.md](../work/ada-0473.md) |
 | ada-0478 | Clump rocks, set flat mover share and size-based mover speeds                                              | [ada-0478.md](../work/ada-0478.md) |
 | ada-0500 | Collide with the part of a rock outside a point of interest                                                | [ada-0500.md](../work/ada-0500.md) |
+| ada-0610 | Loosen asteroid clumps and increase moving rocks and ricochet                                              | [ada-0610.md](../work/ada-0610.md) |
