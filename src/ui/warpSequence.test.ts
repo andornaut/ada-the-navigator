@@ -29,9 +29,13 @@ it("keeps the camera beats and masks the turn and transaction with the iris", ()
   });
   expect(warpFrameAt(1235).iris?.phase).toBe("open");
   expect(warpFrameAt(1350)).toMatchObject({ distortion: 0, iris: null, zoom: 1 });
-  expect(warpFrameAt(1740)).toMatchObject({ distortion: 0.5, zoom: 1.5 });
-  expect(warpFrameAt(2149)).toMatchObject({ iris: null, push: 1, zoom: 2 });
-  expect(warpFrameAt(2150)).toMatchObject({ iris: { phase: "close" }, zoom: 2 });
+  expect(warpFrameAt(1740).distortion).toBe(0.5);
+  expect(warpFrameAt(2149)).toMatchObject({ distortion: 1, iris: null });
+  expect(warpFrameAt(2150).iris).toEqual({ phase: "close", progress: 0 });
+  const closeUp = [2130, 2149, 2150, 2170, 2199, WARP_APEX_MS].map((ms) => warpFrameAt(ms).zoom);
+  for (const [index, zoom] of closeUp.slice(1).entries()) {
+    expect(zoom).toBeGreaterThan(closeUp[index]!);
+  }
   expect(warpFrameAt(WARP_APEX_MS)).toMatchObject({
     iris: { phase: "covered" },
     shipAlpha: 0,
@@ -168,11 +172,13 @@ it.each([true, false])(
       expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain(
         `ship-${title.ship.frame}`,
       );
-      expect(context.drawImage.mock.lastCall?.slice(-2)).toEqual([
-        START_SCREEN.ship.size,
-        START_SCREEN.ship.size,
-      ]);
+      const beforeIris = context.drawImage.mock.lastCall?.at(-1) as number;
+      expect(beforeIris).toBeLessThan(START_SCREEN.ship.size);
+      resetPaint();
       render(2170);
+      const closingHull = context.drawImage.mock.calls.find((draw) => draw.length === 5);
+      expect(closingHull?.at(-1)).toBeGreaterThan(beforeIris);
+      expect(closingHull?.at(-1)).toBeLessThan(START_SCREEN.ship.size);
       expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
       resetPaint();
       render(WARP_APEX_MS);

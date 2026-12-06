@@ -82,7 +82,8 @@ export function warpFrameAt(ms: number): WarpFrame {
   const iris = irisAt(ms);
   const arrival = ms >= WARP_REOPEN_MS;
   const pullback = ease(WARP_RETURN_MS, WARP_DURATION_MS, ms);
-  const push = arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS - 70, ms);
+  // Finish the close-up as the iris finishes closing, with no hold before the iris.
+  const push = arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS, ms);
   return {
     distortion: arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS - 70, ms),
     heading: ms < IGNITION_TURN_MS ? "source" : arrival ? "arrival" : "warp",
