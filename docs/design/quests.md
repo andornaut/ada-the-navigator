@@ -57,3 +57,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0577 | Add space between detail title icons and labels                              | [ada-0577.md](../work/ada-0577.md) |
 | ada-0578 | Balance the Quest detail body padding                                        | [ada-0578.md](../work/ada-0578.md) |
 | ada-0581 | Remove the duplicate Achievements summary gap                                | [ada-0581.md](../work/ada-0581.md) |
+| ada-0593 | Use enabled Shop detail icons for owned items                                | [ada-0593.md](../work/ada-0593.md) |
