@@ -45,7 +45,7 @@ describe("Quest body configuration", () => {
       reward: { name: undefined, text: undefined },
     });
     expect(tree.slots!.content![0]).toMatchObject({ slots: { content: [] } });
-    expect(tree.slots!.content![1]).toMatchObject({ slots: { content: [] } });
-    expect(tree.slots!.content![2]).toMatchObject({ props: { name: undefined, text: undefined } });
+    expect(tree.slots!.content?.map(({ key }) => key)).toEqual(["objective", "reward"]);
+    expect(tree.slots!.content![1]).toMatchObject({ props: { name: undefined, text: undefined } });
   });
 });

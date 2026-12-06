@@ -40,6 +40,7 @@ import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { type AdaPager, createAdaPager } from "../pager.ts";
+import { setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
@@ -601,16 +602,10 @@ export function createQuestsScreen(
           paragraph: {
             create(initial) {
               const text = document.createElement("p");
-              const prose = initial.category ? document.createElement("span") : text;
               if (initial.className) {
-                prose.className = initial.className;
+                text.className = initial.className;
               }
-              if (initial.category) {
-                const category = document.createElement("strong");
-                category.textContent = `${initial.category} · `;
-                text.append(category, prose);
-              }
-              setDialogueText(prose, initial.text);
+              setProseText(text, initial.text, initial.category);
               return { dispose() {}, element: text, slots: {}, update() {} };
             },
             slots: [],

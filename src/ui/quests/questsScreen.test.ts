@@ -225,8 +225,16 @@ class QuestNode extends EventTarget {
       );
     }
   }
-  prepend(node: QuestNode) {
-    this.insertBefore(node, this.firstElementChild);
+  prepend(...nodes: (QuestNode | string)[]) {
+    const before = this.firstElementChild;
+    for (const node of nodes) {
+      this.insertBefore(
+        typeof node === "string"
+          ? Object.assign(new QuestNode("#text"), { textContent: node })
+          : node,
+        before,
+      );
+    }
   }
   replaceChildren(...nodes: (QuestNode | string)[]) {
     this.text = "";
@@ -586,12 +594,12 @@ it("keeps a named delivery item inline in the existing description and the rewar
   expect(title.children[0]?.src).toBe(uiIconUrl("map-job-delivery"));
   expect(title.children[0]?.src).toBe(rowGlyph);
   expect(root.querySelector(".ada-quest-content")?.textContent).not.toContain(job.line.text);
-  expect(root.querySelector(".ada-quest-objective")?.querySelector("strong")?.textContent).toBe(
-    "Delivery · ",
-  );
+  expect(root.querySelector(".ada-quest-objectives")).toBeNull();
   const prose = root.querySelector(".ada-quest-description");
+  expect(prose?.tag).toBe("p");
+  expect(prose?.querySelector("strong")?.textContent).toBe("Delivery");
+  expect(prose?.children[1]?.textContent).toBe(` · ${description}`);
   const item = prose?.querySelector(".ada-dialogue-inline");
-  expect(prose?.textContent).toBe(description);
   expect(item?.textContent).toBe("maps");
   expect(item?.querySelector("img")?.src).toBe(uiIconUrl("icon-cargo-20"));
   const reward = root.querySelector(".ada-quest-reward")?.querySelector("p");

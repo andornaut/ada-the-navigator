@@ -100,15 +100,15 @@ export function questsBodyTree(
         props: { endpoints: data.route },
       });
     }
-    content.push(
-      {
-        component: "section",
-        key: "objective",
-        kind: "component",
-        props: { className: "ada-quest-objective" },
-        slots: { content: objective },
-      },
-      {
+    content.push({
+      component: "section",
+      key: "objective",
+      kind: "component",
+      props: { className: "ada-quest-objective" },
+      slots: { content: objective },
+    });
+    if (data.objectives.length) {
+      content.push({
         component: "section",
         key: "objectives",
         kind: "component",
@@ -121,8 +121,8 @@ export function questsBodyTree(
             props,
           })),
         },
-      },
-    );
+      });
+    }
     if (data.reward) {
       content.push({
         component: "section",
