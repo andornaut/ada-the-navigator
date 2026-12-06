@@ -384,6 +384,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     const state = { flight: {}, mode: "space" };
     const model = { galaxyMapOpen: true, state, storyView: null as unknown };
     const scene = {
+      afterFlightDraw: vi.fn(),
       emergencyReturn: { active: false },
       entryCurrent: vi.fn(() => true),
       galaxies: { show: vi.fn() },
@@ -411,7 +412,6 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
           doAction();
         }
       },
-      afterFlightDraw: vi.fn(),
       blockJumpInput: false,
       coverShip: vi.fn(),
       disposeArrival: undefined,
@@ -448,6 +448,7 @@ it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
     expect(action).toHaveBeenCalledTimes(blocked === "entry" || blocked === "flight" ? 0 : 1);
     expect(options.arrivalReady?.()).toBe(true);
     expect(preloadTravelArt).not.toHaveBeenCalled();
+    expect(scene.afterFlightDraw).not.toHaveBeenCalled();
     options.onDone();
     expect(scene.galaxies.show).toHaveBeenCalledExactlyOnceWith(null);
     expect(scene.jumping).toBe(false);
@@ -532,6 +533,9 @@ it.each([false, true])(
     expect(options.arrivalReady?.()).toBe(false);
     expect(options.arrivalReady?.()).toBe(false);
     expect(afterFlightDraw).toHaveBeenCalledExactlyOnceWith(destination, expect.any(Function));
+    expect(afterFlightDraw.mock.invocationCallOrder[0]).toBeLessThan(
+      preloadTravelArt.mock.invocationCallOrder[0]!,
+    );
     const [, rendered] = afterFlightDraw.mock.calls[0]!;
     rendered();
     expect(options.arrivalReady?.()).toBe(true);

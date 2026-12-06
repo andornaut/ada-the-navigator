@@ -581,7 +581,7 @@ export function buildScene(scene: UiContext): void {
       scene.model !== sourceModel ||
       scene.model.state.flight !== destinationFlight ||
       scene.model.state.mode !== "space" ||
-      !!scene.model.storyView ||
+      Boolean(scene.model.storyView) ||
       !scene.entryCurrent() ||
       !requiredReady() ||
       scene.settingsOpen ||
