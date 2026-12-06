@@ -4039,7 +4039,6 @@ export class GameModel {
       this.state.economy,
       seed,
     );
-    flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
     flight.topology = CURRENT_FLIGHT_TOPOLOGY;
     if (flight.galaxy === 1 && !this.current.questComplete) {
       const sites = galaxyRoute(flight.galaxy).filter((id) => !this.current.known.includes(id));
@@ -4120,6 +4119,8 @@ export class GameModel {
       syncFlightRegion(this.content, context.flight);
     }
     materializeGeneratedHostileStations(this.content, this.current, flight);
+    // Keep seeded launch placement on the original basis, then turn Ada for first presentation.
+    flight.facing = rotate((START_SHIP_HEADING * 2 * Math.PI) / SHIP_HEADINGS, { x: 1, y: 0 });
     this.reopenInteraction();
   }
   /**
