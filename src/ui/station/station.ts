@@ -120,6 +120,7 @@ interface StationDetail {
   readonly title: string;
   readonly ariaLabel?: string;
   readonly glyph: ItemGlyph;
+  readonly iconDisabled?: boolean;
   readonly tier?: number | undefined;
   readonly size?: CardSize;
   readonly subject?: string;
@@ -203,7 +204,13 @@ export type StationRequest =
       readonly title: string;
     } & (
       | { readonly kind: "confirm"; readonly price: number }
-      | { readonly kind: "inspect"; readonly price: number | null; readonly reason: string }
+      | {
+          readonly kind: "inspect";
+          /** This item is owned or its stock slot has already been purchased. */
+          readonly owned?: true;
+          readonly price: number | null;
+          readonly reason: string;
+        }
     ))
   | { readonly kind: "refused" };
 
@@ -1184,10 +1191,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const icon = well(detail.glyph, { tier: detail.tier });
     icon.setAttribute("aria-hidden", "true");
     renderItemDetailHeader(confirmCard.title, detail.title, icon);
-    if (detail.reason === undefined) {
-      delete confirmCard.title.dataset.state;
-    } else {
+    if (detail.iconDisabled ?? detail.reason !== undefined) {
       confirmCard.title.dataset.state = "unaffordable";
+    } else {
+      delete confirmCard.title.dataset.state;
     }
     confirmCard.frame.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
 
@@ -1278,6 +1285,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         action: request.action,
         ariaLabel: request.title,
         glyph: row.glyph,
+        ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title: item ? itemDetailName(item) : request.title,
         ...(item?.quantity ? { size: "medium" } : {}),
         tier: row.tier ?? item?.level,

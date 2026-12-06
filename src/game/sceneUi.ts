@@ -1172,9 +1172,11 @@ export function buildScene(scene: UiContext): void {
       if (request.kind === "confirm") {
         return { ...details, kind: "confirm", price: request.price };
       }
+      const owned = offer.owned || offer.purchased;
       return {
         ...details,
         kind: "inspect",
+        ...(owned ? { owned: true } : {}),
         price: shopDisplayPrice(ECONOMY, offer),
         reason:
           request.reason === "cantAfford"
@@ -1183,7 +1185,7 @@ export function buildScene(scene: UiContext): void {
               ? fill(label("requiresWeapon"), { weapon: weaponName(labels, offer.requiresWeapon) })
               : offer.full
                 ? label("shopAmmoFull")
-                : offer.owned || offer.purchased
+                : owned
                   ? label("shopAlreadyOwned")
                   : label("shopUnavailable"),
       };

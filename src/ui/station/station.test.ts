@@ -1265,7 +1265,7 @@ it("rejects the click of a drag from a locked Shop row on the row under its rele
 it.each([
   ["ammo-0", "Requires Rapid Missile", ECONOMY.ammo.packPrice],
   ["item-0", "You don't have enough Stardust to buy this.", 10],
-  ["item-1", "You already own this.", null],
+  ["item-1", "This item is unavailable.", null],
 ] as const)("opens Shop details for %s and refuses only at Buy", (id, reason, price) => {
   const f = stationList("shop");
   const row = f.item(id);
@@ -1281,6 +1281,7 @@ it.each([
   expect(f.request).toHaveBeenCalledExactlyOnceWith(id);
   const details = f.native.get("confirm-cancel-x")!;
   expect(details.frame.closest("[hidden]")).toBeNull();
+  expect(details.title.dataset.state).toBe("unaffordable");
   expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
   expect(details.body.querySelector(".ada-confirm-price")?.textContent).toBe(
     price === null ? undefined : String(price),
@@ -2032,6 +2033,45 @@ it("renders all eight ordered fixed Shop offers, using the same guarded Buy and 
   f.activate(f.action("confirm-buy"));
   expect(f.buy).toHaveBeenCalledOnce();
   expect(f.doc.activeElement?.dataset.item).toBe("equipment2");
+});
+
+it("keeps the owned Shop glyph enabled while a reused confirmation still refuses Buy", () => {
+  const owned = {
+    ...stockOffer("owned"),
+    glyph: { key: "icon-shop-engine-tuning", kind: "stateVector" } as const,
+    price: null,
+    state: "owned" as const,
+  };
+  const blocked = { ...stockOffer("blocked"), price: null, state: "owned" as const };
+  const f = stockFixture(() => approvedGroups([blocked, owned], []));
+  f.station.setOpen(true);
+  f.activate(f.action("open-shop"));
+  const confirmation = f.native.get("confirm-cancel-x")!;
+  for (const [offer, reason, iconState] of [
+    [blocked, "Unavailable.", "unaffordable"],
+    [owned, "You already own this.", undefined],
+    [blocked, "Unavailable.", "unaffordable"],
+  ] as const) {
+    f.request.mockReturnValue({
+      action: f.labels.confirmBuy,
+      kind: "inspect",
+      ...(offer === owned ? { owned: true } : {}),
+      price: offer.price,
+      reason,
+      title: offer.name,
+    });
+    const row = f.parent.querySelector(`[data-item="${offer.key}"]`)!;
+    f.activate(row);
+    expect(confirmation.title.dataset.state).toBe(iconState);
+    expect(confirmation.body.querySelector('[role="status"]')?.textContent).toBe(reason);
+    expect(confirmation.body.querySelector(".ada-confirm-price")).toBeNull();
+    const buy = f.action("confirm-buy");
+    expect(buy.getAttribute("aria-disabled")).toBe("true");
+    f.activate(buy);
+    expect(f.buy).not.toHaveBeenCalled();
+    f.activate(f.action("confirm-cancel"));
+    expect(f.doc.activeElement).toBe(row);
+  }
 });
 
 it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () => {
