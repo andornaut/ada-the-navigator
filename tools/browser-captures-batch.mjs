@@ -1060,7 +1060,6 @@ export function batchCaptures(ctx) {
       await pauseClock(page);
       await trigger.click();
       assert.equal(await warp.count(), 1, `${direction} starts its warp`);
-      let elapsed = 0;
       const beats = [
         ["wide", 380],
         ["normal", 1000],
@@ -1071,9 +1070,9 @@ export function batchCaptures(ctx) {
         ["release-tight", 2380],
         ["release-wide", 2780],
       ];
-      await inTurn(beats, async ([name, at]) => {
-        await page.clock.runFor(at - elapsed);
-        elapsed = at;
+      const steps = beats.map(([name, at], index) => [name, at - (beats[index - 1]?.[1] ?? 0)]);
+      await inTurn(steps, async ([name, duration]) => {
+        await page.clock.runFor(duration);
         if (name === "apex") {
           const covered = await warp.evaluate((canvas) => {
             const ctx = canvas.getContext("2d");
