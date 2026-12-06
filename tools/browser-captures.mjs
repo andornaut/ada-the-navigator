@@ -150,7 +150,8 @@ async function openFixture(
   await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
   const space = page.locator('#game-status[data-mode="space"]');
   async function goLive(frames) {
-    assert.ok(frames < 20, "Continue reaches the flight within 20 frames");
+    // A cold Continue switches the model at the covered frame of its warp.
+    assert.ok(frames < 80, "Continue reaches the flight within 80 frames");
     await page.clock.runFor(16);
     if ((await space.count()) === 0) {
       await goLive(frames + 1);
