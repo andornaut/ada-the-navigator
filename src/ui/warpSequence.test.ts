@@ -134,11 +134,12 @@ it.each([false, true])(
       expect(onView).toHaveBeenLastCalledWith(2, 1);
       expect(canvas.style.backgroundColor).toBe(COLOURS.baseField);
       expect(onArrivalWait).toHaveBeenCalledOnce();
+      const buffersBeforeArrival = makeCanvas.mock.calls.length;
       for (let ms = WARP_APEX_MS + WARP_FLASH_MS + 16; ms < WARP_DURATION_MS; ms += 16) {
         render(ms);
       }
       expect(fills.filter((fill) => fill === flash)).toHaveLength(flashPaints);
-      expect(makeCanvas).toHaveBeenCalledTimes(4);
+      expect(makeCanvas).toHaveBeenCalledTimes(buffersBeforeArrival);
       render(WARP_DURATION_MS);
       expect(onDone).not.toHaveBeenCalled();
       expect(onView).toHaveBeenLastCalledWith(2, 1);
@@ -147,6 +148,7 @@ it.each([false, true])(
       const pullback = WARP_DURATION_MS - WARP_APEX_MS - WARP_FLASH_MS;
       render(firstArrival);
       expect(onView).toHaveBeenLastCalledWith(2, 1);
+      expect(makeCanvas).toHaveBeenCalledTimes(buffersBeforeArrival + 1);
       expect(canvas.style.backgroundColor).toBe("");
       expect(finishLoading).toHaveBeenCalledOnce();
       expect(onDone).not.toHaveBeenCalled();
