@@ -33,10 +33,11 @@ centres with that pose's occluders.
 
 Both directions use the live scene and existing ship art. The camera widens
 around Ada, then returns to normal framing before ignition. The opening camera
-moves stay undistorted. A local ignition burst hides the heading switch at
-1200 ms. The field distorts as the camera and ship push in to the 237 logical
-px Aboard ship frame. The only full-screen flash is the tinted apex, which
-covers the destination switch. The destination appears tight and clear before
+moves stay undistorted. At ignition, an opaque circle expands quickly from
+the ship to cover the viewport. It hides the change in ship heading, then
+collapses to reveal the new orientation. The field distorts as the camera
+and ship push in to the 237 logical px Aboard ship frame. A separate tinted
+full-screen flash at the apex covers the destination switch. The destination appears tight and clear before
 the camera and ship pull back to normal framing.
 
 | Time (ms)    | Beat                                             |
@@ -44,7 +45,7 @@ the camera and ship pull back to normal framing.
 | 0 to 360     | Ease out to half scale                           |
 | 360 to 530   | Hold the wide view                               |
 | 530 to 1050  | Return to normal framing                         |
-| 1050 to 1350 | Local ignition and masked heading change         |
+| 1050 to 1350 | Expanding and collapsing ignition circle         |
 | 1350 to 2130 | Distort the live field and push in with the ship |
 | 2130 to 2200 | Hold the tight view before the flash             |
 | 2200 to 2300 | Full-screen color flash over the switch          |
