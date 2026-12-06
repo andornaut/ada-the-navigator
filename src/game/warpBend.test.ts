@@ -20,7 +20,7 @@ it.each([
   const [, below] = sample(CENTRE + 16, CENTRE);
   expect(above).toBeLessThan(100);
   expect(below).toBeGreaterThan(156);
-  expect(sample(CENTRE, CENTRE + 16)[0]).toBeLessThan(100);
+  expect(sample(CENTRE, CENTRE + 16)[0]).toBeLessThan(128);
   const edge = sample(SIDE - 1, CENTRE)[0]!;
   expect(edge).toBeLessThan(128);
   expect(sample(0, CENTRE)[0]! + edge).toBe(256);
@@ -28,18 +28,32 @@ it.each([
   expect(sample(SIDE - 1, SIDE - 1)[0]).toBeLessThan(edge);
   expect(sample(SIDE - 1, SIDE - 1)[1]).toBeLessThan(sample(CENTRE, SIDE - 1)[1]!);
 
-  const scale = Math.max(viewport.width, viewport.height) * 0.58;
+  const scale = Math.max(viewport.width, viewport.height) * 0.8;
+  const radius = 32 / SIDE;
+  const [red, green] = sample(CENTRE + 16, CENTRE) as [number, number];
+  const sampleX = radius + ((red - 128) / 127) * (scale / viewport.width);
+  const sampleY = ((green - 128) / 127) * (scale / viewport.height);
+  expect(
+    Math.abs(Math.atan2(sampleY, sampleX) - 2.1 * (2 * radius) * (1 - radius ** 2) ** 2),
+  ).toBeLessThan(0.012);
+  expect(Math.hypot(sampleX, sampleY)).toBeCloseTo(radius * (1 - 0.12 * radius ** 2), 2);
+
   const leaks = [];
+  const saturated = [];
   for (let row = 0; row < SIDE; row++) {
     for (let column = 0; column < SIDE; column++) {
       const [red, green] = sample(column, row) as [number, number];
       const x = ((column + 0.5) / SIDE) * viewport.width + ((red - 128) / 254) * scale;
       const y = ((row + 0.5) / SIDE) * viewport.height + ((green - 128) / 254) * scale;
+      if (red === 0 || red === 255 || green === 0 || green === 255) {
+        saturated.push({ column, row });
+      }
       if (x < 0 || x > viewport.width || y < 0 || y > viewport.height) {
         leaks.push({ column, row, x, y });
       }
     }
   }
+  expect(saturated).toEqual([]);
   expect(leaks).toEqual([]);
 });
 
@@ -77,15 +91,15 @@ it("reuses the field across strength changes, rebuilds on resize and releases at
   expect(createElement).not.toHaveBeenCalled();
   apply(canvas, 0.5);
   expect(context.putImageData).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.58 * 0.5));
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.8 * 0.5));
   apply(canvas, 1);
   expect(context.putImageData).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.58));
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(720 * 0.8));
   host.clientWidth = 960;
   apply(canvas, 1);
   expect(context.putImageData).toHaveBeenCalledTimes(2);
   expect(svg.remove).toHaveBeenCalledOnce();
-  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(960 * 0.58));
+  expect(displacement.setAttribute).toHaveBeenLastCalledWith("scale", String(960 * 0.8));
   apply(canvas, 0);
   expect(svg.remove).toHaveBeenCalledTimes(2);
 });
