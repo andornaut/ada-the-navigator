@@ -673,8 +673,15 @@ export function buildScene(scene: UiContext): void {
     });
   };
   scene.openGalaxies = () => {
-    if (galaxiesAvailable(scene.model.inDanger)) {
-      jumpThen(() => scene.model.openGalaxyMap(), undefined, false, "to-map");
+    if (!galaxiesAvailable(scene.model.inDanger)) {
+      return;
+    }
+    const openRouteMap = () => scene.model.openGalaxyMap();
+    const { dialogue, docked, flight, mode } = scene.model.state;
+    if (mode === "space" && flight && !dialogue && !docked) {
+      jumpThen(openRouteMap, undefined, false, "to-map");
+    } else {
+      apply(openRouteMap);
     }
   };
   // Leaving the flight from the galaxy map closes the Paused card and the local map under it, so

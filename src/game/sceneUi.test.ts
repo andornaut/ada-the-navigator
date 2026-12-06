@@ -1308,7 +1308,12 @@ describe("galaxy map UI navigation", () => {
     expect(model.state.selectedGalaxy).toBe(3);
     expect(model.state.flight).not.toBe(originalFlight);
     expect(ui.localMapOpen()).toBe(false);
-    expect(ui.jumpThen).toHaveBeenCalledOnce();
+    expect(ui.jumpThen).toHaveBeenCalledExactlyOnceWith(
+      expect.any(Function),
+      expect.any(Function),
+      false,
+      "to-flight",
+    );
     expect(ui.scene.galaxies.jump).toHaveBeenCalledOnce();
     expect(ui.loadGalaxyArt).toHaveBeenCalledExactlyOnceWith(ui.scene, 3);
   });
