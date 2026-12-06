@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
@@ -1627,10 +1628,10 @@ try {
   // the right, its speaking loop running, and her teal tab.
   const astraBox = page.locator('.ada-conversation[data-speaker="astra"]:not([hidden])');
   const lessonLine = astraBox.locator(".ada-conversation-line");
-  // The New Navigator celebration can precede the lesson in the same box.
+  // Allow the New Navigator celebration and the ordinary conversation cooldown.
   await lessonLine
     .filter({ hasText: /^Fly with the left stick\.$/u })
-    .waitFor({ state: "visible" });
+    .waitFor({ state: "visible", timeout: 2000 * CONVERSATION_TUNING.cooldownSeconds });
   const astraFace = astraBox.locator(".ada-conversation-portrait");
   const firstFrame = await astraFace.getAttribute("data-frame");
   await page.waitForFunction(
