@@ -1792,16 +1792,15 @@ Exact values for the list above:
 | Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
 
-| Map distance in kilometers | Display precision                | Example |
-| -------------------------: | -------------------------------- | ------- |
-|                Below 1,000 | Whole kilometers                 | 300 km  |
-|            1,000 to 99,999 | Thousands with up to one decimal | 4.4K km |
-|         100,000 to 999,999 | Whole thousands                  | 133K km |
-|          1,000,000 or more | Millions with up to one decimal  | 1.4M km |
+| Map distance in kilometers | Display rule                         | Examples                |
+| -------------------------: | ------------------------------------ | ----------------------- |
+|                Below 1,000 | Round to the nearest whole kilometer | 0 km, 120 km, 999 km    |
+|              1,000 or more | Round to the nearest whole 1,000 km  | 1K km, 4K km, 1,400K km |
 
-Round to the nearest displayed value. If rounding reaches the next band,
-use that band's precision and suffix. Omit a trailing decimal zero, as in
-“1M km”.
+Round halfway values up. If rounding below the threshold reaches 1,000 km,
+display “1K km”. Display larger distances in K, including distances at or
+above one million kilometers. Keep the map distance calculation and
+kilometer scale unchanged.
 
 ### Carried item names
 
