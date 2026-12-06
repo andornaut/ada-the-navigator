@@ -14,7 +14,7 @@ import { compactLevelName } from "../compactLevelName.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
 import { detailCount, renderDetailQuantity } from "../detailQuantity.ts";
 import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
-import { SCROLL } from "../layout/index.ts";
+import { HUD_BUTTON, SCROLL, units } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -107,6 +107,9 @@ export function createWeaponDetailCard(
       }
       icon.setAttribute("aria-hidden", "true");
       icon.style.pointerEvents = "none";
+      // Fit the decorative disc without the HUD target's unused horizontal space.
+      icon.style.setProperty("width", units(HUD_BUTTON.disc));
+      icon.style.setProperty("flex-shrink", "0");
       const disc = document.createElement("span");
       disc.className = "ada-disc";
       disc.style.setProperty("--glyph", `url('${weaponGlyphPath(identity.id)}')`);

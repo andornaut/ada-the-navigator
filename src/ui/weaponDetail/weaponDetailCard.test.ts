@@ -6,6 +6,7 @@ import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { compactLevelName } from "../compactLevelName.ts";
+import { HUD_BUTTON, units } from "../layout/index.ts";
 import { createWeaponDetailCard } from "./weaponDetailCard.ts";
 
 const fixture = vi.hoisted(() => {
@@ -414,7 +415,10 @@ it("renders basic Laser's existing glyph and Unlimited row without a level-one s
     new fixture.Node() as unknown as HTMLElement,
     { ammo: null, ammoLabel: "Ammo", id: "laser", level: 1 },
   );
-  expect(fixture.card.title.children[1]!.textContent).toBe("Laser");
+  const [icon, label] = fixture.card.title.children;
+  expect(label!.textContent).toBe("Laser");
+  expect(icon!.style.setProperty).toHaveBeenCalledWith("width", units(HUD_BUTTON.disc));
+  expect(icon!.style.setProperty).toHaveBeenCalledWith("flex-shrink", "0");
   const row = detailParts()[1]!;
   expect(row.children[0]!.className).toBe("ada-detail-unlimited-icon");
   expect(row.children[1]!.textContent).toBe("Unlimited");
