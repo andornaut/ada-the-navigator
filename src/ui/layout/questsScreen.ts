@@ -73,7 +73,7 @@ export const QUESTS_SCREEN_STYLE = `
   grid-template-rows:auto auto;
   align-content:start;
   gap:${units(SPACING.gap)} ${units(QUEST_DETAIL.columnGap)};
-  padding:${units(SPACING.rowGap)} ${units(SPACING.gap)} ${units(SPACING.gap)};
+  padding:${units(SPACING.gap)} ${units(SPACING.gap)} ${units(SPACING.gap)};
   background:${UNLISTED_COLOURS.panelFace};
   border:${pixels(FRAME_LINE)} solid ${UNLISTED_COLOURS.questDetailEdge}}
 .ada-controls .ada-quest-content::before{content:"";
