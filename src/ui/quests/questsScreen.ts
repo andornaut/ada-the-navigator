@@ -35,7 +35,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
-import { chipFace, chipGlyph, type MapScreenLabels } from "../map/index.ts";
+import { chipFace, chipGlyph, chipGlyphInkTop, type MapScreenLabels } from "../map/index.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -313,6 +313,10 @@ export function createQuestsScreen(
           : null;
     if (path) {
       image.src = path;
+      image.style.setProperty(
+        "--ada-chip-glyph-ink-top",
+        units(chipGlyphInkTop(path.split("#")[1] ?? "")),
+      );
     }
     return image;
   };

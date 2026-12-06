@@ -1,5 +1,6 @@
 import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
+  capTop,
   COLOURS,
   NARROW_VIEWPORT,
   pixels,
@@ -120,6 +121,16 @@ export const QUESTS_SCREEN_STYLE = `
   padding:0;
   cursor:pointer;
   pointer-events:auto}
+.ada-controls .ada-quest-endpoint:has(> .ada-quest-icon):has(> span > small:not(:empty)){
+  display:grid;
+  grid-template-columns:${units(QUEST_ICON)} minmax(0,1fr);
+  align-content:center;
+  align-items:start
+}
+.ada-controls .ada-quest-endpoint:has(> span > small:not(:empty)) > .ada-quest-icon{
+  margin-block-start:calc(${units(capTop(QUEST_ROUTE_TYPE) - QUEST_DETAIL.iconPadding)} -
+    var(--ada-chip-glyph-ink-top))
+}
 /* Unavailable: the faceless rule, every line in Disabled label at full opacity; keyboard focus
    underlines the label, with no outline (art/controls.md "Disabled states"). */
 .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
@@ -214,6 +225,11 @@ export const QUESTS_SCREEN_STYLE = `
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}
+.ada-controls .ada-quest-list [data-quest-id][data-repeatable] > .ada-quest-icon{
+  align-self:flex-start;
+  margin-block-start:calc(${units(capTop(TYPE.label) - QUEST_DETAIL.iconPadding)} -
+    var(--ada-chip-glyph-ink-top))
+}
 /* A tracked quest's badge stands at its row's right end (gameplay/quests.md "Tracked quest
    objective"). */
 .ada-controls .ada-quest-list .ada-button>.ada-tracked-badge{margin-left:auto}

@@ -15,6 +15,7 @@ export {
 
 // The same projection and marker presentation feed the flight HUD.
 export {
+  chipGlyphInkTop,
   fogColor,
   MAP_COLORS,
   MAP_SYMBOL,

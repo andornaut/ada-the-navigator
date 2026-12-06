@@ -1,4 +1,5 @@
 export {
+  chipGlyphInkTop,
   chipRect,
   clampView,
   COMPACT_MAP_HEADER_TOP,

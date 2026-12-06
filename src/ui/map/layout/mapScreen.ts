@@ -111,6 +111,34 @@ export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | 
 /** A target not yet identified: the `?`, shared by its Map chip and edge marker. */
 export const MAP_UNKNOWN_GLYPH = "map-unknown";
 
+// Most glyphs start on row 2 of the authored 20 px frame. Only leading chips in
+// multiline rows use these offsets. Map markers keep the frame centred in their disc.
+const CHIP_GLYPH_INK_TOP: Readonly<Record<string, number>> = {
+  "icon-cargo-20": 4,
+  "icon-holodisk-20": 1,
+  "icon-ore-20": 0,
+  "icon-tow-20": 1,
+  "map-eddy": 3,
+  "map-growers": 1,
+  "map-holodisk": 3,
+  "map-ice-comet": 3,
+  "map-job": 3,
+  "map-job-delivery": 3,
+  "map-job-survey": 3,
+  "map-nebula": 3,
+  "map-old-gate": 1,
+  "map-rogue-moon": 3,
+  "map-salvagers": 3,
+  "map-spire": 1,
+  "map-star-nursery": 3,
+  "map-sunstone": 1,
+  "map-wreck": 4,
+};
+
+export function chipGlyphInkTop(glyph: string): number {
+  return CHIP_GLYPH_INK_TOP[glyph] ?? 2;
+}
+
 /** The compact tools, left to right, with their glyphs. */
 export const MAP_TOOLS = [
   { glyph: "map-zoom-out", id: "zoomOut" },

@@ -77,6 +77,7 @@ import {
   innerRegion,
   keepClear,
   MAP_COLORS,
+  chipGlyphInkTop,
   MAP_GLYPHS,
   MAP_PANEL,
   MAP_SCREEN,
@@ -444,6 +445,11 @@ ${selectors[key]}{
 // detail's line box. Balance it within that room without moving the chip or details.
 const placeTitleShift =
   cardTitleInkOffset(capTop(TYPE.body)) - (MAP_PANEL.padding + MAP_PANEL.textTop) / 2;
+const placeGlyphTop =
+  MAP_PANEL.textTop +
+  placeTitleShift +
+  capTop(TYPE.label) -
+  (MAP_SYMBOL.chip - MAP_SYMBOL.glyph) / 2;
 
 export const MAP_SCREEN_STYLE = `
 /* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
@@ -775,6 +781,10 @@ ${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
   position:relative;
   flex:none
 }
+.ada-controls .ada-map-place-content:has(.ada-map-detail:not([hidden], :empty)) > .ada-map-place{
+  align-self:flex-start;
+  margin-block-start:calc(${units(placeGlyphTop)} - var(--ada-chip-glyph-ink-top))
+}
 .ada-controls .ada-map-text{
   flex:1;
   min-width:0;
@@ -968,7 +978,7 @@ export function chipGlyph(
   return place.jobType ? `map-job-${place.jobType}` : MAP_GLYPHS[place.symbol];
 }
 
-function dressChip(chip: HTMLElement, place: MapPlace): void {
+function dressChip(chip: HTMLElement, place: MapPlace): string | null {
   chip.className = "ada-map-place";
   chip.dataset.place = place.id;
   chip.dataset.kind = place.kind;
@@ -993,6 +1003,7 @@ function dressChip(chip: HTMLElement, place: MapPlace): void {
   // an offering place's chip while its activity is offered or active, each in its own corner.
   dressChipBadge("ada-map-repeat", place.repeatable === true, chip);
   dressChipBadge("ada-map-lead", place.pendingJobLead === true, chip);
+  return glyph;
 }
 
 /** Adds or removes a chip's badge of `className`, a decorative span, as `shown` says. */
@@ -1723,7 +1734,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     row.hidden = place === null;
     empty.hidden = place !== null || !mapShowsEmpty(places());
     if (place) {
-      dressChip(panelChip, place);
+      const glyph = dressChip(panelChip, place);
+      panelChip.style.setProperty("--ada-chip-glyph-ink-top", units(chipGlyphInkTop(glyph ?? "")));
       if (name.textContent !== placeName(place)) {
         name.textContent = placeName(place);
       }
