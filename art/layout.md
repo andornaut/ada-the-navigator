@@ -229,24 +229,11 @@ below.
 - Centre each detail title and its leading glyph as a group with a 10 px gap.
   Keep 8 px between the title and a tracked badge, and between a quantity glyph
   and its value (`src/ui/layout/detailCard.ts`).
-- Footer rule: each face is its button's measured border box rounded up to a
-  whole logical px. A sole visible action with no middle slot is centred.
-  Exactly two visible actions with no middle slot centre together as one
-  pair, the secondary left and the primary right, `BUTTON_GAP` (16) apart:
-  the update offer (Cancel, Update), the Station purchase confirmation
-  (Cancel, Buy) and every other two-action card. Station page footers are
-  exempt: their service buttons are a navigation row, so they stay pinned to
-  the left edge and Undock to the right whatever the count, and the footer
-  never shifts between pages. Paging buttons without a page count are also
-  exempt: Previous pins to the left edge and Next to the right edge, whether
-  one or both show, so neither moves when the other appears or hides. A pager
-  with a page indicator (a count or dots) centres Previous, the indicator and
-  Next on the footer's full width; in that row a primary action sits at the
-  right edge and any other action at the left edge. Otherwise the secondary actions run from the left edge in
-  focus order, `BUTTON_GAP` (16) apart, and the primary sits at the right edge. When two neighbours would sit closer
-  than 16 or a face would leave the footer, the footer stacks: the middle slot first, then the secondary
-  actions, then the primary at the bottom, `STACK_BUTTON_GAP` (8) apart, each
-  action at the widest action's width, centred. Hidden actions take no space.
+- [Game Kit action groups][game-kit-action-groups] define footer sizing,
+  spacing, centring, edge placement and stacking. Station pages pin service
+  buttons to the left and Undock to the right so the footer stays in place
+  across pages. Paging without a page indicator pins Previous to the left and
+  Next to the right. A pager with a count or dots uses the middle slot.
 - Cards keep the full type sizes; no font scales down to fit. Large fills the
   720-pixel game area to its 16-pixel margins when no larger safe-area inset
   applies.
@@ -995,9 +982,9 @@ Escape and back match the primary footer action.
 
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
-shows the centre divider. The build label follows the controls in the body;
-the footer follows the [shared action rule](#modals). When offered, secondary
-**Install** and primary **Back** centre as a pair, with Install on the left.
+shows the centre divider. The build label follows the controls in the body.
+The [Game Kit footer layout][game-kit-action-groups] takes primary **Back**
+and secondary **Install** when offered.
 
 | Column | Rows in order                              |
 | ------ | ------------------------------------------ |
@@ -1011,7 +998,7 @@ device preference is saved. The choice persists with the other device
 settings, independently of saved progress. FPS uses the bottom-right
 readout. Install uses a standard 48 px secondary button with a decorative
 down-arrow and tray. Closing Install Steps returns to Settings and restores
-focus to Install. When Install is unavailable, Back centres on its own.
+focus to Install. Installed mode hides Install.
 
 ### Cheats card
 
@@ -2002,3 +1989,5 @@ Tests:
   right edge, alone and together. Verify Skip on the first, linear,
   before-fork, fork and final pages against its eligibility rule above. The
   story text is 18 on 26.
+
+[game-kit-action-groups]: https://github.com/andornaut/game-kit/blob/main/docs/reference/ui-controls.md#action-groups-and-ui-theme
