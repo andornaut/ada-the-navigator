@@ -74,7 +74,7 @@ export function drawWarpPortal(
   for (const [offset, colour] of WARP_COLOURS.bands) {
     band.addColorStop(offset, colour);
   }
-  context.globalAlpha = strength * 0.72;
+  context.globalAlpha = strength * 0.18;
   context.fillStyle = band;
   context.fillRect(0, 0, view.width, view.height);
   context.globalAlpha = 1;
