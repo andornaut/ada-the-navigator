@@ -35,8 +35,8 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { type CardSize, SCROLL, STATION_FOOTER } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { type CardSize, SCROLL, STATION_FOOTER, units } from "../layout/index.ts";
+import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -677,6 +677,24 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const confirmActions = confirmFooter.element;
   confirmActions.append(...buyFaces);
 
+  const fitConfirmation = (): void => {
+    const title = confirmCard.title.children[1];
+    if (confirmModal.hidden || !(title instanceof HTMLElement)) {
+      return;
+    }
+    // A wrapped label normally takes all available room in the flex heading. Fit it to
+    // its longest drawn line so that the visible glyph and title stay centred together.
+    title.style.removeProperty("max-inline-size");
+    const axis = turnOf(title) === 0 ? "width" : "height";
+    const range = document.createRange();
+    range.selectNodeContents(title);
+    const width = Math.max(0, ...Array.from(range.getClientRects(), (line) => line[axis]));
+    if (width > 0) {
+      title.style.setProperty("max-inline-size", units(Math.ceil(width / readViewUnit(title))));
+    }
+    confirmCard.fit();
+  };
+
   const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
   jobsCard.frame.hidden = true;
   // The footer button and page title read Jobs until the galaxy's projects unlock
@@ -1224,7 +1242,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     audit(confirmCard.frame);
     confirmModal.hidden = false;
     syncPressView();
-    confirmCard.fit();
+    fitConfirmation();
     confirmFooter.fit();
     focusTarget(drop ? dropCancel : buy);
   };
@@ -1539,6 +1557,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         layout.dispose();
       }
       menuLayout.dispose();
+      window.removeEventListener("resize", fitConfirmation);
+      window.removeEventListener(VIEW_SCALE_EVENT, fitConfirmation);
       confirmFooter.dispose();
       panel.dispose();
       stationCard.dispose();
@@ -1603,6 +1623,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       assertAdaActionMetadata(scope);
     }
     parent.append(modal, confirmModal);
+    window.addEventListener("resize", fitConfirmation);
+    window.addEventListener(VIEW_SCALE_EVENT, fitConfirmation);
     stationLayer = createModalLayer(modal);
     confirmationLayer = createModalLayer(confirmModal);
     for (const scope of scopes) {

@@ -448,7 +448,8 @@ ${EXCHANGE_DISABLED}:focus-visible{
 }
 .ada-controls [data-station-confirm] .ada-detail-header>span:last-child{
   min-width:0;
-  text-wrap:balance
+  text-align:start;
+  text-wrap:pretty
 }
 .ada-controls [data-station-confirm] .ada-shop-item-description{
   text-align:center

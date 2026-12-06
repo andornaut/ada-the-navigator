@@ -751,6 +751,9 @@ function constructedStation(
     return panel;
   }
   const doc = f.doc as typeof f.doc & { createElement: (tag: string) => InstanceType<typeof Node> };
+  Object.assign(doc, {
+    createRange: () => ({ getClientRects: () => [], selectNodeContents: () => {} }),
+  });
   doc.createElement = (tag) => {
     const node = new Node(tag, false);
     node.onAttribute = (name) => {
@@ -893,6 +896,7 @@ function constructedStation(
     SPRITES: "/art/",
     STATION_FOOTER,
     TASK_COLORS,
+    VIEW_SCALE_EVENT: "test-view-scale",
     assertAdaActionBindings,
     assertAdaActionMetadata,
     authoredDialogue,
@@ -955,6 +959,7 @@ function constructedStation(
     stationMenuTree,
     stationShopRowTree,
     tierColour,
+    turnOf: () => 0,
     window: win,
   });
   const source = ts.createSourceFile(
