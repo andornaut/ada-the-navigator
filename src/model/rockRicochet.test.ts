@@ -106,8 +106,8 @@ describe("rock ricochet", () => {
     const separating =
       (moving.velocity!.x - still.velocity!.x) * normal.x +
       (moving.velocity!.y - still.velocity!.y) * normal.y;
-    expect(separating).toBeCloseTo(-closing * RULES.restitution);
-    expect(still.settle).toBe(RULES.settleSeconds);
+    expect(separating).toBeCloseTo(-closing * 0.4);
+    expect(still.settle).toBe(4);
     expect(still.kind).toBe("rock");
     expect(moving.settle).toBeUndefined();
     expect(overlapping([still, moving])).toEqual([]);

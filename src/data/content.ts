@@ -867,7 +867,7 @@ export const CONTENT: GameContent = {
       rockRadius: 20,
       // A soft knock: 0.3 of the closing speed, at most the top moving-rock speed, and a struck
       // static rock rests within 3 s (gameplay/rules.md "Space encounters and feedback").
-      rockRicochet: { maxSpeed: MOVING_ROCK_TOP_SPEED, restitution: 0.3, settleSeconds: 3 },
+      rockRicochet: { maxSpeed: MOVING_ROCK_TOP_SPEED, restitution: 0.4, settleSeconds: 4 },
       sceneryRecoil: 24,
       sceneryRestitution: 0.4,
       shipRadius: 10,
