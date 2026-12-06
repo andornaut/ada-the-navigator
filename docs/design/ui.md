@@ -128,3 +128,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0580 | Match Weapon Details icon spacing                                               | [ada-0580.md](../work/ada-0580.md) |
 | ada-0582 | Align Story controls with the text inset                                        | [ada-0582.md](../work/ada-0582.md) |
 | ada-0583 | Fit four Shop items on shorter phone screens                                    | [ada-0583.md](../work/ada-0583.md) |
+| ada-0584 | Fit Settings and Install on the initial phone view                              | [ada-0584.md](../work/ada-0584.md) |
