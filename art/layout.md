@@ -1609,22 +1609,22 @@ values with its own sprites and fonts, and the same vertical rule: the box top
 sits 5 below the lowest drawn art of the top-right HUD row (Ada's count pills)
 and the name tab overhangs it by 10.
 
-| Token          | Value                                                                                          | Rule                                                                                                                                                                                                                           |
-| -------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                      | Centred on the available rect; 480 at every supported view (the page rect is at least 634 wide)                                                                                                                                |
-| Top            | The count pills' bottom plus `HUD_AMMO_COUNT.clearance` (5) (`CONVERSATION_BOX.top`)           | HUD rect top `- 7.5 + 43 + 14 + 5` = + 54.5, so 66.5 without a top inset; the same rule in both games                                                                                                                          |
-| Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                             | HUD rect top + 44.5, so 56.5 without a top inset                                                                                                                                                                               |
-| Height         | `CONVERSATION_BOX.height` = frame 52 + `2 * CONVERSATION_BOX.padding` = 60                     | Fixed; the box never grows                                                                                                                                                                                                     |
-| Padding        | `CONVERSATION_BOX.padding` = 4, from the panel edge to the portrait frame                      | The text column keeps `SPACING.gap` from the frame and from the far edge                                                                                                                                                       |
-| Panel          | Ink `#181425` at alpha 0.65, square corners                                                    | No border, nine-slice or dim; the tab, lines and portrait draw fully opaque over it                                                                                                                                            |
-| Portrait slot  | `CONVERSATION_BOX.portrait.slot` 48x48, navy `#262b44` face                                    | The shared slot: Chibi's 48 portraits fill it at 1x                                                                                                                                                                            |
-| Portrait frame | `CONVERSATION_BOX.portrait.frame` 52: a 2 ink edge around the slot, `padding` from the panel   | Ada at the inner left, every other speaker at the inner right; never mirrored                                                                                                                                                  |
-| Portrait       | A 22x22 compact frame at 2x (44), nearest neighbour, centred in the slot (2 inset)             | Integer scale at every `s`                                                                                                                                                                                                     |
-| Text column    | `SPACING.gap` from the frame and `SPACING.gap` from the far edge: box width - 72               | 408 at 480; 464 (box width - 16) for a speaker without a portrait                                                                                                                                                              |
-| Lines          | `TYPE.body`, cream, left-aligned, wrapped at word breaks to at most `CONVERSATION_BOX.lines` 2 | Never shrinks; every Gameplay line fits one 408 line (the widest is 339)                                                                                                                                                       |
-| Text block     | The lines centred on the panel                                                                 | Line box top 20 below the box top for one line, 10 for two                                                                                                                                                                     |
-| Name tab       | `CONVERSATION_BOX.tab`: 20 high, label width + `2 * SPACING.markGap`; 1 ink edge, radius 2     | `TYPE.label` in ink, `SPACING.markGap` (6) from the tab's left, centred on its 20 line                                                                                                                                         |
-| Tab position   | `tab.overhang` 10 above the panel top and 10 inside it                                         | Every speaker's tab at the panel's left end: `tab.inset` 8 from it when the portrait is on the right or absent, and just past the portrait frame, `padding + frame + SPACING.gap` = 64, when the portrait is on the left (Ada) |
+| Token          | Value                                                                                      | Rule                                                                                                                              |
+| -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
+| Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                  | Centred on the available rect; 480 at every supported view (the page rect is at least 634 wide)                                   |
+| Top            | The count pills' bottom plus `HUD_AMMO_COUNT.clearance` (5) (`CONVERSATION_BOX.top`)       | HUD rect top `- 7.5 + 43 + 14 + 5` = + 54.5, so 66.5 without a top inset; the same rule in both games                             |
+| Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                         | HUD rect top + 44.5, so 56.5 without a top inset                                                                                  |
+| Height         | Minimum 60 logical px                                                                      | Grows with wrapped speech. The portrait and speech are vertically centered.                                                       |
+| Padding        | 4 logical px above and below the portrait                                                  | The portrait frame is flush on its assigned side, with 12 logical px between the frame and speech. The opposite text inset is 12. |
+| Panel          | Ink `#181425` at alpha 0.65, square corners                                                | No border, nine-slice or dim; the tab, lines and portrait draw fully opaque over it                                               |
+| Portrait slot  | `CONVERSATION_BOX.portrait.slot` 48x48, navy `#262b44` face                                | The shared slot: Chibi's 48 portraits fill it at 1x                                                                               |
+| Portrait frame | `CONVERSATION_BOX.portrait.frame` 52, including its 2 px ink border                        | Ada is flush left. Other visible portraits are flush right. Portraits keep their original orientation.                            |
+| Portrait       | A 22x22 compact frame at 2x (44), nearest neighbour, centred in the slot (2 inset)         | Integer scale at every `s`                                                                                                        |
+| Text column    | Box width minus 76 with a portrait, or minus 24 without one                                | At 480 wide the text column is 404 with a portrait or 456 without one.                                                            |
+| Lines          | `TYPE.body`, cream, left-aligned                                                           | Wraps at word breaks.                                                                                                             |
+| Text block     | Vertically centered in the panel                                                           | Keeps a 12 logical px top and bottom inset for the speech.                                                                        |
+| Name tab       | `CONVERSATION_BOX.tab`: 20 high, label width + `2 * SPACING.markGap`; 1 ink edge, radius 2 | `TYPE.label` in ink, `SPACING.markGap` (6) from the tab's left, centred on its 20 line                                            |
+| Tab position   | `tab.overhang` places the tab 10 logical px above the panel top                            | Aligns with the text start, 64 logical px from the left for Ada and 12 for right-side portraits or portrait-less transmissions.   |
 
 - The tab draws over the panel's top edge. Its 10 inside the panel sit above
   the text block's top line box, so it never covers text.
@@ -1646,17 +1646,14 @@ and the name tab overhangs it by 10.
 - Both sides use the same left-aligned text column; the frame changes ends
   with the speaker, and the tab always sits at the left end, over the text
   column's top-left and above its first line box.
-- A speaker without a portrait (Gameplay's Grower, Miner, Salvager, Station,
-  Whale family and Workshop) gets no portrait frame or slot: the text column
-  takes the slot's width, `SPACING.gap` from each end of the panel (464 at
-  480), and the name tab keeps the left end. Story pages treat those speakers
-  alike: no portrait, and the text fills the inner width.
-- Clearance at the 360-high view: the box spans 66.5 to 126.5. The ship's
+- Portrait-less transmissions keep a 12 logical px inset on both sides and
+  the name tab aligns with the text.
+- Clearance at the 360-high view: the minimum-height box spans 66.5 to 126.5. The ship's
   pivot sits at the play view's centre (180) with a 42 display frame; its highest
   drawn hull point across the 64 headings is 167.52 (heading 8, the apex),
   41.02 below the box. The rule is at least 24.
 - At the 1280x720 view (720x405 logical) the HUD rect and the ship's pivot
-  move down 22 with the game area: the box spans 88.5 to 148.5 and the hull top
+  move down 22 with the game area: the minimum-height box spans 88.5 to 148.5 and the hull top
   is 189.52, 41.02 below, as at the 360-high view.
 
 #### Tab clearance
@@ -1666,22 +1663,22 @@ clears the status pill (bottom + 30.5) by 14, the weapon discs (bottom + 33)
 by 11.5 and the weapon targets (bottom + 40.5) by 4. It shares rows with the
 count pills (+ 35.5 to + 49.5), and clears the pause press area's bottom
 (+ 42.75) by 1.75. Across, the box is centred and 480 wide;
-Ada's tab ("Ada", 42.23) starts 64 in and every other tab 8 in, the widest
+Ada's tab ("Ada", 42.23) starts 64 in and every other tab 12 in, the widest
 "Unknown voice" (129.35; "Admiral Archie" is 125.81). With six weapons the leftmost target is Laser's
 (target 5, no count pill) and the leftmost count pill is target 4's.
 
 | View                  | Box              | Ada's tab        | Widest other tab | Pause press right | Target 5 left | Target 4 (pill centre) | Nearest across                     |
 | --------------------- | ---------------- | ---------------- | ---------------- | ----------------- | ------------- | ---------------------- | ---------------------------------- |
-| 720x360, 1280x720     | 120 to 600       | 184 to 226.23    | 128 to 257.35    | 54.75             | 382.5         | 439.5 (463.5)          | 73.25 to pause, 125.15 to target 5 |
-| 720x360, phone insets | 120 to 600       | 184 to 226.23    | 128 to 257.35    | 85.75             | 351.5         | 408.5 (432.5)          | 42.25 to pause, 94.15 to target 5  |
-| 844x390               | 149.54 to 629.54 | 213.54 to 255.77 | 157.54 to 286.89 | 83.75             | 412.58        | 469.58 (493.58)        | 73.79 to pause, 125.69 to target 5 |
-| 844x390, insets 43    | 149.54 to 629.54 | 213.54 to 255.77 | 157.54 to 286.89 | 85.75             | 410.58        | 467.58 (491.58)        | 71.79 to pause, 123.69 to target 5 |
+| 720x360, 1280x720     | 120 to 600       | 184 to 226.23    | 132 to 261.35    | 54.75             | 382.5         | 439.5 (463.5)          | 77.25 to pause, 121.15 to target 5 |
+| 720x360, phone insets | 120 to 600       | 184 to 226.23    | 132 to 261.35    | 85.75             | 351.5         | 408.5 (432.5)          | 46.25 to pause, 90.15 to target 5  |
+| 844x390               | 149.54 to 629.54 | 213.54 to 255.77 | 161.54 to 290.89 | 83.75             | 412.58        | 469.58 (493.58)        | 77.79 to pause, 121.69 to target 5 |
+| 844x390, insets 43    | 149.54 to 629.54 | 213.54 to 255.77 | 161.54 to 290.89 | 85.75             | 410.58        | 467.58 (491.58)        | 75.79 to pause, 119.69 to target 5 |
 
-- No overlaps: every tab ends at least 94.15 left of any weapon column and
-  starts at least 42.25 right of the pause press area, the two it shares rows
+- No overlaps: every tab ends at least 90.15 left of any weapon column and
+  starts at least 46.25 right of the pause press area, the two it shares rows
   with; the status pill ends above the tab. The `+N` labels and the item notice
   draw over it.
-- Ada's tab starts 8 right of her portrait frame (`4 + 52`); the 10 of every
+- Ada's tab starts 12 right of her portrait frame; the 10 of every
   tab inside the panel stay above the text block's first line box.
 - The status pill keeps `SPACING.pageInset` from the weapon press areas at
   every width above.
