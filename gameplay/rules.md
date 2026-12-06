@@ -239,12 +239,14 @@ jump-home page after the emergency jump shows the aboard-emergency background. E
 jump effect, with Ada's ship shown in it, arriving on the heading she starts the
 flight with: jumps from the galaxy map (Jump to a galaxy, and Jump to Earth in flight), Travel and the
 emergency jump. Boarding from her room shows the rock's glow. Jumps home arrive
-in Ada's room. When the shield fails, the shield-break effect plays and Astra's
-portrait and name accompany "Shields are down. We need to jump to safety!" for
-the visible warning time in the table below. The return then plays the shared
-Earth warp. Reduced motion uses the red-tinted still and fade.
-Combat, input and damage stay frozen until the jump finishes. Hidden-tab time
-does not consume the warning, and reduced motion keeps the same reading time.
+in Ada's room. When the shield fails and warp art is ready, the shared Earth
+warp begins its opening zoom as the shield-break ring expands. The ring fades
+during the camera return. Astra's portrait, name and warning, "Shields are down.
+We need to jump to safety!", stay fixed on screen for three visible seconds.
+When the warp art is still loading, the warning precedes the return. Reduced
+motion keeps the warning before the red-tinted still and fade. Combat, input
+and damage stay frozen until both the warning and the return finish. Hidden-tab
+time does not consume the warning.
 The return outcome is committed once before this presentation: reload resumes
 home without another cargo penalty or replaying the warning. An emergency jump
 lands at night: its jump-home page shows, then a sleep scene of the table's length (Ada
@@ -310,7 +312,7 @@ mandatory holodisk guard. Stay on Earth returns to Ada's room at boarding.
 
 | Value               | Setting                                                           | Used by                                             |
 | ------------------- | ----------------------------------------------------------------- | --------------------------------------------------- |
-| 3 seconds           | Visible shield-failure warning before the return warp             | Emergency jump; hidden-tab time does not consume it |
+| 3 seconds           | Visible shield-failure warning                                    | Emergency jump; hidden-tab time does not consume it |
 | 2 to 3 seconds      | Sleep scene after an emergency jump                               | A tap skips it after a moment                       |
 | about 50 pixels     | Grass strip height along the galaxy map's bottom                  | Galaxy map                                          |
 | at most 2.4 seconds | Ship flight along the route to the farthest newly unlocked galaxy | First boarding after an unlock                      |
