@@ -24,8 +24,8 @@ describe("start screen layout", () => {
     const view = logicalView(css);
     expect(playView(view).x).toBe(x0);
     const rects = startScreenRects(view);
-    expect(span(rects.ship)).toEqual([238 + x0, 518 + x0, -56, 224]);
-    expect(span(rects.wordmark)).toEqual([225 + x0, 495 + x0, 148, 250]);
+    expect(span(rects.ship)).toEqual([220 + x0, 500 + x0, 40, 320]);
+    expect(span(rects.wordmark)).toEqual([225 + x0, 495 + x0, 16, 118]);
     expect(span(rects.actions.start)).toEqual([264 + x0, 456 + x0, 264, 312]);
     expect(span(rects.actions.restart)).toEqual([160 + x0, 352 + x0, 264, 312]);
     expect(span(rects.actions.continue)).toEqual([368 + x0, 560 + x0, 264, 312]);
@@ -75,7 +75,7 @@ describe("start screen layout", () => {
     },
   );
 
-  it("keeps every part but the ship frame and the field inside the 720x360 game area", () => {
+  it("keeps the wordmark, ship frame and action row inside the game area", () => {
     for (const css of [
       { height: 360, width: 720 },
       { height: 390, width: 844 },
@@ -84,10 +84,11 @@ describe("start screen layout", () => {
       const view = logicalView(css);
       const area = playView(view);
       const rects = startScreenRects(view);
-      for (const rect of [rects.wordmark, ...Object.values(rects.actions)]) {
+      for (const rect of [rects.wordmark, rects.ship, ...Object.values(rects.actions)]) {
         expect(rect.x).toBeGreaterThanOrEqual(area.x);
         expect(rect.x + rect.width).toBeLessThanOrEqual(area.x + area.width);
-        expect(rect.y + rect.height).toBeLessThanOrEqual(area.height);
+        expect(rect.y).toBeGreaterThanOrEqual(area.y);
+        expect(rect.y + rect.height).toBeLessThanOrEqual(area.y + area.height);
       }
     }
   });

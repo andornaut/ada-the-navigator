@@ -469,10 +469,16 @@ export const START_BUTTON_WIDTH = 192;
 
 export const START_WORDMARK = { height: 102, width: 270 } as const;
 
-export const START_WORDMARK_TOP = 148;
+export const START_WORDMARK_TOP = SPACING.pageInset;
 
-// The action row sits 14 below the wordmark, as Chibi's row sits 15 under its logo.
-export const START_ACTIONS_TOP = START_WORDMARK_TOP + START_WORDMARK.height + 14;
+// Keep the actions below the ship and reserve a body line for the status note.
+export const START_ACTIONS_TOP =
+  SCREEN.height -
+  TEXT_BUTTON.height -
+  SPACING.gap -
+  TYPE.body.lineHeight -
+  SPACING.pageInset -
+  SPACING.rowGap;
 
 export const START_SCREEN = {
   actions: {
@@ -494,7 +500,7 @@ export const START_SCREEN = {
   },
   // The selected paint's ship-52, its 96 frame drawn 280 square on this centre; its speed jets
   // draw behind it at the same scale.
-  ship: { centre: { x: 378, y: 84 }, frame: 96, size: 280 },
+  ship: { centre: { x: START_CENTRE, y: SCREEN.height / 2 }, frame: 96, size: 280 },
   wordmark: {
     ...START_WORDMARK,
     left: START_CENTRE - START_WORDMARK.width / 2,
