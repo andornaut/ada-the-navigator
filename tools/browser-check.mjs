@@ -97,7 +97,11 @@ function stageCheckout(gate, source, checkout) {
       stagedFingerprint,
     };
   } finally {
-    docker(["rm", helper]);
+    try {
+      rmSync(lock, { force: true });
+    } finally {
+      docker(["rm", helper]);
+    }
   }
 }
 
