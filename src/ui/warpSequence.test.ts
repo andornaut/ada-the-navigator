@@ -3,12 +3,11 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import { readQuantumJump } from "../art/index.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
-import { COLOURS } from "./layout/index.ts";
+import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
   WARP_APEX_MS,
   WARP_DURATION_MS,
   WARP_FLASH_MS,
-  WARP_SHIP_FRAME,
   warpFlashColour,
   warpFrameAt,
 } from "./warpSequence.ts";
@@ -121,8 +120,8 @@ it.each([false, true])(
       expect(radii[0]).toBeLessThan(fullRadius);
       expect(radii.at(-1)).toBeLessThan(fullRadius);
       expect(context.drawImage.mock.lastCall?.slice(-2)).toEqual([
-        WARP_SHIP_FRAME,
-        WARP_SHIP_FRAME,
+        START_SCREEN.ship.size,
+        START_SCREEN.ship.size,
       ]);
       render(WARP_APEX_MS);
       expect(fills.at(-1)).toBe(flash);

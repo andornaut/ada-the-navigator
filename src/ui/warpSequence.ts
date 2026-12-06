@@ -4,7 +4,6 @@ import { WARP_COLOURS } from "../data/uiColours.ts";
 export const WARP_APEX_MS = 2200;
 export const WARP_FLASH_MS = 100;
 export const WARP_DURATION_MS = 3000;
-export const WARP_SHIP_FRAME = 237;
 
 const IGNITION_START_MS = 1050;
 export const IGNITION_TURN_MS = 1200;

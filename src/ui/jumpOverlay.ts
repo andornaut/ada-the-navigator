@@ -20,7 +20,7 @@ import {
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import type { Vec } from "../data/types.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
-import { COLOURS } from "./layout/index.ts";
+import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
 import {
@@ -30,7 +30,6 @@ import {
   WARP_DURATION_MS,
   WARP_FLASH_MS,
   WARP_RETURN_MS,
-  WARP_SHIP_FRAME,
   warpFlashColour,
   type WarpFrame,
   warpFrameAt,
@@ -272,10 +271,10 @@ export function createJumpOverlay(
     }
     const { push } = options;
     if (push !== undefined) {
-      size += (WARP_SHIP_FRAME - size) * push;
+      size += (START_SCREEN.ship.size - size) * push;
     }
     // A continuously changing draw size reuses one backing raster per heading and view scale.
-    const rasterPixels = (push === undefined ? size : WARP_SHIP_FRAME) * options.pixels;
+    const rasterPixels = (push === undefined ? size : START_SCREEN.ship.size) * options.pixels;
     const x = options.centre.x - size / 2;
     const y = options.centre.y - size / 2;
     context.imageSmoothingEnabled = true;
