@@ -247,7 +247,7 @@ ${DEFAULT_CONTROL_FOCUS}{
   flex-direction:column;
   align-items:center;
   justify-content:center;
-  gap:${units(SPACING.rowGap)};
+  gap:${units(SPACING.markGap)};
   align-self:center
 }
 .ada-controls [data-dialog=settings] .ada-row > .ada-icon,
