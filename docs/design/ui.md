@@ -130,3 +130,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0583 | Fit four Shop items on shorter phone screens                                    | [ada-0583.md](../work/ada-0583.md) |
 | ada-0584 | Fit Settings and Install on the initial phone view                              | [ada-0584.md](../work/ada-0584.md) |
 | ada-0586 | Put Settings Install beside Back                                                | [ada-0586.md](../work/ada-0586.md) |
+| ada-0587 | Center Install and Back together in Settings                                    | [ada-0587.md](../work/ada-0587.md) |
