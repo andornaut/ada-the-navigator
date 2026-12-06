@@ -16,10 +16,10 @@
   paint.
 
 The root requires `shipHeadings: { count: 64, version: 2 }`, independently of
-its version 1 effect and pose geometry encoding. The fixed warp world angle is
-270 degrees (heading 48). Pose geometry retains local heading 0, the same 54
-hull paths, bank/roll/stretch transforms, pivots and authored 16-unit jet
-length.
+its version 1 effect and pose geometry encoding. The authored tunnel poses
+use a world angle of 270 degrees (heading 48). Pose geometry retains local
+heading 0, the same 54 hull paths, bank/roll/stretch transforms, pivots and
+authored 16-unit jet length.
 
 The nine pose definitions share `art/tools/ship-poses.ts` with the
 [shared material geometry](ship.md#shared-material-geometry) exporter.
@@ -35,11 +35,13 @@ centres with that pose's occluders.
 Both directions use the live scene and existing ship art. The camera widens
 around Ada, then returns to normal framing before ignition. The opening camera
 moves stay undistorted. At ignition, an opaque circle expands quickly from
-the ship to cover the viewport. It hides the change in ship heading, then
-collapses to reveal the new orientation. The field distorts as the camera
-and ship push in to the 237 logical px Aboard ship frame. A separate tinted
-full-screen flash at the apex covers the destination switch. The destination appears tight and clear before
-the camera and ship pull back to normal framing.
+the ship to cover the viewport. It hides the turn from the source heading to
+the authored Start heading, currently frame 52, then collapses to reveal that
+pose. The field distorts as the camera and ship push in to the 280 logical px
+Start ship frame size. A tinted full-screen flash at the apex covers the
+destination switch. A flight destination reveals its actual heading as the
+camera and ship pull back to normal framing. Fresh galaxy flights start at
+the Start heading. Continuing a saved flight uses its recorded heading.
 
 | Time (ms)    | Beat                                             |
 | ------------ | ------------------------------------------------ |
@@ -128,9 +130,9 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 | `settle-10`  |   10 |     1.1 |      1 | Yes    |
 | `settle-5`   |    5 |       1 |      1 | No     |
 
-- Every pose faces the arrival heading, 48 (`warp.heading`), the heading a
-  flight starts on (facing (0, -1)), and draws from the shared ship model in
-  all six paints: `quantum-jump-ship/{scheme}/{pose}.svg`, 256 frame px
+- Every authored tunnel pose faces heading 48 (`warp.heading`) and draws from
+  the shared ship model in all six paints:
+  `quantum-jump-ship/{scheme}/{pose}.svg`, 256 frame px
   square, pivot at the centre, frame px times `warp.displayScale` (0.4375) at
   scale 1. SVGs contain only the opaque hull and its materials. Seven thrust
   poses carry optional `jets` geometry instead of baked flame colours. Its
@@ -146,8 +148,8 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
   the existing ship step, and non-thrust poses retain no jets.
 - From the route map the charge steps draw the sprite at the jump centre,
   turning from the heading the route map ship shows.
-- A flight destination arrives with the ship at heading 48 at the jump centre,
-  where the warp ship ends.
+- In the authored jump timeline, the flight destination's live ship appears
+  at the jump centre where the warp ship ends.
 - In the authored jump timeline, a destination without a ship draws no warp
   ship from 520 ms. The ship leaves in the jump flash.
 
