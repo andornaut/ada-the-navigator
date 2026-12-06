@@ -1061,7 +1061,7 @@ export function batchCaptures(ctx) {
       await trigger.click();
       assert.equal(await warp.count(), 1, `${direction} starts its warp`);
       let elapsed = 0;
-      for (const [name, at] of [
+      const beats = [
         ["wide", 380],
         ["normal", 1000],
         ["ignition", 1210],
@@ -1070,7 +1070,8 @@ export function batchCaptures(ctx) {
         ["apex", 2250],
         ["release-tight", 2380],
         ["release-wide", 2780],
-      ]) {
+      ];
+      await inTurn(beats, async ([name, at]) => {
         await page.clock.runFor(at - elapsed);
         elapsed = at;
         if (name === "apex") {
@@ -1089,7 +1090,7 @@ export function batchCaptures(ctx) {
           assert.ok(covered, `${direction} covers every corner with the apex flash`);
         }
         await ctx.pageShot(`ada-0602-${direction}-${name}.png`);
-      }
+      });
       await page.clock.resume();
       await warp.waitFor({ state: "detached" });
       await ctx.pageShot(`ada-0602-${direction}-arrived.png`);
