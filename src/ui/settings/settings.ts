@@ -259,7 +259,11 @@ ${DEFAULT_CONTROL_FOCUS}{
 .ada-controls [data-dialog=settings] .ada-settings-rows{
   box-sizing:border-box;
   grid-auto-rows:max-content;
-  align-self:stretch
+  align-self:stretch;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
 }
 
 /* Keep the implicit track so long help can wrap inside each Kit stack. */
@@ -620,8 +624,21 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     divider.hidden = fitted.columns !== 2;
     settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
+    const room = settingsCard.bodyRoom();
+    if (graphics && room !== undefined) {
+      // Reserve the build and diagnostics group above Back. The options scroll on short screens.
+      const metadataHeight = frameSize(buildInfo).height / unit;
+      const height = units(Math.max(CONTROL_ROW.height, room - metadataHeight - SPACING.rowGap));
+      if (rows.style.maxHeight !== height) {
+        rows.style.maxHeight = height;
+        settingsCard.fit();
+      }
+    }
     alignSwitchRowIcons(textMeasure, rows.querySelectorAll<HTMLElement>(".ada-row"));
   }
+  const graphicsSize =
+    graphics && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitSettings) : undefined;
+  graphicsSize?.observe(buildInfo);
   window.addEventListener("resize", fitSettings);
   window.addEventListener(VIEW_SCALE_EVENT, fitSettings);
   const stepsOpen = () => !stepsFrame.hidden;
@@ -735,6 +752,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     setOpen(false);
     disposed = true;
     layer.dispose();
+    graphicsSize?.disconnect();
     graphics?.dispose();
     for (const binding of actionBindings) {
       binding.dispose();
