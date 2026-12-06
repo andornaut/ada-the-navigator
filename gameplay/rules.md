@@ -235,10 +235,12 @@ it on story pages as in conversations. Every page set aboard (the prologue from
 Ada's arrival aboard, each boarding's "Welcome back, Navigator." page and the
 pages after it, the holodisk narration and memory lines) shows the still aboard
 background, with no animation and no separate holodisk-insert picture; the
-jump-home page after the emergency jump shows the aboard-emergency background. Every quantum jump uses one
-jump effect, with Ada's ship shown in it, arriving on the heading she starts the
-flight with: jumps from the galaxy map (Jump to a galaxy, and Jump to Earth in flight), Travel and the
-emergency jump. Boarding from her room shows the rock's glow. Jumps home arrive
+jump-home page after the emergency jump shows the aboard-emergency background.
+The shared warp shows Ada's ship during galaxy jumps, Travel and emergency
+returns. The close-up warp ship and a fresh galaxy launch use the authored Start
+heading. The handoff into and out of flight uses the actual flight heading, and
+resumed flight keeps its saved heading. Boarding from her room shows the rock's
+glow. Jumps home arrive
 in Ada's room. When the shield fails and warp art is ready, the shared Earth
 warp begins its opening zoom as the shield-break ring expands. The ring fades
 during the camera return. Astra's portrait, name and warning, "Shields are down.
