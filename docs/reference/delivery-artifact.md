@@ -1,7 +1,7 @@
 # Hosted delivery workflow
 
 [The caller](../../.github/workflows/delivery-artifact.yml) pins
-Delivery Kit 9.1.0 at `2b69113fe6f09701f048249b4126f416c00ce288`.
+Delivery Kit 9.1.1 at `1d20bec7555c8075b82a428ea6d3c4614e82a43b`.
 Its `Protected delivery` job supplies Ada's inputs and the shared workflow
 owns admission, artifact retention, CI verification and the protected upload.
 
@@ -45,8 +45,9 @@ controls whether a scheduled departure needs deployment.
 
 The coordinator owns qualification of the numeric `DELIVERY_ADMISSION_ACTOR_ID`,
 the protected tag namespace, repository permissions, and the
-`production` environment. Only that environment may expose the Cloudflare
-credential. Preserve pending 8.x inputs on their original path and use the
+`production` environment. The caller maps `CLOUDFLARE_API_TOKEN` by name.
+The credential stays in the caller repository's protected `production`
+environment and is available only to the protected upload. Preserve pending 8.x inputs on their original path and use the
 existing idle, drained adoption boundary. The first authorized hosted
 departure must establish the exact admission, build, producing attempt,
 protected upload, and observed receipt.
