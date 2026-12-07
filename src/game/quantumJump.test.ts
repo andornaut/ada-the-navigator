@@ -319,9 +319,16 @@ it.each([
       style: { backgroundColor: "" },
       width: 0,
     };
-    const host = { append: vi.fn(), clientHeight: 160, clientWidth: 320 } as unknown as HTMLElement;
-    vi.stubGlobal("document", { createElement: () => canvas, hidden: false });
-    vi.stubGlobal("window", { devicePixelRatio: 1 });
+    const view = { devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }) };
+    const ownerDocument = { createElement: () => canvas, defaultView: view, hidden: false };
+    const host = {
+      append: vi.fn(),
+      clientHeight: 160,
+      clientWidth: 320,
+      ownerDocument,
+    } as unknown as HTMLElement;
+    vi.stubGlobal("document", ownerDocument);
+    vi.stubGlobal("window", view);
     vi.stubGlobal(
       "Image",
       class {
@@ -329,7 +336,6 @@ it.each([
         naturalWidth = 1;
       },
     );
-    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
     vi.stubGlobal("cancelAnimationFrame", cancel);
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       render = callback;
@@ -455,11 +461,17 @@ describe("quantum jump iris", () => {
       strokeStyle: "",
     };
     const canvas = { getContext: () => context, remove: vi.fn(), setAttribute: vi.fn(), style: {} };
-    const host = { append: vi.fn(), clientHeight: 160, clientWidth: 320 } as unknown as HTMLElement;
-    vi.stubGlobal("document", { createElement: () => canvas, hidden: false });
-    vi.stubGlobal("window", { devicePixelRatio: 1 });
+    const view = { devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }) };
+    const ownerDocument = { createElement: () => canvas, defaultView: view, hidden: false };
+    const host = {
+      append: vi.fn(),
+      clientHeight: 160,
+      clientWidth: 320,
+      ownerDocument,
+    } as unknown as HTMLElement;
+    vi.stubGlobal("document", ownerDocument);
+    vi.stubGlobal("window", view);
     vi.stubGlobal("Image", class {});
-    vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       render = callback;
