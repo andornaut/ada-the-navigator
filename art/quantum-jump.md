@@ -7,11 +7,9 @@
   manifest's `quantumJump` path. `--data-only` writes only the effect JSON,
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
   leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
-- Normal-motion transitions between flight and Galaxies use the three-second
-  camera warp below. In normal motion, shield failure starts the Earth camera
-  warp as the shield ring expands when the warp art is ready. Local Travel,
-  Return to Earth, reduced motion and cold Continue use their existing
-  authored timelines. Boarding from Ada's room uses the rock's glow.
+- Cinematic normal-motion jumps use the hyperspace sequence below. Local
+  Travel, reduced motion and cold Continue use their authored timelines.
+  Boarding from Ada's room uses the rock's glow.
 - Jump ship art comes from the shared [ship model](ship.md) in the selected
   paint.
 
@@ -30,44 +28,30 @@ jets are the three-layer teardrop plumes described in
 [speed jets](ship.md#speed-jets), rooted at each pose's projected mouth
 centres with that pose's occluders.
 
-## Flight and Galaxies camera warp
+## Cinematic hyperspace
 
-Both directions use the live scene and existing ship art. The camera widens
-around Ada, then returns to normal framing before ignition. The opening camera
-moves stay undistorted. At ignition, the faceted tunnel iris closes around
-the ship. Full cover hides the turn from the source heading to the authored
-Start heading, currently frame 52. The iris reopens to reveal that pose.
-The live field twists with twice its original angular displacement while
-keeping the same inward pull at the edges. The cinematic ship bends with
-the field. The bend grows during the push-in and releases as the view settles.
-The purple iris closes while the camera and ship are still pushing in to the
-280 logical px Start ship frame size. The bend keeps moving through the close,
-full cover and reopening. The field, cinematic ship and purple tunnel share
-that bend wherever they are visible.
-At a Galaxy Map endpoint, the centred cinematic hull uses the Start heading.
-The map's own ship follows the arc and faces its tangent. At a flight endpoint,
-the centred hull uses the actual flight heading as the view returns to normal
-framing. Earth arrivals open onto Aboard at its scene scale. Fresh galaxy
-flights start at the Start heading. Continuing a saved flight uses its
-recorded heading.
+The camera stays at normal framing. A brief ice-blue burst at Ada's ship
+lights the first band. The irregular blue-violet tunnel expands from the
+projected ship position to fill the viewport. The bands twist faster than
+the edge expands. The tunnel art has no bright spokes.
 
-| Time (ms)    | Beat                                               |
-| ------------ | -------------------------------------------------- |
-| 0 to 360     | Ease out to half scale                             |
-| 360 to 530   | Hold the wide view                                 |
-| 530 to 1050  | Return to normal framing                           |
-| 1050 to 1350 | Close and reopen the faceted ignition iris         |
-| 1350 to 2150 | Twist the live field and push in with the ship     |
-| 2150 to 2200 | Close the purple iris as the push-in finishes      |
-| 2200 to 2300 | Keep the purple tunnel bending under full cover    |
-| 2300 to 2390 | Open onto the tight flight or Galaxies destination |
-| 2390 to 3090 | Pull back to the normal flight or Galaxies view    |
+Full cover stays opaque until the destination can draw, with the tunnel
+still moving. The small cinematic hull drifts and rocks around its anchor.
+Once the destination heading is available, carry the turn into the swing
+and damp it into the exact arrival heading. A brief re-entry pulse marks
+the covered switch. Reveal the destination from the outer edges inward as
+the remaining tunnel contracts toward the arrival point.
 
-Destination loading begins during the warp. If the first usable draw is
-delayed, the iris holds opaque while the visible tunnel keeps bending. The
-iris reveals the destination once it draws, and optional art can finish
-loading in the live scene. The shared startup splash is used for app launch
-and recovery.
+| Route              | Ship handoff                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------ |
+| Flight or Galaxies | Keep the gameplay-size hull and hand it off at the live destination anchor.                      |
+| Earth              | Remove the cinematic hull under cover and reveal the destination at its own scale.               |
+| Start              | Begin at the authored title ship's pose and size, then shrink to gameplay size during expansion. |
+
+The map ship uses its route pose and a flight ship uses its live heading.
+Fresh flights begin at the Start heading. Continue retains the saved
+heading. Optional art can finish loading in the live scene. The shared
+startup splash is used for app launch and recovery.
 
 ## Timeline
 
@@ -167,11 +151,10 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 
 ### Emergency jump
 
-When the shield fails in normal motion and the warp art is ready, the shared
-Earth camera warp opens as the broken shield ring expands. The camera widens
-around Ada while the ring expands in view units, then the ring fades as the
-camera returns to normal framing before ignition. The iris covers the switch
-to Aboard. The warp ship overlay ends at the apex and Aboard draws its own ship.
+When the shield fails in normal motion and the warp art is ready, the
+shield-break ring and warning introduce the shared Earth warp. Full cover
+hides the switch to Aboard. The cinematic ship leaves under cover and
+Aboard draws its own scene.
 Astra's warning stays fixed in screen space for three visible seconds. Aboard
 controls unlock once both the warning and warp have finished.
 
@@ -208,9 +191,9 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 
 ## Flashing
 
-The camera warp uses 100 ms of full iris cover at the apex. The authored
-normal-motion sequence has one 80 ms bright step. Reduced motion uses the
-still cross-fade.
+The cinematic warp uses a local ignition burst and one brief re-entry
+pulse. The authored normal-motion sequence has one 80 ms bright step.
+Reduced motion uses the still cross-fade.
 
 ## In-between field and tunnel
 
