@@ -40,6 +40,7 @@ import {
   fromHudEdge,
   hudButtonTarget,
   NAVIGATION_DISCS,
+  pixels,
   SCROLL,
   settingsColumns,
   SPACING,
@@ -254,8 +255,8 @@ ${DEFAULT_CONTROL_FOCUS}{
   display:grid;
   align-items:center;
   gap:normal;
-  min-width:${FORM_ROW_MIN_TARGET_CSS_PX}px;
-  min-height:max(${FORM_ROW_MIN_TARGET_CSS_PX}px,calc(var(--ui-form-row-height) * var(--ui-form-length)));
+  min-width:${pixels(FORM_ROW_MIN_TARGET_CSS_PX)};
+  min-height:max(${pixels(FORM_ROW_MIN_TARGET_CSS_PX)},calc(var(--ui-form-row-height) * var(--ui-form-length)));
   padding-block:calc(var(--ui-form-row-padding-top) * var(--ui-form-length))
 }
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
