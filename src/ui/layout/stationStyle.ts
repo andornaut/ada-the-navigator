@@ -329,9 +329,12 @@ ${JOB_PANES} > section{
   --jobs-heading-line:clamp(${units(TYPE.label.size)},
     calc(var(--jobs-decoration) - ${units(SPACING.rowGap)} - var(--jobs-intervals) * ${units(WHOLE_PX)}),
     ${units(TYPE.label.lineHeight)});
-  --jobs-heading-gap:clamp(${units(SPACING.rowGap)},
-    calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(SPACING.rowGap)}),
-    ${units(SPACING.gap)})
+  --jobs-heading-gap:min(
+    clamp(${units(SPACING.rowGap)},
+      calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(SPACING.rowGap)}),
+      ${units(SPACING.gap)}),
+    max(${units(WHOLE_PX)},
+      calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(WHOLE_PX)})))
 }
 ${JOB_PANES} h3{
   flex:none;
