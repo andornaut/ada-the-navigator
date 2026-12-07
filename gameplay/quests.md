@@ -431,8 +431,9 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
   from its nearest qualifying heavy, breaking ties by seeded order. Measure
   the shortest wrapped distance. Heavy proximity cannot prevent placement
   or posting of the Hunt lead. If Hunt Scan cannot place a safe target,
-  Astra gives a brief retry notice. Scan stays available to retry.
-- A job lead posts at most once. A scanned job lead offers no further Scan.
+  Astra gives a brief retry line in flight. Scan stays available to retry.
+- A job lead posts at most once. Scan remains available at the scanned point
+  for the same repeat guidance as other scanned landmarks.
 - While a posted lead is untaken, its issuer carries a lead badge on the local
   map, and the Quests list shows a row under "Station jobs": "Lead posted at
   {station}." `{station}` is the issuer's map name. The row offers "Track
@@ -920,16 +921,31 @@ hold applies.
 
 ### Scan outcomes
 
-- Stop displaying a Scan instruction once its target is scanned. Reconcile the
-  instruction with that target's actual scan state, including an instruction
-  already visible when scanning succeeds. Source invalidation is implemented in
-  `src/model/conversations.ts`; rendered and end-to-end acceptance remain unverified.
+- Stop displaying the first-time Scan instruction once its target is scanned.
+  Reconcile a queued or visible instruction with the actual scan state. The
+  Scan action remains available for the repeat response below.
 - Distinguish ordinary scan success, task completion and quest completion using
   the actual outcome. A successful scan alone does not imply task or quest
   completion, and a completed task does not imply a completed quest.
 - Task completion uses a checkbox, task text and the related quest icon.
 - Quest completion uses the quest icon and quest name, with no checkbox or task
   icon. Preserve this distinction in both mocks and implementation.
+
+### Repeat Scan and Use guidance
+
+An eligible scanned point still offers Scan within Talk range. Astra
+acknowledges the completed scan and gives the applicable live guidance. An
+unsold chart keeps its station-sale instruction. Other scanned points give
+the linked task's next step when available, then the current job or story
+objective if one applies. With no active objective, Astra says
+“We’ve already scanned this spot. Let’s keep exploring.” The response is
+timed dialogue. Every first-time reward, posted lead, chart, wreck recovery,
+completion notice and progress tick is granted only on its actual outcome.
+
+At other eligible points with no action or linked details to open, an explicit
+Use asks for the current instruction or “Let’s keep exploring.” Authored
+speaker responses still apply, including Pip's. Keep Dock and Travel safety
+rules.
 
 ### Remembered scan credit
 
@@ -981,10 +997,11 @@ other immediate actions take priority, including every available repeatable
 action. Dock remains repeatable on every visit: a visited or action-done flag
 must never replace available Dock with Quest details. When a nearby object
 has no real action and is the completed step of exactly one ongoing linked
-task with actionable guidance, offer “Repeat next step” through Use. Use the
-[guidance rule](#guidance-after-a-task-step) and the usual interaction range.
-Otherwise offer Quest details for an eligible quest-linked object with no
-real action. Center the actual
+task with actionable guidance, offer “Repeat next step” through Use. A
+scanned point uses the Scan glyph and action for its
+[repeat guidance](#repeat-scan-and-use-guidance). Otherwise offer Quest details
+for an eligible quest-linked object or a dialogue response at another
+eligible point. Center the actual
 quest icon in the Use button when the selected action directly advances a quest
 or opens its details. Use the ordinary action glyph for other actions, including
 Dock at a station that offers quests. The accessible name describes the action.

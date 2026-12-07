@@ -1693,8 +1693,10 @@ wrapped displacement.
 Use is one contextual control, Chibi's touch disc beside the aim stick, visible
 only when an interaction is available. Available real actions, including
 repeatable Dock on every visit outside danger, precede Quest details. Details is a fallback
-only when no real action remains on a nearby quest-linked object. Use retains
-its existing proximity and input guards. Center the actual quest icon when Use
+when no real action or repeat Scan applies on a nearby quest-linked object.
+If an eligible point has no action or details to open, Use gives its authored
+answer or Astra's current guidance in flight. Use retains its existing
+proximity, safety and input guards. Center the actual quest icon when Use
 directly advances a quest or opens its details. Other actions show their own
 symbol. World objects are not click/tap inspection targets; station quests and All quests stay
 unchanged. Return paths follow
@@ -1705,9 +1707,10 @@ conversation box, the box takes the press. Resources collect on contact. Mining 
 
 Functional landmarks remain recognizable foreground objects even though Ada
 can fly through them. Pure background decoration is muted and has no quest,
-reward or collision role. Within the existing station Talk range ([Ranges](#ranges)), an
-uncharted landmark offers Use (Scan) and the same nearby Use callout
-pattern as stations. Astra's instruction is "Fly closer, then press {useIcon} to
+reward or collision role. An eligible landmark within the existing station
+Talk range ([Ranges](#ranges)) offers Use (Scan) and the same nearby Use
+callout pattern as stations. A scanned landmark keeps Scan for Astra's
+[repeat guidance](quests.md#repeat-scan-and-use-guidance). Astra's instruction is "Fly closer, then press {useIcon} to
 scan it." Render `{useIcon}` as the actual inline Use control glyph, never as
 literal placeholder text or an emoji. First actual on-screen identification of
 an uncharted landmark queues this in-flight Astra tutorial once per save. If

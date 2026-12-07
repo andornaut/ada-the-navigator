@@ -1019,7 +1019,7 @@ For example, after “Tow line attached. We’ll be slow and heavy,” Astra say
 The destination is the eligible station or outpost the rescue guidance is
 pointing to. An ordinary completed Survey pays out as usual. It needs a
 handoff line only if it actually advances to a handoff objective.
-On deliberate Use at an unsold chart's landmark, name the tracked station for
+On a repeat Scan at an unsold chart's landmark, name the tracked station for
 the sale, or say “a station” if no destination is tracked.
 
 When Ada asks for a reminder at a completed step, Astra starts with “We’ve
@@ -1571,14 +1571,20 @@ range of both the site and Ada
 ([Actionable scan results](quests.md#actionable-scan-results)).
 
 A Scan at a job-lead site that cannot post its lead, such as a lost-item hunt
-with no safe search area, shows the brief refusal notice "I couldn't find a
-safe search area. Try scanning again later." (runtime key `huntScanRetry`)
-instead of a receipt. The site records nothing, and Scan stays available to
-retry ([Posted leads](quests.md#posted-leads)).
+with no safe search area, gives Astra's in-flight line "I couldn't find a safe
+search area. Try scanning again later." (runtime key `huntScanRetry`). The site
+records nothing, and Scan stays available to retry
+([Posted leads](quests.md#posted-leads)).
 
 A first Scan that recovers an environmental wreck's existing loot uses Astra's
-brief in-flight receipt “I recovered supplies from the wreck.” A repeat uses
-`outcomeRemembered`. Both receipts appear in flight.
+brief in-flight receipt “I recovered supplies from the wreck.” A repeat Scan
+uses the same guidance as any other eligible scanned point.
+
+When a repeat Scan has no active objective or chart sale, Astra says
+“We’ve already scanned this spot. Let’s keep exploring.” The two sentences
+are `TASK_REPEAT_ACKNOWLEDGEMENT.scan` and `TASK_GUIDANCE_COPY.explore`.
+The generic fallback Use line is “Let’s keep exploring.” Authored replies
+keep their speaker. Remembered quest credit uses the outcome copy above.
 
 The receipt has notice priority in the conversation priority order
 ([Rules](rules.md#astra-and-penny-in-flight)): a warning, such as "Drones ahead.",
