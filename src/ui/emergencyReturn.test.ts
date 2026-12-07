@@ -400,22 +400,22 @@ describe("emergency return presentation", () => {
 describe("compromised shield return sequence", () => {
   it("expands and retracts the ring, clearing it on the first shared warp frame", () => {
     const { compromisedShield, frame, scene } = setup();
-    frame();
+    frame(20);
     expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: false });
     scene.reducedMotion = true;
-    for (let i = 0; i < 56; i++) {
-      frame();
+    for (let i = 0; i < 83; i++) {
+      frame(20);
     }
     const ages = compromisedShield.mock.calls.map((call) => call[1] as number);
-    expect(Math.max(...ages) * 55 + 23).toBeCloseTo(80, 1);
-    expect(ages.indexOf(Math.max(...ages)) / 32).toBeCloseTo(1.4, 1);
+    expect(Math.max(...ages) * 55 + 23).toBeCloseTo(100, 1);
+    expect(ages.indexOf(Math.max(...ages)) / 50).toBeCloseTo(1.4, 1);
     // At about half the outward time, the ring has travelled less than a fifth of the distance.
-    expect(23 + 55 * ages[22]!).toBeCloseTo(31, 0);
-    expect(ages[33]! - ages[22]!).toBeGreaterThan(ages[22]! - ages[11]!);
-    expect(ages[52]).toBeLessThan(ages[45]!);
+    expect(23 + 55 * ages[35]!).toBeCloseTo(34.28, 1);
+    expect(ages[51]! - ages[34]!).toBeGreaterThan(ages[34]! - ages[17]!);
+    expect(ages[80]).toBeLessThan(ages[70]!);
     expect(ages.at(-1)).toBeLessThan(0.07);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
-    frame();
+    frame(20);
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
     expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
     const play = scene.quantum!.play.mock.calls[0]![0];
