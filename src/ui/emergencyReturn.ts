@@ -4,6 +4,8 @@ import type { GameState } from "../model/index.ts";
 import type { ConversationLineView } from "./conversation/index.ts";
 import type { JumpScene } from "./jumpOverlay.ts";
 
+const SHIELD_CUE_SECONDS = 0.6;
+
 /** Presentation only: the model has already committed the return and its save outcome. */
 export class EmergencyReturn {
   private elapsed = 0;
@@ -18,9 +20,15 @@ export class EmergencyReturn {
     return this.source !== null;
   }
 
-  /** Start the normal warp after the broken shield has had time to expand on the held flight. */
+  /** Sample a smooth expansion and retraction with the original broken-sector strokes. */
+  get ringPulseSeconds(): number {
+    const phase = Math.min(1, this.elapsed / SHIELD_CUE_SECONDS);
+    return (SHIELD_CUE_SECONDS * (1 - Math.cos(2 * Math.PI * phase))) / 2;
+  }
+
+  /** Hand off the held flight to the warp on the frame the ring finishes retracting. */
   get openingSource(): JumpScene | null {
-    return this.elapsed >= 0.35 ? this.source : null;
+    return this.elapsed >= SHIELD_CUE_SECONDS ? this.source : null;
   }
 
   get line(): ConversationLineView | null {

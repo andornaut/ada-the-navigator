@@ -250,7 +250,7 @@ import {
   drawWhirlpoolProjects,
 } from "./sceneWorld.ts";
 
-type EmergencyMotion = "overlap" | "reduced" | "deferred";
+type EmergencyMotion = "warping" | "reduced" | "deferred";
 
 export class GameScene extends Scene {
   // Read from the save once the launch's update check lets the first screen show (build).
@@ -873,7 +873,6 @@ export class GameScene extends Scene {
     source: JumpScene,
   ): void {
     const reducedMotion = motion === "reduced";
-    const ringAge = this.emergencyReturn.line!.elapsed;
     quantum.play({
       cinematic: !reducedMotion,
       destination: () => jumpScene(this),
@@ -886,22 +885,7 @@ export class GameScene extends Scene {
           this.finishEmergencyJump();
         }
       },
-      ...(motion === "overlap"
-        ? {
-            onOpeningFrame: (elapsedMs, opacity, zoom) => {
-              this.overlay.clear();
-              drawCompromisedShield(this, ringAge + elapsedMs / 1000, {
-                opacity,
-                reducedMotion,
-                zoom,
-              });
-            },
-          }
-        : {}),
       onSwitch: () => {
-        if (motion === "overlap") {
-          this.overlay.clear();
-        }
         this.holdSource = false;
       },
       ...(reducedMotion
@@ -1037,19 +1021,26 @@ export class GameScene extends Scene {
     if (this.emergencyReturn.pending) {
       const quantum = this.quantum;
       const motion = this.emergencyMotion;
-      if (motion !== "overlap") {
+      if (motion !== "warping") {
         this.overlay.clear();
-        drawCompromisedShield(this, this.emergencyReturn.line!.elapsed, {
-          reducedMotion: motion === "reduced",
-        });
+        drawCompromisedShield(
+          this,
+          motion === "lead"
+            ? this.emergencyReturn.ringPulseSeconds
+            : this.emergencyReturn.line!.elapsed,
+          {
+            reducedMotion: motion === "reduced",
+          },
+        );
       }
       const source = this.emergencyReturn.advance(
         !document.hidden && !this.settingsOpen,
         milliseconds / 1000,
       );
       if (motion === "lead" && quantum && this.emergencyReturn.openingSource) {
-        this.emergencyMotion = "overlap";
-        this.playEmergencyJump(quantum, "overlap", this.emergencyReturn.openingSource);
+        this.overlay.clear();
+        this.emergencyMotion = "warping";
+        this.playEmergencyJump(quantum, "warping", this.emergencyReturn.openingSource);
       }
       if (source) {
         if (!quantum) {

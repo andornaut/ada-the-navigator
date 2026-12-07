@@ -310,7 +310,7 @@ describe("emergency return presentation", () => {
     frame(60000);
     expect(scene.emergencyReturn.pending).toBe(true);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 18; i++) {
       frame();
     }
     const play = scene.quantum!.play.mock.calls[0]![0];
@@ -318,7 +318,7 @@ describe("emergency return presentation", () => {
     scene.quantum!.active.mockReturnValue(false);
     play.onDone();
     expect(scene.controls.overlay.inert).toBe(true);
-    for (let i = 0; i < 83; i++) {
+    for (let i = 0; i < 75; i++) {
       frame();
     }
     expect(scene.emergencyReturn.pending).toBe(true);
@@ -398,26 +398,28 @@ describe("emergency return presentation", () => {
 });
 
 describe("compromised shield return sequence", () => {
-  it("shows the expanding ring before one shared warp, continuing its age into the fade", () => {
+  it("expands and retracts the ring, clearing it on the first shared warp frame", () => {
     const { compromisedShield, frame, scene } = setup();
     frame();
     expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: false });
     scene.reducedMotion = true;
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 18; i++) {
       frame();
     }
+    const ages = compromisedShield.mock.calls.map((call) => call[1] as number);
+    expect(Math.max(...ages)).toBeCloseTo(0.6, 2);
+    expect(ages[5]).toBeGreaterThan(ages[1]!);
+    expect(ages[14]).toBeLessThan(ages[10]!);
+    expect(ages.at(-1)).toBeLessThan(0.03);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
-    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.3125, { reducedMotion: false });
     frame();
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
     expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
     const play = scene.quantum!.play.mock.calls[0]![0];
-    play.onOpeningFrame!(790, 0.5, 0.75);
-    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.375 + 0.79, {
-      opacity: 0.5,
-      reducedMotion: false,
-      zoom: 0.75,
-    });
+    expect(play.onOpeningFrame).toBeUndefined();
+    expect(scene.overlay.clear.mock.invocationCallOrder.at(-1)!).toBeGreaterThan(
+      compromisedShield.mock.invocationCallOrder.at(-1)!,
+    );
     const held = compromisedShield.mock.calls.length;
     const ringClears = scene.overlay.clear.mock.calls.length;
     play.onCover();
