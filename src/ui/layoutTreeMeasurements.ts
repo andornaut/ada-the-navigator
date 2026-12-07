@@ -1,4 +1,4 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import {
   type LayoutMeasurement,
   type LayoutObservation,
@@ -20,9 +20,7 @@ interface PhysicalNode {
 
 const right = (rect: Rect) => rect.x + rect.width;
 const bottom = (rect: Rect) => rect.y + rect.height;
-const intersects = (a: Rect, b: Rect) =>
-  Math.min(right(a), right(b)) > Math.max(a.x, b.x) &&
-  Math.min(bottom(a), bottom(b)) > Math.max(a.y, b.y);
+const hasArea = (rect: Rect) => right(rect) > rect.x && bottom(rect) > rect.y;
 const intersection = (a: Rect, b: Rect): Rect => ({
   height: Math.max(0, Math.min(bottom(a), bottom(b)) - Math.max(a.y, b.y)),
   width: Math.max(0, Math.min(right(a), right(b)) - Math.max(a.x, b.x)),
@@ -168,7 +166,7 @@ export function measurePhysicalLayout(
       (required.x < drawn.x - 0.01 || right(required) > right(drawn) + 0.01)) ||
     (/^(auto|scroll|hidden|clip)$/.test(style.overflowY) &&
       (required.y < drawn.y - 0.01 || bottom(required) > bottom(drawn) + 0.01));
-  const overlaps = nodes
+  const overlaps = (hasArea(drawn) ? nodes : [])
     .filter((other) => {
       if (
         other.element === element ||
@@ -181,7 +179,8 @@ export function measurePhysicalLayout(
       if (otherStyle.display === "none" || otherStyle.visibility === "hidden") {
         return false;
       }
-      return intersects(drawn, logical(inFrame(other.element.getBoundingClientRect())));
+      const sibling = logical(inFrame(other.element.getBoundingClientRect()));
+      return hasArea(sibling) && rectsOverlap(drawn, sibling);
     })
     .map(({ path }) => [...path]);
   return { available, clipped, overlaps, required, wrappedLines };

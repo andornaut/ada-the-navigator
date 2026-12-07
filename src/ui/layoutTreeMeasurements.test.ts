@@ -61,11 +61,14 @@ function fixture(unit = 1) {
   element.lines = [
     { height: 20 * unit, left: element.rect.left, top: element.rect.top, width: 90 * unit },
   ];
-  const measure = () =>
+  const elementNode = { element: element as unknown as HTMLElement, path: ["card", "body"] };
+  const measure = (sibling?: PhysicalElement) =>
     measurePhysicalLayout(
       {
         host: host as unknown as HTMLElement,
-        nodes: [{ element: element as unknown as HTMLElement, path: ["card", "body"] }],
+        nodes: sibling
+          ? [elementNode, { element: sibling as unknown as HTMLElement, path: ["card", "sibling"] }]
+          : [elementNode],
         unit,
       },
       { path: ["card", "body"], viewport },
@@ -89,6 +92,27 @@ describe("physical layout diagnostics", () => {
     f.element.clientWidth = 99;
     expect(f.measure()!.required.width).toBe(99.8);
     expect(f.measure()!.available.width).toBe(99.8);
+  });
+
+  it.each([
+    { height: 10, left: 125, name: "positive overlap", overlaps: true, width: 10 },
+    { height: 10, left: 130, name: "touching edges", overlaps: false, width: 10 },
+    { height: 10, left: 50, name: "zero width", overlaps: false, width: 0 },
+    { height: 0, left: 50, name: "zero height", overlaps: false, width: 10 },
+    {
+      height: 10,
+      left: 50,
+      name: "width lost to rounding",
+      overlaps: false,
+      width: Number.EPSILON,
+    },
+  ])("measures sibling overlap for $name", ({ height, left, overlaps, width }) => {
+    const f = fixture();
+    const sibling = new PhysicalElement();
+    sibling.parentElement = f.host;
+    f.host.children.push(sibling);
+    sibling.rect = { height, left, top: 50, width };
+    expect(f.measure(sibling)?.overlaps).toEqual(overlaps ? [["card", "sibling"]] : []);
   });
 
   it("retains real subpixel text overflow even when scroll sizes round to the same integer", () => {
