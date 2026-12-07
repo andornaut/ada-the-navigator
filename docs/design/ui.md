@@ -170,3 +170,6 @@ The same 48-pixel press target handles dismissal.
 | ada-0632 | Paint the warp tunnel with seeded violet bands                                  | [ada-0632.md](../work/ada-0632.md) |
 | ada-0633 | Explain where the FPS counter appears                                           | [ada-0633.md](../work/ada-0633.md) |
 | ada-0634 | Apply shared clearance around existing dividers                                 | [ada-0634.md](../work/ada-0634.md) |
+| ada-0635 | Open and use targets from their marker details                                  | [ada-0635.md](../work/ada-0635.md) |
+| ada-0636 | Keep Station footer actions in one horizontal row                               | [ada-0636.md](../work/ada-0636.md) |
+| ada-0637 | Limit modal titles to two lines                                                 | [ada-0637.md](../work/ada-0637.md) |
