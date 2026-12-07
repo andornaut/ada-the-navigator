@@ -8,7 +8,7 @@ import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts"
 import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
-import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
+import { BUTTON_GAP, PRESS_CUE, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
@@ -188,8 +188,11 @@ describe("modal buttons", () => {
     const enabled = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
-    expect(rule(`${UI_SCOPE} .ada-button:active${enabled}`)).toContain(padding(4, 0));
-    expect(rule(`${UI_SCOPE} .ada-button.ada-primary:active${enabled}`)).toContain(
+    expect(PRESS_CUE).toBe(
+      ':is([data-ui-pressed],:active:where(:not([data-ui-press-feedback="owned"])))',
+    );
+    expect(rule(`${UI_SCOPE} .ada-button${PRESS_CUE}${enabled}`)).toContain(padding(4, 0));
+    expect(rule(`${UI_SCOPE} .ada-button.ada-primary${PRESS_CUE}${enabled}`)).toContain(
       "border-image-source:var(--ui-button-primary-pressed)",
     );
     // Disabled and unavailable: the flat face over the full 48, centred at 24, as the normal.
@@ -332,10 +335,10 @@ describe("modal text", () => {
     expect(face).toContain(`width:var(--ada-close-face-size,${units(CARD_CLOSE.art.width)})`);
     expect(face).toContain(`height:var(--ada-close-face-size,${units(CARD_CLOSE.art.height)})`);
     expect(face).toContain("background:var(--ada-close-face,var(--ada-close-rest,transparent))");
-    expect(rule(`${close}:focus-visible:not(:active)::before`)).toContain(
+    expect(rule(`${close}:focus-visible:not(${PRESS_CUE})::before`)).toContain(
       "mask:url('/art/ui/sprites/ui-close.png')",
     );
-    expect(rule(`${close}:active::before`)).toContain(
+    expect(rule(`${close}${PRESS_CUE}::before`)).toContain(
       `background-position:${units(-CARD_CLOSE.art.width)} 0`,
     );
     expect(MODAL_STYLE).toContain("--ada-close-face:Highlight");
@@ -361,7 +364,7 @@ describe("modal text", () => {
     );
     const size = `${units(CARD_CLOSE.sheetWidth)} ${units(height)}`;
     expect(rule(`${UI_SCOPE} .ada-close::before`)).toContain(`0 0 / ${size}`);
-    expect(rule(`${UI_SCOPE} .ada-close:focus-visible:not(:active)::before`)).toContain(
+    expect(rule(`${UI_SCOPE} .ada-close:focus-visible:not(${PRESS_CUE})::before`)).toContain(
       `${size} no-repeat`,
     );
   });
@@ -374,11 +377,11 @@ describe("modal text", () => {
     expect(rule(`${close}:disabled::before`)).toContain(`background-position:${units(-x)} 0`);
     // Enabled closes rest on the normal frame and press to the pressed frame.
     expect(rule(`${close}::before`)).toContain("url('/art/ui/sprites/ui-close.png') 0 0 /");
-    expect(rule(`${close}:active::before`)).not.toContain(units(-x));
+    expect(rule(`${close}${PRESS_CUE}::before`)).not.toContain(units(-x));
     expect(MODAL_STYLE).not.toContain(`${close}:disabled{`);
     // The disabled frame follows the pressed rule, so it wins at equal specificity.
     expect(MODAL_STYLE.indexOf(`${close}:disabled::before{`)).toBeGreaterThan(
-      MODAL_STYLE.indexOf(`${close}:active::before{`),
+      MODAL_STYLE.indexOf(`${close}${PRESS_CUE}::before{`),
     );
   });
 

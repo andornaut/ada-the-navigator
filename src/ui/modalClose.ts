@@ -2,7 +2,7 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { HUD_BUTTON } from "../data/layout.ts";
 import { ADA_ACTION_HOLD_MS, bindAdaAction, resolveAdaHoldAction } from "./actions/index.ts";
-import { CARD_CLOSE, units } from "./layout/core/index.ts";
+import { CARD_CLOSE, PRESS_CUE, units } from "./layout/core/index.ts";
 
 // Mask only the idle atlas frame. The active sprite keeps its own face and ink.
 const CLOSE_GLYPH_MASK = `mask:url('/art/ui/sprites/ui-close.png') 0 0 /
@@ -33,7 +33,7 @@ ${focus}{
   --ada-close-face:${paint.face};
   --ada-close-ink:${paint.ink}
 }
-${focus}:not(:active)::before{
+${focus}:not(${PRESS_CUE})::before{
   background:var(--ada-close-ink);
   ${CLOSE_GLYPH_MASK}
 }
@@ -61,7 +61,7 @@ ${selector}{
 }
 @media (forced-colors:active){
   ${selector}{--ada-close-rest:ButtonFace}
-  ${selector}:not(:active)::before{
+  ${selector}:not(${PRESS_CUE})::before{
     background:var(--ada-close-ink,ButtonText);
     ${CLOSE_GLYPH_MASK}
   }
@@ -113,6 +113,7 @@ export function createStandardCloseAction(
       return owned?.available() ? owned : null;
     },
     getState: (button) => ({ availability: availability(button) }),
+    pressFeedback: "owned",
     rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: options.slopThreshold },
   });
   const button = kit.element;
@@ -126,6 +127,7 @@ export function createStandardCloseAction(
       },
       current: () => options.current(button),
       nativeClickOwner: "factory",
+      pressFeedback: () => kit,
       slopPx: () => options.slopPx(button),
     },
     button,

@@ -37,3 +37,7 @@ export const TEXT_TOKENS = {
 
 // The shared card and control styles apply in the controls overlay and on the start screen.
 export const UI_SCOPE = ":is(.ada-controls,.ada-start)";
+
+// Kit-owned controls ignore native :active. A compatibility click can reach a new screen.
+export const PRESS_CUE =
+  ':is([data-ui-pressed],:active:where(:not([data-ui-press-feedback="owned"])))';

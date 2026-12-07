@@ -6,6 +6,7 @@ import {
   COLOURS,
   NARROW_VIEWPORT,
   pixels,
+  PRESS_CUE,
   slice,
   SPACING,
   TEXT_TOKENS,
@@ -156,18 +157,18 @@ export const QUESTS_SCREEN_STYLE = `
     color:GrayText
   }
 }
-.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,:active){
+.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}){
   outline:none;
   --ada-endpoint-cue-ink:${TEXT_TOKENS.buttonLabel};
   --ada-endpoint-cue-face:${TEXT_TOKENS.label};
   color:var(--ada-endpoint-cue-ink);
   background:var(--ada-endpoint-cue-face)
 }
-.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,:active) small{
+.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}) small{
   color:inherit
 }
 @media (forced-colors:active){
-  .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,:active){
+  .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}){
     forced-color-adjust:none;
     --ada-endpoint-cue-ink:HighlightText;
     --ada-endpoint-cue-face:Highlight

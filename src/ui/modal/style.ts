@@ -16,6 +16,7 @@ import {
   fromHudEdge,
   MODAL_SCREEN_MARGIN,
   PAUSE_BUTTON,
+  PRESS_CUE,
   SCROLL,
   slice,
   SPACING,
@@ -376,7 +377,7 @@ ${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content > *{
   max-width:100%
 }
 
-${UI_SCOPE} .ada-close:active::before{
+${UI_SCOPE} .ada-close${PRESS_CUE}::before{
   background-position:${units(-CARD_CLOSE.frame.pressed * CARD_CLOSE.art.width)} 0
 }
 /* A disabled close shows ui-close's disabled frame, the X alone in the Disabled mark. */
@@ -430,11 +431,11 @@ ${UI_SCOPE} .ada-button.ada-primary{
   border-color:${BUTTON_FACE.primary} ${BUTTON_FACE.primary} ${COLOURS.primaryLip};
   border-image-source:var(--ui-button-primary-normal)
 }
-${UI_SCOPE} .ada-button:active${ENABLED_TEXT_CONTROL}{
+${UI_SCOPE} .ada-button${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
   padding:${SUNK_PADDING};
   border-image-source:var(--ui-button-pressed)
 }
-${UI_SCOPE} .ada-button.ada-primary:active${ENABLED_TEXT_CONTROL}{
+${UI_SCOPE} .ada-button.ada-primary${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
   border-image-source:var(--ui-button-primary-pressed)
 }
 ${UI_SCOPE} .ada-button:disabled{
@@ -475,7 +476,7 @@ ${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation,.ada-map-place-actions)
 /* The Kit's default focus face uses Ada's press colours while the action is held. */
 @media (forced-colors:none){
   ${UI_SCOPE} .ui-standard-button:focus-visible${ENABLED_TEXT_CONTROL}:where(
-    .ada-button:is(:active,[data-ui-pressed]):not([data-ui-selected],[aria-pressed=true],[aria-current=page])
+    .ada-button${PRESS_CUE}:not([data-ui-selected],[aria-pressed=true],[aria-current=page])
   ) > .ui-button-face{
     --ui-button-focus-fill:${TEXT_TOKENS.buttonLabel};
     --ui-button-focus-text:${TEXT_TOKENS.label}

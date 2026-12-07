@@ -23,6 +23,11 @@ export const ADA_ACTION_HOLD_MS = 500;
 export const ADA_LEGACY_CLICK_MS = 500;
 
 export interface AdaActionOptions extends AdaActionBinding {
+  /** Use only the factory's press presentation. Ada still owns activation and eligibility. */
+  readonly pressFeedback?: () => {
+    readonly holdAction: () => HoldAction | null;
+    readonly foregroundAction: () => ForegroundAction | null;
+  };
   /** Only this control may expose its guarded refusal action while announcing aria-disabled. */
   readonly ownAriaDisabled?: HoldAction["ownAriaDisabled"];
   /** Maps an owned physical field to an existing registered target; undefined retains native routing. */
@@ -158,6 +163,14 @@ export function resolveAdaForegroundAction(
     },
     available: () =>
       current() && controlPresentation(entry.options.click.availability()).executable,
+    ...(entry.options.pressFeedback
+      ? {
+          beginPressFeedback: () =>
+            current()
+              ? entry.options.pressFeedback?.().foregroundAction()?.beginPressFeedback?.()
+              : undefined,
+        }
+      : {}),
     element: control,
     identity: entry,
     ...(control instanceof view.HTMLButtonElement ? { native: true } : {}),
@@ -203,6 +216,14 @@ export function resolveAdaHoldAction(
     },
     element,
     identity: entry,
+    ...(entry.options.pressFeedback
+      ? {
+          beginPressFeedback: () =>
+            current()
+              ? entry.options.pressFeedback?.().holdAction()?.beginPressFeedback?.()
+              : undefined,
+        }
+      : {}),
     ...(entry.options.ownAriaDisabled === undefined
       ? {}
       : { ownAriaDisabled: entry.options.ownAriaDisabled }),

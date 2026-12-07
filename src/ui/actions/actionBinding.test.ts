@@ -5,6 +5,7 @@ import {
   type AdaActionOptions,
   bindAdaAction,
   resolveAdaForegroundAction,
+  resolveAdaHoldAction,
 } from "./actionBinding.ts";
 import { registerAdaActionRoot } from "./actionRegistry.ts";
 
@@ -49,7 +50,7 @@ afterEach(() => {
   }
 });
 
-function setup(control: Element) {
+function setup(control: Element, pressFeedback?: AdaActionOptions["pressFeedback"]) {
   const surface = new Element();
   control.parentElement = surface;
   const label = new Element();
@@ -60,6 +61,7 @@ function setup(control: Element) {
   const options: AdaActionOptions = {
     click: { availability: () => availability, run },
     current: () => true,
+    ...(pressFeedback ? { pressFeedback } : {}),
     slopPx: () => 8,
   };
   const binding = bindAdaAction(options, control as unknown as HTMLElement);
@@ -67,6 +69,7 @@ function setup(control: Element) {
   const resolve = (target: Element = label) =>
     resolveAdaForegroundAction(surface as unknown as HTMLElement, target)!;
   return {
+    hold: () => resolveAdaHoldAction(surface as unknown as HTMLElement, label)!,
     resolve,
     run,
     setAvailability: (next: ControlAvailability) => (availability = next),
@@ -79,4 +82,37 @@ it("declares native activation for a registered button and dispatcher activation
   expect(button.resolve().element).toBeInstanceOf(Button);
   const other = setup(new Element());
   expect(other.resolve().native).toBeUndefined();
+});
+
+it("forwards guarded pointer and keyboard paint without replacing either action", () => {
+  const button = new Button();
+  const element = button as unknown as HTMLElement;
+  const factoryActivate = vi.fn();
+  const stopPointerPaint = vi.fn();
+  const stopKeyboardPaint = vi.fn();
+  const pointerPaint = vi.fn(() => stopPointerPaint);
+  const keyboardPaint = vi.fn(() => stopKeyboardPaint);
+  const action = { activate: factoryActivate, available: () => true, element };
+  const f = setup(button, () => ({
+    foregroundAction: () => ({ ...action, beginPressFeedback: keyboardPaint, native: true }),
+    holdAction: () => ({
+      ...action,
+      beginPressFeedback: pointerPaint,
+      rule: { holdMs: 500, slopPx: 8 },
+    }),
+  }));
+  const pointer = f.hold();
+  const keyboard = f.resolve();
+  expect(pointer.identity).toBe(keyboard.identity);
+  expect(keyboard.native).toBe(true);
+  expect(pointer.beginPressFeedback?.()).toBe(stopPointerPaint);
+  expect(keyboard.beginPressFeedback?.()).toBe(stopKeyboardPaint);
+  expect(f.run).not.toHaveBeenCalled();
+  expect(factoryActivate).not.toHaveBeenCalled();
+  pointer.activate();
+  expect(f.run).toHaveBeenCalledOnce();
+  expect(factoryActivate).not.toHaveBeenCalled();
+  button.inert = true;
+  expect(pointer.beginPressFeedback?.()).toBeUndefined();
+  expect(keyboard.beginPressFeedback?.()).toBeUndefined();
 });

@@ -70,6 +70,7 @@ export function createStandardTextAction(
         }
       : {}),
     ...(options.reason ? { reason: options.reason } : {}),
+    pressFeedback: "owned",
     rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
   });
   const button = kit.element;
@@ -93,6 +94,7 @@ export function createStandardTextAction(
       },
       current: () => ready && options.current() && ready,
       nativeClickOwner: "factory",
+      pressFeedback: () => kit,
       ...(options.refuse ? { ownAriaDisabled: "refusal-feedback" as const } : {}),
       ...(options.refuse && options.pointerRefusal
         ? {

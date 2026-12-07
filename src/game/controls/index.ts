@@ -369,8 +369,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
           navigationPresentation.showPress?.(element);
           pressedStoryButton?.removeAttribute("data-story-pressed");
           pressedStoryButton =
-            element?.classList.contains("ada-story-button") ||
-            element?.classList.contains("ada-story-skip")
+            element &&
+            element.getAttribute("data-ui-press-feedback") !== "owned" &&
+            (element.classList.contains("ada-story-button") ||
+              element.classList.contains("ada-story-skip"))
               ? element
               : undefined;
           pressedStoryButton?.setAttribute("data-story-pressed", "");

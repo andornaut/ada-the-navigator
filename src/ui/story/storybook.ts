@@ -48,6 +48,7 @@ import {
   TAB_COLOURS,
 } from "../dialoguePortraits.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
+import { PRESS_CUE } from "../layout/core/index.ts";
 import {
   COLOURS,
   CONVERSATION_BOX,
@@ -369,7 +370,7 @@ const CHOICE_WIDTH = `clamp(${units(choiceColumn.min)}, calc((100% - ${units(col
 const { tab } = CONVERSATION_BOX;
 
 const PRESSED_STORY_BUTTON = `.ada-controls .ada-story
-  .ui-standard-button.ada-button:not(:disabled,[aria-disabled=true]):is(:active,[data-story-pressed])`;
+  .ui-standard-button.ada-button:not(:disabled,[aria-disabled=true]):is(${PRESS_CUE},[data-story-pressed])`;
 
 export const STORYBOOK_STYLE = `
 /* The title ship's frame box on the aboard canvas: its keyline, jets and hull fill it. */

@@ -3126,6 +3126,21 @@ function scanSource(context: ScanContext, path: string, text: string) {
     return values;
   };
 
+  const kitPressFeedback = (
+    option: ts.Expression | undefined,
+    read: ts.Expression | undefined,
+    handle: ts.Declaration,
+  ): boolean =>
+    (option === undefined && read === undefined) ||
+    (literal(option, "owned") &&
+      read !== undefined &&
+      ts.isArrowFunction(read) &&
+      synchronousCallable(read) &&
+      read.parameters.length === 0 &&
+      ts.isIdentifier(read.body) &&
+      lexicalIdentity(read.body, handle) &&
+      unwritten(read.body));
+
   // Kit eagerly presents a new button. Prove caller presentation stays closed until the
   // canonical binding exists, then check the refresh, rollback and returned Kit ports.
   const registeredDeferredText = (
@@ -3163,6 +3178,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
             "getState",
             "onUnavailable",
             "onPointerRefusal",
+            "pressFeedback",
             "reason",
             "rule",
           ].includes(key),
@@ -3240,6 +3256,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
       !lexicalIdentity(registration.arguments[1]!, alias) ||
       !action ||
       !literal(action.get("nativeClickOwner"), "factory") ||
+      !kitPressFeedback(options.get("pressFeedback"), action.get("pressFeedback"), handle) ||
       !dispose ||
       !isConst(dispose) ||
       !disposer ||
@@ -3819,12 +3836,19 @@ function scanSource(context: ScanContext, path: string, text: string) {
     }
     const registration = binding.initializer as ts.CallExpression;
     const action = registration.arguments[0];
+    const feedback =
+      action && ts.isObjectLiteralExpression(action) && namedProperty(action, "pressFeedback");
     if (
       registration.arguments.length !== 2 ||
       !lexicalIdentity(registration.arguments[1]!, alias) ||
       !action ||
       !ts.isObjectLiteralExpression(action) ||
-      !inertOptions(action)
+      !inertOptions(action) ||
+      !kitPressFeedback(
+        options?.get("pressFeedback"),
+        feedback && ts.isPropertyAssignment(feedback) ? feedback.initializer : undefined,
+        handle,
+      )
     ) {
       return false;
     }

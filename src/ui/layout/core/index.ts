@@ -94,6 +94,7 @@ export {
 export {
   BUTTON_FACE,
   BUTTON_GAP,
+  PRESS_CUE,
   SMALL_BUTTON_GAP,
   SPACING,
   STACK_BUTTON_GAP,
