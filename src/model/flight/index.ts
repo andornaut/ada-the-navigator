@@ -179,7 +179,7 @@ export type { EnemyBeam } from "../enemyBeamState.ts";
 export { explorationWreckId, explorationWreckSite } from "../explorationWrecks.ts";
 export { pickupTouched } from "./adaContactQueries.ts";
 export { activeEnemyBeams } from "./beams/enemyBeams.ts";
-export { dockFlight, undockFlight } from "./berth.ts";
+export { dockFlight, inDockRange, undockFlight } from "./berth.ts";
 export { recoverExplorationWreck, salvage, salvageTarget } from "./destruction.ts";
 export {
   arrivalGraceActive,

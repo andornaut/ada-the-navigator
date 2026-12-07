@@ -140,6 +140,14 @@ describe("in-world Use marker details", () => {
     expect(marker).toMatchObject({ identified: true, useCalloutOnly: true });
     const dock = model.markerUse(marker!);
     expect(dock?.label()).toBe("Dock");
+    const balance = model.state.economy.stardust;
+    model.state.flight!.dangerFor = 2;
+    expect(dock?.label()).toBe("Dock");
+    expect(dock?.reason?.()).toBe("Cannot dock during combat");
+    dock!.run();
+    expect(model.state.docked).toBeNull();
+    model.state.flight!.dangerFor = 0;
+    expect(dock?.reason?.()).toBeNull();
     const details = model.markerDetails(marker!);
     expect(details).toMatchObject({ kind: "point", point: { label: expect.any(String) } });
     expect(model.markerPointTracking(marker!)).toEqual({ kind: "station", tracked: false });
@@ -150,8 +158,13 @@ describe("in-world Use marker details", () => {
     expect(model.markerDetails(marker!)).toBeNull();
     const [edge] = projected();
     expect(edge?.trackedLabel).toBeDefined();
-    expect(model.markerUse(edge!)).toBeUndefined();
-    expect(dock?.label()).toBeNull();
+    const distant = model.markerUse(edge!);
+    expect(distant?.label()).toBe("Dock");
+    expect(distant?.reason?.()).toBe("Move closer to dock");
+    expect(dock?.label()).toBe("Dock");
+    expect(dock?.reason?.()).toBe("Move closer to dock");
+    distant!.run();
+    expect(model.state.economy.stardust).toBe(balance);
     dock!.run();
     expect(model.state.docked).toBeNull();
     expect(model.markerDetails(edge!)).toMatchObject({
@@ -164,6 +177,7 @@ describe("in-world Use marker details", () => {
     expect(model.toggleMarkerPointTracking(projected()[0]!)).toBe(true);
     const tracker = model.targetMarkers(GAME_AREA).find(({ id }) => id === station.id)!;
     expect(tracker).toMatchObject({ identified: true, onScreen: true });
+    expect(distant?.reason?.()).toBeNull();
     const trackerDock = model.markerUse(tracker)!;
     expect(trackerDock.label()).toBe("Dock");
     trackerDock.run();

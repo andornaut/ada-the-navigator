@@ -5,20 +5,22 @@ import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { beginArrivalGrace } from "./lifecycle.ts";
 import { clearPilotHeading } from "./pilotMovement.ts";
 
-/**
- * Docks at a station within Talk range (gameplay/economy.md): Ada stops where she is. Returns
- * false unless that station is in this flight and in range.
- */
-export function dockFlight(content: GameContent, id: string, flight: FlightState): boolean {
+/** Whether the named, loaded friendly berth is within normal docking range. */
+export function inDockRange(content: GameContent, id: string, flight: FlightState): boolean {
   const station = flight.objects.find(
     (object) =>
       object.id === id &&
       (object.kind === "station" || (object.kind === "destination" && id === HUB_STATION)),
   );
-  if (
-    !station ||
-    worldDistance(flightWorldContext(flight), station, flight.player) > content.tuning.talkRange
-  ) {
+  return (
+    station !== undefined &&
+    worldDistance(flightWorldContext(flight), station, flight.player) <= content.tuning.talkRange
+  );
+}
+
+/** Stop Ada at the named berth without moving her to its centre. */
+export function dockFlight(content: GameContent, id: string, flight: FlightState): boolean {
+  if (!inDockRange(content, id, flight)) {
     return false;
   }
   flight.velocity = { x: 0, y: 0 };

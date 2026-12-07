@@ -16,6 +16,7 @@ import { createAdaLayoutPorts } from "../layoutTree.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
+import { createCardNote } from "../prose.ts";
 import {
   type ResourceAction,
   type ResourceLayoutData,
@@ -72,6 +73,10 @@ export function createResourceCard(
   let trackingLabel: string | null = null;
   let use: MarkerDetailUse | undefined;
   let useLabel: string | null = null;
+  const useReason = createCardNote();
+  useReason.id = "ada-resource-use-reason";
+  useReason.hidden = true;
+  card.body.append(useReason);
   let data: ResourceLayoutData = { closeLabel: dismissLabel, description: "", title: "" };
   const close = () => {
     if (modal.hidden) {
@@ -93,13 +98,15 @@ export function createResourceCard(
     }
     returnFocus = null;
   };
-  const availability = (action: ResourceAction): ControlAvailability =>
+  const availability = (action: ResourceAction): ControlAvailability | { kind: "disabled" } =>
     disposed ||
     !visible ||
     (action === "resource-quests" && !openQuests) ||
     (action === "resource-track" && trackingLabel === null)
       ? { kind: "omitted" }
-      : { kind: "available" };
+      : action === "resource-use" && use?.reason?.()
+        ? { kind: "disabled" }
+        : { kind: "available" };
   const showQuests = () => {
     if (!openQuests || modal.hidden) {
       return;
@@ -130,13 +137,22 @@ export function createResourceCard(
     }
   };
   const updateUse = (label: string | null) => {
-    if (label === useLabel) {
+    const reason = (label && use?.reason?.()) || "";
+    if (label === useLabel && reason === useReason.textContent) {
       return;
     }
     const button = actions.querySelector('[data-action="resource-use"]');
     const focused = button !== null && document.activeElement === button;
     useLabel = label;
+    useReason.textContent = reason;
+    useReason.hidden = !reason;
     mounted.update(resourceTree(data, trackingLabel, useLabel));
+    const next = actions.querySelector('[data-action="resource-use"]');
+    if (reason) {
+      next?.setAttribute("aria-describedby", useReason.id);
+    } else {
+      next?.removeAttribute("aria-describedby");
+    }
     card.fit();
     if (focused) {
       focusTarget(dismiss);
@@ -156,7 +172,7 @@ export function createResourceCard(
     if (port !== use || modal.hidden) {
       return;
     }
-    if (label !== useLabel) {
+    if (label !== useLabel || port.reason?.()) {
       updateUse(label);
       return;
     }
@@ -237,6 +253,8 @@ export function createResourceCard(
       trackingLabel = tracking?.label() ?? null;
       use = details.use;
       useLabel = use?.label() ?? null;
+      useReason.textContent = "";
+      useReason.hidden = true;
       visible = true;
       data = {
         closeLabel: dismissLabel,
@@ -247,6 +265,7 @@ export function createResourceCard(
         ...(details.quests ? { questsLabel: details.quests.label } : {}),
       };
       mounted.update(resourceTree(data, trackingLabel, useLabel));
+      refreshUse();
       assertAdaActionMetadata(modal);
       assertAdaActionBindings(modal);
       modal.hidden = false;

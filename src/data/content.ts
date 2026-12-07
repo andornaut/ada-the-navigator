@@ -405,9 +405,13 @@ export const CONTENT: GameContent = {
     deposit: "Deposit",
     detailMaxed: "Fully upgraded.",
     dock: "Dock",
+    dockCombat: "Cannot dock during combat",
+    dockGuarded: "Clear the station guards to dock",
+    dockRange: "Move closer to dock",
     dockRepairGoal: "Deliver repair parts to {destination}.",
     dockRepairOffer:
       "We're sending a crate of repair parts to {destination}. Can you take it over?",
+    dockUnavailable: "Another interaction is active",
     donate: "Donate",
     donateAmount: "Donate {amount} Stardust",
     donateTitle: "Donate to {name}?",

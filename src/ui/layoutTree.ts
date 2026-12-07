@@ -1,7 +1,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import {
   type ControlAvailability,
-  controlPresentation,
   invokeControl,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
@@ -59,7 +58,7 @@ export interface AdaButtonPresentation<A extends string> {
 export interface AdaLayoutContext<A extends string> {
   readonly actionRoot: HTMLElement;
   readonly actions: ReadonlyMap<A, () => void>;
-  readonly availability: (action: A) => ControlAvailability;
+  readonly availability: (action: A) => ControlAvailability | { readonly kind: "disabled" };
   readonly onUnavailable?: (reason: string) => void;
 }
 
@@ -116,14 +115,19 @@ function standardButton<A extends string>(
 /** Owns only component bindings. The published renderer owns tree reconciliation. */
 export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext<A>) {
   const fits = new Set<() => void>();
-  const dispatch = (id: A) =>
-    invokeControl(context.availability(id), () => {
+  const dispatch = (id: A) => {
+    const state = context.availability(id);
+    if (state.kind === "disabled") {
+      return false;
+    }
+    return invokeControl(state, () => {
       const action = context.actions.get(id);
       if (!action) {
         throw new Error("Unregistered caller action");
       }
       action();
     });
+  };
   const components: LayoutComponentPorts<AdaLayoutSchema<A>> = {
     button: {
       create: (initial) => standardButton(context, initial, dispatch),
@@ -139,8 +143,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
           initial.closeLabel,
           {
             current: () =>
-              !disposed &&
-              controlPresentation(context.availability(current.closeAction)).executable,
+              !disposed && context.availability(current.closeAction).kind === "available",
             run: () => dispatch(current.closeAction),
             slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
             slopThreshold: SCROLL.dragThreshold,

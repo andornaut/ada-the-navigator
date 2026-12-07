@@ -41,7 +41,7 @@ import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { type AdaPager, createAdaPager } from "../pager.ts";
-import { setProseText } from "../prose.ts";
+import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
@@ -845,15 +845,25 @@ export function createQuestsScreen(
     };
     const use = entry ? contextUse : undefined;
     let useLabel = use?.label() ?? null;
+    const useReason = use && createCardNote();
+    if (useReason) {
+      useReason.id = "ada-quest-use-reason";
+      useReason.textContent = (useLabel && use?.reason?.()) || "";
+      useReason.hidden = !useReason.textContent;
+      body.append(useReason);
+    }
     const footerTree = () => questsTree({ ...footerData, useLabel });
     let useButton: HTMLButtonElement | undefined;
-    if (use) {
+    if (use && useReason) {
       const updateUse = (label: string | null) => {
-        if (label === useLabel) {
+        const reason = (label && use.reason?.()) || "";
+        if (label === useLabel && useReason.textContent === reason) {
           return;
         }
         const focused = document.activeElement === useButton;
         useLabel = label;
+        useReason.textContent = reason;
+        useReason.hidden = !reason;
         footerLayout?.update(footerTree());
         card.fit();
         if (focused) {
@@ -866,7 +876,7 @@ export function createQuestsScreen(
         if (modal.hidden || contextUse !== use || selected !== entry?.id) {
           return;
         }
-        if (label !== useLabel || label === null) {
+        if (label !== useLabel || label === null || use.reason?.()) {
           updateUse(label);
           return;
         }
@@ -893,7 +903,8 @@ export function createQuestsScreen(
               let props = initial;
               const action = createStandardTextAction(root, initial.label, {
                 availability: () =>
-                  initial.action === "track" && trackKey(trackAction()) !== renderedTrack
+                  (initial.action === "track" && trackKey(trackAction()) !== renderedTrack) ||
+                  (initial.action === "use" && Boolean(use?.reason?.()))
                     ? { kind: "disabled" }
                     : { kind: "available" },
                 current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
@@ -927,6 +938,11 @@ export function createQuestsScreen(
                   action.setLabel(data.label);
                 }
                 props = data;
+                if (data.action === "use" && useReason && !useReason.hidden) {
+                  button.setAttribute("aria-describedby", useReason.id);
+                } else {
+                  button.removeAttribute("aria-describedby");
+                }
                 button.classList.toggle("ada-primary", data.role === "primary");
                 setButtonRole(data.role, button);
                 action.refresh();

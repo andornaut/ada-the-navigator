@@ -1050,13 +1050,18 @@ it("updates marker use across context changes without replacing Track or opening
   };
   const { onClose, root, screen } = screenFixture(true, undefined, tracking);
   const state = [trackableJob];
+  let reason: string | null = null;
   let label: string | null = null;
   const run = vi.fn(() => {
     expect(screen.isOpen()).toBe(false);
     expect(onClose).toHaveBeenCalledOnce();
   });
   screen.setState(state, [], 1);
-  screen.openContext({ quests: state, targetId: "signal", use: { label: () => label, run } });
+  screen.openContext({
+    quests: state,
+    targetId: "signal",
+    use: { label: () => label, reason: () => reason, run },
+  });
   const button = () =>
     root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-use");
   const track = trackButton(root)!;
@@ -1079,6 +1084,17 @@ it("updates marker use across context changes without replacing Track or opening
   expect(stopButton(root)).toBe(track);
   expect(screen.isOpen()).toBe(true);
   expect(run).not.toHaveBeenCalled();
+
+  reason = "Move closer to dock";
+  screen.setState(state, [], 1);
+  expect(dock.disabled).toBe(true);
+  expect(dock.getAttribute("aria-describedby")).toBe("ada-quest-use-reason");
+  clickQuestAction(dock);
+  expect(screen.isOpen()).toBe(true);
+  expect(run).not.toHaveBeenCalled();
+  reason = null;
+  screen.setState(state, [], 1);
+  expect(dock.disabled).toBe(false);
 
   clickQuestAction(dock);
   clickQuestAction(dock);

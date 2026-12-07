@@ -727,6 +727,7 @@ it("keeps tracking in place and invokes only the live marker use after closing",
   const onOpenChange = vi.fn();
   const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange });
   const origin = new fixture.Node() as unknown as HTMLElement;
+  let reason: string | null = null;
   let label: string | null = "Dock";
   const run = vi.fn(() => {
     expect(detail.isOpen()).toBe(false);
@@ -735,7 +736,7 @@ it("keeps tracking in place and invokes only the live marker use after closing",
   });
   detail.open("Station", "A station", origin, {
     tracking: { label: () => "Track", toggle: () => false },
-    use: { label: () => label, run },
+    use: { label: () => label, reason: () => reason, run },
   });
   const footer = detailParts()[2]!;
   const button = () => footer.querySelector('[data-action="resource-use"]');
@@ -743,6 +744,17 @@ it("keeps tracking in place and invokes only the live marker use after closing",
   const dock = button()!;
   expect(dock.textContent).toBe("Dock");
   expect(run).not.toHaveBeenCalled();
+
+  reason = "Cannot dock during combat";
+  detail.refreshUse();
+  expect(dock.disabled).toBe(true);
+  expect(dock.getAttribute("aria-describedby")).toBe("ada-resource-use-reason");
+  dock.dispatchEvent(new Event("click"));
+  expect(detail.isOpen()).toBe(true);
+  expect(run).not.toHaveBeenCalled();
+  reason = null;
+  detail.refreshUse();
+  expect(dock.disabled).toBe(false);
 
   label = null;
   dock.dispatchEvent(new Event("click"));

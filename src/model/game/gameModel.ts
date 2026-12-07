@@ -166,6 +166,7 @@ import {
   ensureDestinationAt,
   ensureStation,
   holdCartwheelClaimField,
+  inDockRange,
   offerEncounterRandom,
   openCartwheelClaimField,
   pickupTouched,
@@ -2000,6 +2001,43 @@ export class GameModel {
         : null;
     };
     const initial = readOffer();
+    if (!initial || initial.action === "dock") {
+      const live = this.liveMarkerDetails(marker, { allowTrackedLabelChange: true });
+      if (
+        live &&
+        marker.identified &&
+        canTravelToStation(live.flight, this.current, marker.id) &&
+        this.availablePlaceAction(marker.id) === "dock"
+      ) {
+        const { flight } = live;
+        const applicable = () =>
+          this.state.flight === flight &&
+          this.screen === "space" &&
+          !this.state.docked &&
+          !this.state.dialogue &&
+          this.availablePlaceAction(marker.id) === "dock" &&
+          canTravelToStation(flight, this.current, marker.id);
+        const reason = () => {
+          const blocked = this.dockRefusal(marker.id, flight);
+          if (blocked) {
+            return blocked;
+          }
+          const offer = this.contextOffer();
+          return offer.kind === "place" && offer.id === marker.id && offer.action === "dock"
+            ? null
+            : this.label("dockUnavailable");
+        };
+        return {
+          label: () => (applicable() ? this.label("dock") : null),
+          reason,
+          run: () => {
+            if (applicable() && !reason()) {
+              this.interact();
+            }
+          },
+        };
+      }
+    }
     if (!initial) {
       return undefined;
     }
@@ -3730,6 +3768,16 @@ export class GameModel {
       greeting.index += 1;
     }
   }
+  private dockRefusal(id: string, flight: FlightState): string | null {
+    if (this.inDanger) {
+      return this.label("dockCombat");
+    }
+    if (id === HUB_STATION && this.protectedUsePlace(flight, id)) {
+      return this.label("dockGuarded");
+    }
+    return inDockRange(this.content, id, flight) ? null : this.label("dockRange");
+  }
+
   /**
    * Docks at a station in Talk range: the station card opens, and a delivery job's lost item is
    * replaced at its issuing station.
