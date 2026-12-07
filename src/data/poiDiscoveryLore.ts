@@ -63,7 +63,7 @@ export type PoiApproachKind = "unknown" | "landmark" | "job";
 
 const APPROACH_COPY: Readonly<Record<PoiApproachKind, readonly ConversationLine[]>> = {
   job: [
-    { speaker: "ada", text: "We're getting closer. Let's see what we can do." },
+    { speaker: "ada", text: "That's our delivery stop. I'll bring us in." },
     { speaker: "ada", text: "I think we're headed the right way. I'll take it slowly." },
   ],
   landmark: [
@@ -71,7 +71,7 @@ const APPROACH_COPY: Readonly<Record<PoiApproachKind, readonly ConversationLine[
     { speaker: "astra", text: "Come a bit closer and I can get a better reading." },
   ],
   unknown: [
-    { speaker: "ada", text: "Let's see if there's anything out that way." },
+    { speaker: "ada", text: "Something's out there. Let's have a look." },
     { speaker: "ada", text: "I can't make it out yet. Can we get a little closer?" },
   ],
 };
@@ -79,30 +79,30 @@ const APPROACH_COPY: Readonly<Record<PoiApproachKind, readonly ConversationLine[
 const AMBIENT_COPY = {
   1: [
     [
-      "The growers and the workshop both have their own way of solving things.",
-      "I wonder what they'd make if they shared a bench.",
+      "The growers have food. The workshop knows what to do with tools.",
+      "I bet they'd get a lot done together.",
     ],
-    "The growers can't fix everything on their own. Maybe there's someone nearby who's better with tools.",
+    "I wonder who fixes things when the growers' tools break.",
   ],
   2: [
-    "It's easy to count the loads from the dock. It's harder to see how long it took the miner to bring them in.",
-    "A crew can wait a long time to unload. I wonder where they go when they need a break.",
+    "One haul is a lot of work before anyone even gets to the dock.",
+    "I wonder how the crews take turns when the dock gets busy.",
   ],
   3: [
-    "I thought the current was the loudest thing here. Now I keep listening for the family.",
-    "Marlo keeps listening between calls. I wonder who's on the other end.",
+    "If Marlo calls, I bet the family knows that voice right away.",
+    "If I got lost out here, I'd want someone to call back too.",
   ],
   4: [
-    "Elder Loom made it sound easy to slow down before the turn. I think I get it now that I've seen the channel.",
-    "I wonder what I'll notice if I try going slowly the first time.",
+    "Elder Loom makes it sound simple. One gate, then the next.",
+    "I think slow and steady sounds right.",
   ],
   5: [
-    "One lamp makes a big difference when a courier has to find the next stop.",
-    "I wonder what Pip looks for when the next stop isn't in sight yet.",
+    "One lamp can be the difference between finding your stop and flying right past it.",
+    "I wonder how Pip finds the next stop if the guide light is out.",
   ],
   6: [
-    "It's a long way between lights. I like knowing there are people at both of them.",
-    "I wonder if anyone else is keeping a light on out here.",
+    "It's a long way between settlements. It helps to know who's at the other end.",
+    "I wonder if anyone's keeping a light on at the next stop.",
   ],
 } as const;
 

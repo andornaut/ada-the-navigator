@@ -47,19 +47,24 @@ describe("task dialogue decoration", () => {
         }),
       ),
     ).toEqual([["repaired tools", "cargo"]]);
-    expect(
-      spans(
-        taskPanelInlineText(6, {
-          context: `activity:${PHANTOM_DESTINATIONS[0]}`,
-          text:
-            "The dock at a settlement called repair parts needs repair parts. " +
-            "Can you take a crate over?\n\n150 Stardust",
-        }),
-      ),
-    ).toEqual([
-      ["repair parts", "cargo"],
-      ["150 Stardust", "stardust"],
-    ]);
+    for (const offer of [
+      "We're sending a crate of repair parts to a settlement called repair parts. Can you take it over?",
+      "The dock at a settlement called repair parts needs repair parts. Can you take a crate over?",
+    ]) {
+      const marked = taskPanelInlineText(6, {
+        context: `activity:${PHANTOM_DESTINATIONS[0]}`,
+        text: `${offer}\n\n150 Stardust`,
+      });
+      expect(spans(marked)).toEqual([
+        ["repair parts", "cargo"],
+        ["150 Stardust", "stardust"],
+      ]);
+      expect(marked?.icons[0]?.start).toBe(
+        offer.includes("We're sending")
+          ? offer.indexOf("repair parts")
+          : offer.lastIndexOf("repair parts"),
+      );
+    }
   });
 
   it("keeps ambiguous prose, unrelated contexts and invalid payout amounts plain", () => {

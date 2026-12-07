@@ -548,12 +548,12 @@ it("uses the existing quiet window, and revalidates speculative and known wordin
   talk.step(CONVERSATION_TUNING.quietSeconds, null, { ...facts, poiAmbient });
   expect(talk.showing?.line).toEqual({
     speaker: "ada",
-    text: "The growers and the workshop both have their own way of solving things.",
+    text: "The growers have food. The workshop knows what to do with tools.",
   });
   talk.advance();
   expect(talk.showing?.line).toEqual({
     speaker: "ada",
-    text: "I wonder what they'd make if they shared a bench.",
+    text: "I bet they'd get a lot done together.",
   });
 });
 

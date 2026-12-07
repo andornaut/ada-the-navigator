@@ -124,19 +124,21 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       {
         ...line(
           "astra",
-          "Six disks, every coordinate. There are galaxies past galaxies, Admiral. They never end.",
+          "All six disks, Admiral. There are galaxies beyond these, and more beyond those.",
         ),
         id: "show-map",
       },
       line("archie", "No end... No one could hold all of that."),
-      line("ada", "No one has to. But you could help fix what you broke here."),
+      line("ada", "No one has to. You could start by helping the people here."),
       line("archie", "The Blurbs' docks. My blockades cracked them. I'll start there."),
     ],
     topicExit: { label: "Show the Admiral the map", target: "show-map" },
     topics: [
       {
         id: "map-contents",
-        lines: [line("astra", "Every coordinate. There are galaxies past galaxies.")],
+        lines: [
+          line("astra", "Every coordinate I recovered, and routes far beyond these galaxies."),
+        ],
         question: "What is on the map?",
         returnTo: "topics",
       },
@@ -160,7 +162,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   flagshipAttack: {
     lines: [
       line("archie", "Astra. Come home, and bring my disks. No one needs to get hurt."),
-      line("astra", "No one will. But I'm not yours."),
+      line("astra", "Then call off your drones. I'm staying with Ada."),
     ],
   },
   flagshipDisabled: { lines: [line("archie", "Enough! Take it. Take the last disk.")] },
@@ -209,9 +211,9 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
   phantomSettlement1: {
     lines: [
       line("blurbs", "Blub! The drones are gone!"),
-      { ...line("ada", "Can you leave your homes now?"), id: "leave-homes" },
+      { ...line("ada", "Can everyone in the settlement come out now?"), id: "leave-homes" },
       line("blurbs", "We haven't left since the Admiral came."),
-      line("ada", "The blockade here is broken."),
+      line("ada", "The way out is open now."),
     ],
     topicExit: { label: "Ask if they can leave", target: "leave-homes" },
     topics: [
@@ -234,7 +236,7 @@ export const PHANTOM_COPY: Readonly<Record<string, PhantomCopy>> = {
       line("blurbs", "You broke the blockade!"),
       { ...line("ada", "Were travelers stuck away from home?"), id: "ask-travelers" },
       line("blurbs", "Yes. The stranded travelers can come home now."),
-      line("ada", "Then they have a way back."),
+      line("ada", "I hope they get home soon."),
     ],
     topicExit: { label: "Ask about stranded travelers", target: "ask-travelers" },
     topics: [

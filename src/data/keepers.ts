@@ -121,7 +121,7 @@ export const PHANTOM_KEEPER_GREETINGS: KeeperGreetings = {
   ],
   later: [
     "Welcome back, Navigator.",
-    "The docks are nearly mended. Mind the scaffolding.",
+    "The docks take patience. I'm learning.",
     "Astra still flies with you, I see. Good.",
   ],
 };

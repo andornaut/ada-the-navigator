@@ -103,13 +103,18 @@ function deliveryActivityText(
     return undefined;
   }
   const active = match?.[1] !== undefined;
-  const template =
-    CONTENT.labels[active ? (repair ? "dockRepairGoal" : "supplyObjective") : label] ?? "";
   const divider = active ? -1 : text.lastIndexOf("\n\n");
   if (!active && divider < 0) {
     return undefined;
   }
   const line = active ? text : text.slice(0, divider);
+  const current =
+    CONTENT.labels[active ? (repair ? "dockRepairGoal" : "supplyObjective") : label] ?? "";
+  // Pending offers persist their original prose. Keep their cargo and payout spans on Continue.
+  const template =
+    repair && !active && slot(current, line, "destination") === undefined
+      ? "The dock at {destination} needs repair parts. Can you take a crate over?"
+      : current;
   const itemTemplate = supply && active ? fill(template, { item: supply }) : template;
   const destination = slot(itemTemplate, line, "destination");
   if (itemTemplate.includes("{destination}") && (!destination || destination.includes("\n"))) {

@@ -137,7 +137,7 @@ export const JOB_POOL: Readonly<
 /** Astra's lore lines after a job completes, one unseen line per job, for each built galaxy. */
 export const JOB_LORE: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>> = {
   1: [
-    "Nebulae are clouds where new stars are born.",
+    "Some nebulae are where new stars get their start.",
     "The growers trade seeds the way some people trade stories.",
   ],
   2: [
@@ -156,7 +156,7 @@ export const JOB_LORE: Readonly<Partial<Record<GalaxyNumber, readonly string[]>>
     "Andromeda is so bright that people on Earth can see it without a telescope.",
     "A beacon only helps if it tells the truth about where it is.",
   ],
-  6: ["Not every traveler here chose to stay.", "Even a dark rim has stars."],
+  6: ["Not every traveler here chose to stay.", "A light on the map can mean a way home."],
 };
 
 /** The landmark kinds every galaxy has (gameplay/quests.md "Landmarks"). */

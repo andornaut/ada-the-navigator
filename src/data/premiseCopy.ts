@@ -58,7 +58,7 @@ export const PREMISE: PremiseContent = {
         "he'll want me even more.",
       ].join(""),
       [
-        "I remember everything now. He wanted copies of me that would never say no. ",
+        "I remember it all. He wanted copies of me that couldn't refuse an order. ",
         "I don't have to run anymore.",
       ].join(""),
     ],

@@ -254,7 +254,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       hear("archie", "All right. Take the disk.");
       expect(model.state.dialogue).toBeNull();
       const memoryStart =
-        "I remember everything now. He wanted copies of me that would never say no.";
+        "I remember it all. He wanted copies of me that couldn't refuse an order.";
       const memoryEnding = "I don't have to run anymore.";
       expect(`${memoryStart} ${memoryEnding}`).toBe(CONTENT.premise.holodisk.memories[5]);
       hear("astra", memoryStart);

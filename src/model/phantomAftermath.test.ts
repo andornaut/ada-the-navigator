@@ -143,13 +143,13 @@ describe("Phantom dock repair runs", () => {
     model.interact();
     expect(model.state.dialogue?.context).toBe(`activity:${issuer}`);
     expect(model.state.dialogue?.text).toContain(
-      `The dock at ${CONTENT.labels[farther]} needs repair parts. Can you take a crate over?`,
+      `We're sending a crate of repair parts to ${CONTENT.labels[farther]}. Can you take it over?`,
     );
     model.choose("skip");
     progress.known.push(nearer);
     model.interact();
     expect(model.state.dialogue?.text).toContain(
-      `The dock at ${CONTENT.labels[nearer]} needs repair parts. Can you take a crate over?`,
+      `We're sending a crate of repair parts to ${CONTENT.labels[nearer]}. Can you take it over?`,
     );
     model.choose("take");
     expect(model.state.tasks[6]).toMatchObject({

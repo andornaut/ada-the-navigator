@@ -524,7 +524,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "meeting:2:cobbles",
     lines: [
-      happy("ada", "Astra, did that rock just wave at us?"),
+      happy("ada", "Astra, are they really made of rock?"),
       line("astra", "That's a Cobble. They're made of stone, and they eat the ore they mine."),
       happy("ada", "Rocks that eat rocks!"),
     ],
@@ -569,7 +569,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
     lines: [
       happy("ada", "So many whales! Why do they sing like that?"),
       line("astra", "Whale songs carry far. It's how families find each other in the dark."),
-      line("ada", "No wonder it missed them."),
+      line("ada", "I'd know my family's voices anywhere, too."),
     ],
     priority: "lore",
     repeat: "never",
@@ -622,7 +622,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "meeting:4:avi",
     lines: [
-      line("ada", "Who's that, standing so still?"),
+      line("ada", "Who's that ahead?"),
       line("astra", "An Avi. They wait and watch before they move. That's Elder Loom."),
       line("astra", "The young Avi pilots learn their channels from Elder Loom."),
     ],
@@ -672,7 +672,7 @@ export const CONVERSATIONS: readonly Conversation[] = [
     eligibility: { minHolodisks: 3 },
     id: "quiet:5:disks",
     lines: [
-      line("astra", "When I scattered my disks, I didn't tell anyone. Not even myself."),
+      line("astra", "I remember scattering the disks. I kept it from everyone. Even Archie."),
       line("ada", "You can tell me now."),
     ],
     priority: "lore",
@@ -682,8 +682,8 @@ export const CONVERSATIONS: readonly Conversation[] = [
   {
     id: "quiet:5:pretend",
     lines: [
-      line("astra", "I like that you never pretend, Ada."),
-      happy("ada", "Penny can always tell when I do."),
+      line("astra", "You tell me when you're scared. I like that."),
+      happy("ada", "Penny can always tell if I try to hide it."),
     ],
     priority: "lore",
     repeat: "never",

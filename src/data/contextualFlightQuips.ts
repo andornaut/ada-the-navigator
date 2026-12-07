@@ -13,28 +13,33 @@ const lines = (
 
 const exchanges: Readonly<Record<GalaxyNumber, readonly (readonly ConversationLine[])[]>> = {
   1: [
-    lines("penny", "Sniff, sniff.", "ada", "That basket is for the workshop."),
+    lines("penny", "Sniff, sniff.", "ada", "That's for the workshop, Penny."),
     lines("astra", "The food's safe in the hold.", "ada", "Penny would like to check."),
   ],
   2: [
-    lines("penny", "Ruff!", "ada", "That one goes in the hold, Penny."),
-    lines("ada", "Did you see that sparkle?", "astra", "We've got the ore aboard."),
+    lines("penny", "Ruff!", "ada", "That's a rock we get to keep, Penny."),
+    lines("ada", "I could get the hang of this.", "astra", "We've got the ore aboard."),
   ],
   3: [
     lines("astra", "The current’s doing some of the work.", "ada", "I could get used to this."),
-    lines("ada", "We're really moving now.", "astra", "We're going with the flow."),
+    lines("ada", "Can we stay in it a little longer?", "astra", "As long as we're on course."),
   ],
   4: [
-    lines("ada", "That last turn felt smoother.", "penny", "Huff."),
-    lines("astra", "You had more room when you slowed down.", "ada", "I felt that."),
+    lines("ada", "I made it through all four!", "penny", "Huff."),
+    lines("astra", "Four gates clear, Navigator.", "ada", "One at a time worked."),
   ],
   5: [
     lines("astra", "The beacon’s holding steady.", "ada", "It’s good to see it lit."),
-    lines("ada", "Look how far the light reaches.", "astra", "Travelers can find their way again."),
+    lines(
+      "ada",
+      "I bet Pip is glad that light is back.",
+      "astra",
+      "Travelers can find their way again.",
+    ),
   ],
   6: [
-    lines("penny", "Huff.", "astra", "I’d like to stay out here a little longer."),
-    lines("ada", "Feels different out here now.", "astra", "We can take the long way home."),
+    lines("penny", "Huff.", "astra", "The routes are open. We can stay a little longer."),
+    lines("ada", "I like it better without blockades.", "astra", "So do the crews going home."),
   ],
 };
 

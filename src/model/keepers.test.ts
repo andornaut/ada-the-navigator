@@ -128,7 +128,7 @@ describe("station keepers", () => {
     ]);
     expect([1, 2, 3, 4].map((visits) => greetingLines(keeper.greetings, visits))).toEqual([
       ["Welcome back, Navigator."],
-      ["The docks are nearly mended. Mind the scaffolding."],
+      ["The docks take patience. I'm learning."],
       ["Astra still flies with you, I see. Good."],
       ["Welcome back, Navigator."],
     ]);
