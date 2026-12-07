@@ -801,6 +801,7 @@ export const CONTENT: GameContent = {
     tractorBeam: "Tractor beam",
     travelEmpty: "No destinations mapped yet.",
     travelHere: "Travel",
+    travelTooClose: "Too close to warp",
     travelUnavailable: "Unavailable while you are in danger.",
     undock: "Undock",
     updateRequired: "Connect to the internet to update Ada the Navigator.",

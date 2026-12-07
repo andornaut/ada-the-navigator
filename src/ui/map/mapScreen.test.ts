@@ -175,6 +175,18 @@ describe("map screen place panel", () => {
     });
   });
 
+  it("keeps an eligible nearby offer visible after all higher-priority travel reasons", () => {
+    const place = { tooClose: true, travel: true };
+    expect(travelState(false, false, false, place)).toEqual({ offered: true, reason: "nearby" });
+    expect(travelState(true, true, true, place).reason).toBe("danger");
+    expect(travelState(false, true, true, place).reason).toBe("towing");
+    expect(travelState(false, false, true, place).reason).toBe("carrying");
+    expect(travelState(false, false, false, { ...place, travel: false })).toEqual({
+      offered: false,
+      reason: null,
+    });
+  });
+
   it("sizes the panel to its contents and keeps Travel on its own unbroken row", () => {
     const panel = MAP_SCREEN_STYLE.match(/\.ada-map-panel\{([^}]*width:max-content[^}]*)\}/u)?.[1];
     expect(panel).toContain("width:max-content");

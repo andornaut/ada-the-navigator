@@ -23,6 +23,7 @@ import {
   type LocalMap,
   type MapPlace,
   type MapPlaceType,
+  mapTravelTooClose,
   placeType,
   shipHeading,
 } from "../../model/index.ts";
@@ -169,6 +170,7 @@ export interface MapScreenLabels {
   readonly travelCost: string;
   readonly travelEmpty: string;
   readonly travelHere: string;
+  readonly travelTooClose: string;
   readonly travelUnavailable: string;
   /** "{type} · {distance}". */
   readonly typeLine: string;
@@ -225,6 +227,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     travelCost: label("stardustAmount").replace("{amount}", String(MAP_JUMP_COST)),
     travelEmpty: label("travelEmpty"),
     travelHere: label("travelHere"),
+    travelTooClose: label("travelTooClose"),
     travelUnavailable: label("travelUnavailable"),
     typeLine: label("mapTypeLine"),
     types: {
@@ -1081,13 +1084,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const selectedQuests = () => (options.onPlaceQuest ? (selectedPlace()?.questLinks ?? []) : []);
   const trackingLabel = (place: MapPlace | null) =>
     place === null ? null : (placeTracking?.label(place) ?? null);
-  const travelNow = () =>
-    travelState(
+  const travelNow = () => {
+    const place = selectedPlace();
+    const map = state?.map;
+    const tooClose =
+      map !== undefined && place?.travel === true && mapTravelTooClose(map, map.player, place);
+    return travelState(
       state?.inDanger ?? false,
       state?.towing ?? false,
       state?.carrying ?? false,
-      selectedPlace(),
+      place && { tooClose, travel: place.travel },
     );
+  };
   type ActionDisposer = { dispose(): void };
   const actionBindings = new Set<ActionDisposer>();
   const buttonAvailability = (element: HTMLElement): ControlAvailability =>
@@ -1253,14 +1261,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const reasons = {
     carrying: document.createElement("span"),
     danger: document.createElement("span"),
+    nearby: document.createElement("span"),
     towing: document.createElement("span"),
   };
   const travelReasons = {
     carrying: labels.carryTravel,
     danger: labels.travelUnavailable,
+    nearby: labels.travelTooClose,
     towing: labels.towTravel,
   };
-  for (const key of ["carrying", "danger", "towing"] as const) {
+  const reasonKeys = ["carrying", "danger", "nearby", "towing"] as const;
+  for (const key of reasonKeys) {
+    reasons[key].id = `ada-map-travel-${key}`;
     reasons[key].textContent = travelReasons[key];
   }
   const travelAction = createStandardTextAction(root, labels.travelHere, {
@@ -1269,7 +1281,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       if (!offered) {
         return { kind: "omitted" };
       }
-      if (!state || !canAffordMapJump(state.stardust)) {
+      if (reason === "nearby" || !state || !canAffordMapJump(state.stardust)) {
         return { kind: "disabled" };
       }
       return reason === null
@@ -1759,9 +1771,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     );
     questAction.refresh();
     trackAction.refresh();
-    reasons.danger.toggleAttribute("data-shown", travelling.reason === "danger");
-    reasons.towing.toggleAttribute("data-shown", travelling.reason === "towing");
-    reasons.carrying.toggleAttribute("data-shown", travelling.reason === "carrying");
+    for (const key of reasonKeys) {
+      reasons[key].toggleAttribute("data-shown", travelling.reason === key);
+    }
+    if (travelling.offered && travelling.reason !== null) {
+      travel.setAttribute("aria-describedby", reasons[travelling.reason].id);
+    } else {
+      travel.removeAttribute("aria-describedby");
+    }
     galaxiesAction.refresh();
     if (place && panel.scrollHeight > panel.clientHeight) {
       panel.tabIndex = 0;

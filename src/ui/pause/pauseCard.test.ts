@@ -648,6 +648,44 @@ function mapMeasurement() {
   vi.stubGlobal("devicePixelRatio", 1);
 }
 
+it("shows the nearby Travel reason without a press and restores the same button outside the view", () => {
+  mapMeasurement();
+  const { modal, options, pause, root } = cards();
+  const selectedMap = { ...MAP, places: [STATION], player: { x: STATION.x - 360, y: STATION.y } };
+  pause.setState(state({ map: selectedMap }));
+  pause.open();
+  button(modal, "pause-map").click();
+  const map = root.children.find((node) => node.dataset.dialog === "map")!;
+  buttonsOf(map)
+    .find((node) => node.dataset.place === STATION.id)!
+    .click();
+  const travel = button(map, "map-travel");
+  const reason = map
+    .querySelector(".ada-map-reason")!
+    .children.find((leaf) => leaf.hasAttribute("data-shown"))!;
+  expect(travel.hidden).toBe(false);
+  expect(travel.matches(":disabled")).toBe(true);
+  expect(reason.textContent).toBe("Too close to warp");
+  expect(travel.getAttribute("aria-describedby")).toBe("ada-map-travel-nearby");
+  pause.setState(state({ map: selectedMap, stardust: 49 }));
+  expect(travel.matches(":disabled")).toBe(true);
+  expect(reason.hasAttribute("data-shown")).toBe(true);
+  travel.click();
+  expect(options.onTravel).not.toHaveBeenCalled();
+  pause.setState(
+    state({
+      map: { ...selectedMap, player: { ...selectedMap.player, x: selectedMap.player.x - 1 } },
+    }),
+  );
+  expect(button(map, "map-travel")).toBe(travel);
+  expect(travel.matches(":disabled")).toBe(false);
+  expect(travel.getAttribute("aria-describedby")).toBeNull();
+  expect(reason.hasAttribute("data-shown")).toBe(false);
+  travel.click();
+  expect(options.onTravel).toHaveBeenCalledExactlyOnceWith(STATION.id);
+  pause.dispose();
+});
+
 it("keeps the Local Map tools named, registered once and revoked when the map closes", () => {
   mapMeasurement();
   const { map, root } = standaloneMap();

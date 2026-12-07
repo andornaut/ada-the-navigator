@@ -224,6 +224,7 @@ import {
   type MapContext,
   type MapPlace,
   type MapTracking,
+  mapTravelTooClose,
   type RevealedMapPlace,
   stationForMapDestination,
   UNKNOWN_SIGNAL_LABEL,
@@ -488,12 +489,12 @@ import {
 } from "./stationGreeting.ts";
 import {
   activityTerms,
-  canTravelToStation,
   hubIntroductionDue,
   hubSceneDue,
   readyHubDockingScene,
   stationSite,
   storyCardDue,
+  travelStationSite,
 } from "./stationVisits.ts";
 import { projectStoryView, storyPageCanSkip, storyRoomPage } from "./storyView.ts";
 import {
@@ -4447,10 +4448,14 @@ export class GameModel {
     if (!flight || this.state.mode !== "space" || this.state.dialogue || this.state.docked) {
       return null;
     }
-    if (!canTravelToStation(flight, this.state.progress[flight.galaxy], id)) {
+    const station = travelStationSite(flight, this.state.progress[flight.galaxy], id);
+    if (!station) {
       return null;
     }
-    const { reason } = travelState(this.inDanger, this.towing, this.carrying, { travel: true });
+    const { reason } = travelState(this.inDanger, this.towing, this.carrying, {
+      tooClose: mapTravelTooClose(flightWorldContext(flight), flight.player, station),
+      travel: true,
+    });
     return { flight, reason };
   }
   canTeleport(id: string): boolean {
@@ -4471,7 +4476,12 @@ export class GameModel {
     if (reason !== null) {
       this.refuse(
         this.label(
-          { carrying: "carryTravel", danger: "travelUnavailable", towing: "towTravel" }[reason],
+          {
+            carrying: "carryTravel",
+            danger: "travelUnavailable",
+            nearby: "travelTooClose",
+            towing: "towTravel",
+          }[reason],
         ),
       );
       return false;

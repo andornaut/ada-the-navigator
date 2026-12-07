@@ -153,8 +153,16 @@ export function canTravelToStation(
   progress: { readonly known: readonly string[]; readonly stations: readonly string[] },
   id: string,
 ): boolean {
+  return travelStationSite(flight, progress, id) !== null;
+}
+
+export function travelStationSite(
+  flight: FlightState,
+  progress: { readonly known: readonly string[]; readonly stations: readonly string[] },
+  id: string,
+): StationSite | null {
   const discovered =
     progress.stations.includes(id) ||
     (flight.galaxy === 2 && id === HUB_STATION && progress.known.includes(id));
-  return discovered && stationSite(flight, id) !== null;
+  return discovered ? stationSite(flight, id) : null;
 }

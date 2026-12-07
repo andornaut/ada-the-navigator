@@ -2970,13 +2970,16 @@ try {
       .filter((button) => !button.hidden && !button.closest("[hidden]"))
       .map((button) => button.dataset.tool ?? button.dataset.action ?? ""),
   );
-  const travelShown = await mapScreen.locator('[data-action="map-travel"]').isVisible();
+  const travelControl = mapScreen.locator('[data-action="map-travel"]');
+  const travelTabbable =
+    (await travelControl.isVisible()) &&
+    !(await travelControl.evaluate((control) => control.matches(":disabled")));
   const tabOrder = [
     "zoomOut",
     "zoomIn",
     "recentre",
     ...shownPlaces,
-    ...(travelShown ? ["map-travel"] : []),
+    ...(travelTabbable ? ["map-travel"] : []),
     "map-quests",
     "map-galaxies",
     "map-close",

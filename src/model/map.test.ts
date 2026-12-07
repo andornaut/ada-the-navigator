@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
+import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -31,6 +32,7 @@ import {
   type LandmarkChart,
   localMap,
   type MapContext,
+  mapTravelTooClose,
   NO_LANDMARKS,
   placeType,
   withinChartingRadius,
@@ -99,6 +101,54 @@ describe("priced local Map teleport", () => {
     expect(loaded.teleport(target.id)).toBe(false);
     expect(loaded.state.flight?.player).toEqual(arrival);
     expect(loaded.state.economy.stardust).toBe(0);
+  });
+
+  it("uses the closed ship-centred rectangle across both wrapped seams", () => {
+    const halfWidth = SCREEN.width / 2;
+    const halfHeight = SCREEN.height / 2;
+    const seam = GALAXY_SIDE / 2;
+    const player = { x: seam - 12, y: -seam + 10 };
+    const corner = { x: -seam + halfWidth - 12, y: seam - halfHeight + 10 };
+    expect(mapTravelTooClose(WORLD, player, player)).toBe(true);
+    expect(mapTravelTooClose(WORLD, player, corner)).toBe(true);
+    expect(mapTravelTooClose(WORLD, corner, player)).toBe(true);
+    expect(mapTravelTooClose(WORLD, player, { ...corner, x: corner.x + 1 })).toBe(false);
+    expect(mapTravelTooClose(WORLD, player, { ...corner, y: corner.y - 1 })).toBe(false);
+    expect(mapTravelTooClose({}, player, corner)).toBe(false);
+  });
+
+  it("keeps a nearby known station offered but refuses arrival and only charges outside the view", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    const progress = model.state.progress[1];
+    const station = worldStationById(flightStationContext(flight), ECONOMY, 1, flightBeyond.id)!;
+    progress.stations.push(station.id);
+    exploreAround(progress, [station]);
+    model.state.economy.stardust = 50;
+    const centre = { x: station.x, y: station.y };
+    const corner = { x: station.x + SCREEN.width / 2, y: station.y - SCREEN.height / 2 };
+    for (const start of [centre, corner]) {
+      flight.player = { ...start };
+      expect(model.map?.places.find(({ id }) => id === station.id)?.travel).toBe(true);
+      expect(model.canTeleport(station.id)).toBe(false);
+      expect(model.teleport(station.id)).toBe(false);
+      expect(model.state.notice).toBe("Too close to warp");
+      expect(flight.player).toEqual(start);
+      expect(model.state.economy.stardust).toBe(50);
+    }
+    model.state.economy.stardust = 49;
+    expect(model.teleport(station.id)).toBe(false);
+    expect(model.state.notice).toBe("Too close to warp");
+    flight.player = { ...corner, x: corner.x + 1 };
+    model.state.notice = "";
+    expect(model.teleport(station.id)).toBe(false);
+    expect(model.state.notice).toBe("");
+    expect(model.state.economy.stardust).toBe(49);
+    model.state.economy.stardust = 50;
+    expect(model.canTeleport(station.id)).toBe(true);
+    expect(model.teleport(station.id)).toBe(true);
+    expect(flight.player).toEqual(centre);
+    expect(model.state.economy.stardust).toBe(0);
   });
 
   it("keeps a known story destination on the map and rejects direct or stale Travel calls", () => {

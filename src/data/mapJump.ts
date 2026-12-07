@@ -10,10 +10,10 @@ export function travelState(
   inDanger: boolean,
   towing: boolean,
   carrying: boolean,
-  place: { readonly travel: boolean } | null,
+  place: { readonly travel: boolean; readonly tooClose?: boolean } | null,
 ): {
   readonly offered: boolean;
-  readonly reason: "carrying" | "danger" | "towing" | null;
+  readonly reason: "carrying" | "danger" | "nearby" | "towing" | null;
 } {
   const offered = Boolean(place?.travel);
   return {
@@ -24,6 +24,8 @@ export function travelState(
         ? "towing"
         : offered && carrying
           ? "carrying"
-          : null,
+          : place?.travel && place.tooClose
+            ? "nearby"
+            : null,
   };
 }

@@ -1,6 +1,7 @@
 import { DESTINATIONS, type MapSymbol } from "../data/destinations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
 import type { JobType, LandmarkKind } from "../data/jobs.ts";
+import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { TaskCategory } from "../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -13,6 +14,7 @@ import {
 } from "./explored.ts";
 import type { StationPlacementContext } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
+import { type WorldContext, worldDelta } from "./world/index.ts";
 
 // The pause menu's Map (gameplay/rules.md "Pause"): the current galaxy with Ada's position, the
 // explored area and every station, destination and landmark inside it, the places the current
@@ -23,6 +25,12 @@ import type { FlightState } from "./types.ts";
 export { CHARTING_RADIUS };
 
 export const CHARTING_ORIGIN: Readonly<Vec> = { x: 0, y: 0 };
+
+/** A station in Ada's normal ship-centred flight rectangle can be reached by flying. */
+export function mapTravelTooClose(world: WorldContext, player: Vec, station: Vec): boolean {
+  const { x, y } = worldDelta(world, player, station);
+  return Math.abs(x) <= SCREEN.width / 2 && Math.abs(y) <= SCREEN.height / 2;
+}
 
 /** A charted landmark, as the landmark model reports it. */
 export interface MapLandmark {

@@ -12,6 +12,7 @@ export type MapPanelLeaf =
   | "danger"
   | "towing"
   | "carrying"
+  | "nearby"
   | "empty";
 export type MapPanelSchema = {
   group: { props: MapPanelGroup; slots: "content" };
@@ -47,6 +48,6 @@ export function mapPanelTree(): LayoutNode<MapPanelSchema> {
     ]),
     // With no places the empty note comes first and the danger line follows it (art/map.md).
     leaf("empty"),
-    group("reason", [leaf("danger"), leaf("towing"), leaf("carrying")]),
+    group("reason", [leaf("danger"), leaf("towing"), leaf("carrying"), leaf("nearby")]),
   ]);
 }

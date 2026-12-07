@@ -92,6 +92,7 @@ export {
   type MapPlace,
   type MapPlaceType,
   type MapTracking,
+  mapTravelTooClose,
   placeType,
   UNKNOWN_SIGNAL_LABEL,
 } from "./map.ts";
