@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { fields, finite, fraction, hexColour, modulo, nonEmptyText } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
@@ -399,7 +401,7 @@ export function reducedWeights(
   if ("show" in step) {
     weights[step.show] = 1;
   } else {
-    const t = Math.min(1, Math.max(0, (ms - step.fromMs) / (step.toMs - step.fromMs)));
+    const t = clamp01((ms - step.fromMs) / (step.toMs - step.fromMs));
     weights[step.crossFade[0]] += 1 - t;
     weights[step.crossFade[1]] += t;
   }

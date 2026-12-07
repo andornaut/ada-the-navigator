@@ -1,5 +1,7 @@
 // The quantum jump's scenes, its cover and its end.
 // Functions over the scene's JumpContext.
+import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { SCREEN } from "../data/screen.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { shipHeading } from "../model/index.ts";
@@ -83,8 +85,8 @@ export function setJumpView(
   zoom: number,
   distortion: number,
 ): void {
-  const factor = Math.min(2, Math.max(0.5, zoom));
-  const amount = Math.min(1, Math.max(0, distortion));
+  const factor = clamp(0.5, 2, zoom);
+  const amount = clamp01(distortion);
   const map = scene.galaxies.isOpen();
   const flight =
     !map &&

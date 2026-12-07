@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { fields, finite } from "../lib/index.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
@@ -350,6 +352,6 @@ export function boundsOnScreen(
 
 /** The after state's opacity `elapsedMs` into the reveal: cubicOut, `1 - (1 - t)^3`. */
 export function revealAlpha(revealMs: number, elapsedMs: number): number {
-  const t = Math.min(1, Math.max(0, elapsedMs / revealMs));
+  const t = clamp01(elapsedMs / revealMs);
   return 1 - (1 - t) ** 3;
 }

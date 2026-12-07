@@ -2,6 +2,8 @@
 // shrink, cool toward their family's own tone and fade in held steps behind a brief flash;
 // under reduced motion the idle frame tints, shrinks and fades instead.
 
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { isRecord } from "../lib/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 
@@ -156,7 +158,7 @@ export function shardPolygons(
   heading: number,
   timeMs: number,
 ): ShardPolygon[] {
-  const u = Math.min(1, Math.max(0, timeMs / durationMs));
+  const u = clamp01(timeMs / durationMs);
   const e = 1 - (1 - u) ** data.shards.ease;
   const shrink = 1 - (1 - data.shards.shrink) * u;
   const cool = hexColor(data.shards.cool.families[family]);

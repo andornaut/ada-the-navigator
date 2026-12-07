@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 /** Model-unit outer length for authored static warp and map thrust cues. */
 export const AUTHORED_JET_LENGTH = 16;
 
@@ -47,7 +49,7 @@ export function layerAlpha(layer: JetShapeLayer, f: number): number {
     return 1;
   }
   const { from, max, to } = layer.alpha;
-  return Math.min(1, Math.max(0, (f - from) / (to - from))) * max;
+  return clamp01((f - from) / (to - from)) * max;
 }
 
 /** Valid when samples start at the root, end at the tip, advance strictly and keep w >= 0. */

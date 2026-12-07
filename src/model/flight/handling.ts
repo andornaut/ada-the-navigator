@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { ECONOMY } from "../../data/economy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import type { GameContent } from "../../data/types.ts";
@@ -13,7 +15,7 @@ export function movementSpeedFraction(
   tuning: Pick<GameContent["tuning"], "minSpeedFraction" | "speedCurveExponent">,
   deflection: number,
 ): number {
-  const m = Math.min(1, Math.max(0, deflection));
+  const m = clamp01(deflection);
   if (!m) {
     return 0;
   }

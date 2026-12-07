@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { ECONOMY } from "../../data/economy.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
@@ -76,7 +78,7 @@ export function movePilot(
   const speedFraction =
     input.throttle === undefined
       ? movementSpeedFraction(content.tuning, stick)
-      : Math.min(1, Math.max(0, input.throttle));
+      : clamp01(input.throttle);
   const motion = stepShipMotion(
     physics,
     dt,
