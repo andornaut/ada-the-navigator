@@ -2827,6 +2827,14 @@ export class GameModel {
     return nearest;
   }
 
+  private chartSaleGuidance(flight: FlightState, track: string | null): TaskGuidance {
+    const task = chartsQuestId(flight.galaxy);
+    const station = chartTrackStation(track, flight);
+    return taskGuidance(task, "chart", station ?? task, {
+      destination: station ? this.keeperStationName(flight.galaxy, station) : "a station",
+    });
+  }
+
   private taskGuidanceAt(
     flight: FlightState,
     id: string,
@@ -2837,14 +2845,9 @@ export class GameModel {
       : [];
     // The unsold chart itself records the completed scan, including on older saves.
     if (this.current.unsoldCharts?.includes(id)) {
-      const task = chartsQuestId(flight.galaxy);
-      const station = chartTrackStation(this.jobTrack(flight), flight);
-      current.push(
-        taskGuidance(task, "chart", station ?? task, {
-          destination: station ? this.keeperStationName(flight.galaxy, station) : "a station",
-        }),
-      );
-      completed = [...completed, { object: id, task }];
+      const chart = this.chartSaleGuidance(flight, this.jobTrack(flight));
+      current.push(chart);
+      completed = [...completed, { object: id, task: chart.task }];
     }
     const guidance = repeatTaskGuidance(current, completed, id);
     return guidance
@@ -2936,11 +2939,8 @@ export class GameModel {
   private useHintStep(flight: FlightState): string {
     const track = this.jobTrack(flight);
     if (track) {
-      const chartStation = chartTrackStation(track, flight);
-      if (chartStation) {
-        return fill(TASK_GUIDANCE_COPY.chart, {
-          destination: this.keeperStationName(flight.galaxy, chartStation),
-        });
+      if (track === chartsQuestId(flight.galaxy)) {
+        return this.chartSaleGuidance(flight, track).text;
       }
       const issuer = leadIssuer(flight.galaxy, track);
       if (issuer) {

@@ -498,6 +498,27 @@ describe("chart sales", () => {
     });
   });
 
+  it("guides to a station after Continue when the active chart track has no saved station", () => {
+    const model = flying();
+    const sold = landmarkSites(1)[0]!;
+    const unsold = landmarkSites(1)[1]!;
+    model.state.progress[1].charted.push(sold.id);
+    scan(model, unsold.id);
+    delete model.state.flight!.chartStation;
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.progress[1].stations).toEqual([]);
+    expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);
+    expect(resumed.state.flight!.chartStation).toBeUndefined();
+    at(resumed, sold);
+    const before = resumed.save();
+    resumed.interact();
+    expect(resumed.conversation?.text).toBe(
+      "We’ve already scanned this spot. Let’s dock at a station to sell our charts.",
+    );
+    expect(resumed.save()).toBe(before);
+    expect(resumed.drainScanOutcomes()).toEqual([]);
+  });
+
   it("never sells a chart that completes the held survey", () => {
     const model = flying();
     const station = jobsStation(model);
