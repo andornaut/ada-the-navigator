@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
+import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
@@ -555,6 +556,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     layout: () => ({ field: FIELD, fit: FIELD, inner: FIELD }),
     navigationFooter: { dispose: vi.fn() },
     options: { onClose },
+    pageToGame,
     panView,
     panelLayout: { dispose: vi.fn() },
     pinch: null,
@@ -616,6 +618,32 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
   const added = places.map(({ id }) => addChip(id));
   return { ...f, addChip, added, onClose, schedule, select };
 }
+
+it.each([0, 90, -90] as const)(
+  "keeps frame-local logical gesture coordinates at turn %s",
+  (turn) => {
+    const f = spatialFixture();
+    const unit = 1.375;
+    const client = { x: 83.375, y: 401.25 };
+    f.context.turnOf = () => turn;
+    f.context.client = { clientX: client.x, clientY: client.y };
+    f.context.readViewUnit = () => unit;
+    const box = { height: 372.625, left: 17.25, top: 32.125, width: 323.75 };
+    const bounds = vi.spyOn(f.screen, "getBoundingClientRect");
+    for (const rect of [
+      box,
+      { ...box, width: 0 },
+      { ...box, height: 0 },
+      { ...box, height: 0, width: 0 },
+    ]) {
+      bounds.mockReturnValue(rect);
+      bounds.mockClear();
+      const expected = framePoint(turn, rect, client);
+      expect(f.execute("local(client)")).toEqual({ x: expected.x / unit, y: expected.y / unit });
+      expect(bounds).toHaveBeenCalledTimes(1);
+    }
+  },
+);
 
 it("takes the topmost expanded hit at pointerdown and holds it across a new projection", () => {
   const f = spatialFixture([

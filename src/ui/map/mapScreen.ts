@@ -7,6 +7,7 @@ import {
   type PressArea,
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
+import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -1865,10 +1866,19 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   const local = (event: PointerEvent | WheelEvent): Point => {
     const unit = readViewUnit(screen);
-    const at = framePoint(turnOf(screen), screen.getBoundingClientRect(), {
-      x: event.clientX,
-      y: event.clientY,
-    });
+    const turn = turnOf(screen);
+    const box = screen.getBoundingClientRect();
+    const client = { x: event.clientX, y: event.clientY };
+    // Hidden or detached frames still use the unscaled offsets when a page span is zero.
+    const at =
+      box.width === 0 || box.height === 0
+        ? framePoint(turn, box, client)
+        : pageToGame(
+            turn,
+            { height: box.height, width: box.width, x: box.left, y: box.top },
+            turn === 0 ? box : { height: box.width, width: box.height },
+            client,
+          );
     return { x: at.x / unit, y: at.y / unit };
   };
   const onChrome = (target: EventTarget | null) =>
