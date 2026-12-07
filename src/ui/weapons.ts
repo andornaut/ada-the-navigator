@@ -34,7 +34,7 @@ import {
   units,
 } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
-import { createLevelPips, setLevelPips } from "./levelPips.ts";
+import { setLevelPips } from "./levelPips.ts";
 import { refuse } from "./refusal.ts";
 
 export interface WeaponChoice {
@@ -542,8 +542,10 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
         kit.face.classList.add("ada-disc");
         kit.face.style.setProperty("--glyph", `url('${weaponGlyphPath(choice.id)}')`);
         kit.face.setAttribute("aria-hidden", "true");
-        const pips = createLevelPips(document, "regular");
-        pips.classList.add("ada-pips");
+        const pips = document.createElement("span");
+        pips.className = "ada-pips ada-level-pips";
+        pips.hidden = true;
+        pips.setAttribute("aria-hidden", "true");
         button.append(pips);
         if (choice.ammo !== null) {
           const count = document.createElement("span");

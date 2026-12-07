@@ -606,7 +606,7 @@ function useFixture() {
     rootPressGuard,
     scene: {},
     sceneFit: () => ({}),
-    settings: { root: f.host, useHost },
+    settings: { root: f.host, setPressed: vi.fn(), useHost },
     state,
     useHeld: false,
     useLayout: layout,
