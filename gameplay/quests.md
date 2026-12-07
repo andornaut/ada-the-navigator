@@ -325,14 +325,14 @@ linked details and checklist visible in their existing views.
 | `towTravel`           | Unavailable while towing.                   |
 | `carryTravel`         | Unavailable while carrying a delivery.      |
 | `surveyTitle`         | Chart the {landmark}                        |
-| `surveyAbout`         | Fly close and scan it.                      |
+| `surveyAbout`         | Scan nearby.                                |
 | `deliveryTitle`       | Deliver {item} to {place}                   |
 | `deliveryAbout`       | They're waiting for it.                     |
 | `questDeliveryDetail` | Take {item} to {place}, where it is needed. |
 | `rescueTitle`         | Tow {craft} to safety                       |
-| `rescueAbout`         | Its engine stopped. Towing makes you slow.  |
+| `rescueAbout`         | Tow to safety.                              |
 | `huntTitle`           | Find a lost {item}                          |
-| `huntAbout`           | It's in the marked area. Ask Penny.         |
+| `huntAbout`           | Ask Penny.                                  |
 | `questHuntDetail`     | Find the {item} in the marked area with Penny. |
 | `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.  |
 
