@@ -748,7 +748,7 @@ it("keeps tracking in place and invokes only the live marker use after closing",
   reason = "Cannot dock during combat";
   detail.refreshUse();
   expect(dock.disabled).toBe(true);
-  expect(dock.getAttribute("aria-describedby")).toBe("ada-resource-use-reason");
+  expect(dock.getAttribute("aria-describedby")).toMatch(/^ada-resource-use-reason-\d+$/);
   dock.dispatchEvent(new Event("click"));
   expect(detail.isOpen()).toBe(true);
   expect(run).not.toHaveBeenCalled();
