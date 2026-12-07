@@ -2002,6 +2002,26 @@ describe("shop purchases", () => {
     expect(fill(labels.level!, { level: 1, max: 3 })).toBe("Level 1 of 3");
     expect(fill(labels.stardustAmount!, { amount: 7 })).toBe("7 Stardust");
   });
+
+  it("fills each own slot lazily and keeps unknown and inherited shop slots", () => {
+    let count = 0;
+    const fields = {
+      get count() {
+        return count++;
+      },
+      literal: "$& {count}",
+      get unused(): string {
+        throw new Error("Unused shop slot was read");
+      },
+    };
+    Object.setPrototypeOf(fields, { inherited: "outside the record" });
+    Object.defineProperty(fields, "hidden", { value: 12 });
+
+    expect(
+      fill("{count}/{count}: {hidden} {literal} {inherited} {unknown} {constructor}", fields),
+    ).toBe("0/1: 12 $& {count} {inherited} {unknown} {constructor}");
+    expect(count).toBe(2);
+  });
 });
 
 describe("discovery cache rarity", () => {

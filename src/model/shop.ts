@@ -1,3 +1,5 @@
+import { fillNamesWith } from "@andornaut/game-kit/runtime/lines";
+
 import {
   type EconomyCatalog,
   unlockedWeapons,
@@ -494,8 +496,9 @@ export function selectPaint(
 
 /** Fills `{name}` placeholders in a player string. */
 export function fill(template: string, values: Readonly<Record<string, string | number>>): string {
-  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
-    Object.hasOwn(values, key) ? String(values[key]) : match,
+  return fillNamesWith(
+    (key) => (Object.hasOwn(values, key) ? String(values[key]) : undefined),
+    template,
   );
 }
 
