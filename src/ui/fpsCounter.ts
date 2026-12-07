@@ -1,3 +1,5 @@
+import { bindFpsReadout } from "@andornaut/game-kit/runtime/web/ui/dom/fpsReadout";
+
 /** Readout refreshes, in ms; the frame rate itself is the game loop's. */
 const REFRESH_MS = 500;
 
@@ -6,34 +8,22 @@ const REFRESH_MS = 500;
  * the game loop's measured frame rate.
  */
 export function createFpsCounter(host: HTMLElement, fps: () => number) {
-  const readout = document.createElement("div");
+  const readout = host.ownerDocument.createElement("div");
   readout.className = "ada-fps";
   readout.setAttribute("aria-hidden", "true");
-  readout.hidden = true;
+  const binding = bindFpsReadout(
+    { format: (rounded) => `${rounded} FPS`, intervalMs: REFRESH_MS, sample: fps },
+    readout,
+  );
   host.append(readout);
-  let timer: ReturnType<typeof setInterval> | undefined;
-  const paint = () => {
-    readout.textContent = `${Math.round(fps())} FPS`;
-  };
-  const stop = () => {
-    if (timer !== undefined) {
-      clearInterval(timer);
-      timer = undefined;
-    }
-  };
   return {
     dispose(): void {
-      stop();
+      binding.dispose();
       readout.remove();
     },
     readout,
     set(on: boolean): void {
-      readout.hidden = !on;
-      stop();
-      if (on) {
-        paint();
-        timer = setInterval(paint, REFRESH_MS);
-      }
+      binding.setVisible(on);
     },
   };
 }
