@@ -69,6 +69,7 @@ const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-cho
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
 const JOB_PANES = `.ada-controls [data-dialog=jobs] .ada-station-panes`;
 const JOB_PANE_LIST = `${JOB_PANES} :is(.ada-job-list,.ada-station-projects)`;
+const ACTIVITY_BOARD = `${PAGE_CONTENT} > .ada-station-panes[data-panes="2"]:has(.ada-job-title)`;
 const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
@@ -311,7 +312,7 @@ ${PAGE_CONTENT} > .ada-station-panes{
   align-items:stretch;
   gap:${units(DIVIDER_CLEARANCE)}
 }
-${PAGE_CONTENT} > .ada-station-panes[data-panes="2"]:has(.ada-job-title){
+${ACTIVITY_BOARD}{
   grid-template-columns:clamp(${PANE}, ${units(JOB_ACTIVITY_PANE)},
     calc(100% - ${units(dividerBandSize(FRAME_LINE) + PROJECT_PANE_MIN)})) minmax(0,1fr)
 }
@@ -405,6 +406,17 @@ ${JOB_PANE_LIST}{
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
+}
+/* Let Projects use its spare height when the activity's title takes a wider Jobs pane. */
+${ACTIVITY_BOARD} .ada-station-projects .ada-shop-row{
+  height:auto;
+  min-height:${units(PANE_ROW_HEIGHT)}
+}
+${ACTIVITY_BOARD} .ada-station-projects .ada-shop-name > span{
+  overflow:visible;
+  overflow-wrap:anywhere;
+  text-overflow:clip;
+  white-space:normal
 }
 /* Locked ammo keeps its pack size and requirement together beneath its name. */
 .ada-controls [data-shop-stock] .ada-shop-row[data-requires-weapon] .ada-shop-name{
