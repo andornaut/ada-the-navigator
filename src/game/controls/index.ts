@@ -364,6 +364,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       pointerRelease: {
         onPressChange: (element) => {
           useHeld = element === useButton;
+          settings.setPressed(element);
           weapons.setPressed(element);
           navigationPresentation.showPress?.(element);
           pressedStoryButton?.removeAttribute("data-story-pressed");

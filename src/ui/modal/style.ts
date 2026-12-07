@@ -76,9 +76,10 @@ const SWITCH_FRAME_STYLE = Object.entries(SWITCH_FRAME)
   )
   .join("\n");
 
-// A switch row's focus and press cue. A disabled row takes neither: keyboard focus skips it.
+// Settings switches use the action root's owned press. A touch opening Settings can give a
+// newly exposed row native :active even though that row did not receive the press.
 const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
-  :focus-visible,:active
+  :focus-visible,:active:not([data-setting]),[data-setting][data-ui-pressed]
 )`;
 
 // The shared renderer and existing specialised actions retain their own focus treatment.

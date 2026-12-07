@@ -337,6 +337,33 @@ const toggleStack = (row: Element) =>
   row.children.find((node) => node.className.split(" ").includes("ui-form-row-value"))!;
 const state = (row: Element) => toggleStack(row).children[1]!;
 
+it("paints only the Settings switch that owns the press and clears it on close", () => {
+  const { rows, settings } = setup();
+  const motion = rows[4]!;
+  const sound = rows[2]!;
+  const pressed = () => rows.filter((row) => row.hasAttribute("data-ui-pressed"));
+  const setPressed = (row: Element) => settings.setPressed(row as unknown as HTMLElement);
+
+  settings.open();
+  settings.setPressed(document.activeElement as HTMLElement);
+  expect(pressed()).toEqual([]);
+  setPressed(motion);
+  expect(pressed()).toEqual([motion]);
+  setPressed(sound);
+  expect(pressed()).toEqual([sound]);
+  settings.setPressed(null);
+  expect(pressed()).toEqual([]);
+  setPressed(motion);
+  settings.close();
+  settings.open();
+  expect(pressed()).toEqual([]);
+  expect(motion.getAttribute("aria-checked")).toBe("false");
+  expect(SETTINGS_STYLE).toContain(
+    ":focus-visible,:active:not([data-setting]),[data-setting][data-ui-pressed]",
+  );
+  settings.dispose();
+});
+
 describe("Settings current-state labels", () => {
   it("names settings separately from their initial current state and preserves switch semantics", () => {
     const { rows, settings } = setup();

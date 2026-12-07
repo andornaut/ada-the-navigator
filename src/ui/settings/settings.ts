@@ -598,6 +598,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const trailing = [switches.fpsCounter, switches.reducedMotion];
   const formRows = [...leading, ...trailing];
   const formColumns = [leading, trailing];
+  let pressedSwitch: (typeof formRows)[number]["kit"] | undefined;
+  const setPressed = (element: HTMLElement | null) => {
+    const next = open ? formRows.find(({ kit }) => kit.element === element)?.kit : undefined;
+    if (next !== pressedSwitch) {
+      pressedSwitch?.setPressed(false);
+      next?.setPressed(true);
+      pressedSwitch = next;
+    }
+  };
   left.element.dataset.settingsColumn = "left";
   right.element.dataset.settingsColumn = "right";
   left.element.append(...leading.map(({ kit }) => kit.element));
@@ -790,6 +799,9 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     leaveSettingsPressView?.();
     leaveSettingsPressView = undefined;
     open = value;
+    if (!open) {
+      setPressed(null);
+    }
     modal.hidden = !open;
     if (open) {
       graphics?.refresh();
@@ -859,6 +871,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       }
     },
     root,
+    setPressed,
     stepsOpen,
     useHost,
   };
