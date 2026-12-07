@@ -138,7 +138,9 @@ ${TALK_ACTIONS} > .ada-story-choices{
   overscroll-behavior:contain;
   padding-block:${units(SPACING.gap)}
 }
-${TALK_FORK} .ada-story-choices > .ada-button{
+/* The vertical stack shares its widest choice's width, independently of the pager. */
+${TALK_FORK} .ada-story-choices{
+  align-self:flex-start;
   width:max-content;
   max-width:100%
 }
