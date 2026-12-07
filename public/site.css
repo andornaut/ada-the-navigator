@@ -28,12 +28,13 @@ body.site {
 }
 
 .site .site-home {
+  --divider-clearance: 12px;
   width: 100%;
   max-width: 720px;
   margin-inline: auto;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 32px;
+  gap: var(--divider-clearance);
   padding: 32px 0;
 }
 
@@ -272,7 +273,7 @@ body.site {
 .site .site-controls {
   display: grid;
   gap: 16px;
-  padding-top: 24px;
+  padding-top: var(--divider-clearance);
   border-top: 1px solid #514c62;
   color: #c7bdc9;
   font-size: 14px;
@@ -317,6 +318,15 @@ body.site {
   padding-right: 12px;
 }
 
+.site .site-controls thead th,
+.site .site-controls tbody tr:not(:last-child) > * {
+  padding-bottom: var(--divider-clearance);
+}
+
+.site .site-controls tbody tr > * {
+  padding-top: var(--divider-clearance);
+}
+
 .site .site-controls thead {
   border-bottom: 1px solid #514c62;
 }
@@ -339,7 +349,6 @@ body.site {
     padding-top: 16px;
   }
 
-  .site .site-home,
   .site .site-hero {
     gap: 28px;
   }

@@ -1,4 +1,5 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 
 import { HUD_ICON_BEARINGS, type StatusAboardKind } from "../../../data/hudIconBearings.ts";
@@ -243,7 +244,7 @@ export interface StatusCounts {
 // The Stardust segment before its slot (padding, icon, icon gap), and the ore segment before its
 // slot (a divider with its gaps, the ore icon, an icon gap).
 const STARDUST_LEAD = STATUS_PILL.padding + STATUS_PILL.stardustIcon + STATUS_PILL.iconGap;
-const DIVIDED = 2 * STATUS_PILL.dividerGap + STATUS_PILL.divider.width + STATUS_PILL.cargoIcon;
+const DIVIDED = dividerBandSize(STATUS_PILL.divider.width) + STATUS_PILL.cargoIcon;
 const ORE_LEAD = DIVIDED + STATUS_PILL.iconGap;
 
 // The pill's width for the counts and segments shown: the padding, the Stardust icon, its icon gap

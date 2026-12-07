@@ -1,6 +1,9 @@
 import { MODAL_CONTENT } from "@andornaut/game-kit/runtime/modalLayout";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+import {
+  DIVIDER_CLEARANCE,
+  dividerBandSize,
+} from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { HIT_RULE } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import {
   BUTTON_GAP,
@@ -329,7 +332,7 @@ const TICK_GAP = 3;
 export const STATUS_PILL_LAYOUT = {
   cargoIcon: 20,
   divider: { height: 16, width: 1 },
-  dividerGap: 6,
+  dividerGap: DIVIDER_CLEARANCE,
   iconGap: SPACING.rowGap,
   // The narrowest slot: one digit, so "0" keeps its icon and gap.
   minCount: COUNT_ADVANCE.digit * COUNT_EM,
@@ -677,8 +680,8 @@ export const MAP_SCREEN_LAYOUT = {
     alpha: 0.65,
     /** The divider between the name and the percent. */
     divider: { height: 16, width: 1 },
-    /** Name, this gap, the divider, this gap, the column of the pips over the percent. */
-    dividerGap: 12,
+    /** Clearance on either side of both header dividers. */
+    dividerGap: DIVIDER_CLEARANCE,
     /** The HUD row: HUD_BUTTON.target. */
     height: HUD_BUTTON.target,
     /** The percent's 20 line box top when the galaxy has no landmarks. */

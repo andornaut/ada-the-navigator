@@ -41,7 +41,6 @@ export const MAP_SCREEN = {
   header: {
     ...MAP_SCREEN_LAYOUT.header,
     dividerCount: 2,
-    gapCount: 6,
     height: TYPE.heading.lineHeight + 2 * SPACING.rowGap + TYPE.body.lineHeight + SPACING.gap,
     /** The rendered width of the entire pip row. */
     pipRow:
@@ -256,29 +255,25 @@ export function filledPips(surveyed: number): number {
   return clamp(0, MAP_SCREEN.header.pips, Math.floor(surveyed * 10 + 1e-9));
 }
 
-/**
- * One equal gap spans both outer edges and each pair of adjacent ink segments: the name, the
- * two dividers, the percent and the full-size pip row. The note sets the minimum width.
- */
+/** Size the centered row for fixed divider gutters and the note for its own padding. */
 export function mapHeaderGeometry(
   nameWidth: number,
   percentWidth: number,
   noteWidth = 0,
   pixelUnit = 1,
 ) {
-  const { divider, dividerCount, gapCount, padding, pip, pipPitch, pips } = MAP_SCREEN.header;
+  const { divider, dividerCount, dividerGap, padding, pip, pipPitch, pips } = MAP_SCREEN.header;
   const pipRow = Math.round((pips - 1) * pipPitch * pixelUnit) + Math.round(pip * pixelUnit);
   const ink =
     Math.round(nameWidth * pixelUnit) +
     dividerCount * Math.round(divider.width * pixelUnit) +
     Math.round(percentWidth * pixelUnit) +
     pipRow;
-  const minimum = Math.max(
-    ink + gapCount * Math.round(SPACING.gap * pixelUnit),
+  const width = Math.max(
+    ink + 2 * dividerCount * dividerGap * pixelUnit + 2 * Math.round(SPACING.gap * pixelUnit),
     Math.ceil(noteWidth * pixelUnit) + 2 * Math.round(padding * pixelUnit),
   );
-  const gap = Math.ceil((minimum - ink) / gapCount);
-  return { gap: gap / pixelUnit, width: (ink + gapCount * gap) / pixelUnit };
+  return { width: Math.ceil(width) / pixelUnit };
 }
 
 export function mapHeaderWidth(nameWidth: number, percentWidth: number, noteWidth = 0): number {

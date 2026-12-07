@@ -788,11 +788,10 @@ try {
       pixelUnit,
     );
     const expectedWidth = mapLayout.mapHeaderWidthForView(insets, view, current.width, pixelUnit);
-    const { divider, dividerCount, gapCount, padding, pip, pipPitch, pips } =
+    const { divider, dividerCount, dividerGap, padding, pip, pipPitch, pips } =
       mapLayout.MAP_SCREEN.header;
     const pixels = (logical) => Math.round(logical * pixelUnit);
-    // The note sets a floor from actual ink and two insets. Each first-row gap has the same
-    // floor, rounded to a device pixel for intrinsic sizing.
+    // The note sets a floor from actual ink and two insets. The row reserves two gutters per divider.
     const noteFloor = pixels(measured.note) + 2 * pixels(padding);
     const rowFloor =
       pixels(measured.name) +
@@ -800,7 +799,8 @@ try {
       pixels(measured.percentInk) +
       pixels((pips - 1) * pipPitch) +
       pixels(pip) +
-      gapCount * pixels(mapSpacing.gap);
+      2 * dividerCount * dividerGap * pixelUnit +
+      2 * pixels(mapSpacing.gap);
     const noteRounding = pixels(narrowest.width) - noteFloor;
     const headerRounding = pixels(width) - Math.max(noteFloor, rowFloor);
     mapHeaders[name] = {
@@ -856,14 +856,15 @@ try {
       )} filled with ${mapSurveyed} of the survey charted: ${JSON.stringify(measured)}`,
     );
     assert.ok(
-      measured.gaps.length === gapCount &&
-        Math.max(...measured.gaps) - Math.min(...measured.gaps) <= 0.25,
-      `${name}: both dividers, the percentage and pips share equal padding: ${measured.gaps}`,
+      measured.gaps.length === 2 * dividerCount + 2 &&
+        measured.gaps.slice(1, -1).every((gap) => Math.abs(gap - dividerGap) <= 0.25) &&
+        Math.abs(measured.gaps[0] - measured.gaps.at(-1)) <= 0.25,
+      `${name}: the centered header reserves both divider gutters: ${measured.gaps}`,
     );
     assert.ok(
       widest.width <= cap &&
         noteRounding >= 0 &&
-        noteRounding < gapCount &&
+        noteRounding <= 1 &&
         headerRounding >= 0 &&
         Math.abs(width - expectedWidth) <= 0.5,
       `${name}: header fits its ${cap} cap and ink floors: ${JSON.stringify(mapHeaders[name])}`,

@@ -23,6 +23,10 @@ import {
   MAP_TOOLS,
   mapCloseRect,
   mapGalaxiesRect,
+  mapHeaderCap,
+  mapHeaderLeft,
+  mapHeaderWidth,
+  mapHeaderWidthForView,
   mapImage,
   mapQuestsRect,
   mapSurveyEllipse,
@@ -93,6 +97,15 @@ describe("map projection and fit", () => {
     expect(mapCloseRect(phone, BASE)).toEqual({ height: 48, width: 98, x: 579, y: 293 });
     expect(MAP_TOOLS.map(({ id }) => id)).toEqual(["zoomOut", "zoomIn", "recentre"]);
     expect(toolColumnLeft(NO_INSETS, BASE)).toBe(542 - CARD_CLOSE.hit.width);
+  });
+
+  it("keeps both divider gutters at the phone header's tool-column limit", () => {
+    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
+    const cap = mapHeaderCap(phone, BASE);
+    const name = cap - (44 + 107 + 2 + 4 * 12 + 2 * 8);
+    expect(mapHeaderWidth(name, 44)).toBe(cap);
+    expect(mapHeaderWidthForView(phone, BASE, mapHeaderWidth(name, 44))).toBe(cap);
+    expect(mapHeaderLeft(phone, BASE) + cap + SPACING.gap).toBe(toolColumnLeft(phone, BASE));
   });
 
   it("reserves destination details left of footer actions at every supported inset", () => {

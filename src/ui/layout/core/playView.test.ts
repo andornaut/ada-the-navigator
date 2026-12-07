@@ -287,11 +287,11 @@ describe("HUD anchors", () => {
   });
 
   it.each([
-    // Art's widths (art/layout.md "Status pill"): 36 plus the Stardust slot, ore 37 plus its slot,
-    // cargo 31 or tow 28.
+    // Art's widths (art/layout.md "Status pill"): 36 plus the Stardust slot, ore 49 plus its slot,
+    // cargo 43 or tow 40.
     ["44.4k", null, null, 76.04],
-    ["42", "18", null, 108.59],
-    ["9999m", "9999m", "carrying", 203.64],
+    ["42", "18", null, 120.59],
+    ["9999m", "9999m", "carrying", 227.64],
   ] as const)(
     "size the pill to Stardust %s, ore %s, cargo %s: %d",
     (stardust, ore, aboard, width) => {
@@ -312,10 +312,10 @@ describe("HUD anchors", () => {
   it("centre each +N tick on its count slot, far enough apart that two labels never meet", () => {
     const { ore, stardust } = statusTickCentres({ ore: "0", stardust: "0" });
     expect(stardust).toBeCloseTo(30 + STATUS_PILL.minCount / 2, 9);
-    expect(ore).toBeCloseTo(67 + STATUS_PILL.minCount + STATUS_PILL.minCount / 2, 9);
-    // Closest at the one-digit minimum, 45.90. A label is at most "+" and its count with the
-    // outline, 11.34 plus the slot, so the two keep 37 - 11.34 = 25.66 between them.
-    expect(ore! - stardust).toBeCloseTo(45.9, 1);
+    expect(ore).toBeCloseTo(79 + STATUS_PILL.minCount + STATUS_PILL.minCount / 2, 9);
+    // Closest at the one-digit minimum, 57.90. A label is at most "+" and its count with the
+    // outline, 11.34 plus the slot, so the two keep 49 - 11.34 = 37.66 between them.
+    expect(ore! - stardust).toBeCloseTo(57.9, 1);
     for (const [stardustCount, oreCount] of [
       ["0", "0"],
       ["9999", "999"],
@@ -323,7 +323,7 @@ describe("HUD anchors", () => {
     ] as const) {
       const centres = statusTickCentres({ ore: oreCount, stardust: stardustCount });
       const halves = 11.34 + (countSlot(stardustCount) + countSlot(oreCount)) / 2;
-      expect(centres.ore! - centres.stardust - halves).toBeCloseTo(25.66, 2);
+      expect(centres.ore! - centres.stardust - halves).toBeCloseTo(37.66, 2);
     }
   });
 
@@ -387,11 +387,11 @@ describe("HUD anchors", () => {
     }
   });
 
-  it("add 31 for cargo, 28 for tow and 37 plus its slot for the ore segment", () => {
+  it("add 43 for cargo, 40 for tow and 49 plus its slot for the ore segment", () => {
     expect(STATUS_PILL.cargoIcon).toBe(20);
     const alone = statusPillWidth({ ore: null, stardust: "42" }, null);
-    expect(statusPillWidth({ ore: null, stardust: "42" }, "carrying") - alone).toBeCloseTo(31, 9);
-    expect(statusPillWidth({ ore: null, stardust: "42" }, "towing") - alone).toBeCloseTo(28, 9);
+    expect(statusPillWidth({ ore: null, stardust: "42" }, "carrying") - alone).toBeCloseTo(43, 9);
+    expect(statusPillWidth({ ore: null, stardust: "42" }, "towing") - alone).toBeCloseTo(40, 9);
     // An item notice for cargo lands on its own icon box's centre.
     expect(statusCargoInset("carrying")).toBe(14);
     expect(statusCargoInset("towing")).toBe(11);
@@ -402,7 +402,7 @@ describe("HUD anchors", () => {
       9,
     );
     expect(statusPillWidth({ ore: "9999m", stardust: "42" }, null) - alone).toBeCloseTo(
-      37 + countWidth("9999m"),
+      49 + countWidth("9999m"),
       9,
     );
   });
@@ -412,14 +412,14 @@ describe("HUD anchors", () => {
     const insets = PHONE;
     const left = 93.75;
     const leftmost = 351.5;
-    const clearance = 38.11;
+    const clearance = 14.11;
     const hud = hudRect(insets, view);
     const pillLeft = hud.x + STATUS_PILL.x;
     const first = hud.x + hud.width + hudButtonTarget(5).x;
     expect(pillLeft).toBeCloseTo(left, 2);
     expect(first).toBeCloseTo(leftmost, 2);
     const widest = statusPillWidth({ ore: "9999m", stardust: "9999m" }, "carrying");
-    expect(widest).toBeCloseTo(203.64, 2);
+    expect(widest).toBeCloseTo(227.64, 2);
     expect(first - SPACING.pageInset - pillLeft - widest).toBeCloseTo(clearance, 2);
   });
 });

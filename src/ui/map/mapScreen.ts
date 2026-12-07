@@ -635,8 +635,8 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-header-row{
   display:flex;
   align-items:center;
-  gap:var(--map-header-gap);
-  padding:0 var(--map-header-gap)
+  justify-content:center;
+  gap:${units(MAP_SCREEN.header.dividerGap)}
 }
 .ada-controls .ada-map-galaxy{
   font:${font(TYPE.heading)};

@@ -132,8 +132,6 @@ export function createMapHeader(
     header.style.left = pixels(Math.ceil(mapHeaderLeft(insets, size) * pixelUnit) / density);
     header.style.top = pixels(Math.ceil(page.y * pixelUnit) / density);
     header.style.width = units(headerWidth);
-    const gap = geometry.gap + (headerWidth - geometry.width) / MAP_SCREEN.header.gapCount;
-    header.style.setProperty("--map-header-gap", units(gap));
     const dividerWidth = pixels(Math.round(MAP_SCREEN.header.divider.width * pixelUnit) / density);
     for (const divider of dividers) {
       divider.style.width = dividerWidth;
