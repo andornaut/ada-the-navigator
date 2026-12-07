@@ -409,6 +409,9 @@ export function createQuestsScreen(
       card.title.removeAttribute("aria-label");
     }
     const body = document.createElement("div");
+    if (detail && detail.line.kind === "job" && !detail.project) {
+      body.dataset.jobQuest = detail.id;
+    }
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
     if (showingFlightLog) {
       body.tabIndex = 0;
