@@ -735,6 +735,7 @@ function constructedStation(
   const panels: {
     choices: InstanceType<typeof Node>;
     controls: InstanceType<typeof Node>;
+    setControls: ReturnType<typeof vi.fn>;
     showLine: ReturnType<typeof vi.fn>;
   }[] = [];
   function dialoguePanel() {
@@ -750,7 +751,9 @@ function constructedStation(
       controls,
       dispose: vi.fn(),
       fit: vi.fn(),
-      setControls: (buttons: InstanceType<typeof Node>[]) => controls.replaceChildren(...buttons),
+      setControls: vi.fn((actions: { button: InstanceType<typeof Node> }[]) =>
+        controls.replaceChildren(...actions.map(({ button }) => button)),
+      ),
       showLine: vi.fn(),
       title,
     };
@@ -1670,8 +1673,19 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "Wick",
     "A traveler! Be careful. One of our guide beacons has gone dark.",
   );
-  f.press(f.button("Next"));
+  const next = f.button("Next");
+  expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
+  expect(f.panel.setControls).toHaveBeenLastCalledWith([
+    { button: next, edge: "end", role: "secondary" },
+  ]);
+  f.press(next);
+  expect(f.button("What do beacons do?").getAttribute("data-ui-button-role")).toBe("secondary");
   f.press(f.button("What do beacons do?"));
+  expect(f.panel.setControls).toHaveBeenLastCalledWith([
+    { button: f.button("Previous"), edge: "start", role: "secondary" },
+    { button: f.button("Next"), edge: "end", role: "secondary" },
+  ]);
+  expect(f.doc.activeElement).toBe(f.button("Next"));
   f.press(f.button("Next"));
   const completed = f.button("What do beacons do?");
   expect(completed.getAttribute("aria-label")).toBe("What do beacons do?, Topic completed");

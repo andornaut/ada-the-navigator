@@ -8,6 +8,7 @@ import {
   InteractionConversation,
   interactionCopy,
 } from "../../model/index.ts";
+import type { FooterAction } from "../actionFooter.ts";
 import { invalidatePressScope } from "../actions/index.ts";
 import type { createDialoguePanel } from "../conversation/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
@@ -38,13 +39,13 @@ export function createStationTalk(
   let stationId: string | undefined;
   let panel: DialogueState | null = null;
   let actions: ReturnType<typeof createStandardTextAction>[] = [];
-  let primary: HTMLButtonElement | undefined;
+  let preferred: HTMLButtonElement | undefined;
   const clearActions = () => {
     for (const action of actions) {
       action.dispose();
     }
     actions = [];
-    primary = undefined;
+    preferred = undefined;
     card.choices.replaceChildren();
     card.setControls([]);
   };
@@ -77,12 +78,12 @@ export function createStationTalk(
   const draw = (visit: StationTalkVisit) => {
     clearActions();
     // Previous and Next, on the panel's paging footer.
-    const navigation: HTMLButtonElement[] = [];
+    const navigation: FooterAction[] = [];
     const add = (
       label: string,
       run: () => void,
-      kind: "choice" | "navigation",
-      emphasized = false,
+      placement: "choice" | "start" | "end",
+      preferFocus = false,
       status?: "completed" | "quest",
       enabled = true,
     ) => {
@@ -102,8 +103,8 @@ export function createStationTalk(
             update(next);
             if (next.panel) {
               draw(next);
-              if (primary && canUse(primary)) {
-                focusTarget(primary);
+              if (preferred && canUse(preferred)) {
+                focusTarget(preferred);
               }
             } else {
               showWelcome();
@@ -116,18 +117,17 @@ export function createStationTalk(
       actions.push(action);
       button.disabled = !enabled;
       button.classList.add("ada-story-button");
-      button.classList.toggle("ada-primary", emphasized);
-      setButtonRole(emphasized ? "primary" : "secondary", button);
+      setButtonRole("secondary", button);
       if (status) {
         showDialogueChoiceStatus(button, label, status);
       }
-      if (enabled && (emphasized || primary === undefined)) {
-        primary = button;
+      if (enabled && (preferFocus || preferred === undefined)) {
+        preferred = button;
       }
-      if (kind === "choice") {
+      if (placement === "choice") {
         card.choices.append(button);
       } else {
-        navigation.push(button);
+        navigation.push({ button, edge: placement, role: "secondary" });
       }
     };
     const choose = (id: string) =>
@@ -142,7 +142,7 @@ export function createStationTalk(
         }
       });
     if (state.hasPrevious) {
-      add(CONTENT.labels.previous ?? "", () => state.previous(), "navigation");
+      add(CONTENT.labels.previous ?? "", () => state.previous(), "start");
     }
     for (const topic of state.topics) {
       add(
@@ -156,9 +156,9 @@ export function createStationTalk(
     if (state.topicExitLabel) {
       add(state.topicExitLabel, state.topicExitAction(), "choice", true);
     } else if (state.nextAction === "page") {
-      add(CONTENT.labels.next ?? "", () => state.advance(), "navigation", true);
+      add(CONTENT.labels.next ?? "", () => state.advance(), "end", true);
     } else if (state.nextAction === "continue") {
-      add(CONTENT.labels.next ?? "", () => choose("continue"), "navigation", true);
+      add(CONTENT.labels.next ?? "", () => choose("continue"), "end", true);
     } else {
       for (const choice of state.choices) {
         add(

@@ -802,7 +802,13 @@ export function createInteractionCard(
       invalidatePressScope(parent);
       disposePageActions();
       card.choices.replaceChildren(...choices);
-      card.setControls(controls);
+      card.setControls(
+        controls.map((button) =>
+          isPrimary(button)
+            ? { button, edge: "end", role: "primary" }
+            : { button, edge: "start", role: "secondary" },
+        ),
+      );
       if (modal.isConnected) {
         for (const button of [...choices, ...controls]) {
           assertAdaActionBindings(button);

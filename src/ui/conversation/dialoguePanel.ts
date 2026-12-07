@@ -156,8 +156,7 @@ export function createDialoguePanel(options: {
   column.className = "ada-story-choice-column";
   const choices = document.createElement("div");
   choices.className = "ada-story-choices";
-  // Paging buttons keep their edges whether one or both show: Previous at the left, Next, the
-  // primary, at the right.
+  let paging: readonly FooterAction[] = [];
   const footer = createActionFooter(
     document,
     {
@@ -179,14 +178,7 @@ export function createDialoguePanel(options: {
       }),
       shown: () => card.isConnected && !footer.element.hidden,
     },
-    () =>
-      [...footer.element.children].map((face): FooterAction => {
-        const button = face.querySelector("button")!;
-        const primary = button.getAttribute("data-ui-button-role") === "primary";
-        return primary
-          ? { button, edge: "end", role: "primary" }
-          : { button, edge: "start", role: "secondary" };
-      }),
+    () => paging,
   );
   const controls = footer.element;
   const { close } = options;
@@ -273,8 +265,17 @@ export function createDialoguePanel(options: {
     fit,
     frame,
     /** Replaces the paging buttons, each on its own footer face; fit places them. */
-    setControls(buttons: readonly HTMLElement[]): void {
-      controls.replaceChildren(...buttons.map((button) => createFooterFace(button)));
+    setControls(actions: readonly FooterAction[]): void {
+      paging = actions;
+      controls.replaceChildren(
+        ...actions.map(({ button, edge }) => {
+          const face = createFooterFace(button);
+          if (edge) {
+            face.dataset.dialogueEdge = edge;
+          }
+          return face;
+        }),
+      );
     },
     showLine(
       name: DialogueSpeaker | undefined,

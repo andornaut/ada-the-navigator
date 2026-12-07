@@ -154,7 +154,7 @@ ${TALK_FORK} .ada-dialogue-controls{
   contain:inline-size;
   contain-intrinsic-inline-size:var(--ada-dialogue-pager-width,0px)
 }
-${TALK_FORK} .ada-dialogue-controls[data-ui-action-axis=row] > .ada-footer-face:has(> [data-ui-button-role=primary]){
+${TALK_FORK} .ada-dialogue-controls[data-ui-action-axis=row] > .ada-footer-face[data-dialogue-edge=end]{
   left:auto;
   right:0
 }
