@@ -21,7 +21,8 @@ import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
 import { rockPassing } from "../model/rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
-import type { SpaceObject } from "../model/types.ts";
+import type { FlightEvent, SpaceObject } from "../model/types.ts";
+import type { RockBreak } from "./sceneEffects.ts";
 import { passingRockDepth } from "./sceneShared.ts";
 
 // Execute the production render boundary without starting Phaser's DOM renderer.
@@ -42,6 +43,16 @@ const renderCode = source.statements
   .filter((node) => ts.isFunctionDeclaration(node) && names.includes(node.name?.text ?? ""))
   .map((node) => node.getText(source).replace(/^export /u, ""))
   .join("\n");
+const effects = ts.createSourceFile(
+  "sceneEffects.ts",
+  readFileSync(new URL("./sceneEffects.ts", import.meta.url), "utf8"),
+  ts.ScriptTarget.Latest,
+  true,
+);
+const startBreak = effects.statements
+  .find((node) => ts.isFunctionDeclaration(node) && node.name?.text === "startRockBreaks")!
+  .getText(effects)
+  .replace(/^export /u, "");
 
 function fixture(galaxy = 1, ready = true, reducedMotion = false) {
   const ink = {
@@ -54,14 +65,31 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     strokeRect: vi.fn(),
   };
   const sprite = {
+    displayHeight: 0,
+    displayWidth: 0,
+    frame: { name: "__BASE" },
+    originX: 0,
+    originY: 0,
     setDepth: vi.fn().mockReturnThis(),
-    setDisplaySize: vi.fn().mockReturnThis(),
-    setOrigin: vi.fn().mockReturnThis(),
+    setDisplaySize: vi.fn((width: number, height: number) => {
+      sprite.displayWidth = width;
+      sprite.displayHeight = height;
+      return sprite;
+    }),
+    setOrigin: vi.fn((x: number, y = x) => {
+      sprite.originX = x;
+      sprite.originY = y;
+      return sprite;
+    }),
     setPosition: vi.fn().mockReturnThis(),
+    texture: { key: "" },
   };
-  const objectSprite = vi.fn<(scene: unknown, id: string, texture: string) => typeof sprite>(
-    () => sprite,
-  );
+  const sprites = new Map<string, typeof sprite>();
+  const objectSprite = vi.fn((_, id: string, texture: string) => {
+    sprite.texture.key = texture;
+    sprites.set(id, sprite);
+    return sprite;
+  });
   const rockFrameTexture = vi.fn((_scene: unknown, art: AsteroidArt, frame: number) =>
     ready ? `${art.id}-${frame}` : undefined,
   );
@@ -84,11 +112,16 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
   const scene = {
     asteroidArt: ASTEROID_ART,
     debrisArt: art,
+    enemySprites: sprites,
     ink,
-    model: { state: { flight: { galaxy, seed: 314, time: 12.5 } } },
+    model: {
+      flightEvents: [] as FlightEvent[],
+      state: { flight: { galaxy, seed: 314, time: 12.5 } },
+    },
     palette: { environment: 0x645c54 },
     project: () => ({ x: 120, y: 140 }),
     reducedMotion,
+    rockBreaks: [] as RockBreak[],
     textures: { exists: vi.fn(() => true) },
   };
   const drawStardust = vi.fn();
@@ -131,7 +164,7 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     spaceObjectColor: () => 0xe4574e,
   });
   runInContext(
-    ts.transpileModule(renderCode, {
+    ts.transpileModule(`${renderCode}\n${startBreak}`, {
       compilerOptions: { target: ts.ScriptTarget.ES2023 },
     }).outputText,
     context,
@@ -251,6 +284,59 @@ describe("traveling debris rendering", () => {
     expect(f.rockFrameTexture).not.toHaveBeenCalled();
     expect(object).toEqual(before);
   });
+
+  it.each([false, true])(
+    "breaks a Cartwheel rim mover and a started spinning rock in their last drawn poses (reduced motion %s)",
+    (reducedMotion) => {
+      for (const object of [
+        plannedMover(false),
+        { ...plannedMover(true), asteroid: "asteroid-m1", kind: "rock" as const, spinStart: 5 },
+      ]) {
+        const f = fixture(2, true, reducedMotion);
+        f.context.drawObject(f.scene, object);
+        const last = f.sprite;
+        const expected = {
+          frame: last.frame.name,
+          height: last.displayHeight,
+          originX: last.originX,
+          originY: last.originY,
+          texture: last.texture.key,
+          width: last.displayWidth,
+        };
+        if (object.spinStart === undefined) {
+          expect(expected.texture).toMatch(/^cartwheel-debris-/u);
+        } else {
+          const art = rockArt(object.asteroid!)!;
+          expect(expected.texture).toBe(
+            `${art.id}-${rockFrame(art, 314, reducedMotion, object.id, 12.5, 5)}`,
+          );
+        }
+        f.scene.model.state.flight.time += 4;
+        f.scene.model.flightEvents = [
+          {
+            asteroid: object.asteroid!,
+            id: object.id,
+            type: "asteroidDestroyed",
+            x: 43,
+            y: 87,
+          },
+        ];
+        f.context.startRockBreaks(f.scene, 1234);
+        // The normal draw can now retire the live image or reuse its fields.
+        f.scene.enemySprites.delete(object.id);
+        last.texture.key = "other";
+        last.frame.name = "other";
+        expect(f.scene.rockBreaks).toEqual([
+          {
+            at: { x: 43, y: 87 },
+            id: object.id,
+            source: expected,
+            startedMs: 1234,
+          },
+        ]);
+      }
+    },
+  );
 
   it("retains asteroid art for ore cues, ore payout, missing rim assets and other galaxies", () => {
     const barren = plannedMover(false);

@@ -1,6 +1,6 @@
 // Stardust zips and rock breaks.
 // Functions over the scene's EffectsContext.
-import { Math as PhaserMath, type Scene } from "phaser";
+import { type GameObjects, Math as PhaserMath, type Scene } from "phaser";
 
 import {
   drawnRockId,
@@ -11,6 +11,7 @@ import {
   rockArt,
   zipAt,
 } from "../art/index.ts";
+import type { AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { rockFrame } from "../model/index.ts";
 import type { GameScene } from "./scene.ts";
@@ -148,10 +149,26 @@ export function drawZips(scene: EffectsContext): void {
   });
 }
 
-/**
- * Each rock destroyed this step breaks where it stood, in the frame it last showed, as the rock it
- * drew: a crystal rock's variant for its flag.
- */
+type RockBreakSource =
+  | {
+      readonly texture: string;
+      readonly frame: string | number;
+      readonly originX: number;
+      readonly originY: number;
+      readonly width: number;
+      readonly height: number;
+    }
+  | { readonly art: AsteroidArt; readonly frame: number };
+
+export interface RockBreak {
+  readonly source: RockBreakSource;
+  readonly at: { readonly x: number; readonly y: number };
+  readonly id: string;
+  readonly startedMs: number;
+  sprite?: GameObjects.Image;
+}
+
+/** Snapshot the last live sprite before the next draw retires it. */
 export function startRockBreaks(scene: EffectsContext, nowMs: number): void {
   const flight = scene.model.state.flight;
   const catalog = scene.asteroidArt;
@@ -159,16 +176,36 @@ export function startRockBreaks(scene: EffectsContext, nowMs: number): void {
     return;
   }
   for (const event of scene.model.flightEvents) {
-    const art = event.type === "asteroidDestroyed" && rockArt(drawnRockId(catalog.crystals, event));
-    if (art && event.type === "asteroidDestroyed") {
-      scene.rockBreaks.push({
-        art,
-        at: { x: event.x, y: event.y },
-        frame: rockFrame(art, flight.seed, scene.reducedMotion, event.id, flight.time),
-        id: event.id,
-        startedMs: nowMs,
-      });
+    if (event.type !== "asteroidDestroyed") {
+      continue;
     }
+    const sprite = scene.enemySprites.get(event.id);
+    let source: RockBreakSource;
+    if (sprite) {
+      source = {
+        frame: sprite.frame.name,
+        height: sprite.displayHeight,
+        originX: sprite.originX,
+        originY: sprite.originY,
+        texture: sprite.texture.key,
+        width: sprite.displayWidth,
+      };
+    } else {
+      const art = rockArt(drawnRockId(catalog.crystals, event));
+      if (!art) {
+        continue;
+      }
+      source = {
+        art,
+        frame: rockFrame(art, flight.seed, scene.reducedMotion, event.id, flight.time),
+      };
+    }
+    scene.rockBreaks.push({
+      at: { x: event.x, y: event.y },
+      id: event.id,
+      source,
+      startedMs: nowMs,
+    });
   }
 }
 
@@ -182,16 +219,27 @@ export function drawRockBreaks(scene: EffectsContext): void {
   const timing = data?.archetypes.fighter;
   scene.rockBreaks = scene.rockBreaks.filter((rock) => {
     const state = data && timing ? reducedAt(data, timing, scene.time.now - rock.startedMs) : null;
-    const texture = rockFrameTexture(scene, rock.art, rock.frame);
-    if (!state || !texture) {
+    const source = rock.source;
+    const pose =
+      "texture" in source
+        ? source
+        : {
+            frame: undefined,
+            height: source.art.display.height,
+            originX: source.art.pivot.x,
+            originY: source.art.pivot.y,
+            texture: rockFrameTexture(scene, source.art, source.frame),
+            width: source.art.display.width,
+          };
+    if (!state || !pose.texture) {
       rock.sprite?.destroy();
       return false;
     }
     const point = scene.project(rock.at);
-    rock.sprite ??= scene.add.image(0, 0, texture);
+    rock.sprite ??= scene.add.image(0, 0, pose.texture, pose.frame);
     rock.sprite
-      .setOrigin(rock.art.pivot.x, rock.art.pivot.y)
-      .setDisplaySize(rock.art.display.width * state.scale, rock.art.display.height * state.scale)
+      .setOrigin(pose.originX, pose.originY)
+      .setDisplaySize(pose.width * state.scale, pose.height * state.scale)
       .setPosition(point.x, point.y)
       .setDepth(playDepth(point.y))
       .setAlpha(state.alpha)

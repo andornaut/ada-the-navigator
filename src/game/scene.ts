@@ -107,7 +107,7 @@ import {
   type WhaleArt,
   type WhirlpoolProjects,
 } from "../art/index.ts";
-import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
+import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
@@ -203,6 +203,7 @@ import {
   drawQuestConstellation,
   drawRockBreaks,
   drawZips,
+  type RockBreak,
   startRockBreaks,
   startZips,
 } from "./sceneEffects.ts";
@@ -440,7 +441,6 @@ export class GameScene extends Scene {
   rockQueued = false;
   whaleArt: WhaleArt<Asset> | undefined;
   whaleRequests = new Set<string>();
-  // Destroyed rocks breaking at their pivot: the rock, its last frame, world position and start.
   // Collected pickups zipping into the ship: a copy of each one's sprite as last drawn.
   zips: {
     readonly from: Vec;
@@ -449,14 +449,8 @@ export class GameScene extends Scene {
     readonly startedMs: number;
     readonly width: number;
   }[] = [];
-  rockBreaks: {
-    art: AsteroidArt;
-    at: Vec;
-    frame: number;
-    id: string;
-    sprite?: GameObjects.Image;
-    startedMs: number;
-  }[] = [];
+  // Destroyed rocks keep the last displayed pose while the break effect plays.
+  rockBreaks: RockBreak[] = [];
   reducedMotion = false;
   /** Whether the last save failed, so the save status waits for a free box. */
   savingUnavailable = false;
