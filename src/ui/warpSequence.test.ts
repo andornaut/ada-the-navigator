@@ -68,10 +68,12 @@ it.each([true, false])(
       closePath: vi.fn(),
       createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
       drawImage: vi.fn(),
+      fill: vi.fn(),
       fillRect: vi.fn(),
       fillStyle: "",
       lineTo: vi.fn(),
       moveTo: vi.fn(),
+      quadraticCurveTo: tunnelReady ? vi.fn() : undefined,
       rect: vi.fn(),
       restore: vi.fn(),
       rotate: vi.fn(),
@@ -156,6 +158,7 @@ it.each([true, false])(
         width: 960,
       };
       const overlay = createJumpOverlay(() => 0, host as unknown as HTMLElement, {
+        current: { ...sheet, frames: { t0: 0 }, url: "current" },
         field: { ...sheet, frames: { still: 0 }, url: "field" },
         glow: sheet,
         jump,
@@ -446,6 +449,7 @@ it.each([true, false])(
       onView.mockClear();
       arrivalReady.mockReturnValue(false);
       const destination = vi.fn(play.destination);
+      expect(context.fill).not.toHaveBeenCalled();
       overlay.play({ ...play, arrivalReady, cinematic: true, destination });
       render(0);
       render(833);
@@ -463,6 +467,12 @@ it.each([true, false])(
       };
       resetPaint();
       render(1900);
+      if (tunnelReady) {
+        expect(context.quadraticCurveTo).toHaveBeenCalled();
+        expect(context.drawImage.mock.calls.some(([image]) => image.src === "current")).toBe(false);
+      } else {
+        expect(context.drawImage.mock.calls.some(([image]) => image.src === "current")).toBe(true);
+      }
       expectHullAtFlightCentre();
       expect(onView.mock.calls.every(([zoom]) => zoom === 1)).toBe(true);
       expect(destination).not.toHaveBeenCalled();

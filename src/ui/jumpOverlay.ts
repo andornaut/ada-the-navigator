@@ -33,6 +33,7 @@ import {
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
+import { createWarpCurrent } from "./warpCurrent.ts";
 import {
   drawWarpPortal,
   IGNITION_TURN_MS,
@@ -321,11 +322,13 @@ export function createJumpOverlay(
         coverStartedAt?: number;
         covered: boolean;
         departureFlashShown?: true;
+        readonly ribbons?: ReturnType<typeof createWarpCurrent>;
         ignitionCovered?: true;
         readonly start: number;
         switched: boolean;
       })
     | null = null;
+  let sequence = 0;
   let request = 0;
   let titleLayer: HTMLDivElement | undefined;
   let restoreTitle: (() => void) | undefined;
@@ -811,25 +814,42 @@ export function createJumpOverlay(
       }
       ctx.fillStyle = COLOURS.baseField;
       ctx.fillRect(0, 0, view.width, view.height);
-      const sec = ms / 1000;
-      const phase = 47 * sec + 2.4 * Math.sin(4.9 * sec);
-      if (art.current && current && currentFrames > 0 && ready(current)) {
-        const at = { height: view.height, width: view.width, x: 0, y: 0 };
-        const index = Math.floor(phase);
-        drawSheet(ctx, art.current, current, `t${index % currentFrames}`, at);
-        drawSheet(ctx, art.current, current, `t${(index + 1) % currentFrames}`, at, phase - index);
+      if (play.ribbons && typeof ctx.quadraticCurveTo === "function") {
+        play.ribbons(ctx, view.width, view.height, ms / 1000);
       } else {
-        const scale =
-          Math.hypot(view.width, view.height) /
-          Math.min(art.tunnel.frameHeight, art.tunnel.frameWidth);
-        ctx.save();
-        ctx.translate(view.width / 2, view.height / 2);
-        ctx.rotate(phase / 24);
-        drawSheet(ctx, art.tunnel, images.tunnel, "t3", centred(art.tunnel, { x: 0, y: 0 }, scale));
-        ctx.restore();
-      }
-      if (!current || !ready(current)) {
-        drawWarpPortal(ctx, view, { x: view.width / 2, y: view.height / 2 }, ms * 3, 1, false);
+        const sec = ms / 1000;
+        const phase = 47 * sec + 2.4 * Math.sin(4.9 * sec);
+        if (art.current && current && currentFrames > 0 && ready(current)) {
+          const at = { height: view.height, width: view.width, x: 0, y: 0 };
+          const index = Math.floor(phase);
+          drawSheet(ctx, art.current, current, `t${index % currentFrames}`, at);
+          drawSheet(
+            ctx,
+            art.current,
+            current,
+            `t${(index + 1) % currentFrames}`,
+            at,
+            phase - index,
+          );
+        } else {
+          const scale =
+            Math.hypot(view.width, view.height) /
+            Math.min(art.tunnel.frameHeight, art.tunnel.frameWidth);
+          ctx.save();
+          ctx.translate(view.width / 2, view.height / 2);
+          ctx.rotate(phase / 24);
+          drawSheet(
+            ctx,
+            art.tunnel,
+            images.tunnel,
+            "t3",
+            centred(art.tunnel, { x: 0, y: 0 }, scale),
+          );
+          ctx.restore();
+        }
+        if (!current || !ready(current)) {
+          drawWarpPortal(ctx, view, { x: view.width / 2, y: view.height / 2 }, ms * 3, 1, false);
+        }
       }
       ctx.restore();
       const titleArriving =
@@ -1078,7 +1098,16 @@ export function createJumpOverlay(
         play.onDone();
         return;
       }
-      running = { ...play, covered: false, start: clock(), switched: false };
+      const start = clock();
+      running = {
+        ...play,
+        covered: false,
+        ...(play.cinematic && !play.reducedMotion
+          ? { ribbons: createWarpCurrent(Math.floor(start) ^ Math.imul(++sequence, 0x9e3779b1)) }
+          : {}),
+        start,
+        switched: false,
+      };
       canvas.style.backgroundColor = "";
       host.append(canvas);
       request = requestAnimationFrame(render);

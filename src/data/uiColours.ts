@@ -20,6 +20,17 @@ export const WARP_COLOURS = {
     [1, "#252044"],
   ],
   core: "#edfbff",
+  currentBands: [
+    "#29324e",
+    "#343557",
+    "#46416b",
+    "#373552",
+    "#292b4c",
+    "#232241",
+    "#15182f",
+    "#0f1126",
+  ],
+  currentField: "#202b45",
   ice: "#a3d8ff",
 } as const;
 
