@@ -1,3 +1,5 @@
+import { removeItem } from "@andornaut/game-kit/runtime/arrays";
+
 export { andromedaConversation } from "../../data/andromeda.ts";
 import {
   ANDROMEDA_CHAPTER,
@@ -114,7 +116,7 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
     (progress.requiredSites ??= {})[beaconId] = { ...point };
   }
   if (existing && (existing.x !== point.x || existing.y !== point.y)) {
-    flight.objects.splice(flight.objects.indexOf(existing), 1);
+    removeItem(existing, flight.objects);
   }
   ensureDestinationAt(content, beaconId, point, flight);
   if (!flight.world.notables[ANDROMEDA_PLACES.pip]) {
