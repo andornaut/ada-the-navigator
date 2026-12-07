@@ -22,6 +22,11 @@ export const DIALOGUE_TEXT_STYLE = `
   margin-inline-end:${units(INLINE_CONTROL.gap)};
   vertical-align:-0.15em
 }
+.ada-dialogue-inline > .ada-dialogue-inline-spoken{
+  position:absolute;
+  white-space:nowrap;
+  clip-path:inset(50%)
+}
 `;
 
 /** A mining contract's named quantity, preserving the authored spelling and surrounding copy. */
@@ -40,7 +45,7 @@ export function matchingDialogueText(text: string, inline?: DialogueText): Dialo
   return typeof inline === "object" && inline.text === text && inline.icons.length ? inline : text;
 }
 
-/** Each valid ordered range keeps its words and adjacent decorative icon together. */
+/** Each valid ordered range keeps its label and adjacent decorative icon together. */
 export function setDialogueText(
   element: HTMLElement,
   content: DialogueText,
@@ -58,7 +63,7 @@ export function setDialogueText(
   const document = element.ownerDocument;
   const nodes: (Node | string)[] = [];
   let offset = 0;
-  for (const { end, icon, start } of icons) {
+  for (const { end, icon, start, visibleText } of icons) {
     if (
       !Number.isInteger(start) ||
       !Number.isInteger(end) ||
@@ -74,7 +79,18 @@ export function setDialogueText(
     image.src = uiIconUrl(ICONS[icon]);
     image.alt = "";
     image.setAttribute("aria-hidden", "true");
-    word.append(image, text.slice(start, end));
+    const phrase = text.slice(start, end);
+    if (visibleText === undefined) {
+      word.append(image, phrase);
+    } else {
+      const visible = document.createElement("span");
+      visible.setAttribute("aria-hidden", "true");
+      visible.textContent = visibleText;
+      const spoken = document.createElement("span");
+      spoken.className = "ada-dialogue-inline-spoken";
+      spoken.textContent = phrase;
+      word.append(image, visible, spoken);
+    }
     const gap = text.slice(offset, start);
     nodes.push(...(renderRun ? renderRun(gap) : [gap]), word);
     offset = end;

@@ -16,6 +16,7 @@ import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { tierColour } from "../../data/upgradeTiers.ts";
+import { chartSalePayoutRange } from "../../model/chartSales.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
@@ -1019,6 +1020,44 @@ function constructedStation(
     undock,
   };
 }
+
+it.each([
+  ["You charted Iris! Here's 50 Stardust for that chart.", "50"],
+  ["You've been charting! Here's 100 Stardust for your 2 new charts.", "100"],
+])("shows a bare Stardust grant amount in the Station welcome (%s)", (receipt, amount) => {
+  const f = constructedStation();
+  const before = "Come on in. ";
+  const after = " Trade when you're ready.";
+  const [start, end] = chartSalePayoutRange(receipt)!;
+  f.context.options.greeting = () => ({
+    chartPayout: [before.length + start, before.length + end],
+    count: 3,
+    displayName: "Slate",
+    index: 0,
+    keeper: "slate",
+    line: before + receipt + after,
+  });
+  f.station.setOpen(true);
+  const [speaker, content] = f.panels[0]!.showLine.mock.lastCall!;
+  expect(speaker).toEqual({ displayName: "Slate", portraitName: "Slate" });
+  expect(content.text).toBe(before + receipt + after);
+
+  const words = new f.Node("p", false);
+  setDialogueText(words as unknown as HTMLElement, content);
+  const [prefix, grant, tail] = words.children;
+  expect(prefix?.textContent).toBe(before + receipt.slice(0, start));
+  expect(tail?.textContent).toBe(receipt.slice(end) + after);
+  expect(words.querySelectorAll("img")).toHaveLength(1);
+  expect(grant?.className).toBe("ada-dialogue-inline");
+  const [icon, visible, spoken] = grant!.children;
+  expect(icon).toHaveProperty("src", uiIconUrl("icon-stardust-20"));
+  expect(icon?.getAttribute("aria-hidden")).toBe("true");
+  expect(visible?.textContent).toBe(amount);
+  expect(visible?.getAttribute("aria-hidden")).toBe("true");
+  expect(spoken?.textContent).toBe(`${amount} Stardust`);
+  expect(spoken?.className).toBe("ada-dialogue-inline-spoken");
+  expect(spoken?.getAttribute("aria-hidden")).toBeNull();
+});
 
 it("publishes both hidden Station roots with their permanent actions bound", () => {
   const observed = vi.fn();

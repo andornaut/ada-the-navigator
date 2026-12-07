@@ -222,9 +222,11 @@ export function stationWelcome(
   greeting: StationGreeting | null,
 ): {
   readonly speaker: DialogueSpeaker | undefined;
-  readonly text: string;
+  readonly text: DialogueText;
   readonly title: string;
 } {
+  const line = greeting?.line ?? "";
+  const payout = greeting?.chartPayout;
   return {
     speaker: greeting
       ? {
@@ -232,7 +234,19 @@ export function stationWelcome(
           portraitName: keeperName(greeting.keeper),
         }
       : undefined,
-    text: greeting?.line ?? "",
+    text: payout
+      ? {
+          icons: [
+            {
+              end: payout[1],
+              icon: "stardust",
+              start: payout[0],
+              visibleText: line.slice(...payout).replace(/ Stardust$/u, ""),
+            },
+          ],
+          text: line,
+        }
+      : line,
     title,
   };
 }
@@ -498,19 +512,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
   stationCard.body.append(panel.card);
   const showWelcome = () => {
-    const greeting = options.greeting();
-    const welcome = stationWelcome(options.stationTitle() ?? labels.station, greeting);
-    const payout = greeting?.chartPayout;
-    panel.showLine(
-      welcome.speaker,
-      payout
-        ? authoredDialogue(
-            welcome.text.slice(0, payout[0]),
-            { icon: "stardust", text: `+${welcome.text.slice(payout[0], payout[1])}` },
-            welcome.text.slice(payout[1]),
-          ).inlineText
-        : welcome.text,
-    );
+    const welcome = stationWelcome(options.stationTitle() ?? labels.station, options.greeting());
+    panel.showLine(welcome.speaker, welcome.text);
   };
   const readTalk = () => (options.talk && options.services() ? options.talk() : null);
   const talk =
