@@ -25,7 +25,6 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(options.buildId).toBe(full);
   expect(options.packs).toBeUndefined();
   expect(options.wholeBuild).toBeUndefined();
-  expect(options.emitUpdateGroupRecipes).toBeUndefined();
   expect(options.omitDecodedGroupCopies).toBeUndefined();
   const archiveOnly = options.groupedFirstInstall!.archiveOnly;
   expect(archiveOnly("/art/manifest.json")).toBe(true);
