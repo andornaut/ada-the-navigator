@@ -41,7 +41,9 @@ The live field twists with twice its original angular displacement while
 keeping the same inward pull at the edges. The cinematic ship bends with
 the field. The bend grows during the push-in and releases as the view settles.
 The purple iris closes while the camera and ship are still pushing in to the
-280 logical px Start ship frame size. Full cover hides the destination switch.
+280 logical px Start ship frame size. The bend keeps moving through the close,
+full cover and reopening. The field, cinematic ship and purple tunnel share
+that bend wherever they are visible.
 At a Galaxy Map endpoint, the centred cinematic hull uses the Start heading.
 The map's own ship follows the arc and faces its tangent. At a flight endpoint,
 the centred hull uses the actual flight heading as the view returns to normal
@@ -57,13 +59,15 @@ recorded heading.
 | 1050 to 1350 | Close and reopen the faceted ignition iris         |
 | 1350 to 2150 | Twist the live field and push in with the ship     |
 | 2150 to 2200 | Close the purple iris as the push-in finishes      |
-| 2200 to 2300 | Hold full purple cover over the switch             |
+| 2200 to 2300 | Keep the purple tunnel bending under full cover    |
 | 2300 to 2390 | Open onto the tight flight or Galaxies destination |
 | 2390 to 3090 | Pull back to the normal flight or Galaxies view    |
 
-Destination loading begins during the warp. The iris reveals the destination
-after its first usable draw, and optional art can finish loading in the live
-scene. The shared startup splash is used for app launch and recovery.
+Destination loading begins during the warp. If the first usable draw is
+delayed, the iris holds opaque while the visible tunnel keeps bending. The
+iris reveals the destination once it draws, and optional art can finish
+loading in the live scene. The shared startup splash is used for app launch
+and recovery.
 
 ## Timeline
 
