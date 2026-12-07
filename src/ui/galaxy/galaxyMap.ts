@@ -786,9 +786,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   };
 
   let art: GalaxyMapArt | null = null;
-  // The ship's route distance, current art frame and optional unlock flight.
+  // The ship's route distance and optional unlock flight.
   let distance = 0;
-  let frame = -1;
   // The unlock under way, and the positions it opens that still draw locked.
   let unlock: { readonly flight: RouteFlight; readonly start: number } | null = null;
   let drawnLocked: ReadonlySet<number> = new Set();
@@ -805,9 +804,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     shipSprite.style.left = units(at.x);
     shipSprite.style.top = units(at.y);
     const heading = routeHeading(direction ?? tangent);
-    const key = (thrust ? 1 : 0) * 100 + heading;
     if (art) {
-      frame = key;
       const url = art.ship(thrust)[heading] || art.ship(false)[heading] || "";
       if (url !== shipFrameUrl) {
         shipFrameUrl = url;
@@ -1241,7 +1238,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         }),
       );
       drawPanel();
-      frame = -1;
       if (view && !unlock) {
         restShip(view.ship);
       }
@@ -1265,13 +1261,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         screen.style.setProperty("--ada-route-warp-zoom", String(zoom));
         screen.style.setProperty("--ada-route-warp-distortion", String(distortion));
       }
-    },
-    /** Ada's heading frame as drawn: at rest, the galaxy's rest heading. */
-    shipHeading(): number | null {
-      if (frame >= 0) {
-        return frame % 100;
-      }
-      return view ? routeHeading(restingTangent(view.ship)) : null;
     },
     show(next: GalaxyMapView | null): void {
       const signature = JSON.stringify(next);

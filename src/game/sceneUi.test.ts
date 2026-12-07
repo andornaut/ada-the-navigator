@@ -11,6 +11,7 @@ import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
+import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
@@ -328,6 +329,29 @@ it("starts the route warp from Local Map and opens Galaxies only on its covered 
   open();
   expect(jumpThen).not.toHaveBeenCalled();
   expect(model.galaxyMapOpen).toBe(false);
+});
+
+it("uses the Start heading for both sides of a warp on the Galaxy Map", () => {
+  const model = flight();
+  model.state.flight!.facing = { x: -1, y: 0 };
+  const chartHeading = vi.fn(() => 0);
+  const scene = {
+    galaxies: { isOpen: () => model.galaxyMapOpen, shipHeading: chartHeading },
+    model,
+    scale: { gameSize: { height: 360, width: 720 }, zoom: 1 },
+    specks: [],
+  } as unknown as Parameters<typeof jumpScene>[0];
+
+  const departure = jumpScene(scene);
+  expect(departure).toEqual({ center: { x: 360, y: 180 }, heading: 32, specks: [] });
+  expect(model.openGalaxyMap()).toBe(true);
+  const mapArrival = jumpScene(scene);
+  const mapDeparture = jumpScene(scene);
+  expect(mapArrival).toEqual({ ...departure, heading: START_SHIP_HEADING });
+  expect(mapDeparture).toEqual(mapArrival);
+  expect(chartHeading).not.toHaveBeenCalled();
+  model.closeGalaxyMap();
+  expect(jumpScene(scene)).toEqual(departure);
 });
 
 it.each([false, true])(

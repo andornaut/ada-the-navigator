@@ -1,6 +1,7 @@
 // The quantum jump's scenes, its cover and its end.
 // Functions over the scene's JumpContext.
 import { SCREEN } from "../data/screen.ts";
+import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
 import { playLayout, playView, START_SCREEN } from "../ui/layout/index.ts";
@@ -13,8 +14,8 @@ export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
   Pick<GameScene, "galaxies" | "jumping" | "model" | "scale" | "ship" | "specks" | "warpCover">;
 
 /**
- * The scene the quantum jump plays over now, centred on the play view: the galaxy map with Ada's
- * route ship, the flight, or a page without her ship.
+ * The scene the quantum jump plays over now: the map with its centred cinematic ship, the
+ * flight with Ada's current facing, or a page without her ship.
  */
 export function jumpScene(scene: JumpContext): JumpScene {
   if (scene.model.screen === "start") {
@@ -31,7 +32,7 @@ export function jumpScene(scene: JumpContext): JumpScene {
   const center = { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 };
   return {
     center,
-    heading: map ? scene.galaxies.shipHeading() : null,
+    heading: map ? START_SHIP_HEADING : null,
     specks: [],
   };
 }
