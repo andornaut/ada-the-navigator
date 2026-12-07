@@ -267,7 +267,13 @@ import {
   type WorldChange,
   worldChanges,
 } from "../projects.ts";
-import { leadQuestId, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
+import {
+  leadIssuer,
+  leadQuestId,
+  type QuestEntry,
+  storyQuestId,
+  taskQuestId,
+} from "../questDetails.ts";
 import type { ContextQuestDetails } from "../questObjectLinks.ts";
 import type { SaveRestore } from "../saveSchema.ts";
 import {
@@ -2928,6 +2934,27 @@ export class GameModel {
   }
 
   private useHintStep(flight: FlightState): string {
+    const track = this.jobTrack(flight);
+    if (track) {
+      const chartStation = chartTrackStation(track, flight);
+      if (chartStation) {
+        return fill(TASK_GUIDANCE_COPY.chart, {
+          destination: this.keeperStationName(flight.galaxy, chartStation),
+        });
+      }
+      const issuer = leadIssuer(flight.galaxy, track);
+      if (issuer) {
+        return fill(LANDMARK_SCAN_COPY.outcomeLead, {
+          station: this.keeperStationName(flight.galaxy, issuer),
+        });
+      }
+      const project = this.projectTrackSite(flight, track);
+      if (project) {
+        return fill(TASK_GUIDANCE_COPY.visit, {
+          destination: this.guidancePlaceLabel(flight.galaxy, project),
+        });
+      }
+    }
     const storyStep =
       this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
     return this.taskObjective(flight.galaxy) || storyStep || TASK_GUIDANCE_COPY.explore;

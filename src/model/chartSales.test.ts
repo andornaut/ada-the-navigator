@@ -14,9 +14,11 @@ import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { ensureStation } from "./flight/index.ts";
+import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { postExplorationLead } from "./jobs.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
+import { leadQuestId } from "./questDetails.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -433,6 +435,67 @@ describe("chart sales", () => {
       text: "We’ve already scanned this spot. Take food from the growers to the workshop.",
     });
     expect(resumed.drainScanOutcomes()).toEqual([]);
+  });
+
+  it("follows the selected job track when revisiting a different sold landmark", () => {
+    const model = flying();
+    const station = nearestStation(model);
+    const sold = landmarkSites(1)[0]!;
+    const unsold = landmarkSites(1)[1]!;
+    scan(model, sold.id);
+    dock(model);
+    model.undock();
+    expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+    scan(model, unsold.id);
+    const resumed = relaunch(CONTENT, model.save());
+    const flight = resumed.state.flight!;
+    const progress = resumed.state.progress[1];
+    const growers = ensureDestinationAt(CONTENT, "growers", { x: 0, y: 6000 }, flight);
+    exploreAround(progress, [growers]);
+    progress.known.push(growers.id);
+    progress.resolved = true;
+    postExplorationLead(1, resumed.state, {
+      id: "lead:poi:1:0,0:0",
+      item: "an ore pod",
+      reward: 35,
+      station: station.id,
+      target: { id: "", x: station.x + 1800, y: station.y },
+      type: "rescue",
+    });
+    const name = stationDisplayName(station.id);
+    const checkScan = (site: typeof sold, expected: string) => {
+      at(resumed, site);
+      expect(resumed.useTarget).toEqual({ action: "scan", id: site.id });
+      const before = resumed.save();
+      resumed.interact();
+      expect(resumed.conversation?.text).toBe(`We’ve already scanned this spot. ${expected}`);
+      expect(resumed.save()).toBe(before);
+      expect(resumed.drainScanOutcomes()).toEqual([]);
+      resumed.dismissConversation();
+    };
+
+    expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);
+    checkScan(sold, `Let’s dock at ${name} to sell our charts.`);
+    expect(resumed.trackQuest("greenhouseRing")).toBe(true);
+    checkScan(sold, "Next stop, the growers' outpost.");
+    const lead = leadQuestId(1, station.id);
+    expect(resumed.trackQuest(lead)).toBe(true);
+    checkScan(sold, `A job is waiting at ${name}. Look for its marker on the map.`);
+    expect(resumed.stopTrackingQuest(lead)).toBe(true);
+    checkScan(sold, "Let’s keep exploring.");
+
+    expect(resumed.trackQuest("greenhouseRing")).toBe(true);
+    at(resumed, unsold);
+    const before = resumed.save();
+    resumed.interact();
+    expect(resumed.save()).toBe(before);
+    for (let tick = 0; tick < 100 && !resumed.conversation; tick++) {
+      resumed.step(0.05, idle);
+    }
+    expect(resumed.conversation).toMatchObject({
+      quest: { category: "job" },
+      text: "We’ve already scanned this spot. Let’s dock at a station to sell our charts.",
+    });
   });
 
   it("never sells a chart that completes the held survey", () => {
