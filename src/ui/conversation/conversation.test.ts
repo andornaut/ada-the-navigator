@@ -206,7 +206,24 @@ describe("box slot", () => {
 
 class ConversationElement extends EventTarget {
   className = "";
-  readonly classList = { add() {} };
+  readonly classList = {
+    add: (...names: string[]) => {
+      this.className = [...new Set([...this.className.split(" "), ...names])]
+        .filter(Boolean)
+        .join(" ");
+    },
+    toggle: (name: string, force?: boolean) => {
+      const classes = new Set(this.className.split(" ").filter(Boolean));
+      const present = force ?? !classes.has(name);
+      if (present) {
+        classes.add(name);
+      } else {
+        classes.delete(name);
+      }
+      this.className = [...classes].join(" ");
+      return present;
+    },
+  };
   disabled = false;
   hidden = false;
   type = "";

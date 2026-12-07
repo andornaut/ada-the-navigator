@@ -140,6 +140,14 @@ class Element extends EventTarget {
         .filter((value) => value !== name)
         .join(" ");
     },
+    toggle: (name: string, force = !this.className.split(" ").includes(name)) => {
+      if (force) {
+        this.classList.add(name);
+      } else {
+        this.classList.remove(name);
+      }
+      return force;
+    },
   };
   readonly dataset: Record<string, string> = {};
   hidden = false;

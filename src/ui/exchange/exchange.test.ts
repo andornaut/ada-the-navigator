@@ -74,9 +74,18 @@ const dom = vi.hoisted(() => {
     className = "";
     readonly classList = {
       add: (name: string) => {
-        this.className = [...new Set([...this.className.split(" "), name])]
-          .filter(Boolean)
-          .join(" ");
+        this.classList.toggle(name, true);
+      },
+      toggle: (name: string, force?: boolean) => {
+        const classes = new Set(this.className.split(" ").filter(Boolean));
+        const present = force ?? !classes.has(name);
+        if (present) {
+          classes.add(name);
+        } else {
+          classes.delete(name);
+        }
+        this.className = [...classes].join(" ");
+        return present;
       },
     };
     private text = "";
