@@ -3,9 +3,10 @@ import type { InteractionCopy } from "./conversations.ts";
 import type { ChapterContent } from "./types.ts";
 export const NEEDLE_CHAPTER: ChapterContent = {
   closing:
-    "At the concert, Ada plays the whole song. One note wobbles, and she keeps going. " +
-    "Everyone claps. Ada is proud that she kept practising.",
+    "At the concert, Ada plays the whole song. One note wobbles. She plays the next one " +
+    "anyway. When everyone claps, she's glad she stuck with it.",
   dialogue: {},
+  earthTitle: "One Note at a Time",
   name: "Threading the Needle",
   objectives: [
     "Explore the galaxy.",
@@ -16,23 +17,22 @@ export const NEEDLE_CHAPTER: ChapterContent = {
     "Go home to Earth when ready.",
   ],
   opening:
-    "Ada is learning the recorder for the school concert. Her song squeaks on the same " +
-    "hard part every time. She puts the recorder down. 'I'm just not good at this,' she " +
-    "says.",
+    "Ada is practicing her recorder for the school concert. The same bit squeaks every " +
+    "time. She lowers the recorder. 'Maybe I just can't play it.'",
   openingBranches: [
     "If she quits now, nobody will hear the squeaks. But nobody will hear her song either.",
     "Ada's music teacher plays so smoothly. Ada wonders if she ever squeaked too.",
   ],
   openingChoices: ["Think about quitting.", "Wonder how anyone gets good at it."],
   resolution:
-    "Ada returns to the same moment, holding her recorder. She remembers Elder Loom: one " +
-    "gate at a time. She picks out the hard part and plays just that, slowly.",
+    "Back in her room, Ada is still holding the recorder. One gate at a time, Elder " +
+    "Loom said. Ada tries just the tricky bit, slowly.",
   resolutionBranches: [
-    "Every evening, Ada plays the hard part five times, slowly. By the end of the week, it only squeaks once.",
+    "Every evening, Ada plays the hard part five times, slowly. By the end of the week, she's down to one squeak.",
     "Her teacher shows her how to cover the holes gently. 'Everyone squeaks at first,' she says. 'I did too.'",
   ],
   resolutionChoices: ["Practice the hard part every day.", "Ask her teacher for help."],
-  resolutionRejoin: [{ speaker: "dad", text: "Sounding better every day." }],
+  resolutionRejoin: [{ speaker: "dad", text: "Hey, that bit sounded smoother today." }],
 };
 export const NEEDLE_COPY: Readonly<Record<string, InteractionCopy>> = {
   arrival: {

@@ -12,11 +12,11 @@ const BEACON_PARTS_DELIVERY = authoredDialogue(
 );
 
 export const ANDROMEDA_CHAPTER: ChapterContent = {
-  closing: [
-    "Ada and Grandma replant every seedling together. 'Accidents happen,' Grandma says.",
-    "'Telling the truth is the part that counts.' Ada feels light again.",
-  ].join(" "),
+  closing:
+    "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma " +
+    "says. 'Accidents happen. I'm glad you told me.' Ada feels lighter.",
   dialogue: {},
+  earthTitle: "Grandma's Seedlings",
   name: "The Dark Beacon",
   objectives: [
     "Explore the galaxy.",
@@ -28,29 +28,27 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Take the holodisk from Pip.",
     "Go home to Earth when ready.",
   ],
-  opening: [
-    "At Grandma's house, Ada reaches past a tray of seedlings Grandma has been raising for the",
-    "community garden. Her elbow catches it, and soil spills everywhere. Ada pushes the little",
-    "pots back into place and says nothing.",
-  ].join(" "),
+  opening:
+    "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills " +
+    "everywhere. These were for the community garden. Ada nudges the pots upright and " +
+    "says nothing.",
   openingBranches: [
     [
       "Later, Grandma finds the spilled soil. 'I wonder what happened to my seedlings,' she says",
       "quietly. Ada's stomach twists.",
     ].join(" "),
-    "It was an accident. But later, when Grandma finds the spilled soil and looks so puzzled and sad, " +
-      "Ada knows that staying quiet isn't.",
+    "It was an accident. Later, Grandma looks down at the spilled soil, puzzled and " +
+      "sad. Ada could tell her now. She still doesn't.",
   ],
   openingChoices: ["Hope nobody notices.", "Tell herself it was an accident."],
-  resolution: [
-    "Ada returns to the same moment, at Grandma's house. Grandma is still looking at the",
-    "spilled soil. Ada takes a breath and tells her what really happened.",
-  ].join(" "),
+  resolution:
+    "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a " +
+    "breath. This time she tells Grandma what happened.",
   resolutionBranches: [
-    "'I'm sorry, Grandma. I knocked it over. Can I help you replant?' Grandma hands her a trowel.",
-    "'I was scared you'd be upset,' Ada says. Grandma nods. 'I'd much rather know. Thank you for telling me.'",
+    "'I'm sorry, Grandma. I knocked it over. Can I help replant them?' Grandma hands her a trowel.",
+    "'I was scared you'd be upset,' Ada says. Grandma nods. 'I'd rather you told me, love. I'm glad you did.'",
   ],
-  resolutionChoices: ["Say sorry, and offer to help.", "Explain why she stayed quiet."],
+  resolutionChoices: ["Say sorry and offer to help.", "Explain why she stayed quiet."],
 };
 
 export interface AndromedaLine {

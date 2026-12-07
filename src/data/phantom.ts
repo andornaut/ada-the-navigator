@@ -46,8 +46,9 @@ export const PHANTOM_TUNING = {
 export const PHANTOM_CHAPTER: ChapterContent = {
   closing:
     "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada tells " +
-    "Astra, 'I couldn't control any of it, and it was the best day.'",
+    "Astra, 'Nothing went the way I'd planned. It was such a good day.'",
   dialogue: {},
+  earthTitle: "The Garden Party",
   name: "The Garden Party",
   objectives: [
     "Explore the galaxy.",
@@ -68,20 +69,17 @@ export const PHANTOM_CHAPTER: ChapterContent = {
   ],
   openingChoices: ["Plan every last detail.", "Ask everyone to bring something."],
   resolution:
-    "On the day, rain pours over the garden. The schedule turns to mush in Ada's hand. She " +
-    "stands in the rain, watching her perfect plan wash away.",
+    "Rain pours into the garden on party day. The schedule goes soft in Ada's hand. She watches the ink run.",
   resolutionBranches: [
-    "Ada rushes to move the games into the shed, but nothing fits. Grandma laughs and " +
-      "hands her an umbrella. 'Plans are for starting, love.'",
+    "Ada tries to move the games into the shed. They won't fit. Grandma laughs and " +
+      "hands her an umbrella. 'Come under here, love. We'll think of something.'",
     "Ada laughs and drops the soggy list. Sam starts a puddle race, and Dad shields the cake under his coat.",
   ],
   resolutionChoices: ["Try to save the plan.", "Let the plan go."],
 };
 export const PHANTOM_RESOLUTION_REJOIN: readonly PremiseLine[] = [
   {
-    text:
-      "Everyone crowds together in the rain. Mom passes cake, Penny shakes rain over " +
-      "everyone, and nobody minds at all.",
+    text: "Everyone crowds together. Mom passes the cake. Penny shakes water all over them. Nobody minds.",
   },
 ];
 export const PHANTOM_CLOSING: readonly PremiseLine[] = [

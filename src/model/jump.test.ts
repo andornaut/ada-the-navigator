@@ -316,9 +316,7 @@ describe("quantum jump home", () => {
     expect(model.storyView?.page).toMatchObject({
       background: "adaRoomMorningCats",
       id: "morning",
-      text:
-        "Astra recharges overnight. In the morning, the rock is warm again, and Gadget and Kiwi " +
-        "are curled at her feet.",
+      text: "Astra recharges overnight. By morning, the rock is warm again. Gadget and Kiwi are curled at Ada's feet.",
     });
     model.storyNext();
     expect(model.storyView?.page).toMatchObject({

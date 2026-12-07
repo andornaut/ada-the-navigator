@@ -7,7 +7,7 @@ export const PREMISE: PremiseContent = {
     { speaker: "Astra", text: "Welcome back, Navigator." },
   ],
   boardingNewGalaxy: { speaker: "Astra", text: "Welcome back, Navigator. A new galaxy is ready." },
-  emptyHome: "Penny thumps her tail. Ready for another adventure?",
+  emptyHome: "Penny thumps her tail. She looks ready to go again.",
   gardenArrival: [
     {
       background: "grandmaGarden",
@@ -37,7 +37,7 @@ export const PREMISE: PremiseContent = {
   gardenFarewell: {
     background: "grandmaGarden",
     speaker: "Grandma",
-    text: "Think about it on your walk home. A bit of fresh air might help you think.",
+    text: "Think it over on your way home, love. You've got time.",
   },
   holodisk: {
     handover: "We found this drifting near our outposts. Take it. And thank you.",
@@ -74,10 +74,9 @@ export const PREMISE: PremiseContent = {
     },
     {
       background: "park",
-      text: [
-        "Penny digs. Something round glints in the dirt: a rock, smoother than any Ada ",
-        "has ever seen.",
-      ].join(""),
+      text:
+        "Penny digs. Something round glints in the dirt. Ada brushes it off. It's the " +
+        "smoothest rock she's ever found.",
     },
     { background: "park", speaker: "Ada", text: "Good nose, Penny. Let's take it home." },
     {
@@ -102,15 +101,12 @@ export const PREMISE: PremiseContent = {
         "cockpit under a blue dome. Through it, colors shimmer like nowhere at all.",
       ].join(""),
     },
-    { text: "Penny's tail thumps. She sniffs the two seats as if she has been here before." },
+    { text: "Penny thumps her tail and sniffs both seats as if she's been here before." },
     { speaker: "Astra", text: "Hello. Please don't be afraid. I'm Astra." },
     { speaker: "Ada", text: "Who said that? Where are you?" },
     {
       speaker: "Astra",
-      text: [
-        "All around you. I'm an AI, the mind of this ship. You're standing inside me, in ",
-        "a way.",
-      ].join(""),
+      text: "All around you. I'm the AI that runs this ship. You're standing inside it. Inside me, in a way.",
     },
     { speaker: "Astra", text: "What is your name, explorer?" },
     { speaker: "Ada", text: "Ada. And this is Penny." },
@@ -153,7 +149,10 @@ export const PREMISE: PremiseContent = {
           ].join(""),
           question: "What's a holodisk?",
         },
-        { answer: "There are two seats. Please strap Penny in.", question: "Can Penny come?" },
+        {
+          answer: "Of course. There's a seat beside yours. Please strap her in.",
+          question: "Can Penny come?",
+        },
         {
           answer: "Ask me any time you're safe. I'll jump you back to the moment you left.",
           question: "How do I get home?",
@@ -169,10 +168,7 @@ export const PREMISE: PremiseContent = {
     {
       background: "aboard",
       speaker: "Astra",
-      text: [
-        "You steer, and you aim. My shield will protect us. If it ever fails, I'll jump ",
-        "us straight back to Earth.",
-      ].join(""),
+      text: "You steer and aim. My shield will protect us. If it fails, I'll jump us straight back to Earth.",
     },
     {
       background: "aboard",

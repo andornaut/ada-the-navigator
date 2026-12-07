@@ -7,7 +7,7 @@ describe("chapter page titles", () => {
   it("keeps the actual first-launch arrival and farewell titled without changing their lines", () => {
     const opening = openingScene(CONTENT, 1, true);
     for (const page of opening.pages) {
-      expect(page.heading, page.id).toBe(CONTENT.chapters[1]!.name);
+      expect(page.heading, page.id).toBe(CONTENT.chapters[1]!.earthTitle);
     }
     expect(
       opening.pages
@@ -26,7 +26,7 @@ describe("chapter page titles", () => {
       const resolution = resolutionScene(CONTENT, galaxy);
       for (const scene of [opening, resolution]) {
         for (const page of scene.pages) {
-          expect(page.heading, `${scene.id}/${page.id}`).toBe(chapter.name);
+          expect(page.heading, `${scene.id}/${page.id}`).toBe(chapter.earthTitle);
         }
       }
       expect(

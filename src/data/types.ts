@@ -32,6 +32,7 @@ export interface RockRicochet {
 }
 
 export interface ChapterContent {
+  earthTitle: string;
   name: string;
   opening: string;
   /** One branch page per opening choice, in choice order, before the story rejoins. */

@@ -40,7 +40,9 @@ function pickerWith(count: number): GameModel {
 
 function enterReplay(model: GameModel): void {
   model.storyChoose(0);
-  expect(model.storyView?.choices.map(({ label }) => label)).toEqual([CONTENT.chapters[1]!.name]);
+  expect(model.storyView?.choices.map(({ label }) => label)).toEqual([
+    CONTENT.chapters[1]!.earthTitle,
+  ]);
   model.storyChoose(0);
   expect(model.storyView?.page.id).toBe("opening");
 }
@@ -60,7 +62,11 @@ describe("optional Earth chapter replay", () => {
     model.storyChoose(0);
     const loaded = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     loaded.continueGame();
-    expect(loaded.storyView?.page.text).toBe(CONTENT.chapters[1]!.resolutionBranches[0]);
+    expect(loaded.storyView?.page).toMatchObject({
+      heading: CONTENT.chapters[1]!.earthTitle,
+      id: "resolution:branch:0",
+      text: CONTENT.chapters[1]!.resolutionBranches[0],
+    });
     loaded.storyPrevious();
     loaded.storyChoose(1);
     expect(loaded.storyView?.page.text).toBe(CONTENT.chapters[1]!.resolutionBranches[1]);
@@ -150,7 +156,7 @@ describe("optional Earth chapter replay", () => {
       const model = pickerWith(count);
       const view = model.storyView!;
       expect(view.choices.map(({ label }) => label)).toEqual(
-        ROUTE.slice(0, count).map((galaxy) => CONTENT.chapters[galaxy]!.name),
+        ROUTE.slice(0, count).map((galaxy) => CONTENT.chapters[galaxy]!.earthTitle),
       );
       expect(storyPageView(view.page, view.choices, view.canGoBack, view.canSkip)).toMatchObject({
         canGoBack: true,

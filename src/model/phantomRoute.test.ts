@@ -303,7 +303,7 @@ describe("Phantom full route under test-only chapter admission, not production r
       expect(model.roomPage).toBe(true);
       model.storyChoose(0);
       const replay = model.storyView!.choices.findIndex(
-        ({ label }) => label === CONTENT.chapters[6]!.name,
+        ({ label }) => label === CONTENT.chapters[6]!.earthTitle,
       );
       expect(replay).toBeGreaterThanOrEqual(0);
       model.storyChoose(replay);

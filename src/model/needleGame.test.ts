@@ -902,7 +902,8 @@ describe("mounted Needle interactions", () => {
     const resolution = readStory(loaded);
     expect(
       resolution.some(
-        ({ speaker, text }) => speaker === "Dad" && text === "Sounding better every day.",
+        ({ speaker, text }) =>
+          speaker === "Dad" && text === "Hey, that bit sounded smoother today.",
       ),
     ).toBe(true);
     expect(loaded.state.progress[4].resolved).toBe(true);

@@ -265,7 +265,7 @@ export function openingScene(
       index + 1 < arrival.length ? `opening:arrival:${index + 1}` : "opening",
       step,
     ),
-    heading: chapter.name,
+    heading: chapter.earthTitle,
   }));
   const farewell = framed ? "opening:farewell" : undefined;
   // Either branch rejoins on the chapter's rejoin pages (Cartwheel's dinner), then the farewell.
@@ -285,26 +285,26 @@ export function openingScene(
           label,
           next: `opening:branch:${index}`,
         })),
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: "opening",
         text: chapter.opening,
       },
       ...chapter.openingBranches.map((text, index): StoryPage => ({
         background,
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: `opening:branch:${index}`,
         ...(after[0] ? { next: after[0] } : {}),
         text,
       })),
       ...rejoin.map((step, index) => ({
         ...linePage(background, rejoinIds[index]!, after[index + 1], step),
-        heading: chapter.name,
+        heading: chapter.earthTitle,
       })),
       ...(farewell
         ? [
             {
               ...linePage(background, farewell, undefined, content.premise.gardenFarewell),
-              heading: chapter.name,
+              heading: chapter.earthTitle,
             },
           ]
         : []),
@@ -330,13 +330,13 @@ export function resolutionScene(content: GameContent, galaxy: GalaxyNumber): Sce
           label,
           next: `resolution:branch:${index}`,
         })),
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: "resolution",
         text: chapter.resolution,
       },
       ...chapter.resolutionBranches.map((text, index): StoryPage => ({
         background: backgrounds.resolution,
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: `resolution:branch:${index}`,
         next: rejoin.length ? "resolution:rejoin:0" : "closing",
         text,
@@ -344,13 +344,13 @@ export function resolutionScene(content: GameContent, galaxy: GalaxyNumber): Sce
       ...rejoin.map((line, index): StoryPage => ({
         ...line,
         background: backgrounds.resolution,
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: `resolution:rejoin:${index}`,
         next: index + 1 < rejoin.length ? `resolution:rejoin:${index + 1}` : "closing",
       })),
       {
         background: backgrounds.closing,
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: "closing",
         ...(closing.length ? { next: "closing:0" } : {}),
         text: chapter.closing,
@@ -358,7 +358,7 @@ export function resolutionScene(content: GameContent, galaxy: GalaxyNumber): Sce
       ...closing.map((line, index): StoryPage => ({
         ...line,
         background: backgrounds.closing,
-        heading: chapter.name,
+        heading: chapter.earthTitle,
         id: `closing:${index}`,
         ...(index + 1 < closing.length ? { next: `closing:${index + 1}` } : {}),
       })),

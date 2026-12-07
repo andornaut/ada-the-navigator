@@ -583,6 +583,7 @@ function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
   return {
     closing: "",
     dialogue: {},
+    earthTitle: "",
     name: galaxyCard(galaxy).name,
     objectives: [],
     opening: "",
@@ -2226,7 +2227,9 @@ export class GameModel {
         choosingReplay: () => this.choosingReplay,
         label: (key) => this.label(key),
         replayChoices: () =>
-          this.replayChapters.map((galaxy) => ({ label: this.content.chapters[galaxy]!.name })),
+          this.replayChapters.map((galaxy) => ({
+            label: this.content.chapters[galaxy]!.earthTitle,
+          })),
         roomHasReplays: () => this.roomPage && this.replayChapters.length > 0,
         run: () => this.run,
       },

@@ -86,7 +86,7 @@ describe("prologue", () => {
       [
         "grandmaGarden",
         "Grandma",
-        "Think about it on your walk home. A bit of fresh air might help you think.",
+        "Think it over on your way home, love. You've got time.",
         "Next",
       ],
     ]);
@@ -106,8 +106,7 @@ describe("prologue", () => {
       [
         "park",
         "",
-        "Penny digs. Something round glints in the dirt: a rock, smoother than any Ada has ever " +
-          "seen.",
+        "Penny digs. Something round glints in the dirt. Ada brushes it off. It's the smoothest rock she's ever found.",
         "Next",
       ],
       ["park", "Ada", "Good nose, Penny. Let's take it home.", "Next"],
@@ -135,7 +134,7 @@ describe("prologue", () => {
       [
         "aboard",
         "",
-        "Penny's tail thumps. She sniffs the two seats as if she has been here before.",
+        "Penny thumps her tail and sniffs both seats as if she's been here before.",
         "Next",
       ],
       ["aboard", "Astra", "Hello. Please don't be afraid. I'm Astra.", "Next"],
@@ -143,7 +142,7 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "All around you. I'm an AI, the mind of this ship. You're standing inside me, in a way.",
+        "All around you. I'm the AI that runs this ship. You're standing inside it. Inside me, in a way.",
         "Next",
       ],
       ["aboard", "Astra", "What is your name, explorer?", "Next"],
@@ -188,8 +187,7 @@ describe("prologue", () => {
       [
         "aboard",
         "Astra",
-        "You steer, and you aim. My shield will protect us. If it ever fails, I'll jump us " +
-          "straight back to Earth.",
+        "You steer and aim. My shield will protect us. If it fails, I'll jump us straight back to Earth.",
         "Next",
       ],
       [
@@ -252,7 +250,7 @@ describe("prologue", () => {
       expect(model.storyView?.choices[index]?.completed).toBe(true);
     }
     expect(answers).toEqual([
-      "Can Penny come? There are two seats. Please strap Penny in.",
+      "Can Penny come? Of course. There's a seat beside yours. Please strap her in.",
       "What's a holodisk? A disk that holds part of my memory. Each one you find helps me " +
         "remember, maybe even how I came to Earth, and shows me new places to jump.",
       "How do I get home? Ask me any time you're safe. I'll jump you back to the moment you left.",
@@ -311,7 +309,7 @@ describe("prologue", () => {
     model.leaveCockpit();
     const pages = readStory(model);
     expect(pages.map(summary)).toEqual([
-      ["adaRoom", "", "Penny thumps her tail. Ready for another adventure?", "Pick up the rock."],
+      ["adaRoom", "", "Penny thumps her tail. She looks ready to go again.", "Pick up the rock."],
       ["adaRoom", "", "Ada holds Penny close and touches the rock's glow.", "Next"],
       ["aboard", "Astra", "Welcome back, Navigator.", "Next"],
     ]);

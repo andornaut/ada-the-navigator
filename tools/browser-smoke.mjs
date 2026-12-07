@@ -1565,7 +1565,7 @@ try {
   // them, carries the chapter's panel title; the prologue's pages after it carry none.
   assert.deepEqual(
     launchPages.map(({ spread }) => spread.heading),
-    launchPages.map((_, index) => (index < openingAt + 3 ? CONTENT.chapters[1].name : "")),
+    launchPages.map((_, index) => (index < openingAt + 3 ? CONTENT.chapters[1].earthTitle : "")),
     "Chapter one's opening scene carries its panel title on every page, the prologue none",
   );
   for (const background of new Set(launchPages.map(({ background }) => background))) {

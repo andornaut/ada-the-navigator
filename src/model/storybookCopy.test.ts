@@ -124,7 +124,7 @@ describe("storybook text", () => {
   });
 
   it("follows each chapter choice with its own branch page", () => {
-    for (const galaxy of galaxies) {
+    for (const galaxy of [1, 3, 4, 5, 2, 6] as const) {
       const chapter = CONTENT.chapters[galaxy]!;
       const pairs = [
         [chapter.openingChoices, chapter.openingBranches],
@@ -208,7 +208,7 @@ describe("storybook text", () => {
   it("heads every chapter page with its panel title, including branches and first launch", () => {
     for (const galaxy of [1, 2, 3, 4, 5, 6] as const) {
       const chapter = CONTENT.chapters[galaxy]!;
-      expect(COPY).toContain(`Panel title: ${chapter.name}.`);
+      expect(COPY).toContain(`Panel title: ${chapter.earthTitle}.`);
       const chapterScenes = [openingScene(CONTENT, galaxy), resolutionScene(CONTENT, galaxy)];
       if (galaxy === 1) {
         chapterScenes.push(openingScene(CONTENT, galaxy, true));
@@ -216,7 +216,7 @@ describe("storybook text", () => {
       for (const scene of chapterScenes) {
         expect(scene.pages.length).toBeGreaterThan(0);
         for (const page of scene.pages) {
-          expect(page.heading, page.id).toBe(chapter.name);
+          expect(page.heading, page.id).toBe(chapter.earthTitle);
         }
       }
     }

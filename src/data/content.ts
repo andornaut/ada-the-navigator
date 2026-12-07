@@ -17,10 +17,9 @@ import { BASE_PROJECTILE_SPEED } from "./weaponCatalog.ts";
 export const CONTENT: GameContent = {
   chapters: {
     1: {
-      closing: [
-        "On planting day, neighbors bring tools and plants and stay to help. ",
-        "At last, the garden is getting started.",
-      ].join(""),
+      closing:
+        "On planting day, the neighbors bring tools and plants. Then they roll up their " +
+        "sleeves. The garden is finally taking root.",
       dialogue: {
         deliveryComplete: {
           speaker: "Workshop",
@@ -65,6 +64,7 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
+      earthTitle: "The Community Garden",
       name: "The Outposts",
       objectives: [
         "Explore the galaxy.",
@@ -74,26 +74,22 @@ export const CONTENT: GameContent = {
         "Collect the holodisk from the outposts.",
         "Go home to Earth when ready.",
       ],
-      opening: [
-        "Ada has gardened with Grandma since she was little. Today, Grandma ",
-        "mentions a nearby community garden that never got started. Its ",
-        "organizer needs help, but nobody can look after everything.",
-      ].join(""),
+      opening:
+        "Ada has gardened with Grandma since she was little. Grandma tells her about a " +
+        "community garden that never got started. There's too much for the organizer to do " +
+        "alone.",
       openingBranches: [
-        "Grandma smiles. 'Planting, watering, finding tools... It's a lot for one person.'",
-        "'They'd love that,' Grandma says. 'Sometimes people want to help. They just need someone to ask.'",
+        "Grandma smiles. 'Planting, watering, finding tools. I'd run out of hands before I'd even found a spade.'",
+        "'They'd love that,' Grandma says. 'Some people are just waiting to be asked.'",
       ],
       openingChoices: ["What kind of help do they need?", "I'd like to meet the organizer."],
-      resolution: [
-        "Back on Earth, Ada meets the organizer at the empty lot and asks which ",
-        "jobs need doing. The organizer lists planting, finding tools, watering ",
-        "and teaching new gardeners. Grandma offers to help people learn.",
-      ].join(""),
+      resolution:
+        "At the empty lot, Ada asks the organizer what the garden needs. There are plants " +
+        "to put in, tools to find and beds to water. Grandma offers to show new gardeners " +
+        "how to get started.",
       resolutionBranches: [
-        [
-          "A neighbor can water on weekends. Another has spare tools. Grandma will teach. ",
-          "Nobody can do everything, but everyone can do something.",
-        ].join(""),
+        "One neighbor can water on weekends. Another has tools to lend. Grandma can teach. " +
+          "Ada looks down at the list. There are names next to jobs now.",
         [
           "Ada writes each job on a card: plant, water, fetch tools, teach. Small jobs are ",
           "easier to say yes to, and soon every card has a name.",
@@ -155,6 +151,7 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
+      earthTitle: "Room for Sam",
       name: "The Mining Hub",
       objectives: [
         "Explore the galaxy.",
@@ -165,39 +162,29 @@ export const CONTENT: GameContent = {
         "Buy the holodisk in the Mining Hub’s Shop.",
         "Go home to Earth when ready.",
       ],
-      opening: [
-        "At school, Ada sees Sam, a child in her class, left out of a game at ",
-        "recess. Other children look away. Ada wonders who else noticed.",
-      ].join(""),
+      opening:
+        "At recess, Ada sees her classmate Sam get left out of a game. Some of the other " +
+        "kids look away. Ada wonders if they saw it too.",
       openingBranches: [
-        [
-          "A few children look uncomfortable, not amused. Ada guesses they don't like it ",
-          "either. They just don't know what to do yet.",
-        ].join(""),
-        [
-          "Ada thinks about what she would want: someone beside her, and an invitation to ",
-          "join in. No speeches, just company.",
-        ].join(""),
+        "A few kids look uncomfortable. Maybe it bothers them too, Ada thinks. Maybe they " +
+          "don't know what to do either.",
+        "If that were me, Ada thinks, I'd want someone to come stand with me and ask if I wanted to play.",
       ],
-      openingChoices: ["Notice who might help.", "Think about how to offer support."],
+      openingChoices: ["Notice who might help.", "Think about what would help Sam."],
       openingRejoin: [
         { background: "kitchen", text: "At dinner, Ada tells Dad what she saw at school." },
         {
           background: "kitchen",
           speaker: "Dad",
-          text: "That sounds hard to watch. What do you think would help?",
+          text: "That's hard to watch. What do you think would help Sam?",
         },
       ],
-      resolution: [
-        "Back at school, Ada speaks privately with Sam: 'I saw what ",
-        "happened. Would you like to join us?' Sam says yes. Ada talks with ",
-        "her friends about making room and refusing to laugh along.",
-      ].join(""),
+      resolution:
+        "At school, Ada catches Sam on their own. 'I saw what happened. Want to join us?' " +
+        "Sam says yes. Ada asks her friends to make room and to back Sam up if anyone " +
+        "laughs.",
       resolutionBranches: [
-        [
-          "Ada's friends shuffle over and make room. Sam steps in. When someone ",
-          "laughs, nobody laughs along.",
-        ].join(""),
+        "Ada's friends shuffle over. Sam steps into the game. Someone laughs, but nobody joins in.",
         [
           "At lunch, Ada and Sam sit together. One by one, Ada's friends join them, ",
           "and the table gets louder and happier.",
@@ -264,6 +251,7 @@ export const CONTENT: GameContent = {
           ].join(""),
         },
       },
+      earthTitle: "Penny's Walk",
       name: "The Whale Family",
       objectives: [
         "Explore the galaxy.",
@@ -274,20 +262,12 @@ export const CONTENT: GameContent = {
         "Defeat the guard, then collect the holodisk.",
         "Go home to Earth when ready.",
       ],
-      opening: [
-        "Penny waits by the door. It's time for a walk, but Ada would rather keep ",
-        "playing. 'Nobody has to take me for a walk,' she complains. She loves Penny, but ",
-        "hasn't considered how much Penny depends on her.",
-      ].join(""),
+      opening:
+        "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.' She " +
+        "looks back at her game. Penny stays right where she is.",
       openingBranches: [
-        [
-          "Penny can't open the door, read a map or choose a path. Every walk is her chance ",
-          "to explore.",
-        ].join(""),
-        [
-          "Ada can go anywhere she likes, even other galaxies. Penny can only go where Ada ",
-          "takes her.",
-        ].join(""),
+        "Penny can ask with her eyes all she likes. That door only opens if someone takes her out.",
+        "Ada gets to choose where she goes. If it were up to Penny, would they turn the same way every time?",
       ],
       openingChoices: ["Wonder why walks matter so much.", "Think about what Penny can choose."],
       openingRejoin: [
@@ -297,19 +277,17 @@ export const CONTENT: GameContent = {
           text: "Ada, Penny's been waiting by the door all morning.",
         },
       ],
-      resolution: [
-        "Ada returns to the same moment. Penny is still waiting by the door. Ada thinks of ",
-        "the whale, who wanted to roam and find its family. Penny wants to explore too.",
-      ].join(""),
+      resolution:
+        "Penny is still by the door when Ada gets back. Ada thinks of Marlo, eager to be on " +
+        "the move and find the others. She wonders where Penny would go if she could " +
+        "choose.",
       resolutionBranches: [
         [
           "Penny's tail goes wild as Ada clips on the leash. 'Come on, girl. Let's see what's ",
           "out there today.'",
         ].join(""),
-        [
-          "Ada lets Penny choose the way. They take a new path through the park, and Penny ",
-          "sniffs every exciting thing.",
-        ].join(""),
+        "Ada lets Penny choose the way. They take a new path through the park. Every few " +
+          "steps, Penny finds a smell worth stopping for.",
       ],
       resolutionChoices: ["Get the leash.", "Let's go exploring."],
     },
@@ -645,8 +623,7 @@ export const CONTENT: GameContent = {
     mapZoomIn: "Zoom in",
     mapZoomOut: "Zoom out",
     morningRecharge:
-      "Astra recharges overnight. In the morning, the rock is warm again, and Gadget and Kiwi are " +
-      "curled at her feet.",
+      "Astra recharges overnight. By morning, the rock is warm again. Gadget and Kiwi are curled at Ada's feet.",
     motionNote: "Reduces animation and disables screen shake and flashes.",
     moveControls: "Move controls",
     needleEye: "The Eye",
