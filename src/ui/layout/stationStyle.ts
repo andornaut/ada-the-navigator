@@ -3,7 +3,7 @@ import {
   dividerBandSize,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
-import { HUD_WEAPON_LEVEL } from "../../data/layout.ts";
+import { HUD_WEAPON_LEVEL, STORY_PANEL } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
@@ -120,19 +120,37 @@ ${TALK_ACTIONS}{
 ${TALK_ACTIONS}:not(:has(> :not([hidden]))){
   display:none
 }
-${TALK_ACTIONS}::before{
+${TALK_ACTIONS}:not(:has(> .ada-story-choices:not([hidden])))::before{
   content:none
 }
 ${TALK_FORK}{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  grid-template-rows:minmax(0,1fr);
-  column-gap:${units(SPACING.panelPadding)}
+  flex-direction:row;
+  column-gap:${units(STORY_PANEL.columnGap)}
+}
+${TALK_FORK} > .ada-story-copy{
+  min-inline-size:min-content
+}
+${TALK_FORK} > .ada-story-choice-column{
+  flex:0 1 max-content
 }
 ${TALK_ACTIONS} > .ada-story-choices{
   overflow-x:hidden;
   overscroll-behavior:contain;
-  padding:${units(SPACING.gap)}
+  padding-block:${units(SPACING.gap)}
+}
+${TALK_FORK} .ada-story-choices > .ada-button{
+  width:max-content;
+  max-width:100%
+}
+/* The absolutely placed pager contributes its measured natural row to the column. */
+${TALK_FORK} .ada-dialogue-controls{
+  width:auto;
+  contain:inline-size;
+  contain-intrinsic-inline-size:var(--ada-dialogue-pager-width,0px)
+}
+${TALK_FORK} .ada-dialogue-controls[data-ui-action-axis=row] > .ada-footer-face:has(> [data-ui-button-role=primary]){
+  left:auto;
+  right:0
 }
 ${TALK_ACTIONS} .ui-control-label{
   overflow-wrap:anywhere;

@@ -51,10 +51,10 @@ export interface ActionFooterOptions {
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
   /**
-   * The width in logical px the row may take before it stacks. Undefined takes the parent's
-   * width; a footer that sizes its parent, such as one in a max-content panel, passes its own.
+   * The width in logical px the row may take before it stacks, with the shown faces measured.
+   * Undefined takes the parent's width.
    */
-  readonly room?: () => number;
+  readonly room?: (shownSizes: readonly ButtonSize[]) => number;
   /** Whether the footer is on screen, so its buttons measure. */
   readonly shown: () => boolean;
   /** Whether a stack's faces take the room across rather than the widest face's width. */
@@ -148,7 +148,7 @@ export function createActionFooter(
     }
     const parent = element.parentElement;
     const room =
-      options.room?.() ??
+      options.room?.(shownSizes) ??
       (parent
         ? Math.floor(parent.clientWidth / readViewUnit(parent))
         : shownSizes.reduce((sum, size) => sum + size.width, 0) +

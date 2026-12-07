@@ -193,10 +193,12 @@ it("stacks at one width when the row does not fit, and overflows a face wider th
   expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("105");
 });
 
-it("leaves a hidden action out of the row", () => {
-  const f = setup([70, 105], ["secondary", "primary"]);
+it("leaves a hidden action out of the row and its room measurement", () => {
+  const room = vi.fn(() => 380);
+  const f = setup([70, 105], ["secondary", "primary"], { room });
   f.faces[0]!.hidden = true;
   f.footer.fit();
+  expect(room).toHaveBeenCalledExactlyOnceWith([{ height: 48, width: 105 }]);
   expect(f.element.style.getPropertyValue("--ui-action-group-width")).toBe("105");
   expect(box(f.faces[1]!)).toEqual(["0", "0", "105", "48"]);
   expect(box(f.faces[0]!)).toEqual(["", "", "", ""]);

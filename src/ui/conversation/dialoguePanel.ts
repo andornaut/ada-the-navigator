@@ -1,3 +1,4 @@
+import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { DialogueText } from "../../data/dialogueText.ts";
@@ -22,7 +23,7 @@ import {
   TYPE,
   units,
 } from "../layout/index.ts";
-import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { fitModalTitle } from "../modalTitle.ts";
 import {
   STORY_PORTRAITS,
@@ -124,6 +125,7 @@ export type DialogueSpeaker =
  */
 export function createDialoguePanel(options: {
   readonly close?: HTMLButtonElement;
+  readonly sizeChoiceColumnToActions?: boolean;
   readonly skip?: HTMLButtonElement;
   readonly title: string;
 }) {
@@ -160,6 +162,21 @@ export function createDialoguePanel(options: {
     document,
     {
       className: "ada-dialogue-controls",
+      ...(options.sizeChoiceColumnToActions && {
+        room: (shownSizes) => {
+          const unit = readViewUnit(column);
+          if (choices.hidden) {
+            return Math.floor(column.clientWidth / unit);
+          }
+          const pagerWidth =
+            shownSizes.reduce((width, size) => width + size.width, 0) +
+            (shownSizes.length - 1) * ACTION_GAPS.standard.row;
+          footer.element.style.setProperty("--ada-dialogue-pager-width", units(pagerWidth));
+          // Read the fractional CSS width so an exact logical row still fits at a scaled viewport.
+          const width = parseFloat(getComputedStyle(column).inlineSize) || column.clientWidth;
+          return Math.round(width / unit);
+        },
+      }),
       shown: () => card.isConnected && !footer.element.hidden,
     },
     () =>
