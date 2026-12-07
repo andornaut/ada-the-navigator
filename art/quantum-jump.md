@@ -30,23 +30,26 @@ centres with that pose's occluders.
 
 ## Cinematic hyperspace
 
-The camera stays at normal framing. A brief ice-blue burst at Ada's ship
-lights the first band. The irregular blue-violet tunnel expands from the
+The camera stays at normal framing. A 300 ms ice-blue ignition glow with
+a 60 logical px radius lights the first band at Ada's ship. The irregular
+blue-violet tunnel expands from the
 projected ship position to fill the viewport. The bands twist faster than
 the edge expands. The tunnel art has no bright spokes.
 
 Full cover stays opaque until the destination can draw, with the tunnel
 still moving. The small cinematic hull drifts and rocks around its anchor.
-Once the destination heading is available, carry the turn into the swing
-and damp it into the exact arrival heading. A brief re-entry pulse marks
-the covered switch. Reveal the destination from the outer edges inward as
-the remaining tunnel contracts toward the arrival point.
+Once the destination can draw, ease the hull toward its arrival position
+and heading over 520 ms. The motion reaches the arrival heading as the
+re-entry pulse peaks, with any remaining drift easing out during reveal.
+Reveal the destination from the outer edges inward as the remaining tunnel
+contracts toward the arrival point.
 
-| Route              | Ship handoff                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| Flight or Galaxies | Keep the gameplay-size hull and hand it off at the live destination anchor.                      |
-| Earth              | Remove the cinematic hull under cover and reveal the destination at its own scale.               |
-| Start              | Begin at the authored title ship's pose and size, then shrink to gameplay size during expansion. |
+| Route              | Ship handoff                                                                                      |
+| ------------------ | ------------------------------------------------------------------------------------------------- |
+| Flight or Galaxies | Keep the gameplay-size hull and hand it off at the live destination anchor.                       |
+| Earth              | Remove the cinematic hull under cover and reveal the destination at its own scale.                |
+| Start              | Begin at the authored title ship's pose and size, then shrink to gameplay size during expansion.  |
+| Back to Title      | Approach the Start anchor and grow the native title ship from 42 to 280 logical px during reveal. |
 
 The map ship uses its route pose and a flight ship uses its live heading.
 Fresh flights begin at the Start heading. Continue retains the saved
