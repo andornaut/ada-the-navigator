@@ -41,11 +41,13 @@ The live field twists with twice its original angular displacement while
 keeping the same inward pull at the edges. The cinematic ship bends with
 the field. The bend grows during the push-in and releases as the view settles.
 The purple iris closes while the camera and ship are still pushing in to the
-280 logical px Start ship frame size. Full cover hides the destination switch. In flight the
-iris opens on the destination at its actual ship heading, then the view
-pulls back to normal framing. Earth arrivals open onto Aboard at its scene
-scale. Fresh galaxy flights start at the Start heading. Continuing a saved
-flight uses its recorded heading.
+280 logical px Start ship frame size. Full cover hides the destination switch.
+At a Galaxy Map endpoint, the centred cinematic hull uses the Start heading.
+The map's own ship follows the arc and faces its tangent. At a flight endpoint,
+the centred hull uses the actual flight heading as the view returns to normal
+framing. Earth arrivals open onto Aboard at its scene scale. Fresh galaxy
+flights start at the Start heading. Continuing a saved flight uses its
+recorded heading.
 
 | Time (ms)    | Beat                                               |
 | ------------ | -------------------------------------------------- |
