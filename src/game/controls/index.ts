@@ -4,6 +4,7 @@ import {
   onPageControl,
   type PagePointerEvent,
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
+import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import type { GameObjects, Scene } from "phaser";
 
@@ -997,17 +998,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     }
   };
   const keyUp = (event: KeyboardEvent) => state.keyUp(event.code);
-  const onVisibility = () => {
-    if (document.visibilityState === "hidden") {
-      reset();
-    }
-  };
   window.addEventListener(PHONE_BACK_PRESSED, onBack);
   window.addEventListener("keydown", keyDown);
   window.addEventListener("keyup", keyUp);
   window.addEventListener("blur", reset);
-  window.addEventListener("pagehide", reset);
-  document.addEventListener("visibilitychange", onVisibility);
+  const stopHide = watchPageHideSignals(window, document, reset);
   const draw = () => {
     cheats.refresh();
     const flightShown = enabled && !pause.mapOpen();
@@ -1139,8 +1134,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       window.removeEventListener("keydown", keyDown);
       window.removeEventListener("keyup", keyUp);
       window.removeEventListener("blur", reset);
-      window.removeEventListener("pagehide", reset);
-      document.removeEventListener("visibilitychange", onVisibility);
+      stopHide();
       scene.events.off("preupdate", draw);
       scene.events.off("pause", reset);
       scene.events.off("sleep", reset);

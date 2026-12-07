@@ -192,7 +192,10 @@ describe("desktop input listeners", () => {
   function bind(acceptsPointer?: (event: MouseEvent) => boolean) {
     vi.stubGlobal("Element", FixtureElement);
     const host = new EventTarget();
-    const document = Object.assign(new EventTarget(), { defaultView: host, hidden: false });
+    const document = Object.assign(new EventTarget(), {
+      defaultView: host,
+      visibilityState: "visible",
+    });
     const surface = Object.assign(new FixtureElement("canvas"), { ownerDocument: document });
     const controls = new ControlState();
     controls.setUseAvailable(true);
@@ -373,7 +376,12 @@ describe("desktop input listeners", () => {
 
     document.dispatchEvent(new Event("visibilitychange"));
     expect(state.sample(frame)).toEqual(flying);
-    document.hidden = true;
+    host.dispatchEvent(new Event("pagehide"));
+    expect(state.sample(frame)).toEqual(neutral);
+    key("keydown", "KeyW");
+    key("keydown", "Space");
+    expect(state.sample(frame)).toEqual({ ...neutral, fire: true, move: { x: 0, y: -1 } });
+    document.visibilityState = "hidden";
     document.dispatchEvent(new Event("visibilitychange"));
     expect(state.sample(frame)).toEqual(neutral);
     key("keydown", "KeyE", surface, true);

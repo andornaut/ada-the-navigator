@@ -1,3 +1,5 @@
+import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+
 import {
   acceptsDesktopKeyDown,
   DESKTOP_FLIGHT_BINDINGS,
@@ -111,11 +113,6 @@ export function bindDesktopInput(
     }
   };
   const reset = () => state.reset();
-  const visibility = () => {
-    if (document.hidden) {
-      reset();
-    }
-  };
   host.addEventListener("pointerdown", pointerDown);
   host.addEventListener("pointercancel", reset);
   host.addEventListener("mousedown", down);
@@ -125,8 +122,7 @@ export function bindDesktopInput(
   host.addEventListener("keyup", keyUp);
   host.addEventListener("contextmenu", contextMenu);
   host.addEventListener("blur", reset);
-  host.addEventListener("pagehide", reset);
-  document.addEventListener("visibilitychange", visibility);
+  const stopHide = watchPageHideSignals(host, document, reset);
   return {
     active: () => desktop,
     dispose() {
@@ -140,8 +136,7 @@ export function bindDesktopInput(
       host.removeEventListener("keyup", keyUp);
       host.removeEventListener("contextmenu", contextMenu);
       host.removeEventListener("blur", reset);
-      host.removeEventListener("pagehide", reset);
-      document.removeEventListener("visibilitychange", visibility);
+      stopHide();
     },
     touchActive: () => touched && !desktop,
   };
