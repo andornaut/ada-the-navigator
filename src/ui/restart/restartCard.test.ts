@@ -210,21 +210,6 @@ vi.mock("../modal.ts", async (importOriginal) => ({
     button.firstChild.nodeValue = label;
     return button;
   },
-  createCard: ({ close }: { close: Element }) => {
-    const frame = new Element(),
-      card = new Element(),
-      body = new Element(),
-      header = new Element(),
-      title = new Element();
-    frame.setAttribute("role", "dialog");
-    card.className = "ada-card";
-    body.className = "ada-card-body";
-    close.className = "ada-close";
-    header.append(title);
-    card.append(header, body);
-    frame.append(card, close);
-    return { body, card, close, dispose: native.dispose, fit: native.fit, frame, header, title };
-  },
   setFooterAction: (intent: string, root: Element) => {
     root.dataset.footerAction = intent;
   },

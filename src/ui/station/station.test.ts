@@ -648,7 +648,7 @@ function constructedStation(
       controls = new Node("div", false),
       skip = button("Skip");
     frame.className = "ui-modal-frame";
-    body.className = "ada-card-body";
+    body.className = "ui-modal-content";
     const replace = body.replaceChildren.bind(body);
     body.replaceChildren = (...nodes) => {
       replace(...nodes);
@@ -1589,7 +1589,6 @@ it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
   const f = constructedStation();
   f.station.setOpen(true);
   f.activate(f.action("open-shop"));
-  f.native.get("confirm-cancel-x")!.body.className = "ada-card-body";
   f.state.corruptConfirmation = true;
   expect(() => f.activate(f.parent.querySelector('[data-item="item-0"]')!)).toThrow(
     "no registered action binding",

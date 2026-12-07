@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
@@ -16,7 +16,6 @@ import {
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
-  reserveScrollbar,
   setFooterAction,
   STANDARD_CARD_TEXT_BUTTON,
   SWITCH_FRAME,
@@ -204,12 +203,8 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("grid-auto-columns:minmax(0,max-content)");
   });
 
-  it("stacks groups a gap apart in the scrolling body, each at its own width and centred", () => {
-    const body = rule(`${UI_SCOPE} .ada-card-body`);
-    expect(body).toContain("flex-direction:column");
-    expect(body).toContain("align-items:center");
-    expect(body).toContain(`gap:${units(SPACING.gap)}`);
-    expect(body).toContain("overflow-y:auto");
+  it("keeps the custom card frame clipped and action and form rows fitted", () => {
+    expect(UI_SCOPE).toBe(":is(.ada-controls,.ada-start)");
     expect(rule(`${UI_SCOPE} .ada-card:not(:where(.ui-modal-card))`)).toContain("overflow:hidden");
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("width:max-content");
     const rows = rule(`${UI_SCOPE} .ada-rows`);
@@ -230,61 +225,6 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-button`)).toContain("justify-content:center");
   });
 
-  it("counts the frame in the end pad of a card with a scroll group, as in every card", () => {
-    expect(MODAL_STYLE).not.toContain(`${UI_SCOPE} .ada-card-body.ada-has-scroll::after`);
-    expect(rule(`${UI_SCOPE} .ada-card-body::after`)).toContain(
-      `height:calc(${units(SPACING.panelPadding - 8)} - ${slice(2)})`,
-    );
-  });
-
-  it("reserves 14 on a scrolling group's right in every browser, whatever its scrollbar takes", () => {
-    const group = (scrollHeight: number, bar: number) => {
-      const classes = new Set<string>(["ada-scroll"]);
-      const style: { paddingRight: string; removeProperty(name: string): void } = {
-        paddingRight: "stale",
-        removeProperty(name: string) {
-          if (name === "padding-right") {
-            style.paddingRight = "";
-          }
-        },
-      };
-      return {
-        classList: {
-          add: (name: string) => classes.add(name),
-          remove: (name: string) => classes.delete(name),
-        },
-        classes,
-        clientHeight: 300,
-        clientWidth: 368 - bar,
-        offsetWidth: 368,
-        scrollHeight,
-        style,
-      };
-    };
-    // The column's own 4 ring padding, at one CSS px per logical px.
-    vi.stubGlobal("getComputedStyle", () => ({
-      borderLeftWidth: "0px",
-      borderRightWidth: "0px",
-      getPropertyValue: () => "1",
-      paddingRight: "4px",
-    }));
-    const hidden = group(500, 0);
-    reserveScrollbar(hidden as unknown as HTMLElement);
-    expect(hidden.classes.has("ada-scrolls")).toBe(true);
-    expect(hidden.style.paddingRight).toBe(units(18));
-    const drawn = group(500, 14);
-    reserveScrollbar(drawn as unknown as HTMLElement);
-    expect(drawn.style.paddingRight).toBe(units(4));
-    const thin = group(500, 8);
-    reserveScrollbar(thin as unknown as HTMLElement);
-    expect(thin.style.paddingRight).toBe(units(10));
-    const fits = group(300, 0);
-    reserveScrollbar(fits as unknown as HTMLElement);
-    expect(fits.classes.has("ada-scrolls")).toBe(false);
-    expect(fits.style.paddingRight).toBe("");
-    vi.unstubAllGlobals();
-  });
-
   it("bounds the Cheats action stacks while keeping the grant faces independent", () => {
     const columns = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
     expect(rule(columns)).toContain("grid-template-columns:repeat(2,minmax(0,max-content))");
@@ -298,16 +238,6 @@ describe("modal buttons", () => {
       ),
     ).toContain("width:100%");
   });
-
-  it("keeps the end pad below the last control when a card scrolls to its end", () => {
-    // Chibi's 16 padding includes the 2 frame; the trailing spacer follows the last group's gap.
-    expect(rule(`${UI_SCOPE} .ada-card:not(:where(.ui-modal-card))`)).toContain(
-      `padding:0 calc(${units(16)} - ${slice(2)})`,
-    );
-    expect(rule(`${UI_SCOPE} .ada-card-body::after`)).toContain(
-      `height:calc(${units(8)} - ${slice(2)})`,
-    );
-  });
 });
 
 describe("modal text", () => {
@@ -317,11 +247,6 @@ describe("modal text", () => {
     expect(rule(`${UI_SCOPE} .ada-prose`)).toContain("contain:inline-size");
     expect(rule(`${UI_SCOPE} .ada-row`)).toContain(`min-height:${units(CONTROL_ROW.height)}`);
     expect(rule(`${UI_SCOPE} .ada-row`)).not.toMatch(/(^|;)\s*height:/);
-  });
-
-  it("keeps a page card's title in the padding, with no close X to clear", () => {
-    expect(rule(`${UI_SCOPE} .ada-card.ada-page-card header`)).toContain("padding:0 0px");
-    expect(UI_SCOPE).toBe(":is(.ada-controls,.ada-start)");
   });
 
   it("paints the shared close focus face and glyph without changing the pressed frame", () => {
@@ -460,8 +385,6 @@ describe("modal stacking", () => {
     expect(LOADING_LAYER).toBeGreaterThan(Math.max(MODAL_LAYER, ...layers));
   });
 });
-
-afterEach(() => vi.unstubAllGlobals());
 
 it("marks a footer's intent and placement for one shared presentation", () => {
   const attributes = new Map<string, string>();

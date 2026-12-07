@@ -51,18 +51,15 @@ export function createModalLayer(root: HTMLElement): ModalLayer {
       if (disposed) {
         return () => {};
       }
-      // The standard frame owns both the card body and its header Close button.
-      const frame = dialog.parentElement;
-      const view = frame && /(?:^|\s)ada-card-frame(?:\s|$)/.test(frame.className) ? frame : dialog;
       const release = enterPressView(
         parent,
-        view,
+        dialog,
         options.live,
         options.close ? { backdrop: root, close: options.close } : undefined,
       );
       let leave: () => void;
       try {
-        leave = owned.layer.open(options, view);
+        leave = owned.layer.open(options, dialog);
         scopes.set(release, leave);
       } catch (error) {
         release();

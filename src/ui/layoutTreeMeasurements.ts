@@ -139,10 +139,7 @@ export function measurePhysicalLayout(
     range.detach();
   }
   let allocation = drawn;
-  if (
-    element.classList?.contains("ada-card-frame") ||
-    element.classList?.contains("ui-modal-frame")
-  ) {
+  if (element.classList?.contains("ui-modal-frame")) {
     const modal = element.closest<HTMLElement>(".ada-modal");
     if (modal) {
       const modalBox = inFrame(modal.getBoundingClientRect());

@@ -239,18 +239,6 @@ vi.mock("./kitCard.ts", () => ({
 }));
 vi.mock("./modal.ts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./modal.ts")>()),
-  createCard: ({ close }: { close: Element }) => {
-    const body = new Element(),
-      header = new Element(),
-      title = new Element(),
-      frame = new Element();
-    header.append(title);
-    if (factories.unboundCard) {
-      header.append(new Element("button"));
-    }
-    frame.append(header, body, close);
-    return { body, close, dispose: factories.dispose, fit: factories.fit, frame, header, title };
-  },
   setFooterAction: (intent: string, element: Element) => {
     element.dataset.footerAction = intent;
   },

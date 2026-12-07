@@ -2,21 +2,9 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setControlPlacement } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 
 import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
-import { cardBodyInkTop } from "./cardInk.ts";
-import {
-  type ButtonTag,
-  CARD_CONTENT,
-  cardHeaderLayout,
-  type CardSize,
-  FOCUS_RING,
-  listCardHeader,
-  SCROLL,
-  TYPE,
-  units,
-} from "./layout/core/index.ts";
-import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/viewScaleBridge.ts";
+import { type ButtonTag, SCROLL } from "./layout/core/index.ts";
+import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
 import type { SWITCH_FRAME } from "./modal/style.ts";
-import { fitModalTitle } from "./modalTitle.ts";
 
 // Ada's modal cards and their controls, as art/controls.md sets them (Chibi's control rules in
 // the dark lavender palette) and art/layout.md sizes them: Settings, the install steps, the update
@@ -41,14 +29,6 @@ export function buttonTag(disabled: boolean, pressed: boolean): ButtonTag {
   return pressed ? "pressed" : "normal";
 }
 
-// Paired actions in reading order: secondary on the left, primary on the right.
-export function actionOrder<T extends { readonly role: ButtonRole }>(actions: readonly T[]): T[] {
-  return [
-    ...actions.filter((action) => action.role === "secondary"),
-    ...actions.filter((action) => action.role === "primary"),
-  ];
-}
-
 export {
   CARD_BUTTON_FOCUS,
   FOCUS_STYLE,
@@ -59,160 +39,6 @@ export {
   STANDARD_CARD_TEXT_BUTTON,
   SWITCH_FRAME,
 } from "./modal/style.ts";
-
-export interface CardParts {
-  // The scroll group: append the card's groups here.
-  readonly body: HTMLDivElement;
-  readonly card: HTMLElement;
-  readonly frame: HTMLDivElement;
-  readonly header: HTMLElement;
-  readonly title: HTMLHeadingElement;
-  // Stops refitting the card as the view resizes.
-  dispose(): void;
-  // Sizes the shown card to its content (src/ui/layout/core/contentCard.ts); call after its content
-  // changes.
-  fit(): void;
-}
-
-// An element's laid-out size in logical px, independent of the frame turn's transform.
-function logicalSize(element: HTMLElement, unit: number): { height: number; width: number } {
-  const style = getComputedStyle(element);
-  return { height: parseFloat(style.height) / unit, width: parseFloat(style.width) / unit };
-}
-
-// Fits a shown card's header within its fixed preset width, balancing its vertical gaps.
-// A group's data-ink-top gives the distance from its top to its first visible content.
-function fitCard(
-  parts: Pick<CardParts, "body" | "card" | "title">,
-  close: boolean,
-  list: boolean,
-): void {
-  const { body, card, title } = parts;
-  const layer = card.closest<HTMLElement>(".ada-modal, .ada-start");
-  if (!layer || card.getClientRects().length === 0) {
-    return;
-  }
-  const unit = readViewUnit(card);
-  const text = title.textContent ?? "";
-  if (close) {
-    fitModalTitle(title);
-  }
-  const titleHeight = text ? logicalSize(title, unit).height : undefined;
-  const { bodyTop, titleTop } = list
-    ? listCardHeader(TYPE.label)
-    : cardHeaderLayout(close, cardBodyInkTop(unit, body), titleHeight);
-  // Layout measures from the card's outer edge; its content starts inside the frame.
-  card.style.setProperty("--title-top", units(titleTop - CARD_CONTENT.frameBorder));
-  card.style.setProperty("--body-gap", units(bodyTop - titleTop - (titleHeight ?? 0)));
-  const group = body.querySelector<HTMLElement>(":scope > .ada-scroll");
-  if (group) {
-    reserveScrollbar(group);
-  } else if (body.classList.contains(SCROLL_RESERVE_CLASS)) {
-    reserveScrollbar(body);
-  }
-}
-
-// A card body that scrolls as a whole but keeps a group's scroll reserve, as the job list does.
-export const SCROLL_RESERVE_CLASS = "ada-scroll-reserve";
-
-/**
- * While group scrolls, it keeps the scroll reserve (SCROLL.gap + SCROLL.track, 14) on its right in
- * every browser: right padding makes up whatever the browser's own scrollbar leaves of it, so its
- * rows keep one width whether that scrollbar is drawn, thin or hidden. Call it after the group's
- * height can change.
- */
-export function reserveScrollbar(group: HTMLElement): void {
-  group.style.removeProperty("padding-right");
-  group.classList.remove("ada-scrolls");
-  if (group.scrollHeight <= group.clientHeight + 1) {
-    return;
-  }
-  const unit = readViewUnit(group);
-  const style = getComputedStyle(group);
-  const border = parseFloat(style.borderLeftWidth) + parseFloat(style.borderRightWidth);
-  const bar = Math.max(0, group.offsetWidth - group.clientWidth - border) / unit;
-  const padding = parseFloat(style.paddingRight) / unit;
-  group.classList.add("ada-scrolls");
-  group.style.paddingRight = units(padding + Math.max(0, SCROLL.gap + SCROLL.track - bar));
-}
-
-type CardHeading = { readonly fontRole?: string; readonly title: string };
-type PageCardOptions = CardHeading & { readonly page: true };
-type DialogCardOptions = CardHeading & {
-  readonly close: HTMLButtonElement;
-  /** Fixed preset width, clamped to the modal game-area rect. */
-  readonly size?: CardSize;
-  /** Chibi's list header (listCardHeader), for a card whose body opens with a list. */
-  readonly list?: boolean;
-};
-type DialogCardParts = CardParts & { readonly close: HTMLButtonElement };
-
-// A dialog mounts the caller's close control beside the card. A page only mounts its heading and body.
-export function createCard(options: DialogCardOptions): DialogCardParts;
-export function createCard(options: PageCardOptions): CardParts;
-export function createCard(
-  options: DialogCardOptions | PageCardOptions,
-): CardParts | DialogCardParts {
-  const page = "page" in options;
-  const frame = document.createElement("div");
-  frame.className = "ada-card-frame";
-  const size = !page ? (options.size ?? "medium") : "medium";
-  frame.dataset.cardSize = size;
-  const card = document.createElement("section");
-  card.className = page ? "ada-card ada-page-card" : "ada-card";
-  if (!page) {
-    frame.setAttribute("role", "dialog");
-    frame.setAttribute("aria-modal", "true");
-  }
-  frame.setAttribute("aria-label", options.title);
-  const header = document.createElement("header");
-  const title = document.createElement(page ? "h1" : "h2");
-  title.textContent = options.title;
-  if (options.fontRole) {
-    title.dataset.fontRole = options.fontRole;
-  }
-  header.append(title);
-  const body = document.createElement("div");
-  body.className = "ada-card-body";
-  card.append(header, body);
-  const close = page ? undefined : options.close;
-  frame.append(card);
-  if (close) {
-    frame.append(close);
-  }
-  const fit = () => fitCard({ body, card, title }, !page, !page && options.list === true);
-  // Keyboard focus scrolls the focused control fully into view, its focus ring included.
-  body.addEventListener("focusin", (event) => {
-    if (event.target instanceof HTMLElement) {
-      event.target.style.scrollMargin = units(FOCUS_RING.outset);
-      event.target.scrollIntoView({ block: "nearest" });
-    }
-  });
-  window.addEventListener("resize", fit);
-  window.addEventListener(VIEW_SCALE_EVENT, fit);
-  return {
-    body,
-    card,
-    ...(close ? { close } : {}),
-    dispose: () => {
-      window.removeEventListener("resize", fit);
-      window.removeEventListener(VIEW_SCALE_EVENT, fit);
-    },
-    fit,
-    frame,
-    header,
-    title,
-  };
-}
-
-// Makes group the card's scroll group: only it scrolls when the card is taller than its rect.
-export function setScrollGroup(parts: Pick<CardParts, "body">, group: HTMLElement): void {
-  for (const other of parts.body.querySelectorAll(".ada-scroll")) {
-    other.classList.remove("ada-scroll");
-  }
-  group.classList.add("ada-scroll");
-  parts.body.classList.add("ada-has-scroll");
-}
 
 // A control row's parts, left to right, as in Chibi: icon, label (with any note) and switch.
 export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;

@@ -6,7 +6,6 @@ import {
   CARD_CLOSE,
   CARD_CONTENT,
   CARD_SLICE,
-  CARD_WIDTH_CAPS,
   cardTitleReserve,
   CHEAT_GRANT_ICON,
   COLOURS,
@@ -17,7 +16,6 @@ import {
   MODAL_SCREEN_MARGIN,
   PAUSE_BUTTON,
   PRESS_CUE,
-  SCROLL,
   slice,
   SPACING,
   STACK_BUTTON_GAP,
@@ -154,20 +152,6 @@ ${UI_SCOPE} .ada-modal{
   box-sizing:border-box
 }
 
-${UI_SCOPE} .ada-card-frame{
-  position:relative;
-  max-width:100%;
-  max-height:100%;
-  min-height:0;
-  display:flex;
-  flex-direction:column
-}
-
-${UI_SCOPE} .ada-card-frame[data-card-size=small]{width:${units(CARD_WIDTH_CAPS.small)}}
-${UI_SCOPE} .ada-card-frame[data-card-size=medium]{width:${units(CARD_WIDTH_CAPS.medium)}}
-${UI_SCOPE} .ada-card-frame[data-card-size=large]{width:${units(CARD_WIDTH_CAPS.large)}}
-${UI_SCOPE} .ada-card-frame[data-card-size] > .ada-card{width:100%}
-
 /* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. A Kit
    modal frame card (src/ui/kitCard.ts) is placed by the Kit and takes its face on its skin. */
 ${UI_SCOPE} .ada-card:not(:where(.ui-modal-card)){
@@ -197,70 +181,6 @@ ${UI_SCOPE} .ada-card header{
   box-sizing:border-box;
   margin-top:var(--title-top,${units(CARD_CONTENT.padding)});
   padding:0 ${units(cardTitleReserve(true) - CARD_CONTENT.padding)}
-}
-
-/* A page card has no close X, so its title keeps only the padding. */
-${UI_SCOPE} .ada-card.ada-page-card header{
-  padding:0 ${units(cardTitleReserve(false) - CARD_CONTENT.padding)}
-}
-
-/* The scroll group: groups stack a gap apart, each at its own width, centred in the inner width.
-   A scrolling body reserves a gap and a track on its right, inside the padding. */
-${UI_SCOPE} .ada-card-body{
-  flex:0 1 auto;
-  min-height:0;
-  overflow-x:hidden;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:${units(CARD_CONTENT.gap)};
-  margin-top:var(--body-gap,0);
-  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
-}
-${UI_SCOPE} .ada-card-body::-webkit-scrollbar,
-${UI_SCOPE} .ada-scroll::-webkit-scrollbar{
-  width:${units(SCROLL.gap + SCROLL.track)}
-}
-${UI_SCOPE} .ada-card-body::-webkit-scrollbar-track,
-${UI_SCOPE} .ada-scroll::-webkit-scrollbar-track{
-  background:linear-gradient(to right,transparent ${units(SCROLL.gap)},${COLOURS.disabledFace} ${units(SCROLL.gap)})
-}
-${UI_SCOPE} .ada-card-body::-webkit-scrollbar-thumb,
-${UI_SCOPE} .ada-scroll::-webkit-scrollbar-thumb{
-  background:${COLOURS.secondaryFace};
-  background-clip:padding-box;
-  border:solid transparent;
-  border-width:${units(SCROLL.thumbInset)} ${units(SCROLL.thumbInset)} ${units(
-    SCROLL.thumbInset,
-  )} ${units(SCROLL.gap + SCROLL.thumbInset)}
-}
-
-/* The last control keeps the end pad below it at the scroll end: the frame and the last gap
-   count toward it. */
-${UI_SCOPE} .ada-card-body::after{
-  content:"";
-  flex:none;
-  height:${lessSlice(SCROLL.endPad - CARD_CONTENT.gap, CARD_SLICE)}
-}
-
-${UI_SCOPE} .ada-card-body > *{
-  flex:none;
-  max-width:100%
-}
-
-/* A card with a named scroll group scrolls only that group; its other groups stay in view, and
-   the body's end pad below its last group counts the frame, as in every card. */
-${UI_SCOPE} .ada-card-body.ada-has-scroll{
-  overflow-y:hidden
-}
-${UI_SCOPE} .ada-card-body > .ada-scroll{
-  flex:0 1 auto;
-  min-height:0;
-  overflow-y:auto;
-  overscroll-behavior:contain;
-  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
 }
 
 /* Prose never widens a card: it wraps to the inner width of the card's width family. */
