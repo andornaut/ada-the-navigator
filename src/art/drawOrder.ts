@@ -3,6 +3,8 @@
 // she is never hidden. Solid objects (rocks, enemies, debris) keep the plain sort: Ada never
 // overlaps them.
 
+import { edgeBoxesOverlap as overlaps } from "@andornaut/game-kit/runtime/rect";
+
 import type { Vec } from "../data/types.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 
@@ -117,10 +119,7 @@ export function effectBox(shapes: readonly EffectShape[]): DrawnBox | undefined 
   };
 }
 
-/** Whether two drawn rectangles share any area. */
-export function overlaps(a: DrawnBox, b: DrawnBox): boolean {
-  return a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
-}
+export { overlaps };
 
 /**
  * Ada's hull depth: her own pivot depth, or just above the frontmost fly-through object her
