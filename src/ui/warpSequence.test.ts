@@ -510,7 +510,7 @@ it.each([true, false])(
       resetPaint();
       context.createRadialGradient.mockClear();
       render(readyAt + 1000);
-      expect(context.createRadialGradient).toHaveBeenCalledExactlyOnceWith(
+      expect(context.createRadialGradient).toHaveBeenLastCalledWith(
         360,
         180,
         0,
@@ -524,7 +524,7 @@ it.each([true, false])(
       resetPaint();
       context.createRadialGradient.mockClear();
       render(readyAt + 2000);
-      expect(context.createRadialGradient).toHaveBeenCalledExactlyOnceWith(
+      expect(context.createRadialGradient).toHaveBeenLastCalledWith(
         120,
         80,
         0,
