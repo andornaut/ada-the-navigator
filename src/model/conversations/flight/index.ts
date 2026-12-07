@@ -1,7 +1,12 @@
 import { type Random, seededRandom, shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { CAST, SPEAKER_CAST } from "../../../data/cast.ts";
-import { contextualFlightQuips, flightQuipId } from "../../../data/contextualFlightQuips.ts";
+import {
+  contextualFlightQuips,
+  contextualFlightReaction,
+  flightQuipId,
+  type FlightReaction,
+} from "../../../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
   BOX_PRIORITIES,
@@ -162,6 +167,8 @@ interface Request {
   readonly point?: string;
   readonly optional?:
     "guidance" | "reaction" | "approach" | "ambient" | "chapterArrival" | "contextual";
+  /** Transient presentation guard for a committed event that remains relevant. */
+  readonly ready?: () => boolean;
   readonly relevant?: () => boolean;
   /** Where an interrupted conversation resumes. */
   readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
@@ -416,6 +423,9 @@ export class ConversationDirector {
   get showing(): ShowingConversation | null {
     this.revalidate();
     const active = this.active;
+    if (active?.ready?.() === false) {
+      return null;
+    }
     if (active && this.latestFacts?.achievementCovered && fundingOrAchievement(active)) {
       return null;
     }
@@ -849,7 +859,7 @@ export class ConversationDirector {
     if (galaxy === null || this.seen.includes(flightQuipId(galaxy)) || !relevant()) {
       return;
     }
-    if (this.queue.some((request) => request.optional === "contextual")) {
+    if (this.contextualSlotOccupied()) {
       return;
     }
     const variants = contextualFlightQuips(galaxy);
@@ -860,6 +870,34 @@ export class ConversationDirector {
       optional: "contextual",
       relevant,
       variants,
+    });
+  }
+
+  private contextualSlotOccupied(): boolean {
+    return (
+      this.active?.optional === "contextual" ||
+      this.queue.some((request) => request.optional === "contextual")
+    );
+  }
+
+  /** A committed flight event can wait for safe, uncovered flight. */
+  flightReaction(event: FlightReaction, relevant: () => boolean, ready: () => boolean): void {
+    const galaxy = this.galaxy;
+    if (galaxy === null || !relevant()) {
+      return;
+    }
+    this.revalidate();
+    const conversation = contextualFlightReaction(galaxy, event);
+    if (this.contextualSlotOccupied()) {
+      return;
+    }
+    this.enqueue({
+      conversation,
+      holds: always,
+      instance: conversation.id,
+      optional: "contextual",
+      ready,
+      relevant,
     });
   }
 
@@ -928,7 +966,7 @@ export class ConversationDirector {
         return;
       }
     }
-    if (this.active) {
+    if (this.active && this.active.ready?.() !== false) {
       this.active.elapsed += dt;
       const { conversation, line } = this.active;
       const current = conversation.lines[line];
@@ -939,7 +977,7 @@ export class ConversationDirector {
       ) {
         this.nextLine();
       }
-    } else {
+    } else if (!this.active) {
       this.cooldown = Math.max(0, this.cooldown - dt);
       this.quietFor = facts.inDanger ? 0 : this.quietFor + dt;
     }
@@ -1290,7 +1328,11 @@ export class ConversationDirector {
     this.queue = this.queue.filter((request) => this.valid(facts, request));
     // By rank, interrupted ones first within a rank, then in request order (a stable sort).
     const [next] = this.queue
-      .filter((request) => !facts.achievementCovered || !fundingOrAchievement(request))
+      .filter(
+        (request) =>
+          request.ready?.() !== false &&
+          (!facts.achievementCovered || !fundingOrAchievement(request)),
+      )
       .sort(
         (a, b) =>
           rank(a) - rank(b) || Number(b.resume !== undefined) - Number(a.resume !== undefined),

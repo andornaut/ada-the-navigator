@@ -157,7 +157,7 @@ import {
   readEnemyArt,
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
-import { rescueHandoffLine } from "./sceneRescueHandoff.ts";
+import { finishRescueReceipt, rescueHandoffLine } from "./sceneRescueHandoff.ts";
 import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 
@@ -1105,7 +1105,7 @@ export function buildScene(scene: UiContext): void {
     }
     const handoff = scene.rescueHandoff;
     if (handoff?.receiptAt !== undefined && visibleRescueHandoff(scene)) {
-      handoff.dismissed = true;
+      finishRescueReceipt(handoff);
     } else {
       scene.model.dismissConversation();
     }

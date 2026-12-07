@@ -17,7 +17,11 @@ import {
 } from "../../data/capitalBosses.ts";
 import { CAST, type CastKey } from "../../data/cast.ts";
 import type { CheatId } from "../../data/cheatCopy.ts";
-import { flightQuipId } from "../../data/contextualFlightQuips.ts";
+import {
+  flightQuipId,
+  type FlightReaction,
+  flightReactionId,
+} from "../../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
   CONVERSATION_TUNING,
@@ -424,7 +428,7 @@ import {
 } from "./capitalBossPlacement.ts";
 import { chapterRuntime } from "./chapters.ts";
 import { chartTrackStation, nearestChartStation } from "./chartTrack.ts";
-import { followingCurrent, leftNeedlePractice } from "./contextualFlightQuips.ts";
+import { followingCurrent, leftCurrent, leftNeedlePractice } from "./contextualFlightQuips.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
@@ -689,6 +693,7 @@ export interface RescueHandoff {
     readonly icon: { readonly symbol: "job"; readonly jobType: "rescue" };
   };
   readonly reward: { readonly kind: "stardust"; readonly amount: number };
+  readonly onReceiptFinished?: () => void;
 }
 
 interface MarkedPoiVisit {
@@ -1509,6 +1514,21 @@ export class GameModel {
     );
   }
 
+  private cueFlightReaction(
+    flight: FlightState,
+    event: FlightReaction,
+    ready?: () => boolean,
+  ): void {
+    this.talk.flightReaction(
+      event,
+      () => this.state.flight === flight,
+      () =>
+        !this.achievementPresentationCovered &&
+        this.flightQuipAllowed(flight) &&
+        ready?.() !== false,
+    );
+  }
+
   private repairedBeaconQuip(flight: FlightState, point: Vec): void {
     const world = flightWorldContext(flight);
     this.talk.contextualFlightQuip(
@@ -1525,7 +1545,12 @@ export class GameModel {
     events: readonly FlightEvent[],
     seconds: number,
   ): void {
-    if (this.state.seenConversations.includes(flightQuipId(flight.galaxy))) {
+    const legacySeen = this.state.seenConversations.includes(flightQuipId(flight.galaxy));
+    if (
+      legacySeen &&
+      (flight.galaxy !== 3 ||
+        this.state.seenConversations.includes(flightReactionId("whirlpoolCurrent")))
+    ) {
       return;
     }
     const allowed = () => this.flightQuipAllowed(flight);
@@ -1545,12 +1570,27 @@ export class GameModel {
     } else if (flight.galaxy === 3) {
       const qualified = () =>
         allowed() && !this.calfAway && this.state.seenConversations.includes("current:first");
-      const id = qualified() ? followingCurrent(flight, previous) : undefined;
-      if (!id || this.talk.pending("current:first")) {
+      const previousRide = this.currentQuipRides.get(flight);
+      const lessonComplete =
+        this.state.seenConversations.includes("current:first") &&
+        !this.talk.pending("current:first");
+      const id =
+        lessonComplete && !this.calfAway && allowed()
+          ? followingCurrent(flight, previous)
+          : undefined;
+      if (!id) {
+        if (
+          previousRide &&
+          previousRide.seconds >= 2 &&
+          previousRide.x === previous.x &&
+          previousRide.y === previous.y &&
+          leftCurrent(flight, previous, previousRide.id)
+        ) {
+          this.cueFlightReaction(flight, "whirlpoolCurrent");
+        }
         this.currentQuipRides.delete(flight);
         return;
       }
-      const previousRide = this.currentQuipRides.get(flight);
       const ride =
         previousRide?.id === id && previousRide.x === previous.x && previousRide.y === previous.y
           ? previousRide
@@ -1559,7 +1599,7 @@ export class GameModel {
       ride.y = flight.player.y;
       ride.seconds += seconds;
       this.currentQuipRides.set(flight, ride);
-      if (ride.seconds >= 2) {
+      if (!legacySeen && qualified() && ride.seconds >= 2) {
         this.talk.contextualFlightQuip(
           () =>
             qualified() &&
@@ -3881,6 +3921,9 @@ export class GameModel {
     this.greet(f.galaxy, id, sale?.line);
     if (sale) {
       this.notify(payoutDialogue(this.label("chartsSold"), sale.amount));
+      if (f.galaxy === 1 && sale.amount > 0) {
+        this.cueFlightReaction(f, "sunflowerCharts");
+      }
     }
     const held = this.held;
     if (held?.type === "delivery" && held.station === id) {
@@ -4163,7 +4206,11 @@ export class GameModel {
     return dropActivity(galaxy, this.state);
   }
   /** Pays the held activity with the job completion notice and frees the galaxy's slot. */
-  private finishActivity(galaxy: GalaxyNumber, completionNote?: string): void {
+  private finishActivity(
+    galaxy: GalaxyNumber,
+    completionNote?: string,
+    reaction?: FlightReaction,
+  ): void {
     const activity = heldActivity(galaxy, this.state);
     if (!activity) {
       return;
@@ -4176,6 +4223,17 @@ export class GameModel {
     this.state.economy.stardust += reward;
     this.notifyJobCompletion(galaxy, activity.place, reward, completionNote);
     this.recordAchievement({ id: activity.id, kind: "activityCompleted" });
+    const event =
+      reaction ??
+      (activity.id === "courierRun"
+        ? "andromedaParcel"
+        : activity.id === "dockRepairRun"
+          ? "phantomRepair"
+          : undefined);
+    const flight = this.state.flight;
+    if (event && flight?.galaxy === galaxy) {
+      this.cueFlightReaction(flight, event);
+    }
   }
   private sunflowerApproachCue(flight: FlightState, text: string, viaGrowers: boolean): void {
     this.talk.chapterCue(
@@ -4953,7 +5011,12 @@ export class GameModel {
     this.stepCalf(dt, f);
     this.advanceCourier(f, f.time - flightTimeBeforeStep);
     if (context && previousChapterPosition) {
+      const eyeLit = this.current.needle?.eyeLit ?? 0;
       const arrival = runtime?.afterStep?.(context, dt, previousChapterPosition, events);
+      const eyeComplete =
+        f.galaxy === 4 &&
+        eyeLit < NEEDLE.eyeGates &&
+        this.current.needle?.eyeLit === NEEDLE.eyeGates;
       if (arrival) {
         this.talk.poiArrival(arrival.place, arrival.line, {
           chapterArrival: true,
@@ -4995,6 +5058,7 @@ export class GameModel {
           this.finishActivity(
             f.galaxy,
             course.cleanRun ? NEEDLE_COURSE_COPY.cleanRunFinish : undefined,
+            course.cleanRun ? "needleCleanCourse" : undefined,
           );
           setNeedleActivity(f, false);
           retireNeedleActivityPatrols(this.content, f);
@@ -5007,6 +5071,9 @@ export class GameModel {
           speaker: cue.speaker === "loom" ? "elderLoom" : cue.speaker,
           text: cue.text,
         });
+      }
+      if (eyeComplete) {
+        this.cueFlightReaction(f, "needleEye");
       }
       if (f.phantom) {
         if (this.current.phantom?.surrenderAftermathDue) {
@@ -5823,6 +5890,9 @@ export class GameModel {
       this.emitScanOutcome(flight, scan.id, "scan", []);
     }
     this.stepJob(flight);
+    if (flight.galaxy === 5 && this.current.stage >= 6) {
+      this.cueFlightReaction(flight, "andromedaChart");
+    }
   }
   /** Use at a place with an available action (availablePlaceAction). */
   private usePlace(f: FlightState, id: string, action: UseAction): void {
@@ -5874,6 +5944,7 @@ export class GameModel {
         p.stage = 2;
         p.questItem = "toolkit";
         this.exchange("workshop");
+        this.cueFlightReaction(f, "sunflowerDelivery");
       } else if (id === "workshop" && p.stage === 2) {
         p.questItem = "toolkit";
         this.exchange("workshop");
@@ -5902,7 +5973,7 @@ export class GameModel {
         if (shipment !== undefined) {
           if (f.cargo >= shipment) {
             f.cargo -= shipment;
-            this.finishActivity(f.galaxy);
+            this.finishActivity(f.galaxy, undefined, "cartwheelMining");
           }
           return;
         }
@@ -5916,6 +5987,7 @@ export class GameModel {
         if (p.stage === 1 && p.deposited >= a) {
           p.stage = 2;
           f.storyScene = { at: f.time, id: "blocked", lineDue: true };
+          this.cueFlightReaction(f, "cartwheelDeposit");
         } else if (p.stage === 4 && p.deposited >= c) {
           p.stage = 5;
           f.storyScene = startCartwheelApproach(f.time);
@@ -5965,6 +6037,7 @@ export class GameModel {
       p.sounder = { phase: "hidden" };
       this.complete();
       this.exchange("reunion");
+      this.cueFlightReaction(f, "whirlpoolReunion");
     } else {
       this.talkAt(id, id);
     }
@@ -6618,6 +6691,9 @@ export class GameModel {
           contact,
           craft,
           galaxy: flight.galaxy,
+          ...(!isPostedLead(held) && this.held?.id !== held.id
+            ? { onReceiptFinished: () => this.cueFlightReaction(flight, "rescue") }
+            : {}),
           quest,
           recipient: Object.freeze(recipient),
           reward: Object.freeze({ amount, kind: "stardust" }),
@@ -7297,10 +7373,28 @@ export class GameModel {
     }
     const context = this.chapterContext();
     if (context) {
-      const result = chapterRuntime(context.flight.galaxy)?.choose?.(context, dialogue, id);
+      const { flight, progress } = context;
+      const freed = progress.phantom?.freed.length ?? 0;
+      const result = chapterRuntime(flight.galaxy)?.choose?.(context, dialogue, id);
       if (result !== undefined) {
         this.state.dialogue = null;
         this.applyChapterResult(result);
+        const settlements = progress.phantom?.freed;
+        if (flight.galaxy === 6 && freed === 0 && settlements?.length === 1) {
+          const settlement = settlements[0]!;
+          const point =
+            flight.objects.find((object) => object.id === settlement) ??
+            flight.world.notables[settlement];
+          if (point) {
+            this.cueFlightReaction(
+              flight,
+              "phantomSettlement",
+              () =>
+                worldDistance(flightWorldContext(flight), point, flight.player) >
+                this.content.tuning.talkRange,
+            );
+          }
+        }
         return;
       }
     }

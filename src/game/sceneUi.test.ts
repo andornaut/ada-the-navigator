@@ -44,7 +44,57 @@ import { markerName } from "../ui/pennyMarkers.ts";
 import { ShieldOreSpendCounter, type StatusView } from "../ui/statusPill.ts";
 import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
 import { jumpScene } from "./sceneJump.ts";
+import {
+  finishRescueReceipt,
+  type RescueHandoffDisplay,
+  rescueHandoffLine,
+} from "./sceneRescueHandoff.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
+
+describe("rescue receipt completion", () => {
+  it.each(["elapsed", "dismissed"] as const)("finishes an exposed receipt once when %s", (end) => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    const flight = model.state.flight!;
+    const onReceiptFinished = vi.fn();
+    const target = { id: "rescue", x: 0, y: 0 };
+    const display: RescueHandoffDisplay = {
+      flight,
+      handoff: {
+        contact: { name: "Astra", speaker: "astra" },
+        craft: { ...target, item: "a capsule" },
+        galaxy: 1,
+        onReceiptFinished,
+        quest: {
+          icon: { jobType: "rescue", symbol: "job" },
+          id: "test:rescue",
+          itemText: "the capsule",
+          name: "Rescue a capsule",
+        },
+        recipient: target,
+        reward: { amount: 100, kind: "stardust" },
+      },
+      started: flight.time,
+    };
+
+    finishRescueReceipt(display);
+    expect(rescueHandoffLine(display, false)).toBeNull();
+    expect(onReceiptFinished).not.toHaveBeenCalled();
+
+    flight.time += 1;
+    expect(rescueHandoffLine(display, false)?.quest?.reward).toBeDefined();
+    expect(onReceiptFinished).not.toHaveBeenCalled();
+    if (end === "elapsed") {
+      flight.time += 60;
+      expect(rescueHandoffLine(display, false)).toBeNull();
+    } else {
+      finishRescueReceipt(display);
+    }
+    finishRescueReceipt(display);
+    expect(rescueHandoffLine(display, false)).toBeNull();
+    expect(onReceiptFinished).toHaveBeenCalledTimes(1);
+  });
+});
 
 // Execute production UI wiring against the real model without loading Phaser's DOM.
 const source = ts.createSourceFile(

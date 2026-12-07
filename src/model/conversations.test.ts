@@ -142,6 +142,70 @@ describe("contextual flight exchanges", () => {
     expect(heard).not.toContain(id);
   });
 
+  it("waits behind the receipt and guidance, then remembers the independently heard reaction", () => {
+    const id = "flight:reaction:sunflowerCharts";
+    const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard]);
+    let ready = false;
+    talk.flightReaction(
+      "sunflowerCharts",
+      () => true,
+      () => ready,
+    );
+    talk.flightReaction(
+      "sunflowerDelivery",
+      () => true,
+      () => true,
+    );
+    talk.contextualFlightQuip(() => true);
+
+    talk.step(0.05, "notice", calm);
+    expect(talk.showing).toBeNull();
+    expect(heard).not.toContain(id);
+    talk.authoredCue("test:post-sale", { speaker: "astra", text: "Existing guidance." });
+    run(talk, 0.05);
+    expect(talk.showing?.instance).toBe("test:post-sale");
+    ready = true;
+    expect(tapThrough(talk)).toEqual(["test:post-sale:0"]);
+    run(talk, cooldownSeconds + 0.05);
+    expect(talk.showing).toMatchObject({
+      instance: id,
+      line: { speaker: "penny", text: "Ruff!" },
+    });
+    ready = false;
+    run(talk, 8);
+    expect(talk.showing).toBeNull();
+    ready = true;
+    expect(tapThrough(talk)).toEqual([`${id}:0`, `${id}:1`]);
+    expect(heard).toContain(id);
+    expect(heard).not.toContain(flightQuipId(1));
+
+    const resumed = director(1, heard);
+    resumed.talk.flightReaction(
+      "sunflowerCharts",
+      () => true,
+      () => true,
+    );
+    run(resumed.talk, 0.05);
+    expect(resumed.talk.showing).toBeNull();
+  });
+
+  it("drops a waiting reaction when its owning flight stops being current", () => {
+    const id = "flight:reaction:rescue";
+    const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard]);
+    let current = true;
+    talk.flightReaction(
+      "rescue",
+      () => current,
+      () => false,
+    );
+    run(talk, 0.05);
+    expect(talk.pending(id)).toBe(true);
+    current = false;
+    run(talk, 0.05);
+    expect(talk.pending(id)).toBe(false);
+    expect(heard).not.toContain(id);
+  });
+
   it("drops an interrupted second line if its subject expires", () => {
     const id = flightQuipId(2);
     const { heard, talk } = director(2, ["arrival:2", ...lessonsHeard]);

@@ -1059,6 +1059,7 @@ describe("jobs in play", () => {
         },
         craft: { ...departure, id: held.target.id || `job:${held.id}`, item: held.item },
         galaxy: 1,
+        onReceiptFinished: expect.any(Function),
         quest: {
           icon: { jobType: "rescue", symbol: "job" },
           id: taskQuestId(1, held),

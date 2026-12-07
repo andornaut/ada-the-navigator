@@ -1,5 +1,5 @@
 import type { Vec } from "../../data/types.ts";
-import { worldCurrentAt, worldNearestOnCurrent } from "../currents.ts";
+import { worldCurrentAt, worldInCurrent, worldNearestOnCurrent } from "../currents.ts";
 import { needleCourses } from "../needle/index.ts";
 import type { FlightState } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
@@ -19,6 +19,14 @@ export function followingCurrent(flight: FlightState, previous: Vec): string | u
     to.arc > from.arc
     ? current.id
     : undefined;
+}
+
+export function leftCurrent(flight: FlightState, previous: Vec, id: string): boolean {
+  const world = flightWorldContext(flight);
+  return (
+    worldCurrentAt(world, flight.galaxy, previous)?.id === id &&
+    !worldInCurrent(world, flight.galaxy, 0, flight.player)
+  );
 }
 
 export function leftNeedlePractice(flight: FlightState, previous: Vec): boolean {

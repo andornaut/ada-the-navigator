@@ -636,6 +636,46 @@ describe("story and persistence", () => {
     expect(resumed.conversation?.text).not.toMatch(/^Let’s take the food/u);
   });
 
+  it("waits until the actual first workshop handover dialogue ends to offer Penny's reaction", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const id = "flight:reaction:sunflowerDelivery";
+    model.state.seenConversations.push(
+      "arrival:1",
+      "lesson:move",
+      "lesson:aim",
+      "lesson:stardust",
+      "lesson:dock",
+    );
+    model.startGalaxy(1);
+    introduce(model, "growers");
+    arrive(model, "workshop");
+    expect(model.state.seenConversations).not.toContain(id);
+    expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
+
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("workshop");
+    expect(model.state.progress[1].questItem).toBe("toolkit");
+    model.step(0.05, idle);
+    expect(model.conversation?.key).not.toBe(`${id}:0`);
+    expect(model.state.seenConversations).not.toContain(id);
+
+    model.choose("continue");
+    expect(model.state.dialogue).toBeNull();
+    for (let step = 0; step < 600; step++) {
+      model.step(0.05, idle);
+      const line = model.conversation;
+      if (line?.key === `${id}:0`) {
+        expect(line).toMatchObject({ name: "Penny", speaker: "penny", text: "Sniff, sniff." });
+        break;
+      }
+      if (line) {
+        model.dismissConversation();
+      }
+    }
+    expect(model.state.seenConversations).toContain(id);
+    expect(relaunch(CONTENT, model.save()).state.seenConversations).toContain(id);
+  });
+
   it("completes the delivery chain at the workshop and converges both responses at home", () => {
     for (const choice of [0, 1]) {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

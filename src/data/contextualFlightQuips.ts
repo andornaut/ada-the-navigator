@@ -56,3 +56,82 @@ export function contextualFlightQuips(galaxy: GalaxyNumber): readonly Conversati
     trigger: { galaxy, id: pool, kind: "chapter" },
   }));
 }
+
+const reactions = {
+  andromedaChart: lines(
+    "astra",
+    "Another point on the chart.",
+    "ada",
+    "Maybe it’ll help someone find their way home.",
+  ),
+  andromedaParcel: lines(
+    "penny",
+    "Ruff!",
+    "ada",
+    "Pip makes that look easy. I still had to check every turn.",
+  ),
+  cartwheelDeposit: lines(
+    "penny",
+    "Sniff, sniff.",
+    "ada",
+    "That's ore dust. Let me wipe your nose.",
+  ),
+  cartwheelMining: lines(
+    "ada",
+    "That's a lot of ore to get in one trip.",
+    "astra",
+    "The dock crew can take it from here.",
+  ),
+  needleCleanCourse: lines(
+    "penny",
+    "Huff.",
+    "ada",
+    "I know. I held my breath through that last ring too.",
+  ),
+  needleEye: lines(
+    "ada",
+    "I looked at one ring at a time. Then there weren't any left.",
+    "astra",
+    "Well flown, Navigator.",
+  ),
+  phantomRepair: lines("penny", "Ruff!", "ada", "One crate down. I'd help again."),
+  phantomSettlement: lines(
+    "ada",
+    "On the map that's one little dot. A whole settlement lives there.",
+    "astra",
+    "And now they can get home.",
+  ),
+  rescue: lines("penny", "Huff.", "ada", "They’re safe now, Penny."),
+  sunflowerCharts: lines("penny", "Ruff!", "ada", "If they paid for sniffing, you'd be rich."),
+  sunflowerDelivery: lines(
+    "penny",
+    "Sniff, sniff.",
+    "ada",
+    "All delivered, Penny. You can stop checking the hold.",
+  ),
+  whirlpoolCurrent: lines("penny", "Huff.", "ada", "I think you wanted another lap."),
+  whirlpoolReunion: lines(
+    "ada",
+    "They found each other. I hope we see them again.",
+    "astra",
+    "We can visit whenever you're ready.",
+  ),
+};
+
+export type FlightReaction = keyof typeof reactions;
+
+export const flightReactionId = (event: FlightReaction): string => `flight:reaction:${event}`;
+
+export function contextualFlightReaction(
+  galaxy: GalaxyNumber,
+  event: FlightReaction,
+): Conversation {
+  const id = flightReactionId(event);
+  return {
+    id,
+    lines: reactions[event],
+    priority: "lore",
+    repeat: "never",
+    trigger: { galaxy, id, kind: "chapter" },
+  };
+}

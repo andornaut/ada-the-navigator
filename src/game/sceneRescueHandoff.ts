@@ -24,6 +24,15 @@ export function rescueHandoffSeconds(reducedMotion: boolean): number {
   return reducedMotion ? REDUCED_FADE_SECONDS : GLIDE_SECONDS + TELEPORT_SECONDS;
 }
 
+/** Complete only an exposed receipt, whether its timer elapsed or Ada dismissed it. */
+export function finishRescueReceipt(display: RescueHandoffDisplay): void {
+  if (display.receiptAt === undefined || display.dismissed) {
+    return;
+  }
+  display.dismissed = true;
+  display.handoff.onReceiptFinished?.();
+}
+
 export function rescueHandoffLine(
   display: RescueHandoffDisplay,
   reducedMotion: boolean,
@@ -50,6 +59,7 @@ export function rescueHandoffLine(
   display.receiptAt ??= flight.time;
   const elapsed = flight.time - display.receiptAt;
   if (elapsed >= lineDuration(text)) {
+    finishRescueReceipt(display);
     return null;
   }
   return {
