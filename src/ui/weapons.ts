@@ -1,3 +1,4 @@
+import { fillNames } from "@andornaut/game-kit/runtime/lines";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
@@ -65,11 +66,10 @@ export function weaponButtonLabel(labels: WeaponLabels, choice: WeaponChoice): s
   if (choice.ammo === null) {
     return name;
   }
-  const values: Readonly<Record<string, string>> = {
+  return fillNames(labels.ammo, {
     count: SHOTS_FORMAT.format(choice.ammo),
     weapon: name,
-  };
-  return labels.ammo.replace(/\{(\w+)\}/gu, (match, key: string) => values[key] ?? match);
+  });
 }
 
 interface WeaponSelectorOptions {

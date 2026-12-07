@@ -81,6 +81,12 @@ describe("HUD weapon buttons", () => {
     expect(label("multiLaser", 9999)).toBe("Multi-Laser, 9,999 left");
     // Exact past the pill's four characters ("2m").
     expect(label("scattershot", 2_500_000)).toBe("Scattershot, 2,500,000 left");
+    expect(
+      weaponButtonLabel(
+        { ...labels, ammo: "{weapon}: {count}/{count} {unknown} {toString}" },
+        { ammo: 1200, id: "rapidMissile", level: 1, selected: false },
+      ),
+    ).toBe(`Rapid Missile: 1,200/1,200 {unknown} ${String(Object.prototype.toString)}`);
   });
 
   it.each([
