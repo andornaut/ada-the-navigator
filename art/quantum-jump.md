@@ -41,12 +41,14 @@ still moving. The small cinematic hull holds its position and heading while
 it waits. At a shared departure and arrival anchor, the ship eases into
 the live arrival heading over 520 ms, reaching it at the local re-entry pulse.
 
-On a two-flash transfer, each blue-white flash expands radially to a peak
-radius of 150 logical px and contracts to nothing over 260 ms. The ship
-vanishes at the source peak. When the destination has a ship, it appears at
-the destination peak, facing its live heading. The cover stays opaque and
-moving between the peaks. After the flashes, the remaining tunnel contracts
-toward the arrival point and reveals the destination from the outer edges inward.
+On a two-flash transfer, each blue-white flash expands and contracts over
+260 ms, with a soft halo reaching a peak radius of 105 logical px. At peak,
+one dim ring sits at a radius of 84 logical px with a 1.5 logical px core.
+The ship vanishes at the source peak. When the destination has a ship,
+it appears at the destination peak, facing its live heading. The cover
+stays opaque and moving between the peaks. After the flashes, the remaining
+tunnel contracts toward the arrival point and reveals the destination
+from the outer edges inward.
 
 | Normal-motion route                                   | Cover and ship handoff                                                                                                                                     |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
