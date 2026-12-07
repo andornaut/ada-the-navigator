@@ -166,3 +166,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0628 | Open Galaxies without a warp                                                    | [ada-0628.md](../work/ada-0628.md) |
 | ada-0629 | Soften the teleport flash and thin its ring                                     | [ada-0629.md](../work/ada-0629.md) |
 | ada-0630 | Flash only where a warp ship disappears or appears                              | [ada-0630.md](../work/ada-0630.md) |
+| ada-0631 | Use one flash when leaving Start                                                | [ada-0631.md](../work/ada-0631.md) |
