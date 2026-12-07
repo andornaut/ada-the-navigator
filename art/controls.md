@@ -774,15 +774,19 @@ automatic fallback to Laser.
 
 ### Weapon level
 
-Each disc shows its weapon's level with the upgrade tier colours, orange at
-level 2 and purple at level 3 as on the [speed jets](ship.md#speed-jets), and
-no pip at level 1, two at level 2 and three at level 3.
+Put two, three or four pips beneath the glyph at levels 2, 3 or 4. Level 1
+has no pips. Use the same count, tier colours and ink outline for weapons, Shield and other
+levelled equipment in the HUD, Ship and Shop. Use the equipped level in
+the HUD and Ship, and the owned or offered level shown in Shop. Keep the
+full numeric level available to assistive technology. Cargo, paint, ammo
+and other unlevelled items have no pips.
 
-| Level | Inactive ring band       | Pips                    |
-| ----: | ------------------------ | ----------------------- |
-|     1 | Muted lavender `#75748c` | None                    |
-|     2 | Orange `#ff8f1f`         | Two, orange `#ff8f1f`   |
-|     3 | Purple `#a66bff`         | Three, purple `#a66bff` |
+| Level | Inactive weapon ring band | Pips                    |
+| ----: | ------------------------- | ----------------------- |
+|     1 | Muted lavender `#75748c`  | None                    |
+|     2 | Orange `#ff8f1f`          | Two, orange `#ff8f1f`   |
+|     3 | Purple `#a66bff`          | Three, purple `#a66bff` |
+|     4 | Purple `#a66bff`          | Four, purple `#a66bff`  |
 
 - The coloured band stays inside the common 33 px outer diameter: radii
   13.5 to 15.5, with ink at 12.5 to 13.5 and 15.5 to 16.5. A selected disc
@@ -790,24 +794,22 @@ no pip at level 1, two at level 2 and three at level 3.
   retain their tier.
 - There is no exterior level halo or light-field outline.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
-  outline (6 across), centres 7 apart. At levels 2 and 3 their horizontal row
-  is centred under the icon, with centres on the bottom ring stroke's centre
-  line: `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc
-  centre. Level 1 has no dot; its containing ring remains visible. On a
-  selected disc the pips draw over the teal ring with their 1 px ink outline
-  (9.15:1 on teal).
+  outline (6 across), centres 7 apart on the weapon disc. Centre the pips
+  under the icon on the bottom ring stroke's centre line,
+  `(HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2`, 14.5 below the disc centre.
+  On a selected disc the pips draw over the teal ring with their 1 px ink
+  outline (9.15:1 on teal). Compact icon housings fit the row to their
+  available width.
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
   1.5 logical px above the ammo pill at target y 43. The selected ring's ink outline ends
   at the same 41.5, so the pill clears it by 1.5. Dot colours and dimensions
   do not vary by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
-| Mark | Against                           | Orange | Purple | Lavender pip |
-| ---- | --------------------------------- | -----: | -----: | -----------: |
-| Edge | Phantom `#514955`, the dark field | 3.78:1 | 2.53:1 |            - |
-| Pip  | Its ink outline                   | 7.89:1 | 5.29:1 |       8.86:1 |
-
-The lavender pip uses the idle glyph colour at full opacity.
+| Mark | Against                           | Orange | Purple |
+| ---- | --------------------------------- | -----: | -----: |
+| Edge | Phantom `#514955`, the dark field | 3.78:1 | 2.53:1 |
+| Pip  | Its ink outline                   | 7.89:1 | 5.29:1 |
 
 ### Ammunition count
 

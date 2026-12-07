@@ -74,6 +74,10 @@ their text in the spoken row label.
 | Owned      | Check mark and `owned` in row supporting                                             |
 | In use     | Check mark and `inUse` in cream on a navy in-face selection treatment                |
 
+A levelled weapon or equipment well and its corresponding detail glyph use
+the [shared level-pip rule](controls.md#weapon-level) when the quoted level
+is above 1.
+
 - **Buy.** An affordable unowned item or an available upgrade opens Buy
   confirm. The upgrade pill shows the next level's price.
 - **Owned.** Owned weapons and maxed tracks show Owned. Selecting an owned
