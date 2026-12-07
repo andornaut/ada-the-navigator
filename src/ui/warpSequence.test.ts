@@ -91,7 +91,7 @@ it.each([true, false])(
       hidden: false,
       remove: vi.fn(),
       setAttribute: vi.fn(),
-      style: { backgroundColor: "", clipPath: "", filter: "", pointerEvents: "" },
+      style: { backgroundColor: "", clipPath: "", filter: "", pointerEvents: "", transform: "" },
       width: 0,
     };
     const makeCanvas = vi
@@ -487,11 +487,11 @@ it.each([true, false])(
       expect(titleHull.replaceWith).not.toHaveBeenCalled();
       render(burstAt);
       expect(titleHull.replaceWith).toHaveBeenCalledExactlyOnceWith(titleSlot);
-      const hullLayer = host.append.mock.lastCall?.[0];
-      expect(hullLayer).toMatchObject({ className: "ada-warp-title-hull" });
-      expect(hullLayer.style.transform).toContain("scale(0.15)");
+      const returnTitleLayer = host.append.mock.lastCall?.[0] as typeof canvas;
+      expect(returnTitleLayer).toMatchObject({ className: "ada-warp-title-hull" });
+      expect(returnTitleLayer.style.transform).toContain("scale(0.15)");
       render(revealAt + COVER_MS / 2);
-      expect(hullLayer.style.transform).toContain("scale(0.575)");
+      expect(returnTitleLayer.style.transform).toContain("scale(0.575)");
       render(revealAt + COVER_MS);
       expect(titleSlot.replaceWith).toHaveBeenCalledExactlyOnceWith(titleHull);
       expect(onDone).toHaveBeenCalledOnce();
