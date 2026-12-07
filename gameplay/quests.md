@@ -294,11 +294,11 @@ job's action and target in its title.
 | Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?        |
 
 The compact board descriptions are “Scan nearby.”, “Tow to safety.” and
-“Ask Penny.” for Survey, Rescue and Hunt. Show the shipment rule as
-“Deliver {need} ore in one load.” for the mining contract. Give these lines
-room to wrap with their existing category labels or Repeatable marker.
-Keep the offer title, actual quantities, linked details, and checklist
-visible in their existing views.
+“Ask Penny.” for Survey, Rescue and Hunt. Use the existing job-type labels.
+Place status marks alongside the row title so the description uses the full
+text column beneath it. Show the mining contract's shipment rule as
+“Deliver {need} ore in one load.” Keep the offer title, actual quantities,
+linked details and checklist visible in their existing views.
 
 ### Player strings
 
@@ -1039,9 +1039,10 @@ The other activities keep their fixed payouts, calculated from their saved base 
 - While a job holds the slot, Talk plays the activity line, and Accept refuses
   with "Finish or drop your current job first."
 - The Quests list shows an active activity under "Station jobs".
-- Every activity is marked repeatable with the shared repeat-arrow icon and the
-  text "Repeatable", together: on its Talk offer card after the heading, on its
-  board row and on its Quests row. While an activity is offered or active, its
+- Use the shared Repeatable mark on every repeatable activity's Talk offer,
+  Station Jobs row and Quests row. It pairs the standard repeat-arrow icon
+  with the text "Repeatable". Include the word once in the accessible name
+  of the row or heading. While an activity is offered or active, its
   offering place's map chip and edge marker carry a repeat badge. Offered means
   Talk there would show the offer card now, so a place that would make no offer
   shows no badge. Work out each place's offer when a flight starts, and again
@@ -1052,13 +1053,14 @@ The other activities keep their fixed payouts, calculated from their saved base 
   pointer, which draws above them. The Talk offer page's heading is the
   activity's name from the table below, with the Repeatable mark after it.
   Station jobs and posted leads carry no repeat mark.
-- On a board, the Active activity row shows the shared activity icon, a circular
-  repeat arrow, in place of a job type's icon; its title is the activity's name.
-  Its detail line is its goal: "Carry
-  supplies to a station.", "Guide a whale calf home.", "Light the gates of a
-  practice channel.", "Fly a parcel with Pip.", "Deliver 100 ore to the
-  hub." or "Deliver repair parts to {destination}." Older saved Mining
-  contracts keep their quoted ore target.
+- On a board, put the Repeatable mark beside the activity name above the
+  description. The description uses the full text column and fits its goal
+  in at most two lines. An active activity keeps its activity icon and
+  Active status. Its goal is "Carry supplies to a station.", "Guide a whale
+  calf home.", "Light the gates of a practice channel.", "Fly a parcel with
+  Pip.", "Deliver {need} ore in one load." or "Deliver repair parts to
+  {destination}." Older saved Mining contracts keep their quoted target
+  and deposit condition.
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
 
