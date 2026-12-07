@@ -82,10 +82,15 @@ Fresh flights begin at the Start heading. Continue retains the saved
 heading. Optional art can finish loading in the live scene. The shared
 startup splash is used for app launch and recovery.
 
-The `cinematic-warp-current` WebP carries 40 opaque frames, each 480 × 270 px.
-Frames `t0` through `t39` are packed row by row in an eight-column,
-five-row grid. The renderer blends successive frames cyclically while
-the cover, ship motion and destination readiness follow the sequence above.
+Canvas 2D paints the current as navy and violet contours with bands that
+twist, drift and counterflow. Each play uses a fresh cosmetic seed. The
+contours run at 1.2× the preview motion rate through expansion, full cover
+and reveal. The paint clock is independent of cover, flash and ship timing.
+
+The `cinematic-warp-current` WebP remains the fallback when procedural paint
+is unavailable. It carries 40 opaque frames, each 480 × 270 px. Frames
+`t0` through `t39` fill an eight-column, five-row grid. The renderer blends
+successive frames cyclically.
 
 ## Authored sprite and tunnel timeline
 
