@@ -23,6 +23,12 @@ class Element {
   }
   readonly nodeType = 1;
   tagName = "DIV";
+  get id() {
+    return this.attributes.get("id") ?? "";
+  }
+  set id(value: string) {
+    this.attributes.set("id", value);
+  }
   tabIndex = 0;
   clientWidth = 720;
   focus() {
@@ -328,7 +334,7 @@ function setup(copy: SettingsLabels = labels, detached = false) {
 }
 
 const toggleStack = (row: Element) =>
-  row.children.find((node) => node.className === "ada-setting-toggle")!;
+  row.children.find((node) => node.className.split(" ").includes("ui-form-row-value"))!;
 const state = (row: Element) => toggleStack(row).children[1]!;
 
 describe("Settings current-state labels", () => {
@@ -346,7 +352,9 @@ describe("Settings current-state labels", () => {
     ).toEqual(["Move controls", "Aim controls", "Sound effects", "Reduced motion"]);
     for (const row of rows.filter((row) => row.dataset.setting !== "fpsCounter")) {
       expect(row.attributes.get("role")).toBe("switch");
-      expect(row.attributes.get("aria-describedby")).toBe(`ada-note-${row.dataset.setting}`);
+      expect(row.attributes.get("aria-describedby")).toBe(
+        row.querySelector(".ada-setting-note")!.id,
+      );
       expect(state(row).attributes.get("aria-hidden")).toBe("true");
     }
     expect(rows).toHaveLength(5);
@@ -361,7 +369,7 @@ describe("Settings current-state labels", () => {
     expect(row.attributes.get("role")).toBe("switch");
     expect(row.attributes.get("aria-checked")).toBe("false");
     expect(state(row).textContent).toBe("Off");
-    expect(row.children[0]!.dataset.icon).toBe("icon-fps-counter");
+    expect(row.children[0]!.children[0]!.dataset.icon).toBe("icon-fps-counter");
     expect(settings.isOpen()).toBe(false);
     expect(fpsCounter.set).toHaveBeenCalledExactlyOnceWith(false);
     expect(stored.has(key)).toBe(false);
@@ -756,18 +764,8 @@ it.each(["move", "close-settings", "close-install-steps"])(
   (id) => {
     const original = actionBinding.bindAdaAction;
     const disposals: (() => void)[] = [];
-    const createSwitchRow = modal.createSwitchRow;
-    let omitSwitchBinding = false;
-    vi.spyOn(modal, "createSwitchRow").mockImplementation((options) => {
-      omitSwitchBinding = options.id === id;
-      try {
-        return createSwitchRow(options);
-      } finally {
-        omitSwitchBinding = false;
-      }
-    });
     vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-      if (omitSwitchBinding || element.dataset.action === id) {
+      if (element.dataset.setting === id || element.dataset.action === id) {
         return { activate: () => false, dispose() {}, update() {} };
       }
       const binding = original(options, element);

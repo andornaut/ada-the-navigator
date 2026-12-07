@@ -1,5 +1,7 @@
+import { FORM_ROW_MIN_TARGET_CSS_PX } from "@andornaut/game-kit/runtime/ui/formRow";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import {
   type GraphicsContext,
@@ -11,7 +13,12 @@ import { FPS_COUNTER_LABEL, SETTINGS_STATE_LABELS } from "../../data/settingsCop
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
+import {
+  ADA_ACTION_HOLD_MS,
+  assertAdaActionBindings,
+  assertAdaActionMetadata,
+  bindAdaAction,
+} from "../actions/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import {
   type ControlVisibility,
@@ -30,7 +37,6 @@ import {
   hudButtonTarget,
   NAVIGATION_DISCS,
   SCROLL,
-  SETTINGS_TITLE_INK_TOP,
   settingsColumns,
   SPACING,
   startNavOrder,
@@ -51,7 +57,6 @@ import {
 import {
   BUTTON_FACE,
   type ButtonRole,
-  createSwitchRow,
   LEGACY_TEXT_BUTTON,
   MODAL_STYLE,
   setFooterAction,
@@ -62,9 +67,15 @@ import {
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
-import { alignSwitchRowIcons, createInkMeasure } from "../switchRowInk.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
-import { SETTING_ICONS, settingsIcon, showIcon, STEPS_GLYPHS } from "./settingsIcons.ts";
+import { measureSettingsInk, settingsFormLayout, spaceSettingsRows } from "./settingsForm.ts";
+import {
+  SETTING_ICON_INK_TOP,
+  SETTING_ICONS,
+  settingsIcon,
+  showIcon,
+  STEPS_GLYPHS,
+} from "./settingsIcons.ts";
 import { type SettingsLayoutSchema, type SettingsNative, settingsTree } from "./settingsTree.ts";
 
 export type { ControlVisibility } from "../deviceSettings.ts";
@@ -234,28 +245,24 @@ ${DEFAULT_CONTROL_FOCUS}{
   }
 }
 
-.ada-controls .ada-setting-state{
-  flex:none;
-  white-space:nowrap;
-  text-align:center
-}
-/* Every Settings switch row: the switch over its current state, and the row icon
-   level with the label's ink. */
-.ada-controls .ada-setting-toggle{
-  display:flex;
-  flex:none;
-  flex-direction:column;
+/* Settings keeps Ada's art and typography inside the Kit's form rows. */
+.ada-controls [data-dialog=settings] .ada-row.ui-form-row{
+  display:grid;
   align-items:center;
-  justify-content:center;
-  gap:${units(SPACING.markGap)};
+  gap:normal;
+  min-width:${FORM_ROW_MIN_TARGET_CSS_PX}px;
+  min-height:max(${FORM_ROW_MIN_TARGET_CSS_PX}px,calc(var(--ui-form-row-height) * var(--ui-form-length)));
+  padding-block:calc(var(--ui-form-row-padding-top) * var(--ui-form-length))
+}
+.ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
+  font:${font(TYPE.body)}
+}
+.ada-controls [data-dialog=settings] .ui-form-row .ui-switch{
+  margin-right:0;
   align-self:center
 }
-.ada-controls [data-dialog=settings] .ada-row > .ada-icon,
-.ada-controls .ada-row[role=switch] > .ada-icon{
-  align-self:flex-start;
-  margin-top:calc(
-    var(--setting-title-ink-top,${units(SETTINGS_TITLE_INK_TOP)}) - var(--setting-icon-ink-top,0px)
-  )
+.ada-controls [data-dialog=settings] .ui-form-row > .ui-form-row-icon:not([hidden]){
+  justify-content:center
 }
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
@@ -273,13 +280,12 @@ ${DEFAULT_CONTROL_FOCUS}{
   overscroll-behavior:contain
 }
 
-/* Keep the implicit track so long help can wrap inside each Kit stack. */
+/* The card tree owns the columns; each persistent Kit list owns its row and value tracks. */
 .ada-controls .ada-settings-rows > [data-settings-column]{
-  grid-template-columns:none;
-  align-content:start;
-  align-items:normal;
-  align-self:stretch;
-  min-width:0
+  align-self:start
+}
+.ada-controls .ada-settings-rows[data-columns="1"]{
+  row-gap:var(--settings-column-stack-gap)
 }
 .ada-controls [data-dialog=settings] .ada-settings-rows.ui-layout-stack{
   grid-template-columns:minmax(0,1fr)
@@ -364,7 +370,7 @@ ${MODAL_STYLE}
 
 // Intrinsic browser text measurement keeps the card centred without shrinking its fonts.
 export function createSettings(parent: HTMLElement, options: SettingsOptions) {
-  const textMeasure = createInkMeasure();
+  const textMeasure = document.createElement("canvas").getContext?.("2d");
   const root = document.createElement("div");
   root.className = "ada-controls";
   applyAdaControlTheme(root);
@@ -426,56 +432,69 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const settings = { ...readDeviceSettings(storage, prefersReducedMotion(window)) };
   const visibility = () => ({ aim: settings.aim, move: settings.move });
   const feedback = () => ({ reducedMotion: settings.reducedMotion, sound: settings.sound });
-  // A control row, as in Chibi: icon, label (and note) and switch; the whole row is the switch.
   const switchRow = (setting: DeviceSetting, label: string, note?: string) => {
-    const control = createSwitchRow({
-      align: "top",
-      current: () => !disposed,
-      icon: settingsIcon(SETTING_ICONS[setting]),
-      id: setting,
-      label,
-      note,
-      run: () => {
-        settings[setting] = !settings[setting];
-        update();
-        writeSetting(storage, setting, settings[setting]);
-        fitSettings();
-        if (setting === "fpsCounter") {
-          options.fpsCounter.set(settings.fpsCounter);
-        } else if (setting === "aim" || setting === "move") {
-          options.onVisibilityChange(visibility());
-        } else {
-          options.onFeedbackChange?.(feedback());
-        }
+    const icon = settingsIcon(SETTING_ICONS[setting]);
+    const kit = createFormRow(document, {
+      className: "ada-row",
+      getAction: () => action,
+      getState: () => {
+        const checked = settings[setting];
+        const value =
+          setting === "aim" || setting === "move"
+            ? checked
+              ? (options.labels.stateShown ?? SETTINGS_STATE_LABELS.shown)
+              : (options.labels.stateHidden ?? SETTINGS_STATE_LABELS.hidden)
+            : checked
+              ? (options.labels.stateOn ?? SETTINGS_STATE_LABELS.on)
+              : (options.labels.stateOff ?? SETTINGS_STATE_LABELS.off);
+        return { checked, value };
       },
+      icon,
+      label,
+      ...(note === undefined ? {} : { note }),
+      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      switch: true,
     });
-    actionBindings.push(control);
-    const { row, show } = control;
+    const row = kit.element;
     row.dataset.setting = setting;
+    const action = bindAdaAction(
+      {
+        click: {
+          availability: () => ({ kind: "available" }),
+          run: () => {
+            settings[setting] = !settings[setting];
+            refresh();
+            writeSetting(storage, setting, settings[setting]);
+            fitSettings();
+            if (setting === "fpsCounter") {
+              options.fpsCounter.set(settings.fpsCounter);
+            } else if (setting === "aim" || setting === "move") {
+              options.onVisibilityChange(visibility());
+            } else {
+              options.onFeedbackChange?.(feedback());
+            }
+          },
+        },
+        current: () => !disposed,
+        nativeClickOwner: "factory",
+        slopPx: () => SCROLL.dragThreshold * readViewUnit(row),
+      },
+      row,
+    );
+    actionBindings.push(action, kit);
     row.dataset.cardContents = "row";
-    const currentState = document.createElement("span");
-    currentState.className = "ada-setting-state";
-    // The switch's aria-checked already exposes its current state to assistive technology.
-    currentState.setAttribute("aria-hidden", "true");
-    const toggle = row.lastElementChild!;
-    const toggleStack = document.createElement("span");
-    toggleStack.className = "ada-setting-toggle";
-    toggleStack.append(toggle, currentState);
-    row.append(toggleStack);
-    const update = (): void => {
-      const on = settings[setting];
-      show(on);
-      currentState.textContent =
-        setting === "aim" || setting === "move"
-          ? on
-            ? (options.labels.stateShown ?? SETTINGS_STATE_LABELS.shown)
-            : (options.labels.stateHidden ?? SETTINGS_STATE_LABELS.hidden)
-          : on
-            ? (options.labels.stateOn ?? SETTINGS_STATE_LABELS.on)
-            : (options.labels.stateOff ?? SETTINGS_STATE_LABELS.off);
+    row.setAttribute("aria-label", label);
+    kit.note.classList.add("ada-setting-note");
+    kit.state.classList.add("ada-setting-state");
+    const sprite = kit.switch!;
+    sprite.classList.add("ada-switch");
+    sprite.setAttribute("aria-hidden", "true");
+    const refresh = () => {
+      kit.refresh();
+      sprite.dataset.tag = settings[setting] ? "on" : "off";
     };
-    update();
-    return row;
+    refresh();
+    return { icon, iconInset: SETTING_ICON_INK_TOP.get(SETTING_ICONS[setting]) ?? 0, kit, sprite };
   };
   const switches = {
     aim: switchRow("aim", options.labels.aimControls, options.labels.controlsNote),
@@ -566,11 +585,22 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   let leaveStepsPressView: (() => void) | undefined;
   let previousFocus: HTMLElement | undefined;
   let arrangementColumns: 1 | 2 = 1;
+  const left = createFormRows(document, settingsFormLayout(CONTROL_ROW.switch.width));
+  const right = createFormRows(document, settingsFormLayout(CONTROL_ROW.switch.width));
+  const leading = [switches.move, switches.aim, switches.sound];
+  const trailing = [switches.fpsCounter, switches.reducedMotion];
+  const formRows = [...leading, ...trailing];
+  const formColumns = [leading, trailing];
+  left.element.dataset.settingsColumn = "left";
+  right.element.dataset.settingsColumn = "right";
+  left.element.append(...leading.map(({ kit }) => kit.element));
+  right.element.append(...trailing.map(({ kit }) => kit.element));
   const nativeNodes: Readonly<Record<SettingsNative, HTMLElement>> = {
-    ...switches,
     actions: dismissFace,
     build: buildInfo,
     divider,
+    left: left.element,
+    right: right.element,
   };
   const arrangement = mountLayout<SettingsLayoutSchema>(
     {
@@ -593,22 +623,14 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     },
     settingsTree({ columns: arrangementColumns }),
   );
-  let rows: HTMLElement;
-  const bindRows = () => {
-    const left = switches.move.parentElement!;
-    const right = switches.fpsCounter.parentElement!;
-    rows = left.parentElement!;
-    rows.classList.add("ada-settings-rows");
-    rows.dataset.columns = String(arrangementColumns);
-    left.dataset.settingsColumn = "left";
-    right.dataset.settingsColumn = "right";
-  };
-  bindRows();
+  let rows = left.element.parentElement!;
+  rows.classList.add("ada-settings-rows");
   modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
     arrangement.update(settingsTree({ columns: arrangementColumns }));
-    bindRows();
+    rows = left.element.parentElement!;
+    rows.classList.add("ada-settings-rows");
     if (focused && root.contains(focused) && focused !== document.activeElement) {
       focusTarget(focused);
     }
@@ -618,39 +640,26 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       return;
     }
     const unit = readViewUnit(rows);
-    const stacks = [...rows.querySelectorAll<HTMLElement>(".ada-setting-toggle")];
-    for (const stack of stacks) {
-      stack.style.width = "max-content";
-    }
-    const stackWidth = Math.max(
-      CONTROL_ROW.switch.width,
-      ...stacks.map((stack) => frameSize(stack).width / unit),
+    const intrinsicWidth = (element: HTMLElement): number => {
+      const previous = element.style.width;
+      element.style.width = "max-content";
+      const width = frameSize(element).width / unit;
+      element.style.width = previous;
+      return width;
+    };
+    const track = Math.ceil(
+      Math.max(CONTROL_ROW.switch.width, ...formRows.map(({ kit }) => intrinsicWidth(kit.state))),
     );
-    for (const stack of stacks) {
-      stack.style.width = units(stackWidth);
-    }
-    const switches = [...rows.querySelectorAll<HTMLElement>("[role=switch]")];
-    const widths = switches.map((row) => {
-      const text = row.querySelector<HTMLElement>(".ada-setting-text")!;
-      const caption = text.firstElementChild as HTMLElement;
-      const previous = caption.style.width;
-      caption.style.width = "max-content";
-      const label = frameSize(caption).width;
-      caption.style.width = previous;
-      const parts = [...row.children].filter((part) => part !== text);
-      return (
-        label +
-        parts.reduce((sum, part) => sum + frameSize(part).width, 0) +
-        parseFloat(getComputedStyle(row).columnGap) * parts.length
-      );
-    });
+    const layout = settingsFormLayout(track);
+    left.setLayout(layout);
+    right.setLayout(layout);
+    const widths = formRows.map(
+      ({ kit }) => intrinsicWidth(kit.label) + CONTROL_ROW.icon + track + 2 * CONTROL_ROW.gap,
+    );
     const style = getComputedStyle(modal);
     const availableWidth =
       (modal.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight)) / unit;
-    const fitted = settingsColumns(
-      { availableWidth },
-      widths.map((width) => width / unit),
-    );
+    const fitted = settingsColumns({ availableWidth }, widths);
     if (arrangementColumns !== fitted.columns) {
       arrangementColumns = fitted.columns;
       updateArrangement();
@@ -660,16 +669,20 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
     const room = settingsCard.bodyRoom();
-    if (graphics && room !== undefined) {
-      // Reserve the build and diagnostics group above Back. The options scroll on short screens.
-      const metadataHeight = frameSize(buildInfo).height / unit;
-      const height = units(Math.max(CONTROL_ROW.height, room - metadataHeight));
-      if (rows.style.maxHeight !== height) {
-        rows.style.maxHeight = height;
-        settingsCard.fit();
-      }
+    const metadataHeight = frameSize(buildInfo).height;
+    const rowRoom =
+      room === undefined
+        ? Infinity
+        : room * unit - metadataHeight - (graphics ? 0 : SPACING.rowGap * unit);
+    const painted = textMeasure
+      ? formColumns.map((column) => column.map((row) => measureSettingsInk(textMeasure, unit, row)))
+      : [];
+    spaceSettingsRows(rows, formColumns, painted, arrangementColumns, rowRoom, unit);
+    if (room !== undefined) {
+      // Reserve diagnostics and the footer. Scroll only the options when their content cannot fit.
+      rows.style.maxHeight = units(Math.max(FORM_ROW_MIN_TARGET_CSS_PX / unit, rowRoom / unit));
     }
-    alignSwitchRowIcons(textMeasure, rows.querySelectorAll<HTMLElement>(".ada-row"));
+    settingsCard.fit();
   }
   const graphicsSize =
     graphics && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitSettings) : undefined;

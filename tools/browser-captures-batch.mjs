@@ -8169,7 +8169,7 @@ export function batchCaptures(ctx) {
               setting: row.dataset.setting,
               state: colour(".ada-setting-state"),
               tag: toggle.dataset.tag,
-              title: colour(".ada-setting-text > span:first-child"),
+              title: colour(".ui-form-row-label"),
             };
           }),
         settings,

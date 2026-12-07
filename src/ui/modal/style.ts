@@ -661,7 +661,7 @@ ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true]{
 ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-setting-note{
   color:inherit
 }
-${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
+${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-icon{
   background:${TEXT_TOKENS.disabledLabel};
   mask:var(--setting-icon) center / ${units(CONTROL_ROW.icon)} ${units(CONTROL_ROW.icon)} no-repeat
 }
@@ -669,7 +669,7 @@ ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
   ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true]{
     color:GrayText
   }
-  ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] > .ada-icon{
+  ${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-icon{
     background:GrayText;
     forced-color-adjust:none
   }
@@ -731,11 +731,11 @@ ${SWITCH_CUE}{
 ${SWITCH_CUE} .ada-setting-note{
   color:inherit
 }
-${SWITCH_CUE} > .ada-icon{
+${SWITCH_CUE} .ada-icon{
   filter:brightness(0)
 }
 @media (forced-colors:active){
-  ${SWITCH_CUE} > .ada-icon{
+  ${SWITCH_CUE} .ada-icon{
     filter:none
   }
   ${SWITCH_CUE}{

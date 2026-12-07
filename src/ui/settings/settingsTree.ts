@@ -1,10 +1,10 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { DeviceSetting } from "../deviceSettings.ts";
-import { CARD_CONTENT, settingsColumnArrangement } from "../layout/index.ts";
+import { settingsColumnArrangement } from "../layout/index.ts";
 
 export type SettingsSwitch = DeviceSetting;
-export type SettingsNative = SettingsSwitch | "actions" | "build" | "divider";
+export type SettingsNative = "left" | "right" | "actions" | "build" | "divider";
 export type SettingsLayoutSchema = {
   settings: { props: Record<string, never>; slots: "body" | "footer" };
   native: { props: SettingsNative; slots: never };
@@ -20,17 +20,6 @@ const native = (id: SettingsNative): LayoutNode<SettingsLayoutSchema> => ({
   props: id,
 });
 
-const column = (
-  key: "left" | "right",
-  rows: readonly SettingsNative[],
-): LayoutNode<SettingsLayoutSchema> => ({
-  children: rows.map(native),
-  gap: CARD_CONTENT.rowGap,
-  key,
-  kind: "stack",
-  padding: 0,
-});
-
 /** Native widgets retain their state and handlers; configuration owns their actual arrangement. */
 export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayoutSchema> {
   return {
@@ -42,11 +31,7 @@ export function settingsTree(data: SettingsLayoutData): LayoutNode<SettingsLayou
       body: [
         {
           ...settingsColumnArrangement(data.columns),
-          children: [
-            column("left", ["move", "aim", "sound"]),
-            native("divider"),
-            column("right", ["fpsCounter", "reducedMotion"]),
-          ],
+          children: [native("left"), native("divider"), native("right")],
           key: "rows",
           padding: 0,
         },

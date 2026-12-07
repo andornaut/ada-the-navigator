@@ -20,7 +20,7 @@ it("stacks existing columns at the original row gap when native labels require o
   expect(rows).not.toHaveProperty("sizing");
 });
 
-it("retains the option and footer widget keys across layout changes", () => {
+it("retains both form lists and the footer widget keys across layout changes", () => {
   const keys = (node: LayoutNode<SettingsLayoutSchema>): string[] => [
     node.key,
     ...(node.kind === "component"
@@ -28,19 +28,6 @@ it("retains the option and footer widget keys across layout changes", () => {
       : node.children.flatMap(keys)),
   ];
   const wide = keys(settingsTree({ columns: 2 }));
-  expect(wide).toEqual([
-    "settings",
-    "rows",
-    "left",
-    "move",
-    "aim",
-    "sound",
-    "divider",
-    "right",
-    "fpsCounter",
-    "reducedMotion",
-    "build",
-    "actions",
-  ]);
+  expect(wide).toEqual(["settings", "rows", "left", "divider", "right", "build", "actions"]);
   expect(keys(settingsTree({ columns: 1 }))).toEqual(wide);
 });
