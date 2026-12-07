@@ -36,13 +36,13 @@ describe("native Jobs configuration", () => {
     );
   });
 
-  it("leads only an activity's detail line with the Repeatable mark, its goal spoken in full", () => {
+  it("names only activities Repeatable and keeps their goal spoken in full", () => {
     for (const state of ["held", "busy", "offer"] as const) {
       const activity = stationJobRowTree(labels, { ...job, kind: "activity", state });
       expect(activity.slots!.parts![1]).toMatchObject({
         props: { detail: "Detail", repeatable: "Repeatable", title: "Title" },
       });
-      expect(activity.props.ariaLabel).toContain("Detail");
+      expect(activity.props.ariaLabel).toContain("Title, Repeatable, Detail");
       expect(activity.slots!.parts![1]).not.toMatchObject({
         props: { lead: expect.anything() },
       });
@@ -51,13 +51,11 @@ describe("native Jobs configuration", () => {
         props: { repeatable: expect.anything() },
       });
     }
-    // The cream icon, 6, the word, then 8 to the goal, which truncates (art/shop.md).
-    const line = /\.ada-shop-level\.ada-job-detail\{([^}]+)\}/u.exec(STATION_STYLE)![1]!;
-    expect(line).toContain(`gap:${units(SPACING.gap)}`);
-    expect(STATION_STYLE).toMatch(/\.ada-job-goal\{[^}]*text-overflow:ellipsis/u);
+    const title = /\.ada-job-title\{([^}]+)\}/u.exec(STATION_STYLE)![1]!;
+    expect(title).toContain(`gap:${units(SPACING.gap)}`);
     expect(STATION_STYLE).toMatch(
       new RegExp(
-        `\\.ada-job-detail>\\.ada-repeatable\\{[^}]*--ada-repeat-icon:${COLOURS.cream}`,
+        `\\.ada-job-title>\\.ada-repeatable\\{[^}]*--ada-repeat-icon:${COLOURS.cream}`,
         "u",
       ),
     );

@@ -40,13 +40,14 @@ export function stationJobRowTree(
 ): Extract<ComponentNode<StationJobRowSchema>, { component: "row" }> {
   const held = job.state === "held";
   const lead = stationJobTypeLabel(job);
+  const repeatable = job.kind === "activity" ? labels.repeatable : undefined;
   const description = [lead, job.detail].filter(Boolean).join(" · ");
   return {
     component: "row",
     key: job.id,
     kind: "component",
     props: {
-      ariaLabel: [job.title, description, held ? labels.jobActive : job.rewardText]
+      ariaLabel: [job.title, repeatable, description, held ? labels.jobActive : job.rewardText]
         .filter(Boolean)
         .join(", "),
       id: job.id,
@@ -67,8 +68,7 @@ export function stationJobRowTree(
           props: {
             detail: job.detail,
             ...(lead ? { lead } : {}),
-            // Every activity row leads its detail line with the Repeatable mark (art/shop.md).
-            ...(job.kind === "activity" ? { repeatable: labels.repeatable } : {}),
+            ...(repeatable ? { repeatable } : {}),
             title: job.title,
           },
         },

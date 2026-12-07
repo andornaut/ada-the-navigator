@@ -57,6 +57,9 @@ const PAGE_CONTENT =
 const WHOLE_PX = 1;
 // The left pane takes half the width left after the rule and its perpendicular clearance.
 const PANE = `round(down,calc((100% - ${units(dividerBandSize(FRAME_LINE))}) / 2),${units(WHOLE_PX)})`;
+// An activity needs room for its name and Repeatable mark alongside the well and reward.
+const JOB_ACTIVITY_PANE = 352;
+const PROJECT_PANE_MIN = 198;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 // Each Station page's pinned Kit footer slot.
@@ -307,6 +310,10 @@ ${PAGE_CONTENT} > .ada-station-panes{
   grid-template-rows:minmax(0,1fr);
   align-items:stretch;
   gap:${units(DIVIDER_CLEARANCE)}
+}
+${PAGE_CONTENT} > .ada-station-panes[data-panes="2"]:has(.ada-job-title){
+  grid-template-columns:clamp(${PANE}, ${units(JOB_ACTIVITY_PANE)},
+    calc(100% - ${units(dividerBandSize(FRAME_LINE) + PROJECT_PANE_MIN)})) minmax(0,1fr)
 }
 ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   grid-template-columns:minmax(0,1fr);
@@ -836,27 +843,24 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
 .ada-controls [data-state=unaffordable] .ada-shop-level{
   color:${TEXT_TOKENS.rowDisabled}
 }
-/* An activity's detail line: the Repeatable mark, its cream icon beside the row's supporting
-   word, then SPACING.gap to the goal, which truncates (art/shop.md "Repeatable mark"). */
-.ada-controls .ada-shop-level.ada-job-detail{
+/* Repeatable sits beside the activity name, leaving the whole next line for its goal. */
+.ada-controls .ada-job-title{
   display:flex;
   align-items:center;
-  gap:${units(SPACING.gap)};
-  min-width:0
+  gap:${units(SPACING.gap)}
 }
-.ada-controls .ada-job-detail>.ada-repeatable{
+.ada-controls .ada-job-title-label{
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis
+}
+.ada-controls .ada-job-title>.ada-repeatable{
   flex:none;
   line-height:inherit;
   --ada-repeat-icon:${TEXT_TOKENS.label}
 }
-.ada-controls .ada-job-goal{
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis;
-  white-space:nowrap
-}
-.ada-controls [data-state=unaffordable] .ada-job-detail>.ada-repeatable,
-${TILE_FACE} .ada-job-detail>.ada-repeatable{
+.ada-controls [data-state=unaffordable] .ada-job-title>.ada-repeatable,
+${TILE_FACE} .ada-job-title>.ada-repeatable{
   --ada-repeat-icon:currentColor
 }
 

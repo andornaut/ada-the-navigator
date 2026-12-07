@@ -1039,21 +1039,21 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                 const name = document.createElement("span");
                 name.className = "ada-shop-name";
                 const title = document.createElement("span");
-                title.textContent = initial.title;
                 const detail = document.createElement("span");
                 detail.className = "ada-shop-level";
                 if (initial.repeatable) {
-                  // The Repeatable mark leads the detail line; the goal truncates after it.
+                  const label = document.createElement("span");
+                  label.className = "ada-job-title-label";
+                  label.textContent = initial.title;
                   const mark = createRepeatableMark(document, initial.repeatable);
                   mark.setAttribute("aria-hidden", "true");
-                  const goal = document.createElement("span");
-                  goal.className = "ada-job-goal";
-                  goal.textContent = initial.detail;
+                  title.className = "ada-job-title";
+                  title.append(label, mark);
                   detail.classList.add("ada-job-detail");
-                  detail.append(mark, goal);
                 } else {
-                  setProseText(detail, initial.detail, initial.lead);
+                  title.textContent = initial.title;
                 }
+                setProseText(detail, initial.detail, initial.lead);
                 name.append(title, detail);
                 return { dispose() {}, element: name, slots: {}, update() {} };
               },

@@ -796,6 +796,7 @@ function constructedStation(
       "continue",
       "owned",
       "projectFunded",
+      "repeatable",
       "questReward",
       "communityProjects",
       "shipPaint",
@@ -1473,7 +1474,7 @@ it("audits completed Jobs reconstruction before replacement-row focus", () => {
 });
 
 it("decorates the mining contract's unsigned amount in its offer", () => {
-  const detail = "Deliver 100 ore in one shipment.";
+  const detail = "Deliver 100 ore in one load.";
   const job: stationSource.StationJob = {
     detail,
     id: "miningContract",
@@ -1506,7 +1507,13 @@ it("decorates the mining contract's unsigned amount in its offer", () => {
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
   const row = f.parent.querySelector('[data-job="miningContract"]')!;
-  expect(row.getAttribute("aria-label")).toBe(`Mining contract, ${detail}, 100 Stardust`);
+  expect(row.getAttribute("aria-label")).toBe(
+    `Mining contract, ${f.labels.repeatable}, ${detail}, 100 Stardust`,
+  );
+  expect(row.querySelector(".ada-job-title")?.querySelector(".ada-repeatable")?.textContent).toBe(
+    f.labels.repeatable,
+  );
+  expect(row.querySelector(".ada-shop-level")?.textContent).toBe(detail);
   f.activate(row);
   check(f.native.get("confirm-cancel-x")!.body.querySelector(".ada-confirm-about"));
 });
