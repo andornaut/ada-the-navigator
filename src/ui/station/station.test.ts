@@ -914,7 +914,6 @@ function constructedStation(
     createButton,
     createCard: parts,
     createCardNote,
-    createRepeatableMark,
     createDialoguePanel: dialoguePanel,
     createExchangeView: (
       actionRoot: InstanceType<typeof Node>,
@@ -934,6 +933,7 @@ function constructedStation(
     createItemLevelSubtitle,
     createKitCard: kitCard,
     createModalLayer,
+    createRepeatableMark,
     createStandardCloseAction,
     createStandardTextAction,
     createStationItemIcon: (glyph: { readonly key?: string }) => {
