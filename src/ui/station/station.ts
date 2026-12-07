@@ -1207,6 +1207,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmActions.replaceChildren(...(drop ? dropFaces : buyFaces));
     }
     confirm = pending;
+    if ("job" in pending) {
+      confirmCard.card.dataset.job = pending.job;
+    } else if ("drop" in pending) {
+      confirmCard.card.dataset.job = pending.drop;
+    } else {
+      delete confirmCard.card.dataset.job;
+    }
     confirmationRefusal = detail.reason;
     confirmCard.frame.hidden = false;
     confirmCard.frame.dataset.cardSize = detail.size ?? "small";
@@ -1411,6 +1418,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const closeConfirm = (): void => {
     confirm = null;
+    delete confirmCard.card.dataset.job;
     confirmModal.hidden = true;
     syncPressView();
   };
