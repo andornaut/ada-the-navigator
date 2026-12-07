@@ -75,14 +75,31 @@ it.each([true, false])(
       setTransform: vi.fn(),
       stroke: vi.fn(),
     };
+    const fieldContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
+    const shipContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
     const canvas = {
+      before: vi.fn(),
+      className: "",
       getContext: () => context,
+      hidden: false,
       remove: vi.fn(),
       setAttribute: vi.fn(),
-      style: { backgroundColor: "" },
+      style: { backgroundColor: "", filter: "", pointerEvents: "" },
       width: 0,
     };
-    const makeCanvas = vi.fn(() => ({ ...canvas })).mockReturnValueOnce(canvas);
+    const makeCanvas = vi
+      .fn(() => ({
+        ...canvas,
+        getContext() {
+          if (this.className === "ada-jump-ship") {
+            return shipContext;
+          }
+          return this.className === "ada-jump-field" ? fieldContext : context;
+        },
+        remove: vi.fn(),
+        style: { ...canvas.style, filter: "", pointerEvents: "" },
+      }))
+      .mockReturnValueOnce(canvas);
     const host = { append: vi.fn(), clientHeight: 360, clientWidth: 720 };
     let render: FrameRequestCallback = () => {};
     vi.stubGlobal("document", { createElement: makeCanvas, hidden: false });
@@ -154,6 +171,8 @@ it.each([true, false])(
         }
       };
       const resetPaint = () => {
+        fieldContext.fillRect.mockClear();
+        shipContext.drawImage.mockClear();
         context.drawImage.mockClear();
         context.fillRect.mockClear();
         context.clip.mockClear();
@@ -168,20 +187,41 @@ it.each([true, false])(
       render(1400);
       verifyFullCover(4);
       expect(onSwitch).not.toHaveBeenCalled();
+      resetPaint();
       render(2149);
+      expect(canvas.before).toHaveBeenCalledOnce();
+      const [tintLayer, hullLayer] = canvas.before.mock.calls[0]! as [typeof canvas, typeof canvas];
+      expect(tintLayer).toMatchObject({
+        className: "ada-jump-field",
+        hidden: false,
+        style: { filter: "", pointerEvents: "none" },
+        width: 720,
+      });
+      expect(hullLayer).toMatchObject({
+        className: "ada-jump-ship",
+        hidden: false,
+        style: { filter: "url(#route-warp-bend)", pointerEvents: "none" },
+        width: 720,
+      });
+      expect(canvas.style).toMatchObject({ filter: "", pointerEvents: "auto" });
+      expect(fieldContext.fillRect).toHaveBeenCalledExactlyOnceWith(0, 0, 720, 360);
+      expect(shipContext.drawImage).toHaveBeenCalledOnce();
       expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain(
         `ship-${title.ship.frame}`,
       );
-      const beforeIris = context.drawImage.mock.lastCall?.at(-1) as number;
+      const beforeIris = shipContext.drawImage.mock.lastCall?.at(-1) as number;
       expect(beforeIris).toBeLessThan(START_SCREEN.ship.size);
       resetPaint();
       render(2170);
-      const closingHull = context.drawImage.mock.calls.find((draw) => draw.length === 5);
+      const closingHull = shipContext.drawImage.mock.lastCall;
       expect(closingHull?.at(-1)).toBeGreaterThan(beforeIris);
       expect(closingHull?.at(-1)).toBeLessThan(START_SCREEN.ship.size);
       expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
       resetPaint();
       render(WARP_APEX_MS);
+      expect(hullLayer.hidden).toBe(true);
+      expect(tintLayer.hidden).toBe(true);
+      expect(shipContext.drawImage).not.toHaveBeenCalled();
       verifyFullCover(3);
       expect(onSwitch).not.toHaveBeenCalled();
       render(WARP_APEX_MS + 16);
@@ -201,6 +241,8 @@ it.each([true, false])(
       const openTime = WARP_RETURN_MS - WARP_REOPEN_MS;
       resetPaint();
       render(firstArrival);
+      expect(hullLayer.hidden).toBe(false);
+      expect(canvas.before).toHaveBeenCalledOnce();
       expect(context.drawImage.mock.calls.map(([image]) => image.src)).toContain("ship-2");
       expect(context.clip).toHaveBeenCalledExactlyOnceWith("evenodd");
       expect(context.arc.mock.calls.at(-3)?.[2]).toBe(46);
@@ -211,8 +253,10 @@ it.each([true, false])(
       render(firstArrival + openTime + 350);
       expect(onView).toHaveBeenLastCalledWith(1.5, 0.5);
       render(firstArrival + openTime + 699);
-      expect(context.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
+      expect(shipContext.drawImage.mock.lastCall?.at(-1)).toBeCloseTo(42);
       render(firstArrival + openTime + 700);
+      expect(hullLayer.remove).toHaveBeenCalledOnce();
+      expect(tintLayer.remove).toHaveBeenCalledOnce();
       expect(onDone).toHaveBeenCalledOnce();
       expect(onView).toHaveBeenLastCalledWith(1, 0);
 

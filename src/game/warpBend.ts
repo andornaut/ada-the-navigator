@@ -1,3 +1,5 @@
+import { WARP_BEND_FILTER_ID } from "../ui/warpView.ts";
+
 const SVG = "http://www.w3.org/2000/svg";
 const FIELD_SIDE = 65;
 // The 8-bit displacement channels need room for the strongest bend. Decode with the same range.
@@ -54,7 +56,7 @@ function createBend({ height, width }: Viewport, document: Document): WarpBend |
   svg.classList.add("ada-warp-filter");
   svg.setAttribute("aria-hidden", "true");
   const filter = document.createElementNS(SVG, "filter");
-  filter.id = "route-warp-bend";
+  filter.id = WARP_BEND_FILTER_ID;
   filter.setAttribute("color-interpolation-filters", "sRGB");
   const texture = document.createElementNS(SVG, "feImage");
   const region = { height: "100%", width: "100%", x: "0%", y: "0%" };

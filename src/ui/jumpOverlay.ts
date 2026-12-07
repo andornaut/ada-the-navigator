@@ -37,6 +37,7 @@ import {
   type WarpIris,
   warpOpeningOpacity,
 } from "./warpSequence.ts";
+import { WARP_BEND_FILTER_ID } from "./warpView.ts";
 
 // Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
 // the transparent canvas: the source until the switch, then the destination the game switched to.
@@ -121,6 +122,27 @@ const MAX_ARRIVAL_HOLD_MS = 2500;
 
 const ready = (image: HTMLImageElement) => image.complete && image.naturalWidth > 0;
 
+/** Fit and clear a full-view canvas, then draw into it in logical pixels. */
+function warpContext(
+  canvas: HTMLCanvasElement,
+  view: { readonly height: number; readonly width: number },
+  pixels: number,
+): CanvasRenderingContext2D | null {
+  const width = Math.round(view.width * pixels);
+  const height = Math.round(view.height * pixels);
+  if (canvas.width !== width || canvas.height !== height) {
+    canvas.width = width;
+    canvas.height = height;
+  }
+  const context = canvas.getContext("2d");
+  if (context) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, width, height);
+    context.setTransform(pixels, 0, 0, pixels, 0, 0);
+  }
+  return context;
+}
+
 export function createJumpOverlay(
   clock: () => number,
   host: HTMLElement,
@@ -132,18 +154,54 @@ export function createJumpOverlay(
   /** Loads the paint's poses and sprite frames; a pose still loading draws the sprite instead. */
   readonly setPaint: (paint: WarpPaint) => void;
 } {
-  const canvas = document.createElement("canvas");
-  canvas.className = "ada-jump";
-  // Above every layer, taking input so nothing acts mid-jump.
-  Object.assign(canvas.style, {
-    height: "100%",
-    inset: "0",
-    pointerEvents: "auto",
-    position: "absolute",
-    width: "100%",
-    zIndex: String(EMERGENCY_RETURN.layers.jump),
-  });
-  canvas.setAttribute("aria-hidden", "true");
+  const layer = (className: string, pointerEvents: "auto" | "none") => {
+    const canvas = document.createElement("canvas");
+    canvas.className = className;
+    Object.assign(canvas.style, {
+      height: "100%",
+      inset: "0",
+      pointerEvents,
+      position: "absolute",
+      width: "100%",
+      zIndex: String(EMERGENCY_RETURN.layers.jump),
+    });
+    canvas.setAttribute("aria-hidden", "true");
+    return canvas;
+  };
+  // The upper iris layer also takes input so nothing acts mid-jump.
+  const canvas = layer("ada-jump", "auto");
+  let bentLayers:
+    { readonly field: HTMLCanvasElement; readonly ship: HTMLCanvasElement } | undefined;
+
+  const hideBentLayers = (): void => {
+    if (bentLayers) {
+      bentLayers.field.hidden = true;
+      bentLayers.ship.hidden = true;
+    }
+  };
+
+  const bentContexts = (
+    view: { readonly height: number; readonly width: number },
+    pixels: number,
+  ) => {
+    if (!bentLayers) {
+      const field = layer("ada-jump-field", "none");
+      const ship = layer("ada-jump-ship", "none");
+      ship.style.filter = `url(#${WARP_BEND_FILTER_ID})`;
+      // All three planes share CSS bounds, so the ship samples the same positions as the world.
+      canvas.before(field, ship);
+      bentLayers = { field, ship };
+    }
+    const field = warpContext(bentLayers.field, view, pixels);
+    const ship = warpContext(bentLayers.ship, view, pixels);
+    if (!field || !ship) {
+      hideBentLayers();
+      return undefined;
+    }
+    bentLayers.field.hidden = false;
+    bentLayers.ship.hidden = false;
+    return { field, ship };
+  };
   const load = (url: string) => {
     const image = new Image();
     image.decoding = "async";
@@ -180,6 +238,9 @@ export function createJumpOverlay(
   const stop = () => {
     const play = running;
     running = null;
+    bentLayers?.field.remove();
+    bentLayers?.ship.remove();
+    bentLayers = undefined;
     canvas.remove();
     play?.onView?.(1, 0);
   };
@@ -488,16 +549,15 @@ export function createJumpOverlay(
   ): boolean => {
     const centre = scene.center;
     if (frame.iris?.phase === "covered") {
+      hideBentLayers();
       drawTunnel(context, view, centre, irisStep(frame.iris), true);
       return false;
     }
     if (play.earthArrival && frame.heading === "arrival") {
+      hideBentLayers();
       const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / tunnelOpeningMs });
       drawTunnel(context, view, centre, iris, true);
       return false;
-    }
-    if (frame.distortion > 0) {
-      drawWarpPortal(context, view, centre, ms, frame.distortion, frame.heading === "arrival");
     }
     const heading =
       frame.heading === "arrival"
@@ -505,10 +565,28 @@ export function createJumpOverlay(
         : frame.heading === "warp" && play.source.heading !== null
           ? START_SHIP_HEADING
           : play.source.heading;
+    const sprite = heading === null ? null : sprites[heading];
+    const layers =
+      frame.distortion > 0 && play.onView && frame.shipAlpha > 0 && sprite && ready(sprite)
+        ? bentContexts(view, pixels)
+        : undefined;
+    if (!layers) {
+      hideBentLayers();
+    }
+    if (frame.distortion > 0) {
+      drawWarpPortal(
+        layers?.field ?? context,
+        view,
+        centre,
+        ms,
+        frame.distortion,
+        frame.heading === "arrival",
+      );
+    }
     const drewShip =
       heading !== null &&
       frame.shipAlpha > 0 &&
-      drawShip(context, {
+      drawShip(layers?.ship ?? context, {
         alpha: frame.shipAlpha,
         centre,
         heading,
@@ -601,24 +679,11 @@ export function createJumpOverlay(
     }
     const s = readViewUnit(host);
     const ratio = window.devicePixelRatio || 1;
-    const width = host.clientWidth;
-    const height = host.clientHeight;
-    if (
-      canvas.width !== Math.round(width * ratio) ||
-      canvas.height !== Math.round(height * ratio)
-    ) {
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-    }
-    const context = canvas.getContext("2d");
+    const view = { height: host.clientHeight / s, width: host.clientWidth / s };
+    const context = warpContext(canvas, view, ratio * s);
     if (!context) {
       return;
     }
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    // Everything below is in view logical px.
-    context.setTransform(ratio * s, 0, 0, ratio * s, 0, 0);
-    const view = { height: height / s, width: width / s };
     const scene = play.switched ? play.destination() : play.source;
     let drewShip = false;
     if (titleIris) {
