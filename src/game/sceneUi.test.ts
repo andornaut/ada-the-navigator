@@ -310,30 +310,34 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   expect(model.state.economy.stardust).toBe(0);
 });
 
-it("starts the route warp from Local Map and opens Galaxies only on its covered switch", () => {
+it("opens Galaxies directly from Local Map and keeps the flight in place", () => {
   const model = flight();
-  const scene = { model };
-  const jumpThen = vi.fn<(action: () => boolean) => void>();
+  const navigationCovered = vi.fn(() => false);
+  const play = vi.fn();
+  const scene = { controls: { navigationCovered }, jumping: false, model, quantum: { play } };
   const open = runInContext(
     callback("scene.openGalaxies"),
-    createContext({ galaxiesAvailable, jumpThen, scene }),
+    createContext({ apply: (action: () => boolean) => action(), galaxiesAvailable, scene }),
   );
 
+  const live = model.state.flight!;
+  const position = { ...live.player };
   open();
-  expect(jumpThen).toHaveBeenCalledExactlyOnceWith(
-    expect.any(Function),
-    undefined,
-    false,
-    "to-map",
-  );
-  expect(model.galaxyMapOpen).toBe(false);
-  expect(jumpThen.mock.calls[0]![0]()).toBe(true);
   expect(model.galaxyMapShownInFlight).toBe(true);
+  expect(model.state.flight).toBe(live);
+  expect(live.player).toEqual(position);
+  expect(play).not.toHaveBeenCalled();
   model.closeGalaxyMap();
-  model.state.flight!.dangerFor = 1;
-  jumpThen.mockClear();
+  navigationCovered.mockReturnValue(true);
   open();
-  expect(jumpThen).not.toHaveBeenCalled();
+  expect(model.galaxyMapOpen).toBe(false);
+  navigationCovered.mockReturnValue(false);
+  scene.jumping = true;
+  open();
+  expect(model.galaxyMapOpen).toBe(false);
+  scene.jumping = false;
+  model.state.flight!.dangerFor = 1;
+  open();
   expect(model.galaxyMapOpen).toBe(false);
 });
 
@@ -359,52 +363,6 @@ it("uses the Start heading for both sides of a warp on the Galaxy Map", () => {
   model.closeGalaxyMap();
   expect(jumpScene(scene)).toEqual(departure);
 });
-
-it.each([false, true])(
-  "switches to Galaxies under the initiating Local Map unless another modal covers it (%s)",
-  (covered) => {
-    const model = flight();
-    const play = vi.fn<(options: JumpPlay) => void>();
-    const overlay = { removeAttribute: vi.fn(), setAttribute: vi.fn() };
-    const setWarpArrival = vi.fn();
-    const scene = {
-      controls: { focusGalaxies: vi.fn(), navigationCovered: () => covered, overlay },
-      entryCurrent: () => true,
-      galaxies: { setWarpArrival },
-      jumping: false,
-      model,
-      quantum: { play },
-      reducedMotion: false,
-      settingsOpen: true,
-    };
-    const context = createContext({
-      apply: (action: () => void) => action(),
-      blockJumpInput: false,
-      coverShip: vi.fn(),
-      disposeArrival: undefined,
-      endJump: () => {
-        scene.jumping = false;
-      },
-      galaxiesAvailable,
-      jumpAvailable: () => true,
-      jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
-      scene,
-      setJumpView: vi.fn(),
-    });
-    context.jumpThen = runInContext(callback("jumpThen"), context);
-    const openGalaxies = runInContext(callback("scene.openGalaxies"), context);
-
-    openGalaxies();
-    expect(play).toHaveBeenCalledOnce();
-    expect(model.galaxyMapOpen).toBe(false);
-    const jump = play.mock.calls[0]![0];
-    jump.onSwitch();
-    expect(model.galaxyMapShownInFlight).toBe(!covered);
-    jump.onDone();
-    expect(setWarpArrival.mock.calls).toEqual(covered ? [] : [[true], [false]]);
-    expect(overlay.removeAttribute).toHaveBeenCalledExactlyOnceWith("data-route-warp-entering");
-  },
-);
 
 it.each(["entry", "flight", "refused", "story", "no flight"] as const)(
   "ends the cover when the confirmed switch has no drawing flight (%s)",
@@ -1234,7 +1192,7 @@ describe("universal pause caller", () => {
     model.state.progress[1].opened = true;
     model.continueGame();
     const before = structuredClone(model.storyView);
-    const scene = { controls: { focusGalaxies: vi.fn() }, model };
+    const scene = { controls: { focusGalaxies: vi.fn(), navigationCovered: () => false }, model };
     const context = createContext({
       apply: (action: () => void) => action(),
       galaxiesAvailable,
@@ -1274,7 +1232,7 @@ describe("universal pause caller", () => {
       model as unknown as { applyEffect: (scene: unknown) => void },
       "applyEffect",
     );
-    const scene = { jumping: false, model };
+    const scene = { controls: { navigationCovered: () => false }, jumping: false, model };
     const context = createContext({
       apply: (action: () => void) => action(),
       galaxiesAvailable,

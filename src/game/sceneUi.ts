@@ -534,7 +534,7 @@ export function buildScene(scene: UiContext): void {
     action: () => boolean | void,
     prepare: (() => void) | undefined,
     continuing: boolean,
-    routeWarp: "to-map" | "to-flight" | "to-earth" | "from-title" | "to-title" | "local-travel",
+    routeWarp: "to-flight" | "to-earth" | "from-title" | "to-title" | "local-travel",
   ): void => {
     if (!jumpAvailable()) {
       return;
@@ -549,7 +549,6 @@ export function buildScene(scene: UiContext): void {
     const title =
       routeWarp === "from-title" ? "departure" : routeWarp === "to-title" ? "arrival" : undefined;
     const liveWarp = !scene.reducedMotion && !title;
-    const concealMap = liveWarp && routeWarp === "to-map";
     let destinationFlight: FlightState | undefined;
     let cancelDraw: (() => void) | undefined;
     let destinationDrawn = false;
@@ -558,21 +557,9 @@ export function buildScene(scene: UiContext): void {
       if (liveWarp) {
         setJumpView(scene, 1, 0);
       }
-      if (concealMap) {
-        scene.controls.overlay.removeAttribute("data-route-warp-entering");
-      }
       cancelDraw?.();
     };
-    blockJumpInput =
-      liveWarp ||
-      continuing ||
-      title !== undefined ||
-      routeWarp === "to-map" ||
-      routeWarp === "to-flight";
-    if (concealMap) {
-      // Keep Pause's local map and its return target open under the warp.
-      scene.controls.overlay.setAttribute("data-route-warp-entering", "");
-    }
+    blockJumpInput = liveWarp || continuing || title !== undefined || routeWarp === "to-flight";
     scene.jumping = true;
     prepare?.();
     const arrivalReady = () =>
@@ -601,13 +588,7 @@ export function buildScene(scene: UiContext): void {
         disposeArrival?.();
         disposeArrival = undefined;
         endJump(scene);
-        if (scene.entryCurrent() && routeWarp === "to-map") {
-          if (scene.model.galaxyMapOpen) {
-            scene.galaxies.setWarpArrival(false);
-          } else {
-            scene.controls.focusGalaxies();
-          }
-        } else if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
+        if (scene.entryCurrent() && scene.model.galaxyMapOpen) {
           // A refused or cancelled switch leaves the map open. Restore its hidden actions.
           scene.galaxies.show(null);
           if (requiredReady()) {
@@ -616,9 +597,8 @@ export function buildScene(scene: UiContext): void {
         }
       },
       onSwitch: () => {
-        // Local Map keeps Pause open while Galaxies arrives. Other modal covers still cancel.
         if (
-          (scene.settingsOpen && (routeWarp !== "to-map" || scene.controls.navigationCovered())) ||
+          scene.settingsOpen ||
           scene.model !== sourceModel ||
           sourceModel.state.flight !== sourceFlight
         ) {
@@ -626,9 +606,6 @@ export function buildScene(scene: UiContext): void {
         }
         apply(() => {
           const switched = action();
-          if (switched && routeWarp === "to-map") {
-            scene.galaxies.setWarpArrival(true);
-          }
           if (switched && prepare && scene.model.state.mode === "space" && !scene.model.storyView) {
             const flight = scene.model.state.flight;
             if (flight) {
@@ -649,16 +626,14 @@ export function buildScene(scene: UiContext): void {
     });
   };
   scene.openGalaxies = () => {
-    if (!galaxiesAvailable(scene.model.inDanger)) {
+    if (
+      scene.jumping ||
+      scene.controls.navigationCovered() ||
+      !galaxiesAvailable(scene.model.inDanger)
+    ) {
       return;
     }
-    const openRouteMap = () => scene.model.openGalaxyMap();
-    const { dialogue, docked, flight, mode } = scene.model.state;
-    if (mode === "space" && flight && !dialogue && !docked) {
-      jumpThen(openRouteMap, undefined, false, "to-map");
-    } else {
-      apply(openRouteMap);
-    }
+    apply(() => scene.model.openGalaxyMap());
   };
   // Leaving the flight from the galaxy map closes the Paused card and the local map under it, so
   // the jump plays over the flight.

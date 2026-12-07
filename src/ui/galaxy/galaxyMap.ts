@@ -192,9 +192,6 @@ const routeTitleShift =
   cardTitleInkOffset(capTop(TYPE.body)) + (GALAXY_MAP_PANEL.rowGap - GALAXY_MAP_PANEL.padding) / 2;
 
 export const GALAXY_MAP_STYLE = `
-.ada-controls[data-route-warp-entering] .ada-map-screen{
-  visibility:hidden
-}
 .ada-controls .ada-warp-filter{
   position:absolute;
   width:0;
@@ -1243,16 +1240,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       drawPanel();
       if (view && !unlock) {
         restShip(view.ship);
-      }
-    },
-    setWarpArrival(active: boolean): void {
-      screen.toggleAttribute("data-jumping", active);
-      closeX.hidden = active;
-      if (!active) {
-        delete screen.dataset.shipCovered;
-        if (view) {
-          focusTarget(jump);
-        }
       }
     },
     setWarpView(zoom: number, distortion: number): void {
