@@ -4,12 +4,16 @@ import type { GameState } from "../model/index.ts";
 import type { ConversationLineView } from "./conversation/index.ts";
 import type { JumpScene } from "./jumpOverlay.ts";
 
-const SHIELD_CUE_SECONDS = 0.6;
+const EXPAND_SECONDS = 1.1;
+const RETRACT_SECONDS = 0.4;
+// The shared damage renderer grows 55 logical pixels per pulse second from a 23-pixel ring.
+const PEAK_PULSE_SECONDS = (80 - 23) / 55;
 
 /** Presentation only: the model has already committed the return and its save outcome. */
 export class EmergencyReturn {
   private elapsed = 0;
   private running = false;
+  private warningVisible = false;
 
   get active(): boolean {
     return this.running;
@@ -22,17 +26,20 @@ export class EmergencyReturn {
 
   /** Sample a smooth expansion and retraction with the original broken-sector strokes. */
   get ringPulseSeconds(): number {
-    const phase = Math.min(1, this.elapsed / SHIELD_CUE_SECONDS);
-    return (SHIELD_CUE_SECONDS * (1 - Math.cos(2 * Math.PI * phase))) / 2;
+    const phase =
+      this.elapsed <= EXPAND_SECONDS
+        ? this.elapsed / EXPAND_SECONDS
+        : Math.max(0, 1 - (this.elapsed - EXPAND_SECONDS) / RETRACT_SECONDS);
+    return (PEAK_PULSE_SECONDS * (1 - Math.cos(Math.PI * phase))) / 2;
   }
 
   /** Hand off the held flight to the warp on the frame the ring finishes retracting. */
   get openingSource(): JumpScene | null {
-    return this.elapsed >= SHIELD_CUE_SECONDS ? this.source : null;
+    return this.elapsed >= EXPAND_SECONDS + RETRACT_SECONDS ? this.source : null;
   }
 
   get line(): ConversationLineView | null {
-    return this.active
+    return this.warningVisible
       ? {
           ...SPEAKERS.astra,
           elapsed: this.elapsed,
@@ -51,6 +58,7 @@ export class EmergencyReturn {
     }
     this.elapsed = 0;
     this.running = true;
+    this.warningVisible = true;
     this.source = source;
     return true;
   }
@@ -69,7 +77,13 @@ export class EmergencyReturn {
     return source;
   }
 
+  /** The normal warp can outlast the warning while input remains locked. */
+  endWarning(): void {
+    this.warningVisible = false;
+  }
+
   cancel(): void {
+    this.endWarning();
     this.running = false;
     this.source = null;
     this.elapsed = 0;

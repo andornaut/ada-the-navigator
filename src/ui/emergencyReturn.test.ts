@@ -310,7 +310,7 @@ describe("emergency return presentation", () => {
     frame(60000);
     expect(scene.emergencyReturn.pending).toBe(true);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 46; i++) {
       frame();
     }
     const play = scene.quantum!.play.mock.calls[0]![0];
@@ -318,7 +318,7 @@ describe("emergency return presentation", () => {
     scene.quantum!.active.mockReturnValue(false);
     play.onDone();
     expect(scene.controls.overlay.inert).toBe(true);
-    for (let i = 0; i < 75; i++) {
+    for (let i = 0; i < 47; i++) {
       frame();
     }
     expect(scene.emergencyReturn.pending).toBe(true);
@@ -403,14 +403,15 @@ describe("compromised shield return sequence", () => {
     frame();
     expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: false });
     scene.reducedMotion = true;
-    for (let i = 0; i < 18; i++) {
+    for (let i = 0; i < 46; i++) {
       frame();
     }
     const ages = compromisedShield.mock.calls.map((call) => call[1] as number);
-    expect(Math.max(...ages)).toBeCloseTo(0.6, 2);
+    expect(Math.max(...ages) * 55 + 23).toBeCloseTo(80, 1);
+    expect(ages.indexOf(Math.max(...ages)) / 32).toBeCloseTo(1.1, 1);
     expect(ages[5]).toBeGreaterThan(ages[1]!);
-    expect(ages[14]).toBeLessThan(ages[10]!);
-    expect(ages.at(-1)).toBeLessThan(0.03);
+    expect(ages[42]).toBeLessThan(ages[35]!);
+    expect(ages.at(-1)).toBeLessThan(0.07);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
     frame();
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
@@ -435,7 +436,7 @@ describe("compromised shield return sequence", () => {
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
     expect(compromisedShield).toHaveBeenCalledTimes(held);
     expect(scene.holdSource).toBe(false);
-    expect(scene.emergencyReturn.line).not.toBeNull();
+    expect(scene.emergencyReturn.line).toBeNull();
     expect(scene.controls.overlay.inert).toBe(true);
   });
 

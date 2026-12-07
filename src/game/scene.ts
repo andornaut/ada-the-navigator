@@ -1049,8 +1049,11 @@ export class GameScene extends Scene {
         } else if (motion === "deferred" || motion === "reduced") {
           this.overlay.clear();
           this.playEmergencyJump(quantum, motion, source);
-        } else if (!quantum.active()) {
-          this.finishEmergencyJump();
+        } else {
+          this.emergencyReturn.endWarning();
+          if (!quantum.active()) {
+            this.finishEmergencyJump();
+          }
         }
       }
     }
