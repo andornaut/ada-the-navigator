@@ -46,6 +46,7 @@ import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
+import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
@@ -913,6 +914,7 @@ function constructedStation(
     createButton,
     createCard: parts,
     createCardNote,
+    createRepeatableMark,
     createDialoguePanel: dialoguePanel,
     createExchangeView: (
       actionRoot: InstanceType<typeof Node>,
