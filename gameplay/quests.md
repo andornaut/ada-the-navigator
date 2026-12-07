@@ -278,20 +278,20 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
 Use these keeper briefs in Accept and Drop. The board still gives the
 job's action and target in its title.
 
-| Galaxy    | Job      | Brief                                                               |
-| --------- | -------- | ------------------------------------------------------------------- |
-| Cartwheel | Survey   | Haulers disagree about this spot. A fresh chart would help.          |
-| Cartwheel | Delivery | The crew's had a long shift. Can you take the next leg?              |
-| Cartwheel | Rescue   | A pilot's ship stopped. We've got a berth for them here.             |
-| Whirlpool | Survey   | Pilots only know this spot from afar. Can you chart it?               |
-| Whirlpool | Rescue   | A pilot called for a tow. Good call, with these currents.             |
-| Whirlpool | Hunt     | A rider lost something on the way in. They marked the area.          |
-| Needle    | Survey   | An instructor needs a better chart to teach this route.               |
-| Needle    | Rescue   | A pilot called before taking a risk. Can you tow them in?             |
-| Needle    | Hunt     | A pilot retraced their route with an instructor. Try this area.      |
-| Andromeda | Hunt     | A courier left a note. It narrows down where to look.                 |
-| Phantom   | Survey   | Two settlements charted from both sides. The middle is blank.        |
-| Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?        |
+| Galaxy    | Job      | Brief                                                           |
+| --------- | -------- | --------------------------------------------------------------- |
+| Cartwheel | Survey   | Haulers disagree about this spot. A fresh chart would help.     |
+| Cartwheel | Delivery | The crew's had a long shift. Can you take the next leg?         |
+| Cartwheel | Rescue   | A pilot's ship stopped. We've got a berth for them here.        |
+| Whirlpool | Survey   | Pilots only know this spot from afar. Can you chart it?         |
+| Whirlpool | Rescue   | A pilot called for a tow. Good call, with these currents.       |
+| Whirlpool | Hunt     | A rider lost something on the way in. They marked the area.     |
+| Needle    | Survey   | An instructor needs a better chart to teach this route.         |
+| Needle    | Rescue   | A pilot called before taking a risk. Can you tow them in?       |
+| Needle    | Hunt     | A pilot retraced their route with an instructor. Try this area. |
+| Andromeda | Hunt     | A courier left a note. It narrows down where to look.           |
+| Phantom   | Survey   | Two settlements charted from both sides. The middle is blank.   |
+| Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?   |
 
 The compact board descriptions are “Scan nearby.”, “Tow to safety.” and
 “Ask Penny.” for Survey, Rescue and Hunt. Use the existing job-type labels.
@@ -302,37 +302,37 @@ linked details and checklist visible in their existing views.
 
 ### Player strings
 
-| Key                   | Text                                        |
-| --------------------- | ------------------------------------------- |
-| `jobs`                | Jobs                                        |
-| `jobBoard`            | Job board                                   |
-| `jobBoardIntro`       | People here could use some help.            |
-| `jobObjective`        | Job: {objective}                            |
-| `job`                 | Job                                         |
-| `jobTypeSurvey`       | Survey                                      |
-| `jobTypeHunt`         | Hunt                                        |
-| `jobTypeDelivery`     | Delivery                                    |
-| `jobTypeRescue`       | Rescue                                      |
-| `jobAccept`           | Accept                                      |
-| `jobActive`           | Active                                      |
-| `jobDrop`             | Drop                                        |
-| `jobDropTitle`        | Drop this job?                              |
-| `jobDropCancel`       | Cancel                                      |
-| `jobBusy`             | Finish or drop your current job first.      |
-| `jobReward`           | {amount} Stardust                           |
-| `jobComplete`         | Job complete: +{amount} Stardust            |
-| `tow`                 | Tow                                         |
-| `towTravel`           | Unavailable while towing.                   |
-| `carryTravel`         | Unavailable while carrying a delivery.      |
-| `surveyTitle`         | Chart the {landmark}                        |
-| `surveyAbout`         | Scan nearby.                                |
-| `deliveryTitle`       | Deliver {item} to {place}                   |
-| `deliveryAbout`       | They're waiting for it.                     |
-| `questDeliveryDetail` | Take {item} to {place}, where it is needed. |
-| `rescueTitle`         | Tow {craft} to safety                       |
-| `rescueAbout`         | Tow to safety.                              |
-| `huntTitle`           | Find a lost {item}                          |
-| `huntAbout`           | Ask Penny.                                  |
+| Key                   | Text                                           |
+| --------------------- | ---------------------------------------------- |
+| `jobs`                | Jobs                                           |
+| `jobBoard`            | Job board                                      |
+| `jobBoardIntro`       | People here could use some help.               |
+| `jobObjective`        | Job: {objective}                               |
+| `job`                 | Job                                            |
+| `jobTypeSurvey`       | Survey                                         |
+| `jobTypeHunt`         | Hunt                                           |
+| `jobTypeDelivery`     | Delivery                                       |
+| `jobTypeRescue`       | Rescue                                         |
+| `jobAccept`           | Accept                                         |
+| `jobActive`           | Active                                         |
+| `jobDrop`             | Drop                                           |
+| `jobDropTitle`        | Drop this job?                                 |
+| `jobDropCancel`       | Cancel                                         |
+| `jobBusy`             | Finish or drop your current job first.         |
+| `jobReward`           | {amount} Stardust                              |
+| `jobComplete`         | Job complete: +{amount} Stardust               |
+| `tow`                 | Tow                                            |
+| `towTravel`           | Unavailable while towing.                      |
+| `carryTravel`         | Unavailable while carrying a delivery.         |
+| `surveyTitle`         | Chart the {landmark}                           |
+| `surveyAbout`         | Scan nearby.                                   |
+| `deliveryTitle`       | Deliver {item} to {place}                      |
+| `deliveryAbout`       | They're waiting for it.                        |
+| `questDeliveryDetail` | Take {item} to {place}, where it is needed.    |
+| `rescueTitle`         | Tow {craft} to safety                          |
+| `rescueAbout`         | Tow to safety.                                 |
+| `huntTitle`           | Find a lost {item}                             |
+| `huntAbout`           | Ask Penny.                                     |
 | `questHuntDetail`     | Find the {item} in the marked area with Penny. |
 | `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.  |
 
