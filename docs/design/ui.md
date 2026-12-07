@@ -155,3 +155,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0616 | Double the world twist during the warp                                          | [ada-0616.md](../work/ada-0616.md) |
 | ada-0617 | Ease the warp close-up into the purple iris                                     | [ada-0617.md](../work/ada-0617.md) |
 | ada-0618 | Bend the ship during the warp                                                   | [ada-0618.md](../work/ada-0618.md) |
+| ada-0619 | Use the Start ship heading for the Galaxy Map warp                              | [ada-0619.md](../work/ada-0619.md) |
