@@ -15,12 +15,12 @@ enjoys finding, digging up and polishing rocks.
 
 ## The rock, the ship and Astra
 
-Ada digs up an unusual rock. Polishing it reveals a faint pattern that glows, and
-touching the glow brings her, with anyone she is holding, aboard a small spaceship.
-The canopy has room for two: Ada can stand, take a few steps and sit in the
-pilot's chair, with Penny strapped in beside her. Touching the rock's glow always
-brings her aboard, and jumping home returns her, holding the rock, to the moment
-she left.
+Ada digs up an unusual rock. Polishing it reveals a faint glowing pattern.
+When Ada picks up the glowing rock, its light fills her view and carries her
+and anyone she is holding aboard a small spaceship. The canopy has room for two:
+Ada can stand, take a few steps and sit in the pilot's chair, with Penny
+strapped in beside her. Jumping home returns Ada, holding the rock, to the
+moment she left.
 
 The ship's AI is Astra, who presents as female. She is warm and curious, a
 little formal, delighted by new places, and learns human expressions from Ada. She grows as her memory returns:

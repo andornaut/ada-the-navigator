@@ -142,13 +142,13 @@ Ada's room, rock unpolished:
 Ada's room, rock glowing:
 
 - Narration: "The lines begin to glow. The pattern pulses softly, as if it is
-  waiting for her." Action: "Touch the glow."
+  waiting for her." Action: "Pick up the rock."
 
 Aboard, standing:
 
-- Narration: "Light swirls around Ada and Penny. When it fades, they are standing
-  in a tiny cockpit under a blue dome. Through it, colors shimmer like nowhere at
-  all."
+- Narration: "Light swirls around Ada and Penny. A moment later, they're
+  standing in the cockpit of a tiny spaceship. Colors shimmer beyond its blue
+  canopy."
 - Narration: "Penny thumps her tail and sniffs both seats as if she's been here before."
 - Astra: "Hello. Please don't be afraid. I'm Astra."
 - Ada: "Who said that? Where are you?"
@@ -187,8 +187,9 @@ Aboard, seated:
 - Astra: "I remember one galaxy: Sunflower. Its holodisk is somewhere there.
   Quantum jump ready." Action: "Let's find your holodisk."
 
-Boarding, for later chapters: Narration: "Ada holds Penny close and touches the
-rock's glow." Astra: "Welcome back, Navigator."
+Boarding, for later chapters: Narration: "Ada holds Penny close and lifts the
+rock. Its light spreads until she can't see the room." Astra: "Welcome aboard,
+Navigator."
 
 Holodisk inserted: Narration: "Ada slides the holodisk into Astra's drive."
 For the first five holodisks, Astra: "Memory restored. I've found new coordinates."
@@ -229,8 +230,8 @@ portrait is a dark silhouette with no face; once named, it shows him:
 Outposts handing over the holodisk, said by whichever outpost Ada is talking to:
 "We found this drifting near our outposts. Take it. And thank you."
 
-Boarding after a new galaxy unlocks, once, instead of "Welcome back, Navigator.":
-Astra: "Welcome back, Navigator. A new galaxy is ready." Shown when any newly
+Boarding after a new galaxy unlocks, once, instead of "Welcome aboard, Navigator.":
+Astra: "Welcome aboard, Navigator. A new galaxy is ready." Shown when any newly
 unlocked galaxy has a built story.
 
 Hub shop holodisk row: Holodisk; Restores part of Astra's memory. Purchase

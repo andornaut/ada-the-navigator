@@ -75,7 +75,7 @@ A held story page resumes at that page, including an unanswered choice. A saved
 flight resumes exactly: galaxy, position, tow and danger (see the exact-resume
 rule below), with any held story page restored over it. With neither a held
 story page nor a saved flight, Continue opens Ada's room page, after any waiting home scene; picking up the rock then shows the glow,
-"Welcome back, Navigator." and the galaxy map, with the farthest unlocked galaxy
+"Welcome aboard, Navigator." and the galaxy map, with the farthest unlocked galaxy
 selected. A home scene that is waiting, such as a chapter's resolution or the next
 chapter's opening, plays first. When Ada goes home with no new scene, her room
 shows one short repeatable line and "Pick up the rock."; finished chapters can be
@@ -110,7 +110,8 @@ complete its space quest and complete its home resolution to unlock the next
 galaxy.
 
 On first launch, Sunflower's home opening is followed by the prologue: Ada digs
-up the rock, polishes it, touches its glow and arrives aboard with her dog Penny.
+up the rock, polishes it, then lifts it as its light spreads and carries her
+aboard with her dog Penny.
 Astra introduces herself, her corrupted memory, the time rule and the holodisk,
 and asks Ada to be her navigator. Ada straps Penny in and chooses Sunflower. The
 prologue plays once. Later, Ada boards from her room with "Pick up the rock." and
@@ -173,7 +174,7 @@ or with Ada's room page's named action, and ends at the galaxy map or on Ada's
 room page with its named action. Previous follows the run across scene
 boundaries. The run that starts with Ada's room page's named action counts that
 room page as its first, so Previous on the boarding page that follows returns
-to it. The "Welcome back, Navigator." page always follows the rock, so its
+to it. The "Welcome aboard, Navigator." page always follows the rock, so its
 Previous always returns to Ada's room page. A page that ends in a named action,
 such as "Pick up the rock.", shows that action in place of Next. Skip follows the
 continuation across pages and scenes in the same run, leaving optional questions
@@ -232,7 +233,7 @@ for Ada and Penny, with a little room to walk around behind them. Ada pilots
 from the port seat, with Penny on the starboard seat. No page shows the cockpit's interior: pages aboard picture
 the ship from outside, and the text carries where Ada and Penny are. Astra's portrait is geometric and softly glowing, and she speaks through
 it on story pages as in conversations. Every page set aboard (the prologue from
-Ada's arrival aboard, each boarding's "Welcome back, Navigator." page and the
+Ada's arrival aboard, each boarding's "Welcome aboard, Navigator." page and the
 pages after it, the holodisk narration and memory lines) shows the still aboard
 background, with no animation and no separate holodisk-insert picture; the
 jump-home page after the emergency jump shows the aboard-emergency background.
@@ -308,7 +309,7 @@ ends the flight and jumps Ada home to her room. At boarding Ada is on Earth, so
 Earth's action reads "Stay on Earth" and returns her to her room with no jump.
 The galaxy map has a top-right close X. When cancellation is available,
 X, back and Escape return one layer and restore focus: to the local map in
-flight, or to the “Welcome back, Navigator.” page at boarding. Cancellation
+flight, or to the “Welcome aboard, Navigator.” page at boarding. Cancellation
 never selects a destination or advances a choice. Keep the existing
 mandatory holodisk guard. Stay on Earth returns to Ada's room at boarding.
 
