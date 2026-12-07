@@ -20,7 +20,7 @@
     "clean": "rm -rf dist .wrangler"
   },
   "dependencies": {
-    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.111.0/game-kit-0.111.0.tgz",
+    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.112.0/game-kit-0.112.0.tgz",
     "phaser": "^4.2.1"
   },
   "devDependencies": {
