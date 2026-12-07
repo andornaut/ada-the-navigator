@@ -25,7 +25,7 @@ export function createAdaPageDivider(
   document: Document,
   axis: "horizontal" | "vertical" = "vertical",
 ): HTMLHRElement {
-  const divider = createPageDivider(document);
+  const divider = createPageDivider(document, { orientation: axis });
   divider.classList.add("ada-page-divider");
   divider.dataset.axis = axis;
   divider.setAttribute("aria-orientation", axis);

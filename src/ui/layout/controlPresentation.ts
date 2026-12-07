@@ -1,7 +1,7 @@
 import controlPresentationCss from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation.css?raw";
 import controlsCss from "@andornaut/game-kit/runtime/web/ui/dom/controls.css?raw";
 
-import { font, kitUnits, SPACING, TEXT_TOKENS, TYPE, units } from "./core/index.ts";
+import { font, SPACING, TEXT_TOKENS, TYPE, units } from "./core/index.ts";
 
 export const ADA_CONTROL_PRESENTATION_STYLE = `${controlsCss}\n${controlPresentationCss}
 .ada-button-presentation{
@@ -21,10 +21,5 @@ export const ADA_CONTROL_PRESENTATION_STYLE = `${controlsCss}\n${controlPresenta
   font:${font(TYPE.body)};
   color:${TEXT_TOKENS.supporting};
   overflow-wrap:anywhere
-}
-.ada-page-divider[data-axis="vertical"]{
-  width:${kitUnits("--ui-page-divider-thickness")};
-  height:auto;
-  align-self:stretch
 }
 `;

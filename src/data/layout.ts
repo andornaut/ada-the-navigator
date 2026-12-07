@@ -1,5 +1,6 @@
 import { MODAL_CONTENT } from "@andornaut/game-kit/runtime/modalLayout";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { HIT_RULE } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import {
   BUTTON_GAP,
@@ -449,12 +450,12 @@ export const CONVERSATION_BOX = {
 // portrait is the 32 storybook frame at 2x in a 68 frame.
 export const STORY_PANEL = {
   choiceColumn: { max: 300, min: 232, share: 0.38 },
-  columnGap: 25,
+  columnGap: dividerBandSize(FRAME_LINE),
   maxWidth: 760,
   padding: SPACING.panelPadding,
   pageControls: ["previous", "next"],
   portrait: { frame: 68, image: 64, inset: 2 },
-  rule: { colour: COLOURS.cardRim, width: 1 },
+  rule: { colour: COLOURS.cardRim, width: FRAME_LINE },
 } as const;
 
 // A storybook background's canvas in logical px (art/storybook.md), centred across the view and

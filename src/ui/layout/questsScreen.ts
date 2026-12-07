@@ -1,3 +1,5 @@
+import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+
 import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
   capTop,
@@ -51,7 +53,6 @@ const QUEST_ENDPOINT_RADIUS = 8;
 // padding.
 const QUEST_DETAIL = {
   arrowColumn: 46,
-  columnGap: 16,
   compactRoutePadding: 7,
   iconPadding: 2,
   ruleInset: 6,
@@ -73,13 +74,13 @@ export const QUESTS_SCREEN_STYLE = `
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-rows:auto auto;
   align-content:start;
-  gap:${units(SPACING.gap)} ${units(QUEST_DETAIL.columnGap)};
+  gap:${units(SPACING.gap)} calc(${units(2 * DIVIDER_CLEARANCE)} + ${pixels(FRAME_LINE)});
   padding:${units(SPACING.gap)} ${units(SPACING.gap)} ${units(SPACING.gap)};
   background:${UNLISTED_COLOURS.panelFace};
   border:${pixels(FRAME_LINE)} solid ${UNLISTED_COLOURS.questDetailEdge}}
 .ada-controls .ada-quest-content::before{content:"";
   position:absolute;
-  left:50%;
+  left:calc(50% - ${pixels(FRAME_LINE / 2)});
   top:${units(QUEST_DETAIL.ruleInset)};
   bottom:${units(QUEST_DETAIL.ruleInset)};
   width:${pixels(FRAME_LINE)};

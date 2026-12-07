@@ -1,6 +1,6 @@
+import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
-import { SPACING } from "../layout/index.ts";
 import type { ShipItem, ShipRow, ShipSections } from "./shipCard.ts";
 
 export interface ShipHeadings {
@@ -60,7 +60,7 @@ export function shipTree(
       divider("equipment-weapons"),
       column("weapons", sections.equipment[1]),
     ],
-    gap: SPACING.panelPadding,
+    gap: DIVIDER_CLEARANCE,
     key: "ship-inventory",
     kind: "columns",
     padding: 0,
