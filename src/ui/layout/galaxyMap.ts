@@ -238,11 +238,6 @@ export function restingTangent(position: RoutePosition): Point {
     : along(ARCS[position - 1]!, 0).tangent;
 }
 
-/** easeInOutSine on [0, 1]. */
-export function easeInOutSine(t: number): number {
-  return -(Math.cos(Math.PI * Math.min(1, Math.max(0, t))) - 1) / 2;
-}
-
 /** An unlock's flight duration in seconds over `length` px, after the 400 ms departure. */
 export function unlockFlightSeconds(length: number): number {
   const { depart, max, min, speed } = GALAXY_MAP_MOVE.unlock;

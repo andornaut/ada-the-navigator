@@ -1,7 +1,9 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 
 export function eased(value: number): number {
-  const t = Math.max(0, Math.min(1, value));
+  const t = clamp01(value);
   return t * t * (3 - 2 * t);
 }
 

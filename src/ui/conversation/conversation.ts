@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -590,7 +591,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
       if (line?.discoveryFadeEnd !== undefined) {
         const fade = (reducedMotion ? NOTICE_TIMING.reducedFadeMs : NOTICE_TIMING.fadeMs) / 1000;
         const remaining = line.discoveryFadeEnd - line.elapsed;
-        opacity = String(Math.min(1, Math.max(0, remaining / fade)));
+        opacity = String(clamp01(remaining / fade));
       }
       if (root.style.opacity !== opacity) {
         root.style.opacity = opacity;

@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -157,7 +158,7 @@ export class ShieldBar {
     const recharge =
       shield >= capacity || input.recharging || !coolingDown
         ? null
-        : Math.max(0, Math.min(1, input.sinceDamage / input.rechargeDelay));
+        : clamp01(input.sinceDamage / input.rechargeDelay);
     return {
       delay,
       edge: input.recharging && shield > 0 && shield < capacity,

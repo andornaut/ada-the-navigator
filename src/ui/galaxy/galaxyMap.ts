@@ -1,3 +1,5 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -23,7 +25,6 @@ import {
   cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
-  easeInOutSine,
   font,
   fromAreaLeft,
   fromAreaTop,
@@ -998,7 +999,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     }
     const seconds = unlockFlightSeconds(Math.abs(to - from));
     const t = (elapsed - depart) / seconds;
-    distance = from + (to - from) * easeInOutSine(t);
+    distance = lerp(from, to, easeProgress("sineInOut", t));
     drawShip(true);
     if (t >= 1) {
       endFlight();

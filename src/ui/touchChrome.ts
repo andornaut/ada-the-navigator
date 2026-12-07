@@ -429,7 +429,7 @@ export function useCalloutLift(top: number): number {
 
 /** The callout's alpha `ms` into a fade in (or out) with cubicOut; reduced motion is instant. */
 export function useCalloutAlpha(ms: number, reducedMotion: boolean, showing: boolean): number {
-  const t = reducedMotion ? 1 : Math.min(1, Math.max(0, ms / USE_CALLOUT_FADE_MS));
+  const t = reducedMotion ? 1 : clamp01(ms / USE_CALLOUT_FADE_MS);
   const eased = 1 - (1 - t) ** 3;
   return showing ? eased : 1 - eased;
 }

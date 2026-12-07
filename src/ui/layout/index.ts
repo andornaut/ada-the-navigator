@@ -95,7 +95,6 @@ export {
   WHOLE_PX_EDGES,
 } from "./core/index.ts";
 export {
-  easeInOutSine,
   GALAXY_MAP,
   GALAXY_MAP_ACTIONS,
   GALAXY_MAP_LEGS,

@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { WARP_COLOURS } from "../data/uiColours.ts";
 
@@ -28,7 +30,7 @@ export interface WarpFrame {
 }
 
 const ease = (from: number, to: number, ms: number): number => {
-  const t = Math.max(0, Math.min(1, (ms - from) / (to - from)));
+  const t = clamp01((ms - from) / (to - from));
   return t * t * (3 - 2 * t);
 };
 
