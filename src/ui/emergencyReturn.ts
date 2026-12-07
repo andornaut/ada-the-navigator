@@ -4,10 +4,10 @@ import type { GameState } from "../model/index.ts";
 import type { ConversationLineView } from "./conversation/index.ts";
 import type { JumpScene } from "./jumpOverlay.ts";
 
-const EXPAND_SECONDS = 1.4;
+const EXPAND_SECONDS = 1.7;
 const RETRACT_SECONDS = 0.3;
 // The shared damage renderer grows 55 logical pixels per pulse second from a 23-pixel ring.
-const PEAK_PULSE_SECONDS = (100 - 23) / 55;
+const PEAK_PULSE_SECONDS = (74 - 23) / 55;
 
 /** Presentation only: the model has already committed the return and its save outcome. */
 export class EmergencyReturn {
