@@ -509,6 +509,45 @@ it.each([true, false])(
       expect(titleSlot.replaceWith).toHaveBeenCalledExactlyOnceWith(titleHull);
       expect(onDone).toHaveBeenCalledOnce();
 
+      // Continue from Start uses only the arrival flash; a shipless new story uses departure.
+      for (const target of [source, { ...source, heading: null }]) {
+        onDone.mockClear();
+        overlay.play({
+          ...play,
+          cinematic: true,
+          destination: () => target,
+          source: titleScene,
+          title: "departure",
+        });
+        const localFlashes = () =>
+          context.createRadialGradient.mock.calls.filter((call) => call.at(2) === 0);
+        render(0);
+        context.createRadialGradient.mockClear();
+        render(150);
+        expect(localFlashes()).toHaveLength(0);
+        render(COVER_MS);
+        render(readyAt);
+        resetPaint();
+        context.createRadialGradient.mockClear();
+        render(readyAt + 130);
+        const anchor = target.heading === null ? titleScene.center : source.center;
+        expect(localFlashes()).toEqual([
+          [anchor.x, anchor.y, 0, anchor.x, anchor.y, TELEPORT_FLASH_RADIUS],
+        ]);
+        if (target.heading !== null) {
+          expectHullAtFlightCentre();
+        } else {
+          expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+        }
+        resetPaint();
+        context.createRadialGradient.mockClear();
+        render(readyAt + 330);
+        expect(localFlashes()).toHaveLength(0);
+        expect(context.clip).toHaveBeenCalledWith("evenodd");
+        render(readyAt + 260 + COVER_MS);
+        expect(onDone).toHaveBeenCalledOnce();
+      }
+
       onSwitch.mockClear();
       overlay.play({
         ...play,
