@@ -136,6 +136,7 @@ const style = (node: Node) => ({
   boxSizing: "border-box",
   getPropertyValue: (name: string) => (name === "--ui-unit" ? "1" : ""),
   height: `${node.size.height}px`,
+  lineHeight: "28px",
   paddingBottom: `${node.dataset.padding ?? 0}px`,
   paddingLeft: `${node.dataset.padding ?? 0}px`,
   paddingRight: `${node.dataset.padding ?? 0}px`,
@@ -220,6 +221,20 @@ function setup(
   const prop = (node: unknown, name: string) => (node as Node).style.getPropertyValue(name);
   return { body, card, close, frame, modal, nodes, pager, prop, start, title };
 }
+
+it("flags a title above two lines at the fitted width and clears it when it fits", () => {
+  const f = setup([{ role: "primary", width: 96 }]);
+  const title = "Deliver a crate of seedling trays for the hydroponics deck";
+  f.card.setTitle(title);
+  f.title.size.height = 84;
+  f.card.fit();
+  expect(f.title.dataset.titleOverflow).toBe("3");
+  expect(f.title.textContent).toBe(title);
+  expect(f.card.card.getAttribute("aria-labelledby")).toBe(f.title.id);
+  f.title.size.height = 56;
+  f.card.fit();
+  expect(f.title.dataset.titleOverflow).toBeUndefined();
+});
 
 it("builds the Kit frame as an Ada card with the Ada face and an action footer", () => {
   const f = setup([{ role: "primary", width: 96 }]);

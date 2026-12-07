@@ -278,6 +278,21 @@ ${UI_SCOPE} .ada-card h2{
   overflow-wrap:anywhere
 }
 
+/* An overlong modal title keeps its full accessible text. Detail glyphs and badges
+   stay alongside the clamped label. The fit diagnostic records the unclamped line count. */
+${UI_SCOPE} .ada-card [data-title-overflow]{
+  max-block-size:2lh;
+  overflow:hidden
+}
+${UI_SCOPE} .ada-card [data-title-overflow]:not(.ada-detail-header):not(.ada-activity-heading),
+${UI_SCOPE} .ada-card .ada-detail-header[data-title-overflow]>span:not([aria-hidden=true]):not(.ada-tracked-badge),
+${UI_SCOPE} .ada-card .ada-activity-heading[data-title-overflow]>span:first-child{
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden
+}
+
 ${UI_SCOPE} .ada-card h3{
   margin:0;
   font-size:${units(TYPE.label.size)};

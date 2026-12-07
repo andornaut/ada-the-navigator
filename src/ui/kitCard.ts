@@ -20,6 +20,7 @@ import {
   cardTitleInkOffset,
 } from "./layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
+import { fitModalTitle } from "./modalTitle.ts";
 
 /**
  * The footer actions a layout tree mounted in a Kit card's footer: each presentation face's native
@@ -227,6 +228,7 @@ export function createKitCard(
     const textHeight = (element: HTMLElement) => {
       element.style.height = "auto";
       try {
+        fitModalTitle(element);
         return whole(element);
       } finally {
         element.style.height = "";

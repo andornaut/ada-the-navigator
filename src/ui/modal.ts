@@ -16,6 +16,7 @@ import {
 } from "./layout/core/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/viewScaleBridge.ts";
 import type { SWITCH_FRAME } from "./modal/style.ts";
+import { fitModalTitle } from "./modalTitle.ts";
 
 // Ada's modal cards and their controls, as art/controls.md sets them (Chibi's control rules in
 // the dark lavender palette) and art/layout.md sizes them: Settings, the install steps, the update
@@ -93,6 +94,9 @@ function fitCard(
   }
   const unit = readViewUnit(card);
   const text = title.textContent ?? "";
+  if (close) {
+    fitModalTitle(title);
+  }
   const titleHeight = text ? logicalSize(title, unit).height : undefined;
   const { bodyTop, titleTop } = list
     ? listCardHeader(TYPE.label)

@@ -5104,6 +5104,9 @@ export function batchCaptures(ctx) {
             balances: node.querySelector(".ada-station-balances").textContent,
             card: box(node),
             lines: lines.map(({ end, start: at }) => words.slice(at, end).trim()),
+            fullTitle: words,
+            lineHeight: parseFloat(getComputedStyle(title).lineHeight) / unit,
+            overflow: title.dataset.titleOverflow,
             midWord,
             start: box(start),
             title: box(title),
@@ -5112,6 +5115,13 @@ export function batchCaptures(ctx) {
         });
         ctx.fixtureFile(shot, "Station header figures in logical px", JSON.stringify(figures));
         const detail = `${shot}: ${JSON.stringify(figures)}`;
+        assert.equal(figures.overflow, undefined, `Unfit Station title: ${detail}`);
+        assert.ok(figures.title.height <= 2 * figures.lineHeight + 0.5, detail);
+        assert.equal(
+          await page.getByRole("dialog", { exact: true, name: figures.fullTitle }).count(),
+          1,
+          `Full Station dialog name: ${detail}`,
+        );
         assert.equal(figures.midWord, false, `The title breaks only between words: ${detail}`);
         assert.ok(
           figures.start.x + figures.start.width <= figures.title.x,

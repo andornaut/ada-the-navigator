@@ -23,6 +23,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { fitModalTitle } from "../modalTitle.ts";
 import {
   STORY_PORTRAITS,
   storyPortrait,
@@ -230,6 +231,7 @@ export function createDialoguePanel(options: {
       (child) => !(child as HTMLElement).hidden,
     );
     choices.hidden = !Array.from(choices.children).some((child) => !(child as HTMLElement).hidden);
+    fitModalTitle(title);
     footer.fit();
     const scrolls = copy.scrollHeight > copy.clientHeight + 1;
     copy.classList.toggle("ada-story-scrolls", scrolls);
