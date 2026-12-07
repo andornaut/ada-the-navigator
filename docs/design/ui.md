@@ -168,3 +168,5 @@ The same 48-pixel press target handles dismissal.
 | ada-0630 | Flash only where a warp ship disappears or appears                              | [ada-0630.md](../work/ada-0630.md) |
 | ada-0631 | Use one flash when leaving Start                                                | [ada-0631.md](../work/ada-0631.md) |
 | ada-0632 | Paint the warp tunnel with seeded violet bands                                  | [ada-0632.md](../work/ada-0632.md) |
+| ada-0633 | Explain where the FPS counter appears                                           | [ada-0633.md](../work/ada-0633.md) |
+| ada-0634 | Apply shared clearance around existing dividers                                 | [ada-0634.md](../work/ada-0634.md) |
