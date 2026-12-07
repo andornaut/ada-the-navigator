@@ -2175,7 +2175,7 @@ try {
         // The dialog is the Kit card; its body is the scroll viewport.
         const body = dialog.querySelector(":scope > .ui-modal-body");
         const card = dialog.getBoundingClientRect();
-        // The Kit's equal columns in the body, each a Kit stack of rows.
+        // The Kit's intrinsic stacks and the independent grant row.
         const list = dialog.querySelector(
           ":scope > .ui-modal-body > .ui-modal-content > .ui-layout-columns",
         );
@@ -2191,7 +2191,9 @@ try {
           columns: columns.map((column) => ({
             box: box(column),
             ids: [...column.querySelectorAll("[data-cheat]")].map((node) => node.dataset.cheat),
-            rows: [...column.querySelectorAll(":scope > *")].map(box),
+            rows: [...column.children].flatMap((row) =>
+              row.matches(".ui-layout-stack") ? [...row.children].map(box) : [box(row)],
+            ),
           })),
           grants: [...list.querySelectorAll(":scope > * > .ui-layout-columns > button")].map(
             (node) => ({
@@ -2219,7 +2221,13 @@ try {
         );
       }
       assert.ok(!layout.scrolls && left.box.right < right.box.left, name);
-      assert.ok(Math.abs(left.box.width - right.box.width) < 1, name);
+      for (const stack of [left.rows, right.rows.slice(1)]) {
+        assert.ok(
+          stack.every((face) => Math.abs(face.width - stack[0].width) < 1),
+          name,
+        );
+      }
+      assert.ok(layout.list.width <= layout.card.width, name);
       assert.deepEqual(
         layout.grants.map(({ label }) => label),
         [CHEAT_COPY.addStardust, CHEAT_COPY.addOre],

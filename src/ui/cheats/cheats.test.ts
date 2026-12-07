@@ -366,10 +366,10 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     { ...selective, label: CHEAT_COPY.selectiveReset },
   ]);
   const nodes = descendants(f.root);
-  // The Kit's equal columns, each a Kit stack of the rows themselves.
+  // The Kit's intrinsic columns preserve the separate grant row and the labelled action stacks.
   const list = nodes.find((node) => node.className === "ui-layout-columns")!;
   expect(list.dataset.scroll).toBeUndefined();
-  expect(list.getAttribute("data-ui-layout-sizing")).toBe("equal");
+  expect(list.getAttribute("data-ui-layout-sizing")).toBe("intrinsic");
   const [left, right] = list.children;
   expect([left!.className, right!.className]).toEqual(["ui-layout-stack", "ui-layout-stack"]);
   expect(descendants(left!).flatMap((node) => node.dataset.cheat ?? [])).toEqual([
@@ -383,9 +383,11 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
     "maxWeaponLevels",
     "selectiveReset",
   ]);
-  const [grants, maximizeButton, selectiveButton] = right!.children;
+  const [grants, tools] = right!.children;
+  expect(tools!.matches(".ui-layout-stack")).toBe(true);
+  const [maximizeButton, selectiveButton] = tools!.children;
   expect(grants!.matches(".ui-layout-columns")).toBe(true);
-  expect(grants!.getAttribute("data-ui-layout-sizing")).toBe("equal");
+  expect(grants!.getAttribute("data-ui-layout-sizing")).toBe("intrinsic");
   expect(grants!.properties.get("--ui-layout-columns")).toBe("2");
   const [dustButton, addButton] = grants!.children;
   const unlockButton = left!.children[0]!;

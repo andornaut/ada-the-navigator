@@ -282,15 +282,16 @@ describe("modal buttons", () => {
     vi.unstubAllGlobals();
   });
 
-  it("keeps the two main Cheats columns as tall as the taller, rows a text button high", () => {
+  it("bounds the Cheats action stacks while keeping the grant faces independent", () => {
     const columns = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
-    expect(rule(columns)).toContain("align-items:stretch");
-    const stack = rule(`${columns} > .ui-layout-stack`);
-    expect(stack).toContain("grid-template-columns:minmax(0,1fr)");
-    expect(stack).toContain(`grid-auto-rows:minmax(${units(TEXT_BUTTON.height)},auto)`);
-    expect(stack).toContain("align-items:stretch");
-    expect(rule(`${columns} .ada-button`)).toContain("width:100%");
-    expect(MODAL_STYLE).not.toContain(".ada-cheat-items");
+    expect(rule(`${columns} .ui-layout-columns[data-ui-layout-sizing="intrinsic"]`)).toContain(
+      "grid-template-columns:repeat(2,minmax(0,max-content))",
+    );
+    expect(rule(`${columns} .ui-layout-stack`)).toContain("min-width:0");
+    expect(
+      rule(`${columns} .ui-layout-stack > :is(.ui-layout-stack,.ui-layout-columns)`),
+    ).toContain("max-width:100%");
+    expect(rule(`${columns} .ui-layout-stack > .ada-button`)).toContain("width:100%");
   });
 
   it("keeps the end pad below the last control when a card scrolls to its end", () => {

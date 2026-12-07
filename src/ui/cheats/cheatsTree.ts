@@ -15,8 +15,8 @@ const progressionIds = ["unlockAllEquipment", "unlockAllGalaxies", "unlockAllWea
 const grantIds = ["addStardust", "addOre"] as const;
 
 /**
- * Two equal columns, each a stack of rows SPACING.rowGap apart, in DOM order. The resource pair
- * shares a row inside the second column.
+ * Two natural-width columns of labelled actions, in DOM order. The resource grants have their
+ * own row above the second stack.
  */
 export function cheatsTree(
   backLabel: string,
@@ -30,6 +30,7 @@ export function cheatsTree(
       : [];
   };
   const buttons = grantIds.flatMap(row);
+  const tools = [...row("maxWeaponLevels"), ...row("selectiveReset")];
   const column = (
     key: string,
     rows: readonly LayoutNode<CheatsSchema>[],
@@ -63,19 +64,18 @@ export function cheatsTree(
                       key: "grants",
                       kind: "columns",
                       padding: 0,
-                      sizing: { mode: "equal" },
+                      sizing: { mode: buttons[1]?.key === "empty" ? "equal" : "intrinsic" },
                     } as const,
                   ]
                 : []),
-              ...row("maxWeaponLevels"),
-              ...row("selectiveReset"),
+              ...(tools.length ? [column("tools-actions", tools)] : []),
             ]),
           ],
           gap: SPACING.columnGap * 2,
           key: "columns",
           kind: "columns",
           padding: 0,
-          sizing: { mode: "equal" },
+          sizing: { mode: "intrinsic" },
         },
       ],
       footer: [

@@ -714,18 +714,21 @@ ${UI_SCOPE} .ada-steps{
   margin:0
 }
 
-/* Cheats keeps the two approved columns across the Kit card's body: Kit equal columns of stacks,
-   both as tall as the taller, each row at least a text button high with its buttons the column
-   wide. */
-${CHEAT_COLUMNS}{
-  align-items:stretch
+/* Native intrinsic sizing follows the labels and lets both columns wrap inside a narrow card. */
+${CHEAT_COLUMNS},
+${CHEAT_COLUMNS} .ui-layout-columns[data-ui-layout-sizing="intrinsic"]{
+  grid-template-columns:repeat(2,minmax(0,max-content))
 }
-${CHEAT_COLUMNS} > .ui-layout-stack{
+${CHEAT_COLUMNS} .ui-layout-stack{
   grid-template-columns:minmax(0,1fr);
-  grid-auto-rows:minmax(${units(TEXT_BUTTON.height)},auto);
-  align-items:stretch
+  min-width:0
 }
-${CHEAT_COLUMNS} .ada-button{
+${CHEAT_COLUMNS} .ui-layout-stack > :is(.ui-layout-stack,.ui-layout-columns){
+  justify-self:start;
+  width:max-content;
+  max-width:100%
+}
+${CHEAT_COLUMNS} .ui-layout-stack > .ada-button{
   width:100%
 }
 ${UI_SCOPE} .ada-cheat-resource-icon{
