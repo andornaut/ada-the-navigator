@@ -8,6 +8,7 @@ import { CONVERSATION_BOX } from "./conversationBox.ts";
 import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
 import {
+  fitStationFooterGap,
   KEEPER_BLOCK,
   keeperPips,
   SHOP_STOCK_MIN_TARGET_CSS_PX,
@@ -70,6 +71,14 @@ describe("station card", () => {
 });
 
 describe("station footer", () => {
+  it("fits the narrow five-action footer without reducing button widths", () => {
+    const buttons = [67, 77, 169, 118, 98].map((width) => ({ height: 48, width }));
+    expect(fitStationFooterGap({ width: 593 }, buttons)).toBe("standard");
+    expect(fitStationFooterGap({ width: 592 }, buttons)).toMatchObject({ row: 15 });
+    expect(fitStationFooterGap({ width: 529 }, buttons)).toMatchObject({ row: 0 });
+    expect(fitStationFooterGap({ width: 528 }, buttons)).toBeUndefined();
+  });
+
   it("reserves the divider while keeping four usable Shop stock rows", () => {
     const header = TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding;
     const headingAndRowGaps = TYPE.label.lineHeight + SPACING.gap + 3 * SPACING.rowGap;

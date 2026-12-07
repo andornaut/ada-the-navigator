@@ -40,7 +40,7 @@ import {
 } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
-import { STATION_FOOTER } from "../layout/stationCard.ts";
+import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -941,6 +941,7 @@ function constructedStation(
     createStationTalk,
     document: doc,
     fill,
+    fitStationFooterGap,
     focusTarget: (node: InstanceType<typeof Node>) => node.focus(),
     getComputedStyle,
     inCurrentView,

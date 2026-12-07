@@ -1,4 +1,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { ACTION_GAPS, type ActionGapSelection } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import {
   DIVIDER_CLEARANCE,
   dividerBandSize,
@@ -46,6 +48,26 @@ export const STATION_FOOTER = {
   gap: CARD_CONTENT.gap,
   separatorOffset: DIVIDER_CLEARANCE + FRAME_LINE,
 } as const;
+
+/** Keep native face widths and reduce the common gap only where the Station row needs it. */
+export function fitStationFooterGap(
+  { width }: { readonly width: number },
+  buttons: readonly ButtonSize[],
+): ActionGapSelection | undefined {
+  const spare = width - buttons.reduce((sum, button) => sum + button.width, 0);
+  if (spare < 0) {
+    return undefined;
+  }
+  const standard = ACTION_GAPS.standard;
+  if (buttons.length < 2 || spare >= (buttons.length - 1) * standard.row) {
+    return "standard";
+  }
+  return {
+    ...standard,
+    name: "station",
+    row: Math.floor(spare / (buttons.length - 1)),
+  };
+}
 
 /** The approved CSS hit floor for compact Shop stock, including reduced view scales. */
 export const SHOP_STOCK_MIN_TARGET_CSS_PX = 24;

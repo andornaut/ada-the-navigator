@@ -127,7 +127,7 @@ export { SETTINGS_TITLE_INK_TOP, settingsColumnArrangement, settingsColumns } fr
 export { shieldRasterGeometry } from "./shieldGeometry.ts";
 export { CONFIRM_ITEM } from "./shopCard.ts";
 export { START_SCREEN, type StartAction } from "./startScreen.ts";
-export { KEEPER_BLOCK, STATION_FOOTER } from "./stationCard.ts";
+export { fitStationFooterGap, KEEPER_BLOCK, STATION_FOOTER } from "./stationCard.ts";
 export {
   STORY_BACKGROUND,
   STORY_CHOICE_GAP,

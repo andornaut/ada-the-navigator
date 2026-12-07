@@ -1,6 +1,13 @@
-import type { ActionFooterAlign } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import type {
+  ActionFooterAlign,
+  ActionGapSelection,
+} from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
-import type { ModalClose, ModalFrameInsets } from "@andornaut/game-kit/runtime/ui/modalFrame";
+import {
+  type ModalClose,
+  type ModalFrameInsets,
+  modalFrameRooms,
+} from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
 import type { FooterAction } from "./actionFooter.ts";
@@ -41,6 +48,11 @@ export interface KitCardOptions {
    * the right whatever their count.
    */
   readonly footerAlign?: ActionFooterAlign;
+  /** Opt into a row with the chosen gap when the visible faces fit the footer room. */
+  readonly footerRowGap?: (
+    context: { readonly width: number },
+    visible: readonly ButtonSize[],
+  ) => ActionGapSelection | undefined;
   /** The title's font role (data-font-role), where it differs from the heading's. */
   readonly fontRole?: string;
   /**
@@ -175,27 +187,32 @@ export function createKitCard(
       padding: CARD_CONTENT.padding,
     };
     const startContent = options.start?.();
-    const parts = (shown: typeof middle) => ({
-      close,
-      ...(startContent === undefined ? {} : { start: { content: startContent } }),
-      ...(visible.length === 0
-        ? {}
-        : {
-            footer: {
-              actions: actions.map(({ role }, index) => ({
-                element: faces[index]!,
-                role,
-                size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
-              })),
-              context: {
-                ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
-                gap: "standard" as const,
-                press: { margin: 0 },
-                ...(shown === undefined ? {} : { middle: shown }),
+    const parts = (shown: typeof middle) => {
+      const rowGap = options.footerRowGap?.({ width: modalFrameRooms(context).footer }, visible);
+      return {
+        close,
+        ...(startContent === undefined ? {} : { start: { content: startContent } }),
+        ...(visible.length === 0
+          ? {}
+          : {
+              footer: {
+                actions: actions.map(({ role }, index) => ({
+                  element: faces[index]!,
+                  role,
+                  size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
+                })),
+                context: {
+                  ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
+                  ...(rowGap === undefined
+                    ? { gap: "standard" as const }
+                    : { axis: "row" as const, gap: rowGap }),
+                  press: { margin: 0 },
+                  ...(shown === undefined ? {} : { middle: shown }),
+                },
               },
-            },
-          }),
-    });
+            }),
+      };
+    };
     // The first pass, with empty title and body, only sets the rooms the title wraps and the
     // content flows at; before it they have no width. The second places them from their heights
     // there, read in the frame's own axes, so a turned page measures the same.

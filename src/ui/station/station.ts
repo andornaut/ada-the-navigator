@@ -36,7 +36,14 @@ import {
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
-import { type CardSize, CONFIRM_ITEM, SCROLL, STATION_FOOTER, units } from "../layout/index.ts";
+import {
+  type CardSize,
+  CONFIRM_ITEM,
+  fitStationFooterGap,
+  SCROLL,
+  STATION_FOOTER,
+  units,
+} from "../layout/index.ts";
 import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -484,6 +491,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         // The services are a navigation row: they stay at the left edge and Undock at the right
         // whatever the count, so the footer never shifts between pages.
         footerAlign: "edges",
+        footerRowGap: fitStationFooterGap,
         id,
         insets: { bottom: STATION_FOOTER.bottom },
         size: "large",
