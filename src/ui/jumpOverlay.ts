@@ -162,6 +162,7 @@ function drawCinematicFlash(
   at: Vec,
   radius: number,
   intensity: number,
+  ring = false,
 ): void {
   if (intensity <= 0) {
     return;
@@ -169,6 +170,12 @@ function drawCinematicFlash(
   const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
   glow.addColorStop(0, WARP_COLOURS.core);
   glow.addColorStop(0.3, WARP_COLOURS.ice);
+  if (ring) {
+    glow.addColorStop(0.58, "transparent");
+    glow.addColorStop(0.74, WARP_COLOURS.ice);
+    glow.addColorStop(0.8, WARP_COLOURS.core);
+    glow.addColorStop(0.85, WARP_COLOURS.ice);
+  }
   glow.addColorStop(1, "transparent");
   ctx.fillStyle = glow;
   ctx.globalAlpha = intensity;
@@ -795,10 +802,7 @@ export function createJumpOverlay(
       if (!ctx) {
         return;
       }
-      const centre = {
-        x: source.x + (end.x - source.x) * frame.bias + frame.offset.x,
-        y: source.y + (end.y - source.y) * frame.bias + frame.offset.y,
-      };
+      const centre = frame.arrival ? end : source;
       play.onOpeningFrame?.(ms, warpOpeningOpacity(ms), 1);
       ctx.save();
       if (frame.enter < 1 || frame.reveal > 0) {
@@ -837,9 +841,7 @@ export function createJumpOverlay(
         const fullSize = titleArriving ? frame.reveal : 1 - frame.enter;
         const from = 42 / START_SCREEN.ship.size;
         titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
-        const shiftX = titleArriving ? ((centre.x - end.x) / view.width) * 100 : 0;
-        const shiftY = titleArriving ? ((centre.y - end.y) / view.height) * 100 : 0;
-        titleLayer.style.transform = `translate(${shiftX}%, ${shiftY}%) scale(${from + (1 - from) * fullSize})`;
+        titleLayer.style.transform = `scale(${from + (1 - from) * fullSize})`;
       }
       if (
         !titleLayer &&
@@ -848,7 +850,7 @@ export function createJumpOverlay(
         target !== null &&
         !(frame.arrival && (play.earthArrival || destination?.heading == null))
       ) {
-        const heading = cinematicHeading(sourceHeading, target, frame.bias, frame.turn);
+        const heading = cinematicHeading(sourceHeading, target, frame.bias);
         const lower = Math.floor(heading);
         const fraction = heading - lower;
         const options = {
@@ -897,8 +899,18 @@ export function createJumpOverlay(
         }
       }
       drawCinematicFlash(ctx, source, IGNITION_RADIUS, frame.glow);
-      drawCinematicFlash(ctx, source, TELEPORT_FLASH_RADIUS, frame.sourcePulse);
-      drawCinematicFlash(ctx, end, teleport ? TELEPORT_FLASH_RADIUS : 31, frame.pulse);
+      if (teleport) {
+        drawCinematicFlash(
+          ctx,
+          source,
+          TELEPORT_FLASH_RADIUS * frame.sourcePulse,
+          frame.sourcePulse,
+          true,
+        );
+        drawCinematicFlash(ctx, end, TELEPORT_FLASH_RADIUS * frame.pulse, frame.pulse, true);
+      } else {
+        drawCinematicFlash(ctx, end, 31, frame.pulse);
+      }
       if (frame.enter === 1 && play.coverStartedAt === undefined) {
         play.coverStartedAt = now;
       }

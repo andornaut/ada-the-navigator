@@ -452,7 +452,18 @@ it.each([true, false])(
       expect(onSwitch).not.toHaveBeenCalled();
       render(849);
       expect(onSwitch).toHaveBeenCalledOnce();
+      const expectHullAtFlightCentre = () => {
+        const hull = context.drawImage.mock.calls
+          .slice()
+          .reverse()
+          .find((call) => call.length === 5);
+        expect(hull).toBeDefined();
+        const [, x, y, w, h] = hull!;
+        expect([Number(x) + Number(w) / 2, Number(y) + Number(h) / 2]).toEqual([360, 180]);
+      };
+      resetPaint();
       render(1900);
+      expectHullAtFlightCentre();
       expect(onView.mock.calls.every(([zoom]) => zoom === 1)).toBe(true);
       expect(destination).not.toHaveBeenCalled();
       arrivalReady.mockReturnValue(true);
@@ -462,7 +473,9 @@ it.each([true, false])(
       render(2000 + BURST_PEAK_MS);
       expect(destination).toHaveBeenCalledOnce();
       render(2050 + BURST_PEAK_MS);
+      resetPaint();
       render(2450 + BURST_PEAK_MS);
+      expectHullAtFlightCentre();
       expect(onView).not.toHaveBeenCalled();
       render(2050 + BURST_PEAK_MS + COVER_MS);
       expect(onDone).toHaveBeenCalledOnce();
@@ -506,6 +519,9 @@ it.each([true, false])(
       render(readyAt);
       expect(onSwitch).toHaveBeenCalledOnce();
 
+      render(readyAt + 65);
+      expect(context.createRadialGradient.mock.lastCall?.[5]).toBeCloseTo(75);
+
       // Miss both peaks twice. The renderer still shows departure, then arrival, under full cover.
       resetPaint();
       context.createRadialGradient.mockClear();
@@ -520,6 +536,9 @@ it.each([true, false])(
       );
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
       expect(context.clip).not.toHaveBeenCalled();
+
+      render(readyAt + 1065);
+      expect(context.createRadialGradient.mock.lastCall?.[5]).toBeCloseTo(75);
 
       resetPaint();
       context.createRadialGradient.mockClear();

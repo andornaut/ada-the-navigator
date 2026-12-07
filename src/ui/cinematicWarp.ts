@@ -9,7 +9,7 @@ export const COVER_MS = 833;
 export const BURST_PEAK_MS = 520;
 export const IGNITION_RADIUS = 60;
 const IGNITION_MS = 300;
-export const TELEPORT_FLASH_RADIUS = 82;
+export const TELEPORT_FLASH_RADIUS = 150;
 const TELEPORT_PULSE_MS = 260;
 export const TELEPORT_SOURCE_PEAK_MS = TELEPORT_PULSE_MS / 2;
 export const TELEPORT_DESTINATION_PEAK_MS = TELEPORT_SOURCE_PEAK_MS + 200;
@@ -22,17 +22,12 @@ function teleportPulse(elapsed: number): number {
 
 export function cinematicFrame(ms: number, readyMs?: number, teleport = false) {
   const sinceReady = readyMs === undefined ? 0 : Math.max(0, ms - readyMs);
-  const seconds = Math.max(0, (ms - COVER_MS) / 1000);
   const arrival = sinceReady >= (teleport ? TELEPORT_DESTINATION_PEAK_MS : BURST_PEAK_MS);
   const bias = teleport ? Number(arrival) : eased(sinceReady / BURST_PEAK_MS);
   const revealAt = teleport
     ? TELEPORT_DESTINATION_PEAK_MS + TELEPORT_PULSE_MS / 2
     : BURST_PEAK_MS + 50;
   const reveal = eased((sinceReady - revealAt) / COVER_MS);
-  const drift =
-    eased(seconds / 0.2) * (teleport ? 1 - eased(sinceReady / TELEPORT_SOURCE_PEAK_MS) : 1);
-  // Keep a small translation through the burst and reveal, easing into the live pivot.
-  const bob = drift * (1 - 0.55 * bias) * (1 - reveal);
   const burst = (sinceReady - BURST_PEAK_MS + 50) / 100;
   return {
     arrival,
@@ -40,7 +35,6 @@ export function cinematicFrame(ms: number, readyMs?: number, teleport = false) {
     enter: eased(ms / COVER_MS),
     glow: ms > 0 && ms < IGNITION_MS ? Math.sin((Math.PI * ms) / IGNITION_MS) ** 2 : 0,
     hullVisible: !teleport || sinceReady < TELEPORT_SOURCE_PEAK_MS || arrival,
-    offset: { x: 6 * bob * Math.sin(5 * seconds), y: 4 * bob * Math.sin(6 * seconds) },
     pulse: teleport
       ? teleportPulse(sinceReady - (TELEPORT_DESTINATION_PEAK_MS - TELEPORT_SOURCE_PEAK_MS))
       : burst > 0 && burst < 1
@@ -48,18 +42,12 @@ export function cinematicFrame(ms: number, readyMs?: number, teleport = false) {
         : 0,
     reveal,
     sourcePulse: teleport ? teleportPulse(sinceReady) : 0,
-    turn: 4.9 * drift * (1 - bias) * Math.sin((2 * Math.PI * seconds) / 0.84),
   };
 }
 
-export function cinematicHeading(
-  source: number,
-  target: number,
-  bias: number,
-  turn: number,
-): number {
+export function cinematicHeading(source: number, target: number, bias: number): number {
   const delta = ((target - source + 96) % 64) - 32;
-  return (source + delta * bias + turn + 64) % 64;
+  return (source + delta * bias + 64) % 64;
 }
 
 // The polygon's inradius exceeds the farthest viewport corner at full coverage.
