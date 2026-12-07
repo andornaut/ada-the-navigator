@@ -1,5 +1,6 @@
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
+import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { GameObjects, Loader, Scene, Scenes } from "phaser";
 
 import {
@@ -787,7 +788,10 @@ export class GameScene extends Scene {
       this.flightFrameClock.reset();
       this.flightLive = false;
     };
-    document.addEventListener("visibilitychange", resetFlightFrameClock);
+    const stopVisibility = watchVisibilitySignals(
+      { visibilityTarget: document },
+      resetFlightFrameClock,
+    );
     resetFlightFrameClock();
     let disposedRenderer = false;
     const disposeRenderer = () => {
@@ -797,7 +801,7 @@ export class GameScene extends Scene {
       disposedRenderer = true;
       this.events.off(Scenes.Events.SHUTDOWN, disposeRenderer);
       this.events.off(Scenes.Events.DESTROY, disposeRenderer);
-      document.removeEventListener("visibilitychange", resetFlightFrameClock);
+      stopVisibility();
       if (this.arrivalDraw) {
         this.events.off(Scenes.Events.RENDER, this.arrivalDraw.onRender);
         this.arrivalDraw = undefined;

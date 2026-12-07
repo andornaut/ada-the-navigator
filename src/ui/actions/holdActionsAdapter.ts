@@ -3,6 +3,7 @@ import {
   type HoldActionsOptions,
   type PointerReleaseHoldActionsOptions,
 } from "@andornaut/game-kit/runtime/web/input/dom/holdActions";
+import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { guardClicks, type PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress";
 
 import type { RequiredReady } from "../../loading/index.ts";
@@ -147,8 +148,10 @@ function bindRoot(policy: RootPolicy, root: HTMLElement) {
   };
   const stopRequired =
     policy.kind === "game" ? policy.options.subscribeRequired(invalidate) : undefined;
-  document.addEventListener("visibilitychange", invalidate);
-  document.defaultView?.addEventListener("pagehide", invalidate);
+  const stopVisibility = watchVisibilitySignals(
+    { pageHideTarget: document.defaultView, visibilityTarget: document },
+    invalidate,
+  );
   return {
     assertBindings(completedSubtree: HTMLElement = root) {
       if (disposed) {
@@ -171,8 +174,7 @@ function bindRoot(policy: RootPolicy, root: HTMLElement) {
       stopRequired?.();
       stopClicks();
       stop();
-      document.removeEventListener("visibilitychange", invalidate);
-      document.defaultView?.removeEventListener("pagehide", invalidate);
+      stopVisibility();
     },
     invalidate,
   };

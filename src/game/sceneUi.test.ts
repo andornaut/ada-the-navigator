@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -2178,10 +2179,6 @@ it.each(["shutdown", "destroy", "cancel"])(
       unregisterReturn = vi.fn(),
       stopPartial = vi.fn(),
       flushScene = vi.fn();
-    for (const type of ["visibilitychange"]) {
-      document.addEventListener(type, hide);
-    }
-    window.addEventListener("pagehide", hide);
     window.addEventListener("pointerdown", scene.feedbackSound.unlock);
     window.addEventListener("keydown", scene.feedbackSound.unlock);
     for (const type of ["keydown", "pointerdown", "click"]) {
@@ -2195,7 +2192,7 @@ it.each(["shutdown", "destroy", "cancel"])(
         (node) =>
           ts.isVariableStatement(node) &&
           node.declarationList.declarations.some(
-            (decl) => decl.name.getText(source) === "disposedUi",
+            (decl) => decl.name.getText(source) === "stopVisibility",
           ),
       ),
       end = statements.findIndex(
@@ -2226,6 +2223,7 @@ it.each(["shutdown", "destroy", "cancel"])(
         scene,
         stopPartial,
         unregisterReturn,
+        watchVisibilitySignals,
         window,
       }),
     );

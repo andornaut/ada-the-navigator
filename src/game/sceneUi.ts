@@ -1,6 +1,7 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
+import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { Scale, type Scene, Scenes } from "phaser";
 
 import PROJECTS_FILE from "../../public/art/projects.json" with { type: "json" };
@@ -1554,8 +1555,10 @@ export function buildScene(scene: UiContext): void {
   }
   window.addEventListener("pointerdown", scene.feedbackSound.unlock);
   window.addEventListener("keydown", scene.feedbackSound.unlock);
-  document.addEventListener("visibilitychange", hide);
-  window.addEventListener("pagehide", hide);
+  const stopVisibility = watchVisibilitySignals(
+    { pageHideTarget: window, visibilityTarget: document },
+    hide,
+  );
   let disposedUi = false;
   const disposeUi = () => {
     if (disposedUi) {
@@ -1565,8 +1568,7 @@ export function buildScene(scene: UiContext): void {
     scene.events.off(Scenes.Events.SHUTDOWN, disposeUi);
     scene.events.off(Scenes.Events.DESTROY, disposeUi);
     flushScene(scene);
-    document.removeEventListener("visibilitychange", hide);
-    window.removeEventListener("pagehide", hide);
+    stopVisibility();
     window.removeEventListener("pointerdown", scene.feedbackSound.unlock);
     window.removeEventListener("keydown", scene.feedbackSound.unlock);
     scene.feedbackSound.dispose();
