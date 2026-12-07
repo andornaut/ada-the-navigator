@@ -269,6 +269,7 @@ describe("immediate fixed Exchange actions", () => {
     ].entries()) {
       const row = rows[index]!;
       const labels = row.children[0]!;
+      expect(labels.className).toBe("ada-exchange-summary");
       expect(labels.children.map((part) => part.tagName)).toEqual(["H3", "P"]);
       expect(labels.children[0]!.textContent).toBe(heading);
       const rate = labels.children[1]!;

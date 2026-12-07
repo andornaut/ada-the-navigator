@@ -173,6 +173,7 @@ export function createExchangeView(
             row.className = "ada-exchange-row";
             row.setAttribute("aria-label", buyLabel[receive]);
             const summary = document.createElement("div");
+            summary.className = "ada-exchange-summary";
             const heading = document.createElement("h3");
             heading.textContent = buyLabel[receive];
             const rate = document.createElement("p");

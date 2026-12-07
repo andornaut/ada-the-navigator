@@ -458,19 +458,43 @@ ${ACTIVITY_BOARD} .ada-station-projects .ada-shop-name > span{
   background:${UNLISTED_COLOURS.panelFace};
   border:${slice(FRAME_LINE)} solid ${UNLISTED_COLOURS.exchangeRowEdge}
 }
-.ada-controls .ada-exchange-row h3{
+.ada-controls .ada-exchange-summary{
+  container:ada-exchange-summary / inline-size;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) max-content;
+  align-items:center;
+  column-gap:${units(SPACING.gap)};
+  font-size:${units(TYPE.body.size)}
+}
+.ada-controls .ada-exchange-summary > h3{
+  grid-column:1/-1;
   margin:0;
-  font:${font(TYPE.label)}
+  font:${font(TYPE.label)};
+  text-align:center
 }
 .ada-controls .ada-exchange-rate{
-  font:${font(TYPE.body)};
-  text-align:end
+  grid-column:1/-1;
+  display:flex;
+  justify-content:center;
+  font:${font(TYPE.body)}
 }
 .ada-controls .ada-exchange-rate-visual{
   display:inline-flex;
   flex-wrap:wrap;
   align-items:center;
+  justify-content:center;
   column-gap:${units(BALANCE.markGap)}
+}
+/* At 226 logical px both summaries fit their heading, icons, rate and one gap. */
+@container ada-exchange-summary (width >= 14.125em){
+  .ada-controls .ada-exchange-summary > h3{
+    grid-column:1;
+    text-align:start
+  }
+  .ada-controls .ada-exchange-rate{
+    grid-column:2;
+    justify-content:flex-end
+  }
 }
 .ada-controls .ada-exchange-amount{
   display:inline-flex;
