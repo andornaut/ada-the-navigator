@@ -2175,7 +2175,7 @@ try {
         // The dialog is the Kit card; its body is the scroll viewport.
         const body = dialog.querySelector(":scope > .ui-modal-body");
         const card = dialog.getBoundingClientRect();
-        // The Kit's intrinsic stacks and the independent grant row.
+        // The Kit's intrinsic stacks and the filling grant row.
         const list = dialog.querySelector(
           ":scope > .ui-modal-body > .ui-modal-content > .ui-layout-columns",
         );
@@ -2236,7 +2236,16 @@ try {
         layout.grants.every(({ text }) => text === CHEAT_COPY.amount),
         name,
       );
-      assert.ok(Math.abs(layout.grants[0].box.width - layout.grants[1].box.width) < 1, name);
+      const [dust, ore] = layout.grants.map(({ box }) => box);
+      assert.ok(Math.abs(dust.width - ore.width) < 1, name);
+      assert.ok(Math.abs(dust.left - right.box.left) < 1, name);
+      assert.ok(Math.abs(ore.right - right.box.right) < 1, name);
+      for (const face of right.rows.slice(1)) {
+        assert.ok(
+          Math.abs(face.left - dust.left) < 1 && Math.abs(face.right - ore.right) < 1,
+          name,
+        );
+      }
       assert.ok(
         layout.closePrimary &&
           layout.close.top >= layout.list.bottom &&
@@ -2250,7 +2259,77 @@ try {
         CHEAT_COPY.selectiveReset,
       );
     };
-    await proofsAt("cheats", checkCheatsCard);
+    await proofsAt("cheats", async (insets, view, name) => {
+      await checkCheatsCard(insets, view, name);
+      if (name !== "cheats-720x360-insets") {
+        return;
+      }
+      const constrained = await cheatDialog.evaluate((dialog) => {
+        const dust = dialog.querySelector('[data-cheat="addStardust"]');
+        const ore = dialog.querySelector('[data-cheat="addOre"]');
+        const label = dust.querySelector(".ui-control-label");
+        const grants = dust.parentElement;
+        const stack = grants.parentElement;
+        const naturalWidth = (button) => {
+          const probe = button.cloneNode(true);
+          probe.style.setProperty("position", "absolute");
+          probe.style.setProperty("visibility", "hidden");
+          probe.style.setProperty("width", "max-content");
+          probe.style.setProperty("max-width", "none");
+          grants.append(probe);
+          const width = probe.getBoundingClientRect().width;
+          probe.remove();
+          return width;
+        };
+        const originalLabel = label.textContent;
+        const originalWidth = stack.style.getPropertyValue("width");
+        const intrinsic = stack.getBoundingClientRect().width;
+        try {
+          label.textContent = "+100,000";
+          const withLongGrant = stack.getBoundingClientRect().width;
+          const minima = [naturalWidth(dust), naturalWidth(ore)];
+          const gap = parseFloat(getComputedStyle(grants).columnGap);
+          const room = Math.ceil(minima[0] + minima[1] + gap) + 4;
+          stack.style.setProperty("width", `${room}px`);
+          const wide = dust.getBoundingClientRect();
+          const narrow = ore.getBoundingClientRect();
+          const column = stack.getBoundingClientRect();
+          return {
+            intrinsic,
+            withLongGrant,
+            minima,
+            gap,
+            room: column.width,
+            widths: [wide.width, narrow.width],
+            edgeError: Math.max(
+              Math.abs(wide.left - column.left),
+              Math.abs(narrow.right - column.right),
+            ),
+          };
+        } finally {
+          label.textContent = originalLabel;
+          if (originalWidth) {
+            stack.style.setProperty("width", originalWidth);
+          } else {
+            stack.style.removeProperty("width");
+          }
+        }
+      });
+      const { gap, minima, room, widths } = constrained;
+      assert.ok(Math.abs(constrained.intrinsic - constrained.withLongGrant) < 1);
+      assert.ok(minima[0] > (room - gap) / 2 + 1, "The wider grant cannot take an equal share");
+      assert.ok(Math.abs(widths[0] - minima[0]) < 1, "Keep the wider grant's measured minimum");
+      assert.ok(widths[1] > minima[1], "Give the narrow grant the spare width");
+      assert.ok(constrained.edgeError < 1, "Both grants reach the constrained stack's edges");
+    });
+    const cheatViewport = page.viewportSize();
+    try {
+      await page.setViewportSize({ height: 320, width: 640 });
+      await page.waitForTimeout(250);
+      await checkCheatsCard(insetLayout.NO_INSETS, await currentView(), "cheats-640x320");
+    } finally {
+      await page.setViewportSize(cheatViewport);
+    }
     await page.waitForTimeout(1200);
     const beforeCheat = await readSave();
     const unlock = cheatDialog.locator('[data-cheat="unlockAllWeapons"]');

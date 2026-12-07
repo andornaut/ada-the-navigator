@@ -16,7 +16,7 @@ const grantIds = ["addStardust", "addOre"] as const;
 
 /**
  * Two natural-width columns of labelled actions, in DOM order. The resource grants have their
- * own row above the second stack.
+ * own row above the second stack and fill its width.
  */
 export function cheatsTree(
   backLabel: string,
@@ -64,7 +64,7 @@ export function cheatsTree(
                       key: "grants",
                       kind: "columns",
                       padding: 0,
-                      sizing: { mode: buttons[1]?.key === "empty" ? "equal" : "intrinsic" },
+                      sizing: { mode: buttons[1]?.key === "empty" ? "equal" : "fill" },
                     } as const,
                   ]
                 : []),

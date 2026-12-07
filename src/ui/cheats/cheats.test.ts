@@ -387,7 +387,7 @@ it("builds the two columns in keyboard order and keeps selective reset separate 
   expect(tools!.matches(".ui-layout-stack")).toBe(true);
   const [maximizeButton, selectiveButton] = tools!.children;
   expect(grants!.matches(".ui-layout-columns")).toBe(true);
-  expect(grants!.getAttribute("data-ui-layout-sizing")).toBe("intrinsic");
+  expect(grants!.getAttribute("data-ui-layout-sizing")).toBe("fill");
   expect(grants!.properties.get("--ui-layout-columns")).toBe("2");
   const [dustButton, addButton] = grants!.children;
   const unlockButton = left!.children[0]!;

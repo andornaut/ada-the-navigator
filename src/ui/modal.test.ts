@@ -284,14 +284,16 @@ describe("modal buttons", () => {
 
   it("bounds the Cheats action stacks while keeping the grant faces independent", () => {
     const columns = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
-    expect(rule(`${columns} .ui-layout-columns[data-ui-layout-sizing="intrinsic"]`)).toContain(
-      "grid-template-columns:repeat(2,minmax(0,max-content))",
-    );
+    expect(rule(columns)).toContain("grid-template-columns:repeat(2,minmax(0,max-content))");
     expect(rule(`${columns} .ui-layout-stack`)).toContain("min-width:0");
     expect(
-      rule(`${columns} .ui-layout-stack > :is(.ui-layout-stack,.ui-layout-columns)`),
-    ).toContain("max-width:100%");
-    expect(rule(`${columns} .ui-layout-stack > .ada-button`)).toContain("width:100%");
+      rule(`${columns} .ui-layout-stack > .ui-layout-columns[data-ui-layout-sizing="equal"]`),
+    ).toContain("width:max-content");
+    expect(
+      rule(
+        `${columns} :is(.ui-layout-stack,.ui-layout-columns[data-ui-layout-sizing="fill"]) > .ada-button`,
+      ),
+    ).toContain("width:100%");
   });
 
   it("keeps the end pad below the last control when a card scrolls to its end", () => {

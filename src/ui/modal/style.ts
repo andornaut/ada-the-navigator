@@ -716,20 +716,19 @@ ${UI_SCOPE} .ada-steps{
 }
 
 /* Native intrinsic sizing follows the labels and lets both columns wrap inside a narrow card. */
-${CHEAT_COLUMNS},
-${CHEAT_COLUMNS} .ui-layout-columns[data-ui-layout-sizing="intrinsic"]{
+${CHEAT_COLUMNS}{
   grid-template-columns:repeat(2,minmax(0,max-content))
 }
 ${CHEAT_COLUMNS} .ui-layout-stack{
   grid-template-columns:minmax(0,1fr);
   min-width:0
 }
-${CHEAT_COLUMNS} .ui-layout-stack > :is(.ui-layout-stack,.ui-layout-columns){
+${CHEAT_COLUMNS} .ui-layout-stack > .ui-layout-columns[data-ui-layout-sizing="equal"]{
   justify-self:start;
   width:max-content;
   max-width:100%
 }
-${CHEAT_COLUMNS} .ui-layout-stack > .ada-button{
+${CHEAT_COLUMNS} :is(.ui-layout-stack,.ui-layout-columns[data-ui-layout-sizing="fill"]) > .ada-button{
   width:100%
 }
 ${UI_SCOPE} .ada-cheat-resource-icon{
