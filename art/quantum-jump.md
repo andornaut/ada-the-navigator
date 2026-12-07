@@ -50,7 +50,6 @@ toward the arrival point and reveals the destination from the outer edges inward
 
 | Normal-motion route                                   | Cover and ship handoff                                                                                                                                     |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Flight, Pause or Local Map to Galaxies                | Two flashes from the flight centre to the chart ship.                                                                                                      |
 | Galaxies to a new or unlocked flight                  | Two flashes from the chart ship to the flight centre. Wait for the first usable flight draw. This includes launching from the boarding selector.           |
 | In-flight Galaxies to Earth                           | Two flashes from the chart ship to Story. Reveal the destination without a cinematic arrival hull.                                                         |
 | Local Map Travel here                                 | Two flashes for the 50 Stardust relocation even when the on-screen anchor is unchanged. Preload the destination and wait for the first usable flight draw. |
@@ -63,10 +62,14 @@ toward the arrival point and reveals the destination from the outer edges inward
 Reduced-motion routes use the still transition without pulses. Shield escape
 retains its warning and emergency still.
 
-Boarding Story to the selector or Earth, chart Stay, close and back actions,
-marker selection, the route unlock animation, locked or refused actions,
-Restart, Story Next, Undock and OS Exit use their own flows without a warp.
-If the overlay is unavailable during startup, the destination opens directly.
+Opening Galaxies from the Local Map is direct navigation. Closing Galaxies
+or choosing Stay returns to the Local Map. Confirming a different destination
+from Galaxies uses the route's warp above.
+
+Boarding Story to the selector or Earth, marker selection, the route unlock
+animation, locked or refused actions, Restart, Story Next, Undock and OS
+Exit use their own flows without a warp. If the overlay is unavailable
+during startup, the destination opens directly.
 
 The map ship uses its route pose and a flight ship uses its live heading.
 Fresh flights begin at the Start heading. Continue retains the saved
@@ -78,7 +81,7 @@ Frames `t0` through `t39` are packed row by row in an eight-column,
 five-row grid. The renderer blends successive frames cyclically while
 the cover, ship motion and destination readiness follow the sequence above.
 
-## Timeline
+## Authored sprite and tunnel timeline
 
 The normal-motion sprite and tunnel sequence takes 1000 ms in seven phases. The game switches to the destination at 520 ms, the
 start of the `jump` phase, the only bright one. Each phase holds a list of
@@ -176,12 +179,12 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 
 ### Emergency jump
 
-When the shield fails in normal motion and the warp art is ready, the
-shield-break ring and warning introduce the shared Earth warp. Full cover
-hides the switch to Aboard. The cinematic ship leaves under cover and
-Aboard draws its own scene.
-Astra's warning stays fixed in screen space for three visible seconds. Aboard
-controls unlock once both the warning and warp have finished.
+When the shield fails in normal motion and the warp art is ready, the tunnel
+starts as the shield ring expands and Astra warns Ada. The two flashes play
+at the same screen centre under full cover. The cinematic ship leaves at
+the first peak and the reveal shows Aboard's own scene. Astra's warning stays
+fixed in screen space for three visible seconds. Aboard controls unlock once
+both the warning and warp have finished.
 
 If the warp art is still loading at shield failure, the warning plays over
 the held flight view. The warp starts after the warning if its art is then
