@@ -262,7 +262,8 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   ensureStation(CONTENT, target.id, live);
   model.state.progress[1].stations.push(target.id);
   exploreAround(model.state.progress[1], [target]);
-  const jumpThen = vi.fn<(action: () => void, prepare: () => void) => void>();
+  const jumpThen =
+    vi.fn<(action: () => void, prepare: () => void, continuing: boolean, route: string) => void>();
   const preloadTravelArt = vi.fn();
   const scene = { model };
   const onTravel = runInContext(
@@ -282,7 +283,12 @@ it("passes the live balance to Map and charges Travel here only at the quantum s
   onTravel(growers.id);
   expect(jumpThen).not.toHaveBeenCalled();
   onTravel(target.id);
-  expect(jumpThen).toHaveBeenCalledOnce();
+  expect(jumpThen).toHaveBeenCalledExactlyOnceWith(
+    expect.any(Function),
+    expect.any(Function),
+    false,
+    "local-travel",
+  );
   jumpThen.mock.calls[0]![1]();
   expect(preloadTravelArt).toHaveBeenCalledExactlyOnceWith(
     scene,

@@ -532,9 +532,9 @@ export function buildScene(scene: UiContext): void {
   // The source stays covered through the model transaction and the first usable destination draw.
   const jumpThen = (
     action: () => boolean | void,
-    prepare?: () => void,
-    continuing = false,
-    routeWarp?: "to-map" | "to-flight" | "to-earth" | "from-title" | "to-title",
+    prepare: (() => void) | undefined,
+    continuing: boolean,
+    routeWarp: "to-map" | "to-flight" | "to-earth" | "from-title" | "to-title" | "local-travel",
   ): void => {
     if (!jumpAvailable()) {
       return;
@@ -586,7 +586,7 @@ export function buildScene(scene: UiContext): void {
       !requiredReady() ||
       scene.settingsOpen ||
       newer;
-    const cinematic = !scene.reducedMotion && routeWarp !== undefined;
+    const cinematic = !scene.reducedMotion;
     scene.quantum.play({
       cinematic,
       ...(liveWarp || (cinematic && title === "departure")
@@ -644,6 +644,7 @@ export function buildScene(scene: UiContext): void {
       },
       reducedMotion: scene.reducedMotion,
       source: jumpScene(scene, cinematic),
+      ...(routeWarp === "local-travel" ? { teleport: true } : {}),
       ...(title ? { title } : {}),
     });
   };
@@ -663,8 +664,8 @@ export function buildScene(scene: UiContext): void {
   // the jump plays over the flight.
   const leaveFlight = (
     action: () => boolean | void,
-    prepare?: () => void,
-    routeWarp?: "to-flight" | "to-earth",
+    prepare: (() => void) | undefined,
+    routeWarp: "to-flight" | "to-earth",
   ): void => {
     if (scene.model.galaxyMapShownInFlight) {
       scene.controls.closePause();
@@ -953,6 +954,8 @@ export function buildScene(scene: UiContext): void {
                 preloadTravelArt(scene, flight, point, retained);
               }
             },
+            false,
+            "local-travel",
           );
         }
       },

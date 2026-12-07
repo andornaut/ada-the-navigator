@@ -520,7 +520,14 @@ it.each([true, false])(
       expect(onSwitch).toHaveBeenCalledOnce();
 
       render(readyAt + 65);
-      expect(context.createRadialGradient.mock.lastCall?.[5]).toBeCloseTo(75);
+      expect(context.createRadialGradient).toHaveBeenLastCalledWith(
+        360,
+        180,
+        0,
+        360,
+        180,
+        expect.closeTo(75),
+      );
 
       // Miss both peaks twice. The renderer still shows departure, then arrival, under full cover.
       resetPaint();
@@ -538,7 +545,14 @@ it.each([true, false])(
       expect(context.clip).not.toHaveBeenCalled();
 
       render(readyAt + 1065);
-      expect(context.createRadialGradient.mock.lastCall?.[5]).toBeCloseTo(75);
+      expect(context.createRadialGradient).toHaveBeenLastCalledWith(
+        360,
+        180,
+        0,
+        360,
+        180,
+        expect.closeTo(75),
+      );
 
       resetPaint();
       context.createRadialGradient.mockClear();
@@ -554,6 +568,48 @@ it.each([true, false])(
       const hullDraw = context.drawImage.mock.calls.find((call) => call.length === 5);
       expect(hullDraw?.slice(1)).toEqual([99, 59, 42, 42]);
       expect(context.clip).not.toHaveBeenCalled();
+
+      // Earth and escape have no arriving hull. Local travel has a new hull at the same pivot.
+      for (const [center, localTravel] of [
+        [{ x: 120, y: 80 }, false],
+        [source.center, false],
+        [source.center, true],
+      ] as const) {
+        overlay.play({
+          ...play,
+          cinematic: true,
+          destination: () => ({ center, heading: localTravel ? 52 : null, specks: [] }),
+          earthArrival: !localTravel,
+          teleport: localTravel,
+        });
+        render(COVER_MS);
+        render(readyAt);
+        resetPaint();
+        render(readyAt + 129);
+        expectHullAtFlightCentre();
+        for (const elapsed of [130, 230, 330, 520]) {
+          resetPaint();
+          context.createRadialGradient.mockClear();
+          render(readyAt + elapsed);
+          if (localTravel && elapsed >= 330) {
+            expectHullAtFlightCentre();
+          } else {
+            expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+          }
+          if (elapsed === 130 || elapsed === 330) {
+            const anchor = elapsed === 130 ? source.center : center;
+            expect(context.createRadialGradient).toHaveBeenLastCalledWith(
+              anchor.x,
+              anchor.y,
+              0,
+              anchor.x,
+              anchor.y,
+              TELEPORT_FLASH_RADIUS,
+            );
+          }
+        }
+        render(readyAt + 460 + COVER_MS);
+      }
     } finally {
       vi.unstubAllGlobals();
     }

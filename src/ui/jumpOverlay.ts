@@ -101,6 +101,8 @@ export interface JumpPlay {
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
+  /** Warp between distinct world locations even when their screen anchors coincide. */
+  readonly teleport?: boolean;
   /** Close or open on the live title without replacing its ship. */
   readonly title?: "departure" | "arrival";
 }
@@ -771,8 +773,12 @@ export function createJumpOverlay(
       const target = destination?.heading ?? sourceHeading;
       const teleport =
         sourceHeading !== null &&
-        destination?.heading != null &&
-        Math.hypot(end.x - source.x, end.y - source.y) >= 1;
+        destination !== undefined &&
+        (play.teleport ||
+          play.earthArrival ||
+          (!play.title && destination.heading === null) ||
+          end.x !== source.x ||
+          end.y !== source.y);
       if (
         teleport &&
         !play.departureFlashShown &&
