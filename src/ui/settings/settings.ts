@@ -654,7 +654,12 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     left.setLayout(layout);
     right.setLayout(layout);
     const widths = formRows.map(
-      ({ kit }) => intrinsicWidth(kit.label) + CONTROL_ROW.icon + track + 2 * CONTROL_ROW.gap,
+      ({ kit }) =>
+        intrinsicWidth(kit.label) +
+        CONTROL_ROW.icon +
+        track +
+        layout.columnGap +
+        (layout.iconTextGap ?? layout.columnGap),
     );
     const style = getComputedStyle(modal);
     const availableWidth =

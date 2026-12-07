@@ -1,4 +1,8 @@
-import { FORM_ROW_SPACING, type FormRowLayout } from "@andornaut/game-kit/runtime/ui/formRow";
+import {
+  FORM_ROW_ICON_TEXT_GAP,
+  FORM_ROW_SPACING,
+  type FormRowLayout,
+} from "@andornaut/game-kit/runtime/ui/formRow";
 import type { FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 
 import { lineInkTop, pixels, SPACING, UI_FONT_FACE } from "../layout/index.ts";
@@ -21,6 +25,7 @@ export function settingsFormLayout(valueWidth: number): FormRowLayout {
     columnGap: CONTROL_ROW.gap,
     height: CONTROL_ROW.height,
     icon: { size: CONTROL_ROW.icon, slot: CONTROL_ROW.icon },
+    iconTextGap: FORM_ROW_ICON_TEXT_GAP,
     padding: { bottom: SPACING.rowGap, left: 0, right: 0, top: SPACING.rowGap },
     spacing: FORM_ROW_SPACING,
     switch: CONTROL_ROW.switch,
