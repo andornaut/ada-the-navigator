@@ -1,4 +1,4 @@
-import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
+import type { ComponentNode, LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 export type DialoguePanelContainer = "frame" | "card" | "copy" | "body" | "portrait" | "column";
 export type DialoguePanelNative =
@@ -16,7 +16,7 @@ const native = (id: DialoguePanelNative): ComponentNode<DialoguePanelSchema> => 
 });
 const container = (
   id: DialoguePanelContainer,
-  children: ComponentNode<DialoguePanelSchema>[],
+  children: LayoutNode<DialoguePanelSchema>[],
 ): ComponentNode<DialoguePanelSchema> => ({
   component: "container",
   key: id,
@@ -32,6 +32,7 @@ const container = (
 export function dialoguePanelTree(
   includeSkip: boolean,
   includeClose = true,
+  scrollChoices = false,
 ): ComponentNode<DialoguePanelSchema> {
   return container("frame", [
     container("card", [
@@ -43,7 +44,10 @@ export function dialoguePanelTree(
           native("words"),
         ]),
       ]),
-      container("column", [native("choices"), native("controls")]),
+      container("column", [
+        { ...native("choices"), ...(scrollChoices && { bounds: "scroll" }) },
+        native("controls"),
+      ]),
     ]),
     ...(includeSkip ? [native("skip")] : []),
     ...(includeClose ? [native("close")] : []),

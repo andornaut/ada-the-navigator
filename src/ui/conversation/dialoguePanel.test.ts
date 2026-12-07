@@ -377,6 +377,21 @@ function connectedParent(): Element {
 }
 
 describe("shared Earth and space dialogue presentation", () => {
+  it("uses Kit scroll bounds only for opted-in choices, with paging outside the scroller", () => {
+    setup();
+    const ordinary = createDialoguePanel({ title: "Dialogue" });
+    const station = createDialoguePanel({ scrollChoices: true, title: "Station" });
+    try {
+      expect(ordinary.choices.getAttribute("data-ui-layout-bounds")).toBeNull();
+      expect(station.choices.getAttribute("data-ui-layout-bounds")).toBe("scroll");
+      expect(station.controls.getAttribute("data-ui-layout-bounds")).toBeNull();
+      expect(station.choices.nextSibling).toBe(station.controls);
+    } finally {
+      station.dispose();
+      ordinary.dispose();
+    }
+  });
+
   it("uses Trista and Bini profiles for Mom and Dad without changing spoken family addresses", () => {
     setup();
     const panel = createDialoguePanel({

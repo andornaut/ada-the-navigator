@@ -138,7 +138,7 @@ ${TALK_FORK} > .ada-story-choice-column{
 }
 ${TALK_ACTIONS} > .ada-story-choices{
   overflow-x:hidden;
-  overscroll-behavior:contain;
+  overscroll-behavior-inline:contain;
   padding-block:${units(SPACING.gap)}
 }
 /* The vertical stack shares its widest choice's width, independently of the pager. */

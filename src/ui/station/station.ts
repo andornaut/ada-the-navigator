@@ -512,7 +512,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   );
   // The keeper's line and Talk's choices: the dialogue panel's content in the Station card's
   // body, which owns its close X.
-  const panel = createDialoguePanel({ sizeChoiceColumnToActions: true, title: labels.station });
+  const panel = createDialoguePanel({
+    scrollChoices: true,
+    sizeChoiceColumnToActions: true,
+    title: labels.station,
+  });
   panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
   stationCard.body.append(panel.card);
   const showWelcome = () => {

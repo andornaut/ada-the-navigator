@@ -89,7 +89,9 @@ ${DIALOGUE_TEXT_STYLE}
   display:none
 }
 .ada-controls .ada-dialogue-panel .ada-story-choices{
-  flex:0 1 auto;
+  flex:0 1 auto
+}
+.ada-controls .ada-dialogue-panel .ada-story-choices:where(:not([data-ui-layout-bounds="scroll"])){
   min-height:0;
   overflow-y:auto
 }
@@ -125,6 +127,7 @@ export type DialogueSpeaker =
  */
 export function createDialoguePanel(options: {
   readonly close?: HTMLButtonElement;
+  readonly scrollChoices?: boolean;
   readonly sizeChoiceColumnToActions?: boolean;
   readonly skip?: HTMLButtonElement;
   readonly title: string;
@@ -226,7 +229,7 @@ export function createDialoguePanel(options: {
       },
       host: document.createElement("div"),
     },
-    dialoguePanelTree(options.skip !== undefined, close !== undefined),
+    dialoguePanelTree(options.skip !== undefined, close !== undefined, options.scrollChoices),
   );
   let disposed = false;
   const fit = (): void => {
