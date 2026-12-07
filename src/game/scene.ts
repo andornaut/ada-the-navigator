@@ -880,6 +880,7 @@ export class GameScene extends Scene {
   ): void {
     const reducedMotion = motion === "reduced";
     quantum.play({
+      cinematic: !reducedMotion,
       destination: () => jumpScene(this),
       earthArrival: !reducedMotion,
       emergency: reducedMotion,

@@ -20,8 +20,10 @@ import {
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import type { Vec } from "../data/types.ts";
+import { WARP_COLOURS } from "../data/uiColours.ts";
 import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
+import { BURST_PEAK_MS, cinematicFrame, cinematicHeading, traceWarpDisc } from "./cinematicWarp.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
@@ -53,6 +55,7 @@ export interface SheetArt {
   readonly width: number;
 }
 export interface JumpArt {
+  readonly current?: SheetArt | undefined;
   /** The reduced-motion stills. */
   readonly field: SheetArt;
   readonly glow: SheetArt;
@@ -62,6 +65,7 @@ export interface JumpArt {
 }
 /** A scene as the effect needs it, in view logical px. */
 export interface JumpScene {
+  readonly size?: number;
   /** The jump centre in the live scene, including the title ship's authored anchor. */
   readonly center: Vec;
   /** Ada's ship heading in the scene; null for a scene without her ship, which draws no warp ship. */
@@ -70,6 +74,7 @@ export interface JumpScene {
   readonly specks: readonly Vec[];
 }
 export interface JumpPlay {
+  readonly cinematic?: boolean;
   /** Lets the covered destination finish its first actual draw. */
   readonly arrivalReady?: () => boolean;
   readonly destination: () => JumpScene;
@@ -256,6 +261,8 @@ export function createJumpOverlay(
   };
   const jump = art.jump;
   const { warp } = jump;
+  const currentFrames = art.current ? Object.keys(art.current.frames).length : 0;
+  const current = art.current ? load(art.current.url) : undefined;
   const images = {
     field: load(art.field.url),
     glow: load(art.glow.url),
@@ -270,6 +277,8 @@ export function createJumpOverlay(
   let rasters = new Map<string, HTMLCanvasElement>();
   let running:
     | (JumpPlay & {
+        cinematicDestination?: JumpScene;
+        burstShown?: true;
         arrivalPaused?: true;
         arrivalStartedAt?: number;
         coverStartedAt?: number;
@@ -280,6 +289,36 @@ export function createJumpOverlay(
       })
     | null = null;
   let request = 0;
+  let hullBlend: HTMLCanvasElement | undefined;
+  let titleLayer: HTMLDivElement | undefined;
+  let restoreTitle: (() => void) | undefined;
+
+  const takeTitleHull = () => {
+    const root = host.closest("#app")?.querySelector(".ada-start");
+    const parts = root?.querySelectorAll(
+      ":scope > :is(.ada-start-keyline,.ada-start-jets,.ada-start-ship)",
+    );
+    if (!parts?.length) {
+      return;
+    }
+    const layer = positionLayer(document.createElement("div"), "ada-warp-title-hull", "none");
+    const slots = Array.from(parts, (part) => {
+      const slot = document.createComment("title hull");
+      part.replaceWith(slot);
+      layer.append(part);
+      return { part, slot };
+    });
+    host.append(layer);
+    titleLayer = layer;
+    restoreTitle = () => {
+      for (const { part, slot } of slots) {
+        slot.replaceWith(part);
+      }
+      layer.remove();
+      titleLayer = undefined;
+      restoreTitle = undefined;
+    };
+  };
 
   const stop = () => {
     const play = running;
@@ -289,6 +328,8 @@ export function createJumpOverlay(
     bentLayers = undefined;
     tunnelLayer?.cover.remove();
     tunnelLayer = undefined;
+    restoreTitle?.();
+    hullBlend = undefined;
     canvas.remove();
     play?.onView?.(1, 0);
   };
@@ -362,6 +403,7 @@ export function createJumpOverlay(
       readonly pose: string | null;
       readonly push?: number;
       readonly scale: number;
+      readonly square?: number | undefined;
       readonly white: number;
     },
   ): boolean => {
@@ -382,6 +424,7 @@ export function createJumpOverlay(
     if (!image) {
       return false;
     }
+    size = options.square ?? size;
     const { push } = options;
     if (push !== undefined) {
       size += (START_SCREEN.ship.size - size) * push;
@@ -672,6 +715,155 @@ export function createJumpOverlay(
     }
     const play = running;
     const ms = now - play.start + (play.emergency ? emergencyStartMs(play.reducedMotion, jump) : 0);
+    if (play.cinematic && !play.reducedMotion) {
+      if (!play.switched && play.coverStartedAt !== undefined) {
+        restoreTitle?.();
+        play.switched = true;
+        play.onSwitch();
+        if (running !== play) {
+          return;
+        }
+      }
+      if (play.switched && play.arrivalStartedAt === undefined && play.arrivalReady?.() !== false) {
+        play.arrivalStartedAt = ms;
+        play.cinematicDestination = play.destination();
+      }
+      let frame = cinematicFrame(ms, play.arrivalStartedAt);
+      if (frame.arrival && !play.burstShown && play.arrivalStartedAt !== undefined) {
+        // Present the peak even if the RAF following settle landed past the pulse.
+        play.arrivalStartedAt = ms - BURST_PEAK_MS;
+        frame = cinematicFrame(ms, play.arrivalStartedAt);
+        play.burstShown = true;
+      }
+      if (frame.reveal === 1) {
+        stop();
+        play.onDone();
+        return;
+      }
+      const unit = readViewUnit(host);
+      const pixels = (window.devicePixelRatio || 1) * unit;
+      const view = { height: host.clientHeight / unit, width: host.clientWidth / unit };
+      const ctx = warpContext(canvas, view, pixels);
+      if (!ctx) {
+        return;
+      }
+      const source = play.source.center;
+      const destination = play.cinematicDestination;
+      const end = destination?.center ?? source;
+      const centre = {
+        x: source.x + (end.x - source.x) * frame.bias + frame.offset.x,
+        y: source.y + (end.y - source.y) * frame.bias + frame.offset.y,
+      };
+      play.onOpeningFrame?.(ms, warpOpeningOpacity(ms), 1);
+      ctx.save();
+      if (frame.enter < 1 || frame.reveal > 0) {
+        traceWarpDisc(ctx, view, frame.reveal > 0 ? end : source, frame.enter * (1 - frame.reveal));
+      }
+      ctx.fillStyle = COLOURS.baseField;
+      ctx.fillRect(0, 0, view.width, view.height);
+      const sec = ms / 1000;
+      const phase = 47 * sec + 2.4 * Math.sin(4.9 * sec);
+      if (art.current && current && currentFrames > 0 && ready(current)) {
+        const at = { height: view.height, width: view.width, x: 0, y: 0 };
+        const index = Math.floor(phase);
+        drawSheet(ctx, art.current, current, `t${index % currentFrames}`, at);
+        drawSheet(ctx, art.current, current, `t${(index + 1) % currentFrames}`, at, phase - index);
+      } else {
+        const scale =
+          Math.hypot(view.width, view.height) /
+          Math.min(art.tunnel.frameHeight, art.tunnel.frameWidth);
+        ctx.save();
+        ctx.translate(view.width / 2, view.height / 2);
+        ctx.rotate(phase / 24);
+        drawSheet(ctx, art.tunnel, images.tunnel, "t3", centred(art.tunnel, { x: 0, y: 0 }, scale));
+        ctx.restore();
+      }
+      if (!current || !ready(current)) {
+        drawWarpPortal(ctx, view, { x: view.width / 2, y: view.height / 2 }, ms * 3, 1, false);
+      }
+      ctx.restore();
+      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
+      const target = destination?.heading ?? sourceHeading;
+      if (play.title === "departure" && !play.switched && !titleLayer) {
+        takeTitleHull();
+      }
+      if (titleLayer) {
+        titleLayer.style.transformOrigin = `${(source.x / view.width) * 100}% ${(source.y / view.height) * 100}%`;
+        titleLayer.style.transform = `scale(${1 - (1 - 42 / START_SCREEN.ship.size) * frame.enter})`;
+      }
+      if (
+        !titleLayer &&
+        sourceHeading !== null &&
+        target !== null &&
+        !(frame.arrival && (play.earthArrival || destination?.heading == null))
+      ) {
+        const heading = cinematicHeading(sourceHeading, target, frame.bias, frame.turn);
+        const lower = Math.floor(heading);
+        const fraction = heading - lower;
+        const options = {
+          centre,
+          pixels,
+          pose: null,
+          push: play.title === "departure" ? 1 - frame.enter : 0,
+          scale: 1,
+          square:
+            play.source.size === undefined && destination?.size === undefined
+              ? undefined
+              : (play.source.size ?? 42) * (1 - frame.bias) +
+                (destination?.size ?? 42) * frame.bias,
+          white: 0,
+        };
+        const upper = (lower + 1) % SHIP_HEADINGS;
+        let drew = false;
+        if (
+          fraction > 0 &&
+          sprites[lower] &&
+          ready(sprites[lower]) &&
+          sprites[upper] &&
+          ready(sprites[upper])
+        ) {
+          hullBlend ??= document.createElement("canvas");
+          const span =
+            Math.ceil(options.square ?? sprites[lower].naturalWidth * warp.displayScale) + 2;
+          const blend = warpContext(hullBlend, { height: span, width: span }, pixels);
+          if (blend) {
+            const local = { ...options, centre: { x: span / 2, y: span / 2 } };
+            blend.save();
+            blend.globalCompositeOperation = "lighter";
+            drawShip(blend, { ...local, alpha: 1 - fraction, heading: lower });
+            drawShip(blend, { ...local, alpha: fraction, heading: upper });
+            blend.restore();
+            ctx.drawImage(hullBlend, centre.x - span / 2, centre.y - span / 2, span, span);
+            drew = true;
+          }
+        }
+        if (!drew) {
+          drew = drawShip(ctx, { ...options, alpha: 1, heading: lower });
+        }
+        if (drew && !play.covered) {
+          play.covered = true;
+          play.onCover();
+        }
+      }
+      const intensity = frame.glow || frame.pulse;
+      if (intensity > 0) {
+        const at = frame.glow ? source : end;
+        const radius = frame.glow ? 34 : 31;
+        const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
+        glow.addColorStop(0, WARP_COLOURS.core);
+        glow.addColorStop(0.3, WARP_COLOURS.ice);
+        glow.addColorStop(1, "transparent");
+        ctx.fillStyle = glow;
+        ctx.globalAlpha = intensity;
+        ctx.fillRect(at.x - radius, at.y - radius, 2 * radius, 2 * radius);
+        ctx.globalAlpha = 1;
+      }
+      if (frame.enter === 1 && play.coverStartedAt === undefined) {
+        play.coverStartedAt = now;
+      }
+      request = requestAnimationFrame(render);
+      return;
+    }
     const title = !play.emergency && play.title !== undefined;
     const titleIris = title && !play.reducedMotion;
     const sequence =

@@ -9,6 +9,7 @@ let nextJetMask = 0;
 let nextKeyline = 0;
 
 export const TITLE_SHIP_STYLE = `
+.ada-warp-title-hull > *,
 .ada-start .ada-start-keyline,
 .ada-start .ada-start-jets,
 .ada-start .ada-start-ship{

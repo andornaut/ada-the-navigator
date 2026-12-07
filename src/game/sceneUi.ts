@@ -586,12 +586,14 @@ export function buildScene(scene: UiContext): void {
       !requiredReady() ||
       scene.settingsOpen ||
       newer;
+    const cinematic = !scene.reducedMotion && routeWarp !== undefined && routeWarp !== "to-title";
     scene.quantum.play({
-      ...(liveWarp
+      cinematic,
+      ...(liveWarp || (cinematic && title === "departure")
         ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
         : {}),
       ...(prepare ? { arrivalReady } : {}),
-      destination: () => jumpScene(scene),
+      destination: () => jumpScene(scene, cinematic),
       ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
       emergency: false,
       onCover: () => coverShip(scene),
@@ -641,7 +643,7 @@ export function buildScene(scene: UiContext): void {
         });
       },
       reducedMotion: scene.reducedMotion,
-      source: jumpScene(scene),
+      source: jumpScene(scene, cinematic),
       ...(title ? { title } : {}),
     });
   };
@@ -1310,6 +1312,7 @@ export function buildScene(scene: UiContext): void {
   scene.quantum =
     jumpData && field && glow && star && tunnel
       ? createJumpOverlay(clock, scene.controls.overlay, {
+          current: sheet("cinematic-warp-current"),
           field,
           glow,
           jump: jumpData,

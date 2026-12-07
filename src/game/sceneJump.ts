@@ -17,7 +17,7 @@ export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
  * The scene the quantum jump plays over now: the map with its centred cinematic ship, the
  * flight with Ada's current facing, or a page without her ship.
  */
-export function jumpScene(scene: JumpContext): JumpScene {
+export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
   if (scene.model.screen === "start") {
     const area = playView(playLayout(scene.scale.displaySize).view);
     const { x, y } = START_SCREEN.ship.centre;
@@ -29,6 +29,15 @@ export function jumpScene(scene: JumpContext): JumpScene {
     return spaceJumpScene(scene);
   }
   const offset = viewShift(sceneFit(scene));
+  if (map && liveHull) {
+    const ship = scene.galaxies.warpShip();
+    return {
+      center: { x: offset.x + ship.x, y: offset.y + ship.y },
+      heading: ship.heading,
+      size: ship.size,
+      specks: [],
+    };
+  }
   const center = { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 };
   return {
     center,

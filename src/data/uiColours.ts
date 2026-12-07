@@ -19,6 +19,8 @@ export const WARP_COLOURS = {
     [0.84, "#3b3465"],
     [1, "#252044"],
   ],
+  core: "#edfbff",
+  ice: "#a3d8ff",
 } as const;
 
 export const COLOURS = {

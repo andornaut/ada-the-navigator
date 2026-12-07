@@ -685,6 +685,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   });
   shipSprite.append(jetCanvas, shipHull, tail.root);
   let shipFrameUrl = "";
+  let drawnHeading = 0;
   const pulse = document.createElement("div");
   pulse.className = "ada-route-pulse";
   pulse.hidden = true;
@@ -805,6 +806,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     shipSprite.style.left = units(at.x);
     shipSprite.style.top = units(at.y);
     const heading = routeHeading(direction ?? tangent);
+    drawnHeading = heading;
     if (art) {
       const url = art.ship(thrust)[heading] || art.ship(false)[heading] || "";
       if (url !== shipFrameUrl) {
@@ -1306,6 +1308,15 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         restShip(view.ship);
       }
       drawChart();
+    },
+    warpShip() {
+      const { at } = shipPlace(distance);
+      return {
+        heading: drawnHeading,
+        size: SHIP.size,
+        x: at.x + SHIP.size / 2,
+        y: at.y + SHIP.size / 2,
+      };
     },
   };
 }

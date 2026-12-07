@@ -64,15 +64,20 @@ it.each([true, false])(
       beginPath: vi.fn(),
       clearRect: vi.fn(),
       clip: vi.fn(),
+      closePath: vi.fn(),
       createRadialGradient: () => ({ addColorStop: vi.fn() }),
       drawImage: vi.fn(),
       fillRect: vi.fn(),
       fillStyle: "",
+      lineTo: vi.fn(),
+      moveTo: vi.fn(),
       rect: vi.fn(),
       restore: vi.fn(),
+      rotate: vi.fn(),
       save: vi.fn(),
       setTransform: vi.fn(),
       stroke: vi.fn(),
+      translate: vi.fn(),
     };
     const fieldContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
     const shipContext = { ...context, drawImage: vi.fn(), fillRect: vi.fn() };
@@ -422,6 +427,33 @@ it.each([true, false])(
       expect(play.onCover).not.toHaveBeenCalled();
       render(900);
       expect(onDone).toHaveBeenCalledOnce();
+      // The hidden transaction admits the real draw. Keep the displayed heading until the pulse.
+      onDone.mockClear();
+      onSwitch.mockClear();
+      onView.mockClear();
+      arrivalReady.mockReturnValue(false);
+      const destination = vi.fn(play.destination);
+      overlay.play({ ...play, arrivalReady, cinematic: true, destination });
+      render(0);
+      render(833);
+      expect(onSwitch).not.toHaveBeenCalled();
+      render(849);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      render(1900);
+      expect(onView.mock.calls.every(([zoom]) => zoom === 1)).toBe(true);
+      expect(destination).not.toHaveBeenCalled();
+      arrivalReady.mockReturnValue(true);
+      render(2000);
+      render(2900);
+      expect(destination).toHaveBeenCalledOnce();
+      render(3110);
+      expect(destination).toHaveBeenCalledOnce();
+      render(3160);
+      render(3550);
+      expect(onView).not.toHaveBeenCalled();
+      render(3993);
+      expect(onDone).toHaveBeenCalledOnce();
+      expect(destination).toHaveBeenCalledOnce();
     } finally {
       vi.unstubAllGlobals();
     }
