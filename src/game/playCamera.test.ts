@@ -1,3 +1,4 @@
+import { sceneStub } from "@andornaut/game-kit/test/phaser/sceneStub";
 import { describe, expect, it, vi } from "vitest";
 
 import { logicalView, playView, viewScale } from "../ui/layout/core/playView.ts";
@@ -26,62 +27,31 @@ function fitAt(css: { height: number; width: number }, r: number) {
   return sceneFit({ scale: deviceScale(css, r) } as unknown as Parameters<typeof sceneFit>[0]);
 }
 
-// A scene whose scale manager emits resize, and a camera recording what it was set to.
+// Kit supplies scale and scene events, zoom and scroll. Record viewport and origin locally.
 function fakeScene(css: { height: number; width: number }, r: number) {
-  const listeners = new Map<string, () => void>();
-  const shutdown: (() => void)[] = [];
-  const events = new Map<string, () => void>();
-  const camera = {
+  const scene = sceneStub(vi.fn, { scale: deviceScale(css, r) });
+  const camera = Object.assign(scene.cameras.main, {
     origin: [0.5, 0.5],
-    scroll: [0, 0],
     setOrigin(x: number, y: number) {
-      camera.origin = [x, y];
-      return camera;
-    },
-    setScroll(x: number, y: number) {
-      camera.scroll = [x, y];
-      return camera;
+      this.origin = [x, y];
+      return this;
     },
     setViewport(x: number, y: number, width: number, height: number) {
-      camera.viewport = [x, y, width, height];
-      return camera;
+      Object.assign(this, { height, width, x, y });
+      return this;
     },
-    setZoom(zoom: number) {
-      camera.zoom = zoom;
-      return camera;
-    },
-    viewport: [0, 0, 0, 0],
-    zoom: 1,
-  };
-  const scale = {
-    ...deviceScale(css, r),
-    off: vi.fn((event: string) => listeners.delete(event)),
-    on: vi.fn((event: string, listener: () => void) => listeners.set(event, listener)),
-  };
-  const scene = {
-    cameras: { main: camera },
-    events: {
-      off: (event: string) => events.delete(event),
-      on: (event: string, listener: () => void) => events.set(event, listener),
-      once: (event: string, listener: () => void) => {
-        expect(event).toBe("shutdown");
-        shutdown.push(listener);
-      },
-    },
-    scale,
-  };
-  const resize = (next: { height: number; width: number }, nextR: number): void => {
-    Object.assign(scale, deviceScale(next, nextR));
-    listeners.get("resize")?.();
-  };
+  });
   return {
     camera,
-    events,
-    listeners,
-    resize,
+    resize(next: { height: number; width: number }, nextR: number) {
+      Object.assign(scene.scale, deviceScale(next, nextR));
+      scene.scale.emit("resize");
+    },
     scene,
-    shutdown: () => shutdown.forEach((fn) => fn()),
-    tick: () => events.get("preupdate")?.(),
+    scroll: () => [camera.scrollX, camera.scrollY] as const,
+    shutdown: () => scene.events.emit("shutdown"),
+    tick: () => scene.events.emit("preupdate"),
+    viewport: () => [camera.x, camera.y, camera.width, camera.height] as const,
   };
 }
 
@@ -171,21 +141,18 @@ it.each([1, 2])(
     const fake = fakeScene({ height: 390, width: 844 }, r);
     fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => field);
     const zoom = fake.camera.zoom;
-    const centre = [
-      fake.camera.viewport[0]! + 360 * zoom,
-      fake.camera.viewport[1]! + 180 * zoom,
-    ] as const;
+    const centre = [fake.viewport()[0] + 360 * zoom, fake.viewport()[1] + 180 * zoom] as const;
     field = 0.35;
     fake.tick();
-    expect(fake.camera.viewport).toEqual([0, 0, 844 * r, 390 * r]);
+    expect(fake.viewport()).toEqual([0, 0, 844 * r, 390 * r]);
     expect(fake.camera.zoom).toBeCloseTo(zoom * 0.35, 9);
     // World (360, 180), the play view's centre, draws at the same device pixel as before.
-    expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(centre[0], 9);
-    expect((180 - fake.camera.scroll[1]!) * fake.camera.zoom).toBeCloseTo(centre[1], 9);
+    expect((360 - fake.scroll()[0]) * fake.camera.zoom).toBeCloseTo(centre[0], 9);
+    expect((180 - fake.scroll()[1]) * fake.camera.zoom).toBeCloseTo(centre[1], 9);
     field = null;
     fake.tick();
     expect(fake.camera.zoom).toBeCloseTo(zoom, 9);
-    expect(fake.camera.scroll).toEqual([0, 0]);
+    expect(fake.scroll()).toEqual([0, 0]);
   },
 );
 
@@ -194,48 +161,48 @@ it("shows a live warp at half and double scale before restoring the play viewpor
   let field: number | null = null;
   fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => field);
   const zoom = fake.camera.zoom;
-  const viewport = fake.camera.viewport;
-  const center = [viewport[0]! + 360 * zoom, viewport[1]! + 180 * zoom];
+  const viewport = fake.viewport();
+  const center = [viewport[0] + 360 * zoom, viewport[1] + 180 * zoom];
   for (const factor of [0.5, 2]) {
     field = factor;
     fake.tick();
-    expect(fake.camera.viewport).toEqual([0, 0, 1688, 780]);
+    expect(fake.viewport()).toEqual([0, 0, 1688, 780]);
     expect(fake.camera.zoom).toBeCloseTo(zoom * factor);
-    expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(center[0]!);
-    expect((180 - fake.camera.scroll[1]!) * fake.camera.zoom).toBeCloseTo(center[1]!);
+    expect((360 - fake.scroll()[0]) * fake.camera.zoom).toBeCloseTo(center[0]!);
+    expect((180 - fake.scroll()[1]) * fake.camera.zoom).toBeCloseTo(center[1]!);
   }
   field = null;
   fake.tick();
-  expect(fake.camera.viewport).toEqual(viewport);
+  expect(fake.viewport()).toEqual(viewport);
   expect(fake.camera.zoom).toBe(zoom);
-  expect(fake.camera.scroll).toEqual([0, 0]);
+  expect(fake.scroll()).toEqual([0, 0]);
 });
 
 describe("play cameras", () => {
   it("keeps the main camera on the game area at the fit's zoom from the top-left", () => {
     const fake = fakeScene({ height: 390, width: 844 }, 2);
     fitPlayCamera(fake.scene as unknown as Scene);
-    expect(fake.camera.viewport).toEqual([63, 0, 1560, 780]);
+    expect(fake.viewport()).toEqual([63, 0, 1560, 780]);
     expect(fake.camera.origin).toEqual([0, 0]);
     expect(fake.camera.zoom).toBeCloseTo(780 / 360, 9);
     fake.resize({ height: 360, width: 720 }, 1);
-    expect(fake.camera.viewport).toEqual([0, 0, 720, 360]);
+    expect(fake.viewport()).toEqual([0, 0, 720, 360]);
     expect(fake.camera.zoom).toBe(1);
   });
 
   it("keeps a canvas camera on the whole backing", () => {
     const fake = fakeScene({ height: 390, width: 844 }, 2);
     fitCanvasCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera);
-    expect(fake.camera.viewport).toEqual([0, 0, 1688, 780]);
+    expect(fake.viewport()).toEqual([0, 0, 1688, 780]);
     expect(fake.camera.origin).toEqual([0, 0]);
   });
 
   it("stops following resizes when the scene shuts down", () => {
     const fake = fakeScene({ height: 390, width: 844 }, 2);
     fitPlayCamera(fake.scene as unknown as Scene);
-    expect(fake.listeners.has("resize")).toBe(true);
+    expect(fake.scene.scale.listenerCount("resize")).toBe(1);
     fake.shutdown();
-    expect(fake.listeners.has("resize")).toBe(false);
+    expect(fake.scene.scale.listenerCount("resize")).toBe(0);
   });
 });
 
@@ -245,25 +212,25 @@ it.each([1, 2])(
     let aboard: number | null = null;
     const fake = fakeScene({ height: 575, width: 1280 }, r);
     fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => aboard);
-    const beforeX = fake.camera.viewport[0]! + 360 * fake.camera.zoom;
+    const beforeX = fake.viewport()[0] + 360 * fake.camera.zoom;
     const zoom = fake.camera.zoom;
     aboard = 1;
     fake.tick();
-    expect(fake.camera.viewport).toEqual([0, 0, 1280 * r, 575 * r]);
-    expect((360 - fake.camera.scroll[0]!) * fake.camera.zoom).toBeCloseTo(beforeX, 9);
+    expect(fake.viewport()).toEqual([0, 0, 1280 * r, 575 * r]);
+    expect((360 - fake.scroll()[0]) * fake.camera.zoom).toBeCloseTo(beforeX, 9);
     expect(fake.camera.zoom).toBe(zoom);
     fake.resize({ height: 844, width: 390 }, r);
-    expect(fake.camera.viewport).toEqual([0, 0, 390 * r, 844 * r]);
-    expect(fake.camera.scroll[0]).toBeCloseTo(0, 9);
+    expect(fake.viewport()).toEqual([0, 0, 390 * r, 844 * r]);
+    expect(fake.scroll()[0]).toBeCloseTo(0, 9);
     // Full bleed scrolls the canvas up by the centred area's top, so world y 0 stays put.
     const top = Math.round(599 * fake.camera.zoom);
-    expect(-fake.camera.scroll[1]! * fake.camera.zoom).toBeCloseTo(top, 9);
+    expect(-fake.scroll()[1] * fake.camera.zoom).toBeCloseTo(top, 9);
     aboard = null;
     fake.tick();
-    expect(fake.camera.viewport).toEqual([0, top, 390 * r, 195 * r]);
-    expect(fake.camera.scroll).toEqual([0, 0]);
+    expect(fake.viewport()).toEqual([0, top, 390 * r, 195 * r]);
+    expect(fake.scroll()).toEqual([0, 0]);
     fake.shutdown();
-    expect(fake.listeners.size).toBe(0);
-    expect(fake.events.size).toBe(0);
+    expect(fake.scene.scale.eventNames()).toEqual([]);
+    expect(fake.scene.events.eventNames()).toEqual([]);
   },
 );
