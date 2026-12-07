@@ -204,8 +204,8 @@ Then Astra's memory line for how many holodisks she now holds:
   and it broke something in me. That's how I ended up near Earth."
 - Fifth: "Now I remember what he wants: copies of my mind that always obey. If
   I'm whole again, he'll want me even more."
-- Sixth: "I remember everything now. He wanted copies of me that would never
-  say no. I don't have to run anymore."
+- Sixth: "I remember it all. He wanted copies of me that couldn't refuse an
+  order. I don't have to run anymore."
 
 Memory lines and broadcasts follow the order holodisks are recovered. The
 Admiral's broadcast in a built galaxy plays once, in the conversation box, the
@@ -897,9 +897,9 @@ Space dialogue, in story order:
 ### Phantom copy anchor: first settlement freed: PARTY Blurbs
 
 - Blurbs: "Blub! The drones are gone!"
-- Ada: "Can you leave your homes now?"
+- Ada: "Can everyone in the settlement come out now?"
 - Blurbs: "We haven't left since the Admiral came."
-- Ada: "The blockade here is broken."
+- Ada: "The way out is open now."
 
 Optional topics:
 
@@ -911,7 +911,7 @@ Optional topics:
 - Blurbs: "You broke the blockade!"
 - Ada: "Were travelers stuck away from home?"
 - Blurbs: "Yes. The stranded travelers can come home now."
-- Ada: "Then they have a way back."
+- Ada: "I hope they get home soon."
 
 Optional topics:
 
@@ -934,7 +934,7 @@ Battle chatter stays in the small box:
 
 - With allies: Astra: "That's his flagship. And Ada, look." Ada: "Everyone came!" (happy)
 - Without allies: Astra: "That's his flagship. It's just us." Ada: "Just us is enough."
-- Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "No one will. But I'm not yours."
+- Admiral Archie, as the flagship attacks: "Astra. Come home, and bring my disks. No one needs to get hurt." Astra: "Then call off your drones. I'm staying with Ada."
 
 On surrender, play these lines in order in the in-flight overlay.
 
@@ -951,14 +951,14 @@ holodisk outcome and sixth memory line, then play the map-and-docks exchange.
 ### Phantom copy anchor: map and docks: PARTY Admiral Archie
 
 - Ada: "Astra, show him your map."
-- Astra: "Six disks, every coordinate. There are galaxies past galaxies, Admiral. They never end."
+- Astra: "All six disks, Admiral. There are galaxies beyond these, and more beyond those."
 - Admiral Archie: "No end... No one could hold all of that."
-- Ada: "No one has to. But you could help fix what you broke here."
+- Ada: "No one has to. You could start by helping the people here."
 - Admiral Archie: "The Blurbs' docks. My blockades cracked them. I'll start there."
 
 Optional topics:
 
-- "What is on the map?" Astra: "Every coordinate. There are galaxies past galaxies."
+- "What is on the map?" Astra: "Every coordinate I recovered, and routes far beyond these galaxies."
 - "Where will you start?" Admiral Archie: "The Blurbs' docks. My blockades cracked them."
 
 Home resolution: "Rain pours into the garden on party day. The schedule goes soft in Ada's hand.
@@ -1077,6 +1077,8 @@ done. On touch, each named stick's icon follows its name.
   close and press E to dock.") Ada: "Shopping in space!" (happy)
 
 Repeating triggers draw one variant from their pool, as the rules describe.
+See [Finale and in-flight copy](finale-flight-copy.md) for the source-keyed
+discovery pools, ambient lines and finale clip references.
 
 Shield low, once per fight (every variant opens with "Shield low!"):
 
@@ -1150,24 +1152,8 @@ runs. Preserve factual quest hints, Scan receipts and progress. Penny's
 unknown-target cue reveals no identity, and remembered survey credit does
 not replay discovery lore. Keep the generic mapped lines as fallbacks.
 
-Each galaxy's own landmark kinds add one Astra line to their pool:
-
-- Seed cloud: "Sunflower seeds, drifting between the stars. They bloom wherever
-  they settle."
-- Sunstone: "A sunstone. It soaks up light all day and glows for years."
-- Ice comet: "An ice comet. The whales follow their tails to find fresh water."
-- Eddy: "An eddy. Dust spins here for centuries before it settles."
-- Old gate: "An old gate. Someone carved it long before anyone flew the
-  channels."
-- Spire: "A crystal spire. Pilots here steer by them when the way narrows."
-- Star nursery: "A star nursery. Every one of those sparks is a new star."
-- Rogue moon: "A rogue moon, with no planet at all. It wandered here alone."
-- Spent mine: "An old mine, picked clean. The miners left their scaffolds
-  behind."
-- Geode: "A geode. Split open, it's all crystal inside."
-- Ghost light: "A ghost light. It fades when you get close. Keep your eyes on
-  it."
-- Echo shell: "An echo shell. It hums back at whatever passes by."
+Each galaxy's own landmark kinds add one Astra line to their pool.
+Use the [source-keyed landmark copy](finale-flight-copy.md#point-of-interest-variants).
 
 New destination mapped:
 
@@ -1232,8 +1218,8 @@ Cartwheel:
 
 - First arrival: Astra: "Cartwheel. I remember the noise of this place." Ada:
   "Noisy is good. Busy means people." (happy)
-- Meeting the Cobbles, when Ada first nears the mining hub: Ada: "Astra, did
-  that rock just wave at us?" (happy) Astra: "That's a Cobble. They're made of
+- Meeting the Cobbles, when Ada first nears the mining hub: Ada: "Astra, are
+  they really made of rock?" (happy) Astra: "That's a Cobble. They're made of
   stone, and they eat the ore they mine." Ada: "Rocks that eat rocks!" (happy)
 - Quiet stretch: Astra: "I used to rush everywhere. With you, I notice more."
   Ada: "That's what exploring is for." (happy)
@@ -1246,7 +1232,7 @@ Whirlpool:
   "You sound more like yourself." (happy)
 - Meeting the whale family, when Ada first sees them: Ada: "So many whales! Why
   do they sing like that?" (happy) Astra: "Whale songs carry far. It's how
-  families find each other in the dark." Ada: "No wonder it missed them."
+  families find each other in the dark." Ada: "I'd know my family's voices anywhere, too."
 - Meeting the Voron, when Ada first nears a Voron station: Ada: "Who are the
   squid folk by the currents?" Astra: "The Voron. They ride the currents with
   the whales and write in glowing ink."
@@ -1262,7 +1248,7 @@ Needle:
 - First arrival: Astra: "Needle. So thin, and so long." Ada: "Like a road made of
   stars."
 - Meeting the Avi, as Elder Loom comes into view, before Elder Loom's arrival
-  line: Ada: "Who's that, standing so still?" Astra: "An Avi. They wait and
+  line: Ada: "Who's that ahead?" Astra: "An Avi. They wait and
   watch before they move. That's Elder Loom." Astra: "The young Avi pilots
   learn their channels from Elder Loom."
 - Quiet stretch: Astra: "I used to jump without thinking. Now I like to look
@@ -1277,10 +1263,10 @@ Andromeda:
   Ada: "Are the settlers robots?" Astra: "They're Munix. They were built, like
   me, and they steer by beacon light." Ada: "So you have cousins out here!"
   (happy)
-- Quiet stretch: Astra: "When I scattered my disks, I didn't tell anyone. Not
-  even myself." Ada: "You can tell me now."
-- Quiet stretch: Astra: "I like that you never pretend, Ada." Ada: "Penny can
-  always tell when I do." (happy)
+- Quiet stretch: Astra: "I remember scattering the disks. I kept it from
+  everyone. Even Archie." Ada: "You can tell me now."
+- Quiet stretch: Astra: "You tell me when you're scared. I like that." Ada:
+  "Penny can always tell if I try to hide it." (happy)
 
 Phantom:
 
@@ -1310,20 +1296,20 @@ cue for sensing a point of interest.
 | Cartwheel | After Quartz's welcome, Ada collects ore at an active ore field. Drop the quip if the load is deposited or a hub scene takes over.                                                                                                                          |
 | Phantom   | The first quiet stretch after the quest, disk and aftermath are complete. Allow any outstanding finale dialogue to finish first.                                                                                                                            |
 
-| Galaxy    | Exchange                                                                            |
-| --------- | ----------------------------------------------------------------------------------- |
-| Sunflower | Penny: “Sniff, sniff.” Ada: “That basket is for the workshop.”                      |
-| Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”             |
-| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”     |
-| Whirlpool | Ada: “We're really moving now.” Astra: “We're going with the flow.”                 |
-| Needle    | Ada: “That last turn felt smoother.” Penny: “Huff.”                                 |
-| Needle    | Astra: “You had more room when you slowed down.” Ada: “I felt that.”                |
-| Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”               |
-| Andromeda | Ada: “Look how far the light reaches.” Astra: “Travelers can find their way again.” |
-| Cartwheel | Penny: “Ruff!” Ada: “That one goes in the hold, Penny.”                             |
-| Cartwheel | Ada: “Did you see that sparkle?” Astra: “We've got the ore aboard.”                 |
-| Phantom   | Penny: “Huff.” Astra: “I’d like to stay out here a little longer.”                  |
-| Phantom   | Ada: “Feels different out here now.” Astra: “We can take the long way home.”        |
+| Galaxy    | Exchange                                                                                  |
+| --------- | ----------------------------------------------------------------------------------------- |
+| Sunflower | Penny: “Sniff, sniff.” Ada: “That's for the workshop, Penny.”                             |
+| Sunflower | Astra: “The food's safe in the hold.” Ada: “Penny would like to check.”                   |
+| Whirlpool | Astra: “The current’s doing some of the work.” Ada: “I could get used to this.”           |
+| Whirlpool | Ada: “Can we stay in it a little longer?” Astra: “As long as we're on course.”            |
+| Needle    | Ada: “I made it through all four!” Penny: “Huff.”                                         |
+| Needle    | Astra: “Four gates clear, Navigator.” Ada: “One at a time worked.”                        |
+| Andromeda | Astra: “The beacon’s holding steady.” Ada: “It’s good to see it lit.”                     |
+| Andromeda | Ada: “I bet Pip is glad that light is back.” Astra: “Travelers can find their way again.” |
+| Cartwheel | Penny: “Ruff!” Ada: “That's a rock we get to keep, Penny.”                                |
+| Cartwheel | Ada: “I could get the hang of this.” Astra: “We've got the ore aboard.”                   |
+| Phantom   | Penny: “Huff.” Astra: “The routes are open. We can stay a little longer.”                 |
+| Phantom   | Ada: “I like it better without blockades.” Astra: “So do the crews going home.”           |
 
 ## Captain Tally and Hammer
 
@@ -1548,8 +1534,7 @@ Phantom, Admiral Archie’s post-chapter keeper data:
 - "Ah. The navigator. Welcome to the Blurbs' station."
 - "I am helping mend their docks. It is slower than conquering, and better."
 - "Trade, or take a job. The Blurbs insist I say please."
-- Later: "Welcome back, Navigator." / "The docks are nearly mended. Mind the
-  scaffolding." / "Astra still flies with you, I see. Good."
+- Later: "Welcome back, Navigator." / "The docks take patience. I'm learning." / "Astra still flies with you, I see. Good."
 
 Andromeda settler, first approach to a settlement: Settler: "Hello! You found
 our little settlement." Settler: "Mail comes by courier, and visitors come by

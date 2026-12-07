@@ -253,7 +253,7 @@ Each galaxy's pool fills job titles with its own items.
 
 Job lore lines, said by Astra after a job completes, one unseen line per job:
 
-- Sunflower: "Nebulae are clouds where new stars are born." "The growers trade
+- Sunflower: "Some nebulae are where new stars get their start." "The growers trade
   seeds the way some people trade stories."
 - Whirlpool: "Whales sing to map the currents. We are both mapmakers."
   "Currents carry seeds, rocks and songs from one side of Whirlpool to the other."
@@ -263,8 +263,8 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
   telescope." "A beacon only helps if it tells the truth about where it is."
 - Cartwheel: "Every rock here was once part of something bigger." "Miners name
   their drills. I'd like a name for my drive."
-- Phantom: "Not every traveler here chose to stay." "Even a dark rim has
-  stars."
+- Phantom: "Not every traveler here chose to stay." "A light on the map can mean
+  a way home."
 
 ### Player strings
 
@@ -1048,8 +1048,8 @@ The other activities keep their fixed payouts, calculated from their saved base 
   target, progress and payout.
 - **Dock repair run**: after Phantom's chapter, Talk at a freed settlement to
   accept a crate of repair parts for another known freed settlement. The
-  offer says “The dock at {destination} needs repair parts. Can you take a
-  crate over?” Choose the nearest other eligible settlement and keep that
+  offer says “We're sending a crate of repair parts to {destination}.
+  Can you take it over?” Choose the nearest other eligible settlement and keep that
   destination for the accepted run. Use the carried-item slot, job tracking,
   and delivery rules for travel and replacement. Use (Deliver) at the
   destination to hand over the parts and pay 150 Stardust once. It can be
