@@ -36,6 +36,7 @@ import {
 import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard } from "../kitCard.ts";
 import {
+  cardHeaderLayout,
   type CardSize,
   CONFIRM_ITEM,
   fitStationFooterGap,
@@ -680,7 +681,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const confirmCard = createKitCard(
     document,
     confirmClose,
-    { id: "ada-station-confirm", size: "small", title: "" },
+    {
+      id: "ada-station-confirm",
+      size: "small",
+      title: "",
+      titlePlacement: ({ firstInkTop, titleHeight }) => {
+        const { bodyTop, titleTop } = cardHeaderLayout(true, firstInkTop, titleHeight);
+        const inset = Math.max(0, Math.floor((bodyTop - titleHeight) / 2));
+        return { inkOffset: Math.round(titleTop) - inset, inset };
+      },
+    },
     () =>
       confirm && "drop" in confirm
         ? [

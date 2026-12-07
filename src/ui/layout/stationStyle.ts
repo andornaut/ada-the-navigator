@@ -586,6 +586,13 @@ ${EXCHANGE_DISABLED}:focus-visible{
   image-rendering:pixelated
 }
 
+.ada-controls .ada-confirm-stardust{
+  position:relative
+}
+.ada-controls .ada-confirm-stardust-spoken{
+  inset-block-start:0;
+  inset-inline-start:0
+}
 .ada-controls .ada-confirm-stardust-spoken,
 .ada-controls .ada-exchange-rate-spoken,
 .ada-controls .ada-exchange [data-exchange-affordability]{

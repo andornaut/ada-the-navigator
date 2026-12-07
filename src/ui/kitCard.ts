@@ -7,6 +7,7 @@ import {
   type ModalClose,
   type ModalFrameInsets,
   modalFrameRooms,
+  type ModalTitleSize,
 } from "@andornaut/game-kit/runtime/ui/modalFrame";
 import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
@@ -76,6 +77,11 @@ export interface KitCardOptions {
    */
   readonly start?: () => HTMLElement | undefined;
   readonly title: string;
+  /** The caller's optical title placement, from the measured title and first body ink. */
+  readonly titlePlacement?: (measure: {
+    readonly firstInkTop: number;
+    readonly titleHeight: number;
+  }) => Pick<ModalTitleSize, "inkOffset" | "inset">;
 }
 
 export interface KitCard {
@@ -246,16 +252,17 @@ export function createKitCard(
         ? (cardBodyInkTop(unit, view.content) ??
           (visible.length > 0 && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
         : undefined;
+      const titlePlacement =
+        firstInkTop === undefined
+          ? undefined
+          : (options.titlePlacement?.({ firstInkTop, titleHeight }) ?? {
+              inkOffset: Math.round(cardTitleInkOffset(firstInkTop, titleHeight)),
+            });
       const { units } = view.layout(context, {
         ...parts(middle),
         // A filling body asks for the whole content height, which the Kit caps at its room.
         body: options.fill ? content.height : measuredBody,
-        title: {
-          height: titleHeight,
-          ...(firstInkTop === undefined
-            ? {}
-            : { inkOffset: Math.round(cardTitleInkOffset(firstInkTop, titleHeight)) }),
-        },
+        title: { height: titleHeight, ...titlePlacement },
       });
       // The card's height less the body's is its header and footer, which the room keeps.
       bodyRoom = content.height - units.card.height + units.body.height;
