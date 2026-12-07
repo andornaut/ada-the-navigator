@@ -1,5 +1,6 @@
 // The scene's art loading: galaxy, rock, enemy, whale and ship textures and SVG rasters.
 // Functions over the scene's AssetsContext.
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { GameObjects, Loader, Scenes, Textures } from "phaser";
@@ -981,11 +982,7 @@ export function rockFrameTexture(
   art: AsteroidArt,
   frame: number,
 ): string | undefined {
-  let frames = rockFrames.get(scene);
-  if (!frames) {
-    frames = new RockFrames();
-    rockFrames.set(scene, frames);
-  }
+  const frames = getOrInsertComputed(scene, () => new RockFrames(), rockFrames);
   return frames.frame((file) => rockTexture(scene, file), art, frame);
 }
 

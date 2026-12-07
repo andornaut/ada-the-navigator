@@ -1,3 +1,5 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+
 import {
   boundsOnScreen,
   frameBounds,
@@ -60,24 +62,25 @@ interface AndromedaArt {
 }
 const artCache = new WeakMap<readonly Asset[], AndromedaArt>();
 function artFor(assets: readonly Asset[]): AndromedaArt {
-  let art = artCache.get(assets);
-  if (!art) {
-    const settlements = new Map<string, StationArt<Asset>>();
-    for (const variant of ["hamlet", "lamphouse"]) {
-      const frames = readBlinkArt(assets, `outpost-${variant}-a`, `outpost-${variant}-b`);
-      if (frames) {
-        settlements.set(variant, frames);
+  return getOrInsertComputed(
+    assets,
+    () => {
+      const settlements = new Map<string, StationArt<Asset>>();
+      for (const variant of ["hamlet", "lamphouse"]) {
+        const frames = readBlinkArt(assets, `outpost-${variant}-a`, `outpost-${variant}-b`);
+        if (frames) {
+          settlements.set(variant, frames);
+        }
       }
-    }
-    art = {
-      dented: assets.find(({ id }) => id === "beacon-guide-dented"),
-      relay: readBlinkArt(assets, "beacon-guide-lit-a", "beacon-guide-lit-b"),
-      relit: readBlinkArt(assets, "beacon-guide-relit-a", "beacon-guide-relit-b"),
-      settlements,
-    };
-    artCache.set(assets, art);
-  }
-  return art;
+      return {
+        dented: assets.find(({ id }) => id === "beacon-guide-dented"),
+        relay: readBlinkArt(assets, "beacon-guide-lit-a", "beacon-guide-lit-b"),
+        relit: readBlinkArt(assets, "beacon-guide-relit-a", "beacon-guide-relit-b"),
+        settlements,
+      };
+    },
+    artCache,
+  );
 }
 
 /** Seeded cell parity assigns an authored settlement design without changing its saved site. */
