@@ -1,4 +1,4 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -262,9 +262,6 @@ interface EdgeLabel {
 // A ray to the midpoint can land a fraction of a pixel beyond it after projection.
 const MIDPOINT_EPSILON = 1e-6;
 
-const labelOverlaps = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
-
 /** Place measured labels along their contacted edges, without using HUD footprints. */
 export function layoutTrackedLabels(
   area: Rect,
@@ -311,13 +308,13 @@ export function layoutTrackedLabels(
         break;
       }
       if (
-        labelOverlaps(
+        rectsOverlap(
           first.towardHigh ? first.high : first.low,
           second.towardHigh ? second.high : second.low,
         ) &&
         fits(first.low) &&
         fits(second.high) &&
-        !labelOverlaps(first.low, second.high)
+        !rectsOverlap(first.low, second.high)
       ) {
         first.towardHigh = false;
         second.towardHigh = true;
@@ -331,7 +328,7 @@ export function layoutTrackedLabels(
     const preferred = towardHigh ? high : low;
     const opposite = towardHigh ? low : high;
     for (const box of [preferred, opposite]) {
-      if (fits(box) && !occupied.some((other) => labelOverlaps(box, other))) {
+      if (fits(box) && !occupied.some((other) => rectsOverlap(box, other))) {
         placed.set(id, box);
         occupied.push(box);
         break;

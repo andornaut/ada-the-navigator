@@ -1,5 +1,5 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 
 import { EDGE_MARKERS } from "../../data/edgeMarkers.ts";
 import type { Vec } from "../../data/types.ts";
@@ -48,8 +48,6 @@ const bounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
   x: at.x + (size.offset?.x ?? 0) - size.width / 2,
   y: at.y + (size.offset?.y ?? 0) - size.height / 2,
 });
-const overlaps = (a: Rect, b: Rect): boolean =>
-  a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 
 /** Clear a distinct Use callout without moving the marker down onto its own target. */
 export function clearWorldMarkerUse(
@@ -68,7 +66,7 @@ export function clearWorldMarkerUse(
 ): Vec {
   const pin = bounds(extent, at);
   const ink = label ? [pin, label] : [pin];
-  if (!ink.some((box) => overlaps(box, callout))) {
+  if (!ink.some((box) => rectsOverlap(box, callout))) {
     return at;
   }
   const shifts = ink
@@ -84,7 +82,7 @@ export function clearWorldMarkerUse(
     box.y + shift.y >= Math.min(box.y, area.y) &&
     box.x + box.width + shift.x <= Math.max(box.x + box.width, area.x + area.width) &&
     box.y + box.height + shift.y <= Math.max(box.y + box.height, area.y + area.height) &&
-    !overlaps({ ...box, x: box.x + shift.x, y: box.y + shift.y }, callout);
+    !rectsOverlap({ ...box, x: box.x + shift.x, y: box.y + shift.y }, callout);
   const shift = shifts.find((step) => ink.every((box) => fits(box, step)));
   return shift ? { x: at.x + shift.x, y: at.y + shift.y } : at;
 }
@@ -155,7 +153,7 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
           }
         : edgePoint(rect, 0, centre, destination);
       const box = bounds(size, at);
-      const crowded = [...context.blocked, ...placed].some((other) => overlaps(box, other));
+      const crowded = [...context.blocked, ...placed].some((other) => rectsOverlap(box, other));
       placed.push(box);
       return [{ at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target }];
     });
