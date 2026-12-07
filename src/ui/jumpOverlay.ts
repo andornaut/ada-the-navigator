@@ -154,10 +154,13 @@ export function createJumpOverlay(
   /** Loads the paint's poses and sprite frames; a pose still loading draws the sprite instead. */
   readonly setPaint: (paint: WarpPaint) => void;
 } {
-  const layer = (className: string, pointerEvents: "auto" | "none") => {
-    const canvas = document.createElement("canvas");
-    canvas.className = className;
-    Object.assign(canvas.style, {
+  const positionLayer = <T extends HTMLElement>(
+    element: T,
+    className: string,
+    pointerEvents: "auto" | "none",
+  ): T => {
+    element.className = className;
+    Object.assign(element.style, {
       height: "100%",
       inset: "0",
       pointerEvents,
@@ -165,13 +168,55 @@ export function createJumpOverlay(
       width: "100%",
       zIndex: String(EMERGENCY_RETURN.layers.jump),
     });
-    canvas.setAttribute("aria-hidden", "true");
-    return canvas;
+    element.setAttribute("aria-hidden", "true");
+    return element;
   };
+  const layer = (className: string, pointerEvents: "auto" | "none") =>
+    positionLayer(document.createElement("canvas"), className, pointerEvents);
   // The upper iris layer also takes input so nothing acts mid-jump.
   const canvas = layer("ada-jump", "auto");
   let bentLayers:
     { readonly field: HTMLCanvasElement; readonly ship: HTMLCanvasElement } | undefined;
+
+  let tunnelLayer: { readonly art: HTMLCanvasElement; readonly cover: HTMLDivElement } | undefined;
+
+  const tunnelContext = (
+    view: { readonly height: number; readonly width: number },
+    centre: Vec,
+    radius: number,
+    unit: number,
+    pixels: number,
+  ): CanvasRenderingContext2D | null => {
+    if (!tunnelLayer) {
+      const cover = positionLayer(document.createElement("div"), "ada-jump-tunnel", "none");
+      Object.assign(cover.style, { backgroundColor: COLOURS.baseField, overflow: "hidden" });
+      const art = layer("ada-jump-tunnel-art", "none");
+      art.style.filter = `url(#${WARP_BEND_FILTER_ID})`;
+      cover.append(art);
+      canvas.before(cover);
+      tunnelLayer = { art, cover };
+    }
+    const { art, cover } = tunnelLayer;
+    const texture = warpContext(art, view, pixels);
+    if (!texture) {
+      cover.hidden = true;
+      return null;
+    }
+    // Compositing order matters: bend the art, then clip it and its opaque backing to the iris.
+    if (radius > 0) {
+      const x = centre.x * unit;
+      const y = centre.y * unit;
+      const r = radius * unit;
+      const bounds = `M0 0H${view.width * unit}V${view.height * unit}H0Z`;
+      const hole = `M${x - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
+      cover.style.clipPath = `path(evenodd, "${bounds}${hole}")`;
+    } else {
+      cover.style.clipPath = "";
+    }
+    cover.hidden = false;
+    canvas.style.backgroundColor = "";
+    return texture;
+  };
 
   const hideBentLayers = (): void => {
     if (bentLayers) {
@@ -189,7 +234,8 @@ export function createJumpOverlay(
       const ship = layer("ada-jump-ship", "none");
       ship.style.filter = `url(#${WARP_BEND_FILTER_ID})`;
       // All three planes share CSS bounds, so the ship samples the same positions as the world.
-      canvas.before(field, ship);
+      const nextLayer = tunnelLayer?.cover ?? canvas;
+      nextLayer.before(field, ship);
       bentLayers = { field, ship };
     }
     const field = warpContext(bentLayers.field, view, pixels);
@@ -241,6 +287,8 @@ export function createJumpOverlay(
     bentLayers?.field.remove();
     bentLayers?.ship.remove();
     bentLayers = undefined;
+    tunnelLayer?.cover.remove();
+    tunnelLayer = undefined;
     canvas.remove();
     play?.onView?.(1, 0);
   };
@@ -403,6 +451,7 @@ export function createJumpOverlay(
     centre: Vec,
     step: Pick<JumpStep, "iris" | "tunnel">,
     opaqueFallback = false,
+    motion?: { readonly pixels: number; readonly unit: number },
   ): void => {
     const scale = tunnelScale(
       { height: art.tunnel.frameHeight, width: art.tunnel.frameWidth },
@@ -410,8 +459,10 @@ export function createJumpOverlay(
       view,
     );
     const radius = step.iris ? irisRadius(view, step.iris) : 0;
-    context.save();
-    if (step.iris) {
+    const texture = motion && tunnelContext(view, centre, radius, motion.unit, motion.pixels);
+    const surface = texture || context;
+    surface.save();
+    if (step.iris && !texture) {
       // The tunnel outside the iris; the scene shows through inside it.
       context.beginPath();
       context.rect(0, 0, view.width, view.height);
@@ -422,18 +473,18 @@ export function createJumpOverlay(
       opaqueFallback &&
       (!step.tunnel || !sheetFrame(art.tunnel, step.tunnel) || !ready(images.tunnel))
     ) {
-      context.fillStyle = COLOURS.baseField;
-      context.fillRect(0, 0, view.width, view.height);
+      surface.fillStyle = COLOURS.baseField;
+      surface.fillRect(0, 0, view.width, view.height);
     } else if (step.tunnel) {
       drawSheet(
-        context,
+        surface,
         art.tunnel,
         images.tunnel,
         step.tunnel,
         centred(art.tunnel, centre, scale),
       );
     }
-    context.restore();
+    surface.restore();
     if (step.iris) {
       const { line, rim } = jump.iris;
       context.strokeStyle = rim.colour;
@@ -532,31 +583,37 @@ export function createJumpOverlay(
   const drawSequence = (
     context: CanvasRenderingContext2D,
     {
+      elapsedMs,
       frame,
       ms,
       pixels,
       play,
       scene,
+      unit,
       view,
     }: {
+      readonly elapsedMs: number;
       readonly frame: WarpFrame;
       readonly ms: number;
       readonly pixels: number;
       readonly play: JumpPlay;
       readonly scene: JumpScene;
+      readonly unit: number;
       readonly view: { readonly height: number; readonly width: number };
     },
   ): boolean => {
     const centre = scene.center;
+    const motion =
+      play.onView && frame.distortion > 0 && frame.zoom > 1 ? { pixels, unit } : undefined;
     if (frame.iris?.phase === "covered") {
       hideBentLayers();
-      drawTunnel(context, view, centre, irisStep(frame.iris), true);
+      drawTunnel(context, view, centre, irisStep(frame.iris), true, motion);
       return false;
     }
     if (play.earthArrival && frame.heading === "arrival") {
       hideBentLayers();
       const iris = irisStep({ phase: "open", progress: (ms - WARP_REOPEN_MS) / tunnelOpeningMs });
-      drawTunnel(context, view, centre, iris, true);
+      drawTunnel(context, view, centre, iris, true, motion);
       return false;
     }
     const heading =
@@ -578,7 +635,7 @@ export function createJumpOverlay(
         layers?.field ?? context,
         view,
         centre,
-        ms,
+        elapsedMs,
         frame.distortion,
         frame.heading === "arrival",
       );
@@ -597,7 +654,14 @@ export function createJumpOverlay(
         white: 0,
       });
     if (frame.iris) {
-      drawTunnel(context, view, centre, irisStep(frame.iris), true);
+      drawTunnel(
+        context,
+        view,
+        centre,
+        irisStep(frame.iris),
+        true,
+        layers || !drewShip ? motion : undefined,
+      );
     }
     return drewShip;
   };
@@ -685,6 +749,9 @@ export function createJumpOverlay(
       return;
     }
     const scene = play.switched ? play.destination() : play.source;
+    if (tunnelLayer) {
+      tunnelLayer.cover.hidden = true;
+    }
     let drewShip = false;
     if (titleIris) {
       const iris: WarpIris =
@@ -708,12 +775,11 @@ export function createJumpOverlay(
         );
       }
     } else if (sequence) {
-      const frame = warpFrameAt(visualMs);
-      if (play.earthArrival && frame.heading === "arrival") {
-        play.onView?.(1, 0);
-      } else {
-        play.onView?.(frame.zoom, frame.distortion);
-      }
+      const frame = warpFrameAt(visualMs, ms);
+      play.onView?.(
+        play.earthArrival && frame.heading === "arrival" ? 1 : frame.zoom,
+        frame.distortion,
+      );
       if (!play.switched) {
         play.onOpeningFrame?.(visualMs, warpOpeningOpacity(visualMs), frame.zoom);
       }
@@ -726,12 +792,14 @@ export function createJumpOverlay(
         play.ignitionCovered = true;
       }
       drewShip = drawSequence(context, {
+        elapsedMs: ms,
         // If the closed iris was skipped, present it for one RAF before revealing the turn.
         frame: needsIgnitionCover ? warpFrameAt(IGNITION_TURN_MS) : frame,
         ms: visualMs,
         pixels: ratio * s,
         play,
         scene,
+        unit: s,
         view,
       });
     } else if (play.reducedMotion) {

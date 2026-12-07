@@ -80,7 +80,8 @@ export function setJumpView(
         scene.model.state.flight !== null &&
         !scene.model.storyView));
   const canvas = scene.game.canvas;
-  setWarpBend(scene.controls.overlay, canvas, flight || map ? amount : 0);
+  // The tunnel can still use the filter after switching to a scene without a world layer.
+  setWarpBend(scene.controls.overlay, canvas, amount);
   scene.galaxies.setWarpView(map ? factor : 1, map ? amount : 0);
   scene.warpZoom = flight && (factor !== 1 || amount !== 0) ? factor : null;
   canvas.toggleAttribute("data-route-warp-distorted", flight && amount > 0);

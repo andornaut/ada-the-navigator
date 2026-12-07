@@ -2,6 +2,7 @@ import type { Vec } from "../data/types.ts";
 import { WARP_COLOURS } from "../data/uiColours.ts";
 
 export const WARP_APEX_MS = 2200;
+const WARP_CLOSE_MS = WARP_APEX_MS - 50;
 export const WARP_COVER_MS = 100;
 export const WARP_REOPEN_MS = WARP_APEX_MS + WARP_COVER_MS;
 export const WARP_RETURN_MS = WARP_REOPEN_MS + 90;
@@ -60,12 +61,11 @@ function irisAt(ms: number): WarpIris | null {
     }
     return ms < open ? phase("covered", close, open) : phase("open", open, PUSH_START_MS);
   }
-  const close = WARP_APEX_MS - 50;
-  if (ms < close || ms >= WARP_RETURN_MS) {
+  if (ms < WARP_CLOSE_MS || ms >= WARP_RETURN_MS) {
     return null;
   }
   if (ms < WARP_APEX_MS) {
-    return phase("close", close, WARP_APEX_MS);
+    return phase("close", WARP_CLOSE_MS, WARP_APEX_MS);
   }
   return ms < WARP_REOPEN_MS
     ? phase("covered", WARP_APEX_MS, WARP_REOPEN_MS)
@@ -77,15 +77,21 @@ export function warpOpeningOpacity(ms: number): number {
   return 1 - ease(530, IGNITION_START_MS, ms);
 }
 
-export function warpFrameAt(ms: number): WarpFrame {
+export function warpFrameAt(ms: number, elapsedMs = ms): WarpFrame {
   const wide = ease(0, 360, ms) * warpOpeningOpacity(ms);
   const iris = irisAt(ms);
   const arrival = ms >= WARP_REOPEN_MS;
   const pullback = ease(WARP_RETURN_MS, WARP_DURATION_MS, ms);
   // Finish the close-up as the iris finishes closing, with no hold before the iris.
   const push = arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS, ms);
+  const peak = WARP_APEX_MS - 70;
+  const distortion = arrival ? 1 - pullback : ease(PUSH_START_MS, peak, ms);
+  // Keep the peak moving on the elapsed clock even while the iris waits for a rendered scene.
+  const envelope =
+    ease(WARP_CLOSE_MS, WARP_APEX_MS, ms) * (1 - ease(WARP_REOPEN_MS, WARP_RETURN_MS, ms));
+  const pulse = (1 - Math.cos(((elapsedMs - peak) * Math.PI * 2) / 520)) / 2;
   return {
-    distortion: arrival ? 1 - pullback : ease(PUSH_START_MS, WARP_APEX_MS - 70, ms),
+    distortion: distortion * (1 - 0.28 * envelope * pulse),
     heading: ms < IGNITION_TURN_MS ? "source" : arrival ? "arrival" : "warp",
     iris,
     push,
