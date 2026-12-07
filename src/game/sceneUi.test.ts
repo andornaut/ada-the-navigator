@@ -17,6 +17,7 @@ import { ensureDestination, ensureStation } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { projectMarkerDetails } from "../model/game/markerDetails.ts";
+import { shipHeading } from "../model/index.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "../model/itemGains.ts";
 import type { PennyMarker } from "../model/pennyMarkers.ts";
 import { weaponName } from "../model/shop.ts";
@@ -635,6 +636,7 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
       specks: [],
     } as unknown as Parameters<typeof jumpScene>[0];
     expect(jumpScene(view).heading).toBeNull();
+    expect(jumpScene(view, true).heading).toBe(START_SHIP_HEADING);
     expect(model.continueFlightGalaxy).toBe(openFlight ? 1 : undefined);
     const before = model.saveDocument();
     resume();
@@ -663,6 +665,9 @@ it.each(["cold", "warm", "docked", "dialogue", "story", "home"] as const)(
         expect(model.saveDocument().pendingStory).toEqual(saved.pendingStory);
       }
     }
+    const restoredHeading =
+      openFlight || kind === "docked" ? shipHeading(saved.flight!.facing) : null;
+    expect(jumpScene(view, true).heading).toBe(restoredHeading);
     expect(model.continueFlightGalaxy).toBeUndefined();
     resume();
     expect(jumpThen).toHaveBeenCalledOnce();

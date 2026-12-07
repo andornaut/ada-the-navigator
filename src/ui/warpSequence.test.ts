@@ -519,8 +519,12 @@ it.each([true, false])(
       expect(titleSlot.replaceWith).toHaveBeenCalledExactlyOnceWith(titleHull);
       expect(onDone).toHaveBeenCalledOnce();
 
-      // Continue from Start uses only the arrival flash; a shipless new story uses departure.
-      for (const target of [source, { ...source, heading: null }]) {
+      // Each visible endpoint flashes, even when the restored ship shares the title anchor.
+      for (const target of [
+        source,
+        { ...source, center: titleScene.center },
+        { ...source, heading: null },
+      ]) {
         onDone.mockClear();
         overlay.play({
           ...play,
@@ -540,21 +544,26 @@ it.each([true, false])(
         resetPaint();
         context.createRadialGradient.mockClear();
         render(readyAt + 130);
-        const anchor = target.heading === null ? titleScene.center : source.center;
-        expect(localFlashes()).toEqual([
-          [anchor.x, anchor.y, 0, anchor.x, anchor.y, TELEPORT_FLASH_RADIUS],
-        ]);
-        if (target.heading !== null) {
-          expectHullAtFlightCentre();
-        } else {
-          expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
-        }
+        const { x, y } = titleScene.center;
+        expect(localFlashes()).toEqual([[x, y, 0, x, y, TELEPORT_FLASH_RADIUS]]);
+        const hullDraws = () => context.drawImage.mock.calls.filter((call) => call.length === 5);
+        expect(hullDraws()).toHaveLength(0);
+        resetPaint();
+        render(readyAt + 200);
+        expect(hullDraws()).toHaveLength(0);
         resetPaint();
         context.createRadialGradient.mockClear();
         render(readyAt + 330);
-        expect(localFlashes()).toHaveLength(0);
-        expect(context.clip).toHaveBeenCalledWith("evenodd");
-        render(readyAt + 260 + COVER_MS);
+        if (target.heading !== null) {
+          const { x, y } = target.center;
+          expect(localFlashes()).toEqual([[x, y, 0, x, y, TELEPORT_FLASH_RADIUS]]);
+          expect(hullDraws().map((call) => call.slice(1))).toEqual([[x - 21, y - 21, 42, 42]]);
+        } else {
+          expect(localFlashes()).toHaveLength(0);
+          expect(hullDraws()).toHaveLength(0);
+          expect(context.clip).toHaveBeenCalledWith("evenodd");
+        }
+        render(readyAt + (target.heading === null ? 260 : 460) + COVER_MS);
         expect(onDone).toHaveBeenCalledOnce();
       }
 

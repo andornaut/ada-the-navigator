@@ -772,11 +772,9 @@ export function createJumpOverlay(
       const end = destination?.center ?? source;
       const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
       const target = destination?.heading ?? null;
-      // The title hull hands off to a visible ship under its single arrival flash.
-      const titleHandoff = play.title === "departure" && target !== null;
       const hulls = {
         destination: target !== null,
-        source: sourceHeading !== null && !titleHandoff,
+        source: sourceHeading !== null,
       };
       if (
         hulls.source &&
@@ -865,7 +863,7 @@ export function createJumpOverlay(
         titleLayer.style.transform = `scale(${from + (1 - from) * fullSize})`;
       }
       const heading = frame.arrival ? target : sourceHeading;
-      if (!titleLayer && (frame.hullVisible || titleHandoff) && heading !== null) {
+      if (!titleLayer && frame.hullVisible && heading !== null) {
         const drew = drawShip(ctx, {
           alpha: 1,
           centre,
