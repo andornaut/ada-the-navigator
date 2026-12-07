@@ -9,7 +9,11 @@ import {
 } from "@andornaut/game-kit/runtime/web/view/graphicsStatus";
 
 import { CONTENT } from "../../data/content.ts";
-import { FPS_COUNTER_LABEL, SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
+import {
+  FPS_COUNTER_LABEL,
+  FPS_COUNTER_NOTE,
+  SETTINGS_STATE_LABELS,
+} from "../../data/settingsCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
@@ -498,7 +502,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   };
   const switches = {
     aim: switchRow("aim", options.labels.aimControls, options.labels.controlsNote),
-    fpsCounter: switchRow("fpsCounter", FPS_COUNTER_LABEL),
+    fpsCounter: switchRow("fpsCounter", FPS_COUNTER_LABEL, FPS_COUNTER_NOTE),
     move: switchRow("move", options.labels.moveControls, options.labels.controlsNote),
     reducedMotion: switchRow(
       "reducedMotion",

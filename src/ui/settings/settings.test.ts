@@ -340,17 +340,21 @@ const state = (row: Element) => toggleStack(row).children[1]!;
 describe("Settings current-state labels", () => {
   it("names settings separately from their initial current state and preserves switch semantics", () => {
     const { rows, settings } = setup();
-    expect(
-      rows
-        .filter((row) => row.dataset.setting !== "fpsCounter")
-        .map((row) => state(row).textContent),
-    ).toEqual(["Shown", "Shown", "On", "Off"]);
-    expect(
-      rows
-        .filter((row) => row.dataset.setting !== "fpsCounter")
-        .map((row) => row.attributes.get("aria-label")),
-    ).toEqual(["Move controls", "Aim controls", "Sound effects", "Reduced motion"]);
-    for (const row of rows.filter((row) => row.dataset.setting !== "fpsCounter")) {
+    expect(rows.map((row) => state(row).textContent)).toEqual([
+      "Shown",
+      "Shown",
+      "On",
+      "Off",
+      "Off",
+    ]);
+    expect(rows.map((row) => row.attributes.get("aria-label"))).toEqual([
+      "Move controls",
+      "Aim controls",
+      "Sound effects",
+      "FPS counter",
+      "Reduced motion",
+    ]);
+    for (const row of rows) {
       expect(row.attributes.get("role")).toBe("switch");
       expect(row.attributes.get("aria-describedby")).toBe(
         row.querySelector(".ada-setting-note")!.id,
@@ -366,6 +370,9 @@ describe("Settings current-state labels", () => {
     const key = "ada-the-navigator.fps-counter";
     const row = rows.find((node) => node.dataset.setting === "fpsCounter")!;
     expect(row.attributes.get("aria-label")).toBe("FPS counter");
+    expect(row.querySelector(".ada-setting-note")?.textContent).toBe(
+      "Shows FPS in the bottom right.",
+    );
     expect(row.attributes.get("role")).toBe("switch");
     expect(row.attributes.get("aria-checked")).toBe("false");
     expect(state(row).textContent).toBe("Off");
