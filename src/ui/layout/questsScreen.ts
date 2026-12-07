@@ -95,6 +95,12 @@ export const QUESTS_SCREEN_STYLE = `
   font-weight:bold;
   margin-bottom:${units(SPACING.rowGap)}}
 .ada-controls .ada-quest-content .ada-quest-objective>p{color:${COLOURS.rowSupporting}}
+/* Keep item glyphs with their names, allowing a long cargo name to wrap inside its column. */
+.ada-controls .ada-quest-description .ada-dialogue-inline{
+  display:inline-block;
+  max-width:100%;
+  vertical-align:top;
+  white-space:normal}
 .ada-controls .ada-quest-route{display:grid;
   font-size:${units(QUEST_ROUTE_TYPE.size)};
   line-height:${units(QUEST_ROUTE_TYPE.lineHeight)};
