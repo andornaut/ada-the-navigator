@@ -426,8 +426,7 @@ function strictStation() {
   const parent = new Node(),
     modal = new Node(),
     confirmModal = new Node();
-  // A Station page is a Kit card, its dialog the card inside the frame; the confirmation's
-  // legacy frame is its own dialog.
+  // A Station page or confirmation is a Kit card inside its layout frame.
   const part = () => {
     const frame = new Node(),
       card = new Node(),
@@ -583,7 +582,7 @@ it("uses the actual purchase or drop card as the strict dialog rather than its b
   f.confirmModal.hidden = false;
   f.sync();
   expect(before()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.confirmCard.frame);
+  expect(currentView(f.parent)).toBe(f.confirmCard.card);
   expect(currentView(f.parent)).not.toBe(f.confirmModal);
   expect(f.modal.hasAttribute("inert")).toBe(true);
   const purchasePress = rootPressGuard(f.parent).gate.capture();
@@ -594,8 +593,8 @@ it("uses the actual purchase or drop card as the strict dialog rather than its b
   f.confirmModal.hidden = false;
   f.sync();
   expect(purchasePress()).toBe(false);
-  expect(currentView(f.parent)).toBe(f.confirmCard.frame);
-  expect(f.confirmCard.frame.contains(f.doc.activeElement)).toBe(true);
+  expect(currentView(f.parent)).toBe(f.confirmCard.card);
+  expect(f.confirmCard.card.contains(f.doc.activeElement)).toBe(true);
   f.context.confirm = null;
   f.confirmModal.hidden = true;
   f.sync();
@@ -628,22 +627,6 @@ function constructedStation(
   const native = new Map<string, ReturnType<typeof parts>>();
   const button = (label: string) =>
     Object.assign(new Node("button", false), { textContent: label });
-  // The action footer's row: arranging needs layout, so fit only counts its calls.
-  const actionFooter = (
-    _document: unknown,
-    _options: unknown,
-    actions: () => readonly { button: InstanceType<typeof Node> }[],
-  ) => {
-    const element = new Node("div", false);
-    element.className = "ada-action-footer";
-    if (
-      fault === "confirm-actions" &&
-      actions().some((item) => item.button.dataset.action === "confirm-buy")
-    ) {
-      element.append(unbound());
-    }
-    return { dispose: vi.fn(), element, fit: vi.fn() };
-  };
   function unbound() {
     const node = button("Unregistered");
     node.hidden = true;
@@ -658,12 +641,13 @@ function constructedStation(
     const frame = new Node("div", false),
       card = new Node("section", false),
       body = new Node("div", false),
+      footer = new Node("div", false),
       header = new Node("header", false),
       title = new Node("h2", false),
       choices = new Node("div", false),
       controls = new Node("div", false),
       skip = button("Skip");
-    frame.className = closeAction === "station-back" ? "ada-dialogue-frame" : "ada-card-frame";
+    frame.className = "ui-modal-frame";
     body.className = "ada-card-body";
     const replace = body.replaceChildren.bind(body);
     body.replaceChildren = (...nodes) => {
@@ -672,16 +656,20 @@ function constructedStation(
         body.append(unbound());
       }
     };
-    frame.setAttribute("role", "dialog");
+    card.setAttribute("role", "dialog");
+    card.setAttribute("aria-labelledby", "fixture-title");
     title.textContent = heading;
     header.append(title);
-    card.append(header, body);
-    frame.append(card, close);
+    card.append(header, body, footer, close);
+    frame.append(card);
     if (closeAction === "station-back") {
       card.append(choices, controls);
     }
     if (fault === closeAction) {
-      frame.append(unbound());
+      card.append(unbound());
+    }
+    if (closeAction === "confirm-cancel-x" && fault === "confirm-actions") {
+      footer.append(unbound());
     }
     const result = {
       body,
@@ -691,6 +679,7 @@ function constructedStation(
       controls,
       dispose: vi.fn(),
       fit: vi.fn(),
+      footer,
       frame,
       header,
       showLine: vi.fn(),
@@ -712,9 +701,6 @@ function constructedStation(
     footerActions: () => readonly { button: InstanceType<typeof Node>; role: string }[],
   ) {
     const page = parts({ close, title: options.title });
-    page.frame.className = "ui-modal-frame";
-    const footer = new Node("div", false);
-    page.card.append(footer, close);
     const fit = vi.fn(() => {
       const start = options.start?.();
       if (start && start.parentElement !== page.header) {
@@ -725,7 +711,7 @@ function constructedStation(
     return Object.assign(page, {
       bodyRoom: () => undefined,
       fit,
-      footer,
+      setSize: vi.fn(),
       setTitle: (text: string) => {
         page.title.textContent = text;
       },
@@ -913,9 +899,7 @@ function constructedStation(
     authoredDialogue,
     bindAdaAction,
     bindListDragGuard,
-    createActionFooter: actionFooter,
     createButton,
-    createCard: parts,
     createCardNote,
     createDialoguePanel: dialoguePanel,
     createExchangeView: (
@@ -1175,7 +1159,8 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.request).toHaveBeenCalledExactlyOnceWith("item-0");
   const confirmation = f.native.get("confirm-cancel-x")!;
   expect(confirmation.title.textContent).toBe("Shield");
-  expect(confirmation.frame.getAttribute("aria-label")).toBe("Buy Shield?");
+  expect(confirmation.card.getAttribute("aria-label")).toBe("Buy Shield?");
+  expect(confirmation.card.hasAttribute("aria-labelledby")).toBe(false);
   expect(confirmation.title.children).toHaveLength(2);
   expect(confirmation.title.querySelector(".ada-shop-tier-pips")?.children).toHaveLength(3);
   expect(f.doc.activeElement).toBe(f.action("confirm-buy"));
@@ -1346,7 +1331,7 @@ it.each([
   expect(f.request).toHaveBeenCalledExactlyOnceWith(id);
   const details = f.native.get("confirm-cancel-x")!;
   expect(details.frame.closest("[hidden]")).toBeNull();
-  expect(details.frame.getAttribute("aria-label")).toBe("Offer");
+  expect(details.card.getAttribute("aria-label")).toBe("Offer");
   expect(details.title.dataset.state).toBe("unaffordable");
   expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
   expect(details.body.querySelector(".ada-confirm-price")?.textContent).toBe(
@@ -1575,7 +1560,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(headerIcon.getAttribute("aria-hidden")).toBe("true");
   expect(headerIcon.querySelector('[data-art-key="icon-job-delivery"]')).not.toBeNull();
   expect(card.title.textContent).toBe(f.labels.jobDropTitle);
-  expect(card.frame.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
+  expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
   expect(card.body.children.slice(0, 3).map((part) => part.textContent)).toEqual([
     "Job",
     "Delivery · Detail",
@@ -1586,6 +1571,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(card.body.querySelectorAll(".ada-well")).toHaveLength(0);
   expect(card.body.contains(offerAction)).toBe(false);
   const drop = f.action("drop-confirm");
+  expect(card.footer.querySelectorAll("button")).toEqual([f.action("drop-cancel"), drop]);
   expect(f.doc.activeElement).toBe(f.action("drop-cancel"));
   close.dispatchEvent(new Event("click"));
   expect(f.doc.activeElement).toBe(held);
@@ -2037,11 +2023,12 @@ it.each(["shop", "job", "guarded project"] as const)(
     const row = f.parent.querySelector(selector)!;
     f.activate(row);
     const confirm = f.native.get("confirm-cancel-x")!;
-    const cancel = confirm.body
+    const cancel = confirm.footer
       .querySelectorAll("button")
       .filter((button) => button.dataset.action === "confirm-cancel");
     expect(cancel).toHaveLength(1);
-    expect(confirm.frame.contains(f.action("confirm-cancel-x"))).toBe(true);
+    expect(confirm.card.contains(f.action("confirm-cancel-x"))).toBe(true);
+    expect(confirm.body.contains(cancel[0]!)).toBe(false);
     expect(confirm.body.contains(f.action("confirm-cancel-x"))).toBe(false);
     if (kind === "guarded project") {
       f.activate(f.action("confirm-buy"));
@@ -2251,7 +2238,7 @@ it("reopens the Station welcome card after a final contribution undocks from Job
   const welcome = f.native.get("station-back")!.frame;
   const jobsCard = f.native.get("jobs-back")!.card;
   const jobs = f.native.get("jobs-back")!.frame;
-  const confirmation = f.native.get("confirm-cancel-x")!.frame;
+  const confirmation = f.native.get("confirm-cancel-x")!.card;
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
   expect(welcome.hidden).toBe(true);
@@ -2263,7 +2250,7 @@ it("reopens the Station welcome card after a final contribution undocks from Job
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.station.isOpen()).toBe(false);
   expect(welcome.parentElement?.hidden).toBe(true);
-  expect(confirmation.parentElement?.hidden).toBe(true);
+  expect(confirmation.closest("[hidden]")).not.toBeNull();
 
   f.station.setOpen(true);
   expect(welcome.hidden).toBe(false);

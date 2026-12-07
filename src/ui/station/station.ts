@@ -14,7 +14,7 @@ import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
-import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
+import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
@@ -45,7 +45,6 @@ import {
 } from "../layout/index.ts";
 import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createLevelPips } from "../levelPips.ts";
-import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
@@ -643,12 +642,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   );
 
   let confirm: StationConfirmation | null = null;
-  const confirmCard = createCard({
-    close: closeControl("confirm-cancel-x"),
-    size: "small",
-    title: "",
-  });
-  confirmCard.card.dataset.dialog = "confirm";
+  const confirmClose = closeControl("confirm-cancel-x");
   let confirmationRefusal: string | undefined;
   const cancel = textAction(
     labels.confirmCancel,
@@ -683,18 +677,24 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const buyFaces = [createFooterFace(cancel), createFooterFace(buy)];
   const dropFaces = [createFooterFace(dropCancel), createFooterFace(dropAction.element)];
   // One Kit footer, with the current intent's native controls in its two slots.
-  const confirmFooter = createActionFooter(document, { shown: () => !confirmModal.hidden }, () =>
-    confirm && "drop" in confirm
-      ? [
-          { button: dropCancel, role: "secondary" },
-          { button: dropAction.element, role: "primary" },
-        ]
-      : [
-          { button: cancel, role: "secondary" },
-          { button: buy, role: "primary" },
-        ],
+  const confirmCard = createKitCard(
+    document,
+    confirmClose,
+    { id: "ada-station-confirm", size: "small", title: "" },
+    () =>
+      confirm && "drop" in confirm
+        ? [
+            { button: dropCancel, role: "secondary" },
+            { button: dropAction.element, role: "primary" },
+          ]
+        : [
+            { button: cancel, role: "secondary" },
+            { button: buy, role: "primary" },
+          ],
   );
-  const confirmActions = confirmFooter.element;
+  confirmCard.card.dataset.dialog = "confirm";
+  confirmCard.card.removeAttribute("aria-labelledby");
+  const confirmActions = confirmCard.footer;
   confirmActions.append(...buyFaces);
 
   const fitConfirmation = (): void => {
@@ -705,14 +705,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     // A wrapped label normally takes all available room in the flex heading. Fit it to
     // its longest drawn line so that the visible glyph and title stay centred together.
     title.style.removeProperty("max-inline-size");
+    confirmCard.fit();
     const axis = turnOf(title) === 0 ? "width" : "height";
     const range = document.createRange();
     range.selectNodeContents(title);
     const width = Math.max(0, ...Array.from(range.getClientRects(), (line) => line[axis]));
     if (width > 0) {
       title.style.setProperty("max-inline-size", units(Math.ceil(width / readViewUnit(title))));
+      confirmCard.fit();
     }
-    confirmCard.fit();
   };
 
   const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
@@ -821,7 +822,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   let leaveConfirmation: (() => void) | undefined;
   const syncPressView = () => {
     const next = open && !disposed ? views[view].card : undefined;
-    const nextConfirmation = open && !disposed && confirm ? confirmCard.frame : undefined;
+    const nextConfirmation = open && !disposed && confirm ? confirmCard.card : undefined;
     if (next !== pressDialog) {
       if (next) {
         audit(next);
@@ -836,7 +837,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         : undefined;
     }
     if (nextConfirmation !== confirmationDialog) {
-      if (nextConfirmation === confirmCard.frame) {
+      if (nextConfirmation === confirmCard.card) {
         audit(nextConfirmation);
       }
       leaveConfirmation?.();
@@ -1216,7 +1217,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     confirmationRefusal = detail.reason;
     confirmCard.frame.hidden = false;
-    confirmCard.frame.dataset.cardSize = detail.size ?? "small";
+    confirmCard.setSize(detail.size ?? "small");
     const icon = well(detail.glyph, { tier: detail.tier });
     icon.setAttribute("aria-hidden", "true");
     renderItemDetailHeader(confirmCard.title, detail.title, icon);
@@ -1225,7 +1226,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else {
       delete confirmCard.title.dataset.state;
     }
-    confirmCard.frame.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
+    confirmCard.card.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
 
     const content: HTMLElement[] = [];
     if (detail.subject) {
@@ -1281,13 +1282,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else {
       action.setLabel(detail.action);
     }
-    confirmCard.body.replaceChildren(...content, confirmActions);
+    confirmCard.body.replaceChildren(...content);
     action.refresh();
-    audit(confirmCard.frame);
+    audit(confirmCard.card);
     confirmModal.hidden = false;
     syncPressView();
     fitConfirmation();
-    confirmFooter.fit();
     focusTarget(drop ? dropCancel : buy);
   };
 
@@ -1607,7 +1607,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       menuLayout.dispose();
       window.removeEventListener("resize", fitConfirmation);
       window.removeEventListener(VIEW_SCALE_EVENT, fitConfirmation);
-      confirmFooter.dispose();
       panel.dispose();
       stationCard.dispose();
       shopCard.dispose();
