@@ -141,7 +141,7 @@ describe("Use shows only within interaction range", () => {
     expect(useShown(model)).toBe(false);
   });
 
-  it("a landmark's Scan, then its hint once charted, at Talk range, not past it", () => {
+  it("offers first and repeat Scan at Talk range, never past it", () => {
     const model = launch(1);
     const site = flightLandmarkSites(model.state.flight!)[0]!;
     besides(model, site, RANGE);
@@ -150,7 +150,8 @@ describe("Use shows only within interaction range", () => {
     expect(useShown(model)).toBe(false);
     model.state.progress[1].charted.push(site.id);
     besides(model, site, RANGE);
-    expect(model.contextAction).toBe("use");
+    expect(model.contextAction).toBe("scan");
+    expect(model.contextLabel).toBe("Scan");
     besides(model, site, RANGE + 0.5);
     expect(useShown(model)).toBe(false);
   });
