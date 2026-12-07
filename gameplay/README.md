@@ -7,6 +7,7 @@
 | [Ships](ships.md)             | Physics, rosters, combat and enemy AI             |
 | [Economy](economy.md)         | Resources, station services, prices and rewards   |
 | [Quests](quests.md)           | Jobs, landmarks, markers, scan feedback and goals |
+| [Character voices](voices.md) | Cast inventory and dialogue guidance              |
 | [Player copy](player-copy.md) | Dialogue, objectives and interface text           |
 
 [Ideas](ideas.md) collects future candidates. [Cheats](../docs/design/cheats.md)

@@ -69,6 +69,8 @@ verified for the corresponding revision.
 
 ## Space PARTY inventory
 
+Use the [character voice guide](voices.md) for the full cast and authoring rules.
+
 These names follow the cast and species rules. A role in parentheses identifies
 an existing role, not an additional character. Keepers remain in Dock cards.
 Admiral Archie is the antagonist dog in a red uniform. Gadget and Kiwi are Ada's
