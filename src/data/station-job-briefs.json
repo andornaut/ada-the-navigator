@@ -6,33 +6,33 @@
     "hunt": "The crew that lost this sent a note around the outposts. Maybe a fresh pair of eyes will help."
   },
   "2": {
-    "survey": "The hauling crews keep giving me different notes about this patch. A proper chart would help the next crew through.",
-    "delivery": "One of the crews has already pulled a long shift. Can you take this leg so they can head back to the dock?",
-    "rescue": "A pilot called in before their ship stopped moving. There's a place for them here when you bring them in.",
+    "survey": "Haulers disagree about this spot. A fresh chart would help.",
+    "delivery": "The crew's had a long shift. Can you take the next leg?",
+    "rescue": "A pilot's ship stopped. We've got a berth for them here.",
     "hunt": "A crew came in short one item. They checked the hold twice before asking us to put this up."
   },
   "3": {
-    "survey": "Pilots have been describing this spot by what they can see from a distance. A closer look would settle it.",
+    "survey": "Pilots only know this spot from afar. Can you chart it?",
     "delivery": "A current rider left this with us. They gave it another look and decided it needed a steadier ride.",
-    "rescue": "A pilot has asked for a tow. They did the right thing calling us instead of making another try on their own.",
-    "hunt": "A rider lost something on the way in. They remembered enough about the trip to give us somewhere to start."
+    "rescue": "A pilot called for a tow. Good call, with these currents.",
+    "hunt": "A rider lost something on the way in. They marked the area."
   },
   "4": {
-    "survey": "An instructor wants a better chart of this spot. It's easier to teach a route when everyone has the same map.",
+    "survey": "An instructor needs a better chart to teach this route.",
     "delivery": "One of our practice crews has a lot on today. They asked if someone else could make this run.",
-    "rescue": "The pilot called before trying anything risky. That's what we teach here. Now they need someone to tow them in.",
-    "hunt": "Someone lost an item on a flight and went over their route with an instructor. Here's the area they narrowed it down to."
+    "rescue": "A pilot called before taking a risk. Can you tow them in?",
+    "hunt": "A pilot retraced their route with an instructor. Try this area."
   },
   "5": {
     "survey": "The couriers have notes on either side of this spot. One good look could help them join up their charts.",
     "delivery": "A courier took on the first leg. We're looking for someone to take this one.",
     "rescue": "A courier passed along a call for help. The pilot still needs a ship that can tow them in.",
-    "hunt": "The last courier to see it left a note. It gives us a search area, even if it doesn't give us the exact spot."
+    "hunt": "A courier left a note. It narrows down where to look."
   },
   "6": {
-    "survey": "Two settlements have tried to chart this stretch from opposite sides. They're missing the same bit in the middle.",
+    "survey": "Two settlements charted from both sides. The middle is blank.",
     "delivery": "A neighbor is expecting a delivery. They don't have a ship free to come and get it.",
-    "rescue": "Someone picked up a call from a ship that can't get home. The neighbors have made room for it at the dock.",
+    "rescue": "The neighbors have room at the dock. Can you tow the ship in?",
     "hunt": "When something goes missing here, we ask the neighbors to look too. This time we'd appreciate a ship that can get out there."
   }
 }

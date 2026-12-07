@@ -165,7 +165,7 @@ describe("the mining hub as a station", () => {
     expect(model.state.docked).toBe(HUB_STATION);
     const board = model.jobBoard();
     expect(board[0]).toEqual({
-      detail: "Deliver 100 ore in one shipment.",
+      detail: "Deliver 100 ore in one load.",
       id: "miningContract",
       kind: "activity",
       reward: 100,

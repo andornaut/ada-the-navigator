@@ -552,7 +552,7 @@ describe("repeatable activities", () => {
       expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
       expect(rows[0]).toMatchObject({
-        detail: "Deliver 100 ore in one shipment.",
+        detail: "Deliver 100 ore in one load.",
         kind: "activity",
         reward: 100,
         state: "held",

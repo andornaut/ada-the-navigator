@@ -1,6 +1,5 @@
 import { ANDROMEDA_CHAPTER } from "./andromeda.ts";
 import { STATION_JOB_TYPE_LABELS } from "./jobs.ts";
-import { LANDMARK_SCAN_COPY } from "./landmarkScanCopy.ts";
 import { NEEDLE_CHAPTER } from "./needleCopy.ts";
 import { PHANTOM_CHAPTER, PHANTOM_CLOSING, PHANTOM_RESOLUTION_REJOIN } from "./phantom.ts";
 import { PREMISE } from "./premiseCopy.ts";
@@ -393,7 +392,7 @@ export const CONTENT: GameContent = {
     continue: "Continue",
     contractGoal: "Deposit 30 ore at the hub.",
     contractObjective: "Deposit ore at the hub: {have} of {need}.",
-    contractShipmentGoal: "Deliver {need} ore in one shipment.",
+    contractShipmentGoal: "Deliver {need} ore in one load.",
     contractShipmentObjective: "Deliver ore to the hub: {have} of {need} aboard.",
     controlsNote: "Touch still works when hidden",
     courierGoal: "Fly a parcel with Pip.",
@@ -434,7 +433,7 @@ export const CONTENT: GameContent = {
     holodiskAbout: "Restores part of Astra's memory.",
     home: "Ada the Navigator",
     homeButton: "Earth",
-    huntAbout: "It's in the marked area. Ask Penny.",
+    huntAbout: "Ask Penny.",
     huntScanRetry: "I couldn't find a safe search area. Try scanning again later.",
     huntTitle: "Find a lost {item}",
     inUse: "In use",
@@ -705,7 +704,7 @@ export const CONTENT: GameContent = {
     questFoodDetail:
       "The growers need help repairing their equipment. Take their food to the workshop and ask for help.",
     questFrom: "From",
-    questHuntDetail: "Search the marked area for the lost {item}. Penny can help you find it.",
+    questHuntDetail: "Find the {item} in the marked area with Penny.",
     questLeadPosted: "Lead posted at {station}.",
     questLocate: "Show on map",
     questMiningDetail:
@@ -718,9 +717,7 @@ export const CONTENT: GameContent = {
     questOutcome: "Outcome",
     questProgress: "{current} / {required}",
     questProgressLabel: "Progress",
-    questRescueDetail:
-      "The {craft} cannot move because its engine has stopped. Attach the tow line and bring it " +
-      "to safety. Towing will slow Ada’s ship.",
+    questRescueDetail: "You'll fly slower. Tow the {craft} to safety.",
     questReward: "Reward",
     questSparePartsAboard: "Spare parts aboard",
     questSparePartsDetail:
@@ -742,7 +739,7 @@ export const CONTENT: GameContent = {
     repeatable: "Repeatable",
     replayChapter: "Replay chapter",
     requiresWeapon: "Requires {weapon}",
-    rescueAbout: "Its engine stopped. Towing makes you slow.",
+    rescueAbout: "Tow to safety.",
     rescueAstraThanks: "We brought {craft} to safety.",
     rescueSeedPodThanks: "You brought {craft} back! We can get planting.",
     rescueThanks: "Thanks for bringing {craft} to safety.",
@@ -792,7 +789,7 @@ export const CONTENT: GameContent = {
     stayHere: "Stay here",
     supplyGoal: "Carry supplies to a station.",
     supplyObjective: "Carry {item} to {destination}.",
-    surveyAbout: LANDMARK_SCAN_COPY.surveyAbout,
+    surveyAbout: "Scan nearby.",
     surveyTitle: "Chart the {landmark}",
     talk: "Talk",
     tow: "Tow",
