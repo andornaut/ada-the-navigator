@@ -31,6 +31,7 @@ import {
   unexpectedFailures,
   waitForWarpEnd,
 } from "./browser-support.mjs";
+import { capturePage } from "./browser-title-fit.mjs";
 
 // Art review captures (art/heavies.md, art/weapons.md, art/asteroids.md): screenshots of
 // canonical fixtures for Art to review, outside the gating smoke. A run fails only on a page
@@ -576,7 +577,7 @@ async function pageShot(file, clip, image) {
   if (image) {
     writeFileSync(path, image);
   } else {
-    await page.screenshot({ clip, path });
+    await capturePage(page, { clip, path });
   }
   events.captures.push(file);
 }

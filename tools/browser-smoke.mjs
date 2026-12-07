@@ -27,6 +27,7 @@ import {
   unexpectedFailures,
   waitForWarpEnd,
 } from "./browser-support.mjs";
+import { capturePage } from "./browser-title-fit.mjs";
 import { SMOKE_LIMIT_SECONDS } from "./smoke-limit.mjs";
 
 const events = { errors: [], failedRequests: [], badResponses: [], checks: [] };
@@ -366,7 +367,7 @@ try {
       await page.setViewportSize({ height: 720, width: 1280 });
       await page.waitForTimeout(250);
     }
-    await page.screenshot({ path: `${output}/settings-over-${name}-1280x720.png` });
+    await capturePage(page, { path: `${output}/settings-over-${name}-1280x720.png` });
     const dims = await page.evaluate(() =>
       [...document.querySelectorAll(".ada-modal")]
         .filter((modal) => modal.getClientRects().length > 0)
@@ -509,7 +510,7 @@ try {
   }
   const playLink = page.locator('a[href="/play/"]').first();
   await playLink.waitFor({ state: "visible" });
-  await page.screenshot({ path: `${output}/site-desktop.png` });
+  await capturePage(page, { path: `${output}/site-desktop.png` });
   await Promise.all([page.waitForURL("**/play/"), playLink.click()]);
   const playIcons = await iconLinks();
   assert.deepEqual(
@@ -657,11 +658,11 @@ try {
     const viewport = page.viewportSize();
     await page.setViewportSize({ height: 720, width: 1280 });
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `${output}/${name}-1280x720.png` });
+    await capturePage(page, { path: `${output}/${name}-1280x720.png` });
     await check(insetLayout.NO_INSETS, await currentView(), `${name}-1280x720`);
     await page.setViewportSize({ height: 360, width: 720 });
     const phone = await setPhoneInsets();
-    await page.screenshot({ path: `${output}/${name}-720x360-insets.png` });
+    await capturePage(page, { path: `${output}/${name}-720x360-insets.png` });
     await assertPhoneInsets(`${name}-720x360-insets`);
     await check(PHONE_INSETS, phone.view, `${name}-720x360-insets`);
     await phone.restore();
@@ -977,7 +978,7 @@ try {
         skipHits: skip ? hits(skip) : [],
       };
     });
-    await page.screenshot({ path: `${output}/${name}.png` });
+    await capturePage(page, { path: `${output}/${name}.png` });
     assert.ok(
       row.closeHits.every(Boolean) &&
         (row.skip === null || (row.skip[1] <= row.close[0] && row.skipHits.every(Boolean))),
@@ -1235,7 +1236,7 @@ try {
       current.speaker === "Astra" && current.background === "aboard" ? "story-astra-aboard" : null;
     if (shot && !storyShots.has(shot)) {
       storyShots.add(shot);
-      await page.screenshot({ path: `${output}/${shot}.png` });
+      await capturePage(page, { path: `${output}/${shot}.png` });
       await page.waitForFunction(
         (frame) =>
           Number(
@@ -1364,7 +1365,7 @@ try {
     firstAchievements.entries.every(([, unlocked]) => unlocked === "false"),
     "A new game has no achievement unlocked",
   );
-  await page.screenshot({ path: `${output}/achievements-start.png` });
+  await capturePage(page, { path: `${output}/achievements-start.png` });
   // An open modal draws above the top-row buttons: the topmost element at each button's centre
   // belongs to the modal.
   async function modalCovers(inside, boxes) {
@@ -1454,7 +1455,7 @@ try {
     .waitFor({ state: "visible" });
   await waitForWarpEnd(page);
   await page.waitForFunction(() => window.adaWakeLock.held === 1);
-  await page.screenshot({ path: `${output}/story-opening.png` });
+  await capturePage(page, { path: `${output}/story-opening.png` });
   const launchPages = await readStory();
   const { gardenArrival, gardenFarewell, prologue: prologueSteps } = CONTENT.premise;
   // Grandma's garden frames chapter one's opening on the first launch.
@@ -1622,7 +1623,7 @@ try {
     (await selector().locator("h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "1"),
   );
-  await page.screenshot({ path: `${output}/galaxy-select.png` });
+  await capturePage(page, { path: `${output}/galaxy-select.png` });
   await page.locator('[data-action="galaxy-jump"]').click();
   events.checks.push(
     "Start plays galaxy one's opening and the prologue as storybook pages, then galaxy " +
@@ -1651,7 +1652,7 @@ try {
     side: box.dataset.side,
     tab: getComputedStyle(box.querySelector(".ada-conversation-name")).backgroundColor,
   }));
-  await page.screenshot({ path: `${output}/conversation-astra.png` });
+  await capturePage(page, { path: `${output}/conversation-astra.png` });
   // On touch the move lesson names the left stick, then shows its icon inline, hidden from screen
   // readers, which read the words alone.
   assert.equal(await lessonLine.textContent(), "Fly with the left stick.", "Lesson words");
@@ -1701,7 +1702,7 @@ try {
   }
   events.checks.push("Keyboard input changes actual flight coordinates");
   await waitForRest(await position());
-  await page.screenshot({ path: `${output}/desktop.png` });
+  await capturePage(page, { path: `${output}/desktop.png` });
 
   await page.keyboard.down("w");
   try {
@@ -1898,7 +1899,7 @@ try {
         Math.abs(area.bottom - area.top - 360) < 1,
       `The shield pill's drawn bottom sits HUD_EDGE above the game area's bottom: ${detail}`,
     );
-    await page.screenshot({ path: `${output}/touch-hud-${name}.png` });
+    await capturePage(page, { path: `${output}/touch-hud-${name}.png` });
     return proof;
   }
   // Each fixture loads in a fresh context at the same URL and viewport, carrying the stored
@@ -1997,7 +1998,7 @@ try {
     calm.flight.player,
     "The start screen holds the saved flight unchanged",
   );
-  await page.screenshot({ path: `${output}/launch-mid-flight.png` });
+  await capturePage(page, { path: `${output}/launch-mid-flight.png` });
   await midFlightContinue.click();
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   assert.deepEqual(
@@ -2456,7 +2457,7 @@ try {
       beforeStorageFailure,
       "Failed writes must preserve the last persisted state",
     );
-    await page.screenshot({ path: `${output}/save-unavailable.png` });
+    await capturePage(page, { path: `${output}/save-unavailable.png` });
   } finally {
     await page.evaluate(() => {
       Storage.prototype.setItem = window.__adaOriginalSetItem;
@@ -2616,7 +2617,7 @@ try {
       }
     }, insets);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `${output}/pause-flight-${name}.png` });
+    await capturePage(page, { path: `${output}/pause-flight-${name}.png` });
     const pauseGrid = await page
       .locator('[data-dialog="pause"] .ui-layout-columns')
       .evaluate((grid) => {
@@ -2692,7 +2693,7 @@ try {
   await page.goto(resumedFixture.url);
   await continueFlight();
   await openPause();
-  await page.screenshot({ path: `${output}/pause-flight-danger.png` });
+  await capturePage(page, { path: `${output}/pause-flight-danger.png` });
   // Ship opens its card in the Paused card's place, focus on its Back; Escape and the X return to
   // the Paused card on its Ship button.
   const shipCard = page.locator('[data-dialog="ship"]');
@@ -2720,7 +2721,7 @@ try {
     );
     assert.equal(await focusedAction(), "back-ship", "Focus starts on the Ship card's Back");
     if (close === "Escape") {
-      await page.screenshot({ path: `${output}/pause-ship.png` });
+      await capturePage(page, { path: `${output}/pause-ship.png` });
       await page.keyboard.press("Escape");
     } else {
       await page.locator('[data-action="close-ship"]').click();
@@ -2937,7 +2938,7 @@ try {
     Math.abs(reasonWidth - innerWidth - 2 * mapLayout.MAP_PANEL.padding) <= 0.5,
     `The reason-only panel hugs its visible text: ${JSON.stringify(reasonOnly)}`,
   );
-  await page.screenshot({ path: `${output}/map-earth-danger.png` });
+  await capturePage(page, { path: `${output}/map-earth-danger.png` });
   // Map proofs: the local map in danger with nothing mapped, its header, tools, empty panel and
   // footer.
   await proofsAt("map-local", checkMapHeader);
@@ -3114,7 +3115,7 @@ try {
       [CONTENT.labels.travelUnavailable],
       "In danger the danger line shows with a selection",
     );
-    await page.screenshot({ path: `${output}/map-earth-danger-selected.png` });
+    await capturePage(page, { path: `${output}/map-earth-danger-selected.png` });
     const kinds = Object.entries(CONTENT.labels)
       .filter(([key]) => key.startsWith("mapKind"))
       .map(([, value]) => value);
@@ -3376,7 +3377,7 @@ try {
     // The job's detail page: From its mapped station, To its unmapped target, refused.
     await questsList.locator(`.ada-quest-list [data-quest-id="${unmappedJob}"]`).click();
     await questsList.locator(".ada-quest-route").waitFor({ state: "visible" });
-    await page.screenshot({ path: `${output}/quests-detail-endpoints-${size}.png` });
+    await capturePage(page, { path: `${output}/quests-detail-endpoints-${size}.png` });
     const detail = await questsShown();
     questProofs[`quests-detail-endpoints-${size}`] = detail;
     assert.deepEqual(
@@ -3392,7 +3393,7 @@ try {
     // Page two: the other galaxy's job, Previous available and Next refused.
     await footerButton(CONTENT.labels.next).click();
     await questsList.locator('.ada-quest-list [data-quest-id="job:2:job:smoke-far"]').waitFor();
-    await page.screenshot({ path: `${output}/quests-list-paged-${size}.png` });
+    await capturePage(page, { path: `${output}/quests-list-paged-${size}.png` });
     await checkQuestList(insets, view, `quests-list-paged-${size}`, {
       lines: ["job:2:job:smoke-far"],
       pager: [0, 1],
@@ -3440,7 +3441,7 @@ try {
     `1/${pagesOfAchievements}`,
     "Achievements opens from the title",
   );
-  await page.screenshot({ path: `${output}/achievements-title.png` });
+  await capturePage(page, { path: `${output}/achievements-title.png` });
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });
   await menuCard().waitFor({ state: "visible" });
@@ -3476,7 +3477,7 @@ try {
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
-  await page.screenshot({ path: `${output}/map-earth.png` });
+  await capturePage(page, { path: `${output}/map-earth.png` });
   const galaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
   const localMap = page.locator('[data-dialog="map"]');
   const warp = () => page.locator("canvas.ada-jump");
@@ -3605,7 +3606,7 @@ try {
     ["menu-achievements", "menu-cheats", "menu-settings", "menu-backToTitle", "menu-close"],
     "Ada's room page's Menu holds Achievements, Settings, Back to title, then Close",
   );
-  await page.screenshot({ path: `${output}/menu-room.png` });
+  await capturePage(page, { path: `${output}/menu-room.png` });
   await menuCard().locator('[data-action="menu-settings"]').click();
   await page.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
   await dimProof("story-menu");
@@ -3696,7 +3697,7 @@ try {
   const hubSaved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   assert.equal(hubSaved.docked, "hub", "Dock at the hub opens its station card");
   assert.equal(hubSaved.progress[2].deposited, hubInput.state.progress[2].deposited + 4);
-  await page.screenshot({ path: `${output}/hub-station-shop.png` });
+  await capturePage(page, { path: `${output}/hub-station-shop.png` });
   events.checks.push(
     "The mining hub deposits the ore Ada carries, then docks with Use, and its shop offers the " +
       "holodisk once Cartwheel's space quest is complete",
@@ -3892,7 +3893,7 @@ try {
     next: await greetingContinue.isVisible(),
   });
   await dockHere();
-  await page.screenshot({ path: `${output}/station-keeper.png` });
+  await capturePage(page, { path: `${output}/station-keeper.png` });
   const first = await keeperShown();
   assert.deepEqual(
     { line: first.line, next: first.next, primaries: first.primaries, tab: first.tab },
@@ -3979,7 +3980,7 @@ try {
   await page.waitForTimeout(250);
   assert.deepEqual(await position(), released, "Pointer release must cancel held movement");
   events.checks.push("Pointer release cancels movement");
-  await page.screenshot({ path: `${output}/phone.png` });
+  await capturePage(page, { path: `${output}/phone.png` });
   const moveBounds = await settledBox('[data-control="move-joystick"]');
   const aimBounds = await settledBox('[data-control="aim-joystick"]');
   assert.ok(moveBounds && aimBounds, "Both real joystick targets must be present");
@@ -4031,7 +4032,7 @@ try {
       before: touchBefore,
       whileHeld: { player: held.player, shots: held.shots },
     });
-    await page.screenshot({ path: `${output}/phone.png` });
+    await capturePage(page, { path: `${output}/phone.png` });
   } finally {
     await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await touch.detach();
@@ -4245,7 +4246,7 @@ try {
     `Saves carry each upgrade's ammunition, Multi-Laser spends one unit per bolt: ${JSON.stringify(savedAmmo)}`,
   );
   save("weapon-icons-proof.json", { pauseImage, weaponImages });
-  await page.screenshot({ path: `${output}/weapon-shield.png` });
+  await capturePage(page, { path: `${output}/weapon-shield.png` });
   events.checks.push(
     "Owned upgrade weapons support accessible selection, consecutive switches, saved " +
       "ammunition, reload, modal guards and the bottom-centre shield meter",
@@ -4400,7 +4401,7 @@ try {
   assert.equal(jumpHome.length, ordinaryFills.length, "The jump home's ship draws its jets");
   assert.notDeepEqual(jumpHome, ordinaryFills, "The jump home's jets take its Engine level");
   await page.waitForTimeout(300);
-  await page.screenshot({ path: `${output}/overnight-aboard-emergency.png` });
+  await capturePage(page, { path: `${output}/overnight-aboard-emergency.png` });
   await storyNext().click();
   const sleepStart = Date.now();
   await roomShows("adaRoomSleep");
@@ -4420,7 +4421,7 @@ try {
       panelHidden: document.querySelector(".ada-story-panel:not(.ada-dialogue-panel)").hidden,
     };
   });
-  await page.screenshot({ path: `${output}/overnight-sleep.png` });
+  await capturePage(page, { path: `${output}/overnight-sleep.png` });
   // Midway through the cross-fade to morning: the incoming image is the morning room alone.
   const morningUrl = artUrl(BACKGROUND_ART.adaRoomMorningCats);
   const fadeState = await (
@@ -4444,12 +4445,12 @@ try {
       { polling: "raf" },
     )
   ).jsonValue();
-  await page.screenshot({ path: `${output}/overnight-waking-fade.png` });
+  await capturePage(page, { path: `${output}/overnight-waking-fade.png` });
   await roomShows("adaRoomMorningCats");
   const sleptMs = Date.now() - sleepStart;
   await storyNext().waitFor({ state: "visible" });
   await page.waitForTimeout(200);
-  await page.screenshot({ path: `${output}/overnight-morning.png` });
+  await capturePage(page, { path: `${output}/overnight-morning.png` });
   const morning = {
     art: await page
       .locator(".ada-story-art")
@@ -4574,7 +4575,7 @@ try {
   await storyButton("next").waitFor({ state: "visible" });
   const room = await storyPage();
   const roomAction = ((await storyButton("next").textContent()) ?? "").trim();
-  await page.screenshot({ path: `${output}/story-run-room.png` });
+  await capturePage(page, { path: `${output}/story-run-room.png` });
   save("story-run-proof.json", { aboard, back, garden, opening, prologue, room, roomAction });
   assert.ok(!opening.previousShown, "Previous is hidden on the run's first page");
   assert.equal(opening.background, "grandmaGarden", "The run opens in Grandma's garden");
@@ -4759,7 +4760,7 @@ try {
       }
     }, insets);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `${output}/start-screen-${name}.png` });
+    await capturePage(page, { path: `${output}/start-screen-${name}.png` });
     return page.evaluate(() => {
       const app = document.querySelector("#app");
       const unit = Number(getComputedStyle(app).getPropertyValue("--ada-unit"));
@@ -5028,7 +5029,7 @@ try {
         snapshot,
         "Actual fired projectiles and fade metadata must survive canonical save validation",
       );
-      await page.screenshot({ path: `${output}/volley-${weapon}.png` });
+      await capturePage(page, { path: `${output}/volley-${weapon}.png` });
       return snapshot;
     } finally {
       await liftAim();
@@ -5263,7 +5264,7 @@ try {
   const choices = page.locator('[data-action="story-choice"]');
   await page.getByText(CONTENT.chapters[1].resolution, { exact: true }).waitFor();
   assert.equal(await choices.count(), 2, "home resolution must offer both real choices");
-  await page.screenshot({ path: `${output}/resolution.png` });
+  await capturePage(page, { path: `${output}/resolution.png` });
   await choices.nth(1).click();
   await page.getByText(CONTENT.chapters[1].resolutionBranches[1], { exact: true }).waitFor();
   await page
@@ -5296,7 +5297,7 @@ try {
     CONTENT.labels.homeButton,
     "Galaxy selection's Earth marker is named Earth",
   );
-  await page.screenshot({ path: `${output}/selector-earth.png` });
+  await capturePage(page, { path: `${output}/selector-earth.png` });
   assert.equal(
     await page.locator('[data-action="galaxy-jump"]').getAttribute("aria-disabled"),
     null,
@@ -5324,10 +5325,10 @@ try {
   const boardingViewport = page.viewportSize();
   await page.setViewportSize({ height: 390, width: 844 });
   await page.waitForTimeout(250);
-  await page.screenshot({ path: `${output}/galaxy-map-844.png` });
+  await capturePage(page, { path: `${output}/galaxy-map-844.png` });
   await checkGalaxyMap(insetLayout.NO_INSETS, await currentView(), "galaxy-map-844");
   const galaxyInsets = await setPhoneInsets();
-  await page.screenshot({ path: `${output}/galaxy-map-844-insets.png` });
+  await capturePage(page, { path: `${output}/galaxy-map-844-insets.png` });
   await assertPhoneInsets("galaxy-map-844-insets");
   await checkGalaxyMap(PHONE_INSETS, galaxyInsets.view, "galaxy-map-844-insets");
   await galaxyInsets.restore();
@@ -5385,7 +5386,7 @@ try {
     "earth",
     "Earth's marker comes just before the destination action",
   );
-  await page.screenshot({ path: `${output}/route-map.png` });
+  await capturePage(page, { path: `${output}/route-map.png` });
   const panelNumber = (number) => CONTENT.labels.galaxyNumber.replace("{number}", number);
   const selectedMarker = () =>
     routeMarkers.evaluateAll((markers) =>
@@ -5854,7 +5855,7 @@ try {
     pixels.background.counts.backdrop > pixels.background.area * 0.9,
     "Empty space must render galaxy one's backdrop tones rather than the monochrome fallback",
   );
-  await page.screenshot({ path: `${output}/combat.png` });
+  await capturePage(page, { path: `${output}/combat.png` });
   save("combat-proof.json", {
     scope: "Rendered canonical combat fixture; screenshot review required for visual correctness",
     states: combatSnapshots,
@@ -6470,7 +6471,7 @@ try {
         text: node.textContent,
       };
     });
-    await proof.screenshot({ path: `${output}/scan-notice-turned.png` });
+    await capturePage(proof, { path: `${output}/scan-notice-turned.png` });
     await opened.close();
     const resumed = left.stored.find(([name]) => name === storageKey)[1];
     const back = await openFixture(left, resumed, "ada-browser.turned-scan-return.v1");
@@ -6588,7 +6589,7 @@ try {
   await toggleSetting("aimControls");
   await toggleSetting("sound");
   await toggleSetting("reducedMotion");
-  await page.screenshot({ path: `${output}/combat-settings.png` });
+  await capturePage(page, { path: `${output}/combat-settings.png` });
   await closeSettings();
   await openSettings();
   async function restoreSetting({ initial, key, toggled }) {
@@ -6639,7 +6640,7 @@ try {
     "none",
     "The mobile website must remain upright before entering the landscape game",
   );
-  await page.screenshot({ path: `${output}/site-mobile.png` });
+  await capturePage(page, { path: `${output}/site-mobile.png` });
   // The landing page's Mobile line, the Flight table's touch row, names each control and follows
   // it with the game's icon.
   const mobileLine = page
@@ -6755,7 +6756,7 @@ try {
       { before: portraitBefore, key: storageKey },
     );
     portraitHeld = (await readSave()).flight;
-    await page.screenshot({ path: `${output}/portrait-touch.png` });
+    await capturePage(page, { path: `${output}/portrait-touch.png` });
   } finally {
     await portraitTouch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
     await portraitTouch.detach();
@@ -6778,7 +6779,7 @@ try {
   await page
     .getByRole("switch", { name: CONTENT.labels.reducedMotion, exact: true })
     .waitFor({ state: "visible" });
-  await page.screenshot({ path: `${output}/portrait-settings.png` });
+  await capturePage(page, { path: `${output}/portrait-settings.png` });
   await closeSettings();
   save("portrait-proof.json", {
     scope:
@@ -6841,7 +6842,7 @@ try {
     { actions: ["start"], backup: newerSaved, version: SAVE_VERSION },
     "Before version 1 a newer save resets to a new game, kept as the backup save",
   );
-  await page.screenshot({ path: `${output}/newer-save.png` });
+  await capturePage(page, { path: `${output}/newer-save.png` });
   events.checks.push(
     "Before version 1 a newer save resets to a new game, Start alone, and is kept as the backup",
   );
@@ -7043,7 +7044,7 @@ try {
       }
     }, insets);
     await page.waitForTimeout(250);
-    await page.screenshot({ path: `${output}/start-screen-app-${name}.png` });
+    await capturePage(page, { path: `${output}/start-screen-app-${name}.png` });
     const shot = await page.evaluate(() => {
       const app = document.querySelector("#app");
       const unit = Number(getComputedStyle(app).getPropertyValue("--ada-unit"));
@@ -7103,7 +7104,7 @@ try {
       ["menu-achievements", "menu-cheats", "menu-settings", "menu-close"],
       `${name}: the installed app's start Menu holds Achievements, Cheats, Settings, then Close`,
     );
-    await page.screenshot({ path: `${output}/start-menu-app-${name}.png` });
+    await capturePage(page, { path: `${output}/start-menu-app-${name}.png` });
     const closes = [];
     await page.keyboard.press("KeyQ");
     closes.push(await page.evaluate(() => window.adaClosed));
@@ -7179,7 +7180,7 @@ try {
     savedBeforeCrash,
     "A crash keeps the last save as the page hides",
   );
-  await page.screenshot({ path: `${output}/crash-screen.png` });
+  await capturePage(page, { path: `${output}/crash-screen.png` });
   events.checks.push("A crash shows the kit's crash screen and keeps the last save");
   assert.deepEqual(events.errors, [], "No browser runtime or console errors");
   assert.deepEqual(unexpectedFailures(events.failedRequests), [], "No failed asset requests");
@@ -7464,9 +7465,9 @@ try {
     await settledRaster(tab);
     // The view after twenty resizes at each scale, then a fresh tab at each for comparison: every
     // texture on screen is drawn at the current scale, neither stale nor blurred.
-    await tab.screenshot({ path: `${output}/resize-after-1280x720.png` });
+    await capturePage(tab, { path: `${output}/resize-after-1280x720.png` });
     await resizeFlight({ height: 360, width: 720 });
-    await tab.screenshot({ path: `${output}/resize-after-720x360.png` });
+    await capturePage(tab, { path: `${output}/resize-after-720x360.png` });
     const freshView = async (viewport) => {
       const fresh = await probe.newPage();
       await fresh.setViewportSize(viewport);
@@ -7476,7 +7477,7 @@ try {
       await fresh.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
       await waitForWarpEnd(fresh);
       await settledRaster(fresh);
-      await fresh.screenshot({
+      await capturePage(fresh, {
         path: `${output}/resize-fresh-${viewport.width}x${viewport.height}.png`,
       });
       await fresh.close();
