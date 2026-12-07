@@ -1242,6 +1242,8 @@ describe("conversations in the game", () => {
       y: flight.player.y + 300,
     });
     flight.shield = (model.shieldMax * CONVERSATION_TUNING.shieldLowFraction) / 2;
+    // Freshly hit, so the recharge delay outlasts the test and ore guidance stays out of it.
+    flight.sinceDamage = 0;
     // Firing the last missile empties the launcher: an ordinary notice names it.
     collectWeapon("rapidMissile", flight);
     flight.ammo.rapidMissile = 1;

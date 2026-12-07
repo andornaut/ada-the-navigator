@@ -7,7 +7,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { canRechargeShield, rechargeShield } from "./shieldRecharge.ts";
+import { canRechargeShield, rechargeShield, shieldRechargeNeedsOre } from "./shieldRecharge.ts";
 import type { FlightState } from "./types.ts";
 import { noLevels, shipTuning } from "./upgrades.ts";
 
@@ -252,24 +252,110 @@ describe("ore-funded shield recharge", () => {
   });
 });
 
-describe("Second Wind", () => {
-  function hit(model: GameModel, damage: number): void {
-    const flight = model.state.flight!;
-    flight.shots = [
-      {
-        ...flight.player,
-        damage,
-        enemy: true,
-        hitIds: [],
-        id: "second-wind-hit",
-        life: 1,
-        piercing: false,
-        velocity: { x: 0, y: 0 },
-      },
-    ];
-    model.step(0.01, idle);
+function hit(model: GameModel, damage: number): void {
+  const flight = model.state.flight!;
+  flight.shots = [
+    {
+      ...flight.player,
+      damage,
+      enemy: true,
+      hitIds: [],
+      id: "shield-recharge-hit",
+      life: 1,
+      piercing: false,
+      velocity: { x: 0, y: 0 },
+    },
+  ];
+  model.step(0.01, idle);
+}
+
+describe("shield recharge ore guidance", () => {
+  const guidance = "We need ore to recharge the shield. Try breaking an asteroid.";
+
+  function guidanceFlight(): GameModel {
+    const model = launched();
+    model.state.seenConversations.push("lesson:move", "lesson:aim");
+    return model;
   }
 
+  it("detects a blocker after paid credit, the free floor and the active delay", () => {
+    const { advance, ship, state } = fixture(3, 0, 0.05);
+    expect(shieldRechargeNeedsOre(ship, state)).toBe(false);
+    advance(0.2);
+    expect(shieldRechargeNeedsOre(ship, state)).toBe(false);
+    advance(2);
+    expect(state.shield).toBe(ship.shieldMax * ECONOMY.shieldRecharge.freeCapacity);
+    expect(shieldRechargeNeedsOre(ship, state)).toBe(true);
+    expect(shieldRechargeNeedsOre(ship, { ...state, shieldRechargeCredit: 0.005 })).toBe(false);
+    expect(shieldRechargeNeedsOre(ship, { ...state, cargo: 1 })).toBe(false);
+    expect(shieldRechargeNeedsOre(ship, { ...state, shield: ship.shieldMax })).toBe(false);
+    expect(shieldRechargeNeedsOre(ship, { ...state, shield: 0 })).toBe(false);
+    expect(shieldRechargeNeedsOre(ship, { ...state, sinceDamage: ship.shieldRechargeDelay })).toBe(
+      false,
+    );
+    expect(shieldRechargeNeedsOre({ ...ship, shieldRechargeRate: 0 }, state)).toBe(false);
+  });
+
+  it("tells Ada once when credit runs out, and re-arms after ore is spent in the same step", () => {
+    const model = guidanceFlight();
+    const flight = model.state.flight!;
+    flight.shield = model.shieldMax * 0.5;
+    flight.cargo = 0;
+    flight.shieldRechargeCredit = 0.01;
+    flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+    model.step(0.05, idle);
+    expect(model.conversation?.text).not.toBe(guidance);
+    model.step(0.2, idle);
+    expect(flight.shieldRechargeCredit).toBe(0);
+    expect(model.conversation?.text).toBe(guidance);
+    model.dismissConversation();
+    model.step(0.1, idle);
+    expect(model.conversation?.text).not.toBe(guidance);
+
+    flight.cargo = 1;
+    model.step(0.5, idle);
+    expect(model.flightEvents).toContainEqual({ amount: 1, total: 1, type: "shieldOreSpent" });
+    expect(flight.cargo).toBe(0);
+    expect(flight.shieldRechargeCredit).toBe(0);
+    expect(model.conversation?.text).toBe(guidance);
+    expect(model.state.seenConversations).not.toContain("guidance:shieldOre");
+  });
+
+  it.each(["no change", "ore", "hit", "flight ends"] as const)(
+    "rechecks a shortage queued behind a refused return when %s",
+    (change) => {
+      const model = guidanceFlight();
+      const flight = model.state.flight!;
+      flight.cargo = 0;
+      flight.shield = model.shieldMax * 0.5;
+      flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
+      flight.dangerFor = 1;
+      model.returnHome();
+      expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+      model.step(0.01, idle);
+      expect(model.conversation?.text).not.toBe(guidance);
+      if (change === "ore") {
+        flight.cargo = 2;
+      } else if (change === "hit") {
+        hit(model, 1);
+        expect(flight.sinceDamage).toBe(0);
+      } else if (change === "flight ends") {
+        flight.dangerFor = 0;
+        model.returnHome();
+        expect(model.state.flight).toBeNull();
+      }
+      model.dismissNotice();
+      model.step(0.01, idle);
+      if (change === "no change") {
+        expect(model.conversation?.text).toBe(guidance);
+      } else {
+        expect(model.conversation?.text).not.toBe(guidance);
+      }
+    },
+  );
+});
+
+describe("Second Wind", () => {
   function finishRecharge(model: GameModel): void {
     const flight = model.state.flight!;
     calm(flight);

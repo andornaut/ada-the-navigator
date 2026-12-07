@@ -19,6 +19,17 @@ export function canRechargeShield(ship: RechargeTuning, state: RechargeState): b
   );
 }
 
+/** Whether active recharge is blocked only by the lack of ore and remaining free capacity. */
+export function shieldRechargeNeedsOre(ship: RechargeTuning, state: RechargeState): boolean {
+  return (
+    state.sinceDamage > ship.shieldRechargeDelay &&
+    ship.shieldRechargeRate > 0 &&
+    state.shield > 0 &&
+    state.shield < ship.shieldMax &&
+    !canRechargeShield(ship, state)
+  );
+}
+
 /** Restores at the normal rate, buying credit only when needed. Returns whole ore actually paid. */
 export function rechargeShield(
   ship: RechargeTuning,

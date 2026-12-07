@@ -284,7 +284,7 @@ import {
   type ScanCompletion,
   type ScanOutcome,
 } from "../scanOutcomes.ts";
-import { canRechargeShield } from "../shieldRecharge.ts";
+import { canRechargeShield, shieldRechargeNeedsOre } from "../shieldRecharge.ts";
 import { SHIP_REACH } from "../shipBody.ts";
 import { SHIP_HEADINGS } from "../shipHeadingContract.ts";
 import {
@@ -386,7 +386,7 @@ import type {
   UseAction,
 } from "../types.ts";
 import { applyUpgrade, chooseAmmoPack, chooseUpgrade } from "../upgradeDrops.ts";
-import { shipTuning } from "../upgrades.ts";
+import { type ShipTuning, shipTuning } from "../upgrades.ts";
 import {
   collectWeapon,
   ensureOwnedWeapons,
@@ -786,6 +786,7 @@ export class GameModel {
   private readonly saveRestore: SaveRestore;
   private readonly entropy: Entropy;
   private readonly talk: ConversationDirector;
+  private shieldOreShortage: object | undefined;
   private pickupFeedback: PickupFeedback[] = [];
   private jobCompletion:
     | {
@@ -2239,6 +2240,7 @@ export class GameModel {
     }
   }
   private beginConversations(): void {
+    this.shieldOreShortage = undefined;
     this.seenCaches.clear();
     this.scannedLandmarks = [];
     this.chartedForSale = false;
@@ -3150,6 +3152,33 @@ export class GameModel {
     }
     const ship = shipTuning(ECONOMY, this.content, flight.levels);
     return canRechargeShield(ship, flight) && flight.sinceDamage >= ship.shieldRechargeDelay;
+  }
+  private offerShieldOreGuidance(
+    ship: ShipTuning,
+    events: readonly FlightEvent[],
+    flight: FlightState,
+  ): void {
+    if (!shieldRechargeNeedsOre(ship, flight)) {
+      this.shieldOreShortage = undefined;
+      return;
+    }
+    // A pickup can be spent and exhausted in the same step, starting a new shortage.
+    if (this.shieldOreShortage && !events.some(({ type }) => type === "shieldOreSpent")) {
+      return;
+    }
+    const shortage = {};
+    this.shieldOreShortage = shortage;
+    this.talk.flightGuidance(
+      {
+        id: "guidance:shieldOre",
+        relevant: () =>
+          this.shieldOreShortage === shortage &&
+          this.state.flight === flight &&
+          this.state.mode === "space" &&
+          shieldRechargeNeedsOre(shipTuning(ECONOMY, this.content, flight.levels), flight),
+      },
+      FLIGHT_GUIDANCE_COPY.shieldOre,
+    );
   }
   /** During a flight its loadout is authoritative; the economy mirrors it. */
   private pullLoadout(): void {
@@ -5102,6 +5131,8 @@ export class GameModel {
     }
     this.offerHuntGuidance(f);
     this.offerLowAmmoGuidance(f, armed);
+    const ship = shipTuning(ECONOMY, this.content, f.levels);
+    this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
     this.talk.step(dt, held, {
       achievementCovered: achievementPresentationCovered,
@@ -5172,7 +5203,7 @@ export class GameModel {
             },
           }
         : {}),
-      shieldFraction: this.shieldMax > 0 ? f.shield / this.shieldMax : 1,
+      shieldFraction: ship.shieldMax > 0 ? f.shield / ship.shieldMax : 1,
       stardustInSight: f.objects.some(
         (object) => carriesStardust(object) && near(CONVERSATION_TUNING.stardustSightRange)(object),
       ),
