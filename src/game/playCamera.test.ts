@@ -28,9 +28,8 @@ function fitAt(css: { height: number; width: number }, r: number) {
 }
 
 // Kit supplies scale and scene events, zoom and scroll. Record viewport and origin locally.
-function fakeScene(css: { height: number; width: number }, r: number) {
-  const scene = sceneStub(vi.fn, { scale: deviceScale(css, r) });
-  const camera = Object.assign(scene.cameras.main, {
+function recordViewport(camera: ReturnType<typeof sceneStub>["cameras"]["main"]) {
+  return Object.assign(camera, {
     origin: [0.5, 0.5],
     setOrigin(x: number, y: number) {
       this.origin = [x, y];
@@ -41,6 +40,11 @@ function fakeScene(css: { height: number; width: number }, r: number) {
       return this;
     },
   });
+}
+
+function fakeScene(css: { height: number; width: number }, r: number) {
+  const scene = sceneStub(vi.fn, { scale: deviceScale(css, r) });
+  const camera = recordViewport(scene.cameras.main);
   return {
     camera,
     resize(next: { height: number; width: number }, nextR: number) {
@@ -195,6 +199,43 @@ describe("play cameras", () => {
     fitCanvasCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera);
     expect(fake.viewport()).toEqual([0, 0, 1688, 780]);
     expect(fake.camera.origin).toEqual([0, 0]);
+  });
+
+  it("refreshes the flight camera independently and releases both resize listeners on shutdown", () => {
+    const fake = fakeScene({ height: 390, width: 844 }, 1.5);
+    const canvas = recordViewport(fake.scene.cameras.add());
+    const otherResize = vi.fn();
+    fake.scene.scale.on("resize", otherResize);
+    canvas.setScroll(13, -7);
+    let field: number | null = null;
+    fitPlayCamera(fake.scene as unknown as Scene, fake.camera as unknown as Camera, () => field);
+    fitCanvasCamera(fake.scene as unknown as Scene, canvas as unknown as Camera);
+    const canvasRefit = vi.spyOn(canvas, "setViewport");
+
+    expect(fake.scene.scale.listenerCount("resize")).toBe(3);
+    expect(fake.scene.events.listenerCount("preupdate")).toBe(1);
+    expect(fake.scene.events.listenerCount("shutdown")).toBe(3);
+
+    field = 0.5;
+    fake.tick();
+    expect(fake.viewport()).toEqual([0, 0, 1266, 585]);
+    expect(fake.camera.zoom).toBeCloseTo((585 / 360) * 0.5, 9);
+    expect(canvasRefit).not.toHaveBeenCalled();
+
+    fake.resize({ height: 844, width: 390 }, 2);
+    expect(fake.viewport()).toEqual([0, 0, 780, 1688]);
+    expect(canvasRefit).toHaveBeenCalledExactlyOnceWith(0, 0, 780, 1688);
+    expect([canvas.scrollX, canvas.scrollY]).toEqual([13, -7]);
+
+    fake.shutdown();
+    expect(fake.scene.scale.listenerCount("resize")).toBe(1);
+    expect(fake.scene.events.eventNames()).toEqual([]);
+    field = null;
+    fake.tick();
+    fake.resize({ height: 360, width: 720 }, 1);
+    expect(fake.viewport()).toEqual([0, 0, 780, 1688]);
+    expect(canvasRefit).toHaveBeenCalledTimes(1);
+    expect(otherResize).toHaveBeenCalledTimes(2);
   });
 
   it("stops following resizes when the scene shuts down", () => {

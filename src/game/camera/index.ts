@@ -1,5 +1,9 @@
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import {
+  bindCameraViewport,
+  readCameraFit,
+} from "@andornaut/game-kit/runtime/view/phaser/cameraFit";
+import {
   MAX_RENDER_SCALE,
   type RenderFit,
   renderFit,
@@ -18,12 +22,11 @@ import { playView, type Size } from "../../ui/layout/index.ts";
 
 // The canvas's fit, from the scale manager: its game size is the backing and its zoom is 1 / r,
 // so the canvas's CSS size is the game size times that zoom.
+const fitScale = (scale: Parameters<typeof readCameraFit>[1]): RenderFit =>
+  readCameraFit(SCREEN, scale);
+
 export function sceneFit(scene: Pick<Scene, "scale">): RenderFit {
-  const { gameSize, zoom } = scene.scale;
-  return renderFit(SCREEN, 1 / zoom, {
-    height: gameSize.height * zoom,
-    width: gameSize.width * zoom,
-  });
+  return fitScale(scene.scale);
 }
 
 // The fit a canvas filling parent gets at devicePixelRatio once followFrameTurn sizes it, from
@@ -86,36 +89,10 @@ export function shakeIntensity(zoom: number, intensity: number): number {
 }
 
 type FitScene = Pick<Scene, "events" | "scale">;
-type FitCamera = Pick<Cameras.Scene2D.Camera, "setViewport">;
-
-// Keeps camera's viewport at rectOf the canvas's fit, at the fit's zoom (times scaleOf) with its
-// origin at the top-left, now and on every resize, until scene shuts down. It reads the scale
-// manager rather than the resize event's size, since one refit fires several.
-function keepViewport(
-  scene: FitScene,
-  camera: FitCamera,
-  rectOf: (fit: RenderFit) => Rect,
-  scrollOf?: (fit: RenderFit) => Point,
-  scaleOf: () => number = () => 1,
-): () => void {
-  const fit = (): void => {
-    const at = sceneFit(scene);
-    const { height, width, x, y } = rectOf(at);
-    const fitted = camera
-      .setViewport(x, y, width, height)
-      .setOrigin(0, 0)
-      .setZoom(at.zoom * scaleOf());
-    const scroll = scrollOf?.(at);
-    if (scroll) {
-      fitted.setScroll(scroll.x, scroll.y);
-    }
-  };
-  fit();
-  // Phaser's Scale.Events.RESIZE and Scenes.Events.SHUTDOWN.
-  scene.scale.on("resize", fit);
-  scene.events.once("shutdown", () => scene.scale.off("resize", fit));
-  return fit;
-}
+type FitCamera = Pick<
+  Cameras.Scene2D.Camera,
+  "setOrigin" | "setScroll" | "setViewport" | "setZoom"
+>;
 
 // The scroll that keeps the play view's centre where the game area puts it on a camera over the
 // whole canvas, its world scaled by zoom about that centre: at zoom 1, the game area's shift.
@@ -132,20 +109,21 @@ export function fitPlayCamera(
   camera: FitCamera = scene.cameras.main,
   fieldZoom?: () => number | null,
 ): void {
+  const context = { camera, fit: fitScale, scene };
   if (!fieldZoom) {
-    keepViewport(scene, camera, playViewport);
+    bindCameraViewport(context, (fit) => ({ viewport: playViewport(fit) }));
     return;
   }
-  const refresh = keepViewport(
-    scene,
-    camera,
-    (fit) => (fieldZoom() === null ? playViewport(fit) : { ...fit.backing, x: 0, y: 0 }),
-    (fit) => {
-      const zoom = fieldZoom();
-      return zoom === null ? { x: 0, y: 0 } : fieldScroll(viewShift(fit), zoom);
-    },
-    () => fieldZoom() ?? 1,
-  );
+  const { refresh } = bindCameraViewport(context, (fit) => {
+    const zoom = fieldZoom();
+    return zoom === null
+      ? { scroll: { x: 0, y: 0 }, viewport: playViewport(fit) }
+      : {
+          scroll: fieldScroll(viewShift(fit), zoom),
+          viewport: { ...fit.backing, x: 0, y: 0 },
+          zoom: fit.zoom * zoom,
+        };
+  });
   let zoom = fieldZoom();
   const modeChanged = () => {
     const next = fieldZoom();
@@ -160,5 +138,7 @@ export function fitPlayCamera(
 
 // Keeps camera on the whole canvas, for controls placed anywhere in it.
 export function fitCanvasCamera(scene: FitScene, camera: FitCamera): void {
-  keepViewport(scene, camera, ({ backing }) => ({ ...backing, x: 0, y: 0 }));
+  bindCameraViewport({ camera, fit: fitScale, scene }, ({ backing }) => ({
+    viewport: { ...backing, x: 0, y: 0 },
+  }));
 }
