@@ -1,4 +1,5 @@
 import { existsSync } from "node:fs";
+import { setImmediate } from "node:timers/promises";
 
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -461,13 +462,23 @@ describe("shared Earth and space dialogue presentation", () => {
         }
         return node;
       });
+      if (third) {
+        decode.mockRejectedValueOnce(new Error("Page decode failed"));
+        panel.showLine(first.name, "First attempt");
+        await setImmediate();
+        panel.showLine(first.name, "Same selection");
+        expect(decode).toHaveBeenCalledOnce();
+        expect(drawImage).not.toHaveBeenCalled();
+        expect(setProperty).not.toHaveBeenCalled();
+        panel.showLine(undefined, "Narration");
+      }
       panel.showLine(first.name, "First line");
       expect(face.dataset.speaker).toBe(first.key);
       panel.showLine(second.name, "Second line");
       expect(face.dataset.speaker).toBe(second.key);
       expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe(second.name);
-      expect(decode).toHaveBeenCalledOnce();
-      const imageIndex = create.mock.calls.findIndex(([tag]) => tag === "img");
+      expect(decode).toHaveBeenCalledTimes(third ? 2 : 1);
+      const imageIndex = create.mock.calls.findLastIndex(([tag]) => tag === "img");
       const image = create.mock.results[imageIndex]!.value as HTMLImageElement;
       expect(image.src).toBe(url);
       expect(setProperty).not.toHaveBeenCalled();

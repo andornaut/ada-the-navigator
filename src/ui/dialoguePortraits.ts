@@ -1,3 +1,5 @@
+import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
+
 import { CAPITAL_CAPTAINS } from "../data/capitalCaptains.ts";
 import { CAST, castFrames, type CastPortraitSheet, SPEAKER_CAST } from "../data/cast.ts";
 import type { Mood } from "../data/conversations.ts";
@@ -26,21 +28,17 @@ export const AWAITING_TAB = COLOURS.supporting;
 export const SPEAKING_FRAME_MS = 120;
 
 const PORTRAIT_CROP_IMAGE = "--ada-portrait-crop-image";
-const portraitPages = new Map<string, Promise<HTMLImageElement>>();
+const portraitPages = new WeakMap<Document, ReturnType<typeof createDecodedImageCache>>();
 const portraitCrops = new Map<string, Promise<string>>();
 const selectedCrops = new WeakMap<HTMLElement, CastPortraitSheet>();
 
 function readPortraitPage(document: Document, url: string): Promise<HTMLImageElement> {
-  const existing = portraitPages.get(url);
-  if (existing) {
-    return existing;
+  let load = portraitPages.get(document);
+  if (!load) {
+    load = createDecodedImageCache(document);
+    portraitPages.set(document, load);
   }
-  const page = document.createElement("img");
-  page.src = url;
-  const loaded = page.decode().then(() => page);
-  portraitPages.set(url, loaded);
-  void loaded.catch(() => portraitPages.delete(url));
-  return loaded;
+  return load(url);
 }
 
 /** A packed crop is decoded at its original size so CSS retains the authored frame offsets. */
