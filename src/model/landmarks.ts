@@ -1,3 +1,5 @@
+import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
+
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import {
@@ -157,16 +159,7 @@ export function unchartedNear(
   const padding = 2 * Number.EPSILON * (Math.abs(point.x) + Math.abs(range));
   const minimum = point.x - range - padding;
   const maximum = point.x + range + padding;
-  let low = 0;
-  let high = index.length;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (index[middle]!.site.x < minimum) {
-      low = middle + 1;
-    } else {
-      high = middle;
-    }
-  }
+  const low = partitionPoint(({ site }) => site.x < minimum, index);
   const nearby: IndexedLandmark[] = [];
   for (let cursor = low; cursor < index.length && index[cursor]!.site.x <= maximum; cursor++) {
     const entry = index[cursor]!;
