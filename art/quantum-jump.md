@@ -38,28 +38,28 @@ has no bright spokes.
 
 Full cover stays opaque until the destination can draw, with the tunnel
 still moving. The small cinematic hull holds its position and heading while
-it waits. At a shared departure and arrival anchor, the ship eases into
-the live arrival heading over 520 ms, reaching it at the local re-entry pulse.
+it waits. A visible departure ship vanishes at the peak of its local flash.
+A visible arrival ship appears at the peak of its own flash, facing its live
+heading. These flashes are tied to the ships, so both play when the anchors
+coincide and a shipless endpoint has no flash.
 
-On a two-flash transfer, each blue-white flash expands and contracts over
-260 ms, with a soft halo reaching a peak radius of 105 logical px. At peak,
-one dim ring sits at a radius of 84 logical px with a 1.5 logical px core.
-The ship vanishes at the source peak. When the destination has a ship,
-it appears at the destination peak, facing its live heading. The cover
-stays opaque and moving between the peaks. After the flashes, the remaining
-tunnel contracts toward the arrival point and reveals the destination
-from the outer edges inward.
+Each blue-white flash expands and contracts over 260 ms, with a soft halo
+reaching a peak radius of 105 logical px. At peak, one dim ring sits at a
+radius of 84 logical px with a 1.5 logical px core. After the final flash
+contracts, the tunnel contracts toward the arrival point and reveals the
+destination from the outer edges inward.
 
 | Normal-motion route                                   | Cover and ship handoff                                                                                                                                     |
 | ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Galaxies to a new or unlocked flight                  | Two flashes from the chart ship to the flight centre. Wait for the first usable flight draw. This includes launching from the boarding selector.           |
-| In-flight Galaxies to Earth                           | Two flashes from the chart ship to Story. Reveal the destination without a cinematic arrival hull.                                                         |
+| In-flight Galaxies to Earth                           | One flash at the chart ship. Reveal Story without a cinematic arrival hull.                                                                                |
 | Local Map Travel here                                 | Two flashes for the 50 Stardust relocation even when the on-screen anchor is unchanged. Preload the destination and wait for the first usable flight draw. |
-| Start to opening Story                                | Shrink the native title hull to gameplay size during expansion. Opening Story has no cinematic arrival hull.                                               |
-| Cold or warm Continue to flight                       | Use the saved heading at the shared flight anchor and wait for the first usable flight draw.                                                               |
-| Continue to restored station, dialogue, story or home | Reveal the restored scene as it is. The direct-flight draw wait applies to flight only.                                                                    |
-| Back to Title from flight or Story                    | Grow the native title ship from 42 to 280 logical px at the Start anchor during reveal.                                                                    |
-| Shield escape                                         | Hold the flight for the shield warning and use the two-flash warp. The destination has no cinematic arrival hull. Aboard reveals its own authored scene.   |
+| Start to opening Story                                | Shrink the native title hull to gameplay size during expansion, then flash at departure. Opening Story has no cinematic arrival hull.                      |
+| Cold or warm Continue to flight                       | Two flashes at the shared anchor. Use the saved heading and wait for the first usable flight draw.                                                         |
+| Continue to restored station, dialogue, story or home | Reveal the restored scene as it is. Apply the flash rule to its actual ship endpoints. The direct-flight draw wait applies to flight only.                 |
+| Back to Title from flight                             | Flash at both ship anchors, then grow the native title ship from 42 to 280 logical px during reveal.                                                       |
+| Back to Title from Story                              | Flash at the title ship only, then grow it from 42 to 280 logical px during reveal.                                                                        |
+| Shield escape                                         | The shield warning overlaps the warp. Flash at the departing flight ship only. Aboard reveals its own authored scene.                                      |
 
 Reduced-motion routes use the still transition without pulses. Shield escape
 retains its warning and emergency still.
@@ -182,11 +182,11 @@ A step's `ship` names a `pose`, a `scale` and an optional `white`.
 ### Emergency jump
 
 When the shield fails in normal motion and the warp art is ready, the tunnel
-starts as the shield ring expands and Astra warns Ada. The two flashes play
-at the same screen centre under full cover. The cinematic ship leaves at
-the first peak and the reveal shows Aboard's own scene. Astra's warning stays
-fixed in screen space for three visible seconds. Aboard controls unlock once
-both the warning and warp have finished.
+starts as the shield ring expands and Astra warns Ada. The cinematic ship
+vanishes at its departure flash under full cover. Aboard reveals its own
+scene without an arrival flash. Astra's warning stays fixed in screen space
+for three visible seconds. Aboard controls unlock once both the warning and
+warp have finished.
 
 If the warp art is still loading at shield failure, the warning plays over
 the held flight view. The warp starts after the warning if its art is then
@@ -221,9 +221,9 @@ scale `max(1, viewWidth / 960, viewHeight / 540)`.
 
 ## Flashing
 
-The cinematic warp uses a local ignition burst and one brief re-entry
-pulse. The authored normal-motion sequence has one 80 ms bright step.
-Reduced motion uses the still cross-fade.
+The cinematic warp uses a local ignition glow and a flash at each visible
+ship endpoint. The authored normal-motion sequence has one 80 ms bright
+step. Reduced motion uses the still cross-fade.
 
 ## Authored in-between field and tunnel
 
