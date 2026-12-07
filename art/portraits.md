@@ -10,7 +10,7 @@ local image filenames and normalized formatting.
 
 Ada is the brown/dark-skinned girl depicted in the source art. Penny is the golden dog portrait (`face-dog-penny`).
 
-The `casey`, `trista` and `mr-b` assets are reusable community portraits from Archie. `trista` is Ada's mom and `mr-b` is her dad, Bin; `casey` assigns no role. These filenames and preserved source frame keys identify asset provenance. Tech selects the frame for each character. Each portrait includes a neutral expression at frame 1.
+The `casey`, `trista` and `mr-b` assets are reusable community portraits from Archie. `trista` is Ada's mom and `mr-b` is her dad, Bini; `casey` assigns no role. These filenames and preserved source frame keys identify asset provenance. Tech selects the frame for each character. Each portrait includes a neutral expression at frame 1.
 
 ## Geometry and tags
 

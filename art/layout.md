@@ -1057,7 +1057,7 @@ Talk and Astra's Salvage, Deposit and Tow briefs share the
 portrait frame and text roles over paused, dimmed space. Each spoken line
 shows its actual speaker and portrait. The speaker tab stays on one line.
 Narration has no portrait or tab. The close X is the only Close control. Mom and Dad keep their authored family
-addresses in text; their tabs and portraits identify Trista and Bin.
+addresses in text; their tabs and portraits identify Trista and Bini.
 
 | Page                 | Choice column                                                         |
 | -------------------- | --------------------------------------------------------------------- |

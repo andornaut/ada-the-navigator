@@ -1,5 +1,5 @@
 // Ada's family as storybook pixel sprites, crisp over the treated backgrounds like Ada's own:
-// Mom (Trista) and Dad (Bin) from the Archie repository's walkers, and the cats Gadget and Kiwi.
+// Mom (Trista) and Dad (Bini) from the Archie repository's walkers, and the cats Gadget and Kiwi.
 // Each parent's head is the walker's portrait neutral frame pixel for pixel
 // (art/sources/face-walker-trista.png, face-walker-mr-b.png), as Ada's is hers, on an adult build
 // (Mom about 3 heads, Dad about 3.4) in the walker sprite's outfit colours, with ink edges and
@@ -341,7 +341,7 @@ export function momAtDoor(): Sprite {
   return sprite(g, { ...TRISTA, ...face });
 }
 
-/* Dad: Bin */
+/* Dad: Bini */
 
 // walker-mr-b's colours: skin, T-shirt, jeans and their pale seams, trainers.
 const BIN: Readonly<Record<string, string>> = {
