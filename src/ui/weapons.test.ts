@@ -23,12 +23,12 @@ import {
   type Size,
   viewScale,
 } from "./layout/core/playView.ts";
+import { LEVEL_PIPS } from "./levelPips.ts";
 import {
   AMMO_COUNT_TEXT,
   ammoCount,
   HUD_DISC_STATES,
   hudDiscStyle,
-  LEVEL_PIPS,
   SELECTED_WEAPON_FOCUS,
   WEAPON_DISABLED_MARK,
   WEAPON_FILLS,

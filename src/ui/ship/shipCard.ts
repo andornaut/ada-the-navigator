@@ -16,6 +16,7 @@ import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentatio
 import { compactLevelName } from "../compactLevelName.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
+import { withIconLevel } from "../levelPips.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { stardustCount } from "../statusPill.ts";
@@ -84,7 +85,7 @@ export interface ShipRow {
   readonly actionLabel?: string;
   readonly count?: string;
   readonly level?: string;
-  /** Canonical numeric level, used only for the compact visible name suffix. */
+  /** Canonical installed level for the compact name and icon. */
   readonly tier?: number;
   /** A weapon row: its ammunition, empty for the weapon without it. */
   readonly ammo?: string;
@@ -290,7 +291,7 @@ function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, init
       action.textContent = row.actionLabel;
       label.append(action);
     }
-    line.append(shipIconNode(row.icon), content);
+    line.append(withIconLevel(document, row.tier, shipIconNode(row.icon)), content);
     for (const [part, text] of [
       ["count", row.count],
       ["ammo", row.ammo],

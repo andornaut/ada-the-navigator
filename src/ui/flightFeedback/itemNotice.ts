@@ -1,5 +1,6 @@
 import { ECONOMY, type UpgradeTrack } from "../../data/economy.ts";
 import { HUD_ICON_BEARINGS } from "../../data/hudIconBearings.ts";
+import { COMPACT_LEVEL_PIPS } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { tierColour } from "../../data/upgradeTiers.ts";
@@ -16,6 +17,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
+import { createLevelPips, setLevelPips } from "../levelPips.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { STATUS_COLOURS } from "../statusPill.ts";
 
@@ -56,6 +58,7 @@ export interface Notice {
   readonly kind: NoticeKind;
   /** The label without its merged count, such as "+ Phaser". */
   readonly label: string;
+  readonly level?: number;
   /** Colour art, or a weapon glyph in cream. */
   readonly icon:
     { readonly sprite: string } | { readonly mask: string } | { readonly vector: string };
@@ -112,6 +115,7 @@ export function gainNotice(
       key: `level:${gain.track}:${gain.level}`,
       kind: shield ? "shield" : "upgrade",
       label: label(fill(labels[track.label] ?? "", { n: gain.level })),
+      level: gain.level,
       target: { kind: shield ? "shield" : "none" },
     };
   }
@@ -146,6 +150,7 @@ export function gainNotice(
         : `${gain.kind}:${gain.weapon}`,
     kind: "weapon",
     label: label(item),
+    ...(level ? { level: gain.level } : {}),
     target: { kind: "weapon", weapon: gain.weapon },
   };
 }
@@ -368,7 +373,18 @@ export const ITEM_NOTICE_STYLE = `
   top:${units((ITEM_NOTICE.height - ITEM_NOTICE.icon) / 2)};
   width:${units(ITEM_NOTICE.icon)};
   height:${units(ITEM_NOTICE.icon)};
+  display:grid;
+  justify-items:center;
+  align-items:start
+}
+.ada-controls .ada-item-notice-glyph{
+  width:100%;
+  height:100%;
   image-rendering:pixelated
+}
+.ada-controls .ada-item-notice-icon:has(> .ada-level-pips:not([hidden])) > .ada-item-notice-glyph{
+  width:${units(COMPACT_LEVEL_PIPS.glyph)};
+  height:${units(COMPACT_LEVEL_PIPS.glyph)}
 }
 .ada-controls .ada-item-notice-label{
   position:absolute;
@@ -454,6 +470,10 @@ export function createItemNotices(
   panel.className = "ada-item-notice-panel";
   const icon = document.createElement("span");
   icon.className = "ada-item-notice-icon";
+  const glyph = document.createElement("span");
+  glyph.className = "ada-item-notice-glyph";
+  const pips = createLevelPips(document, "compact");
+  icon.append(glyph, pips);
   const label = document.createElement("span");
   label.className = "ada-item-notice-label";
   const plus = document.createElement("span");
@@ -476,19 +496,20 @@ export function createItemNotices(
       shown = { count: 0, notice: frame.notice, width: 0 };
       root.style.setProperty("--notice-accent", frame.notice.accent);
       const art = frame.notice.icon;
+      setLevelPips(document, frame.notice.level, pips);
       if ("mask" in art) {
-        icon.style.background = STATUS_COLOURS.count;
-        icon.style.imageRendering = "";
+        glyph.style.background = STATUS_COLOURS.count;
+        glyph.style.imageRendering = "";
         const mask = `url('${art.mask}') center / 100% 100% no-repeat`;
-        icon.style.setProperty("-webkit-mask", mask);
-        icon.style.setProperty("mask", mask);
+        glyph.style.setProperty("-webkit-mask", mask);
+        glyph.style.setProperty("mask", mask);
       } else {
         const vector = "vector" in art;
         const path = vector ? art.vector : spriteIconPath(art.sprite);
-        icon.style.background = `url('${path}') 0 0 / 100% 100% no-repeat`;
-        icon.style.imageRendering = vector ? "auto" : "";
-        icon.style.removeProperty("mask");
-        icon.style.removeProperty("-webkit-mask");
+        glyph.style.background = `url('${path}') 0 0 / 100% 100% no-repeat`;
+        glyph.style.imageRendering = vector ? "auto" : "";
+        glyph.style.removeProperty("mask");
+        glyph.style.removeProperty("-webkit-mask");
       }
     }
     if (shown.count !== frame.count) {

@@ -521,7 +521,15 @@ it("shows the equipment level before the description and clears it for resources
     onOpenChange: vi.fn(),
   });
   const origin = new fixture.Node() as unknown as HTMLElement;
-  detail.open("Engine", "Raises top speed.", origin, { levelSubtitle: "Level 2 of 4" });
+  const icon = document.createElement("span");
+  detail.open("Engine", "Raises top speed.", origin, {
+    icon,
+    level: 2,
+    levelSubtitle: "Level 2 of 4",
+  });
+  const pips = fixture.card.title.querySelector(".ada-level-pips")!;
+  expect(pips.children).toHaveLength(2);
+  expect(pips.getAttribute("aria-hidden")).toBe("true");
   const [subtitle, description] = fixture.card.body.children[0]!.children;
   expect(fixture.card.title.textContent).toBe("Engine");
   expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 2 of 4" });

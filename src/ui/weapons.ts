@@ -3,7 +3,6 @@ import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
 import { TASK_COLORS } from "../data/taskCategories.ts";
 import type { Weapon } from "../data/types.ts";
-import { UPGRADE_TIER_COLOURS } from "../data/upgradeTiers.ts";
 import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import {
@@ -35,11 +34,12 @@ import {
   units,
 } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
+import { createLevelPips, setLevelPips } from "./levelPips.ts";
 import { refuse } from "./refusal.ts";
 
 export interface WeaponChoice {
   readonly id: Weapon;
-  /** The weapon's level, shown by pips after the base level. */
+  /** The weapon's level, shown by one pip per level above level 1. */
   readonly level: number;
   readonly selected: boolean;
   /** Shots left; null for Laser, which shows no count. */
@@ -50,6 +50,7 @@ export interface WeaponLabels {
   /** A non-Laser weapon button's accessible label, `weaponAmmoLabel`: "{weapon}, {count} left". */
   readonly ammo: string;
   readonly group: string;
+  readonly level?: string | undefined;
   readonly names: Readonly<Record<Weapon, string>>;
 }
 
@@ -147,20 +148,11 @@ const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
 // Permanent disc edges. The level details are transparent on discs without a level.
-const { pip } = HUD_WEAPON_LEVEL;
 const LEVEL_SHADOWS = `inset 0 0 0 ${units(HUD_BUTTON.edge)} var(--level-edge, transparent)`;
 const LEVEL_HALO = `0 0 0 ${units(HUD_WEAPON_LEVEL.outline)} var(--level-outline, transparent),0 0 ${units(
   HUD_WEAPON_LEVEL.halo.blur,
 )} ${units(HUD_WEAPON_LEVEL.halo.spread)} var(--level-halo, transparent)`;
 const DISC_SHADOW = `${LEVEL_SHADOWS},inset 0 0 0 var(--disc-edge) ${INK},${LEVEL_HALO}`;
-
-/** A weapon level's pip colour (art/controls.md "Weapon level"): lavender at 1, then the tier. */
-export const LEVEL_PIPS = {
-  1: COLOURS.supporting,
-  2: UPGRADE_TIER_COLOURS[2],
-  3: UPGRADE_TIER_COLOURS[3],
-  4: UPGRADE_TIER_COLOURS[3],
-} as const;
 
 // One HUD disc button's chrome: a target that is its press area, a smooth disc centred in it, and
 // a glyph centred on the disc, drawn in CSS at logical units. Local Map tools and the
@@ -471,32 +463,15 @@ ${PRESSED_WEAPON}{
     border-color:HighlightText
   }
 }
-/* Each upgraded level has its pip count centred on the bottom ring stroke. */
-.ada-controls .ada-pips{
-  position:absolute;
-  left:50%;
+/* The dot row centres on the lower rim and stays above the ammo count. */
+.ada-controls .ada-weapon > .ada-pips{
+  bottom:auto;
   top:${units(HUD_BUTTON.target / 2 + HUD_WEAPON_LEVEL.below)};
-  transform:translate(-50%,-50%);
-  display:flex;
-  gap:${units(pip.pitch - pip.size)};
-  pointer-events:none
+  transform:translate(-50%,-50%)
 }
-.ada-controls .ada-weapon-group .ada-pips{
+.ada-controls .ada-weapon-group .ada-weapon > .ada-pips{
   top:${units(HUD_BUTTON.disc / 2 + HUD_WEAPON_LEVEL.below)}
 }
-.ada-controls .ada-pips > span{
-  width:${units(pip.size)};
-  height:${units(pip.size)};
-  border-radius:50%;
-  box-shadow:0 0 0 ${units(pip.outline)} ${INK}
-}
-${([1, 2, 3, 4] as const)
-  .map(
-    (level) => `.ada-controls .ada-weapon[data-level="${level}"] .ada-pips > span{
-  background:${LEVEL_PIPS[level]}
-}`,
-  )
-  .join("\n")}
 `;
 
 export function createWeaponSelector(parent: HTMLElement, options: WeaponSelectorOptions) {
@@ -567,9 +542,8 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
         kit.face.classList.add("ada-disc");
         kit.face.style.setProperty("--glyph", `url('${weaponGlyphPath(choice.id)}')`);
         kit.face.setAttribute("aria-hidden", "true");
-        const pips = document.createElement("span");
-        pips.className = "ada-pips";
-        pips.setAttribute("aria-hidden", "true");
+        const pips = createLevelPips(document, "regular");
+        pips.classList.add("ada-pips");
         button.append(pips);
         if (choice.ammo !== null) {
           const count = document.createElement("span");
@@ -653,12 +627,11 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
       const level = String(Math.min(WEAPON_LEVEL_COUNT, Math.max(1, Math.round(choice.level))));
       if (entry.dataset.level !== level) {
         entry.dataset.level = level;
-        const pips = entry.querySelector(".ada-pips")!;
-        pips.replaceChildren(
-          ...Array.from({ length: Number(level) === 1 ? 0 : Number(level) }, () =>
-            document.createElement("span"),
-          ),
-        );
+        const pips = entry.querySelector<HTMLSpanElement>(".ada-pips")!;
+        setLevelPips(document, Number(level), pips);
+        if (options.labels.level) {
+          entry.setAttribute("aria-description", options.labels.level.replace("{level}", level));
+        }
       }
       entry.title = name;
       entry.disabled = !enabled;

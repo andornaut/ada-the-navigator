@@ -83,6 +83,18 @@ describe("item notice wording", () => {
     expect("mask" in ammo.icon && ammo.icon.mask).toContain("rapidMissile");
     expect(ammo.target).toEqual({ kind: "weapon", weapon: "rapidMissile" });
   });
+
+  it("retains levels only on level-specific gains", () => {
+    const upgrades = [
+      notice({ kind: "level", level: 4, track: "shield" }),
+      notice({ kind: "level", level: 2, track: "engine" }),
+      notice({ kind: "weaponLevel", level: 3, weapon: "phaser" }),
+    ];
+    expect(upgrades.map(({ level }) => level)).toEqual([4, 2, 3]);
+    expect(
+      [ammo, parts, notice({ kind: "weapon", weapon: "phaser" })].map(({ level }) => level),
+    ).toEqual([undefined, undefined, undefined]);
+  });
 });
 
 describe("item notice timeline", () => {
@@ -186,7 +198,13 @@ describe("top-centre item notice routing", () => {
     const nodes: { hidden: boolean }[] = [];
     vi.stubGlobal("document", {
       createElement: () => {
-        const node = { append: vi.fn(), className: "", hidden: false, setAttribute: vi.fn() };
+        const node = {
+          append: vi.fn(),
+          className: "",
+          dataset: {},
+          hidden: false,
+          setAttribute: vi.fn(),
+        };
         nodes.push(node);
         return node;
       },

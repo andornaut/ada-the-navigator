@@ -3,7 +3,7 @@ import {
   dividerBandSize,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
-import { HUD_WEAPON_LEVEL, STORY_PANEL } from "../../data/layout.ts";
+import { STORY_PANEL } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
@@ -31,7 +31,6 @@ import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
 import { SHOP_STOCK_MIN_TARGET_CSS_PX, STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
-const TIER_PIP = HUD_WEAPON_LEVEL.pip;
 const PANE_HINT_GLYPH_GAP = 2;
 const CONFIRM_DISABLED = ".ada-controls [data-station-confirm] .ada-button[aria-disabled=true]";
 const EXCHANGE_AMOUNT = ".ada-controls .ada-exchange .ada-button.ada-exchange-amount";
@@ -756,37 +755,8 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   background:${COLOURS.disabledFace};
   color:${TEXT_TOKENS.disabledLabel}
 }
-.ada-controls .ada-well:has(> .ada-shop-tier-pips){
+.ada-controls .ada-well:has(> .ada-level-pips){
   position:relative
-}
-.ada-controls .ada-shop-tier-pips{
-  position:absolute;
-  inset-inline:0;
-  bottom:${units(TIER_PIP.outline)};
-  display:flex;
-  justify-content:center;
-  gap:${units(TIER_PIP.pitch - TIER_PIP.size)};
-  pointer-events:none
-}
-.ada-controls .ada-shop-tier-pips > span{
-  width:${units(TIER_PIP.size)};
-  height:${units(TIER_PIP.size)};
-  border-radius:50%;
-  background:var(--shop-tier-colour);
-  box-shadow:0 0 0 ${units(TIER_PIP.outline)} ${COLOURS.ink}
-}
-.ada-controls [data-state=unaffordable] .ada-shop-tier-pips > span{
-  background:currentColor
-}
-@media (forced-colors:active){
-  .ada-controls .ada-shop-tier-pips > span{
-    forced-color-adjust:none;
-    background:ButtonText;
-    box-shadow:0 0 0 ${units(TIER_PIP.outline)} ButtonFace
-  }
-  .ada-controls [data-state=unaffordable] .ada-shop-tier-pips > span{
-    background:GrayText
-  }
 }
 
 /* Row glyphs share their authored display slot. */

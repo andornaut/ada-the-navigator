@@ -15,7 +15,6 @@ import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { tierColour } from "../../data/upgradeTiers.ts";
 import { chartSalePayoutRange } from "../../model/chartSales.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
@@ -43,6 +42,7 @@ import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
+import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
@@ -935,6 +935,7 @@ function constructedStation(
     },
     createItemLevelSubtitle,
     createKitCard: kitCard,
+    createLevelPips,
     createModalLayer,
     createRepeatableMark,
     createStandardCloseAction,
@@ -973,7 +974,6 @@ function constructedStation(
     stationJobTypeLabel,
     stationMenuTree,
     stationShopRowTree,
-    tierColour,
     turnOf: () => 0,
     window: win,
   });

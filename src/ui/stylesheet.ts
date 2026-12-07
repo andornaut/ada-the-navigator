@@ -25,6 +25,7 @@ import {
   SHIP_CARD_STYLE,
   STATION_STYLE,
 } from "./layout/styles/index.ts";
+import { LEVEL_PIPS_STYLE } from "./levelPips.ts";
 import { LOADING_STYLE } from "./loading/index.ts";
 import { MAP_SCREEN_STYLE } from "./map/index.ts";
 import { NOTICE_STYLE } from "./notice.ts";
@@ -66,6 +67,7 @@ export const UI_STYLESHEET = [
   ADA_CONTROL_PRESENTATION_STYLE,
   NOTICE_STYLE,
   START_SCREEN_STYLE,
+  LEVEL_PIPS_STYLE,
   STATION_STYLE,
   WEAPON_STYLE,
   DETAIL_CARD_STYLE,

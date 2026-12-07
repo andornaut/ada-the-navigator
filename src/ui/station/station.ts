@@ -12,7 +12,6 @@ import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
-import { tierColour } from "../../data/upgradeTiers.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
@@ -45,6 +44,7 @@ import {
   units,
 } from "../layout/index.ts";
 import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { createLevelPips } from "../levelPips.ts";
 import { createCard } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -318,20 +318,16 @@ function jobGlyph(type: string): ItemGlyph {
   return { key: `icon-job-${type}`, kind: "stateVector" };
 }
 
-function well(glyph: ItemGlyph, { tier = 1 } = {}): HTMLElement {
+function well(glyph: ItemGlyph, { tier }: { tier?: number | undefined } = {}): HTMLElement {
   const node = document.createElement("span");
   node.className = "ada-well";
   node.append(createStationItemIcon(glyph));
-  const colour = tierColour(tier);
-  if (colour !== null) {
-    const pips = document.createElement("span");
-    pips.className = "ada-shop-tier-pips";
-    pips.setAttribute("aria-hidden", "true");
-    pips.style.setProperty("--shop-tier-colour", colour);
-    for (let index = 0; index < tier; index += 1) {
-      pips.append(document.createElement("span"));
+  if (tier !== undefined) {
+    const pips = createLevelPips(document, "regular", tier);
+    if (!pips.hidden) {
+      pips.classList.add("ada-shop-tier-pips");
+      node.append(pips);
     }
-    node.append(pips);
   }
   return node;
 }

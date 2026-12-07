@@ -17,6 +17,7 @@ import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDeta
 import { HUD_BUTTON, SCROLL, units } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
+import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import {
@@ -114,13 +115,8 @@ export function createWeaponDetailCard(
       const disc = document.createElement("span");
       disc.className = "ada-disc";
       disc.style.setProperty("--glyph", `url('${weaponGlyphPath(identity.id)}')`);
-      const pips = document.createElement("span");
-      pips.className = "ada-pips";
-      if (identity.level !== undefined && identity.level > 1) {
-        pips.append(
-          ...Array.from({ length: identity.level }, () => document.createElement("span")),
-        );
-      }
+      const pips = createLevelPips(document, "regular", identity.level);
+      pips.classList.add("ada-pips");
       icon.append(disc, pips);
       renderItemDetailHeader(card.title, name, icon);
     }

@@ -299,6 +299,7 @@ describe("status pill count", () => {
       ...(onShield ? { onShield } : {}),
       reducedMotion: () => reducedMotion,
       shieldLabel: "Shield",
+      shieldLevelLabel: "Level {level}",
     });
     const root = parent.children[0]!;
     const slot = (kind: string) =>
@@ -396,7 +397,7 @@ describe("status pill count", () => {
     expect(stopClick).toHaveBeenCalledOnce();
     expect(onShield).toHaveBeenCalledExactlyOnceWith(shield);
     expect(shield.dataset.action).toBe("shield-details");
-    expect(shield.children).toHaveLength(4);
+    expect(shield.children).toHaveLength(5);
     expect(shield.children[0]?.getAttribute("aria-hidden")).toBe("true");
     expect(shield.children[1]?.getAttribute("role")).toBe("meter");
     const held = resolveAdaHoldAction(parent as unknown as HTMLElement, shield);
@@ -409,6 +410,30 @@ describe("status pill count", () => {
     held?.activate();
     shield.dispatchEvent(new Event("click"));
     expect(onShield).toHaveBeenCalledTimes(2);
+  });
+
+  it("paints only upgraded Shield levels without replacing the original action", () => {
+    const { shield, status } = pill(true, undefined, vi.fn());
+    const pips = shield.children.find((node) => node.className === "ada-level-pips")!;
+    const view = {
+      ...full,
+      aboard: null,
+      lightField: false,
+      ore: 0,
+      oreLabel: "Ore",
+      sinceDamage: 15,
+      stardust: 0,
+      stardustLabel: "Stardust",
+    };
+    for (const level of [1, 2, 3, 4, 1]) {
+      status.setStatus({ ...view, level }, 1000);
+      expect(pips.children).toHaveLength(level === 1 ? 0 : level);
+      expect(pips.hidden).toBe(level === 1);
+      expect(pips.getAttribute("aria-hidden")).toBe("true");
+      expect(shield.getAttribute("aria-description")).toBe(`Level ${level}`);
+      expect(shield.dataset.action).toBe("shield-details");
+    }
+    status.dispose();
   });
 
   it("paints one complete pill in every shield state and keeps the empty track dark", () => {

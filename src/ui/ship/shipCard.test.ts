@@ -320,6 +320,14 @@ it("routes clickable inventory identities without reading labels", () => {
   const row = root.children[4]!.children[1]!.children[0]!;
   expect(row.children).toHaveLength(2);
   expect(row.attributes.get("aria-label")).toContain("Laser");
+  expect(row.children[0]?.children[1]?.children).toHaveLength(2);
+  const baseWeapon = root.children[4]!.children[1]!.children[1]!;
+  expect(baseWeapon.children[0]?.className).toBe("ada-ship-icon");
+  expect(baseWeapon.children[0]?.children).toHaveLength(0);
+  const equipment = root.children[2]!.children[1]!.children;
+  expect(equipment.map((item) => item.children[0]?.children[1]?.children.length ?? 0)).toEqual([
+    2, 0, 3, 0,
+  ]);
   const click = () => row.dispatchEvent(new Event("click", { cancelable: true }));
   click();
   expect(onItem).toHaveBeenCalledExactlyOnceWith(sections.equipment[1][0], row);

@@ -480,6 +480,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       }
       shipResource.open(title, text, origin, {
         icon: shipIconNode(row.icon),
+        level: row.tier,
         levelSubtitle,
         ...(quantity ? { quantity } : {}),
       });

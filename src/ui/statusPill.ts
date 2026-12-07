@@ -2,6 +2,7 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import type { StatusAboardKind } from "../data/hudIconBearings.ts";
+import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { HUD_TICK_TIMING } from "../data/noticeTiming.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import {
@@ -30,6 +31,7 @@ import {
   units,
 } from "./layout/index.ts";
 import { frameGridOrigin, readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
+import { createLevelPips, setLevelPips } from "./levelPips.ts";
 import { createShieldDrawing } from "./shieldDrawing.ts";
 
 // The HUD status pill (art/layout.md "Status pill", art/controls.md "Status pill"): one ink pill
@@ -381,6 +383,21 @@ ${SHIELD_PILL.bars
   -webkit-mask:url('${uiIconUrl("shield")}') center / 100% 100% no-repeat;
   mask:url('${uiIconUrl("shield")}') center / 100% 100% no-repeat
 }
+.ada-controls .ada-shield > .ada-level-pips{
+  left:${units(SHIELD_PILL.padding.left + SHIELD_PILL.icon / 2)};
+  bottom:${units((SHIELD_PILL.pill.height - SHIELD_PILL.icon) / 2 + COMPACT_LEVEL_PIPS.outline)};
+  z-index:1
+}
+.ada-controls .ada-shield:has(> .ada-level-pips:not([hidden])) .ada-status-mark{
+  align-items:start;
+  justify-content:center;
+  width:${units(SHIELD_PILL.icon)};
+  height:${units(SHIELD_PILL.icon)}
+}
+.ada-controls .ada-shield:has(> .ada-level-pips:not([hidden])) .ada-status-shield{
+  width:${units(COMPACT_LEVEL_PIPS.glyph)};
+  height:${units(COMPACT_LEVEL_PIPS.glyph)}
+}
 .ada-controls .ada-status-bar{
   position:relative;
   flex:none;
@@ -685,6 +702,7 @@ export function createStatusPill(
     readonly onShield?: (origin: HTMLElement) => void;
     readonly reducedMotion: () => boolean;
     readonly shieldLabel: string;
+    readonly shieldLevelLabel?: string | undefined;
   },
 ) {
   let disposed = false;
@@ -778,7 +796,8 @@ export function createStatusPill(
   recharge.className = "ada-status-recharge";
   rechargeTrack.append(recharge);
   const drawing = createShieldDrawing(STATUS_COLOURS);
-  shieldRoot.replaceChildren(shieldMark, meter, rechargeTrack, drawing.node);
+  const shieldPips = createLevelPips(document, "compact");
+  shieldRoot.replaceChildren(shieldMark, meter, rechargeTrack, shieldPips, drawing.node);
   const sparkle = document.createElement("span");
   sparkle.className = "ada-status-stardust";
   sparkle.setAttribute("aria-hidden", "true");
@@ -927,6 +946,13 @@ export function createStatusPill(
       const level = String(Math.min(SHIELD_PILL.bars.length, Math.max(1, Math.round(view.level))));
       if (shieldRoot.dataset.level !== level) {
         shieldRoot.dataset.level = level;
+        setLevelPips(document, Number(level), shieldPips);
+        if (options.shieldLevelLabel) {
+          shieldRoot.setAttribute(
+            "aria-description",
+            options.shieldLevelLabel.replace("{level}", level),
+          );
+        }
       }
       if (shieldRoot.dataset.tone !== bar.tone) {
         shieldRoot.dataset.tone = bar.tone;

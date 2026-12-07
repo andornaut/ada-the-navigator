@@ -280,7 +280,7 @@ export const HUD_BUTTON = {
 // ring's ink outline; the conversation box's top sits clearance below its bottom.
 export const HUD_AMMO_COUNT = { clearance: 5, height: 14, padding: 4, radius: 4, top: 43 } as const;
 
-// A weapon disc's level marks: no pip at level 1, one per level thereafter. Pip centres
+// A weapon disc's level marks: one pip per level above level 1. Pip centres
 // sit on the lower annulus stroke's centre, derived from the canonical disc and annulus.
 export const HUD_WEAPON_LEVEL = {
   below: (HUD_BUTTON.disc - HUD_BUTTON.annulus) / 2,
@@ -288,6 +288,9 @@ export const HUD_WEAPON_LEVEL = {
   outline: 1,
   pip: { outline: 1, pitch: 7, size: 4 },
 } as const;
+
+// A compact icon keeps its 20 px slot while leaving room for the level marks below the glyph.
+export const COMPACT_LEVEL_PIPS = { glyph: 16, outline: 1, pitch: 5, size: 3, slot: 20 } as const;
 
 // Where a disc and a glyph sit inside their target.
 export const HUD_BUTTON_INSET = {

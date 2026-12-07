@@ -13,6 +13,7 @@ import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDeta
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
+import { withIconLevel } from "../levelPips.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -26,6 +27,7 @@ import {
 
 export interface ResourceDetails {
   readonly icon?: HTMLElement;
+  readonly level?: number | undefined;
   readonly count?: number;
   readonly quantity?: string;
   readonly levelSubtitle?: string | undefined;
@@ -243,7 +245,7 @@ export function createResourceCard(
     isOpen: () => !modal.hidden,
     open(title: string, text: string, origin: HTMLElement, details: ResourceDetails = {}) {
       returnFocus = origin;
-      headerIcon = details.icon;
+      headerIcon = details.icon && withIconLevel(document, details.level, details.icon);
       quantityIcon =
         details.quantity === undefined
           ? (details.icon?.cloneNode(true) as HTMLElement | undefined)

@@ -677,16 +677,18 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       icon.setAttribute("aria-hidden", "true");
       resource.open(details.title, details.text, origin, {
         icon,
+        level: statusView.level,
         quantity: details.quantity,
       });
     },
     reducedMotion: () => reducedMotion,
     shieldLabel: options.shieldLabel,
+    shieldLevelLabel: CONTENT.labels.shopLevel,
   });
   // After the status pill in the overlay, so Tab crosses the HUD's top row as it shows: pause,
   // the pill, then the weapons; the shield pill at the bottom follows them.
   const weapons = createWeaponSelector(settings.root, {
-    labels: options.weaponLabels,
+    labels: { ...options.weaponLabels, level: CONTENT.labels.shopLevel },
     onHold: (choice, origin) => {
       if (!state.accepts()) {
         return;
