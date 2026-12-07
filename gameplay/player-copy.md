@@ -1405,6 +1405,12 @@ station with no specialty line, such as the Cartwheel hub:
 - Several: "You've been charting! Here's {amount} Stardust for your {count} new
   charts."
 
+In displayed dialogue, use the Stardust icon and an unsigned number for the
+payout, such as the star followed by `50`. The icon supplies the resource
+name visually. Keep "50 Stardust" available to assistive technology. Use a
+sign on a standalone balance change where it clarifies direction, such as
+a job reward or project contribution.
+
 ### Recognition after helping a galaxy
 
 The keeper may recognize Ada on her first visit to their station. Keep one
