@@ -705,9 +705,11 @@ it("clears Storybook press paint on release and dispatches once", () => {
   try {
     f.story.show(page);
     f.down(f.hud);
-    expect(f.hud.getAttribute("data-story-pressed")).toBe("");
-    f.up(f.hud);
+    expect(f.hud.getAttribute("data-ui-press-feedback")).toBe("owned");
+    expect(f.hud.getAttribute("data-ui-pressed")).toBe("");
     expect(f.hud.getAttribute("data-story-pressed")).toBeNull();
+    f.up(f.hud);
+    expect(f.hud.getAttribute("data-ui-pressed")).toBeNull();
     f.click(f.hud);
     expect(f.options.onNext).toHaveBeenCalledOnce();
     f.down(f.hud);
@@ -715,7 +717,7 @@ it("clears Storybook press paint on release and dispatches once", () => {
     expect(f.options.onNext).toHaveBeenCalledTimes(2);
     f.up(f.hud);
     f.click(f.hud);
-    expect(f.hud.getAttribute("data-story-pressed")).toBeNull();
+    expect(f.hud.getAttribute("data-ui-pressed")).toBeNull();
     expect(f.options.onNext).toHaveBeenCalledTimes(2);
   } finally {
     f.use.dispose();
