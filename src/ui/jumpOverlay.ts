@@ -174,9 +174,14 @@ function drawCinematicFlash(
   glow.addColorStop(0.3, WARP_COLOURS.ice);
   if (ring) {
     glow.addColorStop(0.58, "transparent");
-    glow.addColorStop(0.74, WARP_COLOURS.ice);
-    glow.addColorStop(0.8, WARP_COLOURS.core);
-    glow.addColorStop(0.85, WARP_COLOURS.ice);
+    // Keep the ring 1.5 logical pixels wide, tapering only as the entire flash vanishes.
+    const halfWidth = Math.min(0.04, 0.75 / radius);
+    const ringLight = `${WARP_COLOURS.ice}99`;
+    const halo = `${WARP_COLOURS.ice}14`;
+    glow.addColorStop(0.8 - 2 * halfWidth, halo);
+    glow.addColorStop(0.8 - halfWidth, ringLight);
+    glow.addColorStop(0.8 + halfWidth, ringLight);
+    glow.addColorStop(0.8 + 2 * halfWidth, halo);
   }
   glow.addColorStop(1, "transparent");
   ctx.fillStyle = glow;

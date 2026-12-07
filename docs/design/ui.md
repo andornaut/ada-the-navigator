@@ -164,3 +164,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0626 | Adopt the shared form-row layout and spacing                                    | [ada-0626.md](../work/ada-0626.md) |
 | ada-0627 | Steady the warp ship and animate larger teleport flashes                        | [ada-0627.md](../work/ada-0627.md) |
 | ada-0628 | Open Galaxies without a warp                                                    | [ada-0628.md](../work/ada-0628.md) |
+| ada-0629 | Soften the teleport flash and thin its ring                                     | [ada-0629.md](../work/ada-0629.md) |

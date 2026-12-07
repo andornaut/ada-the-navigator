@@ -519,6 +519,15 @@ it.each([true, false])(
       render(readyAt);
       expect(onSwitch).toHaveBeenCalledOnce();
 
+      const expectThinRing = (radius: number) => {
+        const gradient = context.createRadialGradient.mock.results.at(-1)!.value;
+        for (const edge of [-0.75, 0.75]) {
+          expect(gradient.addColorStop).toHaveBeenCalledWith(
+            expect.closeTo(0.8 + edge / radius, 6),
+            expect.any(String),
+          );
+        }
+      };
       render(readyAt + 65);
       expect(context.createRadialGradient).toHaveBeenLastCalledWith(
         360,
@@ -526,8 +535,10 @@ it.each([true, false])(
         0,
         360,
         180,
-        expect.closeTo(75),
+        expect.closeTo(52.5),
       );
+
+      expectThinRing(52.5);
 
       // Miss both peaks twice. The renderer still shows departure, then arrival, under full cover.
       resetPaint();
@@ -541,6 +552,7 @@ it.each([true, false])(
         180,
         TELEPORT_FLASH_RADIUS,
       );
+      expectThinRing(105);
       expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
       expect(context.clip).not.toHaveBeenCalled();
 
@@ -551,7 +563,7 @@ it.each([true, false])(
         0,
         360,
         180,
-        expect.closeTo(75),
+        expect.closeTo(52.5),
       );
 
       resetPaint();
