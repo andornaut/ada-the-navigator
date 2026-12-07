@@ -1102,52 +1102,92 @@ export function batchCaptures(ctx) {
     await route.locator('[data-action="galaxy-jump"]').click();
     assert.equal(await warp.count(), 1, "Jump to Whirlpool starts its warp");
     const coverMs = 833;
-    const flashRadius = 150;
-    // Record the renderer's actual flash peaks. The destination can draw at a variable time,
-    // so a fixed elapsed timestamp from the click cannot reliably capture those frames.
-    await warp.evaluate((canvas, radius) => {
-      const context = canvas.getContext("2d");
-      const native = context.createRadialGradient;
-      canvas.captureWarpPeaks = [];
-      context.createRadialGradient = function (x, y, r0, x1, y1, r1) {
-        if (r0 === 0 && x === x1 && y === y1 && Math.abs(r1 - radius) < 0.001) {
-          canvas.captureWarpPeaks.push({ at: performance.now(), x, y });
-        }
-        return native.call(this, x, y, r0, x1, y1, r1);
-      };
-    }, flashRadius);
     await page.clock.runFor(160);
     await ctx.pageShot(`${prefix}-map-to-flight-ignition.png`);
-    await page.clock.runFor(coverMs - 160 + 16);
+    // The local flashes use concentric gradients; the tunnel's fallback gradient does not.
+    // Start tracing after ignition, which also uses a concentric gradient.
+    await page.clock.runFor(320);
+    await warp.evaluate((canvas) => {
+      const context = canvas.getContext("2d");
+      const native = context.createRadialGradient;
+      canvas.captureWarpFlashes = [];
+      context.createRadialGradient = function (x, y, r0, x1, y1, radius) {
+        if (r0 === 0 && x === x1 && y === y1 && radius > 0) {
+          canvas.captureWarpFlashes.push({ at: performance.now(), radius, x, y });
+        }
+        return native.call(this, x, y, r0, x1, y1, radius);
+      };
+    });
+    await page.clock.runFor(coverMs - 480 + 16);
     await ctx.pageShot(`${prefix}-map-to-flight-covered.png`);
 
-    const peaks = [];
-    const names = ["source-flash", "destination-flash"];
-    async function capturePeaks(elapsed) {
-      if (peaks.length === names.length || elapsed >= 5000) {
-        return;
-      }
+    const flashes = new Map();
+    async function sampleFlashes(elapsed) {
+      assert.ok(elapsed < 6500, "The warp completes within the capture budget");
       await page.clock.runFor(16);
-      const rendered = await warp.evaluate((canvas) => canvas.captureWarpPeaks);
-      if (rendered.length > peaks.length) {
-        assert.equal(rendered.length, peaks.length + 1, "Each sampled frame adds one flash peak");
-        peaks.push(rendered.at(-1));
-        const opaque = await warp.evaluate((canvas) => {
-          const context = canvas.getContext("2d");
-          return [
+      const frame = await page.evaluate(() => {
+        const canvas = document.querySelector("canvas.ada-jump");
+        if (!canvas) {
+          return null;
+        }
+        const samples = canvas.captureWarpFlashes.splice(0);
+        const context = canvas.getContext("2d");
+        const opaque =
+          samples.length > 0 &&
+          [
             [2, 2],
             [canvas.width - 3, 2],
             [2, canvas.height - 3],
             [canvas.width - 3, canvas.height - 3],
           ].every(([x, y]) => context.getImageData(x, y, 1, 1).data[3] === 255);
-        });
-        assert.equal(opaque, true, "Both flash peaks stay under opaque cover");
-        await ctx.pageShot(`${prefix}-map-to-flight-${names[peaks.length - 1]}.png`);
+        return { opaque, samples };
+      });
+      if (!frame) {
+        return;
       }
-      await capturePeaks(elapsed + 16);
+      const improved = new Set();
+      for (const sample of frame.samples) {
+        const key = `${sample.x},${sample.y}`;
+        let flash = flashes.get(key);
+        if (!flash) {
+          flash = { samples: [] };
+          flashes.set(key, flash);
+        }
+        flash.samples.push(sample.radius);
+        if (!flash.peak || sample.radius > flash.peak.radius) {
+          flash.peak = { ...sample, opaque: frame.opaque };
+          flash.peakIndex = flash.samples.length - 1;
+          improved.add(flash);
+        }
+      }
+      if (improved.size > 0) {
+        const image = await page.screenshot();
+        for (const flash of improved) {
+          flash.image = image;
+        }
+      }
+      await sampleFlashes(elapsed + 16);
     }
-    await capturePeaks(0);
-    assert.equal(peaks.length, 2, "The renderer presents both 150 px flash peaks");
+    await sampleFlashes(0);
+
+    const ordered = [...flashes.values()].sort((a, b) => a.peak.at - b.peak.at);
+    assert.equal(ordered.length, 2, "The renderer presents exactly two local flashes");
+    const names = ["source-flash", "destination-flash"];
+    await inTurn([...ordered.entries()], async ([index, flash]) => {
+      const { image, peak, peakIndex, samples } = flash;
+      const rise = samples.slice(0, peakIndex + 1);
+      const fall = samples.slice(peakIndex);
+      assert.ok(
+        rise[0] < peak.radius &&
+          fall.at(-1) < peak.radius &&
+          rise.every((radius, index) => index === 0 || radius >= rise[index - 1]) &&
+          fall.every((radius, index) => index === 0 || radius <= fall[index - 1]),
+        "Each anchor has one flash that grows and contracts around its measured peak",
+      );
+      assert.equal(peak.opaque, true, "Both flash peaks stay under opaque cover");
+      await ctx.pageShot(`${prefix}-map-to-flight-${names[index]}.png`, undefined, image);
+    });
+    const peaks = ordered.map(({ peak }) => peak);
     const [source, destination] = peaks;
     assert.ok(
       Math.hypot(source.x - destination.x, source.y - destination.y) > 1,

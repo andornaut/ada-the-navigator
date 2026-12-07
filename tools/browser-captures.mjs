@@ -570,9 +570,14 @@ async function openHome(
   return page;
 }
 
-/** Saves the whole page, or its `clip` in CSS px, HTML over the canvas included, as `file`. */
-async function pageShot(file, clip) {
-  await page.screenshot({ clip, path: `${output}/${file}` });
+/** Saves the current page or an earlier sampled screenshot as `file`. */
+async function pageShot(file, clip, image) {
+  const path = `${output}/${file}`;
+  if (image) {
+    writeFileSync(path, image);
+  } else {
+    await page.screenshot({ clip, path });
+  }
   events.captures.push(file);
 }
 
