@@ -8,9 +8,9 @@ not claim that features are implemented.
 The [character voice guide](voices.md) covers the cast and their dialogue.
 
 Ada is a curious, intelligent and kind 12-year-old girl living at home on Earth with
-her mom Trista, her dad Bin (bald), two cats (Gadget, a black cat, and Kiwi, a black
+her mom Trista, her dad Bini (bald), two cats (Gadget, a black cat, and Kiwi, a black
 and grey tabby with stripes in different tones of black and grey) and her dog Penny. Story
-pages call her parents Mom and Dad, and their name tabs read Trista and Bin. She
+pages call her parents Mom and Dad, and their name tabs read Trista and Bini. She
 enjoys finding, digging up and polishing rocks.
 
 ## The rock, the ship and Astra

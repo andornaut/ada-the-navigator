@@ -24,7 +24,7 @@ fact first.
 - **Mom (Trista).** Grounded and attentive. She notices what Penny needs and
   brings Ada's attention back to it. Use a plain observation before a request.
   When things go awry she looks after the people in front of her.
-- **Dad (Bin).** Listens when Ada brings him a problem. He names what sounded
+- **Dad (Bini).** Listens when Ada brings him a problem. He names what sounded
   hard, asks what she thinks would help, and notices effort without making a
   speech. Use short questions and direct encouragement. At the rainy party
   he simply keeps the cake dry.
