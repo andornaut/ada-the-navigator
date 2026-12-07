@@ -209,7 +209,7 @@ below.
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Content rect   | The modal's padding box less its padding (safe insets, game-area bands and the 16 screen margin), each edge rounded to the nearest whole px     | The Kit card's room; the Kit's own card margin is 0                                                                                                                                          | `contentRect`, `kitCard.ts`                                                 |
 | Card width     | `min(family, content width)`                                                                                                                    | Large 688, Medium 500, Small 400                                                                                                                                                             | `CARD_WIDTH_CAPS`, `contentCard.ts`; Kit `modalFrameRooms`                  |
-| Card height    | Header + body, then `8 + footer + 16` when there is a footer (`8 + footer + 9` on [Station pages](#station-pages))                              | Capped at the content rect's height, past which the body scrolls; no minimum. A `fill` card's body takes the whole room, so the card is the content rect's height                            | Kit `placeModalFrame`                                                       |
+| Card height    | Header + body, then `8 + footer + 16` for standard footers. See [Station pages](#station-pages) for station framing.                            | Capped at the content rect's height, past which the body scrolls; no minimum. A `fill` card's body takes the whole room, so the card is the content rect's height                            | Kit `placeModalFrame`                                                       |
 | Card place     | Centred in the content rect, `floor((content - card) / 2)` on each axis                                                                         | The odd px falls right and below the card                                                                                                                                                    | Kit `placeModalFrame`                                                       |
 | Frame border   | 2                                                                                                                                               | The `ui-settings-card` nine-slice on the skin layer, inside the 16 padding                                                                                                                   | `CARD_CONTENT.frameBorder`, `.ada-card-skin`                                |
 | Close face     | 24x24, 6 in from the card's top and right                                                                                                       | The Kit corner rect `{ x: 6, y: 6 }`                                                                                                                                                         | `CARD_CLOSE.art`, `KIT_CARD_CLOSE`                                          |
@@ -460,9 +460,9 @@ Quests closes back to the paused map through its existing navigation.
 | Stardust icon | `icon-stardust-20`, nearest neighbour                                                                                                                                                                                                                    |
 | Icon gap      | `STATUS_PILL.iconGap` 4 (`SPACING.rowGap`), from each icon to its count                                                                                                                                                                                  |
 | Count         | Gameplay's count, at most five characters ("9999", "44.4k", "100k" to "9999k", "10m" and up), in `TYPE.label` on its 20 line with tabular figures, in a slot as wide as the count's own rendered width, at least one digit (`STATUS_PILL.minCount` 8.90) |
-| Ore segment   | Always visible, including zero: a divider (`STATUS_PILL.dividerGap` 6, a 1x16 divider, 6), `icon-ore-20`, `STATUS_PILL.iconGap`, the ore count in its own slot                                                                                           |
+| Ore segment   | Always visible, including zero: a divider (12 logical px from Game Kit's `DIVIDER_CLEARANCE` on each side of the 1x16 stroke), `icon-ore-20`, `STATUS_PILL.iconGap`, the ore count in its own slot                                                       |
 | Cargo segment | A divider and `icon-cargo-20` or `icon-tow-20`. `statusEndPadding` is 6 less the icon's right bearing, leaving 4 to the cargo box (bearing 2) or 1 to the tow box (bearing 5) and targeting 6 to the drawn edge.                                         |
-| Width         | `statusPillWidth`: 36 plus the Stardust slot (6 + 20 + 4, the slot, 6); add 37 plus the ore slot when shown (13 + 20 + 4), then 31 for cargo or 28 for tow (13 + 20 less the right bearing). The left edge stays put.                                    |
+| Width         | `statusPillWidth`: 36 plus the Stardust slot (6 + 20 + 4, the slot, 6); add 49 plus the ore slot (25 + 20 + 4), then 43 for cargo or 40 for tow (25 + 20 less the right bearing). The left edge stays put.                                               |
 
 | State  | Trigger                      | Draw                                                                                                           | Timing                                                                                    |
 | ------ | ---------------------------- | -------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
@@ -982,7 +982,8 @@ Escape and back match the primary footer action.
 
 Settings uses two columns when the labels fit the Large card and stacks the
 left column above the right in the Medium card. Only the two-column layout
-shows the centre divider. The build label follows the controls in the body.
+shows the centre divider, with 12 logical px of clearance on each side.
+The build label follows the controls in the body.
 The [Game Kit footer layout][game-kit-action-groups] takes primary **Back**
 and secondary **Install** when offered.
 
@@ -1124,14 +1125,10 @@ faces move to it.
   the 634 card. The title wraps between words (`overflow-wrap: anywhere`
   breaks inside a word only when one word is wider than the room); each
   wrapped line adds 28 to the header.
-- Footer: the services and primary Undock are the shown page's pinned Kit
-  footer, 8 below the body and 9 above the card's bottom (Kit
-  `insets.bottom` 9), under a 1 px `cardRim` separator across the footer's
-  width at the body's bottom edge. The faces are centred in the band, 7
-  visible below the separator and 7 above the 2 px frame. The body room is
-  the content height - header - 8 - `TEXT_BUTTON.height` - 9, so four 40 high
-  Shop rows fit without scrolling (body 200 at 2:1 with phone insets), the
-  last row's bottom on the separator.
+- Footer: the services and primary Undock are in the shown page's pinned
+  Kit footer. A full-width 1 px `cardRim` separator sits between the body
+  and footer, within a Game Kit band that gives each side 12 logical px of
+  clearance. The footer's bottom inset is 9 logical px.
   It follows the [footer pattern](#groups): service buttons from the left
   edge, `BUTTON_GAP` (16) apart, and primary Undock on the right edge. See
   [Station and shop](shop.md#station-pages) for service order and dismissal.
@@ -1227,8 +1224,8 @@ its heading, never a nested grid.
 | ------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
 | Outer padding       | `CARD_CONTENT.padding` (16)                                                    | The shared content-card padding on every edge                                          |
 | Divider             | `PAGE_DIVIDER_STYLE`, from `STORY_PANEL.rule`: 1 wide, `#6b6685`               | One vertical rule between neighbouring columns, spanning the body                      |
-| Divider clearance   | `SPACING.panelPadding` (16) on each side                                       | Each gutter is `2 * SPACING.panelPadding + 1` (33)                                     |
-| Column              | `(inner width - 2 * 33) / 3`                                                   | 196.67 in the full 688 card (inner width 656)                                          |
+| Divider clearance   | Game Kit's `DIVIDER_CLEARANCE` (12) on each side                               | Each 1 px stroke uses a 25 px divider band                                             |
+| Column              | `(inner width - 2 * 25) / 3`                                                   | 202 in the full 688 card (inner width 656)                                             |
 | Section heading     | `TYPE.label` on a 20 line, `TEXT_TOKENS.supporting`                            | Cargo, Equipment and Weapons only, the same role and top in every column               |
 | Heading-to-list gap | `SPACING.gap` (8)                                                              | Between a heading and its first row                                                    |
 | List row gap        | `SHIP_CARD.rowGap = (SPACING.rowGap + SPACING.gap) / 2` (6)                    | Between rows in the Ship lists                                                         |
@@ -1381,34 +1378,16 @@ A shop has two stock panes: Weapons or Equipment on the left, Ammo on the
 right, each the two-pane column width `P`. A Jobs & Projects page without
 projects has one pane, the Jobs pane, at the full inner width.
 
-- Column: `P = floor((inner - 17) / 2)`, where `inner` is the card's inner
-  width (card width less two 16 content insets) and 17 is the divider gutter:
-  `SPACING.gap` (8), a 1 px `cardRim` divider, `SPACING.gap` (8).
-- Two panes fill the inner width: the left pane is `P` at the inner left
-  edge, the divider sits `P + 8` in, and the right pane is `inner - P - 17`,
-  so it takes the odd px and its right edge meets the footer's right edge.
-  The divider runs the body's full height, from the header's bottom to the
-  footer separator.
-- One pane (Jobs without projects) fills the inner width, left-aligned at the
-  inner left edge with its right edge on the footer's right edge, so its rows
-  truncate later. It has no divider.
-- Each pane is its `TYPE.label` heading (Gameplay's category label, on a 20
-  line at the body's top, left-aligned on the pane, truncated with an
-  ellipsis) and, 8 below, its rows: 40 high, `SPACING.rowGap` (4) apart, at
-  the pane's full width. Panes top-align; spare height stays empty below the
-  shorter list.
-- Up to four offers fit without scrolling: `20 + 8 + 4 * 40 + 3 * 4` = 200,
-  the body at 2:1 with phone insets, the last row's bottom on the separator.
-
-| View                       | Card    | `inner` | Body | Two panes    | One pane |
-| -------------------------- | ------- | ------- | ---- | ------------ | -------- |
-| 720x360, insets 43, 43, 19 | 634x325 | 602     | 200  | 292, 17, 293 | 602      |
-| 720x360, left notch 43     | 661x325 | 629     | 200  | 306, 17, 306 | 629      |
-| 844x390, insets 47, 47, 21 | 688x325 | 656     | 200  | 319, 17, 320 | 656      |
-| 1280x720, 1920x1080        | 688x328 | 656     | 203  | 319, 17, 320 | 656      |
-
-The 844x390 insets are CSS px (43.4, 43.4 and 19.4 logical); with each edge
-rounded to the nearest px its body is 200, enough for four rows.
+- The divider band is 25 logical px, with 12 px of clearance on each side
+  of the 1 px stroke. The left pane takes `P = floor((inner - 25) / 2)`.
+  The right pane takes the rest after the band. A single Jobs pane fills
+  the inner width.
+- Each pane starts with its `TYPE.label` heading. It uses the heading's
+  20 px line, 8 px below it, and 4 px between rows where space permits.
+- Stock rows fit to the available height with a 24 CSS px minimum target
+  in each axis. Jobs and Projects keep their 40 logical px rows and
+  tighten heading and row spacing as needed. Four rows fit at 720 × 360
+  with 43/43/19 CSS px safe insets and at unnotched 640 × 320.
 
 ### Shop item row
 
@@ -1878,7 +1857,7 @@ identify pending runtime changes.
 | Story panel: content-fitted per page, a `TYPE.story` text column beside a column of 36 `STORY_BUTTON` choices and page controls, over a background framed per story run by its subject box                                   | A bottom panel up to 640 wide over a centred background, `TYPE.body` prose, 48 stacked choices                                                          |
 | Story page HUD row on the 12 edge rect (the HUD symmetry rule)                                                                                                                                                               | Skip and Settings on the `CONTROL_EDGE` 8 HUD rect                                                                                                      |
 | Shop row: name to trailing slot is `SPACING.gap`; the paint heading sits on a 20 line                                                                                                                                        | 16; a 24 line                                                                                                                                           |
-| Shop panes: two, each `P` wide, filling the inner width around a centred 8, 1, 8 divider gutter; a lone Jobs pane fills the inner width                                                                                      | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
+| Shop panes: two, sharing the inner width around a centred 12, 1, 12 divider gutter; a lone Jobs pane fills the inner width                                                                                                   | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
 | Galaxy selection is a route map (`GALAXY_MAP`): six galaxy markers on an arc, a panel, Earth and Jump                                                                                                                        | A modal card per galaxy with Previous, Home, Jump and Next (`GALAXY_CARD`)                                                                              |
 | Pause offers Map: a full-screen map (`MAP_SCREEN`, [Map](map.md)) with symbol chips, fog and a place panel                                                                                                                   | A 288x160 chart in a Map card (`MAP_CARD`)                                                                                                              |
 
@@ -1891,7 +1870,7 @@ identify pending runtime changes.
 | Landing page        | Responsive HTML outside the game canvas                                                                                                                                                              | Same token numbers in CSS px, CSS safe insets                                                          |
 | Procedural chrome   | Stick rings, knobs and the speed line draw in frame px                                                                                                                                               | Frames and opacity from [touch joystick sheets](touch-joystick.md)                                     |
 | Route panel padding | The historical two-row chart ended at 164. Padding 16 made the panel 128 and overlapped the labels by 7. On the arc, the labels end at 161 and the 112 panel starts at 176, or 173 with phone insets | `SPACING.gap` (8) as padding, the 2 px frame inside it; type roles, row gaps and the capture unchanged |
-| Ship card sections  | Cargo, Equipment and Weapons remain side by side at every width, with decorative dividers                                                                                                            | Panel padding on both sides of each 1 px page divider; list row and heading gaps remain distinct       |
+| Ship card sections  | Cargo, Equipment and Weapons remain side by side at every width, with decorative dividers                                                                                                            | Shared clearance at each divider; distinct list row and heading gaps                                   |
 
 ## Verification
 

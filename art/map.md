@@ -68,15 +68,11 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
 
 - Left: the page rect's left, 16 at the 720 base and 43 with phone insets.
   Top: the page rect's top.
-- Row: every part centred on the 36 row. One equal gap `g` spans both outer
-  edges and each neighbouring pair of the five parts (name, divider, percent,
-  divider, pips), for six gaps. `mapHeaderGeometry` starts at `SPACING.gap`
-  and increases `g` to fit the note plus `2 * padding`. The row divides any
-  difference between that width and the final card width evenly across the six
-  gaps. Measure ink, not line boxes.
-- Note: one line, with 8 logical px at each side. Its width plus these
-  insets sets the minimum header width, about 363 logical px before gap
-  rounding.
+- Row: centre the name, dividers, percent and pips as one group on the 36 px
+  row. Use Game Kit's `DIVIDER_CLEARANCE` of 12 logical px between each
+  divider and its neighbours. Extra width stays outside the group.
+- Note: one line with 8 logical px at each side. The header fits both the
+  note with its insets and the divider row with its minimum outer gaps.
 - At a viewport width of 720 CSS px or less or a height of 360 CSS px or
   less, move the header contents down 1 logical px. Top padding is 1 and
   bottom padding is 7 within the fixed 64 logical px panel.
