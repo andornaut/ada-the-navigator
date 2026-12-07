@@ -1070,7 +1070,7 @@ The other activities keep their fixed payouts, calculated from their saved base 
 | Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |        450 |
 | Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |        200 |
 | Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |        700 |
-| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one shipment.                                  |        100 |
+| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |        100 |
 | Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |        150 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
