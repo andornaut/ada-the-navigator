@@ -489,6 +489,7 @@ import {
 } from "./stationGreeting.ts";
 import {
   activityTerms,
+  canTravelToStation,
   hubIntroductionDue,
   hubSceneDue,
   readyHubDockingScene,
