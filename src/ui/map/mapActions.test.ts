@@ -2,12 +2,18 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
+import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { canAffordMapJump, MAP_JUMP_COST } from "../../data/mapJump.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
-import { bindAdaAction, resolveAdaHoldAction } from "../actions/actionBinding.ts";
+import {
+  ADA_ACTION_HOLD_MS,
+  bindAdaAction,
+  resolveAdaHoldAction,
+} from "../actions/actionBinding.ts";
+import { adaActionRootAllows } from "../actions/actionRegistry.ts";
 import { bindAdaActionRoot, bindAdaHoldActions } from "../actions/holdActionsAdapter.ts";
 import {
   enterPressView,
@@ -32,6 +38,7 @@ import {
   toScreen,
   zoomView,
 } from "./layout/mapScreen.ts";
+import { placeName } from "./mapScreen.ts";
 
 const source = ts.createSourceFile(
   "mapScreen.ts",
@@ -67,7 +74,7 @@ function actual(name: string, input = source): string {
       ) &&
       node.initializer &&
       ts.isCallExpression(node.initializer) &&
-      node.initializer.expression.getText(input) === "createMapButton"
+      node.initializer.expression.getText(input) === "createMapChip"
     ) {
       found = node.initializer;
     }
@@ -159,7 +166,7 @@ it("measures and paints header ink with its computed font when shorthand is empt
 
 class Element extends EventTarget {
   parentElement: Element | null = null;
-  readonly classList = { add() {} };
+  readonly classList = { add() {}, remove() {}, toggle() {} };
   hidden = false;
   inert = false;
   disabled = false;
@@ -187,6 +194,11 @@ class Element extends EventTarget {
   }
   append(el: Element) {
     el.parentElement = this;
+  }
+  replaceChildren(...children: Element[]) {
+    for (const child of children) {
+      this.append(child);
+    }
   }
   setAttribute(name: string, value: string) {
     this.attributes.set(name, value);
@@ -321,19 +333,27 @@ function fixture(spatial = false) {
     }
     return e;
   };
-  const send = (type: string, options = {}) => {
+  const send = (type: string, options = {}, captureRoot = false) => {
     document.dispatchEvent(event(type, 1, options));
+    if (captureRoot) {
+      root.dispatchEvent(event(type, 1, options));
+    }
     screen.dispatchEvent(event(type, 1, options));
   };
   const down = (options = {}) => send("pointerdown", options);
   const up = (options = {}) => send("pointerup", options);
-  const click = (detail = 1, target = button) => {
-    const e = event("click", detail, { target });
-    root.dispatchEvent(e);
-    if (!e.defaultPrevented) {
-      target.dispatchEvent(event("click", detail, { target }));
+  const routeClick = (detail: number, target: Element) => {
+    const rootEvent = event("click", detail, { target });
+    root.dispatchEvent(rootEvent);
+    const targetEvent = rootEvent.defaultPrevented ? null : event("click", detail, { target });
+    if (targetEvent) {
+      target.dispatchEvent(targetEvent);
     }
-    return e;
+    return { rootEvent, targetEvent };
+  };
+  const click = (detail = 1, target = button) => {
+    const { rootEvent, targetEvent } = routeClick(detail, target);
+    return targetEvent ?? rootEvent;
   };
   const attach = (buttonElement: HTMLButtonElement) => {
     button = buttonElement as unknown as Element;
@@ -351,6 +371,7 @@ function fixture(spatial = false) {
     execute,
     register,
     root,
+    routeClick,
     screen,
     send,
     up,
@@ -511,18 +532,22 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
   const chips = new Map<string, Element>();
   const schedule = vi.fn();
   Object.assign(f.context, {
+    ADA_ACTION_HOLD_MS,
     Element,
     HIT_RULE,
     VIEW_SCALE_EVENT,
+    adaActionRootAllows,
     chipBindings: new Map(),
     chipRect,
     chips,
     chromeLayouts: [],
+    createButton,
     document: f.document,
     fieldAction: null,
     framePoint,
     hitAround,
     invalidatePressScope,
+    labels: {},
     layout: () => ({ field: FIELD, fit: FIELD, inner: FIELD }),
     navigationFooter: { dispose: vi.fn() },
     options: { onClose },
@@ -530,6 +555,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     panelLayout: { dispose: vi.fn() },
     pinch: null,
     placeFooter: { dispose: vi.fn() },
+    placeName,
     places: () => places,
     pointers: new Map(),
     presentation: { clear: vi.fn() },
@@ -548,7 +574,8 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     zoomView,
   });
   for (const name of [
-    "createMapButton",
+    "chipLabel",
+    "createMapChip",
     "local",
     "onChrome",
     "pinchOf",
@@ -570,10 +597,13 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
   `);
   const addChip = (id: string) => {
     f.context.id = id;
-    const { binding, button: chip } = f.execute(`((id) => ${actual("chip")})(id)`) as {
-      binding: Pick<ReturnType<typeof bindAdaAction>, "dispose">;
+    const { button: chip, dispose } = f.execute(
+      `((place) => ${actual("chip")})({ id, identified: false })`,
+    ) as {
       button: Element;
+      dispose: () => void;
     };
+    const binding = { dispose };
     f.bindings.add(binding);
     chip.parentElement = f.screen;
     chips.set(id, chip);
@@ -600,6 +630,34 @@ it("takes the topmost expanded hit at pointerdown and holds it across a new proj
   expect(f.select).toHaveBeenCalledOnce();
   f.click(0, f.added[0]!.chip);
   expect(f.select.mock.calls).toEqual([["b"], ["a"]]);
+});
+
+it("consumes a compatibility click on another chip after the root selects the pressed chip", () => {
+  const f = spatialFixture([
+    { id: "a", x: 0, y: 0 },
+    { id: "b", x: 0, y: 0 },
+  ]);
+  f.send("pointerdown", {}, true);
+  f.up();
+  expect(f.select).toHaveBeenCalledExactlyOnceWith("b");
+  const { rootEvent, targetEvent } = f.routeClick(1, f.added[0]!.chip);
+  expect(rootEvent.defaultPrevented).toBe(false);
+  expect(targetEvent?.defaultPrevented).toBe(true);
+  expect(f.select).toHaveBeenCalledExactlyOnceWith("b");
+});
+
+it("cancels an armed field gesture when a chip receives a zero-detail click", () => {
+  const f = spatialFixture([
+    { id: "a", x: 0, y: 0 },
+    { id: "b", x: 0, y: 0 },
+  ]);
+  f.down();
+  expect(f.context.fieldAction.id).toBe("b");
+  expect(f.click(0, f.added[0]!.chip).defaultPrevented).toBe(false);
+  expect(f.context.fieldAction).toBeNull();
+  vi.advanceTimersByTime(600);
+  f.up();
+  expect(f.select).toHaveBeenCalledExactlyOnceWith("a");
 });
 
 it.each([false, true])("selects and clears through the same root, hold=%s", (hold) => {

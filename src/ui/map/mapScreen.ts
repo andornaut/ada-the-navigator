@@ -32,6 +32,7 @@ import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
   ADA_ACTION_HOLD_MS,
   type AdaActionOptions,
+  adaActionRootAllows,
   assertAdaActionBindings,
   assertAdaActionMetadata,
   bindAdaAction,
@@ -1125,30 +1126,47 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     actionBindings.add(binding);
     return binding;
   };
-  const createMapButton = ({
-    actionId,
-    beforeClick,
-    run,
-  }: {
-    readonly actionId?: string;
-    readonly beforeClick?: AdaActionOptions["beforeClick"];
-    readonly run: (button: HTMLButtonElement) => void;
-  }) => {
-    const button = document.createElement("button");
-    button.type = "button";
+  const chipLabel = (place: MapPlace) =>
+    place.pendingJobLead ? `${placeName(place)}. ${labels.jobsProjects}` : placeName(place);
+  const createMapChip = (place: MapPlace) => {
+    const { id } = place;
+    const kit = createButton(document, {
+      admitNativeClick: (event, button) => {
+        // Field gestures are already handled by the root, even if a click lands on a chip.
+        if (
+          event.detail !== 0 ||
+          event.defaultPrevented ||
+          !actionCurrent(button) ||
+          !adaActionRootAllows(button)
+        ) {
+          return false;
+        }
+        cancelFieldAction();
+        return true;
+      },
+      appearance: { layout: "caller" },
+      content: { kind: "icon", name: chipLabel(place) },
+      getAction: () => binding,
+      getState: () => ({ toggled: selected === id }),
+      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: actionSlop() },
+    });
+    const button = kit.element;
     const binding = bindAdaAction(
       {
-        beforeClick: (event) => beforeClick?.(event),
-        click: { availability: () => buttonAvailability(button), run: () => run(button) },
+        click: { availability: () => buttonAvailability(button), run: () => select(id) },
         current: () => actionCurrent(button),
-        slopPx: () => actionSlop(),
+        nativeClickOwner: "factory",
+        slopPx: actionSlop,
       },
       button,
     );
-    if (actionId !== undefined) {
-      button.dataset.action = actionId;
-    }
-    return { binding: { dispose: () => binding.dispose() }, button };
+    return {
+      button,
+      dispose() {
+        binding.dispose();
+        kit.dispose();
+      },
+    };
   };
   const forgetAction = (binding: ActionDisposer | undefined) => {
     if (binding) {
@@ -1611,22 +1629,16 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       { readonly binding: ActionDisposer; readonly chip: HTMLButtonElement }
     >();
     try {
-      for (const { id } of nextPlaces) {
+      for (const place of nextPlaces) {
+        const { id } = place;
         if (chips.has(id) || pending.has(id)) {
           continue;
         }
-        const { binding, button: chip } = createMapButton({
-          beforeClick(event) {
-            // Spatial pointer gestures belong to the root. Enter and assistive clicks still use
-            // this button's own target, even when it moved under keyboard focus.
-            if (event.detail !== 0) {
-              return false;
-            }
-            cancelFieldAction();
-            return true;
-          },
-          run: () => select(id),
-        });
+        const { button: chip, dispose } = createMapChip(place);
+        const binding = { dispose };
+        // Ada supplies the entire face. The glyph is a pseudo-element.
+        chip.className = "ada-map-place";
+        chip.replaceChildren();
         actionBindings.add(binding);
         pending.set(id, { binding, chip });
         assertAdaActionMetadata(chip);
@@ -1701,10 +1713,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     for (const { place, x, y } of shown) {
       const chip = chips.get(place.id)!;
       dressChip(chip, place);
-      chip.setAttribute(
-        "aria-label",
-        place.pendingJobLead ? `${placeName(place)}. ${labels.jobsProjects}` : placeName(place),
-      );
+      chip.setAttribute("aria-label", chipLabel(place));
       chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
       chip.style.top = units(y - MAP_SYMBOL.chip / 2);
