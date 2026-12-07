@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
-import { BURST_PEAK_MS, COVER_MS } from "./cinematicWarp.ts";
+import { BURST_PEAK_MS, COVER_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
@@ -66,7 +66,7 @@ it.each([true, false])(
       clearRect: vi.fn(),
       clip: vi.fn(),
       closePath: vi.fn(),
-      createRadialGradient: () => ({ addColorStop: vi.fn() }),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
       drawImage: vi.fn(),
       fillRect: vi.fn(),
       fillStyle: "",
@@ -495,6 +495,46 @@ it.each([true, false])(
       render(revealAt + COVER_MS);
       expect(titleSlot.replaceWith).toHaveBeenCalledExactlyOnceWith(titleHull);
       expect(onDone).toHaveBeenCalledOnce();
+
+      onSwitch.mockClear();
+      overlay.play({
+        ...play,
+        cinematic: true,
+        destination: () => ({ center: { x: 120, y: 80 }, heading: 52, size: 42, specks: [] }),
+      });
+      render(COVER_MS);
+      render(readyAt);
+      expect(onSwitch).toHaveBeenCalledOnce();
+
+      // Miss both peaks twice. The renderer still shows departure, then arrival, under full cover.
+      resetPaint();
+      context.createRadialGradient.mockClear();
+      render(readyAt + 1000);
+      expect(context.createRadialGradient).toHaveBeenCalledExactlyOnceWith(
+        360,
+        180,
+        0,
+        360,
+        180,
+        TELEPORT_FLASH_RADIUS,
+      );
+      expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+      expect(context.clip).not.toHaveBeenCalled();
+
+      resetPaint();
+      context.createRadialGradient.mockClear();
+      render(readyAt + 2000);
+      expect(context.createRadialGradient).toHaveBeenCalledExactlyOnceWith(
+        120,
+        80,
+        0,
+        120,
+        80,
+        TELEPORT_FLASH_RADIUS,
+      );
+      const hullDraw = context.drawImage.mock.calls.find((call) => call.length === 5);
+      expect(hullDraw?.slice(1)).toEqual([99, 59, 42, 42]);
+      expect(context.clip).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllGlobals();
     }

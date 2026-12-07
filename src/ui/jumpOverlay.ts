@@ -28,6 +28,9 @@ import {
   cinematicFrame,
   cinematicHeading,
   IGNITION_RADIUS,
+  TELEPORT_DESTINATION_PEAK_MS,
+  TELEPORT_FLASH_RADIUS,
+  TELEPORT_SOURCE_PEAK_MS,
   traceWarpDisc,
 } from "./cinematicWarp.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
@@ -152,6 +155,25 @@ function warpContext(
     context.setTransform(pixels, 0, 0, pixels, 0, 0);
   }
   return context;
+}
+
+function drawCinematicFlash(
+  ctx: CanvasRenderingContext2D,
+  at: Vec,
+  radius: number,
+  intensity: number,
+): void {
+  if (intensity <= 0) {
+    return;
+  }
+  const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
+  glow.addColorStop(0, WARP_COLOURS.core);
+  glow.addColorStop(0.3, WARP_COLOURS.ice);
+  glow.addColorStop(1, "transparent");
+  ctx.fillStyle = glow;
+  ctx.globalAlpha = intensity;
+  ctx.fillRect(at.x - radius, at.y - radius, 2 * radius, 2 * radius);
+  ctx.globalAlpha = 1;
 }
 
 export function createJumpOverlay(
@@ -289,6 +311,7 @@ export function createJumpOverlay(
         arrivalStartedAt?: number;
         coverStartedAt?: number;
         covered: boolean;
+        departureFlashShown?: true;
         ignitionCovered?: true;
         readonly start: number;
         switched: boolean;
@@ -734,11 +757,30 @@ export function createJumpOverlay(
         play.arrivalStartedAt = ms;
         play.cinematicDestination = play.destination();
       }
-      let frame = cinematicFrame(ms, play.arrivalStartedAt);
+      const source = play.source.center;
+      const destination = play.cinematicDestination;
+      const end = destination?.center ?? source;
+      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
+      const target = destination?.heading ?? sourceHeading;
+      const teleport =
+        sourceHeading !== null &&
+        destination?.heading != null &&
+        Math.hypot(end.x - source.x, end.y - source.y) >= 1;
+      if (
+        teleport &&
+        !play.departureFlashShown &&
+        play.arrivalStartedAt !== undefined &&
+        ms - play.arrivalStartedAt >= TELEPORT_SOURCE_PEAK_MS
+      ) {
+        play.arrivalStartedAt = ms - TELEPORT_SOURCE_PEAK_MS;
+        play.departureFlashShown = true;
+      }
+      let frame = cinematicFrame(ms, play.arrivalStartedAt, teleport);
       if (frame.arrival && !play.burstShown && play.arrivalStartedAt !== undefined) {
-        // Present the peak even if the RAF following settle landed past the pulse.
-        play.arrivalStartedAt = ms - BURST_PEAK_MS;
-        frame = cinematicFrame(ms, play.arrivalStartedAt);
+        // Present the peak even if the next RAF landed past the pulse.
+        const peak = teleport ? TELEPORT_DESTINATION_PEAK_MS : BURST_PEAK_MS;
+        play.arrivalStartedAt = ms - peak;
+        frame = cinematicFrame(ms, play.arrivalStartedAt, teleport);
         play.burstShown = true;
       }
       if (frame.reveal === 1) {
@@ -753,9 +795,6 @@ export function createJumpOverlay(
       if (!ctx) {
         return;
       }
-      const source = play.source.center;
-      const destination = play.cinematicDestination;
-      const end = destination?.center ?? source;
       const centre = {
         x: source.x + (end.x - source.x) * frame.bias + frame.offset.x,
         y: source.y + (end.y - source.y) * frame.bias + frame.offset.y,
@@ -788,8 +827,6 @@ export function createJumpOverlay(
         drawWarpPortal(ctx, view, { x: view.width / 2, y: view.height / 2 }, ms * 3, 1, false);
       }
       ctx.restore();
-      const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
-      const target = destination?.heading ?? sourceHeading;
       const titleArriving =
         play.title === "arrival" && frame.arrival && destination?.heading != null;
       if (!titleLayer && ((play.title === "departure" && !play.switched) || titleArriving)) {
@@ -806,6 +843,7 @@ export function createJumpOverlay(
       }
       if (
         !titleLayer &&
+        frame.hullVisible &&
         sourceHeading !== null &&
         target !== null &&
         !(frame.arrival && (play.earthArrival || destination?.heading == null))
@@ -858,19 +896,9 @@ export function createJumpOverlay(
           play.onCover();
         }
       }
-      const intensity = frame.glow || frame.pulse;
-      if (intensity > 0) {
-        const at = frame.glow ? source : end;
-        const radius = frame.glow ? IGNITION_RADIUS : 31;
-        const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
-        glow.addColorStop(0, WARP_COLOURS.core);
-        glow.addColorStop(0.3, WARP_COLOURS.ice);
-        glow.addColorStop(1, "transparent");
-        ctx.fillStyle = glow;
-        ctx.globalAlpha = intensity;
-        ctx.fillRect(at.x - radius, at.y - radius, 2 * radius, 2 * radius);
-        ctx.globalAlpha = 1;
-      }
+      drawCinematicFlash(ctx, source, IGNITION_RADIUS, frame.glow);
+      drawCinematicFlash(ctx, source, TELEPORT_FLASH_RADIUS, frame.sourcePulse);
+      drawCinematicFlash(ctx, end, teleport ? TELEPORT_FLASH_RADIUS : 31, frame.pulse);
       if (frame.enter === 1 && play.coverStartedAt === undefined) {
         play.coverStartedAt = now;
       }
