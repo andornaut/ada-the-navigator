@@ -158,7 +158,8 @@ interface Request {
   readonly onFirstShowing?: () => void;
   /** Penny's point of interest; one waits at a time. */
   readonly point?: string;
-  readonly optional?: "reaction" | "approach" | "ambient" | "chapterArrival" | "contextual";
+  readonly optional?:
+    "guidance" | "reaction" | "approach" | "ambient" | "chapterArrival" | "contextual";
   readonly relevant?: () => boolean;
   /** Where an interrupted conversation resumes. */
   readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
@@ -187,6 +188,9 @@ const rank = (
   }
   if (request.optional === "chapterArrival") {
     return BOX_PRIORITIES.indexOf("notice") + 0.5;
+  }
+  if (request.optional === "guidance") {
+    return BOX_PRIORITIES.indexOf("lesson") - 0.125;
   }
   const base = BOX_PRIORITIES.indexOf(request.notice ? "notice" : request.conversation.priority);
   const optional =
@@ -662,6 +666,31 @@ export class ConversationDirector {
         ...hooks,
       });
     }
+  }
+
+  /** Live flight instructions wait behind receipts and explicit next steps. */
+  flightGuidance(
+    cue: { readonly id: string; readonly relevant: () => boolean; readonly once?: boolean },
+    line: ConversationLine,
+  ): void {
+    const galaxy = this.galaxy;
+    if (galaxy === null) {
+      return;
+    }
+    this.revalidate();
+    this.enqueue({
+      conversation: {
+        id: cue.id,
+        lines: [line],
+        priority: "lore",
+        repeat: cue.once ? "never" : "always",
+        trigger: { galaxy, id: cue.id, kind: "chapter" },
+      },
+      holds: always,
+      instance: cue.id,
+      optional: "guidance",
+      relevant: cue.relevant,
+    });
   }
 
   /** A one-time live combat instruction can interrupt ordinary battle chatter. */
@@ -1272,6 +1301,7 @@ export class ConversationDirector {
       next.resume !== undefined ||
       next.achievement ||
       next.optional === "reaction" ||
+      next.optional === "guidance" ||
       next.optional === "chapterArrival" ||
       rank(next) <= BOX_PRIORITIES.indexOf("notice") ||
       this.cooldown <= EPSILON
