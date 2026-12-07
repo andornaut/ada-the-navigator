@@ -52,6 +52,7 @@ export function createAdaPager(document: Document, options: AdaPagerOptions): Ad
     className: ["ada-pager", options.className].filter(Boolean).join(" "),
     countText: options.countText,
     labels: options.labels,
+    pressFeedback: "owned",
     rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
     state: options.state,
     step: options.step,
@@ -60,7 +61,8 @@ export function createAdaPager(document: Document, options: AdaPagerOptions): Ad
   const previous = pager.previous.element as HTMLButtonElement;
   const next = pager.next.element as HTMLButtonElement;
   const bindings = ([-1, 1] as const).map((direction) => {
-    const button = direction < 0 ? previous : next;
+    const view = direction < 0 ? pager.previous : pager.next;
+    const button = view.element;
     const id = direction < 0 ? options.actionIds?.previous : options.actionIds?.next;
     if (id !== undefined) {
       button.dataset.action = id;
@@ -81,6 +83,7 @@ export function createAdaPager(document: Document, options: AdaPagerOptions): Ad
         },
         current: () => ready && options.current(),
         nativeClickOwner: "factory",
+        pressFeedback: () => view,
         slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
       },
       button,
