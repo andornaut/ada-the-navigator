@@ -1,3 +1,5 @@
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { EnemyNavigation, Point } from "../../data/enemyCatalog.ts";
 import { modulo, rotate } from "../../lib/index.ts";
 import { type WorldContext, worldDelta } from "../world/index.ts";
@@ -106,8 +108,8 @@ export function packSlot(
   const share =
     (position - lengths[index - 1]!) / Math.max(1e-9, lengths[index]! - lengths[index - 1]!);
   const local = {
-    x: (a.x + (b.x - a.x) * share) * radius,
-    y: (a.y + (b.y - a.y) * share) * radius,
+    x: lerp(a.x, b.x, share) * radius,
+    y: lerp(a.y, b.y, share) * radius,
   };
   const offset = rotate(heading, local);
   const step = Math.hypot(b.x - a.x, b.y - a.y) || 1;
