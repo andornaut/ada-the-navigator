@@ -1034,7 +1034,6 @@ export function batchCaptures(ctx) {
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-    await page.locator("canvas.ada-jump").waitFor({ state: "detached" });
     await page.locator('.ada-route[data-dialog="galaxies"]').waitFor();
     await page.waitForTimeout(800);
     return page;
@@ -1078,174 +1077,95 @@ export function batchCaptures(ctx) {
     const page = ctx.page();
     const warp = page.locator("canvas.ada-jump");
     const route = page.locator('.ada-route[data-dialog="galaxies"]');
-    const observations = {};
-    const inspectSource = () =>
-      page.evaluate(() => {
-        const box = (node) => {
-          const { height, width, x, y } = node.getBoundingClientRect();
-          return { height, width, x, y };
-        };
-        const shown = (selector) =>
-          [...document.querySelectorAll(selector)]
-            .filter((node) =>
-              node.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true }),
-            )
-            .map((node) => ({
-              box: box(node),
-              position: node.closest("[data-position]")?.dataset.position,
-              text: node.textContent.trim(),
-            }));
-        return {
-          bend: {
-            flight: getComputedStyle(document.querySelector("#game-canvas > canvas")).filter,
-            map: getComputedStyle(document.querySelector(".ada-route-world")).filter,
-            rasterField:
-              document
-                .querySelector("#route-warp-bend feImage")
-                ?.getAttribute("href")
-                ?.startsWith("data:image/png") ?? false,
-            scale: document
-              .querySelector("#route-warp-bend feDisplacementMap")
-              ?.getAttribute("scale"),
-          },
-          dialogue: shown(".ada-conversation-line"),
-          hud: shown(".ada-pause, .ada-weapon-group, .ada-shield"),
-          nodes: shown(".ada-route-disc"),
-        };
-      });
     await page.clock.resume();
-    await warp.waitFor({ state: "detached" });
+    await waitForWarpEnd(page);
     if (withLandmarks) {
-      await pauseClock(page);
-      observations.flight = await inspectSource();
       await ctx.pageShot(`${prefix}-flight-source.png`);
-      await page.clock.resume();
     }
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
-
-    async function capture(direction, trigger) {
-      await pauseClock(page);
-      await trigger.click();
-      assert.equal(await warp.count(), 1, `${direction} starts its warp`);
-      const beats = [
-        ["wide", 380],
-        ["normal", 1000],
-        ["ignition-expand", 1110],
-        ["ignition-cover", 1210],
-        ["ignition-collapse", 1310],
-        ["push-in", 1740],
-        ["close-up", 2120],
-        ["apex", 2250],
-        ["release-tight", 2420],
-        ["release-wide", 2780],
-      ];
-      const steps = beats.map(([name, at], index) => [name, at - (beats[index - 1]?.[1] ?? 0)]);
-      await inTurn(steps, async ([name, duration]) => {
-        await page.clock.runFor(duration);
-        if (direction === "map-to-flight" && name.startsWith("release-")) {
-          const edges = await page.locator("#game-canvas > canvas").evaluate((canvas) => {
-            const host = canvas.parentElement.getBoundingClientRect();
-            const view = canvas.getBoundingClientRect();
-            return { left: view.left - host.left, right: host.right - view.right };
-          });
-          assert.ok(
-            Math.abs(edges.left) < 1 && Math.abs(edges.right) < 1,
-            `${name} fills its host without an edge strip: ${JSON.stringify(edges)}`,
-          );
-        }
-        const covered = name === "ignition-cover" || name === "apex";
-        const partial = name === "ignition-expand" || name === "ignition-collapse";
-        const openField = name === "close-up" || name === "release-tight";
-        if (covered || partial || openField) {
-          const pixels = await warp.evaluate((canvas) => {
-            const ctx = canvas.getContext("2d");
-            const alpha = (x, y) => ctx.getImageData(x, y, 1, 1).data[3];
-            const corners = [
-              [2, 2],
-              [canvas.width - 3, 2],
-              [2, canvas.height - 3],
-              [canvas.width - 3, canvas.height - 3],
-            ].map(([x, y]) => alpha(x, y));
-            const middle = Math.floor(canvas.height / 2);
-            // The centre can contain the ship even when the iris admits the live scene.
-            const aperture = [0.28, 0.72].map((x) => alpha(Math.floor(canvas.width * x), middle));
-            return {
-              aperture,
-              background: canvas.style.backgroundColor,
-              centre: alpha(Math.floor(canvas.width / 2), middle),
-              corners,
-            };
-          });
-          const phase = `${direction} ${name}`;
-          assert.equal(
-            pixels.corners.every((alpha) => (openField ? alpha < 255 : alpha === 255)),
-            true,
-            `${phase} corner alpha: ${pixels.corners}`,
-          );
-          if (covered) {
-            assert.equal(pixels.centre, 255, `${phase} covers the centre`);
-            assert.deepEqual(pixels.aperture, [255, 255], `${phase} covers the aperture`);
-          } else {
-            assert.ok(
-              pixels.aperture.every((alpha) => (partial ? alpha === 0 : alpha < 255)),
-              `${phase} aperture alpha: ${pixels.aperture}`,
-            );
-            assert.equal(pixels.background, "", `${phase} has no opaque loading cover`);
-          }
-        }
-        if (direction === "flight-to-map" && name === "release-tight") {
-          assert.ok(await route.isVisible(), "The tight reveal shows Galaxies beneath the ship");
-        }
-        if (withLandmarks) {
-          if (direction === "map-to-flight" && name === "release-tight") {
-            assert.equal(await route.isVisible(), false, "The tight reveal leaves Galaxies");
-            assert.ok(
-              await page.locator("#game-canvas > canvas").isVisible(),
-              "The tight reveal shows the live flight canvas",
-            );
-          }
-          if (["normal", "push-in", "close-up", "release-tight"].includes(name)) {
-            observations[`${direction}:${name}`] = await inspectSource();
-          }
-        }
-        if (
-          !withLandmarks ||
-          !["wide", "ignition-expand", "ignition-collapse", "release-wide"].includes(name)
-        ) {
-          await ctx.pageShot(`${prefix}-${direction}-${name}.png`);
-        }
-      });
-      await page.clock.resume();
-      await warp.waitFor({ state: "detached" });
-      await ctx.pageShot(`${prefix}-${direction}-arrived.png`);
-    }
-
-    await capture(
-      "flight-to-map",
-      page.locator('[data-dialog="map"] [data-action="map-galaxies"]'),
-    );
-    await route.waitFor({ state: "visible" });
+    await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+    assert.ok(await route.isVisible(), "Galaxies opens immediately from the local map");
+    assert.equal(await warp.count(), 0, "Opening Galaxies does not start a warp");
     await selectWhirlpool(page);
+    await pauseClock(page);
+    const chartShip = await route.locator(".ada-route-ship").boundingBox();
+    assert.ok(chartShip, "The selected chart ship has a visible anchor");
     if (withLandmarks) {
-      await pauseClock(page);
-      observations.map = await inspectSource();
-      assert.deepEqual(
-        observations.map.nodes.map(({ position }) => position).filter((value) => Number(value) > 0),
-        ["1", "2", "3", "4", "5", "6"],
-        "Both comparisons include all six numbered route nodes",
-      );
+      const nodes = await route
+        .locator(".ada-route-marker:not([data-earth])")
+        .evaluateAll((markers) => markers.map((marker) => marker.dataset.position));
+      assert.deepEqual(nodes, ["1", "2", "3", "4", "5", "6"]);
       await ctx.pageShot(`${prefix}-map-source.png`);
-      await page.clock.resume();
     }
-    await capture("map-to-flight", route.locator('[data-action="galaxy-jump"]'));
-    await route.waitFor({ state: "hidden" });
+
+    await route.locator('[data-action="galaxy-jump"]').click();
+    assert.equal(await warp.count(), 1, "Jump to Whirlpool starts its warp");
+    const coverMs = 833;
+    const flashRadius = 150;
+    // Record the renderer's actual flash peaks. The destination can draw at a variable time,
+    // so a fixed elapsed timestamp from the click cannot reliably capture those frames.
+    await warp.evaluate((canvas, radius) => {
+      const context = canvas.getContext("2d");
+      const native = context.createRadialGradient;
+      canvas.captureWarpPeaks = [];
+      context.createRadialGradient = function (x, y, r0, x1, y1, r1) {
+        if (r0 === 0 && x === x1 && y === y1 && Math.abs(r1 - radius) < 0.001) {
+          canvas.captureWarpPeaks.push({ at: performance.now(), x, y });
+        }
+        return native.call(this, x, y, r0, x1, y1, r1);
+      };
+    }, flashRadius);
+    await page.clock.runFor(160);
+    await ctx.pageShot(`${prefix}-map-to-flight-ignition.png`);
+    await page.clock.runFor(coverMs - 160 + 16);
+    await ctx.pageShot(`${prefix}-map-to-flight-covered.png`);
+
+    const peaks = [];
+    const names = ["source-flash", "destination-flash"];
+    async function capturePeaks(elapsed) {
+      if (peaks.length === names.length || elapsed >= 5000) {
+        return;
+      }
+      await page.clock.runFor(16);
+      const rendered = await warp.evaluate((canvas) => canvas.captureWarpPeaks);
+      if (rendered.length > peaks.length) {
+        assert.equal(rendered.length, peaks.length + 1, "Each sampled frame adds one flash peak");
+        peaks.push(rendered.at(-1));
+        const opaque = await warp.evaluate((canvas) => {
+          const context = canvas.getContext("2d");
+          return [
+            [2, 2],
+            [canvas.width - 3, 2],
+            [2, canvas.height - 3],
+            [canvas.width - 3, canvas.height - 3],
+          ].every(([x, y]) => context.getImageData(x, y, 1, 1).data[3] === 255);
+        });
+        assert.equal(opaque, true, "Both flash peaks stay under opaque cover");
+        await ctx.pageShot(`${prefix}-map-to-flight-${names[peaks.length - 1]}.png`);
+      }
+      await capturePeaks(elapsed + 16);
+    }
+    await capturePeaks(0);
+    assert.equal(peaks.length, 2, "The renderer presents both 150 px flash peaks");
+    const [source, destination] = peaks;
+    assert.ok(
+      Math.hypot(source.x - destination.x, source.y - destination.y) > 1,
+      "The departure and destination flashes have distinct anchors",
+    );
+    assert.ok(destination.at > source.at, "The chart flashes before the flight");
+    assert.equal(await route.isVisible(), false, "The covered switch leaves Galaxies");
+    await page.clock.resume();
+    await waitForWarpEnd(page);
+    await page.locator("#game-canvas > canvas").waitFor({ state: "visible" });
+    await ctx.pageShot(`${prefix}-map-to-flight-arrived.png`);
     await page.locator('[data-action="pause"]').click();
     await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
     if (withLandmarks) {
       save("ada-0603-source-observations.json", {
+        chartShip,
         landmarks: landmarks.map(({ art, id, screen }) => ({ id, screen, sprite: art.id })),
-        observations,
+        peaks,
       });
     }
   }

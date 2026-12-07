@@ -3482,9 +3482,8 @@ try {
   const galaxiesAction = localMap.locator('[data-action="map-galaxies"]');
   async function openGalaxiesFromFlight() {
     await galaxiesAction.click();
-    await warp().waitFor({ state: "attached" });
-    await warp().waitFor({ state: "detached" });
-    await galaxyMap.waitFor({ state: "visible" });
+    assert.ok(await galaxyMap.isVisible(), "Galaxies opens immediately from the local map");
+    assert.equal(await warp().count(), 0, "Opening Galaxies does not start a warp");
   }
   const flightSaved = () =>
     page.evaluate((key) => JSON.parse(localStorage.getItem(key))?.flight ?? null, storageKey);
@@ -3818,12 +3817,8 @@ try {
           };
         }, storageKey);
   assert.equal(towDisabled, null, `Towing keeps Galaxies available: ${JSON.stringify(towDanger)}`);
-  await towGalaxies.click();
-  await warp().waitFor({ state: "attached" });
-  await warp().waitFor({ state: "detached" });
-  const towGalaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
-  await towGalaxyMap.waitFor({ state: "visible" });
-  await chooseEarth(towGalaxyMap, "Jump to Earth");
+  await openGalaxiesFromFlight();
+  await chooseEarth(galaxyMap, "Jump to Earth");
   await page
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
     .getByText(CONTENT.labels.pickUpRock, { exact: true })
