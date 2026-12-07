@@ -1715,58 +1715,65 @@ it("checks for updates when Continue leaves Start and when play returns to it", 
   expect(check).toHaveBeenCalledTimes(2);
 });
 
-it("commits Start and story Back to title only under their covered switches", async () => {
-  const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
-  const play = vi.fn<(options: JumpPlay) => void>();
-  Object.assign(f.scene, { quantum: { play }, reducedMotion: true });
-  Object.assign(f.context, {
-    blockJumpInput: false,
-    coverShip: vi.fn(),
-    disposeArrival: undefined,
-    endJump: () => {
-      f.scene.jumping = false;
-    },
-    jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
-  });
-  const start = runInContext(callback("start"), f.context) as () => void;
-  const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
-  const blocked = runInContext(callback("transitionInputBlocked"), f.context) as () => boolean;
-  const check = f.context.requestUpdateCheck;
-  await f.flush();
-  const before = f.stored();
-  start();
-  start();
-  expect(play).toHaveBeenCalledOnce();
-  const departure = play.mock.calls[0]![0];
-  expect(departure).toMatchObject({ reducedMotion: true, title: "departure" });
-  expect(departure.onView).toBeUndefined();
-  expect(blocked()).toBe(true);
-  expect(f.scene.model.screen).toBe("start");
-  expect(f.stored()).toEqual(before);
-  expect(check).not.toHaveBeenCalled();
-  departure.onSwitch();
-  expect(f.scene.model.screen).toBe("story");
-  leave();
-  expect(play).toHaveBeenCalledOnce();
-  departure.onDone();
-  expect(blocked()).toBe(false);
-  expect(check).toHaveBeenCalledOnce();
+it.each([false, true])(
+  "commits Start and Back to title under cover (reduced=%s)",
+  async (reducedMotion) => {
+    const f = cheatScene(new GameModel(CONTENT, supportEntropy, SAVE_RESTORE));
+    const play = vi.fn<(options: JumpPlay) => void>();
+    Object.assign(f.scene, { quantum: { play }, reducedMotion });
+    Object.assign(f.context, {
+      blockJumpInput: false,
+      coverShip: vi.fn(),
+      disposeArrival: undefined,
+      endJump: () => {
+        f.scene.jumping = false;
+      },
+      jumpScene: () => ({ center: { x: 0, y: 0 }, heading: null, specks: [] }),
+    });
+    const start = runInContext(callback("start"), f.context) as () => void;
+    const leave = runInContext(callback("onBackToTitle"), f.context) as () => void;
+    const blocked = runInContext(callback("transitionInputBlocked"), f.context) as () => boolean;
+    const check = f.context.requestUpdateCheck;
+    await f.flush();
+    const before = f.stored();
+    start();
+    start();
+    expect(play).toHaveBeenCalledOnce();
+    const departure = play.mock.calls[0]![0];
+    expect(departure).toMatchObject({
+      cinematic: !reducedMotion,
+      reducedMotion,
+      title: "departure",
+    });
+    expect(Boolean(departure.onView)).toBe(!reducedMotion);
+    expect(blocked()).toBe(true);
+    expect(f.scene.model.screen).toBe("start");
+    expect(f.stored()).toEqual(before);
+    expect(check).not.toHaveBeenCalled();
+    departure.onSwitch();
+    expect(f.scene.model.screen).toBe("story");
+    leave();
+    expect(play).toHaveBeenCalledOnce();
+    departure.onDone();
+    expect(blocked()).toBe(false);
+    expect(check).toHaveBeenCalledOnce();
 
-  leave();
-  leave();
-  expect(play).toHaveBeenCalledTimes(2);
-  const arrival = play.mock.calls[1]![0];
-  expect(arrival).toMatchObject({ reducedMotion: true, title: "arrival" });
-  expect(blocked()).toBe(true);
-  expect(f.scene.model.screen).toBe("story");
-  arrival.onSwitch();
-  arrival.onDone();
-  await f.settle();
-  expect(f.scene.model.screen).toBe("start");
-  expect(blocked()).toBe(false);
-  expect(check).toHaveBeenCalledTimes(2);
-  expect(f.stored().pendingStory).toBeDefined();
-});
+    leave();
+    leave();
+    expect(play).toHaveBeenCalledTimes(2);
+    const arrival = play.mock.calls[1]![0];
+    expect(arrival).toMatchObject({ cinematic: !reducedMotion, reducedMotion, title: "arrival" });
+    expect(blocked()).toBe(true);
+    expect(f.scene.model.screen).toBe("story");
+    arrival.onSwitch();
+    arrival.onDone();
+    await f.settle();
+    expect(f.scene.model.screen).toBe("start");
+    expect(blocked()).toBe(false);
+    expect(check).toHaveBeenCalledTimes(2);
+    expect(f.stored().pendingStory).toBeDefined();
+  },
+);
 
 describe("cheats on the real save", () => {
   it("saves a cheat grant with play and keeps it through Back to title, reload and Continue", async () => {

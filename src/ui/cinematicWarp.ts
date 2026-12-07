@@ -6,22 +6,28 @@ export function eased(value: number): number {
 }
 
 export const COVER_MS = 833;
-export const BURST_PEAK_MS = 1110;
+export const BURST_PEAK_MS = 520;
+export const IGNITION_RADIUS = 60;
+const IGNITION_MS = 300;
 
 export function cinematicFrame(ms: number, readyMs?: number) {
   const sinceReady = readyMs === undefined ? 0 : Math.max(0, ms - readyMs);
   const seconds = Math.max(0, (ms - COVER_MS) / 1000);
-  const swing = eased(seconds / 0.2) * (1 - eased(sinceReady / 900));
+  const bias = eased(sinceReady / BURST_PEAK_MS);
+  const reveal = eased((sinceReady - BURST_PEAK_MS - 50) / COVER_MS);
+  const drift = eased(seconds / 0.2);
+  // Keep a small translation through the burst and reveal, easing into the live pivot.
+  const bob = drift * (1 - 0.55 * bias) * (1 - reveal);
   const burst = (sinceReady - BURST_PEAK_MS + 50) / 100;
   return {
     arrival: sinceReady >= BURST_PEAK_MS,
-    bias: eased(sinceReady / 900),
+    bias,
     enter: eased(ms / COVER_MS),
-    glow: ms < 120 ? Math.sin((Math.PI * ms) / 120) ** 0.8 : 0,
-    offset: { x: 6 * swing * Math.sin(5 * seconds), y: 4 * swing * Math.sin(6 * seconds) },
+    glow: ms > 0 && ms < IGNITION_MS ? Math.sin((Math.PI * ms) / IGNITION_MS) ** 2 : 0,
+    offset: { x: 6 * bob * Math.sin(5 * seconds), y: 4 * bob * Math.sin(6 * seconds) },
     pulse: burst > 0 && burst < 1 ? Math.sin(Math.PI * burst) ** 0.8 : 0,
-    reveal: eased((sinceReady - BURST_PEAK_MS - 50) / COVER_MS),
-    turn: 4.9 * swing * Math.sin((2 * Math.PI * seconds) / 0.84),
+    reveal,
+    turn: 4.9 * drift * (1 - bias) * Math.sin((2 * Math.PI * seconds) / 0.84),
   };
 }
 

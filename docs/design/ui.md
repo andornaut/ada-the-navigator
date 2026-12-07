@@ -160,3 +160,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0622 | Preview a wider warp opening and earlier tunnel handoff                         | [ada-0622.md](../work/ada-0622.md) |
 | ada-0623 | Preview a warp from normal framing with one pulse                               | [ada-0623.md](../work/ada-0623.md) |
 | ada-0624 | Ship the fixed-camera warp across live routes                                   | [ada-0624.md](../work/ada-0624.md) |
+| ada-0625 | Use the current warp for Back to title and smooth ship movement                 | [ada-0625.md](../work/ada-0625.md) |

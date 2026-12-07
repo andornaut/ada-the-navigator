@@ -21,7 +21,11 @@ export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
   if (scene.model.screen === "start") {
     const area = playView(playLayout(scene.scale.displaySize).view);
     const { x, y } = START_SCREEN.ship.centre;
-    return { center: { x: area.x + x, y: area.y + y }, heading: null, specks: [] };
+    return {
+      center: { x: area.x + x, y: area.y + y },
+      heading: liveHull ? START_SHIP_HEADING : null,
+      specks: [],
+    };
   }
   const flight = scene.model.state.flight;
   const map = scene.galaxies.isOpen();

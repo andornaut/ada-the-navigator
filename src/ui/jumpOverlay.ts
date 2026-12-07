@@ -23,7 +23,13 @@ import type { Vec } from "../data/types.ts";
 import { WARP_COLOURS } from "../data/uiColours.ts";
 import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
-import { BURST_PEAK_MS, cinematicFrame, cinematicHeading, traceWarpDisc } from "./cinematicWarp.ts";
+import {
+  BURST_PEAK_MS,
+  cinematicFrame,
+  cinematicHeading,
+  IGNITION_RADIUS,
+  traceWarpDisc,
+} from "./cinematicWarp.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
@@ -784,12 +790,19 @@ export function createJumpOverlay(
       ctx.restore();
       const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
       const target = destination?.heading ?? sourceHeading;
-      if (play.title === "departure" && !play.switched && !titleLayer) {
+      const titleArriving =
+        play.title === "arrival" && frame.arrival && destination?.heading != null;
+      if (!titleLayer && ((play.title === "departure" && !play.switched) || titleArriving)) {
         takeTitleHull();
       }
       if (titleLayer) {
-        titleLayer.style.transformOrigin = `${(source.x / view.width) * 100}% ${(source.y / view.height) * 100}%`;
-        titleLayer.style.transform = `scale(${1 - (1 - 42 / START_SCREEN.ship.size) * frame.enter})`;
+        const anchor = titleArriving ? end : source;
+        const fullSize = titleArriving ? frame.reveal : 1 - frame.enter;
+        const from = 42 / START_SCREEN.ship.size;
+        titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
+        const shiftX = titleArriving ? ((centre.x - end.x) / view.width) * 100 : 0;
+        const shiftY = titleArriving ? ((centre.y - end.y) / view.height) * 100 : 0;
+        titleLayer.style.transform = `translate(${shiftX}%, ${shiftY}%) scale(${from + (1 - from) * fullSize})`;
       }
       if (
         !titleLayer &&
@@ -848,7 +861,7 @@ export function createJumpOverlay(
       const intensity = frame.glow || frame.pulse;
       if (intensity > 0) {
         const at = frame.glow ? source : end;
-        const radius = frame.glow ? 34 : 31;
+        const radius = frame.glow ? IGNITION_RADIUS : 31;
         const glow = ctx.createRadialGradient(at.x, at.y, 0, at.x, at.y, radius);
         glow.addColorStop(0, WARP_COLOURS.core);
         glow.addColorStop(0.3, WARP_COLOURS.ice);

@@ -3,6 +3,7 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
+import { BURST_PEAK_MS, COVER_MS } from "./cinematicWarp.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
@@ -111,9 +112,21 @@ it.each([true, false])(
         style: { ...canvas.style, filter: "", pointerEvents: "" },
       }))
       .mockReturnValueOnce(canvas);
-    const host = { append: vi.fn(), clientHeight: 360, clientWidth: 720 };
+    const titleHull = { replaceWith: vi.fn() };
+    const titleSlot = { replaceWith: vi.fn() };
+    const titleParts = vi.fn(() => [titleHull]);
+    const host = {
+      append: vi.fn(),
+      clientHeight: 360,
+      clientWidth: 720,
+      closest: () => ({ querySelector: () => ({ querySelectorAll: titleParts }) }),
+    };
     let render: FrameRequestCallback = () => {};
-    vi.stubGlobal("document", { createElement: makeCanvas, hidden: false });
+    vi.stubGlobal("document", {
+      createComment: () => titleSlot,
+      createElement: makeCanvas,
+      hidden: false,
+    });
     vi.stubGlobal(
       "Image",
       class {
@@ -444,16 +457,44 @@ it.each([true, false])(
       expect(destination).not.toHaveBeenCalled();
       arrivalReady.mockReturnValue(true);
       render(2000);
-      render(2900);
+      render(2000 + BURST_PEAK_MS - 16);
       expect(destination).toHaveBeenCalledOnce();
-      render(3110);
+      render(2000 + BURST_PEAK_MS);
       expect(destination).toHaveBeenCalledOnce();
-      render(3160);
-      render(3550);
+      render(2050 + BURST_PEAK_MS);
+      render(2450 + BURST_PEAK_MS);
       expect(onView).not.toHaveBeenCalled();
-      render(3993);
+      render(2050 + BURST_PEAK_MS + COVER_MS);
       expect(onDone).toHaveBeenCalledOnce();
       expect(destination).toHaveBeenCalledOnce();
+
+      onSwitch.mockClear();
+      onDone.mockClear();
+      const readyAt = COVER_MS + 16;
+      const burstAt = readyAt + BURST_PEAK_MS;
+      const revealAt = burstAt + 50;
+      overlay.play({
+        ...play,
+        cinematic: true,
+        destination: () => ({ ...titleScene, heading: 52 }),
+        source: { ...source, heading: null },
+        title: "arrival",
+      });
+      render(COVER_MS);
+      expect(onSwitch).not.toHaveBeenCalled();
+      render(readyAt);
+      expect(onSwitch).toHaveBeenCalledOnce();
+      expect(titleHull.replaceWith).not.toHaveBeenCalled();
+      render(burstAt);
+      expect(titleHull.replaceWith).toHaveBeenCalledExactlyOnceWith(titleSlot);
+      const hullLayer = host.append.mock.lastCall?.[0];
+      expect(hullLayer).toMatchObject({ className: "ada-warp-title-hull" });
+      expect(hullLayer.style.transform).toContain("scale(0.15)");
+      render(revealAt + COVER_MS / 2);
+      expect(hullLayer.style.transform).toContain("scale(0.575)");
+      render(revealAt + COVER_MS);
+      expect(titleSlot.replaceWith).toHaveBeenCalledExactlyOnceWith(titleHull);
+      expect(onDone).toHaveBeenCalledOnce();
     } finally {
       vi.unstubAllGlobals();
     }

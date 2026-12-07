@@ -586,7 +586,7 @@ export function buildScene(scene: UiContext): void {
       !requiredReady() ||
       scene.settingsOpen ||
       newer;
-    const cinematic = !scene.reducedMotion && routeWarp !== undefined && routeWarp !== "to-title";
+    const cinematic = !scene.reducedMotion && routeWarp !== undefined;
     scene.quantum.play({
       cinematic,
       ...(liveWarp || (cinematic && title === "departure")
