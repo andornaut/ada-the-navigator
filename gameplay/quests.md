@@ -76,6 +76,13 @@ show “**Delivery** · They’re waiting for it.” Keep the existing job icon.
 Both delivery distances use the Delivery label. Apply the four type labels
 only to station jobs, including posted leads and held jobs.
 
+In Station Jobs and related Quest views, give each description and each
+checklist item at most two rendered lines in the narrow supported layout.
+Measure with the actual type label, icons and progress count in place.
+Revise copy that exceeds the budget while preserving the objective's action,
+target, quantity and other requirements. Keep the complete required text
+visible and preserve existing quest and job identities.
+
 - **Survey**: chart one uncharted landmark for Astra's map (see
   [Landmarks](#landmarks)). The indicator marks the landmark, and charting
   it completes the job. A valid accepted quest immediately credits its already
@@ -266,6 +273,33 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
 - Phantom: "Not every traveler here chose to stay." "A light on the map can mean
   a way home."
 
+### Station job briefs and compact descriptions
+
+Use these keeper briefs in Accept and Drop. The board still gives the
+job's action and target in its title.
+
+| Galaxy    | Job      | Brief                                                               |
+| --------- | -------- | ------------------------------------------------------------------- |
+| Cartwheel | Survey   | Haulers disagree about this spot. A fresh chart would help.          |
+| Cartwheel | Delivery | The crew's had a long shift. Can you take the next leg?              |
+| Cartwheel | Rescue   | A pilot's ship stopped. We've got a berth for them here.             |
+| Whirlpool | Survey   | Pilots only know this spot from afar. Can you chart it?               |
+| Whirlpool | Rescue   | A pilot called for a tow. Good call, with these currents.             |
+| Whirlpool | Hunt     | A rider lost something on the way in. They marked the area.          |
+| Needle    | Survey   | An instructor needs a better chart to teach this route.               |
+| Needle    | Rescue   | A pilot called before taking a risk. Can you tow them in?             |
+| Needle    | Hunt     | A pilot retraced their route with an instructor. Try this area.      |
+| Andromeda | Hunt     | A courier left a note. It narrows down where to look.                 |
+| Phantom   | Survey   | Two settlements charted from both sides. The middle is blank.        |
+| Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?        |
+
+The compact board descriptions are “Scan nearby.”, “Tow to safety.” and
+“Ask Penny.” for Survey, Rescue and Hunt. Show the shipment rule as
+“Deliver {need} ore in one load.” for the mining contract. Give these lines
+room to wrap with their existing category labels or Repeatable marker.
+Keep the offer title, actual quantities, linked details, and checklist
+visible in their existing views.
+
 ### Player strings
 
 | Key                   | Text                                        |
@@ -299,6 +333,8 @@ Job lore lines, said by Astra after a job completes, one unseen line per job:
 | `rescueAbout`         | Its engine stopped. Towing makes you slow.  |
 | `huntTitle`           | Find a lost {item}                          |
 | `huntAbout`           | It's in the marked area. Ask Penny.         |
+| `questHuntDetail`     | Find the {item} in the marked area with Penny. |
+| `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.  |
 
 In-flight lines, each played once per save:
 
