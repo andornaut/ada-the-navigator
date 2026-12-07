@@ -1,6 +1,5 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { Scale, type Scene, Scenes } from "phaser";
 
@@ -373,14 +372,44 @@ export function buildScene(scene: UiContext): void {
       available: () =>
         scene.enabled === true &&
         !scene.startShown &&
+        !scene.jumping &&
+        !document.hidden &&
         !scene.settingsOpen &&
         !scene.model.state.dialogue &&
         !scene.model.state.docked,
       open: (marker, origin) => {
+        if (
+          origin.hasAttribute("data-use-callout") &&
+          (!scene.useCallout?.visible ||
+            scene.useCallout.alpha <= 0 ||
+            scene.calloutState.id !== marker.id ||
+            scene.model.useTarget?.id !== marker.id)
+        ) {
+          return;
+        }
         const details = scene.model.markerDetails(marker);
-        if (details?.kind === "quest") {
-          scene.controls.openMarkerDetails(details.details, origin);
-        } else if (details?.kind === "point") {
+        if (!details) {
+          return;
+        }
+        const offer = scene.model.markerUse(marker);
+        const use = offer && {
+          label: () => (jumpAvailable() && !document.hidden ? offer.label() : null),
+          run: () => {
+            if (
+              jumpAvailable() &&
+              scene.enabled &&
+              !scene.startShown &&
+              !document.hidden &&
+              !scene.settingsOpen &&
+              !scene.controls.navigationCovered()
+            ) {
+              apply(offer.run);
+            }
+          },
+        };
+        if (details.kind === "quest") {
+          scene.controls.openMarkerDetails(details.details, origin, use);
+        } else {
           const { point } = details;
           const kind = markerName(point);
           scene.controls.openMarkerDetails(
@@ -407,6 +436,7 @@ export function buildScene(scene: UiContext): void {
               },
             },
             origin,
+            use,
           );
         }
       },
@@ -1804,31 +1834,33 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   if (!penny) {
     return;
   }
+  const callout = scene.useCallout;
+  const visibleCallout = callout?.visible && callout.alpha > 0 && !sceneCovered && !emergency;
+  const useCalloutId =
+    visibleCallout && scene.calloutState.showing ? scene.calloutState.id : undefined;
   const markers = paint.markers(
     flight,
     scene.settingsOpen,
     !sceneCovered && !emergency,
     () =>
-      refreshTracking
-        ? scene.model.targetMarkers(area, { readOnly: true })
-        : scene.model.targetMarkers(area),
+      scene.model.targetMarkers(area, {
+        ...(refreshTracking && { readOnly: true }),
+        ...(useCalloutId && { useCalloutId }),
+      }),
     refreshTracking,
   );
-  // Measure HUD ink only for markers to place. In-world markers also clear the ship and
-  // the Use callout, which are already drawn in the same logical game coordinates.
   const blocked =
     markers.length > 0 ? markerFootprints(document, document.getElementById(VIEW_HOST_ID)) : [];
-  let useCallout: { id: string; bounds: Rect } | undefined;
-  if (markers.some((marker) => marker.onScreen)) {
-    if (scene.ship.visible) {
-      blocked.push(scene.ship.getBounds());
-    }
-    const callout = scene.useCallout;
-    if (callout?.visible && callout.alpha > 0) {
-      const bounds = callout.getBounds();
-      blocked.push(bounds);
-      useCallout = { bounds, id: scene.calloutState.id };
-    }
+  const inWorld = markers.some((marker) => marker.onScreen);
+  if (inWorld && scene.ship.visible) {
+    blocked.push(scene.ship.getBounds());
+  }
+  const useCallout =
+    visibleCallout && (useCalloutId || inWorld)
+      ? { bounds: callout.getBounds(), id: scene.calloutState.id }
+      : undefined;
+  if (useCallout) {
+    blocked.push(useCallout.bounds);
   }
   penny.place(
     flight?.player ?? { x: 0, y: 0 },

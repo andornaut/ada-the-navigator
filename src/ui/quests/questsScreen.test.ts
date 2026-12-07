@@ -1037,3 +1037,51 @@ it("offers Track and Untrack on a galaxy's chart sale row", () => {
   expect(screen.isOpen()).toBe(true);
   screen.dispose();
 });
+
+it("updates marker use across context changes without replacing Track or opening an action", () => {
+  let tracked = false;
+  const tracking = {
+    ...untracked(),
+    isTracked: () => tracked,
+    track: vi.fn(() => {
+      tracked = true;
+      return true;
+    }),
+  };
+  const { onClose, root, screen } = screenFixture(true, undefined, tracking);
+  const state = [trackableJob];
+  let label: string | null = null;
+  const run = vi.fn(() => {
+    expect(screen.isOpen()).toBe(false);
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+  screen.setState(state, [], 1);
+  screen.openContext({ quests: state, targetId: "signal", use: { label: () => label, run } });
+  const button = () =>
+    root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-use");
+  const track = trackButton(root)!;
+  expect(button()).toBeUndefined();
+  expect(run).not.toHaveBeenCalled();
+
+  label = "Scan";
+  screen.setState(state, [], 1);
+  const scan = button()!;
+  expect(scan.textContent).toBe("Scan");
+  clickQuestAction(track);
+  expect(stopButton(root)).toBe(track);
+  expect(button()).toBe(scan);
+
+  label = "Dock";
+  clickQuestAction(scan);
+  const dock = button()!;
+  expect(dock.textContent).toBe("Dock");
+  expect(dock).not.toBe(scan);
+  expect(stopButton(root)).toBe(track);
+  expect(screen.isOpen()).toBe(true);
+  expect(run).not.toHaveBeenCalled();
+
+  clickQuestAction(dock);
+  clickQuestAction(dock);
+  expect(run).toHaveBeenCalledOnce();
+  screen.dispose();
+});

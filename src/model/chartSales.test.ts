@@ -125,6 +125,85 @@ function listen(model: GameModel, seconds: number, terminal: string): string[] {
   return heard;
 }
 
+describe("in-world Use marker details", () => {
+  it("tracks a discovered station from Dock artwork and untracks the same station at the edge", () => {
+    const model = flying();
+    const station = nearestStation(model);
+    at(model, station);
+    expect(model.useTarget).toEqual({ action: "dock", id: station.id });
+    expect(model.targetMarkers(GAME_AREA).some(({ id }) => id === station.id)).toBe(false);
+    const projected = () =>
+      model
+        .targetMarkers(GAME_AREA, { useCalloutId: station.id })
+        .filter(({ id }) => id === station.id);
+    const [marker] = projected();
+    expect(marker).toMatchObject({ identified: true, useCalloutOnly: true });
+    const dock = model.markerUse(marker!);
+    expect(dock?.label()).toBe("Dock");
+    const details = model.markerDetails(marker!);
+    expect(details).toMatchObject({ kind: "point", point: { label: expect.any(String) } });
+    expect(model.markerPointTracking(marker!)).toEqual({ kind: "station", tracked: false });
+    expect(model.toggleMarkerPointTracking(marker!)).toBe(true);
+    expect(projected()).toHaveLength(1);
+    expect(model.state.docked).toBeNull();
+    at(model, { x: station.x + 2000, y: station.y });
+    expect(model.markerDetails(marker!)).toBeNull();
+    const [edge] = projected();
+    expect(edge?.trackedLabel).toBeDefined();
+    expect(model.markerUse(edge!)).toBeUndefined();
+    expect(dock?.label()).toBeNull();
+    dock!.run();
+    expect(model.state.docked).toBeNull();
+    expect(model.markerDetails(edge!)).toMatchObject({
+      kind: "point",
+      point: { label: details?.kind === "point" && details.point.label },
+    });
+    expect(model.markerPointTracking(edge!)).toEqual({ kind: "station", tracked: true });
+    expect(model.toggleMarkerPointTracking(edge!)).toBe(true);
+    at(model, station);
+    expect(model.toggleMarkerPointTracking(projected()[0]!)).toBe(true);
+    const tracker = model.targetMarkers(GAME_AREA).find(({ id }) => id === station.id)!;
+    expect(tracker).toMatchObject({ identified: true, onScreen: true });
+    const trackerDock = model.markerUse(tracker)!;
+    expect(trackerDock.label()).toBe("Dock");
+    trackerDock.run();
+    expect(model.state.docked).toBe(station.id);
+  });
+
+  it("opens an undisclosed Scan point without scanning and rejects stale and fabricated markers", () => {
+    const model = flying();
+    const site = landmarkSites(1)[0]!;
+    at(model, site);
+    expect(model.useTarget).toEqual({ action: "scan", id: site.id });
+    const [marker] = model
+      .targetMarkers(GAME_AREA, { useCalloutId: site.id })
+      .filter(({ id }) => id === site.id);
+    const before = structuredClone(model.state);
+    expect(model.markerDetails(marker!)).toEqual({
+      kind: "point",
+      point: { category: "discovery", distance: 0, identified: false, symbol: site.kind },
+    });
+    expect(model.markerDetails({ ...marker!, identified: true })).toBeNull();
+    expect(model.markerUse({ ...marker!, identified: true })).toBeUndefined();
+    const scan = model.markerUse(marker!)!;
+    expect(scan.label()).toBe("Scan");
+    expect(model.state).toEqual(before);
+    model.state.docked = "station:0,0";
+    expect(model.markerDetails(marker!)).toBeNull();
+    model.state.docked = null;
+    const other = landmarkSites(1)[1]!;
+    at(model, other);
+    expect(model.useTarget).toEqual({ action: "scan", id: other.id });
+    expect(scan.label()).toBeNull();
+    scan.run();
+    expect(model.state.progress[1].charted).toEqual([]);
+    at(model, site);
+    scan.run();
+    expect(model.state.progress[1].charted).toContain(site.id);
+    expect(model.markerDetails(marker!)).toBeNull();
+  });
+});
+
 describe("chart sales", () => {
   it("prices a chart by its galaxy's route position, as quests.md has it", () => {
     expect(CHART_PRICES).toEqual({ 1: 50, 2: 65, 3: 85, 4: 85, 5: 85, 6: 85 });

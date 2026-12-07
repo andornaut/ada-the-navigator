@@ -109,7 +109,7 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
     y: 0,
   } as const;
   const openMarkerDetails = vi.fn();
-  const origin = {};
+  const origin = { hasAttribute: () => false };
   for (const topology of [CURRENT_FLIGHT_TOPOLOGY, undefined]) {
     const flight = {
       galaxy: 1 as const,
@@ -131,6 +131,7 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
             { known: new Set(), storyTargets: [], waypoints: new Map() },
             marker,
           ),
+        markerUse: () => undefined,
         state: { flight },
       },
     };
@@ -142,13 +143,54 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
     expect(openMarkerDetails).toHaveBeenLastCalledWith(
       expect.objectContaining({ description: "Station · 222 km", title: "Iris Station" }),
       origin,
+      undefined,
     );
     open({ ...point, identified: false }, origin);
     expect(openMarkerDetails).toHaveBeenLastCalledWith(
       expect.objectContaining({ description: "222 km", title: "Unknown signal" }),
       origin,
+      undefined,
     );
   }
+});
+
+it("restores flight admission before running a quest marker's targeted Use", () => {
+  const offer = { label: () => "Talk", run: vi.fn() };
+  const openMarkerDetails = vi.fn();
+  const scene = {
+    controls: { navigationCovered: () => false, openMarkerDetails },
+    enabled: true,
+    model: {
+      markerDetails: () => ({ details: { targetId: "pip" }, kind: "quest" }),
+      markerUse: () => offer,
+    },
+    settingsOpen: false,
+    startShown: false,
+  };
+  const document = { hidden: false };
+  const context = createContext({
+    apply: (run: () => void) => run(),
+    document,
+    jumpAvailable: () => true,
+    scene,
+  });
+  const open = runInContext(callback("open"), context);
+  open({}, { hasAttribute: () => true });
+  expect(openMarkerDetails).not.toHaveBeenCalled();
+  open({}, { hasAttribute: () => false });
+  const use = openMarkerDetails.mock.lastCall![2];
+  expect(offer.run).not.toHaveBeenCalled();
+  scene.settingsOpen = true;
+  expect(use.label()).toBe("Talk");
+  use.run();
+  scene.settingsOpen = false;
+  document.hidden = true;
+  expect(use.label()).toBeNull();
+  use.run();
+  expect(offer.run).not.toHaveBeenCalled();
+  document.hidden = false;
+  use.run();
+  expect(offer.run).toHaveBeenCalledOnce();
 });
 
 function controlArgument(name: string): string {
@@ -789,7 +831,7 @@ describe("conversation exposure under covering cards", () => {
     const render = vi.fn();
     const scene = {
       boxOccupant: null as string | null,
-      calloutState: { id: "use-target" },
+      calloutState: { id: "use-target", showing: false },
       controls: { layout: () => ({ insets: NO_INSETS, view: SCREEN }) },
       conversationBox: { render },
       emergencyReturn: { line: emergency ? returning : null },
@@ -872,7 +914,7 @@ describe("conversation exposure under covering cards", () => {
       expect(ui.read).toHaveBeenCalledOnce();
       expect(ui.render).toHaveBeenLastCalledWith(ui.line, true, false);
       expect(ui.acknowledge).not.toHaveBeenCalled();
-      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(safeGameArea(NO_INSETS, SCREEN));
+      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(safeGameArea(NO_INSETS, SCREEN), {});
       expect(ui.place.mock.lastCall?.at(-1)).toEqual([ui.marker]);
       expect(ui.scene.boxOccupant).toBe("line");
     },
@@ -931,6 +973,25 @@ describe("conversation exposure under covering cards", () => {
       bounds: ui.scene.useCallout.getBounds.mock.results[0]?.value,
       id: "use-target",
     });
+  });
+
+  it("requests the visible Use target even when there are no tracker markers", () => {
+    const ui = covered("settings", false);
+    ui.scene.settingsOpen = false;
+    ui.scene.calloutState.showing = true;
+    ui.markers.mockReturnValue([]);
+    ui.update();
+    expect(ui.markers).toHaveBeenLastCalledWith(safeGameArea(NO_INSETS, SCREEN), {
+      useCalloutId: "use-target",
+    });
+    expect(ui.place.mock.lastCall?.[2].useCallout).toEqual({
+      bounds: ui.scene.useCallout.getBounds.mock.results[0]?.value,
+      id: "use-target",
+    });
+    ui.scene.useCallout.visible = false;
+    ui.update();
+    expect(ui.markers.mock.lastCall?.[1]).toEqual({});
+    expect(ui.place.mock.lastCall?.[2].useCallout).toBeUndefined();
   });
 
   it("skips Use callout bounds for edge markers and invisible callouts", () => {

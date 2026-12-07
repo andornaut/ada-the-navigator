@@ -732,6 +732,7 @@ export class GameModel {
     {
       area: Rect;
       flight: FlightState;
+      useCallout?: true;
       /** A live point this projection stopped tracking while its Details modal was open. */
       stoppedPoint?: {
         readonly id: string;
@@ -1865,19 +1866,23 @@ export class GameModel {
   }
 
   /** One merged registry for ordinary, sensed, quest and active encounter targets. */
-  targetMarkers(area: Rect, options: { readonly readOnly?: boolean } = {}): PennyMarker[] {
+  targetMarkers(
+    area: Rect,
+    options: { readonly readOnly?: boolean; readonly useCalloutId?: string } = {},
+  ): PennyMarker[] {
     const f = this.state.flight;
     if (!f || this.screen !== "space") {
       return [];
     }
-    const { markers, questTracks, waypoints } = this.projectTargetMarkers(
+    const { markers, questTracks, useMarker, waypoints } = this.projectTargetMarkers(
       f,
       area,
       options.readOnly,
+      options.useCalloutId,
     );
     const view = { area: { ...area }, flight: f, questTracks, waypoints };
     for (const marker of markers) {
-      this.markerViews.set(marker, view);
+      this.markerViews.set(marker, marker === useMarker ? { ...view, useCallout: true } : view);
     }
     return markers;
   }
@@ -1887,6 +1892,7 @@ export class GameModel {
     const view = this.markerViews.get(marker);
     if (
       !view ||
+      marker.useCalloutOnly ||
       this.state.flight !== view.flight ||
       this.screen !== "space" ||
       this.state.dialogue ||
@@ -1909,10 +1915,33 @@ export class GameModel {
     }
   }
 
-  private projectTargetMarkers(f: FlightState, area: Rect, readOnly = false) {
-    return this.inProjection(f, () =>
-      projectTargetMarkers(this.markerProjection, f, area, readOnly),
-    );
+  private projectTargetMarkers(
+    f: FlightState,
+    area: Rect,
+    readOnly = false,
+    useCalloutId?: string,
+  ) {
+    return this.inProjection(f, () => {
+      const projection = projectTargetMarkers(this.markerProjection, f, area, readOnly);
+      const markers: PennyMarker[] = projection.markers;
+      let useMarker: PennyMarker | undefined;
+      if (useCalloutId && this.useTarget?.id === useCalloutId) {
+        useMarker = markers.find(({ id }) => id === useCalloutId);
+        if (!useMarker) {
+          const point = this.markerPoint(f, useCalloutId);
+          if (point) {
+            useMarker = {
+              ...point,
+              identified: point.known || projection.known.has(useCalloutId),
+              onScreen: true,
+              useCalloutOnly: true,
+            };
+            markers.push(useMarker);
+          }
+        }
+      }
+      return { ...projection, markers, useMarker };
+    });
   }
 
   /**
@@ -1952,6 +1981,45 @@ export class GameModel {
   /** Resolve a displayed flight marker against current world and quest state without updating it. */
   markerDetails(marker: PennyMarker): MarkerDetails | null {
     return this.liveMarkerDetails(marker)?.details ?? null;
+  }
+
+  /** An explicit Use press bound to this displayed target and the offer shown on its card. */
+  markerUse(marker: PennyMarker) {
+    const readOffer = () => {
+      const offer = this.contextOffer();
+      const id =
+        offer.action === "tow"
+          ? this.rescueCraftId()
+          : offer.kind === "reopen"
+            ? this.suspendedInteraction?.place
+            : offer.id;
+      return offer.action !== undefined &&
+        id === marker.id &&
+        this.liveMarkerDetails(marker, { allowTrackedLabelChange: true })
+        ? offer
+        : null;
+    };
+    const initial = readOffer();
+    if (!initial) {
+      return undefined;
+    }
+    const label = this.useLabel(initial);
+    const available = () => {
+      const current = readOffer();
+      return (
+        current?.kind === initial.kind &&
+        current.action === initial.action &&
+        this.useLabel(current) === label
+      );
+    };
+    return {
+      label: () => (available() ? label : null),
+      run: () => {
+        if (available()) {
+          this.interact();
+        }
+      },
+    };
   }
 
   /** The displayed point's tracking action, available while its disclosure stays current. */
@@ -2027,11 +2095,11 @@ export class GameModel {
     ) {
       return null;
     }
-    const { known, markers, questTracks, storyTargets, waypoints } = this.projectTargetMarkers(
-      flight,
-      view.area,
-      true,
-    );
+    const { known, markers, questTracks, storyTargets, useMarker, waypoints } =
+      this.projectTargetMarkers(flight, view.area, true, view.useCallout ? marker.id : undefined);
+    if (view.useCallout && !useMarker) {
+      return null;
+    }
     let current: PennyMarker | undefined = markers.find(({ id }) => id === marker.id);
     const questId = questTracks.get(marker.id);
     const stoppedChart =

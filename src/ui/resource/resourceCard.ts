@@ -13,6 +13,7 @@ import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDeta
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
+import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import {
@@ -29,6 +30,7 @@ export interface ResourceDetails {
   readonly levelSubtitle?: string | undefined;
   readonly quests?: { readonly label: string; readonly onOpen: () => void };
   readonly tracking?: { readonly label: () => string | null; readonly toggle: () => boolean };
+  readonly use?: MarkerDetailUse;
 }
 
 /** Resource descriptions share the standard modal frame and pause lifecycle. */
@@ -68,6 +70,8 @@ export function createResourceCard(
   let openQuests: (() => void) | undefined;
   let tracking: ResourceDetails["tracking"];
   let trackingLabel: string | null = null;
+  let use: MarkerDetailUse | undefined;
+  let useLabel: string | null = null;
   let data: ResourceLayoutData = { closeLabel: dismissLabel, description: "", title: "" };
   const close = () => {
     if (modal.hidden) {
@@ -76,6 +80,11 @@ export function createResourceCard(
     visible = false;
     tracking = undefined;
     modal.hidden = true;
+    use = undefined;
+    if (useLabel !== null) {
+      useLabel = null;
+      mounted.update(resourceTree(data, trackingLabel));
+    }
     leaveView?.();
     leaveView = undefined;
     options.onOpenChange(false);
@@ -116,9 +125,43 @@ export function createResourceCard(
     const next = label === null ? null : port.label();
     if (next !== trackingLabel) {
       trackingLabel = next;
-      mounted.update(resourceTree(data, trackingLabel));
+      mounted.update(resourceTree(data, trackingLabel, useLabel));
       card.fit();
     }
+  };
+  const updateUse = (label: string | null) => {
+    if (label === useLabel) {
+      return;
+    }
+    const button = actions.querySelector('[data-action="resource-use"]');
+    const focused = button !== null && document.activeElement === button;
+    useLabel = label;
+    mounted.update(resourceTree(data, trackingLabel, useLabel));
+    card.fit();
+    if (focused) {
+      focusTarget(dismiss);
+    }
+  };
+  const refreshUse = () => {
+    if (use) {
+      updateUse(use.label());
+    }
+  };
+  const runUse = () => {
+    const port = use;
+    if (!port || useLabel === null || modal.hidden) {
+      return;
+    }
+    const label = port.label();
+    if (port !== use || modal.hidden) {
+      return;
+    }
+    if (label !== useLabel) {
+      updateUse(label);
+      return;
+    }
+    close();
+    port.run();
   };
   const ports = createAdaLayoutPorts<ResourceAction>({
     actionRoot: root,
@@ -127,6 +170,7 @@ export function createResourceCard(
       ["dismiss-resource", close],
       ["resource-quests", showQuests],
       ["resource-track", toggleTracking],
+      ["resource-use", runUse],
     ]),
     availability,
   });
@@ -176,6 +220,7 @@ export function createResourceCard(
       returnFocus = null;
       openQuests = undefined;
       tracking = undefined;
+      use = undefined;
     },
     isOpen: () => !modal.hidden,
     open(title: string, text: string, origin: HTMLElement, details: ResourceDetails = {}) {
@@ -190,6 +235,8 @@ export function createResourceCard(
       openQuests = details.quests?.onOpen;
       tracking = details.tracking;
       trackingLabel = tracking?.label() ?? null;
+      use = details.use;
+      useLabel = use?.label() ?? null;
       visible = true;
       data = {
         closeLabel: dismissLabel,
@@ -199,7 +246,7 @@ export function createResourceCard(
         ...(amount === undefined ? {} : { quantity: amount }),
         ...(details.quests ? { questsLabel: details.quests.label } : {}),
       };
-      mounted.update(resourceTree(data, trackingLabel));
+      mounted.update(resourceTree(data, trackingLabel, useLabel));
       assertAdaActionMetadata(modal);
       assertAdaActionBindings(modal);
       modal.hidden = false;
@@ -219,5 +266,6 @@ export function createResourceCard(
       }
       options.onOpenChange(true);
     },
+    refreshUse,
   };
 }

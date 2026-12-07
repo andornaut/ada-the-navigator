@@ -717,3 +717,48 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
     detail.dispose();
   }
 });
+
+it("keeps tracking in place and invokes only the live marker use after closing", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const host = attachedActionRoot() as unknown as HTMLElement;
+  const onOpenChange = vi.fn();
+  const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange });
+  const origin = new fixture.Node() as unknown as HTMLElement;
+  let label: string | null = "Dock";
+  const run = vi.fn(() => {
+    expect(detail.isOpen()).toBe(false);
+    expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
+    expect(document.activeElement).toBe(origin);
+  });
+  detail.open("Station", "A station", origin, {
+    tracking: { label: () => "Track", toggle: () => false },
+    use: { label: () => label, run },
+  });
+  const footer = detailParts()[2]!;
+  const button = () => footer.querySelector('[data-action="resource-use"]');
+  const track = footer.querySelector('[data-action="resource-track"]');
+  const dock = button()!;
+  expect(dock.textContent).toBe("Dock");
+  expect(run).not.toHaveBeenCalled();
+
+  label = null;
+  dock.dispatchEvent(new Event("click"));
+  expect(button()).toBeNull();
+  expect(detail.isOpen()).toBe(true);
+  expect(run).not.toHaveBeenCalled();
+
+  label = "Scan";
+  detail.refreshUse();
+  expect(button()?.textContent).toBe("Scan");
+  expect(footer.querySelector('[data-action="resource-track"]')).toBe(track);
+  dock.dispatchEvent(new Event("click"));
+  expect(run).not.toHaveBeenCalled();
+  const scan = button()!;
+  scan.dispatchEvent(new Event("click"));
+  scan.dispatchEvent(new Event("click"));
+  expect(run).toHaveBeenCalledOnce();
+  detail.dispose();
+});

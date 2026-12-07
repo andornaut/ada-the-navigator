@@ -444,7 +444,8 @@ it.each([undefined, "Tracked station"])(
     );
     expect(layer.children).toEqual([node]);
     expect(node.getAttribute("data-use-callout")).not.toBeNull();
-    expect([node.style.left, node.style.top]).toEqual(["372px", "143px"]);
+    expect([node.style.left, node.style.top]).toEqual(["372px", "140px"]);
+    expect(node.style).toMatchObject({ height: "34px", width: "28px" });
     expect(node.children[5]).toBe(pill);
     if (pill) {
       expect(parseFloat(node.style.top) + parseFloat(pill.style.top)).toBe(
@@ -464,6 +465,32 @@ it.each([undefined, "Tracked station"])(
     ui.destroy();
   },
 );
+
+it("binds unknown standalone callout artwork once and retires its action when hidden", () => {
+  const open = vi.fn();
+  const { layer, ui } = interactiveMarkerLayer({ available: () => true, open });
+  const area = { height: 360, width: 720, x: 0, y: 0 };
+  const player = { x: 0, y: 0 };
+  const target = { ...marker, identified: false, onScreen: true, useCalloutOnly: true as const };
+  const style = {
+    color: "black",
+    light: false,
+    useCallout: { bounds: { height: 34, width: 28, x: 0, y: 0 }, id: target.id },
+  };
+  ui.place(player, area, style, [target]);
+  expect(layer.children).toHaveLength(1);
+  const button = layer.children[0]!;
+  expect(button.getAttribute("aria-label")).toBe("Unknown signal");
+  expect(button.dataset.target).toBeUndefined();
+  expect(button.style).toMatchObject({ height: "34px", left: "0px", top: "0px", width: "28px" });
+  button.dispatchEvent(new Event("click"));
+  expect(open).toHaveBeenCalledExactlyOnceWith(target, button);
+  ui.place(player, area, undefined, [target]);
+  expect(layer.children).toHaveLength(0);
+  button.dispatchEvent(new Event("click"));
+  expect(open).toHaveBeenCalledTimes(1);
+  ui.destroy();
+});
 
 it("omits a POI button and its label while the artwork reaches the top", () => {
   const open = vi.fn();

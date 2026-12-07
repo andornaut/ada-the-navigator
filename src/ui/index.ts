@@ -23,6 +23,7 @@ export { itemDetailName } from "./itemDetailContent.ts";
 export { createJumpOverlay, type JumpScene, type SheetArt, type WarpPaint } from "./jumpOverlay.ts";
 export { createViewScaleBridge, type PlayLayout } from "./layoutDom/index.ts";
 export { fogColor, mapDistance, type MapField, mapScreenLabels } from "./map/index.ts";
+export type { MarkerDetailUse } from "./markerDetailUse.ts";
 export { markerFootprints } from "./markerFootprints.ts";
 export { createCoveredPaint } from "./modalScenePaint.ts";
 export { activateNavigation, createNavigationButton } from "./navigationButton.ts";

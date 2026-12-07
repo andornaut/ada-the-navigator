@@ -36,6 +36,7 @@ import {
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { chipFace, chipGlyph, chipGlyphInkTop, type MapScreenLabels } from "../map/index.ts";
+import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -249,6 +250,8 @@ export function createQuestsScreen(
   let flightLog: readonly QuestFlightLogEntry[] = [];
   let showingFlightLog = false;
   let contextEntries: readonly QuestEntry[] | null = null;
+  let contextUse: MarkerDetailUse | undefined;
+  let refreshContextUse: (() => void) | undefined;
   let toggleContextTracking: ((id: string) => boolean) | undefined;
   let places: readonly MapPlace[] = [];
   let selected: string | null = null;
@@ -284,6 +287,8 @@ export function createQuestsScreen(
   const hide = () => {
     release();
     contextEntries = null;
+    contextUse = undefined;
+    refreshContextUse = undefined;
     toggleContextTracking = undefined;
     showingFlightLog = false;
     suspended = undefined;
@@ -371,6 +376,7 @@ export function createQuestsScreen(
     let stepPage: (direction: -1 | 1) => void = () => {};
     const scrollTop = focus.track ? card.body.scrollTop : 0;
     renderedTrackButton = undefined;
+    refreshContextUse = undefined;
     for (const binding of renderedBindings.splice(0)) {
       binding.dispose();
     }
@@ -834,6 +840,38 @@ export function createQuestsScreen(
             },
           }),
     };
+    const use = entry ? contextUse : undefined;
+    let useLabel = use?.label() ?? null;
+    const footerTree = () => questsTree({ ...footerData, useLabel });
+    let useButton: HTMLButtonElement | undefined;
+    if (use) {
+      const updateUse = (label: string | null) => {
+        if (label === useLabel) {
+          return;
+        }
+        const focused = document.activeElement === useButton;
+        useLabel = label;
+        footerLayout?.update(footerTree());
+        card.fit();
+        if (focused) {
+          focusTarget(close);
+        }
+      };
+      refreshContextUse = () => updateUse(use.label());
+      footerActions.set("use", () => {
+        const label = use.label();
+        if (modal.hidden || contextUse !== use || selected !== entry?.id) {
+          return;
+        }
+        if (label !== useLabel || label === null) {
+          updateUse(label);
+          return;
+        }
+        hide();
+        options.onClose();
+        use.run();
+      });
+    }
     footerActions.set("dismiss", back);
     const footerRun = (action: QuestFooterAction) => {
       const run = footerActions.get(action);
@@ -861,6 +899,9 @@ export function createQuestsScreen(
               const button = action.element;
               if (initial.actionId !== undefined) {
                 button.dataset.action = initial.actionId;
+              }
+              if (initial.action === "use") {
+                useButton = button;
               }
               if (initial.action === "dismiss") {
                 close = button;
@@ -938,7 +979,7 @@ export function createQuestsScreen(
         },
         host: footerSlot,
       },
-      questsTree(footerData),
+      footerTree(),
     );
     assertAdaActionMetadata(body);
     assertAdaActionMetadata(footer);
@@ -1012,6 +1053,7 @@ export function createQuestsScreen(
     ): void {
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       contextEntries = null;
+      contextUse = undefined;
       toggleContextTracking = undefined;
       showingFlightLog = false;
       suspended = undefined;
@@ -1025,6 +1067,7 @@ export function createQuestsScreen(
         readonly targetId: string;
         readonly quests: readonly QuestEntry[];
         readonly toggleTracking?: (id: string) => boolean;
+        readonly use?: MarkerDetailUse;
       } | null,
       dismissal?: Pick<QuestFooterData["dismiss"], "intent" | "label">,
     ): boolean {
@@ -1034,6 +1077,7 @@ export function createQuestsScreen(
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       suspended = undefined;
       contextEntries = [...context.quests];
+      contextUse = context.use;
       toggleContextTracking = context.toggleTracking;
       showingFlightLog = false;
       selected = contextEntries.length === 1 ? contextEntries[0]!.id : null;
@@ -1084,6 +1128,8 @@ export function createQuestsScreen(
           track:
             renderedTrackButton !== undefined && renderedTrackButton === document.activeElement,
         });
+      } else if (!modal.hidden) {
+        refreshContextUse?.();
       }
       signature = revision;
     },

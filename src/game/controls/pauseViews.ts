@@ -22,9 +22,9 @@ export function pauseWhenShown(cards: PauseCards): PauseCards {
       sync();
       cards.open();
     },
-    openContextQuests: (context) => {
+    openContextQuests: (...args) => {
       sync();
-      return cards.openContextQuests(context);
+      return cards.openContextQuests(...args);
     },
     openQuest: (...args) => {
       sync();

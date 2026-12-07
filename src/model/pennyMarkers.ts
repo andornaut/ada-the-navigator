@@ -21,6 +21,8 @@ export interface PennyMarker extends PennyPoint {
   /** Its target's activity is offered or active: the repeat badge, upper left. */
   readonly repeat?: true;
   readonly onScreen?: boolean;
+  /** A hit target for visible Use artwork only, independent of tracker eligibility. */
+  readonly useCalloutOnly?: true;
   readonly taskCategory?: TaskCategory;
   readonly trackedLabel?: string;
 }

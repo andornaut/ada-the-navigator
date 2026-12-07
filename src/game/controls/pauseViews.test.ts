@@ -9,13 +9,15 @@ type PauseCards = ReturnType<typeof createPauseCards>;
 function recordingCards() {
   let open = false;
   const rendered: string[] = [];
+  const contexts: Parameters<PauseCards["openContextQuests"]>[] = [];
   const cards = {
     isOpen: () => open,
     open: () => {
       open = true;
       rendered.push("open");
     },
-    openContextQuests: () => {
+    openContextQuests: (...args: Parameters<PauseCards["openContextQuests"]>) => {
+      contexts.push(args);
       open = true;
       rendered.push("context");
       return true;
@@ -41,6 +43,7 @@ function recordingCards() {
     close: () => {
       open = false;
     },
+    contexts,
     rendered,
   };
 }
@@ -111,4 +114,15 @@ it("renders the held view before each way the cards open from closed", () => {
     openBy(cards);
     expect(rendered).toEqual(["render 7", name]);
   }
+});
+
+it("passes the exact marker use port through the deferred context opening", () => {
+  const { cards, contexts, rendered } = recordingCards();
+  const context = { quests: [], targetId: "station" };
+  const use = { label: () => "Dock", run: () => {} };
+  cards.setState(frame(7, { count: 0 }));
+  expect(cards.openContextQuests(context, use)).toBe(true);
+  expect(rendered).toEqual(["render 7", "context"]);
+  expect(contexts[0]?.[0]).toBe(context);
+  expect(contexts[0]?.[1]).toBe(use);
 });

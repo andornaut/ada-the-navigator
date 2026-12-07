@@ -428,13 +428,15 @@ export function createPennyMarkerLayer(
       player: Vec,
       area: Rect,
       directionStyle: DirectionStyle | undefined,
-      markers: readonly PresentedPennyMarker[],
+      targets: readonly PresentedPennyMarker[],
       acknowledge = true,
     ) {
       const style: DirectionStyle = directionStyle ?? {
         color: TASK_COLORS.story,
         light: false,
       };
+      const use = style.useCallout;
+      const markers = targets.filter((marker) => !marker.useCalloutOnly || marker.id === use?.id);
       const shown = new Set<string>();
       const tracked: { face: string; id: string; label: string; node: HTMLElement }[] = [];
       for (const marker of markers) {
@@ -608,6 +610,18 @@ export function createPennyMarkerLayer(
         },
         markers,
       );
+      // A clipped pin can still have visible Use artwork at its own position.
+      const calloutMarker = use && markers.find((marker) => marker.id === use.id);
+      if (calloutMarker && !placements.some(({ target }) => target === calloutMarker)) {
+        placements.push({
+          at: {
+            x: use.bounds.x + use.bounds.width / 2,
+            y: use.bounds.y + paintSizes.get(calloutMarker.id)!.height / 2,
+          },
+          crowded: false,
+          target: calloutMarker,
+        });
+      }
       const placedIds = new Set(placements.map(({ target }) => target.id));
       for (const marker of markers) {
         const node = nodes.get(marker.id)!.element;
@@ -616,7 +630,6 @@ export function createPennyMarkerLayer(
           node.hidden = hidden;
         }
       }
-      const use = style.useCallout;
       const setPosition = (id: string, at: Vec): void => {
         const { element: node } = nodes.get(id)!;
         const paint = paintSizes.get(id)!;
@@ -625,14 +638,19 @@ export function createPennyMarkerLayer(
       };
       for (const { at, crowded, target } of placements) {
         const { element: node } = nodes.get(target.id)!;
-        const callout =
-          target.identified && target.onScreen && target.id === use?.id ? use.bounds : undefined;
+        const callout = target.id === use?.id ? use.bounds : undefined;
         node.dataset.crowded = String(crowded);
         node.toggleAttribute("data-use-callout", callout !== undefined);
-        setPosition(
-          target.id,
-          callout ? { x: callout.x + callout.width / 2, y: callout.y + callout.height / 2 } : at,
-        );
+        if (callout) {
+          node.style.left = pixels(areaLeft + callout.x * unit);
+          node.style.top = pixels(areaTop + callout.y * unit);
+          node.style.width = pixels(callout.width * unit);
+          node.style.height = pixels(callout.height * unit);
+        } else {
+          node.style.width = "";
+          node.style.height = "";
+          setPosition(target.id, at);
+        }
         if (acknowledge) {
           style.markerShown?.(target);
         }
@@ -668,21 +686,22 @@ export function createPennyMarkerLayer(
         if (pill.hidden) {
           pill.hidden = false;
         }
-        if (trackedAt.target.onScreen) {
+        if (trackedAt.target.onScreen || use?.id === entry.id) {
           pill.dataset.world = "";
-          const callout =
-            trackedAt.target.identified && use?.id === entry.id ? use.bounds : undefined;
+          const callout = use?.id === entry.id ? use.bounds : undefined;
           // The button follows Use ink, while the pill stays at the world pin's anchor.
-          pill.style.left = callout
+          pill.style.left =
+            callout && trackedAt.target.identified
+              ? pixels((trackedAt.at.x - callout.x) * unit)
+              : "";
+          pill.style.top = callout
             ? pixels(
-                (trackedAt.at.x -
-                  callout.x +
-                  (paintSizes.get(entry.id)!.width - callout.width) / 2) *
+                ((trackedAt.target.identified
+                  ? trackedAt.at.y - callout.y - paintSizes.get(entry.id)!.height / 2
+                  : 0) -
+                  TRACKED.gap) *
                   unit,
               )
-            : "";
-          pill.style.top = callout
-            ? pixels((trackedAt.at.y - callout.y - callout.height / 2 - TRACKED.gap) * unit)
             : "";
           continue;
         }

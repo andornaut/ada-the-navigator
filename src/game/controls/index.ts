@@ -68,6 +68,7 @@ import {
   createViewScaleBridge,
   createWeaponSelector,
   type DeviceStorage,
+  type MarkerDetailUse,
   pillCount,
   type PlayLayout,
   pressBack,
@@ -194,6 +195,8 @@ export interface UseContext {
   readonly label: string;
 }
 
+export type { MarkerDetailUse } from "../../ui/index.ts";
+
 export interface Controls {
   closeSettings(): void;
   // Closes the Paused card and the local map, resuming the flight.
@@ -219,6 +222,7 @@ export interface Controls {
           };
         },
     origin: HTMLElement,
+    use?: MarkerDetailUse,
   ): void;
   /** The DOM layer that holds the controls and modal cards. */
   readonly overlay: HTMLElement;
@@ -1146,19 +1150,17 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     navigationCovered,
     openAchievements: () => achievements.open(),
     openContextQuests,
-    openMarkerDetails(details, origin) {
+    openMarkerDetails(details, origin, use) {
       if (!state.accepts() || modalOpen()) {
         return;
       }
       if ("quests" in details) {
-        pause.openContextQuests(details);
+        pause.openContextQuests(details, use);
       } else {
-        resource.open(
-          details.title,
-          details.description,
-          origin,
-          details.tracking ? { tracking: details.tracking } : undefined,
-        );
+        resource.open(details.title, details.description, origin, {
+          ...(details.tracking && { tracking: details.tracking }),
+          ...(use && { use }),
+        });
       }
     },
     openSettings: () => {
@@ -1246,6 +1248,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       menuContext = view.menuContext ?? "nonplay";
       menu.setContext(menuContext);
       pause.setState(view);
+      resource.refreshUse();
       syncNavigationEntry();
     },
     setStatus(view) {

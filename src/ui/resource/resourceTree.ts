@@ -4,7 +4,7 @@ import { CONTENT } from "../../data/content.ts";
 import type { AdaLayoutSchema } from "../layoutTree.ts";
 
 export type ResourceAction =
-  "close-resource" | "resource-quests" | "resource-track" | "dismiss-resource";
+  "close-resource" | "resource-quests" | "resource-track" | "resource-use" | "dismiss-resource";
 
 export interface ResourceFooterData {
   readonly closeLabel: string;
@@ -15,6 +15,7 @@ export interface ResourceFooterData {
 export function resourceFooterTree(
   data: ResourceFooterData,
   trackingLabel: string | null = null,
+  useLabel: string | null = null,
 ): readonly LayoutNode<AdaLayoutSchema<ResourceAction>>[] {
   return [
     ...(data.questsLabel === undefined
@@ -27,6 +28,20 @@ export function resourceFooterTree(
             props: {
               actionId: "resource-quests" as const,
               label: data.questsLabel,
+              role: "secondary" as const,
+            },
+          },
+        ]),
+    ...(useLabel === null
+      ? []
+      : [
+          {
+            component: "button" as const,
+            key: `use:${useLabel}`,
+            kind: "component" as const,
+            props: {
+              actionId: "resource-use" as const,
+              label: useLabel,
               role: "secondary" as const,
             },
           },
@@ -69,6 +84,7 @@ export type ResourceLayoutSchema = AdaLayoutSchema<ResourceAction> & {
 export function resourceTree(
   data: ResourceLayoutData,
   trackingLabel: string | null = null,
+  useLabel: string | null = null,
 ): LayoutNode<ResourceLayoutSchema> {
   return {
     component: "resource",
@@ -80,6 +96,7 @@ export function resourceTree(
       footer: resourceFooterTree(
         { ...data, questsLabel: data.questsLabel ?? CONTENT.labels.quests! },
         trackingLabel,
+        useLabel,
       ),
     },
   };

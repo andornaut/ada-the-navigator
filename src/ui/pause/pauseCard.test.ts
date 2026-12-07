@@ -2079,3 +2079,40 @@ it.each(["pause-resume", "close-ship"])(
     expect(window.addEventListener).not.toHaveBeenCalled();
   },
 );
+
+it("offers marker use only on a contextual detail and restores flight before dispatch", () => {
+  const { options, pause, root } = cards();
+  const entries = Array.from({ length: 2 }, (_, index) => ({
+    galaxy: 1 as const,
+    id: `story:1:${index}`,
+    line: { kind: "story" as const, target: null, text: `Known objective ${index}` },
+    locations: [],
+  }));
+  pause.setState(state({ galaxy: 1, questEntries: entries }));
+  const run = vi.fn(() => {
+    expect(pause.isOpen()).toBe(false);
+    expect(pause.mapOpen()).toBe(false);
+    expect(options.onOpenChange.mock.calls).toEqual([[true], [false]]);
+  });
+  expect(
+    pause.openContextQuests(
+      { quests: entries, targetId: "known" },
+      {
+        label: () => "Dock",
+        run,
+      },
+    ),
+  ).toBe(true);
+  const modal = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
+  const use = () => modal.querySelectorAll().find((node) => node.dataset.action === "quest-use");
+  expect(use()).toBeUndefined();
+  modal
+    .querySelectorAll()
+    .find((node) => node.dataset.questId === entries[0]!.id)!
+    .click();
+  expect(use()?.textContent).toBe("Dock");
+  expect(run).not.toHaveBeenCalled();
+  use()!.click();
+  expect(run).toHaveBeenCalledOnce();
+  pause.dispose();
+});

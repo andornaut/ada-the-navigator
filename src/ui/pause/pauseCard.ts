@@ -16,6 +16,7 @@ import { createKitCard } from "../kitCard.ts";
 import { SCROLL } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
+import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { retainModalUnderlay } from "../modalUnderlay.ts";
@@ -767,14 +768,14 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     isOpen: () => open,
     mapOpen,
     open: () => setOpen(true),
-    openContextQuests(context: ContextQuestDetails): boolean {
+    openContextQuests(context: ContextQuestDetails, use?: MarkerDetailUse): boolean {
       if (!context.quests.length) {
         return false;
       }
       questRoot = "flight";
       setOpen(true);
       hidePause();
-      return quests.openContext(context);
+      return quests.openContext({ ...context, ...(use && { use }) });
     },
     openQuest,
     openQuests,
