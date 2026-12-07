@@ -1,4 +1,4 @@
-import { WARP_BEND_FILTER_ID } from "../ui/warpView.ts";
+import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
 
 const SVG = "http://www.w3.org/2000/svg";
 const FIELD_SIDE = 65;

@@ -20,6 +20,7 @@ import {
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import type { Vec } from "../data/types.ts";
+import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
@@ -37,7 +38,6 @@ import {
   type WarpIris,
   warpOpeningOpacity,
 } from "./warpSequence.ts";
-import { WARP_BEND_FILTER_ID } from "./warpView.ts";
 
 // Draws Art's quantum jump over the play area (art/quantum-jump.md). The real scene shows through
 // the transparent canvas: the source until the switch, then the destination the game switched to.

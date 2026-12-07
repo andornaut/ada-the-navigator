@@ -7,6 +7,7 @@ import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/in
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import {
@@ -58,7 +59,6 @@ import { drawShipJets } from "../shipJetCanvas.ts";
 import { createShipTailView } from "../shipTailView.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { setStoryScenePreview } from "../story/index.ts";
-import { WARP_BEND_FILTER_ID } from "../warpView.ts";
 import {
   type GalaxyPanelGroup,
   type GalaxyPanelLeaf,
