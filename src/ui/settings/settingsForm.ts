@@ -29,7 +29,7 @@ export function settingsFormLayout(valueWidth: number): FormRowLayout {
     padding: { bottom: SPACING.rowGap, left: 0, right: 0, top: SPACING.rowGap },
     spacing: FORM_ROW_SPACING,
     switch: CONTROL_ROW.switch,
-    value: { state: "center", track: valueWidth },
+    value: { track: valueWidth },
   };
 }
 

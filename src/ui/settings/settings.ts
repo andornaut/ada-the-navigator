@@ -267,9 +267,6 @@ ${DEFAULT_CONTROL_FOCUS}{
   margin-right:0;
   align-self:center
 }
-.ada-controls [data-dialog=settings] .ui-form-row > .ui-form-row-icon:not([hidden]){
-  justify-content:center
-}
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
 }
