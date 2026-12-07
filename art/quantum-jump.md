@@ -7,9 +7,9 @@
   manifest's `quantumJump` path. `--data-only` writes only the effect JSON,
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
   leaves effect data, sheets and manifest entries unchanged; no retired pose SVGs are emitted.
-- Cinematic normal-motion jumps use the hyperspace sequence below. Local
-  Travel, reduced motion and cold Continue use their authored timelines.
-  Boarding from Ada's room uses the rock's glow.
+- Cinematic normal-motion jumps use the hyperspace sequence below. Reduced
+  motion keeps the authored still cross-fade. Boarding from Ada's room
+  uses the rock's glow.
 - Jump ship art comes from the shared [ship model](ship.md) in the selected
   paint.
 
@@ -37,25 +37,36 @@ viewport. The bands twist faster than the edge expands. The tunnel art
 has no bright spokes.
 
 Full cover stays opaque until the destination can draw, with the tunnel
-still moving. The small cinematic hull drifts and rocks around its anchor.
-Once the destination can draw, a ship that shares its departure anchor eases
-into the arrival heading over 520 ms. It reaches the heading at the local
-re-entry pulse, with remaining drift easing out during reveal.
+still moving. The small cinematic hull holds its position and heading while
+it waits. At a shared departure and arrival anchor, the ship eases into
+the live arrival heading over 520 ms, reaching it at the local re-entry pulse.
 
-When the destination has a ship at a different anchor, two blue-white
-flashes mark the transfer under opaque, moving cover. Each flash has a
-radius of 82 logical px and lasts 260 ms. The ship vanishes at the peak
-of the source flash and reappears at the peak of the destination flash,
-already facing the live heading. The hull is hidden between those peaks.
-After the flashes, the remaining tunnel contracts toward the arrival point
-and reveals the destination from the outer edges inward.
+On a two-flash transfer, each blue-white flash expands radially to a peak
+radius of 150 logical px and contracts to nothing over 260 ms. The ship
+vanishes at the source peak. When the destination has a ship, it appears at
+the destination peak, facing its live heading. The cover stays opaque and
+moving between the peaks. After the flashes, the remaining tunnel contracts
+toward the arrival point and reveals the destination from the outer edges inward.
 
-| Route              | Ship handoff                                                                                     |
-| ------------------ | ------------------------------------------------------------------------------------------------ |
-| Flight or Galaxies | Keep the gameplay-size hull and hand it off at the live destination anchor.                      |
-| Earth              | Remove the cinematic hull under cover and reveal the destination at its own scale.               |
-| Start              | Begin at the authored title ship's pose and size, then shrink to gameplay size during expansion. |
-| Back to Title      | Grow the native title ship from 42 to 280 logical px at the Start anchor during reveal.          |
+| Normal-motion route                                   | Cover and ship handoff                                                                                                                                     |
+| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flight, Pause or Local Map to Galaxies                | Two flashes from the flight centre to the chart ship.                                                                                                      |
+| Galaxies to a new or unlocked flight                  | Two flashes from the chart ship to the flight centre. Wait for the first usable flight draw. This includes launching from the boarding selector.           |
+| In-flight Galaxies to Earth                           | Two flashes from the chart ship to Story. Reveal the destination without a cinematic arrival hull.                                                         |
+| Local Map Travel here                                 | Two flashes for the 50 Stardust relocation even when the on-screen anchor is unchanged. Preload the destination and wait for the first usable flight draw. |
+| Start to opening Story                                | Shrink the native title hull to gameplay size during expansion. Opening Story has no cinematic arrival hull.                                               |
+| Cold or warm Continue to flight                       | Use the saved heading at the shared flight anchor and wait for the first usable flight draw.                                                               |
+| Continue to restored station, dialogue, story or home | Reveal the restored scene as it is. The direct-flight draw wait applies to flight only.                                                                    |
+| Back to Title from flight or Story                    | Grow the native title ship from 42 to 280 logical px at the Start anchor during reveal.                                                                    |
+| Shield escape                                         | Hold the flight for the shield warning and use the two-flash warp. The destination has no cinematic arrival hull. Aboard reveals its own authored scene.   |
+
+Reduced-motion routes use the still transition without pulses. Shield escape
+retains its warning and emergency still.
+
+Boarding Story to the selector or Earth, chart Stay, close and back actions,
+marker selection, the route unlock animation, locked or refused actions,
+Restart, Story Next, Undock and OS Exit use their own flows without a warp.
+If the overlay is unavailable during startup, the destination opens directly.
 
 The map ship uses its route pose and a flight ship uses its live heading.
 Fresh flights begin at the Start heading. Continue retains the saved
