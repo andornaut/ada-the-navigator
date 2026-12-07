@@ -1,10 +1,10 @@
 # Dialogue and objectives
 
-Working player text for six designed chapters. Opening, resolution and closing
-pages keep their chapter panel title. Story pages follow the limits in the
-table below. On a page with three choices every label fits one line of the
-choice column; a label that wraps appears only on pages with two choices or
-fewer.
+Working player text for six chapters. Opening, resolution, closing and replay
+pages, including the replay picker, use the Earth chapter title. Space labels
+keep their existing chapter names. Story pages follow the limits in the table
+below. On a page with three choices every label fits one line of the choice
+column; a label that wraps appears only on pages with two choices or fewer.
 
 | Limit                                       | Value              |
 | ------------------------------------------- | ------------------ |
@@ -99,8 +99,9 @@ broadcast retains Unknown voice and its silhouette until his existing reveal.
 
 ## Prologue
 
-Plays once, on first launch, around chapter one's home opening. Panel title:
-The Glowing Rock.
+Plays once, on first launch, around chapter one's home opening. The Glowing Rock
+is the editorial name for the sequence. Prologue pages have no visible chapter
+title.
 Aboard pages picture the ship from outside, never the cockpit's interior, so the text carries whether Ada and
 Penny stand or sit. They stand from their arrival through the optional questions;
 from "Ada sits in the pilot's chair and buckles Penny in
@@ -122,14 +123,14 @@ First launch only, before chapter one's opening, in Grandma's garden:
 Chapter one's opening and its choice follow. After its branch page, still in the
 garden:
 
-- Grandma: "Think about it on your walk home. A bit of fresh air might help you think."
+- Grandma: "Think it over on your way home, love. You've got time."
 
 In the park:
 
 - Narration: "On the way home, Penny tugs Ada off the path and sniffs hard at the
   roots of an old tree."
-- Narration: "Penny digs. Something round glints in the dirt: a rock, smoother
-  than any Ada has ever seen."
+- Narration: "Penny digs. Something round glints in the dirt. Ada brushes it off. It's the
+  smoothest rock she's ever found."
 - Ada: "Good nose, Penny. Let's take it home."
 
 Ada's room, rock unpolished:
@@ -148,12 +149,11 @@ Aboard, standing:
 - Narration: "Light swirls around Ada and Penny. When it fades, they are standing
   in a tiny cockpit under a blue dome. Through it, colors shimmer like nowhere at
   all."
-- Narration: "Penny's tail thumps. She sniffs the two seats as if she has been
-  here before."
+- Narration: "Penny thumps her tail and sniffs both seats as if she's been here before."
 - Astra: "Hello. Please don't be afraid. I'm Astra."
 - Ada: "Who said that? Where are you?"
-- Astra: "All around you. I'm an AI, the mind of this ship. You're standing
-  inside me, in a way."
+- Astra: "All around you. I'm the AI that runs this ship. You're standing inside it.
+  Inside me, in a way."
 - Astra: "What is your name, explorer?"
 - Ada: "Ada. And this is Penny."
 - Astra: "Hello, Ada. Hello, Penny. The rock you found is my beacon. It waits for
@@ -175,15 +175,15 @@ Optional questions, each returning to the list until the boarding action:
 - "What's a holodisk?" Astra: "A disk that holds part of my memory. Each one you
   find helps me remember, maybe even how I came to Earth, and shows me new
   places to jump."
-- "Can Penny come?" Astra: "There are two seats. Please strap Penny in."
+- "Can Penny come?" Astra: "Of course. There's a seat beside yours. Please strap her in."
 - "How do I get home?" Astra: "Ask me any time you're safe. I'll jump you back to
   the moment you left."
 
 Aboard, seated:
 
 - Narration: "Ada sits in the pilot's chair and buckles Penny in beside her."
-- Astra: "You steer, and you aim. My shield will protect us. If it ever fails,
-  I'll jump us straight back to Earth."
+- Astra: "You steer and aim. My shield will protect us. If it fails, I'll jump us
+  straight back to Earth."
 - Astra: "I remember one galaxy: Sunflower. Its holodisk is somewhere there.
   Quantum jump ready." Action: "Let's find your holodisk."
 
@@ -238,11 +238,11 @@ confirm: "Buy Holodisk?" with the shared shop strings.
 
 ## Chapter one: the garden
 
-Panel title: The Outposts.
+Panel title: The Community Garden.
 
-Opening: "Ada has gardened with Grandma since she was little. Today, Grandma
-mentions a nearby community garden that never got started. Its
-organizer needs help, but nobody can look after everything."
+Opening: "Ada has gardened with Grandma since she was little. Grandma tells her about a
+community garden that never got started. There's too much for the organizer to
+do alone."
 
 Choices:
 
@@ -251,8 +251,8 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "What kind of help do they need?": "Grandma smiles. 'Planting, watering, finding tools... It's a lot for one person.'"
-- "I'd like to meet the organizer.": "'They'd love that,' Grandma says. 'Sometimes people want to help. They just need someone to ask.'"
+- "What kind of help do they need?": "Grandma smiles. 'Planting, watering, finding tools. I'd run out of hands before I'd even found a spade.'"
+- "I'd like to meet the organizer.": "'They'd love that,' Grandma says. 'Some people are just waiting to be asked.'"
 
 Space dialogue, in story order:
 
@@ -332,9 +332,9 @@ Optional topics:
 - "Where was it?" Outpost: "Drifting near our outposts."
 - "What does it hold?" Astra: "Part of my memory."
 
-Home resolution: "Back on Earth, Ada meets the organizer at the empty lot and
-asks which jobs need doing. The organizer lists planting, finding tools,
-watering and teaching new gardeners. Grandma offers to help people learn."
+Home resolution: "At the empty lot, Ada asks the organizer what the garden needs. There are
+plants to put in, tools to find and beds to water. Grandma offers to show new
+gardeners how to get started."
 
 Choices:
 
@@ -343,15 +343,14 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Ask what each person can offer.": "A neighbor can water on weekends. Another has
-  spare tools. Grandma will teach. Nobody can do everything, but everyone can do
-  something."
+- "Ask what each person can offer.": "One neighbor can water on weekends. Another has tools to lend. Grandma can
+  teach. Ada looks down at the list. There are names next to jobs now."
 - "Divide the work into smaller jobs.": "Ada writes each job on a card: plant, water,
   fetch tools, teach. Small jobs are easier to say yes to, and soon every card has
   a name."
 
-Closing: "On planting day, neighbors bring tools and plants and stay to help.
-At last, the garden is getting started."
+Closing: "On planting day, the neighbors bring tools and plants. Then they roll up their
+sleeves. The garden is finally taking root."
 
 Objectives, in order:
 
@@ -364,11 +363,10 @@ Objectives, in order:
 
 ## Chapter two: the whale
 
-Panel title: The Whale Family.
+Panel title: Penny's Walk.
 
-Opening: "Penny waits by the door. It's time for a walk, but Ada would rather keep
-playing. 'Nobody has to take me for a walk,' she complains. She loves Penny, but
-hasn't considered how much Penny depends on her."
+Opening: "Penny waits by the door. Ada would rather keep playing. 'In a minute, Penny.'
+She looks back at her game. Penny stays right where she is."
 
 Choices:
 
@@ -377,10 +375,10 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Wonder why walks matter so much.": "Penny can't open the door, read a map or
-  choose a path. Every walk is her chance to explore."
-- "Think about what Penny can choose.": "Ada can go anywhere she likes, even other
-  galaxies. Penny can only go where Ada takes her."
+- "Wonder why walks matter so much.": "Penny can ask with her eyes all she likes. That door only opens if someone
+  takes her out."
+- "Think about what Penny can choose.": "Ada gets to choose where she goes. If it were up to Penny, would they turn the
+  same way every time?"
 
 Mom, after the branch page: "Ada, Penny's been waiting by the door all morning."
 
@@ -459,9 +457,9 @@ conversation box after the family reveals the disk waypoint.
 - Resolved, Astra: "Sounder's out of the way. The disk is where the family said
   it would be."
 
-Home resolution: "Ada returns to the same moment. Penny is still waiting by the
-door. Ada thinks of the whale, who wanted to roam and find its family. Penny
-wants to explore too."
+Home resolution: "Penny is still by the door when Ada gets back. Ada thinks of Marlo, eager to
+be on the move and find the others. She wonders where Penny would go if she
+could choose."
 
 Choices:
 
@@ -472,8 +470,8 @@ Branch pages, then the story rejoins:
 
 - "Get the leash.": "Penny's tail goes wild as Ada clips on the leash. 'Come on,
   girl. Let's see what's out there today.'"
-- "Let's go exploring.": "Ada lets Penny choose the way. They take a new path
-  through the park, and Penny sniffs every exciting thing."
+- "Let's go exploring.": "Ada lets Penny choose the way. They take a new path through the park. Every
+  few steps, Penny finds a smell worth stopping for."
 
 Closing: "Ada takes Penny out and lets her stop, sniff and explore. They come
 home muddy and happy."
@@ -490,11 +488,10 @@ Objectives, in order:
 
 ## Chapter three: the needle
 
-Panel title: Threading the Needle.
+Panel title: One Note at a Time.
 
-Opening: "Ada is learning the recorder for the school concert. Her song squeaks
-on the same hard part every time. She puts the recorder down. 'I'm just not good
-at this,' she says."
+Opening: "Ada is practicing her recorder for the school concert. The same bit squeaks
+every time. She lowers the recorder. 'Maybe I just can't play it.'"
 
 Choices:
 
@@ -561,9 +558,8 @@ Automatic reactions remain short:
 Practice feedback responds to attempts. Independent mode has no unsolicited
 hints. A failed crossing does not automatically move Ada back to a gate.
 
-Home resolution: "Ada returns to the same moment, holding her recorder. She
-remembers Elder Loom: one gate at a time. She picks out the hard part and plays
-just that, slowly."
+Home resolution: "Back in her room, Ada is still holding the recorder. One gate at a time, Elder
+Loom said. Ada tries just the tricky bit, slowly."
 
 Choices:
 
@@ -573,14 +569,14 @@ Choices:
 Branch pages, then the story rejoins:
 
 - "Practice the hard part every day.": "Every evening, Ada plays the hard part
-  five times, slowly. By the end of the week, it only squeaks once."
+  five times, slowly. By the end of the week, she's down to one squeak."
 - "Ask her teacher for help.": "Her teacher shows her how to cover the holes
   gently. 'Everyone squeaks at first,' she says. 'I did too.'"
 
-Dad, looking in after the branch page: "Sounding better every day."
+Dad, looking in after the branch page: "Hey, that bit sounded smoother today."
 
-Closing: "At the concert, Ada plays the whole song. One note wobbles, and she
-keeps going. Everyone claps. Ada is proud that she kept practising."
+Closing: "At the concert, Ada plays the whole song. One note wobbles. She plays the next
+one anyway. When everyone claps, she's glad she stuck with it."
 
 Objectives, in order:
 
@@ -608,11 +604,11 @@ current memory progress.
 
 ## Chapter four: the beacon
 
-Panel title: The Dark Beacon.
+Panel title: Grandma's Seedlings.
 
-Opening: "At Grandma's house, Ada reaches past a tray of seedlings Grandma has
-been raising for the community garden. Her elbow catches it, and soil spills
-everywhere. Ada pushes the little pots back into place and says nothing."
+Opening: "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills
+everywhere. These were for the community garden. Ada nudges the pots upright
+and says nothing."
 
 Choices:
 
@@ -623,8 +619,8 @@ Branch pages, then the story rejoins:
 
 - "Hope nobody notices.": "Later, Grandma finds the spilled soil. 'I wonder what
   happened to my seedlings,' she says quietly. Ada's stomach twists."
-- "Tell herself it was an accident.": "It was an accident. But when Grandma
-  looks so puzzled and sad, Ada knows that staying quiet isn't."
+- "Tell herself it was an accident.": "It was an accident. Later, Grandma looks down at the spilled soil, puzzled and
+  sad. Ada could tell her now. She still doesn't."
 
 Space dialogue, in story order:
 
@@ -693,24 +689,22 @@ Optional topics:
 - "Where did you find it?" Pip: "Floating by the beacon."
 - "Why did you keep it?" Pip: "It was so strange and shiny. I should have given it back."
 
-Home resolution: "Ada returns to the same moment, at Grandma's house. Grandma is
-still looking at the spilled soil. Ada takes a breath and tells her what really
-happened."
+Home resolution: "Grandma is still looking at the spilled soil when Ada gets home. Ada takes a
+breath. This time she tells Grandma what happened."
 
 Choices:
 
-- "Say sorry, and offer to help."
+- "Say sorry and offer to help."
 - "Explain why she stayed quiet."
 
 Branch pages, then the story rejoins:
 
-- "Say sorry, and offer to help.": "'I'm sorry, Grandma. I knocked it over. Can I
-  help you replant?' Grandma hands her a trowel."
+- "Say sorry and offer to help.": "'I'm sorry, Grandma. I knocked it over. Can I help replant them?' Grandma hands her a trowel."
 - "Explain why she stayed quiet.": "'I was scared you'd be upset,' Ada says.
-  Grandma nods. 'I'd much rather know. Thank you for telling me.'"
+  Grandma nods. 'I'd rather you told me, love. I'm glad you did.'"
 
-Closing: "Ada and Grandma replant every seedling together. 'Accidents happen,'
-Grandma says. 'Telling the truth is the part that counts.' Ada feels light again."
+Closing: "Ada and Grandma tuck every seedling back into its pot. 'There we are,' Grandma
+says. 'Accidents happen. I'm glad you told me.' Ada feels lighter."
 
 Objectives, in order:
 
@@ -760,25 +754,25 @@ conversation box. The relay entry and local map label are both "Hidden relay".
 
 ## Chapter five: the mining hub
 
-Panel title: The Mining Hub.
+Panel title: Room for Sam.
 
-Opening: "At school, Ada sees Sam, a child in her class, left out of a game at
-recess. Other children look away. Ada wonders who else noticed."
+Opening: "At recess, Ada sees her classmate Sam get left out of a game. Some of the
+other kids look away. Ada wonders if they saw it too."
 
 Choices:
 
 - "Notice who might help."
-- "Think about how to offer support."
+- "Think about what would help Sam."
 
 Branch pages, then the story rejoins:
 
-- "Notice who might help.": "A few children look uncomfortable, not amused. Ada
-  guesses they don't like it either. They just don't know what to do yet."
-- "Think about how to offer support.": "Ada thinks about what she would want:
-  someone beside her, and an invitation to join in. No speeches, just company."
+- "Notice who might help.": "A few kids look uncomfortable. Maybe it bothers them too, Ada thinks. Maybe
+  they don't know what to do either."
+- "Think about what would help Sam.": "If that were me, Ada thinks, I'd want someone to come stand with me and ask if
+  I wanted to play."
 
 At dinner, after the branch page: Narration: "At dinner, Ada tells Dad what she
-saw at school." Dad: "That sounds hard to watch. What do you think would help?"
+saw at school." Dad: "That's hard to watch. What do you think would help Sam?"
 
 Space dialogue, in story order:
 
@@ -842,7 +836,7 @@ docks and unloads." Then keep `2.approachThanks`: Mica: "Thank you for staying.
 See you next trip." These closing lines belong to the same outcome, not a new
 quest step.
 
-Home resolution: "Back at school, Ada speaks privately with Sam: 'I saw what happened. Would you like to join us?' Sam says yes. Ada talks with her friends about making room and refusing to laugh along."
+Home resolution: "At school, Ada catches Sam on their own. 'I saw what happened. Want to join us?' Sam says yes. Ada asks her friends to make room and to back Sam up if anyone laughs."
 
 Choices:
 
@@ -851,7 +845,7 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Make room in the game.": "Ada's friends shuffle over and make room. Sam steps in. When someone laughs, nobody laughs along."
+- "Make room in the game.": "Ada's friends shuffle over. Sam steps into the game. Someone laughs, but nobody joins in."
 - "Sit with them and invite friends.": "At lunch, Ada and Sam sit
   together. One by one, Ada's friends join them, and the table gets louder and
   happier."
@@ -967,8 +961,8 @@ Optional topics:
 - "What is on the map?" Astra: "Every coordinate. There are galaxies past galaxies."
 - "Where will you start?" Admiral Archie: "The Blurbs' docks. My blockades cracked them."
 
-Home resolution: "On the day, rain pours over the garden. The schedule turns to
-mush in Ada's hand. She stands in the rain, watching her perfect plan wash away."
+Home resolution: "Rain pours into the garden on party day. The schedule goes soft in Ada's hand.
+She watches the ink run."
 
 Choices:
 
@@ -977,17 +971,16 @@ Choices:
 
 Branch pages, then the story rejoins:
 
-- "Try to save the plan.": "Ada rushes to move the games into the shed, but
-  nothing fits. Grandma laughs and hands her an umbrella. 'Plans are for
-  starting, love.'"
+- "Try to save the plan.": "Ada tries to move the games into the shed. They won't fit. Grandma laughs and
+  hands her an umbrella. 'Come under here, love. We'll think of something.'"
 - "Let the plan go.": "Ada laughs and drops the soggy list. Sam starts a puddle
   race, and Dad shields the cake under his coat."
 
-Rejoin: "Everyone crowds together in the rain. Mom passes cake, Penny shakes rain
-over everyone, and nobody minds at all."
+Rejoin: "Everyone crowds together. Mom passes the cake. Penny shakes water all
+over them. Nobody minds."
 
-Closing: "Nobody remembers the schedule. Everyone remembers the rain. That night,
-Ada tells Astra, 'I couldn't control any of it, and it was the best day.'"
+Closing: "Nobody remembers the schedule. Everyone remembers the rain. That night, Ada
+tells Astra, 'Nothing went the way I'd planned. It was such a good day.'"
 Astra: "I'm whole now, Ada. I could fly anywhere. I'd like to keep flying with
 you." Ada: "Always." (happy)
 
@@ -1625,7 +1618,7 @@ or replay rewards.
   [Cheats](../docs/design/cheats.md) for action labels. Back returns to the
   invoking menu.
 - Galaxy map Earth button: Earth.
-- Earth with nothing new: Narration: "Penny thumps her tail. Ready for another adventure?" then Pick up the rock.
+- Earth with nothing new: Narration: "Penny thumps her tail. She looks ready to go again." then Pick up the rock.
 - Use actions, each the disc's accessible name and drawn as a symbol: Talk,
   Deliver, Deposit, Tow, Dock, Scan, Quest details, and Use for any other
   interaction. Available real actions, including repeatable Dock, take priority.
@@ -1766,12 +1759,12 @@ or replay rewards.
   distance from the center to the wrap boundary along one axis. Use the same
   format for identified places and unknown signals.
 - Unavailable in danger: Unavailable while you are in danger.
-- Shield depletion: Astra jumped you back to Earth to recharge. Your story progress is
-  saved.
+- Shield depletion: "Astra jumped you back to Earth to recharge. Your story
+  progress is saved."
 - Shield depletion that loses ore, after that line on the same page: Astra:
   "We're safe, and that matters most. We lost all the ore we were carrying."
-- After the sleep scene, morning: Narration: "Astra recharges overnight. In the
-  morning, the rock is warm again, and Gadget and Kiwi are curled at her feet."
+- After the sleep scene, morning: Narration: "Astra recharges overnight. By morning, the rock is warm again. Gadget and Kiwi
+  are curled at Ada's feet."
 - Station welcome: Welcome aboard. Trade your Stardust, or take a job.
 - Crash screen: title "Something went wrong", text "The game stopped. Reload to
   play again.", button "Reload".
