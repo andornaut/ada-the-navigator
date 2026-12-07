@@ -4,7 +4,7 @@ import type { GameState } from "../model/index.ts";
 import type { ConversationLineView } from "./conversation/index.ts";
 import type { JumpScene } from "./jumpOverlay.ts";
 
-const EXPAND_SECONDS = 1.1;
+const EXPAND_SECONDS = 1.4;
 const RETRACT_SECONDS = 0.4;
 // The shared damage renderer grows 55 logical pixels per pulse second from a 23-pixel ring.
 const PEAK_PULSE_SECONDS = (80 - 23) / 55;
@@ -26,9 +26,10 @@ export class EmergencyReturn {
 
   /** Sample a smooth expansion and retraction with the original broken-sector strokes. */
   get ringPulseSeconds(): number {
+    // Square only the outward phase so it gathers speed before the cosine rounds the peak.
     const phase =
       this.elapsed <= EXPAND_SECONDS
-        ? this.elapsed / EXPAND_SECONDS
+        ? (this.elapsed / EXPAND_SECONDS) ** 2
         : Math.max(0, 1 - (this.elapsed - EXPAND_SECONDS) / RETRACT_SECONDS);
     return (PEAK_PULSE_SECONDS * (1 - Math.cos(Math.PI * phase))) / 2;
   }

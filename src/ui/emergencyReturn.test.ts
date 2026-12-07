@@ -310,7 +310,7 @@ describe("emergency return presentation", () => {
     frame(60000);
     expect(scene.emergencyReturn.pending).toBe(true);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 56; i++) {
       frame();
     }
     const play = scene.quantum!.play.mock.calls[0]![0];
@@ -318,7 +318,7 @@ describe("emergency return presentation", () => {
     scene.quantum!.active.mockReturnValue(false);
     play.onDone();
     expect(scene.controls.overlay.inert).toBe(true);
-    for (let i = 0; i < 47; i++) {
+    for (let i = 0; i < 37; i++) {
       frame();
     }
     expect(scene.emergencyReturn.pending).toBe(true);
@@ -403,14 +403,16 @@ describe("compromised shield return sequence", () => {
     frame();
     expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: false });
     scene.reducedMotion = true;
-    for (let i = 0; i < 46; i++) {
+    for (let i = 0; i < 56; i++) {
       frame();
     }
     const ages = compromisedShield.mock.calls.map((call) => call[1] as number);
     expect(Math.max(...ages) * 55 + 23).toBeCloseTo(80, 1);
-    expect(ages.indexOf(Math.max(...ages)) / 32).toBeCloseTo(1.1, 1);
-    expect(ages[5]).toBeGreaterThan(ages[1]!);
-    expect(ages[42]).toBeLessThan(ages[35]!);
+    expect(ages.indexOf(Math.max(...ages)) / 32).toBeCloseTo(1.4, 1);
+    // At about half the outward time, the ring has travelled less than a fifth of the distance.
+    expect(23 + 55 * ages[22]!).toBeCloseTo(31, 0);
+    expect(ages[33]! - ages[22]!).toBeGreaterThan(ages[22]! - ages[11]!);
+    expect(ages[52]).toBeLessThan(ages[45]!);
     expect(ages.at(-1)).toBeLessThan(0.07);
     expect(scene.quantum!.play).not.toHaveBeenCalled();
     frame();
