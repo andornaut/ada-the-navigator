@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
+import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
 import {
   type HashedFiles,
   precachePlugin as kitPrecachePlugin,
@@ -9,8 +10,10 @@ import {
 import type { Plugin } from "vite";
 
 import { CACHE_POLICY } from "../../pwa/cache/index.ts";
-import { FILE_READ_CONCURRENCY, mapBounded } from "./mapBounded.ts";
 import { ART_DIRECTORY, artUrls } from "./precacheArt.ts";
+
+// The build's limit on files read at once, so a build stays under low open-file limits.
+const FILE_READ_CONCURRENCY = 16;
 
 const UPDATE_ART_BUCKETS: Readonly<Record<string, number>> = {
   andromeda: 4,
