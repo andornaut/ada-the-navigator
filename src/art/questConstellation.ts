@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 
 const STARS = [
@@ -28,15 +30,13 @@ export const QUEST_CONSTELLATION = {
   starsMs: 1250,
 } as const;
 
-const clamp = (value: number): number => Math.min(1, Math.max(0, value));
-
 /** The approved star path in logical screen space, relative to Ada's rendered pivot. */
 export function questConstellation(age: number, pivot: Vec) {
   const { lineMs, starsMs } = QUEST_CONSTELLATION;
   if (age < 0 || age >= starsMs) {
     return null;
   }
-  const end = clamp(age / lineMs) * (STARS.length - 1);
+  const end = clamp01(age / lineMs) * (STARS.length - 1);
   const whole = Math.floor(end);
   const fraction = end - whole;
   const path = STARS.slice(0, whole + 1).map(({ x, y }) => ({ x: pivot.x + x, y: pivot.y + y }));
@@ -49,10 +49,10 @@ export function questConstellation(age: number, pivot: Vec) {
     });
   }
   const stars = STARS.flatMap(({ radius, x, y }, index) => {
-    const size = radius * clamp((age - index * 75) / 80);
+    const size = radius * clamp01((age - index * 75) / 80);
     return size < 0.55
       ? []
       : [TIPS.map(([dx, dy]) => ({ x: pivot.x + x + dx * size, y: pivot.y + y + dy * size }))];
   });
-  return { alpha: clamp((starsMs - age) / 450), path, stars };
+  return { alpha: clamp01((starsMs - age) / 450), path, stars };
 }
