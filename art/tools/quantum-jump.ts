@@ -5,7 +5,12 @@ import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 import { encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 import { format, resolveConfig } from "prettier";
 
-import { linkData, placeEntries } from "./manifest.ts";
+import {
+  CINEMATIC_WARP_CELL,
+  CINEMATIC_WARP_FRAMES,
+  cinematicWarpSheet,
+} from "./cinematic-warp-current.ts";
+import { linkData, mergeEntries } from "./manifest.ts";
 import {
   blend,
   disc,
@@ -236,6 +241,7 @@ const starImage = star();
 // The field and tunnel sheets are opaque lossy WebP at quality 90: every alpha byte maps to 255
 // and the stored RGB channels are encoded without compositing.
 const OPAQUE_WEBP = { quality: 90, method: 6, alphaQuality: 100, exact: false } as const;
+const CINEMATIC_TUNNEL = "cinematic-warp-current";
 if (!dataOnly && !paintOnly) {
   writeFileSync(
     `${art}quantum-jump-field.webp`,
@@ -278,7 +284,9 @@ const entry = (
 ) => ({
   id,
   path: `/art/${id}.${
-    id === "quantum-jump-field" || id === "quantum-jump-tunnel" ? "webp" : "png"
+    id === "quantum-jump-field" || id === "quantum-jump-tunnel" || id === CINEMATIC_TUNNEL
+      ? "webp"
+      : "png"
   }`,
   width: image.width,
   height: image.height,
@@ -290,8 +298,10 @@ const entry = (
   frameHeight,
   frames: Object.fromEntries(names.map((name, i) => [name, i])),
 });
-if (!dataOnly && !paintOnly)
-  placeEntries("core", "quantum-jump", [
+if (!dataOnly && !paintOnly) {
+  const cinematic = cinematicWarpSheet();
+  writeFileSync(`${art}${CINEMATIC_TUNNEL}.webp`, await encodeLossyWebp(OPAQUE_WEBP, cinematic));
+  mergeEntries("core", (id) => id.startsWith("quantum-jump") || id === CINEMATIC_TUNNEL, [
     entry(
       "quantum-jump-field",
       fieldSheet,
@@ -314,7 +324,15 @@ if (!dataOnly && !paintOnly)
       CANVAS.height,
       TUNNEL_SHEET.map(([name]) => name),
     ),
+    entry(
+      CINEMATIC_TUNNEL,
+      cinematic,
+      CINEMATIC_WARP_CELL.width,
+      CINEMATIC_WARP_CELL.height,
+      CINEMATIC_WARP_FRAMES,
+    ),
   ]);
+}
 
 // Logical px: 360 per 390 design px. Iris radii are fractions of the view's half-diagonal
 // while they reach the screen edges and logical px while they hug the ship.

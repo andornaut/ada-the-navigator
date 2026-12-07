@@ -1,8 +1,8 @@
 # Quantum jump
 
 - Rebuild with `node art/tools/quantum-jump.ts`. It writes the effect data
-  `public/art/quantum-jump.json`, four sheets in `public/art/` (field, glow,
-  star and tunnel), shared material pose data,
+  `public/art/quantum-jump.json`, five sheets in `public/art/` (field, glow,
+  star, authored tunnel and cinematic current), shared material pose data,
   the sheets' root [manifest](../public/art/manifest.json) entries and the
   manifest's `quantumJump` path. `--data-only` writes only the effect JSON,
   without changing images, SVGs or manifest entries. Legacy `--paint-only`
@@ -52,6 +52,11 @@ The map ship uses its route pose and a flight ship uses its live heading.
 Fresh flights begin at the Start heading. Continue retains the saved
 heading. Optional art can finish loading in the live scene. The shared
 startup splash is used for app launch and recovery.
+
+The `cinematic-warp-current` WebP carries 40 opaque frames, each 480 × 270 px.
+Frames `t0` through `t39` are packed row by row in an eight-column,
+five-row grid. The renderer blends successive frames cyclically while
+the cover, ship motion and destination readiness follow the sequence above.
 
 ## Timeline
 
@@ -195,7 +200,7 @@ The cinematic warp uses a local ignition burst and one brief re-entry
 pulse. The authored normal-motion sequence has one 80 ms bright step.
 Reduced motion uses the still cross-fade.
 
-## In-between field and tunnel
+## Authored in-between field and tunnel
 
 The tunnel is flat and faceted: eight walls round the canvas centre, their
 corners at 22.5 degrees and every 45 after, in four nested depth steps. The
