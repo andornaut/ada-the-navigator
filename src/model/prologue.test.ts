@@ -122,13 +122,13 @@ describe("prologue", () => {
         "adaRoom",
         "",
         "The lines begin to glow. The pattern pulses softly, as if it is waiting for her.",
-        "Touch the glow.",
+        "Pick up the rock.",
       ],
       [
         "aboard",
         "",
-        "Light swirls around Ada and Penny. When it fades, they are standing in a tiny cockpit " +
-          "under a blue dome. Through it, colors shimmer like nowhere at all.",
+        "Light swirls around Ada and Penny. A moment later, they're standing in the cockpit " +
+          "of a tiny spaceship. Colors shimmer beyond its blue canopy.",
         "Next",
       ],
       [
@@ -220,7 +220,7 @@ describe("prologue", () => {
       ["park", "Next"],
       ["adaRoomUnpolished", "Next"],
       ["adaRoomUnpolishedCats", "Next"],
-      ["adaRoom", "Touch the glow."],
+      ["adaRoom", "Pick up the rock."],
     ]);
     // Every later Ada's-room page keeps the glowing room.
     model.leaveCockpit();
@@ -310,8 +310,13 @@ describe("prologue", () => {
     const pages = readStory(model);
     expect(pages.map(summary)).toEqual([
       ["adaRoom", "", "Penny thumps her tail. She looks ready to go again.", "Pick up the rock."],
-      ["adaRoom", "", "Ada holds Penny close and touches the rock's glow.", "Next"],
-      ["aboard", "Astra", "Welcome back, Navigator.", "Next"],
+      [
+        "adaRoom",
+        "",
+        "Ada holds Penny close and lifts the rock. Its light spreads until she can't see the room.",
+        "Next",
+      ],
+      ["aboard", "Astra", "Welcome aboard, Navigator.", "Next"],
     ]);
     expect(model.screen).toBe("selector");
   });

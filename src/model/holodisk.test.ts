@@ -270,9 +270,9 @@ describe("new galaxy announcement", () => {
     expect(saved.state.announceGalaxy).toBe(true);
     saved.continueGame();
     expect(saved.storyView?.page.id).toBe("opening");
-    expect(welcome(saved)).toBe("Welcome back, Navigator. A new galaxy is ready.");
+    expect(welcome(saved)).toBe("Welcome aboard, Navigator. A new galaxy is ready.");
     expect(saved.state.announceGalaxy).toBe(false);
-    expect(welcome(saved)).toBe("Welcome back, Navigator.");
+    expect(welcome(saved)).toBe("Welcome aboard, Navigator.");
   });
 
   it("is not announced when the holodisk unlocks the galaxy in flight, until boarding", () => {
@@ -284,7 +284,7 @@ describe("new galaxy announcement", () => {
     arrive(model, "growers");
     model.interact();
     expect(insertion(model).map(([, text]) => text)).not.toContain(
-      "Welcome back, Navigator. A new galaxy is ready.",
+      "Welcome aboard, Navigator. A new galaxy is ready.",
     );
     expect(model.state.announceGalaxy).toBe(true);
   });

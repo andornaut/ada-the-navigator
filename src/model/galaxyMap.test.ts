@@ -141,7 +141,7 @@ describe("the galaxy map at boarding", () => {
     expect(model.galaxyMapOpen).toBe(false);
     expect(model.storyView?.page).toMatchObject({
       id: "boarding:1",
-      text: "Welcome back, Navigator.",
+      text: "Welcome aboard, Navigator.",
     });
     expect(model.storyView?.canGoBack).toBe(true);
     // Next opens the map again on the farthest unlocked galaxy.
@@ -167,12 +167,12 @@ describe("the galaxy map at boarding", () => {
     launched.storyNext();
     expect(launched.storyView?.page.id).toBe("boarding:0");
     launched.storyNext();
-    expect(launched.storyView?.page.text).toBe("Welcome back, Navigator.");
+    expect(launched.storyView?.page.text).toBe("Welcome aboard, Navigator.");
     launched.storyNext();
     expect(launched.screen).toBe("selector");
     expect(launched.shipPosition).toBe(ROUTE_POSITION[3]);
     launched.closeGalaxyMap();
-    expect(launched.storyView?.page.text).toBe("Welcome back, Navigator.");
+    expect(launched.storyView?.page.text).toBe("Welcome aboard, Navigator.");
     launched.storyPrevious();
     launched.storyPrevious();
     expect(launched.roomPage).toBe(true);

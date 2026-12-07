@@ -5359,7 +5359,7 @@ try {
   // locked galaxies; Tab runs the markers, Earth, the destination action and close X,
   // and Escape goes one step back to the story page the map opened from
   // (here the prologue's last, since this fixture has not seen it; a boarding from Ada's room
-  // returns to "Welcome back, Navigator.").
+  // returns to "Welcome aboard, Navigator.").
   // The galaxy markers, in route order; the Earth marker sits apart from the route.
   const routeMarkers = selector().locator(".ada-route-marker:not([data-earth])");
   const markerLefts = await routeMarkers.evaluateAll((markers) =>

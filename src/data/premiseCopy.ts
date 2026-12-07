@@ -3,10 +3,15 @@ import type { PremiseContent, PremiseLine } from "./types.ts";
 // Narration has no speaker.
 export const PREMISE: PremiseContent = {
   boarding: [
-    { text: "Ada holds Penny close and touches the rock's glow." },
-    { speaker: "Astra", text: "Welcome back, Navigator." },
+    {
+      text: "Ada holds Penny close and lifts the rock. Its light spreads until she can't see the room.",
+    },
+    { speaker: "Astra", text: "Welcome aboard, Navigator." },
   ],
-  boardingNewGalaxy: { speaker: "Astra", text: "Welcome back, Navigator. A new galaxy is ready." },
+  boardingNewGalaxy: {
+    speaker: "Astra",
+    text: "Welcome aboard, Navigator. A new galaxy is ready.",
+  },
   emptyHome: "Penny thumps her tail. She looks ready to go again.",
   gardenArrival: [
     {
@@ -92,13 +97,13 @@ export const PREMISE: PremiseContent = {
     },
     {
       background: "adaRoom",
-      choice: "Touch the glow.",
+      choice: "Pick up the rock.",
       text: "The lines begin to glow. The pattern pulses softly, as if it is waiting for her.",
     },
     {
       text: [
-        "Light swirls around Ada and Penny. When it fades, they are standing in a tiny ",
-        "cockpit under a blue dome. Through it, colors shimmer like nowhere at all.",
+        "Light swirls around Ada and Penny. A moment later, they're standing in the cockpit ",
+        "of a tiny spaceship. Colors shimmer beyond its blue canopy.",
       ].join(""),
     },
     { text: "Penny thumps her tail and sniffs both seats as if she's been here before." },

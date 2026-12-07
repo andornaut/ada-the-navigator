@@ -169,7 +169,7 @@ describe("home visits", () => {
       "",
       "Astra",
     ]);
-    expect(pages.at(-1)?.text).toBe("Welcome back, Navigator. A new galaxy is ready.");
+    expect(pages.at(-1)?.text).toBe("Welcome aboard, Navigator. A new galaxy is ready.");
     expect(model.state.progress[1].resolved).toBe(true);
     expect(model.state.progress[3].opened).toBe(true);
     expect(model.screen).toBe("selector");
@@ -561,7 +561,7 @@ describe("start flow", () => {
     ).toEqual([
       ["adaRoom", undefined, CONTENT.premise.emptyHome],
       ["adaRoom", undefined, CONTENT.premise.boarding[0]?.text],
-      ["aboard", "Astra", "Welcome back, Navigator."],
+      ["aboard", "Astra", "Welcome aboard, Navigator."],
     ]);
     expect(reloaded.screen).toBe("selector");
     expect(reloaded.galaxyMapSelection).toBe(2);
@@ -577,7 +577,7 @@ describe("start flow", () => {
     expect(readStory(reloaded).map(({ text }) => text)).toEqual([
       CONTENT.premise.emptyHome,
       CONTENT.premise.boarding[0]?.text,
-      "Welcome back, Navigator. A new galaxy is ready.",
+      "Welcome aboard, Navigator. A new galaxy is ready.",
     ]);
     expect(reloaded.state.announceGalaxy).toBe(false);
   });

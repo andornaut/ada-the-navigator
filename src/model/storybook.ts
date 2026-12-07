@@ -530,7 +530,7 @@ export function roomBackground(pages: readonly StoryPage[]): Background {
 }
 
 /**
- * Boarding, after Ada's room page: the narration as she touches the glow, then Astra's line
+ * Boarding, after Ada's room page: the narration as she lifts the rock, then Astra's line
  * aboard; once after a galaxy unlocks, Astra announces it instead.
  */
 export function boardingScene(

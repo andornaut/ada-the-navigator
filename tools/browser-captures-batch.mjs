@@ -4958,7 +4958,7 @@ export function batchCaptures(ctx) {
               async (page) => (await page.locator(`${choice} >> visible=true`).count()) > 0,
             ),
           },
-          { focus: previous, name: "named-glow", open: named("Touch the glow.") },
+          { focus: previous, name: "named-glow", open: named("Pick up the rock.") },
           {
             focus: next,
             name: "topic",

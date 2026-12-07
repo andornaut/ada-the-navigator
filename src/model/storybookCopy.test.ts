@@ -77,7 +77,7 @@ describe("storybook text", () => {
         CONTENT.chapters[1]!.opening,
         CONTENT.premise.roomRock,
         CONTENT.premise.emptyHome,
-        "Ada holds Penny close and touches the rock's glow.",
+        "Ada holds Penny close and lifts the rock. Its light spreads until she can't see the room.",
       ]),
     );
   });

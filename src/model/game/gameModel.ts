@@ -7520,7 +7520,7 @@ export class GameModel {
   }
   /**
    * The galaxy map's close X, back and Escape, one step back: in flight, the local map it opened
-   * from; at boarding, the story page it opened from, "Welcome back, Navigator.", with its run's
+   * from; at boarding, the story page it opened from, "Welcome aboard, Navigator.", with its run's
    * Previous intact.
    */
   closeGalaxyMap(): void {
