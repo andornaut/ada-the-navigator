@@ -7,7 +7,13 @@ import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
 import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
-import { KEEPER_BLOCK, keeperPips, STATION_FOOTER, stationCardRect } from "./stationCard.ts";
+import {
+  KEEPER_BLOCK,
+  keeperPips,
+  SHOP_STOCK_MIN_TARGET_CSS_PX,
+  STATION_FOOTER,
+  stationCardRect,
+} from "./stationCard.ts";
 
 const PHONE: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
@@ -64,22 +70,21 @@ describe("station card", () => {
 });
 
 describe("station footer", () => {
-  it("leaves each page's body room for a pane of four Shop rows at every view", () => {
-    // The Kit header: the title's 28 line box with the padding above and below it.
+  it("reserves the divider while keeping four usable Shop stock rows", () => {
     const header = TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding;
-    // A pane: its heading a gap above four rows, each a gap shorter than the action height.
-    const pane =
-      TYPE.label.lineHeight +
-      SPACING.gap +
-      4 * (SHOP_ROW.height - SPACING.gap) +
-      3 * SPACING.rowGap;
-    expect(pane).toBe(200);
-    for (const { insets, name, view } of VIEWS) {
+    const headingAndRowGaps = TYPE.label.lineHeight + SPACING.gap + 3 * SPACING.rowGap;
+    const ordinaryHeight = SHOP_ROW.height - SPACING.gap;
+    const heights = VIEWS.map(({ insets, name, view }) => {
       const { height } = stationCardRect(insets, view);
       const body =
         height - header - STATION_FOOTER.gap - TEXT_BUTTON.height - STATION_FOOTER.bottom;
-      expect(body, name).toBeGreaterThanOrEqual(pane);
-    }
+      const stock = body - STATION_FOOTER.bodyInset - headingAndRowGaps;
+      const row = Math.min(ordinaryHeight, stock / 4);
+      expect(row, name).toBeGreaterThanOrEqual(SHOP_STOCK_MIN_TARGET_CSS_PX);
+      return row;
+    });
+    expect(Math.min(...heights)).toBe(35.75);
+    expect(heights).toContain(ordinaryHeight);
   });
 });
 

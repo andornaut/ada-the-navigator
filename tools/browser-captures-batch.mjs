@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 
+import {
+  DIVIDER_CLEARANCE,
+  dividerBandSize,
+} from "@andornaut/game-kit/runtime/ui/controlPresentation";
+
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
+import { CARD_CONTENT, FRAME_LINE } from "../src/data/layout.ts";
+import { STATION_FOOTER } from "../src/ui/layout/index.ts";
 import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
@@ -5253,8 +5260,8 @@ export function batchCaptures(ctx) {
   // Exchange and Shop) is taken and its drawn gaps above and below each footer button are read
   // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
   // a separator, is read the same way for comparison. The set saves the figures, then fails if a
-  // Station page's gaps above and below a button differ by more than 1 logical px, anything in
-  // its body scrolls, or the Equipment pane does not show its four rows whole.
+  // Station page misses its separator or frame clearance, anything in its body scrolls, or the
+  // Equipment pane does not show its four rows whole.
   async function stationFooterGap() {
     const figures = {};
     await inTurn(
@@ -5316,7 +5323,8 @@ export function batchCaptures(ctx) {
       for (const [name, { buttons, overflow }] of Object.entries(pages)) {
         for (const { above, action, below } of buttons) {
           assert.ok(
-            Math.abs(above - below) <= 1,
+            Math.abs(above - DIVIDER_CLEARANCE) <= 1 &&
+              Math.abs(below - (STATION_FOOTER.bottom - CARD_CONTENT.frameBorder)) <= 1,
             `${size} ${name} ${action}: ${above} above and ${below} below: ${detail}`,
           );
         }
@@ -5922,12 +5930,15 @@ export function batchCaptures(ctx) {
         const label = `${name} ${station} ${view}`;
         const { overflow, panes } = pages[view];
         const { inner } = panes;
-        const P = Math.floor((inner - 17) / 2);
+        const P = Math.floor((inner - dividerBandSize(FRAME_LINE)) / 2);
         if (SHOP_PANE_INNER[name] !== undefined) {
           near(inner, SHOP_PANE_INNER[name], `${label} inner width`);
         }
         assert.deepEqual(overflow, [], `${label}: nothing scrolls`);
-        assert.ok(panes.clearance > -0.05, `${label}: the lowest row overlaps the separator`);
+        assert.ok(
+          panes.clearance >= DIVIDER_CLEARANCE - 0.05,
+          `${label}: the lowest row reaches the separator clearance`,
+        );
         if (view === "shop") {
           // Weapons or Equipment on the left, Ammo on the right.
           const groups = panes.panes.map(({ group }) => group);
@@ -5939,11 +5950,15 @@ export function batchCaptures(ctx) {
           const [left, right] = panes.panes;
           near(left.left, 0, `${label} left pane x`);
           near(left.width, P, `${label} left pane width`);
-          near(right.left, P + 8, `${label} divider x`);
+          near(right.left, P + DIVIDER_CLEARANCE, `${label} divider x`);
           near(right.left + right.width, inner, `${label} right pane edge`);
           // The 1 logical px divider is a border, which the browser draws in whole CSS px.
           assert.ok(right.divider > 0 && right.divider <= 1, `${label} divider width`);
-          near(right.content + right.divider, inner - P - 16, `${label} right pane width`);
+          near(
+            right.content + right.divider,
+            inner - P - 2 * DIVIDER_CLEARANCE,
+            `${label} right pane width`,
+          );
         } else {
           assert.equal(panes.panes.length, 1, `${label} has one or two panes`);
           const [pane] = panes.panes;
@@ -6038,7 +6053,8 @@ export function batchCaptures(ctx) {
           return count;
         };
         // The former centred pane's width P: half the inner width less the 8, 1, 8 gutter.
-        const gained = box.width - Math.floor((logical(box.width) - 17) / 2) * unit;
+        const gained =
+          box.width - Math.floor((logical(box.width) - dividerBandSize(FRAME_LINE)) / 2) * unit;
         const rowWidth = row.getBoundingClientRect().width;
         return {
           cut: text.scrollWidth > text.clientWidth + 1,

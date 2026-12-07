@@ -1093,6 +1093,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     try {
       const rows = stationJobsRows(services, options.jobs()).map(jobElement);
       const projectRows = projects.map((row) => rowElement(row, "projects"));
+      jobsPanes.style.setProperty(
+        "--ada-station-job-count",
+        String(Math.max(rows.length, projectRows.length)),
+      );
       for (const row of [...rows, ...projectRows]) {
         audit(row);
       }

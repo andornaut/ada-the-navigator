@@ -1,3 +1,4 @@
+import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import type { LayoutColumnSizing } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import { CONTROL_ROW } from "../../data/layout.ts";
@@ -5,8 +6,7 @@ import { capTop, CARD_CONTENT, CARD_WIDTH_CAPS, lineInkTop, SPACING, TYPE } from
 import { PAGE_DIVIDER_STYLE } from "./pageDivider.ts";
 
 export const SETTINGS_OUTER_PADDING = SPACING.panelPadding;
-export const SETTINGS_INNER_PADDING = SPACING.rowGap;
-export const SETTINGS_COLUMN_GAP = 2 * SETTINGS_INNER_PADDING + PAGE_DIVIDER_STYLE.thickness;
+export const SETTINGS_COLUMN_GAP = dividerBandSize(PAGE_DIVIDER_STYLE.thickness);
 export const SETTINGS_TITLE_INK_TOP = CONTROL_ROW.textInset + capTop(TYPE.body);
 
 /** The title's visible cap top, from the actual loaded font's metrics. */
@@ -40,7 +40,7 @@ export function settingsColumnArrangement(
   | { readonly gap: number; readonly kind: "columns"; readonly sizing: LayoutColumnSizing } {
   return columns === 2
     ? {
-        gap: SETTINGS_COLUMN_GAP / 2,
+        gap: 0,
         kind: "columns",
         sizing: {
           mode: "tracks",

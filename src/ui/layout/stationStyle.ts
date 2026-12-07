@@ -1,3 +1,8 @@
+import {
+  DIVIDER_CLEARANCE,
+  dividerBandSize,
+} from "@andornaut/game-kit/runtime/ui/controlPresentation";
+
 import { HUD_WEAPON_LEVEL } from "../../data/layout.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -11,6 +16,7 @@ import {
   font,
   FRAME_LINE,
   PILL,
+  pixels,
   slice,
   SPACING,
   STORY_HIT,
@@ -22,7 +28,7 @@ import {
   UNLISTED_COLOURS,
 } from "./core/index.ts";
 import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
-import { STATION_FOOTER } from "./stationCard.ts";
+import { SHOP_STOCK_MIN_TARGET_CSS_PX, STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const TIER_PIP = HUD_WEAPON_LEVEL.pip;
@@ -49,9 +55,8 @@ const PAGE_CONTENT =
   ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
 // Pane tracks round down to whole logical px.
 const WHOLE_PX = 1;
-// The pane width P, from the panes' inner width: the divider gutter is SPACING.gap, FRAME_LINE and
-// SPACING.gap.
-const PANE = `round(down,calc((100% - ${units(2 * SPACING.gap + FRAME_LINE)}) / 2),${units(WHOLE_PX)})`;
+// The left pane takes half the width left after the rule and its perpendicular clearance.
+const PANE = `round(down,calc((100% - ${units(dividerBandSize(FRAME_LINE))}) / 2),${units(WHOLE_PX)})`;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 // Each Station page's pinned Kit footer slot.
@@ -59,6 +64,8 @@ const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
 const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
+const JOB_PANES = `.ada-controls [data-dialog=jobs] .ada-station-panes`;
+const JOB_PANE_LIST = `${JOB_PANES} :is(.ada-job-list,.ada-station-projects)`;
 const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
@@ -80,8 +87,14 @@ export const STATION_STYLE = `
 /* A Station page fills the room its Kit card leaves the body, so its own lists scroll in it. */
 ${PAGE_CONTENT}{
   align-items:stretch;
+  box-sizing:border-box;
   height:100%;
-  min-height:0
+  min-height:0;
+  padding-block-end:${units(STATION_FOOTER.bodyInset)}
+}
+/* A Talk action's hit area already reserves part of the space above the stroke. */
+${PAGE_CONTENT}:has(> .ada-station-talk){
+  padding-block-end:${units(STATION_FOOTER.bodyInset - STORY_HIT)}
 }
 ${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes){
   flex:1 1 0
@@ -145,14 +158,13 @@ ${TALK_ACTIONS} .ui-control-label{
 .ada-controls .ada-station-balances [data-balance=ore]::before{
   background-image:url('${uiIconUrl("icon-ore-20")}')
 }
-/* The separator across the pinned Kit footer's top, at the body's bottom edge, STATION_FOOTER.gap
-   above the services from the left edge and primary Undock at the right edge. */
+/* The stroke is separate from its clearance and from the footer's card-frame inset. */
 ${PAGE_FOOTER}::before{
   content:"";
   position:absolute;
   left:0;
   right:0;
-  top:calc(-1 * ${units(STATION_FOOTER.gap)});
+  top:${units(-STATION_FOOTER.separatorOffset)};
   border-top:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
   pointer-events:none
 }
@@ -235,19 +247,22 @@ ${STOCK} .ada-stock-rows{
   flex:1 1 0;
   min-height:0;
   align-content:start;
-  container-type:size
+  container-type:size;
+  overflow-y:auto;
+  overscroll-behavior:contain
 }
 ${STOCK_TILE}{
-  --ada-stock-row-height:min(${units(PANE_ROW_HEIGHT)},max(0px,calc(
+  --ada-stock-row-height:max(${pixels(SHOP_STOCK_MIN_TARGET_CSS_PX)},min(${units(PANE_ROW_HEIGHT)},calc(
     (100cqb - (var(--ada-shop-stock-count) - 1) * ${units(SPACING.rowGap)}) /
     var(--ada-shop-stock-count)
   )));
-  --ada-stock-row-trim:calc(${units(PANE_ROW_HEIGHT)} - var(--ada-stock-row-height));
+  --ada-stock-row-trim:max(0px,calc(${units(PANE_ROW_HEIGHT)} - var(--ada-stock-row-height)));
   --ada-stock-well:max(0px,calc(${units(PANE_WELL)} - var(--ada-stock-row-trim)));
   --ada-stock-name-pitch:min(${units(TYPE.body.lineHeight - SPACING.rowGap)},max(0px,calc(
     (var(--ada-stock-row-height) - ${units(SPACING.rowGap)}) / 2
   )));
-  height:var(--ada-stock-row-height)
+  height:var(--ada-stock-row-height);
+  min-width:${pixels(SHOP_STOCK_MIN_TARGET_CSS_PX)}
 }
 ${STOCK_TILE} .ada-well,
 ${STOCK_TILE} .ada-glyph-swatch{
@@ -262,11 +277,7 @@ ${STOCK_TILE} .ada-shop-name{
 ${STOCK_TILE} .ada-price{
   height:max(0px,calc(${units(SHOP_ROW.pill.pill.height)} - var(--ada-stock-row-trim)))
 }
-/* Shop and Jobs & Projects panes (art/layout.md "Shop panes"): every pane is P, the floor of half
-   the inner width less the 8, 1, 8 divider gutter, in whole logical px. Two panes fill the inner
-   width, the right taking the odd px past its divider; the one Jobs pane of a page without
-   Projects fills the inner width from its left edge.
-   Each first declaration is the equal-column fallback where CSS round() is unsupported. */
+/* Two panes share the inner width around the divider band. A single Jobs pane fills it. */
 ${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;
   width:100%;
@@ -275,7 +286,7 @@ ${PAGE_CONTENT} > .ada-station-panes{
   grid-template-columns:${PANE} minmax(0,1fr);
   grid-template-rows:minmax(0,1fr);
   align-items:stretch;
-  gap:${units(SPACING.gap)}
+  gap:${units(DIVIDER_CLEARANCE)}
 }
 ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
   grid-template-columns:minmax(0,1fr);
@@ -284,6 +295,38 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 .ada-controls .ada-station-panes h3{
   margin:0 0 ${units(SPACING.gap)};
   font:${font(TYPE.label)}
+}
+/* Keep Jobs and Projects buttons full height. Use remaining space for heading and row gaps. */
+${JOB_PANES}{
+  container-type:size
+}
+${JOB_PANES} > section{
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+  --jobs-intervals:max(1,var(--ada-station-job-count) - 1);
+  --jobs-decoration:calc(100cqb - var(--ada-station-job-count) * ${units(PANE_ROW_HEIGHT)});
+  --jobs-heading-line:clamp(${units(TYPE.label.size)},
+    calc(var(--jobs-decoration) - ${units(SPACING.rowGap)} - var(--jobs-intervals) * ${units(WHOLE_PX)}),
+    ${units(TYPE.label.lineHeight)});
+  --jobs-heading-gap:clamp(${units(SPACING.rowGap)},
+    calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(SPACING.rowGap)}),
+    ${units(SPACING.gap)})
+}
+${JOB_PANES} h3{
+  flex:none;
+  margin-bottom:var(--jobs-heading-gap);
+  line-height:var(--jobs-heading-line)
+}
+${JOB_PANE_LIST}{
+  align-content:start;
+  flex:1 1 auto;
+  min-height:0;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  row-gap:clamp(${units(WHOLE_PX)},
+    calc((var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-heading-gap)) / var(--jobs-intervals)),
+    ${units(SPACING.rowGap)})
 }
 .ada-controls .ada-station-pane-hint{
   display:inline-flex;
@@ -308,7 +351,7 @@ ${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
 }
 .ada-controls .ada-station-panes > section + section{
   border-left:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
-  padding-left:${units(SPACING.gap)}
+  padding-left:${units(DIVIDER_CLEARANCE)}
 }
 .ada-controls .ada-station-panes .ada-shop-row{
   width:100%;

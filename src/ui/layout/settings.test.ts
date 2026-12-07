@@ -11,12 +11,12 @@ describe("Settings compact width", () => {
     expect(settingsTitleInkTop({ ascent: 18, descent: 6, inkAscent: 12, lineHeight: 24 })).toBe(10);
   });
   it("uses two columns without waiting for a single column to overflow", () => {
-    expect(settingsColumns(context, [190, 200])).toEqual({ columns: 2, minimumWidth: 441 });
-    expect(settingsColumns(context, [290])).toEqual({ columns: 2, minimumWidth: 621 });
+    expect(settingsColumns(context, [190, 200])).toEqual({ columns: 2, minimumWidth: 457 });
+    expect(settingsColumns(context, [290])).toEqual({ columns: 2, minimumWidth: 637 });
     expect(settingsColumns(context, [290]).minimumWidth).toBeLessThan(CARD_WIDTH_CAPS.large);
   });
   it("keeps a single readable column when labels cannot fit inside the actual available width", () => {
-    expect(settingsColumns({ availableWidth: 440 }, [200])).toEqual({
+    expect(settingsColumns({ availableWidth: 456 }, [200])).toEqual({
       columns: 1,
       minimumWidth: 0,
     });

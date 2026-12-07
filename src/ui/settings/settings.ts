@@ -1,5 +1,6 @@
 import { FORM_ROW_MIN_TARGET_CSS_PX } from "@andornaut/game-kit/runtime/ui/formRow";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
+import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -23,7 +24,7 @@ import {
   assertAdaActionMetadata,
   bindAdaAction,
 } from "../actions/index.ts";
-import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
+import { applyAdaControlTheme } from "../buttonPresentation.ts";
 import {
   type ControlVisibility,
   type DeviceSetting,
@@ -512,7 +513,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     ),
     sound: switchRow("sound", options.labels.sound, options.labels.soundNote),
   };
-  const divider = createAdaPageDivider(document);
+  const divider = createPageDivider(document, { clearance: true, orientation: "vertical" });
+  divider.classList.add("ada-page-divider");
   divider.setAttribute("data-card-ink-skip", "");
   divider.hidden = true;
   const dismiss = textAction("settings-close", CONTENT.labels.questBack!, "primary", () =>

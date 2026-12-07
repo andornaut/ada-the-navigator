@@ -1,4 +1,8 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import {
+  DIVIDER_CLEARANCE,
+  dividerBandSize,
+} from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
 import {
   BALANCE,
@@ -35,17 +39,16 @@ export const KEEPER_BLOCK = {
   width: CONVERSATION_BOX.maxWidth,
 } as const;
 
-/**
- * A Station page's pinned footer (art/layout.md "Station pages"): the Kit frame's gap from the
- * body, whose bottom edge holds the FRAME_LINE separator, and its bottom inset from the card's
- * edge, whose frame is drawn inside it. The footer's faces show as much card face above them,
- * below the separator, as below them, above the frame; the inset leaves the body room for the
- * Shop's four rows in each pane at 2:1 with the phone insets.
- */
+/** Keep the pinned footer and its frame inset while reserving space around the rule. */
 export const STATION_FOOTER = {
+  bodyInset: dividerBandSize(FRAME_LINE) - CARD_CONTENT.gap,
   bottom: CARD_CONTENT.gap - FRAME_LINE + CARD_CONTENT.frameBorder,
   gap: CARD_CONTENT.gap,
+  separatorOffset: DIVIDER_CLEARANCE + FRAME_LINE,
 } as const;
+
+/** The approved CSS hit floor for compact Shop stock, including reduced view scales. */
+export const SHOP_STOCK_MIN_TARGET_CSS_PX = 24;
 
 /** Where the pips' first disc starts in the panel, and its top for a text of lineCount lines. */
 export function keeperPips(lineCount: number): { readonly x: number; readonly y: number } {
