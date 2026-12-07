@@ -4,7 +4,6 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
-import { LANDMARK_SCAN_COPY } from "../data/landmarkScanCopy.ts";
 import { ControlState } from "../input/state.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
@@ -177,47 +176,39 @@ describe("contextual Use quest fallback", () => {
     expect(model.state.economy).toEqual(economy);
   });
 
-  it("keeps Scan first, then exposes the existing linked details only within Use range", () => {
+  it("keeps Scan ahead of linked Quest details after it is charted", () => {
     const { model, site } = landmarkContext();
     expect(model.contextAction).toBe("scan");
     expect(model.contextQuestDetails).toBeNull();
     model.state.progress[1].charted.push(site.id);
     const before = structuredClone(model.state);
-    const details = model.contextQuestDetails;
-    expect(details?.targetId).toBe(site.id);
-    expect(details?.quests.map(({ id }) => id)).toEqual(["job:1:held"]);
-    expect(details?.quests[0]).toEqual(model.quests[0]);
+    expect(model.contextQuestDetails).toBeNull();
+    expect(model.useTarget).toEqual({ action: "scan", id: site.id });
     expect(model.state).toEqual(before);
     model.state.flight!.player.x += CONTENT.tuning.talkRange + 1;
     expect(model.contextQuestDetails).toBeNull();
   });
 
-  it("answers a charted landmark on Use when the chart no longer has a sale step", () => {
+  it("does not repeat Scan outcomes after the chart sale step ends", () => {
     const { model, site } = landmarkContext();
     delete model.state.tasks[1];
-    const expected = LANDMARK_SCAN_COPY.outcomeRemembered.replace(
-      "{target}",
-      landmarkLabel((key) => CONTENT.labels[key] ?? "", site),
-    );
     expect(model.useTarget).toEqual({ action: "scan", id: site.id });
     expect(model.state.notice).toBe("");
     model.interact();
     expect(model.drainScanOutcomes()).toMatchObject([{ target: { id: site.id } }]);
     expect(model.state.progress[1].charted).toEqual([site.id]);
-    expect(model.state.notice).not.toBe(expected);
     // A sold chart remains charted and has no follow-up instruction.
     delete model.state.progress[1].unsoldCharts;
     delete model.state.flight!.trackedJob;
     delete model.state.flight!.chartStation;
-    expect(model.useTarget).toEqual({ action: "use", id: site.id });
+    expect(model.useTarget).toEqual({ action: "scan", id: site.id });
 
     const progress = structuredClone(model.state.progress[1]);
     const economy = structuredClone(model.state.economy);
     const refusals = model.useRefusals;
     for (let press = 0; press < 2; press++) {
-      model.dismissNotice();
       model.interact();
-      expect(model.state.notice).toBe(expected);
+      expect(model.state.notice).toBe("");
       expect(model.state.dialogue).toBeNull();
       expect(model.state.progress[1]).toEqual(progress);
       expect(model.state.economy).toEqual(economy);
@@ -225,7 +216,6 @@ describe("contextual Use quest fallback", () => {
       expect(model.drainScanOutcomes()).toEqual([]);
     }
     model.state.flight!.player.x += CONTENT.tuning.talkRange + 1;
-    model.dismissNotice();
     expect(model.useTarget).toBeUndefined();
     model.interact();
     expect(model.state.notice).toBe("");
@@ -275,11 +265,13 @@ describe("contextual Use quest fallback", () => {
   it("keeps dialogue and gameplay mode guards without mutating an accepted task", () => {
     const { model, site } = landmarkContext();
     model.state.progress[1].charted.push(site.id);
-    expect(model.contextQuestDetails).not.toBeNull();
+    expect(model.contextAction).toBe("scan");
     model.state.mode = "home";
+    expect(model.contextAction).toBeUndefined();
     expect(model.contextQuestDetails).toBeNull();
     model.state.mode = "space";
     model.state.dialogue = { choices: [], context: "talk", text: "Existing line", title: "Astra" };
+    expect(model.contextAction).toBeUndefined();
     expect(model.contextQuestDetails).toBeNull();
     expect(model.state.tasks[1]).toEqual(job(site.id));
   });

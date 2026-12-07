@@ -666,7 +666,8 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   expect(model.state.notice).toBe("");
   expect(hear(model)).not.toContain(beforeIntro);
   model.interact();
-  expect(model.state.notice).toBe(beforeIntro);
+  expect(model.state.notice).toBe("");
+  expect(model.conversation).toMatchObject({ speaker: "astra", text: beforeIntro });
   expect(model.state.dialogue).toBeNull();
 
   const station = worldNearestSettlerStation(flightStationContext(flight), ECONOMY, flight.player);

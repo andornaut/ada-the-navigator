@@ -493,14 +493,12 @@ describe("mounted Andromeda chapter", () => {
       stage === 3 || stage === 4 || stage === 5 ? ANDROMEDA_PIP_USE_LINES[stage] : undefined;
     for (let press = 0; press < 2; press += 1) {
       model.step(0.001, { ...idle, use: true });
-      // Pip answers in his own voice on the follow legs; Astra guides at the other stages.
-      if (pipLine) {
-        expect(model.conversation).toMatchObject({ speaker: "pip", text: pipLine.text });
-        model.dismissConversation();
-      } else {
-        expect(model.state.notice).toBe("Ask at a settlers’ station about the guide beacons.");
-      }
-      expect(model.state.notice).not.toBe("Saved to the map. We can come back any time.");
+      expect(model.conversation).toMatchObject({
+        speaker: pipLine ? "pip" : "astra",
+        text: pipLine?.text ?? "Ask at a settlers’ station about the guide beacons.",
+      });
+      model.dismissConversation();
+      expect(model.state.notice).toBe("");
       expect(model.state.dialogue).toBeNull();
       expect(progress).toEqual(before);
       expect(model.state.economy).toEqual(economy);
@@ -522,7 +520,11 @@ describe("mounted Andromeda chapter", () => {
     expect(model.state.notice).not.toBe("Explore the galaxy.");
     const before = structuredClone(progress);
     model.interact();
-    expect(model.state.notice).toBe("Explore the galaxy.");
+    expect(model.state.notice).toBe("");
+    expect(model.conversation).toMatchObject({
+      speaker: "astra",
+      text: "Let’s keep exploring.",
+    });
     expect(model.state.dialogue).toBeNull();
     expect(model.state.docked).toBeNull();
     expect(progress).toEqual(before);

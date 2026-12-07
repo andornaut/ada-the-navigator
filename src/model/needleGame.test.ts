@@ -173,7 +173,11 @@ describe("Needle contextual Use and automatic guidance", () => {
     controls.requestUse();
     model.step(0.001, controls.sample());
     expect(model.useRefusals).toBe(before + 1);
-    expect(model.state.notice).toBe("Start at the Eye’s green flag and clear its ten rings.");
+    expect(model.state.notice).toBe("");
+    expect(model.conversation).toMatchObject({
+      speaker: "astra",
+      text: "Start at the Eye’s green flag and clear its ten rings.",
+    });
     expect(model.state.dialogue).toBeNull();
     expect(progress).toMatchObject({
       holodisk: false,

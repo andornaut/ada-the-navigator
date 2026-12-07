@@ -274,7 +274,7 @@ describe("chart sales", () => {
       { checked: false, label: "Sell 1 chart in Sunflower" },
     ]);
     // The row has no single location, but the scanned landmark links to its sale instruction.
-    expect(model.useTarget).toEqual({ action: "use", id: first!.id });
+    expect(model.useTarget).toEqual({ action: "scan", id: first!.id });
     expect(model.contextQuestDetails).toBeNull();
     scan(model, second!.id);
     expect(model.state.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
@@ -389,16 +389,24 @@ describe("chart sales", () => {
     expect(model.state.flight!.taskGuidance?.completed ?? []).toEqual([]);
 
     const resumed = relaunch(CONTENT, model.save());
-    const use = () => {
+    const scanOffer = () => {
       at(resumed, acorn);
-      expect(resumed.useTarget).toEqual({ action: "use", id: acorn.id });
-      resumed.interact();
+      expect(resumed.useTarget).toEqual({ action: "scan", id: acorn.id });
+      const marker = resumed
+        .targetMarkers(GAME_AREA, { useCalloutId: acorn.id })
+        .find(({ id }) => id === acorn.id)!;
+      const offer = resumed.markerUse(marker)!;
+      expect(offer.label()).toBe("Scan");
+      expect(offer.reason).toBeUndefined();
+      return offer;
     };
-    at(resumed, acorn);
-    const before = resumed.save();
-    expect(resumed.contextLabel).toBe("Repeat next step");
-    use();
-    expect(resumed.save()).toBe(before);
+    const unsold = scanOffer();
+    const before = structuredClone(resumed.state.progress[1]);
+    const economy = structuredClone(resumed.state.economy);
+    expect(resumed.contextLabel).toBe("Scan");
+    unsold.run();
+    expect(resumed.state.progress[1]).toEqual(before);
+    expect(resumed.state.economy).toEqual(economy);
     resumed.step(0.05, idle);
     expect(resumed.conversation).toMatchObject({
       quest: { category: "job" },
@@ -409,9 +417,22 @@ describe("chart sales", () => {
     resumed.dismissConversation();
     dock(resumed);
     resumed.undock();
-    use();
-    expect(resumed.contextLabel).not.toBe("Repeat next step");
-    expect(resumed.state.notice).toContain("We've already scanned Petal Seed Trail Acorn.");
+    resumed.dismissNotice();
+    scanOffer().run();
+    expect(resumed.state.notice).toBe("");
+    expect(resumed.conversation).toMatchObject({
+      speaker: "astra",
+      text: "We’ve already scanned this spot. Let’s keep exploring.",
+    });
+    expect(resumed.drainScanOutcomes()).toEqual([]);
+    resumed.dismissConversation();
+    Object.assign(resumed.state.progress[1], { introduced: true, stage: 1 });
+    scanOffer().run();
+    expect(resumed.conversation).toMatchObject({
+      speaker: "astra",
+      text: "We’ve already scanned this spot. Take food from the growers to the workshop.",
+    });
+    expect(resumed.drainScanOutcomes()).toEqual([]);
   });
 
   it("never sells a chart that completes the held survey", () => {

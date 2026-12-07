@@ -696,13 +696,13 @@ export class ConversationDirector {
    * A line answering Ada's own Use press, in its speaker's voice. It ranks as a notice and shows
    * at once unless a warning shows; then it waits and follows the warning.
    */
-  useAnswer(line: ConversationLine): void {
+  useAnswer(line: ConversationLine, relevant?: () => boolean): void {
     const galaxy = this.galaxy;
     if (galaxy === null) {
       return;
     }
     const id = `chapter:use:${galaxy}:${line.speaker}:${line.text}`;
-    this.eventCue([line], id, true);
+    this.eventCue([line], id, true, "always", relevant ? { relevant } : undefined);
     this.revalidate();
     const answer = this.queue.find((request) => request.instance === id);
     if (answer && (!this.active || rank(answer) < rank(this.active))) {

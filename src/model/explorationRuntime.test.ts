@@ -313,9 +313,21 @@ it.each([false, true])(
       Math.floor(enemyStardust({ id, seed: restored.seed }, "frigate") / 2),
     );
 
-    expect(resumed.contextAction).toBe("use");
+    expect(resumed.contextAction).toBe("scan");
     resumed.interact();
-    expect(resumed.state.notice).toContain("We've already scanned");
+    expect(resumed.state.notice).toBe("");
+    expect(resumed.conversation?.text).toBe("I recovered supplies from the wreck.");
+    for (let line = 0; line < 8; line++) {
+      if (resumed.conversation?.text.startsWith("We’ve already scanned this spot.")) {
+        break;
+      }
+      resumed.dismissConversation();
+      resumed.step(0.001, idle);
+    }
+    expect(resumed.conversation).toMatchObject({
+      speaker: "astra",
+      text: expect.stringContaining("We’ve already scanned this spot."),
+    });
     expect(resumed.drainScanOutcomes()).toEqual([]);
     expect(stardust()).toEqual(drops);
 
@@ -324,10 +336,14 @@ it.each([false, true])(
     expect(
       stationPopulationObjects(continued.state.flight!).find((object) => object.id === id),
     ).toMatchObject({ enemy: { salvaged: true } });
-    expect(continued.contextAction).toBe("use");
+    expect(continued.contextAction).toBe("scan");
     const afterRestore = structuredClone(continued.state.flight!.objects);
     continued.interact();
-    expect(continued.state.notice).toContain("We've already scanned");
+    expect(continued.state.notice).toBe("");
+    expect(continued.conversation).toMatchObject({
+      speaker: "astra",
+      text: expect.stringContaining("We’ve already scanned this spot."),
+    });
     expect(continued.state.flight!.objects).toEqual(afterRestore);
     expect(continued.drainScanOutcomes()).toEqual([]);
   },
@@ -639,7 +655,11 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
       "hunt",
       "scan",
     );
-    expect(model.state.notice).toBe(CONTENT.labels.huntScanRetry);
+    expect(model.state.notice).toBe("");
+    expect(model.conversation).toMatchObject({
+      speaker: "astra",
+      text: CONTENT.labels.huntScanRetry,
+    });
     expect(model.contextAction).toBe("scan");
     expect(progress.explorationSites?.[site.id]).toEqual({ kind: "hunt", scanned: false });
     expect(model.state.jobs.boards[1]).toBeUndefined();

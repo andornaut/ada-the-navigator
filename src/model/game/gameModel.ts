@@ -3,7 +3,6 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { ACTIVITIES } from "../../data/activities.ts";
 import {
-  ANDROMEDA_CHAPTER,
   ANDROMEDA_CONVERSATIONS,
   ANDROMEDA_LANE_COURIER,
   ANDROMEDA_PIP_USE_LINES,
@@ -628,9 +627,9 @@ type ContextOffer =
       readonly scan: ScanTarget;
     }
   | { readonly action: UseAction; readonly id: string; readonly kind: "place" }
-  | { readonly action: "use"; readonly id: string; readonly kind: "hint" }
+  | { readonly action: "scan" | "use"; readonly id: string; readonly kind: "hint" }
   | {
-      readonly action: "use";
+      readonly action: "scan" | "use";
       readonly id: string;
       readonly kind: "guidance";
       readonly guidance: TaskGuidance;
@@ -2591,6 +2590,10 @@ export class GameModel {
     );
   }
 
+  private rememberedScanSite(flight: FlightState, id: string) {
+    return this.scannedSite(id) ? this.scannableSite(flight, id) : undefined;
+  }
+
   private nearestScan(placeId: string | undefined) {
     const f = this.state.flight;
     if (!f || this.state.mode !== "space" || this.state.dialogue || this.state.docked) {
@@ -2838,7 +2841,14 @@ export class GameModel {
       completed = [...completed, { object: id, task }];
     }
     const guidance = repeatTaskGuidance(current, completed, id);
-    return guidance ? { action: "use", guidance, id, kind: "guidance" } : undefined;
+    return guidance
+      ? {
+          action: this.rememberedScanSite(flight, id) ? "scan" : "use",
+          guidance,
+          id,
+          kind: "guidance",
+        }
+      : undefined;
   }
 
   private guidanceOffer(flight: FlightState, hint: string | undefined): ContextOffer | undefined {
@@ -2878,19 +2888,24 @@ export class GameModel {
       return offer;
     }
     const id = this.useHintTarget(place);
-    return (
-      this.guidanceOffer(flight, id) ??
-      (id !== undefined && !this.inRangeQuestDetails(flight, id)
-        ? { action: "use", id, kind: "hint" }
-        : offer)
-    );
+    const guidance = this.guidanceOffer(flight, id);
+    if (guidance) {
+      return guidance;
+    }
+    if (id === undefined) {
+      return offer;
+    }
+    if (this.rememberedScanSite(flight, id)) {
+      return { action: "scan", id, kind: "hint" };
+    }
+    return this.inRangeQuestDetails(flight, id) ? offer : { action: "use", id, kind: "hint" };
   }
 
   get contextAction(): UseAction | undefined {
     return this.contextOffer().action;
   }
 
-  /** An explicit press gets the existing immediate feedback slot without a refusal pulse. */
+  /** An explicit press at a point without an available action asks for guidance. */
   private showUseHint(id: string): void {
     const flight = this.state.flight;
     if (!flight) {
@@ -2898,41 +2913,24 @@ export class GameModel {
     }
     // An explicit Use answer at a target counts as that visit's approach line.
     this.coverPoiArrival(flight, id);
-    if (this.scannedSite(id)) {
-      const site = this.scannableSite(flight, id);
-      if (site) {
-        this.notify(
-          fill(LANDMARK_SCAN_COPY.outcomeRemembered, {
-            target: landmarkLabel((key) => this.label(key), site),
-          }),
-          "brief",
-          "refusal",
-        );
-        return;
-      }
-    }
     if (flight.galaxy === 5 && id === ANDROMEDA_PLACES.pip) {
       this.answerAtPip();
       return;
     }
-    // Astra hints about the place where its map line fits, otherwise about the objective.
-    const placeHint = this.mappedPlace(flight, id) ? MAPPED_PLACE_RETURN_LINE.text : undefined;
-    const objectiveHint = this.objectiveFor(flight.galaxy) || MAPPED_PLACE_RETURN_LINE.text;
-    if (flight.galaxy !== 5) {
-      this.notify(placeHint ?? objectiveHint, "brief", "refusal");
-      return;
-    }
-    const progress = this.state.progress[5];
-    const objective = this.objectiveId(5);
-    const known =
-      objective && (progress.known.includes(objective) || progress.stations.includes(objective));
-    const text =
-      progress.stage === 0
-        ? ANDROMEDA_CHAPTER.objectives[0]
-        : known && objective !== id && !progress.questComplete
-          ? this.objectiveFor(5)
-          : placeHint;
-    this.notify(text || objectiveHint, "brief", "refusal");
+    const next = this.useHintStep(flight);
+    const text = this.rememberedScanSite(flight, id)
+      ? `${TASK_REPEAT_ACKNOWLEDGEMENT.scan} ${next}`
+      : next;
+    this.sayUseAnswer(
+      { speaker: "astra", text },
+      () => this.state.flight === flight && this.useHintStep(flight) === next,
+    );
+  }
+
+  private useHintStep(flight: FlightState): string {
+    const storyStep =
+      this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
+    return this.taskObjective(flight.galaxy) || storyStep || TASK_GUIDANCE_COPY.explore;
   }
 
   /** Use at Pip with no conversation due: his own line on a follow leg, else Astra's guidance. */
@@ -2940,15 +2938,17 @@ export class GameModel {
     const progress = this.state.progress[5];
     const stage = progress.stage as keyof typeof ANDROMEDA_PIP_USE_LINES;
     const line = progress.questComplete ? undefined : ANDROMEDA_PIP_USE_LINES[stage];
-    if (line) {
-      // His answer replaces an earlier press's notice instead of waiting under it.
-      if (this.noticeRank === "refusal") {
-        this.state.notice = "";
-      }
-      this.talk.useAnswer(line);
-      return;
+    this.sayUseAnswer(
+      line ?? { speaker: "astra", text: this.pipGuidance() ?? ANDROMEDA_STATION_HINT },
+    );
+  }
+
+  private sayUseAnswer(line: ConversationLine, relevant?: () => boolean): void {
+    // Explicit guidance replaces any earlier press's refusal notice.
+    if (this.noticeRank === "refusal") {
+      this.dismissNotice();
     }
-    this.notify(this.pipGuidance() ?? ANDROMEDA_STATION_HINT, "brief", "refusal");
+    this.talk.useAnswer(line, relevant);
   }
   /**
    * The destination or station Use acts on and its action, for the Use callout above it;
@@ -2966,7 +2966,12 @@ export class GameModel {
         return true;
       }
       const flight = this.state.flight;
-      return Boolean(flight && this.guidanceOffer(flight, this.useHintTarget(place)));
+      const hint = this.useHintTarget(place);
+      return Boolean(
+        flight &&
+        (this.guidanceOffer(flight, hint) ||
+          (hint !== undefined && this.rememberedScanSite(flight, hint))),
+      );
     },
     hasSuspendedInteraction: () => this.suspendedInRange(),
     hintTarget: (place) => this.useHintTarget(place),
@@ -3009,7 +3014,7 @@ export class GameModel {
   }
 
   private useLabel(offer: ContextOffer & { readonly action: UseAction }): string {
-    if (offer.kind === "guidance") {
+    if (offer.kind === "guidance" && offer.action === "use") {
       return TASK_GUIDANCE_COPY.repeat;
     }
     if (
@@ -5639,6 +5644,9 @@ export class GameModel {
         });
         return;
       case "guidance":
+        if (offer.action === "scan" && this.noticeRank === "refusal") {
+          this.dismissNotice();
+        }
         if (
           flight.taskGuidance?.pending.some(
             ({ key, task }) => task === offer.guidance.task && key === offer.guidance.key,
@@ -5684,7 +5692,7 @@ export class GameModel {
           stations,
         );
         if (!lead) {
-          this.notify(this.label("huntScanRetry"), "brief", "refusal");
+          this.sayUseAnswer({ speaker: "astra", text: this.label("huntScanRetry") });
           return;
         }
         postExplorationLead(flight.galaxy, this.state, lead);
@@ -5907,7 +5915,7 @@ export class GameModel {
       return false;
     }
     if (result.useRefused) {
-      this.refuse(this.objective);
+      this.sayUseAnswer({ speaker: "astra", text: this.objective });
       this.useRefusalCount++;
     } else {
       this.applyChapterResult(result);
