@@ -462,7 +462,7 @@ export class GameScene extends Scene {
   warpZoom: number | null = null;
   jumping = false;
   readonly emergencyReturn = new EmergencyReturn();
-  private emergencyMotion: EmergencyMotion = "deferred";
+  private emergencyMotion: EmergencyMotion | "lead" = "deferred";
   private holdSource = false;
   get holdingJumpSource(): boolean {
     return this.holdSource;
@@ -873,6 +873,7 @@ export class GameScene extends Scene {
     source: JumpScene,
   ): void {
     const reducedMotion = motion === "reduced";
+    const ringAge = this.emergencyReturn.line!.elapsed;
     quantum.play({
       cinematic: !reducedMotion,
       destination: () => jumpScene(this),
@@ -889,7 +890,11 @@ export class GameScene extends Scene {
         ? {
             onOpeningFrame: (elapsedMs, opacity, zoom) => {
               this.overlay.clear();
-              drawCompromisedShield(this, elapsedMs / 1000, { opacity, reducedMotion, zoom });
+              drawCompromisedShield(this, ringAge + elapsedMs / 1000, {
+                opacity,
+                reducedMotion,
+                zoom,
+              });
             },
           }
         : {}),
@@ -1026,16 +1031,7 @@ export class GameScene extends Scene {
         this.controls.overlay.inert = true;
         this.feedbackSound.play(["damage"]);
         flushScene(this);
-        this.emergencyMotion = this.reducedMotion
-          ? "reduced"
-          : this.quantum
-            ? "overlap"
-            : "deferred";
-        if (this.quantum && this.emergencyMotion === "overlap") {
-          this.overlay.clear();
-          drawCompromisedShield(this, 0);
-          this.playEmergencyJump(this.quantum, "overlap", source);
-        }
+        this.emergencyMotion = this.reducedMotion ? "reduced" : this.quantum ? "lead" : "deferred";
       }
     }
     if (this.emergencyReturn.pending) {
@@ -1051,11 +1047,15 @@ export class GameScene extends Scene {
         !document.hidden && !this.settingsOpen,
         milliseconds / 1000,
       );
+      if (motion === "lead" && quantum && this.emergencyReturn.openingSource) {
+        this.emergencyMotion = "overlap";
+        this.playEmergencyJump(quantum, "overlap", this.emergencyReturn.openingSource);
+      }
       if (source) {
         if (!quantum) {
           this.holdSource = false;
           this.finishEmergencyJump();
-        } else if (motion !== "overlap") {
+        } else if (motion === "deferred" || motion === "reduced") {
           this.overlay.clear();
           this.playEmergencyJump(quantum, motion, source);
         } else if (!quantum.active()) {

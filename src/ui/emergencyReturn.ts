@@ -18,6 +18,11 @@ export class EmergencyReturn {
     return this.source !== null;
   }
 
+  /** Start the normal warp after the broken shield has had time to expand on the held flight. */
+  get openingSource(): JumpScene | null {
+    return this.elapsed >= 0.35 ? this.source : null;
+  }
+
   get line(): ConversationLineView | null {
     return this.active
       ? {

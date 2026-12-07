@@ -309,12 +309,16 @@ describe("emergency return presentation", () => {
     document.hidden = false;
     frame(60000);
     expect(scene.emergencyReturn.pending).toBe(true);
+    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    for (let i = 0; i < 10; i++) {
+      frame();
+    }
     const play = scene.quantum!.play.mock.calls[0]![0];
     play.onSwitch();
     scene.quantum!.active.mockReturnValue(false);
     play.onDone();
     expect(scene.controls.overlay.inert).toBe(true);
-    for (let i = 0; i < 93; i++) {
+    for (let i = 0; i < 83; i++) {
       frame();
     }
     expect(scene.emergencyReturn.pending).toBe(true);
@@ -394,16 +398,22 @@ describe("emergency return presentation", () => {
 });
 
 describe("compromised shield return sequence", () => {
-  it("starts one shared warp with the expanding ring and keeps Astra above the arrival", () => {
+  it("shows the expanding ring before one shared warp, continuing its age into the fade", () => {
     const { compromisedShield, frame, scene } = setup();
     frame();
-    expect(compromisedShield).toHaveBeenCalledWith(scene, 0);
+    expect(compromisedShield).toHaveBeenCalledWith(scene, 0, { reducedMotion: false });
+    scene.reducedMotion = true;
+    for (let i = 0; i < 10; i++) {
+      frame();
+    }
+    expect(scene.quantum!.play).not.toHaveBeenCalled();
+    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.3125, { reducedMotion: false });
+    frame();
     expect(scene.quantum!.play).toHaveBeenCalledOnce();
     expect(scene.emergencyReturn.line?.text).toBe("Shields are down. We need to jump to safety!");
     const play = scene.quantum!.play.mock.calls[0]![0];
-    scene.reducedMotion = true;
     play.onOpeningFrame!(790, 0.5, 0.75);
-    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.79, {
+    expect(compromisedShield).toHaveBeenLastCalledWith(scene, 0.375 + 0.79, {
       opacity: 0.5,
       reducedMotion: false,
       zoom: 0.75,
