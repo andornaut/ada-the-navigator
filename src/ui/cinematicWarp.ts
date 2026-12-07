@@ -6,7 +6,6 @@ export function eased(value: number): number {
 }
 
 export const COVER_MS = 833;
-export const BURST_PEAK_MS = 520;
 export const IGNITION_RADIUS = 60;
 const IGNITION_MS = 300;
 export const TELEPORT_FLASH_RADIUS = 105;
@@ -20,34 +19,29 @@ function teleportPulse(elapsed: number): number {
     : 0;
 }
 
-export function cinematicFrame(ms: number, readyMs?: number, teleport = false) {
+export function cinematicFrame(
+  ms: number,
+  readyMs: number | undefined,
+  hulls: { source: boolean; destination: boolean },
+) {
   const sinceReady = readyMs === undefined ? 0 : Math.max(0, ms - readyMs);
-  const arrival = sinceReady >= (teleport ? TELEPORT_DESTINATION_PEAK_MS : BURST_PEAK_MS);
-  const bias = teleport ? Number(arrival) : eased(sinceReady / BURST_PEAK_MS);
-  const revealAt = teleport
-    ? TELEPORT_DESTINATION_PEAK_MS + TELEPORT_PULSE_MS / 2
-    : BURST_PEAK_MS + 50;
-  const reveal = eased((sinceReady - revealAt) / COVER_MS);
-  const burst = (sinceReady - BURST_PEAK_MS + 50) / 100;
+  const destinationPeak = hulls.source ? TELEPORT_DESTINATION_PEAK_MS : TELEPORT_SOURCE_PEAK_MS;
+  const lastPeak = hulls.destination ? destinationPeak : TELEPORT_SOURCE_PEAK_MS;
+  const revealAt = hulls.source || hulls.destination ? lastPeak + TELEPORT_PULSE_MS / 2 : 0;
+  const arrival = hulls.destination && sinceReady >= destinationPeak;
   return {
     arrival,
-    bias,
+    destinationPeak,
     enter: eased(ms / COVER_MS),
-    glow: ms > 0 && ms < IGNITION_MS ? Math.sin((Math.PI * ms) / IGNITION_MS) ** 2 : 0,
-    hullVisible: !teleport || sinceReady < TELEPORT_SOURCE_PEAK_MS || arrival,
-    pulse: teleport
-      ? teleportPulse(sinceReady - (TELEPORT_DESTINATION_PEAK_MS - TELEPORT_SOURCE_PEAK_MS))
-      : burst > 0 && burst < 1
-        ? Math.sin(Math.PI * burst) ** 0.8
-        : 0,
-    reveal,
-    sourcePulse: teleport ? teleportPulse(sinceReady) : 0,
+    glow:
+      hulls.source && ms > 0 && ms < IGNITION_MS ? Math.sin((Math.PI * ms) / IGNITION_MS) ** 2 : 0,
+    hullVisible: (hulls.source && sinceReady < TELEPORT_SOURCE_PEAK_MS) || arrival,
+    pulse: hulls.destination
+      ? teleportPulse(sinceReady - destinationPeak + TELEPORT_SOURCE_PEAK_MS)
+      : 0,
+    reveal: eased((sinceReady - revealAt) / COVER_MS),
+    sourcePulse: hulls.source ? teleportPulse(sinceReady) : 0,
   };
-}
-
-export function cinematicHeading(source: number, target: number, bias: number): number {
-  const delta = ((target - source + 96) % 64) - 32;
-  return (source + delta * bias + 64) % 64;
 }
 
 // The polygon's inradius exceeds the farthest viewport corner at full coverage.

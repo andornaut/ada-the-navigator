@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import authored from "../../public/art/quantum-jump.json";
 import title from "../../public/art/title-screen.json";
 import { readQuantumJump } from "../art/index.ts";
-import { BURST_PEAK_MS, COVER_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
+import { COVER_MS, TELEPORT_FLASH_RADIUS } from "./cinematicWarp.ts";
 import { createJumpOverlay } from "./jumpOverlay.ts";
 import { COLOURS, START_SCREEN } from "./layout/index.ts";
 import {
@@ -468,24 +468,24 @@ it.each([true, false])(
       expect(destination).not.toHaveBeenCalled();
       arrivalReady.mockReturnValue(true);
       render(2000);
-      render(2000 + BURST_PEAK_MS - 16);
+      render(2130);
       expect(destination).toHaveBeenCalledOnce();
-      render(2000 + BURST_PEAK_MS);
+      render(2330);
       expect(destination).toHaveBeenCalledOnce();
-      render(2050 + BURST_PEAK_MS);
+      render(2460);
       resetPaint();
-      render(2450 + BURST_PEAK_MS);
+      render(2800);
       expectHullAtFlightCentre();
       expect(onView).not.toHaveBeenCalled();
-      render(2050 + BURST_PEAK_MS + COVER_MS);
+      render(2460 + COVER_MS);
       expect(onDone).toHaveBeenCalledOnce();
       expect(destination).toHaveBeenCalledOnce();
 
       onSwitch.mockClear();
       onDone.mockClear();
       const readyAt = COVER_MS + 16;
-      const burstAt = readyAt + BURST_PEAK_MS;
-      const revealAt = burstAt + 50;
+      const burstAt = readyAt + 130;
+      const revealAt = burstAt + 130;
       overlay.play({
         ...play,
         cinematic: true,
@@ -581,47 +581,67 @@ it.each([true, false])(
       expect(hullDraw?.slice(1)).toEqual([99, 59, 42, 42]);
       expect(context.clip).not.toHaveBeenCalled();
 
-      // Earth and escape have no arriving hull. Local travel has a new hull at the same pivot.
-      for (const [center, localTravel] of [
-        [{ x: 120, y: 80 }, false],
-        [source.center, false],
-        [source.center, true],
-      ] as const) {
+      // The chart and shield escape depart from different pivots and share the Earth reveal.
+      for (const center of [{ x: 120, y: 80 }, source.center]) {
+        onDone.mockClear();
         overlay.play({
           ...play,
           cinematic: true,
-          destination: () => ({ center, heading: localTravel ? 52 : null, specks: [] }),
-          earthArrival: !localTravel,
-          teleport: localTravel,
+          destination: () => ({ ...source, heading: null }),
+          earthArrival: true,
+          source: { ...source, center },
         });
         render(COVER_MS);
         render(readyAt);
+        const skippedPeak = readyAt + 500;
         resetPaint();
-        render(readyAt + 129);
-        expectHullAtFlightCentre();
-        for (const elapsed of [130, 230, 330, 520]) {
-          resetPaint();
-          context.createRadialGradient.mockClear();
-          render(readyAt + elapsed);
-          if (localTravel && elapsed >= 330) {
-            expectHullAtFlightCentre();
-          } else {
-            expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
-          }
-          if (elapsed === 130 || elapsed === 330) {
-            const anchor = elapsed === 130 ? source.center : center;
-            expect(context.createRadialGradient).toHaveBeenLastCalledWith(
-              anchor.x,
-              anchor.y,
-              0,
-              anchor.x,
-              anchor.y,
-              TELEPORT_FLASH_RADIUS,
-            );
-          }
-        }
-        render(readyAt + 460 + COVER_MS);
+        render(skippedPeak);
+        expect(context.createRadialGradient).toHaveBeenLastCalledWith(
+          center.x,
+          center.y,
+          0,
+          center.x,
+          center.y,
+          TELEPORT_FLASH_RADIUS,
+        );
+        expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+        resetPaint();
+        render(skippedPeak + 130);
+        expect(context.clip).not.toHaveBeenCalled();
+        context.createRadialGradient.mockClear();
+        render(skippedPeak + 131);
+        expect(context.clip).toHaveBeenCalledWith("evenodd");
+        render(skippedPeak + 200);
+        expect(context.createRadialGradient.mock.calls).not.toContainEqual([
+          360,
+          180,
+          0,
+          360,
+          180,
+          TELEPORT_FLASH_RADIUS,
+        ]);
+        expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+        render(skippedPeak + 130 + COVER_MS);
+        expect(onDone).toHaveBeenCalledOnce();
       }
+
+      // A same-pivot local transfer still brings the hull back at the second flash.
+      overlay.play({ ...play, cinematic: true });
+      render(COVER_MS);
+      render(readyAt);
+      resetPaint();
+      render(readyAt + 130);
+      expect(context.drawImage.mock.calls.some((call) => call.length === 5)).toBe(false);
+      render(readyAt + 330);
+      expectHullAtFlightCentre();
+      expect(context.createRadialGradient).toHaveBeenLastCalledWith(
+        360,
+        180,
+        0,
+        360,
+        180,
+        TELEPORT_FLASH_RADIUS,
+      );
     } finally {
       vi.unstubAllGlobals();
     }

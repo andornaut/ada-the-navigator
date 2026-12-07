@@ -621,7 +621,6 @@ export function buildScene(scene: UiContext): void {
       },
       reducedMotion: scene.reducedMotion,
       source: jumpScene(scene, cinematic),
-      ...(routeWarp === "local-travel" ? { teleport: true } : {}),
       ...(title ? { title } : {}),
     });
   };

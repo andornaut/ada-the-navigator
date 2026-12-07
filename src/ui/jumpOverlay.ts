@@ -24,11 +24,8 @@ import { WARP_COLOURS } from "../data/uiColours.ts";
 import { WARP_BEND_FILTER_ID } from "../data/warpView.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 import {
-  BURST_PEAK_MS,
   cinematicFrame,
-  cinematicHeading,
   IGNITION_RADIUS,
-  TELEPORT_DESTINATION_PEAK_MS,
   TELEPORT_FLASH_RADIUS,
   TELEPORT_SOURCE_PEAK_MS,
   traceWarpDisc,
@@ -101,8 +98,6 @@ export interface JumpPlay {
   readonly onView?: (zoom: number, distortion: number) => void;
   readonly reducedMotion: boolean;
   readonly source: JumpScene;
-  /** Warp between distinct world locations even when their screen anchors coincide. */
-  readonly teleport?: boolean;
   /** Close or open on the live title without replacing its ship. */
   readonly title?: "departure" | "arrival";
 }
@@ -332,7 +327,6 @@ export function createJumpOverlay(
       })
     | null = null;
   let request = 0;
-  let hullBlend: HTMLCanvasElement | undefined;
   let titleLayer: HTMLDivElement | undefined;
   let restoreTitle: (() => void) | undefined;
 
@@ -372,7 +366,6 @@ export function createJumpOverlay(
     tunnelLayer?.cover.remove();
     tunnelLayer = undefined;
     restoreTitle?.();
-    hullBlend = undefined;
     canvas.remove();
     play?.onView?.(1, 0);
   };
@@ -775,17 +768,10 @@ export function createJumpOverlay(
       const destination = play.cinematicDestination;
       const end = destination?.center ?? source;
       const sourceHeading = play.title === "departure" ? START_SHIP_HEADING : play.source.heading;
-      const target = destination?.heading ?? sourceHeading;
-      const teleport =
-        sourceHeading !== null &&
-        destination !== undefined &&
-        (play.teleport ||
-          play.earthArrival ||
-          (!play.title && destination.heading === null) ||
-          end.x !== source.x ||
-          end.y !== source.y);
+      const target = destination?.heading ?? null;
+      const hulls = { destination: target !== null, source: sourceHeading !== null };
       if (
-        teleport &&
+        hulls.source &&
         !play.departureFlashShown &&
         play.arrivalStartedAt !== undefined &&
         ms - play.arrivalStartedAt >= TELEPORT_SOURCE_PEAK_MS
@@ -793,12 +779,11 @@ export function createJumpOverlay(
         play.arrivalStartedAt = ms - TELEPORT_SOURCE_PEAK_MS;
         play.departureFlashShown = true;
       }
-      let frame = cinematicFrame(ms, play.arrivalStartedAt, teleport);
+      let frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
       if (frame.arrival && !play.burstShown && play.arrivalStartedAt !== undefined) {
-        // Present the peak even if the next RAF landed past the pulse.
-        const peak = teleport ? TELEPORT_DESTINATION_PEAK_MS : BURST_PEAK_MS;
-        play.arrivalStartedAt = ms - peak;
-        frame = cinematicFrame(ms, play.arrivalStartedAt, teleport);
+        // Present the destination peak even if the next RAF landed past the pulse.
+        play.arrivalStartedAt = ms - frame.destinationPeak;
+        frame = cinematicFrame(ms, play.arrivalStartedAt, hulls);
         play.burstShown = true;
       }
       if (frame.reveal === 1) {
@@ -854,74 +839,33 @@ export function createJumpOverlay(
         titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
         titleLayer.style.transform = `scale(${from + (1 - from) * fullSize})`;
       }
-      if (
-        !titleLayer &&
-        frame.hullVisible &&
-        sourceHeading !== null &&
-        target !== null &&
-        !(frame.arrival && (play.earthArrival || destination?.heading == null))
-      ) {
-        const heading = cinematicHeading(sourceHeading, target, frame.bias);
-        const lower = Math.floor(heading);
-        const fraction = heading - lower;
-        const options = {
+      const heading = frame.arrival ? target : sourceHeading;
+      if (!titleLayer && frame.hullVisible && heading !== null) {
+        const drew = drawShip(ctx, {
+          alpha: 1,
           centre,
+          heading,
           pixels,
           pose: null,
           push: play.title === "departure" ? 1 - frame.enter : 0,
           scale: 1,
-          square:
-            play.source.size === undefined && destination?.size === undefined
-              ? undefined
-              : (play.source.size ?? 42) * (1 - frame.bias) +
-                (destination?.size ?? 42) * frame.bias,
+          square: frame.arrival ? destination?.size : play.source.size,
           white: 0,
-        };
-        const upper = (lower + 1) % SHIP_HEADINGS;
-        let drew = false;
-        if (
-          fraction > 0 &&
-          sprites[lower] &&
-          ready(sprites[lower]) &&
-          sprites[upper] &&
-          ready(sprites[upper])
-        ) {
-          hullBlend ??= document.createElement("canvas");
-          const span =
-            Math.ceil(options.square ?? sprites[lower].naturalWidth * warp.displayScale) + 2;
-          const blend = warpContext(hullBlend, { height: span, width: span }, pixels);
-          if (blend) {
-            const local = { ...options, centre: { x: span / 2, y: span / 2 } };
-            blend.save();
-            blend.globalCompositeOperation = "lighter";
-            drawShip(blend, { ...local, alpha: 1 - fraction, heading: lower });
-            drawShip(blend, { ...local, alpha: fraction, heading: upper });
-            blend.restore();
-            ctx.drawImage(hullBlend, centre.x - span / 2, centre.y - span / 2, span, span);
-            drew = true;
-          }
-        }
-        if (!drew) {
-          drew = drawShip(ctx, { ...options, alpha: 1, heading: lower });
-        }
+        });
         if (drew && !play.covered) {
           play.covered = true;
           play.onCover();
         }
       }
       drawCinematicFlash(ctx, source, IGNITION_RADIUS, frame.glow);
-      if (teleport) {
-        drawCinematicFlash(
-          ctx,
-          source,
-          TELEPORT_FLASH_RADIUS * frame.sourcePulse,
-          frame.sourcePulse,
-          true,
-        );
-        drawCinematicFlash(ctx, end, TELEPORT_FLASH_RADIUS * frame.pulse, frame.pulse, true);
-      } else {
-        drawCinematicFlash(ctx, end, 31, frame.pulse);
-      }
+      drawCinematicFlash(
+        ctx,
+        source,
+        TELEPORT_FLASH_RADIUS * frame.sourcePulse,
+        frame.sourcePulse,
+        true,
+      );
+      drawCinematicFlash(ctx, end, TELEPORT_FLASH_RADIUS * frame.pulse, frame.pulse, true);
       if (frame.enter === 1 && play.coverStartedAt === undefined) {
         play.coverStartedAt = now;
       }
