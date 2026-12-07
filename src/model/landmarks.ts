@@ -1,4 +1,5 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
@@ -148,13 +149,14 @@ export function unchartedNear(
         Math.hypot(site.x - point.x, site.y - point.y) <= range,
     );
   }
-  let index = NEARBY_INDEXES.get(catalog);
-  if (!index) {
-    index = catalog
-      .map((site, order) => ({ order, site }))
-      .sort((a, b) => a.site.x - b.site.x || a.order - b.order);
-    NEARBY_INDEXES.set(catalog, index);
-  }
+  const index = getOrInsertComputed(
+    catalog,
+    () =>
+      catalog
+        .map((site, order) => ({ order, site }))
+        .sort((a, b) => a.site.x - b.site.x || a.order - b.order),
+    NEARBY_INDEXES,
+  );
   // The broad phase includes subtraction rounding; the exact distance test keeps its boundary.
   const padding = 2 * Number.EPSILON * (Math.abs(point.x) + Math.abs(range));
   const minimum = point.x - range - padding;
