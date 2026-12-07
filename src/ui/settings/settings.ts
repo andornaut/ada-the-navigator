@@ -263,10 +263,6 @@ ${DEFAULT_CONTROL_FOCUS}{
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
   font:${font(TYPE.body)}
 }
-.ada-controls [data-dialog=settings] .ui-form-row .ui-switch{
-  margin-right:0;
-  align-self:center
-}
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
 }
