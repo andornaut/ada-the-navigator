@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { createViewScaleBridge } from "../../layoutDom/viewScaleBridge.ts";
+import { createViewScaleBridge, readViewUnit } from "../../layoutDom/viewScaleBridge.ts";
 import { fitRegion, mapQuestsRect } from "../../map/layout/index.ts";
 import { stickTargets, useDiscLayout } from "../touchControls.ts";
 import { VIEW_PROPERTIES, viewStyle } from "./css.ts";
@@ -65,11 +65,15 @@ describe("full-viewport layout policy", () => {
     const changed = vi.fn();
     window.addEventListener(VIEW_SCALE_EVENT, changed);
     const setProperty = vi.fn();
-    const size = { height: 390, width: 844 };
+    const size = { height: 0, width: 0 };
     const bridge = createViewScaleBridge(
       { style: { setProperty } } as unknown as HTMLElement,
       size,
     );
+    expect(setProperty.mock.calls).toEqual([["--ui-unit", "var(--ada-unit, 1)"]]);
+    bridge.update();
+    expect(changed).not.toHaveBeenCalled();
+    Object.assign(size, { height: 390, width: 844 });
     const landscape = bridge.update();
     expect(changed).toHaveBeenCalledTimes(1);
     bridge.update();
@@ -86,6 +90,27 @@ describe("full-viewport layout policy", () => {
     expect(changed).toHaveBeenCalledTimes(2);
     bridge.dispose();
     bridge.dispose();
+  });
+
+  it("reads a fractional unit through the owning document and defaults a missing unit to one", () => {
+    const properties = new Map<Element, string>();
+    const page = {
+      defaultView: {
+        getComputedStyle: (node: Element) => ({
+          getPropertyValue: (name: string) =>
+            name === "--ui-unit" ? (properties.get(node) ?? "") : "",
+        }),
+      },
+    };
+    const node = { ownerDocument: page } as unknown as Element;
+    vi.stubGlobal("getComputedStyle", () => {
+      throw new Error("Used outer document");
+    });
+    expect(readViewUnit(node)).toBe(1);
+    properties.set(node, "1.625");
+    expect(readViewUnit(node)).toBe(1.625);
+    const unmountedDocument = { ownerDocument: { defaultView: null } } as unknown as Element;
+    expect(readViewUnit(unmountedDocument)).toBe(1);
   });
 
   it("publishes the same zero-inset policy on the page frame and overlay before measuring", () => {

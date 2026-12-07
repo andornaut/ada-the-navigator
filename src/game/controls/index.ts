@@ -281,6 +281,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const canvas = scene.game.canvas;
   const parent = requireCanvasParent(canvas);
   const host = parent.closest<HTMLElement>(`#${VIEW_HOST_ID}`);
+  const view = createViewScaleBridge(host ?? parent, scene.scale.displaySize);
   const previousPosition = parent.style.position;
   const ownsPosition = getComputedStyle(parent).position === "static";
   if (ownsPosition) {
@@ -775,7 +776,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   fitCanvasCamera(scene, camera);
   // The play area's view scale (src/ui/layout/core/viewScale.ts): the DOM UI's logical px, the safe
   // insets and the nine-slice edges, from the canvas's display size.
-  const view = createViewScaleBridge(host ?? parent, scene.scale.displaySize);
   let layout = view.update();
   // Keep each joystick's pointer target over its drawn rest ring, in logical canvas px.
   let placedTargets = "";

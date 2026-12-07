@@ -151,7 +151,6 @@ export function createKitCard(
     skinClassName: "ada-card-skin",
     title: options.title,
   });
-  view.element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   if (options.fontRole !== undefined) {
     view.title.dataset.fontRole = options.fontRole;
   }

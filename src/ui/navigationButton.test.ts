@@ -111,7 +111,11 @@ describe("actual Pause/Menu entry", () => {
       body: new Node(),
       createElement: (tag: string) => new Node(tag),
       createElementNS: () => new Node(),
-      defaultView: { HTMLElement: Node, Node },
+      defaultView: {
+        HTMLElement: Node,
+        Node,
+        getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      },
     });
     vi.stubGlobal("fetch", () => Promise.reject(new Error("No asset fetch in unit fixture")));
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));

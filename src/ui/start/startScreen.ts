@@ -76,7 +76,6 @@ ${TITLE_SHIP_STYLE}
 
 /* The title row hugs its action labels at the game area's absolute centre. */
 .${START_SCREEN_CLASS} > .ui-layout-row{
-  --ui-unit:var(--ada-unit,1);
   left:${fromAreaLeft(note.centre)};
   top:${fromAreaTop(actions.top)};
   transform:translateX(-50%);

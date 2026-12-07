@@ -43,7 +43,7 @@ beforeEach(() => {
   protruding = undefined;
   vi.stubGlobal("devicePixelRatio", 1);
   vi.stubGlobal("getComputedStyle", () => ({
-    getPropertyValue: (key: string) => (key === "--ada-unit" ? String(viewUnit) : "0px"),
+    getPropertyValue: (key: string) => (key === "--ui-unit" ? String(viewUnit) : "0px"),
   }));
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -212,7 +212,9 @@ describe("tracked labels at the viewport edge", () => {
 });
 class ElementFixture extends EventTarget {
   readonly ownerDocument: Document | undefined;
-  constructor(ownerDocument?: Document) {
+  constructor(
+    ownerDocument: Document = { defaultView: { getComputedStyle } } as unknown as Document,
+  ) {
     super();
     this.ownerDocument = ownerDocument;
   }
@@ -376,7 +378,7 @@ function interactiveMarkerLayer(
   const doc: Document = {
     createElement: () => new ElementFixture(doc),
     createElementNS: () => new ElementFixture(doc),
-    defaultView: { HTMLElement: ElementFixture, Node: ElementFixture },
+    defaultView: { HTMLElement: ElementFixture, Node: ElementFixture, getComputedStyle },
   } as unknown as Document;
   const root = fixtureActionRoot(new ElementFixture(doc));
   root.connected = true;

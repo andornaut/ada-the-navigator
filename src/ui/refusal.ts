@@ -22,7 +22,6 @@ const CUE: RefusalCue = {
 
 // The kit owns scheduling, restart and cleanup; callers may cancel when disposing a control.
 export function refuse(element: HTMLElement, reducedMotion: boolean): () => void {
-  element.style.setProperty("--ui-unit", "var(--ada-unit)");
   element.style.setProperty("--ui-refusal-colour", REFUSAL.color);
   return playRefusal(CUE, reducedMotion, element);
 }

@@ -166,6 +166,7 @@ class FixtureDocument {
       borderLeftWidth: "2px",
       borderRightWidth: "2px",
       borderTopWidth: "4px",
+      getPropertyValue: () => "1",
     }),
   };
   createElement(tag: string) {

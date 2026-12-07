@@ -194,7 +194,11 @@ function fixture(
   vi.stubGlobal("document", {
     createElement: (tag: string) => new dom.Node(tag),
     createElementNS: (_namespace: string, tag: string) => new dom.Node(tag),
-    defaultView: { HTMLElement: dom.Node, Node: dom.Node },
+    defaultView: {
+      HTMLElement: dom.Node,
+      Node: dom.Node,
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+    },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const root = new dom.Node();

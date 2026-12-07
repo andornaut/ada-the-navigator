@@ -1580,11 +1580,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   // A drag inside a row list, from any row, must not activate the row or list under its release.
   // The guards hold document listeners, so they exist only while the station is open. They
-  // measure the drag at --ui-unit, which follows Ada's view unit on each list.
+  // measure the drag in the inherited view unit.
   const dragLists = [shopStock, jobList, projectList, panel.choices];
-  for (const list of dragLists) {
-    list.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
-  }
   const listGuards: (() => void)[] = [];
   const releaseListGuards = () => {
     for (const release of listGuards.splice(0)) {

@@ -1369,7 +1369,6 @@ it.each(["shop", "jobs"] as const)(
   "activates a %s row tap at the scaled drag bound and rejects a press past it",
   (kind) => {
     const f = stationList(kind);
-    expect(f.list.style.getPropertyValue("--ui-unit")).toBe("var(--ada-unit, 1)");
     vi.stubGlobal("getComputedStyle", () => ({
       getPropertyValue: (name: string) => (name === "--ui-unit" ? "2" : "1"),
       height: "0",
@@ -1422,7 +1421,6 @@ it("guards every Station row list only while the Station is open", () => {
     return f.dispatch("click", { list, target: list }).defaultPrevented;
   };
   for (const list of lists) {
-    expect(list.style.getPropertyValue("--ui-unit")).toBe("var(--ada-unit, 1)");
     expect(guarded(list)).toBe(true);
   }
 

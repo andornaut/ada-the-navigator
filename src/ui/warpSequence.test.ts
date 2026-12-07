@@ -122,6 +122,7 @@ it.each([true, false])(
       clientHeight: 360,
       clientWidth: 720,
       closest: () => ({ querySelector: () => ({ querySelectorAll: titleParts }) }),
+      ownerDocument: { defaultView: null },
     };
     let render: FrameRequestCallback = () => {};
     vi.stubGlobal("document", {

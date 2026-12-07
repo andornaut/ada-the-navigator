@@ -209,7 +209,11 @@ function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
   vi.stubGlobal("document", {
     createElement: (tag: string) => new ShipElement(tag),
     createElementNS: () => new ShipElement(),
-    defaultView: { HTMLElement: ShipElement, Node: ShipElement },
+    defaultView: {
+      HTMLElement: ShipElement,
+      Node: ShipElement,
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+    },
   });
   return renderShipSections(
     { ammo: LABELS.ammo!, cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons! },
@@ -304,7 +308,11 @@ it("routes clickable inventory identities without reading labels", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) => new ShipElement(tag),
     createElementNS: () => new ShipElement(),
-    defaultView: { HTMLElement: ShipElement, Node: ShipElement },
+    defaultView: {
+      HTMLElement: ShipElement,
+      Node: ShipElement,
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+    },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const onItem = vi.fn();
@@ -351,7 +359,11 @@ it("keeps both empty status rows inert for click and registered hold activation"
   vi.stubGlobal("document", {
     createElement: (tag: string) => new ShipElement(tag),
     createElementNS: () => new ShipElement(),
-    defaultView: { HTMLElement: ShipElement, Node: ShipElement },
+    defaultView: {
+      HTMLElement: ShipElement,
+      Node: ShipElement,
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+    },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const onItem = vi.fn();

@@ -16,7 +16,6 @@ import type { AdaButtonPresentation, AdaButtonProps } from "./layoutTree.ts";
 
 /** Apply once on the shared page/modal root used by production and mocks. */
 export function applyAdaControlTheme(root: HTMLElement): void {
-  root.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   setPageDivider(PAGE_DIVIDER_STYLE, root);
 }
 
@@ -41,7 +40,6 @@ export function presentAdaButtonContent<A extends string>(
   const document = button.ownerDocument;
   const element = document.createElement("div");
   element.className = "ada-button-presentation ui-control-row";
-  element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   button.classList.add("ui-control-button");
   reason.className = "ada-button-reason";
   element.append(button, reason);

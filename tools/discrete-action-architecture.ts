@@ -3518,51 +3518,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
     return { handle, alias, block, following };
   };
 
-  // A local scale reader can observe the element only through the native computed style API.
-  const readsComputedStyle = (callee: ts.Expression): boolean => {
-    const imported = ts.isIdentifier(callee) && localValueImport(context, callee);
-    const reader =
-      imported &&
-      imported.target.statements.find(
-        (item): item is ts.FunctionDeclaration =>
-          ts.isFunctionDeclaration(item) &&
-          item.name?.text === imported.name &&
-          item.modifiers?.some((modifier) => modifier.kind === ts.SyntaxKind.ExportKeyword) ===
-            true,
-      );
-    if (!reader || !reader.body || reader.parameters.length !== 1 || !synchronousCallable(reader)) {
-      return false;
-    }
-    const parameter = reader.parameters[0]!;
-    if (!ts.isIdentifier(parameter.name) || parameter.initializer || parameter.dotDotDotToken) {
-      return false;
-    }
-    let reads = 0;
-    const escapes = (node: ts.Node): true | undefined => {
-      if (ts.isIdentifier(node)) {
-        if (["arguments", "eval"].includes(node.text)) {
-          return true;
-        }
-        if (node !== parameter.name && lexicalIdentity(node, parameter)) {
-          const call = node.parent;
-          if (
-            !ts.isCallExpression(call) ||
-            call.arguments.length !== 1 ||
-            call.arguments[0] !== node ||
-            !ts.isIdentifier(call.expression) ||
-            call.expression.text !== "getComputedStyle" ||
-            context.lexicalDeclarations(call.expression)?.length
-          ) {
-            return true;
-          }
-          reads++;
-        }
-      }
-      return ts.forEachChild(node, escapes);
-    };
-    return !escapes(reader.body) && reads === 1;
-  };
-
   // Prove first publication within the construction block, independently of when it runs.
   const registeredKitElement = (call: ts.CallExpression): boolean => {
     const construction = privateKitElement(call);
@@ -3965,7 +3920,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
                   member.pos >= slop.pos &&
                   member.end <= slop.end &&
                   member.arguments.length === 1 &&
-                  readsComputedStyle(member.expression),
+                  kitDomImport("readUnit", "viewUnits", member.expression),
                 )
               );
             }

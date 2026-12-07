@@ -9,12 +9,7 @@ import {
 } from "../layout/core/index.ts";
 
 export { type PlayLayout, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
-
-// The scale s in effect at element; 1 before the bridge has measured.
-export function readViewUnit(element: Element): number {
-  const value = parseFloat(getComputedStyle(element).getPropertyValue(VIEW_PROPERTIES.unit));
-  return Number.isFinite(value) && value > 0 ? value : 1;
-}
+export { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom/viewUnits";
 
 // Keeps host's view properties current from the canvas's display size (Phaser's scale manager
 // displaySize, its CSS box). update measures and applies, writing only on a change; call it
@@ -23,6 +18,7 @@ export function createViewScaleBridge(
   host: HTMLElement,
   displaySize: Size,
 ): { readonly dispose: () => void; readonly update: () => PlayLayout } {
+  host.style.setProperty("--ui-unit", `var(${VIEW_PROPERTIES.unit}, 1)`);
   let applied = "";
   let current = playLayout(SCREEN);
   const update = (): PlayLayout => {

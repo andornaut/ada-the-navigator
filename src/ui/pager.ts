@@ -57,7 +57,6 @@ export function createAdaPager(document: Document, options: AdaPagerOptions): Ad
     state: options.state,
     step: options.step,
   });
-  pager.element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   const previous = pager.previous.element as HTMLButtonElement;
   const next = pager.next.element as HTMLButtonElement;
   const bindings = ([-1, 1] as const).map((direction) => {

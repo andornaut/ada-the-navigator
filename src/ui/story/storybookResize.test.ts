@@ -15,7 +15,9 @@ import { STORYBOOK_STYLE } from "./storybook.ts";
 // first fit, run against a stand-in scene whose scale manager emits Phaser's resize as a canvas
 // refit does. The scene never renders here, as while the render loop waits for its next frame.
 const controls = readFileSync(new URL("../../game/controls/index.ts", import.meta.url), "utf8");
-const start = controls.indexOf("  const view = createViewScaleBridge(");
+const bridgeStart = controls.indexOf("  const view = createViewScaleBridge(");
+const init = controls.slice(bridgeStart, controls.indexOf("\n", bridgeStart));
+const start = controls.indexOf("  let layout = view.update()");
 const end = controls.indexOf("  const raster = ", start);
 const WIRING = [
   "camera",
@@ -54,16 +56,19 @@ function emitter() {
 }
 
 /** The controls' view wiring with the canvas at `size` CSS px; the host's view properties. */
-function openAt(size: Size) {
+function openAt(size: Size, customParent = false) {
   const properties = new Map<string, string>();
   const scale = { ...emitter(), displaySize: { ...size } };
   const scene = { children: { list: [] }, events: emitter(), scale };
+  const mount = {
+    style: { setProperty: (name: string, value: string) => properties.set(name, value) },
+  };
   const bindings: Record<string, unknown> = {
     camera: { ignore() {} },
     canvasSize: () => scale.displaySize,
     createViewScaleBridge,
-    host: { style: { setProperty: (name: string, value: string) => properties.set(name, value) } },
-    parent: undefined,
+    host: customParent ? null : mount,
+    parent: customParent ? mount : undefined,
     scene,
     sceneFit: () => ({}),
     settings: { joystickTargets: [] },
@@ -74,7 +79,7 @@ function openAt(size: Size) {
     useDisc: { setPosition() {} },
     useDiscLayout: () => ({ frame: { x: 0, y: 0 } }),
   };
-  const source = ts.transpileModule(controls.slice(start, end), {
+  const source = ts.transpileModule(`${init}\n${controls.slice(start, end)}`, {
     compilerOptions: { target: ts.ScriptTarget.ES2023 },
   }).outputText;
   compileFunction(source, WIRING)(...WIRING.map((name) => bindings[name]));
@@ -167,6 +172,14 @@ describe("the story page across a resize", () => {
     });
     vi.stubGlobal("window", target);
   };
+
+  it("binds the canvas parent before a custom mount receives its first positive size", () => {
+    stubWindow();
+    const opened = openAt({ height: 0, width: 0 }, true);
+    expect([...opened.properties]).toEqual([["--ui-unit", "var(--ada-unit, 1)"]]);
+    opened.resize(SIZES.phone!);
+    expect(opened.properties).toEqual(openAt(SIZES.phone!).properties);
+  });
 
   const pairs = [
     ["desktop", "small"],

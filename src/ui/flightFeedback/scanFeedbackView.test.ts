@@ -4,7 +4,7 @@ import { CONVERSATION_BOX } from "../../data/layout.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { immutableScanOutcome, type ScanOutcome } from "../../model/scanOutcomes.ts";
 import { CONVERSATION_STYLE } from "../conversation/index.ts";
-import { fromHudEdge, units, VIEW_PROPERTIES } from "../layout/core/css.ts";
+import { fromHudEdge, units } from "../layout/core/css.ts";
 import { SPACING } from "../layout/core/tokens.ts";
 import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 import { createScanFeedbackView } from "./scanFeedbackView.ts";
@@ -15,7 +15,10 @@ class Node {
   readonly children: Node[] = [];
   readonly selectors = new Map<string, Node>();
   readonly parts: Node[] = [];
-  readonly ownerDocument = { ...doc, defaultView: new EventTarget() };
+  readonly ownerDocument = {
+    ...doc,
+    defaultView: Object.assign(new EventTarget(), { getComputedStyle }),
+  };
   className = "";
   hidden = false;
   clientHeight = 360;
@@ -74,7 +77,7 @@ const context = { covered: false };
 function setup() {
   vi.stubGlobal("document", doc);
   vi.stubGlobal("getComputedStyle", () => ({
-    getPropertyValue: (name: string) => (name === VIEW_PROPERTIES.unit ? "1" : "0px"),
+    getPropertyValue: (name: string) => (name === "--ui-unit" ? "1" : "0px"),
   }));
   const observed = vi.fn();
   const disconnect = vi.fn();

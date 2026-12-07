@@ -1,9 +1,9 @@
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setControlPlacement } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
+import { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom/viewUnits";
 
 import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
 import { type ButtonTag, SCROLL } from "./layout/core/index.ts";
-import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
 import type { SWITCH_FRAME } from "./modal/style.ts";
 
 // Ada's modal cards and their controls, as art/controls.md sets them (Chibi's control rules in

@@ -287,7 +287,11 @@ describe("status pill count", () => {
       createElement: (tag: string) => new FakeNode(tag),
       createElementNS: () => new FakeNode(),
       createTextNode: () => new FakeNode(),
-      defaultView: { HTMLElement: FakeNode, Node: FakeNode },
+      defaultView: {
+        HTMLElement: FakeNode,
+        Node: FakeNode,
+        getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      },
     });
     const parent = new FakeNode();
     parent.connected = ownership !== "detached";

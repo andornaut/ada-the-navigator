@@ -262,7 +262,7 @@ beforeEach(() => {
       HTMLElement: Element,
       Node: Element,
       clearTimeout,
-      getComputedStyle: () => ({}),
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
       performance,
       setTimeout,
     }),

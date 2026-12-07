@@ -9,15 +9,18 @@ function fixture() {
     getBoundingClientRect: () => ({ height: 20, left: 150, top: 70, width: 40 }),
     getClientRects: () => [{}],
   };
-  const host = { getBoundingClientRect: () => ({ left: 100, top: 50 }) } as HTMLElement;
   const style = {
     display: "block",
     getPropertyValue: (name: string) =>
-      name === VIEW_PROPERTIES.unit ? "2" : name === VIEW_PROPERTIES.areaTop ? "4px" : "10px",
+      name === "--ui-unit" ? "2" : name === VIEW_PROPERTIES.areaTop ? "4px" : "10px",
     opacity: "1",
     visibility: "visible",
   };
   vi.stubGlobal("getComputedStyle", () => style);
+  const host = {
+    getBoundingClientRect: () => ({ left: 100, top: 50 }),
+    ownerDocument: { defaultView: { getComputedStyle } },
+  } as unknown as HTMLElement;
   const doc = { querySelectorAll: () => [node] } as unknown as Document;
   return { doc, host, node, style };
 }
@@ -36,7 +39,7 @@ describe("actual marker avoidance footprints", () => {
     const root = { getAttribute: (name: string) => (name === "data-frame-turn" ? "90" : null) };
     const host = {
       getBoundingClientRect: () => ({ height: 744, left: 0, top: 121, width: 396 }),
-      ownerDocument: { documentElement: root },
+      ownerDocument: { defaultView: { getComputedStyle }, documentElement: root },
     } as unknown as HTMLElement;
     // Frame x runs down the page from the host's top, frame y leftward from its right edge.
     expect(markerFootprints(f.doc, host)).toEqual([{ height: 10, width: 20, x: 34.5, y: 36 }]);

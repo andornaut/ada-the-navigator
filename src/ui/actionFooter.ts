@@ -105,7 +105,6 @@ export function createActionFooter(
   });
   const { element } = group;
   element.dataset.inkTop = "0";
-  element.style.setProperty("--ui-unit", "var(--ada-unit, 1)");
   // A face's height at width logical px, its label wrapping there: its button measured as Kit
   // measures it, with the face held at that width.
   const heightAt = (button: HTMLElement, width: number): number => {

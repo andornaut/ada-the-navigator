@@ -50,7 +50,11 @@ class Element extends EventTarget {
   ownerDocument = {
     createElement: (tag: string) => new Element(tag),
     createTextNode: (nodeValue: string) => ({ nodeType: 3, nodeValue }),
-    defaultView: { HTMLElement: Element, Node: Element, getComputedStyle: () => ({}) },
+    defaultView: {
+      HTMLElement: Element,
+      Node: Element,
+      getComputedStyle: (element: HTMLElement) => globalThis.getComputedStyle(element),
+    },
     fonts: { ready: Promise.resolve() },
   };
   get parentNode() {

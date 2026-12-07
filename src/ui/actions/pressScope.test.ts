@@ -36,6 +36,7 @@ class FixtureDocument extends EventTarget {
     HTMLElement: FixtureNode,
     Node: FixtureNode,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+    getComputedStyle: () => ({ getPropertyValue: () => "1" }),
     performance: { now: () => Date.now() },
     setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
   });

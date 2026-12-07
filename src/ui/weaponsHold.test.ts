@@ -125,6 +125,7 @@ class FixtureDocument extends EventTarget {
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+    getComputedStyle: () => ({ getPropertyValue: () => "1" }),
     performance: { now: () => Date.now() },
     setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
   });

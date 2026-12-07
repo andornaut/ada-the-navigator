@@ -161,7 +161,6 @@ it("centres a sole action in a footer as wide as its face, with the face as its 
   const f = setup([90], ["primary"]);
   expect(f.element.className).toBe("ada-action-footer ada-test-footer ui-action-group");
   expect(f.element.dataset.inkTop).toBe("0");
-  expect(f.element.style.getPropertyValue("--ui-unit")).toBe("var(--ada-unit, 1)");
   expect(f.faces[0]!.className).toBe("ada-footer-face");
   f.footer.fit();
   expect(f.faces[0]!.className).toBe("ada-footer-face ui-action");

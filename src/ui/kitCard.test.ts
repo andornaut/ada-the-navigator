@@ -239,7 +239,6 @@ it("flags a title above two lines at the fitted width and clears it when it fits
 it("builds the Kit frame as an Ada card with the Ada face and an action footer", () => {
   const f = setup([{ role: "primary", width: 96 }]);
   expect(f.frame.className).toBe("ui-modal-frame");
-  expect(f.prop(f.frame, "--ui-unit")).toBe("var(--ada-unit, 1)");
   const card = f.card.card as unknown as Node;
   expect(card.className).toBe("ui-modal-card ada-card");
   expect(card.getAttribute("role")).toBe("dialog");

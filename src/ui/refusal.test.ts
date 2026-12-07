@@ -46,7 +46,6 @@ describe("published refusal cue adapter", () => {
   it("keeps four 80ms alternate strokes, red steps and 3 logical pixels through 320ms", () => {
     const value = target();
     refuse(value.element, false);
-    expect(value.values.get("--ui-unit")).toBe("var(--ada-unit)");
     expect(value.values.get("--ui-refusal-colour")).toBe("#e4574e");
     expect(value.values.get(REFUSAL_SHAKE)).toBe("3");
     expect(value.values.get(REFUSAL_SHAKE_MS)).toBe("80");

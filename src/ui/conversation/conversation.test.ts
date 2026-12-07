@@ -354,6 +354,7 @@ function conversationDocument(host?: ConversationElement) {
       HTMLElement: ConversationElement,
       Node: ConversationElement,
       clearTimeout,
+      getComputedStyle: () => ({ getPropertyValue: () => "1" }),
       performance,
       setTimeout,
     }),
