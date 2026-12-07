@@ -1,3 +1,5 @@
+import { randomPick } from "@andornaut/game-kit/runtime/random";
+
 import { CONTENT } from "../../data/content.ts";
 import { NEEDLE } from "../../data/needle.ts";
 import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
@@ -345,9 +347,9 @@ export function needleDebris(
       NEEDLE.eye.debris.drift[0]! +
       next() * (NEEDLE.eye.debris.drift[1]! - NEEDLE.eye.debris.drift[0]!);
     const [slow, fast] = NEEDLE.channels.debris.tumble.degPerSecond;
-    const random = () =>
-      NEEDLE.channels.debris.pieces[Math.floor(next() * NEEDLE.channels.debris.pieces.length)]!.id;
-    const piece = order ? NEEDLE.eye.debris.pieces[order.row]! : random();
+    const piece = order
+      ? NEEDLE.eye.debris.pieces[order.row]!
+      : randomPick(next, NEEDLE.channels.debris.pieces).id;
     const tumbleDegreesPerSecond = slow! + next() * (fast! - slow!);
     const frame = order
       ? (order.index * NEEDLE.eye.debris.frame.index + order.row * NEEDLE.eye.debris.frame.row) %

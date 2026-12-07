@@ -1,3 +1,5 @@
+import { randomPick } from "@andornaut/game-kit/runtime/random";
+
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
@@ -115,7 +117,7 @@ function candidate(
     x: origin.x + grid.pitch / 2 + (next() * 2 - 1) * jitter,
     y: origin.y + grid.pitch / 2 + (next() * 2 - 1) * jitter,
   });
-  const kind = T.kinds[Math.floor(next() * T.kinds.length)]!;
+  const kind = randomPick(next, T.kinds);
   if (
     landmarkSites(galaxy).some(
       (site) => wrappedDistanceSquared(context.worldSide!, point, site) < T.spacing ** 2,

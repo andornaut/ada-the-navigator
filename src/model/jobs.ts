@@ -1,3 +1,5 @@
+import { randomInt } from "@andornaut/game-kit/runtime/random";
+
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { byPosition } from "../data/galaxies.ts";
@@ -80,7 +82,7 @@ function rewardKind(type: JobType, length: number): JobRewardKind {
 const without = <T>(items: readonly T[], index: number): T[] =>
   items.filter((_, at) => at !== index);
 const pick = <T>(next: () => number, items: readonly T[]): T | undefined =>
-  items[Math.floor(next() * items.length)];
+  items[randomInt(next, 0, items.length)];
 
 /** Survey landmarks already named by a board offer or the held job in the galaxy. */
 function surveyed(galaxy: GalaxyNumber, book: JobBook): Set<string> {
