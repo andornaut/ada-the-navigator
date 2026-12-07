@@ -1,3 +1,5 @@
+import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
@@ -165,16 +167,11 @@ function arcOf(curve: Curve): Arc {
 
 /** The point s px along an arc, and the arc's direction there. */
 function along({ lengths, points }: Arc, s: number): { point: Point; tangent: Point } {
-  let low = 1;
-  let high = SAMPLES;
-  while (low < high) {
-    const mid = Math.floor((low + high) / 2);
-    if ((lengths[mid] ?? 0) < s) {
-      low = mid + 1;
-    } else {
-      high = mid;
-    }
-  }
+  const low = clamp(
+    1,
+    SAMPLES,
+    partitionPoint((length) => length < s, lengths),
+  );
   const a = points[low - 1]!;
   const b = points[low] ?? a;
   const start = lengths[low - 1] ?? 0;
