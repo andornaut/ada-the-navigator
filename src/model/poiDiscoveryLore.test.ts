@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { expect, it } from "vitest";
 
@@ -15,6 +13,7 @@ import deck from "../data/poiFlavourCopy.json";
 import type { GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { gameplayDoc, markdownSection, markdownTables } from "../testing/markdownTable.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import {
   ConversationDirector,
@@ -51,21 +50,20 @@ const CONTENT: GameContent = {
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-/** player-copy.md's one Astra line per galaxy landmark kind, by the kind's name. */
-const OWN_KIND_LORE: ReadonlyMap<string, string> = new Map(
-  readFileSync(new URL("../../gameplay/player-copy.md", import.meta.url), "utf8")
-    .split("Each galaxy's own landmark kinds add one Astra line to their pool:")[1]!
-    .split("\n\n")[1]!
-    .split(/\n- /u)
-    .map((item) => item.replace(/^- /u, "").replace(/\s*\n\s*/gu, " "))
-    .map((item) => {
-      const [name, quote] = item.split(/: (?=")/u);
-      return [name!, quote!.slice(1, -1)] as const;
-    }),
-);
-/** A landmark kind's name, as the map's type line shows it. */
-const LABEL = (kind: string) =>
-  CONTENT.labels[`mapKind${kind[0]!.toUpperCase()}${kind.slice(1)}`] ?? "";
+it("matches the approved indexed text in each galaxy's discovery catalog", () => {
+  const spec = gameplayDoc("finale-flight-copy.md");
+  const tables = markdownTables(markdownSection(spec, "## Point-of-interest variants"));
+  expect(tables).toHaveLength(GALAXY_NUMBERS.length);
+  for (const galaxy of GALAXY_NUMBERS) {
+    const table = tables[galaxy - 1]!;
+    expect(table.header).toEqual(["Key", "Copy"]);
+    expect(table.rows.length).toBeGreaterThan(0);
+    for (const [key, words] of table.rows) {
+      const path = key!.slice(1, -1).replace(/\["([^"]+)"\]/gu, ".$1");
+      expect(deck[galaxy]).toHaveProperty(`${path}.text`, words);
+    }
+  }
+});
 
 const facts: ConversationFacts = {
   aimed: false,
@@ -130,13 +128,13 @@ it("binds all authored pools to the exact established identities and their two d
       const variants = poiDiscoveryPool(galaxy, { id: "generated", kind: "landmark", symbol });
       expect(variants.map(({ lines }) => lines[0])).toEqual(copy.generatedLandmark[symbol]);
     }
-    // Each galaxy's own kinds add one Astra line from player-copy.md.
+    // Each galaxy's own kinds have one authored Astra line.
     for (const symbol of GALAXY_LANDMARK_KINDS[galaxy]) {
       const variants = poiDiscoveryPool(galaxy, { id: "generated", kind: "landmark", symbol });
       expect(variants).toHaveLength(1);
       const [line] = variants[0]!.lines;
       expect(line!.speaker).toBe("astra");
-      expect(OWN_KIND_LORE.get(LABEL(symbol))).toBe(line!.text);
+      expect(line!.text).toBeTruthy();
     }
     for (const id of story) {
       expect(
@@ -336,6 +334,12 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
   ).toEqual([]);
   expect(model.state.progress[1].charted).toEqual([]);
   expect(model.state.economy.stardust).toBe(stardust);
+  expect(received).toContain("A Stardust cache! Grandma keeps spares for later, too.");
+  const flight = model.state.flight!;
+  const cache = flight.objects.find(({ id }) => id === groups[0])!;
+  flight.player = { x: cache.x, y: cache.y };
+  model.step(0.05, idle);
+  expect(model.state.economy.stardust).toBe(stardust + ECONOMY.discoveryStardust);
 });
 
 it("queues Whirlpool holodisk lore only for the loaded body without recovering it", () => {
