@@ -942,10 +942,14 @@ objective if one applies. With no active objective, Astra says
 timed dialogue. Every first-time reward, posted lead, chart, wreck recovery,
 completion notice and progress tick is granted only on its actual outcome.
 
-At other eligible points with no action or linked details to open, an explicit
-Use asks for the current instruction or “Let’s keep exploring.” Authored
-speaker responses still apply, including Pip's. Keep Dock and Travel safety
-rules.
+At other eligible points, an explicit Use with no action or linked details to
+open gives the specific blocker or current instruction in timed dialogue, or
+“Let’s keep exploring.” when no instruction applies. For example, before Ada
+can collect from Elder Loom, Astra names the required course. Pip gives his
+authored reply on a follow leg. At a completed delivery stop or other
+eligible revisit, the response points to the next step without repeating the
+handoff. An attached tow and a following calf keep their own next-step
+reminders. Play the Use response on a press. Keep Dock and Travel safety rules.
 
 ### Remembered scan credit
 
@@ -1029,10 +1033,11 @@ and hold and fade timing in both motion settings. For remembered credit, exercis
 before acceptance, partial and full completion, offer filtering, Continue and
 repeated reconciliation without duplicate rewards or notices.
 
-Check contextual Use independently for repeatable Dock, Scan before and after
-completion, single and multiple linked quests, correct return paths, unchanged
-station access and gesture guards. Inspect the centred quest icon. See the
-[scan scope](#scan-scope) for available evidence.
+Check contextual Use for Scan before and after completion, a repeatable Dock,
+a blocked story step, an authored pilot response, a spent delivery stop and
+existing tow and calf reminders. Verify single and multiple linked Quest
+details, their return paths, proximity and gesture guards. Inspect the centred
+quest icon. See the [scan scope](#scan-scope) for available evidence.
 
 ## Repeatable activities
 
