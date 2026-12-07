@@ -138,7 +138,7 @@ export const TAB_COLOURS = {
 
 /** Semantic family addresses keep their dialogue text while profiles supply the name tabs. */
 export const FAMILY_PORTRAITS = {
-  dad: { address: "Dad", frames: 2, name: "Bin", neutral: 1, url: "/art/portraits/mr-b.png" },
+  dad: { address: "Dad", frames: 2, name: "Bini", neutral: 1, url: "/art/portraits/mr-b.png" },
   mom: { address: "Mom", frames: 2, name: "Trista", neutral: 1, url: "/art/portraits/trista.png" },
 } as const;
 

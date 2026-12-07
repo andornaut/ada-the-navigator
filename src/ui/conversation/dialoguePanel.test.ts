@@ -377,7 +377,7 @@ function connectedParent(): Element {
 }
 
 describe("shared Earth and space dialogue presentation", () => {
-  it("uses Trista and Bin profiles for Mom and Dad without changing spoken family addresses", () => {
+  it("uses Trista and Bini profiles for Mom and Dad without changing spoken family addresses", () => {
     setup();
     const panel = createDialoguePanel({
       close: document.createElement("button"),
@@ -385,7 +385,7 @@ describe("shared Earth and space dialogue presentation", () => {
     });
     for (const [address, name, key, url] of [
       ["Mom", "Trista", "mom", "trista"],
-      ["Dad", "Bin", "dad", "mr-b"],
+      ["Dad", "Bini", "dad", "mr-b"],
     ] as const) {
       panel.showLine(address, `Hello, ${address}.`);
       expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe(name);
