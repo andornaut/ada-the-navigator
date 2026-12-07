@@ -1175,8 +1175,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else if (view === "exchange") {
       exchange.render();
     }
-    panel.fit();
     parts.fit();
+    if (view === "card") {
+      panel.fit();
+    }
     syncPressView();
   };
 
