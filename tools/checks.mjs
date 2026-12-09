@@ -76,7 +76,6 @@ export function snapshot(checkout = root) {
     "tsconfig.json",
     "tsconfig.node.json",
     "cloudflare.config.ts",
-    "wrangler.jsonc",
   ]);
   const folders = new Set([
     "tests",

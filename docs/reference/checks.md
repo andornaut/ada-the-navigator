@@ -211,8 +211,7 @@ that file into the Cloudflare Build Output `.cloudflare/output/v1/`: `config.jso
 `workers/default/worker.config.json` and the site files in
 `workers/default/assets/`. The [hosted delivery workflow](delivery-artifact.md)
 validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with
-`cf` 1.0.0; the container's `build` category runs only `bundle`. The previous
-`wrangler.jsonc` stays until the first verified `cf` delivery; nothing reads it.
+`cf` 1.0.0; the container's `build` category runs only `bundle`.
 
 The existing Delivery Kit runner uses the same gate and push path for the exact
 local `main` commit on scheduled and user-authorized ad hoc departures. It
