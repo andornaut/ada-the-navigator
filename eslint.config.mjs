@@ -1,10 +1,6 @@
+import { boundaryConfigs, IMPORT_X } from "@andornaut/game-kit/build/eslintBoundaries.mjs";
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
-// WORKAROUND: https://github.com/un-ts/eslint-plugin-import-x/issues/569
-import { createNodeResolver } from "eslint-plugin-import-x/node-resolver";
-import extensions from "eslint-plugin-import-x/rules/extensions";
-import noCycle from "eslint-plugin-import-x/rules/no-cycle";
-import noRestrictedPaths from "eslint-plugin-import-x/rules/no-restricted-paths";
 import globals from "globals";
 import ts from "typescript-eslint";
 
@@ -74,40 +70,6 @@ const BOUNDARIES = [
     },
   },
 ];
-
-// Every way to pick some of the items, the empty pick included.
-function subsets(items) {
-  return items.reduce((picks, item) => [...picks, ...picks.map((pick) => [...pick, item])], [[]]);
-}
-
-// A files entry that matches only what matches one glob from each list: within a list the globs
-// are alternatives, and a nested files array requires all of its globs.
-function allOf(globLists) {
-  return globLists
-    .reduce(
-      (combos, globs) => combos.flatMap((combo) => globs.map((glob) => [...combo, glob])),
-      [[]],
-    )
-    .map((combo) => (combo.length === 1 ? combo[0] : combo));
-}
-
-// A later no-restricted-imports replaces an earlier one rather than adding to it, so the configs
-// partition the files: one config per set of boundaries that binds a file, listing the patterns
-// of every boundary in the set.
-function boundaryConfigs() {
-  return subsets(BOUNDARIES)
-    .filter((binding) => binding.length > 0)
-    .map((binding) => {
-      const exempt = BOUNDARIES.filter((boundary) => !binding.includes(boundary));
-      return {
-        files: allOf([SOURCE_FILES, ...exempt.map(({ except }) => except)]),
-        ignores: binding.flatMap(({ except }) => except),
-        rules: {
-          "no-restricted-imports": ["error", { patterns: binding.map(({ forbid }) => forbid) }],
-        },
-      };
-    });
-}
 
 // Production modules outside PHASER_FILES import no Phaser module, by resolved path, so a
 // same-directory import is caught as well. Tests may import any module.
@@ -205,7 +167,7 @@ export default defineConfig(
       ],
     },
   },
-  ...boundaryConfigs(),
+  ...boundaryConfigs(SOURCE_FILES, BOUNDARIES),
   phaserModuleConfig,
   ...importLayerConfigs(import.meta.dirname),
   { files: ["*.{ts,js,mjs}", "tools/**/*.{ts,js,mjs}"], plugins, rules: toolingRules },
@@ -214,15 +176,7 @@ export default defineConfig(
   // written `import type { A }`, which loads nothing.
   {
     files: ["**/*.{ts,js,mjs}"],
-    plugins: {
-      "import-x": {
-        rules: { extensions, "no-cycle": noCycle, "no-restricted-paths": noRestrictedPaths },
-      },
-    },
-    settings: {
-      "import-x/extensions": [".ts"],
-      "import-x/resolver-next": [createNodeResolver({ extensions: [".ts", ".js"] })],
-    },
+    ...IMPORT_X,
     rules: {
       "@typescript-eslint/no-import-type-side-effects": "error",
       "import-x/no-cycle": "error",
