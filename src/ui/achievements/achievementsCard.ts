@@ -1,3 +1,4 @@
+import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -322,7 +323,7 @@ export function createAchievementsCard(
     separateFace: true,
     state: () => pagerState(page, achievementPages(entries.length, perPage)),
     step: (direction) => {
-      page = Math.max(0, Math.min(achievementPages(entries.length, perPage) - 1, page + direction));
+      page = clampIndex(achievementPages(entries.length, perPage), page + direction);
       render();
     },
   });

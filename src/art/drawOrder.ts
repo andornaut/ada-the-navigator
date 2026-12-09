@@ -1,8 +1,8 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 // Ada's draw order among the objects she flies through. Play objects sort by pivot screen y
 // (playDepth); while Ada's drawn bounds overlap a fly-through object's, she draws above it, so
 // she is never hidden. Solid objects (rocks, enemies, debris) keep the plain sort: Ada never
 // overlaps them.
-
 import { edgeBoxesOverlap as overlaps } from "@andornaut/game-kit/runtime/rect";
 
 import type { Vec } from "../data/types.ts";
@@ -167,5 +167,5 @@ const ROCK_REACH = 1e7;
  * back to front. The layer moves as one, so the order needs no update as the camera moves.
  */
 export function backdropRockDepth(band: number, layerY: number): number {
-  return band + (Math.max(-ROCK_REACH, Math.min(ROCK_REACH, layerY)) / ROCK_REACH) * ROCK_BAND;
+  return band + (clamp(-ROCK_REACH, ROCK_REACH, layerY) / ROCK_REACH) * ROCK_BAND;
 }

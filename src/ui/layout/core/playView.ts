@@ -1,3 +1,4 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
@@ -295,7 +296,7 @@ export function controlsBottom(insets: Insets, view: Size): number {
 
 /** The shield bar's length at Shield level `level`, clamped to the available range. */
 export function shieldBarWidth(level: number): number {
-  return SHIELD_BARS[Math.min(SHIELD_BARS.length, Math.max(1, Math.round(level))) - 1]!;
+  return SHIELD_BARS[clamp(1, SHIELD_BARS.length, Math.round(level)) - 1]!;
 }
 
 /** The shield bar's fill area width at Shield level `level`: the bar less its inset each end. */

@@ -1,3 +1,5 @@
+import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
+
 import { type Background, CHAPTER_BACKGROUNDS } from "../data/storybook.ts";
 import type { ChapterContent, GalaxyNumber, GameContent, PrologueStep } from "../data/types.ts";
 
@@ -182,7 +184,7 @@ function moveTo(position: StoryPosition, next: string | undefined): StoryPositio
 export function advance(position: StoryPosition, choice?: number): StoryPosition | null {
   const page = currentPage(position);
   if (page.choices && page.choices.length > 0) {
-    const index = Math.min(Math.max(choice ?? 0, 0), page.choices.length - 1);
+    const index = clampIndex(page.choices.length, choice ?? 0);
     return moveTo(position, page.choices[index]?.next);
   }
   const question = choice === undefined ? undefined : shownChoices(position)[choice];

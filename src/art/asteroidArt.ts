@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   ASTEROID_ART,
   type AsteroidArt,
@@ -284,5 +286,5 @@ export function hexNumber(color: string): number {
  * order"): ascending y draws later, within one band above the field.
  */
 export function playDepth(screenY: number): number {
-  return 2 + Math.max(-1e4, Math.min(1e4, screenY)) / 1e5;
+  return 2 + clamp(-1e4, 1e4, screenY) / 1e5;
 }

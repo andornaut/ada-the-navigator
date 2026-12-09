@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 /**
  * Route upkeep while Ada flies: placed destinations, their approach encounters, the Whirlpool
  * whale's debris and the authored route's legs, as functions of content, state and the flight.
@@ -72,9 +74,7 @@ export function explorationRoute(state: GameState, flight: FlightState): (point:
     legs.some(({ delta, from, squared }) => {
       const offset = worldDelta(world, from, point);
       const projection =
-        squared === 0
-          ? 0
-          : Math.max(0, Math.min(1, (offset.x * delta.x + offset.y * delta.y) / squared));
+        squared === 0 ? 0 : clamp01((offset.x * delta.x + offset.y * delta.y) / squared);
       return (
         (offset.x - delta.x * projection) ** 2 + (offset.y - delta.y * projection) ** 2 <=
         TARGET_MARKER_RANGE ** 2

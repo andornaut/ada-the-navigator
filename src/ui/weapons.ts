@@ -1,4 +1,5 @@
 import { fillNames } from "@andornaut/game-kit/runtime/lines";
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
@@ -626,7 +627,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
       entry.setAttribute("aria-label", weaponButtonLabel(options.labels, choice));
       entry.setAttribute("aria-pressed", String(choice.selected));
       entry.dataset.state = weaponButtonState(choice);
-      const level = String(Math.min(WEAPON_LEVEL_COUNT, Math.max(1, Math.round(choice.level))));
+      const level = String(clamp(1, WEAPON_LEVEL_COUNT, Math.round(choice.level)));
       if (entry.dataset.level !== level) {
         entry.dataset.level = level;
         const pips = entry.querySelector<HTMLSpanElement>(".ada-pips")!;

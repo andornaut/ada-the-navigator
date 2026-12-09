@@ -1,3 +1,5 @@
+import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
 import {
   ENEMY_AIM,
@@ -311,7 +313,7 @@ export function averageVelocity(dt: number, previous: Point, current: Point): Po
  */
 export function leadSkill(lead: number, id: string): number {
   const spread = (seeded(id, 1) * 2 - 1) * ENEMY_AIM.skillSpread;
-  return Math.max(0, Math.min(1, lead * (1 + spread)));
+  return clamp01(lead * (1 + spread));
 }
 
 /**
@@ -350,7 +352,7 @@ export function leadPoint(
       arrival = Math.min(...times.filter((time) => time >= 0), arrival);
     }
   }
-  const lead = Math.min(Math.max(0, Math.min(1, skill)) * arrival, ENEMY_AIM.maxLeadSeconds);
+  const lead = Math.min(clamp01(skill) * arrival, ENEMY_AIM.maxLeadSeconds);
   return { x: target.x + velocity.x * lead, y: target.y + velocity.y * lead };
 }
 
@@ -598,7 +600,7 @@ function circling(
   const outward = distance
     ? scale(1 / distance, offset)
     : rotate(seeded(state.id, 15) * Math.PI * 2, UP);
-  const correction = Math.max(-LOOP_INWARD, Math.min(1, 1 - distance / radius));
+  const correction = clamp(-LOOP_INWARD, 1, 1 - distance / radius);
   return unit({
     x: outward.x * correction - side * outward.y,
     y: outward.y * correction + side * outward.x,
@@ -849,7 +851,7 @@ function navigate(
   const x = local.x / radius;
   const y = local.y / (radius * ellipse);
   const radial = Math.hypot(x, y);
-  const correction = Math.max(-1, Math.min(1, 1 - radial));
+  const correction = clamp(-1, 1, 1 - radial);
   const orbit = rotate(
     heading,
     unit({
@@ -857,7 +859,7 @@ function navigate(
       y: (y * correction + side * x) * ellipse,
     }),
   );
-  const fraction = Math.max(0, Math.min(1, ((radial - 1) * radius) / tuning.approachRadius));
+  const fraction = clamp01(((radial - 1) * radius) / tuning.approachRadius);
   const approach = fraction * fraction * (3 - 2 * fraction);
   const toward = unit(worldDelta(context, state.position, anchor));
   const course = unit({
@@ -959,7 +961,7 @@ export function heldRange(view: ViewExtent, aim: Point, range: PreferredRange): 
  */
 function holdRange(range: PreferredRange, aim: Point, distance: number, side: number): Point {
   const half = (range.max - range.min) / 2;
-  const radial = half > 0 ? Math.max(-1, Math.min(1, (distance - range.min - half) / half)) : 0;
+  const radial = half > 0 ? clamp(-1, 1, (distance - range.min - half) / half) : 0;
   const across = Math.sqrt(1 - radial * radial) * side;
   return { x: aim.x * radial - aim.y * across, y: aim.y * radial + aim.x * across };
 }
@@ -1003,7 +1005,7 @@ function beginRetreat(
 }
 function retreatCourse(policy: RetreatPolicy, state: EnemyState): Point {
   const retreat = state.retreat!;
-  const fraction = Math.max(0, Math.min(1, (state.age - retreat.startedAt) / policy.seconds));
+  const fraction = clamp01((state.age - retreat.startedAt) / policy.seconds);
   const curve = fraction * fraction * (3 - 2 * fraction) * policy.curveRadians;
   return rotate((seeded(state.id, 21) < 0.5 ? -1 : 1) * curve, retreat.away);
 }

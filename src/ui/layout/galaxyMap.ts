@@ -1,5 +1,5 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
-import { clamp } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
@@ -176,7 +176,7 @@ function along({ lengths, points }: Arc, s: number): { point: Point; tangent: Po
   const b = points[low] ?? a;
   const start = lengths[low - 1] ?? 0;
   const span = (lengths[low] ?? start) - start;
-  const k = span === 0 ? 0 : Math.min(1, Math.max(0, (s - start) / span));
+  const k = span === 0 ? 0 : clamp01((s - start) / span);
   return {
     point: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k },
     tangent: { x: b.x - a.x, y: b.y - a.y },

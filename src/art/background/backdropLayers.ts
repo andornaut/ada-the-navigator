@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { SCREEN } from "../../data/screen.ts";
 import { finite, fraction, hashUnit, hexColour, positive } from "../../lib/index.ts";
 import type { BackdropRockRule } from "../asteroidArt.ts";
@@ -450,10 +452,7 @@ export function skyColor(sky: GalaxyBackdrop["sky"], x: number, y: number): Rgb 
 
 function interpolateSky(sky: GalaxyBackdrop["sky"], from: Rgb, to: Rgb, x: number, y: number): Rgb {
   const fx = sky.flip ? 1 - x / VIEW[0] : x / VIEW[0];
-  let t = Math.min(
-    1,
-    Math.max(0, fx * sky.weights[0] + (y / VIEW[1]) * sky.weights[1] + sky.offset),
-  );
+  let t = clamp01(fx * sky.weights[0] + (y / VIEW[1]) * sky.weights[1] + sky.offset);
   t = t * t * (3 - 2 * t);
   return [0, 1, 2].map((k) => from[k]! * (1 - t) + to[k]! * t) as unknown as Rgb;
 }

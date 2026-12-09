@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import { spriteOwner } from "../art/index.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -332,8 +334,8 @@ export function primitiveTargetInView(shape: PrimitiveTargetShape): boolean {
     const distance = (point: Vec) =>
       ((point.x - center.x) / (width / 2)) ** 2 + ((point.y - center.y) / (height / 2)) ** 2;
     const nearest = {
-      x: Math.max(0, Math.min(SCREEN.width, center.x)),
-      y: Math.max(0, Math.min(SCREEN.height, center.y)),
+      x: clamp(0, SCREEN.width, center.x),
+      y: clamp(0, SCREEN.height, center.y),
     };
     if (
       distance(nearest) <= 1 &&

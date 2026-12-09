@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import type { Vec } from "../../data/types.ts";
 import { direction } from "../shipPhysics.ts";
@@ -33,7 +35,7 @@ export function stationGuardPatrol(
   const offset = worldDelta(context, anchor.center, position);
   const distance = Math.hypot(offset.x, offset.y);
   const outward = direction(distance ? offset : worldDelta(context, anchor.center, home));
-  const correction = Math.max(-1, Math.min(1, 1 - distance / radius));
+  const correction = clamp(-1, 1, 1 - distance / radius);
   return direction({
     x: outward.x * correction - side * outward.y,
     y: outward.y * correction + side * outward.x,

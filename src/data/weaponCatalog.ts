@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { EnemyWeapon, Weapon } from "./types.ts";
 
 export interface WeaponDefinition {
@@ -188,6 +190,6 @@ export function weaponSpeed(weapon: Weapon, level: number): number {
 
 /** A weapon's definition at a supported combat level; out-of-range levels clamp. */
 export function weaponAt(weapon: Weapon, level: number): WeaponDefinition {
-  const index = Math.min(WEAPON_LEVEL_COUNT, Math.max(1, Math.floor(level))) - 1;
+  const index = clamp(1, WEAPON_LEVEL_COUNT, Math.floor(level)) - 1;
   return WEAPON_CATALOG[weapon][index]!;
 }

@@ -1,5 +1,5 @@
 import { signedText } from "@andornaut/game-kit/runtime/lines";
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -945,7 +945,7 @@ export function createStatusPill(
     },
     setStatus(view: StatusView, nowMs: number): void {
       const bar = shieldBar.update(view, nowMs, options.reducedMotion());
-      const level = String(Math.min(SHIELD_PILL.bars.length, Math.max(1, Math.round(view.level))));
+      const level = String(clamp(1, SHIELD_PILL.bars.length, Math.round(view.level)));
       if (shieldRoot.dataset.level !== level) {
         shieldRoot.dataset.level = level;
         setLevelPips(document, Number(level), shieldPips);

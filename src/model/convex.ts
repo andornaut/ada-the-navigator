@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { distance, fromScreen, toScreen } from "../lib/index.ts";
 
@@ -71,9 +73,7 @@ export function closestOnSegment(point: Vec, a: Vec, b: Vec): Vec {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const square = dx * dx + dy * dy;
-  const t = square
-    ? Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / square))
-    : 0;
+  const t = square ? clamp01(((point.x - a.x) * dx + (point.y - a.y) * dy) / square) : 0;
   return { x: a.x + dx * t, y: a.y + dy * t };
 }
 

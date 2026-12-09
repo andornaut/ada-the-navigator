@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 // Declarations the scene and its modules share.
 import type { EnemyFrame, ShipAsset, StationFrame } from "../art/index.ts";
 import type { Vec } from "../data/types.ts";
@@ -70,6 +72,6 @@ const PASSING_ROCK_REACH = 1e7;
  * it, and above the backdrop rocks; back to front by its screen y within that slot.
  */
 export function passingRockDepth(y: number): number {
-  const clamped = Math.max(-PASSING_ROCK_REACH, Math.min(PASSING_ROCK_REACH, y));
+  const clamped = clamp(-PASSING_ROCK_REACH, PASSING_ROCK_REACH, y);
   return LANDMARK_DEPTH - 0.1 + (clamped / PASSING_ROCK_REACH) * 0.05;
 }

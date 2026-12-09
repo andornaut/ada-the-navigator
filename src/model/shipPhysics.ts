@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import { SHARED_SHIP_PHYSICS, type ShipPhysics } from "../data/shipPhysics.ts";
 import { magnitude } from "../lib/index.ts";
 
@@ -102,7 +104,7 @@ export function speedFraction(maxSpeed: number, velocity: Vector): number {
   if (!(maxSpeed > 0)) {
     return 0;
   }
-  return Math.min(1, Math.max(0, magnitude(velocity) / maxSpeed));
+  return clamp01(magnitude(velocity) / maxSpeed);
 }
 
 /**

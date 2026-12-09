@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { fields, finite, readPoint } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
@@ -175,7 +177,7 @@ export function levelLayers(
   levels: readonly (readonly JetLayer[])[],
   level: number,
 ): readonly JetLayer[] {
-  return levels[Math.min(levels.length, Math.max(1, Math.round(level))) - 1]!;
+  return levels[clamp(1, levels.length, Math.round(level)) - 1]!;
 }
 
 /** Ada's jets at Engine level `level`: the geometry with that level's layers. */

@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import {
   chance,
   chanceRound,
@@ -694,9 +695,7 @@ function pointSegment(point: Vec, a: Vec, b: Vec): number {
   const along = { x: b.x - a.x, y: b.y - a.y };
   const length = along.x * along.x + along.y * along.y;
   const t =
-    length > 0
-      ? Math.max(0, Math.min(1, ((point.x - a.x) * along.x + (point.y - a.y) * along.y) / length))
-      : 0;
+    length > 0 ? clamp01(((point.x - a.x) * along.x + (point.y - a.y) * along.y) / length) : 0;
   return Math.hypot(point.x - a.x - t * along.x, point.y - a.y - t * along.y);
 }
 

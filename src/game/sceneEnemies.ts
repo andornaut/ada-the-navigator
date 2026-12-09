@@ -1,3 +1,4 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 // Drawing enemies, salvaged hulks and enemy weapons.
 // Functions over the scene's EnemiesContext.
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
@@ -272,7 +273,7 @@ export function drawEnemy(scene: EnemiesContext, point: Vec, object: SpaceObject
   for (const part of definition.hardpoints) {
     const at = local(part.offset.x, part.offset.y);
     const hp = enemy.hardpoints.find((value) => value.id === part.id)?.hp ?? 0;
-    const size = Math.max(7, Math.min(18, width * 0.065));
+    const size = clamp(7, 18, width * 0.065);
     const accent = part.kind === "weapon" ? scene.palette.weapon : scene.palette.shipHardpoint;
     scene.ink.fillStyle(hp > 0 ? scene.palette.environment : scene.spaceBackground);
     scene.ink.lineStyle(2, hp > 0 ? accent : scene.palette.environmentDetail);

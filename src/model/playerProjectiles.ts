@@ -1,3 +1,5 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
 import { fromScreen, positive, rotate, toScreen } from "../lib/index.ts";
@@ -156,7 +158,7 @@ export function projectileOpacity(fade: ProjectileFade, remainingLife: number): 
   if (!positive(fade.initialLife) || !Number.isFinite(remainingLife)) {
     return 0;
   }
-  const traveled = 1 - Math.max(0, Math.min(1, remainingLife / fade.initialLife));
+  const traveled = 1 - clamp01(remainingLife / fade.initialLife);
   return traveled <= fade.fadeStartFraction
     ? 1
     : Math.max(0, (1 - traveled) / (1 - fade.fadeStartFraction));
