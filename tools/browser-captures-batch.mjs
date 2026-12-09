@@ -1704,8 +1704,126 @@ export function batchCaptures(ctx) {
     return control;
   }
   /**
+   * In the page: the focused control's Kit ring (its host's ::after) as its edge box, depth, inner
+   * and outer boxes, whether it is inset, each text line's box and its glyphs' ink box (canvas
+   * text metrics from the line's baseline), the lines whose ink the ring band covers and the
+   * box its clipping ancestors leave, in CSS px.
+   */
+  function ringGeometry(control) {
+    const box = (r) => ({ bottom: r.bottom, left: r.left, right: r.right, top: r.top });
+    const grow = (r, by) => ({
+      bottom: r.bottom + by,
+      left: r.left - by,
+      right: r.right + by,
+      top: r.top - by,
+    });
+    const meets = (a, b) =>
+      a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    // Within a hundredth of a px, the rounding of scaled lengths.
+    const inside = (a, b) =>
+      a.left >= b.left - 0.01 &&
+      a.right <= b.right + 0.01 &&
+      a.top >= b.top - 0.01 &&
+      a.bottom <= b.bottom + 0.01;
+    const host =
+      control.querySelector(":scope > .ui-button-face:not(.ui-hud-disc-face)") ?? control;
+    const block = getComputedStyle(host).position === "static" ? control : host;
+    const ring = getComputedStyle(host, "::after");
+    const at = block.getBoundingClientRect();
+    const edge = {
+      bottom: at.bottom - parseFloat(ring.bottom),
+      left: at.left + parseFloat(ring.left),
+      right: at.right - parseFloat(ring.right),
+      top: at.top + parseFloat(ring.top),
+    };
+    const shadows = ring.boxShadow === "none" ? [] : ring.boxShadow.split(/,(?![^(]*\))/u);
+    const inset = shadows.some((layer) => layer.includes("inset"));
+    const spreads = shadows.map((layer) =>
+      parseFloat(layer.match(/(-?[\d.]+)px(?=\s*(?:inset)?\s*$)/u)?.[1] ?? 0),
+    );
+    const depth =
+      ring.outlineStyle === "none" ? Math.max(0, ...spreads) : parseFloat(ring.outlineWidth);
+    const outlineInset = ring.outlineStyle !== "none" && parseFloat(ring.outlineOffset) < 0;
+    const inner = inset || outlineInset ? grow(edge, -depth) : edge;
+    const outer = inset || outlineInset ? edge : grow(edge, depth);
+    const lines = [];
+    const measure = document.createElement("canvas").getContext("2d");
+    const walker = document.createTreeWalker(control, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim() || !node.parentElement.checkVisibility()) {
+        continue;
+      }
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      const style = getComputedStyle(node.parentElement);
+      measure.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+      const text = node.textContent.trim();
+      const metrics = measure.measureText(text);
+      const rects = [...range.getClientRects()];
+      for (const rect of rects) {
+        const baseline = rect.top + metrics.fontBoundingBoxAscent;
+        // One line measures its glyphs' side bearings; a wrapped line keeps its advance box.
+        const start =
+          rect.left +
+          measure.measureText(node.textContent.slice(0, node.textContent.indexOf(text))).width;
+        const sides =
+          rects.length === 1
+            ? {
+                left: start - metrics.actualBoundingBoxLeft,
+                right: start + metrics.actualBoundingBoxRight,
+              }
+            : { left: rect.left, right: rect.right };
+        lines.push({
+          ink: {
+            bottom: baseline + metrics.actualBoundingBoxDescent,
+            ...sides,
+            top: baseline - metrics.actualBoundingBoxAscent,
+          },
+          text,
+          ...box(rect),
+        });
+      }
+    }
+    const covered = lines.filter(({ ink }) => meets(ink, outer) && !inside(ink, inner));
+    // Every clipping ancestor's padding box, intersected.
+    let clip = null;
+    for (let node = control.parentElement; node; node = node.parentElement) {
+      const style = getComputedStyle(node);
+      if (style.overflowX !== "visible" || style.overflowY !== "visible") {
+        const r = node.getBoundingClientRect();
+        const own = {
+          bottom: r.top + node.clientTop + node.clientHeight,
+          left: r.left + node.clientLeft,
+          right: r.left + node.clientLeft + node.clientWidth,
+          top: r.top + node.clientTop,
+        };
+        clip =
+          clip === null
+            ? own
+            : {
+                bottom: Math.min(clip.bottom, own.bottom),
+                left: Math.max(clip.left, own.left),
+                right: Math.min(clip.right, own.right),
+                top: Math.max(clip.top, own.top),
+              };
+      }
+    }
+    return {
+      clip,
+      clipped: clip !== null && !inside(outer, clip),
+      control: box(control.getBoundingClientRect()),
+      covered,
+      depth,
+      inner,
+      inset: inset || outlineInset,
+      lines,
+      outer,
+    };
+  }
+  /**
    * Saves `selector` keyboard-focused in each colour mode as `<set>-<view>[-forced]-<name>`: the
-   * page and a crop 16 px around the control.
+   * page, a crop 16 px around the control and the ring's geometry (ringGeometry). The ring band
+   * must leave every text line's ink clear.
    */
   async function ringShots(page, set, view, name, selector) {
     await inTurn(FOCUS_RING_COLOURS, async (colours) => {
@@ -1714,6 +1832,9 @@ export function batchCaptures(ctx) {
       const box = await control.boundingBox();
       const pad = 16;
       const file = `${set}-${view.name}${colours === "active" ? "-forced" : ""}-${name}`;
+      const geometry = await control.evaluate(ringGeometry);
+      save(`${file}.json`, geometry);
+      assert.deepEqual(geometry.covered, [], `${file}: the focus ring leaves every label clear`);
       await ctx.pageShot(`${file}.png`);
       await ctx.pageShot(`${file}-crop.png`, {
         height: box.height + 2 * pad,
@@ -1754,7 +1875,30 @@ export function batchCaptures(ctx) {
       const settings = '[data-dialog="settings"]';
       await page.locator(`${settings} [data-action="close-settings"]`).waitFor();
       await page.waitForTimeout(400);
-      await ringShots(page, set, view, "settings-row", `${settings} .ada-row[role=switch]`);
+      const switches = await page
+        .locator(`${settings} .ada-row[role=switch][data-setting]`)
+        .evaluateAll((rows) => rows.map((row) => row.dataset.setting));
+      assert.ok(switches.length > 0, "Settings shows its switch rows");
+      // The rows and the card body fit their room: neither scrolls.
+      const fit = await page.locator(`${settings} .ada-settings-rows`).evaluate((rows) => {
+        const size = (node) => ({
+          clientHeight: node.clientHeight,
+          clientWidth: node.clientWidth,
+          scrollHeight: node.scrollHeight,
+          scrollWidth: node.scrollWidth,
+        });
+        return { body: size(rows.closest(".ui-modal-body")), rows: size(rows) };
+      });
+      save(`${set}-${view.name}-settings-fit.json`, fit);
+      await inTurn(switches, (setting) =>
+        ringShots(
+          page,
+          set,
+          view,
+          `settings-row-${setting}`,
+          `${settings} .ada-row[role=switch][data-setting="${setting}"]`,
+        ),
+      );
       await ringShots(
         page,
         set,
@@ -1818,7 +1962,22 @@ export function batchCaptures(ctx) {
       await openStockedShop(page, `${set}-${view.name}`);
       await page.mouse.move(0, 0);
       await page.waitForTimeout(300);
-      await ringShots(page, set, view, "shop-row", "[data-shop-stock] .ada-shop-row");
+      // The first row of each stock pane.
+      const panes = await page
+        .locator("[data-shop-stock] .ada-stock-rows")
+        .evaluateAll((lists) => lists.length);
+      assert.ok(panes > 0, "The Shop shows its stock panes");
+      await inTurn(
+        Array.from({ length: panes }, (_, pane) => pane + 1),
+        (pane) =>
+          ringShots(
+            page,
+            set,
+            view,
+            `shop-row-${pane}`,
+            `[data-shop-stock] section:nth-of-type(${pane}) .ada-stock-rows > .ada-shop-row`,
+          ),
+      );
     });
   }
 
