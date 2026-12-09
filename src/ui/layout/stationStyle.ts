@@ -4,7 +4,6 @@ import {
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
 import { STORY_PANEL } from "../../data/layout.ts";
-import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
@@ -72,7 +71,6 @@ const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
-const HELD_JOB_ROW = `${TILE_ROW}.ada-job-row[data-state=inUse]`;
 const TILE_FACE = `${TILE_ROW}:is([data-state=inUse],:focus-visible):where(
   :not(:active),[data-state=unaffordable]
 )`;
@@ -690,16 +688,6 @@ ${TILE_FACE}{
   background-color:var(--ada-tile-state-face);
   background-clip:padding-box;
   border-image-slice:${TILE_SLICE}
-}
-/* Held jobs match the flat busy rows' visible face and text insets. */
-${HELD_JOB_ROW}{
-  outline:${units(FRAME_LINE)} solid ${TASK_COLORS.story}
-}
-${HELD_JOB_ROW}:not(:active){
-  padding:${FLAT_TOP} ${ROW_SIDE} 0;
-  background-clip:border-box;
-  border-color:transparent;
-  border-image-source:none
 }
 ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
   color:var(--ada-tile-state-ink)

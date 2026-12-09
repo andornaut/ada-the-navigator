@@ -67,6 +67,16 @@ describe("explored places and posted leads on the map", () => {
     expect(MAP_SCREEN_STYLE).toContain("background:ButtonText");
     expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-lead::before[^}]*background:ButtonFace/u);
   });
+
+  it("inverts a selected chip to an ink face with its glyph in the face colour and no ring", () => {
+    const selected = /\.ada-map-places \.ada-map-place\[aria-pressed="true"\]\{([^}]*)\}/u.exec(
+      MAP_SCREEN_STYLE,
+    )![1]!;
+    expect(selected).toContain("background:#181425");
+    expect(selected).toContain("color:var(--face)");
+    expect(MAP_SCREEN_STYLE).not.toContain('[aria-pressed="true"]::after');
+    expect(MAP_SCREEN_STYLE).not.toContain("--map-selection");
+  });
 });
 
 describe("map distances", () => {

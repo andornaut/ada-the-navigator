@@ -9,7 +9,6 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
@@ -326,14 +325,10 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
   color:${colors.ink};
   transition:background-color ${GALAXY_MAP_MOVE.unlock.fade}s ease-out
 }
-/* The larger backing overlaps the face to avoid a seam at fractional scales. */
-.ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-backing{
-  width:${units(2 * marker.selectedBackingRadius)};
-  height:${units(2 * marker.selectedBackingRadius)};
-  background:${TASK_COLORS.story}
-}
+/* The selected numbered marker inverts: an ink disc inside its ink edge, a cream route number. */
 .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
-  border-color:var(--hue)
+  background:${colors.ink};
+  color:${colors.cream}
 }
 .ada-controls .ada-route-pulse{
   position:absolute;
@@ -380,6 +375,10 @@ ${PRESSED_LABEL}{
   .ada-controls .ada-route-backing,
   .ada-controls .ada-route-disc{
     forced-color-adjust:none
+  }
+  .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
+    background:SelectedItem;
+    color:SelectedItemText
   }
   ${SELECTED_LABEL}{
     forced-color-adjust:none;

@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { units } from "../layout/core/css.ts";
 import { GALAXY_MAP } from "../layout/galaxyMap.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
 
@@ -16,13 +15,13 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-ring");
   expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-frame");
   expect(GALAXY_MAP_STYLE).toContain(".ada-route-pulse{");
-  const backing = GALAXY_MAP_STYLE.match(
-    /\.ada-route-marker\[data-selected\]:not\(\[data-earth\]\) > \.ada-route-backing\{([^}]+)\}/u,
+  expect(GALAXY_MAP_STYLE).not.toMatch(/\[data-selected\][^{]*> \.ada-route-backing\{/u);
+  const disc = GALAXY_MAP_STYLE.match(
+    /\.ada-route-marker\[data-selected\]:not\(\[data-earth\]\) > \.ada-route-disc\{([^}]+)\}/u,
   )?.[1];
-  expect(backing).toContain(`width:${units(32)}`);
-  expect(backing).toContain(`height:${units(32)}`);
-  expect(backing).toContain("background:#65c9bf");
-  expect(GALAXY_MAP.marker.selectedBackingRadius - GALAXY_MAP.marker.disc).toBe(4);
+  expect(disc).toContain(`background:${GALAXY_MAP.colors.ink}`);
+  expect(disc).toContain(`color:${GALAXY_MAP.colors.cream}`);
+  expect(disc).not.toContain("border");
 });
 
 // The destination actions as the scene reads them from content.

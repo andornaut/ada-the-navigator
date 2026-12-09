@@ -427,7 +427,7 @@ export function createPennyMarkerLayer(
       acknowledge = true,
     ) {
       const style: DirectionStyle = directionStyle ?? {
-        color: TASK_COLORS.story,
+        color: COLOURS.cream,
         light: false,
       };
       const use = style.useCallout;

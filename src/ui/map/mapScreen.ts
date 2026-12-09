@@ -559,23 +559,11 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-kind="landmark"]{
   z-index:0
 }
+/* Selection inverts the chip: an ink face under its glyph in the chip's face colour, no ring. */
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]{
-  z-index:2
-}
-/* The ring's box is the chip's own box (the band's inner radius is the chip's), laid out at its
-   origin with no transform, so both snap to the same device pixels. */
-.ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]::after{
-  content:"";
-  position:absolute;
-  left:0;
-  top:0;
-  width:${units(MAP_SYMBOL.chip)};
-  height:${units(MAP_SYMBOL.chip)};
-  box-sizing:border-box;
-  border-radius:50%;
-  box-shadow:0 0 0 ${units(MAP_SYMBOL.ring.band)} var(--map-selection-band,${TASK_COLORS.story}),
-    0 0 0 ${units(MAP_SYMBOL.ring.band + MAP_SYMBOL.ring.fringe)} var(--map-selection-fringe,${MAP_COLORS.ink});
-  pointer-events:none
+  z-index:2;
+  background:${MAP_COLORS.ink};
+  color:var(--face)
 }
 .ada-controls .ada-map-screen .ada-map-place:focus-visible{
   outline:none;
@@ -585,14 +573,14 @@ ${chipBadgeStyle({
   .ada-controls .ada-map-screen button.ada-map-place{
     forced-color-adjust:none;
     --map-place-rim:ButtonText;
-    --map-selection-band:ButtonText;
-    --map-selection-fringe:ButtonFace;
     background:ButtonFace;
     color:ButtonText
   }
+  .ada-controls .ada-map-screen .ada-map-places button.ada-map-place[aria-pressed="true"]{
+    background:SelectedItem;
+    color:SelectedItemText
+  }
   .ada-controls .ada-map-screen button.ada-map-place:focus-visible{
-    --map-selection-band:HighlightText;
-    --map-selection-fringe:Highlight;
     background:Highlight;
     color:HighlightText
   }

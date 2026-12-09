@@ -146,6 +146,8 @@ describe("shop style", () => {
     expect(STATION_STYLE).toContain("background-clip:padding-box");
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*\{[^}]*outline-offset/u);
+    // A held job keeps the tile frame and lip with the In use face, and draws no outline.
+    expect(STATION_STYLE).not.toMatch(/[.]ada-job-row[^{}]*\{[^}]*outline:/u);
   });
 });
 

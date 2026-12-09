@@ -638,16 +638,8 @@ export const MAP_SYMBOL = {
     rim: 1,
     size: 12,
   },
-  /**
-   * The selection ring hugs the chip: the band runs 14 to 17 on the chip's 13 to 14
-   * ink edge, which is the only ink between band and face; the ink fringe lies outside it alone.
-   */
+  /** A chip keeps clear 20 from its centre, 2 beyond the focus ring's outer ink at 18. */
   ring: {
-    band: 3,
-    fringe: 1,
-    /** Band centre radius. */
-    radius: 15.5,
-    /** Keep two px clear beyond the ring's outer ink at radius 18. */
     reserve: 20,
   },
 } as const;
@@ -814,7 +806,6 @@ export const GALAXY_MAP_LAYOUT = {
     backing: { alpha: 0.85, radius: 15 },
     disc: 12,
     edge: 1.5,
-    selectedBackingRadius: 16,
   },
   // The arc stops 15 from each marker centre and takes the destination's open or locked style.
   path: {

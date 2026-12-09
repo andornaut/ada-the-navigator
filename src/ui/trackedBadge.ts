@@ -5,7 +5,7 @@ import { MAP_COLORS, MAP_SYMBOL } from "./map/index.ts";
 
 /**
  * The tracked badge (gameplay/quests.md "Tracked quest objective"): the destination glyph on a
- * disc in the quest's task tint, with the Map chip's ink edge. The tracked highlight's label pill
+ * disc in the quest's task tint, else generic cream, with the Map chip's ink edge. The tracked highlight's label pill
  * carries it, and so do a tracked quest's Quests row and Quest Details title.
  */
 export const TRACKED_BADGE = { glyph: 12, size: 16 } as const;
@@ -16,7 +16,7 @@ export const TRACKED_BADGE_NAME = "Tracked";
 export const TRACKED_BADGE_STYLE = `
 .ada-tracked-badge{flex:none;display:inline-grid;place-items:center;box-sizing:border-box;
 width:${units(TRACKED_BADGE.size)};height:${units(TRACKED_BADGE.size)};border-radius:50%;
-background:var(--tracked-face,${TASK_COLORS.story});
+background:var(--tracked-face,${TASK_COLORS.generic});
 box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} ${MAP_COLORS.ink};color:${MAP_COLORS.ink};
 vertical-align:middle}
 .ada-tracked-badge::before{content:"";width:${units(TRACKED_BADGE.glyph)};
