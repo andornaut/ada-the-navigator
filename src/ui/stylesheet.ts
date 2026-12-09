@@ -1,4 +1,5 @@
 import actionGroupCss from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup.css?raw";
+import closeButtonCss from "@andornaut/game-kit/runtime/web/ui/dom/closeButton.css?raw";
 import formRowCss from "@andornaut/game-kit/runtime/web/ui/dom/formRow.css?raw";
 import hudDiscCss from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc.css?raw";
 import layoutTreeCss from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree.css?raw";
@@ -51,6 +52,7 @@ export const UI_STYLESHEET = [
   actionGroupCss,
   pagerCss,
   modalFrameCss,
+  closeButtonCss,
   hudDiscCss,
   formRowCss,
   ACTION_FOOTER_STYLE,

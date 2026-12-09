@@ -66,7 +66,7 @@ import {
   VIEW_SCALE_EVENT,
 } from "../layoutDom/index.ts";
 import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
-import { createStandardCloseAction } from "../modalClose.ts";
+import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
 import { refuse } from "../refusal.ts";
 import {
@@ -104,7 +104,6 @@ import {
   type MapChromeSchema,
   mapChromeTrees,
 } from "./mapChromeTree.ts";
-import { mapCloseActionStyle } from "../mapCloseAction.ts";
 import { drawMapFog as fogOver } from "./mapFog.ts";
 import { createMapHeader } from "./mapHeader.ts";
 import {
@@ -709,7 +708,7 @@ ${chipBadgeStyle({
   right:${safeEdge("right", SPACING.pageInset)};
   z-index:2
 }
-${mapCloseActionStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STATES.idle.face)}
+${mapCloseStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STATES.idle.face)}
 .ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc{
   background:var(--map-tool-face,${HUD_DISC_STATES.idle.face});
   box-shadow:inset 0 0 0 ${units(HUD_DISC_STATES.idle.edge)} ${MAP_COLORS.ink}

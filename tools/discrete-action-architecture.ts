@@ -575,6 +575,11 @@ function scanSource(context: ScanContext, path: string, text: string) {
   /** root.bind(action, element): the root owns element's click, press and hold. */
   const canonicalBindingCall = (call: ts.CallExpression): boolean =>
     call.arguments.length === 2 && rootMethod(call, ["bind"]) !== undefined;
+  /** root.bindView(view): the root owns the element of a Kit view built outside its factories. */
+  const viewBindingKey = (call: ts.CallExpression): string | undefined =>
+    call.arguments.length === 1 && rootMethod(call, ["bindView"]) !== undefined
+      ? `${reference(call.arguments[0]!)}.element`
+      : undefined;
   /** Kit control factories on the root bind each returned control element at construction. */
   const ROOT_FACTORY_MEMBERS: Readonly<Record<string, readonly string[]>> = {
     button: ["element"],
@@ -1217,6 +1222,10 @@ function scanSource(context: ScanContext, path: string, text: string) {
     return value && wrappers.get(value);
   };
   const collectBindings = (node: ts.Node): void => {
+    const viewKey = ts.isCallExpression(node) ? viewBindingKey(node) : undefined;
+    if (viewKey !== undefined) {
+      addBinding(viewKey, node as ts.CallExpression);
+    }
     if (ts.isCallExpression(node) && canonicalBindingCall(node) && node.arguments[1]) {
       addBinding(reference(node.arguments[1]), node, node.arguments[1]);
       for (let owner: ts.Node | undefined = node.parent; owner; owner = owner.parent) {
@@ -2353,6 +2362,10 @@ function scanSource(context: ScanContext, path: string, text: string) {
       if (ts.isCallExpression(node) && canonicalBindingCall(node) && node.arguments[1]) {
         guaranteed.set(reference(node.arguments[1]), end);
       }
+      const viewKey = ts.isCallExpression(node) ? viewBindingKey(node) : undefined;
+      if (viewKey !== undefined) {
+        guaranteed.set(viewKey, end);
+      }
       ts.forEachChild(node, (child) => unconditional(child, end));
     };
     for (const item of statement.body.statements) {
@@ -3389,6 +3402,25 @@ function scanSource(context: ScanContext, path: string, text: string) {
           "unclassified",
           "Kit control constructed outside an action root factory",
         );
+      } else if (kitDomImport("createCloseButton", "closeButton", callee)) {
+        // A Kit close button is built outside the root and registered with root.bindView.
+        const view =
+          ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name)
+            ? node.parent.name
+            : undefined;
+        if (
+          !view ||
+          !(bound.get(`${reference(view)}.element`) ?? []).some(
+            (proof) => proof.owner === phase(node),
+          )
+        ) {
+          record(
+            "unbound-discrete",
+            node,
+            "unclassified",
+            "Kit close button not registered on an action root with bindView",
+          );
+        }
       } else if (createsButton(node)) {
         const target =
           ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name)

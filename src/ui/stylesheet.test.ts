@@ -117,9 +117,7 @@ describe("disabled states (art/controls.md Disabled states)", () => {
       " .ada-weapon:disabled",
       " .ada-weapon:disabled .ada-disc::after",
       " .ada-quest-endpoint:is(:disabled,[aria-disabled=true])",
-      " .ada-close:disabled::before",
-      ".ada-map-screen > .ada-close:disabled::before",
-      ".ada-route > .ada-close:disabled::before",
+      " .ada-close:disabled > .ui-close-face",
     ]) {
       expect(grey(selector), selector).toBe(true);
     }

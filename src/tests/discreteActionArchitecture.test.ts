@@ -796,7 +796,7 @@ it.each([
 const closePath = "src/ui/modalClose.ts";
 const closeSource = realSource(closePath).text;
 
-it("associates the root factory element a close constructor returns, and only that", () => {
+it("associates the Kit close button a close constructor registers and returns, and only that", () => {
   const proven = scanDiscreteActionProject([
     ...canonicalBindings,
     { path: closePath, text: closeSource },
@@ -805,16 +805,26 @@ it("associates the root factory element a close constructor returns, and only th
   expect(proven.factoryAssociations).toEqual([
     expect.objectContaining({ exportName: "createStandardCloseAction", members: ["element"] }),
   ]);
-  const lookalike = closeSource.replace("adaActions(root).button({", "lookalike(root).button({");
+  const lookalike = closeSource.replace("actions.bindView(view)", "lookalike.bindView(view)");
   expect(lookalike).not.toBe(closeSource);
   const open = scanDiscreteActionProject([
     ...canonicalBindings,
     { path: closePath, text: lookalike },
   ]);
   expect(open.factoryAssociations).toEqual([]);
-  expect(open.findings).toEqual([
-    expect.objectContaining({ kind: "unbound-discrete", source: "button.dataset.action = action" }),
-  ]);
+  expect(open.findings).toHaveLength(2);
+  expect(open.findings).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        evidence: "Kit close button not registered on an action root with bindView",
+        kind: "unbound-discrete",
+      }),
+      expect.objectContaining({
+        kind: "unbound-discrete",
+        source: "button.dataset.action = action",
+      }),
+    ]),
+  );
 });
 
 // A HUD disc from the root factory, whose element carries action metadata.

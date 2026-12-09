@@ -49,9 +49,8 @@ import {
   unlockFlightSeconds,
 } from "../layout/index.ts";
 import { BUTTON_SLICE, CARD_SLICE, readViewUnit } from "../layoutDom/index.ts";
-import { mapCloseActionStyle } from "../mapCloseAction.ts";
 import { BUTTON_FACE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
-import { createStandardCloseAction } from "../modalClose.ts";
+import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
 import { drawShipJets } from "../shipJetCanvas.ts";
 import { createShipTailView } from "../shipTailView.ts";
@@ -208,7 +207,7 @@ export const GALAXY_MAP_STYLE = `
   right:${safeEdge("right", SPACING.pageInset)};
   z-index:1
 }
-${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
+${mapCloseStyle(".ada-controls .ada-route > .ada-close")}
 .ada-controls .ada-route-world,
 .ada-controls .ada-route-backdrop{
   position:absolute

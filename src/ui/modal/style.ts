@@ -26,7 +26,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/core/index.ts";
-import { CLOSE_GLYPH_MASK, modalCloseStyle, standardCloseActionStyle } from "../modalClose.ts";
+import { closeButtonStyle } from "../modalClose.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const SLICE = `${top} ${right} ${bottom} ${left}`;
@@ -220,48 +220,17 @@ ${UI_SCOPE} .ada-card p{
   color:${TEXT_TOKENS.supporting}
 }
 
-/* Center the 24 px glyph in its 48 px target. Its 6 px ink bearings put the visible
-   X 12 logical px from the framed card's edges. */
-${UI_SCOPE} .ada-close{
+/* Outside a Kit card the close's box is its 48 px press target, the 24 px face centred in it.
+   Its 6 px ink bearings put the visible X 12 logical px from a framed card's edges. A Kit card
+   places the face at the close geometry instead (KIT_CARD_CLOSE). */
+${UI_SCOPE} .ada-close:where(:not(.ui-modal-close)){
   position:absolute;
   top:${units(CLOSE_HIT.y)};
   right:${units(CLOSE_HIT.x)};
   width:${units(CLOSE_HIT.width)};
-  height:${units(CLOSE_HIT.height)};
-  min-width:0;
-  min-height:0;
-  padding:0;
-  border:0;
-  border-radius:0;
-  font:inherit;
-  color:inherit;
-  background:transparent;
-  display:grid;
-  place-items:center;
-  isolation:isolate;
-  cursor:pointer;
-  pointer-events:auto
+  height:${units(CLOSE_HIT.height)}
 }
-${standardCloseActionStyle(`${UI_SCOPE} .ada-close`)}
-/* The X: ui-close.svg as a mask over the state's colour, above the pressed face. */
-${UI_SCOPE} .ada-close::before{
-  content:"";
-  grid-area:1/1;
-  z-index:1;
-  width:${units(CARD_CLOSE.art.width)};
-  height:${units(CARD_CLOSE.art.height)};
-  background:${COLOURS.cream};
-  ${CLOSE_GLYPH_MASK};
-  pointer-events:none
-}
-/* On a Kit card the close keeps its own box as its press area, at the same corner rect the Kit
-   reserves for it, and its art centred in it. */
-${UI_SCOPE} .ui-modal-card > .ada-close{
-  left:auto
-}
-${UI_SCOPE} .ui-modal-card > .ada-close::before{
-  position:static
-}
+${closeButtonStyle(`${UI_SCOPE} .ada-close`)}
 
 /* Kit cards: the Ada face on the skin, the body's groups a gap apart and centred, as in every
    card, and the footer pinned below the body. */
@@ -289,18 +258,6 @@ ${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content > *{
   flex:none;
   max-width:100%
 }
-
-${UI_SCOPE} .ada-close${PRESS_CUE}::before{
-  background:${COLOURS.white}
-}
-/* A disabled close draws the X alone in the Disabled mark. */
-${UI_SCOPE} .ada-close:disabled::before{
-  background:${COLOURS.disabledLabel}
-}
-${modalCloseStyle(`${UI_SCOPE} .ada-close`, {
-  face: TEXT_TOKENS.label,
-  ink: TEXT_TOKENS.buttonLabel,
-})}
 
 /* Buttons: 48 high, a 44 face over a 4 lip; pressed sinks 2; disabled is flat. A wrapped label
    grows the face by a line box per line. */

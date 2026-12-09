@@ -519,11 +519,17 @@ it.each(["1", "galaxy-jump", "galaxy-close-x"])(
     const mount = vi.spyOn(fixture.host, "insertBefore");
     const root = adaActions(fixture.host);
     const button = root.button.bind(root);
-    const views: ReturnType<typeof button>[] = [];
+    const bindView = root.bindView.bind(root);
+    const views: { readonly element: HTMLElement; dispose(): void }[] = [];
     vi.spyOn(root, "button").mockImplementation((buttonOptions) => {
       const view = button(buttonOptions);
       views.push(view);
       return view;
+    });
+    vi.spyOn(root, "bindView").mockImplementation((view) => {
+      const unbind = bindView(view);
+      views.push({ dispose: unbind, element: view.element });
+      return unbind;
     });
     const assertBound = root.assertBound.bind(root);
     // A marker receives its position after binding, so the control is found at the first audit.

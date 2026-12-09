@@ -371,11 +371,21 @@ function unbindNextButton(root: QuestNode) {
   });
 }
 
+// The next Kit view the root registers, the close X, keeps its element but loses its binding.
+function unbindNextView(root: QuestNode) {
+  const actions = adaActions(root as unknown as HTMLElement);
+  const bindView = actions.bindView.bind(actions);
+  vi.spyOn(actions, "bindView").mockImplementationOnce((view) => {
+    bindView(view)();
+    return () => {};
+  });
+}
+
 it("rejects a missing permanent Quests binding before first attachment", () => {
   const attached = vi.fn();
   expect(() =>
     screenFixture(true, (root) => {
-      unbindNextButton(root);
+      unbindNextView(root);
       vi.spyOn(root, "append").mockImplementation(attached);
     }),
   ).toThrow("has no action binding");
