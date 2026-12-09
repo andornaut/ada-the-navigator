@@ -9,6 +9,9 @@ export { sitePages } from "./pages/sitePages.ts";
 export { PHASER_BUILD } from "./phaserBuild.ts";
 export { precachePlugin } from "./precache/precachePlugin.ts";
 export { securityHeadersPlugin } from "./securityHeadersPlugin.ts";
-export { uiStylePlugin } from "./uiStylePlugin.ts";
+export {
+  generatedStylesheetModulePlugin,
+  generatedStylesheetTransformPlugin,
+} from "@andornaut/game-kit/build/generatedStylesheetPlugin";
 export { hashedIconsPlugin } from "@andornaut/game-kit/build/hashedIconsPlugin";
 export { phaserBuildPlugin } from "@andornaut/game-kit/build/phaserBuildPlugin";

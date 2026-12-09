@@ -11,8 +11,10 @@ import type * as ConfigModules from "./src/build/index.ts";
 // sitePages, on the dev server only, redirects /play to /play/.
 // phaserBuildPlugin, in a build only, bundles Phaser from its source without the namespaces the
 // game does not use and without the Canvas renderer (PHASER_BUILD in src/build/phaserBuild.ts).
-// uiStylePlugin serves the HTML interface's stylesheet as the CSS module virtual:ada-ui.css, so
-// the build links it as a file the CSP's style-src 'self' allows.
+// The generated stylesheet plugins evaluate the layout tokens in the build: the HTML interface's
+// and crash screen's stylesheets as the CSS modules virtual:ada-ui.css and virtual:ada-crash.css,
+// which the build links as files the CSP's style-src 'self' allows, and the boot splash colours
+// substituted into the linked bootSplash.css, which paints before any script runs.
 // hashedIconsPlugin writes each icon under a content-hashed name in /assets/ and points the built
 // pages and /manifest.webmanifest there (ICONS in src/build/pages/icons.ts); webManifestPlugin then fills
 // the manifest's description, before precachePlugin reads it.
@@ -34,13 +36,25 @@ export default ({ command }: ConfigEnv) =>
       modules.sitePages(),
       modules.phaserBuildPlugin(modules.PHASER_BUILD),
       modules.authoredGeometryChunk(repoPath),
-      modules.uiStylePlugin({
-        kind: "boot",
+      modules.generatedStylesheetTransformPlugin({
+        exportName: "BOOT_SPLASH_COLOURS",
+        prefix: "ada-boot",
         source: repoPath("src/ui/layout/bootSplashColours.ts"),
+        stubStylesheetImports: true,
         stylesheet: repoPath("src/ui/layout/bootSplash.css"),
       }),
-      modules.uiStylePlugin({ kind: "crash", source: repoPath("src/ui/layout/crashRecovery.ts") }),
-      modules.uiStylePlugin({ source: repoPath("src/ui/stylesheet.ts") }),
+      modules.generatedStylesheetModulePlugin({
+        exportName: "UI_STYLESHEET",
+        id: "virtual:ada-crash.css",
+        source: repoPath("src/ui/layout/crashRecovery.ts"),
+        stubStylesheetImports: true,
+      }),
+      modules.generatedStylesheetModulePlugin({
+        exportName: "UI_STYLESHEET",
+        id: "virtual:ada-ui.css",
+        source: repoPath("src/ui/stylesheet.ts"),
+        stubStylesheetImports: true,
+      }),
       modules.hashedIconsPlugin({ icons: modules.ICONS }),
       modules.webManifestPlugin(),
       ...modules.precachePlugin({

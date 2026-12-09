@@ -16,7 +16,7 @@ function sources(directory: string): string[] {
   });
 }
 
-// The build evaluates the UI stylesheet module and its imports in Node (uiStylePlugin), where a
+// The build evaluates the UI stylesheet module and its imports in Node (vite.config.ts), where a
 // side-effect stylesheet import cannot load. Component styles reach the page through
 // UI_STYLESHEET, as raw Kit stylesheets or style strings; only the crash screen, which never
 // loads the UI stylesheet, imports its own.

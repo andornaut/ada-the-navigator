@@ -3,7 +3,7 @@ import "./crash.ts";
 import "@andornaut/game-kit/runtime/web/view/frameTurnLandscapeGame.css";
 import "../style.css";
 import "@andornaut/game-kit/runtime/web/ui/dom/ui.css";
-// The HTML interface's stylesheet (src/ui/stylesheet.ts, served by src/build/uiStylePlugin.ts).
+// The HTML interface's stylesheet (src/ui/stylesheet.ts, served by vite.config.ts).
 import "virtual:ada-ui.css";
 
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
