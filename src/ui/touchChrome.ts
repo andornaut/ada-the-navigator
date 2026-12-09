@@ -6,6 +6,7 @@
 // shown TOUCH_CHROME_ALPHA opaque.
 
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import type { ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 
 import { TOUCH_CHROME_FRAME, type TouchChromeKind } from "../data/layout.ts";
 import type { UseAction } from "../model/index.ts";
@@ -48,44 +49,6 @@ export function isTouchChromePose(tag: string): tag is TouchChromePose {
   return (TOUCH_CHROME_POSES as readonly string[]).includes(tag);
 }
 
-export type TouchChromeLayer =
-  | {
-      readonly colour: number;
-      readonly kind: "disc";
-      readonly centre: Point;
-      readonly radius: number;
-    }
-  | {
-      readonly colour: number;
-      readonly kind: "ring";
-      readonly centre: Point;
-      readonly inner: number;
-      readonly outer: number;
-    }
-  | {
-      readonly colour: number;
-      readonly kind: "stroke";
-      readonly path: readonly Point[];
-      readonly width: number;
-    }
-  | {
-      readonly colour: number;
-      /** How far the fill grows past the polygon's edges, in frame px. */
-      readonly grow: number;
-      readonly kind: "polygon";
-      readonly points: readonly Point[];
-    }
-  | {
-      readonly colour: number;
-      readonly kind: "rect";
-      readonly rect: {
-        readonly height: number;
-        readonly width: number;
-        readonly x: number;
-        readonly y: number;
-      };
-    };
-
 export const TOUCH_CHROME_CENTRE = { x: 37.5, y: 37.5 };
 const CENTRE = TOUCH_CHROME_CENTRE;
 // The knob's drawn radius, its ink disc, and the move markers' ink stroke width.
@@ -109,8 +72,8 @@ export function touchChromeLayers(
   colours: TouchChromeColours,
   kind: TouchChromeKind,
   pose: TouchChromePose,
-): readonly TouchChromeLayer[] {
-  const layers: TouchChromeLayer[] = [];
+): readonly ChromePixelLayer[] {
+  const layers: ChromePixelLayer[] = [];
   const core = pose === "held" ? colours.white : colours.cream;
   if (kind === "knob") {
     const centre = { x: 5.5, y: 5.5 };
@@ -297,11 +260,11 @@ export function useDiscLayers(
   colours: TouchChromeColours,
   action: UseAction | "quest",
   pose: UseDiscPose,
-): readonly TouchChromeLayer[] {
+): readonly ChromePixelLayer[] {
   const pressed = pose === "press" || pose === "held" || pose === "focus-held";
   const core = pose === "refused" ? colours.refusal : pressed ? colours.white : colours.cream;
   const outer = 36.5 + (pose === "press" ? 1 : 0);
-  const layers: TouchChromeLayer[] = [];
+  const layers: ChromePixelLayer[] = [];
   if (pose === "focus" || pose === "focus-held") {
     layers.push({ centre: CENTRE, colour: USE_CALLOUT_FACE, kind: "disc", radius: outer - 4 });
   }
@@ -313,7 +276,7 @@ export function useDiscLayers(
   // Lift the Dock arch and ship together for optical centering in the HUD.
   const hudPoints = (points: readonly Point[]): readonly Point[] =>
     action === "dock" ? points.map(({ x, y }) => ({ x, y: y - 2 })) : points;
-  const paint = (part: SymbolPart, colour: number, grow: number): TouchChromeLayer =>
+  const paint = (part: SymbolPart, colour: number, grow: number): ChromePixelLayer =>
     part.kind === "disc"
       ? { centre: part.centre, colour, kind: "disc", radius: part.radius + grow }
       : part.kind === "ring"
@@ -360,14 +323,14 @@ const CALLOUT_SYMBOL_SCALE = (0.39 * CALLOUT_RADIUS) / 13;
 export function useCalloutLayers(
   colours: TouchChromeColours,
   action: UseAction,
-): readonly TouchChromeLayer[] {
+): readonly ChromePixelLayer[] {
   const o = USE_CALLOUT_CENTRE;
   const local = (x: number, y: number): Point => ({ x: o.x + x, y: o.y + y });
   const symbol = (point: Point): Point => ({
     x: o.x + (point.x - CENTRE.x) * CALLOUT_SYMBOL_SCALE,
     y: o.y + (point.y - CENTRE.y) * CALLOUT_SYMBOL_SCALE,
   });
-  const layers: TouchChromeLayer[] = [
+  const layers: ChromePixelLayer[] = [
     { centre: o, colour: colours.ink, kind: "disc", radius: CALLOUT_RADIUS },
     {
       colour: colours.ink,
@@ -435,7 +398,7 @@ export function useCalloutAlpha(ms: number, reducedMotion: boolean, showing: boo
 }
 
 /** A layer list's drawn bounds in frame px, ink included. */
-export function layerBounds(layers: readonly TouchChromeLayer[]): {
+export function layerBounds(layers: readonly ChromePixelLayer[]): {
   readonly bottom: number;
   readonly left: number;
   readonly right: number;
@@ -493,7 +456,7 @@ export const SPEED_LINE_CAPSULE = {
 } as const;
 
 // The capsule's layers: the stroke along its middle, from one cap's centre to the other's.
-export function speedLineLayers(colours: TouchChromeColours): readonly TouchChromeLayer[] {
+export function speedLineLayers(colours: TouchChromeColours): readonly ChromePixelLayer[] {
   const path = [
     { x: SPEED_LINE_CAP, y: SPEED_LINE_CAP },
     { x: SPEED_LINE_CAPSULE.width - SPEED_LINE_CAP, y: SPEED_LINE_CAP },
@@ -515,86 +478,4 @@ export function speedLinePlacement(line: { readonly from: Point; readonly to: Po
     from: line.from,
     length: Math.hypot(line.to.x - line.from.x, line.to.y - line.from.y),
   };
-}
-
-function segmentDistance(point: Point, from: Point, to: Point): number {
-  const dx = to.x - from.x;
-  const dy = to.y - from.y;
-  const t = clamp01(((point.x - from.x) * dx + (point.y - from.y) * dy) / (dx * dx + dy * dy));
-  return Math.hypot(point.x - from.x - t * dx, point.y - from.y - t * dy);
-}
-
-// Coverage changes only within one texel of each geometric boundary, at texels per frame pixel.
-function coverage(texels: number, distance: number): number {
-  return clamp01(0.5 - distance * texels);
-}
-
-// The signed distance from a point to a closed polygon's edge: negative inside.
-function polygonDistance(point: Point, points: readonly Point[]): number {
-  let distance = Infinity;
-  let inside = false;
-  for (let index = 0, last = points.length - 1; index < points.length; last = index++) {
-    const a = points[last]!;
-    const b = points[index]!;
-    distance = Math.min(distance, segmentDistance(point, a, b));
-    if (
-      a.y > point.y !== b.y > point.y &&
-      point.x < a.x + ((point.y - a.y) * (b.x - a.x)) / (b.y - a.y)
-    ) {
-      inside = !inside;
-    }
-  }
-  return inside ? -distance : distance;
-}
-
-// The straight RGBA of the layers at a point in frame pixels, painted at texels per frame pixel.
-export function touchChromePixel(
-  texels: number,
-  layers: readonly TouchChromeLayer[],
-  point: Point,
-): readonly [number, number, number, number] {
-  let alpha = 0;
-  let red = 0;
-  let green = 0;
-  let blue = 0;
-  for (const layer of layers) {
-    let amount: number;
-    if (layer.kind === "rect") {
-      const { rect } = layer;
-      amount =
-        coverage(texels, Math.max(rect.x - point.x, point.x - rect.x - rect.width)) *
-        coverage(texels, Math.max(rect.y - point.y, point.y - rect.y - rect.height));
-    } else if (layer.kind === "stroke") {
-      let distance = Infinity;
-      for (let index = 1; index < layer.path.length; index++) {
-        distance = Math.min(
-          distance,
-          segmentDistance(point, layer.path[index - 1]!, layer.path[index]!),
-        );
-      }
-      amount = coverage(texels, distance - layer.width / 2);
-    } else if (layer.kind === "polygon") {
-      amount = coverage(texels, polygonDistance(point, layer.points) - layer.grow);
-    } else {
-      const distance = Math.hypot(point.x - layer.centre.x, point.y - layer.centre.y);
-      amount =
-        layer.kind === "disc"
-          ? coverage(texels, distance - layer.radius)
-          : coverage(texels, distance - layer.outer) - coverage(texels, distance - layer.inner);
-    }
-    const remaining = 1 - amount;
-    red = ((layer.colour >> 16) & 255) * amount + red * remaining;
-    green = ((layer.colour >> 8) & 255) * amount + green * remaining;
-    blue = (layer.colour & 255) * amount + blue * remaining;
-    alpha = amount + alpha * remaining;
-  }
-  if (alpha === 0) {
-    return [0, 0, 0, 0];
-  }
-  return [
-    Math.round(red / alpha),
-    Math.round(green / alpha),
-    Math.round(blue / alpha),
-    Math.round(alpha * 255),
-  ];
 }

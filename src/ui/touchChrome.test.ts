@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
+import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { describe, expect, it } from "vitest";
 
 import { SPACING, TOUCH_CHROME_SHEETS } from "../data/layout.ts";
@@ -12,7 +13,6 @@ import {
   TOUCH_CHROME_ALPHA,
   TOUCH_CHROME_COLOURS,
   touchChromeLayers,
-  touchChromePixel,
   USE_CALLOUT_CENTRE,
   USE_CALLOUT_FADE_MS,
   USE_CALLOUT_FRAME,
@@ -44,20 +44,20 @@ describe("joystick chrome", () => {
 
   it("draws a hollow ring with an ink edge and a cream band", () => {
     const layers = touchChromeLayers(TOUCH_CHROME_COLOURS, "aim", "rest");
-    expect(touchChromePixel(4, layers, { x: 37.5, y: 37.5 })).toEqual([0, 0, 0, 0]);
-    expect(touchChromePixel(4, layers, { x: 37.5, y: 37.5 - 34 })).toEqual([234, 212, 170, 255]);
-    expect(touchChromePixel(4, layers, { x: 37.5, y: 37.5 - 36 })).toEqual([24, 20, 37, 255]);
-    expect(touchChromePixel(4, layers, { x: 37.5, y: 0.2 })[3]).toBe(0);
+    expect(chromePixel(4, layers, { x: 37.5, y: 37.5 })).toEqual([0, 0, 0, 0]);
+    expect(chromePixel(4, layers, { x: 37.5, y: 37.5 - 34 })).toEqual([234, 212, 170, 255]);
+    expect(chromePixel(4, layers, { x: 37.5, y: 37.5 - 36 })).toEqual([24, 20, 37, 255]);
+    expect(chromePixel(4, layers, { x: 37.5, y: 0.2 })[3]).toBe(0);
   });
 
   it("lights only the move ring's chevron for the way it is pushed", () => {
     const left = { x: 13.5, y: 37.5 };
     const right = { x: 75 - 13.5, y: 37.5 };
     const pushed = touchChromeLayers(TOUCH_CHROME_COLOURS, "move", "held-left");
-    expect(touchChromePixel(4, pushed, left)).toEqual([255, 255, 255, 255]);
-    expect(touchChromePixel(4, pushed, right)).toEqual([234, 212, 170, 255]);
+    expect(chromePixel(4, pushed, left)).toEqual([255, 255, 255, 255]);
+    expect(chromePixel(4, pushed, right)).toEqual([234, 212, 170, 255]);
     const aim = touchChromeLayers(TOUCH_CHROME_COLOURS, "aim", "rest");
-    expect(touchChromePixel(4, aim, left)).toEqual([0, 0, 0, 0]);
+    expect(chromePixel(4, aim, left)).toEqual([0, 0, 0, 0]);
   });
 
   it("antialiases each edge over one texel at the raster scale it paints at", () => {
@@ -65,19 +65,19 @@ describe("joystick chrome", () => {
     // The knob's outer ink disc has radius 5.5 about its centre: 0.25 px beyond it is half a
     // texel's coverage band at 1 texel per px, and past the band at 2 or more.
     const beyond = { x: 5.5, y: 5.5 - 5.75 };
-    expect(touchChromePixel(1, knob, beyond)[3]).toBeCloseTo(255 * 0.25, 0);
-    expect(touchChromePixel(2, knob, beyond)[3]).toBe(0);
-    expect(touchChromePixel(2.1667, knob, beyond)[3]).toBe(0);
+    expect(chromePixel(1, knob, beyond)[3]).toBeCloseTo(255 * 0.25, 0);
+    expect(chromePixel(2, knob, beyond)[3]).toBe(0);
+    expect(chromePixel(2.1667, knob, beyond)[3]).toBe(0);
   });
 
   it("lights the knob while held", () => {
     const centre = { x: 5.5, y: 5.5 };
-    expect(
-      touchChromePixel(4, touchChromeLayers(TOUCH_CHROME_COLOURS, "knob", "rest"), centre),
-    ).toEqual([234, 212, 170, 255]);
-    expect(
-      touchChromePixel(4, touchChromeLayers(TOUCH_CHROME_COLOURS, "knob", "held"), centre),
-    ).toEqual([255, 255, 255, 255]);
+    expect(chromePixel(4, touchChromeLayers(TOUCH_CHROME_COLOURS, "knob", "rest"), centre)).toEqual(
+      [234, 212, 170, 255],
+    );
+    expect(chromePixel(4, touchChromeLayers(TOUCH_CHROME_COLOURS, "knob", "held"), centre)).toEqual(
+      [255, 255, 255, 255],
+    );
   });
 });
 
@@ -94,9 +94,9 @@ describe("Use disc chrome", () => {
       { centre: { x: 37.5, y: 37.5 }, colour: 0x181425, inner: 31.5, kind: "ring", outer: 36.5 },
       { centre: { x: 37.5, y: 37.5 }, colour: 0xead4aa, inner: 32.5, kind: "ring", outer: 35.5 },
     ]);
-    expect(touchChromePixel(4, rest, { x: 37.5, y: 37.5 - 34 })).toEqual(CREAM);
-    expect(touchChromePixel(4, rest, { x: 37.5, y: 37.5 - 36 })).toEqual(INK);
-    expect(touchChromePixel(4, rest, { x: 37.5, y: 37.5 - 20 })).toEqual([0, 0, 0, 0]);
+    expect(chromePixel(4, rest, { x: 37.5, y: 37.5 - 34 })).toEqual(CREAM);
+    expect(chromePixel(4, rest, { x: 37.5, y: 37.5 - 36 })).toEqual(INK);
+    expect(chromePixel(4, rest, { x: 37.5, y: 37.5 - 20 })).toEqual([0, 0, 0, 0]);
     expect(TOUCH_CHROME_ALPHA).toBe(0.85);
   });
 
@@ -104,7 +104,7 @@ describe("Use disc chrome", () => {
     const rest = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "rest");
     const focus = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "focus");
     expect(focus.slice(1)).toEqual(rest);
-    expect(touchChromePixel(4, focus, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
+    expect(chromePixel(4, focus, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
   });
 
   it("tints band and symbol the refusal red at the rest geometry while refused", () => {
@@ -113,8 +113,8 @@ describe("Use disc chrome", () => {
     expect(TOUCH_CHROME_COLOURS.refusal).toBe(0xe4574e);
     const shapes = (layers: typeof rest) => layers.map((layer) => ({ ...layer, colour: 0 }));
     expect(shapes(refused)).toEqual(shapes(rest));
-    expect(touchChromePixel(4, refused, { x: 37.5, y: 37.5 - 34 })).toEqual([228, 87, 78, 255]);
-    expect(touchChromePixel(4, refused, { x: 37.5, y: 37.5 - 36 })).toEqual([24, 20, 37, 255]);
+    expect(chromePixel(4, refused, { x: 37.5, y: 37.5 - 34 })).toEqual([228, 87, 78, 255]);
+    expect(chromePixel(4, refused, { x: 37.5, y: 37.5 - 36 })).toEqual([24, 20, 37, 255]);
     const ink = TOUCH_CHROME_COLOURS.ink;
     expect(refused.filter(({ colour }) => colour === ink)).toEqual(
       rest.filter(({ colour }) => colour === ink),
@@ -130,12 +130,12 @@ describe("Use disc chrome", () => {
     expect(press.slice(0, 2).map((layer) => "outer" in layer && layer.outer)).toEqual([37.5, 36.5]);
     expect(held.slice(0, 2).map((layer) => "outer" in layer && layer.outer)).toEqual([36.5, 35.5]);
     for (const layers of [press, held]) {
-      expect(touchChromePixel(4, layers, { x: 37.5, y: 37.5 })).toEqual(WHITE);
+      expect(chromePixel(4, layers, { x: 37.5, y: 37.5 })).toEqual(WHITE);
     }
     expect(focusHeld.slice(1)).toEqual(held);
-    expect(touchChromePixel(4, focusHeld, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
+    expect(chromePixel(4, focusHeld, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
     expect(
-      touchChromePixel(4, useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "rest"), {
+      chromePixel(4, useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "rest"), {
         x: 37.5,
         y: 37.5,
       }),
@@ -197,19 +197,19 @@ describe("Use disc chrome", () => {
     ]);
     // The gap cuts the magnet's left arm in ink; the arm shows cream above and below it.
     const layers = useDiscLayers(TOUCH_CHROME_COLOURS, "salvage", "rest");
-    expect(touchChromePixel(4, layers, { x: 29, y: 32.25 })).toEqual(INK);
-    expect(touchChromePixel(4, layers, { x: 29, y: 29 })).toEqual(CREAM);
-    expect(touchChromePixel(4, layers, { x: 29, y: 36 })).toEqual(CREAM);
+    expect(chromePixel(4, layers, { x: 29, y: 32.25 })).toEqual(INK);
+    expect(chromePixel(4, layers, { x: 29, y: 29 })).toEqual(CREAM);
+    expect(chromePixel(4, layers, { x: 29, y: 36 })).toEqual(CREAM);
   });
 
   it("draws Dock as a filled ship under a hangar arch, the ship's ink its outline stroked 2", () => {
     const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "rest");
     // The ship's body is cream; just outside its edge is its ink; the arch top is cream.
-    expect(touchChromePixel(4, dock, { x: 37.5, y: 38 })).toEqual(CREAM);
-    expect(touchChromePixel(4, dock, { x: 37.5, y: 28.5 })).toEqual(INK);
-    expect(touchChromePixel(4, dock, { x: 37.5, y: 20.5 })).toEqual(CREAM);
+    expect(chromePixel(4, dock, { x: 37.5, y: 38 })).toEqual(CREAM);
+    expect(chromePixel(4, dock, { x: 37.5, y: 28.5 })).toEqual(INK);
+    expect(chromePixel(4, dock, { x: 37.5, y: 20.5 })).toEqual(CREAM);
     // Inside the arch, between its legs and the ship, nothing is drawn.
-    expect(touchChromePixel(4, dock, { x: 28, y: 31 })).toEqual([0, 0, 0, 0]);
+    expect(chromePixel(4, dock, { x: 28, y: 31 })).toEqual([0, 0, 0, 0]);
   });
 });
 
@@ -226,12 +226,12 @@ describe("Use callout", () => {
     expect(layerBounds(layers)).toEqual({ bottom: height, left: 0, right: width, top: 0 });
     const NAVY = [0x26, 0x2b, 0x44, 255];
     // The face is navy, then a cream rim and an ink edge.
-    expect(touchChromePixel(8, layers, { x: o.x + 9.5, y: o.y })).toEqual(NAVY);
-    expect(touchChromePixel(8, layers, { x: o.x + 12.25, y: o.y })).toEqual(CREAM);
-    expect(touchChromePixel(8, layers, { x: o.x + 13.5, y: o.y })).toEqual(INK);
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 17 })).toEqual(CREAM);
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 19.4 })).toEqual(INK);
-    expect(touchChromePixel(8, layers, { x: o.x, y: o.y + 20.5 })).toEqual([0, 0, 0, 0]);
+    expect(chromePixel(8, layers, { x: o.x + 9.5, y: o.y })).toEqual(NAVY);
+    expect(chromePixel(8, layers, { x: o.x + 12.25, y: o.y })).toEqual(CREAM);
+    expect(chromePixel(8, layers, { x: o.x + 13.5, y: o.y })).toEqual(INK);
+    expect(chromePixel(8, layers, { x: o.x, y: o.y + 17 })).toEqual(CREAM);
+    expect(chromePixel(8, layers, { x: o.x, y: o.y + 19.4 })).toEqual(INK);
+    expect(chromePixel(8, layers, { x: o.x, y: o.y + 20.5 })).toEqual([0, 0, 0, 0]);
   });
 
   it("shows each action's Use disc symbol cores scaled to the marker's disc", () => {

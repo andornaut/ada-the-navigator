@@ -1,3 +1,4 @@
+import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { describe, expect, it } from "vitest";
 
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
@@ -16,7 +17,6 @@ import {
   TOUCH_KNOB_FRAME,
   TOUCH_RING_OUTER_RADIUS,
   touchChromeLayers,
-  touchChromePixel,
 } from "./touchChrome.ts";
 
 const layout = {
@@ -311,11 +311,11 @@ describe("speed line", () => {
     const cream = [234, 212, 170, 255];
     const ink = [24, 20, 37, 255];
     const mid = { x: SPEED_LINE_CAPSULE.width / 2, y: SPEED_LINE_CAP };
-    expect(touchChromePixel(4, layers, mid)).toEqual(cream);
-    expect(touchChromePixel(4, layers, { x: mid.x, y: mid.y + 1.5 })).toEqual(ink);
-    expect(touchChromePixel(4, layers, { x: mid.x, y: mid.y - 1.5 })).toEqual(ink);
+    expect(chromePixel(4, layers, mid)).toEqual(cream);
+    expect(chromePixel(4, layers, { x: mid.x, y: mid.y + 1.5 })).toEqual(ink);
+    expect(chromePixel(4, layers, { x: mid.x, y: mid.y - 1.5 })).toEqual(ink);
     // The capsule's corners lie outside the round caps.
-    expect(touchChromePixel(4, layers, { x: 0.25, y: 0.25 })[3]).toBe(0);
+    expect(chromePixel(4, layers, { x: 0.25, y: 0.25 })[3]).toBe(0);
     expect(SPEED_LINE_CAPSULE).toEqual({ height: 4, width: 6 });
   });
 });

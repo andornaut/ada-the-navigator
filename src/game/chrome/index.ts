@@ -5,6 +5,7 @@ import {
   tagRepeat,
 } from "@andornaut/game-kit/runtime/art/aseprite";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
+import { chromePixel,type ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { GameObjects, Scene, Textures } from "phaser";
 
@@ -22,9 +23,7 @@ import {
   TOUCH_CHROME_COLOURS,
   TOUCH_CHROME_FRAME,
   TOUCH_KNOB_FRAME,
-  type TouchChromeLayer,
   touchChromeLayers,
-  touchChromePixel,
   type TouchChromePose,
   USE_CALLOUT_CENTRE,
   USE_CALLOUT_FRAME,
@@ -71,9 +70,9 @@ type Size = { readonly height: number; readonly width: number };
 
 // What a chrome texture is painted from, kept on it so it can paint again at a new scale.
 interface ChromePaint {
-  readonly bases?: ReadonlyMap<string, readonly TouchChromeLayer[]> | undefined;
+  readonly bases?: ReadonlyMap<string, readonly ChromePixelLayer[]> | undefined;
   readonly columns: number;
-  readonly frames: ReadonlyMap<string, readonly TouchChromeLayer[]>;
+  readonly frames: ReadonlyMap<string, readonly ChromePixelLayer[]>;
   readonly logical: Size;
   readonly textureLimit: number;
   scale: number;
@@ -85,13 +84,13 @@ const paintOf = (texture: Textures.Texture): ChromePaint =>
 function paintChromePixels(
   image: ImageData,
   texels: number,
-  layers: readonly TouchChromeLayer[],
+  layers: readonly ChromePixelLayer[],
   bounds = { bottom: image.height, left: 0, right: image.width, top: 0 },
 ): void {
   for (let y = bounds.top; y < bounds.bottom; y++) {
     for (let x = bounds.left; x < bounds.right; x++) {
       image.data.set(
-        touchChromePixel(texels, layers, {
+        chromePixel(texels, layers, {
           x: (x + 0.5) / texels,
           y: (y + 0.5) / texels,
         }),
@@ -115,7 +114,7 @@ function paintChrome(texture: Textures.CanvasTexture, paint: ChromePaint, scale:
   texture.setSize(strideX * columns, strideY * rows);
   const context = texture.getContext();
   context.clearRect(0, 0, texture.width, texture.height);
-  const baseImages = new Map<readonly TouchChromeLayer[], ImageData>();
+  const baseImages = new Map<readonly ChromePixelLayer[], ImageData>();
   let index = 0;
   for (const [frame, layers] of frames) {
     const left = (index % columns) * strideX + 1;
@@ -164,7 +163,7 @@ function createChromeTexture(
   scale: number,
   key: string,
   logical: Size,
-  frames: ReadonlyMap<string, readonly TouchChromeLayer[]>,
+  frames: ReadonlyMap<string, readonly ChromePixelLayer[]>,
   grid?: Pick<ChromePaint, "bases" | "columns" | "textureLimit">,
 ): void {
   const texture = scene.textures.createCanvas(key, 1, 1);
