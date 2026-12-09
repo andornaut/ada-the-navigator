@@ -1,13 +1,14 @@
 // The quantum jump's scenes, its cover and its end.
 // Functions over the scene's JumpContext.
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 
 import { SCREEN } from "../data/screen.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
 import { playLayout, playView, START_SCREEN } from "../ui/layout/index.ts";
-import { sceneFit, viewShift } from "./camera/index.ts";
+import { playViewport, sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { setWarpBend } from "./warpBend.ts";
 
@@ -34,7 +35,8 @@ export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
   if (!map && scene.model.state.mode === "space" && flight && !scene.model.storyView) {
     return spaceJumpScene(scene);
   }
-  const offset = viewShift(sceneFit(scene));
+  const fit = sceneFit(scene);
+  const offset = viewShift(fit, playViewport(fit));
   if (map && liveHull) {
     const ship = scene.galaxies.warpShip();
     return {
@@ -54,7 +56,8 @@ export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
 
 /** The flight as last drawn: the ship at the play view's centre and the visible specks. */
 export function spaceJumpScene(scene: JumpContext): JumpScene {
-  const offset = viewShift(sceneFit(scene));
+  const fit = sceneFit(scene);
+  const offset = viewShift(fit, playViewport(fit));
   const flight = scene.model.state.flight;
   return {
     center: { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 },

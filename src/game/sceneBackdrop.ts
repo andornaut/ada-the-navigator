@@ -1,7 +1,7 @@
 // The space backdrop: sky, far items, plates, stars and streaks.
 // Functions over the scene's BackdropContext.
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
-import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
+import { canvasSize, MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { BlendModes, Geom, TintModes } from "phaser";
 
 import {
@@ -34,7 +34,7 @@ import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import type { FlightState } from "../model/index.ts";
 import { storyBackdropRect } from "../ui/layout/index.ts";
-import { canvasSize, sceneFit } from "./camera/index.ts";
+import { sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { bakeScale, bakeTexture, rockTexture } from "./sceneAssets.ts";
 

@@ -1,16 +1,15 @@
+import { canvasSize, viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import { sceneStub } from "@andornaut/game-kit/test/phaser/sceneStub";
 import { describe, expect, it, vi } from "vitest";
 
 import { logicalView, playView, viewScale } from "../ui/layout/core/playView.ts";
 import {
   cameraWorldView,
-  canvasSize,
   fitCanvasCamera,
   fitPlayCamera,
   playViewport,
   sceneFit,
   shakeIntensity,
-  viewShift,
 } from "./camera/index.ts";
 
 // A scale manager as followFrameTurn's deviceResolution leaves it for a canvas css big at r
@@ -108,7 +107,7 @@ describe("render fit", () => {
     ]) {
       for (const r of [1, 2]) {
         const fit = fitAt(css, r);
-        const shift = viewShift(fit);
+        const shift = viewShift(fit, playViewport(fit));
         const area = playView(logicalView(css));
         for (const axis of ["x", "y"] as const) {
           expect(Number.isInteger(shift[axis] * fit.zoom)).toBe(true);

@@ -8,6 +8,7 @@ import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
+import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { GameObjects, Loader, Scene, Scenes } from "phaser";
 
@@ -171,7 +172,7 @@ import {
 } from "../ui/index.ts";
 import { safeGameArea } from "../ui/layout/index.ts";
 import { StoryShell } from "../ui/start/index.ts";
-import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
+import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
 import {
@@ -952,7 +953,8 @@ export class GameScene extends Scene {
     // The interval before the first active frame belongs to the transition or pause.
     if (continuedFlight && this.canStepFlight(flight) && this.game.loop.rawDelta > 0) {
       const point = this.project(flight.player);
-      const shift = viewShift(sceneFit(this));
+      const fit = sceneFit(this);
+      const shift = viewShift(fit, playViewport(fit));
       const sampled = this.controls.sample({
         ship: { x: point.x + shift.x, y: point.y + shift.y },
       });

@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { canvasSize } from "@andornaut/game-kit/runtime/view/renderScale";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 
 import { SCREEN } from "../data/screen.ts";
 import { storyBackdropRect } from "../ui/layout/storyPage.ts";
-import { canvasSize, sceneFit } from "./camera/index.ts";
+import { sceneFit } from "./camera/index.ts";
 
 // The aboard field's helpers run from the production source without Phaser.
 const source = ts.createSourceFile(

@@ -2,16 +2,18 @@ import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import { bindCameraViewport } from "@andornaut/game-kit/runtime/view/phaser/cameraFit";
 import {
   type CameraFitScale,
+  canvasSize,
   MAX_RENDER_SCALE,
   readCameraFit,
   type RenderFit,
   renderFit,
   renderScale,
+  viewShift,
 } from "@andornaut/game-kit/runtime/view/renderScale";
 import type { Cameras, Scene } from "phaser";
 
 import { SCREEN } from "../../data/screen.ts";
-import { playView, type Size } from "../../ui/layout/index.ts";
+import { playView } from "../../ui/layout/index.ts";
 
 // The canvas's backing is in device pixels: followFrameTurn's deviceResolution sizes the game to
 // the canvas's CSS size times r = min(devicePixelRatio, 2) and zooms the scale manager by 1 / r.
@@ -50,19 +52,6 @@ export function playViewport(fit: RenderFit): Rect {
     x: Math.round(area.x * fit.zoom),
     y: Math.round(area.y * fit.zoom),
   };
-}
-
-// The whole canvas in logical px: its backing at the fit's zoom, so a camera at that zoom over
-// the whole backing shows exactly this.
-export function canvasSize(fit: RenderFit): Size {
-  return { height: fit.backing.height / fit.zoom, width: fit.backing.width / fit.zoom };
-}
-
-// Where the game area's top-left sits in the canvas, in logical px. The offset is whole in device
-// pixels, so it can be fractional here.
-export function viewShift(fit: RenderFit): Point {
-  const { x, y } = playViewport(fit);
-  return { x: x / fit.zoom, y: y / fit.zoom };
 }
 
 // The world rectangle a camera fitted here shows, its origin at the top-left, grown by margin
@@ -117,7 +106,7 @@ export function fitPlayCamera(
     return zoom === null
       ? { scroll: { x: 0, y: 0 }, viewport: playViewport(fit) }
       : {
-          scroll: fieldScroll(viewShift(fit), zoom),
+          scroll: fieldScroll(viewShift(fit, playViewport(fit)), zoom),
           viewport: { ...fit.backing, x: 0, y: 0 },
           zoom: fit.zoom * zoom,
         };

@@ -3,6 +3,7 @@ import {
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { canvasSize } from "@andornaut/game-kit/runtime/view/renderScale";
 import {
   listenPagePresses,
   onPageControl,
@@ -119,7 +120,7 @@ import {
   type SettingsOptions,
 } from "../../ui/settings/index.ts";
 import { createWeaponDetailCard } from "../../ui/weaponDetail/index.ts";
-import { canvasSize, fitCanvasCamera, sceneFit } from "../camera/index.ts";
+import { fitCanvasCamera, sceneFit } from "../camera/index.ts";
 import {
   createSpeedLine,
   createTouchChrome,

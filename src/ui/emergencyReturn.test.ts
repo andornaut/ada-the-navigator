@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { frameSteps, holdStepClock } from "@andornaut/game-kit/runtime/clock/fixedStep";
+import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -9,7 +10,7 @@ import { CONTENT } from "../data/content.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import { sceneFit, viewShift } from "../game/camera/index.ts";
+import { playViewport, sceneFit } from "../game/camera/index.ts";
 import { requiredReady } from "../loading/required.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
@@ -147,6 +148,7 @@ function setup(quantum = true) {
     jumpScene: () => ({ ...jumpSource, heading: null }),
     observeFeedback: vi.fn(),
     observeWeaponEquip: vi.fn(),
+    playViewport,
     rasterDrawn: vi.fn(),
     refreshScene,
     renderConversation,
