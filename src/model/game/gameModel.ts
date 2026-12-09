@@ -1,4 +1,4 @@
-import { randomStream } from "@andornaut/game-kit/runtime/random";
+import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { ACTIVITIES } from "../../data/activities.ts";
@@ -7051,7 +7051,7 @@ export class GameModel {
         this.content,
         "hunt:calf",
         calfRouteMidpoint(family, activity.start),
-        fewest + Math.floor(next() * (most - fewest + 1)),
+        randomInt(next, fewest, most + 1),
         f,
       );
     }

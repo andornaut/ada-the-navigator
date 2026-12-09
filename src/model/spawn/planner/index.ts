@@ -2410,7 +2410,7 @@ function placeRock(
       x = offset.x * (span - jitter) + next() * jitter;
       y = offset.y * (span - jitter) + next() * jitter;
     } else {
-      quadrant = wholeChunk ? 0 : Math.floor(next() * sections);
+      quadrant = wholeChunk ? 0 : randomInt(next, 0, sections);
       x = next() * span;
       y = next() * span;
     }

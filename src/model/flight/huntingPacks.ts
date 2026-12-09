@@ -1,4 +1,4 @@
-import { randomStream } from "@andornaut/game-kit/runtime/random";
+import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -79,7 +79,7 @@ export function ensureHuntingPacks(
   )) {
     const next = randomStream(flight.seed, `hunting-pack:whirlpool:${destination.id}`);
     const [fewest, most] = HUNTING_PACKS.count;
-    const count = fewest + Math.floor(next() * (most - fewest + 1));
+    const count = randomInt(next, fewest, most + 1);
     let angle = next() * Math.PI * 2;
     const at = (turn: number) => ({
       x: destination.x + Math.cos(turn) * HUNTING_PACKS.distance,
