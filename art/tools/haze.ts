@@ -3,6 +3,7 @@
 // Usage: node art/tools/haze.ts writes public/art/{galaxy}/haze.png and haze.json, replaces the
 // `{galaxy}-haze` entry and links `backdropHaze` in that galaxy's manifest. Contract:
 // art/galaxies.md (Backdrop haze).
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -117,7 +118,7 @@ function noise(seed: number, x: number, y: number, grain: number, salt: string) 
 
 function segmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
   const [ex, ey] = [bx - ax, by - ay];
-  const t = Math.max(0, Math.min(1, ((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey)));
+  const t = clamp01(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey));
   return Math.hypot(px - ax - t * ex, py - ay - t * ey);
 }
 

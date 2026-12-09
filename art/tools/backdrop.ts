@@ -7,6 +7,7 @@
 // Usage: node art/tools/backdrop.ts [--preview <dir>] writes the data, the textures and the
 // manifest links; --preview also writes each checked camera's layers as a PNG to <dir>.
 // Contract: art/backdrop.md.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -88,11 +89,7 @@ const SHIP_HULL_DARK = [
   .toUpperCase();
 const hexOf = (c: readonly number[]) =>
   hex(
-    c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255)) as unknown as [
-      number,
-      number,
-      number,
-    ],
+    c.map((v) => Math.round(clamp01(v) * 255)) as unknown as [number, number, number],
   ).toUpperCase();
 
 function lch(colour: string): Float3 {

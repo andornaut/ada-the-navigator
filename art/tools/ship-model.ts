@@ -1,6 +1,7 @@
 // Ada's ship model: the one hull, canopy, mouths and paint every ship drawing derives from. It
 // has no side effects; ship.ts writes the sprite frames and contracts, and other generators
 // (the quantum jump, the app icon) import it rather than copying the geometry.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { oklchToSrgb } from "@andornaut/art-kit/build/colour";
 
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
@@ -67,7 +68,7 @@ export function engineOpening(base: string): string {
       rgb(
         hex(
           fromOklab(
-            Math.min(1, Math.max(0, lightness + reference.housingLightnessLift)),
+            clamp01(lightness + reference.housingLightnessLift),
             C * reference.housingChromaRatio * Math.cos(h),
             C * reference.housingChromaRatio * Math.sin(h),
           ),

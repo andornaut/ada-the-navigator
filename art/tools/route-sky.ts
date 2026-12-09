@@ -3,6 +3,7 @@
 // Ada and Penny stand on. The sky is held dark behind every chart mark (the guard), and the build
 // fails if a mark's ground is brighter than the guard's cap. art/tools/storybook.ts draws Ada and
 // Penny's sprites.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -116,9 +117,7 @@ class Pixels {
       const a = Math.round(255 * this.alpha[i]!);
       image.data.set(
         [0, 1, 2]
-          .map((k) =>
-            a === 0 ? 0 : Math.round(255 * Math.min(1, Math.max(0, this.data[i * 3 + k]!))),
-          )
+          .map((k) => (a === 0 ? 0 : Math.round(255 * clamp01(this.data[i * 3 + k]!))))
           .concat(a),
         i * 4,
       );

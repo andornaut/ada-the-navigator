@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { describe, expect, it } from "vitest";
 
@@ -135,10 +136,7 @@ describe("move stick travel in logical px", () => {
         pageToGame(turn, box, size, { x: origin.x + along.x, y: origin.y + along.y }),
       );
       const move = controls.sample().move;
-      expect(Math.hypot(move.x, move.y)).toBeCloseTo(
-        Math.min(1, Math.max(0, (logical - 2.4) / (40 - 2.4))),
-        9,
-      );
+      expect(Math.hypot(move.x, move.y)).toBeCloseTo(clamp01((logical - 2.4) / (40 - 2.4)), 9);
     }
   });
 });

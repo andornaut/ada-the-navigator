@@ -1,6 +1,7 @@
 // Story craft nose data, shared by every craft with a `nose` in its jets file (Cartwheel's story
 // craft rule, art/cartwheel.md): the drawn tip per heading and the world distance from the pivot
 // to the point under it. Craft plans are written in (u forward, v across) with forward -y.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { anchor, ENEMY_HEADINGS, type Point, projectAt, rotate, round } from "./projection.ts";
 import { along, DISPLAY_SCALE, type Face } from "./solid.ts";
 
@@ -41,7 +42,7 @@ export function noseDistance(reach: number, yaw: number): number {
 type Point2 = readonly [number, number];
 const segmentDistance = ([px, py]: Point2, [ax, ay]: Point2, [bx, by]: Point2) => {
   const [ex, ey] = [bx - ax, by - ay];
-  const t = Math.max(0, Math.min(1, ((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey)));
+  const t = clamp01(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey));
   return Math.hypot(px - ax - t * ex, py - ay - t * ey);
 };
 

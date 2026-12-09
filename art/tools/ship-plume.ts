@@ -1,5 +1,7 @@
 // Pure plume geometry shared by every drawing of Ada's exhaust: the teardrop outline of one
 // layer from a mouth's projected root, axis and side vectors.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+
 export type Xy = readonly [number, number];
 
 export interface PlumeMouth {
@@ -61,7 +63,7 @@ export function plumePolygon(
 
 /** A layer's colour at speed fraction f, interpolated linearly in sRGB. */
 export function plumeColor([from, to]: readonly [string, string], f: number): string {
-  const t = Math.min(1, Math.max(0, f));
+  const t = clamp01(f);
   return `#${[1, 3, 5]
     .map((i) => {
       const [a, b] = [from, to].map((c) => Number.parseInt(c.slice(i, i + 2), 16));

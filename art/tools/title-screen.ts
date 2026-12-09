@@ -4,6 +4,7 @@
 // Writes public/art/ui/title-wordmark.svg, public/art/title-field.png and
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -226,10 +227,7 @@ function mix(image: RgbaImage, i: number, colour: readonly number[], alpha: numb
 function cover(discs: readonly (readonly number[])[], x: number, y: number, pixel: number): number {
   let best = 0;
   for (const [cx, cy, r] of discs) {
-    best = Math.max(
-      best,
-      Math.min(1, Math.max(0, (r! - Math.hypot(x - cx!, y - cy!)) / pixel + 0.5)),
-    );
+    best = Math.max(best, clamp01((r! - Math.hypot(x - cx!, y - cy!)) / pixel + 0.5));
   }
   return best;
 }

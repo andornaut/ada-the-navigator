@@ -1,6 +1,7 @@
 import { strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { describe, expect, it, vi } from "vitest";
 
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
@@ -1251,10 +1252,7 @@ describe("tractor beam and pickup reach", () => {
     const toSegment = (p: Vec, [q, r]: readonly [Vec, Vec]) => {
       const dx = r.x - q.x;
       const dy = r.y - q.y;
-      const t = Math.max(
-        0,
-        Math.min(1, ((p.x - q.x) * dx + (p.y - q.y) * dy) / (dx * dx + dy * dy || 1)),
-      );
+      const t = clamp01(((p.x - q.x) * dx + (p.y - q.y) * dy) / (dx * dx + dy * dy || 1));
       return Math.hypot(p.x - q.x - dx * t, p.y - q.y - dy * t);
     };
     let best = Infinity;

@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { describe, expect, it } from "vitest";
 
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
@@ -42,10 +43,7 @@ function fly(path: readonly Vec[], step = 40): string {
 function segmentDistance(point: Vec, a: Vec, b: Vec): number {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const t = Math.max(
-    0,
-    Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy)),
-  );
+  const t = clamp01(((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy));
   return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy);
 }
 

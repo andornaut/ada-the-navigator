@@ -1,3 +1,4 @@
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { chanceRound, randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
@@ -507,12 +508,8 @@ describe("moving rock launch", () => {
                   x: rock.moving!.velocity.x * TRAVEL_SECONDS,
                   y: rock.moving!.velocity.y * TRAVEL_SECONDS,
                 };
-                const along = Math.max(
-                  0,
-                  Math.min(
-                    1,
-                    (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2),
-                  ),
+                const along = clamp01(
+                  (at.x * travel.x + at.y * travel.y) / (travel.x ** 2 + travel.y ** 2),
                 );
                 if (
                   Math.hypot(at.x - travel.x * along, at.y - travel.y * along) <

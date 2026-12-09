@@ -2,6 +2,7 @@
 // shared nebula, wreck and beacon. Each is one model of connected solids in view space (the
 // projection's x, y and up z), drawn by the friendly object producer (art/tools/friendly.ts) in
 // its galaxy's field tones with lavender pointOfInterest accents, into its galaxy's manifest.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { glow, mat, type FriendlyObject } from "./friendly-models.ts";
 import type { Point } from "./projection.ts";
 import {
@@ -206,10 +207,7 @@ function seedCloud(): { motes: Mesh; seeds: Mesh } {
   };
   const toSegment = (p: Flat, [a, b]: readonly [Flat, Flat]) => {
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const t = Math.min(
-      1,
-      Math.max(0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy)),
-    );
+    const t = clamp01(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy));
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
   };
   // The gap between two seeds' capsules, less a margin: the least end-to-segment distance, as

@@ -3,6 +3,7 @@
 // aim line and beam: the shapes, widths, alpha keys and timings Tech draws in code, written to
 // public/art/enemy-weapons.json and linked from the core manifest as `enemyWeapons`. The mine's
 // collision is the union of its weapon-solids frames as convex parts, checked against them.
+import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -229,7 +230,7 @@ const collision = [...body, ...frames.flatMap((solids) => solids.slice(2, -2))].
   const segmentDistance = ([a, b]: readonly [V2, V2], x: number, y: number) => {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
-    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy)));
+    const t = clamp01(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy));
     return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
   };
   let both = 0;

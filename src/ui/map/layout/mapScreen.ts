@@ -1,4 +1,4 @@
-import { clamp } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
 
 import type { MapSymbol } from "../../../data/destinations.ts";
@@ -413,7 +413,7 @@ function nearestOnSegment(a: Point, b: Point, point: Point): Point {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   const length = dx * dx + dy * dy;
-  const t = length === 0 ? 0 : clamp(0, 1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / length);
+  const t = length === 0 ? 0 : clamp01(((point.x - a.x) * dx + (point.y - a.y) * dy) / length);
   return { x: a.x + t * dx, y: a.y + t * dy };
 }
 
