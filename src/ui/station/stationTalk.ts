@@ -181,7 +181,11 @@ export function createStationTalk(
     audit(card.choices);
     audit(card.controls);
     const line = state.line;
-    card.showLine(line?.speaker, matchingDialogueText(line?.text ?? "", line?.inlineText));
+    card.showLine(
+      line?.speaker,
+      matchingDialogueText(line?.text ?? "", line?.inlineText),
+      state.category,
+    );
     card.fit();
   };
   return {

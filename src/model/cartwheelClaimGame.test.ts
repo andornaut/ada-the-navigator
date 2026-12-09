@@ -601,6 +601,7 @@ it("hosts the authored docking exchange in station Talk through replay and Conti
   const start = model.stationTalk!.panel!;
   expect(start).toMatchObject({
     context: "approach",
+    presentation: { category: "story" },
     text: CONTENT.chapters[2]!.dialogue.approach!.text,
   });
   expect(model.stationTalk?.panel).toBe(start);

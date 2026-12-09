@@ -611,6 +611,10 @@ function placeholderChapter(galaxy: GalaxyNumber): ChapterContent {
     resolutionChoices: none,
   };
 }
+/** A chapter line is story dialogue unless it names another task (gameplay/player-copy.md). */
+function chapterDialogue(dialogue: DialogueState): DialogueState {
+  return { ...dialogue, presentation: dialogue.presentation ?? { category: "story" } };
+}
 const dialogueKeys: Record<string, string> = { growers: "grower", salvagers: "salvager" };
 /** Sunflower's story outposts, whose cards each play at one stage. */
 
@@ -2476,10 +2480,7 @@ export class GameModel {
       }
     }
     if (result.dialogue) {
-      this.state.dialogue = {
-        ...result.dialogue,
-        presentation: result.dialogue.presentation ?? { category: "story" },
-      };
+      this.state.dialogue = chapterDialogue(result.dialogue);
     }
     if (result.holodisk && !this.current.holodisk) {
       this.recoverHolodisk();
@@ -3689,7 +3690,7 @@ export class GameModel {
       ) {
         this.stationTalkVisit = {
           flight,
-          panel: this.dialoguePanel(key, entry.text, entry.speaker),
+          panel: chapterDialogue(this.dialoguePanel(key, entry.text, entry.speaker)),
           stationId: docked,
         };
       }
@@ -3710,7 +3711,9 @@ export class GameModel {
       this.stationTalkVisit.panel.context !== `andromeda:${topic}`
     ) {
       const panel = useAndromeda(context, docked)?.dialogue;
-      this.stationTalkVisit = panel ? { flight, panel, stationId: docked } : null;
+      this.stationTalkVisit = panel
+        ? { flight, panel: chapterDialogue(panel), stationId: docked }
+        : null;
     }
     return { panel: this.stationTalkVisit?.panel ?? null, stationId: docked };
   }

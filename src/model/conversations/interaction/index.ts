@@ -14,6 +14,7 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../../data/conversations.ts";
+import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import { phantomSettlementCopy } from "../../phantom/authored/index.ts";
 import { taskPanelInlineText } from "../../taskDialogue.ts";
 import type { DialogueChoice, DialogueState, GalaxyProgress } from "../../types.ts";
@@ -206,6 +207,12 @@ export class InteractionConversation {
     }
     const lines = this.copy?.lines;
     return (page.kind === "main" ? (lines?.[page.index] ?? lines?.at(-1)) : lines?.[0]) ?? null;
+  }
+
+  /** The shown panel's task tint (gameplay/player-copy.md); topic answers keep the plain panel. */
+  get category(): DialogueCategory | undefined {
+    const { kind } = this.page;
+    return kind === "answer" || kind === "fork" ? undefined : this.panel?.presentation?.category;
   }
 
   get atOutcome(): boolean {

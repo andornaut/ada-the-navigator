@@ -67,7 +67,11 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(resumed.state.docked).toBe("hub");
   expect(resumed.state.dialogue).toBeNull();
   const intro = resumed.stationTalk!.panel!;
-  expect(intro).toMatchObject({ context: "hub", title: "Station" });
+  expect(intro).toMatchObject({
+    context: "hub",
+    presentation: { category: "story" },
+    title: "Station",
+  });
   expect(interactionCopy(2, intro)).toEqual(INTERACTION_COPY["2.hub"]);
   expect(resumed.dockGreeting()?.displayName).toBe("Quartz");
   expect(resumed.stationServices).toMatchObject({

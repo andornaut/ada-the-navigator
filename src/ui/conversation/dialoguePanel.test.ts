@@ -6,10 +6,12 @@ import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot"
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
+import type { DialogueState } from "../../model/index.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import * as refusal from "../refusal.ts";
+import { createStationTalk } from "../station/stationTalk.ts";
 import {
   STORY_PORTRAITS,
   storyPortrait,
@@ -1326,4 +1328,109 @@ it("keeps a refused Interaction Close under the caller's policy without choosing
   } finally {
     interaction.dispose();
   }
+});
+
+describe("Station Talk dialogue tint", () => {
+  /** The Station card's dialogue panel driven by Talk, as station.ts mounts it. */
+  const stationTalk = (panel: DialogueState, progress: { stage: number } = { stage: 0 }) => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const card = createDialoguePanel({ scrollChoices: true, title: "Station" });
+    parent.append(card.card as unknown as Element);
+    let live: DialogueState | null = panel;
+    const greet = () => card.showLine({ displayName: "Slate", portraitName: "Slate" }, "Greeting");
+    const visit = () => ({
+      choose: vi.fn(),
+      context: { galaxy: 5, progress },
+      panel: live,
+      stationId: "station:0,0",
+    });
+    const talk = createStationTalk(
+      parent as unknown as HTMLElement,
+      card,
+      visit,
+      () => true,
+      () => {},
+      greet,
+    );
+    const render = () => {
+      if (!talk.render(visit())) {
+        greet();
+      }
+    };
+    render();
+    const button = (label: string) =>
+      parent.all().find((node) => node.tag === "button" && node.textContent === label)!;
+    return {
+      button,
+      end: () => {
+        live = null;
+        render();
+      },
+      quest: () => card.card.dataset.quest,
+    };
+  };
+  const continuePanel = (
+    context: string,
+    category: NonNullable<DialogueState["presentation"]>["category"],
+    title: string,
+    text: string,
+  ): DialogueState => ({
+    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    context,
+    presentation: { category },
+    text,
+    title,
+  });
+
+  it("tints an unheard story Talk and keeps its topic answers and the greeting plain", () => {
+    const f = stationTalk({
+      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      context: "andromeda:arrival",
+      presentation: { category: "story" },
+      text: "Wick",
+      title: "Wick",
+    });
+    expect(f.quest()).toBe("story");
+    f.button("Next").click();
+    expect(f.quest()).toBe("story");
+    f.button("What do beacons do?").click();
+    expect(f.quest()).toBeUndefined();
+    f.button("Previous").click();
+    expect(f.quest()).toBe("story");
+    f.end();
+    expect(f.quest()).toBeUndefined();
+  });
+
+  it("tints a story delivery's Deliver handoff as story", () => {
+    const f = stationTalk(continuePanel("andromeda:repaired", "story", "Pip", "Parts"), {
+      stage: 5,
+    });
+    expect(f.quest()).toBe("story");
+  });
+
+  it("tints a job delivery's Deliver handoff as job", () => {
+    expect(stationTalk(continuePanel("deliver", "job", "Slate", "Delivered")).quest()).toBe("job");
+  });
+
+  it("tints a job completion acknowledgement as job", () => {
+    expect(stationTalk(continuePanel("deliver", "job", "Rivet", "Job done")).quest()).toBe("job");
+  });
+
+  it("tints a project completion acknowledgement as project", () => {
+    expect(stationTalk(continuePanel("funded", "project", "Slate", "Funded")).quest()).toBe(
+      "project",
+    );
+  });
+
+  it("keeps an ordinary line without a task plain", () => {
+    const ordinary: DialogueState = {
+      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      context: "deliver",
+      text: "Hello",
+      title: "Slate",
+    };
+    expect(stationTalk(ordinary).quest()).toBeUndefined();
+  });
 });

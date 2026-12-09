@@ -88,6 +88,7 @@ function continueStationTalk(model: GameModel, station: string, context: string)
   expect(model.state.dialogue).toBeNull();
   const panel = model.stationTalk?.panel;
   expect(panel?.context).toBe(context);
+  expect(panel?.presentation?.category).toBe("story");
   expect(panel?.choices.map(({ id }) => id)).toEqual(["continue"]);
   model.chooseStationTalk(panel!, "continue");
   expect(model.stationTalk).toEqual({ panel: null, stationId: station });

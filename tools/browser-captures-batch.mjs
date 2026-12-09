@@ -4913,6 +4913,57 @@ export function batchCaptures(ctx) {
     };
   };
   const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
+  // Station Talk's story tint (gameplay/player-copy.md): docked at Cartwheel's hub with its
+  // introduction due, Talk's first line at 640x320 with the phone insets. The panel's most
+  // frequent drawn colour is its face; station-talk-tint.json records it beside the computed
+  // fill, and the set fails unless the panel carries the story tint and draws that fill.
+  async function stationTalkTint() {
+    const name = "station-talk-tint-640x320-insets";
+    const { model: hub } = stationSteps();
+    assert.equal(hub.stationTalk?.panel?.presentation?.category, "story", "Talk is a story line");
+    const page = await openView(name, { height: 320, width: 640 }, true, hub);
+    await pauseClock(page);
+    await ctx.phoneInsets();
+    await page.clock.resume();
+    await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+    const panel = page.locator("[data-station] .ada-station-talk >> visible=true");
+    assert.equal(await panel.getAttribute("data-quest"), "story", "Talk's panel takes the tint");
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(400);
+    await ctx.pageShot(`${name}.png`);
+    const box = await panel.boundingBox();
+    const clip = {
+      height: Math.floor(box.height),
+      width: Math.floor(box.width),
+      x: Math.ceil(box.x),
+      y: Math.ceil(box.y),
+    };
+    const { data } = decodePng(await page.screenshot({ clip }));
+    const counts = new Map();
+    for (let index = 0; index < data.length; index += 4) {
+      const hex = `#${[...data.slice(index, index + 3)]
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("")}`;
+      counts.set(hex, (counts.get(hex) ?? 0) + 1);
+    }
+    const [face] = [...counts].sort((a, b) => b[1] - a[1])[0];
+    const fill = await panel.evaluate((node) => {
+      // The computed colour-mix resolves through a 1x1 canvas to sRGB bytes.
+      const context = document.createElement("canvas").getContext("2d");
+      context.fillStyle = getComputedStyle(node).backgroundColor;
+      context.fillRect(0, 0, 1, 1);
+      return `#${[...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
+        .map((value) => value.toString(16).padStart(2, "0"))
+        .join("")}`;
+    });
+    const figures = { face, fill, image: `${name}.png` };
+    save("station-talk-tint.json", figures);
+    const [drawn, computed] = [face, fill].map((colour) => rgb(colour.slice(1)));
+    assert.ok(
+      Math.hypot(...drawn.map((value, index) => value - computed[index])) <= 2,
+      `The drawn face matches the story fill: ${JSON.stringify(figures)}`,
+    );
+  }
   // In a Sunflower flight: the Local Map with its navigation footer.
   const screensMap = () =>
     screenViews("ada-0390-screens-map", () => ({
@@ -9272,6 +9323,7 @@ export function batchCaptures(ctx) {
     "ada-0390-screens-galaxy": screensGalaxy,
     "ada-0390-screens-map": screensMap,
     "ada-0390-screens-station": screensStation,
+    "station-talk-tint": stationTalkTint,
     "ada-0390-screens-story": screensStory,
     "ada-0659-art-policy-dialogue": artPolicyDialogue,
     "ada-0659-art-policy-story": artPolicyStory,

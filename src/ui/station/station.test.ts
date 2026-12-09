@@ -1633,6 +1633,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   const arrival: DialogueState = {
     choices: [{ id: "continue", label: "Continue" }],
     context: "andromeda:arrival",
+    presentation: { category: "story" },
     text: "Wick",
     title: "Wick",
   };
@@ -1663,6 +1664,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
     "Wick",
     "A traveler! Be careful. One of our guide beacons has gone dark.",
+    "story",
   );
   const next = f.button("Next");
   expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
@@ -1672,6 +1674,11 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.press(next);
   expect(f.button("What do beacons do?").getAttribute("data-ui-button-role")).toBe("secondary");
   f.press(f.button("What do beacons do?"));
+  expect(f.panel.showLine).toHaveBeenLastCalledWith(
+    "Wick",
+    "They guide ships between the settlements.",
+    undefined,
+  );
   expect(f.panel.setControls).toHaveBeenLastCalledWith([
     { button: f.button("Previous"), edge: "start", role: "secondary" },
     { button: f.button("Next"), edge: "end", role: "secondary" },
@@ -1698,6 +1705,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
     "Wick",
     "They keep getting lost. It must be Archie's drones. Everyone is scared to fly.",
+    "story",
   );
   f.press(f.button("Next"));
   f.press(f.button("Next"));
@@ -1706,9 +1714,10 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
     "Ada",
     "This beacon isn't shot. It's dented, like something bumped into it.",
+    "story",
   );
   f.press(f.button("Previous"));
-  expect(f.panel.showLine).toHaveBeenLastCalledWith("Ada", "I'll look at the beacon.");
+  expect(f.panel.showLine).toHaveBeenLastCalledWith("Ada", "I'll look at the beacon.", "story");
   f.press(f.button("Next"));
   expect(choose).toHaveBeenCalledOnce();
 
