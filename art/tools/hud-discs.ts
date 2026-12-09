@@ -5,10 +5,11 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import type { ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
+
 import {
   TOUCH_CHROME_COLOURS,
   TOUCH_CHROME_FRAME,
-  type TouchChromeLayer,
   USE_PRESS_MS,
   USE_SYMBOLS,
   useDiscLayers,
@@ -73,9 +74,9 @@ const hex = (colour: number) => `#${colour.toString(16).padStart(6, "0")}`;
 const points = (path: readonly { x: number; y: number }[]) =>
   path.map(({ x, y }) => `${x},${y}`).join(" ");
 
-// A touch chrome layer as SVG, matching touchChromePixel's coverage: strokes and grown polygons
+// A touch chrome layer as SVG, matching chromePixel's coverage: strokes and grown polygons
 // take round caps and joins, rings are their band as a centred stroke.
-function layerSvg(layer: TouchChromeLayer): string {
+function layerSvg(layer: ChromePixelLayer): string {
   const colour = hex(layer.colour);
   switch (layer.kind) {
     case "disc":
