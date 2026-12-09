@@ -178,7 +178,7 @@
   {
     "path": "src/ui/map/mapScreen.ts",
     "kind": "gesture-review",
-    "digest": "f1fe93e491ca196a",
+    "digest": "40fb5a2c870e9e98",
     "verdict": "continuous",
     "reason": "pointermove pans or pinch-zooms the view; passing the drag threshold cancels the armed field action.",
     "probe": {
