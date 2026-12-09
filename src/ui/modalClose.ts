@@ -1,17 +1,26 @@
+import { colourProperty } from "@andornaut/game-kit/runtime/ui/uiTheme";
 import { createCloseButton } from "@andornaut/game-kit/runtime/web/ui/dom/closeButton";
 
 import { HUD_BUTTON, SCROLL } from "../data/layout.ts";
 import { ADA_ACTION_HOLD_MS, adaActions } from "./actions/index.ts";
-import { CARD_CLOSE, COLOURS, PRESS_CUE, TEXT_TOKENS, units } from "./layout/core/index.ts";
+import {
+  CARD_CLOSE,
+  COLOURS,
+  FOCUS_RING,
+  FOCUS_STYLE,
+  PRESS_CUE,
+  units,
+} from "./layout/core/index.ts";
 import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
 
 /**
  * Ada's skin on the Kit close button (createCloseButton, closeButton.css): ui-close.svg as the
- * glyph's mask in the face's ink, cream at rest, white pressed and the Disabled mark disabled. The
- * face is the focus face, a circle in the label colour under the button-label ink; the glyph's
- * slot is the pressed face, the art square with rounded corners in the pressed colour. A Kit card
- * places the face at the close geometry's face rect with its press target outset around it;
- * elsewhere the caller places the button's press box and the face is centred in it.
+ * glyph's mask in the face's ink, cream at rest. The Kit theme's slots colour the other states:
+ * white pressed and the Disabled mark disabled. The pressed face is the art square with rounded
+ * corners in the pressed slot, behind the glyph. Keyboard focus is the focus ring around the face
+ * box, the X keeping its state's ink. A Kit card places the face at the close geometry's face rect
+ * with its press target outset around it; elsewhere the caller places the button's press box and
+ * the face is centred in it.
  */
 export function closeButtonStyle(selector: string): string {
   const pressed = `${selector}${PRESS_CUE}:not(:disabled)`;
@@ -29,8 +38,8 @@ ${selector}:where(:not(.ui-modal-close)) > .ui-close-face{
   height:${units(CARD_CLOSE.art.height)}
 }
 ${selector} > .ui-close-face{
-  background-color:var(--ada-close-rest,transparent);
-  color:var(--ui-close-ink)
+  border-radius:${units(CARD_CLOSE.pressedRadius)};
+  background-color:var(--ada-close-rest,transparent)
 }
 ${selector} > .ui-close-face > span{
   flex:none;
@@ -48,56 +57,48 @@ ${selector} .ada-close-glyph{
   )} no-repeat;
   pointer-events:none
 }
-${selector}:focus-visible{
-  outline:none;
-  box-shadow:none
+${selector}:focus-visible > .ui-close-face{${FOCUS_STYLE}
 }
-${selector}:focus-visible > .ui-close-face{
-  background-color:${TEXT_TOKENS.label};
-  color:${TEXT_TOKENS.buttonLabel}
-}
-${pressed} > .ui-close-face{
-  color:${COLOURS.white}
+${selector}:focus-visible:not(${PRESS_CUE}) > .ui-close-face{
+  color:inherit
 }
 ${pressed} > .ui-close-face > span{
-  background:${COLOURS.pressedFace}
-}
-/* A disabled close draws the X alone in the Disabled mark. */
-${selector}:disabled > .ui-close-face{
-  background-color:var(--ada-close-rest,transparent);
-  color:${COLOURS.disabledLabel}
+  background:var(${colourProperty("buttonPressedFace")})
 }
 @media (forced-colors:active){
-  ${selector}, ${selector} > .ui-close-face{forced-color-adjust:none}
   ${selector}:focus-visible > .ui-close-face{
-    background-color:Highlight;
-    color:HighlightText
-  }
-  /* A disabled close draws its X in GrayText (art/controls.md "Disabled states"). */
-  ${selector}:disabled > .ui-close-face{
-    color:GrayText
+    outline-color:Highlight;
+    box-shadow:none
   }
 }
 `;
 }
 
 /**
- * Each Map's close X on its Kit frame: the face's resting and focus fills reach past the face rect
- * to the HUD disc's size, under the card close's art.
+ * Each Map's close X on its Kit frame: the face's resting fill reaches past the face rect to the
+ * HUD disc's size, under the card close's art, and the focus ring circles that disc.
  */
 export function mapCloseStyle(selector: string, restFace = "transparent"): string {
+  const disc = (HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2;
   return `
 ${selector}{
-  --ada-close-rest:${restFace};
-  --ada-close-disc:var(--ada-close-rest)
+  --ada-close-rest:${restFace}
 }
 ${selector} > .ui-close-face{
-  box-shadow:0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)} var(--ada-close-disc)
+  border-radius:50%;
+  box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest)
 }
-${selector}:focus-visible{--ada-close-disc:${TEXT_TOKENS.label}}
+${selector}:focus-visible > .ui-close-face{
+  outline-offset:${units(disc + FOCUS_RING.fringe)};
+  box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest),
+    0 0 0 ${units(disc + FOCUS_RING.fringe)} ${COLOURS.ink},
+    0 0 0 ${units(disc + FOCUS_RING.outset)} ${COLOURS.ink}
+}
 @media (forced-colors:active){
   ${selector}{--ada-close-rest:ButtonFace}
-  ${selector}:focus-visible{--ada-close-disc:Highlight}
+  ${selector}:focus-visible > .ui-close-face{
+    box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest)
+  }
   ${selector}:not(${PRESS_CUE}):not(:focus-visible):not(:disabled) > .ui-close-face{
     color:ButtonText
   }

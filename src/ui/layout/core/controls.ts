@@ -1,7 +1,15 @@
 import type { ButtonMetrics } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 
-import { BUTTON_SLICE, CARD_SLICE, FRAME_LINE, TEXT_BUTTON } from "../../../data/layout.ts";
+import {
+  BUTTON_SLICE,
+  CARD_SLICE,
+  FOCUS_RING,
+  FRAME_LINE,
+  TEXT_BUTTON,
+} from "../../../data/layout.ts";
+import { COLOURS } from "./colours.ts";
+import { units } from "./css.ts";
 
 export {
   BUTTON_SLICE,
@@ -14,6 +22,14 @@ export {
   PILL,
   TEXT_BUTTON,
 } from "../../../data/layout.ts";
+
+// Art's focus ring (art/controls.md "Focus ring"): a cream band between ink fringes,
+// FOCUS_RING.outset outside the control or reading region (the HTML form of ui-focus). It changes
+// no face, label or icon colour; forced colors draw the band in Highlight.
+export const FOCUS_STYLE = `
+  outline:${units(FOCUS_RING.band)} solid ${COLOURS.cream};
+  outline-offset:${units(FOCUS_RING.fringe)};
+  box-shadow:0 0 0 ${units(FOCUS_RING.fringe)} ${COLOURS.ink},0 0 0 ${units(FOCUS_RING.outset)} ${COLOURS.ink}`;
 
 export type ButtonTag = "disabled" | "normal" | "pressed";
 export const BUTTON_SHEETS = ["ui-button", "ui-button-primary", "ui-button-tile"] as const;

@@ -161,6 +161,9 @@ class Element {
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
   }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
   removeAttribute(name: string) {
     this.attributes.delete(name);
   }

@@ -72,18 +72,30 @@ const RING = [
   `0 0 0 ${units(FOCUS_RING.outset)} ${COLOURS.ink}`,
 ];
 
-describe("focus (art/controls.md Buttons)", () => {
-  it("keeps the authored ring for the story copy and the galaxy markers' backing alone", () => {
+describe("focus (art/controls.md Focus ring)", () => {
+  it("rings the story copy, the Settings rows, the close X and the text buttons", () => {
     for (const part of RING) {
       expect(FOCUS_STYLE).toContain(part);
     }
     const ringed = RULES.filter(({ declarations }) =>
       RING.some((part) => declarations.includes(part)),
     ).map(({ selector }) => selector);
-    expect(ringed.sort()).toEqual([
+    for (const selector of [
       ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing",
       ".ada-controls .ada-story-copy:focus-visible",
-    ]);
+      ":is(.ada-controls,.ada-start) .ada-row:focus-visible",
+      ":is(.ada-controls,.ada-start) .ada-close:focus-visible > .ui-close-face",
+    ]) {
+      expect(ringed, selector).toContain(selector);
+    }
+    expect(
+      ringed.some((selector) => selector.startsWith(":is(.ada-controls,.ada-start) button:focus")),
+    ).toBe(true);
+  });
+
+  it("fills no focused Ada text button, row or close X: the theme's focus face is clear", () => {
+    expect(UI_STYLESHEET).not.toContain("--ada-text-focus-face");
+    expect(UI_STYLESHEET).not.toContain("--ada-close-disc");
   });
 });
 
@@ -120,7 +132,6 @@ describe("disabled states (art/controls.md Disabled states)", () => {
       " .ada-weapon:disabled",
       " .ada-weapon:disabled .ada-disc::after",
       " .ada-quest-endpoint:is(:disabled,[aria-disabled=true])",
-      " .ada-close:disabled > .ui-close-face",
     ]) {
       expect(grey(selector), selector).toBe(true);
     }

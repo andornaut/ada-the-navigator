@@ -5,6 +5,7 @@ import hudDiscCss from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc.css?raw";
 import layoutTreeCss from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree.css?raw";
 import modalFrameCss from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame.css?raw";
 import pagerCss from "@andornaut/game-kit/runtime/web/ui/dom/pager.css?raw";
+import uiThemeCss from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme.css?raw";
 
 import { ACHIEVEMENTS_STYLE } from "./achievements/index.ts";
 import { BOSS_HUD_STYLE } from "./bossHud.ts";
@@ -48,6 +49,7 @@ const PAGE_STYLE = `:root{color:${UNLISTED_COLOURS.pageText};background:${UNLIST
 // box first, then the controls layer and its shared card styles (SETTINGS_STYLE holds the modal's),
 // then the cards that refine them, the storybook after the shared card styles it refines.
 export const UI_STYLESHEET = [
+  uiThemeCss,
   layoutTreeCss,
   actionGroupCss,
   pagerCss,

@@ -133,6 +133,8 @@ export const UNLISTED_COLOURS = {
   earthLand: "#8ab86b",
   /** The galaxy map's Earth marker ocean. */
   earthOcean: "#65aedd",
+  /** The Game Kit theme's focus face: clear, so focus keeps each state's drawn face. */
+  focusFace: "#00000000",
   /** The local map fog mask's opaque fill. */
   fogMask: "#000",
   /** The frame rate readout's panel. */

@@ -9,11 +9,12 @@ import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { COLOURS } from "./layout/core/colours.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
-import { BUTTON_GAP, PRESS_CUE, SPACING, TYPE } from "./layout/core/tokens.ts";
+import { BUTTON_GAP, PRESS_CUE, SPACING } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
   buttonTag,
+  FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
@@ -76,38 +77,31 @@ describe("Settings control rows", () => {
 });
 
 describe("modal buttons", () => {
-  it("uses the shared text focus face on the compact Settings Install action", () => {
+  it("rings the compact Settings Install action and the standard modal controls on focus", () => {
     const install = ".ada-install-row > .ui-standard-button.ada-compact[data-action=install]";
-    const focus = `${UI_SCOPE} [data-dialog=settings] ${install}:focus-visible`;
-    const enabled = `${focus}:where(
-  :not(:disabled,.ada-unavailable,[aria-disabled=true])
-)`;
-    expect(SETTINGS_STYLE).toContain(
-      `${LEGACY_TEXT_BUTTON},${install},${STANDARD_CARD_TEXT_BUTTON}\n))`,
-    );
-    expect(MODAL_STYLE).toContain(`${focus},`);
-    const start = MODAL_STYLE.indexOf(`${enabled},`);
-    expect(start).toBeGreaterThanOrEqual(0);
-    const cue = MODAL_STYLE.slice(MODAL_STYLE.indexOf("{", start), MODAL_STYLE.indexOf("}", start));
-    const { bottom, left, right, top } = BUTTON_SLICE;
-    expect(cue).toContain("background-clip:padding-box");
-    expect(cue).toContain(`border-image-slice:${top} ${right} ${bottom} ${left}\n`);
-    expect(cue).not.toContain("border-image-source");
-  });
-
-  it("uses one in-face cue for standard modal controls and preserves the refusal face", () => {
-    const focus = `${UI_SCOPE} :is(
+    const standard = `${UI_SCOPE} :is(
   ${STANDARD_CARD_TEXT_BUTTON},
   :is(.ada-map-navigation,.ada-map-place-actions,.ada-ship-back,[data-dialog=conversation])
     .ada-button.ui-standard-button:not(:where(.ada-compact))
 ):focus-visible`;
-    expect(MODAL_STYLE).toContain(`${focus},`);
-    expect(MODAL_STYLE).toContain(`${focus} > .ui-button-face{`);
-    expect(MODAL_STYLE).toContain(`${focus}[aria-disabled=true],`);
-    const enabled = `${focus}:where(
-  :not(:disabled,.ada-unavailable,[aria-disabled=true])
-)`;
-    expect(MODAL_STYLE.split(enabled)).toHaveLength(3);
+    expect(SETTINGS_STYLE).toContain(
+      `${LEGACY_TEXT_BUTTON},${install},${STANDARD_CARD_TEXT_BUTTON}\n))`,
+    );
+    for (const focus of [`${UI_SCOPE} [data-dialog=settings] ${install}:focus-visible`, standard]) {
+      const start = MODAL_STYLE.indexOf(`${focus},`);
+      expect(start, focus).toBeGreaterThanOrEqual(0);
+      const cue = MODAL_STYLE.slice(
+        MODAL_STYLE.indexOf("{", start),
+        MODAL_STYLE.indexOf("}", start),
+      );
+      expect(cue).toContain(FOCUS_STYLE);
+    }
+    // No focus fill: the sprite face and its state's label show under the ring.
+    expect(MODAL_STYLE).not.toContain("linear-gradient");
+    expect(MODAL_STYLE).not.toContain("--ui-button-focus-fill");
+    expect(
+      rule(`${UI_SCOPE} button.ada-button.ui-standard-button:focus-visible > .ui-button-face`),
+    ).toContain("color:inherit");
   });
 
   it.each([
@@ -208,35 +202,32 @@ describe("modal buttons", () => {
 });
 
 describe("modal text", () => {
-  it("keeps notes at the body size, never widening their rows, and lets rows grow", () => {
-    expect(rule(`${UI_SCOPE} .ada-setting-note`)).toContain(`font-size:${units(TYPE.body.size)}`);
+  it("keeps notes from widening their rows, and lets rows grow", () => {
     expect(rule(`${UI_SCOPE} .ada-setting-note`)).toContain("contain:inline-size");
     expect(rule(`${UI_SCOPE} .ada-prose`)).toContain("contain:inline-size");
     expect(rule(`${UI_SCOPE} .ada-row`)).toContain(`min-height:${units(CONTROL_ROW.height)}`);
     expect(rule(`${UI_SCOPE} .ada-row`)).not.toMatch(/(^|;)\s*height:/);
   });
 
-  it("skins the Kit close button: the focus face fills the face, the glyph takes its ink", () => {
+  it("skins the Kit close button: focus rings the face, the glyph keeps its state's ink", () => {
     const close = `${UI_SCOPE} .ada-close`;
-    const focus = rule(`${close}:focus-visible > .ui-close-face`);
-    expect(focus).toContain(`background-color:${TEXT_TOKENS.label}`);
-    expect(focus).toContain(`color:${TEXT_TOKENS.buttonLabel}`);
-    expect(rule(`${close}:focus-visible`)).toContain("outline:none");
+    expect(rule(`${close}:focus-visible > .ui-close-face`)).toContain(FOCUS_STYLE);
+    expect(rule(`${close}:focus-visible:not(${PRESS_CUE}) > .ui-close-face`)).toContain(
+      "color:inherit",
+    );
     expect(rule(`${close} > .ui-close-face`)).toContain(
       "background-color:var(--ada-close-rest,transparent)",
     );
     const face = rule(`${close}:where(:not(.ui-modal-close)) > .ui-close-face`);
     expect(face).toContain(`width:${units(CARD_CLOSE.art.width)}`);
     expect(face).toContain(`height:${units(CARD_CLOSE.art.height)}`);
-    expect(MODAL_STYLE).toContain("background-color:Highlight");
-    expect(MODAL_STYLE).toContain("color:HighlightText");
+    expect(MODAL_STYLE).toContain("outline-color:Highlight");
+    const disc = units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2);
     expect(mapCloseStyle(".map-close", "#262b44")).toContain("--ada-close-rest:#262b44");
     expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:transparent");
+    expect(mapCloseStyle(".map-close")).toContain(`box-shadow:0 0 0 ${disc} var(--ada-close-rest)`);
     expect(mapCloseStyle(".map-close")).toContain(
-      `box-shadow:0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)} var(--ada-close-disc)`,
-    );
-    expect(mapCloseStyle(".map-close")).toContain(
-      `.map-close:focus-visible{--ada-close-disc:${TEXT_TOKENS.label}}`,
+      `0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2 + 4)} ${COLOURS.ink}`,
     );
     expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:ButtonFace");
     expect(mapCloseStyle(".map-close")).toContain("color:ButtonText");
@@ -252,10 +243,11 @@ describe("modal text", () => {
     expect(glyph).toContain("background:currentColor");
     expect(glyph).not.toContain("pixelated");
     expect(rule(close)).toContain(`--ui-close-ink:${COLOURS.cream}`);
-    expect(rule(`${close}${PRESS_CUE}:not(:disabled) > .ui-close-face`)).toContain(
-      `color:${COLOURS.white}`,
+    // The theme slots colour the pressed and disabled X (uiTheme.ts).
+    expect(rule(`${close}${PRESS_CUE}:not(:disabled) > .ui-close-face > span`)).toContain(
+      "background:var(--ui-colour-button-pressed-face)",
     );
-    expect(rule(`${close}:disabled > .ui-close-face`)).toContain(`color:${COLOURS.disabledLabel}`);
+    expect(MODAL_STYLE).not.toContain(`${close}:disabled > .ui-close-face`);
   });
 
   it("draws the pressed face under the X, never on a disabled close, never by opacity", () => {
@@ -264,7 +256,7 @@ describe("modal text", () => {
     expect(slot).toContain(`width:${units(CARD_CLOSE.art.width)}`);
     expect(slot).toContain(`border-radius:${units(CARD_CLOSE.pressedRadius)}`);
     expect(rule(`${close}${PRESS_CUE}:not(:disabled) > .ui-close-face > span`)).toContain(
-      `background:${COLOURS.pressedFace}`,
+      "background:var(--ui-colour-button-pressed-face)",
     );
     expect(MODAL_STYLE).not.toMatch(/\.ada-close[^{]*\{[^}]*\bopacity:/u);
   });

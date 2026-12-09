@@ -52,18 +52,20 @@ import {
 } from "../layout/index.ts";
 import { CONTROL_ROW, readViewUnit, VIEW_SCALE_EVENT, WHOLE_PX_EDGES } from "../layoutDom/index.ts";
 import {
-  BUTTON_FACE,
   type ButtonRole,
+  FOCUS_STYLE,
   LEGACY_TEXT_BUTTON,
   MODAL_STYLE,
   setFooterAction,
   SETTINGS_INSTALL_BUTTON,
   STANDARD_CARD_TEXT_BUTTON,
   TEXT_TOKENS,
+  UI_SCOPE,
 } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
+import { applyAdaUiTheme } from "../uiTheme.ts";
 import { settingsFormLayout } from "./settingsForm.ts";
 import {
   SETTING_ICON_INK_TOP,
@@ -122,10 +124,13 @@ export interface SettingsOptions {
 const DIAGNOSTICS_ACTION =
   '.ada-controls [data-dialog=settings] .ada-build-info .ui-standard-button[data-action="copy-graphics-diagnostics"]';
 
-const DEFAULT_CONTROL_FOCUS = `.ada-controls button:focus-visible:not(:where(
+const DEFAULT_CONTROL_FOCUS = `${UI_SCOPE} button:focus-visible:not(:where(
   .ada-close,.ada-route-marker,.ada-use,.ada-row[role=switch],.ada-quest-endpoint,
   ${NAVIGATION_DISCS},${LEGACY_TEXT_BUTTON},${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
 ))`;
+
+const DEFAULT_CONTROL_RING = `${DEFAULT_CONTROL_FOCUS}:is(.ui-control-button,.ui-standard-button),
+${DEFAULT_CONTROL_FOCUS}`;
 
 // The start screen while Exit shows: .ada-controls carries this attribute while it does.
 export const EXIT_SHOWN_ATTRIBUTE = "data-exit-shown";
@@ -154,11 +159,15 @@ ${viewStyle(WHOLE_PX_EDGES)}
   z-index:30
 }
 
-/* No button draws a focus outline or ring (art/controls.md "Buttons"): each shows keyboard focus
-   in its face, label or icon in its own rules, the excluded ones at their own specificity. */
-${DEFAULT_CONTROL_FOCUS}{
-  outline:none;
-  box-shadow:none
+/* Keyboard focus is the focus ring around the control (art/controls.md "Focus ring"); the
+   excluded controls draw it in their own rules, at their own specificity. A Kit button names its
+   class to outrank the outline reset in controls.css, which this sheet precedes. */
+${DEFAULT_CONTROL_RING}{${FOCUS_STYLE}
+}
+@media (forced-colors:active){
+  ${DEFAULT_CONTROL_RING}{
+    outline-color:Highlight
+  }
 }
 
 /* The start screen's Exit, where it shows (startNavOrder): the same HUD disc button alone at the
@@ -293,11 +302,6 @@ ${DEFAULT_CONTROL_FOCUS}{
   background:currentColor;
   mask:url('${uiIconUrl(SETTING_ICONS.install)}') center / contain no-repeat
 }
-/* Keep the secondary skin on the Install Steps action. */
-.ada-controls [data-dialog=install-steps] .ada-button.ui-standard-button{
-  --ui-button-focus-fill:${BUTTON_FACE.secondary};
-  --ui-button-focus-text:${TEXT_TOKENS.buttonLabel}
-}
 .ada-controls [data-dialog=settings] .ada-build-info{
   align-self:stretch;
   display:flex;
@@ -360,6 +364,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const textMeasure = document.createElement("canvas").getContext?.("2d");
   const root = document.createElement("div");
   root.className = "ada-controls";
+  applyAdaUiTheme(root);
   const actionRoot = options.actions(root);
   applyAdaControlTheme(root);
   root.dataset.fontRole = FONT_ROLES.body;

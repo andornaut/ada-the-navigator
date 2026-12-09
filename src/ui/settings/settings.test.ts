@@ -356,8 +356,9 @@ it("paints only the Settings switch that owns the press and clears it on close",
   settings.open();
   expect(pressed()).toEqual([]);
   expect(motion.getAttribute("aria-checked")).toBe("false");
+  // A press paints the row; keyboard focus only rings it.
   expect(SETTINGS_STYLE).toContain(
-    ":focus-visible,:active:not([data-setting]),[data-setting][data-ui-pressed]",
+    ":is(\n  :active:not([data-setting]),[data-setting][data-ui-pressed]\n)",
   );
   settings.dispose();
 });

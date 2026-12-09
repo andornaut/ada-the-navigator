@@ -15,6 +15,7 @@ import {
 } from "../layout/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
+import { applyAdaUiTheme } from "../uiTheme.ts";
 import { type StartScreenSchema, startScreenTree } from "./startScreenTree.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
 import { TITLE_SHIP_STYLE, titleShipView } from "./titleShipView.ts";
@@ -119,6 +120,7 @@ export function createStartScreen(
   let disposed = false;
   const root = document.createElement("section");
   root.className = START_SCREEN_CLASS;
+  applyAdaUiTheme(root);
   root.setAttribute("aria-label", content.title);
   const parts: Element[] = [];
   if (art) {

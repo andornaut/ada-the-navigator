@@ -11,7 +11,7 @@ import {
   CHEAT_GRANT_ICON,
   COLOURS,
   CONTROL_ROW,
-  FOCUS_RING,
+  FOCUS_STYLE,
   font,
   fromHudEdge,
   MODAL_SCREEN_MARGIN,
@@ -27,6 +27,8 @@ import {
   VIEW_PROPERTIES,
 } from "../layout/core/index.ts";
 import { closeButtonStyle } from "../modalClose.ts";
+
+export { FOCUS_STYLE } from "../layout/core/index.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const SLICE = `${top} ${right} ${bottom} ${left}`;
@@ -50,14 +52,6 @@ const SUNK_TOP = buttonY(topEdge + pressedSink, top);
 const CHEAT_COLUMNS = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
 const SUNK_PADDING = `${SUNK_TOP} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
 
-// A focusable reading region's authored focus treatment (art/controls.md "Buttons"): a cream band
-// between ink fringes, FOCUS_RING.outset outside the region (the HTML form of ui-focus). Buttons
-// never take it; they show focus in their face, label or icon.
-export const FOCUS_STYLE = `
-  outline:${units(FOCUS_RING.band)} solid ${COLOURS.cream};
-  outline-offset:${units(FOCUS_RING.fringe)};
-  box-shadow:0 0 0 ${units(FOCUS_RING.fringe)} ${COLOURS.ink},0 0 0 ${units(FOCUS_RING.outset)} ${COLOURS.ink}`;
-
 // The close X's press area relative to the card's top-right corner.
 const CLOSE_HIT = CARD_CLOSE.hit;
 
@@ -70,7 +64,7 @@ const switchImages = (suffix: "" | "-disabled") => `
 // Settings switches use the action root's owned press. A touch opening Settings can give a
 // newly exposed row native :active even though that row did not receive the press.
 const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
-  :focus-visible,:active:not([data-setting]),[data-setting][data-ui-pressed]
+  :active:not([data-setting]),[data-setting][data-ui-pressed]
 )`;
 
 // The shared renderer and existing specialised actions retain their own focus treatment.
@@ -104,12 +98,12 @@ export const CARD_BUTTON_FOCUS = `${UI_SCOPE} .ada-card .ada-button:focus-visibl
 const ENABLED_TEXT_CONTROL = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
-const CARD_BUTTON_ENABLED_FOCUS = `${CARD_BUTTON_FOCUS}${ENABLED_TEXT_CONTROL}`;
-const LEGACY_ENABLED_FOCUS = `${LEGACY_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
-const STANDARD_ENABLED_FOCUS = `${STANDARD_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
-const INSTALL_ENABLED_FOCUS = `${INSTALL_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
-const DIALOGUE_SKIP_ENABLED_FOCUS = `${DIALOGUE_SKIP_FOCUS}${ENABLED_TEXT_CONTROL}`;
-const STORY_ENABLED_FOCUS = `${STORY_TEXT_FOCUS}${ENABLED_TEXT_CONTROL}`;
+const TEXT_BUTTON_FOCUS = `${CARD_BUTTON_FOCUS},
+${STANDARD_TEXT_FOCUS},
+${INSTALL_TEXT_FOCUS},
+${DIALOGUE_SKIP_FOCUS},
+${STORY_TEXT_FOCUS},
+${LEGACY_TEXT_FOCUS}`;
 const SPECIAL_BUTTON_SHAPES = `
   .ada-exchange-amount,.ada-quest-list [data-quest-id]
 `;
@@ -356,74 +350,35 @@ ${UI_SCOPE} .ada-button[aria-disabled="true"]:active{
   cursor:default
 }
 
-${UI_SCOPE} :is(.ada-cheats-card,.ada-map-navigation,.ada-map-place-actions)
-  .ada-button.ui-standard-button:not(.ada-primary){
-  --ui-button-focus-fill:${BUTTON_FACE.secondary}
+/* A sprite button draws its face in every state, so its face layer stays clear and keeps the
+   button's text colour: the Kit theme's state fills and focus text never reach it. */
+${UI_SCOPE} .ada-button > .ui-button-face,
+${UI_SCOPE} button.ada-button.ui-standard-button:focus-visible > .ui-button-face{
+  background-color:transparent;
+  color:inherit
 }
-
-/* The Kit's default focus face uses Ada's press colours while the action is held. */
-@media (forced-colors:none){
-  ${UI_SCOPE} .ui-standard-button:focus-visible${ENABLED_TEXT_CONTROL}:where(
-    .ada-button${PRESS_CUE}:not([data-ui-selected],[aria-pressed=true],[aria-current=page])
-  ) > .ui-button-face{
-    --ui-button-focus-fill:${TEXT_TOKENS.buttonLabel};
-    --ui-button-focus-text:${TEXT_TOKENS.label}
+/* Ada's HUD discs draw their faces from art in every state: the Kit theme's state fills and text
+   stay off their face. */
+${UI_SCOPE} .ui-hud-disc > .ui-hud-disc-face{
+  background-color:transparent;
+  color:inherit
+}
+/* Forced colors adjust Ada's sprite buttons and rows as before the theme: the Kit theme's
+   system-colour faces stay off them. */
+@media (forced-colors:active){
+  ${UI_SCOPE} :is(.ada-button,.ada-row).ui-button-face,
+  ${UI_SCOPE} .ada-button > .ui-button-face{
+    forced-color-adjust:auto
   }
 }
 
-/* Keep the cue on the native painted face when the control has a separate face element. */
-${UI_SCOPE} .ui-standard-button.ada-button:focus-visible:where(.ada-unavailable,[aria-disabled=true])
-  > .ui-button-face,
-${CARD_BUTTON_FOCUS} > .ui-button-face,
-${STANDARD_TEXT_FOCUS} > .ui-button-face{
-  background-color:transparent;
-  color:inherit;
-  forced-color-adjust:inherit
-}
-
-/* Tint the centre and retain the existing sprite slices, including the active lip. */
-${CARD_BUTTON_FOCUS},
-${STANDARD_TEXT_FOCUS},
-${INSTALL_TEXT_FOCUS},
-${DIALOGUE_SKIP_FOCUS},
-${STORY_TEXT_FOCUS},
-${LEGACY_TEXT_FOCUS}{
-  outline:none;
-  box-shadow:none
-}
-${CARD_BUTTON_ENABLED_FOCUS},
-${STANDARD_ENABLED_FOCUS},
-${INSTALL_ENABLED_FOCUS},
-${DIALOGUE_SKIP_ENABLED_FOCUS},
-${STORY_ENABLED_FOCUS},
-${LEGACY_ENABLED_FOCUS}{
-  --ada-text-focus-face:${TEXT_TOKENS.label};
-  --ada-text-focus-ink:${TEXT_TOKENS.buttonLabel};
-  color:var(--ada-text-focus-ink);
-  background-image:linear-gradient(var(--ada-text-focus-face),var(--ada-text-focus-face));
-  background-clip:padding-box;
-  border-image-slice:${SLICE}
-}
-/* A focusable refusal keeps its flat disabled face and gets a label cue. */
-${UI_SCOPE}{--ada-unavailable-focus-ink:${TEXT_TOKENS.label}}
-${CARD_BUTTON_FOCUS}:where(.ada-unavailable,[aria-disabled=true]),
-${STANDARD_TEXT_FOCUS}[aria-disabled=true],
-${LEGACY_TEXT_FOCUS}:where(.ada-unavailable,[aria-disabled=true]){
-  color:var(--ada-unavailable-focus-ink);
-  forced-color-adjust:auto
+/* Keyboard focus is the focus ring around the frame box; face, label and icon keep their state
+   colours. */
+${TEXT_BUTTON_FOCUS}{${FOCUS_STYLE}
 }
 @media (forced-colors:active){
-  ${UI_SCOPE}{--ada-unavailable-focus-ink:LinkText}
-  ${CARD_BUTTON_ENABLED_FOCUS},
-  ${STANDARD_ENABLED_FOCUS},
-  ${INSTALL_ENABLED_FOCUS},
-  ${DIALOGUE_SKIP_ENABLED_FOCUS},
-  ${STORY_ENABLED_FOCUS},
-  ${LEGACY_ENABLED_FOCUS}{
-    forced-color-adjust:none;
-    --ada-text-focus-face:Highlight;
-    --ada-text-focus-ink:HighlightText;
-    background-color:ButtonFace
+  ${TEXT_BUTTON_FOCUS}{
+    outline-color:Highlight
   }
 }
 
@@ -556,12 +511,10 @@ ${UI_SCOPE} .ada-setting-text{
   overflow-wrap:anywhere
 }
 
-/* Supporting text keeps the body size, as in Chibi: it wraps and its row grows instead, and never
-   widens the rows. */
+/* Supporting text (the Kit form row note, in the supporting role) wraps and its row grows
+   instead; it never widens the rows. */
 ${UI_SCOPE} .ada-setting-note{
   contain:inline-size;
-  font-size:${units(TYPE.body.size)};
-  line-height:${units(TYPE.body.lineHeight)};
   color:${TEXT_TOKENS.supporting}
 }
 
@@ -597,8 +550,16 @@ ${UI_SCOPE} .ada-cheat-resource-icon{
   background-repeat:no-repeat
 }
 
+/* A focused row draws the focus ring and keeps its colours: the Kit focus text stays off it. */
+${UI_SCOPE} .ada-row:focus-visible{${FOCUS_STYLE};
+  color:${TEXT_TOKENS.label}
+}
+@media (forced-colors:active){
+  ${UI_SCOPE} .ada-row:focus-visible{
+    outline-color:Highlight
+  }
+}
 ${SWITCH_CUE}{
-  outline:none;
   --ada-switch-cue-ink:${TEXT_TOKENS.buttonLabel};
   --ada-switch-cue-face:${TEXT_TOKENS.label};
   color:var(--ada-switch-cue-ink);
