@@ -1,3 +1,4 @@
+import { requiredStylesheetFont } from "@andornaut/game-kit/runtime/load/dom/requiredFonts";
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import {
   createLoadingAttempts,
@@ -13,109 +14,32 @@ interface FontPage {
   readonly timer: Pick<Window, "clearTimeout" | "setTimeout">;
 }
 
-const familyName = (family: string) => family.replaceAll(/["']/gu, "").trim();
+// The weights the page's stylesheet declares for AdaUI, each a required resource.
+const WEIGHTS = ["400", "700"] as const;
 
 /** Required stylesheet faces use independent retry resources without duplicate font sources. */
 export function requireBootFonts(required: RequiredLoading, page: FontPage): () => void {
   const releases: (() => void)[] = [];
   const starts: (() => void)[] = [];
   let disposed = false;
-  for (const weight of [400, 700]) {
-    const validationWeights = new Set([weight]);
-    const attempts = createLoadingAttempts({
-      async load(attempt) {
-        const sourceRule = (wanted: number) => {
-          let source: CSSFontFaceRule | undefined;
-          for (const sheet of page.document.styleSheets) {
-            for (const rule of sheet.cssRules) {
-              if (
-                rule instanceof CSSFontFaceRule &&
-                familyName(rule.style.getPropertyValue("font-family")) === "AdaUI" &&
-                rule.style.getPropertyValue("font-weight") === String(wanted)
-              ) {
-                source = rule;
-              }
-            }
-          }
-          return source;
-        };
-        const currentFace = (wanted: number) =>
-          [...page.document.fonts].find(
-            (face) => familyName(face.family) === "AdaUI" && face.weight === String(wanted),
-          );
-        if ([...validationWeights].some((wanted) => currentFace(wanted)?.status === "error")) {
-          // Editing one rule can replace the stylesheet's other connected faces too. This
-          // resource must validate both current objects before its retry can grant entry.
-          validationWeights.add(400);
-          validationWeights.add(700);
-        }
-        for (const wanted of validationWeights) {
-          const source = sourceRule(wanted);
-          const face = currentFace(wanted);
-          if (!source || !face) {
-            throw new Error(`Missing required AdaUI ${wanted} source`);
-          }
-          if (face.status === "error") {
-            const sheet = source.parentStyleSheet!;
-            const index = [...sheet.cssRules].indexOf(source);
-            sheet.insertRule(source.cssText, index);
-            sheet.deleteRule(index + 1);
-          }
-        }
-        let timer: number | undefined;
-        attempt.onCancel(() => page.timer.clearTimeout(timer));
-        const deadline = new Promise<never>((_, reject) => {
-          timer = page.timer.setTimeout(() => {
-            reject(new Error(`Required AdaUI ${weight} timed out`));
-          }, LOADER_CONFIG.timeout);
-        });
-        const load = async () => {
-          await Promise.all(
-            [...validationWeights].map(async (wanted) => {
-              const face = currentFace(wanted)!;
-              await face.load();
-              if (!attempt.isCurrent()) {
-                return;
-              }
-              const font = `${wanted} ${pixels(TYPE.body.size)} AdaUI`;
-              const loaded = await page.document.fonts.load(font);
-              if (!attempt.isCurrent()) {
-                return;
-              }
-              const current = currentFace(wanted);
-              if (
-                !current ||
-                current.status !== "loaded" ||
-                !loaded.includes(current) ||
-                !page.document.fonts.check(font)
-              ) {
-                throw new Error(`Required AdaUI ${wanted} is not usable`);
-              }
-            }),
-          );
-        };
-        try {
-          await Promise.race([load(), deadline]);
-        } finally {
-          page.timer.clearTimeout(timer);
-        }
+  for (const weight of WEIGHTS) {
+    const font = requiredStylesheetFont(
+      {
+        document: page.document,
+        size: pixels(TYPE.body.size),
+        timeout: LOADER_CONFIG.timeout,
+        timer: page.timer,
       },
-      onState() {
-        required.invalidate();
-      },
-    });
-    const unobserve = required.observe({
-      retry: () => attempts.retry(),
-      status: () => {
-        const { kind } = attempts.state;
-        return kind === "ready" ? "ready" : kind === "failed" ? "failed" : "loading";
-      },
-    });
+      { family: "AdaUI", weight },
+    );
+    const stop = font.onStatus(() => required.invalidate());
+    const unobserve = required.observe(font);
     releases.push(() => {
       unobserve();
-      attempts.dispose();
+      stop();
+      font.dispose();
     });
-    starts.push(() => void attempts.start());
+    starts.push(() => void font.start());
   }
   const startFonts = () => {
     if (!disposed) {
