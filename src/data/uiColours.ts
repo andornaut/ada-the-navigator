@@ -80,7 +80,8 @@ export const COLOURS = {
   navy: "#262b44",
   /** The ore +N tick. */
   oreTick: "#e798cd",
-  /** Every pressed flat control's face: HUD and Map discs, the close X and galaxy label pills. */
+  /** Every pressed flat control's face: HUD and Map discs, the close X, story actions and galaxy
+   * label pills. */
   pressedFace: "#3a4466",
   primaryFace: "#bfa06f",
   primaryLip: "#8a7148",

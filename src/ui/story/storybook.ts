@@ -579,13 +579,14 @@ ${STORY_PORTRAIT_RULES}
   forced-color-adjust:inherit
 }
 
-/* Keep the sprite edges and show a distinct press cue even when keyboard focus is visible. */
+/* A pressed story action keeps its sprite frame and shows the shared pressed face inside it under
+   a white label, also while keyboard focus is visible. */
 ${PRESSED_STORY_BUTTON}{
-  background-color:${TEXT_TOKENS.buttonLabel};
+  background-color:${COLOURS.pressedFace};
   background-image:none;
   background-clip:padding-box;
   border-image-slice:${BUTTON_SLICE.top} ${BUTTON_SLICE.right} ${BUTTON_SLICE.bottom} ${BUTTON_SLICE.left};
-  color:${TEXT_TOKENS.label}
+  color:${COLOURS.white}
 }
 @media (forced-colors:active){
   ${PRESSED_STORY_BUTTON}{

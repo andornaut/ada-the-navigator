@@ -4,6 +4,7 @@ import { compileFunction } from "node:vm";
 import { describe, expect, it } from "vitest";
 
 import { SPEAKING_FRAME_MS } from "../dialoguePortraits.ts";
+import { COLOURS } from "../layout/core/colours.ts";
 import { fromHudEdge, units } from "../layout/core/css.ts";
 import { STORY_SKIP } from "../layout/core/playView.ts";
 import { STORYBOOK_STYLE, storyPageView, storyPortrait, storyPortraitFrame } from "./storybook.ts";
@@ -92,6 +93,24 @@ describe("storybook page", () => {
     const controls = rule(".ada-controls .ada-story-controls");
     expect(controls).toContain("flex:none");
     expect(controls).not.toContain("overflow");
+  });
+
+  it("presses a story action to the shared pressed face inside its unchanged frame", () => {
+    // The pressed rule, outside and inside forced colours.
+    const pressed = STORYBOOK_STYLE.split(`[data-story-pressed])`)
+      .slice(1)
+      .map((rest) => rest.slice(rest.indexOf("{") + 1, rest.indexOf("}")));
+    expect(pressed).toHaveLength(2);
+    const [face, forced] = pressed;
+    expect(face).toContain(`background-color:${COLOURS.pressedFace}`);
+    expect(face).toContain(`color:${COLOURS.white}`);
+    expect(face).toContain("background-image:none");
+    expect(face).toContain("background-clip:padding-box");
+    // The frame's slices keep the sprite edges and drop its centre, so the face shows inside it.
+    expect(face).toMatch(/border-image-slice:\d+ \d+ \d+ \d+;/);
+    expect(face).not.toContain("fill");
+    expect(forced).toContain("background-color:ButtonText");
+    expect(forced).toContain("color:ButtonFace");
   });
 });
 

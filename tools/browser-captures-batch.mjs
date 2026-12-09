@@ -4723,7 +4723,7 @@ export function batchCaptures(ctx) {
         await ctx.phoneInsets();
         await page.clock.resume();
       }
-      await inTurn(list, async ({ focus, name, open }) => {
+      await inTurn(list, async ({ focus, name, open, press }) => {
         await open(page);
         await page.mouse.move(0, 0);
         await page.waitForTimeout(400);
@@ -4736,6 +4736,18 @@ export function batchCaptures(ctx) {
           await page.waitForTimeout(200);
           await ctx.pageShot(`${shot}-focus.png`);
           await page.mouse.move(0, 0);
+        }
+        if (press) {
+          const box = await page.locator(`${press} >> visible=true`).first().boundingBox();
+          assert.ok(box, `${shot} shows its pressed action`);
+          await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+          await page.mouse.down();
+          await page.waitForTimeout(120);
+          await ctx.pageShot(`${shot}-pressed.png`, undefined, await page.screenshot());
+          // Leaving before the release cancels the activation.
+          await page.mouse.move(0, 0);
+          await page.mouse.up();
+          await page.waitForTimeout(150);
         }
       });
     });
@@ -4932,6 +4944,25 @@ export function batchCaptures(ctx) {
   // the prologue's named actions and the boarding topic list, idle and with a button focused.
   const artPolicyStory = () =>
     screenViews("ada-0659-art-policy-story", storySteps, ART_POLICY_VIEWS, ART_POLICY_ROWS);
+  // A pressed story action: the first page's Next and the opening's first choice, held down at
+  // 640x320 with the phone insets.
+  const storyPress = () => {
+    const story = storySteps();
+    const panel =
+      ".ada-story:not([hidden]) .ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+    const presses = {
+      choices: `${panel} [data-action="story-choice"]`,
+      first: `${panel} [data-action="story-next"]`,
+    };
+    return {
+      ...story,
+      steps: story.steps
+        .filter(({ name }) => name in presses)
+        .map((step) => ({ ...step, focus: undefined, press: presses[step.name] })),
+    };
+  };
+  const artPolicyStoryPress = () =>
+    screenViews("ada-0659-story-press", storyPress, ART_POLICY_VIEWS.slice(0, 1), ART_POLICY_ROWS);
   // The supply run's Talk offer, headed by its name, with its two choices, idle and with a choice
   // focused.
   async function artPolicyDialogue() {
@@ -8833,6 +8864,7 @@ export function batchCaptures(ctx) {
     "ada-0390-screens-story": screensStory,
     "ada-0659-art-policy-dialogue": artPolicyDialogue,
     "ada-0659-art-policy-story": artPolicyStory,
+    "ada-0659-story-press": artPolicyStoryPress,
     "ada-0659-art-policy-weapons": artPolicyWeapons,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
