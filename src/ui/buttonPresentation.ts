@@ -54,16 +54,11 @@ export function presentAdaButtonContent<A extends string>(
     setButtonRole(props.role, button);
     setButtonSize(BUTTON_METRICS, props.size ?? "ordinary", button);
     setControlPlacement(props.align ?? "top", element);
-    const style = document.defaultView?.getComputedStyle(button);
     setButtonFrame(
       {
-        borderWidths: {
-          bottom: Number.parseFloat(style?.borderBottomWidth ?? "0") || 0,
-          left: Number.parseFloat(style?.borderLeftWidth ?? "0") || 0,
-          right: Number.parseFloat(style?.borderRightWidth ?? "0") || 0,
-          top: Number.parseFloat(style?.borderTopWidth ?? "0") || 0,
-        },
+        borderWidths: "computed",
         faceInsets: { bottom: TEXT_BUTTON.lipHeight, left: 0, right: 0, top: TEXT_BUTTON.topEdge },
+        unreadableBorders: "zero",
       },
       button,
     );
