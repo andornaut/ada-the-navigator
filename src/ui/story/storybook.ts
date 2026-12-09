@@ -704,7 +704,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   // column's left edge and the primary (Next or the page's named action) its right edge.
   const previousFace = createFooterFace(previous);
   const nextFace = createFooterFace(next);
-  const columnRoom = () => Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3);
+  const columnRoom = () =>
+    Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3);
   const controlsFooter = createActionFooter(
     document,
     {
