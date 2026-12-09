@@ -317,7 +317,7 @@ shield already above that threshold.
 
 Ore deposited during the mining hub's story counts toward its story goal.
 After the chapter, the [Mining contract](quests.md#repeatable-activities) buys
-shipments at one Stardust per ore. Ordinary Exchange offers smaller amounts
+shipments at one Stardust per ore. Ordinary Trade offers smaller amounts
 of Stardust at two ore each. Ore spent or deposited leaves the hold and cannot
 fuel recharge.
 
@@ -389,7 +389,7 @@ she docked, so Use offers Dock again at once, and starts the arrival grace. A
 normal docking opens the Station welcome with the keeper's paragraph and the
 available service actions (see [Species and
 greeters](rules.md#species-and-greeters)). Every station offers Jobs (with its
-Projects pane once unlocked), Exchange and a Shop. Every shop has two stock
+Projects pane once unlocked), Trade and a Shop. Every shop has two stock
 panes, without tabs, scrolling or pagination: Weapons or Equipment on the left
 and Ammo, which every shop sells, on the right. An ordinary station's left pane
 alternates by station cell like a checkerboard: Weapons when the cell's x + y +
@@ -407,7 +407,7 @@ close X, an outside tap, back and Escape all undock.
 
 ## Shop
 
-Shop, Jobs and Projects are full-size Station pages. Donation confirmations use a Small
+Shop, Jobs and Projects are Station pages in a Large modal. Donation confirmations use a Small
 card over Projects.
 
 ### Weapon unlocks
@@ -635,7 +635,7 @@ projects. Once the galaxy's space story and Earth resolution are complete,
 every station in that galaxy offers its projects, which Ada funds with
 Stardust. Phantom has no community projects. Show the project pane only when
 the galaxy has an unlocked, nonempty project catalog. Jobs and Community
-projects are separate Station tabs, each opening its own full-size page; the
+projects are separate Station tabs, each opening its own page; the
 Projects tab appears once the galaxy's projects unlock, so Phantom never shows
 it.
 
@@ -828,9 +828,9 @@ The shield shop row reuses the existing `shield` label.
 | `detailIncludesAmmo`    | Comes with 3 ammo packs.                                                  |
 | `detailClose`           | Close                                                                     |
 
-## Exchange
+## Trade
 
-Exchange is a Station section with Buy Stardust and Buy ore. Each offers
+Trade is a Station section with Buy Stardust and Buy ore. Each offers
 the unit amounts received in the table below. A purchase costs twice the
 received amount in the other resource.
 
@@ -841,7 +841,7 @@ received amount in the other resource.
 |            100 |                        200 |
 
 Each action checks the current balances and applies both
-updates atomically, or refuses without change. Exchange takes effect
+updates atomically, or refuses without change. Trade takes effect
 immediately and has no amount input or confirmation.
 
 Ore is one fungible balance regardless of origin. Buying ore is an exchange,
