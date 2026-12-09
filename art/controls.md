@@ -101,12 +101,12 @@ is its full width.
 | Band      | 1 to 3                       | Cream `#ead4aa` | `Highlight`                 |
 | Outer ink | 3 to 4                       | Ink `#181425`   | `Highlight`                 |
 
-| Surface            | Drawing                                                                                                                                                                                                                                                                                              |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTML, Kit controls | The Kit focus ring: `setFocusRing` on Ada's UI roots sets the three bands, drawn as stacked spread shadows on the control's `::after`, `--ui-focus-ring-edge` outside its box. No focus fill. Forced colors draw the whole depth as one `Highlight` outline                                          |
-| HTML, other        | `FOCUS_STYLE` on the element whose box is the ring edge (the galaxy and Earth markers' ink backing, the story text column): `outline: 2px solid #ead4aa`, `outline-offset: 1px`, `box-shadow: 0 0 0 1px #181425, 0 0 0 4px #181425`, in logical px. Forced colors draw the band alone in `Highlight` |
-| Sprite             | The `ui-focus` 16x16 nine-slice, 4 px margins (1 ink, 2 cream, 1 ink), placed 4 outside a rectangular ring edge                                                                                                                                                                                      |
-| Canvas and SVG     | The three layers as concentric strokes following the shape below                                                                                                                                                                                                                                     |
+| Surface            | Drawing                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML, Kit controls | The Kit focus ring: `setFocusRing` on Ada's UI roots sets the three bands, drawn as stacked spread shadows on the control's `::after`, starting the per-side ring edges (`--ui-focus-ring-edge-top`, `-right`, `-bottom`, `-left`) from its box. Sprite text buttons (`.ada-button`) draw their nine-slice as a transparent border of the slice widths and set each side's edge to that side's slice width, so the ring starts on the sprite's edge; faced buttons inherit the edges through their face layer. No focus fill. Forced colors draw the whole depth as one `Highlight` outline |
+| HTML, other        | `FOCUS_STYLE` on the element whose box is the ring edge (the galaxy and Earth markers' ink backing; the story text column until it adopts the Kit scroller): `outline: 2px solid #ead4aa`, `outline-offset: 1px`, `box-shadow: 0 0 0 1px #181425, 0 0 0 4px #181425`, in logical px. Forced colors draw the band alone in `Highlight`                                                                                                                                                                                                                                                       |
+| Sprite             | The `ui-focus` 16x16 nine-slice, 4 px margins (1 ink, 2 cream, 1 ink), placed 4 outside a rectangular ring edge                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| Canvas and SVG     | The three layers as concentric strokes following the shape below                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 
 | Control                                                             | Shape          | Ring edge                                                  | Outer extent            | Corner radius, edge and outer |
 | ------------------------------------------------------------------- | -------------- | ---------------------------------------------------------- | ----------------------- | ----------------------------- |
@@ -190,7 +190,7 @@ Elsewhere (the conversation card, the Local Map and Galaxies) the button's box
 is the 48 press target with the face centred in it. On the Local Map and Galaxies the close X sets the Kit's resting close
 disc, the HUD disc's size (`--ui-close-disc`), in the idle HUD disc face on
 the Local Map and clear on Galaxies (`--ui-close-disc-colour`), and moves the
-focus ring's edge out to that disc (`--ui-focus-ring-edge`). In forced colors
+focus ring's edges out to that disc (`--ui-focus-ring-edge-<side>`). In forced colors
 the disc draws `ButtonFace`.
 
 `public/art/ui/icons/ui-close.svg` (24x24, written by
@@ -316,33 +316,33 @@ A repeat activation during the cue restarts it.
 
 ## Colour tokens
 
-| Token                | Colour    | Use                                                                              |
-| -------------------- | --------- | -------------------------------------------------------------------------------- |
-| Card face            | `#3b3850` | Settings card and modal ground                                                   |
-| Card shade           | `#2f2d3d` | Card lower-right edge                                                            |
-| Card rim             | `#6b6685` | Card upper-left edge                                                             |
-| Ink                  | `#181425` | Outlines, fringes and button labels                                              |
-| Primary face         | `#bfa06f` | Muted gold main action                                                           |
-| Primary lip          | `#8a7148` | Primary lower lip                                                                |
-| Primary rim          | `#d2b886` | Primary top highlight                                                            |
-| Secondary face       | `#9690b4` | Other actions                                                                    |
-| Secondary lip        | `#5f5980` | Secondary lower lip                                                              |
-| Secondary rim        | `#aaa4c6` | Secondary top highlight                                                          |
-| Tile face            | `#46425e` | Shop, ammunition, job and project rows                                           |
-| Tile rim             | `#58546e` | Tile top highlight, the secondary rim's step above its face                      |
-| Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                             |
-| Disabled mark        | `#9a96ad` | Icons, glyphs and marks of a disabled control, the Disabled label colour         |
-| Disc disabled        | `#75748c` | Ring, bars and glyph of a disabled or empty HUD disc                             |
-| Quantity unavailable | `#514b68` | Flat face of an unavailable Exchange quantity                                    |
-| Focus ring           | `#ead4aa` | Cream band with ink fringes                                                      |
-| Close X              | `#ead4aa` | Normal close mark; white on the pressed face when pressed                        |
-| Pressed face         | `#3a4466` | Face of every pressed flat control, under a white label or glyph                 |
-| Nested panel edge    | `#6b6685` | Card rim, 1 game pixel: quest detail, its column rule, quest route, Exchange row |
-| Switch on            | `#2f7d76` | Track, with `#1f5a55` edge                                                       |
-| Switch off           | `#57536e` | Track, with `#403d55` edge                                                       |
-| Switch knob          | `#ffffff` | Knob, shaded `#c9c4d8`                                                           |
-| Card icons           | `#ead4aa` | Settings row and install step icons                                              |
-| Modal dim            | `#101926` | At alpha 0.70 over the whole view, under every modal card (`.ada-modal`)         |
+| Token                | Colour    | Use                                                                                                                                               |
+| -------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Card face            | `#3b3850` | Settings card and modal ground                                                                                                                    |
+| Card shade           | `#2f2d3d` | Card lower-right edge                                                                                                                             |
+| Card rim             | `#6b6685` | Card upper-left edge                                                                                                                              |
+| Ink                  | `#181425` | Outlines, fringes and button labels                                                                                                               |
+| Primary face         | `#bfa06f` | Muted gold main action                                                                                                                            |
+| Primary lip          | `#8a7148` | Primary lower lip                                                                                                                                 |
+| Primary rim          | `#d2b886` | Primary top highlight                                                                                                                             |
+| Secondary face       | `#9690b4` | Other actions                                                                                                                                     |
+| Secondary lip        | `#5f5980` | Secondary lower lip                                                                                                                               |
+| Secondary rim        | `#aaa4c6` | Secondary top highlight                                                                                                                           |
+| Tile face            | `#46425e` | Shop, ammunition, job and project rows                                                                                                            |
+| Tile rim             | `#58546e` | Tile top highlight, the secondary rim's step above its face                                                                                       |
+| Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                                                                                              |
+| Disabled mark        | `#9a96ad` | Icons, glyphs and marks of a disabled control, the Disabled label colour                                                                          |
+| Disc disabled        | `#75748c` | Ring, bars and glyph of a disabled or empty HUD disc                                                                                              |
+| Quantity unavailable | `#514b68` | Flat face of an unavailable Exchange quantity                                                                                                     |
+| Focus ring           | `#ead4aa` | Cream band with ink fringes                                                                                                                       |
+| Close X              | `#ead4aa` | Normal close mark; white on the pressed face when pressed                                                                                         |
+| Pressed face         | `#3a4466` | Face of every pressed flat control, under a white label or glyph                                                                                  |
+| Nested panel edge    | `#6b6685` | Card rim, 1 game pixel: quest detail, its column rule, quest route, Exchange row                                                                  |
+| Switch on            | `#2f7d76` | Track, with `#1f5a55` edge                                                                                                                        |
+| Switch off           | `#57536e` | Track, with `#403d55` edge                                                                                                                        |
+| Switch knob          | `#ffffff` | Knob, shaded `#c9c4d8`                                                                                                                            |
+| Card icons           | `#ead4aa` | Settings row and install step icons                                                                                                               |
+| Modal dim            | `#101926` | At alpha 0.70 over the whole view, under every modal card (`.ada-modal`); the update card's dim is its Kit frame backdrop (`--ui-modal-backdrop`) |
 
 Runtime text is drawn by the game, never baked into sprites.
 
