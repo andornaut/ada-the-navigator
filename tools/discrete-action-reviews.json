@@ -165,17 +165,6 @@
     }
   },
   {
-    "path": "src/ui/galaxy/galaxyMap.ts",
-    "kind": "unbound-discrete",
-    "digest": "409c3bda3388d07b",
-    "verdict": "bound",
-    "reason": "Earth is a Kit button whose getAction is the bindAdaAction binding made for it in the same construction, with the Kit as its native click owner; the chart audits every marker binding before mounting.",
-    "probe": {
-      "file": "src/ui/travelJetWiring.test.ts",
-      "title": "dispatches Galaxy Map selection once for %s and preserves navigation"
-    }
-  },
-  {
     "path": "src/ui/map/mapScreen.ts",
     "kind": "gesture-review",
     "digest": "4a4fa460c145270e",
@@ -239,105 +228,6 @@
     "probe": {
       "file": "src/ui/map/mapActions.test.ts",
       "title": "gesture probe: a wheel over the field zooms the Map view and a wheel over the panel does nothing"
-    }
-  },
-  {
-    "path": "src/ui/map/mapScreen.ts",
-    "kind": "unbound-discrete",
-    "digest": "3bc88395d7122838",
-    "verdict": "bound",
-    "reason": "Each Local Map tool is a Kit HUD disc whose getAction is the bindAdaAction binding made for it in the same factory, with the Kit as its native click owner.",
-    "probe": {
-      "file": "src/ui/pause/pauseCard.test.ts",
-      "title": "keeps the Local Map tools named, registered once and revoked when the map closes"
-    }
-  },
-  {
-    "path": "src/ui/map/mapScreen.ts",
-    "kind": "unbound-discrete",
-    "digest": "0c3a52246f0a69e2",
-    "verdict": "bound",
-    "reason": "The tool's data-action id is stamped on the Kit HUD disc that bindAdaAction binds in the same factory before the tool group is published.",
-    "probe": {
-      "file": "src/ui/pause/pauseCard.test.ts",
-      "title": "keeps the Local Map tools named, registered once and revoked when the map closes"
-    }
-  },
-  {
-    "path": "src/ui/pager.ts",
-    "kind": "unbound-discrete",
-    "digest": "408a3f3b537893cd",
-    "verdict": "bound",
-    "reason": "Previous and Next carry their data-action ids on the Kit pager buttons that bindAdaAction binds in the same callback.",
-    "probe": {
-      "file": "src/ui/achievements/achievementsPaging.test.ts",
-      "title": "publishes the complete action bindings on the original four buttons"
-    }
-  },
-  {
-    "path": "src/ui/settings/settings.ts",
-    "kind": "unbound-discrete",
-    "digest": "f7485ebaaf64dac3",
-    "verdict": "bound",
-    "reason": "Install is a Kit button with compound content whose getAction is the bindAdaAction binding made for it in the same construction, with the Kit as its native click owner and press feedback.",
-    "probe": {
-      "file": "src/ui/settings/settings.test.ts",
-      "title": "offers one Install button and cancels a deferred guide after closing Settings"
-    }
-  },
-  {
-    "path": "src/ui/statusPill.ts",
-    "kind": "unbound-discrete",
-    "digest": "afc486c809cee3bf",
-    "verdict": "bound",
-    "reason": "Each resource is a Kit button whose getAction activates the bindAdaAction binding made for it in the same factory, with the Kit as its native click owner; the pill audits the bindings before publication.",
-    "probe": {
-      "file": "src/ui/statusPill.test.ts",
-      "title": "registers every HUD hit alias with the same stable resource origin and disposes them"
-    }
-  },
-  {
-    "path": "src/ui/statusPill.ts",
-    "kind": "unbound-discrete",
-    "digest": "ae177b00ebfddfdd",
-    "verdict": "bound",
-    "reason": "The resource's data-action id is stamped on the Kit button that bindAdaAction binds in the same factory before the pill is published.",
-    "probe": {
-      "file": "src/ui/statusPill.test.ts",
-      "title": "registers every HUD hit alias with the same stable resource origin and disposes them"
-    }
-  },
-  {
-    "path": "src/ui/statusPill.ts",
-    "kind": "raw-discrete",
-    "digest": "359914b83d22d113",
-    "verdict": "cancellation",
-    "reason": "The bubbling click stops propagation only after the Kit's capture click activated the resource, keeping an accepted press out of flight input; it runs no action.",
-    "probe": {
-      "file": "src/ui/statusPill.test.ts",
-      "title": "activates each resource once from its HUD pointer target"
-    }
-  },
-  {
-    "path": "src/ui/useDisc.ts",
-    "kind": "unbound-discrete",
-    "digest": "9d685e44d6ba4998",
-    "verdict": "bound",
-    "reason": "The Use disc is bound through bindAdaAction with the Kit as its native click owner and asserted at construction.",
-    "probe": {
-      "file": "src/ui/useDisc.test.ts",
-      "title": "gesture probe: the registry owns the Use disc, so each tap or hold runs Use once"
-    }
-  },
-  {
-    "path": "src/ui/useDisc.ts",
-    "kind": "raw-discrete",
-    "digest": "ff09e30540b7c2cd",
-    "verdict": "refusal",
-    "reason": "The capture click refuses a native click whose pointer missed the press circle; Use runs only from the Kit's click.",
-    "probe": {
-      "file": "src/ui/useDisc.test.ts",
-      "title": "when beforeClick admits a click (%s), leaves it to the Kit, else stops it"
     }
   },
   {

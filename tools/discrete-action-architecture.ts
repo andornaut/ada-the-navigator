@@ -2,8 +2,6 @@ import { posix } from "node:path";
 
 import ts from "typescript";
 
-import { guardedRecoveryAssertion } from "./discrete-action-architecture-recovery.ts";
-
 export interface ActionBindingFinding {
   readonly kind:
     | "raw-discrete"
@@ -40,7 +38,7 @@ export interface FactoryAssociation {
   readonly path: string;
 }
 
-type RuntimeAssertionKind = "live-root" | "metadata";
+type RuntimeAssertionKind = "live-root";
 
 interface AssertionSite {
   readonly line: number;
@@ -49,10 +47,9 @@ interface AssertionSite {
 }
 
 interface ScanContext {
-  readonly assertions: ReadonlyMap<ts.FunctionDeclaration, RuntimeAssertionKind>;
-  readonly actionBinding: ts.FunctionDeclaration | undefined;
   readonly actionModules: ReadonlySet<ts.SourceFile>;
-  readonly recoveryRoot: ts.FunctionDeclaration | undefined;
+  /** Ada's root factories: createAdaActionRoot and adaActions, the only authenticated roots. */
+  readonly rootExports: ReadonlySet<ts.FunctionDeclaration>;
   readonly lexicalDeclarations: (node: ts.Identifier) => readonly ts.Declaration[] | undefined;
   readonly factories: Map<string, ReadonlySet<string>>;
   readonly sources: ReadonlyMap<string, ts.SourceFile>;
@@ -218,7 +215,6 @@ function localDeclarations(
 function inertRegistrationOptions(
   node: ts.Expression,
   localRead: (node: ts.Identifier) => boolean = () => false,
-  factoryOwned = false,
 ): boolean {
   if (ts.isObjectLiteralExpression(node)) {
     return node.properties.every(
@@ -226,11 +222,7 @@ function inertRegistrationOptions(
         ts.isPropertyAssignment(property) &&
         (ts.isIdentifier(property.name) || ts.isStringLiteral(property.name)) &&
         property.name.text !== "__proto__" &&
-        (property.name.text === "nativeClickOwner"
-          ? factoryOwned &&
-            ts.isStringLiteral(property.initializer) &&
-            property.initializer.text === "factory"
-          : inertRegistrationOptions(property.initializer, localRead)),
+        inertRegistrationOptions(property.initializer, localRead),
     );
   }
   return (
@@ -286,86 +278,6 @@ function directBindingReads(
     return ts.forEachChild(node, unsafe);
   };
   return !unsafe(scope);
-}
-
-/**
- * The adapter must return a live root. Its private registrar cleanup and disposed flag
- * may be written by the returned disposer only.
- */
-function privateAdapterLifetime(
-  context: ScanContext,
-  implementation: ts.FunctionDeclaration,
-  properties: ts.NodeArray<ts.ObjectLiteralElementLike>,
-  flag: ts.VariableDeclaration,
-  registration: ts.CallExpression,
-): boolean {
-  const unregister = registration.parent;
-  const methods = properties.filter((property) => property.name?.getText() === "dispose");
-  const dispose = methods[0];
-  if (
-    !ts.isIdentifier(flag.name) ||
-    flag.initializer?.kind !== ts.SyntaxKind.FalseKeyword ||
-    !ts.isVariableDeclaration(unregister) ||
-    !(unregister.parent.flags & ts.NodeFlags.Const) ||
-    !ts.isIdentifier(unregister.name) ||
-    methods.length !== 1 ||
-    !dispose ||
-    !ts.isMethodDeclaration(dispose) ||
-    dispose.asteriskToken ||
-    dispose.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.AsyncKeyword) ||
-    !dispose.body
-  ) {
-    return false;
-  }
-  const flagName = flag.name.text;
-  const unregisterName = unregister.name.text;
-  let writes = 0;
-  let cleanups = 0;
-  const unsafe = (node: ts.Node): true | undefined => {
-    if (ts.isIdentifier(node) && (node.text === flagName || node.text === unregisterName)) {
-      const parent = node.parent;
-      if (ts.isShorthandPropertyAssignment(parent)) {
-        return true;
-      }
-      const declarations = context.lexicalDeclarations(node);
-      if (declarations?.includes(flag) && node !== flag.name) {
-        if (
-          (ts.isIfStatement(parent) && parent.expression === node) ||
-          (ts.isPrefixUnaryExpression(parent) && parent.operator === ts.SyntaxKind.ExclamationToken)
-        ) {
-          return undefined;
-        }
-        if (
-          ts.isBinaryExpression(parent) &&
-          parent.left === node &&
-          parent.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-          parent.right.kind === ts.SyntaxKind.TrueKeyword &&
-          ts.isExpressionStatement(parent.parent) &&
-          parent.parent.parent === dispose.body
-        ) {
-          writes++;
-          return undefined;
-        }
-        return true;
-      }
-      if (declarations?.includes(unregister) && node !== unregister.name) {
-        if (
-          ts.isCallExpression(parent) &&
-          parent.expression === node &&
-          !parent.questionDotToken &&
-          !parent.arguments.length &&
-          ts.isExpressionStatement(parent.parent) &&
-          parent.parent.parent === dispose.body
-        ) {
-          cleanups++;
-          return undefined;
-        }
-        return true;
-      }
-    }
-    return ts.forEachChild(node, unsafe);
-  };
-  return !unsafe(implementation) && writes === 1 && cleanups === 1;
 }
 
 function directExport(module: ts.SourceFile | undefined, name: string) {
@@ -430,202 +342,24 @@ function actionValueImport(context: ScanContext, node: ts.Identifier) {
     : undefined;
 }
 
-/** Authenticate the actual returned method and its default subtree, through the local wrapper. */
-function recoveryAssertionFactory(
-  context: ScanContext,
-  factory: ts.FunctionDeclaration,
-  live: ts.FunctionDeclaration,
-): boolean {
-  const lexical = (node: ts.Expression | undefined) => {
-    const declarations = node && ts.isIdentifier(node) && context.lexicalDeclarations(node);
-    return declarations && declarations.length === 1 ? declarations[0] : undefined;
-  };
-  const forward = factory.body?.statements[0];
-  if (
-    factory.body?.statements.length !== 1 ||
-    !forward ||
-    !ts.isReturnStatement(forward) ||
-    !forward.expression ||
-    !ts.isCallExpression(forward.expression) ||
-    !factory.parameters[1]
-  ) {
-    return false;
-  }
-  const call = forward.expression;
-  const implementation = lexical(call.expression);
-  if (
-    call.questionDotToken ||
-    call.arguments.length !== 2 ||
-    lexical(call.arguments[1]) !== factory.parameters[1] ||
-    !implementation ||
-    !ts.isFunctionDeclaration(implementation) ||
-    implementation.parent !== factory.parent ||
-    !implementation.body ||
-    implementation.asteriskToken ||
-    implementation.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.AsyncKeyword)
-  ) {
-    return false;
-  }
-  const root = implementation.parameters[1];
-  if (
-    !root ||
-    !directBindingReads(context, factory, factory.parameters[1]) ||
-    !directBindingReads(context, implementation.getSourceFile(), implementation) ||
-    !directBindingReads(context, implementation, root)
-  ) {
-    return false;
-  }
-  const registry = context.sources.get("src/ui/actions/actionRegistry.ts");
-  const registrations = implementation.body.statements
-    .flatMap((statement) =>
-      ts.isVariableStatement(statement) ? [...statement.declarationList.declarations] : [],
-    )
-    .flatMap(({ initializer }) => {
-      if (
-        !initializer ||
-        !ts.isCallExpression(initializer) ||
-        !ts.isIdentifier(initializer.expression)
-      ) {
-        return [];
-      }
-      const target = actionValueImport(context, initializer.expression);
-      return target?.name === "registerAdaActionRoot" && target.target === registry
-        ? [initializer]
-        : [];
-    });
-  if (
-    registrations.length !== 1 ||
-    registrations[0]!.questionDotToken ||
-    registrations[0]!.arguments.length !== 2 ||
-    lexical(registrations[0]!.arguments[1]) !== root
-  ) {
-    return false;
-  }
-  const returned = implementation.body.statements.at(-1);
-  if (
-    !returned ||
-    !ts.isReturnStatement(returned) ||
-    !returned.expression ||
-    !ts.isObjectLiteralExpression(returned.expression)
-  ) {
-    return false;
-  }
-  let otherReturn = false;
-  const inspect = (node: ts.Node): void => {
-    if (!ts.isFunctionLike(node)) {
-      otherReturn ||= ts.isReturnStatement(node) && node !== returned;
-      ts.forEachChild(node, inspect);
-    }
-  };
-  inspect(implementation.body);
-  const properties = returned.expression.properties;
-  if (
-    otherReturn ||
-    properties.some((property) => !property.name || !ts.isIdentifier(property.name))
-  ) {
-    return false;
-  }
-  const methods = properties.filter((property) => property.name?.getText() === "assertBindings");
-  const method = methods.length === 1 ? methods[0] : undefined;
-  if (
-    !method ||
-    !ts.isMethodDeclaration(method) ||
-    method.asteriskToken ||
-    method.modifiers?.some(({ kind }) => kind === ts.SyntaxKind.AsyncKeyword) ||
-    method.parameters.length !== 1 ||
-    lexical(method.parameters[0]?.initializer) !== root
-  ) {
-    return false;
-  }
-  const [lifetimeGuard, rootGuard, tail] = method.body?.statements ?? [];
-  if (
-    method.body?.statements.length !== 3 ||
-    !tail ||
-    !ts.isExpressionStatement(tail) ||
-    !ts.isCallExpression(tail.expression)
-  ) {
-    return false;
-  }
-  const throwCondition = (statement: ts.Statement | undefined) =>
-    statement &&
-    ts.isIfStatement(statement) &&
-    !statement.elseStatement &&
-    ts.isBlock(statement.thenStatement) &&
-    statement.thenStatement.statements.length === 1 &&
-    ts.isThrowStatement(statement.thenStatement.statements[0]!)
-      ? statement.expression
-      : undefined;
-  const flag = lexical(throwCondition(lifetimeGuard));
-  const outside = throwCondition(rootGuard);
-  const contains =
-    outside &&
-    ts.isPrefixUnaryExpression(outside) &&
-    outside.operator === ts.SyntaxKind.ExclamationToken
-      ? outside.operand
-      : undefined;
-  // Only the scalar lifetime read and the original root/argument containment check can reach
-  // the assertion. An arbitrary condition could redirect its argument before it falls through.
-  if (
-    !flag ||
-    !ts.isVariableDeclaration(flag) ||
-    flag.parent.parent.parent !== implementation.body ||
-    !privateAdapterLifetime(context, implementation, properties, flag, registrations[0]!) ||
-    !contains ||
-    !ts.isCallExpression(contains) ||
-    contains.questionDotToken ||
-    !ts.isPropertyAccessExpression(contains.expression) ||
-    contains.expression.questionDotToken ||
-    contains.expression.name.text !== "contains" ||
-    lexical(contains.expression.expression) !== root ||
-    contains.arguments.length !== 1 ||
-    lexical(contains.arguments[0]) !== method.parameters[0]
-  ) {
-    return false;
-  }
-  const delegated = tail.expression;
-  const target =
-    ts.isIdentifier(delegated.expression) && actionValueImport(context, delegated.expression);
-  return Boolean(
-    !delegated.questionDotToken &&
-    delegated.arguments.length === 1 &&
-    lexical(delegated.arguments[0]) === method.parameters[0] &&
-    target &&
-    target.target === live.getSourceFile() &&
-    target.name === live.name?.text,
-  );
-}
+/** Ada's action root policy module, which alone wraps the Kit's createActionRoot. */
+const ACTION_ROOT_MODULE = "src/ui/actions/actionRoot.ts";
+/** The Kit module whose ActionRoot binds, constructs and audits discrete controls. */
+const KIT_ACTION_ROOT = "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 
 function scanContext(sources: ScanContext["sources"]): ScanContext {
-  const registry = sources.get("src/ui/actions/actionBinding.ts");
-  const adapter = sources.get("src/ui/actions/holdActionsAdapter.ts");
-  const lexicalDeclarations = localDeclarations(sources);
-  const assertions = new Map<ts.FunctionDeclaration, RuntimeAssertionKind>();
-  const live = directExport(registry, "assertAdaActionBindings");
-  const metadata = directExport(registry, "assertAdaActionMetadata");
-  if (live) {
-    assertions.set(live, "live-root");
-  }
-  if (metadata) {
-    assertions.set(metadata, "metadata");
-  }
-  const context: ScanContext = {
-    actionBinding: directExport(registry, "bindAdaAction"),
-    actionModules: new Set(
-      [registry, adapter, sources.get("src/ui/actions/actionRegistry.ts")].filter(
-        (module) => module !== undefined,
-      ),
-    ),
-    assertions,
-    factories: new Map(),
-    lexicalDeclarations,
-    recoveryRoot: undefined,
-    sources,
-  };
-  const factory = directExport(adapter, "bindAdaRecoveryActionRoot");
+  const module = sources.get(ACTION_ROOT_MODULE);
   return {
-    ...context,
-    recoveryRoot:
-      live && factory && recoveryAssertionFactory(context, factory, live) ? factory : undefined,
+    actionModules: new Set(module ? [module] : []),
+    factories: new Map(),
+    lexicalDeclarations: localDeclarations(sources),
+    rootExports: new Set(
+      ["adaActions", "createAdaActionRoot"].flatMap((name) => {
+        const item = directExport(module, name);
+        return item ? [item] : [];
+      }),
+    ),
+    sources,
   };
 }
 
@@ -639,42 +373,220 @@ function scanSource(context: ScanContext, path: string, text: string) {
   const lexicalIdentity = (node: ts.Expression, expected: ts.Declaration): boolean =>
     lexicalDeclaration(node) === expected;
   const exported = new Map<string, ts.FunctionDeclaration>();
-  for (const item of [context.actionBinding, context.recoveryRoot, ...context.assertions.keys()]) {
-    if (item?.name) {
+  for (const item of context.rootExports) {
+    if (item.name) {
       exported.set(item.name.text, item);
     }
   }
-  const candidates = new Set(exported.keys());
-  for (const statement of source.statements) {
-    const bindings = ts.isImportDeclaration(statement)
-      ? statement.importClause?.namedBindings
-      : undefined;
-    if (bindings && ts.isNamedImports(bindings)) {
-      for (const item of bindings.elements) {
-        candidates.add(item.name.text);
-      }
-    }
-  }
-  const canonicalCall = (call: ts.CallExpression): ts.FunctionDeclaration | undefined => {
-    const callee = call.expression;
-    if (call.questionDotToken || !ts.isIdentifier(callee) || !candidates.has(callee.text)) {
-      return undefined;
+  /** The call's callee is Ada's createAdaActionRoot or adaActions, by lexical or import identity. */
+  const rootFunction = (callee: ts.Expression): boolean => {
+    if (!ts.isIdentifier(callee)) {
+      return false;
     }
     const local = exported.get(callee.text);
     if (local && lexicalIdentity(callee, local)) {
-      return local;
+      return true;
     }
     const imported = actionValueImport(context, callee);
-    if (!imported) {
+    const target = imported && exported.get(imported.name);
+    return Boolean(target && imported.target === target.getSourceFile());
+  };
+  const kitActionRootType = (node: ts.EntityName): boolean => {
+    const item = ts.isIdentifier(node) ? lexicalDeclaration(node) : undefined;
+    if (!item || !ts.isImportSpecifier(item)) {
+      return false;
+    }
+    const statement = item.parent.parent.parent;
+    return (
+      ts.isStringLiteral(statement.moduleSpecifier) &&
+      statement.moduleSpecifier.text === KIT_ACTION_ROOT &&
+      (item.propertyName?.text ?? item.name.text) === "ActionRoot"
+    );
+  };
+  /** The one type an optional or nullable declaration holds when present. */
+  const definite = (type: ts.TypeNode | undefined): ts.TypeNode | undefined => {
+    if (!type) {
       return undefined;
     }
-    const target = exported.get(imported.name);
-    return target && imported.target === target.getSourceFile() ? target : undefined;
+    if (ts.isParenthesizedTypeNode(type)) {
+      return definite(type.type);
+    }
+    if (!ts.isUnionTypeNode(type)) {
+      return type;
+    }
+    const present = type.types.filter(
+      (member) =>
+        member.kind !== ts.SyntaxKind.UndefinedKeyword &&
+        !(ts.isLiteralTypeNode(member) && member.literal.kind === ts.SyntaxKind.NullKeyword),
+    );
+    return present.length === 1 ? definite(present[0]) : undefined;
   };
+  // Kit ActionRoot, or ReturnType<typeof createAdaActionRoot | adaActions>. TypeScript checks
+  // the value against the declaration, so the declared type identifies a live action root.
+  const rootType = (type: ts.TypeNode | undefined): boolean => {
+    const value = definite(type);
+    if (!value || !ts.isTypeReferenceNode(value)) {
+      return false;
+    }
+    if (kitActionRootType(value.typeName)) {
+      return true;
+    }
+    const query = value.typeArguments?.length === 1 ? value.typeArguments[0] : undefined;
+    return Boolean(
+      ts.isIdentifier(value.typeName) &&
+      value.typeName.text === "ReturnType" &&
+      !lexicalDeclaration(value.typeName) &&
+      query &&
+      ts.isTypeQueryNode(query) &&
+      !query.typeArguments &&
+      rootFunction(query.exprName as ts.Expression),
+    );
+  };
+  const memberType = (
+    type: ts.TypeNode | undefined,
+    name: string,
+    seen = new Set<ts.Node>(),
+  ): ts.TypeNode | undefined => {
+    const value = definite(type);
+    if (!value || seen.has(value)) {
+      return undefined;
+    }
+    seen.add(value);
+    let members: ts.NodeArray<ts.TypeElement> | undefined;
+    if (ts.isTypeLiteralNode(value)) {
+      members = value.members;
+    } else if (
+      ts.isTypeReferenceNode(value) &&
+      ts.isIdentifier(value.typeName) &&
+      !value.typeArguments
+    ) {
+      const declared = lexicalDeclaration(value.typeName);
+      if (
+        declared &&
+        ts.isInterfaceDeclaration(declared) &&
+        !declared.heritageClauses &&
+        !declared.typeParameters
+      ) {
+        members = declared.members;
+      } else if (declared && ts.isTypeAliasDeclaration(declared) && !declared.typeParameters) {
+        return memberType(declared.type, name, seen);
+      }
+    }
+    const found = members?.filter(
+      (member): member is ts.PropertySignature =>
+        ts.isPropertySignature(member) &&
+        (ts.isIdentifier(member.name) || ts.isStringLiteral(member.name)) &&
+        member.name.text === name,
+    );
+    return found?.length === 1 ? found[0]!.type : undefined;
+  };
+  /** The declared type of an expression, through annotations, const initializers and members. */
+  const expressionType = (
+    node: ts.Expression,
+    seen = new Set<ts.Node>(),
+  ): ts.TypeNode | undefined => {
+    if (seen.has(node)) {
+      return undefined;
+    }
+    seen.add(node);
+    if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node)) {
+      return expressionType(node.expression, seen);
+    }
+    if (ts.isPropertyAccessExpression(node) && !node.questionDotToken) {
+      return memberType(expressionType(node.expression, seen), node.name.text);
+    }
+    if (ts.isCallExpression(node) && !node.questionDotToken) {
+      const callee = definite(expressionType(node.expression, seen));
+      return callee && ts.isFunctionTypeNode(callee) ? callee.type : undefined;
+    }
+    const declared = ts.isIdentifier(node) ? lexicalDeclaration(node) : undefined;
+    if (!declared) {
+      return undefined;
+    }
+    if (ts.isParameter(declared) || ts.isVariableDeclaration(declared)) {
+      if (declared.type) {
+        return declared.type;
+      }
+      return ts.isVariableDeclaration(declared) &&
+        declared.parent.flags & ts.NodeFlags.Const &&
+        declared.initializer
+        ? expressionType(declared.initializer, seen)
+        : undefined;
+    }
+    if (
+      ts.isBindingElement(declared) &&
+      !declared.dotDotDotToken &&
+      !declared.initializer &&
+      ts.isObjectBindingPattern(declared.parent) &&
+      ts.isVariableDeclaration(declared.parent.parent) &&
+      declared.parent.parent.parent.flags & ts.NodeFlags.Const
+    ) {
+      const owner = declared.parent.parent;
+      const name = declared.propertyName ?? declared.name;
+      const ownerType =
+        owner.type ?? (owner.initializer ? expressionType(owner.initializer, seen) : undefined);
+      return ts.isIdentifier(name) ? memberType(ownerType, name.text) : undefined;
+    }
+    return undefined;
+  };
+  const roots = new Map<ts.Expression, boolean>();
+  /** The expression is an Ada action root: a root factory result, an alias or an ActionRoot. */
+  const rootValue = (node: ts.Expression): boolean => {
+    const known = roots.get(node);
+    if (known !== undefined) {
+      return known;
+    }
+    roots.set(node, false);
+    let result: boolean;
+    if (ts.isParenthesizedExpression(node) || ts.isNonNullExpression(node)) {
+      result = rootValue(node.expression);
+    } else if (
+      ts.isCallExpression(node) &&
+      !node.questionDotToken &&
+      rootFunction(node.expression)
+    ) {
+      result = true;
+    } else {
+      const declared = ts.isIdentifier(node) ? lexicalDeclaration(node) : undefined;
+      result =
+        declared &&
+        ts.isVariableDeclaration(declared) &&
+        !declared.type &&
+        declared.parent.flags & ts.NodeFlags.Const &&
+        declared.initializer
+          ? rootValue(declared.initializer)
+          : rootType(expressionType(node));
+    }
+    roots.set(node, result);
+    return result;
+  };
+  /** The name of a direct, non-optional call to one of names on an Ada action root. */
+  const rootMethod = (call: ts.CallExpression, names: readonly string[]): string | undefined => {
+    const callee = call.expression;
+    return !call.questionDotToken &&
+      ts.isPropertyAccessExpression(callee) &&
+      !callee.questionDotToken &&
+      names.includes(callee.name.text) &&
+      !call.arguments.some(ts.isSpreadElement) &&
+      rootValue(callee.expression)
+      ? callee.name.text
+      : undefined;
+  };
+  /** root.bind(action, element): the root owns element's click, press and hold. */
   const canonicalBindingCall = (call: ts.CallExpression): boolean =>
-    context.actionBinding !== undefined &&
-    call.arguments[1] !== undefined &&
-    canonicalCall(call) === context.actionBinding;
+    call.arguments.length === 2 && rootMethod(call, ["bind"]) !== undefined;
+  /** Kit control factories on the root bind each returned control element at construction. */
+  const ROOT_FACTORY_MEMBERS: Readonly<Record<string, readonly string[]>> = {
+    button: ["element"],
+    formRow: ["element"],
+    hudDisc: ["element"],
+    pager: ["next.element", "previous.element"],
+  };
+  const rootFactory = (call: ts.CallExpression): readonly string[] | undefined => {
+    const name =
+      call.arguments.length === 1 ? rootMethod(call, Object.keys(ROOT_FACTORY_MEMBERS)) : undefined;
+    return name === undefined ? undefined : ROOT_FACTORY_MEMBERS[name];
+  };
   const strings = (node: ts.Expression, seen = new Set<string>()): string[] => {
     if (ts.isStringLiteralLike(node)) {
       return [node.text];
@@ -1372,8 +1284,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
       ts.isVariableDeclaration(node) &&
       ts.isIdentifier(node.name) &&
       node.initializer &&
-      ts.isCallExpression(node.initializer) &&
-      ts.isIdentifier(node.initializer.expression)
+      ts.isCallExpression(node.initializer)
     ) {
       const call = node.initializer;
       const positions = canonicalBindingCall(call)
@@ -1668,7 +1579,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
       !call ||
       !ts.isCallExpression(call) ||
       call.questionDotToken ||
-      !ts.isIdentifier(call.expression) ||
       call.arguments.length !== 2 ||
       !ownNode(call.arguments[1]!) ||
       !ts.isObjectLiteralExpression(call.arguments[0]!) ||
@@ -1706,6 +1616,77 @@ function scanSource(context: ScanContext, path: string, text: string) {
     ts.forEachChild(node, inheritFactoryBindings);
   };
   inheritFactoryBindings(source);
+  // A root factory binds each control element before it returns the control.
+  const rootControls = new Map<string, ts.VariableDeclaration>();
+  const collectRootControls = (node: ts.Node): void => {
+    if (
+      ts.isVariableDeclaration(node) &&
+      ts.isIdentifier(node.name) &&
+      node.initializer &&
+      ts.isCallExpression(node.initializer) &&
+      ts.isVariableDeclarationList(node.parent) &&
+      node.parent.flags & ts.NodeFlags.Const
+    ) {
+      for (const member of rootFactory(node.initializer) ?? []) {
+        const key = `${reference(node.name)}.${member}`;
+        rootControls.set(key, node);
+        addBinding(key, node.initializer);
+      }
+    }
+    ts.forEachChild(node, collectRootControls);
+  };
+  collectRootControls(source);
+  /** Follow const aliases, through casts, to the member path of a root control. */
+  const controlKey = (node: ts.Expression, seen = new Set<ts.Node>()): string => {
+    let value = node;
+    while (
+      ts.isAsExpression(value) ||
+      ts.isParenthesizedExpression(value) ||
+      ts.isNonNullExpression(value)
+    ) {
+      value = value.expression;
+    }
+    const declared = ts.isIdentifier(value) ? declaration(value) : undefined;
+    let initializer =
+      declared &&
+      !seen.has(declared) &&
+      ts.isVariableDeclaration(declared) &&
+      ts.isVariableDeclarationList(declared.parent) &&
+      declared.parent.flags & ts.NodeFlags.Const
+        ? declared.initializer
+        : undefined;
+    while (
+      initializer &&
+      (ts.isAsExpression(initializer) ||
+        ts.isParenthesizedExpression(initializer) ||
+        ts.isNonNullExpression(initializer))
+    ) {
+      initializer = initializer.expression;
+    }
+    if (
+      declared &&
+      initializer &&
+      (ts.isIdentifier(initializer) || ts.isPropertyAccessExpression(initializer))
+    ) {
+      return controlKey(initializer, new Set([...seen, declared]));
+    }
+    return reference(value);
+  };
+  // The element stays bound for the control's life, so its metadata may be written anywhere
+  // the const control is in scope after construction. Runtime assertBound covers disposal.
+  const rootElement = (target: ts.Expression, site: ts.Node): boolean => {
+    const key = controlKey(target);
+    const control = rootControls.get(key);
+    if (!control || !clean(key, false, writesOnly)) {
+      return false;
+    }
+    const lifetime = scope(control);
+    return (
+      site.pos >= lifetime.pos &&
+      site.end <= lifetime.end &&
+      (phase(site) !== phase(control) || site.pos >= control.end)
+    );
+  };
   // A constructor may configure a detached native subtree before binding its root.
   const freshElement = (node: ts.Expression): boolean =>
     ts.isCallExpression(node) &&
@@ -1727,11 +1708,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
   const isConst = (node: ts.VariableDeclaration): boolean =>
     ts.isVariableDeclarationList(node.parent) && Boolean(node.parent.flags & ts.NodeFlags.Const);
 
-  const capturedRegistrar = (
-    expression: ts.Expression,
-    control: ts.VariableDeclaration,
-    factoryOwned: boolean,
-  ) => {
+  const capturedRegistrar = (expression: ts.Expression, control: ts.VariableDeclaration) => {
     if (
       !ts.isArrowFunction(expression) ||
       !synchronousCallable(expression) ||
@@ -1752,13 +1729,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
       canonicalBindingCall(call) &&
       call.arguments.length === 2 &&
       ts.isObjectLiteralExpression(call.arguments[0]!) &&
-      (!factoryOwned || literal(fields(call.arguments[0]!)?.get("nativeClickOwner"), "factory")) &&
       lexicalIdentity(call.arguments[1]!, control) &&
-      inertRegistrationOptions(
-        call.arguments[0]!,
-        (node) => Boolean(lexicalDeclaration(node)),
-        factoryOwned,
-      ) &&
+      inertRegistrationOptions(call.arguments[0]!, (node) => Boolean(lexicalDeclaration(node))) &&
       (!ts.isBlock(body) ||
         body.statements.slice(0, -1).every((statement) => {
           const local = singleLocal(statement);
@@ -1774,11 +1746,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
     );
   };
 
-  const privateDomEdit = (
-    statement: ts.Statement,
-    privateNodes: ReadonlySet<ts.Declaration>,
-    allowReplace = false,
-  ) => {
+  const privateDomEdit = (statement: ts.Statement, privateNodes: ReadonlySet<ts.Declaration>) => {
     if (!ts.isExpressionStatement(statement)) {
       return false;
     }
@@ -1793,9 +1761,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
         ts.isPropertyAccessExpression(method) &&
         !method.questionDotToken &&
         owns(method.expression) &&
-        (((method.name.text === "append" ||
-          (allowReplace && method.name.text === "replaceChildren")) &&
-          expression.arguments.every(owns)) ||
+        ((method.name.text === "append" && expression.arguments.every(owns)) ||
           (method.name.text === "setAttribute" &&
             expression.arguments.length === 2 &&
             expression.arguments.every(ts.isStringLiteralLike) &&
@@ -1842,347 +1808,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
     );
   };
 
-  const captureCall = (statement: ts.Statement | undefined) => {
-    const expression = statement && ts.isExpressionStatement(statement) && statement.expression;
-    return expression &&
-      ts.isBinaryExpression(expression) &&
-      expression.operatorToken.kind === ts.SyntaxKind.EqualsToken
-      ? expression
-      : undefined;
-  };
-  const capturedKitFactory = (
-    element: ts.VariableDeclaration,
-    block: ts.Block,
-    detachedIcon = false,
-  ) => {
-    if (!dot(element.initializer, "element") || !unwritten(element.initializer)) {
-      return undefined;
-    }
-    const kit = lexicalDeclaration(element.initializer.expression);
-    const call = kit && ts.isVariableDeclaration(kit) && kit.initializer;
-    if (
-      !kit ||
-      !ts.isVariableDeclaration(kit) ||
-      !isConst(kit) ||
-      !call ||
-      !ts.isCallExpression(call) ||
-      call.questionDotToken ||
-      singleLocal(kit.parent.parent) !== kit ||
-      block.statements[block.statements.indexOf(kit.parent.parent as ts.Statement) + 1] !==
-        element.parent.parent ||
-      kit.parent.parent.parent !== block ||
-      !kitDomImport("createButton", "button", call.expression) ||
-      !unwritten(call.expression) ||
-      call.arguments.length !== 2 ||
-      !(
-        nativeDocument(call.arguments[0]!) ||
-        (detachedIcon &&
-          dot(call.arguments[0], "ownerDocument") &&
-          domHost(call.arguments[0].expression) &&
-          unwritten(call.arguments[0]))
-      ) ||
-      !clean(`${reference(call.arguments[0]!)}.createElement`, false, writesOnly)
-    ) {
-      return undefined;
-    }
-    const options = fields(call.arguments[1]);
-    const content = fields(options?.get("content"));
-    const getAction = options?.get("getAction");
-    if (
-      !literal(fields(options?.get("appearance"))?.get("layout"), "caller") ||
-      content?.size !== 2 ||
-      (detachedIcon
-        ? !literal(content.get("kind"), "icon") || !content.has("name")
-        : !literal(content.get("kind"), "text") ||
-          !ts.isStringLiteral(content.get("label") ?? source)) ||
-      !readsButtonAvailability(options?.get("getState")) ||
-      !getAction ||
-      !ts.isArrowFunction(getAction) ||
-      !synchronousCallable(getAction) ||
-      getAction.parameters.length ||
-      !ts.isParenthesizedExpression(getAction.body) ||
-      !ts.isObjectLiteralExpression(getAction.body.expression) ||
-      getAction.body.expression.properties.length !== 1
-    ) {
-      return undefined;
-    }
-    const method = namedProperty(getAction.body.expression, "activate");
-    const assignment =
-      method &&
-      ts.isMethodDeclaration(method) &&
-      synchronousCallable(method) &&
-      !method.parameters.length &&
-      method.body?.statements.length === 1 &&
-      captureCall(method.body.statements[0]);
-    if (
-      !assignment ||
-      !ts.isCallExpression(assignment.right) ||
-      assignment.right.questionDotToken ||
-      assignment.right.arguments.length ||
-      !dot(assignment.right.expression, "activate")
-    ) {
-      return undefined;
-    }
-    const latch = lexicalDeclaration(assignment.left);
-    return latch &&
-      ts.isVariableDeclaration(latch) &&
-      ts.isIdentifier(latch.name) &&
-      latch.parent.flags & ts.NodeFlags.Let &&
-      latch.initializer?.kind === ts.SyntaxKind.FalseKeyword &&
-      latch.parent.parent.parent === block &&
-      latch.end < kit.pos
-      ? { call, kit, latch, set: assignment.left, action: assignment.right.expression.expression }
-      : undefined;
-  };
-  const capturedSuppressors = new Set<ts.CallExpression>();
-  const kitClickListener = (
-    element: ts.VariableDeclaration,
-    method: string,
-    call: ts.CallExpression | undefined,
-  ) =>
-    call &&
-    !call.questionDotToken &&
-    dot(call.expression, method) &&
-    unwritten(call.expression) &&
-    lexicalIdentity(call.expression.expression, element) &&
-    call.arguments.length === 2 &&
-    literal(call.arguments[0], "click");
-  const capturedKitListener = (
-    block: ts.Block,
-    element: ts.VariableDeclaration,
-    action: ts.VariableDeclaration,
-    factory: NonNullable<ReturnType<typeof capturedKitFactory>>,
-  ) => {
-    if (!lexicalIdentity(factory.action, action)) {
-      return undefined;
-    }
-    const listeners = block.statements
-      .map(callStatement)
-      .filter((call): call is ts.CallExpression =>
-        Boolean(
-          call && call.pos > action.end && kitClickListener(element, "addEventListener", call),
-        ),
-      );
-    if (listeners.length !== 1) {
-      return undefined;
-    }
-    const [listener] = listeners;
-    const handler = lexicalDeclaration(listener!.arguments[1]!);
-    const fn = handler && ts.isVariableDeclaration(handler) && handler.initializer;
-    if (
-      !handler ||
-      !ts.isVariableDeclaration(handler) ||
-      !isConst(handler) ||
-      handler.parent.parent.parent !== block ||
-      !fn ||
-      !ts.isArrowFunction(fn) ||
-      !synchronousCallable(fn) ||
-      fn.parameters.length !== 1 ||
-      !ts.isIdentifier(fn.parameters[0]!.name) ||
-      fn.parameters[0]!.initializer ||
-      fn.parameters[0]!.dotDotDotToken ||
-      !ts.isBlock(fn.body) ||
-      fn.body.statements.length !== 1
-    ) {
-      return undefined;
-    }
-    const guard = fn.body.statements[0]!;
-    if (
-      !ts.isIfStatement(guard) ||
-      guard.elseStatement ||
-      !ts.isBlock(guard.thenStatement) ||
-      guard.thenStatement.statements.length !== 2 ||
-      !lexicalIdentity(guard.expression, factory.latch)
-    ) {
-      return undefined;
-    }
-    const [reset, stop] = guard.thenStatement.statements;
-    const clear = captureCall(reset);
-    const suppress = callStatement(stop);
-    if (
-      !clear ||
-      !lexicalIdentity(clear.left, factory.latch) ||
-      clear.right.kind !== ts.SyntaxKind.FalseKeyword ||
-      !suppress ||
-      suppress.questionDotToken ||
-      suppress.arguments.length ||
-      !dot(suppress.expression, "stopPropagation") ||
-      !lexicalIdentity(suppress.expression.expression, fn.parameters[0]!)
-    ) {
-      return undefined;
-    }
-    const localUses = (site: ts.Node): true | undefined => {
-      if (ts.isIdentifier(site)) {
-        const local = ts.isShorthandPropertyAssignment(site.parent)
-          ? declaration(site)
-          : lexicalDeclaration(site);
-        if (
-          local === factory.latch &&
-          ![factory.latch.name, factory.set, guard.expression, clear.left].includes(site)
-        ) {
-          return true;
-        }
-      }
-      return ts.forEachChild(site, localUses);
-    };
-    if (localUses(block)) {
-      return undefined;
-    }
-    return { handler, listener: listener! };
-  };
-  const capturedKitCleanup = (
-    block: ts.Block,
-    element: ts.VariableDeclaration,
-    action: ts.VariableDeclaration,
-    factory: NonNullable<ReturnType<typeof capturedKitFactory>>,
-  ) => {
-    const click = capturedKitListener(block, element, action, factory);
-    if (!click) {
-      return undefined;
-    }
-    for (const statement of block.statements) {
-      const cleanup = singleLocal(statement);
-      const fn = cleanup?.initializer;
-      if (
-        !cleanup ||
-        !isConst(cleanup) ||
-        !fn ||
-        !ts.isArrowFunction(fn) ||
-        !synchronousCallable(fn) ||
-        fn.parameters.length ||
-        !ts.isBlock(fn.body) ||
-        fn.body.statements.length !== 3
-      ) {
-        continue;
-      }
-      const [retire, dispose, remove] = fn.body.statements.map(callStatement);
-      const disposes = (call: ts.CallExpression | undefined, declaration: ts.VariableDeclaration) =>
-        call &&
-        !call.questionDotToken &&
-        !call.arguments.length &&
-        dot(call.expression, "dispose") &&
-        lexicalIdentity(call.expression.expression, declaration);
-      if (
-        disposes(retire, action) &&
-        disposes(dispose, factory.kit) &&
-        remove &&
-        kitClickListener(element, "removeEventListener", remove) &&
-        lexicalIdentity(remove.arguments[1]!, click.handler)
-      ) {
-        return {
-          cleanup,
-          ...click,
-          retire: retire!,
-          dispose: dispose!,
-          remove,
-        };
-      }
-    }
-    return undefined;
-  };
-
-  const detachedFactoryClick = (element: ts.VariableDeclaration, block: ts.Block) => {
-    if (!isConst(element)) {
-      return undefined;
-    }
-    const factory = capturedKitFactory(element, block, true);
-    const binding = factory && lexicalDeclaration(factory.action);
-    const registration = binding && ts.isVariableDeclaration(binding) && binding.initializer;
-    if (
-      !factory ||
-      !binding ||
-      !ts.isVariableDeclaration(binding) ||
-      !isConst(binding) ||
-      !registration ||
-      !ts.isCallExpression(registration) ||
-      !canonicalBindingCall(registration) ||
-      registration.arguments.length !== 2 ||
-      !lexicalIdentity(registration.arguments[1]!, element) ||
-      !literal(fields(registration.arguments[0])?.get("nativeClickOwner"), "factory") ||
-      !inertRegistrationOptions(registration.arguments[0]!, () => false, true)
-    ) {
-      return undefined;
-    }
-    const index = (local: ts.VariableDeclaration) =>
-      block.statements.findIndex((step) => singleLocal(step) === local);
-    const elementIndex = index(element);
-    const bindingIndex = index(binding);
-    const privateNodes = new Set([element]);
-    if (
-      elementIndex < 0 ||
-      bindingIndex <= elementIndex ||
-      !block.statements
-        .slice(elementIndex + 1, bindingIndex)
-        .every((step) => privateDomEdit(step, privateNodes))
-    ) {
-      return undefined;
-    }
-    const click = capturedKitListener(block, element, binding, factory);
-    if (!click) {
-      return undefined;
-    }
-    const read = (node: ts.Identifier, local: ts.VariableDeclaration) =>
-      node !== local.name &&
-      (ts.isShorthandPropertyAssignment(node.parent)
-        ? declaration(node)
-        : lexicalDeclaration(node)) === local;
-    const unsafe = (node: ts.Node): true | undefined => {
-      if (ts.isIdentifier(node)) {
-        const access = node.parent;
-        const use = access.parent;
-        if (read(node, binding) || read(node, factory.kit)) {
-          if (
-            node !== factory.action &&
-            access !== element.initializer &&
-            !(
-              ts.isPropertyAccessExpression(access) &&
-              !access.questionDotToken &&
-              access.name.text === "dispose" &&
-              access.expression === node &&
-              ts.isCallExpression(use) &&
-              use.expression === access &&
-              !use.questionDotToken &&
-              !use.arguments.length &&
-              returnedMethod(node, block.parent)
-            )
-          ) {
-            return true;
-          }
-        } else if (
-          read(node, click.handler) &&
-          node !== click.listener.arguments[1] &&
-          !(
-            ts.isCallExpression(access) &&
-            access.arguments[1] === node &&
-            kitClickListener(element, "removeEventListener", access) &&
-            returnedMethod(node, block.parent)
-          )
-        ) {
-          return true;
-        }
-      }
-      return ts.forEachChild(node, unsafe);
-    };
-    return unsafe(block) ? undefined : { binding, click, factory };
-  };
-  // Classify the bubble listener independently of the detached constructor's eventual mount.
-  const consumesDetachedFactoryClick = (call: ts.CallExpression): boolean => {
-    const block = call.parent.parent;
-    if (
-      !ts.isBlock(block) ||
-      !ts.isExpressionStatement(call.parent) ||
-      !dot(call.expression, "addEventListener") ||
-      !literal(call.arguments[0], "click")
-    ) {
-      return false;
-    }
-    const element = lexicalDeclaration(call.expression.expression);
-    return Boolean(
-      element &&
-      ts.isVariableDeclaration(element) &&
-      detachedFactoryClick(element, block)?.click.listener === call,
-    );
-  };
   const capturedProofs = new Map<ts.VariableDeclaration, number>();
   const proveCapturedConstruction = (control: ts.VariableDeclaration): number => {
     const creation = control.parent.parent;
@@ -2198,11 +1823,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
     ) {
       return -1;
     }
-    const factory = capturedKitFactory(control, block);
-    if (
-      (!factory && !freshElement(control.initializer)) ||
-      !stable(control.name, false, factory ? writesOnly : constructionLifetimes)
-    ) {
+    if (!freshElement(control.initializer) || !stable(control.name, false, constructionLifetimes)) {
       return -1;
     }
     const privateNodes = new Set<ts.Declaration>([control]);
@@ -2218,7 +1839,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
     for (const statement of block.statements.slice(block.statements.indexOf(creation) + 1)) {
       const local = singleLocal(statement);
       if (!local?.initializer || !ts.isIdentifier(local.name)) {
-        if (!privateDomEdit(statement, privateNodes, Boolean(factory))) {
+        if (!privateDomEdit(statement, privateNodes)) {
           return -1;
         }
         continue;
@@ -2226,18 +1847,11 @@ function scanSource(context: ScanContext, path: string, text: string) {
       const value = local.initializer;
       if (invokes(value)) {
         const owner = phase(value);
-        const kit = factory && capturedKitCleanup(block, control, local, factory);
-        if (factory && !kit) {
-          return -1;
-        }
         const reads = (node: ts.Identifier, expected: ts.VariableDeclaration): boolean =>
           lexicalIdentity(node, expected) ||
           (ts.isShorthandPropertyAssignment(node.parent) && declaration(node) === expected);
         const unsafe = (node: ts.Node): true | undefined => {
           if (ts.isIdentifier(node) && node !== local.name && reads(node, local)) {
-            if (factory && (node === factory.action || node.parent.parent === kit?.retire)) {
-              return undefined;
-            }
             const access = node.parent;
             const use = access.parent;
             const dispose =
@@ -2258,36 +1872,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
               ? true
               : undefined;
           }
-          if (ts.isIdentifier(node) && kit && factory) {
-            if (node !== kit.cleanup.name && reads(node, kit.cleanup)) {
-              const use = node.parent;
-              if (
-                !ts.isCallExpression(use) ||
-                use.expression !== node ||
-                use.questionDotToken ||
-                use.arguments.length ||
-                (!returnedMethod(node, owner) && !failureCleanup(use, kit.cleanup))
-              ) {
-                return true;
-              }
-            }
-            if (
-              node !== kit.handler.name &&
-              reads(node, kit.handler) &&
-              node !== kit.listener.arguments[1] &&
-              node !== kit.remove.arguments[1]
-            ) {
-              return true;
-            }
-            if (
-              node !== factory.kit.name &&
-              reads(node, factory.kit) &&
-              node.parent !== control.initializer &&
-              node.parent.parent !== kit.dispose
-            ) {
-              return true;
-            }
-          }
           if (
             ts.isIdentifier(node) &&
             registrar &&
@@ -2304,18 +1888,11 @@ function scanSource(context: ScanContext, path: string, text: string) {
         if (!immediateInvocation(value) || unsafe(block)) {
           return -1;
         }
-        if (kit) {
-          capturedSuppressors.add(kit.listener);
-        }
         return value.end;
       }
       if (isConst(local) && freshElement(value)) {
         privateNodes.add(local);
-      } else if (
-        !registrar &&
-        isConst(local) &&
-        capturedRegistrar(value, control, Boolean(factory))
-      ) {
+      } else if (!registrar && isConst(local) && capturedRegistrar(value, control)) {
         registrar = local;
       } else if (
         !inertRegistrationOptions(value) ||
@@ -2356,24 +1933,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
       (item.propertyName?.text ?? item.name.text) === name
     );
   };
-  const fields = (node: ts.Expression | undefined) => {
-    if (!node || !ts.isObjectLiteralExpression(node)) {
-      return undefined;
-    }
-    const result = new Map<string, ts.Expression>();
-    for (const property of node.properties) {
-      if (
-        !ts.isPropertyAssignment(property) ||
-        !ts.isIdentifier(property.name) ||
-        property.name.text === "__proto__" ||
-        result.has(property.name.text)
-      ) {
-        return undefined;
-      }
-      result.set(property.name.text, property.initializer);
-    }
-    return result;
-  };
   const dot = (
     node: ts.Expression | undefined,
     name: string,
@@ -2386,10 +1945,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
     );
   const literal = (node: ts.Expression | undefined, value: string) =>
     Boolean(node && ts.isStringLiteral(node) && node.text === value);
-  const callStatement = (node: ts.Statement | undefined) =>
-    node && ts.isExpressionStatement(node) && ts.isCallExpression(node.expression)
-      ? node.expression
-      : undefined;
   const namedProperty = (object: ts.ObjectLiteralExpression, name: string) =>
     object.properties.find(
       (property) => property.name && ts.isIdentifier(property.name) && property.name.text === name,
@@ -2430,2072 +1985,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
       node.arguments.length === 1 &&
       literal(node.arguments[0], tag),
     );
-
-  const createdHostDocument = (node: ts.Expression): boolean => {
-    if (!dot(node, "ownerDocument") || !unwritten(node)) {
-      return false;
-    }
-    const host = lexicalDeclaration(node.expression);
-    if (
-      !host ||
-      !ts.isVariableDeclaration(host) ||
-      !isConst(host) ||
-      !host.initializer ||
-      !ts.isCallExpression(host.initializer) ||
-      host.initializer.questionDotToken ||
-      !dot(host.initializer.expression, "createElement") ||
-      !unwritten(host.initializer.expression) ||
-      host.initializer.arguments.length !== 1 ||
-      !literal(host.initializer.arguments[0], "div")
-    ) {
-      return false;
-    }
-    const receiver = host.initializer.expression.expression;
-    const parameter = lexicalDeclaration(receiver);
-    const type = parameter && ts.isParameter(parameter) ? parameter.type : undefined;
-    const sourceType = type && ts.isTypeReferenceNode(type) ? type.typeArguments?.[0] : undefined;
-    const keys = type && ts.isTypeReferenceNode(type) ? type.typeArguments?.[1] : undefined;
-    const globalType = (name: string, candidate: ts.TypeNode | undefined) =>
-      candidate &&
-      ts.isTypeReferenceNode(candidate) &&
-      ts.isIdentifier(candidate.typeName) &&
-      candidate.typeName.text === name &&
-      !context.lexicalDeclarations(candidate.typeName)?.length;
-    return Boolean(
-      globalType("Pick", type) &&
-      globalType("Document", sourceType) &&
-      keys &&
-      (ts.isUnionTypeNode(keys) ? keys.types : [keys]).some(
-        (key) => ts.isLiteralTypeNode(key) && literal(key.literal, "createElement"),
-      ),
-    );
-  };
-
-  const readsAvailability = (value: ts.Expression, button: ts.ParameterDeclaration): boolean => {
-    if (
-      ts.isParenthesizedExpression(value) ||
-      (ts.isAsExpression(value) &&
-        ts.isTypeReferenceNode(value.type) &&
-        ts.isIdentifier(value.type.typeName) &&
-        value.type.typeName.text === "const")
-    ) {
-      return readsAvailability(value.expression, button);
-    }
-    if (ts.isConditionalExpression(value)) {
-      const test = value.condition;
-      return (
-        (dot(test, "hidden") || dot(test, "disabled")) &&
-        lexicalIdentity(test.expression, button) &&
-        readsAvailability(value.whenTrue, button) &&
-        readsAvailability(value.whenFalse, button)
-      );
-    }
-    const availability = fields(value);
-    const kind = availability?.get("kind");
-    return (
-      availability?.size === 1 &&
-      ["available", "disabled", "omitted"].some((name) => literal(kind, name))
-    );
-  };
-  // The factory calls getState before handing its element to the caller. The only
-  // supported delegation reads native match/visibility state and returns literal availability.
-  const readsButtonAvailability = (
-    state: ts.Expression | undefined,
-    delegated = false,
-  ): boolean => {
-    if (
-      !state ||
-      !ts.isArrowFunction(state) ||
-      !synchronousCallable(state) ||
-      state.parameters.length !== 1 ||
-      !ts.isIdentifier(state.parameters[0]!.name) ||
-      state.parameters[0]!.initializer ||
-      state.parameters[0]!.dotDotDotToken
-    ) {
-      return false;
-    }
-    const body = ts.isParenthesizedExpression(state.body) ? state.body.expression : state.body;
-    const result = ts.isObjectLiteralExpression(body) && fields(body);
-    const availability = result && result.get("availability");
-    if (!result || result.size !== 1 || !availability) {
-      return false;
-    }
-    if (!delegated || !ts.isCallExpression(availability)) {
-      return readsAvailability(availability, state.parameters[0]!);
-    }
-    const helper = lexicalDeclaration(availability.expression);
-    const evaluate = helper && ts.isVariableDeclaration(helper) && helper.initializer;
-    if (
-      availability.questionDotToken ||
-      availability.arguments.length !== 1 ||
-      !lexicalIdentity(availability.arguments[0]!, state.parameters[0]!) ||
-      !helper ||
-      !ts.isVariableDeclaration(helper) ||
-      !isConst(helper) ||
-      !evaluate ||
-      !ts.isArrowFunction(evaluate) ||
-      !synchronousCallable(evaluate) ||
-      evaluate.parameters.length !== 1 ||
-      !ts.isIdentifier(evaluate.parameters[0]!.name) ||
-      evaluate.parameters[0]!.initializer ||
-      evaluate.parameters[0]!.dotDotDotToken ||
-      !ts.isBlock(evaluate.body) ||
-      evaluate.body.statements.length !== 2
-    ) {
-      return false;
-    }
-    const [guard, otherwise] = evaluate.body.statements;
-    if (
-      !guard ||
-      !ts.isIfStatement(guard) ||
-      guard.elseStatement ||
-      !ts.isBlock(guard.thenStatement) ||
-      guard.thenStatement.statements.length !== 1
-    ) {
-      return false;
-    }
-    const check = guard.expression;
-    const returned = (statement: ts.Statement | undefined) =>
-      statement &&
-      ts.isReturnStatement(statement) &&
-      statement.expression &&
-      readsAvailability(statement.expression, evaluate.parameters[0]!);
-    return Boolean(
-      ts.isCallExpression(check) &&
-      !check.questionDotToken &&
-      dot(check.expression, "matches") &&
-      unwritten(check.expression) &&
-      lexicalIdentity(check.expression.expression, evaluate.parameters[0]!) &&
-      check.arguments.length === 1 &&
-      literal(check.arguments[0], ":disabled") &&
-      returned(guard.thenStatement.statements[0]) &&
-      returned(otherwise),
-    );
-  };
-
-  // A detached factory can resolve its action from the canonical registry by the same
-  // root and the button Kit supplies. Only an available result may be handed back.
-  const resolvesFactoryRoot = (port: ts.Expression | undefined, document: ts.Expression) => {
-    if (
-      !dot(document, "ownerDocument") ||
-      !domHost(document.expression) ||
-      !unwritten(document) ||
-      !port ||
-      !ts.isArrowFunction(port) ||
-      !synchronousCallable(port) ||
-      port.parameters.length !== 1 ||
-      !ts.isIdentifier(port.parameters[0]!.name) ||
-      port.parameters[0]!.initializer ||
-      port.parameters[0]!.dotDotDotToken ||
-      !ts.isBlock(port.body) ||
-      port.body.statements.length !== 2
-    ) {
-      return false;
-    }
-    const owned = singleLocal(port.body.statements[0]!);
-    const resolve = owned?.initializer;
-    const returned = port.body.statements[1];
-    if (
-      !owned ||
-      !isConst(owned) ||
-      !resolve ||
-      !ts.isCallExpression(resolve) ||
-      resolve.questionDotToken ||
-      !ts.isIdentifier(resolve.expression) ||
-      !unwritten(resolve.expression) ||
-      resolve.arguments.length !== 2 ||
-      !lexicalIdentity(resolve.arguments[0]!, lexicalDeclaration(document.expression)!) ||
-      !lexicalIdentity(resolve.arguments[1]!, port.parameters[0]!) ||
-      !returned ||
-      !ts.isReturnStatement(returned) ||
-      !returned.expression ||
-      !ts.isConditionalExpression(returned.expression)
-    ) {
-      return false;
-    }
-    const imported = actionValueImport(context, resolve.expression);
-    const { condition, whenFalse, whenTrue } = returned.expression;
-    return Boolean(
-      imported &&
-      imported.target === context.actionBinding?.getSourceFile() &&
-      imported.name === "resolveAdaHoldAction" &&
-      ts.isCallExpression(condition) &&
-      !condition.arguments.length &&
-      ts.isPropertyAccessExpression(condition.expression) &&
-      condition.expression.questionDotToken &&
-      condition.expression.name.text === "available" &&
-      lexicalIdentity(condition.expression.expression, owned) &&
-      lexicalIdentity(whenTrue, owned) &&
-      whenFalse.kind === ts.SyntaxKind.NullKeyword,
-    );
-  };
-
-  // LayoutTree invokes create synchronously and inserts the returned element. Resolve the
-  // actual Kit import and a private, literal component table before using that boundary.
-  const layoutPublishesComponent = (constructor: SynchronousCallable): boolean => {
-    const createsComponent = (port: ts.ObjectLiteralElementLike): boolean => {
-      const create = ts.isMethodDeclaration(port)
-        ? port
-        : ts.isPropertyAssignment(port) && ts.isArrowFunction(port.initializer)
-          ? port.initializer
-          : undefined;
-      if (!create || !synchronousCallable(create)) {
-        return false;
-      }
-      if (create === constructor) {
-        return true;
-      }
-      const body = create.body;
-      const call =
-        body && ts.isBlock(body) && body.statements.length === 1
-          ? ts.isReturnStatement(body.statements[0]!) && body.statements[0]!.expression
-          : body;
-      return Boolean(
-        call &&
-        ts.isCallExpression(call) &&
-        !call.questionDotToken &&
-        lexicalIdentity(call.expression, constructor) &&
-        unwritten(call.expression),
-      );
-    };
-    const isLayoutMount = (node: ts.Node): boolean => {
-      if (
-        !ts.isCallExpression(node) ||
-        node.questionDotToken ||
-        !kitDomImport("mountLayout", "layoutTree", node.expression) ||
-        !unwritten(node.expression) ||
-        node.arguments.length !== 2
-      ) {
-        return false;
-      }
-      const config = node.arguments[0]!;
-      if (!ts.isObjectLiteralExpression(config) || config.properties.length !== 2) {
-        return false;
-      }
-      const components = namedProperty(config, "components");
-      const host = namedProperty(config, "host");
-      if (
-        !components ||
-        !host ||
-        (!ts.isShorthandPropertyAssignment(host) && !ts.isPropertyAssignment(host))
-      ) {
-        return false;
-      }
-      const value = ts.isShorthandPropertyAssignment(components)
-        ? components.name
-        : ts.isPropertyAssignment(components)
-          ? components.initializer
-          : undefined;
-      if (!value) {
-        return false;
-      }
-      const local =
-        ts.isIdentifier(value) &&
-        (ts.isShorthandPropertyAssignment(components)
-          ? declaration(value)
-          : lexicalDeclaration(value));
-      if (local && (!ts.isVariableDeclaration(local) || !isConst(local) || local.end > node.pos)) {
-        return false;
-      }
-      const table = local ? local.initializer : value;
-      const ports = fields(table);
-      if (!ports) {
-        return false;
-      }
-      const otherUse = (site: ts.Node): true | undefined =>
-        ts.isIdentifier(site) &&
-        site !== value &&
-        site !== (local && local.name) &&
-        (ts.isShorthandPropertyAssignment(site.parent)
-          ? declaration(site)
-          : lexicalDeclaration(site)) === local
-          ? true
-          : ts.forEachChild(site, otherUse);
-      if (local && otherUse(source)) {
-        return false;
-      }
-      return [...ports.values()].some((component) => {
-        if (!ts.isObjectLiteralExpression(component) || component.properties.length !== 2) {
-          return false;
-        }
-        const create = namedProperty(component, "create");
-        const slots = namedProperty(component, "slots");
-        return Boolean(
-          create &&
-          slots &&
-          ts.isPropertyAssignment(slots) &&
-          ts.isArrayLiteralExpression(slots.initializer) &&
-          slots.initializer.elements.length === 0 &&
-          createsComponent(create),
-        );
-      });
-    };
-    const visit = (node: ts.Node): true | undefined =>
-      isLayoutMount(node) ? true : ts.forEachChild(node, visit);
-    return Boolean(visit(source));
-  };
-
-  // A mapped button is first published by its return record. Its focus listener reuses
-  // the action callback and its two cleanup ports are stored in private arrays.
-  const mappedFocusPublication = (
-    block: ts.Block,
-    handle: ts.VariableDeclaration,
-    element: ts.VariableDeclaration,
-    binding: ts.VariableDeclaration,
-    factoryOptions: ReturnType<typeof fields>,
-    actionOptions: ts.ObjectLiteralExpression,
-  ): boolean => {
-    const builder = block.parent;
-    const map = builder.parent;
-    const collection = map.parent;
-    const port = factoryOptions?.get("getAction");
-    const label = fields(factoryOptions?.get("content"))?.get("label");
-    if (
-      !ts.isArrowFunction(builder) ||
-      !synchronousCallable(builder) ||
-      !ts.isCallExpression(map) ||
-      map.questionDotToken ||
-      !dot(map.expression, "map") ||
-      !unwritten(map.expression) ||
-      map.arguments.length !== 1 ||
-      map.arguments[0] !== builder ||
-      !ts.isVariableDeclaration(collection) ||
-      !isConst(collection) ||
-      !port ||
-      !ts.isArrowFunction(port) ||
-      !synchronousCallable(port) ||
-      port.parameters.length ||
-      !ts.isIdentifier(port.body) ||
-      !lexicalIdentity(port.body, binding) ||
-      !label ||
-      !ts.isCallExpression(label) ||
-      label.questionDotToken ||
-      !ts.isIdentifier(label.expression) ||
-      label.expression.text !== "String" ||
-      lexicalDeclaration(label.expression) ||
-      label.arguments.length !== 1 ||
-      !builder.parameters.some((parameter) => lexicalIdentity(label.arguments[0]!, parameter))
-    ) {
-      return false;
-    }
-    const run = fields(fields(actionOptions)?.get("click"))?.get("run");
-    const select =
-      run &&
-      ts.isArrowFunction(run) &&
-      synchronousCallable(run) &&
-      !run.parameters.length &&
-      ts.isCallExpression(run.body) &&
-      !run.body.questionDotToken &&
-      !run.body.arguments.length &&
-      lexicalDeclaration(run.body.expression);
-    if (
-      !select ||
-      !ts.isVariableDeclaration(select) ||
-      !isConst(select) ||
-      !select.initializer ||
-      !ts.isArrowFunction(select.initializer) ||
-      !synchronousCallable(select.initializer) ||
-      select.parent.parent.parent !== block ||
-      select.end > handle.pos
-    ) {
-      return false;
-    }
-    const listener = (step: ts.CallExpression | undefined, method: string) =>
-      step &&
-      !step.questionDotToken &&
-      dot(step.expression, method) &&
-      unwritten(step.expression) &&
-      lexicalIdentity(step.expression.expression, element) &&
-      step.arguments.length === 2 &&
-      literal(step.arguments[0], "focus") &&
-      lexicalIdentity(step.arguments[1]!, select);
-    const returned = block.statements.at(-1);
-    if (
-      !returned ||
-      !ts.isReturnStatement(returned) ||
-      !returned.expression ||
-      !ts.isObjectLiteralExpression(returned.expression)
-    ) {
-      return false;
-    }
-    const record = returned.expression;
-    const shallowSpan = (local: ts.Declaration | undefined) =>
-      local &&
-      ts.isVariableDeclaration(local) &&
-      isConst(local) &&
-      local.parent.parent.parent === block &&
-      createsNative(local.initializer, "span");
-    const published = record.properties.filter(
-      (property) =>
-        ts.isShorthandPropertyAssignment(property) && declaration(property.name) === element,
-    );
-    if (
-      published.length !== 1 ||
-      !record.properties.every(
-        (property) =>
-          ts.isShorthandPropertyAssignment(property) &&
-          !property.objectAssignmentInitializer &&
-          property.name.text !== "__proto__" &&
-          (declaration(property.name) === element || shallowSpan(declaration(property.name))),
-      ) ||
-      new Set(record.properties.map((property) => property.name!.getText(source))).size !==
-        record.properties.length
-    ) {
-      return false;
-    }
-    const calls = block.statements
-      .map(callStatement)
-      .filter((step): step is ts.CallExpression => Boolean(step && step.pos > binding.end));
-    const focus = calls.filter((step) => listener(step, "addEventListener"));
-    if (focus.length !== 1) {
-      return false;
-    }
-    const read = (node: ts.Identifier, local: ts.Declaration) =>
-      (ts.isShorthandPropertyAssignment(node.parent)
-        ? declaration(node)
-        : lexicalDeclaration(node)) === local;
-    const privatePush = (step: ts.CallExpression) => {
-      if (
-        step.questionDotToken ||
-        !dot(step.expression, "push") ||
-        step.arguments.length !== 1 ||
-        !storedWithoutInvocation(step)
-      ) {
-        return false;
-      }
-      const array = lexicalDeclaration(step.expression.expression);
-      if (
-        !array ||
-        !ts.isVariableDeclaration(array) ||
-        !isConst(array) ||
-        !array.initializer ||
-        !ts.isArrayLiteralExpression(array.initializer) ||
-        array.initializer.elements.length ||
-        array.end > collection.pos
-      ) {
-        return false;
-      }
-      // Permit pushes and deferred iteration only. An eager pop or alias could run cleanup
-      // while the mapped element is still being constructed.
-      const unsafeArray = (node: ts.Node): true | undefined => {
-        if (ts.isIdentifier(node) && node !== array.name && read(node, array)) {
-          const member = node.parent;
-          if (
-            ts.isPropertyAccessExpression(member) &&
-            member.expression === node &&
-            member.name.text === "push" &&
-            ts.isCallExpression(member.parent) &&
-            member.parent.expression === member &&
-            storedWithoutInvocation(member.parent)
-          ) {
-            return undefined;
-          }
-          const owner = phase(node);
-          if (!(
-            ts.isForOfStatement(member) &&
-            member.expression === node &&
-            ts.isArrowFunction(owner) &&
-            owner.pos > collection.end &&
-            ts.isVariableDeclaration(owner.parent) &&
-            isConst(owner.parent)
-          )) {
-            return true;
-          }
-        }
-        return ts.forEachChild(node, unsafeArray);
-      };
-      return !unsafeArray(source);
-    };
-    const pushes = calls.filter(privatePush);
-    const discharges = (step: ts.CallExpression | undefined, local: ts.VariableDeclaration) =>
-      step &&
-      !step.questionDotToken &&
-      dot(step.expression, "dispose") &&
-      lexicalIdentity(step.expression.expression, local) &&
-      !step.arguments.length;
-    const cleanup = pushes.find((step) => {
-      const entry = step.arguments[0]!;
-      if (!ts.isObjectLiteralExpression(entry) || entry.properties.length !== 1) {
-        return false;
-      }
-      const dispose = namedProperty(entry, "dispose");
-      return (
-        dispose &&
-        ts.isMethodDeclaration(dispose) &&
-        synchronousCallable(dispose) &&
-        !dispose.parameters.length &&
-        dispose.body?.statements.length === 2 &&
-        discharges(callStatement(dispose.body.statements[0]), binding) &&
-        discharges(callStatement(dispose.body.statements[1]), handle)
-      );
-    });
-    const unlisten = pushes.find((step) => {
-      const fn = step.arguments[0]!;
-      return (
-        ts.isArrowFunction(fn) &&
-        synchronousCallable(fn) &&
-        !fn.parameters.length &&
-        ts.isCallExpression(fn.body) &&
-        listener(fn.body, "removeEventListener")
-      );
-    });
-    if (!cleanup || !unlisten) {
-      return false;
-    }
-    const remove = (unlisten.arguments[0] as ts.ArrowFunction).body;
-    const within = (site: ts.Node, boundary: ts.Node) =>
-      site.pos >= boundary.pos && site.end <= boundary.end;
-    const unsafe = (site: ts.Node): true | undefined => {
-      if (ts.isIdentifier(site)) {
-        if (site.text === "eval") {
-          return true;
-        }
-        if (
-          read(site, handle) &&
-          site !== handle.name &&
-          site.parent !== element.initializer &&
-          !within(site, cleanup)
-        ) {
-          return true;
-        }
-        if (
-          read(site, binding) &&
-          site !== binding.name &&
-          site !== port.body &&
-          !within(site, cleanup)
-        ) {
-          return true;
-        }
-        if (
-          read(site, element) &&
-          site !== element.name &&
-          site !== (binding.initializer as ts.CallExpression).arguments[1] &&
-          !within(site, actionOptions) &&
-          !within(site, focus[0]!) &&
-          !within(site, remove) &&
-          !published.includes(site.parent as ts.ObjectLiteralElementLike)
-        ) {
-          const member = site.parent;
-          if (
-            !ts.isPropertyAccessExpression(member) ||
-            member.expression !== site ||
-            member.questionDotToken
-          ) {
-            return true;
-          }
-          const use = member.parent;
-          const placement =
-            member.name.text === "className"
-              ? member
-              : ["dataset", "style"].includes(member.name.text) &&
-                  ts.isPropertyAccessExpression(use) &&
-                  use.expression === member &&
-                  !use.questionDotToken
-                ? use
-                : undefined;
-          const assign = placement?.parent;
-          const presents =
-            assign &&
-            ts.isBinaryExpression(assign) &&
-            assign.left === placement &&
-            assign.operatorToken.kind === ts.SyntaxKind.EqualsToken;
-          const children =
-            dot(member, "replaceChildren") &&
-            unwritten(member) &&
-            ts.isCallExpression(use) &&
-            use.expression === member &&
-            !use.questionDotToken &&
-            use.arguments.every((child) => shallowSpan(lexicalDeclaration(child)));
-          if (!presents && !children) {
-            return true;
-          }
-        }
-      }
-      return ts.forEachChild(site, unsafe);
-    };
-    return !unsafe(block);
-  };
-
-  // A detached record may carry propagation-only listeners that its disposer removes.
-  const detachedListenerSetup = (
-    element: ts.VariableDeclaration,
-    setup: readonly ts.Statement[],
-    click: NonNullable<ReturnType<typeof detachedFactoryClick>>["click"],
-  ) => {
-    const nodes = new Set<ts.Declaration>([element]);
-    const handlers = new Set<ts.VariableDeclaration>();
-    const listeners: ts.CallExpression[] = [];
-    for (const statement of setup) {
-      if (privateDomEdit(statement, nodes)) {
-        continue;
-      }
-      const local = singleLocal(statement);
-      const fn = local?.initializer;
-      if (local && isConst(local) && fn && ts.isArrowFunction(fn) && synchronousCallable(fn)) {
-        if (
-          local !== click.handler &&
-          !(
-            fn.parameters.length === 1 &&
-            !fn.parameters[0]!.initializer &&
-            !fn.parameters[0]!.dotDotDotToken &&
-            ts.isCallExpression(fn.body) &&
-            !fn.body.questionDotToken &&
-            !fn.body.arguments.length &&
-            dot(fn.body.expression, "stopPropagation") &&
-            lexicalIdentity(fn.body.expression.expression, fn.parameters[0]!)
-          )
-        ) {
-          return undefined;
-        }
-        handlers.add(local);
-        continue;
-      }
-      const call = callStatement(statement);
-      const handler = call?.arguments[1] && lexicalDeclaration(call.arguments[1]);
-      if (
-        !call ||
-        call.questionDotToken ||
-        !dot(call.expression, "addEventListener") ||
-        !unwritten(call.expression) ||
-        !lexicalIdentity(call.expression.expression, element) ||
-        call.arguments.length !== 2 ||
-        !handler ||
-        !ts.isVariableDeclaration(handler) ||
-        !handlers.delete(handler) ||
-        (call !== click.listener && !literal(call.arguments[0], "pointerdown"))
-      ) {
-        return undefined;
-      }
-      listeners.push(call);
-    }
-    return !handlers.size && listeners.includes(click.listener) ? listeners : undefined;
-  };
-  // Conditional literal options may add only the named ports. Both branches are inspected.
-  const fieldsWithOptionalPorts = (
-    node: ts.Expression | undefined,
-    ports: ReadonlySet<string>,
-  ): Map<string, ts.Expression> | undefined => {
-    if (!node || !ts.isObjectLiteralExpression(node)) {
-      return undefined;
-    }
-    const values = new Map<string, ts.Expression>();
-    const condition = (value: ts.Expression): boolean =>
-      (ts.isPropertyAccessExpression(value) && ts.isIdentifier(value.expression)) ||
-      (ts.isBinaryExpression(value) &&
-        value.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken &&
-        condition(value.left) &&
-        condition(value.right));
-    for (const property of node.properties) {
-      if (ts.isSpreadAssignment(property)) {
-        const branch = ts.isParenthesizedExpression(property.expression)
-          ? property.expression.expression
-          : property.expression;
-        if (!ts.isConditionalExpression(branch) || !condition(branch.condition)) {
-          return undefined;
-        }
-        for (const choice of [branch.whenTrue, branch.whenFalse]) {
-          const entries = fieldsWithOptionalPorts(choice, ports);
-          if (!entries) {
-            return undefined;
-          }
-          for (const [key, value] of entries) {
-            if (!ports.has(key) || values.has(key)) {
-              return undefined;
-            }
-            values.set(key, value);
-          }
-        }
-      } else if (
-        ts.isPropertyAssignment(property) &&
-        ts.isIdentifier(property.name) &&
-        property.name.text !== "__proto__" &&
-        !values.has(property.name.text)
-      ) {
-        values.set(property.name.text, property.initializer);
-      } else if (
-        ts.isShorthandPropertyAssignment(property) &&
-        !property.objectAssignmentInitializer &&
-        !values.has(property.name.text) &&
-        property.name.text !== "__proto__"
-      ) {
-        values.set(property.name.text, property.name);
-      } else {
-        return undefined;
-      }
-    }
-    return values;
-  };
-
-  const kitPressFeedback = (
-    option: ts.Expression | undefined,
-    read: ts.Expression | undefined,
-    handle: ts.Declaration,
-  ): boolean =>
-    (option === undefined && read === undefined) ||
-    (literal(option, "owned") &&
-      read !== undefined &&
-      ts.isArrowFunction(read) &&
-      synchronousCallable(read) &&
-      read.parameters.length === 0 &&
-      ts.isIdentifier(read.body) &&
-      lexicalIdentity(read.body, handle) &&
-      unwritten(read.body));
-
-  // Kit eagerly presents a new button. Prove caller presentation stays closed until the
-  // canonical binding exists, then check the refresh, rollback and returned Kit ports.
-  const registeredDeferredText = (
-    call: ts.CallExpression,
-    handle: ts.VariableDeclaration,
-    alias: ts.VariableDeclaration,
-    block: ts.Block,
-    following: readonly ts.Statement[],
-  ): boolean => {
-    const document = call.arguments[0]!;
-    const owner = block.parent;
-    if (!ts.isFunctionDeclaration(owner) || !synchronousCallable(owner)) {
-      return false;
-    }
-    const options = fieldsWithOptionalPorts(
-      call.arguments[1],
-      new Set(["onUnavailable", "onPointerRefusal", "reason"]),
-    );
-    const appearance = fieldsWithOptionalPorts(options?.get("appearance"), new Set(["face"]));
-    const content = fieldsWithOptionalPorts(options?.get("content"), new Set());
-    const getAction = options?.get("getAction");
-    const resolver = getAction && lexicalDeclaration(getAction);
-    const state = options?.get("getState");
-    const first =
-      state && ts.isArrowFunction(state) && ts.isBlock(state.body) && state.body.statements[0];
-    const guard = first && ts.isIfStatement(first) && first;
-    if (
-      !options ||
-      [...options.keys()].some(
-        (key) =>
-          ![
-            "appearance",
-            "content",
-            "getAction",
-            "getState",
-            "onUnavailable",
-            "onPointerRefusal",
-            "pressFeedback",
-            "reason",
-            "rule",
-          ].includes(key),
-      ) ||
-      !literal(appearance?.get("layout"), "caller") ||
-      content?.size !== 2 ||
-      !literal(content.get("kind"), "text") ||
-      !resolver ||
-      !ts.isVariableDeclaration(resolver) ||
-      !isConst(resolver) ||
-      !resolvesFactoryRoot(resolver.initializer, document) ||
-      !state ||
-      !ts.isArrowFunction(state) ||
-      !synchronousCallable(state) ||
-      state.parameters.length !== 1 ||
-      !ts.isIdentifier(state.parameters[0]!.name) ||
-      state.parameters[0]!.initializer ||
-      state.parameters[0]!.dotDotDotToken ||
-      !guard ||
-      guard.elseStatement ||
-      !ts.isPrefixUnaryExpression(guard.expression) ||
-      guard.expression.operator !== ts.SyntaxKind.ExclamationToken ||
-      !ts.isBlock(guard.thenStatement) ||
-      guard.thenStatement.statements.length !== 1
-    ) {
-      return false;
-    }
-    const cold = guard.thenStatement.statements[0]!;
-    const ready = lexicalDeclaration(guard.expression.operand);
-    if (
-      !ts.isReturnStatement(cold) ||
-      fields(cold.expression)?.size !== 0 ||
-      !ready ||
-      !ts.isVariableDeclaration(ready) ||
-      !(ready.parent.flags & ts.NodeFlags.Let) ||
-      ready.initializer?.kind !== ts.SyntaxKind.FalseKeyword
-    ) {
-      return false;
-    }
-    const hasRefusal = options.has("onUnavailable") || options.has("onPointerRefusal");
-    const refusal = options.get("onUnavailable") ?? options.get("onPointerRefusal");
-    const refusalLocal = refusal && lexicalDeclaration(refusal);
-    const prefix = block.statements.slice(
-      0,
-      block.statements.indexOf(handle.parent.parent as ts.Statement),
-    );
-    const locals = hasRefusal ? [ready, resolver, refusalLocal] : [ready, resolver];
-    if (
-      prefix.length !== locals.length ||
-      prefix.some((statement, index) => singleLocal(statement) !== locals[index])
-    ) {
-      return false;
-    }
-    const [, bind, cleanup, initialize, returned] = following;
-    const binding = bind && singleLocal(bind);
-    const registration = binding?.initializer;
-    const action =
-      registration &&
-      ts.isCallExpression(registration) &&
-      fieldsWithOptionalPorts(
-        registration.arguments[0],
-        new Set(["ownAriaDisabled", "resolvePointerTarget"]),
-      );
-    const dispose = cleanup && singleLocal(cleanup);
-    const disposer = dispose?.initializer;
-    const record = returned && ts.isReturnStatement(returned) && returned.expression;
-    if (
-      following.length !== 5 ||
-      !binding ||
-      !isConst(binding) ||
-      !registration ||
-      !ts.isCallExpression(registration) ||
-      !canonicalBindingCall(registration) ||
-      registration.arguments.length !== 2 ||
-      !lexicalIdentity(registration.arguments[1]!, alias) ||
-      !action ||
-      !literal(action.get("nativeClickOwner"), "factory") ||
-      !kitPressFeedback(options.get("pressFeedback"), action.get("pressFeedback"), handle) ||
-      !dispose ||
-      !isConst(dispose) ||
-      !disposer ||
-      !ts.isArrowFunction(disposer) ||
-      !synchronousCallable(disposer) ||
-      disposer.parameters.length ||
-      !ts.isBlock(disposer.body) ||
-      disposer.body.statements.length !== 3 ||
-      !initialize ||
-      !ts.isTryStatement(initialize) ||
-      initialize.finallyBlock ||
-      initialize.tryBlock.statements.length !== 2 ||
-      !record ||
-      !ts.isObjectLiteralExpression(record)
-    ) {
-      return false;
-    }
-    const callOn = (
-      statement: ts.Statement | undefined,
-      method: string,
-      receiver: ts.Declaration,
-    ) => {
-      const invoke = callStatement(statement);
-      return (
-        invoke &&
-        !invoke.questionDotToken &&
-        !invoke.arguments.length &&
-        dot(invoke.expression, method) &&
-        unwritten(invoke.expression) &&
-        lexicalIdentity(invoke.expression.expression, receiver)
-      );
-    };
-    const setReady = (statement: ts.Statement, value: ts.SyntaxKind) => {
-      const assignment = captureCall(statement);
-      return assignment &&
-        lexicalIdentity(assignment.left, ready) &&
-        assignment.right.kind === value
-        ? assignment.left
-        : undefined;
-    };
-    const off = setReady(disposer.body.statements[0]!, ts.SyntaxKind.FalseKeyword);
-    const on = setReady(initialize.tryBlock.statements[0]!, ts.SyntaxKind.TrueKeyword);
-    const rollback = initialize.catchClause?.block.statements;
-    const release = callStatement(rollback?.[0]);
-    if (
-      !off ||
-      !on ||
-      !callOn(disposer.body.statements[1], "dispose", binding) ||
-      !callOn(disposer.body.statements[2], "dispose", handle) ||
-      !callOn(initialize.tryBlock.statements[1], "refresh", handle) ||
-      rollback?.length !== 2 ||
-      !release ||
-      !lexicalIdentity(release.expression, dispose) ||
-      !failureCleanup(release, dispose)
-    ) {
-      return false;
-    }
-    const eagerPrivate = (node: ts.Node): true | undefined => {
-      if (
-        ts.isArrowFunction(node) &&
-        ts.isPropertyAssignment(node.parent) &&
-        node.parent.initializer === node
-      ) {
-        return undefined;
-      }
-      if (
-        ts.isCallExpression(node) ||
-        ts.isNewExpression(node) ||
-        ts.isTaggedTemplateExpression(node)
-      ) {
-        return true;
-      }
-      if (ts.isIdentifier(node)) {
-        const local = lexicalDeclaration(node);
-        if (local && [handle, alias, refusalLocal, resolver].includes(local)) {
-          return true;
-        }
-      }
-      return ts.forEachChild(node, eagerPrivate);
-    };
-    if (eagerPrivate(registration.arguments[0]!)) {
-      return false;
-    }
-    const unexpectedReadyUse = (node: ts.Node): true | undefined => {
-      if (ts.isIdentifier(node)) {
-        const parent = node.parent;
-        if (
-          node.text === "eval" ||
-          (lexicalIdentity(node, ready) &&
-            node !== ready.name &&
-            node !== on &&
-            node !== off &&
-            !(
-              ts.isPrefixUnaryExpression(parent) &&
-              parent.operator === ts.SyntaxKind.ExclamationToken
-            ) &&
-            !(
-              ts.isBinaryExpression(parent) &&
-              parent.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken
-            ))
-        ) {
-          return true;
-        }
-      }
-      return ts.forEachChild(node, unexpectedReadyUse);
-    };
-    if (unexpectedReadyUse(block)) {
-      return false;
-    }
-    if (hasRefusal) {
-      const callback =
-        refusalLocal &&
-        ts.isVariableDeclaration(refusalLocal) &&
-        isConst(refusalLocal) &&
-        refusalLocal.initializer;
-      const check =
-        callback &&
-        ts.isArrowFunction(callback) &&
-        synchronousCallable(callback) &&
-        !callback.parameters.length &&
-        ts.isBlock(callback.body) &&
-        callback.body.statements.length === 1 &&
-        callback.body.statements[0];
-      const invoke =
-        check &&
-        ts.isIfStatement(check) &&
-        !check.elseStatement &&
-        ts.isBlock(check.thenStatement) &&
-        check.thenStatement.statements.length === 1 &&
-        callStatement(check.thenStatement.statements[0]);
-      const target =
-        invoke &&
-        ts.isPropertyAccessExpression(invoke.expression) &&
-        invoke.expression.questionDotToken &&
-        invoke.expression.name.text === "activate" &&
-        invoke.expression.expression;
-      const condition = check && ts.isIfStatement(check) && check.expression;
-      const availability =
-        condition &&
-        ts.isBinaryExpression(condition) &&
-        condition.operatorToken.kind === ts.SyntaxKind.EqualsEqualsEqualsToken &&
-        literal(condition.right, "unavailable") &&
-        dot(condition.left, "kind") &&
-        condition.left.expression;
-      if (
-        !refusalLocal ||
-        ["onUnavailable", "onPointerRefusal"].some((name) => {
-          const port = options.get(name);
-          return port && !lexicalIdentity(port, refusalLocal);
-        }) ||
-        !availability ||
-        !ts.isCallExpression(availability) ||
-        availability.questionDotToken ||
-        !dot(availability.expression, "availability") ||
-        !owner.parameters.some((parameter) =>
-          lexicalIdentity(
-            (availability.expression as ts.PropertyAccessExpression).expression,
-            parameter,
-          ),
-        ) ||
-        availability.arguments.length !== 1 ||
-        !lexicalIdentity(availability.arguments[0]!, alias) ||
-        !invoke ||
-        invoke.questionDotToken ||
-        invoke.arguments.length ||
-        !target ||
-        !ts.isCallExpression(target) ||
-        target.questionDotToken ||
-        !lexicalIdentity(target.expression, resolver) ||
-        target.arguments.length !== 1 ||
-        !lexicalIdentity(target.arguments[0]!, alias)
-      ) {
-        return false;
-      }
-    }
-    const names = record.properties.map((property) => property.name?.getText());
-    return (
-      names.length === 4 &&
-      new Set(names).size === names.length &&
-      record.properties.every((property) => {
-        if (ts.isShorthandPropertyAssignment(property)) {
-          return (
-            property.name.text === "dispose" &&
-            !property.objectAssignmentInitializer &&
-            declaration(property.name) === dispose
-          );
-        }
-        if (!ts.isPropertyAssignment(property) || !ts.isIdentifier(property.name)) {
-          return false;
-        }
-        const value = property.initializer;
-        if (property.name.text === "element") {
-          return lexicalIdentity(value, alias);
-        }
-        if (property.name.text === "refresh") {
-          return (
-            dot(value, "refresh") && unwritten(value) && lexicalIdentity(value.expression, handle)
-          );
-        }
-        if (
-          property.name.text !== "setLabel" ||
-          !ts.isArrowFunction(value) ||
-          !synchronousCallable(value) ||
-          value.parameters.length !== 1 ||
-          !ts.isIdentifier(value.parameters[0]!.name) ||
-          value.parameters[0]!.initializer ||
-          !ts.isCallExpression(value.body) ||
-          value.body.questionDotToken ||
-          !dot(value.body.expression, "setContent") ||
-          !unwritten(value.body.expression) ||
-          !lexicalIdentity(value.body.expression.expression, handle) ||
-          value.body.arguments.length !== 1
-        ) {
-          return false;
-        }
-        const label = fields(value.body.arguments[0]);
-        return (
-          label?.size === 2 &&
-          literal(label.get("kind"), "text") &&
-          label.has("label") &&
-          lexicalIdentity(label.get("label")!, value.parameters[0]!)
-        );
-      })
-    );
-  };
-
-  const registeredFactoryMetadata = new Set<ts.BinaryExpression>();
-  const deferredTextElements = new Set<ts.CallExpression>();
-
-  const privateKitElement = (call: ts.CallExpression) => {
-    const handle = call.parent;
-    if (
-      !ts.isVariableDeclaration(handle) ||
-      !isConst(handle) ||
-      call.questionDotToken ||
-      call.arguments.length !== 2 ||
-      !clean(`${reference(call.arguments[0]!)}.createElement`, false, writesOnly)
-    ) {
-      return undefined;
-    }
-    const creation = handle.parent.parent;
-    if (singleLocal(creation) !== handle || !ts.isBlock(creation.parent)) {
-      return undefined;
-    }
-    const block = creation.parent;
-    const following = block.statements.slice(block.statements.indexOf(creation) + 1);
-    const first = following[0];
-    const alias = first && singleLocal(first);
-    if (
-      !alias ||
-      !isConst(alias) ||
-      !ts.isIdentifier(alias.name) ||
-      !dot(alias.initializer, "element") ||
-      !lexicalIdentity(alias.initializer.expression, handle) ||
-      !unwritten(alias.initializer)
-    ) {
-      return undefined;
-    }
-    return { handle, alias, block, following };
-  };
-
-  // Prove first publication within the construction block, independently of when it runs.
-  const registeredKitElement = (call: ts.CallExpression): boolean => {
-    const construction = privateKitElement(call);
-    if (!construction) {
-      return false;
-    }
-    const { alias, block, following, handle } = construction;
-    if (deferredTextElements.has(call)) {
-      return true;
-    }
-    if (capturedKitFactory(alias, block)?.call === call && capturedEnd(alias) >= 0) {
-      return true;
-    }
-    const hudDisc = kitDomImport("createHudDisc", "hudDisc", call.expression);
-    const options = fields(call.arguments[1]);
-    const content = fields(options?.get("content"));
-    const state = options?.get("getState");
-    const native = nativeDocument(call.arguments[0]!);
-    const document = lexicalDeclaration(call.arguments[0]!);
-    const icon = options?.get("icon");
-    const glyph = icon && lexicalDeclaration(icon);
-    const hudDiscShape =
-      hudDisc &&
-      native &&
-      document &&
-      ts.isVariableDeclaration(document) &&
-      document.initializer &&
-      options?.size === 8 &&
-      options.has("className") &&
-      options.has("name") &&
-      options.has("size") &&
-      options.has("sizes") &&
-      options.has("rule") &&
-      glyph &&
-      ts.isVariableDeclaration(glyph) &&
-      isConst(glyph) &&
-      createsNative(glyph.initializer, "span") &&
-      resolvesFactoryRoot(options.get("getAction"), document.initializer);
-    // A HUD disc whose name is its whole content, such as Pause, resolves like an icon button.
-    const namedDisc = hudDisc && !options?.has("icon") && options?.has("name") === true;
-    const rootResolution =
-      (literal(content?.get("kind"), "icon") || namedDisc) &&
-      resolvesFactoryRoot(options?.get("getAction"), call.arguments[0]!) &&
-      readsButtonAvailability(state, true);
-    const detachedClick = literal(content?.get("kind"), "icon")
-      ? detachedFactoryClick(alias, block)
-      : undefined;
-    const stateWithoutElement = !state || (ts.isArrowFunction(state) && !state.parameters.length);
-    const textButton =
-      native &&
-      literal(content?.get("kind"), "text") &&
-      content?.size === 2 &&
-      readsButtonAvailability(state);
-    if (
-      (hudDisc
-        ? !rootResolution && (!hudDiscShape || !stateWithoutElement || !state)
-        : !literal(fields(options?.get("appearance"))?.get("layout"), "caller") ||
-          (!textButton && !literal(content?.get("kind"), "icon")) ||
-          content?.has("icon")) ||
-      (!native && !detachedClick && !rootResolution && !createdHostDocument(call.arguments[0]!)) ||
-      (!stateWithoutElement && !rootResolution && !readsButtonAvailability(state))
-    ) {
-      return false;
-    }
-
-    const children = new Set<ts.Declaration>();
-    const deferred = new Set<ts.Declaration>();
-    const actionMetadata = new Set<ts.BinaryExpression>();
-    const reads = (node: ts.Identifier) =>
-      ts.isShorthandPropertyAssignment(node.parent) ? declaration(node) : lexicalDeclaration(node);
-    const isDeferred = (node: ts.Expression) => {
-      const local = ts.isIdentifier(node) && reads(node);
-      return Boolean(local && deferred.has(local));
-    };
-    const readsPrivate = (node: ts.Node): true | undefined => {
-      if (ts.isIdentifier(node)) {
-        const local = reads(node);
-        if (
-          node.text === "eval" ||
-          local === handle ||
-          local === alias ||
-          (local && (children.has(local) || deferred.has(local)))
-        ) {
-          return true;
-        }
-      }
-      return ts.forEachChild(node, readsPrivate);
-    };
-    const face = (node: ts.Expression) =>
-      dot(node, "face") && lexicalIdentity(node.expression, handle);
-    const localChild = (node: ts.Expression) => {
-      const local = lexicalDeclaration(node);
-      return local !== undefined && children.has(local);
-    };
-    const isDeferredDeclaration = (local: ts.VariableDeclaration | undefined) =>
-      local && isConst(local) && local.initializer && ts.isArrowFunction(local.initializer);
-    const staging = (statement: ts.Statement): boolean => {
-      if (ts.isIfStatement(statement)) {
-        return (
-          !statement.elseStatement &&
-          !readsPrivate(statement.expression) &&
-          ts.isBlock(statement.thenStatement) &&
-          statement.thenStatement.statements.every(staging)
-        );
-      }
-      const local = singleLocal(statement);
-      if (local) {
-        if (isConst(local) && createsNative(local.initializer, "span")) {
-          children.add(local);
-          return true;
-        }
-        if (isDeferredDeclaration(local)) {
-          deferred.add(local);
-          return true;
-        }
-        return (
-          !local.initializer ||
-          (rootResolution &&
-            !isConst(local) &&
-            local.initializer.kind === ts.SyntaxKind.FalseKeyword)
-        );
-      }
-      const edit = ts.isExpressionStatement(statement) && statement.expression;
-      if (!edit) {
-        return false;
-      }
-      if (
-        rootResolution &&
-        ts.isBinaryExpression(edit) &&
-        edit.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isPropertyAccessExpression(edit.left) &&
-        !edit.left.questionDotToken
-      ) {
-        const { expression, name } = edit.left;
-        if (
-          name.text === "hidden" &&
-          edit.right.kind === ts.SyntaxKind.TrueKeyword &&
-          (face(expression) || lexicalIdentity(expression, alias))
-        ) {
-          return true;
-        }
-        if (
-          name.text === "title" &&
-          lexicalIdentity(expression, alias) &&
-          (ts.isStringLiteral(edit.right) ||
-            (ts.isIdentifier(edit.right) &&
-              !readsPrivate(edit.right) &&
-              lexicalDeclaration(edit.right)))
-        ) {
-          return true;
-        }
-      }
-      if (
-        ts.isBinaryExpression(edit) &&
-        edit.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-        ts.isPropertyAccessExpression(edit.left) &&
-        dot(edit.left.expression, "dataset")
-      ) {
-        if (!lexicalIdentity(edit.left.expression.expression, alias) || readsPrivate(edit.right)) {
-          return false;
-        }
-        if (edit.left.name.text === "action") {
-          actionMetadata.add(edit);
-        }
-        return true;
-      }
-      if (privateDomEdit(statement, children)) {
-        return true;
-      }
-      const invocation = callStatement(statement);
-      const method = invocation?.expression;
-      if (
-        !invocation ||
-        invocation.questionDotToken ||
-        !method ||
-        !ts.isPropertyAccessExpression(method) ||
-        method.questionDotToken ||
-        !unwritten(method)
-      ) {
-        return false;
-      }
-      const { expression: target, name } = method;
-      const args = invocation.arguments;
-      switch (name.text) {
-        case "add":
-          return (
-            hudDisc &&
-            dot(target, "classList") &&
-            face(target.expression) &&
-            args.length === 1 &&
-            ts.isStringLiteral(args[0]!)
-          );
-        case "append":
-          return lexicalIdentity(target, alias) && args.every(localChild);
-        case "replaceChildren":
-          return textButton && lexicalIdentity(target, alias) && args.length === 0;
-        case "addEventListener":
-          return (
-            lexicalIdentity(target, alias) &&
-            args.length === 2 &&
-            ts.isStringLiteral(args[0]!) &&
-            isDeferred(args[1]!)
-          );
-        case "setAttribute":
-          return (
-            face(target) &&
-            args.length === 2 &&
-            args.every(ts.isStringLiteral) &&
-            !/^on/i.test((args[0] as ts.StringLiteral).text)
-          );
-        case "setProperty":
-          return (
-            dot(target, "style") &&
-            face(target.expression) &&
-            args.length === 2 &&
-            ts.isStringLiteral(args[0]!) &&
-            !readsPrivate(args[1]!)
-          );
-        default:
-          return false;
-      }
-    };
-    const inertOptions = (node: ts.Expression): boolean => {
-      if (!ts.isObjectLiteralExpression(node)) {
-        return ts.isArrowFunction(node) || !readsPrivate(node) || isDeferred(node);
-      }
-      return node.properties.every((property) => {
-        if (ts.isSpreadAssignment(property)) {
-          const value = property.expression;
-          const branch = ts.isParenthesizedExpression(value) ? value.expression : value;
-          return (
-            ts.isConditionalExpression(branch) &&
-            !readsPrivate(branch.condition) &&
-            [branch.whenTrue, branch.whenFalse].every((value) => {
-              const branchFields = fields(value);
-              return (
-                branchFields &&
-                [...branchFields.keys()].every((name) => name === "hold") &&
-                inertOptions(value)
-              );
-            })
-          );
-        }
-        return (
-          (ts.isPropertyAssignment(property) &&
-            ts.isIdentifier(property.name) &&
-            property.name.text !== "__proto__" &&
-            inertOptions(property.initializer)) ||
-          (ts.isShorthandPropertyAssignment(property) &&
-            !property.objectAssignmentInitializer &&
-            inertOptions(property.name))
-        );
-      });
-    };
-    const hoistedEscape = (node: ts.Node): true | undefined =>
-      (ts.isFunctionDeclaration(node) && readsPrivate(node)) ||
-      ts.forEachChild(node, hoistedEscape);
-
-    const index = following.findIndex((statement) => {
-      const value = singleLocal(statement)?.initializer;
-      return value && ts.isCallExpression(value) && canonicalBindingCall(value);
-    });
-    const binding = following[index] && singleLocal(following[index]!);
-    if (
-      !binding ||
-      !isConst(binding) ||
-      !following.slice(1, index).every(staging) ||
-      hoistedEscape(block)
-    ) {
-      return false;
-    }
-    const registration = binding.initializer as ts.CallExpression;
-    const action = registration.arguments[0];
-    const feedback =
-      action && ts.isObjectLiteralExpression(action) && namedProperty(action, "pressFeedback");
-    if (
-      registration.arguments.length !== 2 ||
-      !lexicalIdentity(registration.arguments[1]!, alias) ||
-      !action ||
-      !ts.isObjectLiteralExpression(action) ||
-      !inertOptions(action) ||
-      !kitPressFeedback(
-        options?.get("pressFeedback"),
-        feedback && ts.isPropertyAssignment(feedback) ? feedback.initializer : undefined,
-        handle,
-      )
-    ) {
-      return false;
-    }
-    const owners = action.properties.filter(
-      (property) => property.name?.getText(source) === "nativeClickOwner",
-    );
-    if (
-      owners.length !== 1 ||
-      !ts.isPropertyAssignment(owners[0]!) ||
-      !literal(owners[0]!.initializer, "factory")
-    ) {
-      return false;
-    }
-
-    const tail = following.slice(index + 1);
-    // A synchronous detached factory first gives its button away in this returned record.
-    // Its cleanup is deferred to the record's consumer and can only dispose the local handles.
-    const result = tail.at(-1);
-    const record = tail.length === 2 ? singleLocal(tail[0]!) : undefined;
-    const listeners =
-      detachedClick?.binding === binding
-        ? detachedListenerSetup(alias, tail.slice(0, -1), detachedClick.click)
-        : undefined;
-    const presentedSwitch =
-      native &&
-      !state &&
-      !listeners &&
-      !rootResolution &&
-      literal(content?.get("kind"), "icon") &&
-      tail.slice(0, -1).some((statement) => {
-        const edit = callStatement(statement);
-        return (
-          edit &&
-          dot(edit.expression, "setAttribute") &&
-          lexicalIdentity(edit.expression.expression, alias) &&
-          edit.arguments.length === 2 &&
-          literal(edit.arguments[0], "role") &&
-          literal(edit.arguments[1], "switch")
-        );
-      });
-    const value =
-      result && ts.isReturnStatement(result) && result.expression
-        ? tail.length === 1 || listeners || presentedSwitch
-          ? result.expression
-          : record && isConst(record) && lexicalIdentity(result.expression, record)
-            ? record.initializer
-            : undefined
-        : undefined;
-    const owner = block.parent;
-    const getAction = options?.get("getAction");
-    if (
-      value &&
-      ts.isObjectLiteralExpression(value) &&
-      (ts.isFunctionDeclaration(owner) || ts.isArrowFunction(owner)) &&
-      synchronousCallable(owner) &&
-      (listeners ||
-        rootResolution ||
-        (getAction &&
-          ts.isArrowFunction(getAction) &&
-          synchronousCallable(getAction) &&
-          !getAction.parameters.length &&
-          ts.isIdentifier(getAction.body) &&
-          lexicalIdentity(getAction.body, binding)))
-    ) {
-      const elements = value.properties.filter((property) =>
-        ts.isPropertyAssignment(property)
-          ? lexicalIdentity(property.initializer, alias)
-          : ts.isShorthandPropertyAssignment(property) &&
-            !property.objectAssignmentInitializer &&
-            declaration(property.name) === alias,
-      );
-      const dispose = namedProperty(value, "dispose");
-      // Check uses of the private element and both handles, not the surrounding face markup.
-      const presentation =
-        presentedSwitch &&
-        elements.length === 1 &&
-        dispose &&
-        ts.isMethodDeclaration(dispose) &&
-        (() => {
-          const method = value.properties.find(
-            (property): property is ts.MethodDeclaration =>
-              property !== dispose &&
-              ts.isMethodDeclaration(property) &&
-              synchronousCallable(property),
-          );
-          if (!method) {
-            return undefined;
-          }
-          const slop = fields(action)?.get("slopPx");
-          const allowed = new Set<ts.Node | undefined>([
-            alias.name,
-            handle.name,
-            binding.name,
-            registration.arguments[1],
-            ts.isPropertyAssignment(elements[0]!) ? elements[0].initializer : elements[0]!.name,
-            getAction && ts.isArrowFunction(getAction) ? getAction.body : undefined,
-            dot(alias.initializer, "element") ? alias.initializer.expression : undefined,
-          ]);
-          for (const step of dispose.body?.statements ?? []) {
-            const cleanup = callStatement(step);
-            if (cleanup && dot(cleanup.expression, "dispose")) {
-              allowed.add(cleanup.expression.expression);
-            }
-          }
-          const decorates = (node: ts.Identifier): boolean => {
-            const member = node.parent;
-            if (ts.isCallExpression(member)) {
-              return (
-                (member.arguments.length === 2 &&
-                  member.arguments[1] === node &&
-                  kitDomImport("setControlPlacement", "buttonLayout", member.expression)) ||
-                Boolean(
-                  slop &&
-                  member.pos >= slop.pos &&
-                  member.end <= slop.end &&
-                  member.arguments.length === 1 &&
-                  kitDomImport("readUnit", "viewUnits", member.expression),
-                )
-              );
-            }
-            if (!ts.isPropertyAccessExpression(member) || member.expression !== node) {
-              return false;
-            }
-            const edit = member.parent;
-            return (
-              (dot(member, "className") &&
-                ts.isBinaryExpression(edit) &&
-                edit.left === member &&
-                edit.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-                ts.isStringLiteral(edit.right)) ||
-              (ts.isCallExpression(edit) &&
-                edit.expression === member &&
-                !edit.questionDotToken &&
-                (dot(member, "replaceChildren") ||
-                  (dot(member, "setAttribute") &&
-                    edit.arguments.length === 2 &&
-                    ["role", "aria-describedby", "aria-checked", "aria-disabled", "tabindex"].some(
-                      (name) => literal(edit.arguments[0], name),
-                    ))))
-            );
-          };
-          const escapes = (node: ts.Node): true | undefined => {
-            if (
-              node.kind === ts.SyntaxKind.ThisKeyword ||
-              node.kind === ts.SyntaxKind.SuperKeyword
-            ) {
-              return true;
-            }
-            if (ts.isIdentifier(node) && !allowed.has(node)) {
-              const local = reads(node);
-              if (
-                ["arguments", "eval"].includes(node.text) ||
-                local === handle ||
-                local === binding ||
-                (local === alias && !decorates(node))
-              ) {
-                return true;
-              }
-            }
-            return ts.forEachChild(node, escapes);
-          };
-          return escapes(block) ? undefined : method;
-        })();
-      const names = value.properties.map((property) =>
-        property.name && ts.isIdentifier(property.name) ? property.name.text : undefined,
-      );
-      if (
-        (!presentedSwitch || presentation) &&
-        names.every((name) => name !== undefined && name !== "__proto__") &&
-        new Set(names).size === names.length &&
-        elements.length === 1 &&
-        dispose &&
-        ts.isMethodDeclaration(dispose) &&
-        synchronousCallable(dispose) &&
-        !dispose.parameters.length &&
-        dispose.body?.statements.length === 2 + (listeners?.length ?? 0) &&
-        dispose.body.statements.every((statement, position) => {
-          const cleanup = callStatement(statement);
-          const listener = listeners?.[position - 2];
-          if (listener) {
-            const event = listener.arguments[0]!;
-            const handler = lexicalDeclaration(listener.arguments[1]!);
-            return (
-              cleanup &&
-              !cleanup.questionDotToken &&
-              dot(cleanup.expression, "removeEventListener") &&
-              unwritten(cleanup.expression) &&
-              lexicalIdentity(cleanup.expression.expression, alias) &&
-              cleanup.arguments.length === 2 &&
-              ts.isStringLiteral(event) &&
-              literal(cleanup.arguments[0], event.text) &&
-              handler &&
-              lexicalIdentity(cleanup.arguments[1]!, handler)
-            );
-          }
-          return (
-            cleanup &&
-            !cleanup.questionDotToken &&
-            !cleanup.arguments.length &&
-            dot(cleanup.expression, "dispose") &&
-            lexicalIdentity(cleanup.expression.expression, position === 0 ? binding : handle)
-          );
-        }) &&
-        value.properties.every(
-          (property) =>
-            property === elements[0] ||
-            property === dispose ||
-            property === presentation ||
-            (ts.isShorthandPropertyAssignment(property) &&
-              !property.objectAssignmentInitializer &&
-              owner.parameters.some((parameter) => declaration(property.name) === parameter)),
-        )
-      ) {
-        for (const metadata of actionMetadata) {
-          registeredFactoryMetadata.add(metadata);
-        }
-        return true;
-      }
-    }
-    if (textButton) {
-      return mappedFocusPublication(block, handle, alias, binding, options, action);
-    }
-    if (!rootResolution && (!native || !stateWithoutElement)) {
-      return false;
-    }
-
-    const publishesLayout = (): boolean => {
-      const constructor = block.parent;
-      const [setup, initialize, publish] = tail;
-      const update = setup && singleLocal(setup);
-      const fn = update?.initializer;
-      const invoke = callStatement(initialize);
-      if (
-        (!ts.isFunctionDeclaration(constructor) &&
-          !ts.isMethodDeclaration(constructor) &&
-          !ts.isArrowFunction(constructor) &&
-          !ts.isFunctionExpression(constructor)) ||
-        !synchronousCallable(constructor) ||
-        tail.length !== 3 ||
-        !update ||
-        !isConst(update) ||
-        !fn ||
-        !ts.isArrowFunction(fn) ||
-        !synchronousCallable(fn) ||
-        !invoke ||
-        invoke.questionDotToken ||
-        !lexicalIdentity(invoke.expression, update) ||
-        !invoke.arguments.every((argument) =>
-          constructor.parameters.some((parameter) => lexicalIdentity(argument, parameter)),
-        ) ||
-        !publish ||
-        !ts.isReturnStatement(publish) ||
-        !publish.expression ||
-        !ts.isObjectLiteralExpression(publish.expression) ||
-        publish.expression.properties.length !== 4
-      ) {
-        return false;
-      }
-      const element = namedProperty(publish.expression, "element");
-      const dispose = namedProperty(publish.expression, "dispose");
-      const slots = namedProperty(publish.expression, "slots");
-      const updatePort = namedProperty(publish.expression, "update");
-      if (
-        !element ||
-        !ts.isPropertyAssignment(element) ||
-        !lexicalIdentity(element.initializer, alias) ||
-        !dispose ||
-        !ts.isMethodDeclaration(dispose) ||
-        !synchronousCallable(dispose) ||
-        !slots ||
-        !ts.isPropertyAssignment(slots) ||
-        !ts.isObjectLiteralExpression(slots.initializer) ||
-        slots.initializer.properties.length ||
-        !updatePort ||
-        !ts.isShorthandPropertyAssignment(updatePort) ||
-        declaration(updatePort.name) !== update
-      ) {
-        return false;
-      }
-      // Only the initializer executes before the component is handed to Kit. Keep the
-      // registration private and allow only local presentation operations on the fresh button.
-      const unsafeUpdate = (site: ts.Node): true | undefined => {
-        if (ts.isIdentifier(site)) {
-          const local = reads(site);
-          const member = site.parent;
-          if (local === binding || site.text === "eval") {
-            return true;
-          }
-          if (local === handle || local === alias) {
-            if (
-              !ts.isPropertyAccessExpression(member) ||
-              member.expression !== site ||
-              member.questionDotToken
-            ) {
-              return true;
-            }
-            const use = member.parent;
-            const method = member.name.text;
-            const call =
-              ts.isCallExpression(use) && use.expression === member && !use.questionDotToken;
-            const allowed =
-              local === handle
-                ? call && method === "refresh" && use.arguments.length === 0
-                : (call && ["append", "replaceChildren", "setAttribute"].includes(method)) ||
-                  ["className", "dataset", "tabIndex"].includes(method);
-            if (!allowed) {
-              return true;
-            }
-          }
-        }
-        return ts.forEachChild(site, unsafeUpdate);
-      };
-      return !unsafeUpdate(fn) && layoutPublishesComponent(constructor);
-    };
-    if (native && stateWithoutElement && publishesLayout()) {
-      return true;
-    }
-    const attempt = tail.find((statement) => !isDeferredDeclaration(singleLocal(statement)));
-    if (
-      !attempt ||
-      !ts.isTryStatement(attempt) ||
-      attempt.finallyBlock ||
-      attempt.tryBlock.statements.length !== (rootResolution ? 4 : 3)
-    ) {
-      return false;
-    }
-    const assertion = (step: ts.CallExpression | undefined, kind: RuntimeAssertionKind) => {
-      const target = step && canonicalCall(step);
-      return Boolean(
-        target &&
-        context.assertions.get(target) === kind &&
-        step?.arguments.length === 1 &&
-        lexicalIdentity(step.arguments[0]!, alias),
-      );
-    };
-    const [metadata, mount, live] = attempt.tryBlock.statements.map(callStatement);
-    if (
-      !assertion(metadata, "metadata") ||
-      !assertion(live, "live-root") ||
-      !mount ||
-      mount.questionDotToken ||
-      !dot(mount.expression, "append") ||
-      !unwritten(mount.expression) ||
-      mount.arguments.length !== 1 ||
-      !lexicalIdentity(mount.arguments[0]!, alias)
-    ) {
-      return false;
-    }
-    const host = lexicalDeclaration(mount.expression.expression);
-    if (
-      rootResolution &&
-      (!dot(call.arguments[0], "ownerDocument") ||
-        !host ||
-        !lexicalIdentity(call.arguments[0].expression, host))
-    ) {
-      return false;
-    }
-    const group =
-      hudDisc &&
-      host &&
-      ts.isVariableDeclaration(host) &&
-      isConst(host) &&
-      dot(host.initializer, "element") &&
-      unwritten(host.initializer) &&
-      lexicalDeclaration(host.initializer.expression);
-    const groupFactory =
-      group && ts.isVariableDeclaration(group) && isConst(group) && group.initializer;
-    const mountsActionGroup =
-      groupFactory &&
-      ts.isCallExpression(groupFactory) &&
-      !groupFactory.questionDotToken &&
-      kitDomImport("createActionGroup", "actionGroup", groupFactory.expression) &&
-      unwritten(groupFactory.expression) &&
-      groupFactory.arguments.length === 2 &&
-      document &&
-      lexicalIdentity(groupFactory.arguments[0]!, document);
-    if (
-      hudDisc && !rootResolution
-        ? !mountsActionGroup
-        : !domHost(mount.expression.expression) &&
-          !(
-            host &&
-            ts.isVariableDeclaration(host) &&
-            isConst(host) &&
-            createsNative(host.initializer, "div")
-          )
-    ) {
-      return false;
-    }
-
-    const failed = attempt.catchClause;
-    const rethrow = failed?.block.statements.at(-1);
-    if (
-      !failed?.variableDeclaration ||
-      !rethrow ||
-      !ts.isThrowStatement(rethrow) ||
-      !rethrow.expression ||
-      !lexicalIdentity(rethrow.expression, failed.variableDeclaration)
-    ) {
-      return false;
-    }
-    // Failure may remove this button or dispose its private handles, then must rethrow.
-    const rollback = (statement: ts.Statement, followLocal: boolean): boolean => {
-      const invocation = callStatement(statement);
-      if (!invocation) {
-        return false;
-      }
-      const { arguments: args, expression: callee } = invocation;
-      if (ts.isPropertyAccessExpression(callee)) {
-        const target = lexicalDeclaration(callee.expression);
-        return (
-          unwritten(callee) &&
-          ((target === alias &&
-            ((dot(callee, "remove") && !args.length) ||
-              (dot(callee, "removeEventListener") &&
-                args.length === 2 &&
-                ts.isStringLiteral(args[0]!) &&
-                isDeferred(args[1]!)))) ||
-            ((target === binding || target === handle) && dot(callee, "dispose") && !args.length))
-        );
-      }
-      const local = lexicalDeclaration(callee);
-      if (args.length || !local || !ts.isVariableDeclaration(local)) {
-        return false;
-      }
-      if (!followLocal) {
-        // A cancellation slot declared empty before registration cannot run on construction failure.
-        return Boolean(
-          invocation.questionDotToken &&
-          !local.initializer &&
-          local.pos > alias.pos &&
-          local.pos < binding.pos,
-        );
-      }
-      const cleanup = local.initializer;
-      return (
-        isConst(local) &&
-        local.pos > binding.pos &&
-        local.pos < attempt.pos &&
-        Boolean(
-          cleanup &&
-          ts.isArrowFunction(cleanup) &&
-          !cleanup.parameters.length &&
-          ts.isBlock(cleanup.body) &&
-          cleanup.body.statements.every((step) => rollback(step, false)),
-        )
-      );
-    };
-    if (!rootResolution) {
-      return failed.block.statements.slice(0, -1).every((step) => rollback(step, true));
-    }
-    const setup = captureCall(attempt.tryBlock.statements[3]);
-    const setupState = setup && lexicalDeclaration(setup.left);
-    if (
-      !setup ||
-      !setupState ||
-      !ts.isVariableDeclaration(setupState) ||
-      !(setupState.parent.flags & ts.NodeFlags.Let) ||
-      setupState.initializer ||
-      setupState.parent.parent.parent !== block ||
-      setupState.end > binding.pos ||
-      !ts.isCallExpression(setup.right) ||
-      setup.right.questionDotToken ||
-      !ts.isIdentifier(setup.right.expression) ||
-      setup.right.arguments.length !== 1 ||
-      !lexicalIdentity(setup.right.arguments[0]!, alias)
-    ) {
-      return false;
-    }
-    const rollbackSteps = failed.block.statements.slice(0, -1);
-    const retry = callStatement(rollbackSteps[0]);
-    const dispose = retry && lexicalDeclaration(retry.expression);
-    const cleanup = dispose && ts.isVariableDeclaration(dispose) && dispose.initializer;
-    if (
-      rollbackSteps.length !== 2 ||
-      !retry ||
-      retry.questionDotToken ||
-      retry.arguments.length ||
-      !rollback(rollbackSteps[1]!, false) ||
-      !dispose ||
-      !ts.isVariableDeclaration(dispose) ||
-      !isConst(dispose) ||
-      !cleanup ||
-      !ts.isArrowFunction(cleanup) ||
-      !synchronousCallable(cleanup) ||
-      cleanup.parameters.length ||
-      !ts.isBlock(cleanup.body) ||
-      cleanup.body.statements.length !== 5
-    ) {
-      return false;
-    }
-    const [skip, retire, unbind, removeKit, releaseSetup] = cleanup.body.statements;
-    const isReturnGuard = (step: ts.Statement | undefined): step is ts.IfStatement =>
-      Boolean(
-        step &&
-        ts.isIfStatement(step) &&
-        !step.elseStatement &&
-        ts.isBlock(step.thenStatement) &&
-        step.thenStatement.statements.length === 1 &&
-        ts.isReturnStatement(step.thenStatement.statements[0]!) &&
-        !step.thenStatement.statements[0]!.expression,
-      );
-    const retired = captureCall(retire);
-    const flag = retired && lexicalDeclaration(retired.left);
-    const disposes = (
-      step: ts.Statement | undefined,
-      local: ts.VariableDeclaration,
-      optional = false,
-    ) => {
-      const invoke = callStatement(step);
-      const port = invoke?.expression;
-      return (
-        invoke &&
-        !invoke.questionDotToken &&
-        !invoke.arguments.length &&
-        port &&
-        ts.isPropertyAccessExpression(port) &&
-        Boolean(port.questionDotToken) === optional &&
-        port.name.text === "dispose" &&
-        lexicalIdentity(port.expression, local)
-      );
-    };
-    if (
-      !retired ||
-      retired.right.kind !== ts.SyntaxKind.TrueKeyword ||
-      !flag ||
-      !ts.isVariableDeclaration(flag) ||
-      !(flag.parent.flags & ts.NodeFlags.Let) ||
-      flag.initializer?.kind !== ts.SyntaxKind.FalseKeyword ||
-      flag.parent.parent.parent !== block ||
-      !isReturnGuard(skip) ||
-      !lexicalIdentity(skip.expression, flag) ||
-      !disposes(unbind, binding) ||
-      !disposes(removeKit, handle) ||
-      !disposes(releaseSetup, setupState, true)
-    ) {
-      return false;
-    }
-    const mountedReturn = block.statements.at(-1);
-    if (
-      !mountedReturn ||
-      !ts.isReturnStatement(mountedReturn) ||
-      !mountedReturn.expression ||
-      !ts.isObjectLiteralExpression(mountedReturn.expression) ||
-      !mountedReturn.expression.properties.every(
-        (property) =>
-          property.name && ts.isIdentifier(property.name) && property.name.text !== "__proto__",
-      ) ||
-      new Set(mountedReturn.expression.properties.map((property) => property.name!.getText(source)))
-        .size !== mountedReturn.expression.properties.length
-    ) {
-      return false;
-    }
-    const mountedRecord = mountedReturn.expression;
-    const release = namedProperty(mountedRecord, "dispose");
-    if (
-      !release ||
-      !ts.isShorthandPropertyAssignment(release) ||
-      declaration(release.name) !== dispose
-    ) {
-      return false;
-    }
-    // A published command may forward the canonical binding's activation directly.
-    let activationOwner: ts.Expression | undefined;
-    for (const property of mountedRecord.properties) {
-      if (!ts.isPropertyAssignment(property) || lexicalIdentity(property.initializer, alias)) {
-        continue;
-      }
-      const port = property.initializer;
-      if (
-        activationOwner ||
-        !dot(port, "activate") ||
-        !lexicalIdentity(port.expression, binding) ||
-        !unwritten(port)
-      ) {
-        return false;
-      }
-      activationOwner = port.expression;
-    }
-    // A HUD disc's pressed face is presentation only: it neither activates nor publishes.
-    const pressedPresentation = (site: ts.Identifier): boolean =>
-      hudDisc &&
-      site.pos > binding.end &&
-      ts.isPropertyAccessExpression(site.parent) &&
-      site.parent.expression === site &&
-      !site.parent.questionDotToken &&
-      site.parent.name.text === "setPressed" &&
-      ts.isCallExpression(site.parent.parent) &&
-      site.parent.parent.expression === site.parent &&
-      site.parent.parent.arguments.length === 1;
-    const unsafe = (site: ts.Node): true | undefined => {
-      if (ts.isIdentifier(site)) {
-        const value = reads(site);
-        if (
-          site.text === "eval" ||
-          (value === binding &&
-            site !== binding.name &&
-            site !== activationOwner &&
-            site.parent.parent !== callStatement(unbind)) ||
-          (value === handle &&
-            site !== handle.name &&
-            site.parent !== alias.initializer &&
-            site.parent.parent !== callStatement(removeKit) &&
-            !(
-              site.pos < binding.pos &&
-              ts.isPropertyAccessExpression(site.parent) &&
-              face(site.parent)
-            ) &&
-            !pressedPresentation(site)) ||
-          (value === dispose &&
-            site !== dispose.name &&
-            site !== release.name &&
-            site !== retry.expression) ||
-          (value === flag &&
-            site !== flag.name &&
-            site !== retired.left &&
-            ((ts.isBinaryExpression(site.parent) &&
-              site.parent.left === site &&
-              site.parent.operatorToken.kind >= ts.SyntaxKind.FirstAssignment &&
-              site.parent.operatorToken.kind <= ts.SyntaxKind.LastAssignment) ||
-              ts.isShorthandPropertyAssignment(site.parent) ||
-              ts.isPostfixUnaryExpression(site.parent) ||
-              (ts.isPrefixUnaryExpression(site.parent) &&
-                site.parent.operator !== ts.SyntaxKind.ExclamationToken)))
-        ) {
-          return true;
-        }
-      }
-      return ts.forEachChild(site, unsafe);
-    };
-    if (unsafe(block)) {
-      return false;
-    }
-    const mountedMetadata = new Set(actionMetadata);
-    for (const port of mountedRecord.properties) {
-      if (!ts.isMethodDeclaration(port) || !synchronousCallable(port) || !port.body) {
-        continue;
-      }
-      const [guard, ...updates] = port.body.statements;
-      if (!isReturnGuard(guard)) {
-        continue;
-      }
-      // The mutation may run while hidden, but only for the still-connected owning root.
-      const terms = (test: ts.Expression): ts.Expression[] =>
-        ts.isBinaryExpression(test) && test.operatorToken.kind === ts.SyntaxKind.BarBarToken
-          ? [...terms(test.left), ...terms(test.right)]
-          : [test];
-      const [retired, connection, membership, extra] = terms(guard.expression);
-      const removed =
-        connection &&
-        ts.isPrefixUnaryExpression(connection) &&
-        connection.operator === ts.SyntaxKind.ExclamationToken &&
-        dot(connection.operand, "isConnected") &&
-        lexicalIdentity(connection.operand.expression, alias);
-      const contains =
-        membership &&
-        ts.isPrefixUnaryExpression(membership) &&
-        membership.operator === ts.SyntaxKind.ExclamationToken &&
-        membership.operand;
-      if (
-        !retired ||
-        !lexicalIdentity(retired, flag) ||
-        !removed ||
-        !contains ||
-        !ts.isCallExpression(contains) ||
-        contains.questionDotToken ||
-        !dot(contains.expression, "contains") ||
-        !lexicalIdentity(contains.expression.expression, host!) ||
-        contains.arguments.length !== 1 ||
-        !lexicalIdentity(contains.arguments[0]!, alias) ||
-        extra
-      ) {
-        continue;
-      }
-      for (const update of updates) {
-        const write = captureCall(update);
-        if (
-          write &&
-          dot(write.left, "action") &&
-          dot(write.left.expression, "dataset") &&
-          lexicalIdentity(write.left.expression.expression, alias) &&
-          port.parameters.some((parameter) => lexicalIdentity(write.right, parameter))
-        ) {
-          mountedMetadata.add(write);
-        }
-      }
-    }
-    for (const metadata of mountedMetadata) {
-      registeredFactoryMetadata.add(metadata);
-    }
-    return true;
-  };
 
   // A retained component may write metadata in its own update callback if the same
   // lifetime guard closes every path that disposes the associated factory.
@@ -4806,36 +2295,6 @@ function scanSource(context: ScanContext, path: string, text: string) {
     ) {
       continue;
     }
-    const deferred = statement.body.statements.some((step) => {
-      const call = singleLocal(step)?.initializer;
-      if (
-        !call ||
-        !ts.isCallExpression(call) ||
-        !kitDomImport("createButton", "button", call.expression) ||
-        !unwritten(call.expression)
-      ) {
-        return false;
-      }
-      const construction = privateKitElement(call);
-      if (!construction) {
-        return false;
-      }
-      const { alias, block, following, handle } = construction;
-      if (!registeredDeferredText(call, handle, alias, block, following)) {
-        return false;
-      }
-      deferredTextElements.add(call);
-      return true;
-    });
-    if (deferred) {
-      factoryAssociations.push({
-        exportName: statement.name.text,
-        line: source.getLineAndCharacterOfPosition(statement.getStart(source)).line + 1,
-        members: ["element"],
-        path,
-      });
-      continue;
-    }
     const guaranteed = new Map<string, number>();
     const unconditional = (node: ts.Node, end: number): void => {
       if (
@@ -4866,10 +2325,12 @@ function scanSource(context: ScanContext, path: string, text: string) {
             item.declarationList.flags & ts.NodeFlags.Const &&
             ts.isIdentifier(declaration.name) &&
             declaration.initializer &&
-            ts.isCallExpression(declaration.initializer) &&
-            ts.isIdentifier(declaration.initializer.expression)
+            ts.isCallExpression(declaration.initializer)
           ) {
-            const factory = factoryFor(declaration.initializer.expression);
+            const callee = declaration.initializer.expression;
+            const factory = ts.isIdentifier(callee)
+              ? factoryFor(callee)
+              : rootFactory(declaration.initializer);
             for (const member of factory ?? []) {
               guaranteed.set(
                 `${reference(declaration.name)}${member ? `.${member}` : ""}`,
@@ -4916,9 +2377,17 @@ function scanSource(context: ScanContext, path: string, text: string) {
       }
       return false;
     };
-    const returnedBinding = (expression: ts.Expression, position: number): boolean =>
-      hasBinding(expression, false, statement, position) &&
-      (guaranteed.get(reference(expression)) ?? Infinity) <= position;
+    const returnedBinding = (expression: ts.Expression, position: number): boolean => {
+      const key = controlKey(expression);
+      const control = rootControls.get(key);
+      return (
+        (hasBinding(expression, false, statement, position) ||
+          (control !== undefined &&
+            phase(control) === statement &&
+            clean(key, false, writesOnly))) &&
+        (guaranteed.get(key) ?? Infinity) <= position
+      );
+    };
     const members = (expression: ts.Expression | undefined, position: number): Set<string> => {
       if (!expression) {
         return new Set();
@@ -5191,17 +2660,13 @@ function scanSource(context: ScanContext, path: string, text: string) {
         value.initializer.expression.text === "Set",
       );
     };
+    // The root resolves the foreground action under its own guards, as a press would.
     const registeredValue = (node: ts.Expression): boolean => {
-      const value = lexicalValue(node);
+      const value = ts.isCallExpression(node) ? undefined : lexicalValue(node);
+      const call =
+        value && ts.isVariableDeclaration(value) && isConst(value) ? value.initializer : node;
       return Boolean(
-        !escaped(reference(node)) &&
-        stable(node, true) &&
-        value &&
-        ts.isVariableDeclaration(value) &&
-        value.initializer &&
-        ts.isCallExpression(value.initializer) &&
-        canonicalBindingCall(value.initializer) &&
-        immediateInvocation(value.initializer),
+        call && ts.isCallExpression(call) && rootMethod(call, ["resolveForeground"]) !== undefined,
       );
     };
     let writesOuter = false;
@@ -5275,6 +2740,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
           registeredValue(callee.expression)
         ) {
           registered = true;
+        } else if (rootMethod(node, ["resolveForeground"])) {
+          // Resolving the foreground action reads root state; only its activate() acts.
         } else if (
           ts.isPropertyAccessExpression(callee) &&
           ["indexOf", "at", "includes"].includes(callee.name.text) &&
@@ -5756,258 +3223,21 @@ function scanSource(context: ScanContext, path: string, text: string) {
     }
   };
 
-  // Only eager construction in the handle's own block can precede its teardown.
-  const recoveryAssertion = (call: ts.CallExpression, member: ts.PropertyAccessExpression) => {
-    const handle = member.expression;
-    const value = lexicalDeclaration(handle);
-    if (
-      call.questionDotToken ||
-      member.questionDotToken ||
-      call.arguments.length ||
-      !value ||
-      !ts.isVariableDeclaration(value) ||
-      !(value.parent.flags & ts.NodeFlags.Const) ||
-      !ts.isIdentifier(handle) ||
-      !value.initializer ||
-      !ts.isCallExpression(value.initializer) ||
-      value.initializer.arguments.length !== 2 ||
-      value.initializer.arguments.some(ts.isSpreadElement) ||
-      !context.recoveryRoot ||
-      canonicalCall(value.initializer) !== context.recoveryRoot ||
-      !ts.isExpressionStatement(call.parent)
-    ) {
-      return false;
-    }
-    const declaration = value.parent.parent;
-    const block = declaration.parent;
-    if (!ts.isVariableStatement(declaration) || !ts.isBlock(block)) {
-      return false;
-    }
-    const host = lexicalDeclaration(value.initializer.arguments[1]!);
-    const created = host && ts.isVariableDeclaration(host) ? host.initializer : undefined;
-    const creator = created && ts.isCallExpression(created) ? created.expression : undefined;
-    const hostDocument =
-      creator && ts.isPropertyAccessExpression(creator) ? creator.expression : undefined;
-    const owner =
-      hostDocument && ts.isPropertyAccessExpression(hostDocument)
-        ? lexicalDeclaration(hostDocument.expression)
-        : undefined;
-    if (
-      !host ||
-      !ts.isVariableDeclaration(host) ||
-      !(host.parent.flags & ts.NodeFlags.Const) ||
-      host.parent.parent.parent !== block ||
-      host.end >= declaration.getStart(source) ||
-      !created ||
-      !ts.isCallExpression(created) ||
-      created.questionDotToken ||
-      created.arguments.length !== 1 ||
-      !ts.isStringLiteralLike(created.arguments[0]!) ||
-      !creator ||
-      !ts.isPropertyAccessExpression(creator) ||
-      creator.questionDotToken ||
-      creator.name.text !== "createElement" ||
-      !hostDocument ||
-      !ts.isPropertyAccessExpression(hostDocument) ||
-      hostDocument.questionDotToken ||
-      hostDocument.name.text !== "ownerDocument" ||
-      !owner ||
-      !ts.isParameter(owner) ||
-      owner.parent !== block.parent ||
-      !directBindingReads(context, block, host) ||
-      !directBindingReads(context, block.parent, owner)
-    ) {
-      return false;
-    }
-    let statement: ts.Statement = call.parent;
-    const tryBlock = statement.parent;
-    const attempt = tryBlock.parent;
-    const cleanup =
-      ts.isBlock(tryBlock) && ts.isTryStatement(attempt) && attempt.tryBlock === tryBlock
-        ? attempt.catchClause
-        : undefined;
-    if (ts.isBlock(tryBlock) && ts.isTryStatement(attempt) && attempt.tryBlock === tryBlock) {
-      statement = attempt;
-    }
-    if (statement.parent !== block) {
-      const body = statement.parent;
-      const fn = body.parent;
-      if (
-        !ts.isBlock(body) ||
-        !ts.isArrowFunction(fn) ||
-        fn.body !== body ||
-        fn.modifiers?.length ||
-        fn.parameters.length ||
-        !ts.isParenthesizedExpression(fn.parent)
-      ) {
-        return false;
-      }
-      const invoke = fn.parent.parent;
-      const result = invoke.parent;
-      if (
-        !ts.isCallExpression(invoke) ||
-        invoke.expression !== fn.parent ||
-        invoke.questionDotToken ||
-        invoke.arguments.length ||
-        !ts.isVariableDeclaration(result) ||
-        result.initializer !== invoke ||
-        !ts.isVariableStatement(result.parent.parent)
-      ) {
-        return false;
-      }
-      statement = result.parent.parent;
-    }
-    if (statement.parent !== block || declaration.end >= statement.getStart(source)) {
-      return false;
-    }
-    let safe = true;
-    const inspect = (node: ts.Node): void => {
-      if (!safe) {
-        return;
-      }
-      if (ts.isWithStatement(node) || (ts.isIdentifier(node) && node.text === "eval")) {
-        safe = false;
-      } else if (
-        ts.isIdentifier(node) &&
-        node !== value.name &&
-        node.text === handle.text &&
-        (lexicalIdentity(node, value) || ts.isShorthandPropertyAssignment(node.parent))
-      ) {
-        const use = node.parent;
-        if (
-          !ts.isPropertyAccessExpression(use) ||
-          use.expression !== node ||
-          !ts.isCallExpression(use.parent) ||
-          use.parent.expression !== use ||
-          !["assertBindings", "invalidate", "dispose"].includes(use.name.text)
-        ) {
-          safe = false;
-        } else if (use.name.text === "dispose") {
-          // A sibling catch can only run after the attempt has thrown. Later closure
-          // declarations may tear down the handle, but a hoisted function can run earlier.
-          const inCatch = cleanup && node.pos >= cleanup.pos && node.end <= cleanup.end;
-          const later = node.getStart(source) >= statement.end;
-          let owner: ts.Node | undefined = node;
-          while (owner && owner.parent !== block && !ts.isFunctionDeclaration(owner)) {
-            owner = owner.parent;
-          }
-          safe = Boolean(inCatch || (later && owner && !ts.isFunctionDeclaration(owner)));
-        }
-      }
-      ts.forEachChild(node, inspect);
-    };
-    inspect(block);
-    return safe;
-  };
-  const nativeBridgeCandidate = (call: ts.CallExpression): boolean => {
-    const registry = context.actionBinding;
-    const callee = call.expression;
-    const listener = call.arguments[1];
-    const block = call.parent.parent;
-    if (
-      !registry ||
-      phase(call) !== registry ||
-      !ts.isPropertyAccessExpression(callee) ||
-      callee.name.text !== "addEventListener" ||
-      !registry.parameters[1] ||
-      !lexicalIdentity(callee.expression, registry.parameters[1]) ||
-      call.arguments.length !== 2 ||
-      !ts.isStringLiteralLike(call.arguments[0]!) ||
-      call.arguments[0]!.text !== "click" ||
-      !listener ||
-      !ts.isIdentifier(listener) ||
-      !ts.isExpressionStatement(call.parent) ||
-      !ts.isBlock(block) ||
-      block.statements.length !== 1 ||
-      !ts.isIfStatement(block.parent) ||
-      block.parent.thenStatement !== block ||
-      block.parent.parent !== registry.body
-    ) {
-      return false;
-    }
-    const guard = block.parent.expression;
-    if (
-      !ts.isBinaryExpression(guard) ||
-      guard.operatorToken.kind !== ts.SyntaxKind.EqualsEqualsEqualsToken ||
-      !ts.isIdentifier(guard.left) ||
-      !ts.isStringLiteralLike(guard.right) ||
-      guard.right.text !== "registry"
-    ) {
-      return false;
-    }
-    const owner = origin(guard.left);
-    const callback = origin(listener);
-    if (
-      !owner ||
-      !ts.isVariableDeclaration(owner) ||
-      !owner.initializer ||
-      !ts.isBinaryExpression(owner.initializer) ||
-      owner.initializer.operatorToken.kind !== ts.SyntaxKind.QuestionQuestionToken ||
-      !ts.isStringLiteralLike(owner.initializer.right) ||
-      owner.initializer.right.text !== "registry" ||
-      !stable(guard.left) ||
-      !callback ||
-      !ts.isVariableDeclaration(callback) ||
-      !callback.initializer ||
-      !ts.isArrowFunction(callback.initializer) ||
-      phase(callback) !== registry ||
-      !stable(listener)
-    ) {
-      return false;
-    }
-    const configuredOwner = owner.initializer.left;
-    return (
-      ts.isPropertyAccessExpression(configuredOwner) &&
-      configuredOwner.name.text === "nativeClickOwner" &&
-      registry.parameters[0] !== undefined &&
-      lexicalIdentity(configuredOwner.expression, registry.parameters[0])
-    );
-  };
-  const bridgeCalls = (
-    context.actionBinding?.getSourceFile() === source
-      ? (context.actionBinding.body?.statements ?? [])
-      : []
-  )
-    .flatMap((statement) =>
-      ts.isIfStatement(statement) && ts.isBlock(statement.thenStatement)
-        ? statement.thenStatement.statements
-        : [],
-    )
-    .filter(
-      (
-        statement,
-      ): statement is ts.ExpressionStatement & { readonly expression: ts.CallExpression } =>
-        ts.isExpressionStatement(statement) &&
-        ts.isCallExpression(statement.expression) &&
-        nativeBridgeCandidate(statement.expression),
-    );
-  const nativeBridge = bridgeCalls.length === 1 ? bridgeCalls[0]!.expression : undefined;
   const visit = (node: ts.Node): void => {
     if (ts.isCallExpression(node)) {
       const callee = node.expression;
-      if (ts.isPropertyAccessExpression(callee) && callee.name.text === "assertBindings") {
-        if (
-          recoveryAssertion(node, callee) ||
-          guardedRecoveryAssertion(
-            node,
-            callee,
-            lexicalDeclaration,
-            (factory) =>
-              context.recoveryRoot !== undefined && canonicalCall(factory) === context.recoveryRoot,
-          )
-        ) {
+      if (ts.isPropertyAccessExpression(callee) && callee.name.text === "assertBound") {
+        if (node.arguments.length <= 1 && rootMethod(node, ["assertBound"])) {
           runtimeAssertions.push({ ...assertionSite(node), kind: "live-root" });
         } else {
           unresolvedRuntimeAssertions.push(assertionSite(node));
         }
-      } else if (node.arguments.length === 1 && !ts.isSpreadElement(node.arguments[0]!)) {
-        const target = canonicalCall(node);
-        const kind = target && context.assertions.get(target);
-        if (kind) {
-          runtimeAssertions.push({ ...assertionSite(node), kind });
-        }
       }
-      if (ts.isIdentifier(callee) && callee.text === "bindAdaHoldActions") {
+      // Only Ada's policy module may construct a Kit root; any other root bypasses its guards.
+      if (
+        kitDomImport("createActionRoot", "actionRoot", callee) &&
+        !context.actionModules.has(source)
+      ) {
         record("legacy-root", node);
       }
       if (
@@ -6029,7 +3259,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
             "registered-action",
             node,
             "registered-keyboard",
-            "Keyboard dispatch invokes the actual canonical binding entry",
+            "Keyboard dispatch activates the foreground action its root resolves",
           );
         } else if (
           keyboard &&
@@ -6070,20 +3300,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
             "suppressor",
             "Capture click only clears a private pointer latch used for suppression and cancels the browser event",
           );
-        } else if (
-          discrete &&
-          (capturedSuppressors.has(node) || consumesDetachedFactoryClick(node))
-        ) {
-          record(
-            "non-action",
-            node,
-            "suppressor",
-            "Bubble listener only consumes the factory's accepted click and stops propagation",
-          );
         } else if (discrete) {
-          if (node !== nativeBridge) {
-            record("raw-discrete", node);
-          }
+          record("raw-discrete", node);
         } else if (pointer) {
           record(
             "gesture-review",
@@ -6115,19 +3333,25 @@ function scanSource(context: ScanContext, path: string, text: string) {
       if (dot(callee, "setAttribute") && literal(node.arguments[0], "class") && node.arguments[1]) {
         checkStandardButtonClass(node, callee.expression, [node.arguments[1]]);
       }
-      const kitButton =
+      // A Kit control outside a root has no binding: the root's factories construct controls.
+      const kitControl =
         kitDomImport("createButton", "button", callee) ||
-        kitDomImport("createHudDisc", "hudDisc", callee);
-      if (kitButton || createsButton(node)) {
+        kitDomImport("createHudDisc", "hudDisc", callee) ||
+        kitDomImport("createFormRow", "formRow", callee) ||
+        kitDomImport("createPager", "pager", callee);
+      if (kitControl) {
+        record(
+          "unbound-discrete",
+          node,
+          "unclassified",
+          "Kit control constructed outside an action root factory",
+        );
+      } else if (createsButton(node)) {
         const target =
           ts.isVariableDeclaration(node.parent) && ts.isIdentifier(node.parent.name)
             ? node.parent.name
             : node;
-        if (
-          kitButton
-            ? !registeredKitElement(node)
-            : !hasBinding(target, true) && !capturedConstruction(target)
-        ) {
+        if (!hasBinding(target, true) && !capturedConstruction(target)) {
           record(
             "unbound-discrete",
             node,
@@ -6143,7 +3367,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
         node.arguments[1] &&
         strings(node.arguments[0]).includes("role") &&
         strings(node.arguments[1]).includes("button") &&
-        !hasBinding(callee.expression)
+        !hasBinding(callee.expression) &&
+        !rootElement(callee.expression, node)
       ) {
         record(
           "unbound-discrete",
@@ -6157,7 +3382,8 @@ function scanSource(context: ScanContext, path: string, text: string) {
         callee.name.text === "setAttribute" &&
         node.arguments[0] &&
         node.arguments[1] &&
-        !hasBinding(callee.expression)
+        !hasBinding(callee.expression) &&
+        !rootElement(callee.expression, node)
       ) {
         const names = strings(node.arguments[0]);
         const values = strings(node.arguments[1]);
@@ -6210,7 +3436,7 @@ function scanSource(context: ScanContext, path: string, text: string) {
           !hasBinding(target) &&
           !immediateButtonRegistration(node, target) &&
           !capturedConstruction(target, node) &&
-          !registeredFactoryMetadata.has(node) &&
+          !rootElement(target, node) &&
           !(isActionId && certifiedMemberMetadata(target))
         ) {
           record(
