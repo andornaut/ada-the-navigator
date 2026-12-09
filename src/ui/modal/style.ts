@@ -70,6 +70,8 @@ const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabl
 const ENABLED_TEXT_CONTROL = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
+// The Kit's presentation role mark (setButtonRole, or a Kit button's appearance role).
+const PRIMARY = '[data-ui-button-role="primary"]';
 const SPECIAL_BUTTON_SHAPES = `
   .ada-exchange-amount,.ada-quest-list [data-quest-id]
 `;
@@ -284,7 +286,7 @@ ${UI_SCOPE} .ada-button:where(${SPECIAL_BUTTON_SHAPES}){
   --ada-button-inset-y:${units((height - topEdge - lipHeight - TYPE.label.lineHeight) / 2)};
   font:${font(TYPE.label)}
 }
-${UI_SCOPE} .ada-button.ada-primary{
+${UI_SCOPE} .ada-button${PRIMARY}{
   background:${BUTTON_FACE.primary};
   border-image-source:var(--ui-button-primary-normal)
 }
@@ -292,7 +294,7 @@ ${UI_SCOPE} .ada-button${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
   padding:${SUNK_PADDING};
   border-image-source:var(--ui-button-pressed)
 }
-${UI_SCOPE} .ada-button.ada-primary${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
+${UI_SCOPE} .ada-button${PRIMARY}${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
   border-image-source:var(--ui-button-primary-pressed)
 }
 ${UI_SCOPE} .ada-button:disabled{
@@ -302,7 +304,7 @@ ${UI_SCOPE} .ada-button:disabled{
   border-image-source:var(--ui-button-disabled);
   cursor:default
 }
-${UI_SCOPE} .ada-button.ada-primary:disabled{
+${UI_SCOPE} .ada-button${PRIMARY}:disabled{
   border-image-source:var(--ui-button-primary-disabled)
 }
 @media (forced-colors:active){

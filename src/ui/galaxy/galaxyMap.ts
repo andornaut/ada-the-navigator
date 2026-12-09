@@ -737,7 +737,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     onUnavailable: () => refuse(jumpAction.element, reduced()),
   });
   const jump = jumpAction.element;
-  jump.classList.add("ada-primary", "ada-route-action");
+  jump.classList.add("ada-route-action");
   setButtonRole("primary", jump);
   bindings.push(jumpAction);
   jump.dataset.action = "galaxy-jump";

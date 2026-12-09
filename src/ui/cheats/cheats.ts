@@ -56,7 +56,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
     getAction: (button) => (current(button) ? { activate: dismissAction } : null),
   });
   const dismiss = dismissButton.element;
-  dismiss.classList.add("ada-primary");
   setButtonRole("primary", dismiss);
   dismiss.dataset.action = "dismiss-cheats";
   const dismissFace = createFooterFace(dismiss);

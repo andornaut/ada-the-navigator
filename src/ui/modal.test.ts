@@ -140,9 +140,9 @@ describe("modal buttons", () => {
       ':is([data-ui-pressed],:active:where(:not([data-ui-press-feedback="owned"])))',
     );
     expect(rule(`${UI_SCOPE} .ada-button${PRESS_CUE}${enabled}`)).toContain(padding(4, 0));
-    expect(rule(`${UI_SCOPE} .ada-button.ada-primary${PRESS_CUE}${enabled}`)).toContain(
-      "border-image-source:var(--ui-button-primary-pressed)",
-    );
+    expect(
+      rule(`${UI_SCOPE} .ada-button[data-ui-button-role="primary"]${PRESS_CUE}${enabled}`),
+    ).toContain("border-image-source:var(--ui-button-primary-pressed)");
     // Disabled and unavailable: the flat face over the full 48, centred at 24, as the normal.
     expect(rule(`${UI_SCOPE} .ada-button:disabled`)).toContain(padding(2, 2));
     expect(rule(`${UI_SCOPE} .ada-button[aria-disabled="true"]:active`)).toContain(padding(2, 2));

@@ -2219,7 +2219,7 @@ try {
           card,
           close: box(close),
           columnHeadingCount: list.querySelectorAll("h3").length,
-          closePrimary: close.classList.contains("ada-primary"),
+          closePrimary: close.getAttribute("data-ui-button-role") === "primary",
           footerText: close.textContent,
           columns: columns.map((column) => ({
             box: box(column),
@@ -2895,7 +2895,7 @@ try {
   // The footer retains Back when the map returns to the Paused card.
   assert.deepEqual(
     await mapScreen.locator('[data-action="map-close"]').evaluate((close) => ({
-      primary: close.classList.contains("ada-primary"),
+      primary: close.getAttribute("data-ui-button-role") === "primary",
       text: close.textContent?.trim(),
       tool: close.classList.contains("ada-map-tool"),
     })),
@@ -3123,7 +3123,7 @@ try {
       const active = document.activeElement;
       return {
         inCard: Boolean(active?.closest(".ada-quests-screen")),
-        primary: active?.classList.contains("ada-primary") ?? false,
+        primary: active?.getAttribute("data-ui-button-role") === "primary",
         text: active?.textContent?.trim(),
       };
     }),
@@ -4018,9 +4018,9 @@ try {
     ...(await stationCard.evaluate((card) => ({
       focused: document.activeElement?.dataset.action ?? null,
       line: card.querySelector(".ada-story-paragraph")?.textContent ?? "",
-      primaries: [...card.querySelectorAll("button.ada-primary:not([hidden])")].map(
-        (button) => button.dataset.action ?? "",
-      ),
+      primaries: [
+        ...card.querySelectorAll('button[data-ui-button-role="primary"]:not([hidden])'),
+      ].map((button) => button.dataset.action ?? ""),
       tab: card.querySelector(".ada-story-tab")?.textContent ?? "",
     }))),
     next: await greetingContinue.isVisible(),
@@ -4908,7 +4908,7 @@ try {
           (button) => [
             button.dataset.action,
             box(`.ada-start > .ui-layout-row > [data-action="${button.dataset.action}"]`),
-            button.classList.contains("ada-primary") ? "primary" : "secondary",
+            button.getAttribute("data-ui-button-role") === "primary" ? "primary" : "secondary",
           ],
         ),
         // The top-right discs that draw in a browser tab: none.

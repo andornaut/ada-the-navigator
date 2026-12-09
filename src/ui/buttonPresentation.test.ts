@@ -225,7 +225,7 @@ describe("actual typed-layout button presentation", () => {
     expect(button.properties.get("--ui-button-min-width")).toBe(
       String(BUTTON_METRICS.compact.minWidth),
     );
-    expect(button.classList.contains("ada-primary")).toBe(true);
+    expect(button.getAttribute("data-ui-button-role")).toBe("primary");
     expect(button.classList.contains("ada-compact")).toBe(true);
     expect(root.getAttribute("data-ui-placement")).toBe("center");
     expect(reason.textContent).toBe("Needs 20 Stardust");

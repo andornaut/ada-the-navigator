@@ -326,7 +326,6 @@ it("retains supplied action order, labels, roles and callbacks with the status n
     const classes = button.className.split(" ");
     expect(classes).toContain("ada-button");
     expect(classes).toContain("ui-standard-button");
-    expect(classes.includes("ada-primary")).toBe(button.dataset.action === "continue");
     expect(button.firstElementChild?.className).toContain("ui-button-face");
     expect(button.listeners.get("click")).toHaveLength(1);
   }

@@ -251,7 +251,6 @@ export function createAchievementsCard(
     const button = action.element;
     button.dataset.action = id;
     const primary = id === "achievements-close-footer";
-    button.classList.toggle("ada-primary", primary);
     setButtonRole(primary ? "primary" : "secondary", button);
     return action;
   };

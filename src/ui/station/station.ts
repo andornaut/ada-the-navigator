@@ -434,7 +434,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       button.dataset.action = actionId;
     }
     bindings.push(action);
-    button.classList.toggle("ada-primary", role === "primary");
     setButtonRole(role, button);
     return action;
   };

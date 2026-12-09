@@ -115,7 +115,8 @@ class Element extends EventTarget {
       if (value.startsWith("button")) {
         return (
           this.tagName === "BUTTON" &&
-          (!value.includes("ada-primary") || this.className.includes("ada-primary")) &&
+          (!value.includes('[data-ui-button-role="primary"]') ||
+            this.getAttribute("data-ui-button-role") === "primary") &&
           (!value.includes(":not([hidden])") || !this.hasAttribute("hidden"))
         );
       }

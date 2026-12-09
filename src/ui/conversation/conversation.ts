@@ -710,7 +710,6 @@ export function createInteractionCard(
       });
       const { element: button } = action;
       button.classList.add("ada-story-button");
-      button.classList.toggle("ada-primary", primary);
       setButtonRole(primary ? "primary" : "secondary", button);
       button.hidden = true;
       if (status) {

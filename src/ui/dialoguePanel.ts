@@ -211,7 +211,6 @@ export function createDialoguePaging(
     const button = view.element;
     const primary = edge === "next" && options.next === "primary";
     button.classList.add("ada-story-button");
-    button.classList.toggle("ada-primary", primary);
     setButtonRole(primary ? "primary" : "secondary", button);
     button.hidden = true;
     return {

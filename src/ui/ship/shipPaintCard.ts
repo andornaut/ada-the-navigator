@@ -87,7 +87,6 @@ export function createShipPaintCard(
     getAction: () => (current() ? { activate: close } : null),
   });
   dismiss.element.dataset.action = "dismiss-ship-paint";
-  dismiss.element.classList.add("ada-primary");
   setButtonRole("primary", dismiss.element);
   // The paint grid fills the Kit card's body; Back is its pinned footer's sole action.
   parts.footer.append(createFooterFace(dismiss.element));

@@ -1443,7 +1443,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     });
     const button = action.element;
     button.dataset.action = id;
-    button.classList.toggle("ada-primary", role === "primary");
     setButtonRole(role, button);
     actionBindings.add(action);
     return button;

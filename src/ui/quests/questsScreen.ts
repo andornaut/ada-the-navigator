@@ -947,7 +947,6 @@ export function createQuestsScreen(
                 } else {
                   button.removeAttribute("aria-describedby");
                 }
-                button.classList.toggle("ada-primary", data.role === "primary");
                 setButtonRole(data.role, button);
                 action.refresh();
               };
@@ -1067,7 +1066,8 @@ export function createQuestsScreen(
     dispose,
     focus(): void {
       focusTarget(
-        card.card.querySelector<HTMLButtonElement>(".ada-primary") ?? headerClose.element,
+        card.card.querySelector<HTMLButtonElement>('[data-ui-button-role="primary"]') ??
+          headerClose.element,
       );
     },
     isOpen: () => !modal.hidden,

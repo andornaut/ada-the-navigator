@@ -1136,7 +1136,7 @@ describe("Paused card", () => {
       "pause-backToTitle",
       "pause-resume",
     ]);
-    expect(button(actions, "pause-resume").className).toContain("ada-primary");
+    expect(button(actions, "pause-resume").getAttribute("data-ui-button-role")).toBe("primary");
     expect(focused()).toBe(button(actions, "pause-resume"));
     // DOM and keyboard order run down the left column, then down the right.
     expect(buttonsOf(actions).map((node) => node.textContent)).toEqual([
@@ -1463,7 +1463,7 @@ describe("Menu", () => {
       "pause-settings",
       "pause-close",
     ]);
-    expect(button(actions, "pause-close").className).toContain("ada-primary");
+    expect(button(actions, "pause-close").getAttribute("data-ui-button-role")).toBe("primary");
     const card = dialogOf(modal.children[0]!);
     expect(card.dataset.navigation).toBe("menu");
     expect(texts(card)).toContain("Menu");
@@ -1702,7 +1702,7 @@ it.each(["back-ship", "close-ship", "back"])(
     opener.click();
     const footer = ship.querySelectorAll().find((button) => button.dataset.action === "back-ship")!;
     expect(footer.textContent).toBe("Back");
-    expect(footer.className).toContain("ada-primary");
+    expect(footer.getAttribute("data-ui-button-role")).toBe("primary");
     expect(footer.className).toContain("ui-standard-button");
     expect(footer.tagName).toBe("BUTTON");
     expect(footer.listeners.get("click")).toHaveLength(1);

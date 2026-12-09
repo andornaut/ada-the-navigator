@@ -480,7 +480,6 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     const button = action.element;
     const primary = id === "next";
     button.dataset.action = `story-${id}`;
-    button.classList.toggle("ada-primary", primary);
     setButtonRole(primary ? "primary" : "secondary", button);
     return action;
   };

@@ -63,7 +63,6 @@ export function presentAdaButtonContent<A extends string>(
       return;
     }
     setLabel(props.label);
-    button.classList.toggle("ada-primary", props.role === "primary");
     button.classList.toggle("ada-compact", props.size === "compact");
     setButtonRole(props.role, button);
     setButtonSize(BUTTON_METRICS, props.size ?? "ordinary", button);

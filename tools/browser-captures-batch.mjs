@@ -4389,7 +4389,7 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("salvagers-yard-2-workshop.png");
     // Each page's primary button reads on: Next through the lines, the topic page's exit to the
     // repair, then Next closes the exchange.
-    const advance = card.locator("button.ada-primary:visible");
+    const advance = card.locator('button[data-ui-button-role="primary"]:visible');
     const readCard = async (pages) => {
       if (!(await card.isVisible())) {
         return;
@@ -5241,7 +5241,7 @@ export function batchCaptures(ctx) {
     hub.state.flight.dangerFor = 0;
     hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
     assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-    const next = "[data-station] .ada-dialogue-panel button.ada-primary";
+    const next = '[data-station] .ada-dialogue-panel button[data-ui-button-role="primary"]';
     return {
       model: hub,
       steps: [
@@ -5258,7 +5258,8 @@ export function batchCaptures(ctx) {
             page.locator('[data-station] [data-action="open-talk"] >> visible=true').click(),
         },
         {
-          focus: "[data-station] .ada-dialogue-controls button:not(.ada-primary)",
+          focus:
+            '[data-station] .ada-dialogue-controls button:not([data-ui-button-role="primary"])',
           name: "talk-second",
           open: (page) => page.locator(`${next} >> visible=true`).first().click(),
         },
@@ -6374,7 +6375,7 @@ export function batchCaptures(ctx) {
             return {
               action: button.dataset.action,
               left: (rect.left - origin.left) / unit,
-              next: button.classList.contains("ada-primary"),
+              next: button.getAttribute("data-ui-button-role") === "primary",
               right: (origin.right - rect.right) / unit,
             };
           }),

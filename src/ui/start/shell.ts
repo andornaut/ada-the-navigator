@@ -182,8 +182,9 @@ export class StoryShell {
   private focusShownDefault(): void {
     const shown = this.startScreen?.root;
     const first =
-      shown?.querySelector<HTMLButtonElement>("button.ada-primary:not([hidden])") ??
-      shown?.querySelector<HTMLButtonElement>("button");
+      shown?.querySelector<HTMLButtonElement>(
+        'button[data-ui-button-role="primary"]:not([hidden])',
+      ) ?? shown?.querySelector<HTMLButtonElement>("button");
     if (first) {
       focusDefault(first);
     }

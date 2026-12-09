@@ -194,7 +194,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     refreshers.push(standard.refresh);
     const button = standard.element;
     button.dataset.action = `pause-${view.id}`;
-    button.classList.toggle("ada-primary", view.role === "primary");
     setButtonRole(view.role, button);
     buttons.set(view.id, button);
     createFooterFace(button);
@@ -243,7 +242,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   });
   actionBindings.push(shipBackAction);
   const shipBack = shipBackAction.element;
-  shipBack.classList.add("ada-primary");
   setButtonRole("primary", shipBack);
   shipBack.dataset.action = "back-ship";
   // Back is the Ship card's pinned footer's sole action.
@@ -391,7 +389,9 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     // Focus starts on the primary Resume or Close, else the first action shown.
     const shown = ordered.map(({ id }) => buttons.get(id)!).filter((button) => !button.hidden);
     const focus =
-      shown.find((button) => button.classList.contains("ada-primary")) ?? shown[0] ?? pausedClose;
+      shown.find((button) => button.getAttribute("data-ui-button-role") === "primary") ??
+      shown[0] ??
+      pausedClose;
     layer = createModalLayer(modal);
     leaveLayer = layer.open({ close: dismiss, focus }, paused.card);
   };

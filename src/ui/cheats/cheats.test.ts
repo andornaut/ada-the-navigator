@@ -297,10 +297,8 @@ function setup(
   }
   const actions = new Element();
   root.append(actions);
-  const close = Object.assign(new Element("button"), {
-    className: "ada-primary",
-    textContent: "Close",
-  });
+  const close = Object.assign(new Element("button"), { textContent: "Close" });
+  close.setAttribute("data-ui-button-role", "primary");
   actions.append(close);
   const changed = vi.fn();
   const cheats = createCheats(root as unknown as HTMLElement, {

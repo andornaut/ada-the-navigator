@@ -171,7 +171,6 @@ export function createStartScreen(
             });
             const button = action.element;
             button.dataset.action = initial.action;
-            button.classList.toggle("ada-primary", initial.role === "primary");
             setButtonRole(initial.role, button);
             buttons.push(button);
             return {

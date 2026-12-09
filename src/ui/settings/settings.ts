@@ -380,7 +380,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     });
     const button = action.element;
     button.dataset.action = id;
-    button.classList.toggle("ada-primary", role === "primary");
     setButtonRole(role, button);
     return action;
   };
