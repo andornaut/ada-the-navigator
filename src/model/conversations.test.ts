@@ -1033,7 +1033,7 @@ describe("conversations in the game", () => {
   }
   const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
   const noticeSteps = lineSteps(2.5);
-  const outOfAmmo = CONTENT.labels.outOfAmmo ?? "";
+  const outOfAmmo = "Rapid Missile empty. Laser equipped.";
 
   it("show the touch and desktop wording with the speaker's name tab and side", () => {
     const model = flying();
@@ -1242,7 +1242,7 @@ describe("conversations in the game", () => {
       y: flight.player.y + 300,
     });
     flight.shield = (model.shieldMax * CONVERSATION_TUNING.shieldLowFraction) / 2;
-    // Firing the last missile empties the launcher: "Out of ammo.", an ordinary notice.
+    // Firing the last missile empties the launcher: an ordinary notice names it.
     collectWeapon("rapidMissile", flight);
     flight.ammo.rapidMissile = 1;
     model.step(0.05, { ...idle, aim: { x: 0, y: -1 } });

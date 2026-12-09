@@ -239,7 +239,7 @@ describe("quantum jump home", () => {
       model.state.unlocked = [1, 3];
       model.state.progress[3].opened = true;
       model.state.dialogue = null;
-      const outOfAmmo = CONTENT.labels.outOfAmmo ?? "";
+      const outOfAmmo = "Rapid Missile empty. Laser equipped.";
       model.state.notice = outOfAmmo;
       if (ending === "shield failure") {
         deplete(model);

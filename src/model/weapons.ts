@@ -4,7 +4,9 @@ import {
   type UpgradeWeapon,
   worldAmmoPack,
 } from "../data/economy.ts";
+import { FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import type { Weapon } from "../data/types.ts";
+import { weaponAt } from "../data/weaponCatalog.ts";
 import type { AmmoCounts, FlightState } from "./types.ts";
 
 export interface WeaponChoice {
@@ -93,6 +95,21 @@ export function grantedAmmo(owned: readonly UpgradeWeapon[]): AmmoCounts {
 /** Shots left for weapon, or null for Laser. */
 export function shotsLeft(weapon: Weapon, flight: Pick<FlightState, "ammo">): number | null {
   return weapon === "laser" ? null : flight.ammo[weapon];
+}
+
+/** Ammunition one finite-ammo attack spends. */
+export const AMMO_PER_ATTACK = 1;
+
+/** Whether weapon has ammunition left for at most the low-ammo seconds of sustained fire. */
+export function lowAmmo(
+  weapon: UpgradeWeapon,
+  flight: Pick<FlightState, "ammo" | "levels">,
+): boolean {
+  const left = flight.ammo[weapon];
+  const { intervalSeconds } = weaponAt(weapon, flight.levels.weapons[weapon]);
+  return (
+    left > 0 && (left / AMMO_PER_ATTACK) * intervalSeconds <= FLIGHT_GUIDANCE_TUNING.lowAmmoSeconds
+  );
 }
 
 /**

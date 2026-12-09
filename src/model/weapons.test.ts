@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import type { Weapon } from "../data/types.ts";
+import { WEAPON_LEVEL_COUNT, weaponAt } from "../data/weaponCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { completeCartwheelHubIntroductionFixture } from "../testing/cartwheel.fixture.ts";
@@ -12,7 +14,7 @@ import { GameModel } from "./game/gameModel.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
-import { collectWeapon } from "./weapons.ts";
+import { collectWeapon, lowAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(): GameModel {
@@ -269,7 +271,7 @@ describe("ammunition", () => {
     model.step(0.01, aim);
     expect(flight.ammo.rapidMissile).toBe(0);
     expect(flight.weapon).toBe("laser");
-    expect(model.state.notice).toBe("Out of ammo.");
+    expect(model.state.notice).toBe("Rapid Missile empty. Laser equipped.");
     expect(model.state.economy.ammo.rapidMissile).toBe(0);
   });
 
@@ -349,5 +351,104 @@ describe("ammunition", () => {
     model.state.flight!.objects = [];
     pickup(model, "multiLaser");
     expect(model.state.flight!.ammo.multiLaser).toBe(123 + 90);
+  });
+});
+
+describe("low ammunition guidance", () => {
+  const WEAPON_NAMES = {
+    heavyMissile: "Heavy Missile",
+    multiLaser: "Multi-Laser",
+    phaser: "Phaser",
+    rapidMissile: "Rapid Missile",
+    scattershot: "Scattershot",
+  } as const;
+  const aim = { ...idle, aim: { x: 0, y: -1 } };
+  const warning = (name: string) => `${name} ammo's low. The Laser's ready.`;
+  /** The most shots that leave at most the low-ammo seconds of sustained fire. */
+  function threshold(weapon: Exclude<Weapon, "laser">, level: number): number {
+    const { intervalSeconds } = weaponAt(weapon, level);
+    let shots = 0;
+    while ((shots + 1) * intervalSeconds <= FLIGHT_GUIDANCE_TUNING.lowAmmoSeconds) {
+      shots++;
+    }
+    return shots;
+  }
+  function armed(weapon: Exclude<Weapon, "laser">, ammo: number): GameModel {
+    const model = launched();
+    model.state.seenConversations.push("lesson:move", "lesson:aim");
+    pickup(model, weapon);
+    const flight = model.state.flight!;
+    flight.weapon = weapon;
+    flight.ammo[weapon] = ammo;
+    flight.fireCooldown = 0;
+    return model;
+  }
+
+  it.each(
+    UPGRADE_WEAPONS.flatMap((weapon) =>
+      Array.from({ length: WEAPON_LEVEL_COUNT }, (_, index) => [weapon, index + 1] as const),
+    ),
+  )("counts ten seconds of %s fire at level %i", (weapon, level) => {
+    const flight = launched().state.flight!;
+    flight.levels.weapons[weapon] = level;
+    const shots = threshold(weapon, level);
+    flight.ammo[weapon] = shots;
+    expect(lowAmmo(weapon, flight)).toBe(true);
+    flight.ammo[weapon] = shots + 1;
+    expect(lowAmmo(weapon, flight)).toBe(false);
+    flight.ammo[weapon] = 0;
+    expect(lowAmmo(weapon, flight)).toBe(false);
+  });
+
+  it.each(UPGRADE_WEAPONS)("warns once when a fired %s attack crosses down", (weapon) => {
+    const model = armed(weapon, threshold(weapon, 1) + 1);
+    const flight = model.state.flight!;
+    const name = WEAPON_NAMES[weapon];
+    model.step(0.01, aim);
+    expect(flight.ammo[weapon]).toBe(threshold(weapon, 1));
+    expect(model.conversation?.text).toBe(warning(name));
+    model.dismissConversation();
+    flight.fireCooldown = 0;
+    model.step(0.01, aim);
+    expect(flight.ammo[weapon]).toBe(threshold(weapon, 1) - 1);
+    expect(model.conversation?.text).not.toBe(warning(name));
+
+    // A refill above the threshold re-arms the warning for the next crossing.
+    flight.ammo[weapon] = threshold(weapon, 1) + 1;
+    flight.fireCooldown = 0;
+    model.step(0.01, aim);
+    expect(model.conversation?.text).toBe(warning(name));
+  });
+
+  it("says nothing when the weapon already starts low", () => {
+    const model = armed("rapidMissile", threshold("rapidMissile", 1));
+    model.step(0.01, aim);
+    expect(model.conversation?.text).not.toBe(warning("Rapid Missile"));
+  });
+
+  it.each(["switch", "refill", "empty"] as const)(
+    "drops a waiting warning after a %s",
+    (change) => {
+      const model = armed("rapidMissile", threshold("rapidMissile", 1) + 1);
+      const flight = model.state.flight!;
+      model.step(0.01, aim);
+      if (change === "switch") {
+        flight.weapon = "laser";
+      } else if (change === "refill") {
+        flight.ammo.rapidMissile = threshold("rapidMissile", 1) + 1;
+      } else {
+        flight.ammo.rapidMissile = 0;
+      }
+      expect(model.conversation?.text).not.toBe(warning("Rapid Missile"));
+    },
+  );
+
+  it("names the emptied weapon and gives no low warning at zero", () => {
+    const model = armed("scattershot", 1);
+    const flight = model.state.flight!;
+    model.step(0.01, aim);
+    expect(flight.weapon).toBe("laser");
+    expect(model.state.notice).toBe("Scattershot empty. Laser equipped.");
+    expect(model.conversation?.text).not.toBe(warning("Scattershot"));
   });
 });

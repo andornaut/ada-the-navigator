@@ -87,6 +87,8 @@ export interface ConversationFacts {
   /** Ada is inside a space current. */
   readonly inCurrent: boolean;
   readonly inDanger: boolean;
+  /** Whether a held-job moment's line may still show; every one may when absent. */
+  readonly jobMomentRelevant?: (moment: JobMoment) => boolean;
   /** Held-job moments this step; jobComplete asks Astra for a lore line. */
   readonly jobMoments: readonly (JobMoment | "jobComplete")[];
   /**
@@ -1172,7 +1174,12 @@ export class ConversationDirector {
   private observeJob(galaxy: GalaxyNumber, facts: ConversationFacts): void {
     for (const moment of facts.jobMoments) {
       if (moment !== "jobComplete") {
-        this.request((trigger) => trigger.kind === "job" && trigger.moment === moment);
+        const relevant = facts.jobMomentRelevant;
+        this.request(
+          (trigger) => trigger.kind === "job" && trigger.moment === moment,
+          always,
+          relevant ? { relevant: () => relevant(moment) } : undefined,
+        );
         continue;
       }
       // The first lore line neither seen nor waiting, so two quick jobs earn two lines.

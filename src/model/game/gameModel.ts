@@ -35,6 +35,7 @@ import { deliveryDestination, DESTINATIONS, type MapSymbol } from "../../data/de
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_RATES } from "../../data/exchange.ts";
+import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../../data/flightGuidance.ts";
 import {
   BUILT,
   GALAXY_COUNT,
@@ -298,6 +299,7 @@ import {
   type ShopItem,
   type ShopRow,
   type ShopTab,
+  weaponName,
 } from "../shop.ts";
 import {
   advanceStationRestock,
@@ -388,6 +390,7 @@ import { shipTuning } from "../upgrades.ts";
 import {
   collectWeapon,
   ensureOwnedWeapons,
+  lowAmmo,
   ownedWeapons,
   selectFlightWeapon,
   UPGRADE_WEAPONS,
@@ -4739,6 +4742,10 @@ export class GameModel {
         : {}),
     };
     offerEncounterRandom(f, this.encounterDraw);
+    const armed =
+      f.weapon === "laser"
+        ? null
+        : { ammo: f.ammo[f.weapon], low: lowAmmo(f.weapon, f), weapon: f.weapon };
     const events = stepFlight(
       this.content,
       dt,
@@ -4858,7 +4865,9 @@ export class GameModel {
         this.state.economy.stardust += event.amount;
       }
       if (event.type === "outOfAmmo") {
-        this.notify(this.label("outOfAmmo"));
+        this.notify(
+          fill(this.label("outOfAmmo"), { weapon: weaponName(this.content.labels, event.weapon) }),
+        );
       }
       if (event.type === "stationDiscovered" && !this.current.stations.includes(event.id)) {
         this.current.stations.push(event.id);
@@ -5091,6 +5100,8 @@ export class GameModel {
     if (!achievementPresentationCovered) {
       this.achievementCelebrations.offer(this.talk);
     }
+    this.offerHuntGuidance(f);
+    this.offerLowAmmoGuidance(f, armed);
     this.offerTaskGuidance(f);
     this.talk.step(dt, held, {
       achievementCovered: achievementPresentationCovered,
@@ -5121,6 +5132,7 @@ export class GameModel {
       holodisks: holodisksHeld(this.state.progress),
       inCurrent: inCurrent(f.galaxy, 0, f.player),
       inDanger: this.inDanger,
+      jobMomentRelevant: (moment) => moment !== "searchEntered" || !this.huntApproachHeard(f),
       jobMoments,
       lostItemNear: lostItemNear(this.jobNavigation, f),
       moved: Math.hypot(input.move.x, input.move.y) > 0,
@@ -6991,6 +7003,74 @@ export class GameModel {
       this.recordAchievement({ kind: "jobCompleted" });
     }
     return reward;
+  }
+  private huntGuidanceId(f: FlightState, cue: "huntApproach" | "huntSearch"): string | undefined {
+    const held = this.held;
+    return held?.type === "hunt" && held.spot
+      ? `guidance:${cue}:${f.galaxy}:${held.id}`
+      : undefined;
+  }
+  /** Whether Astra's approach or entry instruction has shown for the held hunt. */
+  private huntApproachHeard(f: FlightState): boolean {
+    const id = this.huntGuidanceId(f, "huntApproach");
+    return id !== undefined && this.state.seenConversations.includes(id);
+  }
+  /** Astra's approach or entry instruction for a held hunt, then Penny's search sniff inside it. */
+  private offerHuntGuidance(f: FlightState): void {
+    const held = this.held;
+    const approachId = this.huntGuidanceId(f, "huntApproach");
+    const searchId = this.huntGuidanceId(f, "huntSearch");
+    if (held?.type !== "hunt" || approachId === undefined || searchId === undefined) {
+      return;
+    }
+    const { radius } = JOB_TUNING.hunt;
+    const approach = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
+    const within = (range: number) =>
+      worldDistance(flightWorldContext(f), held.target, f.player) <= range;
+    const holds = (range: number) => () =>
+      this.state.flight === f &&
+      this.huntGuidanceId(f, "huntApproach") === approachId &&
+      within(range);
+    if (within(approach)) {
+      this.talk.flightGuidance(
+        { id: approachId, once: true, relevant: holds(approach) },
+        FLIGHT_GUIDANCE_COPY.huntApproach,
+      );
+    }
+    if (within(radius) && this.huntApproachHeard(f) && !this.talk.pending(approachId)) {
+      this.talk.flightGuidance(
+        { id: searchId, once: true, relevant: holds(radius) },
+        FLIGHT_GUIDANCE_COPY.huntSearch,
+      );
+    }
+  }
+  /** Astra's warning when a fired attack crosses down to the low-ammo threshold. */
+  private offerLowAmmoGuidance(
+    f: FlightState,
+    armed: { readonly ammo: number; readonly low: boolean; readonly weapon: UpgradeWeapon } | null,
+  ): void {
+    if (
+      !armed ||
+      armed.low ||
+      f.weapon !== armed.weapon ||
+      f.ammo[armed.weapon] >= armed.ammo ||
+      !lowAmmo(armed.weapon, f)
+    ) {
+      return;
+    }
+    const { weapon } = armed;
+    this.talk.flightGuidance(
+      {
+        id: `guidance:lowAmmo:${weapon}`,
+        relevant: () => this.state.flight === f && f.weapon === weapon && lowAmmo(weapon, f),
+      },
+      {
+        speaker: FLIGHT_GUIDANCE_COPY.lowAmmo.speaker,
+        text: fill(FLIGHT_GUIDANCE_COPY.lowAmmo.text, {
+          weapon: weaponName(this.content.labels, weapon),
+        }),
+      },
+    );
   }
   /** One flight step of the held job: surveys, the tow line and the hunt. */
   private stepJob(f: FlightState): void {

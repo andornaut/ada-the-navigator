@@ -586,7 +586,7 @@ export type FlightEvent =
   | { type: "cartwheelPatrolWarning" }
   | { type: "earlyEncounterCue"; encounter: EarlyEncounterState["kind"]; id: string }
   /** The equipped weapon ran out of ammunition and Ada switched to Laser. */
-  | { type: "outOfAmmo" }
+  | { type: "outOfAmmo"; weapon: Exclude<Weapon, "laser"> }
   | { type: "stardust"; amount: number }
   /** Actual ore paid this step and its persisted cumulative total, for each ten-ore HUD tick. */
   | { type: "shieldOreSpent"; amount: number; total: number }

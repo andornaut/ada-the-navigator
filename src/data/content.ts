@@ -642,7 +642,7 @@ export const CONTENT: GameContent = {
     next: "Next",
     nextLine: "Next line",
     ore: "Ore",
-    outOfAmmo: "Out of ammo.",
+    outOfAmmo: "{weapon} empty. Laser equipped.",
     owned: "Owned",
     paintAmber: "Amber paint",
     paintClassic: "Classic paint",

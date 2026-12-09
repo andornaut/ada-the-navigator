@@ -4,7 +4,7 @@ import { nosePoint } from "../nose.ts";
 import { planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { type ImpactFamily, impactFamily } from "../weaponImpacts.ts";
-import { ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
+import { AMMO_PER_ATTACK, ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
 
 type Strike = (
   content: GameContent,
@@ -39,11 +39,11 @@ export function firePlayerWeapon(
   const family = impactFamily(weapon);
   if ((weapon === "multiLaser" || weapon === "scattershot") && flight.ammo[weapon] === 0) {
     spendAmmo(flight, 0);
-    events.push({ type: "outOfAmmo" });
+    events.push({ type: "outOfAmmo", weapon });
     return;
   }
-  if (weapon !== "multiLaser" && spendAmmo(flight, 1)) {
-    events.push({ type: "outOfAmmo" });
+  if (weapon !== "laser" && weapon !== "multiLaser" && spendAmmo(flight, AMMO_PER_ATTACK)) {
+    events.push({ type: "outOfAmmo", weapon });
   }
   // Every shot and beam leaves the ship's nose for its heading; ranges run from there.
   const origin = nosePoint(flight.facing, flight.player);
@@ -66,8 +66,8 @@ export function firePlayerWeapon(
   );
   flight.fireCooldown += volley.interval;
   // Release the full fan before spending its unit and potentially switching to Laser.
-  if (weapon === "multiLaser" && spendAmmo(flight, 1)) {
-    events.push({ type: "outOfAmmo" });
+  if (weapon === "multiLaser" && spendAmmo(flight, AMMO_PER_ATTACK)) {
+    events.push({ type: "outOfAmmo", weapon });
   }
 }
 

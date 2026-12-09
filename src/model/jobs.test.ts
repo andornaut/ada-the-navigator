@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import { ROUTE } from "../data/galaxies.ts";
 import { carriedItemName } from "../data/itemNames.ts";
 import {
@@ -1280,6 +1281,67 @@ describe("jobs in play", () => {
     // Listening stops at the sensed line, so the next 30 s follow it directly.
     expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30, instance)).toContain(instance);
     expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30)).not.toContain(instance);
+  });
+});
+
+describe("hunt guidance", () => {
+  const { radius } = JOB_TUNING.hunt;
+  /** A point at distance from the ring's centre, on the side away from the lost item. */
+  function ringPoint(held: HeldJob, distance: number): Vec {
+    const spot = held.spot!;
+    const away = Math.atan2(held.target.y - spot.y, held.target.x - spot.x);
+    return {
+      x: held.target.x + Math.cos(away) * distance,
+      y: held.target.y + Math.sin(away) * distance,
+    };
+  }
+
+  it("gives the approach instruction near the ring, then Penny's sniff inside it, once each", () => {
+    const { model } = docked();
+    const held = take(model, "hunt");
+    const approach = `guidance:huntApproach:1:${held.id}`;
+    const search = `guidance:huntSearch:1:${held.id}`;
+    const outside = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
+    expect(listen(model, ringPoint(held, outside + 1), 3)).not.toContain(approach);
+    expect(listen(model, ringPoint(held, outside - 1), 3, approach)).toContain(approach);
+    expect(model.state.seenConversations).toContain(approach);
+    const inside = listen(model, ringPoint(held, radius - 1), 5);
+    expect(inside).toContain(search);
+    expect(inside).not.toContain(approach);
+    expect(inside).not.toContain("job:searchEntered");
+    expect(listen(model, ringPoint(held, outside - 1), 1)).not.toContain(approach);
+    expect(listen(model, ringPoint(held, radius - 1), 3)).not.toContain(search);
+  });
+
+  it("gives the same instruction on direct entry before the sniff, in place of the entry line", () => {
+    const { model } = docked();
+    const held = take(model, "hunt");
+    const heard = listen(model, ringPoint(held, radius - 1), 8).filter(
+      (instance) => !instance.startsWith("penny:") && !instance.startsWith("task:"),
+    );
+    expect(heard).toEqual(
+      expect.arrayContaining([
+        `guidance:huntApproach:1:${held.id}`,
+        `guidance:huntSearch:1:${held.id}`,
+      ]),
+    );
+    expect(heard.indexOf(`guidance:huntApproach:1:${held.id}`)).toBeLessThan(
+      heard.indexOf(`guidance:huntSearch:1:${held.id}`),
+    );
+    expect(heard).not.toContain("job:searchEntered");
+  });
+
+  it("drops a waiting instruction when the hunt is dropped before it shows", () => {
+    const { model } = docked();
+    const held = take(model, "hunt");
+    const approach = `guidance:huntApproach:1:${held.id}`;
+    // The step queues the instruction; it is marked heard only when it first shows.
+    flyTo(model, ringPoint(held, radius - 1));
+    expect(model.state.seenConversations).not.toContain(approach);
+    expect(model.dropJob()).toBe(true);
+    expect(model.conversation?.text).not.toBe(FLIGHT_GUIDANCE_COPY.huntApproach.text);
+    expect(listen(model, ringPoint(held, radius - 1), 3)).not.toContain(approach);
+    expect(model.state.seenConversations).not.toContain(approach);
   });
 });
 

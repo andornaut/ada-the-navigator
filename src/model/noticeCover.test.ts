@@ -73,7 +73,7 @@ describe("game notices under cards and story moments", () => {
       collectWeapon("rapidMissile", flight);
       flight.ammo.rapidMissile = 1;
       model.step(0.05, { ...idle, aim: { x: 0, y: -1 }, fire: true });
-      expect(model.state.notice).toBe(CONTENT.labels.outOfAmmo);
+      expect(model.state.notice).toBe("Rapid Missile empty. Laser equipped.");
       expect(model.noticeOpacity).toBe(1);
       cover(model, surface);
       expect(model.noticeOpacity).toBe(0);
@@ -82,7 +82,7 @@ describe("game notices under cards and story moments", () => {
       }
       model.state.dialogue = null;
       model.state.docked = null;
-      expect(model.state.notice).toBe(CONTENT.labels.outOfAmmo);
+      expect(model.state.notice).toBe("Rapid Missile empty. Laser equipped.");
       expect(model.noticeOpacity).toBe(1);
     },
   );

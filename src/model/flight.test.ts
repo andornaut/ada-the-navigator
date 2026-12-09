@@ -171,6 +171,7 @@ describe("flight boundaries", () => {
     flight.ammo[weapon] = 0;
     expect(stepFlight(CONTENT, 0.01, { ...idle, aim: { x: 0, y: -1 } }, flight)).toContainEqual({
       type: "outOfAmmo",
+      weapon,
     });
     expect(flight.weapon).toBe("laser");
     expect(flight.shots).toEqual([]);

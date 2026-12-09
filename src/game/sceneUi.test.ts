@@ -803,7 +803,7 @@ describe("in-flight weapon selection", () => {
     dispatch.call(scene, current, 10, input);
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
-    expect(state.notice).toBe("Out of ammo.");
+    expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");
     dispatch.call(scene, current, 10, input);
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);
 
