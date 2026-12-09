@@ -7,6 +7,7 @@ import { questReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { activityDeliveryItem } from "./activities.ts";
 import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -278,6 +279,25 @@ describe("accepted optional task facts", () => {
     ).toBe("collect:Repaired tools");
   });
 
+  it("names no settlement in the Dock repair run's description", () => {
+    const model = flight();
+    const task = {
+      carrying: false,
+      id: "dockRepairRun",
+      kind: "activity",
+      place: "settlement:west",
+      reward: 150,
+      target: { id: "settlement:east", x: 6000, y: 7000 },
+    } as const;
+    const view = questDetails(context(6), snapshot(model, task)).jobDetails!;
+    const item = activityDeliveryItem(task)!;
+    expect(view.description).toBe(`Carry ${item} to another freed settlement.`);
+    expect(view.inlineDescription).toEqual({
+      icons: [{ end: "Carry ".length + item.length, icon: "cargo", start: "Carry ".length }],
+      text: view.description,
+    });
+  });
+
   it("counts mining deposits since acceptance, independently of story deposits", () => {
     const model = flight();
     model.state.progress[1].deposited = MINING_CONTRACT_DEPOSITS * 4;
@@ -467,7 +487,7 @@ describe("revealed objective checklist facts", () => {
     const hidden = questDetails(detailsContext, state).jobDetails!;
     const name = jobCopy.title.replace(/^Chart the /u, "");
     expect(name).toContain(target.nameWords);
-    expect(hidden.description).toBe(`Fly close to ${name}, then use Scan to chart it.`);
+    expect(hidden.description).toBe(`Fly close to ${name} and Scan it.`);
     expect(hidden.objectives![0]).not.toHaveProperty("location");
 
     const known = { ...state, progress: { ...state.progress, known: [target.id] } };

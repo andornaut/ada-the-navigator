@@ -306,6 +306,19 @@ describe("landmarks", () => {
     expect(CONTENT.labels.surveyTitle).toBe("Chart the {landmark}");
   });
 
+  it("use quests.md's Quest details activity strings", () => {
+    const rows = tableRows("Activity lines:").filter(([key]) => /^`quest\w+Detail`$/u.test(key!));
+    expect(rows.map(([key]) => key)).toEqual([
+      "`questSupplyDetail`",
+      "`questDockRepairDetail`",
+      "`questMiningDetail`",
+      "`questCalfDetail`",
+    ]);
+    for (const [key, text] of rows) {
+      expect(label(key!.replaceAll("`", "")), key).toBe(text);
+    }
+  });
+
   it("chart within 300 of Ada at once and only once", () => {
     const [site] = landmarkSites(1);
     const progress = { charted: [] as string[] };

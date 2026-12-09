@@ -123,8 +123,7 @@ describe("GameModel map quest detail integration", () => {
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
     expect(entry.line.text).toBe(`Carry ${SUPPLY_ITEMS.workshop} to the station.`);
     expect(entry.line.description).toBe(
-      `Carry ${SUPPLY_ITEMS.workshop} from the workshop to the station. ` +
-        "The station is waiting for these supplies.",
+      `Carry ${SUPPLY_ITEMS.workshop} from the workshop to the station.`,
     );
     expect(questRoute(entry, model.map!.places)).toEqual([
       { kind: "source", location: null, place: null },

@@ -622,7 +622,7 @@ it("keeps a named delivery item inline in the existing description and the rewar
 
 it.each([
   "Deliver 100 ore in one shipment.",
-  "Collect ore and deposit it at the hub. Deposit 30 ore after accepting this contract to complete it.",
+  "Deposit 30 ore at the hub after accepting this contract.",
 ])("keeps the named contract amount unsigned in Quest Details: %s", (description) => {
   const { root, screen } = screenFixture(true);
   const contract: QuestEntry = {

@@ -697,11 +697,11 @@ export const CONTENT: GameContent = {
     projects: "Projects",
     projectsSpendStardust: "Community projects, spend Stardust",
     questBack: "Back",
-    questCalfDetail:
-      "Find the whale calf and guide it back to its family. Stay close so it can follow you.",
+    questCalfDetail: "Find the whale calf and stay close so it follows you home.",
     questCollect: "Collect {item}",
     questDeliver: "Deliver {item}",
     questDeliveryDetail: "Take {item} to {place}, where it is needed.",
+    questDockRepairDetail: "Carry {item} to another freed settlement.",
     questExplore: "Explore to locate",
     questFoodAboard: "Food aboard",
     questFoodDelivered: "Food delivered",
@@ -711,8 +711,7 @@ export const CONTENT: GameContent = {
     questHuntDetail: "Find the {item} in the marked area with Penny.",
     questLeadPosted: "Lead posted at {station}.",
     questLocate: "Show on map",
-    questMiningDetail:
-      "Collect ore and deposit it at the hub. Deposit {required} ore after accepting this contract to complete it.",
+    questMiningDetail: "Deposit {required} ore at the hub after accepting this contract.",
     questNextAction: "Next action",
     questObjective: "Objective",
     questOreAboard: "Ore aboard",
@@ -727,9 +726,8 @@ export const CONTENT: GameContent = {
     questSparePartsDetail:
       "The salvagers have parts to spare. Bring them to the workshop so it can repair the growers’ equipment.",
     questStoryProgress: "Story progress",
-    questSupplyDetail:
-      "Carry {item} from {source} to {destination}. The station is waiting for these supplies.",
-    questSurveyDetail: "Fly close to {landmark}, then use Scan to chart it.",
+    questSupplyDetail: "Carry {item} from {source} to {destination}.",
+    questSurveyDetail: "Fly close to {landmark} and Scan it.",
     questTo: "To",
     questToolkitDelivered: "Toolkit delivered",
     questToolkitDetail:

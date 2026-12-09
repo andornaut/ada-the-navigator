@@ -338,10 +338,12 @@ export function questDetails(
         };
       }
     } else if (activityItem !== undefined) {
+      // Every settlement shares one sentence name, so the Dock repair run names none.
+      const key = task.id === "dockRepairRun" ? "questDockRepairDetail" : "questSupplyDetail";
       jobDetails = {
         ...descriptionFields(
           fillDialogueSlot(
-            context.label("questSupplyDetail"),
+            context.label(key),
             {
               destination: context.placeLabel(task.target?.id ?? ""),
               item: activityItem,
