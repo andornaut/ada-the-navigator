@@ -6,6 +6,7 @@ import {
   type Rect,
   type Size,
 } from "@andornaut/game-kit/runtime/rect";
+import { hudDiscHitAreaContains } from "@andornaut/game-kit/runtime/ui/hudDisc";
 import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { STICK_AREA_MARGIN, STICK_DRAWN_HALF, TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
@@ -65,19 +66,32 @@ export function useDiscLayout(view: Size, insets: EdgeBox): UseDiscLayout {
   };
 }
 
+// The Use disc's press area as a Kit HUD disc's: the USE_DISC.radius circle around its centre.
+const USE_REACH = USE_DISC.radius - USE_DISC.frame / 2;
+const USE_SIZE = { face: USE_DISC.frame, icon: USE_DISC.frame };
+
 /**
- * Whether a press at point takes Use: inside the press circle and nearer the disc's centre than
- * the aim ring's, with the full aim target reserved for the stick. The conversation box takes
- * its own presses where it overlaps the circle.
+ * Whether a press at point takes Use: inside the press circle, its edge included, and on the
+ * disc's side of the line midway to the aim ring's centre (the Kit's round HUD disc press area cut
+ * away from the aim ring), with the full aim target reserved for the stick. The conversation box
+ * takes its own presses where it overlaps the circle.
  */
 export function usePressed(disc: UseDiscLayout, point: Point): boolean {
   if (containsPoint(disc.aimTarget, point.x, point.y)) {
     return false;
   }
-  const fromCentre = Math.hypot(point.x - disc.centre.x, point.y - disc.centre.y);
-  return (
-    fromCentre < USE_DISC.radius &&
-    fromCentre < Math.hypot(point.x - disc.awayFrom.x, point.y - disc.awayFrom.y)
+  const { centre } = disc;
+  return hudDiscHitAreaContains(
+    USE_SIZE,
+    {
+      awayFrom: { x: disc.awayFrom.x - centre.x, y: disc.awayFrom.y - centre.y },
+      bottom: USE_REACH,
+      left: USE_REACH,
+      right: USE_REACH,
+      round: true,
+      top: USE_REACH,
+    },
+    { x: point.x - centre.x, y: point.y - centre.y },
   );
 }
 

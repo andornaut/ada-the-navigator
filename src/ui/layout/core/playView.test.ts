@@ -561,21 +561,22 @@ describe("touch controls", () => {
     expect(disc.frame).toEqual({ height: 75, width: 75, x: at.x - 37, y: at.y - 37 });
   });
 
-  it("press Use within 100 of its centre, outside the aim target and on its own side of the midpoint", () => {
+  it("press Use within 100 of its centre, outside the aim target and up to the midpoint", () => {
     expect(USE_DISC).toEqual({ frame: 75, fromAim: { x: -80, y: -80 }, radius: 100 });
     const disc = useDiscLayout(view, NO_INSETS);
     const { centre } = disc;
     expect(usePressed(disc, centre)).toBe(true);
     expect(usePressed(disc, { x: centre.x - 99.9, y: centre.y })).toBe(true);
-    expect(usePressed(disc, { x: centre.x - 100, y: centre.y })).toBe(false);
+    expect(usePressed(disc, { x: centre.x - 99.99, y: centre.y })).toBe(true);
+    expect(usePressed(disc, { x: centre.x - 100.01, y: centre.y })).toBe(false);
     expect(usePressed(disc, { x: centre.x, y: centre.y - 99.9 })).toBe(true);
     // Check across the midpoint boundary just outside the square aim target.
     const toward = (share: number) => ({
       x: centre.x + (disc.awayFrom.x - centre.x) * share + 6,
       y: centre.y + (disc.awayFrom.y - centre.y) * share - 6,
     });
-    expect(usePressed(disc, toward(0.49))).toBe(true);
-    expect(usePressed(disc, toward(0.5))).toBe(false);
+    expect(usePressed(disc, toward(0.5))).toBe(true);
+    expect(usePressed(disc, toward(0.51))).toBe(false);
     // The aim ring's whole frame, and the stick's DOM target, stay with the aim stick.
     const aim = stickTargets(view, NO_INSETS).aim;
     for (const x of [aim.x, aim.x + aim.width]) {
