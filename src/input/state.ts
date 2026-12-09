@@ -1,9 +1,15 @@
 import {
+  createHeldKeys,
+  type HeldKeyEvent,
+  type HeldKeys,
+} from "@andornaut/game-kit/runtime/input/heldKeys";
+import {
   createModalInputGate,
   type ModalInputScope,
 } from "@andornaut/game-kit/runtime/input/modalInput";
 
 import { TOUCH_STICK } from "../ui/layout/index.ts";
+import { admitsFlightKeyTarget, HELD_FLIGHT_KEYS } from "./desktop.ts";
 
 export interface Vector {
   readonly x: number;
@@ -54,9 +60,33 @@ export function stickVector(geometry: StickGeometry, offset: Vector): Vector {
   return { x: (offset.x / length) * strength, y: (offset.y / length) * strength };
 }
 
+// The keys the touch layout's keyboard reads: W/A/S/D move, the arrows aim and Space uses.
+const CONTROL_KEYS: ReadonlySet<string> = new Set([
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "KeyA",
+  "KeyD",
+  "KeyS",
+  "KeyW",
+  "Space",
+]);
+
+export interface ControlKeyOptions {
+  /** Admits a key down while the gate accepts, such as once required loading is ready. */
+  readonly accepts?: () => boolean;
+  /** Whether Space's first press requests Use now. Default: always. */
+  readonly spaceUse?: () => boolean;
+}
+
 export class ControlState {
   private readonly gate = createModalInputGate();
-  private readonly keys = new Set<string>();
+  /**
+   * The touch layout's held keys (bind them with bindHeldKeys): a key down its target leaves to
+   * flight while the gate accepts; Space's first press requests Use.
+   */
+  readonly keys: HeldKeys;
   private readonly sticks = new Map<StickSide, Stick>();
   private readonly geometry: StickGeometry;
   private modal: ModalInputScope | undefined;
@@ -64,7 +94,7 @@ export class ControlState {
   private useAvailable = false;
   private usePending = false;
 
-  constructor(geometry: StickGeometry = STICK_GEOMETRY) {
+  constructor(geometry: StickGeometry = STICK_GEOMETRY, keys: ControlKeyOptions = {}) {
     if (
       !Number.isFinite(geometry.reach) ||
       !Number.isFinite(geometry.deadZone) ||
@@ -74,6 +104,22 @@ export class ControlState {
       throw new Error("Invalid stick geometry");
     }
     this.geometry = geometry;
+    const held = createHeldKeys({
+      accepts: (event) =>
+        this.accepts() && (keys.accepts?.() ?? true) && admitsFlightKeyTarget(event),
+      admission: HELD_FLIGHT_KEYS,
+      codes: CONTROL_KEYS,
+    });
+    this.keys = {
+      ...held,
+      down: (event: HeldKeyEvent) => {
+        const fresh = held.down(event);
+        if (fresh && event.code === "Space" && (keys.spaceUse?.() ?? true)) {
+          this.requestUse();
+        }
+        return fresh;
+      },
+    };
   }
 
   accepts(): boolean {
@@ -99,20 +145,6 @@ export class ControlState {
     if (this.accepts() && this.useAvailable) {
       this.usePending = true;
     }
-  }
-
-  keyDown(code: string, repeat = false): void {
-    if (!this.accepts() || (repeat && !this.keys.has(code))) {
-      return;
-    }
-    if (code === "Space" && !repeat && !this.keys.has(code)) {
-      this.requestUse();
-    }
-    this.keys.add(code);
-  }
-
-  keyUp(code: string): void {
-    this.keys.delete(code);
   }
 
   down(side: StickSide, pointerId: number, at: Vector): void {

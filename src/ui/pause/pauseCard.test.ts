@@ -1063,7 +1063,7 @@ describe("Paused card", () => {
     });
     try {
       const controls = new ControlState();
-      controls.keyDown("KeyD");
+      controls.keys.down({ code: "KeyD", preventDefault() {} });
       expect(controls.sample().move.x).toBe(1);
       const { body, options, pause, root } = cards();
       options.onOpenChange.mockImplementation((open: boolean) => {

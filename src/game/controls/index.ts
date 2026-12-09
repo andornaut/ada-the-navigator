@@ -6,13 +6,13 @@ import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { hudRect } from "@andornaut/game-kit/runtime/view/playView";
 import { canvasSize } from "@andornaut/game-kit/runtime/view/renderScale";
+import { bindHeldKeys } from "@andornaut/game-kit/runtime/web/input/dom/heldKeys";
 import {
   listenPagePresses,
   onPageControl,
   type PagePointerEvent,
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
 import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
-import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import type { GameObjects, Scene } from "phaser";
@@ -255,18 +255,6 @@ export interface Controls {
   setWeapons(weapons: readonly WeaponChoice[]): void;
 }
 
-const CONTROL_KEYS = new Set([
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  "ArrowUp",
-  "KeyA",
-  "KeyD",
-  "KeyS",
-  "KeyW",
-  "Space",
-]);
-
 // The controls Tab can reach, as the foreground router reads them.
 const FOCUSABLE =
   'a[href], button, input, select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
@@ -292,7 +280,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   }
   const previousTouchAction = canvas.style.touchAction;
   canvas.style.touchAction = "none";
-  const state = new ControlState();
+  // The touch layout's keyboard, once required loading is ready. Space requests Use only while the
+  // touch layout plays: the desktop layout fires with it.
+  const state = new ControlState(undefined, {
+    accepts: () => requiredReady(),
+    spaceUse: () => !desktopBinding.active() && coarsePointer(window),
+  });
   const requiredReady = () => options.requiredReady?.() ?? true;
   const acceptsDesktop = () =>
     requiredReady() &&
@@ -934,26 +927,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       exit?.activate()
     ) {
       event.preventDefault();
-      return;
-    }
-    if (
-      !state.accepts() ||
-      !CONTROL_KEYS.has(event.code) ||
-      !admitsShortcutTarget(DESKTOP_SHORTCUT_KEYS, event)
-    ) {
-      return;
-    }
-    event.preventDefault();
-    if (!desktopBinding.active() && coarsePointer(window)) {
-      state.keyDown(event.code, event.repeat);
     }
   };
-  const keyUp = (event: KeyboardEvent) => state.keyUp(event.code);
   window.addEventListener(PAGE_BACK_EVENT, onBack);
   window.addEventListener("keydown", keyDown);
-  window.addEventListener("keyup", keyUp);
-  window.addEventListener("blur", reset);
-  const stopHide = watchPageHideSignals(window, document, reset);
+  // The touch layout's held keys; blur, a hidden page and disposal end every press.
+  const stopKeys = bindHeldKeys({ view: window }, { ...state.keys, clear: reset });
   const draw = () => {
     cheats.refresh();
     const flightShown = enabled && !pause.mapOpen();
@@ -1048,6 +1027,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         return;
       }
       disposed = true;
+      stopKeys();
       leaveForeground();
       leaveEscape();
       actions.dispose();
@@ -1084,9 +1064,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         leave();
       }
       window.removeEventListener("keydown", keyDown);
-      window.removeEventListener("keyup", keyUp);
-      window.removeEventListener("blur", reset);
-      stopHide();
       scene.events.off("preupdate", draw);
       scene.events.off("pause", reset);
       scene.events.off("sleep", reset);

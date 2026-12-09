@@ -1,9 +1,7 @@
-import { admitsShortcutKey } from "@andornaut/game-kit/runtime/input/shortcutKeys";
-import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import { bindHeldKeys } from "@andornaut/game-kit/runtime/web/input/dom/heldKeys";
 
 import {
   DESKTOP_FLIGHT_BINDINGS,
-  DESKTOP_SHORTCUT_KEYS,
   type DesktopControlState,
   flightBindings,
   type Vector,
@@ -24,7 +22,11 @@ interface DesktopBinding {
   readonly touchActive: () => boolean;
 }
 
-/** Mouse gestures start on the game surface; page controls and native touch keep their inputs. */
+/**
+ * Mouse gestures start on the game surface; page controls and native touch keep their inputs. The
+ * flight keys are the state's Kit held keys on the window, which also clear every desktop input on
+ * blur, a hidden page and disposal.
+ */
 export function bindDesktopInput(
   options: DesktopBindingOptions,
   state: DesktopControlState,
@@ -34,7 +36,6 @@ export function bindDesktopInput(
   if (!host) {
     throw new Error("Desktop controls require a mounted surface");
   }
-  const document = surface.ownerDocument;
   let desktop = false;
   let pointerType = "mouse";
   let touched = false;
@@ -44,7 +45,11 @@ export function bindDesktopInput(
     }
     if (desktop !== active) {
       desktop = active;
-      state.reset();
+      // Desktop input exists only in desktop mode: leaving it drops every press, and entering it
+      // keeps the press that entered it.
+      if (!active) {
+        state.reset();
+      }
       options.onModeChange?.(active);
     }
   };
@@ -83,53 +88,47 @@ export function bindDesktopInput(
     }
   };
   const up = (event: MouseEvent) => state.up(event.button, 0);
-  const keyDown = (event: KeyboardEvent) => {
-    const binding = flightBindings.keys.get(event.code);
-    if (
-      !admitsShortcutKey(DESKTOP_SHORTCUT_KEYS, event) ||
-      !options.accepts() ||
-      binding === undefined
-    ) {
-      return;
-    }
-    event.preventDefault();
-    mode(true);
-    const fresh = state.keyDown(event.code, event.repeat);
-    if (fresh && binding === DESKTOP_FLIGHT_BINDINGS.use) {
-      options.onUse?.();
-    }
-  };
-  const keyUp = (event: KeyboardEvent) => state.keyUp(event.code);
   const contextMenu = (event: MouseEvent) => {
     if (onSurface(event) && options.accepts()) {
       event.preventDefault();
     }
   };
   const reset = () => state.reset();
+  const { keys } = state;
   host.addEventListener("pointerdown", pointerDown);
   host.addEventListener("pointercancel", reset);
   host.addEventListener("mousedown", down);
   host.addEventListener("mousemove", move);
   host.addEventListener("mouseup", up);
-  host.addEventListener("keydown", keyDown);
-  host.addEventListener("keyup", keyUp);
+  // A held key enters desktop mode; a fresh Use key requests Use once, never on a repeat.
+  const stopKeys = bindHeldKeys(
+    { view: host },
+    {
+      ...keys,
+      clear: reset,
+      down(event) {
+        const fresh = keys.down(event);
+        if (keys.has(event.code)) {
+          mode(true);
+        }
+        if (fresh && flightBindings.keys.get(event.code) === DESKTOP_FLIGHT_BINDINGS.use) {
+          options.onUse?.();
+        }
+        return fresh;
+      },
+    },
+  );
   host.addEventListener("contextmenu", contextMenu);
-  host.addEventListener("blur", reset);
-  const stopHide = watchPageHideSignals(host, document, reset);
   return {
     active: () => desktop,
     dispose() {
-      reset();
+      stopKeys();
       host.removeEventListener("pointerdown", pointerDown);
       host.removeEventListener("pointercancel", reset);
       host.removeEventListener("mousedown", down);
       host.removeEventListener("mousemove", move);
       host.removeEventListener("mouseup", up);
-      host.removeEventListener("keydown", keyDown);
-      host.removeEventListener("keyup", keyUp);
       host.removeEventListener("contextmenu", contextMenu);
-      host.removeEventListener("blur", reset);
-      stopHide();
     },
     touchActive: () => touched && !desktop,
   };

@@ -1,6 +1,13 @@
-import type {
-  ShortcutEventOptions,
-  ShortcutTargetOptions,
+import {
+  createHeldKeys,
+  type HeldKeyEvent,
+  type HeldKeys,
+} from "@andornaut/game-kit/runtime/input/heldKeys";
+import {
+  admitsShortcutTarget,
+  type ShortcutEventOptions,
+  type ShortcutTargetEvent,
+  type ShortcutTargetOptions,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 
 import type { Vector } from "./state.ts";
@@ -95,16 +102,35 @@ export const DESKTOP_SHORTCUT_KEYS: ShortcutEventOptions & ShortcutTargetOptions
   keyCode229: "admit",
 };
 
+/**
+ * The held flight keys' Kit admission (createHeldKeys): DESKTOP_SHORTCUT_KEYS's event half with the
+ * Kit's text entry rules, so focus moving into text entry releases a held key while focus moving
+ * to a button or link keeps it. A key down there still belongs to that control
+ * (admitsFlightKeyTarget).
+ */
+export const HELD_FLIGHT_KEYS: ShortcutEventOptions & ShortcutTargetOptions = {
+  keyCode229: "admit",
+};
+
+/** Whether a key down's target leaves the key to flight: DESKTOP_SHORTCUT_KEYS's target half. */
+export function admitsFlightKeyTarget(event: ShortcutTargetEvent): boolean {
+  return admitsShortcutTarget(DESKTOP_SHORTCUT_KEYS, event);
+}
+
 const zero = (): Vector => ({ x: 0, y: 0 });
 const unit = (vector: Vector): Vector => {
   const length = Math.hypot(vector.x, vector.y);
   return length ? { x: vector.x / length, y: vector.y / length } : zero();
 };
 
-/** The existing modal gate controls admission; callers reset on focus, mode and modal changes. */
+/** The existing modal gate controls admission; callers reset on mode and modal changes. */
 export class DesktopControlState {
   private readonly accepts: () => boolean;
-  private readonly keys = new Set<string>();
+  /**
+   * The held flight keys (bind them with bindHeldKeys): a key down returns whether it newly held
+   * the key, and a fresh held-and-press key fires on the nose for at least one sample.
+   */
+  readonly keys: HeldKeys;
   private readonly buttons = new Set<number>();
   private pointer: { readonly id: number; readonly position: Vector } | undefined;
   private pendingAim: Vector | undefined;
@@ -112,22 +138,21 @@ export class DesktopControlState {
 
   constructor(accepts: () => boolean) {
     this.accepts = accepts;
-  }
-
-  keyDown(code: string, repeat = false): boolean {
-    const binding = flightBindings.keys.get(code);
-    if (!this.accepts() || binding === undefined || this.keys.has(code) || repeat) {
-      return false;
-    }
-    this.keys.add(code);
-    if (binding.trigger === "held-and-press") {
-      this.pendingNoseFire = true;
-    }
-    return true;
-  }
-
-  keyUp(code: string): void {
-    this.keys.delete(code);
+    const held = createHeldKeys({
+      accepts: (event) => this.accepts() && admitsFlightKeyTarget(event),
+      admission: HELD_FLIGHT_KEYS,
+      codes: new Set(flightBindings.keys.keys()),
+    });
+    this.keys = {
+      ...held,
+      down: (event: HeldKeyEvent) => {
+        const fresh = held.down(event);
+        if (fresh && flightBindings.keys.get(event.code)?.trigger === "held-and-press") {
+          this.pendingNoseFire = true;
+        }
+        return fresh;
+      },
+    };
   }
 
   down(button: number, pointerId: number, point: Vector): boolean {

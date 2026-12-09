@@ -72,11 +72,11 @@ describe("contextual Use activation", () => {
       open = vi.fn(() => true);
     const state = new ControlState();
     state.setUseAvailable(true);
-    state.keyDown("Space");
+    state.keys.down({ code: "Space", preventDefault() {} });
     consumeContextQuestUse(read, open, state.sample());
-    state.keyDown("Space", true);
+    state.keys.down({ code: "Space", preventDefault() {}, repeat: true });
     consumeContextQuestUse(read, open, state.sample());
-    state.keyUp("Space");
+    state.keys.up({ code: "Space" });
     consumeContextQuestUse(read, open, state.sample());
     expect(open).toHaveBeenCalledExactlyOnceWith(context);
   });

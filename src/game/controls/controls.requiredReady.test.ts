@@ -35,7 +35,6 @@ function actual(name: string, method = false): string {
   return result.getText(source);
 }
 function harness(required?: () => boolean) {
-  const state = new ControlState();
   const exit = vi.fn();
   const back = vi.fn(() => false);
   const navigation = vi.fn();
@@ -48,7 +47,7 @@ function harness(required?: () => boolean) {
   const weapons = { setEnabled: vi.fn() };
   const editable = { closest: () => true };
   const sandbox = createContext({
-    CONTROL_KEYS: new Set(["KeyW", "Space"]),
+    ControlState,
     DESKTOP_SHORTCUT_KEYS,
     admitsShortcutEvent,
     admitsShortcutTarget,
@@ -76,26 +75,25 @@ function harness(required?: () => boolean) {
     options: { requiredReady: required },
     pause: { openContextQuests: vi.fn() },
     settings,
-    state,
     weapons,
     window: {},
   });
   const text = [
     "let enabled = true;",
+    `const ${actual("state")};`,
     `const ${actual("requiredReady")};`,
     `const ${actual("openContextQuests")};`,
     `const ${actual("reset")};`,
     `const ${actual("keyDown")};`,
-    `const ${actual("keyUp")};`,
     `const ${actual("gameEscape")};`,
-    `({keyDown, keyUp, gameEscape, ${actual("sample", true)}, ${actual("setEnabled", true)}})`,
+    `({keyDown, state, gameEscape, ${actual("sample", true)}, ${actual("setEnabled", true)}})`,
   ].join("\n");
   const adapter = runInContext(
     ts.transpileModule(text, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText,
     sandbox,
   ) as {
     keyDown(event: object): void;
-    keyUp(event: object): void;
+    state: ControlState;
     gameEscape(): (() => void) | undefined;
     sample(frame?: object): ControlSample;
     setEnabled(value: boolean): void;
@@ -107,9 +105,12 @@ function harness(required?: () => boolean) {
     flags: KeyboardEventInit = {},
   ) => {
     const event = { ...flags, code, preventDefault: vi.fn(), repeat, target };
+    // The window's keydown listeners in their order: Controls' own, then its held keys'.
     adapter.keyDown(event);
+    adapter.state.keys.down(event);
     return event;
   };
+  const { state } = adapter;
   return {
     adapter,
     back,
@@ -175,10 +176,12 @@ describe("required-entry controls fence", () => {
   });
 
   it("flushes pending touch, use and desktop input while sampling is not ready", () => {
-    const h = harness(() => false);
+    let ready = true;
+    const h = harness(() => ready);
     h.state.setUseAvailable(true);
-    h.state.keyDown("KeyW");
-    h.state.keyDown("Space");
+    h.key("KeyW");
+    h.key("Space");
+    ready = false;
     expect(h.adapter.sample({})).toEqual({ aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
     expect(h.desktop.sample).not.toHaveBeenCalled();
     expect(h.desktop.reset).toHaveBeenCalledTimes(1);
@@ -232,7 +235,8 @@ it("keeps bare Q, Shift with movement, fresh Space Use and modifier-independent 
   expect(h.key("KeyW", false, null, { shiftKey: true }).preventDefault).toHaveBeenCalledOnce();
   expect(h.key("Space").preventDefault).toHaveBeenCalledOnce();
   expect(h.adapter.sample()).toMatchObject({ move: { x: 0, y: -1 }, use: true });
-  h.adapter.keyUp({ code: "KeyW", ctrlKey: true, isComposing: true });
+  const release = { code: "KeyW", ctrlKey: true, isComposing: true };
+  h.state.keys.up(release);
   expect(h.adapter.sample()).toMatchObject({ move: { x: 0, y: 0 }, use: false });
 });
 

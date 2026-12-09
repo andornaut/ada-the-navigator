@@ -55,44 +55,11 @@
     }
   },
   {
-    "path": "src/game/controls/desktopDom.ts",
-    "kind": "gesture-review",
-    "digest": "6033e18ea398fbec",
-    "verdict": "device-shortcut",
-    "reason": "keydown holds flight keys; the Use keys request Use once per fresh press and never on a repeat.",
-    "probe": {
-      "file": "src/input/desktop.test.ts",
-      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
-    }
-  },
-  {
-    "path": "src/game/controls/desktopDom.ts",
-    "kind": "gesture-review",
-    "digest": "768909ace2005926",
-    "verdict": "continuous",
-    "reason": "keyup releases a held flight key.",
-    "probe": {
-      "file": "src/input/desktop.test.ts",
-      "title": "gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press"
-    }
-  },
-  {
     "path": "src/game/controls/index.ts",
     "kind": "gesture-review",
-    "digest": "be61aa36a9f8c173",
+    "digest": "0a1109e413b3e552",
     "verdict": "device-shortcut",
-    "reason": "keydown: Q activates the registered Exit binding on the bare start screen; touch-mode flight keys hold.",
-    "probe": {
-      "file": "src/game/controls/controls.requiredReady.test.ts",
-      "title": "keeps bare Q, Shift with movement, fresh Space Use and modifier-independent keyup"
-    }
-  },
-  {
-    "path": "src/game/controls/index.ts",
-    "kind": "gesture-review",
-    "digest": "4c38ddda9b0f1696",
-    "verdict": "continuous",
-    "reason": "keyup releases a held touch-mode flight key.",
+    "reason": "keydown: Q activates the registered Exit binding on the bare start screen.",
     "probe": {
       "file": "src/game/controls/controls.requiredReady.test.ts",
       "title": "keeps bare Q, Shift with movement, fresh Space Use and modifier-independent keyup"

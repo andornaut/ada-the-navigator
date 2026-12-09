@@ -17,6 +17,11 @@ function fresh() {
   return new DesktopControlState(() => true);
 }
 
+// A key down as the window delivers it to the held keys; returns whether it newly held the key.
+function press(state: DesktopControlState, code: string, repeat = false) {
+  return state.keys.down({ code, preventDefault() {}, repeat });
+}
+
 describe("desktop binding registration", () => {
   it("resolves keyboard and mouse aliases to the same Use declaration", () => {
     const { keys, mouseButtons } = indexDesktopBindings("flight", DESKTOP_FLIGHT_BINDINGS);
@@ -65,39 +70,39 @@ describe("desktop flight controls", () => {
     ["KeyD", "ArrowRight", { x: 1, y: 0 }],
   ])("makes %s and %s equivalent screen-relative movement without steering", (key, arrow, move) => {
     const state = fresh();
-    state.keyDown(key);
+    press(state, key);
     expect(state.sample(frame)).toEqual({ ...neutral, move });
-    state.keyDown(arrow);
-    state.keyUp(key);
+    press(state, arrow);
+    state.keys.up({ code: key });
     expect(state.sample(frame)).toEqual({ ...neutral, move });
-    state.keyUp(arrow);
+    state.keys.up({ code: arrow });
     expect(state.sample(frame)).toEqual(neutral);
   });
 
   it("keeps diagonals normalized and preserves the keyboard throttle modifier", () => {
     const state = fresh();
-    state.keyDown("KeyW");
-    state.keyDown("KeyD");
+    press(state, "KeyW");
+    press(state, "KeyD");
     const diagonal = state.sample(frame).move;
     expect(diagonal.x).toBeCloseTo(Math.SQRT1_2);
     expect(diagonal.y).toBeCloseTo(-Math.SQRT1_2);
-    state.keyDown("ShiftLeft");
+    press(state, "ShiftLeft");
     expect(Math.hypot(...Object.values(state.sample(frame).move))).toBeCloseTo(0.2);
-    state.keyDown("KeyA");
+    press(state, "KeyA");
     expect(state.sample(frame).move).toEqual({ x: 0, y: -0.2 });
   });
 
   it("uses H/L for opposed hull turns without movement or fire", () => {
     const state = fresh();
-    state.keyDown("KeyH");
+    press(state, "KeyH");
     expect(state.sample(frame)).toEqual({ ...neutral, turn: -1 });
-    state.keyDown("KeyL");
+    press(state, "KeyL");
     expect(state.sample(frame)).toEqual(neutral);
-    state.keyUp("KeyH");
+    state.keys.up({ code: "KeyH" });
     expect(state.sample(frame)).toEqual({ ...neutral, turn: 1 });
-    state.keyUp("KeyL");
-    expect(state.keyDown("KeyJ")).toBe(false);
-    expect(state.keyDown("KeyK")).toBe(false);
+    state.keys.up({ code: "KeyL" });
+    expect(press(state, "KeyJ")).toBe(false);
+    expect(press(state, "KeyK")).toBe(false);
     expect(state.sample(frame)).toEqual(neutral);
   });
 
@@ -110,7 +115,7 @@ describe("desktop flight controls", () => {
     expect(state.sample(frame)).toEqual(neutral);
 
     state.down(0, 1, east);
-    state.keyDown("KeyW");
+    press(state, "KeyW");
     expect(state.sample(frame)).toEqual({
       ...neutral,
       aim: { x: 1, y: 0 },
@@ -128,14 +133,14 @@ describe("desktop flight controls", () => {
     const state = fresh();
     state.down(2, 1, { x: 400, y: 100 });
     expect(state.sample(frame)).toEqual(neutral);
-    state.keyDown("Space");
+    press(state, "Space");
     state.up(2, 1);
     expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
     expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
-    state.keyUp("Space");
+    state.keys.up({ code: "Space" });
     expect(state.sample(frame)).toEqual(neutral);
-    state.keyDown("Space");
-    state.keyUp("Space");
+    press(state, "Space");
+    state.keys.up({ code: "Space" });
     expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
     expect(state.sample(frame)).toEqual(neutral);
   });
@@ -143,11 +148,11 @@ describe("desktop flight controls", () => {
   it("rejects blocked input and requires fresh presses after modal, blur or mode reset", () => {
     let accepts = true;
     const state = new DesktopControlState(() => accepts);
-    state.keyDown("KeyW");
+    press(state, "KeyW");
     state.down(2, 1, { x: 500, y: 100 });
     accepts = false;
     state.reset();
-    state.keyDown("Space");
+    press(state, "Space");
     state.down(0, 2, { x: 500, y: 100 });
     expect(state.sample(frame)).toEqual({
       aim: { x: 0, y: 0 },
@@ -157,10 +162,10 @@ describe("desktop flight controls", () => {
     });
     accepts = true;
     state.move(1, { x: 700, y: 100 });
-    state.keyDown("KeyW", true);
+    press(state, "KeyW", true);
     expect(state.sample(frame)).toEqual(neutral);
-    state.keyUp("KeyW");
-    state.keyDown("KeyW");
+    state.keys.up({ code: "KeyW" });
+    press(state, "KeyW");
     expect(state.sample(frame).move).toEqual({ x: 0, y: -1 });
   });
 });
@@ -196,6 +201,7 @@ describe("desktop input listeners", () => {
       defaultView: host,
       visibilityState: "visible",
     });
+    Object.assign(host, { document });
     const surface = Object.assign(new FixtureElement("canvas"), { ownerDocument: document });
     const controls = new ControlState();
     controls.setUseAvailable(true);
@@ -403,6 +409,48 @@ describe("desktop input listeners", () => {
     }
     expect(state.sample(frame)).toEqual(neutral);
     expect(onUse).toHaveBeenCalledTimes(2);
+  });
+
+  it("fires once for a first Space press however often it repeats, then holds fire while held", () => {
+    const { key, state } = bind();
+    expect(key("keydown", "Space").defaultPrevented).toBe(true);
+    for (let repeat = 0; repeat < 3; repeat++) {
+      // The Kit prevents an admitted repeat's default too.
+      expect(key("keydown", "Space", undefined, true).defaultPrevented).toBe(true);
+    }
+    key("keyup", "Space");
+    expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
+    expect(state.sample(frame)).toEqual(neutral);
+    // A repeat whose first press was cleared revives nothing.
+    key("keydown", "Space", undefined, true);
+    expect(state.sample(frame)).toEqual(neutral);
+    key("keydown", "Space");
+    expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
+    expect(state.sample(frame)).toEqual({ ...neutral, fire: true });
+  });
+
+  it("keeps held thrust as focus moves to a control and releases it in text entry or on blur", () => {
+    const { binding, document, host, key, state } = bind();
+    const focus = (target: FixtureElement) => {
+      const event = new Event("focusin");
+      Object.defineProperty(event, "target", { value: target });
+      document.dispatchEvent(event);
+    };
+    key("keydown", "KeyW");
+    key("keydown", "ShiftLeft");
+    const thrust = { ...neutral, move: { x: 0, y: -0.2 } };
+    focus(new FixtureElement("button"));
+    expect(state.sample(frame)).toEqual(thrust);
+    expect(binding.active()).toBe(true);
+    // A key down on the focused button is the button's, and the held thrust stays.
+    expect(key("keydown", "KeyD", new FixtureElement("button")).defaultPrevented).toBe(false);
+    expect(state.sample(frame)).toEqual(thrust);
+    focus(new FixtureElement("input"));
+    expect(state.sample(frame)).toEqual(neutral);
+    key("keydown", "KeyW");
+    expect(state.sample(frame).move).toEqual({ x: 0, y: -1 });
+    host.dispatchEvent(new Event("blur"));
+    expect(state.sample(frame)).toEqual(neutral);
   });
 
   it("gesture probe: taps, holds, drags, cancels and keys drive flight state and one Use per fresh press", () => {

@@ -7,6 +7,11 @@ import { ControlState, MOVE_STICK_GEOMETRY, stickVector } from "./state.ts";
 
 const zero = { x: 0, y: 0 };
 
+// A key down as the window delivers it to the held keys.
+function press(controls: ControlState, code: string, repeat = false) {
+  return controls.keys.down({ code, preventDefault() {}, repeat });
+}
+
 describe("independent twin stick ownership", () => {
   it("keeps each side and its owner when fingers cross, cancel or attempt to replace a thumb", () => {
     const controls = new ControlState();
@@ -28,31 +33,31 @@ describe("independent twin stick ownership", () => {
     const controls = new ControlState();
     controls.down("aim", 1, { x: 500, y: 100 });
     controls.move(1, { x: 502, y: 102 });
-    controls.keyDown("KeyW");
-    controls.keyDown("KeyD");
+    press(controls, "KeyW");
+    press(controls, "KeyD");
     controls.setEnabled(true);
     const sample = controls.sample();
     expect(sample.aim).toEqual(zero);
     expect(Math.hypot(sample.move.x, sample.move.y)).toBeCloseTo(1);
-    controls.keyDown("ArrowLeft");
+    press(controls, "ArrowLeft");
     expect(controls.sample().aim).toEqual({ x: -1, y: 0 });
-    controls.keyDown("ArrowRight");
+    press(controls, "ArrowRight");
     expect(controls.sample().aim).toEqual(zero);
   });
 
   it("consumes contextual use once and rejects unavailable or repeated presses", () => {
     const controls = new ControlState();
-    controls.keyDown("Space");
+    press(controls, "Space");
     expect(controls.sample().use).toBe(false);
-    controls.keyUp("Space");
+    controls.keys.up({ code: "Space" });
     controls.setUseAvailable(true);
-    controls.keyDown("Space");
+    press(controls, "Space");
     expect(controls.sample().use).toBe(true);
     expect(controls.sample().use).toBe(false);
-    controls.keyDown("Space", true);
+    press(controls, "Space", true);
     expect(controls.sample().use).toBe(false);
-    controls.keyUp("Space");
-    controls.keyDown("Space");
+    controls.keys.up({ code: "Space" });
+    press(controls, "Space");
     expect(controls.sample().use).toBe(true);
     controls.requestUse();
     controls.setUseAvailable(false);
@@ -62,34 +67,34 @@ describe("independent twin stick ownership", () => {
   it("clears input across a modal and requires fresh presses after closing", () => {
     const controls = new ControlState();
     controls.setUseAvailable(true);
-    controls.keyDown("KeyW");
+    press(controls, "KeyW");
     controls.requestUse();
     controls.down("aim", 1, zero);
     controls.move(1, { x: 100, y: 0 });
     controls.openModal();
-    controls.keyDown("ArrowRight");
+    press(controls, "ArrowRight");
     controls.down("move", 2, zero);
     expect(controls.sample()).toEqual({ aim: zero, move: zero, use: false });
     controls.closeModal();
     controls.move(1, { x: 200, y: 0 });
-    controls.keyDown("KeyW", true);
+    press(controls, "KeyW", true);
     expect(controls.sample()).toEqual({ aim: zero, move: zero, use: false });
-    controls.keyUp("KeyW");
-    controls.keyDown("KeyW");
+    controls.keys.up({ code: "KeyW" });
+    press(controls, "KeyW");
     expect(controls.sample().move).toEqual({ x: 0, y: -1 });
   });
 
   it("clears pending use and held input on blur/reset and disable without resurrecting them", () => {
     const controls = new ControlState();
     controls.setUseAvailable(true);
-    controls.keyDown("KeyD");
+    press(controls, "KeyD");
     controls.requestUse();
     controls.reset();
     expect(controls.sample()).toEqual({ aim: zero, move: zero, use: false });
     controls.down("aim", 1, zero);
     controls.move(1, { x: 100, y: 100 });
     controls.setEnabled(false);
-    controls.keyDown("KeyW");
+    press(controls, "KeyW");
     controls.requestUse();
     controls.setEnabled(true);
     controls.move(1, { x: 200, y: 200 });
@@ -103,6 +108,63 @@ describe("independent twin stick ownership", () => {
     const diagonal = stickVector(geometry, { x: 100, y: 100 });
     expect(Math.hypot(diagonal.x, diagonal.y)).toBeCloseTo(1);
     expect(() => new ControlState({ deadZone: 25, reach: 25 })).toThrow(/geometry/);
+  });
+});
+
+describe("touch layout keys", () => {
+  const key = (code: string, extra: { repeat?: boolean; target?: unknown } = {}) => {
+    const event = {
+      code,
+      defaultPrevented: false,
+      ...extra,
+      preventDefault() {
+        event.defaultPrevented = true;
+      },
+    };
+    return event;
+  };
+
+  it("requests Use on Space's first press only, and only while the touch layout plays", () => {
+    let touch = true;
+    const controls = new ControlState(undefined, { spaceUse: () => touch });
+    controls.setUseAvailable(true);
+    expect(controls.keys.down(key("Space"))).toBe(true);
+    expect(controls.keys.down(key("Space", { repeat: true }))).toBe(false);
+    expect(controls.keys.down(key("Space"))).toBe(false);
+    expect(controls.sample().use).toBe(true);
+    expect(controls.sample().use).toBe(false);
+    controls.keys.up({ code: "Space" });
+    touch = false;
+    expect(controls.keys.down(key("Space"))).toBe(true);
+    expect(controls.sample().use).toBe(false);
+  });
+
+  it("prevents every admitted key, repeats included, and leaves refused keys alone", () => {
+    let ready = false;
+    const controls = new ControlState(undefined, { accepts: () => ready });
+    const early = key("KeyW");
+    controls.keys.down(early);
+    expect(early.defaultPrevented).toBe(false);
+    ready = true;
+    const repeat = key("KeyW", { repeat: true });
+    expect(controls.keys.down(repeat)).toBe(false);
+    expect(repeat.defaultPrevented).toBe(true);
+    const other = key("KeyQ");
+    controls.keys.down(other);
+    expect(other.defaultPrevented).toBe(false);
+    expect(controls.sample().move).toEqual(zero);
+  });
+
+  it("leaves a key down on a button to the button but keeps a held key as focus moves", () => {
+    const controls = new ControlState();
+    const button = { closest: (selector: string) => (selector.includes("button") ? {} : null) };
+    const field = { closest: (selector: string) => (selector.includes("input") ? {} : null) };
+    expect(controls.keys.down(key("KeyD", { target: button }))).toBe(false);
+    expect(controls.keys.down(key("KeyW"))).toBe(true);
+    controls.keys.focus(button);
+    expect(controls.sample().move).toEqual({ x: 0, y: -1 });
+    controls.keys.focus(field);
+    expect(controls.sample().move).toEqual(zero);
   });
 });
 
@@ -188,8 +250,8 @@ describe("left stick analog throttle", () => {
     expect(sample.move.y).toBe(0);
     controls.release(1);
     expect(controls.sample().aim).toEqual({ x: 0.5, y: 0 });
-    controls.keyDown("KeyW");
-    controls.keyDown("KeyD");
+    press(controls, "KeyW");
+    press(controls, "KeyD");
     expect(Math.hypot(controls.sample().move.x, controls.sample().move.y)).toBeCloseTo(1);
   });
 });
