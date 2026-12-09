@@ -3,6 +3,7 @@
 // Ada and Penny stand on. The sky is held dark behind every chart mark (the guard), and the build
 // fails if a mark's ground is brighter than the guard's cap. art/tools/storybook.ts draws Ada and
 // Penny's sprites.
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -132,11 +133,10 @@ function valueNoise(seed: number, width: number, height: number, cell: number) {
   const cols = Math.ceil(width / cell) + 2;
   const rows = Math.ceil(height / cell) + 2;
   const lattice = Array.from({ length: cols * rows }, () => random.random());
-  const smooth = (t: number) => t * t * (3 - 2 * t);
   return (x: number, y: number) => {
     const [gx, gy] = [x / cell, y / cell];
     const [ix, iy] = [Math.floor(gx), Math.floor(gy)];
-    const [tx, ty] = [smooth(gx - ix), smooth(gy - iy)];
+    const [tx, ty] = [easeProgress("smoothstep", gx - ix), easeProgress("smoothstep", gy - iy)];
     const v = (i: number, j: number) =>
       lattice[Math.min(rows - 1, j) * cols + Math.min(cols - 1, i)]!;
     const top = v(ix, iy) * (1 - tx) + v(ix + 1, iy) * tx;

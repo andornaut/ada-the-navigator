@@ -2,6 +2,7 @@
 // asphalt yard with chalk hopscotch, the play structure with its slide and climbing bars, and a
 // tree behind the yard fence, under Archie's High Park sky. The friends scene shares the base; the
 // composition producer layers the four children over it.
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import {
   cloud,
   GLASS,
@@ -234,8 +235,9 @@ function playStructure(c: PixelCanvas) {
   const x0 = right + 2;
   const x1 = SLIDE_END - 6;
   for (let x = x0; x <= SLIDE_END; x++) {
-    const t = Math.min(1, (x - x0) / (x1 - x0));
-    const y = Math.round(deck + (feet - 3 - deck) * (t * t * (3 - 2 * t)));
+    const y = Math.round(
+      deck + (feet - 3 - deck) * easeProgress("smoothstep", (x - x0) / (x1 - x0)),
+    );
     c.px(x, y - 2, INK);
     c.px(x, y - 1, SLIDE_L);
     c.px(x, y, SLIDE);

@@ -1,6 +1,7 @@
 // Review sheet: Ada's flight sprite and start screen ship as main draws them against the
 // unified keyline proposal. Set PLAYWRIGHT_MODULE to the installed Playwright module.
 // Usage: node art/tools/ship-keyline-review.mjs [output directory]
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -89,8 +90,7 @@ function rearRestore(jets, heading) {
   const axis = jets.headings[heading][0].axis;
   const endOn = (2 * Math.abs(axis.y)) / Math.hypot(axis.x, 2 * axis.y);
   const lateral = Math.abs(axis.x) / Math.hypot(axis.x, axis.y);
-  const profile = Math.max(0, Math.min(1, (lateral - 0.55) / 0.45));
-  return Math.max(profile ** 2 * (3 - 2 * profile), endOn ** 4);
+  return Math.max(easeProgress("smoothstep", (lateral - 0.55) / 0.45), endOn ** 4);
 }
 
 const cells = HEADINGS.map((heading) => {

@@ -3,6 +3,7 @@
 // Usage: node art/tools/haze.ts writes public/art/{galaxy}/haze.png and haze.json, replaces the
 // `{galaxy}-haze` entry and links `backdropHaze` in that galaxy's manifest. Contract:
 // art/galaxies.md (Backdrop haze).
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -101,8 +102,10 @@ const th = HEIGHT / SCALE;
 /** Seeded value noise in [-1, 1] at `grain` px, smoothstep between lattice values. */
 function noise(seed: number, x: number, y: number, grain: number, salt: string) {
   const [i, j] = [Math.floor(x / grain), Math.floor(y / grain)];
-  const s = (t: number) => t * t * (3 - 2 * t);
-  const [fx, fy] = [s(x / grain - i), s(y / grain - j)];
+  const [fx, fy] = [
+    easeProgress("smoothstep", x / grain - i),
+    easeProgress("smoothstep", y / grain - j),
+  ];
   const at = (a: number, b: number) => unit(seed, `${a},${b}`, salt);
   return (
     ((at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) +

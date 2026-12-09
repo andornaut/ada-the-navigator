@@ -1,3 +1,4 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { anchor, json, type Point, projectAt, rotate, SHIP_HEADINGS } from "./projection.ts";
 import { DISPLAY, drawnParts, FRAME, forwardJetMouthGeometry, shipVertices } from "./ship-model.ts";
 
@@ -114,8 +115,7 @@ function flightHeading(index: number): Heading {
   const across: XY = [-along[1], along[0]];
   const lateral = Math.abs(along[0]);
   const facing = lateral ** 2;
-  const t = Math.max(0, Math.min(1, (lateral - 0.55) / 0.45));
-  const profile = t * t * (3 - 2 * t);
+  const profile = easeProgress("smoothstep", (lateral - 0.55) / 0.45);
   const halfWidth = blend(5.45, 4.3, facing);
   const rootX = blend(13.6, 15.65, facing);
   const rootY = blend(20.5, 20.2, facing);

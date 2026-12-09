@@ -1,4 +1,5 @@
 // Review fixture for the 42 px flight ship. Set PLAYWRIGHT_MODULE to the cached Playwright module.
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -260,8 +261,7 @@ function profilePlumes(jets, heading, plumes, spaced, roundBase) {
   const u = { x: x / length, y: y / length };
   const v = { x: -u.y, y: u.x };
   const lateral = Math.abs(u.x);
-  const t = Math.max(0, Math.min(1, (lateral - 0.55) / 0.45));
-  const weight = t * t * (3 - 2 * t);
+  const weight = easeProgress("smoothstep", (lateral - 0.55) / 0.45);
   if (weight < 0.000001) return { plumes };
   const dot = (p, d) => p.x * d.x + p.y * d.y;
   if (!projectedWall.has(heading)) {

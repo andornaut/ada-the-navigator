@@ -7,6 +7,7 @@
 // Usage: node art/tools/backdrop.ts [--preview <dir>] writes the data, the textures and the
 // manifest links; --preview also writes each checked camera's layers as a PNG to <dir>.
 // Contract: art/backdrop.md.
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -913,8 +914,10 @@ function withoutIslands(coverage: Float64Array, w: number, h: number, minArea: n
 
 const vn = (seed: number, x: number, y: number, scale: number, salt: string) => {
   const [i, j] = [Math.floor(x / scale), Math.floor(y / scale)];
-  const s = (t: number) => t * t * (3 - 2 * t);
-  const [fx, fy] = [s(x / scale - i), s(y / scale - j)];
+  const [fx, fy] = [
+    easeProgress("smoothstep", x / scale - i),
+    easeProgress("smoothstep", y / scale - j),
+  ];
   const at = (a: number, b: number) => unit(seed, `${a},${b}`, salt);
   return (
     ((at(i, j) * (1 - fx) + at(i + 1, j) * fx) * (1 - fy) +
@@ -1002,8 +1005,10 @@ function renderArea(
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const fx = sky.flip ? 1 - x / W : x / W;
-      let t = Math.min(1, Math.max(0, fx * sky.weights[0] + (y / H) * sky.weights[1] + sky.offset));
-      t = t * t * (3 - 2 * t);
+      const t = easeProgress(
+        "smoothstep",
+        fx * sky.weights[0] + (y / H) * sky.weights[1] + sky.offset,
+      );
       const p = y * W + x;
       for (let k = 0; k < 3; k++) {
         rgbOut[p * 3 + k] = from[k]! * (1 - t) + to[k]! * t;
