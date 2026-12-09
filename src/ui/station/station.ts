@@ -1,3 +1,4 @@
+import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
@@ -821,8 +822,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       (row) => !row.disabled,
     );
     const next =
-      rows.find((row) => row.dataset.item === key) ??
-      rows[Math.max(0, Math.min(index, rows.length - 1))];
+      rows.find((row) => row.dataset.item === key) ?? rows[clampIndex(rows.length, index)];
     focusTarget(next ?? openShop);
   };
 
