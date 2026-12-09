@@ -12,10 +12,11 @@ const ICONS: Readonly<Record<DialogueIcon, string>> = {
 };
 
 export const DIALOGUE_TEXT_STYLE = `
-.ada-dialogue-inline{
+.ada-dialogue-inline,
+.ada-dialogue-lead{
   white-space:nowrap
 }
-.ada-dialogue-inline > img{
+.ada-dialogue-inline img{
   display:inline-block;
   width:${units(INLINE_CONTROL.icon)};
   height:${units(INLINE_CONTROL.icon)};
@@ -75,7 +76,14 @@ export function setDialogueText(
     image.alt = "";
     image.setAttribute("aria-hidden", "true");
     const phrase = text.slice(start, end);
-    if (visibleText === undefined) {
+    const space = phrase.indexOf(" ");
+    if (visibleText === undefined && space > 0) {
+      // The glyph and the phrase's first word stay together where a phrase may wrap.
+      const lead = document.createElement("span");
+      lead.className = "ada-dialogue-lead";
+      lead.append(image, phrase.slice(0, space));
+      word.append(lead, phrase.slice(space));
+    } else if (visibleText === undefined) {
       word.append(image, phrase);
     } else {
       const visible = document.createElement("span");

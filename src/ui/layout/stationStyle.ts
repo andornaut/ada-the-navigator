@@ -449,7 +449,7 @@ ${EXCHANGE_DISABLED}{
   display:block;
   text-align:center
 }
-.ada-controls .ada-confirm-stardust-amount .ada-dialogue-inline > img{
+.ada-controls .ada-confirm-stardust-amount .ada-dialogue-inline img{
   width:${units(BALANCE.icon)};
   height:${units(BALANCE.icon)};
   margin-inline-end:${units(BALANCE.markGap)};
