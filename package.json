@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.36.0/art-kit-0.36.0.tgz",
-    "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v9.1.1/delivery-kit-9.1.1.tgz",
+    "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v10.0.0/delivery-kit-10.0.0.tgz",
     "@eslint/js": "^10.0.1",
     "@types/node": "^26.6.6",
     "eslint": "^10.15.0",

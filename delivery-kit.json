@@ -38,7 +38,7 @@
     "timeoutSeconds": 1800
   },
   "deploy": {
-    "mode": "wrangler",
+    "mode": "cloudflare",
     "skipPattern": "(\\.md$|^art/|^gameplay/)"
   },
   "reports": {

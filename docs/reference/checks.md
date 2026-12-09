@@ -222,7 +222,7 @@ The game coordinator submits approved ad hoc departures with
 control governs admission to both kinds of departure.
 
 `delivery-kit.json` schedules hourly departures at :00 America/Toronto with
-`deploy.mode` set to `wrangler`. A pushed range that changes only Markdown, `art/`
+`deploy.mode` set to `cloudflare` (Delivery Kit 10). A pushed range that changes only Markdown, `art/`
 or `gameplay/` files (`deploy.skipPattern`) does not deploy. When all changed paths
 are under `docs/` and no deployment is pending, the runner pushes the exact
 commit and starts CI without a local gate or deployment. Reports route to
