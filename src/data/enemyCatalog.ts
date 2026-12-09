@@ -1,3 +1,5 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+
 import type { EnemyActorKind } from "./enemyActors.ts";
 import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "./enemyDimensions.ts";
 import { enemyEnginePhysics } from "./enemyEngineLevels.ts";
@@ -1084,8 +1086,7 @@ export function mountedEnemyDefinition(
   const weapons = loadout ? [...loadout.values()].join(",") : "";
   const role = flagship ? "flagship:" : boss ? "boss:" : hullRoute === route ? "" : "ambient:";
   const key = `${assetKey}:${role}${galaxy}:${archetype}:${weaponLevel}:${weapons}`;
-  const cache = scaled.get(frontMounts) ?? new Map<string, EnemyDefinition>();
-  scaled.set(frontMounts, cache);
+  const cache = getOrInsertComputed(frontMounts, () => new Map<string, EnemyDefinition>(), scaled);
   let definition = cache.get(key);
   if (!definition) {
     const difficulty = difficultyOf(galaxy);

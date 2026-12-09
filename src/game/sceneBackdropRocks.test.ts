@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -90,6 +91,7 @@ function fixture() {
     backdropRock,
     backdropRockDepth,
     backdropTint,
+    getOrInsertComputed,
     hexColour,
     rockTexture: () => true,
   });

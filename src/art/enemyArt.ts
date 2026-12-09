@@ -1,3 +1,5 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+
 import {
   HULL_DESIGN_KEYS,
   hullDesignClass,
@@ -249,8 +251,7 @@ export function enemyFrameSets<T extends EnemyFrame>(
     }
     const archetype = match[1]!;
     const index = Number(match[2]);
-    const frames = groups.get(archetype) ?? [];
-    groups.set(archetype, frames);
+    const frames = getOrInsertComputed(archetype, () => [], groups);
     if (
       enemyFrameKey(asset) !== archetype ||
       asset.directionIndex !== index ||

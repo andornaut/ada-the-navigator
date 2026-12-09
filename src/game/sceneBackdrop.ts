@@ -1,6 +1,7 @@
 // The space backdrop: sky, far items, plates, stars and streaks.
 // Functions over the scene's BackdropContext.
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { canvasSize, MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { BlendModes, Geom, TintModes } from "phaser";
 
@@ -496,8 +497,7 @@ function rockWindow(
   rule: BackdropRockRule,
   span: number,
 ): RockWindow {
-  const windows = rockWindows.get(scene) ?? new Map<string, RockWindow>();
-  rockWindows.set(scene, windows);
+  const windows = getOrInsertComputed(scene, () => new Map<string, RockWindow>(), rockWindows);
   const { cell, parallax } = rule;
   const gx = Math.floor((flight.player.x * parallax) / cell);
   const gy = Math.floor((flight.player.y * parallax) / cell);

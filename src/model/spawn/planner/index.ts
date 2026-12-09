@@ -1,3 +1,4 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import {
   chance,
   chanceRound,
@@ -1972,8 +1973,7 @@ export function planRegion(
         if (!target || !target.shapes.length) {
           continue;
         }
-        const slots = rockSlots.get(chunk.key) ?? [];
-        rockSlots.set(chunk.key, slots);
+        const slots = getOrInsertComputed(chunk.key, () => [], rockSlots);
         const best = staticsOf(chunk).get(kind)!;
         commit(chunk, tally, kind, slots, best.count, best);
         const clump = target.clump;

@@ -1,3 +1,4 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
@@ -1958,8 +1959,11 @@ export class GameModel {
     ) {
       return;
     }
-    const visits = this.poiVisits.get(view.flight) ?? new Map<string, MarkedPoiVisit>();
-    this.poiVisits.set(view.flight, visits);
+    const visits = getOrInsertComputed(
+      view.flight,
+      () => new Map<string, MarkedPoiVisit>(),
+      this.poiVisits,
+    );
     const visit = visits.get(marker.id);
     if (visit) {
       visit.point = marker;
