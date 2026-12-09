@@ -1,10 +1,9 @@
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
+import { bindCameraViewport } from "@andornaut/game-kit/runtime/view/phaser/cameraFit";
 import {
-  bindCameraViewport,
-  readCameraFit,
-} from "@andornaut/game-kit/runtime/view/phaser/cameraFit";
-import {
+  type CameraFitScale,
   MAX_RENDER_SCALE,
+  readCameraFit,
   type RenderFit,
   renderFit,
   renderScale,
@@ -22,8 +21,7 @@ import { playView, type Size } from "../../ui/layout/index.ts";
 
 // The canvas's fit, from the scale manager: its game size is the backing and its zoom is 1 / r,
 // so the canvas's CSS size is the game size times that zoom.
-const fitScale = (scale: Parameters<typeof readCameraFit>[1]): RenderFit =>
-  readCameraFit(SCREEN, scale);
+const fitScale = (scale: CameraFitScale): RenderFit => readCameraFit(SCREEN, scale);
 
 export function sceneFit(scene: Pick<Scene, "scale">): RenderFit {
   return fitScale(scene.scale);
