@@ -260,9 +260,11 @@ run, clamped to keep cover, so a box low on its canvas holds the canvas at its
 bottom: the view then starts at canvas row 180 (native row 60) at both
 views, 720x360 and 874x402.
 Each box fits the strips of its runs in both views with at least 2 logical px
-to spare, and at every view's top edge only plain wall, ceiling, sky or trees
+to spare. At every view's top edge only plain wall, ceiling, sky or trees
 cross: roofs, clocks, crests and finials sit wholly inside a view or wholly
-above it.
+above it. The house cutaway scenes (Ada's room and its variants, the front
+hall and the kitchen) are exempt: their view's top edge may cross the storey
+above, the roof eave and upstairs furniture.
 
 Skip sits on the HUD row, 48 logical px high, on the HUD rect's top-right
 corner or 57 logical px in from it beside Settings. Either way it lies 218 to
@@ -288,13 +290,9 @@ build lays them out:
 |             161.19 / 180 | Every other run and background with a panel                                                                                                                                      |
 
 Each box is at most 711 logical px wide, so it fits the 720 wide view.
-Ada's room's and the front hall's boxes are 84 tall: the back wall below the
-ceiling row down to the floor's third row, where figures stand. The front
-hall's box centres in its strips with the floor line and the figures' feet
-above the panel. The kitchen's box runs on to the shrubs below the foundation,
-141 tall, so its run's view tops fall on the upstairs floor below the
-furniture's feet (720x360) and in the floor slab (874x402), above the
-neighbour's roof right of the house.
+The house's rooms are 84 tall: the back wall below the ceiling row down to the
+floor's third row, where figures stand. The downstairs box centres in the
+front hall's strips with the floor line and the figures' feet above the panel.
 Without a panel (the sleep page) Ada's room's centre, row 120, is above the
 view's middle, so the camera clamps the canvas top to the view top. The house bases are 2880 by 1080
 encoded with `displayWidth` 1440; the composition document's `canvas` stays
@@ -306,7 +304,7 @@ steps and overnight cross-fades frame identically.
 | -------------------------------------------- | -----: | -------- | --------- | ------------------------------------------------------ |
 | `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock             |
 | `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                            |
-| `story-kitchen`                              |   1440 | 180..321 | 693..1383 | The kitchen and the shrubs below it                    |
+| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                            |
 | `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                         |
 | `story-grandma-garden`                       |    960 | 183..267 | 132..843  | The cottage's door and window, beds and fence          |
 | `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 297..699  | The potting table, tray and props, the beds            |
@@ -539,7 +537,7 @@ while it is at most the panel top + 180.
 | `story-community-garden`         | 183..267 | The sprouting bed, the empty beds, the shed's doors |
 | `story-schoolyard`               | 183..288 | The play structure beside the school's door         |
 | `story-school-hallway`           | 180..300 | The lockers, doors, notice board and bench          |
-| `story-kitchen`                  | 180..321 | The kitchen in the house cutaway                    |
+| `story-kitchen`                  | 180..264 | The kitchen in the house cutaway                    |
 | `story-front-door`               | 180..264 | The front hall in the house cutaway                 |
 | `aboard` canvas (`aboard.json`)  | 172..261 | The ship, its jets and every holodisk frame         |
 | `story-concert-hall`             | 132..267 | The stage, piano and spotlight in the proscenium    |
