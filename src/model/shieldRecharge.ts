@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import { ECONOMY } from "../data/economy.ts";
 import type { FlightState } from "./types.ts";
 import type { ShipTuning } from "./upgrades.ts";
@@ -39,7 +41,7 @@ export function rechargeShield(
   if (!canRechargeShield(ship, state) || !Number.isFinite(seconds) || seconds <= 0) {
     return 0;
   }
-  const active = Math.min(seconds, Math.max(0, state.sinceDamage - ship.shieldRechargeDelay));
+  const active = clamp(0, seconds, state.sinceDamage - ship.shieldRechargeDelay);
   let restoration = Math.min(ship.shieldMax - state.shield, ship.shieldRechargeRate * active);
   let spent = 0;
   // Capacity-relative float tolerance prevents billing another ore for arithmetic residue.

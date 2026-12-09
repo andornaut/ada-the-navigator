@@ -1832,7 +1832,7 @@ export function stepEnemy(
   ): { burst: number; cooldown: number } => {
     const interval = firingInterval(profile);
     const count = Math.max(1, profile.burst?.count ?? 1);
-    const gap = Math.min(interval / count, Math.max(0, profile.burst?.gap ?? 0));
+    const gap = clamp(0, interval / count, profile.burst?.gap ?? 0);
     if (!armed) {
       return phasedHeavy
         ? { burst, cooldown }

@@ -217,7 +217,7 @@ export function routeDistance(position: RoutePosition): number {
  * in play-view px, at the marker centres' height (the ship draws GALAXY_MAP.ship.lift above it).
  */
 export function routePoint(distance: number): { point: Point; tangent: Point } {
-  let rest = Math.min(Math.max(0, distance), routeDistance(GALAXY_COUNT as RoutePosition));
+  let rest = clamp(0, routeDistance(GALAXY_COUNT as RoutePosition), distance);
   for (const [index, arc] of ARCS.entries()) {
     const length = LEG_LENGTHS[index]!;
     if (rest <= length || index === ARCS.length - 1) {
@@ -238,7 +238,7 @@ export function restingTangent(position: RoutePosition): Point {
 /** An unlock's flight duration in seconds over `length` px, after the 400 ms departure. */
 export function unlockFlightSeconds(length: number): number {
   const { depart, max, min, speed } = GALAXY_MAP_MOVE.unlock;
-  return Math.min(max - depart, Math.max(min, length / speed));
+  return clamp(min, max - depart, length / speed);
 }
 
 /** An unlock from one route position to another, in seconds from the start to the arrival. */

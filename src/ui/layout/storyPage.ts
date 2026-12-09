@@ -1,4 +1,4 @@
-import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
@@ -97,7 +97,7 @@ export function storyBackgroundScale(view: Size, canvas: Size = STORY_BACKGROUND
 
 // The offset that puts `centre` at `target`, kept within the overhang so the canvas still covers.
 const framed = (centre: number, length: number, target: number, view: number): number =>
-  Math.min(0, Math.max(view - length, target - centre));
+  clamp(view - length, 0, target - centre);
 
 /**
  * The story camera: the canvas's rect in the logical view. The canvas is cover-scaled and its

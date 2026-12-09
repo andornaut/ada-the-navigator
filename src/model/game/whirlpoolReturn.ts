@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import { SHIP_PHYSICS } from "../../data/shipPhysics.ts";
 import type { Vec } from "../../data/types.ts";
@@ -111,6 +113,6 @@ export function whirlpoolSongWaypoint(
     return null;
   }
   const lookAhead = distance < current.width / 4 ? current.width / 2 : 0;
-  const point = pointOnCurrent(current, Math.min(exit, Math.max(entry, arc + lookAhead))).point;
+  const point = pointOnCurrent(current, clamp(entry, exit, arc + lookAhead)).point;
   return worldPoint(world, flight.player, point);
 }

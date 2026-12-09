@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import { ECONOMY, type UpgradeTrack } from "../../data/economy.ts";
 import { HUD_ICON_BEARINGS } from "../../data/hudIconBearings.ts";
 import { COMPACT_LEVEL_PIPS } from "../../data/layout.ts";
@@ -243,7 +245,7 @@ export class NoticeQueue {
     this.waiting.push({ count: 1, notice });
     // A gain queued during a hold ends it at holdWaitingMs if that is still ahead, else at once.
     if (current?.phase === "hold") {
-      current.hold = Math.min(current.hold, Math.max(current.elapsed, NOTICE_TIMING.holdWaitingMs));
+      current.hold = clamp(current.elapsed, current.hold, NOTICE_TIMING.holdWaitingMs);
     }
   }
 

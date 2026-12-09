@@ -1,3 +1,5 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
+
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { outlineContact, type Parts } from "../convex.ts";
@@ -80,7 +82,7 @@ export function createProjectileStep({
       if (elapsed === 0) {
         continue;
       }
-      const travelTime = Math.min(elapsed, Math.max(0, shot.life));
+      const travelTime = clamp(0, elapsed, shot.life);
       const steps = Math.max(1, Math.ceil((magnitude(shot.velocity) * travelTime) / 5));
       for (let i = 0; i < steps && shot.life > 0; i++) {
         const from = { x: shot.x, y: shot.y };
