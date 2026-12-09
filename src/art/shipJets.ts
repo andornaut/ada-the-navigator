@@ -1,3 +1,4 @@
+import { mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -401,13 +402,7 @@ export function jetLength(jets: JetGeometry, f: number): number {
 /** Layer colour interpolated linearly per sRGB channel. */
 export function layerColor(layer: JetLayer, f: number): number {
   const [from, to] = layer.colors;
-  let color = 0;
-  for (const shift of [16, 8, 0]) {
-    const a = (from >> shift) & 255;
-    const b = (to >> shift) & 255;
-    color |= Math.round(a + (b - a) * f) << shift;
-  }
-  return color;
+  return mixRgb(from, to, f);
 }
 
 /** One layer's plume at one mouth in display coordinates: its outline and that outline's fill. */

@@ -73,8 +73,6 @@ export {
 export {
   type DestructionData,
   flashAt,
-  hexColor,
-  mixColor,
   readDestruction,
   readShards,
   reducedAt,

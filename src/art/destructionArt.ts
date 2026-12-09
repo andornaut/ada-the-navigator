@@ -2,6 +2,7 @@
 // shrink, cool toward their family's own tone and fade in held steps behind a brief flash;
 // under reduced motion the idle frame tints, shrinks and fades instead.
 
+import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import { isRecord } from "../lib/index.ts";
@@ -132,20 +133,6 @@ export function readShards(value: unknown): ShardData | undefined {
     : undefined;
 }
 
-export function hexColor(hex: string): number {
-  return Number.parseInt(hex.replace("#", ""), 16);
-}
-
-/** Linear sRGB blend from `from` toward `to` by `amount`. */
-export function mixColor(from: number, to: number, amount: number): number {
-  const channel = (shift: number) => {
-    const a = (from >> shift) & 255;
-    const b = (to >> shift) & 255;
-    return Math.round(a + (b - a) * amount) << shift;
-  };
-  return channel(16) | channel(8) | channel(0);
-}
-
 /**
  * The shards of heading `heading` at `timeMs` into a `durationMs` destruction, in draw
  * order (ascending nearness), cooling toward `family`'s own tone.
@@ -161,7 +148,7 @@ export function shardPolygons(
   const u = clamp01(timeMs / durationMs);
   const e = 1 - (1 - u) ** data.shards.ease;
   const shrink = 1 - (1 - data.shards.shrink) * u;
-  const cool = hexColor(data.shards.cool.families[family]);
+  const cool = hexColour(data.shards.cool.families[family]);
   const held = shardAlpha(data, u);
   const view = shards.headings[heading] ?? shards.headings[0];
   return (view?.shards ?? [])
@@ -188,7 +175,7 @@ export function shardPolygons(
         }
         return {
           alpha,
-          color: mixColor(hexColor(polygon.color), cool, data.shards.cool.amount * u),
+          color: mixRgb(hexColour(polygon.color), cool, data.shards.cool.amount * u),
           points,
         };
       });
@@ -231,6 +218,6 @@ export function reducedAt(
   return {
     alpha: 1 - v,
     scale: 1 - (1 - data.reduced.shrink) * v,
-    tint: mixColor(0xffffff, hexColor(data.reduced.tint), v),
+    tint: mixRgb(0xffffff, hexColour(data.reduced.tint), v),
   };
 }

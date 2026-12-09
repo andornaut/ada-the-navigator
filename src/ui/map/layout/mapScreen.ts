@@ -1,3 +1,4 @@
+import { cssHex, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
 
@@ -676,9 +677,7 @@ export function chipRect(centre: Point): Rect {
 
 /** The fog's colour: the sRGB channel mean of environment and environmentDetail, half up. */
 export function fogColor(environment: number, environmentDetail: number): string {
-  const channel = (shift: number) =>
-    Math.floor((((environment >> shift) & 255) + ((environmentDetail >> shift) & 255)) / 2 + 0.5);
-  return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
+  return cssHex(mixRgb(environment, environmentDetail, 0.5));
 }
 
 /**

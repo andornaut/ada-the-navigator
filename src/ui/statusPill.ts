@@ -1,3 +1,4 @@
+import { cssHex, hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { signedText } from "@andornaut/game-kit/runtime/lines";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
@@ -168,25 +169,13 @@ export class ShieldBar {
   }
 }
 
-// A #rrggbb colour blended from `from` toward `to` by amount.
-export function blendHex(from: string, to: string, amount: number): string {
-  const a = Number.parseInt(from.slice(1), 16);
-  const b = Number.parseInt(to.slice(1), 16);
-  const channel = (shift: number) => {
-    const x = (a >> shift) & 255;
-    const y = (b >> shift) & 255;
-    return Math.round(x + (y - x) * amount);
-  };
-  return `#${[16, 8, 0].map((shift) => channel(shift).toString(16).padStart(2, "0")).join("")}`;
-}
-
 // The icon and rim colour for a tone and pulse.
 export function shieldMarkColour(tone: ShieldTone, pulse: number): string {
   if (tone === "normal") {
     return STATUS_COLOURS.shield;
   }
   return tone === "low"
-    ? blendHex(STATUS_COLOURS.low, STATUS_COLOURS.lowPeak, pulse)
+    ? cssHex(mixRgb(hexColour(STATUS_COLOURS.low), hexColour(STATUS_COLOURS.lowPeak), pulse))
     : STATUS_COLOURS.low;
 }
 

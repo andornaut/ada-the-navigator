@@ -1,11 +1,10 @@
 import { readFileSync } from "node:fs";
 
+import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { describe, expect, it } from "vitest";
 
 import {
   flashAt,
-  hexColor,
-  mixColor,
   readDestruction,
   readShardPalettePack,
   readShards,
@@ -72,7 +71,7 @@ describe("enemy destruction art", () => {
           entry.points.every((value, index) => Math.abs(value - polygon.points[index]!) < 1e-9),
       );
       expect(match).toBeDefined();
-      expect(polygon.color).toBe(hexColor(match!.color));
+      expect(polygon.color).toBe(hexColour(match!.color));
     }
   });
 
@@ -95,7 +94,7 @@ describe("enemy destruction art", () => {
     );
     expect(moved).toBeDefined();
     expect(moved!.color).toBe(
-      mixColor(hexColor(shard.polygons[0]!.color), hexColor("#7f4b3d"), 0.55),
+      mixRgb(hexColour(shard.polygons[0]!.color), hexColour("#7f4b3d"), 0.55),
     );
     expect(end.every((polygon) => polygon.alpha === 0)).toBe(true);
   });
@@ -114,10 +113,10 @@ describe("enemy destruction art", () => {
     };
     const source = shardPolygons(uncooled, "coral", fighter, 1000, 0, 500);
     expect(half("claim")).toEqual(
-      source.map(({ color }) => mixColor(color, hexColor("#703921"), 0.55 * 0.5)),
+      source.map(({ color }) => mixRgb(color, hexColour("#703921"), 0.55 * 0.5)),
     );
     expect(half("needle")).toEqual(
-      source.map(({ color }) => mixColor(color, hexColor("#75313a"), 0.55 * 0.5)),
+      source.map(({ color }) => mixRgb(color, hexColour("#75313a"), 0.55 * 0.5)),
     );
     expect(shardFamily("garnet")).toBe("garnet");
     expect(shardFamily(undefined)).toBe("coral");
@@ -162,7 +161,7 @@ describe("enemy destruction art", () => {
     const half = reducedAt(data, timing, timing.reduced.durationMs / 2)!;
     expect(half.alpha).toBeCloseTo(0.5, 9);
     expect(half.scale).toBeCloseTo(0.9, 9);
-    expect(half.tint).toBe(mixColor(0xffffff, 0xc1b9b8, 0.5));
+    expect(half.tint).toBe(mixRgb(0xffffff, 0xc1b9b8, 0.5));
     expect(reducedAt(data, timing, timing.reduced.durationMs)).toBeNull();
   });
 });
