@@ -3,6 +3,7 @@ import {
   FORM_ROW_SPACING,
   type FormRowLayout,
 } from "@andornaut/game-kit/runtime/ui/formRow";
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import type { FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 
 import { lineInkTop, pixels, SPACING, UI_FONT_FACE } from "../layout/index.ts";
@@ -97,7 +98,7 @@ export function measureSettingsInk(
   const stateBox = row.box(state);
   const labelTop = labelBox.y + labelInk.before;
   const origin = frameGridOrigin(element).y;
-  const ratio = window.devicePixelRatio || 1;
+  const ratio = renderScale(Infinity, window.devicePixelRatio);
   const snappedTop = Math.floor((origin + labelTop) * ratio) / ratio - origin;
   const paddingTop = parseFloat(getComputedStyle(element).paddingTop);
   kit.setInkSpacing({ ...pairSpacing, iconTopPx: snappedTop - paddingTop - iconInset * unit });

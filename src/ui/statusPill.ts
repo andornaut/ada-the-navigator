@@ -1,5 +1,6 @@
 import { signedText } from "@andornaut/game-kit/runtime/lines";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -972,7 +973,7 @@ export function createStatusPill(
       paintInsideFill(bar.fill, bar.flash, flash);
       place(edge, Math.max(0, bar.fill - SHIELD_PILL.edge), bar.edge ? bar.fill : 0);
       rechargeTrack.hidden = bar.recharge === null;
-      const density = globalThis.devicePixelRatio || 1;
+      const density = renderScale(Infinity, globalThis.devicePixelRatio);
       if (!raster || rasterLevel !== level || rasterDensity !== density) {
         raster = shieldRasterGeometry(
           readViewUnit(shieldRoot),

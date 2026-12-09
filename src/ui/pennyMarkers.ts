@@ -1,5 +1,6 @@
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -554,7 +555,7 @@ export function createPennyMarkerLayer(
         }
       }
       const unit = readViewUnit(layer);
-      const dpr = globalThis.devicePixelRatio || 1;
+      const dpr = renderScale(Infinity, globalThis.devicePixelRatio);
       const scale = unit * dpr;
       const layerStyle = getComputedStyle(layer);
       const areaLeft = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;

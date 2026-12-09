@@ -1,5 +1,6 @@
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -829,7 +830,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     if (jets) {
       const side = Math.max(
         1,
-        Math.ceil(SHIP.size * readViewUnit(root) * (window.devicePixelRatio || 1)),
+        Math.ceil(SHIP.size * readViewUnit(root) * renderScale(Infinity, window.devicePixelRatio)),
       );
       if (jetCanvas.width !== side || jetCanvas.height !== side) {
         jetCanvas.width = side;

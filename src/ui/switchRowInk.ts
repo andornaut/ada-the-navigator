@@ -1,3 +1,5 @@
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+
 import { lineInkTop, pixels, UI_FONT_FACE } from "./layout/index.ts";
 import { frameBoxIn, frameGridOrigin, readViewUnit } from "./layoutDom/index.ts";
 
@@ -42,7 +44,7 @@ export function alignSwitchRowIcons(
         inkAscent: ink.actualBoundingBoxAscent / unit,
         lineHeight: parseFloat(style.lineHeight) / unit,
       });
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = renderScale(Infinity, window.devicePixelRatio);
     // Align the visible sprite to the title's device-pixel ink row after the card has fitted.
     const snapped = Math.floor((top + inkTop * unit) * ratio) / ratio;
     row.style.setProperty("--setting-title-ink-top", pixels(snapped - top));

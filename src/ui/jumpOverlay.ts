@@ -1,3 +1,5 @@
+import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+
 import {
   canvasFit,
   emergencyGlow,
@@ -798,7 +800,7 @@ export function createJumpOverlay(
         return;
       }
       const unit = readViewUnit(host);
-      const pixels = (window.devicePixelRatio || 1) * unit;
+      const pixels = renderScale(Infinity, window.devicePixelRatio) * unit;
       const view = { height: host.clientHeight / unit, width: host.clientWidth / unit };
       const ctx = warpContext(canvas, view, pixels);
       if (!ctx) {
@@ -967,7 +969,7 @@ export function createJumpOverlay(
       return;
     }
     const s = readViewUnit(host);
-    const ratio = window.devicePixelRatio || 1;
+    const ratio = renderScale(Infinity, window.devicePixelRatio);
     const view = { height: host.clientHeight / s, width: host.clientWidth / s };
     const context = warpContext(canvas, view, ratio * s);
     if (!context) {
