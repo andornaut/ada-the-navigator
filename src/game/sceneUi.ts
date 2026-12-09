@@ -379,13 +379,17 @@ export function buildScene(scene: UiContext): void {
         !scene.model.state.dialogue &&
         !scene.model.state.docked,
       open: (marker, origin) => {
-        if (
-          origin.hasAttribute("data-use-callout") &&
-          (!scene.useCallout?.visible ||
-            scene.useCallout.alpha <= 0 ||
-            scene.calloutState.id !== marker.id ||
-            scene.model.useTarget?.id !== marker.id)
-        ) {
+        // The in-world Use icon is a Use press: it runs the action it shows, through the same
+        // priority as the Use disc and keys, and never opens the target's details instead.
+        if (origin.hasAttribute("data-use-callout")) {
+          if (
+            scene.useCallout?.visible &&
+            scene.useCallout.alpha > 0 &&
+            scene.calloutState.id === marker.id &&
+            scene.model.useTarget?.id === marker.id
+          ) {
+            scene.controls.requestUse();
+          }
           return;
         }
         const details = scene.model.markerDetails(marker);

@@ -245,6 +245,8 @@ export interface Controls {
   setContext(context: UseContext | undefined): void;
   // Plays the refusal cue on the Use disc; a repeat while it plays restarts it.
   refuseUse(): void;
+  // Presses Use, as the Use disc and keys do: the next frame runs the shown Use action.
+  requestUse(): void;
   setEnabled(enabled: boolean): void;
   // Shows the start screen's Exit where the game offers to leave.
   setExitButton(shown: boolean): void;
@@ -1163,6 +1165,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       useRefused = now();
     },
     registerBack: (layer) => backStack.register(layer),
+    requestUse: () => state.requestUse(),
     reset,
     resetShieldOreSpent(total) {
       status.resetShieldOreSpent(total);

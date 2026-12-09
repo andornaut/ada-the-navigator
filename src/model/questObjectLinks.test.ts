@@ -242,6 +242,51 @@ describe("contextual Use quest fallback", () => {
     }
   });
 
+  /** One Use press through the shared control sample and flight step, as every Use input sends. */
+  function pressUse(model: GameModel) {
+    const controls = new ControlState();
+    controls.setUseAvailable(true);
+    controls.requestUse();
+    const open = vi.fn(() => true);
+    model.step(
+      0.001,
+      consumeContextQuestUse(() => model.contextQuestDetails, open, controls.sample()),
+      open,
+    );
+    return open;
+  }
+
+  it("shows and runs Dock, not Track, at a station linked to the tracked quest", () => {
+    const model = game();
+    const flight = model.state.flight!;
+    const site = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 20000, {
+      x: 0,
+      y: 0,
+    })[0]!;
+    flight.player = { x: site.x, y: site.y };
+    flight.objects = [{ ...site, hp: 1, kind: "station", radius: 1 }];
+    model.state.progress[1].stations.push(site.id);
+    model.state.tasks[1] = job(site.id, site.id);
+    expect(model.trackQuest("job:1:held")).toBe(true);
+    expect(model.isTrackedQuest("job:1:held")).toBe(true);
+    expect(model.useTarget).toEqual({ action: "dock", id: site.id });
+    expect(model.contextLabel).toBe(CONTENT.labels.dock);
+    expect(model.contextQuestDetails).toBeNull();
+    expect(pressUse(model)).not.toHaveBeenCalled();
+    expect(model.state.docked).toBe(site.id);
+  });
+
+  it("shows and runs Scan, not Track, at a landmark linked to the tracked quest", () => {
+    const { model, site } = landmarkContext();
+    expect(model.trackQuest("job:1:held")).toBe(true);
+    expect(model.isTrackedQuest("job:1:held")).toBe(true);
+    expect(model.useTarget).toEqual({ action: "scan", id: site.id });
+    expect(model.contextQuestDetails).toBeNull();
+    expect(pressUse(model)).not.toHaveBeenCalled();
+    expect(model.drainScanOutcomes()).toMatchObject([{ target: { id: site.id } }]);
+    expect(model.state.progress[1].charted).toContain(site.id);
+  });
+
   it("does not replace a due hub action whose contextAction is undefined", () => {
     const model = game();
     const flight = createFlight(CONTENT, 2, 123, { known: [HUB_STATION] });

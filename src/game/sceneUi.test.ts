@@ -247,6 +247,48 @@ it("restores flight admission before running a quest marker's targeted Use", () 
   expect(offer.run).toHaveBeenCalledOnce();
 });
 
+it("presses Use from the in-world Use icon instead of opening its quest details", () => {
+  const openMarkerDetails = vi.fn();
+  const requestUse = vi.fn();
+  const markerDetails = vi.fn(() => ({ details: { targetId: "station" }, kind: "quest" }));
+  const markerUse = vi.fn();
+  const scene = {
+    calloutState: { id: "station" },
+    controls: { navigationCovered: () => false, openMarkerDetails, requestUse },
+    enabled: true,
+    model: { markerDetails, markerUse, useTarget: { action: "dock", id: "station" } },
+    settingsOpen: false,
+    startShown: false,
+    useCallout: { alpha: 1, visible: true },
+  };
+  const open = runInContext(
+    callback("open"),
+    createContext({ apply: (run: () => void) => run(), document: { hidden: false }, scene }),
+  );
+  const callout = { hasAttribute: (name: string) => name === "data-use-callout" };
+  open({ id: "station" }, callout);
+  expect(requestUse).toHaveBeenCalledOnce();
+  expect(openMarkerDetails).not.toHaveBeenCalled();
+  expect(markerDetails).not.toHaveBeenCalled();
+  // A faded, moved or stale icon presses nothing and opens nothing.
+  for (const stale of [
+    { alpha: 0, calloutId: "station", targetId: "station" },
+    { alpha: 1, calloutId: "other", targetId: "station" },
+    { alpha: 1, calloutId: "station", targetId: "other" },
+  ]) {
+    scene.useCallout.alpha = stale.alpha;
+    scene.calloutState.id = stale.calloutId;
+    scene.model.useTarget = { action: "dock", id: stale.targetId };
+    open({ id: "station" }, callout);
+  }
+  expect(requestUse).toHaveBeenCalledOnce();
+  expect(openMarkerDetails).not.toHaveBeenCalled();
+  // The ordinary marker still opens the target's details.
+  open({ id: "station" }, { hasAttribute: () => false });
+  expect(openMarkerDetails).toHaveBeenCalledOnce();
+  expect(requestUse).toHaveBeenCalledOnce();
+});
+
 function controlArgument(name: string): string {
   let argument: ts.Expression | undefined;
   const visit = (node: ts.Node): void => {
