@@ -86,8 +86,12 @@ const HOUSE = { left: 12, right: 98, eave: 40, base: 94 - RISE } as const;
 /** The ground-floor windows' top row, and the door's. */
 const WINDOW_TOP = 70 - RISE;
 const DOOR_TOP = 72 - RISE;
-/** The upstairs windows' rows: between the view tops of the garden's runs (rows 48 and 56). */
-const UPSTAIRS = { top: 49, bottom: 55 } as const;
+/**
+ * The upstairs window, over the left ground-floor window. Its columns stay left of every
+ * potting-table view, and the plain garden's view tops at a 874x402 view's left edge pass below
+ * its bottom row, so no view top crosses it.
+ */
+const UPSTAIRS = { left: 23, top: 49, bottom: 55 } as const;
 const DOOR_X = 49;
 const BED_FEET = 96 - RISE;
 const BEDS = [164, 200] as const;
@@ -130,17 +134,15 @@ function cottage(c: PixelCanvas) {
   c.hline(35, 75, ridge, ROOF_L);
   c.hline(5, 105, eave, ROOF_INK);
   c.hline(6, 104, eave - 1, ROOF_D);
-  // Small upstairs windows with white frames and a mullion, over the ground-floor ones.
-  for (const x0 of [23, 77]) {
-    const { bottom: y1, top: y0 } = UPSTAIRS;
-    const x1 = x0 + 10;
-    c.rect(x0, y0, x1, y1, INK);
-    c.rect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, WHITE);
-    c.rect(x0 + 2, y0 + 2, x1 - 2, y1 - 2, GLASS);
-    c.hline(x0 + 2, x0 + 4, y0 + 2, GLASS_L);
-    c.rect(x0 + 2, y1 - 2, x1 - 2, y1 - 2, GLASS_D);
-    c.vline(x0 + 5, y0 + 1, y1 - 1, WHITE);
-  }
+  // A small upstairs window with a white frame and a mullion.
+  const { bottom: uy1, left: ux0, top: uy0 } = UPSTAIRS;
+  const ux1 = ux0 + 10;
+  c.rect(ux0, uy0, ux1, uy1, INK);
+  c.rect(ux0 + 1, uy0 + 1, ux1 - 1, uy1 - 1, WHITE);
+  c.rect(ux0 + 2, uy0 + 2, ux1 - 2, uy1 - 2, GLASS);
+  c.hline(ux0 + 2, ux0 + 4, uy0 + 2, GLASS_L);
+  c.rect(ux0 + 2, uy1 - 2, ux1 - 2, uy1 - 2, GLASS_D);
+  c.vline(ux0 + 5, uy0 + 1, uy1 - 1, WHITE);
   // Windows with white frames, cross mullions and flower boxes.
   for (const x0 of [20, 74]) {
     const [y0, x1, y1] = [WINDOW_TOP, x0 + 16, WINDOW_TOP + 13];

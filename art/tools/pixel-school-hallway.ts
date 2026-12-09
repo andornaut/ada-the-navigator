@@ -8,10 +8,10 @@
 // wainscot below.
 //
 // Scale: Ada's shipped story sprite is 18 native rows, 1.25 m, so the back wall is 14.4 native px
-// per metre: lockers 24 rows, doors 26 rows, a 49-row wall. Everything from the door frames down
-// fits rows 60 to 94, the strip above the tallest story panel of the hallway's run on a phone;
-// the exit sign, paintings, clock and windows sit wholly in rows 46 to 57, above the phone's view
-// top and below the desktop's (art/storybook.md "Subject boxes").
+// per metre: lockers 24 rows, doors 26 rows, a 49-row wall. The subject box runs from the door
+// frames at row 60 to the floor at row 99, and the story camera puts every view top of the
+// hallway's run on the plain wall between the decor band, rows 43 to 54, and the door frames
+// (art/storybook.md "Subject boxes").
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import {
   hex,
@@ -72,6 +72,11 @@ const WIDTH = NATIVE.width;
 /** The back wall's top and foot rows. */
 const CEILING = 39;
 const FOOT = 88;
+/**
+ * The top row of the band the picture rail, exit sign, paintings, clock and borrowed-light
+ * windows hang in: rows 43 to 54, wholly above every view top of the hallway's run.
+ */
+const DECOR = CEILING + 4;
 /** The vanishing point: eye height 1.45 m above the floor at the back wall. */
 const VP = { x: 160, y: FOOT - 21 } as const;
 /** Metres from the back wall to the camera. */
@@ -125,9 +130,9 @@ function wall(c: PixelCanvas) {
   c.rect(0, CEILING + 3, WIDTH - 1, FOOT, WALL);
   for (let y = CEILING + 6; y < FOOT - 20; y += 5)
     for (let x = (y % 2) * 4; x < WIDTH; x += 9) c.px(x, y, WALL_D);
-  c.hline(0, WIDTH - 1, FOOT - 41, WOOD_INK);
-  c.hline(0, WIDTH - 1, FOOT - 40, WOOD_L);
-  c.hline(0, WIDTH - 1, FOOT - 39, WOOD_D);
+  c.hline(0, WIDTH - 1, DECOR + 1, WOOD_INK);
+  c.hline(0, WIDTH - 1, DECOR + 2, WOOD_L);
+  c.hline(0, WIDTH - 1, DECOR + 3, WOOD_D);
   c.rect(0, FOOT - 17, WIDTH - 1, FOOT - 2, GLAZE);
   for (let y = FOOT - 17; y < FOOT - 2; y += 3) {
     c.hline(0, WIDTH - 1, y, GROUT);
@@ -143,7 +148,7 @@ function wall(c: PixelCanvas) {
 
 /** A row of interior windows into the classrooms, from x0 to x1 inclusive. */
 function borrowedLights(c: PixelCanvas, x0: number, x1: number) {
-  const [y0, y1] = [CEILING + 7, CEILING + 16];
+  const [y0, y1] = [DECOR, DECOR + 9];
   c.rect(x0, y0, x1, y1, WOOD_INK);
   const panes = Math.max(1, Math.round((x1 - x0) / 9));
   const step = (x1 - x0) / panes;
@@ -239,7 +244,7 @@ function stairDoors(c: PixelCanvas, x0: number) {
     c.hline(a + 1, b - 1, top + 17, STEEL_D);
   }
   c.vline(x0 + 12, top, FOOT - 1, WOOD_INK);
-  exitSign(c, x0 + 9, FOOT - 36);
+  exitSign(c, x0 + 9, DECOR + 6);
 }
 
 /** The cork notice board with pinned papers, x0 to x1 inclusive. */
@@ -354,7 +359,7 @@ function clock(c: PixelCanvas, x: number, y: number) {
 
 /** Children's paintings pinned along the plaster between x0 and x1. */
 function paintings(c: PixelCanvas, x0: number, x1: number) {
-  const y = FOOT - 39;
+  const y = DECOR + 3;
   for (let x = x0, k = 0; x + 6 <= x1; x += 9, k++) {
     const paper = PAPERS[(k + 4) % PAPERS.length]!;
     c.rect(x, y, x + 6, y + 7, mix(paper, INK, 0.2));
@@ -433,9 +438,9 @@ export function schoolHallway(): PixelCanvas {
   wall(c);
   borrowedLights(c, LAYOUT.lockersB, LAYOUT.lockersB + 11 * 6);
   paintings(c, LAYOUT.stairs + 32, LAYOUT.doorA - 4);
-  clock(c, 142, CEILING + 11);
-  c.rect(176, CEILING + 7, 181, CEILING + 11, mix(WALL, INK, 0.5));
-  for (let x = 177; x < 181; x += 2) c.vline(x, CEILING + 8, CEILING + 10, WALL_D);
+  clock(c, 142, DECOR + 4);
+  c.rect(176, DECOR, 181, DECOR + 4, mix(WALL, INK, 0.5));
+  for (let x = 177; x < 181; x += 2) c.vline(x, DECOR + 1, DECOR + 3, WALL_D);
   stairDoors(c, LAYOUT.stairs);
   lockers(c, LAYOUT.lockersA, 9);
   classroomDoor(c, LAYOUT.doorA);
@@ -454,13 +459,14 @@ export function schoolHallway(): PixelCanvas {
 
 /**
  * The lockers, the doors, the notice board, the bench and the ball, from the door frames to the
- * floor in front: 35 rows, and 711 logical px across so it fits a 720-wide desktop view.
+ * floor in front: 40 rows, so the camera centres every view top of the run below the decor band
+ * and above the door frames, and 711 logical px across so it fits the 720-wide view.
  */
 export const HALLWAY_SUBJECT = {
   left: LAYOUT.lockersA + 2,
   top: FOOT - 28,
   right: LAYOUT.lockersB + 11 * 6 - 2,
-  bottom: FOOT + 6,
+  bottom: FOOT + 11,
 };
 
 export const SCHOOL_HALLWAY: PixelScene = {

@@ -118,11 +118,11 @@ colour and two clouds, a seeded haze, hill and forest horizon with stepped
 crowns, Archie-style trees of stepped lumps and seeded grass scatter.
 
 - `art/tools/pixel-grandma-garden.ts` draws Grandma's cottage (a tall warm wall
-  with two small upstairs windows, red roof, brick chimney, blue door, two
-  windows with flower boxes, symmetric about the door) at the left, a white
-  picket fence across the back with a tree behind it, two raised beds in bloom
-  (columns 164..194 and 200..230), stepping stones down the lawn and a flower
-  border in front. The garden sits 9 rows above its first layout and the roof's
+  with a small upstairs window over its left ground-floor window, red roof,
+  brick chimney, blue door, two windows with flower boxes symmetric about the
+  door) at the left, a white picket fence across the back with a tree behind
+  it, two raised beds in bloom (columns 164..194 and 200..230), stepping stones
+  down the lawn and a flower border in front. The garden sits 9 rows above its first layout and the roof's
   eave at row 40, so the roof stays above every view top.
   `grandmaGarden(state)` draws `plain`, `spilled` and `replanted`: the states
   add the potting table between the cottage and the beds, its green tray of
@@ -232,9 +232,9 @@ a backpack, a drinking fountain, a second classroom door, eleven lockers under
 borrowed-light windows into the classroom and a lit trophy case on its cabinet.
 Glazed-tile wainscot with a teal band runs below; a clock and a speaker sit
 above. Lockers are 24 rows, doors 26 and the wall 49 (rows 39 to 88). The door
-frames, lockers, board and trophy case start at row 60; the exit sign,
-paintings, clock, speaker and windows sit wholly in rows 46 to 57. A basketball
-lies in front of the bench.
+frames, lockers, board and trophy case start at row 60; the picture rail, exit
+sign, paintings, clock, speaker and windows sit wholly in rows 43 to 54. A
+basketball lies in front of the bench.
 
 ### Concert hall
 
@@ -288,9 +288,13 @@ build lays them out:
 |             161.19 / 180 | Every other run and background with a panel                                                                                                                                      |
 
 Each box is at most 711 logical px wide, so it fits the 720 wide view.
-The house's rooms are 84 tall: the back wall below the ceiling row down to the
-floor's third row, where figures stand. The downstairs box centres in the
-front hall's strips with the floor line and the figures' feet above the panel.
+Ada's room's and the front hall's boxes are 84 tall: the back wall below the
+ceiling row down to the floor's third row, where figures stand. The front
+hall's box centres in its strips with the floor line and the figures' feet
+above the panel. The kitchen's box runs on to the shrubs below the foundation,
+141 tall, so its run's view tops fall on the upstairs floor below the
+furniture's feet (720x360) and in the floor slab (874x402), above the
+neighbour's roof right of the house.
 Without a panel (the sleep page) Ada's room's centre, row 120, is above the
 view's middle, so the camera clamps the canvas top to the view top. The house bases are 2880 by 1080
 encoded with `displayWidth` 1440; the composition document's `canvas` stays
@@ -302,7 +306,7 @@ steps and overnight cross-fades frame identically.
 | -------------------------------------------- | -----: | -------- | --------- | ------------------------------------------------------ |
 | `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock             |
 | `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                            |
-| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                            |
+| `story-kitchen`                              |   1440 | 180..321 | 693..1383 | The kitchen and the shrubs below it                    |
 | `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                         |
 | `story-grandma-garden`                       |    960 | 183..267 | 132..843  | The cottage's door and window, beds and fence          |
 | `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 297..699  | The potting table, tray and props, the beds            |
@@ -310,7 +314,7 @@ steps and overnight cross-fades frame identically.
 | `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                         |
 | `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure                 |
 | `story-schoolyard-friends`                   |    960 | 189..282 | 384..757  | The play structure below its finial, the four children |
-| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball           |
+| `story-school-hallway`                       |    960 | 180..300 | 114..825  | Lockers, doors, notice board, bench, ball and floor    |
 | `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                            |
 
 ## Garden Party environments
@@ -534,8 +538,8 @@ while it is at most the panel top + 180.
 | `story-grandma-garden`           | 183..267 | The cottage door and the raised beds in bloom       |
 | `story-community-garden`         | 183..267 | The sprouting bed, the empty beds, the shed's doors |
 | `story-schoolyard`               | 183..288 | The play structure beside the school's door         |
-| `story-school-hallway`           | 180..285 | The lockers, doors, notice board and bench          |
-| `story-kitchen`                  | 180..264 | The kitchen in the house cutaway                    |
+| `story-school-hallway`           | 180..300 | The lockers, doors, notice board and bench          |
+| `story-kitchen`                  | 180..321 | The kitchen in the house cutaway                    |
 | `story-front-door`               | 180..264 | The front hall in the house cutaway                 |
 | `aboard` canvas (`aboard.json`)  | 172..261 | The ship, its jets and every holodisk frame         |
 | `story-concert-hall`             | 132..267 | The stage, piano and spotlight in the proscenium    |

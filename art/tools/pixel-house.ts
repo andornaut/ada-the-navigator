@@ -1352,6 +1352,18 @@ const roomSubject = (room: Box) =>
   subjectOf({ ...room, top: room.top + 1, bottom: room.bottom - 1 });
 
 /**
+ * The kitchen's box: its back wall below the ceiling row down to the shrubs below the foundation,
+ * 47 native rows (141 logical). The camera puts its run's view tops on the upstairs floor below
+ * the furniture's feet and in the floor slab, so the upstairs furniture stays wholly above the
+ * view and the neighbour's roof right of the house wholly inside it.
+ */
+const KITCHEN_SUBJECT = subjectOf({
+  ...ROOMS.kitchen,
+  top: ROOMS.kitchen.top + 1,
+  bottom: GR.floor1 + 18,
+});
+
+/**
  * The box every Ada's-room scene frames, so its variants and cross-fades share one camera: the
  * room's rows, from the doorway where Ada stands with her list to just past the bookcase, 398
  * logical px wide so the Galaxy Map's 400-wide thumbnail holds it with a pixel to spare each side.
@@ -1402,6 +1414,11 @@ export const HOUSE: readonly PixelScene[] = Object.entries(HOUSE_SCENES).map(
     base,
     width: WIDTH,
     draw: () => house(options).canvas,
-    subject: room === ROOMS.adaRoom ? ADA_ROOM_SUBJECT : roomSubject(room),
+    subject:
+      room === ROOMS.adaRoom
+        ? ADA_ROOM_SUBJECT
+        : room === ROOMS.kitchen
+          ? KITCHEN_SUBJECT
+          : roomSubject(room),
   }),
 );
