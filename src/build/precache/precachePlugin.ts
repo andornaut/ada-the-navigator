@@ -3,7 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
 import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
-import { bundleDependencies } from "@andornaut/game-kit/build/precacheList";
+import { staticBundleDependencies } from "@andornaut/game-kit/build/precacheList";
 import {
   type HashedFiles,
   precachePlugin as kitPrecachePlugin,
@@ -91,15 +91,9 @@ export function precachePlugin({
       const { publicDir } = this.environment.config;
       // Keep the static dependencies of both HTML entry points. The game itself loads
       // after the install, so dynamic imports and their own dependencies can be archived.
-      const staticFiles = Object.fromEntries(
-        Object.entries(bundle).map(([name, file]) => [
-          name,
-          file.type === "chunk" ? { ...file, dynamicImports: [] } : file,
-        ]),
-      );
       const direct = new Set(
-        bundleDependencies(
-          staticFiles,
+        staticBundleDependencies(
+          bundle,
           Object.values(bundle).flatMap((file) =>
             file.type === "chunk" && file.isEntry ? [file.fileName] : [],
           ),
