@@ -585,6 +585,14 @@ and on a dialog (the storybook's resolution page, which asks a choice). A held
 ArrowDown or Tab must move focus on the press and on every repeat; a held Enter
 or Space must toggle a switch once and choose a story choice once. It saves the
 focus sequences and activation counts as `held-key-focus.json`.
+`update-card` opens the Kit update offer card through the real update path, at
+720x360 and on the notched phone: after the first install, the routed
+`/.game-kit/build.json` names a new version whose manifest lists the same files,
+so staging copies every entry by digest. Continue leaves the start screen, which
+asks for an update check, the page clock runs past the check cooldown and the
+card opens over the flight. It saves `update-card-<view>.png` with the card as
+it opens and `update-card-<view>-focus.png` after Tab, and fails unless Tab
+keeps the focus on the card.
 `switch-disabled` opens Settings from the start screen's Menu, marks
 Sound (on) and Reduced motion (off) disabled as a disabled switch row does, and
 saves Settings at 1280x720 and 720x360 at rest and with Aim, an enabled

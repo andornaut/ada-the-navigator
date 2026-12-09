@@ -8888,6 +8888,69 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
+  // The Kit update offer card (src/ui/updateCard.ts) through the real update path, at 720x360 and
+  // on the notched phone: after the first install, the deployed pointer (/.game-kit/build.json)
+  // names a new version whose manifest lists the same files, so staging copies every entry by
+  // digest. Continue leaves the start screen, which asks for an update check; the clock runs past
+  // the shared check cooldown, the build stages and the card opens over the flight. Saves
+  // update-card-<view>.png open, with the card focused as it opens, and
+  // update-card-<view>-focus.png after Tab gives a control keyboard focus.
+  const UPDATE_CARD_VIEWS = [
+    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
+    { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
+  ];
+  async function updateCard() {
+    const serialized = canonical(flightModel(1), "update-card");
+    await inTurn(UPDATE_CARD_VIEWS, async ({ insets, name, viewport }) => {
+      const page = await ctx.openHome(serialized, { viewport });
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      const pointer = await page.evaluate(async () => {
+        const response = await fetch("/.game-kit/build.json", { cache: "no-store" });
+        return response.json();
+      });
+      const manifest = await page.evaluate(async (url) => {
+        const response = await fetch(url, { cache: "no-store" });
+        return response.json();
+      }, pointer.manifest);
+      // A version the device has not seen, of the same 16 hex digits.
+      const version = [...pointer.version].reverse().join("");
+      assert.notEqual(version, pointer.version, "The staged version differs from the active one");
+      const manifestUrl = `/.game-kit/manifest-${version}.json`;
+      const json = (body) => ({ body: JSON.stringify(body), contentType: "application/json" });
+      // Routed on the context, so the service worker's requests take them too.
+      await page
+        .context()
+        .route("**/.game-kit/build.json", (route) =>
+          route.fulfill(json({ ...pointer, manifest: manifestUrl, version })),
+        );
+      await page
+        .context()
+        .route(`**${manifestUrl}`, (route) => route.fulfill(json({ ...manifest, version })));
+      await page.locator('.ada-start [data-action="continue"]').click();
+      await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
+      await page.clock.fastForward("01:05");
+      const card = page.locator(".ada-update-modal:not([hidden]) .ada-card");
+      await card.waitFor({ state: "visible", timeout: 60000 });
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`update-card-${name}.png`);
+      await page.keyboard.press("Tab");
+      await page.waitForTimeout(300);
+      const focused = await page.evaluate(() => ({
+        action: document.activeElement?.dataset.action ?? null,
+        inCard: Boolean(document.activeElement?.closest(".ada-update-modal")),
+      }));
+      assert.ok(
+        focused.inCard,
+        `Tab keeps the focus on the update card: ${JSON.stringify(focused)}`,
+      );
+      await ctx.pageShot(`update-card-${name}-focus.png`);
+    });
+  }
+
   // Held keys (gc-0064): a held focus-move key moves focus on its press and on each auto-repeat,
   // and a held Enter or Space acts once. The page route is Settings from the start screen's Menu,
   // from its first switch; the dialog route is the storybook's resolution page, which asks a
@@ -10254,6 +10317,7 @@ export function batchCaptures(ctx) {
     "focus-order-flight": focusOrderFlight,
     "focus-order-station": focusOrderStation,
     "held-key-focus": heldKeyFocus,
+    "update-card": updateCard,
     "pause-keyboard": pauseKeyboard,
     "pause-keyboard-station": pauseKeyboardStation,
     "switch-disabled": switchDisabled,
