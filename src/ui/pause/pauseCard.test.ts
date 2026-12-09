@@ -1477,6 +1477,15 @@ describe("Menu", () => {
     pause.dispose();
   });
 
+  it("compacts the stack's gaps where the card's body would scroll", () => {
+    const { body, pause } = cards();
+    Object.assign(body.parentElement!, { scrollHeight: 1000 });
+    pause.setState(state({ menuContext: "nonplay", place: null }));
+    pause.openMenu(opener() as unknown as HTMLElement);
+    expect(body.children[0]!.children[0]!.getAttribute("data-ui-action-gap")).toBe("pause-compact");
+    pause.dispose();
+  });
+
   it("puts Back to title above Close outside Start and keeps Menu under its children", () => {
     const { body, modal, options, pause } = cards();
     const entry = opener();

@@ -1,8 +1,9 @@
+import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonRole } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import { BUTTON_GAP } from "../layout/index.ts";
+import { BUTTON_GAP, SPACING } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 
 export interface PauseLayoutAction {
@@ -23,6 +24,7 @@ export interface PauseLayout {
   dispose(): void;
 }
 
+const STANDARD = ACTION_GAPS.standard;
 // A hidden action measures nothing and takes no space, but Kit still checks its size.
 const HIDDEN_SIZE = { height: 1, width: 1 };
 type PauseLayoutSchema = { column: { props: { readonly column: number }; slots: never } };
@@ -30,7 +32,7 @@ type PauseLayoutSchema = { column: { props: { readonly column: number }; slots: 
 /**
  * The Pause and Menu actions in a Kit columns node of one column or two equal columns BUTTON_GAP
  * apart, each a Kit action group stacking its faces STACK_BUTTON_GAP apart at the column's full
- * width.
+ * width, or closer, down to SPACING.rowGap, where the card would otherwise scroll.
  */
 export function createPauseLayout(
   document: Document,
@@ -126,24 +128,42 @@ export function createPauseLayout(
         ),
       );
       const width = Math.max(share, widest);
-      for (const [column, part] of parts.entries()) {
-        groups[column]!.arrange(
-          {
-            axis: "stack",
-            gap: "standard",
-            press: { margin: 0 },
-            stackWidth: "fill",
-            variant: "footer",
-            width,
-          },
-          part.map((button, index) => ({
-            element: button.parentElement!,
-            role: roles.get(button)!,
-            size: shown(button) ? sizes[column]![index]! : HIDDEN_SIZE,
-          })),
+      // Stacks every column's faces stackGap apart, then lets the card take their height.
+      const arrange = (stackGap: number) => {
+        for (const [column, part] of parts.entries()) {
+          groups[column]!.arrange(
+            {
+              axis: "stack",
+              gap:
+                stackGap === STANDARD.stack
+                  ? "standard"
+                  : { name: "pause-compact", row: STANDARD.row, stack: stackGap },
+              press: { margin: 0 },
+              stackWidth: "fill",
+              variant: "footer",
+              width,
+            },
+            part.map((button, index) => ({
+              element: button.parentElement!,
+              role: roles.get(button)!,
+              size: shown(button) ? sizes[column]![index]! : HIDDEN_SIZE,
+            })),
+          );
+        }
+        fitCard();
+      };
+      arrange(STANDARD.stack);
+      // Where the card's scroll body overflows, the gaps shrink toward SPACING.rowGap so every
+      // whole face shows.
+      const scroll = host.parentElement!;
+      const overflow = scroll.scrollHeight - scroll.clientHeight;
+      const gaps = Math.max(0, ...parts.map((part) => part.filter(shown).length - 1));
+      if (overflow > 0 && gaps > 0) {
+        const shortage = Math.ceil(overflow / readViewUnit(columnsNode));
+        arrange(
+          STANDARD.stack - Math.min(STANDARD.stack - SPACING.rowGap, Math.ceil(shortage / gaps)),
         );
       }
-      fitCard();
     },
     place,
   };
