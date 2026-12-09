@@ -270,7 +270,8 @@ Skip sits on the HUD row, 48 logical px high, on the HUD rect's top-right
 corner or 57 logical px in from it beside Settings. Either way it lies 218 to
 348 logical px right of the box's centre in both views. In
 Grandma's garden and its states and in the kitchen only plain fence, sky, wall
-or trees lie under it: the garden's box runs past its beds over the fence, to
+or trees lie under it, apart from the kitchen's storey above at the view's top
+edge, which the cutaway exemption allows: the garden's box runs past its beds over the fence, to
 the 711 maximum, and the kitchen's second window stands left of the plain wall
 there.
 
