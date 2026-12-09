@@ -1743,6 +1743,125 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The Local Map and Galaxies shells (gk-0124) in each policy view: the map idle, panned, with a
+  // place selected and with the close X focused from the keyboard, then Galaxies with Whirlpool
+  // selected and with its close X focused. The map's close X then takes four pointer gestures,
+  // recorded in gk0124-shells-<view>.json: a press moved within the drag threshold, a press
+  // dragged off and back, a pan from the field below it released over it, then a tap after that
+  // pan.
+  async function shells() {
+    const model = flightModel(1);
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    model.state.flight.objects = [];
+    const serialized = canonical(model, "gk0124-shells");
+    await inTurn(POLICY_VIEWS, async (view) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
+      await policyView(page, view);
+      const map = page.locator('[data-dialog="map"]');
+      const closeX = '[data-action="map-close-x"]';
+      const openMap = async () => {
+        if (!(await map.isVisible())) {
+          if (!(await page.locator('[data-action="pause-map"]').isVisible())) {
+            await page.locator('[data-ui-navigation="pause"]').click();
+          }
+          await page.locator('[data-action="pause-map"]').click();
+        }
+        await page.locator('[data-action="map-close"]').waitFor({ state: "visible" });
+        await page.waitForTimeout(400);
+      };
+      const shot = async (name) => {
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`gk0124-shells-${name}-${view.name}.png`);
+      };
+      await page.locator('[data-ui-navigation="pause"]').click();
+      await openMap();
+      await shot("map");
+      const card = await map.boundingBox();
+      const unit = await page.evaluate(() =>
+        Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")),
+      );
+      const drag = async (from, to, steps = 8) => {
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        await page.mouse.move(to.x, to.y, { steps });
+      };
+      const centre = { x: card.x + card.width / 2, y: card.y + card.height / 2 };
+      await drag(centre, { x: centre.x - 90 * unit, y: centre.y - 40 * unit });
+      await page.mouse.up();
+      await shot("map-panned");
+      // The field resolves presses on its chips, which take no pointer events themselves.
+      const first = map.locator(".ada-map-places button.ada-map-place:visible").first();
+      const chips = await first.count();
+      const chip =
+        chips > 0
+          ? map.locator(
+              `.ada-map-places button.ada-map-place[data-place="${await first.getAttribute("data-place")}"]`,
+            )
+          : first;
+      if (chips > 0) {
+        const box = await chip.boundingBox();
+        await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        await shot("map-selected");
+      }
+      await page.locator('[data-action="map-close"]').focus();
+      await page.keyboard.press("Tab");
+      await shot("map-close-focus");
+      const xCentre = async () => {
+        const box = await page.locator(closeX).boundingBox();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
+      const gestures = {};
+      // Within the drag threshold (8 logical px): the press still activates.
+      let at = await xCentre();
+      await drag(at, { x: at.x - 4 * unit, y: at.y + 3 * unit }, 4);
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      gestures.withinSlop = { mapOpenAfter: await map.isVisible() };
+      await openMap();
+      // Dragged 40 logical px off the X and back: past the threshold, so it cancels.
+      at = await xCentre();
+      await drag(at, { x: at.x - 40 * unit, y: at.y + 30 * unit });
+      await page.mouse.move(at.x, at.y, { steps: 8 });
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      gestures.offAndBack = { mapOpenAfter: await map.isVisible() };
+      await openMap();
+      // A pan from the field 40 logical px below the X, released over the X.
+      at = await xCentre();
+      const before = chips > 0 ? await chip.boundingBox() : null;
+      await drag({ x: at.x, y: at.y + 40 * unit }, at);
+      await page.mouse.up();
+      await page.waitForTimeout(300);
+      const after = chips > 0 && (await map.isVisible()) ? await chip.boundingBox() : null;
+      gestures.panReleasedOnX = {
+        mapOpenAfter: await map.isVisible(),
+        panned: before && after ? { dx: after.x - before.x, dy: after.y - before.y } : null,
+      };
+      await shot("map-pan-onto-x");
+      // A tap on the X straight after that pan.
+      await openMap();
+      at = await xCentre();
+      await page.mouse.click(at.x, at.y);
+      await page.waitForTimeout(300);
+      gestures.tapAfterPan = { mapOpenAfter: await map.isVisible() };
+      save(`gk0124-shells-${view.name}.json`, { gestures, unit });
+      await openMap();
+      await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+      const jump = '[data-dialog="galaxies"] [data-action="galaxy-jump"]';
+      await page.locator(jump).waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await selectWhirlpool(page);
+      await shot("galaxies-selected");
+      await page.locator(jump).focus();
+      await page.keyboard.press("Tab");
+      await shot("galaxies-close-focus");
+    });
+  }
+
   /** Moves the open Galaxies view's selection from galaxy one to Whirlpool. */
   async function selectWhirlpool(page) {
     await page.locator('[data-action="galaxy-jump"]').focus();
@@ -9198,6 +9317,7 @@ export function batchCaptures(ctx) {
     "ada-0659-policy": policyHome,
     "ada-0659-policy-flight": policyFlight,
     "ada-0659-policy-story": policyStory,
+    "gk0124-shells": shells,
     "approach-ring": approachRing,
     "sense-range": senseRange,
     "chart-sales": chartSales,

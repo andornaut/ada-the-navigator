@@ -561,6 +561,13 @@ Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
 Jobs & Projects and Exchange. The Menu, Pause, Station, Local Map and Galaxies
 close X are also taken focused by Tab and held down.
 
+`gk0124-shells` takes each view at 640x320 with the phone insets and at 720x360:
+the Local Map idle, panned, with a place selected and with its close X focused by
+Tab, then Galaxies with Whirlpool selected and with its close X focused. The map's
+close X then takes a press moved within the drag threshold, a press dragged off
+and back, a pan from the field below it released over it and a tap after that
+pan; `gk0124-shells-<view>.json` records whether the map stayed open after each.
+
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
 720x360, then Sunflower's two landmarks at three other offsets from Ada, which
