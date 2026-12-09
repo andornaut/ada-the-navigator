@@ -3,6 +3,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { createContext, runInContext } from "node:vm";
 
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -114,6 +115,7 @@ function fixture() {
     acknowledgeCacheSprite,
     acknowledgePrimitiveGlint,
     acknowledgePrimitiveTarget,
+    clamp,
     destinationDrawn: () => true,
     drawCompactHullHud,
     enemyEquipmentDefinition,

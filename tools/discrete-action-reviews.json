@@ -111,23 +111,11 @@
   },
   {
     "path": "src/game/sceneUi.ts",
-    "kind": "gesture-review",
-    "digest": "c5a0da01bf5d4369",
+    "kind": "unresolved-event",
+    "digest": "d6789e898dfbe838",
     "pins": ["src/platform/index.ts#FeedbackSound.unlock"],
     "verdict": "audio-unlock",
-    "reason": "pointerdown opens or resumes the feedback audio context and leaves the press to its owner.",
-    "probe": {
-      "file": "src/platform/index.test.ts",
-      "title": "gesture probe: unlock opens one audio context and leaves every gesture to its owner"
-    }
-  },
-  {
-    "path": "src/game/sceneUi.ts",
-    "kind": "gesture-review",
-    "digest": "e579230f2793f4de",
-    "pins": ["src/platform/index.ts#FeedbackSound.unlock"],
-    "verdict": "audio-unlock",
-    "reason": "keydown opens or resumes the feedback audio context and leaves the key to its owner.",
+    "reason": "Each Game Kit audio unlock gesture event opens or resumes the feedback audio context and leaves the gesture to its owner.",
     "probe": {
       "file": "src/platform/index.test.ts",
       "title": "gesture probe: unlock opens one audio context and leaves every gesture to its owner"

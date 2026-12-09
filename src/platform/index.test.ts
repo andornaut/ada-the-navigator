@@ -1,3 +1,4 @@
+import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { FeedbackSound } from "./index.ts";
@@ -21,12 +22,12 @@ it("gesture probe: unlock opens one audio context and leaves every gesture to it
   );
   const sound = new FeedbackSound();
   const page = new EventTarget();
-  page.addEventListener("pointerdown", sound.unlock);
-  page.addEventListener("keydown", sound.unlock);
   const owner = vi.fn();
-  page.addEventListener("pointerdown", owner);
-  page.addEventListener("keydown", owner);
-  const press = (type: "keydown" | "pointerdown") => {
+  for (const type of AUDIO_UNLOCK_EVENTS) {
+    page.addEventListener(type, sound.unlock);
+    page.addEventListener(type, owner);
+  }
+  const press = (type: string) => {
     const event = new Event(type, { cancelable: true });
     const stop = vi.spyOn(event, "stopPropagation");
     const stopNow = vi.spyOn(event, "stopImmediatePropagation");
@@ -36,21 +37,19 @@ it("gesture probe: unlock opens one audio context and leaves every gesture to it
       stopped: stop.mock.calls.length + stopNow.mock.calls.length,
     };
   };
-  // A tap, a hold (the same press, released later) and a fresh key each reach their owner intact.
-  expect([press("pointerdown"), press("pointerdown"), press("keydown")]).toEqual([
-    { prevented: false, stopped: 0 },
-    { prevented: false, stopped: 0 },
-    { prevented: false, stopped: 0 },
-  ]);
-  expect(owner).toHaveBeenCalledTimes(3);
+  // Every Kit gesture event reaches its owner intact.
+  expect(AUDIO_UNLOCK_EVENTS.map(press)).toEqual(
+    AUDIO_UNLOCK_EVENTS.map(() => ({ prevented: false, stopped: 0 })),
+  );
+  expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
   expect(opened).toHaveBeenCalledOnce();
-  expect(resume).toHaveBeenCalledTimes(3);
+  expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
 
   sound.enabled = false;
-  press("pointerdown");
+  press(AUDIO_UNLOCK_EVENTS[0]);
   sound.enabled = true;
   sound.dispose();
-  press("keydown");
-  expect(resume).toHaveBeenCalledTimes(3);
-  expect(owner).toHaveBeenCalledTimes(5);
+  press(AUDIO_UNLOCK_EVENTS[1]);
+  expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
+  expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 2);
 });

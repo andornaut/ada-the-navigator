@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
@@ -131,6 +132,7 @@ it("measures and paints header ink with its computed font when shorthand is empt
     density: 1,
     getComputedStyle: () => computed,
     inkMeasurements: new Map(),
+    opaqueBounds,
     pixelUnit: 1,
     pixels: (value: number) => `${value}px`,
     textMeasure: measure,
