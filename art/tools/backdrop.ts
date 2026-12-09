@@ -12,6 +12,7 @@ import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { oklchToSrgb, srgbToOklch } from "@andornaut/art-kit/build/colour";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
@@ -33,7 +34,7 @@ import {
   type Xy,
 } from "./backdrop-field.ts";
 import { editManifest, GALAXIES, linkData, manifestUrl, replaceEntries } from "./manifest.ts";
-import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
+import { hex, rgb } from "./oklab.ts";
 import { writePng } from "./paint.ts";
 import { json, round } from "./projection.ts";
 import { classic } from "./ship-model.ts";
@@ -92,15 +93,8 @@ const hexOf = (c: readonly number[]) =>
     c.map((v) => Math.round(clamp01(v) * 255)) as unknown as [number, number, number],
   ).toUpperCase();
 
-function lch(colour: string): Float3 {
-  const [L, a, b] = toOklab(rgb(colour));
-  return [L, Math.hypot(a, b), (Math.atan2(b, a) * 180) / Math.PI];
-}
-
-function fromLch(L: number, C: number, H: number): string {
-  const h = (H * Math.PI) / 180;
-  return hex(fromOklab(L, C * Math.cos(h), C * Math.sin(h))).toUpperCase();
-}
+const lch = (colour: string) => srgbToOklch(rgb(colour));
+const fromLch = (L: number, C: number, H: number) => hex(oklchToSrgb([L, C, H])).toUpperCase();
 
 /**
  * The colour at hue offset `dh` degrees and chroma scale `cs` from `bg` whose WCAG luminance is

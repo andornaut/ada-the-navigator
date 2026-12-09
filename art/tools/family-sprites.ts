@@ -6,11 +6,12 @@
 // flat shading. The walkers have no door gesture, thumbs-up or seated pose; those are drawn here.
 // Character sprites are separate assets; the composition producer layers story figures over
 // their scenes.
-import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { flipped, type Frame, Grid, opaqueCols, opaqueRows } from "@andornaut/art-kit/build/grid";
 import { decodePng } from "@andornaut/art-kit/build/png";
+import { crop, frameToRgba } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { PALETTE as ADA } from "./ada-sprites.ts";
@@ -18,7 +19,6 @@ import { rgb } from "./oklab.ts";
 
 const sources = fileURLToPath(new URL("../sources/", import.meta.url));
 
-type Grid = string[][];
 type Xy = readonly [number, number];
 type Spans = Readonly<Record<number, readonly [number, number]>>;
 type Mask = Set<string>;
@@ -33,13 +33,6 @@ const TOP = 8;
 export const CENTRE = 21.5;
 
 /* Grids and parts */
-
-const grid = (w: number, h: number): Grid =>
-  Array.from({ length: h }, () => Array<string>(w).fill("."));
-
-function put(g: Grid, x: number, y: number, k: string) {
-  if (y >= 0 && y < g.length && x >= 0 && x < g[0]!.length) g[y]![x] = k;
-}
 
 const at = (x: number, y: number) => `${x},${y}`;
 const xy = (p: string) => p.split(",").map(Number) as unknown as Xy;
@@ -121,30 +114,29 @@ function part(g: Grid, m: Mask, fill: Fill, outline: "inner" | "none" = "inner")
       [0, 1],
       [0, -1],
     ].some(([dx, dy]) => !m.has(at(x + dx!, y + dy!)));
-    put(g, x, y, outline === "inner" && edge ? "H" : f(x, y));
+    g.p(x, y, outline === "inner" && edge ? "H" : f(x, y));
   }
 }
 
-function toImage(g: Grid, colours: Readonly<Record<string, string>>): RgbaImage {
-  const image = blankImage(g[0]!.length, g.length);
-  g.forEach((row, y) =>
-    row.forEach((k, x) => {
-      if (k === ".") return;
-      const c = k === "H" ? INK : colours[k];
-      if (!c) throw new Error(`no colour for key ${k}`);
-      image.data.set([...rgb(c), 255], (y * image.width + x) * 4);
-    }),
+// A frame of palette keys as an image, H the ink.
+const toImage = (frame: Frame, colours: Readonly<Record<string, string>>): RgbaImage =>
+  frameToRgba(
+    Object.fromEntries(
+      Object.entries({ H: INK, ...colours }).map(([k, c]) => [k, c.replace("#", "")]),
+    ),
+    frame,
   );
-  return image;
-}
 
-// The grid's painted box: the grid inside it and its offset.
-function trim(g: Grid) {
-  const width = Math.max(0, ...g.map((row) => row.length));
-  const box = opaqueBounds(width, g.length, (x, y) => (g[y]![x] ?? ".") !== ".");
-  if (!box) throw new Error("Sprite grid has no painted cell");
-  const { bottom, left, right, top } = box;
-  return { g: g.slice(top, bottom).map((row) => row.slice(left, right)), dx: left, dy: top };
+// The frame's painted box: the frame inside it and its offset.
+function trim(frame: Frame) {
+  const [rows, cols] = [opaqueRows([frame]), opaqueCols([frame])];
+  if (!rows || !cols) throw new Error("Sprite grid has no painted cell");
+  const [[top, bottom], [left, right]] = [rows, cols];
+  return {
+    g: frame.slice(top, bottom + 1).map((row) => row.slice(left, right + 1)),
+    dx: left,
+    dy: top,
+  };
 }
 
 /** A sprite and its centre line in its own px. */
@@ -154,7 +146,7 @@ export interface Sprite {
 }
 
 function sprite(g: Grid, colours: Readonly<Record<string, string>>, centre = CENTRE): Sprite {
-  const t = trim(g);
+  const t = trim(g.px);
   return { image: toImage(t.g, colours), centre: centre - t.dx };
 }
 
@@ -219,7 +211,7 @@ function head(g: Grid, who: Walker, oy: number, from: number): Record<string, st
       if (image.data[i + 3] === 0) continue;
       const hex = `#${[0, 1, 2].map((c) => image.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
       if (hex !== INK && !keys.has(hex)) keys.set(hex, KEYS[keys.size]!);
-      put(g, x + 6, oy + y - 3, hex === INK ? "H" : keys.get(hex)!);
+      g.p(x + 6, oy + y - 3, hex === INK ? "H" : keys.get(hex)!);
     }
   }
   return Object.fromEntries([...keys].map(([hex, k]) => [k, hex]));
@@ -282,9 +274,9 @@ function tote(g: Grid, x: number, y: number) {
     [1, 7],
     [0, 8],
   ] as const) {
-    put(g, x + ax, y + ay, "R");
+    g.p(x + ax, y + ay, "R");
   }
-  put(g, x, y + 5, "E");
+  g.p(x, y + 5, "E");
 }
 
 /**
@@ -293,7 +285,7 @@ function tote(g: Grid, x: number, y: number) {
  * left. Feet on the bottom row.
  */
 export function momAtDoor(): Sprite {
-  const g = grid(WIDTH, TOP + 73);
+  const g = new Grid({}, WIDTH, TOP + 73);
   const oy = TOP;
   legs(g, oy + 51, oy + 67, [15, 20], [23, 28], (x) =>
     (x >= 19 && x <= 20) || x >= 27 ? "n" : "N",
@@ -311,11 +303,11 @@ export function momAtDoor(): Sprite {
   );
   // The white top in the cardigan's opening, gold buttons down its left edge.
   for (let y = oy + 24; y <= oy + 41; y++) {
-    for (let x = 20; x <= 23; x++) put(g, x, y, x === 23 ? "a" : "A");
-    put(g, 19, y, "H");
-    put(g, 24, y, "H");
+    for (let x = 20; x <= 23; x++) g.p(x, y, x === 23 ? "a" : "A");
+    g.p(19, y, "H");
+    g.p(24, y, "H");
   }
-  for (const y of [28, 32, 36]) put(g, 18, oy + y, "g");
+  for (const y of [28, 32, 36]) g.p(18, oy + y, "g");
   arm(
     g,
     [
@@ -356,7 +348,7 @@ const BIN: Readonly<Record<string, string>> = {
 type DadPose = "thumbs" | "seated";
 
 function dad(pose: DadPose, withArms: boolean): { g: Grid; colours: Record<string, string> } {
-  const g = grid(WIDTH, TOP + 79);
+  const g = new Grid({}, WIDTH, TOP + 79);
   const oy = TOP;
   if (pose === "thumbs") {
     part(g, spans(run(47, 49, 13, 30), oy), (x) => (x >= 27 ? "u" : "U"));
@@ -437,8 +429,10 @@ export function dadAtDoor(): Sprite {
 export function dadAtDinner(): { figure: Sprite; arms: RgbaImage } {
   const { g: full, colours } = dad("seated", true);
   const bare = dad("seated", false).g;
-  const t = trim(full);
-  const arms = t.g.map((row, y) => row.map((k, x) => (bare[y + t.dy]![x + t.dx] === k ? "." : k)));
+  const t = trim(full.px);
+  const arms = t.g.map((row, y) =>
+    row.map((k, x) => (bare.px[y + t.dy]![x + t.dx] === k ? null : k)),
+  );
   return {
     figure: { image: toImage(t.g, colours), centre: CENTRE - t.dx },
     arms: toImage(arms, colours),
@@ -526,7 +520,7 @@ const tail = (cat: Cat, path: readonly Xy[]): [Mask, Fill] => [
 /** Sitting up on the bed, watching, the tail tip raised behind. Paws on the bottom row. */
 export function catSitting(cat: Cat): Sprite {
   const round = true;
-  const g = grid(22, 22);
+  const g = new Grid({}, 22, 22);
   const cx = 10.5;
   part(
     g,
@@ -549,7 +543,7 @@ export function catSitting(cat: Cat): Sprite {
     ? union(disc(cx, 13.5, 4.6, 4), disc(cx, 17, 6.6, 3.6))
     : union(disc(cx, 13.5, 3.7, 4.2), disc(cx, 17.4, 5.0, 3.2));
   part(g, body, fur(cat, "body", cx, 15));
-  for (const p of disc(cx, round ? 14.5 : 14, round ? 2.4 : 2, 2.6)) put(g, ...xy(p), "c");
+  for (const p of disc(cx, round ? 14.5 : 14, round ? 2.4 : 2, 2.6)) g.p(...xy(p), "c");
   for (const px of [cx - 2.2, cx + 2.2]) part(g, disc(px, 20, 1.6, 1.2), "c");
   const head = round ? disc(cx, 7.5, 6.2, 5) : disc(cx, 7.5, 5.2, 4.6);
   const ears = round
@@ -567,7 +561,7 @@ export function catSitting(cat: Cat): Sprite {
         [6, 2],
         [15, 2],
       ]) {
-    put(g, x!, y!, "n");
+    g.p(x!, y!, "n");
   }
   for (const [x, y] of [
     [9, 9],
@@ -577,18 +571,18 @@ export function catSitting(cat: Cat): Sprite {
     [10, 10],
     [11, 10],
   ] as const) {
-    put(g, x, y, "c");
+    g.p(x, y, "c");
   }
   for (const ex of [7, 13]) {
-    put(g, ex, 6, "p");
-    put(g, ex + 1, 6, "H");
-    put(g, ex, 7, "e");
-    put(g, ex + 1, 7, "H");
+    g.p(ex, 6, "p");
+    g.p(ex + 1, 6, "H");
+    g.p(ex, 7, "e");
+    g.p(ex + 1, 7, "H");
   }
-  put(g, 10, 8, "n");
-  put(g, 11, 8, "n");
-  put(g, 10, 9, "H");
-  put(g, 11, 9, "H");
+  g.p(10, 8, "n");
+  g.p(11, 8, "n");
+  g.p(10, 9, "H");
+  g.p(11, 9, "H");
   return sprite(g, CATS[cat], cx);
 }
 
@@ -599,7 +593,7 @@ export function catSitting(cat: Cat): Sprite {
  * right. Bottom row down.
  */
 export function catLying(cat: Cat, mirror = false): Sprite {
-  const g = grid(30, 18);
+  const g = new Grid({}, 30, 18);
   const cx = 8;
   part(g, disc(18, 10.5, 9.5, 5), fur(cat, "back", 18, 10));
   part(g, disc(23.5, 11.5, 4, 3.8), fur(cat, "back", 18, 10));
@@ -623,7 +617,7 @@ export function catLying(cat: Cat, mirror = false): Sprite {
     [3, 4],
     [13, 4],
   ] as const)
-    put(g, x, y, "n");
+    g.p(x, y, "n");
   for (const [x, y] of [
     [7, 10],
     [8, 10],
@@ -632,34 +626,26 @@ export function catLying(cat: Cat, mirror = false): Sprite {
     [7, 11],
     [8, 11],
   ] as const)
-    put(g, x, y, "c");
+    g.p(x, y, "c");
   for (const ex of [4, 10]) {
-    put(g, ex, 7, "p");
-    put(g, ex + 1, 7, "H");
-    put(g, ex, 8, "e");
-    put(g, ex + 1, 8, "H");
+    g.p(ex, 7, "p");
+    g.p(ex + 1, 7, "H");
+    g.p(ex, 8, "e");
+    g.p(ex + 1, 8, "H");
   }
-  put(g, 7, 10, "n");
-  put(g, 8, 10, "n");
-  put(g, 7, 11, "H");
-  put(g, 8, 11, "H");
-  const result = sprite(g, CATS[cat], cx);
-  if (!mirror) return result;
-  const { image } = result;
-  const flipped = blankImage(image.width, image.height);
-  for (let y = 0; y < image.height; y++)
-    for (let x = 0; x < image.width; x++)
-      flipped.data.set(
-        image.data.subarray((y * image.width + x) * 4, (y * image.width + x) * 4 + 4),
-        (y * image.width + image.width - 1 - x) * 4,
-      );
-  return { image: flipped, centre: image.width - result.centre };
+  g.p(7, 10, "n");
+  g.p(8, 10, "n");
+  g.p(7, 11, "H");
+  g.p(8, 11, "H");
+  const { g: frame, dx } = trim(g.px);
+  const image = toImage(mirror ? flipped(frame) : frame, CATS[cat]);
+  return { image, centre: mirror ? image.width - (cx - dx) : cx - dx };
 }
 
 /** Curled asleep in a loaf, head on the left, tail wrapped along the front. Bottom row down. */
 export function catCurled(cat: Cat): Sprite {
   const round = true;
-  const g = grid(26, 15);
+  const g = new Grid({}, 26, 15);
   part(g, round ? disc(14, 8.5, 9.5, 5.4) : disc(14, 9, 9, 4.6), fur(cat, "back", 15, 8));
   const head = round ? disc(7.5, 7.5, 5.4, 4.6) : disc(7.5, 8, 4.8, 4.2);
   const ears = round
@@ -673,7 +659,7 @@ export function catCurled(cat: Cat): Sprite {
     [12, 3],
     [12, 4],
   ] as const)
-    put(g, x, y, "n");
+    g.p(x, y, "n");
   for (const [x, y] of [
     [6, 9],
     [7, 9],
@@ -682,17 +668,17 @@ export function catCurled(cat: Cat): Sprite {
     [7, 10],
     [8, 10],
   ] as const) {
-    put(g, x, y, "c");
+    g.p(x, y, "c");
   }
   // Closed eyes: soft downward arcs, drawn lighter than Gadget's black fur so they show.
   const lid = cat === "kiwi" ? "H" : "c";
   for (const ex of [4, 10]) {
-    put(g, ex, 7, lid);
-    put(g, ex + 1, 8, lid);
-    put(g, ex + 2, 7, lid);
+    g.p(ex, 7, lid);
+    g.p(ex + 1, 8, lid);
+    g.p(ex + 2, 7, lid);
   }
-  put(g, 7, 9, "n");
-  put(g, 8, 9, "n");
+  g.p(7, 9, "n");
+  g.p(8, 9, "n");
   part(
     g,
     ...tail(cat, [
@@ -839,7 +825,7 @@ export function adaSkywatch(fit: { head: number; body: number } = ADA_FIT): Spri
       ? [centre + (x - centre) / fit.head, hairBottom + 1 + (y - hairBottom - 1) / fit.head]
       : [centre + (x - centre) / fit.body, y];
   const N = 4;
-  const g = grid(width, height);
+  const g = new Grid({}, width, height);
   const owner = new Map<string, WalkerPart>();
   for (const name of ["legs", "shoes", "arms", "shorts", "shirt", "hair", "ear", "bow"] as const) {
     for (let y = 0; y < height; y++) {
@@ -855,7 +841,7 @@ export function adaSkywatch(fit: { head: number; body: number } = ADA_FIT): Spri
         const [sx, sy] = source(name, x + 0.5, y + 0.5);
         const s = at(Math.floor(sx!), Math.floor(sy!));
         const k = parts.get(s) === name ? keys.get(s) : undefined;
-        put(g, x, y, k ?? "H");
+        g.p(x, y, k ?? "H");
         owner.set(at(x, y), name);
       }
     }
@@ -870,7 +856,7 @@ export function adaSkywatch(fit: { head: number; body: number } = ADA_FIT): Spri
       [0, -1],
     ].some(([dx, dy]) => !owner.has(at(x + dx!, y + dy!)));
   });
-  for (const [p] of ink) put(g, ...xy(p), "H");
+  for (const [p] of ink) g.p(...xy(p), "H");
   return { ...sprite(g, ADA, centre), image: eveningLight(sprite(g, ADA, centre).image) };
 }
 
@@ -893,7 +879,7 @@ const PENNY: Readonly<Record<string, string>> = {
 const PENNY_SITTING_WIDTH = 23;
 
 export function pennySitting(): Sprite {
-  const g = grid(28, 31);
+  const g = new Grid({}, 28, 31);
   const cx = 12.5;
   const coat: Fill = (x, y) => (x > cx + 3 ? "d" : x < cx - 1 && y < 22 ? "l" : "o");
   // Her back and haunches, the haunches rounding off and tapering into her back; no tail.
@@ -906,7 +892,7 @@ export function pennySitting(): Sprite {
     [17, "B"],
   ] as const)
     for (let x = Math.ceil(cx - 4); x <= Math.floor(cx + 4); x++)
-      put(g, x, y, Math.abs(x - cx) > 3 ? "H" : k);
+      g.p(x, y, Math.abs(x - cx) > 3 ? "H" : k);
   // Her head over the neck, the muzzle lifted above the crown, ears hanging at its sides with
   // their outer top corners rounded.
   part(g, union(disc(cx, 9.5, 7, 5.5), disc(cx, 4.75, 3, 2)), coat);
@@ -916,13 +902,10 @@ export function pennySitting(): Sprite {
   // The sprite keeps its 23 px width, the clear columns on her right where her tail lay.
   const { centre, image } = sprite(g, PENNY, cx);
   const lit = eveningLight(image);
-  const sized = blankImage(PENNY_SITTING_WIDTH, lit.height);
-  for (let y = 0; y < lit.height; y++)
-    sized.data.set(
-      lit.data.subarray(y * lit.width * 4, (y + 1) * lit.width * 4),
-      y * sized.width * 4,
-    );
-  return { centre, image: sized };
+  return {
+    centre,
+    image: crop({ x: 0, y: 0, width: PENNY_SITTING_WIDTH, height: lit.height }, lit),
+  };
 }
 
 /* The Garden Party Penny, whole */

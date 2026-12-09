@@ -1,6 +1,7 @@
 // The placement of nested roots on the shipped SVG sheets. The loader extracts each root on its
 // own by id, so a root's place on its sheet never changes what it draws; the edge bounds the
 // sheet document a device parses.
+import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 // The longest edge of a shipped SVG sheet, in logical px, on either axis.
 export const SHEET_EDGE = 2048;
@@ -20,27 +21,25 @@ export function squareGrid(frame: number, count: number, preferred = count) {
 // Each root's place in rows filled left to right, a row wrapping before a root would pass
 // SHEET_EDGE, and the sheet's size: one row as wide as its roots when they fit.
 export function shelves(sizes: readonly (readonly [number, number])[]) {
-  let [x, y, row, width] = [0, 0, 0, 0];
-  const at = sizes.map(([w, h]) => {
-    if (w > SHEET_EDGE || h > SHEET_EDGE) {
-      throw new RangeError(`A ${w} by ${h} px root passes the ${SHEET_EDGE} px sheet edge`);
-    }
-    if (x > 0 && x + w > SHEET_EDGE) {
-      [x, y, row] = [0, y + row, 0];
-    }
-    const place = [x, y] as const;
-    x += w;
-    row = Math.max(row, h);
-    width = Math.max(width, x);
-    return place;
-  });
-  const height = y + row;
-  if (height > SHEET_EDGE) {
+  const packed = packAtlas(
+    { compare: () => 0, extrude: 0, maxSize: SHEET_EDGE, widths: [SHEET_EDGE] },
+    sizes.map(([width, height], index) => ({ rectangles: [{ height, width }], value: index })),
+  );
+  if (!packed) throw new RangeError(`A root passes the ${SHEET_EDGE} px sheet edge`);
+  if (packed.pages.length > 1) {
     throw new RangeError(
       `${sizes.length} roots pass the ${SHEET_EDGE} px sheet edge; split the set`,
     );
   }
-  return { at, width, height };
+  const page = packed.pages[0];
+  const at: (readonly [number, number])[] = [];
+  for (const {
+    at: [place],
+    item,
+  } of page?.placed ?? [])
+    at[item.value] = [place!.x, place!.y];
+  const width = Math.max(0, ...sizes.map(([w], index) => at[index]![0] + w));
+  return { at, width, height: page?.height ?? 0 };
 }
 
 // The file of sheet `index` of a set split across `count` sheets: the set's own file when it
