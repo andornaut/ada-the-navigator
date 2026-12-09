@@ -246,7 +246,8 @@ vi.mock("../kitCard.ts", async (original) => ({
   },
 }));
 vi.mock("../layoutDom/viewScaleBridge.ts", () => ({ readViewUnit: () => 1 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
   focusTarget: (node: { focus(): void }) => node.focus(),
 }));
 afterEach(() => {

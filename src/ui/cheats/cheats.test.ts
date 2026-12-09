@@ -204,7 +204,8 @@ class Element extends EventTarget {
 vi.mock("../modalLayer.ts", () => ({
   createModalLayer: () => ({ dispose: vi.fn(), open: () => vi.fn() }),
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
   focusTarget: (node: Element) => node.focus(),
 }));
 

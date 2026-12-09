@@ -13,7 +13,10 @@ import { rootPressGuard } from "../actions/pressScope.ts";
 import { StoryShell } from "./shell.ts";
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({ focusTarget: vi.fn() }));
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+  focusTarget: vi.fn(),
+}));
 
 class Element extends EventTarget {
   children: Element[] = [];

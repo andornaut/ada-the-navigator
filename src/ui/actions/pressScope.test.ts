@@ -18,7 +18,8 @@ const published = vi.hoisted(() => ({
   leave: vi.fn(),
   open: vi.fn(),
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/modalLayer")>()),
   createModalLayer: (root: HTMLElement) => {
     published.create(root);
     return {

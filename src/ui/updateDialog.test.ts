@@ -230,7 +230,8 @@ vi.mock("./layoutDom/viewScaleBridge.ts", async (original) => ({
   ...(await original<typeof import("./layoutDom/viewScaleBridge.ts")>()),
   readViewUnit: () => 1,
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
   focusTarget: (node: { focus(): void }) => node.focus(),
 }));
 const rootReleases: (() => void)[] = [];
@@ -247,7 +248,8 @@ afterEach(() => {
 });
 
 vi.mock("./settings/index.ts", () => ({ FONT_ROLES: { heading: "heading" } }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/modalLayer")>()),
   createModalLayer: () => ({
     back: vi.fn(),
     dispose: fixture.disposed,

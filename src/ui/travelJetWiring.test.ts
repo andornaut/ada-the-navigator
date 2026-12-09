@@ -24,7 +24,10 @@ vi.mock("./shipJetCanvas.ts", () => ({
   drawShipJets: vi.fn(() => events.push("jets")),
   drawShipTail: vi.fn(() => events.push("tail")),
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({ focusTarget: vi.fn() }));
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+  focusTarget: vi.fn(),
+}));
 
 const main = readEngineJets(mainData)!;
 // The galaxy map's Earth and destination strings as the scene reads them from content.
@@ -874,12 +877,15 @@ it.each(["mouse", "hold"])(
           screen.listeners.get("keydown")!.at(-1)!(event);
         }
       };
+      // The Kit's modal Tab handling moves focus through focusTarget.
+      vi.mocked(focusTarget).mockImplementation((node) => node.focus());
       navigate("Tab", screen);
       expect(document.activeElement).toBe(marker(1));
       expect(onView.mock.calls).toEqual([[3], [3], [1]]);
       navigate("ArrowRight", marker(1));
       expect(onStep).toHaveBeenCalledExactlyOnceWith(1);
     } finally {
+      vi.mocked(focusTarget).mockReset();
       map.dispose();
     }
   },

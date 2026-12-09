@@ -242,10 +242,12 @@ vi.mock("../kitCard.ts", async (original) => ({
     return fixture.card;
   },
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/modalLayer")>()),
   createModalLayer: () => fixture.layer,
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
+  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
   focusTarget: (node: { focus(): void }) => node.focus(),
 }));
 
