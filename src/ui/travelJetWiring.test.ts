@@ -868,6 +868,7 @@ it.each(["mouse", "hold"])(
       const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
       const navigate = (key: string, target: ReturnType<typeof marker>) => {
         const event = Object.assign(new Event("keydown", { cancelable: true }), {
+          code: key,
           composedPath: () => [target, screen, document, window],
           key,
           shiftKey: false,
@@ -986,13 +987,20 @@ it("gesture probe: the chart's capture listeners act only during the unlock and 
       send("keyup", 0, { key: " " }),
       send("click", 0, { detail: 1, pointerId: 1 }),
     ]).toEqual([false, false, false, false, false]);
-    // Right, D and L step the selection on one place each, Left, A and H back; other keys and a
-    // modified alias leave it.
-    const steps = ["ArrowRight", "d", "L", "ArrowLeft", "a", "H"];
-    expect(steps.map((key) => send("keydown", -1, { key }))).toEqual(steps.map(() => true));
-    expect(send("keydown", -1, { key: "Enter" })).toBe(false);
-    expect(send("keydown", -1, { ctrlKey: true, key: "d" })).toBe(false);
-    expect(send("keydown", -1, { key: "w" })).toBe(false);
+    // Right, D and L step the selection on one place each, Left, A and H back, by physical key, so
+    // AZERTY's Q in the A place steps back; other keys and a modified alias leave it.
+    const steps = [
+      { code: "ArrowRight", key: "ArrowRight" },
+      { code: "KeyD", key: "d" },
+      { code: "KeyL", key: "L" },
+      { code: "ArrowLeft", key: "ArrowLeft" },
+      { code: "KeyA", key: "q" },
+      { code: "KeyH", key: "H" },
+    ];
+    expect(steps.map((key) => send("keydown", -1, key))).toEqual(steps.map(() => true));
+    expect(send("keydown", -1, { code: "Enter", key: "Enter" })).toBe(false);
+    expect(send("keydown", -1, { code: "KeyD", ctrlKey: true, key: "d" })).toBe(false);
+    expect(send("keydown", -1, { code: "KeyW", key: "w" })).toBe(false);
     const calls = [[1], [1], [1], [-1], [-1], [-1]];
     expect(vi.mocked(options.onStep).mock.calls).toEqual(calls);
     // During the unlock a press, tapped or held, skips once and suppresses only its own click.

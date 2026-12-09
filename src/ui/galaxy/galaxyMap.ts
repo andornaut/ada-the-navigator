@@ -2,6 +2,7 @@ import { admitsShortcutEvent } from "@andornaut/game-kit/runtime/input/shortcutK
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
+import { foregroundDirection } from "@andornaut/game-kit/runtime/ui/focusKeys";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -511,19 +512,16 @@ const LEG_PATHS = GALAXY_MAP_LEGS.map((curve, index) => {
   };
 });
 
-/** The policy's horizontal aliases step the route: A, H and Left back, D, L and Right on. */
-const ROUTE_STEPS: Readonly<Record<string, -1 | 1>> = {
-  a: -1,
-  arrowleft: -1,
-  arrowright: 1,
-  d: 1,
-  h: -1,
-  l: 1,
-};
-
-/** A route step for an unmodified press of a horizontal alias, else undefined. */
+/**
+ * A route step for an unmodified press of a horizontal key at its physical place (the Kit's
+ * foregroundDirection): A, H and Left back, D, L and Right on, else undefined.
+ */
 function routeStep(event: KeyboardEvent): -1 | 1 | undefined {
-  return admitsShortcutEvent({}, event) ? ROUTE_STEPS[event.key.toLowerCase()] : undefined;
+  if (!admitsShortcutEvent({}, event)) {
+    return undefined;
+  }
+  const direction = foregroundDirection(event.code);
+  return direction === "left" ? -1 : direction === "right" ? 1 : undefined;
 }
 
 const SVG = "http://www.w3.org/2000/svg";
