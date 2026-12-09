@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -198,9 +199,9 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     GameObjects: { Image: class {} },
     HAMMER_ART_KEY,
     INDUSTRIAL_BODY_KEYS,
-    Loader: { Events: { ADD: "addfile", COMPLETE: "complete", FILE_COMPLETE: "filecomplete" } },
+    Loader: PHASER_EVENTS.Loader,
     PHANTOM_ALLIES_ART,
-    Scenes: { Events: { DESTROY: "destroy", SHUTDOWN: "shutdown" } },
+    Scenes: PHASER_EVENTS.Scenes,
     ambientCapitalHull,
     composedArchetypes,
     craftFrameSets,

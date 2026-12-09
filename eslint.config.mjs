@@ -47,7 +47,11 @@ const PHASER_FILES = [
   ...PHASER_MODULES.flatMap((module) => [`src/${module}.ts`, `src/${module}.test.ts`]),
 ];
 const TEST_FILES = ["src/**/*.test.ts", "src/testSetup.ts"];
-const KIT_SCENE_STUB = "@andornaut/game-kit/test/phaser/sceneStub";
+// The Kit's Phaser test stubs, which load no Phaser: only tests import them.
+const KIT_PHASER_STUBS = [
+  "@andornaut/game-kit/test/phaser/loaderStub",
+  "@andornaut/game-kit/test/phaser/sceneStub",
+];
 
 // The import boundaries, one row each: the files outside `except` may not import what `forbid`
 // names. The model, data, layout, DOM interface and the rest of src/game/ stay free of Phaser, so
@@ -58,14 +62,14 @@ const BOUNDARIES = [
     except: PHASER_FILES,
     forbid: {
       caseSensitive: true,
-      regex: `^(?!${KIT_SCENE_STUB}$)(?:.*/)?(?i:phaser)(?:/|$)`,
+      regex: `^(?!(?:${KIT_PHASER_STUBS.join("|")})$)(?:.*/)?(?i:phaser)(?:/|$)`,
       message: PHASER_MESSAGE,
     },
   },
   {
     except: TEST_FILES,
     forbid: {
-      group: ["**/testing", "**/testing/*", KIT_SCENE_STUB],
+      group: ["**/testing", "**/testing/*", ...KIT_PHASER_STUBS],
       message: "Only tests may import test fixtures.",
     },
   },
