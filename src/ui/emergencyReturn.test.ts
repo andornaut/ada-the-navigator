@@ -1,14 +1,15 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { frameSteps, holdStepClock } from "@andornaut/game-kit/runtime/clock/fixedStep";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
+import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { sceneFit, viewShift } from "../game/camera/index.ts";
-import { FlightFrameClock } from "../game/flightFrameClock.ts";
 import { requiredReady } from "../loading/required.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
@@ -92,8 +93,9 @@ function setup(quantum = true) {
     feedback: { advance: vi.fn() },
     feedbackSound: { play: vi.fn() },
     flightClock: 0,
-    flightFrameClock: new FlightFrameClock(),
     flightLive: true,
+    // The frame before the first one the test runs, at time 0.
+    flightStepClock: { bankedMs: 0, lastTimeMs: 0 },
     game: { loop: { rawDelta: 0 } },
     holdSource: false,
     jetKeyline: { clear: vi.fn() },
@@ -124,8 +126,10 @@ function setup(quantum = true) {
   const drawBackdrop = vi.fn();
   const setJumpView = vi.fn();
   const context = createContext({
+    FLIGHT_FRAME_STEPS,
     OVERNIGHT_SLEEP: { seconds: 1 },
     SCREEN,
+    SIMULATION_STEP_SECONDS,
     coarsePointer: () => false,
     coverShip: vi.fn(),
     direction,
@@ -138,6 +142,8 @@ function setup(quantum = true) {
       scene.jumping = false;
     },
     flushScene,
+    frameSteps,
+    holdStepClock,
     jumpScene: () => ({ ...jumpSource, heading: null }),
     observeFeedback: vi.fn(),
     observeWeaponEquip: vi.fn(),
@@ -190,26 +196,27 @@ function setup(quantum = true) {
   };
 }
 describe("emergency return presentation", () => {
-  it("skips drawing to catch up and ignores elapsed time from a hidden interval", () => {
+  it("steps whole steps, drops time past a frame's limit and ignores a hidden interval", () => {
     const { document, flight, frame, scene, setRendering } = setup();
     flight.shots = [];
     flight.shield = scene.model.shieldMax;
     const started = flight.time;
     frame(300);
     expect(flight.time - started).toBeCloseTo(0.2);
-    expect(scene.draw).not.toHaveBeenCalled();
-    expect(setRendering).toHaveBeenLastCalledWith(scene.game, false);
-    frame(10);
-    expect(flight.time - started).toBeCloseTo(0.31);
     expect(scene.draw).toHaveBeenCalledOnce();
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
+    frame(10);
+    expect(flight.time - started).toBeCloseTo(0.2);
+    frame(10);
+    expect(flight.time - started).toBeCloseTo(0.2 + 1 / 60);
 
     document.hidden = true;
     frame(60000);
     document.hidden = false;
     frame(60000);
-    expect(flight.time - started).toBeCloseTo(0.31);
+    expect(flight.time - started).toBeCloseTo(0.2 + 1 / 60);
     frame(20);
-    expect(flight.time - started).toBeCloseTo(0.33);
+    expect(flight.time - started).toBeCloseTo(0.2 + 2 / 60);
   });
 
   it("snapshots specks only for the confirmed return, never during ordinary flight or its held presentation", () => {

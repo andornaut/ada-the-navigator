@@ -1,3 +1,9 @@
+import {
+  frameSteps,
+  holdStepClock,
+  startStepClock,
+  type StepClock,
+} from "@andornaut/game-kit/runtime/clock/fixedStep";
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
@@ -116,6 +122,7 @@ import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
+import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { coarsePointer } from "../input/index.ts";
@@ -167,7 +174,6 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, sceneFit, viewShift } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
-import { FlightFrameClock } from "./flightFrameClock.ts";
 import {
   clearPhantomJump,
   clearPhantomSong,
@@ -351,7 +357,9 @@ export class GameScene extends Scene {
   /** Last frame's storybook cover, so the conversation box settles once as a page covers it. */
   storyCovered = false;
   flightClock = 0;
-  private readonly flightFrameClock = new FlightFrameClock();
+  private flightStepClock: StepClock = startStepClock;
+  /** A Use press from a frame that banked less than one flight step. */
+  private flightUseHeld = false;
   reveals = new Map<string, number>();
   revealGroups = new Map<string, GameObjects.RenderTexture>();
   /** Art's enemy-only weapon effects, once enemy-weapons.json loads and validates. */
@@ -786,7 +794,8 @@ export class GameScene extends Scene {
     });
     this.needleRenderer = renderer;
     const resetFlightFrameClock = () => {
-      this.flightFrameClock.reset();
+      this.flightStepClock = holdStepClock(this.flightStepClock);
+      this.flightUseHeld = false;
       this.flightLive = false;
     };
     const stopVisibility = watchVisibilitySignals(
@@ -916,8 +925,16 @@ export class GameScene extends Scene {
     if (!this.controls) {
       return;
     }
+    // A frame that does not step flight drops banked time and marks its time, so the next step
+    // counts only the time since this frame.
+    const holdFlight = () => {
+      this.flightStepClock = holdStepClock(
+        frameSteps(FLIGHT_FRAME_STEPS, time, this.flightStepClock).clock,
+      );
+      this.flightUseHeld = false;
+    };
     if (!this.entryCurrent() || !requiredReady()) {
-      this.flightFrameClock.reset();
+      holdFlight();
       this.flightLive = false;
       this.controls.setEnabled(false);
       this.controls.reset();
@@ -926,7 +943,7 @@ export class GameScene extends Scene {
     const state = this.model.state;
     const continuedFlight = this.flightLive && this.displayedFlight === state.flight;
     if (!this.holdSource && state.flight !== this.displayedFlight) {
-      this.flightFrameClock.reset();
+      holdFlight();
       if (this.displayedFlight) {
         this.releaseFlightDisplay();
       }
@@ -937,7 +954,6 @@ export class GameScene extends Scene {
     const returnHeading = state.flight ? shipHeading(state.flight.facing) : null;
     const flight = state.flight;
     this.flightLive = this.canStepFlight(flight);
-    let catchingUp = false;
     // The interval before the first active frame belongs to the transition or pause.
     if (continuedFlight && this.canStepFlight(flight) && this.game.loop.rawDelta > 0) {
       const point = this.project(flight.player);
@@ -959,7 +975,7 @@ export class GameScene extends Scene {
         reducedMotion: this.reducedMotion,
         // Enemies hold their ranges inside the safe game area.
         safeArea: safeGameArea(insets, view),
-        use: sampled.use,
+        use: sampled.use || this.flightUseHeld,
         viewportHeight: this.cameras.main.height / this.cameras.main.zoom,
         viewportWidth: this.cameras.main.width / this.cameras.main.zoom,
       };
@@ -968,17 +984,21 @@ export class GameScene extends Scene {
         const openDetails = (details: ContextQuestDetails) =>
           this.controls.openContextQuests(details);
         const desktopDialogue = !coarsePointer(window);
-        catchingUp = this.flightFrameClock.advance(this.game.loop.rawDelta, (stepMs) => {
+        const { clock, steps } = frameSteps(FLIGHT_FRAME_STEPS, time, this.flightStepClock);
+        this.flightStepClock = clock;
+        // A Use press waits for the next step when this frame banks less than one.
+        this.flightUseHeld = steps === 0 && input.use;
+        for (let index = 0; index < steps; index++) {
           const previousWeapon = flight.weapon;
-          this.flightClock += stepMs;
+          this.flightClock += FLIGHT_FRAME_STEPS.stepMs;
           this.model.step(
-            stepMs / 1000,
+            SIMULATION_STEP_SECONDS,
             input,
             openDetails,
             desktopDialogue,
             !this.enabled || this.controls.navigationCovered(),
           );
-          // Use is a press. Movement and weapon inputs stay held during catch-up.
+          // Use is a press. Movement and weapon inputs stay held across the frame's steps.
           input.use = false;
           const [handoff] = this.model.drainRescueHandoffs();
           if (handoff) {
@@ -988,14 +1008,18 @@ export class GameScene extends Scene {
           observeFeedback(this);
           startRockBreaks(this, time);
           startZips(this, time);
-          return this.canStepFlight(flight);
-        });
+          if (!this.canStepFlight(flight)) {
+            // A stopped flight drops the rest of the frame's time.
+            this.flightStepClock = holdStepClock(this.flightStepClock);
+            break;
+          }
+        }
       } else {
-        this.flightFrameClock.reset();
+        holdFlight();
       }
       this.flightLive = this.canStepFlight(flight);
     } else if (!this.flightLive || !continuedFlight) {
-      this.flightFrameClock.reset();
+      holdFlight();
     }
     // The overnight sleep scene plays on while the page shows, as flight does.
     if (!this.jumping && !this.settingsOpen && !document.hidden) {
@@ -1066,7 +1090,7 @@ export class GameScene extends Scene {
     // rendered, so the canvas is not presented again until the page closes. The story clock above
     // and the save below keep running, and refreshScene keeps showing the page and navigation.
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
-    setRendering(this.game, !covered && !catchingUp);
+    setRendering(this.game, !covered);
     if (this.holdSource && this.displayedFlight && this.warpZoom !== null) {
       // The model has committed Home; render the expanded field from the retained flight.
       const { galaxy, player } = this.displayedFlight;
@@ -1075,7 +1099,7 @@ export class GameScene extends Scene {
       drawBackdropLayers(this, field);
       drawBackdrop(this, this.displayedFlight, field.zoom);
     }
-    if (!this.holdSource && !catchingUp) {
+    if (!this.holdSource) {
       refreshScene(this, covered);
       if (!covered) {
         this.draw();
