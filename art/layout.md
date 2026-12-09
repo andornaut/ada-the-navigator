@@ -934,7 +934,7 @@ token above; strings are Gameplay's.
 | Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions in the body. Footer: centred secondary Back                                                                                                    | Body         |
 | Update offer  | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge. The card itself takes focus on open                               | None         |
 | Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                           | Body         |
-| Menu          | Header, close. Equal-size action stack in the body, alphabetical: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. No footer                                                           | Body         |
+| Menu          | Header, close. Equal-size action stack in the body: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. No footer                                                                         | Body         |
 | Paused        | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                                         | Body         |
 | Ship          | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                                             | Body         |
 | Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                                     | Text column  |
@@ -952,10 +952,10 @@ buttons. Each button is one column wide and uses the standard 48 logical px
 height. Reading and keyboard order run down the left column, then down the
 right.
 
-| Column | Order from top to bottom                                       |
-| ------ | -------------------------------------------------------------- |
-| Left   | Sort by displayed label. In English, Cheats, Map, Quests, Ship |
-| Right  | Achievements, Settings, Back to title, then Resume (primary)   |
+| Column | Order from top to bottom                                     |
+| ------ | ------------------------------------------------------------ |
+| Left   | Cheats, Map, Quests, Ship                                    |
+| Right  | Achievements, Settings, Back to title, then Resume (primary) |
 
 Map always opens the local map from Pause. The Map and Resume buttons
 have a 44 logical px face between a 2 px top edge and a 2 px lip. At viewport widths of 720 CSS px
