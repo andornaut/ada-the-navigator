@@ -440,8 +440,15 @@ the rows differ from two.
 the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
-idle and with Undock held, then Talk, Shop, Jobs & Projects, Exchange and a
-purchase confirmation.
+idle and with Undock held, then Talk, Shop, Jobs, Exchange and a purchase
+confirmation.
+`ada-0642-station-pages-720x360` and `-874x402-notch` (the notched phone) dock at Cartwheel's hub with its introduction due in Talk, before
+and after its galaxy's projects unlock, and take each page the footer offers.
+Each saves, in logical px, each page's card, footer faces and the gaps between
+them, body, board panes (heading gap, row heights and gaps, text columns and
+cut lines) and every box that scrolls in a fixture file. They report against
+art/layout.md "Station pages" and "Job board row" without failing on a
+difference.
 `ada-0390-screens-station`, `ada-0390-screens-map`, `ada-0390-screens-galaxy`,
 `ada-0390-screens-story` and `ada-0390-screens-cheats` take each screen whose
 action rows or body moved to the shared action footer or the Kit layout nodes,
@@ -463,33 +470,34 @@ phone and at 720x360, idle and with a button focused. The story and
 dialogue sets save their action rows and choice stacks in a fixture file.
 `ada-0493-station-shops` (the notched phone) and its `-720`, `-1280` and
 `-1920` variants dock at Sunflower's four nearest stations and
-Cartwheel's hub for the first welcome, take the welcome, the Shop and Jobs &
-Projects where the footer offers them, and save each station's footer actions
+Cartwheel's hub for the first welcome, take the welcome, the Shop and Jobs where
+the footer offers them, and save each station's footer actions
 and each pane page's body height, row clearance above the footer separator,
 inner width and panes in logical px, with every box that scrolls, in a fixture
-file. They fail if a station lacks Shop or Jobs & Projects, a pane page
+file. They fail if a station lacks Shop or Jobs, a pane page
 scrolls, a row overlaps the separator, a Shop's panes are not Weapons or
 Equipment then Ammo, or a pane departs from art/layout.md "Shop panes", with
 the inner width checked against its table.
 `ada-0494-projects-intro` docks by Use at Sunflower's nearest station at
 720x360 before its projects unlock and on the first docking after, saving the
 welcome and the Jobs page each time, then saves each line of Astra's relayed
-projects message on the first flight after unlock. It fails if the footer
-button or the Jobs page title is not "Jobs" before and "Jobs & Projects" after,
-if the keeper's projects line shows before unlock or is missing after, or if a
-relayed line does not show.
+projects message on the first flight after unlock, with the Projects page
+once shown. It fails if the footer shows a Projects tab before unlock or none
+after, if the Jobs tab and page do not read "Jobs" or the Projects tab and page
+do not read "Projects" and "Community projects", if the keeper's projects line
+shows before unlock or is missing after, or if a relayed line does not show.
 `jobs-full-width` docks at Sunflower's nearest station before its projects
 unlock and opens its Jobs page on the notched phone, at 720x360 and at
 1280x720. It saves the
 inner width, the lone Jobs pane's box and its first row's width in logical px,
 then sets that row's title to a long string and counts the characters before
 its ellipsis at the row's width and at the former centred pane width `P`. It
-fails unless the lone pane fills the inner width from its left edge at
-art/layout.md "Shop panes" widths (639.64, 656, 656) and the long title,
+fails unless the lone pane fills the full-size page's inner width from its left
+edge (639.64, 688, 688; art/layout.md "Station pages") and the long title,
 still cut, shows more characters than at `P`.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and on the notched
 phone, with the Shop's Equipment pane holding four rows. On the
-welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels
+welcome, Talk, Jobs, Exchange and Shop it reads the drawn pixels
 between the separator and each footer button's top, and between the button's
 bottom and the card frame, and every box in the body that scrolls, then reads
 the Ship card's footer for comparison. It saves the figures in a fixture file
@@ -581,7 +589,7 @@ their `-720` variants (720x360) take every card at rest. Home: the
 start screen's Menu, Settings, Achievements and the restart card. Flight, with
 two delivery jobs: Pause, the Ship card, Quests and a job's detail, the Local
 Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
-Jobs & Projects and Exchange. The Menu, Pause, Station, Local Map and Galaxies
+Jobs and Exchange. The Menu, Pause, Station, Local Map and Galaxies
 close X are also taken focused by Tab and held down.
 
 `gk0124-shells` takes each view on the notched phone and at 720x360:

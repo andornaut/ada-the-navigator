@@ -138,6 +138,9 @@ export interface MapScreenLabels {
   readonly distance: string;
   /** "Job: {objective}", under the held job's target's type line. */
   readonly jobObjective: string;
+  /** The Station's Jobs tab, the cue on a station holding a posted job lead. */
+  readonly jobs: string;
+  /** The Quests list's heading for station jobs beside a tracked project. */
   readonly jobsProjects: string;
   readonly map: string;
   /** "{percent}% mapped". */
@@ -214,6 +217,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     distance: label("mapDistance"),
     galaxies: label("galaxies"),
     jobObjective: label("jobObjective"),
+    jobs: label("jobs"),
     jobsProjects: label("jobsProjects"),
     map: label("map"),
     mapPercent: label("mapPercent"),
@@ -316,7 +320,7 @@ export function mapDistance(
 export function placeLines(
   labels: Pick<
     MapScreenLabels,
-    "distance" | "jobObjective" | "jobsProjects" | "optionalEncounter" | "typeLine" | "types"
+    "distance" | "jobObjective" | "jobs" | "optionalEncounter" | "typeLine" | "types"
   >,
   from: Vec,
   job: string | null,
@@ -340,7 +344,7 @@ export function placeLines(
     cues.push(labels.jobObjective.replace("{objective}", job));
   }
   if (place.pendingJobLead) {
-    cues.push(labels.jobsProjects);
+    cues.push(labels.jobs);
   }
   if (place.optionalEncounter) {
     cues.push(labels.optionalEncounter.replace("{ship}", place.label));
@@ -1133,7 +1137,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const actionCurrent = (element: HTMLElement) =>
     !disposed && !screen.hidden && inCurrentView(root, element);
   const chipLabel = (place: MapPlace) =>
-    place.pendingJobLead ? `${placeName(place)}. ${labels.jobsProjects}` : placeName(place);
+    place.pendingJobLead ? `${placeName(place)}. ${labels.jobs}` : placeName(place);
   const createMapChip = (place: MapPlace) => {
     const { id } = place;
     const kit = actionRoot.button({

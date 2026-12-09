@@ -54,9 +54,6 @@ const PAGE_CONTENT =
 const WHOLE_PX = 1;
 // The left pane takes half the width left after the rule and its perpendicular clearance.
 const PANE = `round(down,calc((100% - ${units(dividerBandSize(FRAME_LINE))}) / 2),${units(WHOLE_PX)})`;
-// An activity needs room for its name and Repeatable mark alongside the well and reward.
-const JOB_ACTIVITY_PANE = 352;
-const PROJECT_PANE_MIN = 198;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 // Talk's content sits SPACING.gap inside the task outline's inner edge, tinted or not, so a page
@@ -67,9 +64,10 @@ const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
 const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
-const JOB_PANES = `.ada-controls [data-dialog=jobs] .ada-station-panes`;
-const JOB_PANE_LIST = `${JOB_PANES} :is(.ada-job-list,.ada-station-projects)`;
-const ACTIVITY_BOARD = `${PAGE_CONTENT} > .ada-station-panes[data-panes="2"]:has(.ada-job-title)`;
+// The Jobs and Projects pages' one full-width pane, and the Shop's two.
+const BOARD = `${PAGE_CONTENT} > .ada-station-board`;
+const BOARD_LIST = `${BOARD} :is(.ada-job-list,.ada-station-projects)`;
+const PANES = ".ada-controls :is(.ada-station-panes,.ada-station-board)";
 const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
@@ -95,7 +93,7 @@ ${PAGE_CONTENT}{
   min-height:0;
   padding-block-end:${units(STATION_FOOTER.bodyInset)}
 }
-${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes){
+${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes,.ada-station-board){
   flex:1 1 0
 }
 /* Talk's actions are standard actions whose faces are their press areas. */
@@ -296,7 +294,7 @@ ${STOCK_TILE} .ada-shop-name{
 ${STOCK_TILE} .ada-price{
   height:max(0px,calc(${units(SHOP_ROW.pill.pill.height)} - var(--ada-stock-row-trim)))
 }
-/* Two panes share the inner width around the divider band. A single Jobs pane fills it. */
+/* The Shop's two panes share the inner width around the divider band. */
 ${PAGE_CONTENT} > .ada-station-panes{
   min-height:0;
   width:100%;
@@ -307,23 +305,21 @@ ${PAGE_CONTENT} > .ada-station-panes{
   align-items:stretch;
   gap:${units(DIVIDER_CLEARANCE)}
 }
-${ACTIVITY_BOARD}{
-  grid-template-columns:clamp(${PANE}, ${units(JOB_ACTIVITY_PANE)},
-    calc(100% - ${units(dividerBandSize(FRAME_LINE) + PROJECT_PANE_MIN)})) minmax(0,1fr)
-}
-${PAGE_CONTENT} > .ada-station-panes[data-panes="1"]{
+/* The Jobs and Projects pages each have one pane at the full inner width. */
+${BOARD}{
+  min-height:0;
+  width:100%;
+  display:grid;
   grid-template-columns:minmax(0,1fr);
-  gap:0
+  grid-template-rows:minmax(0,1fr);
+  container-type:size
 }
-.ada-controls .ada-station-panes h3{
+${PANES} h3{
   margin:0 0 ${units(SPACING.gap)};
   font:${font(TYPE.label)}
 }
 /* Keep Jobs and Projects buttons full height. Use remaining space for heading and row gaps. */
-${JOB_PANES}{
-  container-type:size
-}
-${JOB_PANES} > section{
+${BOARD} > section{
   display:flex;
   flex-direction:column;
   min-height:0;
@@ -339,12 +335,12 @@ ${JOB_PANES} > section{
     max(${units(WHOLE_PX)},
       calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(WHOLE_PX)})))
 }
-${JOB_PANES} h3{
+${BOARD} h3{
   flex:none;
   margin-bottom:var(--jobs-heading-gap);
   line-height:var(--jobs-heading-line)
 }
-${JOB_PANE_LIST}{
+${BOARD_LIST}{
   align-content:start;
   flex:1 1 auto;
   min-height:0;
@@ -379,7 +375,7 @@ ${JOB_PANE_LIST}{
   border-left:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
   padding-left:${units(DIVIDER_CLEARANCE)}
 }
-.ada-controls .ada-station-panes .ada-shop-row{
+${PANES} .ada-shop-row{
   width:100%;
   height:${units(PANE_ROW_HEIGHT)};
   min-height:0
@@ -389,12 +385,12 @@ ${JOB_PANE_LIST}{
    row"). Each line ends in an ellipsis at the text column's edge; its clip box reaches the font's
    ascent above the cap top and its descent below the baseline, so no glyph is cut, and margins of
    the same size keep the lines' places. */
-.ada-controls .ada-station-panes .ada-shop-name{
+${PANES} .ada-shop-name{
   line-height:${units(TYPE.body.lineHeight - SPACING.rowGap)};
   row-gap:calc(${units(TYPE.body.lineHeight - SPACING.rowGap)} - 1cap);
   overflow-wrap:normal
 }
-.ada-controls .ada-station-panes .ada-shop-name > span{
+${PANES} .ada-shop-name > span{
   text-box:trim-both cap alphabetic;
   padding-block:${ABOVE_CAP} ${BELOW_BASELINE};
   margin-block:calc(-1 * ${ABOVE_CAP}) calc(-1 * ${BELOW_BASELINE});
@@ -402,12 +398,13 @@ ${JOB_PANE_LIST}{
   text-overflow:ellipsis;
   white-space:nowrap
 }
-/* Let Projects use its spare height when the activity's title takes a wider Jobs pane. */
-${ACTIVITY_BOARD} .ada-station-projects .ada-shop-row{
+/* A project row grows by a line for each wrapped line rather than cut its name or second line
+   (art/layout.md "Job board row"). */
+${BOARD} .ada-station-projects .ada-shop-row{
   height:auto;
   min-height:${units(PANE_ROW_HEIGHT)}
 }
-${ACTIVITY_BOARD} .ada-station-projects .ada-shop-name > span{
+${BOARD} .ada-station-projects .ada-shop-name > span{
   overflow:visible;
   overflow-wrap:anywhere;
   text-overflow:clip;
@@ -425,7 +422,7 @@ ${ACTIVITY_BOARD} .ada-station-projects .ada-shop-name > span{
 .ada-controls .ada-station-projects .ada-shop-row .ada-well{
   border-color:var(--station-task-accent)
 }
-.ada-controls .ada-station-panes .ada-well{
+${PANES} .ada-well{
   width:${units(PANE_WELL)};
   height:${units(PANE_WELL)}
 }

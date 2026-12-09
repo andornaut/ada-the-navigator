@@ -221,9 +221,9 @@ describe("story panel layout", () => {
 
 describe("story text fit", () => {
   it("fits every page but Astra's questions under the top cap at every screen", () => {
-    // Astra's questions: three choices over Previous stacked above Take the seat, which do not
-    // fit side by side in the choice column, reach past the top cap below 1280x720, so its
-    // choices scroll there.
+    // Astra's questions: three choices over Previous and Sit down. Only at 720x360 with the
+    // phone insets do the two not fit side by side in the choice column; stacked, they reach past
+    // the top cap there, so its choices scroll.
     const questions = PAGES.find(({ questions }) => questions)!.text;
     const overflows = SCREENS.flatMap((screen) =>
       PAGES.filter((page) => {
@@ -246,9 +246,10 @@ describe("story text fit", () => {
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
     expect(heights(opening)).toEqual([236, 236, 236, 236]);
-    // Astra's questions: the tops the browser measures aboard on the phone and at 1280x720.
-    expect(heights(questions)).toEqual([304, 304, 304, 304]);
-    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([68, 68, 68, 101]);
+    // Astra's questions: stacked under the top cap at 720x360 with the phone insets, and with
+    // Previous beside Sit down at every other screen.
+    expect(heights(questions)).toEqual([304, 248, 248, 248]);
+    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([68, 93, 112, 157]);
   });
 });
 
@@ -456,7 +457,7 @@ describe("story background placement", () => {
       park: floor(SCREENS[0]!),
     });
     expect(tops(SCREENS[3]!)).toEqual({
-      aboard: 101,
+      aboard: 157,
       adaRoom: floor(SCREENS[3]!),
       grandmaGarden: 169,
       park: floor(SCREENS[3]!),

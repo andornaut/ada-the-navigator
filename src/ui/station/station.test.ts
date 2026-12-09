@@ -49,7 +49,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import * as stationSource from "./station.ts";
-import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
+import { stationBack, stationJobsRows, stationJobsShown, stationProjectsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
 import { stationMenuTree } from "./stationMenuTree.ts";
 import { stationShopRowTree } from "./stationShopTree.ts";
@@ -183,6 +183,9 @@ describe("canonical station service presentation", () => {
     };
     expect(stationJobsShown(hub)).toBe(true);
     expect(stationJobsShown(null)).toBe(false);
+    expect(stationProjectsShown(hub)).toBe(true);
+    expect(stationProjectsShown({ ...hub, projects: false })).toBe(false);
+    expect(stationProjectsShown(null)).toBe(false);
   });
 });
 
@@ -815,10 +818,10 @@ function constructedStation(
       "jobDropCancel",
       "jobDropTitle",
       "jobs",
-      "jobsProjects",
       "continue",
       "owned",
       "projectFunded",
+      "projects",
       "repeatable",
       "questReward",
       "communityProjects",
@@ -1433,7 +1436,7 @@ it("guards every Station row list only while the Station is open", () => {
   const lists = [
     f.native.get("shop-back")!.body.querySelector(".ada-station-panes")!,
     f.list,
-    f.card.body.querySelector(".ada-station-projects")!,
+    f.native.get("projects-back")!.body.querySelector(".ada-station-projects")!,
     f.panels[0]!.choices,
   ];
   const guarded = (list: StationFixtureNode) => {
@@ -1668,6 +1671,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "open-talk",
     "open-shop",
     "open-jobs",
+    "open-projects",
     "open-exchange",
     "undock",
   ]);
@@ -1815,9 +1819,10 @@ it("keeps the standard Station Close scoped to the welcome card", () => {
 it.each([
   ["open-shop", "shop-back"],
   ["open-jobs", "jobs-back"],
+  ["open-projects", "projects-back"],
   ["open-exchange", "exchange-back"],
 ])("restores %s when its Kit Close runs %s", (opener, id) => {
-  const f = constructedStation();
+  const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action(opener));
   const close = f.action(id);
@@ -1863,8 +1868,10 @@ it("uses one standard native click for footer and confirmation actions", () => {
 it("gives the board headings opposite visual directions and explicit spoken cues", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
-  const hints = f.native.get("jobs-back")!.body.querySelectorAll(".ada-station-pane-hint");
+  const hints = ["jobs", "projects"].flatMap((page) => {
+    f.activate(f.action(`open-${page}`));
+    return f.native.get(`${page}-back`)!.body.querySelectorAll(".ada-station-pane-hint");
+  });
   expect(hints.map((hint) => hint.parentElement?.getAttribute("aria-label"))).toEqual([
     "Jobs, earn Stardust",
     "Community projects, spend Stardust",
@@ -1885,21 +1892,22 @@ function expectDonation(detail: StationFixtureNode, visible: number): void {
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
 }
 
-it("labels the route Jobs and shows no Community projects pane before projects unlock", () => {
+it("shows the Jobs tab and no Projects tab before projects unlock", () => {
   const f = constructedStation();
   f.station.setOpen(true);
   expect(f.action("open-jobs").textContent).toBe(f.labels.jobs);
+  expect(f.action("open-projects").hidden).toBe(true);
   f.activate(f.action("open-jobs"));
   const board = f.native.get("jobs-back")!;
   expect(board.title.textContent).toBe(f.labels.jobs);
   const job = board.body.querySelector('[data-job="job-1"]')!;
   expect(job.closest("[hidden]")).toBeNull();
-  const projects = board.body.querySelector(".ada-station-projects")!;
-  expect(projects.parentElement?.hidden).toBe(true);
-  expect(projects.children).toHaveLength(0);
+  expect(board.body.querySelector(".ada-station-projects")).toBeNull();
+  expect(f.native.get("projects-back")!.frame.hidden).toBe(true);
+  expect(f.parent.querySelectorAll('[data-item="project:orchard"]')).toHaveLength(0);
 });
 
-it("fills four Jobs rows beside unfunded projects and shows the next offer as rows free up", () => {
+it("fills four Jobs rows apart from unfunded projects and shows the next offer as rows free up", () => {
   const row = (
     id: string,
     state: stationSource.StationJob["state"],
@@ -1948,8 +1956,7 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
       .querySelector(".ada-job-list")!
       .querySelectorAll(".ada-job-row")
       .map((node) => node.dataset.job);
-    expect(pane.querySelector(".ada-station-projects")!.parentElement?.hidden).toBe(false);
-    expect(pane.querySelectorAll('[data-item="project:orchard"]')).toHaveLength(1);
+    expect(pane.querySelectorAll("[data-item]")).toHaveLength(0);
     f.activate(f.action("jobs-back"));
     return ids;
   };
@@ -1966,16 +1973,24 @@ it("fills four Jobs rows beside unfunded projects and shows the next offer as ro
   expect(shown()).toEqual(["miningContract", "job:1", "job:2", "job:3"]);
 });
 
-it("opens Jobs and Projects and can donate at a station with Projects", () => {
+it("opens separate Jobs and Projects pages and can donate at a station with Projects", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   expect(f.action("open-shop").hidden).toBe(false);
   expect(f.action("open-jobs").hidden).toBe(false);
-  expect(f.action("open-jobs").textContent).toBe(f.labels.jobsProjects);
+  expect(f.action("open-jobs").textContent).toBe(f.labels.jobs);
+  expect(f.action("open-projects").hidden).toBe(false);
+  expect(f.action("open-projects").textContent).toBe(f.labels.projects);
   f.activate(f.action("open-jobs"));
-  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobsProjects);
-  const projects = f.native.get("jobs-back")!.body.querySelector(".ada-station-projects")!;
-  expect(projects.parentElement?.hidden).toBe(false);
+  expect(f.native.get("jobs-back")!.title.textContent).toBe(f.labels.jobs);
+  expect(f.native.get("jobs-back")!.body.querySelector(".ada-station-projects")).toBeNull();
+  f.activate(f.action("open-projects"));
+  expect(f.native.get("jobs-back")!.frame.hidden).toBe(true);
+  expect(f.action("open-projects").getAttribute("aria-current")).toBe("page");
+  const page = f.native.get("projects-back")!;
+  expect(page.frame.hidden).toBe(false);
+  expect(page.title.textContent).toBe(f.labels.communityProjects);
+  expect(page.body.querySelector(".ada-job-list")).toBeNull();
   f.request.mockReturnValue({
     about: "Restore the orchard.",
     action: "Donate",
@@ -2007,7 +2022,7 @@ it("opens Jobs and Projects and can donate at a station with Projects", () => {
 it("labels a zero donation without authorizing payment", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
+  f.activate(f.action("open-projects"));
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
   f.balance.mockReturnValue({ ore: 25, stardust: 0 });
   f.request.mockReturnValue({ kind: "refused" });
@@ -2033,7 +2048,7 @@ it.each(["shop", "job", "guarded project"] as const)(
     const project = kind === "guarded project";
     const f = constructedStation("", true, true, undefined, project);
     f.station.setOpen(true);
-    f.activate(f.action(kind === "shop" ? "open-shop" : "open-jobs"));
+    f.activate(f.action(kind === "shop" ? "open-shop" : project ? "open-projects" : "open-jobs"));
     if (kind === "guarded project") {
       f.request.mockReturnValue({ kind: "refused" });
     }
@@ -2254,16 +2269,16 @@ it("keeps an unbound fixed Shop offer out of the mounted pane", () => {
   expect(f.request).not.toHaveBeenCalled();
 });
 
-it("reopens the Station welcome card after a final contribution undocks from Jobs", () => {
+it("reopens the Station welcome card after a final contribution undocks from Projects", () => {
   const f = constructedStation("", true, true, undefined, true);
   // A Station page's dialog is its Kit card; the hidden state is its frame's.
   const welcomeCard = f.native.get("station-back")!.card;
   const welcome = f.native.get("station-back")!.frame;
-  const jobsCard = f.native.get("jobs-back")!.card;
-  const jobs = f.native.get("jobs-back")!.frame;
+  const projectsCard = f.native.get("projects-back")!.card;
+  const projects = f.native.get("projects-back")!.frame;
   const confirmation = f.native.get("confirm-cancel-x")!.card;
   f.station.setOpen(true);
-  f.activate(f.action("open-jobs"));
+  f.activate(f.action("open-projects"));
   expect(welcome.hidden).toBe(true);
   f.activate(f.parent.querySelector('[data-item="project:orchard"]')!);
   expect(confirmation.getAttribute("aria-modal")).toBe("true");
@@ -2278,10 +2293,10 @@ it("reopens the Station welcome card after a final contribution undocks from Job
   f.station.setOpen(true);
   expect(welcome.hidden).toBe(false);
   expect(welcomeCard.getAttribute("aria-modal")).toBe("true");
-  expect(jobs.hidden).toBe(true);
+  expect(projects.hidden).toBe(true);
   expect(confirmation.getAttribute("aria-modal")).toBeNull();
   expect(f.doc.activeElement).toBe(f.action("open-shop"));
 
-  f.activate(f.action("open-jobs"));
-  expect(jobsCard.getAttribute("aria-modal")).toBe("true");
+  f.activate(f.action("open-projects"));
+  expect(projectsCard.getAttribute("aria-modal")).toBe("true");
 });

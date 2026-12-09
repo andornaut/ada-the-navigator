@@ -143,14 +143,11 @@ describe("map place type lines", () => {
 
   it("labels a pending lead and an optional boss without replacing the place name", () => {
     const lead = place("station", { pendingJobLead: true });
-    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, lead)).toEqual([
-      "Station · 4K km",
-      "Jobs & Projects",
-    ]);
+    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, lead)).toEqual(["Station · 4K km", "Jobs"]);
     expect(chipFace(lead)).toBe("#feae34");
     expect(
       placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, { ...lead, job: true }),
-    ).toEqual(["Station · 4K km", "Job: Deliver a seed pod · Jobs & Projects"]);
+    ).toEqual(["Station · 4K km", "Job: Deliver a seed pod · Jobs"]);
     expect(
       placeLines(
         LABELS,

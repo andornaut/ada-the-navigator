@@ -1555,7 +1555,7 @@ export function batchCaptures(ctx) {
   // UI policy in flight and docked, in each view: every button's focus cue on the HUD, the
   // Paused card, the Ship card, the map and each station page; the weapon discs (the selected
   // and an idle one) and the pause disc disabled (forced, for their look); the Ship card's empty
-  // Carrying and Towing rows (disabled); and Cartwheel's hub shop and Jobs & Projects, with the
+  // Carrying and Towing rows (disabled); and Cartwheel's hub shop, Jobs and Projects, with the
   // funded docking bay a status row and every price unaffordable.
   async function uiPolicyFlight() {
     const problems = [];
@@ -1625,40 +1625,43 @@ export function batchCaptures(ctx) {
     const station = ctx.page();
     await station.clock.resume();
     await station.locator("[data-station]").waitFor({ state: "visible" });
-    await inTurn(["open-shop", "open-jobs", "open-exchange"], async (pageAction) => {
-      const tab = station.locator(`[data-station] [data-action="${pageAction}"]`);
-      if ((await tab.count()) === 0 || !(await tab.isEnabled())) {
-        return;
-      }
-      await tab.click();
-      await station.waitForTimeout(300);
-      const surface = `station-${pageAction.slice("open-".length)}`;
-      await inPolicyViews(station, async (view) => {
-        await auditFocus(station, problems, surface, view);
-        if (pageAction === "open-shop" && view.colours === "active") {
-          // Every line of a locked pack takes GrayText, as a probe resolves it here.
-          const colours = await station.evaluate(() => {
-            const probe = document.body.appendChild(document.createElement("span"));
-            probe.style.color = "GrayText";
-            const grey = getComputedStyle(probe).color;
-            probe.remove();
-            const lines = [
-              ...document.querySelectorAll(
-                ".ada-shop-row[data-requires-weapon]:not(:focus-visible) :is(.ada-shop-name,.ada-shop-level)",
-              ),
-            ].map((node) => getComputedStyle(node).color);
-            return { grey, lines };
-          });
-          assert.ok(colours.lines.length > 0, "The hub's shop shows locked packs");
-          assert.deepEqual(
-            [...new Set(colours.lines)],
-            [colours.grey],
-            `Locked packs are GrayText in forced colors (${view.name})`,
-          );
+    await inTurn(
+      ["open-shop", "open-jobs", "open-projects", "open-exchange"],
+      async (pageAction) => {
+        const tab = station.locator(`[data-station] [data-action="${pageAction}"] >> visible=true`);
+        if ((await tab.count()) === 0 || !(await tab.isEnabled())) {
+          return;
         }
-        await ctx.pageShot(`ui-policy-${surface}-${view.name}.png`);
-      });
-    });
+        await tab.click();
+        await station.waitForTimeout(300);
+        const surface = `station-${pageAction.slice("open-".length)}`;
+        await inPolicyViews(station, async (view) => {
+          await auditFocus(station, problems, surface, view);
+          if (pageAction === "open-shop" && view.colours === "active") {
+            // Every line of a locked pack takes GrayText, as a probe resolves it here.
+            const colours = await station.evaluate(() => {
+              const probe = document.body.appendChild(document.createElement("span"));
+              probe.style.color = "GrayText";
+              const grey = getComputedStyle(probe).color;
+              probe.remove();
+              const lines = [
+                ...document.querySelectorAll(
+                  ".ada-shop-row[data-requires-weapon]:not(:focus-visible) :is(.ada-shop-name,.ada-shop-level)",
+                ),
+              ].map((node) => getComputedStyle(node).color);
+              return { grey, lines };
+            });
+            assert.ok(colours.lines.length > 0, "The hub's shop shows locked packs");
+            assert.deepEqual(
+              [...new Set(colours.lines)],
+              [colours.grey],
+              `Locked packs are GrayText in forced colors (${view.name})`,
+            );
+          }
+          await ctx.pageShot(`ui-policy-${surface}-${view.name}.png`);
+        });
+      },
+    );
     noPolicyProblems(problems);
   }
 
@@ -5339,7 +5342,7 @@ export function batchCaptures(ctx) {
     });
   }
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
-  // views. The welcome with Undock held down, then Talk, Shop, Jobs & Projects and Exchange, each
+  // views. The welcome with Undock held down, then Talk, Shop, Jobs and Exchange, each
   // with the pinned footer, and a purchase confirmation's Cancel and Buy.
   async function stationFooter() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
@@ -5622,7 +5625,7 @@ export function batchCaptures(ctx) {
     );
 
   // Station footer gaps: docked at Cartwheel's hub with the shop-rows stock, at 1280x720 and on
-  // the notched phone. Each Station page (the welcome, Talk, Jobs & Projects,
+  // the notched phone. Each Station page (the welcome, Talk, Jobs,
   // Exchange and Shop) is taken and its drawn gaps above and below each footer button are read
   // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
   // a separator, is read the same way for comparison. The set saves the figures, then fails if a
@@ -5701,6 +5704,142 @@ export function batchCaptures(ctx) {
       );
     }
   }
+
+  // Station pages (art/layout.md "Station pages", "Job board row"): Cartwheel's hub with its
+  // introduction due in Talk, before and after its galaxy's projects unlock, at `view`. Each
+  // page the footer offers is taken, and its card, footer faces, body and board rows are saved
+  // in logical px with every box that scrolls and every text line cut short. The set reports; it
+  // does not compare the figures with Art's tables.
+  async function stationPages(view) {
+    const figures = {};
+    const measure = (card) =>
+      card.evaluate((node) => {
+        const unit =
+          parseFloat(
+            getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+          ) || 1;
+        const logical = (value) => Math.round((value / unit) * 100) / 100;
+        const rect = (element) => {
+          const box = element.getBoundingClientRect();
+          return {
+            height: logical(box.height),
+            width: logical(box.width),
+            x: logical(box.left),
+            y: logical(box.top),
+          };
+        };
+        const footer = node.querySelector(":scope > .ui-modal-footer");
+        const faces = [...footer.querySelectorAll("button[data-action]")]
+          .filter((button) => button.getClientRects().length > 0)
+          .map((button) => ({ action: button.dataset.action, ...rect(button) }));
+        const gaps = faces.slice(1).map((face, index) => {
+          const previous = faces[index];
+          return Math.round((face.x - previous.x - previous.width) * 100) / 100;
+        });
+        const sections = [...node.querySelectorAll(".ui-modal-content section")].filter(
+          (section) => section.querySelector(".ada-shop-row") && section.getClientRects().length,
+        );
+        return {
+          body: rect(node.querySelector(":scope > .ui-modal-body")),
+          card: rect(node),
+          footer: {
+            ...rect(footer),
+            faces,
+            facesWidth: Math.round(faces.reduce((sum, face) => sum + face.width, 0) * 100) / 100,
+            gaps,
+          },
+          panes: sections.map((section) => {
+            const heading = section.querySelector("h3");
+            const rows = [...section.querySelectorAll(".ada-shop-row")];
+            const boxes = rows.map((row) => row.getBoundingClientRect());
+            const headingBox = heading?.getBoundingClientRect();
+            return {
+              box: rect(section),
+              cut: [...section.querySelectorAll(".ada-shop-name > span")]
+                .filter((text) => text.scrollWidth > text.clientWidth + 1)
+                .map((text) => text.textContent),
+              heading: heading && {
+                gap: logical(boxes[0] ? boxes[0].top - headingBox.bottom : 0),
+                height: logical(headingBox.height),
+                text: heading.textContent,
+              },
+              rowGaps: boxes.slice(1).map((box, index) => logical(box.top - boxes[index].bottom)),
+              rowHeights: boxes.map((box) => logical(box.height)),
+              text: [...section.querySelectorAll(".ada-shop-name")].map((name) =>
+                logical(name.getBoundingClientRect().width),
+              ),
+            };
+          }),
+          scrolls: [
+            node.querySelector(".ui-modal-body"),
+            ...node.querySelectorAll(".ui-modal-body *"),
+          ]
+            .filter(
+              (box) =>
+                /auto|scroll/u.test(getComputedStyle(box).overflowY) &&
+                box.scrollHeight > box.clientHeight + 1,
+            )
+            .map((box) => `${box.className}: ${box.scrollHeight} in ${box.clientHeight}`),
+          title: node.querySelector(".ui-modal-title")?.textContent ?? "",
+        };
+      });
+    await inTurn(["locked", "projects"], async (state) => {
+      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+      hub.state.progress[2].opened = true;
+      hub.startGalaxy(2);
+      visitCartwheelHubFixture(CONTENT, hub);
+      hub.state.economy.stardust = 2000;
+      hub.state.flight.dangerFor = 0;
+      hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+      assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+      if (state === "projects") {
+        Object.assign(hub.state.progress[hub.state.flight.galaxy], {
+          holodisk: true,
+          questComplete: true,
+          resolved: true,
+        });
+      }
+      const shot = `ada-0642-station-pages-${view.name}-${state}`;
+      const page = await openView(shot, view.viewport, true, hub);
+      if (view.insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+      const actions = await page
+        .locator("[data-station] .ada-station-footer [data-action] >> visible=true")
+        .evaluateAll((nodes) => nodes.map((node) => node.dataset.action));
+      const pages = {};
+      const take = async (name) => {
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(300);
+        await ctx.pageShot(`${shot}-${name}.png`);
+        pages[name] = await measure(card);
+      };
+      await take("welcome");
+      await inTurn(
+        actions.filter((action) => action.startsWith("open-")),
+        async (action) => {
+          await page.locator(`[data-station] [data-action="${action}"] >> visible=true`).click();
+          await take(action.slice("open-".length));
+        },
+      );
+      figures[state] = { actions, pages };
+    });
+    ctx.fixtureFile(
+      `ada-0642-station-pages-${view.name}`,
+      "Station pages' card, footer faces, body and board rows in logical px",
+      JSON.stringify(figures),
+    );
+  }
+  // The two layout verification views: the base view, and the notched phone with its insets.
+  const STATION_PAGE_VIEWS = [
+    { ...BASE_VIEW, insets: false },
+    { ...NOTCH_VIEW, insets: true },
+  ];
 
   // Two-action footers (art/layout.md "Modals" footer rule): exactly two visible actions without
   // a pager centre together as one pair, the secondary left and the primary right, BUTTON_GAP
@@ -6071,10 +6210,11 @@ export function batchCaptures(ctx) {
   }
 
   // Ada-0494 projects introduction at 720x360: Sunflower's nearest station docked by Use before
-  // its projects unlock, where the footer reads Jobs, and on the first docking after, where it
-  // reads Jobs & Projects and the keeper adds the projects line; then each line of Astra's relayed
-  // message on the first flight after they unlock. Each docking saves its welcome and its Jobs
-  // page, and the set fails if a label, the keeper line or a relayed line differs from
+  // its projects unlock, where the footer has Jobs and no Projects tab, and on the first docking
+  // after, where it adds the Projects tab and the keeper adds the projects line; then each line of
+  // Astra's relayed message on the first flight after they unlock. Each docking saves its welcome
+  // and its Jobs page, and the Projects page once shown. The set fails if a tab, a page title, the
+  // keeper line or a relayed line differs from gameplay/economy.md "Donations" and
   // gameplay/player-copy.md "Projects introduction".
   async function projectsIntro() {
     const viewport = { height: 360, width: 720 };
@@ -6094,10 +6234,10 @@ export function batchCaptures(ctx) {
     const card = (page) => page.locator("[data-station] .ada-station-page >> visible=true");
     await inTurn(
       [
-        ["locked", "Jobs", false],
-        ["unlocked", "Jobs & Projects", true],
+        ["locked", false],
+        ["unlocked", true],
       ],
-      async ([state, jobs, unlocked]) => {
+      async ([state, unlocked]) => {
         const model = heard(stationModel(1));
         if (unlocked) {
           unlock(model);
@@ -6110,18 +6250,37 @@ export function batchCaptures(ctx) {
         await page.waitForTimeout(300);
         await ctx.pageShot(`${shot}-welcome.png`);
         const welcome = await card(page).innerText();
-        const button = page.locator('[data-station] [data-action="open-jobs"] >> visible=true');
-        assert.equal((await button.innerText()).trim(), jobs, `${state}: the footer reads ${jobs}`);
         assert.equal(
           welcome.includes(STATION_KEEPER_COPY.projects),
           unlocked,
           `${state}: the keeper's projects line: ${welcome}`,
         );
-        await button.click();
-        await page.waitForTimeout(300);
-        await ctx.pageShot(`${shot}-jobs.png`);
-        const title = (await card(page).locator(".ui-modal-title").innerText()).trim();
-        assert.equal(title, jobs, `${state}: the Jobs page title reads ${jobs}`);
+        const tab = (action) =>
+          page.locator(`[data-station] [data-action="${action}"] >> visible=true`);
+        assert.equal(
+          await tab("open-projects").count(),
+          unlocked ? 1 : 0,
+          `${state}: the footer shows the Projects tab only once projects unlock`,
+        );
+        const pages = [
+          ["jobs", CONTENT.labels.jobs, CONTENT.labels.jobs],
+          ...(unlocked
+            ? [["projects", CONTENT.labels.projects, CONTENT.labels.communityProjects]]
+            : []),
+        ];
+        await inTurn(pages, async ([name, label, heading]) => {
+          const button = tab(`open-${name}`);
+          assert.equal(
+            (await button.innerText()).trim(),
+            label,
+            `${state}: the tab reads ${label}`,
+          );
+          await button.click();
+          await page.waitForTimeout(300);
+          await ctx.pageShot(`${shot}-${name}.png`);
+          const title = (await card(page).locator(".ui-modal-title").innerText()).trim();
+          assert.equal(title, heading, `${state}: the ${name} page title reads ${heading}`);
+        });
       },
     );
     const model = heard(unlock(flightModel(1)));
@@ -6140,21 +6299,22 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // The panes' inner width at each ada-0493 capture view (art/layout.md "Shop panes"): the card
-  // less its 16 padding each side, the 688 card at most, or the notched phone's 671.64 safe page.
+  // The full-size pages' inner width at each ada-0493 capture view: the Station rect less the
+  // 16 content inset at each side (art/layout.md "Station pages"), or the notched phone's 671.64
+  // safe page less 32.
   const SHOP_PANE_INNER = {
-    "1280x720": 656,
-    "1920x1080": 656,
-    "720x360": 656,
+    "1280x720": 688,
+    "1920x1080": 688,
+    "720x360": 688,
     [NOTCH_VIEW.name]: 639.64,
   };
   // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
   // docked for its first welcome at `viewport`, with the notched phone's insets when `insets`:
-  // the welcome, the Shop and Jobs & Projects where the footer offers them. The set saves, in
-  // logical px, each station's footer actions and each pane page's inner width and panes (box,
-  // content width, rows and cut names), with every box that scrolls (art/layout.md "Shop panes").
-  // It fails if a station lacks Shop or Jobs & Projects, a pane page scrolls, a row overlaps the
-  // footer separator or a pane leaves the pane rule.
+  // the welcome, the Shop and Jobs where the footer offers them. The set saves, in logical px,
+  // each station's footer actions and each pane page's inner width and panes (box, content width,
+  // rows and cut names), with every box that scrolls (art/layout.md "Shop panes"). It fails if a
+  // station lacks Shop or Jobs, a pane page scrolls, a row overlaps the footer separator or a
+  // pane leaves the pane rule.
   async function stationShops(name, viewport, insets) {
     const figures = {};
     const dockAt = (galaxy, station, model) => {
@@ -6196,7 +6356,7 @@ export function batchCaptures(ctx) {
           parseFloat(
             getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
           ) || 1;
-        const grid = node.querySelector(".ada-station-panes");
+        const grid = node.querySelector(":is(.ada-station-panes,.ada-station-board)");
         if (!grid) {
           return null;
         }
@@ -6277,14 +6437,14 @@ export function batchCaptures(ctx) {
       "Each station's footer actions and pane geometry in logical px, with boxes that scroll",
       JSON.stringify(figures),
     );
-    // Every station offers its Shop and Jobs & Projects, and each pane page follows the pane rule.
+    // Every station offers its Shop and Jobs, and each pane page follows the pane rule.
     // Layout snaps to 1/64 CSS px and each figure is rounded to 0.01 logical px, so a sum of two
     // may read a few hundredths off.
     const near = (actual, expected, label) =>
       assert.ok(Math.abs(actual - expected) < 0.05, `${label}: ${actual} is not ${expected}`);
     for (const [station, { actions, ...pages }] of Object.entries(figures)) {
       assert.ok(actions.includes("open-shop"), `${name} ${station} offers the Shop`);
-      assert.ok(actions.includes("open-jobs"), `${name} ${station} offers Jobs & Projects`);
+      assert.ok(actions.includes("open-jobs"), `${name} ${station} offers Jobs`);
       for (const view of ["shop", "jobs"]) {
         const label = `${name} ${station} ${view}`;
         const { overflow, panes } = pages[view];
@@ -6343,8 +6503,8 @@ export function batchCaptures(ctx) {
     // The inner width: the 688 card at most, or the notched phone's 671.64 safe page, less 32.
     const views = [
       [NOTCH_VIEW.name, NOTCH_VIEW.viewport, true, 639.64],
-      ["720x360", { height: 360, width: 720 }, false, 656],
-      ["1280x720", { height: 720, width: 1280 }, false, 656],
+      ["720x360", { height: 360, width: 720 }, false, 688],
+      ["1280x720", { height: 720, width: 1280 }, false, 688],
     ];
     const figures = {};
     await inTurn(views, async ([name, viewport, insets, expected]) => {
@@ -6372,7 +6532,7 @@ export function batchCaptures(ctx) {
             getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
           ) || 1;
         const logical = (value) => Math.round((value / unit) * 100) / 100;
-        const grid = node.querySelector(".ada-station-panes");
+        const grid = node.querySelector(".ada-station-board");
         const box = grid.getBoundingClientRect();
         const panes = [...grid.children].filter((section) => !section.hidden);
         const pane = panes[0].getBoundingClientRect();
@@ -9433,6 +9593,12 @@ export function batchCaptures(ctx) {
     "ada-0659-art-policy-weapons": artPolicyWeapons,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
+    ...Object.fromEntries(
+      STATION_PAGE_VIEWS.map((view) => [
+        `ada-0642-station-pages-${view.name}`,
+        () => stationPages(view),
+      ]),
+    ),
     "ada-0493-station-shops": () => stationShops(NOTCH_VIEW.name, NOTCH_VIEW.viewport, true),
     "ada-0493-station-shops-720": () => stationShops("720x360", { height: 360, width: 720 }, false),
     "ada-0493-station-shops-1280": () =>

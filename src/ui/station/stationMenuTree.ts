@@ -2,17 +2,16 @@ import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { StationLabels } from "./station.ts";
 
-export type StationMenuButton = "talk" | "shop" | "jobs" | "exchange" | "undock";
-export type StationMenuLabels = Pick<StationLabels, "shop" | "undock"> & {
+export type StationMenuButton = "talk" | "shop" | "jobs" | "projects" | "exchange" | "undock";
+export type StationMenuLabels = Pick<StationLabels, "jobs" | "projects" | "shop" | "undock"> & {
   readonly exchange: string;
-  /** "Jobs", or "Jobs & Projects" once the galaxy's projects unlock. */
-  readonly jobs: string;
   readonly talk?: string;
 };
 export type StationMenuSchema = {
   button: {
     props: {
-      readonly actionId: "open-talk" | "open-jobs" | "open-shop" | "open-exchange" | "undock";
+      readonly actionId:
+        "open-talk" | "open-jobs" | "open-projects" | "open-shop" | "open-exchange" | "undock";
       readonly id: StationMenuButton;
       readonly label: string;
       readonly role: "primary" | "secondary";
@@ -62,6 +61,17 @@ export function stationMenuTree(
             actionId: "open-jobs",
             id: "jobs",
             label: labels.jobs,
+            role: "secondary",
+          },
+        },
+        {
+          component: "button",
+          key: "projects",
+          kind: "component",
+          props: {
+            actionId: "open-projects",
+            id: "projects",
+            label: labels.projects,
             role: "secondary",
           },
         },

@@ -121,6 +121,23 @@ const SPECIAL_BUTTON_SHAPES = `
  */
 export const MODAL_LAYER = 10;
 
+/**
+ * A modal's padding: per edge, the larger of the safe inset and the game area's band plus
+ * `margin`, so its content rect is the game area clipped by the safe insets, `margin` inside the
+ * band.
+ */
+function modalPadding(margin: number): string {
+  return `max(var(${VIEW_PROPERTIES.safe("top")}),
+      calc(var(${VIEW_PROPERTIES.areaTop}) + ${units(margin)}))
+    max(var(${VIEW_PROPERTIES.safe("right")}),calc(
+      max(0px,calc(100% - var(${VIEW_PROPERTIES.areaLeft}) - ${units(SCREEN.width)})) + ${units(margin)}
+    ))
+    max(var(${VIEW_PROPERTIES.safe("bottom")}),
+      calc(var(${VIEW_PROPERTIES.areaBottom}) + ${units(margin)}))
+    max(var(${VIEW_PROPERTIES.safe("left")}),
+      calc(max(0px,var(${VIEW_PROPERTIES.areaLeft})) + ${units(margin)}))`;
+}
+
 export const MODAL_STYLE = `
 /* The dim covers the view; fixed-width cards centre inside the safe game-area rect. */
 ${UI_SCOPE} .ada-modal{
@@ -132,16 +149,13 @@ ${UI_SCOPE} .ada-modal{
   justify-content:center;
   background:${COLOURS.modalDim};
   pointer-events:auto;
-  padding:max(var(${VIEW_PROPERTIES.safe("top")}),
-      calc(var(${VIEW_PROPERTIES.areaTop}) + ${units(MODAL_SCREEN_MARGIN)}))
-    max(var(${VIEW_PROPERTIES.safe("right")}),calc(
-      max(0px,calc(100% - var(${VIEW_PROPERTIES.areaLeft}) - ${units(SCREEN.width)})) + ${units(MODAL_SCREEN_MARGIN)}
-    ))
-    max(var(${VIEW_PROPERTIES.safe("bottom")}),
-      calc(var(${VIEW_PROPERTIES.areaBottom}) + ${units(MODAL_SCREEN_MARGIN)}))
-    max(var(${VIEW_PROPERTIES.safe("left")}),
-      calc(max(0px,var(${VIEW_PROPERTIES.areaLeft})) + ${units(MODAL_SCREEN_MARGIN)}));
+  padding:${modalPadding(MODAL_SCREEN_MARGIN)};
   box-sizing:border-box
+}
+/* Full-size Station pages take the Station rect: the content rect without the screen margin
+   (art/layout.md "Station pages"). */
+${UI_SCOPE} .ada-modal[data-station]{
+  padding:${modalPadding(0)}
 }
 
 /* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. A Kit

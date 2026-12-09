@@ -248,8 +248,9 @@ describe("projects introduction", () => {
 
   it("offers Projects beside Jobs only once the galaxy's projects unlock, never in Phantom", () => {
     expect(ECONOMY_DOC.replace(/\s+/gu, " ")).toContain(
-      'The Station footer button and page title read "Jobs" until then and "Jobs & Projects" ' +
-        "once the galaxy's projects unlock; Phantom's always read \"Jobs\".",
+      "Jobs and Community projects are separate Station tabs, each opening its own full-size " +
+        "page; the Projects tab appears once the galaxy's projects unlock, so Phantom never " +
+        "shows it.",
     );
     const model = flying(1);
     dock(model);

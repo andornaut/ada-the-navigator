@@ -59,7 +59,7 @@ import {
 import { type StationShopRowSchema, stationShopRowTree } from "./stationShopTree.ts";
 import { createStationTalk, type StationTalkVisit } from "./stationTalk.ts";
 
-// The station card, the shop, the job board and their confirms (art/shop.md,
+// The station card, the shop, the Jobs and Projects pages and their confirms (art/shop.md,
 // gameplay/quests.md "Job board") on the shared card builder; every size comes from src/ui/layout
 // (layout.md "Shop item row").
 
@@ -79,11 +79,12 @@ export interface StationLabels {
   readonly jobDropCancel: string;
   readonly jobDropTitle: string;
   readonly jobs: string;
-  readonly jobsProjects: string;
   /** The keeper block's name while it shows the next line. */
   readonly continue: string;
   readonly owned: string;
   readonly projectFunded: string;
+  /** The Projects footer tab; its page is titled communityProjects. */
+  readonly projects: string;
   readonly questReward: string;
   /** The Repeatable mark's word on an activity's row. */
   readonly repeatable: string;
@@ -148,13 +149,18 @@ export interface StationShopGroup {
 
 export type StationShopGroups = readonly [StationShopGroup, StationShopGroup];
 
-/** Every docked station shows Jobs, with any held task's Drop and its Projects. */
+/** Every docked station shows Jobs, with any held task's Drop. */
 export function stationJobsShown(services: StationServices | null): boolean {
   return services !== null;
 }
 
-/** The station's cards: the station card, the shop and the job board. */
-export type StationView = "card" | "shop" | "jobs" | "exchange";
+/** A docked station shows Projects once its galaxy's projects unlock (economy.md "Donations"). */
+export function stationProjectsShown(services: StationServices | null): boolean {
+  return services?.projects === true;
+}
+
+/** The station's pages: the station card, the shop, Jobs, Projects and the exchange. */
+export type StationView = "card" | "shop" | "jobs" | "projects" | "exchange";
 
 /**
  * One job board row as shown: the held job (Active, with Drop) or an offer, which refuses while
@@ -279,8 +285,8 @@ export interface StationOptions {
 }
 
 /**
- * One step back: a confirm returns to the card under it, the shop and the job board return to
- * the station card, and only the station card's exits undock.
+ * One step back: a confirm returns to the card under it, the service pages return to the station
+ * card, and only the station card's exits undock.
  */
 export function stationBack(view: StationView, confirming: boolean): StationView | "undock" {
   if (confirming) {
@@ -296,8 +302,8 @@ export function jobAction(state: StationJob["state"]): "accept" | "drop" {
 
 /**
  * The Jobs pane's rows: the board's first JOB_TUNING.paneRows rows in its order (quests.md "Job
- * board"), or only the held row while undocked. Projects use their own pane and take
- * no rows; an offer beyond the cap stays on the board.
+ * board"), or only the held row while undocked. Projects use their own page and take no rows; an
+ * offer beyond the cap stays on the board.
  */
 export function stationJobsRows(
   services: StationServices | null,
@@ -354,6 +360,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const bindings: { dispose(): void }[] = [];
   const shopBindings: typeof bindings = [];
   const jobBindings: typeof bindings = [];
+  const projectBindings: typeof bindings = [];
   const clearBindings = (group: typeof bindings) => {
     for (const binding of group.splice(0)) {
       binding.dispose();
@@ -442,9 +449,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     bindings.push(close);
     return close.element;
   };
-  // Every Station page is a Kit card that fills the modal's height: the balances in its header's
-  // start slot, the title centred, and the services and Undock in its pinned footer. Only the
-  // shown page lays out, so the balances and the footer's faces move to it.
+  // Every Station page is a full-size Kit card that fills the Station rect: the balances in its
+  // header's start slot, the title centred, and the services and Undock in its pinned footer. Only
+  // the shown page lays out, so the balances and the footer's faces move to it.
   const menuButtons = new Map<StationMenuButton, HTMLButtonElement>();
   const pageCard = (
     id: string,
@@ -463,7 +470,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         footerRowGap: fitStationFooterGap,
         id,
         insets: { bottom: STATION_FOOTER.bottom },
-        size: "large",
+        size: "full",
         start: () => balances,
         title,
       },
@@ -515,6 +522,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const menuActions: Record<StationMenuButton, () => void> = {
     exchange: () => showExchange(),
     jobs: () => showJobs(),
+    projects: () => showProjects(),
     shop: () => showShop(),
     talk: () => showTalk(),
     undock: options.undock,
@@ -530,13 +538,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       }
     }
   };
-  const menuTree = (jobs: string) =>
-    stationMenuTree({
-      ...labels,
-      exchange: EXCHANGE_COPY.title,
-      jobs,
-      ...(talk && { talk: CONTENT.labels.talk ?? "" }),
-    });
   const menuLayout = mountLayout<StationMenuSchema>(
     {
       components: {
@@ -575,11 +576,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       },
       host: document.createElement("div"),
     },
-    menuTree(labels.jobs),
+    stationMenuTree({
+      ...labels,
+      exchange: EXCHANGE_COPY.title,
+      ...(talk && { talk: CONTENT.labels.talk ?? "" }),
+    }),
   );
   const undock = menuButtons.get("undock")!;
   const openShop = menuButtons.get("shop")!;
   const openJobs = menuButtons.get("jobs")!;
+  const openProjects = menuButtons.get("projects")!;
   const openExchange = menuButtons.get("exchange")!;
   const openTalk = menuButtons.get("talk");
   const focusWelcome = () =>
@@ -590,7 +596,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           ? openShop
           : !openJobs.hidden
             ? openJobs
-            : openExchange,
+            : !openProjects.hidden
+              ? openProjects
+              : openExchange,
     );
 
   const shopCard = pageCard("ada-station-shop", "shop", labels.shop, closeControl("shop-back"));
@@ -699,46 +707,22 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
   };
 
-  const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
-  jobsCard.frame.hidden = true;
-  // The footer button and page title read Jobs until the galaxy's projects unlock
-  // (gameplay/economy.md "Donations").
-  let jobsLabel = labels.jobs;
-  const labelJobs = (projects: boolean): void => {
-    const next = projects ? labels.jobsProjects : labels.jobs;
-    if (next !== jobsLabel) {
-      jobsLabel = next;
-      menuLayout.update(menuTree(next));
-      jobsCard.setTitle(next);
-    }
-  };
-  const jobList = document.createElement("div");
-  jobList.className = "ada-job-list";
-  const projectList = document.createElement("div");
-  projectList.className = "ada-station-projects";
-  const jobsPanes = document.createElement("div");
-  jobsPanes.className = "ada-station-panes";
-  jobsPanes.setAttribute("data-card-contents", "");
-  const jobsPane = document.createElement("section");
-  const projectsPane = document.createElement("section");
-  for (const [pane, label, term, direction, spoken, category] of [
-    [
-      jobsPane,
-      labels.jobs,
-      CONTENT.labels.jobsRewards,
-      "+",
-      CONTENT.labels.jobsEarnStardust,
-      "job",
-    ],
-    [
-      projectsPane,
-      labels.communityProjects,
-      CONTENT.labels.projectContributions,
-      "−",
-      CONTENT.labels.projectsSpendStardust,
-      "project",
-    ],
-  ] as const) {
+  // The Jobs and Projects pages each hold one full-width pane: its heading with the Stardust
+  // direction hint, then its rows (art/layout.md "Job board row").
+  const boardPage = (
+    page: KitCard,
+    list: HTMLElement,
+    label: string,
+    term: string | undefined,
+    direction: string,
+    spoken: string | undefined,
+    category: "job" | "project",
+  ): HTMLElement => {
+    page.frame.hidden = true;
+    const board = document.createElement("div");
+    board.className = "ada-station-board";
+    board.setAttribute("data-card-contents", "");
+    const pane = document.createElement("section");
     pane.setAttribute("data-card-contents", "");
     const heading = document.createElement("h3");
     heading.textContent = label;
@@ -749,14 +733,48 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     hint.setAttribute("aria-hidden", "true");
     hint.textContent = `${term} ${direction}`;
     heading.append(hint);
-    pane.append(heading);
-  }
-  jobsPane.append(jobList);
-  projectsPane.append(projectList);
-  jobsPanes.append(jobsPane, projectsPane);
-  jobsCard.body.append(jobsPanes);
+    pane.append(heading, list);
+    board.append(pane);
+    page.body.append(board);
+    return board;
+  };
+  const jobsCard = pageCard("ada-station-jobs", "jobs", labels.jobs, closeControl("jobs-back"));
+  const jobList = document.createElement("div");
+  jobList.className = "ada-job-list";
+  const jobsBoard = boardPage(
+    jobsCard,
+    jobList,
+    labels.jobs,
+    CONTENT.labels.jobsRewards,
+    "+",
+    CONTENT.labels.jobsEarnStardust,
+    "job",
+  );
+  const projectsCard = pageCard(
+    "ada-station-projects",
+    "projects",
+    labels.communityProjects,
+    closeControl("projects-back"),
+  );
+  const projectList = document.createElement("div");
+  projectList.className = "ada-station-projects";
+  const projectsBoard = boardPage(
+    projectsCard,
+    projectList,
+    labels.communityProjects,
+    CONTENT.labels.projectContributions,
+    "−",
+    CONTENT.labels.projectsSpendStardust,
+    "project",
+  );
 
-  const views = { card: stationCard, exchange: exchangeCard, jobs: jobsCard, shop: shopCard };
+  const views = {
+    card: stationCard,
+    exchange: exchangeCard,
+    jobs: jobsCard,
+    projects: projectsCard,
+    shop: shopCard,
+  };
   for (const parts of Object.values(views)) {
     modal.append(parts.frame);
   }
@@ -870,7 +888,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       openConfirm(liveRow, request, catalog, node);
     });
     const node = control.button;
-    (row.project ? jobBindings : shopBindings).push(control);
+    (row.project ? projectBindings : shopBindings).push(control);
     const host = document.createElement("div");
     const layout = mountLayout<StationShopRowSchema>(
       {
@@ -938,7 +956,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       },
       stationShopRowTree(labels, row),
     );
-    (row.project ? jobLayouts : shopLayouts).push(layout);
+    (row.project ? projectLayouts : shopLayouts).push(layout);
     if (row.project) {
       node.style.setProperty("--station-task-accent", TASK_COLORS.project);
     }
@@ -984,6 +1002,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   };
 
   const jobLayouts: { dispose(): void }[] = [];
+  const projectLayouts: { dispose(): void }[] = [];
   const jobElement = (job: StationJob): HTMLButtonElement => {
     const control = createRowButton((node) => {
       const services = options.services();
@@ -1074,30 +1093,30 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     return node;
   };
 
-  const renderJobs = (): void => {
-    const services = options.services();
-    const projects = services?.projects ? options.rows("projects") : [];
-    projectsPane.hidden = !services?.projects;
-    jobsPanes.dataset.panes = projectsPane.hidden ? "1" : "2";
-    const previousBindings = jobBindings.splice(0);
-    const previousLayouts = jobLayouts.splice(0);
+  // Replaces a board page's rows, disposing the replaced rows' bindings and layouts once the new
+  // rows are audited, or the new ones and the page on a failed audit.
+  const renderBoard = (
+    page: KitCard,
+    board: HTMLElement,
+    list: HTMLElement,
+    rowBindings: typeof bindings,
+    layouts: { dispose(): void }[],
+    rows: () => HTMLButtonElement[],
+  ): void => {
+    const previousBindings = rowBindings.splice(0);
+    const previousLayouts = layouts.splice(0);
     try {
-      const rows = stationJobsRows(services, options.jobs()).map(jobElement);
-      const projectRows = projects.map((row) => rowElement(row, "projects"));
-      jobsPanes.style.setProperty(
-        "--ada-station-job-count",
-        String(Math.max(rows.length, projectRows.length)),
-      );
-      for (const row of [...rows, ...projectRows]) {
+      const shown = rows();
+      board.style.setProperty("--ada-station-job-count", String(shown.length));
+      for (const row of shown) {
         audit(row);
       }
-      jobList.replaceChildren(...rows);
-      projectList.replaceChildren(...projectRows);
-      audit(jobsCard.frame);
+      list.replaceChildren(...shown);
+      audit(page.frame);
     } catch (error) {
-      jobsCard.frame.hidden = true;
-      clearBindings(jobBindings);
-      for (const layout of jobLayouts.splice(0)) {
+      page.frame.hidden = true;
+      clearBindings(rowBindings);
+      for (const layout of layouts.splice(0)) {
         layout.dispose();
       }
       throw error;
@@ -1108,16 +1127,25 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       }
     }
   };
+  const renderJobs = (): void =>
+    renderBoard(jobsCard, jobsBoard, jobList, jobBindings, jobLayouts, () =>
+      stationJobsRows(options.services(), options.jobs()).map(jobElement),
+    );
+  const renderProjects = (): void =>
+    renderBoard(projectsCard, projectsBoard, projectList, projectBindings, projectLayouts, () =>
+      liveRows("projects").map((row) => rowElement(row, "projects")),
+    );
 
-  const focusJobs = (id?: string): void => {
-    const rows = [
-      ...jobList.querySelectorAll<HTMLElement>("button"),
-      ...projectList.querySelectorAll<HTMLButtonElement>("button"),
-    ].filter((row) => !row.matches(":disabled"));
+  const focusRow = (list: HTMLElement, fallback: HTMLButtonElement, id?: string): void => {
+    const rows = [...list.querySelectorAll<HTMLButtonElement>("button")].filter(
+      (row) => !row.matches(":disabled"),
+    );
     focusTarget(
-      rows.find((row) => (row.dataset.job ?? row.dataset.item) === id) ?? rows[0] ?? openJobs,
+      rows.find((row) => (row.dataset.job ?? row.dataset.item) === id) ?? rows[0] ?? fallback,
     );
   };
+  const focusJobs = (id?: string): void => focusRow(jobList, openJobs, id);
+  const focusProjects = (id?: string): void => focusRow(projectList, openProjects, id);
 
   const refreshTalk = (): void => {
     const visit = readTalk();
@@ -1133,8 +1161,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     stationCard.setTitle(options.stationTitle() ?? labels.station);
     openShop.hidden = !groups;
     openJobs.hidden = !stationJobsShown(options.services());
-    labelJobs(options.services()?.projects === true);
-    if ((view === "shop" && openShop.hidden) || (view === "jobs" && openJobs.hidden)) {
+    openProjects.hidden = !stationProjectsShown(options.services());
+    if (view !== "card" && view !== "exchange" && menuButtons.get(view)!.hidden) {
       closeConfirm();
       view = "card";
     }
@@ -1155,6 +1183,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       renderShop(groups);
     } else if (view === "jobs") {
       renderJobs();
+    } else if (view === "projects") {
+      renderProjects();
     } else if (view === "exchange") {
       exchange.render();
     }
@@ -1438,7 +1468,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       if (origin?.isConnected && !origin.closest("[hidden], [inert]")) {
         focusTarget(origin);
       } else if (view === "jobs") {
-        focusJobs(origin?.dataset.job ?? origin?.dataset.item);
+        focusJobs(origin?.dataset.job);
+      } else if (view === "projects") {
+        focusProjects(origin?.dataset.item);
       } else if (view === "shop") {
         focusShop(origin?.dataset.item ?? "");
       }
@@ -1468,6 +1500,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     view = "jobs";
     render();
     focusTarget(openJobs);
+  };
+  const showProjects = (): void => {
+    if (!stationProjectsShown(options.services())) {
+      return;
+    }
+    view = "projects";
+    render();
+    focusTarget(openProjects);
   };
   const showExchange = (): void => {
     view = "exchange";
@@ -1542,8 +1582,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     if (open) {
       render();
-      if (view === "jobs") {
-        focusJobs(key);
+      if (view === "projects") {
+        focusProjects(key);
       } else if (view === "shop") {
         focusShop(key, shopIndex);
       }
@@ -1575,9 +1615,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       clearBindings(bindings);
       clearBindings(shopBindings);
       clearBindings(jobBindings);
+      clearBindings(projectBindings);
       talk?.reset();
       exchange.dispose();
-      for (const layout of jobLayouts) {
+      for (const layout of [...jobLayouts, ...projectLayouts]) {
         layout.dispose();
       }
       for (const layout of shopLayouts) {
@@ -1590,6 +1631,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       stationCard.dispose();
       shopCard.dispose();
       jobsCard.dispose();
+      projectsCard.dispose();
       exchangeCard.dispose();
       confirmCard.dispose();
       modal.remove();
@@ -1597,8 +1639,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     },
     isOpen: () => open,
     /**
-     * Back-stack layers: a confirm, the shop and the job board step back toward the station
-     * card, and the card undocks. Register the card first so the inner cards are innermost.
+     * Back-stack layers: a confirm and the service pages step back toward the station card, and
+     * the card undocks. Register the card first so the inner cards are innermost.
      */
     layers: {
       card: { back, isOpen: () => open && view === "card" && confirm === null },
@@ -1641,6 +1683,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       stationCard.frame,
       shopCard.frame,
       jobsCard.frame,
+      projectsCard.frame,
       exchangeCard.frame,
       confirmCard.frame,
       confirmActions,

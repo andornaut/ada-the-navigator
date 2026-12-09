@@ -406,7 +406,7 @@ export function prologueScene(content: GameContent, labels: StoryLabels): Scene 
     if (step.questions) {
       pages.push({
         ...line,
-        action: labels.boardingAction ?? "Take the seat",
+        action: labels.boardingAction ?? "Sit down",
         id,
         ...(following ? { next: following } : {}),
         questions: step.questions.map(({ question }, choice) => ({

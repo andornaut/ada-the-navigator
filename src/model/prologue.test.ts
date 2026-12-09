@@ -180,7 +180,7 @@ describe("prologue", () => {
         "aboard",
         "Astra",
         "In space. I'll fly where you steer. You choose where we go, and tell me what you see.",
-        "Take the seat",
+        "Sit down",
         questions,
       ],
       ["aboard", "", "Ada sits in the pilot's chair and buckles Penny in beside her.", "Next"],
@@ -265,7 +265,7 @@ describe("prologue", () => {
     expect(resumed.storyView?.choices.every(({ completed }) => completed)).toBe(true);
     resumed.storyPrevious();
     expect(resumed.storyView?.page.text).toContain("A disk that holds part of my memory.");
-    expect(model.storyView?.page.action).toBe("Take the seat");
+    expect(model.storyView?.page.action).toBe("Sit down");
     expect(model.state.prologueSeen).toBe(false);
     model.storyNext();
     expect(model.storyView?.page.text).toBe(

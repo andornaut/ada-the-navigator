@@ -16,6 +16,7 @@ import {
   type ModalFrameParts,
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
+import { SCREEN } from "../data/screen.ts";
 import type { FooterAction } from "./actionFooter.ts";
 import { cardBodyInkTop } from "./cardInk.ts";
 import {
@@ -44,6 +45,17 @@ export function presentedFooterActions(footer: HTMLElement): FooterAction[] {
 export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CLOSE.hit };
 
 const HIDDEN_SIZE = { height: 1, width: 1 };
+
+/**
+ * A card's width family: a CARD_WIDTH_CAPS family, or full for a full-size page, which takes the
+ * whole content rect. The content rect is at most the game area's width, so the full family's cap
+ * never narrows it.
+ */
+export type KitCardSize = CardSize | "full";
+const KIT_CARD_FAMILIES: Readonly<Record<KitCardSize, number>> = {
+  ...CARD_WIDTH_CAPS,
+  full: SCREEN.width,
+};
 
 export interface KitCardOptions {
   /** Whether the body takes the whole room between the header and footer, however short its
@@ -74,7 +86,7 @@ export interface KitCardOptions {
    * element is a child of the footer, arranged at its returned size.
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
-  readonly size: CardSize;
+  readonly size: KitCardSize;
   /**
    * The caller's start content, such as balances: the Kit moves it into the header's start slot
    * before the title, at its max-content size, and the title's clearance on each side becomes the
@@ -103,7 +115,7 @@ export interface KitCard {
    * into screen order, which focus follows.
    */
   readonly footer: HTMLElement;
-  setSize(size: CardSize): void;
+  setSize(size: KitCardSize): void;
   setTitle(title: string): void;
   /**
    * The height in logical px the last layout left the body between the header and the footer,
@@ -136,7 +148,7 @@ function contentRect(modal: HTMLElement, unit: number) {
  * between the close X's mirrored clearances, the scroll body, and the footer pinned below it with
  * secondary actions at the left and the primary at the right; a sole action, or two without a
  * middle slot as one pair, centred unless footerAlign is edges. Width families are
- * CARD_WIDTH_CAPS, inside the modal's padding. Ada's modal layer, focus and dismissal stay with
+ * KIT_CARD_FAMILIES, inside the modal's padding. Ada's modal layer, focus and dismissal stay with
  * the caller; the card refits on view resizes, view scale changes and font loads. The Kit
  * measures the title and body; the two-line title clamp and the title's ink offset from the first
  * body ink are read after each layout and lay the card out again when they change.
@@ -219,14 +231,14 @@ export function createKitCard(
             width: modalFrameRooms({
               ...frameContext,
               content,
-              families: CARD_WIDTH_CAPS,
+              families: KIT_CARD_FAMILIES,
               family: size,
             }).footer,
           },
           visible,
         );
         current = {
-          frame: { ...frameContext, content, families: CARD_WIDTH_CAPS, family: size },
+          frame: { ...frameContext, content, families: KIT_CARD_FAMILIES, family: size },
           parts: {
             close,
             ...(startContent === undefined ? {} : { start: { content: startContent } }),
@@ -256,7 +268,7 @@ export function createKitCard(
         };
         return content;
       },
-      families: CARD_WIDTH_CAPS,
+      families: KIT_CARD_FAMILIES,
       family: options.size,
       frame: frameContext,
       parts: () => current?.parts ?? { close },
