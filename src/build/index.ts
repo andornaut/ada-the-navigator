@@ -9,10 +9,15 @@ export { ICONS } from "./pages/icons.ts";
 export { sitePages } from "./pages/sitePages.ts";
 export { PHASER_BUILD } from "./phaserBuild.ts";
 export { precachePlugin } from "./precache/precachePlugin.ts";
-export { securityHeadersPlugin } from "./securityHeadersPlugin.ts";
 export {
   generatedStylesheetModulePlugin,
   generatedStylesheetTransformPlugin,
 } from "@andornaut/game-kit/build/generatedStylesheetPlugin";
 export { hashedIconsPlugin } from "@andornaut/game-kit/build/hashedIconsPlugin";
 export { phaserBuildPlugin } from "@andornaut/game-kit/build/phaserBuildPlugin";
+export {
+  CLOUDFLARE_ANALYTICS_DIRECTIVES,
+  GAME_FILE_RULES,
+  PLAY_PAGE_RULE,
+} from "@andornaut/game-kit/build/securityHeaders";
+export { securityHeadersPlugin } from "@andornaut/game-kit/build/securityHeadersPlugin";

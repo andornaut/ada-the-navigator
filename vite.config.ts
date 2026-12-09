@@ -21,7 +21,8 @@ import type * as ConfigModules from "./src/build/index.ts";
 // the manifest's description, before precachePlugin reads it.
 // precachePlugin writes /sw.js, the router service worker, and the build manifest and pointer
 // under /.game-kit/ that the page installs from.
-// securityHeadersPlugin writes /_headers, the response headers with each page's CSP.
+// securityHeadersPlugin writes /_headers, the response headers with each page's CSP: the Kit's
+// game file rules and base policy, with optional Cloudflare Web Analytics on the landing page only.
 export default ({ command }: ConfigEnv) =>
   gameViteConfig<typeof ConfigModules>({
     // The trimmed Phaser chunk alone is about 1 MB minified, so the 500 kB default always warns.
@@ -65,7 +66,20 @@ export default ({ command }: ConfigEnv) =>
         serviceWorkerSource: repoPath("src/entry/serviceWorker.ts"),
       }),
       modules.downloadSizeAssetsPlugin(),
-      modules.securityHeadersPlugin(),
+      modules.securityHeadersPlugin({
+        fileRules: modules.GAME_FILE_RULES,
+        heading:
+          "Written by the build from Game Kit's game file rules and base policy, and the hashes " +
+          "of each page's inline blocks.",
+        pageRules: [
+          {
+            comment: "The landing page with optional platform analytics.",
+            directives: modules.CLOUDFLARE_ANALYTICS_DIRECTIVES,
+            path: "/",
+          },
+          modules.PLAY_PAGE_RULE,
+        ],
+      }),
     ],
     previewHost: undefined,
     repoRoot: import.meta.dirname,

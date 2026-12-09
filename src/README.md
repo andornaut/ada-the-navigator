@@ -155,8 +155,8 @@ Each update group ([`src/build/precache/precachePlugin.ts`](build/precache/preca
 as a gzip archive at `/.game-kit/group-<sha256>.bin`, served as emitted without
 HTTP coding, and as a decoded copy at `/.game-kit/archive-<sha256>-0.bin` for
 installed builds on GameKit 0.72.0 or earlier. `/.game-kit/build.json` is served
-`no-store`, and each manifest and group archive as immutable
-([`src/build/securityPolicy.ts`](build/securityPolicy.ts)).
+`no-store`, and each manifest and group archive as immutable (Game Kit's
+`GAME_FILE_RULES`, written by `securityHeadersPlugin` in [`vite.config.ts`](../vite.config.ts)).
 
 The page's launch ([`src/pwa/index.ts`](pwa/index.ts)) runs from the boot shell
 before the game module downloads. A production launch requires Service Worker,
