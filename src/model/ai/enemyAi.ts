@@ -1300,9 +1300,10 @@ function steering(
         const away = gap > 1e-9 ? { x: -miss.x / gap, y: -miss.y / gap } : { x: -aim.x, y: -aim.y };
         const margin = floor * ENEMY_STRAFE.floorMargin;
         const bend =
-          Math.max(
+          clampFromMinimum(
             state.tactic.phase === "pass" ? -1 : 0,
-            Math.min(1, (margin - gap) / (margin - floor * ENEMY_STRAFE.floorBlendShare)),
+            1,
+            (margin - gap) / (margin - floor * ENEMY_STRAFE.floorBlendShare),
           ) * ENEMY_STRAFE.bendGain;
         return unit({ x: course.x + away.x * bend, y: course.y + away.y * bend });
       }

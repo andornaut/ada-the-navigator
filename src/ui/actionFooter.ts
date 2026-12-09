@@ -1,3 +1,4 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import {
   ACTION_GAPS,
   type ActionEdge,
@@ -185,7 +186,7 @@ export function createActionFooter(
         // A face wider than the room overflows it rather than failing the layout.
         width: fills
           ? Math.max(widest, middle?.size.width ?? 0, room)
-          : Math.max(widest, Math.min(row, room)),
+          : clampFromMinimum(widest, room, row),
       },
       current.map(({ edge, role }, index) => ({
         ...(edge === undefined ? {} : { edge }),

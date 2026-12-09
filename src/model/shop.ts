@@ -1,4 +1,5 @@
 import { fillNamesWith } from "@andornaut/game-kit/runtime/lines";
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
 import {
   type EconomyCatalog,
@@ -96,7 +97,7 @@ export function shopRow(
   if (table) {
     // Level 1 is the base; the table prices levels 2 and up.
     const current = level(economy, item);
-    const max = Math.max(current, Math.min(table.length + 1, upgradeLevelCap(position)));
+    const max = clampFromMinimum(current, upgradeLevelCap(position), table.length + 1);
     const maxed = current >= max;
     const forSale = item.kind !== "weaponUpgrade" || weaponOwned(economy, item.weapon);
     return {

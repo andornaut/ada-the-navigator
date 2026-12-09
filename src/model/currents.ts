@@ -222,10 +222,7 @@ export function nearestOnCurrent(
     if (segment === 0) {
       continue;
     }
-    const t = Math.max(
-      0,
-      Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / segment ** 2),
-    );
+    const t = clampFromMinimum(0, 1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / segment ** 2);
     const distance = Math.hypot(point.x - (a.x + dx * t), point.y - (a.y + dy * t));
     if (distance < best.distance) {
       best = {

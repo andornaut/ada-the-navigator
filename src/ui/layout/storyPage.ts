@@ -1,3 +1,4 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
@@ -89,7 +90,7 @@ export function storyPanelLayout(insets: Insets, view: Size): StoryPanelLayout {
 export function storyPanelTop(insets: Insets, view: Size, height: number, top: number): number {
   const bottom = view.height - insets.bottom;
   const cap = Math.max(hudRect(insets, view).y + top, insets.top);
-  return Math.max(cap, bottom - Math.max(height, Math.min(view.height / 2, bottom - cap)));
+  return Math.max(cap, bottom - clampFromMinimum(height, bottom - cap, view.height / 2));
 }
 
 /** A canvas's cover scale: never below 1, and enough to cover the view. */

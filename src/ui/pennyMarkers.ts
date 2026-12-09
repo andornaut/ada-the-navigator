@@ -1,3 +1,4 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
@@ -274,9 +275,10 @@ export function layoutTrackedLabels(
     const length = axis === "x" ? "width" : "height";
     const depth = axis === "x" ? "height" : "width";
     const centre = at[axis] + (extent.offset?.[axis] ?? 0);
-    const normal = Math.max(
+    const normal = clampFromMinimum(
       area[across],
-      Math.min(area[across] + area[depth] - size[depth], at[across] - size[depth] / 2),
+      area[across] + area[depth] - size[depth],
+      at[across] - size[depth] / 2,
     );
     const low = { ...size, x: 0, y: 0 };
     low[axis] = centre - extent[length] / 2 - gap - size[length];
