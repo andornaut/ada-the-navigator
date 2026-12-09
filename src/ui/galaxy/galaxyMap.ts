@@ -51,7 +51,7 @@ import {
 } from "../layout/index.ts";
 import { BUTTON_SLICE, CARD_SLICE, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapFrame } from "../mapFrame.ts";
-import { BUTTON_FACE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
+import { BUTTON_FACE, FOCUS_STYLE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
 import { drawShipJets } from "../shipJetCanvas.ts";
@@ -177,7 +177,6 @@ const labelCue = (state: string) =>
     )
     .join(",\n");
 const SELECTED_LABEL = labelCue("[data-selected]");
-const FOCUSED_LABEL = labelCue(":focus-visible");
 const PRESSED_LABEL = labelCue(":active");
 
 // The kicker and name share the heading space. Move them together within the space
@@ -307,6 +306,10 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   outline:none;
   box-shadow:none
 }
+/* Keyboard focus draws the focus ring around the ink backing (r15 to 19) in every state and
+   changes no face or label colour. */
+.ada-controls .ada-route-marker:focus-visible > .ada-route-backing{${FOCUS_STYLE}
+}
 .ada-controls .ada-route-disc{
   width:${units(2 * marker.disc)};
   height:${units(2 * marker.disc)};
@@ -356,10 +359,6 @@ ${SELECTED_LABEL}{
   background-color:${colors.cream};
   color:${colors.ink}
 }
-${FOCUSED_LABEL}{
-  background-color:${colors.grey};
-  color:${colors.ink}
-}
 ${PRESSED_LABEL}{
   background-color:${COLOURS.pressedFace};
   color:${TEXT_TOKENS.title}
@@ -376,18 +375,18 @@ ${PRESSED_LABEL}{
   }
   ${SELECTED_LABEL}{
     forced-color-adjust:none;
-    background-color:ButtonText;
-    color:ButtonFace
-  }
-  ${FOCUSED_LABEL}{
-    forced-color-adjust:none;
-    background-color:Highlight;
-    color:HighlightText
+    background-color:SelectedItem;
+    color:SelectedItemText
   }
   ${PRESSED_LABEL}{
     forced-color-adjust:none;
-    background-color:HighlightText;
-    color:Highlight
+    background-color:ButtonText;
+    color:ButtonFace
+  }
+  /* The focus ring's band alone, without its ink fringes. */
+  .ada-controls .ada-route-marker:focus-visible > .ada-route-backing{
+    outline-color:Highlight;
+    box-shadow:none
   }
 }
 .ada-controls .ada-route-ship{

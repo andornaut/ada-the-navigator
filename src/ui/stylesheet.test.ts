@@ -73,14 +73,17 @@ const RING = [
 ];
 
 describe("focus (art/controls.md Buttons)", () => {
-  it("keeps the authored ring for the story copy, a focusable reading region, alone", () => {
+  it("keeps the authored ring for the story copy and the galaxy markers' backing alone", () => {
     for (const part of RING) {
       expect(FOCUS_STYLE).toContain(part);
     }
     const ringed = RULES.filter(({ declarations }) =>
       RING.some((part) => declarations.includes(part)),
     ).map(({ selector }) => selector);
-    expect(ringed).toEqual([".ada-controls .ada-story-copy:focus-visible"]);
+    expect(ringed.sort()).toEqual([
+      ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing",
+      ".ada-controls .ada-story-copy:focus-visible",
+    ]);
   });
 });
 

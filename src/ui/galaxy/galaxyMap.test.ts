@@ -2,11 +2,12 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { GALAXY_MAP } from "../layout/galaxyMap.ts";
+import { FOCUS_STYLE } from "../modal.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
 
 it("ties the filled state cues to the marker labels and retains the unlock pulse", () => {
   for (const position of ["1", "2", "3", "4", "5", "6", "earth"]) {
-    for (const state of ["[data-selected]", ":focus-visible", ":active"]) {
+    for (const state of ["[data-selected]", ":active"]) {
       expect(GALAXY_MAP_STYLE).toContain(
         `[data-position="${position}"]${state}) > [data-route-label="${position}"]`,
       );
@@ -27,6 +28,38 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   // A pressed label pill takes the shared pressed face under a white label.
   expect(GALAXY_MAP_STYLE).toMatch(
     /\[data-route-label="earth"\]\{\s*background-color:#3a4466;\s*color:#ffffff\s*\}/u,
+  );
+});
+
+it("rings a focused marker's backing and keeps the forced-colour selection, press and ring", () => {
+  // Focus changes no label colour: the ring around the backing is its cue (art/controls.md).
+  expect(GALAXY_MAP_STYLE).not.toContain(":focus-visible) > [data-route-label=");
+  expect(GALAXY_MAP_STYLE).toContain(
+    `.ada-route-marker:focus-visible > .ada-route-backing{${FOCUS_STYLE}`,
+  );
+  // The chart's forced-colours block, the first after the label pill's rule.
+  const forced = GALAXY_MAP_STYLE.slice(
+    GALAXY_MAP_STYLE.indexOf(
+      "@media (forced-colors:active)",
+      GALAXY_MAP_STYLE.indexOf(".ada-route-label{"),
+    ),
+  );
+  // Each forced-colours rule for the selector, its declarations without whitespace, in order.
+  const rules = (selector: string) =>
+    forced
+      .split(`${selector}{`)
+      .slice(1)
+      .map((rest) => rest.split("}")[0]!.replace(/\s+/gu, ""));
+  // The selected label pill, then the pressed one.
+  expect(rules('[data-route-label="earth"]')).toEqual([
+    "forced-color-adjust:none;background-color:SelectedItem;color:SelectedItemText",
+    "forced-color-adjust:none;background-color:ButtonText;color:ButtonFace",
+  ]);
+  expect(rules(".ada-route-marker:focus-visible > .ada-route-backing")).toEqual([
+    "outline-color:Highlight;box-shadow:none",
+  ]);
+  expect(rules(".ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc")[0]).toBe(
+    "background:SelectedItem;color:SelectedItemText",
   );
 });
 
