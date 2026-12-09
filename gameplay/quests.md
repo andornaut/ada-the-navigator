@@ -1227,6 +1227,17 @@ The Dock repair run uses `questDockRepairDetail`, because every settlement has
 the same sentence name. Each Quest details description fits two lines in both
 layout views.
 
+Story quest details describe the current story step. Before the galaxy's story
+starts, every galaxy's first objective, "Explore the galaxy.", uses
+`questExploreDetail` with no route.
+
+| Key                     | Text                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------ |
+| `questExploreDetail`    | Fly out and look around. Someone in this galaxy needs help.                                            |
+| `questFoodDetail`       | The growers need help repairing their equipment. Take their food to the workshop and ask for help.     |
+| `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help.                   |
+| `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop so it can repair the growers’ equipment. |
+
 ## Achievements
 
 Open the Achievements card from Menu or Pause and return to the same
