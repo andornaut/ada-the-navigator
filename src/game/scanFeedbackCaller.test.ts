@@ -51,6 +51,7 @@ it("retains production scan receipts under cover without screen or target measur
   const querySelectorAll = vi.fn();
   const context = createContext({
     BOX_OCCUPANT: "data-box-occupant",
+    SAFE_AREA: {},
     VIEW_HOST_ID: "app",
     boxOccupant: () => null,
     coarsePointer: () => false,

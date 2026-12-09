@@ -1,7 +1,8 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import { hudRect, NO_INSETS, playView, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
 import { CONVERSATION_BOX, SAFE_MARGIN } from "../../data/layout.ts";
-import { hudRect, type Insets, playView, safeRect, type Size } from "./core/index.ts";
+import { HUD_AREA, PLAY_AREA, type Size } from "./core/index.ts";
 export { CONVERSATION_BOX } from "../../data/layout.ts";
 
 // The in-flight conversation box (art/layout.md "Conversation box"), shared with Chibi, in logical
@@ -13,9 +14,9 @@ export { CONVERSATION_BOX } from "../../data/layout.ts";
 // pills, so every top button stays live.
 
 /** The box in the logical view: centred, below the HUD rect's row, at most maxWidth within the page rect. */
-export function conversationBoxRect(insets: Insets, view: Size): Rect {
+export function conversationBoxRect(insets: EdgeBox, view: Size): Rect {
   const page = safeRect(insets, SAFE_MARGIN.page, view);
-  const hud = hudRect(insets, view);
+  const hud = hudRect(HUD_AREA, insets, view);
   const width = Math.min(CONVERSATION_BOX.maxWidth, page.width);
   return {
     height: CONVERSATION_BOX.height,
@@ -26,18 +27,18 @@ export function conversationBoxRect(insets: Insets, view: Size): Rect {
 }
 
 /** The name tab's top in the logical view: its overhang above the box's top. */
-export function conversationTabTop(insets: Insets, view: Size): number {
+export function conversationTabTop(insets: EdgeBox, view: Size): number {
   return conversationBoxRect(insets, view).y - CONVERSATION_BOX.tab.overhang;
 }
 
 /** The top of Ada's ship in the logical view: her pivot on the play view's centre, less the hull's rise. */
 export function shipHullTop(view: Size): number {
-  const play = playView(view);
+  const play = playView(PLAY_AREA, NO_INSETS, view);
   return play.y + play.height / 2 - CONVERSATION_BOX.ship.hullRise;
 }
 
 /** The space between the box's bottom and the top of Ada's ship. */
-export function conversationShipClearance(insets: Insets, view: Size): number {
+export function conversationShipClearance(insets: EdgeBox, view: Size): number {
   const box = conversationBoxRect(insets, view);
   return shipHullTop(view) - (box.y + box.height);
 }

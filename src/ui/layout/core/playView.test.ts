@@ -1,6 +1,16 @@
-import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
+import { type EdgeBox, insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
+import {
+  hudRect,
+  logicalView,
+  NO_INSETS,
+  playView,
+  safeInsets,
+  safeRect,
+  viewScale,
+} from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
+import { SCREEN } from "../../../data/screen.ts";
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
 import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
 import { conversationBoxRect } from "../conversationBox.ts";
@@ -18,21 +28,15 @@ import {
   CONTROL_EDGE,
   countSlot,
   countWidth,
-  gameAreaGap,
+  HUD_AREA,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
   HUD_EDGE,
   HUD_ROW,
   hudButtonTarget,
-  hudRect,
-  type Insets,
-  logicalView,
-  NO_INSETS,
   PAUSE_BUTTON,
-  playView,
+  PLAY_AREA,
   SAFE_MARGIN,
-  safeInsets,
-  safeRect,
   SHIELD_PILL,
   shieldBarWidth,
   shieldFillWidth,
@@ -46,7 +50,6 @@ import {
   statusPillWidth,
   statusTickCentres,
   STICK_AREA_MARGIN,
-  viewScale,
 } from "./playView.ts";
 import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
 import { playLayout, viewProperties } from "./viewScale.ts";
@@ -59,14 +62,14 @@ describe("view scale", () => {
     [1600, 600, 1.6667, 960, 360, 80],
   ])("at %sx%s is s %s, a %sx%s logical view and a %s CSS px button", (w, h, s, lw, lh, button) => {
     const css = { height: h, width: w };
-    expect(viewScale(css)).toBeCloseTo(s, 4);
-    expect(logicalView(css).width).toBeCloseTo(lw, 2);
-    expect(logicalView(css).height).toBeCloseTo(lh, 2);
-    expect(TEXT_BUTTON.height * viewScale(css)).toBeCloseTo(button, 2);
+    expect(viewScale(SCREEN, css)).toBeCloseTo(s, 4);
+    expect(logicalView(SCREEN, css).width).toBeCloseTo(lw, 2);
+    expect(logicalView(SCREEN, css).height).toBeCloseTo(lh, 2);
+    expect(TEXT_BUTTON.height * viewScale(SCREEN, css)).toBeCloseTo(button, 2);
   });
 
   it("gives the DOM full-viewport bounds, scale and whole-pixel drawn edges", () => {
-    const layout = playLayout({ height: 390, width: 844 });
+    const layout = playLayout(NO_INSETS, { height: 390, width: 844 });
     expect(layout.insets).toEqual(NO_INSETS);
     expect(layout.slices[2]).toBe(2);
     expect(layout.slices[4]).toBe(4);
@@ -76,13 +79,31 @@ describe("view scale", () => {
       "--ada-unit": String(layout.s),
     });
     expect(layout.slices[1]).toBe(1);
-    expect(playLayout({ height: 720, width: 1280 }).slices).toEqual({
+    expect(playLayout(NO_INSETS, { height: 720, width: 1280 }).slices).toEqual({
       1: 2,
       2: 4,
       4: 7,
     });
     // The galaxy preview's 1 px frame at 1.78x and 2.67x: round(1 * s) whole CSS px.
-    expect(playLayout({ height: 1080, width: 1920 }).slices[1]).toBe(3);
+    expect(playLayout(NO_INSETS, { height: 1080, width: 1920 }).slices[1]).toBe(3);
+  });
+
+  it("lays out against the frame insets' edge offsets, both sides the larger side inset", () => {
+    const phone = playLayout(NOTCH_VIEW.cssInsets, NOTCH_VIEW.viewport);
+    expect(phone.cssInsets).toEqual(NOTCH_VIEW.cssInsets);
+    expect(phone.insets).toEqual(NOTCH.insets);
+    expect(Object.fromEntries(viewProperties(phone))).toMatchObject({
+      "--ada-safe-bottom": "21px",
+      "--ada-safe-left": "62px",
+      "--ada-safe-right": "62px",
+      "--ada-safe-top": "0px",
+    });
+    const oneSided = playLayout(
+      { bottom: 0, left: 0, right: 47, top: 0 },
+      { height: 390, width: 844 },
+    );
+    expect(oneSided.cssInsets).toEqual({ bottom: 0, left: 47, right: 47, top: 0 });
+    expect(oneSided.insets.left).toBe(oneSided.insets.right);
   });
 });
 
@@ -122,7 +143,7 @@ describe("safe-margin clamp", () => {
 
   it("reads CSS px insets as logical px at s", () => {
     const s = 402 / 360;
-    expect(safeInsets(NOTCH_VIEW.cssInsets, s)).toEqual({
+    expect(safeInsets(s, NOTCH_VIEW.cssInsets)).toEqual({
       bottom: 21 / s,
       left: 62 / s,
       right: 62 / s,
@@ -132,34 +153,49 @@ describe("safe-margin clamp", () => {
 });
 
 describe("HUD rect", () => {
-  const phoneView = logicalView({ height: 390, width: 844 });
+  const phoneView = logicalView(SCREEN, { height: 390, width: 844 });
   const edges = (rect: Rect) => ({ left: rect.x, right: rect.x + rect.width, top: rect.y });
 
   it("centres the 720x360 play view in the logical view on both axes, on whole pixels", () => {
-    expect(playView(phoneView)).toEqual({ height: 360, width: 720, x: 29, y: 0 });
-    expect(playView({ height: 405, width: 720 })).toEqual({ height: 360, width: 720, x: 0, y: 22 });
+    expect(playView(PLAY_AREA, NO_INSETS, phoneView)).toEqual({
+      height: 360,
+      width: 720,
+      x: 29,
+      y: 0,
+    });
+    expect(playView(PLAY_AREA, NO_INSETS, { height: 405, width: 720 })).toEqual({
+      height: 360,
+      width: 720,
+      x: 0,
+      y: 22,
+    });
     // A Firefox phone frame turned from portrait: 744x396 CSS is 720x383.23, bands 11 and 12.23.
-    const turned = logicalView({ height: 396, width: 744 });
-    expect(playView(turned)).toEqual({ height: 360, width: 720, x: 0, y: 11 });
-    expect(turned.height - 360 - playView(turned).y).toBeCloseTo(12.23, 2);
+    const turned = logicalView(SCREEN, { height: 396, width: 744 });
+    expect(playView(PLAY_AREA, NO_INSETS, turned)).toEqual({
+      height: 360,
+      width: 720,
+      x: 0,
+      y: 11,
+    });
+    expect(turned.height - 360 - playView(PLAY_AREA, NO_INSETS, turned).y).toBeCloseTo(12.23, 2);
   });
 
   it.each([
     // The notched phone: the 55.52 insets push both sides 25 in from the play edges at 31 and 751.
     [874, 402, NOTCH.insets, { left: 56, right: 726, top: 12 }],
-    // A one-sided notch sets a common clearance from the two play edges.
+    // A one-sided notch clears both sides alike (Game Kit edgeOffsets).
     [844, 390, { bottom: 0, left: 47, right: 0, top: 0 }, { left: 47, right: 731, top: 12 }],
-    [844, 390, { bottom: 0, left: 0, right: 47, top: 0 }, { left: 46, right: 732, top: 12 }],
+    [844, 390, { bottom: 0, left: 0, right: 47, top: 0 }, { left: 47, right: 731, top: 12 }],
     [1280, 720, NO_INSETS, { left: 12, right: 708, top: 34 }],
   ])("at %ix%i with insets %o has the edges %o", (width, height, insets, expected) => {
-    const rect = edges(hudRect(insets, logicalView({ height, width })));
+    const rect = edges(hudRect(HUD_AREA, insets, logicalView(SCREEN, { height, width })));
     expect(rect.left).toBeCloseTo(expected.left, 2);
     expect(rect.right).toBeCloseTo(expected.right, 2);
     expect(rect.top).toBe(expected.top);
   });
 
   it("gives the bridge the HUD rect's edges in CSS px", () => {
-    const layout = playLayout({ height: 390, width: 844 });
+    const layout = playLayout(NO_INSETS, { height: 390, width: 844 });
     const properties = new Map(viewProperties(layout));
     expect(parseFloat(properties.get(VIEW_PROPERTIES.hud("left"))!)).toBeCloseTo(41 * layout.s, 6);
     // The two viewport offsets account for their different band widths.
@@ -175,7 +211,7 @@ describe("HUD rect", () => {
   });
 
   it("gives the bridge the game area's top and bottom bands in CSS px", () => {
-    const layout = playLayout({ height: 720, width: 1280 });
+    const layout = playLayout(NO_INSETS, { height: 720, width: 1280 });
     const properties = new Map(viewProperties(layout));
     expect(parseFloat(properties.get(VIEW_PROPERTIES.areaTop)!)).toBeCloseTo(22 * layout.s, 6);
     expect(parseFloat(properties.get(VIEW_PROPERTIES.areaBottom)!)).toBeCloseTo(23 * layout.s, 6);
@@ -190,11 +226,11 @@ describe("HUD rect", () => {
 describe("HUD anchors", () => {
   // The pause disc and the weapon discs lie inside the play view inset by HUD_EDGE.
   for (const [name, insets, view] of [
-    ["no insets", NO_INSETS, logicalView({ height: 390, width: 844 })],
+    ["no insets", NO_INSETS, logicalView(SCREEN, { height: 390, width: 844 })],
     ["the notched phone's insets", NOTCH.insets, NOTCH.view],
   ] as const) {
-    const hud = hudRect(insets, view);
-    const play = playView(view);
+    const hud = hudRect(HUD_AREA, insets, view);
+    const play = playView(PLAY_AREA, NO_INSETS, view);
     const bounds: Rect = {
       height: play.height - 2 * HUD_EDGE,
       width: play.width - 2 * HUD_EDGE,
@@ -351,7 +387,13 @@ describe("HUD anchors", () => {
   });
 
   it.each([
-    ["1280x720", logicalView({ height: 720, width: 1280 }), NO_INSETS, [282, 252, 222, 192], 342],
+    [
+      "1280x720",
+      logicalView(SCREEN, { height: 720, width: 1280 }),
+      NO_INSETS,
+      [282, 252, 222, 192],
+      342,
+    ],
     // The notched phone's HUD rect: 56 to 726, its bottom 341 on the whole px above the inset.
     [NOTCH_VIEW.name, NOTCH.view, NOTCH.insets, [313, 283, 253, 223], 313],
   ] as const)("put the shield pill at the bottom centre at %s", (_, view, insets, xs, y) => {
@@ -364,7 +406,9 @@ describe("HUD anchors", () => {
       // A longer bar grows both ways about the centre.
       expect(rect.x + rect.width / 2).toBeCloseTo(xs[0]! + 78, 2);
       // The shield sits on the HUD rect's bottom edge and clears both ring frames.
-      expect(rect.y + rect.height).toBe(hudRect(insets, view).y + hudRect(insets, view).height);
+      expect(rect.y + rect.height).toBe(
+        hudRect(HUD_AREA, insets, view).y + hudRect(HUD_AREA, insets, view).height,
+      );
       expect(rect.y + rect.height).toBe(y + 28);
       expect(rect.x - (move.x + 38)).toBeGreaterThanOrEqual(level === 4 ? 15 : 45);
       expect(aim.x - 37 - (rect.x + rect.width)).toBeGreaterThanOrEqual(level === 4 ? 15 : 45);
@@ -374,7 +418,7 @@ describe("HUD anchors", () => {
   it("lands a Shield notice on the pill's icon centre with phone insets", () => {
     const { insets, view } = NOTCH;
     const y = 327;
-    const hud = hudRect(insets, view);
+    const hud = hudRect(HUD_AREA, insets, view);
     for (const level of [1, 2, 3, 4] as const) {
       const pill = shieldPillRect(insets, view, level);
       const icon = shieldIconCentre(insets, view, level);
@@ -409,7 +453,7 @@ describe("HUD anchors", () => {
     const left = 106.75;
     const leftmost = 400.5;
     const clearance = 50.11;
-    const hud = hudRect(insets, view);
+    const hud = hudRect(HUD_AREA, insets, view);
     const pillLeft = hud.x + STATUS_PILL.x;
     const first = hud.x + hud.width + hudButtonTarget(5).x;
     expect(pillLeft).toBeCloseTo(left, 2);
@@ -433,11 +477,11 @@ describe.each([
   ...SCREENS.map((screen) => ({
     insets: NO_INSETS,
     name: `${screen.width}x${screen.height}`,
-    view: logicalView(screen),
+    view: logicalView(SCREEN, screen),
   })),
 ])("control bounds at $name", ({ insets, view }) => {
-  const area = playView(view);
-  const hud = hudRect(insets, view);
+  const area = playView(PLAY_AREA, NO_INSETS, view);
+  const hud = hudRect(HUD_AREA, insets, view);
   const fromLeft = (rect: Rect): Rect => ({ ...rect, x: hud.x + rect.x, y: hud.y + rect.y });
   const fromRight = (rect: Rect): Rect => ({
     ...rect,
@@ -495,11 +539,11 @@ describe("stick insets", () => {
   it(`clamp a ring ${STICK_AREA_MARGIN} inside the game area where the screen edge lies in a band`, () => {
     // 3000x1080 is 1000x360 logical, the area 140 to 860: 80 from the outer sides lies in the
     // bands, so the ring edges move in to 8 inside the area.
-    const wide = stickRestCentres(logicalView({ height: 1080, width: 3000 }), NO_INSETS);
+    const wide = stickRestCentres(logicalView(SCREEN, { height: 1080, width: 3000 }), NO_INSETS);
     expect([wide.move.x - 36, wide.aim.x + 37]).toEqual([148, 852]);
     // 1440x900 is 720x450, the area 45 to 405: 50 above the screen's bottom (400) lies within
     // the margin of the area's bottom, so the rings move up to 397.
-    const tall = stickRestCentres(logicalView({ height: 900, width: 1440 }), NO_INSETS);
+    const tall = stickRestCentres(logicalView(SCREEN, { height: 900, width: 1440 }), NO_INSETS);
     expect(tall.move.y + 37).toBe(405 - STICK_AREA_MARGIN);
     expect(STICK_AREA_MARGIN).toBe(8);
   });
@@ -570,7 +614,7 @@ describe("symmetric HUD on every view", () => {
     { height: 300, width: 2600 },
     { height: 346, width: 769 },
   ];
-  const insetCases: readonly Insets[] = [
+  const insetCases: readonly EdgeBox[] = [
     NO_INSETS,
     // One-sided landscape notch and portrait top/bottom safe areas.
     { bottom: 21, left: 47, right: 0, top: 0 },
@@ -585,13 +629,13 @@ describe("symmetric HUD on every view", () => {
   it("keeps the HUD's drawn edges HUD_EDGE in, mirrored, level and on whole pixels", () => {
     expect(HUD_EDGE).toBe(12);
     for (const css of sizes) {
-      const view = logicalView(css);
+      const view = logicalView(SCREEN, css);
       for (const cssInsets of insetCases) {
-        const insets = safeInsets(cssInsets, 1);
+        const insets = safeInsets(1, cssInsets);
         const label = `${css.width}x${css.height} ${JSON.stringify(cssInsets)}`;
-        const hud = hudRect(insets, view);
-        const gap = gameAreaGap(view);
-        const area = playView(view);
+        const hud = hudRect(HUD_AREA, insets, view);
+        const gap = playView(PLAY_AREA, NO_INSETS, view).x;
+        const area = playView(PLAY_AREA, NO_INSETS, view);
         const playRight = area.x + area.width;
         expect(Number.isInteger(hud.x), label).toBe(true);
         expect(Number.isInteger(hud.y), label).toBe(true);
@@ -648,7 +692,7 @@ describe("stick reach on every view", () => {
     { height: 300, width: 2600 },
     { height: 346, width: 769 },
   ];
-  const insetCases: readonly Insets[] = [
+  const insetCases: readonly EdgeBox[] = [
     NO_INSETS,
     { bottom: 21, left: 47, right: 0, top: 0 },
     { bottom: 34, left: 0, right: 0, top: 47 },
@@ -657,11 +701,11 @@ describe("stick reach on every view", () => {
 
   it("reaches full speed from the rest centre straight to the game area's outer side or bottom", () => {
     for (const css of sizes) {
-      const view = logicalView(css);
+      const view = logicalView(SCREEN, css);
       for (const cssInsets of insetCases) {
-        const insets = safeInsets(cssInsets, 1);
+        const insets = safeInsets(1, cssInsets);
         const label = `${css.width}x${css.height} ${JSON.stringify(cssInsets)}`;
-        const area = playView(view);
+        const area = playView(PLAY_AREA, NO_INSETS, view);
         const bottom = Math.min(area.y + area.height, view.height - insets.bottom);
         const { aim, move } = stickRestCentres(view, insets);
         // The rest centre pixel's centre is where a thumb lands on the default position.
@@ -685,9 +729,9 @@ describe("stick reach on every view", () => {
 
 describe("shield and pause game-area margins", () => {
   it("mirrors the pause disc's drawn top at every level on a turned phone", () => {
-    const view = logicalView({ height: 396, width: 744 });
-    const area = playView(view);
-    const hud = hudRect(NO_INSETS, view);
+    const view = logicalView(SCREEN, { height: 396, width: 744 });
+    const area = playView(PLAY_AREA, NO_INSETS, view);
+    const hud = hudRect(HUD_AREA, NO_INSETS, view);
     const pauseGap = hud.y + PAUSE_BUTTON.art.y + 1 - area.y;
     expect(pauseGap).toBe(HUD_EDGE);
     for (const level of [1, 2, 3, 4]) {

@@ -1,25 +1,29 @@
 import { contrast } from "@andornaut/art-kit/build/colour";
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import {
+  hudRect,
+  logicalView,
+  NO_INSETS,
+  safeInsets,
+  viewScale,
+} from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { SCREEN } from "../data/screen.ts";
 import type { Weapon } from "../data/types.ts";
 import { NOTCH_VIEW } from "../testing/deviceViews.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/core/css.ts";
 import {
   HUD_AMMO_COUNT,
+  HUD_AREA,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
   HUD_ROW,
   HUD_WEAPON_LEVEL,
   hudButtonTarget,
-  hudRect,
-  type Insets,
-  logicalView,
-  NO_INSETS,
-  safeInsets,
   type Size,
-  viewScale,
 } from "./layout/core/playView.ts";
 import { LEVEL_PIPS } from "./levelPips.ts";
 import {
@@ -221,7 +225,7 @@ describe("HUD weapon buttons", () => {
     // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top.
     expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
-    const cases: readonly (readonly [Size, Insets])[] = [
+    const cases: readonly (readonly [Size, EdgeBox])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],
       [NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
       [{ height: 720, width: 1280 }, NO_INSETS],
@@ -231,10 +235,13 @@ describe("HUD weapon buttons", () => {
       ],
     ];
     for (const [css, cssInsets] of cases) {
-      const view = logicalView(css);
-      const insets = safeInsets(cssInsets, viewScale(css));
+      const view = logicalView(SCREEN, css);
+      const insets = safeInsets(viewScale(SCREEN, css), cssInsets);
       const pillBottom =
-        hudRect(insets, view).y + hudButtonTarget(0).y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height;
+        hudRect(HUD_AREA, insets, view).y +
+        hudButtonTarget(0).y +
+        HUD_AMMO_COUNT.top +
+        HUD_AMMO_COUNT.height;
       expect(conversationBoxRect(insets, view).y - pillBottom).toBeCloseTo(
         HUD_AMMO_COUNT.clearance,
         9,

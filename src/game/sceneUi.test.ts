@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
+import { NO_INSETS, safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
@@ -35,7 +36,7 @@ import { readStory, relaunch, supportEntropy } from "../testing/launch.ts";
 import type { CheatAction } from "../ui/cheatActions.ts";
 import type { JumpPlay } from "../ui/jumpOverlay.ts";
 import { VIEW_HOST_ID } from "../ui/layout/core/css.ts";
-import { NO_INSETS, safeGameArea } from "../ui/layout/core/playView.ts";
+import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { mapDistance, mapScreenLabels } from "../ui/map/index.ts";
 import { createCoveredPaint } from "../ui/modalScenePaint.ts";
 import { navigationEntry } from "../ui/navigationEntry.ts";
@@ -962,6 +963,7 @@ describe("conversation exposure under covering cards", () => {
     const networkPlay = vi.fn(() => false);
     const context = createContext({
       BOX_OCCUPANT,
+      SAFE_AREA,
       VIEW_HOST_ID,
       boxOccupant,
       coarsePointer: () => false,
@@ -1018,7 +1020,10 @@ describe("conversation exposure under covering cards", () => {
       expect(ui.read).toHaveBeenCalledOnce();
       expect(ui.render).toHaveBeenLastCalledWith(ui.line, true, false);
       expect(ui.acknowledge).not.toHaveBeenCalled();
-      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(safeGameArea(NO_INSETS, SCREEN), {});
+      expect(ui.markers).toHaveBeenCalledExactlyOnceWith(
+        safeGameArea(SAFE_AREA, NO_INSETS, SCREEN),
+        {},
+      );
       expect(ui.place.mock.lastCall?.at(-1)).toEqual([ui.marker]);
       expect(ui.scene.boxOccupant).toBe("line");
     },
@@ -1085,7 +1090,7 @@ describe("conversation exposure under covering cards", () => {
     ui.scene.calloutState.showing = true;
     ui.markers.mockReturnValue([]);
     ui.update();
-    expect(ui.markers).toHaveBeenLastCalledWith(safeGameArea(NO_INSETS, SCREEN), {
+    expect(ui.markers).toHaveBeenLastCalledWith(safeGameArea(SAFE_AREA, NO_INSETS, SCREEN), {
       useCalloutId: "use-target",
     });
     expect(ui.place.mock.lastCall?.[2].useCallout).toEqual({

@@ -285,9 +285,13 @@ usable notched iPhone in landscape, with that device's real safe-area insets.
 | `720x360`       | 720 × 360    | none                                  | 720 × 360    | none                   |
 | `874x402-notch` | 874 × 402    | 62, 62, 0, 21                         | 782.69 × 360 | 55.52, 55.52, 0, 18.81 |
 
-The game reads safe-area insets only from `env(safe-area-inset-*)`. A check
-that needs the notched phone's insets opens its viewport and publishes the view
-properties the view-scale bridge would for them. "The notched phone" below
+The views are Game Kit's `layoutViews("landscape", SCREEN)`. The game reads
+safe-area insets only from the page frame's `--inset-*` (Game Kit
+`followFrameInsets`), and HUD and edge controls clear their edge offsets (left
+and right both the larger side inset). A check that needs the notched phone's
+insets opens its viewport and emulates them with `setFrameInsets`
+(`tools/browser-support.mjs`), which sets `--inset-*` on `<html>`. The checks
+open the notched phone at device pixel ratio 1. "The notched phone" below
 means that view with its insets.
 
 ### Art review captures

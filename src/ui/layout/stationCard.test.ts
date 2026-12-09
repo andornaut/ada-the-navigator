@@ -1,3 +1,5 @@
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import { NO_INSETS, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -6,7 +8,7 @@ import { CARD_CONTENT, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.
 import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
-import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
+import { SAFE_MARGIN, type Size } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
 import {
   fitStationFooterGap,
@@ -19,7 +21,7 @@ import {
 
 const VIEWS: readonly {
   readonly available: string;
-  readonly insets: Insets;
+  readonly insets: EdgeBox;
   readonly name: string;
   readonly top: number;
   readonly view: Size;

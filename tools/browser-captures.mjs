@@ -26,6 +26,7 @@ import {
   reportViolations,
   save,
   served,
+  setFrameInsets,
   stepContinueIntoFlight,
   storageKey,
   toScreen,
@@ -61,7 +62,6 @@ const [
   { readAsteroidCatalog },
   asteroidArt,
   { DEVICE_STORAGE_KEYS },
-  viewScale,
   { GALAXY_ID },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
@@ -74,7 +74,6 @@ const [
   import(new URL("../src/data/asteroidCatalog.ts", import.meta.url)),
   import(new URL("../src/art/asteroidArt.ts", import.meta.url)),
   import(new URL("../src/ui/deviceSettings.ts", import.meta.url)),
-  import(new URL("../src/ui/layout/core/viewScale.ts", import.meta.url)),
   import(new URL("../src/data/galaxies.ts", import.meta.url)),
 ]);
 
@@ -459,9 +458,9 @@ async function captureRocks() {
 }
 
 /**
- * Publishes the view properties the view scale bridge would for the notched phone's safe-area
- * insets (NOTCH_VIEW) on the open fixture's canvas, which must have that phone's 874x402
- * viewport, then steps the held flight a frame so the scene lays out with them.
+ * Emulates the notched phone's safe-area insets (NOTCH_VIEW) on the open fixture's page, which
+ * must have that phone's 874x402 viewport, then steps the held flight a frame so the scene lays
+ * out with them.
  */
 async function phoneInsets() {
   const size = await page.evaluate(() => {
@@ -473,24 +472,7 @@ async function phoneInsets() {
       Math.abs(size.height - NOTCH_VIEW.viewport.height) < 0.5,
     `The notched phone's insets need its viewport: ${JSON.stringify(size)}`,
   );
-  const plain = viewScale.playLayout(size);
-  const { cssInsets } = NOTCH_VIEW;
-  const insets = Object.fromEntries(
-    Object.entries(cssInsets).map(([side, value]) => [side, value / plain.s]),
-  );
-  await page.evaluate(
-    ({ entries, event }) => {
-      const app = document.querySelector("#app");
-      for (const [name, value] of entries) {
-        app.style.setProperty(name, value);
-      }
-      window.dispatchEvent(new Event(event));
-    },
-    {
-      entries: viewScale.viewProperties({ ...plain, cssInsets, insets }),
-      event: viewScale.VIEW_SCALE_EVENT,
-    },
-  );
+  await setFrameInsets(page, NOTCH_VIEW.cssInsets);
   await page.clock.runFor(100);
 }
 

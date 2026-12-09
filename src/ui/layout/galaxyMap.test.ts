@@ -1,9 +1,9 @@
 import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
+import { NO_INSETS } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { SHIP_NOSE } from "../../model/nose.ts";
 import { NOTCH } from "../../testing/deviceViews.ts";
-import { NO_INSETS } from "./core/playView.ts";
 import { SPACING } from "./core/tokens.ts";
 import {
   GALAXY_MAP,

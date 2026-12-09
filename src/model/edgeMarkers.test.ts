@@ -1,3 +1,9 @@
+import {
+  logicalView,
+  NO_INSETS,
+  playView,
+  safeGameArea,
+} from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -16,7 +22,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
 import { displayMarkerFixtures, markerEdges, markerModel } from "../testing/markerModel.ts";
-import { logicalView, NO_INSETS, playView, safeGameArea } from "../ui/layout/core/playView.ts";
+import { PLAY_AREA, SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
 import { edgeMarkerKind, edgePoint, GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
@@ -332,7 +338,7 @@ describe("edge markers inside the safe game area", () => {
   // art/layout.md "Edge markers": each view's safe game area and the 12-across kinds' centre
   // lines on a dark field, in logical view px. The notched phone's 782.69 view has its game area
   // at 31 and insets of 55.52 at the sides and 18.81 below, which clamp it.
-  const wide = logicalView({ height: 390, width: 844 });
+  const wide = logicalView(SCREEN, { height: 390, width: 844 });
   it.each([
     ["720x360", SCREEN, NO_INSETS, [0, 720, 0, 360], [7, 713, 7, 353]],
     ["844x390", wide, NO_INSETS, [29, 749, 0, 360], [36, 742, 7, 353]],
@@ -344,8 +350,8 @@ describe("edge markers inside the safe game area", () => {
       [62.52, 720.16, 7, 334.19],
     ],
   ] as const)("%s", (_, view, insets, safe, centres) => {
-    const area = safeGameArea(insets, view);
-    const left = playView(view).x;
+    const area = safeGameArea(SAFE_AREA, insets, view);
+    const left = playView(PLAY_AREA, NO_INSETS, view).x;
     expect(area.x + left).toBeCloseTo(safe[0], 2);
     expect(area.x + area.width + left).toBeCloseTo(safe[1], 2);
     expect(area.y).toBeCloseTo(safe[2], 9);

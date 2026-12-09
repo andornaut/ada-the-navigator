@@ -1,7 +1,9 @@
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import { safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 
-import { type Insets, pixels, safeRect, type Size, SPACING, units } from "../layout/index.ts";
+import { pixels, type Size, SPACING, units } from "../layout/index.ts";
 import {
   filledPips,
   MAP_SCREEN,
@@ -59,7 +61,11 @@ export function createMapHeader(
   const inkMeasurements = new Map<string, { offset: number; width: number }>();
 
   const paint = (
-    { insets, size, unit }: { readonly insets: Insets; readonly size: Size; readonly unit: number },
+    {
+      insets,
+      size,
+      unit,
+    }: { readonly insets: EdgeBox; readonly size: Size; readonly unit: number },
     {
       mapped,
       name,

@@ -27,6 +27,7 @@ import {
   reseedFlight,
   save,
   served,
+  setFrameInsets,
   stepContinueIntoFlight,
   storageKey,
   unexpectedFailures,
@@ -566,25 +567,13 @@ try {
   // so a thumb taps the canvas at the disc's centre, where the press circle takes it.
   const viewScale = await import(new URL("../src/ui/layout/core/viewScale.ts", import.meta.url));
   const insetLayout = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
-  // Writes view properties onto #app, where every inset-aware part reads them, and signals a refit.
-  const writeView = (entries) =>
-    page.evaluate(
-      ({ entries, event }) => {
-        const app = document.querySelector("#app");
-        for (const [name, value] of entries) {
-          app.style.setProperty(name, value);
-        }
-        window.dispatchEvent(new Event(event));
-      },
-      { entries, event: viewScale.VIEW_SCALE_EVENT },
-    );
-  // The full-viewport policy keeps hardware insets zero, so an inset proof publishes what the view
-  // scale bridge would for the notched phone's safe-area insets (NOTCH_VIEW), at that phone's
-  // 874x402 viewport, which the page must have: viewProperties of the bridge's own layout with
-  // them. The bridge writes only when the view's size changes, so they hold until restore puts its
-  // own values back. Waits for the bridges to settle on the current size first, and checks that
-  // what they published is the no-inset layout this starts from. Returns the logical insets and
-  // view, and restore.
+  const kitView = await import("@andornaut/game-kit/runtime/view/playView");
+  const { SCREEN: BASE } = await import(new URL("../src/data/screen.ts", import.meta.url));
+  // An inset proof emulates the notched phone's safe-area insets (NOTCH_VIEW) at that phone's
+  // 874x402 viewport, which the page must have, and waits until the view scale bridge publishes
+  // its layout with them; restore removes them again. Waits for the bridges to settle on the
+  // current size first, and checks that what they published is the no-inset layout this starts
+  // from. Returns the logical insets and view, and restore.
   async function setPhoneInsets() {
     const read = () =>
       page.evaluate(() => {
@@ -631,7 +620,7 @@ try {
         Math.abs(before.size.height - NOTCH_VIEW.viewport.height) < 0.5,
       `The notched phone's insets need its viewport: ${JSON.stringify(before.size)}`,
     );
-    const plain = viewScale.playLayout(before.size);
+    const plain = viewScale.playLayout(kitView.NO_INSETS, before.size);
     const published = viewScale.viewProperties(plain);
     assert.ok(
       published.every(
@@ -639,11 +628,25 @@ try {
       ),
       `The bridge published the no-inset layout: ${JSON.stringify({ before, published })}`,
     );
-    const { cssInsets } = NOTCH_VIEW;
-    const insets = insetLayout.safeInsets(cssInsets, plain.s);
-    await writeView(viewScale.viewProperties({ ...plain, cssInsets, insets }));
-    await page.waitForTimeout(250);
-    return { insets, restore: () => writeView(published), view: plain.view };
+    const phone = viewScale.playLayout(NOTCH_VIEW.cssInsets, before.size);
+    const publishedLeft = async (value) => {
+      await page.waitForFunction(
+        (expected) =>
+          document.querySelector("#app").style.getPropertyValue("--ada-safe-left") === expected,
+        `${value}px`,
+      );
+      await page.waitForTimeout(250);
+    };
+    await setFrameInsets(page, NOTCH_VIEW.cssInsets);
+    await publishedLeft(phone.cssInsets.left);
+    return {
+      insets: phone.insets,
+      restore: async () => {
+        await setFrameInsets(page, null);
+        await publishedLeft(0);
+      },
+      view: phone.view,
+    };
   }
   // The notched phone's insets are still in effect, as set: a proof taken now shows them.
   async function assertPhoneInsets(name) {
@@ -669,6 +672,7 @@ try {
   // The logical view the bridge lays out now, from the canvas's CSS size.
   const currentView = async () =>
     viewScale.playLayout(
+      kitView.NO_INSETS,
       await page.evaluate(() => {
         const canvas = document.querySelector("#game-canvas > canvas").getBoundingClientRect();
         return { height: canvas.height, width: canvas.width };
@@ -681,7 +685,7 @@ try {
     await page.setViewportSize({ height: 720, width: 1280 });
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/${name}-1280x720.png` });
-    await check(insetLayout.NO_INSETS, await currentView(), `${name}-1280x720`);
+    await check(kitView.NO_INSETS, await currentView(), `${name}-1280x720`);
     await page.setViewportSize(NOTCH_VIEW.viewport);
     const phone = await setPhoneInsets();
     const notched = `${name}-${NOTCH_VIEW.name}`;
@@ -2349,7 +2353,7 @@ try {
     try {
       await page.setViewportSize({ height: 360, width: 720 });
       await page.waitForTimeout(250);
-      await checkCheatsCard(insetLayout.NO_INSETS, await currentView(), "cheats-720x360");
+      await checkCheatsCard(kitView.NO_INSETS, await currentView(), "cheats-720x360");
     } finally {
       await page.setViewportSize(cheatViewport);
     }
@@ -2612,12 +2616,12 @@ try {
   // The HUD rect's top-right corner in each view: 1280x720's 720x405 view centres the game area
   // 22 down, and the notched phone's 782.69x360 view 31 across, inside its insets.
   const hudCorner = (insets, view) => {
-    const hud = insetLayout.hudRect(insets, view);
+    const hud = kitView.hudRect(insetLayout.HUD_AREA, insets, view);
     return { right: hud.x + hud.width, top: hud.y };
   };
   const plainCorner = hudCorner(
-    insetLayout.NO_INSETS,
-    insetLayout.logicalView({ height: 720, width: 1280 }),
+    kitView.NO_INSETS,
+    kitView.logicalView(BASE, { height: 720, width: 1280 }),
   );
   const notchCorner = hudCorner(interactionInsets.insets, interactionInsets.view);
   const rowShift = notchCorner.right - plainCorner.right;
@@ -2710,15 +2714,7 @@ try {
   const within = (a, b) => Math.abs(a - b) <= 0.5;
   const pauseGridAt = async (name, size, cssInsets) => {
     await page.setViewportSize(size);
-    await page.evaluate((css) => {
-      for (const side of ["bottom", "left", "right", "top"]) {
-        if (side in css) {
-          document.documentElement.style.setProperty(`--inset-${side}`, `${css[side]}px`);
-        } else {
-          document.documentElement.style.removeProperty(`--inset-${side}`);
-        }
-      }
-    }, cssInsets);
+    await setFrameInsets(page, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/pause-flight-${name}.png` });
     const pauseGrid = await page.locator(pauseStack).evaluate((stack) => {
@@ -4873,18 +4869,10 @@ try {
   const startPlayView = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
   const startScreenAt = async (name, size, cssInsets) => {
     await page.setViewportSize(size);
-    await page.evaluate((css) => {
-      for (const side of ["bottom", "left", "right", "top"]) {
-        if (side in css) {
-          document.documentElement.style.setProperty(`--inset-${side}`, `${css[side]}px`);
-        } else {
-          document.documentElement.style.removeProperty(`--inset-${side}`);
-        }
-      }
-    }, cssInsets);
+    await setFrameInsets(page, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/start-screen-${name}.png` });
-    return page.evaluate(() => {
+    const shot = await page.evaluate(() => {
       const app = document.querySelector("#app");
       const unit = Number(getComputedStyle(app).getPropertyValue("--ada-unit"));
       const x0 = parseFloat(getComputedStyle(app).getPropertyValue("--ada-area-left")) / unit;
@@ -4928,6 +4916,7 @@ try {
         x0,
       };
     });
+    return { ...shot, cssInsets: { ...kitView.NO_INSETS, ...cssInsets } };
   };
   const sizes = [
     ["720", { height: 360, width: 720 }, {}],
@@ -5020,12 +5009,10 @@ try {
       );
     }
     // The Menu's press area is the pause button's, on the HUD rect's top-left corner, inside the
-    // game area. The full-viewport policy keeps hardware insets zero, so insets move nothing.
+    // game area and clear of the edge offsets.
     const [width, height] = shot.size;
-    const hud = startPlayView.hudRect(
-      startPlayView.NO_INSETS,
-      startPlayView.logicalView({ height, width }),
-    );
+    const startLayout = viewScale.playLayout(shot.cssInsets, { height, width });
+    const hud = kitView.hudRect(startPlayView.HUD_AREA, startLayout.insets, startLayout.view);
     const { hit } = startPlayView.PAUSE_BUTTON;
     const menuPlace = [hud.x + hit.x - shot.x0, hud.y + hit.y, hit.width, hit.height];
     assert.ok(
@@ -5460,7 +5447,7 @@ try {
   await page.setViewportSize({ height: 390, width: 844 });
   await page.waitForTimeout(250);
   await capturePage(page, { path: `${output}/galaxy-map-844.png` });
-  await checkGalaxyMap(insetLayout.NO_INSETS, await currentView(), "galaxy-map-844");
+  await checkGalaxyMap(kitView.NO_INSETS, await currentView(), "galaxy-map-844");
   await page.setViewportSize(boardingViewport);
   await page.waitForTimeout(250);
   events.checks.push(
@@ -7117,11 +7104,7 @@ try {
       exitShown,
       `${name}: an installed app window shows Exit: ${JSON.stringify(emulation)}`,
     );
-    await page.evaluate((css) => {
-      for (const [side, value] of Object.entries(css)) {
-        document.documentElement.style.setProperty(`--inset-${side}`, `${value}px`);
-      }
-    }, cssInsets);
+    await setFrameInsets(page, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/start-screen-app-${name}.png` });
     const shot = await page.evaluate(() => {
@@ -7147,10 +7130,11 @@ try {
       };
     });
     const [width, height] = shot.size;
-    const hud = startPlayView.hudRect(
-      startPlayView.NO_INSETS,
-      startPlayView.logicalView({ height, width }),
+    const appLayout = viewScale.playLayout(
+      { ...kitView.NO_INSETS, ...cssInsets },
+      { height, width },
     );
+    const hud = kitView.hudRect(startPlayView.HUD_AREA, appLayout.insets, appLayout.view);
     const target = startPlayView.hudButtonTarget(0);
     const exitPlace = [
       hud.x + hud.width + target.x - shot.x0,

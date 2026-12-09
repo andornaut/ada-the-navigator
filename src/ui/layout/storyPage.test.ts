@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs";
 
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import { hudRect } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { readAboardArt } from "../../art/aboardArt.ts";
@@ -35,13 +37,7 @@ import {
 } from "../story/storyArt.ts";
 import { readStoryCompositionAssets } from "../story/storyCompositions.ts";
 import { TEXT_BUTTON } from "./core/controls.ts";
-import {
-  hudRect,
-  type Insets,
-  type Size,
-  STORY_PANEL_TOP,
-  STORY_ROOM_PANEL_TOP,
-} from "./core/playView.ts";
+import { HUD_AREA, type Size, STORY_PANEL_TOP, STORY_ROOM_PANEL_TOP } from "./core/playView.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./core/tokens.ts";
 import {
   STORY_BACKGROUND,
@@ -126,7 +122,7 @@ function choiceHeight(page: StoryPage, width: number): number {
 }
 
 interface Screen {
-  readonly insets: Insets;
+  readonly insets: EdgeBox;
   readonly name: string;
   readonly view: Size;
 }
@@ -151,7 +147,7 @@ function panelFor(page: StoryPage, screen: Screen) {
     Math.max(textHeight(page, layout.text.width), choiceHeight(page, layout.choice.width));
   const capTop = page.id === "room" ? STORY_ROOM_PANEL_TOP : STORY_PANEL_TOP;
   return {
-    cap: hudRect(screen.insets, screen.view).y + capTop,
+    cap: hudRect(HUD_AREA, screen.insets, screen.view).y + capTop,
     height,
     reach: layout.bottom - height,
     top: storyPanelTop(screen.insets, screen.view, height, capTop),

@@ -52,6 +52,24 @@ export async function pauseClock(target, lead = 100, attempt = 0) {
   }
 }
 
+// Emulates a device's safe-area insets on target's page, cssInsets in CSS px (a side it lacks, or
+// null, has none): sets the page frame's --inset-* on <html>, which the turned-frame stylesheet
+// otherwise computes from env(safe-area-inset-*), and fires resize, on which the game's view-scale
+// bridge reads them again (Game Kit followFrameInsets). The bridge publishes them on its next
+// frame.
+export async function setFrameInsets(target, cssInsets) {
+  await target.evaluate((css) => {
+    for (const side of ["bottom", "left", "right", "top"]) {
+      if (css && side in css) {
+        document.documentElement.style.setProperty(`--inset-${side}`, `${css[side]}px`);
+      } else {
+        document.documentElement.style.removeProperty(`--inset-${side}`);
+      }
+    }
+    window.dispatchEvent(new Event("resize"));
+  }, cssInsets);
+}
+
 // A destination can be visible during pullback before it releases input and camera layout.
 export async function waitForWarpEnd(page) {
   await page.locator("canvas.ada-jump").waitFor({ state: "detached" });

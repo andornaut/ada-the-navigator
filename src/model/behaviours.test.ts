@@ -1,3 +1,4 @@
+import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -21,7 +22,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
-import { safeGameArea } from "../ui/layout/core/playView.ts";
+import { SAFE_AREA } from "../ui/layout/core/playView.ts";
 import {
   aimDrift,
   createEnemy,
@@ -536,7 +537,7 @@ describe("preferred range", () => {
     const bottom = 180 - (21 * 360) / 402;
     const safe = viewExtent(
       { viewportHeight: NOTCH.view.height, viewportWidth: NOTCH.view.width },
-      safeGameArea(NOTCH.insets, NOTCH.view),
+      safeGameArea(SAFE_AREA, NOTCH.insets, NOTCH.view),
     );
     expect(safe.top).toBe(180);
     expect(safe.bottom).toBeCloseTo(bottom, 9);

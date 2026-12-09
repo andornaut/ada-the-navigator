@@ -1,6 +1,8 @@
+import { logicalView, NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 import { expect, it } from "vitest";
 
-import { logicalView, playView } from "./core/playView.ts";
+import { SCREEN } from "../../data/screen.ts";
+import { PLAY_AREA } from "./core/playView.ts";
 import { storyBackdropRect } from "./storyPage.ts";
 
 it.each([
@@ -8,8 +10,8 @@ it.each([
   { height: 844, width: 390 },
   { height: 396, width: 744 },
 ])("covers the whole view, art window included, with the existing galaxy backdrop at%o", (css) => {
-  const view = logicalView(css),
-    area = playView(view),
+  const view = logicalView(SCREEN, css),
+    area = playView(PLAY_AREA, NO_INSETS, view),
     rect = storyBackdropRect(view, { height: 540, width: 960 });
   expect(rect.width / rect.height).toBeCloseTo(960 / 540, 9);
   expect(rect.x + area.x).toBeLessThanOrEqual(0);
@@ -27,8 +29,8 @@ it("covers the whole view in world px with a zoomed camera", () => {
     { height: 390, width: 844 },
     { height: 1080, width: 1920 },
   ]) {
-    const view = logicalView(css);
-    const area = playView(view);
+    const view = logicalView(SCREEN, css);
+    const area = playView(PLAY_AREA, NO_INSETS, view);
     const image = { height: 360, width: 720 };
     const rect = storyBackdropRect(view, image, zoom);
     // Back on screen, about the game area's centre, the rect covers the view.

@@ -54,6 +54,7 @@ import { controlHelpText, createControlHelp } from "../controlHelp/index.ts";
 import {
   CARD_CLOSE,
   CONVERSATION_BOX,
+  edgeOffset,
   font,
   FRAME_LINE,
   fromAreaLeft,
@@ -166,19 +167,18 @@ const closeHudOffsets = {
   right: -(INTERACTION_ROW.close.x + INTERACTION_ROW.close.width),
   top: INTERACTION_ROW.close.y,
 };
-const deviceEdge = (side: string) => `var(--ada-interaction-inset-${side})`;
 // Keep the outboard Close hit area within the inset, and move the whole row and panel cap together.
 const interactionHudEdge = (
   side: "top" | "right",
   offset: number,
   reserve = -closeHudOffsets[side],
 ) => {
-  const safeAnchor = `calc(${deviceEdge(side)} + ${units(reserve)})`;
+  const safeAnchor = `calc(${edgeOffset(side)} + ${units(reserve)})`;
   return `calc(max(var(${VIEW_PROPERTIES.hud(side)}), ${safeAnchor}) + ${units(offset)})`;
 };
 const areaBottom = `calc(var(${VIEW_PROPERTIES.areaBottom}) + ${units(SPACING.pageInset)})`;
 const areaRight = `calc(100% - ${fromAreaLeft(SCREEN.width - SPACING.pageInset)})`;
-const interactionBottom = `max(${areaBottom}, ${safeEdge("bottom", SPACING.pageInset)}, ${deviceEdge("bottom")})`;
+const interactionBottom = `max(${areaBottom}, ${safeEdge("bottom", SPACING.pageInset)})`;
 const interactionHeight = (top: string) => `calc(100% - ${top} - ${interactionBottom})`;
 // Without Skip, keep the default panel cap unless the Close target and its gap need more room.
 const closeClearance = closeHudOffsets.top + INTERACTION_ROW.close.height + SPACING.gap;
@@ -187,27 +187,9 @@ const panelTopWithoutSkip = `max(${originalPanelTop}, ${interactionHudEdge("top"
 
 // Only the full-screen interaction positions its controls against the HUD.
 export const INTERACTION_STYLE = `${DIALOGUE_PANEL_STYLE}
-.ada-controls .ada-interaction-modal{
-  --ada-interaction-inset-top:env(safe-area-inset-top,0px);
-  --ada-interaction-inset-right:env(safe-area-inset-right,0px);
-  --ada-interaction-inset-bottom:env(safe-area-inset-bottom,0px);
-  --ada-interaction-inset-left:env(safe-area-inset-left,0px)
-}
-:root[data-frame-turn="90"] .ada-controls .ada-interaction-modal{
-  --ada-interaction-inset-top:env(safe-area-inset-right,0px);
-  --ada-interaction-inset-right:env(safe-area-inset-bottom,0px);
-  --ada-interaction-inset-bottom:env(safe-area-inset-left,0px);
-  --ada-interaction-inset-left:env(safe-area-inset-top,0px)
-}
-:root[data-frame-turn="-90"] .ada-controls .ada-interaction-modal{
-  --ada-interaction-inset-top:env(safe-area-inset-left,0px);
-  --ada-interaction-inset-right:env(safe-area-inset-top,0px);
-  --ada-interaction-inset-bottom:env(safe-area-inset-right,0px);
-  --ada-interaction-inset-left:env(safe-area-inset-bottom,0px)
-}
 .ada-controls .ada-interaction-modal > .ada-dialogue-frame > .ada-dialogue-panel{
-  left:max(${fromAreaLeft(SPACING.pageInset)}, ${safeEdge("left", SPACING.pageInset)}, ${deviceEdge("left")});
-  right:max(${areaRight}, ${safeEdge("right", SPACING.pageInset)}, ${deviceEdge("right")});
+  left:max(${fromAreaLeft(SPACING.pageInset)}, ${safeEdge("left", SPACING.pageInset)});
+  right:max(${areaRight}, ${safeEdge("right", SPACING.pageInset)});
   bottom:${interactionBottom};
   width:auto;
   max-height:${interactionHeight(interactionHudEdge("top", STORY_PANEL_TOP))};

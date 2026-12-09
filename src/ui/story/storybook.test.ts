@@ -17,20 +17,12 @@ function rule(selector: string): string {
 }
 
 describe("storybook page", () => {
-  it("maps all four Storybook safe insets into the turned frame", () => {
-    const sides = ["top", "right", "bottom", "left"];
-    for (const [turn, physicalSides] of [
-      ["", sides],
-      [':root[data-frame-turn="90"] ', ["right", "bottom", "left", "top"]],
-      [':root[data-frame-turn="-90"] ', ["left", "top", "right", "bottom"]],
-    ] as const) {
-      const spread = rule(`${turn}.ada-controls .ada-story-half`);
-      sides.forEach((side, index) => {
-        expect(spread).toContain(
-          `--ada-story-inset-${side}:env(safe-area-inset-${physicalSides[index]},0px)`,
-        );
-      });
+  it("keeps the bottom spread's panel clear of the frame's edge offsets", () => {
+    const panel = rule(".ada-controls .ada-story.ada-story-half .ada-story-panel");
+    for (const side of ["left", "right", "bottom"]) {
+      expect(panel).toContain(`var(--ui-edge-offset-${side})`);
     }
+    expect(STORYBOOK_STYLE).not.toContain("safe-area-inset");
   });
 
   it("scrolls only the text column, with the choices and page controls fixed", () => {

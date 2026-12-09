@@ -1,4 +1,4 @@
-import { centredAt } from "@andornaut/game-kit/runtime/rect";
+import { centredAt, type EdgeBox } from "@andornaut/game-kit/runtime/rect";
 
 import {
   type ControlState,
@@ -7,7 +7,7 @@ import {
   stickVector,
 } from "../input/index.ts";
 import type { ControlVisibility } from "./deviceSettings.ts";
-import { type Insets, stickRestCentres } from "./layout/index.ts";
+import { stickRestCentres } from "./layout/index.ts";
 import {
   MOVE_KNOB_REACH,
   type Point,
@@ -24,7 +24,7 @@ interface Size {
 
 interface StickLayout extends Size {
   // The safe-area insets in logical px.
-  readonly insets: Insets;
+  readonly insets: EdgeBox;
   readonly visibility: ControlVisibility;
   readonly visible: boolean;
 }

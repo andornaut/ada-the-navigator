@@ -1,6 +1,7 @@
 // The quantum jump's scenes, its cover and its end.
 // Functions over the scene's JumpContext.
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { logicalView, NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 
 import { SCREEN } from "../data/screen.ts";
@@ -8,7 +9,7 @@ import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { isAboard } from "../data/storybook.ts";
 import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
-import { playLayout, playView, START_SCREEN } from "../ui/layout/index.ts";
+import { PLAY_AREA, START_SCREEN } from "../ui/layout/index.ts";
 import { playViewport, sceneFit } from "./camera/index.ts";
 import type { GameScene } from "./scene.ts";
 import { setWarpBend } from "./warpBend.ts";
@@ -27,7 +28,7 @@ export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
  */
 export function jumpScene(scene: JumpContext, liveHull = false, continued = false): JumpScene {
   if (scene.model.screen === "start") {
-    const area = playView(playLayout(scene.scale.displaySize).view);
+    const area = playView(PLAY_AREA, NO_INSETS, logicalView(SCREEN, scene.scale.displaySize));
     const { x, y } = START_SCREEN.ship.centre;
     return {
       center: { x: area.x + x, y: area.y + y },

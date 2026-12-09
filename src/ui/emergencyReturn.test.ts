@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { frameSteps, holdStepClock } from "@andornaut/game-kit/runtime/clock/fixedStep";
+import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -20,7 +21,7 @@ import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { EmergencyReturn, returnedOnDepletion } from "./emergencyReturn.ts";
 import type { JumpPlay } from "./jumpOverlay.ts";
-import { safeGameArea } from "./layout/index.ts";
+import { SAFE_AREA } from "./layout/core/playView.ts";
 import { storyCoversScene } from "./story/index.ts";
 // Execute the actual scene frame loop against the real model without booting Phaser's renderer.
 const source = ts.createSourceFile(
@@ -129,6 +130,7 @@ function setup(quantum = true) {
   const context = createContext({
     FLIGHT_FRAME_STEPS,
     OVERNIGHT_SLEEP: { seconds: 1 },
+    SAFE_AREA,
     SCREEN,
     SIMULATION_STEP_SECONDS,
     coarsePointer: () => false,

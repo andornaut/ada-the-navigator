@@ -4,6 +4,7 @@ import {
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { hudRect } from "@andornaut/game-kit/runtime/view/playView";
 import { canvasSize } from "@andornaut/game-kit/runtime/view/renderScale";
 import {
   listenPagePresses,
@@ -91,10 +92,10 @@ import {
   type WeaponLabels,
 } from "../../ui/index.ts";
 import {
+  HUD_AREA,
   HUD_BUTTON,
   HUD_ROW,
   hudButtonTarget,
-  hudRect,
   shieldIconCentre,
   STATUS_PILL,
   statusCargoInset,
@@ -823,7 +824,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   // Where the item notice's chip and destinations sit now, in HUD rect px.
   const noticePlaces = (): NoticePlaces => {
     const view = canvasSize(sceneFit(scene));
-    const hud = hudRect(layout.insets, view);
+    const hud = hudRect(HUD_AREA, layout.insets, view);
     const left = pauseButton.hidden ? STATUS_PILL.xAlone : STATUS_PILL.x;
     const ore = statusView?.ore ?? 0;
     const aboard = statusView?.aboard?.kind ?? null;

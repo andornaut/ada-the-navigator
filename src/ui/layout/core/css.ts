@@ -1,6 +1,7 @@
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+
 import { HUD_EDGE } from "../../../data/layout.ts";
 import { SCREEN } from "../../../data/screen.ts";
-import { NO_INSETS, type Side } from "./playView.ts";
 
 // CSS for logical sizes. The view-scale bridge (viewScale.ts) sets these custom properties on the
 // play area (#app: the canvas, the controls overlay and notices); every DOM UI
@@ -20,13 +21,15 @@ export const HUD_SIDES: readonly HudSide[] = ["top", "right", "bottom", "left"];
 export const VIEW_PROPERTIES = {
   // The band below the game area: the view's bottom edge to the game area's (playView.ts).
   areaBottom: "--ada-area-bottom",
-  // The game area's left edge in from the view's: playView(view).x.
+  // The game area's left edge in from the view's: playView(...).x.
   areaLeft: "--ada-area-left",
-  // The band above the game area: the game area's top edge in from the view's: playView(view).y.
+  // The band above the game area: the game area's top edge in from the view's: playView(...).y.
   areaTop: "--ada-area-top",
   // The HUD rect's edges in from the view's matching edges (playView.ts hudRect).
   hud: (side: HudSide) => `--ada-hud-${side}`,
-  safe: (side: Side) => `--ada-safe-${side}`,
+  // The edge offsets (Game Kit view/playView edgeOffsets) in CSS px, for script reads: Game Kit's
+  // --ui-edge-offset-* hold the same lengths as unresolved max() expressions.
+  safe: (side: keyof EdgeBox) => `--ada-safe-${side}`,
   slice: (edge: number) => `--ada-slice-${edge}`,
   unit: "--ada-unit",
 } as const;
@@ -49,13 +52,19 @@ export function pixels(value: number): string {
   return `${value}px`;
 }
 
-// A safe rect's edge on side, for margin m: the view edge moved in by max(m, inset).
-export function safeEdge(side: Side, margin: number): string {
-  return `max(var(${VIEW_PROPERTIES.safe(side)}), ${units(margin)})`;
+// Game Kit ui.css's edge offset on side: the safe-area inset HUD and edge controls clear, left and
+// right both the larger side inset.
+export function edgeOffset(side: keyof EdgeBox): string {
+  return `var(--ui-edge-offset-${side})`;
+}
+
+// A safe rect's edge on side, for margin m: the view edge moved in by max(m, edge offset).
+export function safeEdge(side: keyof EdgeBox, margin: number): string {
+  return `max(${edgeOffset(side)}, ${units(margin)})`;
 }
 
 // A logical offset in from a safe rect's edge.
-export function fromSafeEdge(side: Side, margin: number, offset: number): string {
+export function fromSafeEdge(side: keyof EdgeBox, margin: number, offset: number): string {
   return offset === 0
     ? safeEdge(side, margin)
     : `calc(${safeEdge(side, margin)} + ${scaled(offset)})`;
@@ -93,7 +102,7 @@ export function fromAreaTop(offset: number): string {
 // above the view's bottom inside the bottom safe inset, at least areaMargin above the game
 // area's bottom.
 export function controlsLine(offset: number, areaMargin: number): string {
-  return `max(calc(var(${VIEW_PROPERTIES.safe("bottom")}) + ${scaled(offset)}), calc(var(${
+  return `max(calc(${edgeOffset("bottom")} + ${scaled(offset)}), calc(var(${
     VIEW_PROPERTIES.areaBottom
   }) + ${scaled(areaMargin)}))`;
 }
@@ -112,27 +121,15 @@ export function slice(edge: number): string {
   return `var(${VIEW_PROPERTIES.slice(edge)})`;
 }
 
-// The full-viewport policy: the page frame's --inset-* are 0px, turned or not, so Kit rules that
-// read them add no inset; the UI keeps clear of the safe area through the safe-margin clamp
-// (playView.ts).
+// The view host's layout properties before the view-scale bridge's first update.
 export function viewStyle(edges: readonly number[]): string {
   return `
-html:root,
-html:root[data-frame-turn]{
-  ${Object.entries(NO_INSETS)
-    .map(([side, value]) => `--inset-${side}:${value}px;`)
-    .join("\n  ")}
-}
-
 #${VIEW_HOST_ID}{
   ${VIEW_PROPERTIES.unit}:1;
   ${VIEW_PROPERTIES.areaBottom}:0px;
   ${VIEW_PROPERTIES.areaLeft}:0px;
   ${VIEW_PROPERTIES.areaTop}:0px;
   ${HUD_SIDES.map((side) => `${VIEW_PROPERTIES.hud(side)}:${units(HUD_EDGE)};`).join("\n  ")}
-  ${Object.entries(NO_INSETS)
-    .map(([side, value]) => `${VIEW_PROPERTIES.safe(side as Side)}:${value}px;`)
-    .join("\n  ")}
   ${edges.map((edge) => `${VIEW_PROPERTIES.slice(edge)}:${edge}px;`).join("\n  ")}
 }
 

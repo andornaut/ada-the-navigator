@@ -1,8 +1,10 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import { logicalView } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
+import { SCREEN } from "../../data/screen.ts";
 import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
-import { type Insets, logicalView, type Size } from "./core/playView.ts";
+import type { Size } from "./core/playView.ts";
 import {
   STORY_BACKGROUND,
   storyBackgroundScale,
@@ -14,15 +16,15 @@ import {
 const NONE = { bottom: 0, left: 0, right: 0, top: 0 };
 
 // The browser checks' viewports in CSS px, as logical views.
-const VIEWS: readonly { insets: Insets; name: string; view: Size }[] = [
+const VIEWS: readonly { insets: EdgeBox; name: string; view: Size }[] = [
   { insets: NOTCH.insets, name: NOTCH_VIEW.name, view: NOTCH.view },
-  { insets: NONE, name: "1024x768", view: logicalView({ height: 768, width: 1024 }) },
-  { insets: NONE, name: "2560x1080", view: logicalView({ height: 1080, width: 2560 }) },
-  { insets: NONE, name: "768x1024", view: logicalView({ height: 1024, width: 768 }) },
+  { insets: NONE, name: "1024x768", view: logicalView(SCREEN, { height: 768, width: 1024 }) },
+  { insets: NONE, name: "2560x1080", view: logicalView(SCREEN, { height: 1080, width: 2560 }) },
+  { insets: NONE, name: "768x1024", view: logicalView(SCREEN, { height: 1024, width: 768 }) },
 ];
 
 // No panel, the shortest panel (half the view over the bottom inset) and a tall first-launch one.
-const strips = (insets: Insets, view: Size): readonly (number | null)[] => [
+const strips = (insets: EdgeBox, view: Size): readonly (number | null)[] => [
   null,
   storyPanelLayout(insets, view).bottom - view.height / 2,
   113,
@@ -204,7 +206,7 @@ describe("story camera", () => {
     });
 
     it("pins the end rooms to the house's edges on a 21:9 desktop", () => {
-      const view = logicalView({ height: 1080, width: 2560 });
+      const view = logicalView(SCREEN, { height: 1080, width: 2560 });
       expect(storyCamera(view, null, { canvas: house, subject: rooms.frontHall }).x).toBe(0);
       expect(storyCamera(view, null, { canvas: house, subject: rooms.kitchen }).x).toBe(
         view.width - 1440,

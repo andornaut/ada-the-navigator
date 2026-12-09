@@ -142,7 +142,16 @@ function px(expression: string, properties: ReadonlyMap<string, string>, basis: 
  * padding and card frame; the choice column at its clamped basis, the text column the rest.
  */
 function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
-  const scope = new Map([...properties, ...declarations(".ada-controls .ada-story-half")]);
+  // Game Kit ui.css's edge offsets on :root, without insets.
+  const edges = ["bottom", "left", "right", "top"].map((side) => [
+    `--ui-edge-offset-${side}`,
+    "0px",
+  ]);
+  const scope = new Map([
+    ...properties,
+    ...(edges as [string, string][]),
+    ...declarations(".ada-controls .ada-story-half"),
+  ]);
   const panel = declarations(".ada-controls .ada-story.ada-story-half .ada-story-panel");
   const length = (property: string, rule = panel) => px(rule.get(property)!, scope, width);
   const frame = px(slice(CARD_SLICE), scope, width);

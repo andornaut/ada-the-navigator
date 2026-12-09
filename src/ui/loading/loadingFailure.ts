@@ -1,17 +1,19 @@
+import { viewScale } from "@andornaut/game-kit/runtime/view/playView";
 import {
   type LoadingFailurePresentationView,
   mountLoadingFailure,
 } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
 
 import { LOADING_LAYER } from "../../data/layout.ts";
+import { SCREEN } from "../../data/screen.ts";
 import type { MountStartupFailure } from "../../loading/index.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { adaForegroundInput } from "../foregroundInput.ts";
-import { loadingFailureLayout, VIEW_SCALE_EVENT, viewScale } from "../layout/core/index.ts";
+import { loadingFailureLayout, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
 
 function recoveryUnit(root: HTMLElement): number {
   const viewport = root.ownerDocument.defaultView;
-  const scale = viewScale({
+  const scale = viewScale(SCREEN, {
     height: viewport?.innerHeight ?? root.clientHeight,
     width: viewport?.innerWidth ?? root.clientWidth,
   });

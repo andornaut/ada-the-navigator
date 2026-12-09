@@ -1,16 +1,23 @@
-import { centredAt, containsPoint, type Point, type Rect } from "@andornaut/game-kit/runtime/rect";
+import {
+  centredAt,
+  containsPoint,
+  type EdgeBox,
+  type Point,
+  type Rect,
+} from "@andornaut/game-kit/runtime/rect";
+import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { STICK_AREA_MARGIN, STICK_DRAWN_HALF, TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
 import type { StickSide } from "../../input/index.ts";
-import { type Insets, playView, type Size } from "./core/index.ts";
+import { PLAY_AREA, type Size } from "./core/index.ts";
 export { TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
 
 // Ring edges sit TOUCH_STICK.side logical px from the outer sides and TOUCH_STICK.bottom
 // above the screen's bottom, ignoring safe insets. A ring moves inward only where it would cross
 // the game area's STICK_AREA_MARGIN.
-export function stickRestCentres(view: Size, insets: Insets): Readonly<Record<StickSide, Point>> {
+export function stickRestCentres(view: Size, insets: EdgeBox): Readonly<Record<StickSide, Point>> {
   void insets;
-  const area = playView(view);
+  const area = playView(PLAY_AREA, NO_INSETS, view);
   const side = TOUCH_STICK.side;
   const left = Math.max(side, Math.ceil(area.x + STICK_AREA_MARGIN));
   const right = Math.min(
@@ -46,7 +53,7 @@ function controlFrame(size: number, centre: Point): Rect {
 }
 
 /** The Use disc in a logical view. */
-export function useDiscLayout(view: Size, insets: Insets): UseDiscLayout {
+export function useDiscLayout(view: Size, insets: EdgeBox): UseDiscLayout {
   const { aim } = stickRestCentres(view, insets);
   const centre = { x: aim.x + USE_DISC.fromAim.x, y: aim.y + USE_DISC.fromAim.y };
   return {
@@ -74,7 +81,7 @@ export function usePressed(disc: UseDiscLayout, point: Point): boolean {
 }
 
 // Each joystick's DOM pointer target: the ring's frame over its rest centre pixel.
-export function stickTargets(view: Size, insets: Insets): Readonly<Record<StickSide, Rect>> {
+export function stickTargets(view: Size, insets: EdgeBox): Readonly<Record<StickSide, Rect>> {
   const { aim, move } = stickRestCentres(view, insets);
   return {
     aim: controlFrame(TOUCH_STICK.frame, aim),

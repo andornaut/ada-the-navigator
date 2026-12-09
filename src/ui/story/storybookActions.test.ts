@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { NO_INSETS } from "@andornaut/game-kit/runtime/view/playView";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
@@ -9,7 +10,6 @@ import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView } from "../actions/pressScope.ts";
-import { NO_INSETS } from "../layout/core/playView.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";

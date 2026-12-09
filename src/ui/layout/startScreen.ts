@@ -1,12 +1,13 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { START_SCREEN } from "../../data/layout.ts";
-import { playView, type Size } from "./core/index.ts";
+import { PLAY_AREA, type Size } from "./core/index.ts";
 export { START_SCREEN } from "../../data/layout.ts";
 
 // The start screen (art/layout.md "Start screen"), after Chibi's START_SCREEN: Ada's ship above
 // the two-line wordmark, the action row under it, then the note. Every part is in play-view px,
-// from the game area's top-left (playView(view)), so it stays centred on the game area at every
+// from the game area's top-left (playView(...)), so it stays centred on the game area at every
 // aspect and is untouched by insets. The field is placed by title-screen.json; the nav discs keep
 // the HUD row (hudButtonTarget).
 
@@ -19,7 +20,7 @@ export function startScreenRects(view: Size): {
   readonly ship: Rect;
   readonly wordmark: Rect;
 } {
-  const { x: x0, y: y0 } = playView(view);
+  const { x: x0, y: y0 } = playView(PLAY_AREA, NO_INSETS, view);
   const { actions, note, ship, wordmark } = START_SCREEN;
   const button = (left: number): Rect => ({
     height: actions.height,

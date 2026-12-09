@@ -1,32 +1,72 @@
+import { hudRect, NO_INSETS, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createViewScaleBridge, readViewUnit } from "../../layoutDom/viewScaleBridge.ts";
-import { fitRegion, mapQuestsRect } from "../../map/layout/index.ts";
-import { stickTargets, useDiscLayout } from "../touchControls.ts";
 import { VIEW_PROPERTIES, viewStyle } from "./css.ts";
-import { controlsBottom, hudRect, NO_INSETS, SAFE_MARGIN, safeRect } from "./playView.ts";
+import { HUD_AREA, SAFE_MARGIN } from "./playView.ts";
 import { playLayout, VIEW_SCALE_EVENT, viewProperties } from "./viewScale.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("full-viewport layout policy", () => {
-  it.each([
-    { height: 390, width: 844 },
-    { height: 844, width: 390 },
-  ])("keeps all anchors independent of asymmetric hardware insets at %o", (size) => {
-    const window = new EventTarget();
-    vi.stubGlobal("window", window);
-    const computedStyle = vi.fn(() => ({
-      paddingBottom: "34px",
-      paddingLeft: "59px",
-      paddingRight: "7px",
-      paddingTop: "47px",
-    }));
-    vi.stubGlobal("getComputedStyle", computedStyle);
-    const probe = vi.fn(() => {
-      throw new Error("Hardware insets must not be measured");
-    });
-    vi.stubGlobal("document", { createElement: probe });
+// A page whose <html> computes the turned-frame stylesheet's --inset-* to insets, in CSS px.
+function insetPage(insets: Record<string, number>) {
+  const window = new EventTarget();
+  const document = {
+    defaultView: Object.assign(window, {
+      MutationObserver: class {
+        disconnect() {}
+        observe() {}
+      },
+      getComputedStyle: () => ({
+        getPropertyValue: (name: string) => {
+          const side = /^--inset-(\w+)$/.exec(name)?.[1];
+          return side === undefined ? "" : `${insets[side]}px`;
+        },
+      }),
+    }),
+    documentElement: {},
+  };
+  const properties = new Map<string, string>();
+  const host = {
+    ownerDocument: document,
+    style: {
+      getPropertyValue: (name: string) => properties.get(name) ?? "",
+      setProperty: (name: string, value: string) => properties.set(name, value),
+    },
+  } as unknown as HTMLElement;
+  vi.stubGlobal("window", window);
+  return { host, properties, window };
+}
+
+describe("frame inset layout", () => {
+  it("lays out against the page frame's insets, both sides the larger side inset", () => {
+    const insets = { bottom: 21, left: 0, right: 62, top: 0 };
+    const { host, properties, window } = insetPage(insets);
+    const size = { height: 402, width: 874 };
+    const bridge = createViewScaleBridge(host, size);
+    const layout = bridge.update();
+    expect(layout).toEqual(playLayout(insets, size));
+    expect(layout.cssInsets).toEqual({ bottom: 21, left: 62, right: 62, top: 0 });
+    expect(layout.insets.left).toBeCloseTo(62 / layout.s, 10);
+    for (const [side, value] of Object.entries(layout.cssInsets)) {
+      expect(properties.get(VIEW_PROPERTIES.safe(side as keyof typeof insets))).toBe(`${value}px`);
+    }
+    expect(hudRect(HUD_AREA, layout.insets, layout.view)).toEqual(
+      hudRect(HUD_AREA, { ...layout.insets, left: 0 }, layout.view),
+    );
+    expect(safeRect(layout.insets, SAFE_MARGIN.page, layout.view).x).toBeCloseTo(62 / layout.s, 10);
+    // A later inset change applies on the next resize, and dispose stops following.
+    insets.bottom = 0;
+    window.dispatchEvent(new Event("resize"));
+    expect(bridge.update().cssInsets.bottom).toBe(0);
+    bridge.dispose();
+    insets.bottom = 34;
+    window.dispatchEvent(new Event("resize"));
+    expect(bridge.update().cssInsets.bottom).toBe(0);
+  });
+
+  it("lays out without insets on a page without the frame's inset properties", () => {
+    vi.stubGlobal("window", new EventTarget());
     const properties = new Map<string, string>();
     const host = {
       style: {
@@ -34,31 +74,10 @@ describe("full-viewport layout policy", () => {
         setProperty: (name: string, value: string) => properties.set(name, value),
       },
     } as unknown as HTMLElement;
+    const size = { height: 390, width: 844 };
     const bridge = createViewScaleBridge(host, size);
-    const layout = bridge.update();
-    expect(layout).toEqual(playLayout(size));
-    expect(layout.cssInsets).toEqual(NO_INSETS);
-    expect(layout.insets).toEqual(NO_INSETS);
-    expect(computedStyle).not.toHaveBeenCalled();
-    expect(probe).not.toHaveBeenCalled();
-    for (const side of ["top", "right", "bottom", "left"] as const) {
-      expect(properties.get(VIEW_PROPERTIES.safe(side))).toBe("0px");
-    }
-    const page = safeRect(layout.insets, SAFE_MARGIN.page, layout.view);
-    expect(page.x + page.width / 2).toBeCloseTo(layout.view.width / 2, 10);
-    expect(page.y + page.height / 2).toBeCloseTo(layout.view.height / 2, 10);
-    expect(page.x).toBe(SAFE_MARGIN.page);
-    expect(page.y).toBe(SAFE_MARGIN.page);
-    expect(hudRect(layout.insets, layout.view)).toEqual(hudRect(NO_INSETS, layout.view));
-    expect(controlsBottom(layout.insets, layout.view)).toBe(controlsBottom(NO_INSETS, layout.view));
-    expect(stickTargets(layout.view, layout.insets)).toEqual(stickTargets(layout.view, NO_INSETS));
-    expect(useDiscLayout(layout.view, layout.insets)).toEqual(
-      useDiscLayout(layout.view, NO_INSETS),
-    );
-    expect(fitRegion(layout.insets, layout.view)).toEqual(fitRegion(NO_INSETS, layout.view));
-    expect(mapQuestsRect(layout.insets, layout.view)).toEqual(
-      mapQuestsRect(NO_INSETS, layout.view),
-    );
+    expect(bridge.update()).toEqual(playLayout(NO_INSETS, size));
+    expect(properties.get(VIEW_PROPERTIES.safe("left"))).toBe("0px");
     bridge.dispose();
   });
 
@@ -120,13 +139,9 @@ describe("full-viewport layout policy", () => {
     expect(readViewUnit(unmountedDocument)).toBe(1);
   });
 
-  it("publishes the same zero-inset policy on the page frame and overlay before measuring", () => {
+  it("leaves the page frame's insets to the turned-frame stylesheet", () => {
     const css = viewStyle([1, 2, 4]);
-    expect(css).toContain("html:root,\nhtml:root[data-frame-turn]");
-    for (const side of ["top", "right", "bottom", "left"] as const) {
-      expect(css).toContain(`--inset-${side}:0px;`);
-      expect(css).toContain(`${VIEW_PROPERTIES.safe(side)}:0px;`);
-    }
-    expect(css).not.toContain("ada-safe-probe");
+    expect(css).not.toContain("--inset-");
+    expect(css).not.toContain("--ada-safe-");
   });
 });

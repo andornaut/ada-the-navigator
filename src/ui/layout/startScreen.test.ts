@@ -1,15 +1,16 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import { describe, expect, it } from "vitest";
-
-import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import {
-  hudButtonTarget,
   hudRect,
   logicalView,
+  NO_INSETS,
   playView,
-  SAFE_MARGIN,
   safeRect,
-} from "./core/playView.ts";
+} from "@andornaut/game-kit/runtime/view/playView";
+import { describe, expect, it } from "vitest";
+
+import { SCREEN } from "../../data/screen.ts";
+import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
+import { HUD_AREA, hudButtonTarget, PLAY_AREA, SAFE_MARGIN } from "./core/playView.ts";
 import { startScreenRects } from "./startScreen.ts";
 
 // Art's table (art/layout.md "Start screen"), as left to right and top to bottom.
@@ -20,8 +21,8 @@ describe("start screen layout", () => {
   it("places every part relative to the centred play view on a wide phone", () => {
     const css = { height: 390, width: 844 };
     const x0 = 29;
-    const view = logicalView(css);
-    expect(playView(view).x).toBe(x0);
+    const view = logicalView(SCREEN, css);
+    expect(playView(PLAY_AREA, NO_INSETS, view).x).toBe(x0);
     const rects = startScreenRects(view);
     expect(span(rects.ship)).toEqual([220 + x0, 500 + x0, 40, 320]);
     expect(span(rects.wordmark)).toEqual([225 + x0, 495 + x0, 16, 118]);
@@ -41,8 +42,8 @@ describe("start screen layout", () => {
   ] as const)(
     "at %s keeps Achievements and Settings on the HUD row, clear of the wordmark and the note",
     (_, css, insets, achievements, settings) => {
-      const view = logicalView(css);
-      const hud = hudRect(insets, view);
+      const view = logicalView(SCREEN, css);
+      const hud = hudRect(HUD_AREA, insets, view);
       const disc = (index: number) => {
         const target = hudButtonTarget(index);
         return [hud.x + hud.width + target.x, hud.x + hud.width + target.x + target.width].map(
@@ -68,8 +69,8 @@ describe("start screen layout", () => {
       { height: 390, width: 844 },
       { height: 720, width: 1280 },
     ]) {
-      const view = logicalView(css);
-      const area = playView(view);
+      const view = logicalView(SCREEN, css);
+      const area = playView(PLAY_AREA, NO_INSETS, view);
       const rects = startScreenRects(view);
       for (const rect of [rects.wordmark, rects.ship, ...Object.values(rects.actions)]) {
         expect(rect.x).toBeGreaterThanOrEqual(area.x);

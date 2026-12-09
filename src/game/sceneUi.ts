@@ -2,6 +2,7 @@
 // Functions over the scene's UiContext.
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { asRecord } from "@andornaut/game-kit/runtime/json";
+import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
@@ -136,7 +137,7 @@ import {
   storyPageView,
   trackingLabel,
 } from "../ui/index.ts";
-import { safeGameArea, VIEW_HOST_ID } from "../ui/layout/index.ts";
+import { SAFE_AREA, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
@@ -1784,7 +1785,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     }
   }
   const { insets, view } = scene.controls.layout();
-  const area = safeGameArea(insets, view);
+  const area = safeGameArea(SAFE_AREA, insets, view);
   const state = scene.model.state;
   const flight = state.flight;
   if (scan) {

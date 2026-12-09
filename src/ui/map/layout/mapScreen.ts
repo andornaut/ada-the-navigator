@@ -1,6 +1,7 @@
 import { cssHex, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
-import { insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
+import { type EdgeBox, insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
+import { safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
 import type { MapSymbol } from "../../../data/destinations.ts";
 import {
@@ -18,8 +19,6 @@ import {
   BUTTON_GAP,
   CARD_CLOSE,
   COLOURS,
-  type Insets,
-  safeRect,
   type Size,
   TYPE,
   UNLISTED_COLOURS,
@@ -172,24 +171,24 @@ export interface MapRegion extends Rect {
   readonly zoomHeight?: number;
 }
 
-export function fitRegion(insets: Insets, view: Size): MapRegion {
+export function fitRegion(insets: EdgeBox, view: Size): MapRegion {
   const page = safeRect(insets, SPACING.pageInset, view);
   const top = page.y + MAP_SCREEN.header.height + SPACING.gap;
   const bottom = mapCloseRect(insets, view).y - SPACING.gap;
   return { height: bottom - top, width: page.width, x: page.x, y: top, zoomHeight: page.height };
 }
 
-export function mapRowTop(insets: Insets, view: Size): number {
+export function mapRowTop(insets: EdgeBox, view: Size): number {
   return safeRect(insets, SPACING.pageInset, view).y;
 }
 
 /** The left of the horizontal tool row, retained for existing geometry consumers. */
-export function toolColumnLeft(insets: Insets, view: Size): number {
+export function toolColumnLeft(insets: EdgeBox, view: Size): number {
   const page = safeRect(insets, SPACING.pageInset, view);
   return page.x + page.width - MAP_SCREEN.toolRow.width - CARD_CLOSE.hit.width;
 }
 
-export function mapCloseRect(insets: Insets, view: Size): Rect {
+export function mapCloseRect(insets: EdgeBox, view: Size): Rect {
   const page = safeRect(insets, SPACING.pageInset, view);
   const { close, height } = MAP_SCREEN.hudRow;
   return {
@@ -200,13 +199,13 @@ export function mapCloseRect(insets: Insets, view: Size): Rect {
   };
 }
 
-export function mapGalaxiesRect(insets: Insets, view: Size): Rect {
+export function mapGalaxiesRect(insets: EdgeBox, view: Size): Rect {
   const close = mapCloseRect(insets, view);
   const { galaxies, gap, height } = MAP_SCREEN.hudRow;
   return { height, width: galaxies.width, x: close.x - gap - galaxies.width, y: close.y };
 }
 
-export function mapQuestsRect(insets: Insets, view: Size): Rect {
+export function mapQuestsRect(insets: EdgeBox, view: Size): Rect {
   const galaxies = mapGalaxiesRect(insets, view);
   const { gap, height, quests } = MAP_SCREEN.hudRow;
   return { height, width: quests.width, x: galaxies.x - gap - quests.width, y: galaxies.y };
@@ -214,7 +213,7 @@ export function mapQuestsRect(insets: Insets, view: Size): Rect {
 
 /** The selected destination stays left of the entire footer action group. */
 export function panelMaxWidth(
-  insets: Insets,
+  insets: EdgeBox,
   view: Size,
   navigationWidth = MAP_SCREEN.hudRow.close.width +
     MAP_SCREEN.hudRow.galaxies.width +
@@ -226,18 +225,18 @@ export function panelMaxWidth(
 }
 
 /** The map header anchors to the safe page's left edge. */
-export function mapHeaderLeft(insets: Insets, view: Size): number {
+export function mapHeaderLeft(insets: EdgeBox, view: Size): number {
   return safeRect(insets, SPACING.pageInset, view).x;
 }
 
 /** The header ends SPACING.gap left of the tools, which sit left of the close target. */
-export function mapHeaderCap(insets: Insets, view: Size): number {
+export function mapHeaderCap(insets: EdgeBox, view: Size): number {
   return Math.max(0, toolColumnLeft(insets, view) - SPACING.gap - mapHeaderLeft(insets, view));
 }
 
 /** The header has room for its ink and ends clear of the tools. */
 export function mapHeaderWidthForView(
-  insets: Insets,
+  insets: EdgeBox,
   view: Size,
   headerWidth: number,
   pixelUnit = 1,

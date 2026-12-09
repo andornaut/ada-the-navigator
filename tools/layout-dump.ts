@@ -7,8 +7,10 @@
  */
 import { pathToFileURL } from "node:url";
 
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import * as kitPlayView from "@andornaut/game-kit/runtime/view/playView";
 
+import { SCREEN } from "../src/data/screen.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../src/model/world/index.ts";
 import {
   cardFrame,
@@ -65,10 +67,10 @@ export const VIEWPORTS: readonly playView.Size[] = [
   { height: 768, width: 1024 },
 ];
 
-/** The live view bridge supplies zero hardware insets and lays out the whole surface. */
-export const VIEWPORT_INSETS = { none: playView.NO_INSETS };
+/** The frame insets each viewport is sampled with, in CSS px. */
+export const VIEWPORT_INSETS = { none: kitPlayView.NO_INSETS };
 
-const SIDES: readonly playView.Side[] = ["top", "right", "bottom", "left"];
+const SIDES: readonly (keyof EdgeBox)[] = ["top", "right", "bottom", "left"];
 const COUNTS = [0, 1, 2, 3, 4, 5] as const;
 // Shield levels 1 to 3, each its own bar length.
 const SHIELD_LEVELS = [1, 2, 3] as const;
@@ -120,21 +122,35 @@ function recorder(cases: Cases) {
 
 function viewportCases(call: ReturnType<typeof recorder>): void {
   for (const viewport of VIEWPORTS) {
-    const layout = call("viewScale.ts", "playLayout", viewScale.playLayout, viewport);
-    const { cssInsets, insets, s, view } = layout;
-    call("playView.ts", "viewScale", playView.viewScale, viewport);
-    call("playView.ts", "logicalView", playView.logicalView, viewport);
-    call("playView.ts", "safeInsets", playView.safeInsets, cssInsets, s);
+    const layout = call(
+      "viewScale.ts",
+      "playLayout",
+      viewScale.playLayout,
+      VIEWPORT_INSETS.none,
+      viewport,
+    );
+    const { insets, view } = layout;
     call("viewScale.ts", "viewProperties", viewScale.viewProperties, layout);
     for (const margin of Object.values(playView.SAFE_MARGIN)) {
-      call("playView.ts", "safeRect", playView.safeRect, insets, margin, view);
+      call("game-kit playView", "safeRect", kitPlayView.safeRect, insets, margin, view);
     }
-    const game = call("playView.ts", "playView", playView.playView, view);
-    call("playView.ts", "safeGameArea", playView.safeGameArea, insets, view);
-    call("playView.ts", "gameAreaGap", playView.gameAreaGap, view);
-    call("playView.ts", "mirroredSideInset", playView.mirroredSideInset, insets);
-    call("playView.ts", "mirroredSide", playView.mirroredSide, insets, playView.HUD_EDGE, view);
-    call("playView.ts", "hudRect", playView.hudRect, insets, view);
+    const game = call(
+      "game-kit playView",
+      "playView",
+      kitPlayView.playView,
+      playView.PLAY_AREA,
+      insets,
+      view,
+    );
+    call(
+      "game-kit playView",
+      "safeGameArea",
+      kitPlayView.safeGameArea,
+      playView.SAFE_AREA,
+      insets,
+      view,
+    );
+    call("game-kit playView", "hudRect", kitPlayView.hudRect, playView.HUD_AREA, insets, view);
     for (const level of SHIELD_LEVELS) {
       call("playView.ts", "shieldPillRect", playView.shieldPillRect, insets, view, level);
       call("playView.ts", "shieldIconCentre", playView.shieldIconCentre, insets, view, level);
@@ -207,7 +223,7 @@ function viewportCases(call: ReturnType<typeof recorder>): void {
     for (const size of ["small", "medium", "large"] as const) {
       call("contentCard.ts", "cardWidth", contentCard.cardWidth, { availableWidth, size });
     }
-    const available = playView.safeRect(insets, playView.SAFE_MARGIN.page, view).width;
+    const available = kitPlayView.safeRect(insets, playView.SAFE_MARGIN.page, view).width;
     for (const rowWidth of [180, 260, 320]) {
       call("shopCard.ts", "shopColumns", shopCard.shopColumns, available, rowWidth);
     }
@@ -378,7 +394,7 @@ function mapCases(call: ReturnType<typeof recorder>): void {
     { height: 405, width: 720 },
     { height: 390, width: 844 },
   ]) {
-    const { insets, s, view } = viewScale.playLayout(viewport);
+    const { insets, s, view } = viewScale.playLayout(VIEWPORT_INSETS.none, viewport);
     const fit = call("mapScreen.ts", "fitRegion", mapScreen.fitRegion, insets, view);
     const inner = call("mapScreen.ts", "innerRegion", mapScreen.innerRegion, fit);
     const field: Rect = { ...view, x: 0, y: 0 };
@@ -432,7 +448,7 @@ function mapCases(call: ReturnType<typeof recorder>): void {
     }
   }
   {
-    const { insets, view: size } = viewScale.playLayout({ height: 360, width: 720 });
+    const { insets, view: size } = viewScale.playLayout(VIEWPORT_INSETS.none, SCREEN);
     const fit = mapScreen.fitRegion(insets, size);
     const inner = mapScreen.innerRegion(fit);
     const places = [

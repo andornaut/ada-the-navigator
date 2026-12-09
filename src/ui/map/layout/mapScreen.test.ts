@@ -1,17 +1,18 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
-import { describe, expect, it } from "vitest";
-
-import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
-import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
-import { CARD_CLOSE } from "../../layout/core/cardFrame.ts";
 import {
   logicalView,
   NO_INSETS,
   safeInsets,
   safeRect,
   viewScale,
-} from "../../layout/core/playView.ts";
+} from "@andornaut/game-kit/runtime/view/playView";
+import { describe, expect, it } from "vitest";
+
+import { SCREEN } from "../../../data/screen.ts";
+import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
+import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
+import { CARD_CLOSE } from "../../layout/core/cardFrame.ts";
 import { SPACING } from "../../layout/core/tokens.ts";
 import {
   chipRect,
@@ -48,8 +49,8 @@ import {
 const BASE = { height: 360, width: 720 };
 const SIDE = CURRENT_FLIGHT_TOPOLOGY.side;
 const regionsAt = (css: { height: number; width: number }, cssInsets = NO_INSETS) => {
-  const view = logicalView(css);
-  const insets = safeInsets(cssInsets, viewScale(css));
+  const view = logicalView(SCREEN, css);
+  const insets = safeInsets(viewScale(SCREEN, css), cssInsets);
   const fit = fitRegion(insets, view);
   return { field: { ...view, x: 0, y: 0 }, fit, inner: innerRegion(fit) };
 };
@@ -125,8 +126,8 @@ describe("map projection and fit", () => {
       [NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
       [{ height: 720, width: 1280 }, NO_INSETS],
     ] as const) {
-      const view = logicalView(css);
-      const insets = safeInsets(cssInsets, viewScale(css));
+      const view = logicalView(SCREEN, css);
+      const insets = safeInsets(viewScale(SCREEN, css), cssInsets);
       const page = safeRect(insets, SPACING.pageInset, view);
       expect(page.x + panelMaxWidth(insets, view) + SPACING.gap).toBeCloseTo(
         mapQuestsRect(insets, view).x,

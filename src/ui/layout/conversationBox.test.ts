@@ -1,6 +1,14 @@
+import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import {
+  hudRect,
+  logicalView,
+  NO_INSETS,
+  safeInsets,
+} from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { DISPLAY, FRAME } from "../../../art/tools/ship-model.ts";
+import { SCREEN } from "../../data/screen.ts";
 import { SHIP_HEADINGS } from "../../model/nose.ts";
 import { NOTCH } from "../../testing/deviceViews.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
@@ -15,17 +23,13 @@ import {
 import { PILL } from "./core/controls.ts";
 import {
   HUD_AMMO_COUNT,
+  HUD_AREA,
   HUD_BUTTON,
   HUD_BUTTON_INSET,
   HUD_ROW,
   hudButtonTarget,
-  hudRect,
-  type Insets,
-  logicalView,
-  NO_INSETS,
   PAUSE_BUTTON,
   SAFE_MARGIN,
-  safeInsets,
   type Size,
   STATUS_PILL,
 } from "./core/playView.ts";
@@ -33,7 +37,7 @@ import { TYPE } from "./core/tokens.ts";
 
 // The notched phone and a desktop CSS box, at the logical view each gives.
 const BASE = { height: 360, width: 720 };
-const DESKTOP = logicalView({ height: 720, width: 1280 });
+const DESKTOP = logicalView(SCREEN, { height: 720, width: 1280 });
 
 const VIEWS = [
   ["the notched phone", NOTCH.view, NOTCH.insets],
@@ -45,7 +49,7 @@ describe("conversation box", () => {
     "sits centred 5 below the count pills and at most 480 wide on %s",
     (_name, view, insets) => {
       const box = conversationBoxRect(insets, view);
-      const hud = hudRect(insets, view);
+      const hud = hudRect(HUD_AREA, insets, view);
       const pillBottom = hud.y + hudButtonTarget(0).y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height;
       expect(HUD_AMMO_COUNT.clearance).toBe(5);
       expect(box.y).toBe(pillBottom + HUD_AMMO_COUNT.clearance);
@@ -67,7 +71,7 @@ describe("conversation box", () => {
   });
 
   it("puts the tab top below the pill by 14, the discs by 11.5, targets by 4", () => {
-    const hud = hudRect(NO_INSETS, BASE);
+    const hud = hudRect(HUD_AREA, NO_INSETS, BASE);
     const tabTop = conversationTabTop(NO_INSETS, BASE) - hud.y;
     expect(tabTop).toBe(44.5);
     expect(tabTop - (STATUS_PILL.y + STATUS_PILL.pill.height)).toBe(14);
@@ -172,7 +176,7 @@ describe("tab clearance on every view", () => {
       sizes.push({ height, width });
     }
   }
-  const insetCases: readonly Insets[] = [
+  const insetCases: readonly EdgeBox[] = [
     NO_INSETS,
     { bottom: 21, left: 47, right: 47, top: 0 },
     { bottom: 21, left: 47, right: 0, top: 0 },
@@ -195,11 +199,11 @@ describe("tab clearance on every view", () => {
 
   it("keeps every tab off the count pills and pause, and the box below the HUD row", () => {
     for (const css of sizes) {
-      const view = logicalView(css);
+      const view = logicalView(SCREEN, css);
       for (const cssInsets of insetCases) {
-        const insets = safeInsets(cssInsets, 1);
+        const insets = safeInsets(1, cssInsets);
         const label = `${css.width}x${css.height} ${JSON.stringify(cssInsets)}`;
-        const hud = hudRect(insets, view);
+        const hud = hudRect(HUD_AREA, insets, view);
         const box = conversationBoxRect(insets, view);
         const tabTop = conversationTabTop(insets, view);
         const tab = (inset: number, width: number): Span => ({

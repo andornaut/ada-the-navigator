@@ -8,6 +8,7 @@ import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
+import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { GameObjects, Loader, Scene, Scenes } from "phaser";
@@ -169,7 +170,7 @@ import {
   storyCoversScene,
   type WarpPaint,
 } from "../ui/index.ts";
-import { safeGameArea } from "../ui/layout/index.ts";
+import { SAFE_AREA } from "../ui/layout/index.ts";
 import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
@@ -970,7 +971,7 @@ export class GameScene extends Scene {
         move: screenToWorld(sampled.move),
         reducedMotion: this.reducedMotion,
         // Enemies hold their ranges inside the safe game area.
-        safeArea: safeGameArea(insets, view),
+        safeArea: safeGameArea(SAFE_AREA, insets, view),
         use: sampled.use || this.flightUseHeld,
         viewportHeight: this.cameras.main.height / this.cameras.main.zoom,
         viewportWidth: this.cameras.main.width / this.cameras.main.zoom,

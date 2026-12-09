@@ -1,5 +1,6 @@
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import { bindCameraViewport } from "@andornaut/game-kit/runtime/view/phaser/cameraFit";
+import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 import {
   type CameraFitScale,
   canvasSize,
@@ -13,7 +14,7 @@ import {
 import type { Cameras, Scene } from "phaser";
 
 import { SCREEN } from "../../data/screen.ts";
-import { playView } from "../../ui/layout/index.ts";
+import { PLAY_AREA } from "../../ui/layout/index.ts";
 
 // The canvas's backing is in device pixels: followFrameTurn's deviceResolution sizes the game to
 // the canvas's CSS size times r = min(devicePixelRatio, 2) and zooms the scale manager by 1 / r.
@@ -45,7 +46,7 @@ export function parentFit(
 // origin at the DOM game area's (playView of the canvas's logical size) on the nearest device
 // pixel, so the canvas and the HTML HUD share one game area. A camera's viewport.
 export function playViewport(fit: RenderFit): Rect {
-  const area = playView(canvasSize(fit));
+  const area = playView(PLAY_AREA, NO_INSETS, canvasSize(fit));
   return {
     height: fit.view.height,
     width: fit.view.width,

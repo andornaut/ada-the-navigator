@@ -1,8 +1,15 @@
+import {
+  logicalView,
+  NO_INSETS,
+  playView,
+  viewScale,
+} from "@andornaut/game-kit/runtime/view/playView";
 import { canvasSize, viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import { sceneStub } from "@andornaut/game-kit/test/phaser/sceneStub";
 import { describe, expect, it, vi } from "vitest";
 
-import { logicalView, playView, viewScale } from "../ui/layout/core/playView.ts";
+import { SCREEN } from "../data/screen.ts";
+import { PLAY_AREA } from "../ui/layout/core/playView.ts";
 import {
   cameraWorldView,
   fitCanvasCamera,
@@ -90,8 +97,8 @@ describe("render fit", () => {
     ]) {
       for (const r of [1, 1.5, 2]) {
         const fit = fitAt(css, r);
-        expect(fit.fit).toBeCloseTo(viewScale(css), 3);
-        const logical = logicalView(css);
+        expect(fit.fit).toBeCloseTo(viewScale(SCREEN, css), 3);
+        const logical = logicalView(SCREEN, css);
         expect(canvasSize(fit).width).toBeCloseTo(logical.width, 0);
         expect(canvasSize(fit).height).toBeCloseTo(logical.height, 0);
       }
@@ -108,7 +115,7 @@ describe("render fit", () => {
       for (const r of [1, 2]) {
         const fit = fitAt(css, r);
         const shift = viewShift(fit, playViewport(fit));
-        const area = playView(logicalView(css));
+        const area = playView(PLAY_AREA, NO_INSETS, logicalView(SCREEN, css));
         for (const axis of ["x", "y"] as const) {
           expect(Number.isInteger(shift[axis] * fit.zoom)).toBe(true);
           expect(Math.abs(shift[axis] - area[axis]) * fit.zoom).toBeLessThanOrEqual(0.5);

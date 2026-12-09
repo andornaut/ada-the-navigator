@@ -1,9 +1,10 @@
 import { clamp, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import { hudRect, NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { hudRect, type Insets, playView, type Size, STORY_SKIP } from "./core/index.ts";
+import { HUD_AREA, PLAY_AREA, type Size, STORY_SKIP } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 
 export const STORY_CHOICE_QUEST_ICON_SIZE = 16;
@@ -57,17 +58,17 @@ export function storyChoiceWidth(inner: number): number {
  * edge, on the HUD rect's right edge (a story page shows the Menu disc, not Settings), or at the
  * panel's frame where that is further in.
  */
-export function storyPanelLayout(insets: Insets, view: Size): StoryPanelLayout {
+export function storyPanelLayout(insets: EdgeBox, view: Size): StoryPanelLayout {
   const { columnGap, padding, rule } = STORY_PANEL;
   const gutter = (view.width - SCREEN.width) / 2;
   const left = Math.max(gutter, insets.left);
   const right = Math.max(gutter, insets.right);
-  const hud = hudRect(insets, view);
+  const hud = hudRect(HUD_AREA, insets, view);
   const action = Math.max(
     view.width - hud.x - hud.width + STORY_SKIP.right.corner,
     right + CARD_SLICE,
   );
-  const x = left + padding + playView(view).x - gutter;
+  const x = left + padding + playView(PLAY_AREA, NO_INSETS, view).x - gutter;
   const inner = view.width - action - x;
   const choiceWidth = storyChoiceWidth(inner);
   const text = { width: inner - columnGap - choiceWidth, x };
@@ -84,9 +85,9 @@ export function storyPanelLayout(insets: Insets, view: Size): StoryPanelLayout {
  * The panel's top for its content height: at least half the view tall, growing upward to the top
  * cap, `top` below the HUD rect's top (STORY_PANEL_TOP, or STORY_ROOM_PANEL_TOP on Ada's room page).
  */
-export function storyPanelTop(insets: Insets, view: Size, height: number, top: number): number {
+export function storyPanelTop(insets: EdgeBox, view: Size, height: number, top: number): number {
   const bottom = view.height - insets.bottom;
-  const cap = Math.max(hudRect(insets, view).y + top, insets.top);
+  const cap = Math.max(hudRect(HUD_AREA, insets, view).y + top, insets.top);
   return Math.max(cap, bottom - clampFromMinimum(height, bottom - cap, view.height / 2));
 }
 
@@ -131,7 +132,7 @@ export function storyCamera(view: Size, stripTop: number | null, scene: StorySce
  * the image draws at no less than its own size on screen.
  */
 export function storyBackdropRect(view: Size, image: Size, zoom = 1): Rect {
-  const area = playView(view);
+  const area = playView(PLAY_AREA, NO_INSETS, view);
   const across = area.x + SCREEN.width / 2;
   const down = area.y + SCREEN.height / 2;
   const horizontal = 2 * Math.max(across, view.width - across);

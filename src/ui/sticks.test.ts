@@ -1,10 +1,11 @@
 import { centredAt } from "@andornaut/game-kit/runtime/rect";
 import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
+import { logicalView, NO_INSETS } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
+import { SCREEN } from "../data/screen.ts";
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
-import { logicalView, NO_INSETS } from "./layout/core/playView.ts";
 import { stickTargets } from "./layout/touchControls.ts";
 import { STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
@@ -242,7 +243,7 @@ describe("move knob travel", () => {
       { height: 844, width: 390 },
     ]) {
       const state = new ControlState();
-      const view = logicalView(screen);
+      const view = logicalView(SCREEN, screen);
       const origin = { x: view.width / 3, y: view.height / 2 };
       state.down("move", 1, origin);
       const distance = strength ? travel(Math.min(1, strength)) * Math.max(1, strength) : 0;

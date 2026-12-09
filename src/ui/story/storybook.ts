@@ -59,6 +59,7 @@ import { PRESS_CUE } from "../layout/core/index.ts";
 import {
   COLOURS,
   CONVERSATION_BOX,
+  edgeOffset,
   font,
   fromHudEdge,
   safeEdge,
@@ -315,12 +316,12 @@ const ART_WIDTH = `max(${units(STORY_BACKGROUND.width)}, 100cqw, calc(100cqh * $
 // The panel's padding, including the card's 2 frame.
 const PANEL_PADDING = `calc(${units(STORY_PANEL.padding)} - ${slice(2)})`;
 const HALF_GUTTER = `calc((100% - ${units(SCREEN.width)}) / 2)`;
-const HALF_PANEL_LEFT = `max(${HALF_GUTTER}, ${safeEdge("left", 0)}, var(--ada-story-inset-left))`;
-const HALF_PANEL_RIGHT = `max(${HALF_GUTTER}, ${safeEdge("right", 0)}, var(--ada-story-inset-right))`;
-const HALF_PANEL_BOTTOM = `max(${safeEdge("bottom", 0)}, var(--ada-story-inset-bottom))`;
+const HALF_PANEL_LEFT = `max(${HALF_GUTTER}, ${safeEdge("left", 0)})`;
+const HALF_PANEL_RIGHT = `max(${HALF_GUTTER}, ${safeEdge("right", 0)})`;
+const HALF_PANEL_BOTTOM = safeEdge("bottom", 0);
 const HALF_TEXT_PADDING = `calc(${PANEL_PADDING} + var(${VIEW_PROPERTIES.areaLeft}) - ${HALF_GUTTER})`;
 const halfPanelHeight = (top: number) =>
-  `calc(100% - max(${fromHudEdge("top", top)}, var(--ada-story-inset-top)) - ${HALF_PANEL_BOTTOM})`;
+  `calc(100% - max(${fromHudEdge("top", top)}, ${edgeOffset("top")}) - ${HALF_PANEL_BOTTOM})`;
 const HALF_ACTION_RIGHT = "--ada-story-action-right";
 const halfActionRight = (skipOffset: number) =>
   `max(${fromHudEdge("right", skipOffset)}, calc(${HALF_PANEL_RIGHT} + ${slice(2)} + ${HALF_TEXT_PADDING}))`;
@@ -367,23 +368,7 @@ export const STORYBOOK_STYLE = `
 /* The bottom spread sits over the full backdrop, within the safe 720-unit game width.
    The controls share the copy's inset, with room for Settings when shown beside Skip. */
 .ada-controls .ada-story-half{
-  --ada-story-inset-top:env(safe-area-inset-top,0px);
-  --ada-story-inset-right:env(safe-area-inset-right,0px);
-  --ada-story-inset-bottom:env(safe-area-inset-bottom,0px);
-  --ada-story-inset-left:env(safe-area-inset-left,0px);
   ${HALF_ACTION_RIGHT}:${halfActionRight(STORY_SKIP.right.besideSettings)}
-}
-:root[data-frame-turn="90"] .ada-controls .ada-story-half{
-  --ada-story-inset-top:env(safe-area-inset-right,0px);
-  --ada-story-inset-right:env(safe-area-inset-bottom,0px);
-  --ada-story-inset-bottom:env(safe-area-inset-left,0px);
-  --ada-story-inset-left:env(safe-area-inset-top,0px)
-}
-:root[data-frame-turn="-90"] .ada-controls .ada-story-half{
-  --ada-story-inset-top:env(safe-area-inset-left,0px);
-  --ada-story-inset-right:env(safe-area-inset-top,0px);
-  --ada-story-inset-bottom:env(safe-area-inset-right,0px);
-  --ada-story-inset-left:env(safe-area-inset-bottom,0px)
 }
 .ada-controls.ada-no-settings-button .ada-story-half{
   ${HALF_ACTION_RIGHT}:${halfActionRight(STORY_SKIP.right.corner)}
