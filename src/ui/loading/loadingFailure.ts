@@ -3,13 +3,9 @@ import {
   mountLoadingFailure,
 } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
 
-import { LOADING_LAYER, SCROLL } from "../../data/layout.ts";
+import { LOADING_LAYER } from "../../data/layout.ts";
 import type { MountStartupFailure } from "../../loading/index.ts";
-import {
-  bindAdaRecoveryActionRoot,
-  createAdaFactoryHoldBinding,
-  rootPressGuard,
-} from "../actions/index.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { adaForegroundInput } from "../foregroundInput.ts";
 import { loadingFailureLayout, VIEW_SCALE_EVENT, viewScale } from "../layout/core/index.ts";
 
@@ -47,25 +43,21 @@ export const mountStartupFailure: MountStartupFailure<HTMLElement> = (
   const frame = root.ownerDocument.createElement("div");
   styleLoadingFailureFrame(frame);
   root.ownerDocument.body.append(frame);
-  const recovery = bindAdaRecoveryActionRoot({ guard: rootPressGuard(frame) }, frame);
-  const stopRecoveryRequired = subscribeRequired(() => recovery.invalidate());
-  const bindHoldAction = createAdaFactoryHoldBinding(
-    { current: () => frame.isConnected, slopPx: () => SCROLL.dragThreshold * recoveryUnit(root) },
-    frame,
-  );
+  const recovery = createAdaActionRoot({ unit: () => recoveryUnit(root) }, frame);
+  const stopRecoveryRequired = subscribeRequired(() => recovery.cancel());
   const failure = (() => {
     let view: LoadingFailurePresentationView | undefined;
     try {
       view = mountLoadingFailure(
         {
-          bindHoldAction,
+          bindHoldAction: recovery.bindHoldAction,
           foregroundInput: adaForegroundInput(root.ownerDocument),
           onRetry,
           presentation: loadingFailureChrome.presentation(root),
         },
         frame,
       );
-      recovery.assertBindings();
+      recovery.assertBound();
       return view;
     } catch (error) {
       stopRecoveryRequired();
@@ -76,7 +68,7 @@ export const mountStartupFailure: MountStartupFailure<HTMLElement> = (
     }
   })();
   const onScale = () => {
-    recovery.invalidate();
+    recovery.cancel();
     failure.setPresentation(loadingFailureChrome.presentation(root));
   };
   const events = root.ownerDocument.defaultView;
@@ -94,7 +86,7 @@ export const mountStartupFailure: MountStartupFailure<HTMLElement> = (
       recovery.dispose();
     },
     update(state) {
-      recovery.invalidate();
+      recovery.cancel();
       failure.update(state);
     },
   };

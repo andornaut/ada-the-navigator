@@ -1,17 +1,8 @@
-import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
-
 import { hudDiscFaces } from "../data/hudDiscs.ts";
-import { SCROLL, USE_DISC } from "../data/layout.ts";
+import { USE_DISC } from "../data/layout.ts";
 import type { UseAction } from "../model/index.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  resolveAdaHoldAction,
-} from "./actions/index.ts";
+import { adaActions } from "./actions/index.ts";
 import { mountHudDiscFaces } from "./hudDiscFaces.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
 
 const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 
@@ -19,11 +10,11 @@ const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 export const useDiscId = (action: UseAction | "quest"): string => `use-${action}`;
 
 /**
- * Mounts the Use disc in host, inside the action root that owns it: a Game Kit HUD disc with
+ * Mounts the Use disc in host, inside the action root that owns root: a Game Kit HUD disc with
  * Art's faces for the current action. It takes no pointer input itself: the controls route a
- * touch on its press circle to it, and beforeClick admits or refuses each native click before the
- * Kit runs it. A press plays the pressed strip and holds its last frame until release, and the
- * refusal cue shows the refused face.
+ * touch on its press circle to it, and beforeClick admits or refuses each native click. A press
+ * plays the pressed strip and holds its last frame until release, and the refusal cue shows the
+ * refused face.
  */
 export function createUseDisc(
   root: HTMLElement,
@@ -39,12 +30,19 @@ export function createUseDisc(
 ) {
   const mountFaces = (disc: HTMLButtonElement) =>
     mountHudDiscFaces(hudDiscFaces(useDiscId("use")), disc);
-  const kit = createHudDisc(root.ownerDocument, {
+  const actions = adaActions(root);
+  let disposed = false;
+  const kit = actions.hudDisc({
+    admitNativeClick: options.beforeClick,
     className: "ada-use",
-    getAction: (button) => {
-      const owned = resolveAdaHoldAction(root, button);
-      return owned?.available() ? owned : null;
-    },
+    getAction: (button) =>
+      !disposed &&
+      button.isConnected &&
+      options.current() &&
+      options.available() &&
+      !button.closest("[hidden], [inert]")
+        ? { activate: () => options.run() }
+        : null,
     getState: (button) => ({
       availability: button.hidden
         ? { kind: "omitted" }
@@ -53,52 +51,25 @@ export function createUseDisc(
           : { kind: "available" },
     }),
     name: options.name,
+    pressFeedback: "manual",
     pressedStrip: true,
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
     size: "use",
     sizes: USE_SIZES,
   });
   const button = kit.element;
   button.hidden = true;
-  let disposed = false;
   let faces: ReturnType<typeof mountFaces> | undefined;
-  // The host's capture phase runs before the Kit's click listener on the disc.
-  const refuseClick = (event: MouseEvent) => {
-    if (event.target === button && !options.beforeClick(event, button)) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    }
-  };
-  host.addEventListener("click", refuseClick, { capture: true });
-  const action = bindAdaAction(
-    {
-      click: {
-        availability: () =>
-          options.available() && !button.closest("[hidden], [inert]")
-            ? { kind: "available" }
-            : { kind: "omitted" },
-        run: () => options.run(),
-      },
-      current: () => !disposed && button.isConnected && options.current(),
-      nativeClickOwner: "factory",
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-    },
-    button,
-  );
   const dispose = () => {
     if (disposed) {
       return;
     }
     disposed = true;
-    action.dispose();
     kit.dispose();
     faces?.dispose();
-    host.removeEventListener("click", refuseClick, { capture: true });
   };
   try {
-    assertAdaActionMetadata(button);
     host.append(button);
-    assertAdaActionBindings(button);
+    actions.assertBound(button);
     faces = mountFaces(button);
   } catch (error) {
     dispose();
@@ -106,7 +77,6 @@ export function createUseDisc(
     throw error;
   }
   return {
-    activate: action.activate,
     button,
     dispose,
     /**

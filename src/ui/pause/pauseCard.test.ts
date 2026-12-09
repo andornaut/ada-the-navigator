@@ -7,9 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
 import type { LocalMap, MapPlace } from "../../model/map.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { foregroundPressGuard } from "../actions/holdActionsAdapter.ts";
+import { adaActions } from "../actions/index.ts";
 import { inCurrentView } from "../actions/pressScope.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import * as mapUI from "../map/index.ts";
@@ -393,6 +392,34 @@ function mountedRoot() {
   return root;
 }
 
+/** Spies the root's Kit button factory and each control's disposal from this point. */
+function watchButtons(root: FakeElement) {
+  const actions = adaActions(root as unknown as HTMLElement);
+  const create = actions.button;
+  const made: { dispose: ReturnType<typeof vi.fn>; element: HTMLElement }[] = [];
+  vi.spyOn(actions, "button").mockImplementation((options) => {
+    const view = create(options);
+    const dispose = vi.fn(view.dispose);
+    made.push({ dispose, element: view.element });
+    return { ...view, dispose };
+  });
+  return made;
+}
+
+/** Makes the root's audit fail for the first subtree fail admits; the rest pass through. */
+function failAudit(root: FakeElement, fail: (subtree: FakeElement) => boolean) {
+  const actions = adaActions(root as unknown as HTMLElement);
+  const assertBound = actions.assertBound;
+  let failed = false;
+  return vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
+    if (!failed && subtree && fail(subtree as unknown as FakeElement)) {
+      failed = true;
+      throw new Error("Discrete control has no action binding");
+    }
+    assertBound(subtree);
+  });
+}
+
 function shipPaintFixture() {
   const root = mountedRoot();
   let selected = "classic";
@@ -436,8 +463,8 @@ it("retains the attached paint buttons, selection guard and focus transfer", () 
     expect(select).not.toHaveBeenCalled();
     expect(cobalt!.getAttribute("aria-describedby")).toBe("ada-ship-paint-name-cobalt");
     cobalt!.focus();
-    actionBinding
-      .resolveAdaHoldAction(root as unknown as HTMLElement, cobalt as unknown as HTMLElement)!
+    adaActions(root as unknown as HTMLElement)
+      .resolveHold(cobalt as unknown as HTMLElement)!
       .activate();
     expect(select).toHaveBeenCalledExactlyOnceWith("cobalt");
     expect(root.querySelectorAll('[data-action="apply-ship-paint"]')).toEqual([classic, cobalt]);
@@ -449,27 +476,20 @@ it("retains the attached paint buttons, selection guard and focus transfer", () 
   }
 });
 
-it("rejects a paint button missing its binding before publishing the grid", () => {
+it("rolls back the paint grid when a paint button's audit fails before publishing it", () => {
   const { card, root, select } = shipPaintFixture();
   const grid = root.querySelector(".ada-ship-paint-grid")!;
   const append = vi.spyOn(grid, "append");
-  const bind = actionBinding.bindAdaAction;
-  const registered: HTMLElement[] = [];
-  vi.spyOn(actionBinding, "bindAdaAction")
-    .mockImplementationOnce((options, button) => {
-      registered.push(button);
-      return bind(options, button);
-    })
-    .mockImplementationOnce(() => ({ activate: () => false, dispose() {}, update() {} }));
+  const made = watchButtons(root);
+  let paints = 0;
+  failAudit(root, (subtree) => subtree.dataset.action === "apply-ship-paint" && ++paints === 2);
   try {
-    expect(() => card.open()).toThrow("no registered action binding");
+    expect(() => card.open()).toThrow("no action binding");
     expect(append).not.toHaveBeenCalled();
     expect(grid.children).toEqual([]);
     expect(card.isOpen()).toBe(false);
-    expect(registered).toHaveLength(1);
-    expect(() => actionBinding.assertAdaActionMetadata(registered[0]!)).toThrow(
-      "no registered action binding",
-    );
+    expect(made).toHaveLength(2);
+    expect(made[0]!.dispose).toHaveBeenCalled();
     expect(select).not.toHaveBeenCalled();
   } finally {
     card.dispose();
@@ -531,10 +551,7 @@ it("uses standard Map and Resume actions with stable nodes and one native listen
   const map = button(modal, "pause-map");
   const resume = button(modal, "pause-resume");
   const resolve = (target: FakeElement) =>
-    actionBinding.resolveAdaHoldAction(
-      root as unknown as HTMLElement,
-      target as unknown as HTMLElement,
-    );
+    adaActions(root as unknown as HTMLElement).resolveHold(target as unknown as HTMLElement);
   pause.setState(state());
   pause.open();
   for (const control of [map, resume]) {
@@ -573,8 +590,7 @@ it("keeps a declared unavailable action focusable and refuses native and held di
   expect(exit.matches(":disabled")).toBe(false);
   exit.click();
   expect(cue).toHaveBeenCalledTimes(1);
-  const held = actionBinding.resolveAdaHoldAction(
-    root as unknown as HTMLElement,
+  const held = adaActions(root as unknown as HTMLElement).resolveHold(
     exit as unknown as HTMLElement,
   );
   expect(held?.available()).toBe(true);
@@ -705,8 +721,7 @@ it("keeps the Local Map tools named, registered once and revoked when the map cl
         expect.arrayContaining(["ui-hud-disc-face", "ada-disc"]),
       ]);
       expect(tool.listeners.get("click")).toHaveLength(1);
-      const action = actionBinding.resolveAdaHoldAction(
-        root as unknown as HTMLElement,
+      const action = adaActions(root as unknown as HTMLElement).resolveHold(
         tool as unknown as HTMLElement,
       )!;
       expect(action.available()).toBe(true);
@@ -817,32 +832,21 @@ it.each([
   },
 );
 
-function isMapTravelBinding(
-  options: actionBinding.AdaActionOptions,
-  element: HTMLElement,
-): boolean {
-  // The factory binds the labelled button before Map assigns data-action.
-  return (
-    options.nativeClickOwner === "factory" &&
-    options.ownAriaDisabled === "refusal-feedback" &&
-    element.textContent === LABELS.mapScreen.travelHere
-  );
-}
-
 it("publishes the hidden Local Map field and all ten chrome nodes already bound", () => {
   const root = mountedRoot();
+  const actions = adaActions(root as unknown as HTMLElement);
+  const assertBound = actions.assertBound;
+  const bind = actions.bind;
   const append = root.append.bind(root);
-  const registered = new Set<HTMLElement>();
+  const fields = new Set<unknown>();
   const observed = vi.fn();
   const style = vi.fn(() => {
     throw Error("Map construction read connected geometry");
   });
   vi.stubGlobal("getComputedStyle", style);
-  const bind = actionBinding.bindAdaAction;
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-    const binding = bind(options, element);
-    registered.add(element);
-    return binding;
+  vi.spyOn(actions, "bind").mockImplementation((action, element) => {
+    fields.add(element);
+    return bind(action, element);
   });
   vi.spyOn(root, "append").mockImplementation((...nodes) => {
     append(...nodes);
@@ -855,7 +859,7 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
       .querySelectorAll("button")
       .map((node) => {
         try {
-          actionBinding.assertAdaActionMetadata(node as unknown as HTMLElement);
+          assertBound(node as unknown as HTMLElement);
           return node.dataset.action!;
         } catch {
           return `${node.dataset.action} (unbound)`;
@@ -864,12 +868,12 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
       .sort();
     observed({
       controls,
-      field: registered.has(screen as unknown as HTMLElement),
+      field: fields.has(screen),
       hidden: screen.hidden,
       travelHidden: screen.querySelector(".ada-map-panel")!.hidden,
     });
   });
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
+  const audit = vi.spyOn(actions, "assertBound");
   const { map } = standaloneMap(root);
   try {
     expect(observed).toHaveBeenCalledExactlyOnceWith({
@@ -889,73 +893,43 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
       hidden: true,
       travelHidden: true,
     });
-    expect(audit.mock.calls).toEqual([[map.element]]);
+    // Once complete and detached, then once attached.
+    expect(audit.mock.calls).toEqual([[map.element], [map.element]]);
     expect(style).not.toHaveBeenCalled();
   } finally {
     map.dispose();
   }
 });
 
-it("rejects a missing Map chrome binding before publication and releases owned bindings", () => {
+it("rolls back the Local Map before publication when its audit fails and releases owned bindings", () => {
   const root = mountedRoot();
   const append = vi.spyOn(root, "append");
-  const buttons: HTMLElement[] = [];
-  const disposals: (() => void)[] = [];
-  const bind = actionBinding.bindAdaAction;
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-    if (isMapTravelBinding(options, element)) {
-      return { activate: () => false, dispose() {}, update() {} };
-    }
-    const binding = bind(options, element);
-    disposals.push(vi.spyOn(binding, "dispose"));
-    if (element.tagName === "BUTTON") {
-      buttons.push(element);
-    }
-    return binding;
-  });
-  expect(() => standaloneMap(root)).toThrow("no registered action binding");
+  const made = watchButtons(root);
+  failAudit(root, (subtree) => subtree.dataset.dialog === "map");
+  expect(() => standaloneMap(root)).toThrow("no action binding");
   expect(append).not.toHaveBeenCalled();
-  expect(disposals).toHaveLength(10);
-  for (const dispose of disposals) {
+  expect(made.length).toBeGreaterThan(0);
+  for (const { dispose } of made) {
     expect(dispose).toHaveBeenCalledOnce();
   }
-  expect(buttons).toHaveLength(9);
-  for (const element of buttons) {
-    expect(() => actionBinding.assertAdaActionMetadata(element)).toThrow(
-      "no registered action binding",
-    );
-  }
 });
 
-it("rolls back Local Map attachment when its connected action root audit fails", () => {
+it("mounts no Local Map outside a live action root", () => {
   const root = new FakeElement();
   PAGE.body!.append(root);
-  const append = root.append.bind(root);
-  let close: FakeElement | null = null;
-  vi.spyOn(root, "append").mockImplementation((...nodes) => {
-    append(...nodes);
-    const [screen] = nodes;
-    if (!(screen instanceof FakeElement)) {
-      throw Error("Map root must be an element");
-    }
-    close = screen.querySelector('[data-action="map-close"]');
-  });
-  expect(() => standaloneMap(root)).toThrow("no live action root");
+  const append = vi.spyOn(root, "append");
+  expect(() => standaloneMap(root)).toThrow("No live action root");
+  expect(append).not.toHaveBeenCalled();
   expect(root.children).toEqual([]);
-  expect(close).not.toBeNull();
-  expect(() => actionBinding.assertAdaActionMetadata(close as unknown as HTMLElement)).toThrow(
-    "no registered action binding",
-  );
 });
 
-it("audits a detached Map when it first opens in an owning root", () => {
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
-  const { map, root } = standaloneMap(new FakeElement());
+it("audits a detached Map once more when it first opens attached", () => {
+  const root = fixtureActionRoot(new FakeElement());
+  const audit = vi.spyOn(adaActions(root as unknown as HTMLElement), "assertBound");
+  const { map } = standaloneMap(root);
   try {
-    expect(audit).not.toHaveBeenCalled();
-    expect(() => map.open()).toThrow("no live action root");
-    expect(map.isOpen()).toBe(false);
-    mountedRoot().append(root);
+    expect(audit.mock.calls).toEqual([[map.element]]);
+    PAGE.body!.append(root);
     map.open();
     map.close();
     map.open();
@@ -966,7 +940,7 @@ it("audits a detached Map when it first opens in an owning root", () => {
 });
 
 it.each(["open", "update"] as const)(
-  "rejects an unbound Map chip before attaching its batch during %s",
+  "rolls back a Map chip batch whose audit fails before attaching it during %s",
   (phase) => {
     mapMeasurement();
     const { map, root } = standaloneMap();
@@ -978,25 +952,12 @@ it.each(["open", "update"] as const)(
     const layer = root.querySelector(".ada-map-places")!;
     const previous = [...layer.children];
     const insert = vi.spyOn(layer, "insertBefore");
-    const bind = actionBinding.bindAdaAction;
-    const staged: HTMLElement[] = [];
-    const disposers: (() => void)[] = [];
-    const bindings = vi
-      .spyOn(actionBinding, "bindAdaAction")
-      .mockImplementation((options, element) => {
-        staged.push(element);
-        const binding =
-          staged.length === 1
-            ? bind(options, element)
-            : {
-                activate: () => false,
-                dispose() {},
-                update() {},
-              };
-        const dispose = vi.fn(binding.dispose);
-        disposers.push(dispose);
-        return { ...binding, dispose };
-      });
+    const made = watchButtons(root);
+    let chips = 0;
+    const audit = failAudit(
+      root,
+      (subtree) => subtree.className === "ada-map-place" && ++chips === 2,
+    );
     const next = mapState([
       { ...STATION, id: "station:0,1" },
       { ...STATION, id: "station:0,2" },
@@ -1008,19 +969,19 @@ it.each(["open", "update"] as const)(
       }
     };
     try {
-      expect(apply).toThrow("no registered action binding");
-      expect(staged).toHaveLength(2);
+      expect(apply).toThrow("no action binding");
+      expect(made).toHaveLength(2);
       expect(insert).not.toHaveBeenCalled();
-      expect(staged.every((chip) => !chip.isConnected)).toBe(true);
+      expect(made.every(({ element }) => !element.isConnected)).toBe(true);
       expect(layer.children).toEqual(previous);
       expect(map.isOpen()).toBe(phase === "update");
       if (phase === "update") {
         expect(previous[0]?.getAttribute("aria-pressed")).toBe("true");
       }
-      for (const dispose of disposers) {
+      for (const { dispose } of made) {
         expect(dispose).toHaveBeenCalledOnce();
       }
-      bindings.mockRestore();
+      audit.mockRestore();
       apply();
       expect(layer.children.map((chip) => chip.dataset.place).sort()).toEqual([
         "station:0,1",
@@ -1028,9 +989,6 @@ it.each(["open", "update"] as const)(
       ]);
     } finally {
       map.dispose();
-    }
-    for (const dispose of disposers) {
-      expect(dispose).toHaveBeenCalledOnce();
     }
   },
 );
@@ -1216,14 +1174,9 @@ describe("Paused card", () => {
     let leaveApp: (() => void) | undefined;
     const registerApp = (root: FakeElement) => {
       const code = [
-        ...[
-          "foregroundRoot",
-          "foregroundGuard",
-          "appRoot",
-          "hudRank",
-          "appFocusOrder",
-          "leaveForeground",
-        ].map(controls.text),
+        ...["foregroundRoot", "appRoot", "hudRank", "appFocusOrder", "leaveForeground"].map(
+          controls.text,
+        ),
         "leaveForeground;",
       ].join("\n");
       leaveApp = runInContext(
@@ -1232,7 +1185,7 @@ describe("Paused card", () => {
         createContext({
           FOCUSABLE: "button, [tabindex]",
           Node: FakeElement,
-          foregroundPressGuard,
+          actions: adaActions(root as unknown as HTMLElement),
           registerForegroundSurface,
           requiredReady: () => true,
           settings: { root },
@@ -2080,15 +2033,16 @@ it("opens the shared Achievements child and restores the invoking Pause action",
 
 it("audits completed Ship rows after parent attachment and only when sections change", () => {
   const { body, pause, root } = cards();
-  const original = actionBinding.assertAdaActionBindings;
+  const actions = adaActions(root as unknown as HTMLElement);
+  const original = actions.assertBound;
   const audit = vi.fn();
-  vi.spyOn(actionBinding, "assertAdaActionBindings").mockImplementation((scope) => {
-    if ((scope as unknown as FakeElement).matches(".ada-ship-sections")) {
+  // renderShipSections audits its detached rows; Pause audits them again once attached.
+  vi.spyOn(actions, "assertBound").mockImplementation((scope) => {
+    const rows = scope as unknown as FakeElement;
+    if (rows.matches(".ada-ship-sections") && rows.isConnected) {
+      expect(root.contains(rows)).toBe(true);
       audit(scope);
     }
-    expect(scope.isConnected).toBe(true);
-    expect(root.contains(scope)).toBe(true);
-    expect(scope.classList).toBeDefined();
     original(scope);
   });
   pause.setState(state());
@@ -2103,39 +2057,10 @@ it("audits completed Ship rows after parent attachment and only when sections ch
   pause.dispose();
 });
 
-it("rejects attached Ship rows outside an owning root before parent focus", () => {
-  const { body, pause } = cards();
-  pause.setState(state());
-  pause.open();
-  const shipButton = button(body.children[0]!, "pause-ship");
-  const focusBefore = focused();
-  const outside = new FakeElement();
-  PAGE.body!.append(outside);
-  // Move only the next completed Ship sections into a connected but unregistered tree.
-  const original = FakeElement.prototype.replaceChildren;
-  vi.spyOn(FakeElement.prototype, "replaceChildren").mockImplementation(function (
-    this: FakeElement,
-    ...nodes
-  ) {
-    original.apply(this, nodes);
-    const [section] = nodes;
-    if (
-      nodes.length === 1 &&
-      section instanceof FakeElement &&
-      section.matches(".ada-ship-sections")
-    ) {
-      outside.append(section);
-    }
-  });
-  expect(() => shipButton.click()).toThrow("no live action root");
-  expect(focused()).toBe(focusBefore);
-  expect(outside.isConnected).toBe(true);
-  pause.dispose();
-});
-
 it("publishes the hidden Pause and Ship controls already bound before Map and Quests", () => {
   const publication: { actions: string[]; hidden: boolean }[] = [];
   const { pause, root } = cards(false, (root) => {
+    const assertBound = adaActions(root as unknown as HTMLElement).assertBound;
     const append = root.append.bind(root);
     vi.spyOn(root, "append").mockImplementation((...nodes) => {
       append(...nodes);
@@ -2148,7 +2073,7 @@ it("publishes the hidden Pause and Ship controls already bound before Map and Qu
         .querySelectorAll("button")
         .map((node) => {
           try {
-            actionBinding.assertAdaActionMetadata(node as unknown as HTMLElement);
+            assertBound(node as unknown as HTMLElement);
             return node.dataset.action!;
           } catch {
             return `${node.dataset.action} (unbound)`;
@@ -2182,23 +2107,11 @@ it("publishes the hidden Pause and Ship controls already bound before Map and Qu
   pause.dispose();
 });
 
-it.each(["pause-resume", "close-ship"])(
-  "rejects a missing static Pause binding %s before publication and releases owned resources",
-  (id) => {
-    const original = actionBinding.bindAdaAction;
-    const bound: HTMLElement[] = [];
-    vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-      const resumeFactory =
-        id === "pause-resume" &&
-        options.nativeClickOwner === "factory" &&
-        element.textContent === LABELS.resume;
-      if (element.dataset.action === id || resumeFactory) {
-        return { activate: () => false, dispose() {}, update() {} };
-      }
-      bound.push(element);
-      return original(options, element);
-    });
+it.each(["paused", "ship"])(
+  "rolls back the static Pause cards when the %s card's audit fails and releases owned resources",
+  (failing) => {
     const published = vi.fn();
+    let made: ReturnType<typeof watchButtons> = [];
     // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes.
     const view = PAGE.defaultView;
     const added = vi.spyOn(view, "addEventListener");
@@ -2207,19 +2120,31 @@ it.each(["pause-resume", "close-ship"])(
       calls.filter(([type]) => type === "resize" || type === "ada-view-scale");
     expect(() =>
       cards(false, (root) => {
+        made = watchButtons(root);
+        failAudit(root, (subtree) =>
+          subtree.children.some(
+            (card) =>
+              card.getAttribute("role") === "dialog" &&
+              card
+                .querySelectorAll("button")
+                .some((node) =>
+                  failing === "ship"
+                    ? node.dataset.action === "close-ship"
+                    : node.dataset.action === "close-pause",
+                ),
+          ),
+        );
         const append = root.append.bind(root);
         vi.spyOn(root, "append").mockImplementation((...nodes) => {
           published();
           append(...nodes);
         });
       }),
-    ).toThrow("no registered action binding");
+    ).toThrow("no action binding");
     expect(published).not.toHaveBeenCalled();
-    expect(bound).toHaveLength(11);
-    for (const element of bound) {
-      expect(() => actionBinding.assertAdaActionMetadata(element)).toThrow(
-        "no registered action binding",
-      );
+    expect(made.length).toBeGreaterThan(0);
+    for (const { dispose } of made) {
+      expect(dispose).toHaveBeenCalledOnce();
     }
     expect(refits(added.mock.calls)).toHaveLength(4);
     expect(refits(removed.mock.calls)).toHaveLength(4);

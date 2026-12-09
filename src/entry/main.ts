@@ -36,7 +36,7 @@ import {
   setupPhoneApp,
 } from "../pwa/index.ts";
 import { saves } from "../saving/index.ts";
-import { bindAdaActionRoot, rootPressGuard } from "../ui/actions/index.ts";
+import { createAdaActionRoot } from "../ui/actions/index.ts";
 import { CRASH_SCREEN } from "../ui/crash/index.ts";
 import { prepareBootReveal, registerForegroundSurface } from "../ui/index.ts";
 import { loadingFailureChrome } from "../ui/loading/index.ts";
@@ -53,13 +53,14 @@ if (!application) {
   throw new Error("Missing application mount");
 }
 const ui: HTMLElement = application;
-const appActions = bindAdaActionRoot(
+const appActions = createAdaActionRoot(
   {
     allowNonPrimaryTouch: true,
-    guard: rootPressGuard(ui),
-    pointerRelease: { resolvePointer: () => undefined },
-    requiredReady,
-    subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
+    pointerRelease: {},
+    required: {
+      ready: requiredReady,
+      subscribe: (invalidate) => requiredLoading.subscribe(invalidate),
+    },
   },
   ui,
 );

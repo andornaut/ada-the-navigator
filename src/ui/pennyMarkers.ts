@@ -1,7 +1,6 @@
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
@@ -9,12 +8,7 @@ import { TASK_COLORS } from "../data/taskCategories.ts";
 import type { Vec } from "../data/types.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { gameAreaPoint, type PennyMarker } from "../model/index.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-} from "./actions/index.ts";
+import { adaActions } from "./actions/index.ts";
 import {
   chipBadgeExtent,
   clearWorldMarkerUse,
@@ -25,7 +19,6 @@ import {
   PENNY_MARKER,
   pixels,
   type PresentedTargetMarker,
-  SCROLL,
   SPACING,
   type TargetMarkerExtent,
   teardropPath,
@@ -367,10 +360,11 @@ export function createPennyMarkerLayer(
     { readonly lead: HTMLElement; readonly repeat: HTMLElement }
   >();
   function createActionEntry({ available, open }: MarkerActions, marker: PennyMarker): Entry {
-    const kit = createButton(layer.ownerDocument, {
+    const kit = adaActions(layer).button({
       appearance: { layout: "caller" },
       content: { kind: "icon", name: markerName(marker) },
-      getAction: () => binding,
+      getAction: (button) =>
+        !button.hidden && available() ? { activate: () => open(item.marker, button) } : null,
       getState: (button) => ({
         availability: button.hidden
           ? { kind: "omitted" }
@@ -378,26 +372,11 @@ export function createPennyMarkerLayer(
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      pressFeedback: "manual",
     });
     const node = kit.element;
-    const binding = bindAdaAction(
-      {
-        click: {
-          availability: () => ({ kind: "available" }),
-          run: () => open(item.marker, node),
-        },
-        current: () => !node.hidden && available(),
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(node),
-      },
-      node,
-    );
     const item: Entry = {
-      dispose() {
-        binding.dispose();
-        kit.dispose();
-      },
+      dispose: kit.dispose,
       element: node,
       marker,
     };
@@ -458,12 +437,9 @@ export function createPennyMarkerLayer(
             turns.set(node, [shape.turn, pointer.turn]);
             badges.set(node, { lead, repeat });
             node.replaceChildren(shape.svg, glyph, repeat, lead, pointer.svg);
-            if (actions) {
-              assertAdaActionMetadata(node);
-            }
             layer.append(node);
             if (actions) {
-              assertAdaActionBindings(node);
+              adaActions(layer).assertBound(node);
             }
           } catch (error) {
             item.dispose?.();

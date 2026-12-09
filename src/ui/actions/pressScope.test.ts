@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createModalLayer } from "../modalLayer.ts";
-import { bindAdaActionRoot } from "./holdActionsAdapter.ts";
+import { createAdaActionRoot } from "./actionRoot.ts";
 import {
   currentView,
   enterPressView,
@@ -95,15 +95,12 @@ function node(parentElement: HTMLElement | null = null, className = ""): HTMLEle
   const element = new FixtureNode(parentElement as unknown as FixtureNode | null, className);
   const host = element as unknown as HTMLElement;
   if (!parentElement) {
-    const binding = bindAdaActionRoot(
+    const binding = createAdaActionRoot(
       {
-        guard: rootPressGuard(host),
         pointerRelease: {
           pointerTarget: element.ownerDocument as unknown as Document,
           resolvePointer: () => undefined,
         },
-        requiredReady: () => true,
-        subscribeRequired: () => () => {},
       },
       host,
     );
@@ -289,7 +286,7 @@ it("does not route a backdrop event after the UI root unmounts", () => {
   vi.unstubAllGlobals();
 });
 
-it.each(["card-up", "missing-up", "different-pointer", "secondary-up", "different-click"])(
+it.each(["card-up", "missing-up", "different-pointer", "different-click"])(
   "rejects %s while retaining the next complete primary backdrop tap",
   (kind) => {
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));

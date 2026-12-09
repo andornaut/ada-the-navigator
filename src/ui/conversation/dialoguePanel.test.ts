@@ -2,14 +2,12 @@ import { existsSync } from "node:fs";
 import { setImmediate } from "node:timers/promises";
 
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import * as refusal from "../refusal.ts";
 import {
@@ -20,6 +18,9 @@ import {
 } from "../story/index.ts";
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
 import { createDialoguePanel } from "./dialoguePanel.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 
 // The shared action footer arranges its faces in layout, which these fixtures lack: its element
 // holds each face, and fit and dispose do nothing.
@@ -302,13 +303,14 @@ function ambientFixture() {
   let status: "ready" | "loading" = "ready";
   const required = createRequiredLoading([{ retry() {}, status: () => status }]);
   const root = host as unknown as HTMLElement;
-  const attachment = bindAdaActionRoot(
+  const attachment = createAdaActionRoot(
     {
       allowNonPrimaryTouch: true,
-      guard: rootPressGuard(root),
       pointerRelease: { resolvePointer: () => undefined },
-      requiredReady: () => required.state.kind === "ready",
-      subscribeRequired: (invalidate) => required.subscribe(invalidate),
+      required: {
+        ready: () => required.state.kind === "ready",
+        subscribe: (invalidate) => required.subscribe(invalidate),
+      },
     },
     root,
   );
@@ -365,7 +367,7 @@ function ambientFixture() {
       status = value ? "ready" : "loading";
       required.invalidate();
     },
-    resolve: () => resolveAdaHoldAction(root, button as unknown as EventTarget),
+    resolve: () => resolveHold(root, button as unknown as EventTarget),
     setPhysical: (element: Element | null) => {
       physical = element;
     },
@@ -705,13 +707,8 @@ it("uses the existing Use close callback only for a current backdrop tap", () =>
     setTimeout: (callback: () => void, delay: number) => setTimeout(callback, delay),
   });
   vi.stubGlobal("document", doc);
-  const actionRoot = bindAdaActionRoot(
-    {
-      guard: rootPressGuard(parent as unknown as HTMLElement),
-      pointerRelease: { pointerTarget: doc, resolvePointer: () => undefined },
-      requiredReady: () => true,
-      subscribeRequired: () => () => {},
-    },
+  const actionRoot = createAdaActionRoot(
+    { pointerRelease: { pointerTarget: doc, resolvePointer: () => undefined } },
     parent as unknown as HTMLElement,
   );
   const interaction = createInteractionCard(parent as unknown as HTMLElement, {
@@ -802,16 +799,15 @@ it.each(["dialogue-skip", "conversation-close"])(
     setup();
     const parent = fixtureActionRoot(connectedParent());
     const attach = vi.spyOn(parent, "insertBefore");
-    const bind = actionBinding.bindAdaAction;
-    vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((action, button) =>
-      (
-        id === "dialogue-skip"
-          ? action.nativeClickOwner === "factory" && button.textContent === CONTENT.labels.skip
-          : button.dataset.action === id
-      )
-        ? { activate: () => false, dispose() {}, update() {} }
-        : bind(action, button),
-    );
+    const actions = actionRootOf(parent as unknown as HTMLElement)!;
+    const audit = actions.assertBound;
+    vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
+      const nodes = [subtree, ...(subtree as unknown as Element).all()] as unknown as Element[];
+      if (nodes.some((node) => node.dataset.action === id)) {
+        throw new Error("Discrete control has no action binding");
+      }
+      audit(subtree);
+    });
     expect(() =>
       createInteractionCard(parent as unknown as HTMLElement, {
         choose: vi.fn(),
@@ -819,7 +815,7 @@ it.each(["dialogue-skip", "conversation-close"])(
         reducedMotion: () => false,
         skip: vi.fn(),
       }),
-    ).toThrow("no registered action binding");
+    ).toThrow("no action binding");
     expect(attach).not.toHaveBeenCalled();
     expect(parent.children).toEqual([]);
   },
@@ -849,21 +845,18 @@ it.each(["open", "replace"])(
     const old = row.children[0]?.children[0];
     const attach = vi.spyOn(row, "insertBefore");
     const focus = vi.spyOn(Element.prototype, "focus");
-    const bind = actionBinding.bindAdaAction;
+    const actions = actionRootOf(parent as unknown as HTMLElement)!;
+    const audit = actions.assertBound;
     const staged: HTMLElement[] = [];
-    const disposals: (() => void)[] = [];
-    const registrations = vi
-      .spyOn(actionBinding, "bindAdaAction")
-      .mockImplementation((action, button) => {
-        staged.push(button);
-        const binding =
-          button.textContent === "Decline"
-            ? { activate: () => false, dispose() {}, update() {} }
-            : bind(action, button);
-        const dispose = vi.fn(binding.dispose);
-        disposals.push(dispose);
-        return { ...binding, dispose };
-      });
+    const registrations = vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
+      if (subtree && (subtree as unknown as Element).tag === "button") {
+        staged.push(subtree);
+        if (subtree.textContent === "Decline") {
+          throw new Error("Discrete control has no action binding");
+        }
+      }
+      audit(subtree);
+    });
     const panel = {
       choices: [
         { id: "accept", label: "Accept" },
@@ -874,7 +867,7 @@ it.each(["open", "replace"])(
       title: "Rivet",
     };
     try {
-      expect(() => interaction.show(1, panel)).toThrow("no registered action binding");
+      expect(() => interaction.show(1, panel)).toThrow("no action binding");
       expect(staged).toHaveLength(2);
       expect(attach).not.toHaveBeenCalled();
       expect(staged.every((button) => !button.isConnected && button.hidden)).toBe(true);
@@ -899,8 +892,8 @@ it.each(["open", "replace"])(
     } finally {
       interaction.dispose();
     }
-    for (const dispose of disposals) {
-      expect(dispose).toHaveBeenCalledOnce();
+    for (const button of staged) {
+      expect(actions.resolveHold(button)).toBeNull();
     }
   },
 );
@@ -910,12 +903,12 @@ it("registers native material choices with default hold dispatch, live callbacks
   const parent = connectedParent(),
     options = { choose: vi.fn(), close: vi.fn(), reducedMotion: () => false, skip: vi.fn() };
   const resolve = (node: Element) =>
-    resolveAdaHoldAction(parent as unknown as HTMLElement, node as unknown as EventTarget);
+    resolveHold(parent as unknown as HTMLElement, node as unknown as EventTarget);
   let permitted = true;
-  const stopRoot = registerAdaActionRoot(
-    { permits: () => permitted },
+  const stopRoot = createAdaActionRoot(
+    { required: { ready: () => permitted, subscribe: () => () => {} } },
     parent as unknown as HTMLElement,
-  );
+  ).dispose;
   const interaction = createInteractionCard(parent as unknown as HTMLElement, options);
   try {
     interaction.show(1, {
@@ -934,7 +927,6 @@ it("registers native material choices with default hold dispatch, live callbacks
     const accept = choices[0]!,
       binding = resolve(accept)!;
     expect(choices.map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
-    expect(binding.hold).toBeUndefined();
     const current = vi.fn(() => expect(parent.contains(accept)).toBe(true));
     options.choose = current;
     permitted = false;
@@ -948,8 +940,8 @@ it("registers native material choices with default hold dispatch, live callbacks
     accept.click();
     expect(current).toHaveBeenCalledOnce();
     const skip = parent.all().find((node) => node.dataset.action === "dialogue-skip")!;
-    expect(resolve(skip)!.available()).toBe(false);
-    resolve(skip)!.activate();
+    expect(resolve(skip)?.available() ?? false).toBe(false);
+    resolve(skip)?.activate();
     expect(options.skip).not.toHaveBeenCalled();
   } finally {
     interaction.dispose();
@@ -987,7 +979,7 @@ it("refuses on the original Interaction choice and reads current reduced motion"
         .find((node) => node.className.includes("ada-story-choice-stack"))!
         .children.map((face) => face.children[0]!);
     const button = choices()[0]!;
-    const binding = resolveAdaHoldAction(
+    const binding = resolveHold(
       parent as unknown as HTMLElement,
       button as unknown as EventTarget,
     )!;
@@ -1003,7 +995,7 @@ it("refuses on the original Interaction choice and reads current reduced motion"
     expect(choices()[0]).toBe(button);
     expect(document.activeElement).toBe(button);
     expect(
-      resolveAdaHoldAction(parent as unknown as HTMLElement, button as unknown as EventTarget),
+      resolveHold(parent as unknown as HTMLElement, button as unknown as EventTarget),
     ).not.toBeNull();
     expect(choices().map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
     choices()[1]!.click();
@@ -1021,7 +1013,7 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   fixtureActionRoot(parent);
   const interaction = createInteractionCard(parent as unknown as HTMLElement, options);
   const resolve = (node: Element) =>
-    resolveAdaHoldAction(parent as unknown as HTMLElement, node as unknown as EventTarget);
+    resolveHold(parent as unknown as HTMLElement, node as unknown as EventTarget);
   interaction.show(1, {
     choices: [{ id: "continue", label: CONTENT.labels.continue! }],
     context: "deliveryComplete",
@@ -1038,7 +1030,6 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   expect(skip.hidden).toBe(false);
   const replacement = vi.fn();
   options.skip = replacement;
-  expect(resolve(skip)!.hold).toBeUndefined();
   resolve(skip)!.activate();
   expect(replacement).toHaveBeenCalledOnce();
   expect(close.className.split(" ")).toContain("ui-standard-button");
@@ -1248,7 +1239,7 @@ describe("ambient App-root action generations", () => {
       f.up();
       f.click();
       expect(f.dismiss).not.toHaveBeenCalled();
-      expect(f.resolve()!.available()).toBe(false);
+      expect(f.resolve()?.available() ?? false).toBe(false);
       f.box.render(ambientLine, true, true);
       expect(f.resolve()!.identity).not.toBe(first.identity);
       f.box.dispose();

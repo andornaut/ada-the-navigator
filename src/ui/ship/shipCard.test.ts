@@ -1,9 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import {
   disposeShipSections,
   renderShipSections,
@@ -129,6 +128,9 @@ class ShipElement extends EventTarget {
   get ownerDocument() {
     return document;
   }
+  get outerHTML(): string {
+    return `<${this.tag}>`;
+  }
   closest(): ShipElement | null {
     return this.parentElement?.closest() ?? null;
   }
@@ -207,6 +209,15 @@ class ShipElement extends EventTarget {
   }
 }
 
+// The connected action root a Ship card's sections mount under.
+function shipRoot(): ShipElement {
+  const host = new ShipElement();
+  host.attached = true;
+  return fixtureActionRoot(host);
+}
+
+const shipActions = (host: ShipElement) => adaActions(host as unknown as HTMLElement);
+
 function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
   vi.stubGlobal("document", {
     createElement: (tag: string) => new ShipElement(tag),
@@ -214,10 +225,13 @@ function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
     defaultView: {
       HTMLElement: ShipElement,
       Node: ShipElement,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
   return renderShipSections(
+    shipActions(shipRoot()),
     { ammo: LABELS.ammo!, cargo: "Cargo", equipment: "Equipment", weapons: LABELS.shopWeapons! },
     sections,
   ) as unknown as ShipElement;
@@ -321,20 +335,22 @@ it("routes clickable inventory identities without reading labels", () => {
     defaultView: {
       HTMLElement: ShipElement,
       Node: ShipElement,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const onItem = vi.fn();
   const sections = shipSections(LABELS, VIEW);
+  const host = shipRoot();
   const root = renderShipSections(
+    shipActions(host),
     { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
     sections,
     onItem,
   ) as unknown as ShipElement;
-  root.remove();
-  root.attached = true;
-  fixtureActionRoot(root);
+  host.append(root);
   const row = root.children[4]!.children[1]!.children[0]!;
   // A Kit form row: the icon cell, the text and the value.
   expect(row.children).toHaveLength(3);
@@ -353,7 +369,7 @@ it("routes clickable inventory identities without reading labels", () => {
   expect(onItem).toHaveBeenCalledExactlyOnceWith(sections.equipment[1][0], row);
   expect(onItem.mock.calls[0]?.[0]).toBe(sections.equipment[1][0]);
   const paint = root.children[2]!.children[1]!.children.at(-1)!;
-  const hold = resolveAdaHoldAction(root as unknown as HTMLElement, paint);
+  const hold = adaActions(root as unknown as HTMLElement).resolveHold(paint);
   expect(hold?.available()).toBe(true);
   hold!.activate();
   expect(onItem).toHaveBeenLastCalledWith(
@@ -362,7 +378,7 @@ it("routes clickable inventory identities without reading labels", () => {
   );
   disposeShipSections(root as unknown as HTMLElement);
   click();
-  expect(hold?.available()).toBe(false);
+  expect(hold?.available() ?? false).toBe(false);
   hold!.activate();
   expect(onItem).toHaveBeenCalledTimes(2);
 });
@@ -374,26 +390,30 @@ it("keeps both empty status rows inert for click and registered hold activation"
     defaultView: {
       HTMLElement: ShipElement,
       Node: ShipElement,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const onItem = vi.fn();
+  const host = shipRoot();
   const root = renderShipSections(
+    shipActions(host),
     { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
     shipSections(LABELS, { ...VIEW, carrying: [], towing: null }),
     onItem,
   ) as unknown as ShipElement;
-  root.remove();
-  root.attached = true;
-  fixtureActionRoot(root);
+  host.append(root);
   const rows = root.children[0]!.children[1]!.children.slice(3);
   expect(rows).toHaveLength(2);
   for (const row of rows) {
     expect((row as unknown as HTMLButtonElement).disabled).toBe(true);
     expect((row as unknown as HTMLButtonElement).tabIndex).toBe(-1);
     row.dispatchEvent(new Event("click"));
-    resolveAdaHoldAction(root as unknown as HTMLElement, row)?.activate();
+    adaActions(root as unknown as HTMLElement)
+      .resolveHold(row)
+      ?.activate();
   }
   expect(onItem).not.toHaveBeenCalled();
   disposeShipSections(root as unknown as HTMLElement);
@@ -401,11 +421,20 @@ it("keeps both empty status rows inert for click and registered hold activation"
 
 it("audits completed detached Ship rows and rejects a missing semantic binding", () => {
   rendered(shipSections(LABELS, VIEW));
-  const bind = vi.spyOn(actionBinding, "bindAdaAction").mockImplementationOnce(() => ({
-    activate: () => false,
-    dispose() {},
-    update() {},
-  }));
-  expect(() => rendered(shipSections(LABELS, VIEW))).toThrow("no registered action binding");
+  const actions = shipActions(shipRoot());
+  const formRow = actions.formRow.bind(actions);
+  // The first row keeps its element but loses its binding.
+  const bind = vi.spyOn(actions, "formRow").mockImplementationOnce((options) => {
+    const view = formRow(options);
+    view.dispose();
+    return view;
+  });
+  expect(() =>
+    renderShipSections(
+      actions,
+      { ammo: "Ammo", cargo: "Cargo", equipment: "Equipment", weapons: "Weapons" },
+      shipSections(LABELS, VIEW),
+    ),
+  ).toThrow("has no action binding");
   expect(bind).toHaveBeenCalled();
 });

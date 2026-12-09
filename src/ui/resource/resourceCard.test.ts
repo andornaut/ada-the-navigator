@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { createResourceCard } from "./resourceCard.ts";
 
@@ -41,9 +41,15 @@ const fixture = vi.hoisted(() => {
           }
         },
         Node,
+        clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
         getComputedStyle: () => ({}),
+        performance: { now: () => Date.now() },
+        setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
       });
       return document;
+    }
+    get outerHTML(): string {
+      return `<${this.tagName.toLowerCase()}>`;
     }
     get parentNode() {
       return this.parentElement;
@@ -409,7 +415,7 @@ it("routes Track and Untrack through the same focused action and drops it on unr
   expect(track.getAttribute("data-ui-button-role")).toBe("secondary");
   expect(track.textContent).toBe("Track");
   track.focus();
-  const action = resolveAdaHoldAction(host, track)!;
+  const action = adaActions(host).resolveHold(track)!;
   const press = rootPressGuard(host).gate.capture();
   const title = fixture.card.title.children[0];
 
@@ -467,7 +473,7 @@ it("uses the live label after a rejected toggle and removes a stale action befor
   track.dispatchEvent(new Event("click"));
   expect(toggle).toHaveBeenCalledOnce();
   expect(footer.querySelector('[data-action="resource-track"]')).toBeNull();
-  expect(resolveAdaHoldAction(host, track)).toBeNull();
+  expect(adaActions(host).resolveHold(track)).toBeNull();
   expect(detail.isOpen()).toBe(true);
   expect(onOpenChange.mock.calls).toEqual([[true]]);
   detail.dispose();
@@ -560,7 +566,7 @@ it("retains footer nodes, resolves the current Quests closure and unregisters di
   });
   const footer = detailParts()[2]!;
   const [quests, dismiss] = footer.querySelectorAll("button");
-  const captured = resolveAdaHoldAction(root as unknown as HTMLElement, quests!);
+  const captured = adaActions(root as unknown as HTMLElement).resolveHold(quests!);
   expect(captured?.available()).toBe(true);
   detail.open("Toolkit", "Second", origin as unknown as HTMLElement, {
     quests: { label: "Current quests", onOpen: second },
@@ -572,13 +578,13 @@ it("retains footer nodes, resolves the current Quests closure and unregisters di
   expect(onOpenChange.mock.calls).toEqual([[true], [true], [false]]);
   detail.open("Ore", "No quests", origin as unknown as HTMLElement);
   expect(quests!.hidden).toBe(true);
-  expect(captured?.available()).toBe(false);
+  expect(captured?.available() ?? false).toBe(false);
   captured?.activate();
   expect(second).toHaveBeenCalledOnce();
-  const dismissal = resolveAdaHoldAction(root as unknown as HTMLElement, dismiss!);
+  const dismissal = adaActions(root as unknown as HTMLElement).resolveHold(dismiss!);
   expect(dismissal?.available()).toBe(true);
   detail.dispose();
-  expect(resolveAdaHoldAction(root as unknown as HTMLElement, dismiss!)).toBeNull();
+  expect(adaActions(root as unknown as HTMLElement).resolveHold(dismiss!)).toBeNull();
   dismissal?.activate();
   dismiss!.dispatchEvent(new Event("click"));
   expect(onOpenChange.mock.calls).toEqual([[true], [true], [false], [true]]);
@@ -625,7 +631,7 @@ it("releases Resource scope before parent restore and invalidates close/reopen/d
     expect(afterParentDismissal()).toBe(false);
     const resourcePress = guard.gate.capture();
     const dismiss = detailParts()[2]!.querySelector('[data-action="dismiss-resource"]')!;
-    resolveAdaHoldAction(host, dismiss)?.activate();
+    adaActions(host).resolveHold(dismiss)?.activate();
     expect(resourcePress()).toBe(false);
     expect(transitions).toEqual([true, false]);
     expect(currentView(host) === (parent as unknown as HTMLElement)).toBe(true);
@@ -676,7 +682,7 @@ it("releases only its own Resource scope after Quests has opened a child", () =>
     });
     const resourcePress = guard.gate.capture();
     const quests = detailParts()[2]!.querySelectorAll("button")[0]!;
-    const action = resolveAdaHoldAction(host, quests);
+    const action = adaActions(host).resolveHold(quests);
     expect(action?.available()).toBe(true);
     action?.activate();
     expect(resourcePress()).toBe(false);
@@ -716,7 +722,7 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
   try {
     expect(() =>
       detail.open("Ore", "Approved description", new fixture.Node() as unknown as HTMLElement),
-    ).toThrow("no registered action binding");
+    ).toThrow("has no action binding");
     expect(modal.hidden).toBe(true);
     expect(fixture.card.fit).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();

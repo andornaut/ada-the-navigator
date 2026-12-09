@@ -1,4 +1,5 @@
-import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
+import { createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import {
   type LayoutComponentPorts,
   mountLayout,
@@ -11,11 +12,9 @@ import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { WEAPON_LEVEL_COUNT } from "../../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { type Aboard, fill, type ShipItemFact, weaponName } from "../../model/index.ts";
-import { ADA_ACTION_HOLD_MS, assertAdaActionMetadata, bindAdaAction } from "../actions/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import { compactLevelName } from "../compactLevelName.ts";
-import { SCROLL, SHIP_FORM_ROWS } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { SHIP_FORM_ROWS } from "../layout/index.ts";
 import { withIconLevel } from "../levelPips.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
@@ -237,12 +236,17 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
 
 // A Kit form row: the icon, the label with any action hint as its note, and a count or a
 // weapon's ammunition in the list's shared value column.
-function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, initial: ShipRow) {
+function rowPart(
+  actions: ActionRoot,
+  onItem: (row: ShipRow, origin: HTMLButtonElement) => void,
+  initial: ShipRow,
+) {
   let row = initial;
   let disposed = false;
-  const kit = createFormRow(document, {
+  const kit = actions.formRow({
     className: "ada-ship-row",
-    getAction: () => binding,
+    getAction: (line) =>
+      disposed || row.interactive === false ? null : { activate: () => onItem(row, line) },
     getState: () => {
       const value = row.count || row.ammo;
       return {
@@ -252,21 +256,9 @@ function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, init
     },
     icon: withIconLevel(document, initial.tier, shipIconNode(initial.icon)),
     label: compactLevelName(initial.tier, initial.label),
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+    pressFeedback: "manual",
   });
   const line = kit.element;
-  const binding = bindAdaAction(
-    {
-      click: {
-        availability: () => ({ kind: row.interactive === false ? "omitted" : "available" }),
-        run: () => onItem(row, line),
-      },
-      current: () => !disposed,
-      nativeClickOwner: "factory",
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(line),
-    },
-    line,
-  );
   const iconCell = line.firstElementChild!;
   const update = (next: ShipRow) => {
     const iconChanged = next.icon !== row.icon || next.tier !== row.tier;
@@ -291,7 +283,6 @@ function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, init
   return {
     dispose() {
       disposed = true;
-      binding.dispose();
       kit.dispose();
     },
     element: line,
@@ -310,6 +301,7 @@ export function disposeShipSections(root: HTMLElement): void {
 
 /** Three inventory columns composed by the published renderer from the shared Ship tree. */
 export function renderShipSections(
+  actions: ActionRoot,
   headings: ShipHeadings,
   sections: ShipSections,
   onItem: (row: ShipRow, origin: HTMLButtonElement) => void = () => undefined,
@@ -336,7 +328,7 @@ export function renderShipSections(
       },
       slots: ["rows"],
     },
-    inventoryRow: { create: (row) => rowPart(onItem, row), slots: [] },
+    inventoryRow: { create: (row) => rowPart(actions, onItem, row), slots: [] },
     pageDivider: {
       create() {
         return { dispose() {}, element: createAdaPageDivider(document), slots: {}, update() {} };
@@ -348,7 +340,7 @@ export function renderShipSections(
   const root = host.firstElementChild as HTMLDivElement;
   root.classList.add("ada-ship-sections");
   applyAdaControlTheme(root);
-  assertAdaActionMetadata(root);
+  actions.assertBound(root);
   sectionLayouts.set(root, layout);
   return root;
 }

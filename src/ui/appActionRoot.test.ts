@@ -1,13 +1,14 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { requiredLoading, requiredReady } from "../loading/required.ts";
-import { bindAdaAction } from "./actions/actionBinding.ts";
-import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
-import { enterPressView, rootPressGuard } from "./actions/pressScope.ts";
+import { createAdaActionRoot } from "./actions/actionRoot.ts";
+import { enterPressView } from "./actions/pressScope.ts";
 
 class Element extends EventTarget {
   parentElement: Element | null = null;
   isConnected = true;
+  hidden = false;
+  inert = false;
   readonly ownerDocument: FixtureDocument;
   constructor(ownerDocument: FixtureDocument) {
     super();
@@ -23,8 +24,8 @@ class Element extends EventTarget {
   matches() {
     return false;
   }
-  closest() {
-    return null;
+  closest(): Element | null {
+    return this.hidden || this.inert ? this : (this.parentElement?.closest() ?? null);
   }
   getAttribute() {
     return null;
@@ -33,6 +34,7 @@ class Element extends EventTarget {
 class FixtureDocument extends EventTarget {
   hidden = false;
   defaultView = Object.assign(new EventTarget(), {
+    HTMLButtonElement: class {},
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
@@ -42,7 +44,7 @@ class FixtureDocument extends EventTarget {
 }
 afterEach(() => vi.useRealTimers());
 
-it("shares App and child foreground ownership with actual required-resource and terminal disposal fences", () => {
+it("shares App and child foreground ownership with actual required-resource and disposal fences", () => {
   vi.useFakeTimers();
   const document = new FixtureDocument();
   const app = new Element(document),
@@ -58,11 +60,13 @@ it("shares App and child foreground ownership with actual required-resource and 
   let status: "ready" | "loading" = "ready";
   const unobserve = requiredLoading.observe({ retry: async () => {}, status: () => status });
   const attach = (node: Element) =>
-    bindAdaActionRoot(
+    createAdaActionRoot(
       {
-        guard: rootPressGuard(html(node)),
-        requiredReady,
-        subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
+        required: {
+          ready: requiredReady,
+          subscribe: (invalidate) => requiredLoading.subscribe(invalidate),
+        },
+        unit: () => 1,
       },
       html(node),
     );
@@ -70,17 +74,13 @@ it("shares App and child foreground ownership with actual required-resource and 
     inner = attach(controls);
   const background = vi.fn(),
     foreground = vi.fn();
-  const bind = (run: () => void, node: Element) =>
-    bindAdaAction(
-      {
-        click: { availability: () => ({ kind: "available" }), run },
-        current: () => true,
-        slopPx: () => 8,
-      },
-      html(node),
-    );
-  const a = bind(background, start),
-    b = bind(foreground, close);
+  const stopA = outer.bind({ activate: background, available: () => true }, html(start)),
+    stopB = inner.bind({ activate: foreground, available: () => true }, html(close));
+  const activate = (root: typeof outer, node: Element) => {
+    const action = root.resolveForeground(html(node));
+    action?.activate();
+    return action !== null;
+  };
   const event = (type: string, target: Element) => {
     const value = new Event(type, { cancelable: true });
     Object.defineProperties(
@@ -113,6 +113,9 @@ it("shares App and child foreground ownership with actual required-resource and 
     if (!click.defaultPrevented && controls.contains(target)) {
       controls.dispatchEvent(click);
     }
+    if (!click.defaultPrevented) {
+      target.dispatchEvent(click);
+    }
     return click;
   };
   expect(requiredReady()).toBe(true);
@@ -122,7 +125,7 @@ it("shares App and child foreground ownership with actual required-resource and 
   vi.advanceTimersByTime(500);
   expect(background).not.toHaveBeenCalled();
   expect(release(start).defaultPrevented).toBe(true);
-  expect(a.activate()).toBe(false);
+  expect(activate(outer, start)).toBe(false);
   down(close);
   vi.advanceTimersByTime(500);
   expect(foreground).toHaveBeenCalledOnce();
@@ -143,13 +146,55 @@ it("shares App and child foreground ownership with actual required-resource and 
   outer.dispose();
   expect(vi.getTimerCount()).toBe(0);
   vi.advanceTimersByTime(500);
-  expect(a.activate()).toBe(false);
-  expect(b.activate()).toBe(false);
+  expect(activate(outer, start)).toBe(false);
   expect(background).not.toHaveBeenCalled();
-  expect(foreground).toHaveBeenCalledOnce();
-  a.dispose();
-  b.dispose();
+  // A nested root outlives its disposed parent until its own disposal.
   inner.dispose();
+  expect(activate(inner, close)).toBe(false);
+  expect(foreground).toHaveBeenCalledOnce();
+  stopA();
+  stopB();
   unobserve();
   requiredLoading.dispose();
+});
+
+it("fences direct activation on an ancestor's required resources, hidden or inert scopes and disposal", () => {
+  const document = new FixtureDocument();
+  const app = new Element(document),
+    scope = new Element(document),
+    button = new Element(document);
+  scope.parentElement = app;
+  button.parentElement = scope;
+  const html = (node: Element) => node as unknown as HTMLElement;
+  let ready = false;
+  const outer = createAdaActionRoot(
+    { required: { ready: () => ready, subscribe: () => () => {} }, unit: () => 1 },
+    html(app),
+  );
+  const inner = createAdaActionRoot({}, html(scope));
+  const run = vi.fn();
+  const stop = inner.bind({ activate: run, available: () => true }, html(button));
+  const activate = () => {
+    const action = inner.resolveForeground(html(button));
+    if (action === null || !action.available()) {
+      return false;
+    }
+    action.activate();
+    return true;
+  };
+  expect(activate()).toBe(false);
+  ready = true;
+  scope.hidden = true;
+  expect(activate()).toBe(false);
+  scope.hidden = false;
+  scope.inert = true;
+  expect(activate()).toBe(false);
+  scope.inert = false;
+  expect(activate()).toBe(true);
+  expect(run).toHaveBeenCalledOnce();
+  inner.dispose();
+  expect(activate()).toBe(false);
+  expect(run).toHaveBeenCalledOnce();
+  stop();
+  outer.dispose();
 });

@@ -8,11 +8,10 @@ import {
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
-import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -34,16 +33,7 @@ import {
 } from "../../model/index.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, wrappedDistance } from "../../model/world/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  type AdaActionOptions,
-  adaActionRootAllows,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  inCurrentView,
-  invalidatePressScope,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView, invalidatePressScope } from "../actions/index.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
   capTop,
@@ -1096,6 +1086,7 @@ function drawSearchArea(
 
 export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const { labels, placeTracking } = options;
+  const actionRoot = adaActions(root);
   const screen = document.createElement("div");
   screen.className = "ada-map-screen";
   screen.dataset.dialog = "map";
@@ -1131,39 +1122,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       : { kind: "available" };
   const actionCurrent = (element: HTMLElement) =>
     !disposed && !screen.hidden && inCurrentView(root, element);
-  const actionSlop = () => MAP_SCREEN.dragThreshold * readViewUnit(screen);
-  const registerAction = (
-    action: Pick<
-      AdaActionOptions,
-      "beforeClick" | "hitTarget" | "nativeClickOwner" | "resolvePointerTarget"
-    > & { readonly run: () => void },
-    element: HTMLElement,
-  ) => {
-    const { run, ...routing } = action;
-    const binding = bindAdaAction(
-      {
-        ...routing,
-        click: { availability: () => buttonAvailability(element), run },
-        current: () => actionCurrent(element),
-        slopPx: actionSlop,
-      },
-      element,
-    );
-    actionBindings.add(binding);
-    return binding;
-  };
   const chipLabel = (place: MapPlace) =>
     place.pendingJobLead ? `${placeName(place)}. ${labels.jobsProjects}` : placeName(place);
   const createMapChip = (place: MapPlace) => {
     const { id } = place;
-    const kit = createButton(document, {
+    const kit = actionRoot.button({
       admitNativeClick: (event, button) => {
         // Field gestures are already handled by the root, even if a click lands on a chip.
         if (
           event.detail !== 0 ||
           event.defaultPrevented ||
           !actionCurrent(button) ||
-          !adaActionRootAllows(button)
+          actionRoot.resolveForeground(button) === null
         ) {
           return false;
         }
@@ -1172,27 +1142,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       },
       appearance: { layout: "caller" },
       content: { kind: "icon", name: chipLabel(place) },
-      getAction: () => binding,
+      getAction: (button) =>
+        buttonAvailability(button).kind === "available" && actionCurrent(button)
+          ? { activate: () => select(id) }
+          : null,
       getState: () => ({ toggled: selected === id }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: actionSlop() },
+      pressFeedback: "manual",
     });
-    const button = kit.element;
-    const binding = bindAdaAction(
-      {
-        click: { availability: () => buttonAvailability(button), run: () => select(id) },
-        current: () => actionCurrent(button),
-        nativeClickOwner: "factory",
-        slopPx: actionSlop,
-      },
-      button,
-    );
-    return {
-      button,
-      dispose() {
-        binding.dispose();
-        kit.dispose();
-      },
-    };
+    return { button: kit.element, dispose: kit.dispose };
   };
   const forgetAction = (binding: ActionDisposer | undefined) => {
     if (binding) {
@@ -1239,9 +1196,12 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     const icon = document.createElement("span");
     icon.className = "ada-map-tool-glyph";
     icon.style.setProperty("--glyph", `url('${uiIconUrl(glyph)}')`);
-    const kit = createHudDisc(document, {
+    const kit = actionRoot.hudDisc({
       className: "ada-map-tool",
-      getAction: () => binding,
+      getAction: (button) =>
+        buttonAvailability(button).kind === "available" && actionCurrent(button)
+          ? { activate: () => toolActions[id](button) }
+          : null,
       getState: (button) => ({
         availability: button.hidden
           ? { kind: "omitted" }
@@ -1251,7 +1211,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       }),
       icon,
       name: toolLabels[id],
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: MAP_SCREEN.dragThreshold },
+      pressFeedback: "manual",
       size: "tool",
       sizes: MAP_TOOL_SIZES,
     });
@@ -1259,25 +1219,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     button.dataset.action = `map-${id}`;
     button.dataset.tool = id;
     kit.face.classList.add("ada-disc");
-    const binding = bindAdaAction(
-      {
-        click: {
-          availability: () => buttonAvailability(button),
-          run: () => toolActions[id](button),
-        },
-        current: () => actionCurrent(button),
-        nativeClickOwner: "factory",
-        slopPx: actionSlop,
-      },
-      button,
-    );
-    return {
-      button,
-      dispose() {
-        binding.dispose();
-        kit.dispose();
-      },
-    };
+    return { button, dispose: kit.dispose };
   };
   const toolButtons = new Map<MapTool, HTMLButtonElement>();
   for (const { glyph, id } of MAP_TOOLS) {
@@ -1515,8 +1457,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const closeXAction = createStandardCloseAction(root, "map-close-x", labels.close, {
     current: (button) => !disposed && !screen.hidden && inCurrentView(root, button),
     run: () => options.onClose(),
-    slopPx: () => MAP_SCREEN.dragThreshold * readViewUnit(screen),
-    slopThreshold: MAP_SCREEN.dragThreshold,
   });
   actionBindings.add(closeXAction);
   const closeX = closeXAction.element;
@@ -1707,7 +1647,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         chip.replaceChildren();
         actionBindings.add(binding);
         pending.set(id, { binding, chip });
-        assertAdaActionMetadata(chip);
+        actionRoot.assertBound(chip);
         chip.addEventListener("focus", () => {
           if (view && state) {
             const target = places().find((entry) => entry.id === id);
@@ -1724,7 +1664,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       }
       placesLayer.append(...[...pending.values()].map(({ chip }) => chip));
       for (const { chip } of pending.values()) {
-        assertAdaActionBindings(chip);
+        actionRoot.assertBound(chip);
       }
     } catch (error) {
       for (const { binding, chip } of pending.values()) {
@@ -1964,7 +1904,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         }
       : null;
   };
-  const resolveFieldPointer: NonNullable<AdaActionOptions["resolvePointerTarget"]> = (
+  const resolveFieldPointer: NonNullable<RootAction["resolvePointer"]> = (
     { physicalTarget },
     event,
   ) => {
@@ -1997,15 +1937,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     fieldAction = { id, pointerId: event.pointerId, target };
     return target;
   };
-  registerAction(
+  // The root's pointer-release dispatcher owns both tap and hold activation on the field.
+  const unbindField = actionRoot.bind(
     {
+      activate: () => select(null),
+      available: () => buttonAvailability(screen).kind === "available" && actionCurrent(screen),
+      click: "element",
       hitTarget: "self",
-      nativeClickOwner: "factory",
-      resolvePointerTarget: resolveFieldPointer,
-      run: () => select(null),
+      resolvePointer: resolveFieldPointer,
     },
     screen,
   );
+  actionBindings.add({ dispose: unbindField });
 
   screen.addEventListener("pointerdown", (event) => {
     if (onChrome(event.target)) {
@@ -2182,7 +2125,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     /** Opens at the opening fit with nothing selected, focus on close. */
     open(): void {
       if (!checkedAttached) {
-        assertAdaActionBindings(screen);
+        actionRoot.assertBound(screen);
         checkedAttached = true;
       }
       addChips(places());
@@ -2247,11 +2190,11 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   try {
     // The completed panel includes its actions even while hidden.
-    assertAdaActionMetadata(screen);
+    actionRoot.assertBound(screen);
     root.append(screen);
     checkedAttached = screen.isConnected;
     if (checkedAttached) {
-      assertAdaActionBindings(screen);
+      actionRoot.assertBound(screen);
     }
   } catch (error) {
     map.dispose();

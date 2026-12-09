@@ -19,12 +19,7 @@ import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
 import { createActionFooter, createFooterFace, innerRoom } from "../actionFooter.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  resolveAdaForegroundAction,
-} from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import {
   type StoryPanelContainer,
@@ -626,6 +621,7 @@ ${PRESSED_STORY_BUTTON}{
  */
 export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const { labels } = options;
+  const actionRoot = adaActions(root);
   const layer = document.createElement("div");
   layer.className = "ada-story";
   layer.hidden = true;
@@ -783,10 +779,10 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   // page still shows.
   let showing = 0;
   try {
-    assertAdaActionMetadata(layer);
+    actionRoot.assertBound(layer);
     // Keep the page first in the controls layer so Settings draws and presses above it.
     root.prepend(layer);
-    assertAdaActionBindings(layer);
+    actionRoot.assertBound(layer);
   } catch (error) {
     for (const action of navigationActions) {
       action.dispose();
@@ -805,9 +801,9 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     choiceActions = [];
   };
   // The model owns the overnight skip delay; each displayed page owns its action identity.
-  let sleepAction: ReturnType<typeof bindAdaAction> | undefined;
+  let sleepAction: (() => void) | undefined;
   const forgetSleep = () => {
-    sleepAction?.dispose();
+    sleepAction?.();
     sleepAction = undefined;
     delete background.dataset.action;
   };
@@ -914,14 +910,14 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
         }
         button.hidden = true;
         actions.push(action);
-        assertAdaActionMetadata(button);
+        actionRoot.assertBound(button);
         return button;
       });
       forgetChoices();
       choiceButtons = buttons;
       choiceStack.element.replaceChildren(...buttons.map(createFooterFace));
       if (buttons.length > 0) {
-        assertAdaActionBindings(choices);
+        actionRoot.assertBound(choices);
       }
     } catch (error) {
       for (const action of actions) {
@@ -1283,7 +1279,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const auditNavigation = (buttons: readonly HTMLButtonElement[]) => {
     try {
       for (const button of buttons) {
-        assertAdaActionBindings(button);
+        actionRoot.assertBound(button);
       }
     } catch (error) {
       rejectPage();
@@ -1291,23 +1287,20 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
   };
   const registerSleepAction = (page: StoryPageView) => {
-    sleepAction = bindAdaAction(
+    sleepAction = actionRoot.bind(
       {
-        click: {
-          availability: () =>
-            rendered === page && !background.closest("[hidden], [inert]")
-              ? { kind: "available" }
-              : { kind: "omitted" },
-          run: () => options.onNext(),
-        },
-        current: () => !disposed && rendered === page && background.isConnected,
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(background),
+        activate: () => options.onNext(),
+        available: () =>
+          !disposed &&
+          rendered === page &&
+          background.isConnected &&
+          !background.closest("[hidden], [inert]"),
       },
       background,
     );
     // This non-button surface is semantic only for the current sleep generation.
     background.dataset.action = "story-sleep";
-    assertAdaActionBindings(background);
+    actionRoot.assertBound(background);
   };
   // An aboard page's title ship in its frame box on the aboard canvas, once Art's aboard data
   // places it.
@@ -1484,7 +1477,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     active: () => layer.isConnected && !layer.hidden && !panel.hidden,
     escape: "pass-through",
     root,
-    skip: () => resolveAdaForegroundAction(root, skip),
+    skip: () => actionRoot.resolveForeground(skip),
     tabTargets: focusOrder,
     targets: focusOrder,
   });

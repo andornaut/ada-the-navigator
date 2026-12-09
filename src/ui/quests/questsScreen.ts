@@ -18,22 +18,12 @@ import {
   type QuestObjective,
 } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView } from "../actions/index.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
 import { matchingDialogueText, miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { renderItemDetailHeader } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
-import {
-  COLOURS,
-  QUEST_LIST_PAGE_SIZE,
-  QUEST_ROUTE_ARROW,
-  SCROLL,
-  units,
-} from "../layout/index.ts";
+import { COLOURS, QUEST_LIST_PAGE_SIZE, QUEST_ROUTE_ARROW, units } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { chipFace, chipGlyph, chipGlyphInkTop, type MapScreenLabels } from "../map/index.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
@@ -211,8 +201,6 @@ export function createQuestsScreen(
   const headerClose = createStandardCloseAction(root, "close-quests", labels.close, {
     current: (button) => !disposed && !modal.hidden && inCurrentView(root, button),
     run: () => back(),
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   // The rendered list's pager, centred in the pinned footer between its pinned actions.
   let renderedPager: AdaPager | undefined;
@@ -970,7 +958,7 @@ export function createQuestsScreen(
           pager: {
             create(initial) {
               let props = initial;
-              const pager = createAdaPager(document, {
+              const pager = createAdaPager(root, {
                 actionIds: { next: "quest-next", previous: "quest-previous" },
                 countText: (state) =>
                   labels.page
@@ -1000,11 +988,11 @@ export function createQuestsScreen(
       },
       footerTree(),
     );
-    assertAdaActionMetadata(body);
-    assertAdaActionMetadata(footer);
+    adaActions(root).assertBound(body);
+    adaActions(root).assertBound(footer);
     // The body scrolls alone; the footer stays pinned below it when prose or a route wraps.
     card.body.replaceChildren(body);
-    assertAdaActionBindings(card.frame);
+    adaActions(root).assertBound(card.frame);
     modal.hidden = false;
     card.fit();
     if (renderedPager) {
@@ -1048,7 +1036,7 @@ export function createQuestsScreen(
     modal.remove();
   }
   try {
-    assertAdaActionMetadata(card.frame);
+    adaActions(root).assertBound(card.frame);
     root.append(modal);
   } catch (error) {
     dispose();

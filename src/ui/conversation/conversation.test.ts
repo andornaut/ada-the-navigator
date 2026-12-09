@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -11,13 +12,7 @@ import {
 import { castPortrait, SPEAKER_CAST } from "../../data/cast.ts";
 import { SPEAKERS } from "../../data/conversations.ts";
 import { EMERGENCY_RETURN } from "../../data/emergencyReturn.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  resolveAdaHoldAction,
-} from "../actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
-import { rootPressGuard } from "../actions/pressScope.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { units, VIEW_HOST_ID } from "../layout/core/css.ts";
 import { boxOccupant, NOTICE_STYLE } from "../notice.ts";
 import {
@@ -214,6 +209,10 @@ describe("box slot", () => {
 
 class ConversationElement extends EventTarget {
   className = "";
+  // The Kit root's binding audit names a failing control by its markup.
+  get outerHTML() {
+    return `<${this.tag}>`;
+  }
   readonly classList = {
     add: (...names: string[]) => {
       this.className = [...new Set([...this.className.split(" "), ...names])]
@@ -392,18 +391,14 @@ describe("conversation dismiss publication", () => {
         "ada-conversation-text",
         "ada-conversation-name",
       ]);
-      assertAdaActionMetadata(asHTMLElement(button));
-      assertAdaActionBindings(asHTMLElement(button));
+      expect(actionRootOf(asHTMLElement(button))).toBe(attached);
     });
-    const attached = bindAdaActionRoot(
-      {
-        guard: rootPressGuard(root),
-        pointerRelease: { resolvePointer: () => asHTMLElement(host.children[0]!) },
-        requiredReady: () => true,
-        subscribeRequired: () => () => {},
-      },
+    const attached = createAdaActionRoot(
+      { pointerRelease: { resolvePointer: () => asHTMLElement(host.children[0]!) } },
       root,
     );
+    const resolveHold = (element: ConversationElement) =>
+      attached.resolveHold(asHTMLElement(element));
     const dismissed = vi.fn();
     try {
       const box = createConversationBox(dismissed);
@@ -411,15 +406,13 @@ describe("conversation dismiss publication", () => {
         const button = host.children[0]!;
         expect(doc.getElementById).toHaveBeenCalledExactlyOnceWith(VIEW_HOST_ID);
         expect(publish).toHaveBeenCalledExactlyOnceWith(button);
-        const initial = resolveAdaHoldAction(root, button)!;
-        expect(initial.available()).toBe(false);
+        // No line, no action.
+        expect(resolveHold(button)).toBeNull();
         box.render(publicationLine, true, true);
         expect(host.children).toEqual([button]);
-        const visible = resolveAdaHoldAction(root, button)!;
-        expect(visible.identity).not.toBe(initial.identity);
+        const visible = resolveHold(button)!;
         box.render({ ...publicationLine, elapsed: 1 }, true, true);
-        expect(resolveAdaHoldAction(root, button)?.identity).toBe(visible.identity);
-        initial.activate();
+        expect(resolveHold(button)?.identity).toBe(visible.identity);
         expect(dismissed).not.toHaveBeenCalled();
         const pointer = (type: string) =>
           Object.defineProperty(
@@ -477,9 +470,7 @@ describe("conversation dismiss publication", () => {
       const button = publish.mock.calls[0]?.[0];
       assert(button instanceof ConversationElement);
       expect(button.parentElement).toBeNull();
-      expect(() => assertAdaActionMetadata(asHTMLElement(button))).toThrow(
-        "no registered action binding",
-      );
+      expect(() => attached.assertBound(asHTMLElement(button))).toThrow("no action binding");
     } finally {
       publish.mockRestore();
       attached.dispose();
@@ -490,11 +481,12 @@ describe("conversation dismiss publication", () => {
   it("releases the first binding if host publication throws", () => {
     const host = new ConversationElement("div");
     conversationDocument(host);
+    const attached = createAdaActionRoot({}, asHTMLElement(host));
     const append = host.append.bind(host);
     const publish = vi.spyOn(host, "append").mockImplementation((button) => {
       assert(button instanceof ConversationElement);
       append(button);
-      assertAdaActionMetadata(asHTMLElement(button));
+      attached.assertBound(asHTMLElement(button));
       throw new Error("publication interrupted");
     });
     try {
@@ -502,17 +494,20 @@ describe("conversation dismiss publication", () => {
       expect(host.children).toEqual([]);
       const button = publish.mock.calls[0]?.[0];
       assert(button instanceof ConversationElement);
-      expect(() => assertAdaActionMetadata(asHTMLElement(button))).toThrow(
-        "no registered action binding",
-      );
+      append(button);
+      expect(attached.resolveHold(asHTMLElement(button))).toBeNull();
+      expect(() => attached.assertBound(asHTMLElement(button))).toThrow("no action binding");
     } finally {
       publish.mockRestore();
+      attached.dispose();
       vi.unstubAllGlobals();
     }
   });
 
   it("uses the task category and clears it when regular dialogue replaces a task line", () => {
-    const { created } = conversationDocument();
+    const host = new ConversationElement("div");
+    const { created } = conversationDocument(host);
+    const attached = createAdaActionRoot({}, asHTMLElement(host));
     const box = createConversationBox(vi.fn());
     try {
       const button = created.find((element) => element.tag === "button")!;
@@ -524,12 +519,15 @@ describe("conversation dismiss publication", () => {
       expect(button.dataset.quest).toBeUndefined();
     } finally {
       box.dispose();
+      attached.dispose();
       vi.unstubAllGlobals();
     }
   });
 
   it("expands controls outside marked words and ignores offsets on different desktop copy", () => {
-    const { created } = conversationDocument();
+    const host = new ConversationElement("div");
+    const { created } = conversationDocument(host);
+    const attached = createAdaActionRoot({}, asHTMLElement(host));
     const box = createConversationBox(vi.fn());
     try {
       const button = created.find((element) => element.tag === "button")!;
@@ -560,26 +558,18 @@ describe("conversation dismiss publication", () => {
       expect(words.children).toEqual([]);
     } finally {
       box.dispose();
+      attached.dispose();
       vi.unstubAllGlobals();
     }
   });
 
-  it("keeps a no-host conversation detached and unavailable", () => {
+  it("requires the view host, since its action root binds the dismiss line", () => {
     const { created, doc } = conversationDocument();
-    const dismissed = vi.fn();
-    const box = createConversationBox(dismissed);
     try {
-      const button = created.find((element) => element.tag === "button")!;
+      expect(() => createConversationBox(vi.fn())).toThrow("needs the view host");
       expect(doc.getElementById).toHaveBeenCalledExactlyOnceWith(VIEW_HOST_ID);
-      expect(doc.body.children).toEqual([]);
-      expect(button.isConnected).toBe(false);
-      assertAdaActionMetadata(asHTMLElement(button));
-      box.render(publicationLine, true, true);
-      button.dispatchEvent(new Event("click"));
-      expect(dismissed).not.toHaveBeenCalled();
-      expect(button.parentElement).toBeNull();
+      expect(created).toEqual([]);
     } finally {
-      box.dispose();
       vi.unstubAllGlobals();
     }
   });

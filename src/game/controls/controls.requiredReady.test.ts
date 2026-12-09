@@ -47,14 +47,14 @@ function harness(required?: () => boolean) {
     reset: vi.fn(),
     sample: vi.fn(() => ({ aim: { x: 1, y: 0 }, fire: true, move: { x: 0, y: 1 }, turn: 1 })),
   };
-  const actionRoot = { invalidate: vi.fn() };
+  const settings = { root: {} };
+  const invalidatePressScope = vi.fn();
   const weapons = { setEnabled: vi.fn() };
   const editable = { closest: () => true };
   const sandbox = createContext({
     CONTROL_KEYS: new Set(["KeyW", "Space"]),
     DESKTOP_SHORTCUT_KEYS,
     MENU_EXIT_KEY_TARGETS,
-    actionRoot,
     admitsShortcutEvent,
     admitsShortcutTarget,
     backStack: { anyOpen: () => false, back },
@@ -73,12 +73,14 @@ function harness(required?: () => boolean) {
       },
     },
     foregroundRoot: { closest: () => null, isConnected: true },
+    invalidatePressScope,
     isMenuExitKey,
     menuContext: "start",
     modalOpen: () => false,
     openNavigation: navigation,
     options: { requiredReady: required },
     pause: { openContextQuests: vi.fn() },
+    settings,
     state,
     weapons,
     window: {},
@@ -114,15 +116,16 @@ function harness(required?: () => boolean) {
     return event;
   };
   return {
-    actionRoot,
     adapter,
     back,
     desktop,
     editable,
     escape: adapter.gameEscape,
     exit,
+    invalidatePressScope,
     key,
     navigation,
+    settings,
     state,
     weapons,
   };
@@ -238,48 +241,77 @@ it("keeps bare Q, Shift with movement, fresh Space Use and modifier-independent 
   expect(h.adapter.sample()).toMatchObject({ move: { x: 0, y: 0 }, use: false });
 });
 
+/** The action root factory Controls passes to createSettings. */
+function actualRootFactory(): string {
+  let result: ts.Node | undefined;
+  const visit = (node: ts.Node): void => {
+    if (
+      ts.isCallExpression(node) &&
+      node.expression.getText(source) === "createSettings" &&
+      node.arguments[1] &&
+      ts.isObjectLiteralExpression(node.arguments[1])
+    ) {
+      result = node.arguments[1].properties.find(
+        (property): property is ts.PropertyAssignment =>
+          ts.isPropertyAssignment(property) && property.name.getText(source) === "actions",
+      )?.initializer;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  if (!result) {
+    throw new Error("Missing actual controls action root factory");
+  }
+  return result.getText(source);
+}
+
 it("attaches one UI-scoped root with the canonical readiness ports independently of gameplay acceptance", () => {
   let ready = false;
   const subscribe = vi.fn(() => () => {});
   const root = {};
-  const uiGuard = {};
-  const bind = vi.fn(() => ({}));
+  const created = {};
+  const actions = {};
+  const createAdaActionRoot = vi.fn(() => actions);
   const sandbox = createContext({
-    bindAdaActionRoot: bind,
+    createAdaActionRoot,
+    created,
     document: {},
     options: { requiredReady: () => ready, subscribeRequired: subscribe },
-    rootPressGuard: (element: unknown) => {
-      expect(element).toBe(root);
-      return uiGuard;
-    },
-    settings: { root },
+    root,
     state: { accepts: () => false },
   });
-  runInContext(
-    ts.transpileModule(`const ${actual("requiredReady")}; const ${actual("actionRoot")};`, {
+  const made = runInContext(
+    ts.transpileModule(`const ${actual("requiredReady")}; (${actualRootFactory()})(root);`, {
       compilerOptions: { target: ts.ScriptTarget.ES2023 },
     }).outputText,
     sandbox,
   );
-  expect(bind).toHaveBeenCalledOnce();
-  const [policy, element] = bind.mock.calls[0] as unknown as [
-    { guard: unknown; requiredReady: () => boolean; subscribeRequired: typeof subscribe },
+  expect(made).toBe(actions);
+  expect(created).toEqual({ actions });
+  expect(createAdaActionRoot).toHaveBeenCalledOnce();
+  const [policy, element] = createAdaActionRoot.mock.calls[0] as unknown as [
+    {
+      allowNonPrimaryTouch: boolean;
+      pointerRelease: { pointerTarget: unknown };
+      required: { ready: () => boolean; subscribe: typeof subscribe };
+    },
     unknown,
   ];
   expect(element).toBe(root);
-  expect(policy.guard).toBe(uiGuard);
-  expect(policy.subscribeRequired).toBe(subscribe);
-  expect(policy.requiredReady()).toBe(false);
+  expect(policy.allowNonPrimaryTouch).toBe(true);
+  expect(policy.pointerRelease.pointerTarget).toBe(sandbox.document);
+  expect(policy.required.subscribe).toBe(subscribe);
+  expect(policy.required.ready()).toBe(false);
   ready = true;
-  expect(policy.requiredReady()).toBe(true);
+  expect(policy.required.ready()).toBe(true);
 });
 
 it("invalidates the existing UI capture scope on reset and enabled-state transitions", () => {
   const h = harness(() => true);
   h.adapter.setEnabled(false);
-  expect(h.actionRoot.invalidate).toHaveBeenCalledOnce();
+  expect(h.invalidatePressScope).toHaveBeenCalledExactlyOnceWith(h.settings.root);
   h.adapter.setEnabled(false);
-  expect(h.actionRoot.invalidate).toHaveBeenCalledOnce();
+  expect(h.invalidatePressScope).toHaveBeenCalledOnce();
   h.adapter.setEnabled(true);
-  expect(h.actionRoot.invalidate).toHaveBeenCalledTimes(2);
+  expect(h.invalidatePressScope).toHaveBeenCalledTimes(2);
 });

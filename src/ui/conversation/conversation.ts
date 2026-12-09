@@ -1,6 +1,5 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
@@ -29,14 +28,7 @@ import {
   InteractionConversation,
   interactionCopy,
 } from "../../model/index.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  invalidatePressScope,
-  resolveAdaForegroundAction,
-} from "../actions/index.ts";
+import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import {
   COMPACT_PORTRAITS,
@@ -65,14 +57,12 @@ import {
   fromAreaLeft,
   hudButtonTarget,
   safeEdge,
-  SCROLL,
   STORY_PANEL_TOP,
   STORY_SKIP,
   units,
   VIEW_HOST_ID,
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
@@ -417,15 +407,22 @@ export interface ConversationBox {
 
 /** A tap on the box (its name tab included) calls onDismiss, which ends the whole conversation. */
 export function createConversationBox(onDismiss: () => void): ConversationBox {
-  let clickActivated = false;
-  const kit = createButton(document, {
+  const host = document.getElementById(VIEW_HOST_ID);
+  if (!host) {
+    throw new Error("The conversation box needs the view host");
+  }
+  let disposed = false;
+  let lineKey: string | null = null;
+  // Each showing of a line is its own action, so a press on one line never dismisses the next,
+  // nor the same line shown again after it hid.
+  let generation = {};
+  const kit = adaActions(host).button({
     appearance: { layout: "caller" },
     content: { kind: "text", label: "Conversation" },
-    getAction: () => ({
-      activate() {
-        clickActivated = action.activate();
-      },
-    }),
+    getAction: (button) =>
+      !disposed && lineKey !== null && button.isConnected && !button.closest("[hidden], [inert]")
+        ? { activate: onDismiss, identity: generation }
+        : null,
     getState: (button) => ({
       availability: button.hidden
         ? { kind: "omitted" }
@@ -433,7 +430,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
           ? { kind: "disabled" }
           : { kind: "available" },
     }),
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+    pressFeedback: "manual",
   });
   const root = kit.element;
   // The notice supplies its own face and keyboard focus cue.
@@ -459,42 +456,16 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
   name.className = "ada-conversation-name";
   // The line and speaker provide the accessible name through the button's contents.
   root.replaceChildren(frame, column, name);
-  let disposed = false;
-  let lineKey: string | null = null;
-  const register = () => {
-    const generation = lineKey;
-    return bindAdaAction(
-      {
-        click: {
-          availability: () =>
-            lineKey !== null && !root.closest("[hidden], [inert]")
-              ? { kind: "available" }
-              : { kind: "omitted" },
-          run: onDismiss,
-        },
-        current: () => !disposed && lineKey === generation && root.isConnected,
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(root),
-      },
-      root,
-    );
-  };
-  let action = register();
-  // Kit activates in capture. Keep an accepted native click out of flight input.
-  const stopClick = (event: Event) => {
-    if (clickActivated) {
-      clickActivated = false;
-      event.stopPropagation();
-    }
-  };
+  // Kit activates in capture and stops a click it refuses. Keep an accepted native click out of
+  // flight input.
+  const stopClick = (event: Event) => event.stopPropagation();
   root.addEventListener("click", stopClick);
   const release = () => {
-    action.dispose();
     kit.dispose();
     root.removeEventListener("click", stopClick);
   };
   try {
-    document.getElementById(VIEW_HOST_ID)?.append(root);
+    host.append(root);
   } catch (error) {
     release();
     root.remove();
@@ -516,9 +487,8 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
       }
       const nextLine = line?.key ?? null;
       if (nextLine !== lineKey) {
-        action.dispose();
         lineKey = nextLine;
-        action = register();
+        generation = {};
       }
       const key = line ? `${line.key}:${desktop}:${line.name}:${line.achievement === true}` : "";
       if (key !== shown) {
@@ -627,6 +597,7 @@ export function createInteractionCard(
     skip(): void;
   },
 ) {
+  const actionRoot = adaActions(parent);
   const modal = document.createElement("div");
   modal.className = "ada-modal ada-interaction-modal";
   modal.hidden = true;
@@ -658,8 +629,6 @@ export function createInteractionCard(
     {
       current: (button) => !disposed && button.isConnected,
       run: () => close(),
-      slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-      slopThreshold: SCROLL.dragThreshold,
     },
   );
   let card: ReturnType<typeof createDialoguePanel>;
@@ -755,7 +724,7 @@ export function createInteractionCard(
           stopRefusal?.();
         },
       });
-      assertAdaActionMetadata(button);
+      actionRoot.assertBound(button);
       (choice ? choices : controls).push(button);
     };
     try {
@@ -808,7 +777,7 @@ export function createInteractionCard(
       );
       if (modal.isConnected) {
         for (const button of [...choices, ...controls]) {
-          assertAdaActionBindings(button);
+          actionRoot.assertBound(button);
         }
       } else {
         checkedAttached = false;
@@ -845,10 +814,10 @@ export function createInteractionCard(
     draw();
   };
   try {
-    assertAdaActionMetadata(modal);
+    actionRoot.assertBound(modal);
     parent.append(modal);
     if (modal.isConnected) {
-      assertAdaActionBindings(modal);
+      actionRoot.assertBound(modal);
       checkedAttached = true;
     }
   } catch (error) {
@@ -890,7 +859,7 @@ export function createInteractionCard(
       }
       if (!checkedAttached && modal.isConnected) {
         try {
-          assertAdaActionBindings(modal);
+          actionRoot.assertBound(modal);
           checkedAttached = true;
         } catch (error) {
           rejectPage();
@@ -921,7 +890,7 @@ export function createInteractionCard(
           backdrop: modal,
           close,
           focus: defaultFocus() ?? closeAction.element,
-          foreground: { skip: () => resolveAdaForegroundAction(card.frame, skip) },
+          foreground: { skip: () => actionRoot.resolveForeground(skip) },
           isolation: "dialog",
           restore: () => returnFocus,
         },

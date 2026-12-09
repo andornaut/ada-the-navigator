@@ -1,12 +1,9 @@
-import {
-  FORM_ROW_MIN_TARGET_CSS_PX,
-  FORM_ROW_SPACING,
-} from "@andornaut/game-kit/runtime/ui/formRow";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
+import { FORM_ROW_MIN_TARGET_CSS_PX, FORM_ROW_SPACING } from "@andornaut/game-kit/runtime/ui/formRow";
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
-import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import { createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
@@ -24,12 +21,6 @@ import {
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-} from "../actions/index.ts";
 import { applyAdaControlTheme } from "../buttonPresentation.ts";
 import {
   type ControlVisibility,
@@ -47,7 +38,6 @@ import {
   hudButtonTarget,
   NAVIGATION_DISCS,
   pixels,
-  SCROLL,
   settingsColumns,
   SPACING,
   startNavOrder,
@@ -115,6 +105,8 @@ export type InstallSteps = Readonly<
 >;
 
 export interface SettingsOptions {
+  /** Creates the action root on the controls root, before any control on it binds. */
+  readonly actions: (root: HTMLElement) => ActionRoot;
   // The build's version and commit (src/buildLabel.ts).
   readonly build: string;
   readonly fpsCounter: { readonly set: (on: boolean) => void };
@@ -371,6 +363,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const textMeasure = document.createElement("canvas").getContext?.("2d");
   const root = document.createElement("div");
   root.className = "ada-controls";
+  const actionRoot = options.actions(root);
   applyAdaControlTheme(root);
   root.dataset.fontRole = FONT_ROLES.body;
   const joystickTargets = ["move", "aim"].map((side) => {
@@ -400,8 +393,6 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     const close = createStandardCloseAction(root, action, options.labels.close, {
       current: () => !disposed,
       run,
-      slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-      slopThreshold: SCROLL.dragThreshold,
     });
     actionBindings.push(close);
     return close.element;
@@ -432,9 +423,26 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const feedback = () => ({ reducedMotion: settings.reducedMotion, sound: settings.sound });
   const switchRow = (setting: DeviceSetting, label: string, note?: string) => {
     const icon = settingsIcon(SETTING_ICONS[setting]);
-    const kit = createFormRow(document, {
+    const kit = actionRoot.formRow({
       className: "ada-row",
-      getAction: () => action,
+      getAction: () =>
+        disposed
+          ? null
+          : {
+              activate: () => {
+                settings[setting] = !settings[setting];
+                refresh();
+                writeSetting(storage, setting, settings[setting]);
+                fitSettings();
+                if (setting === "fpsCounter") {
+                  options.fpsCounter.set(settings.fpsCounter);
+                } else if (setting === "aim" || setting === "move") {
+                  options.onVisibilityChange(visibility());
+                } else {
+                  options.onFeedbackChange?.(feedback());
+                }
+              },
+            },
       getState: () => {
         const checked = settings[setting];
         const value =
@@ -450,36 +458,13 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       icon,
       label,
       ...(note === undefined ? {} : { note }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      // The controls' pointer release presses the row (setPressed).
+      pressFeedback: "manual",
       switch: true,
     });
     const row = kit.element;
     row.dataset.setting = setting;
-    const action = bindAdaAction(
-      {
-        click: {
-          availability: () => ({ kind: "available" }),
-          run: () => {
-            settings[setting] = !settings[setting];
-            refresh();
-            writeSetting(storage, setting, settings[setting]);
-            fitSettings();
-            if (setting === "fpsCounter") {
-              options.fpsCounter.set(settings.fpsCounter);
-            } else if (setting === "aim" || setting === "move") {
-              options.onVisibilityChange(visibility());
-            } else {
-              options.onFeedbackChange?.(feedback());
-            }
-          },
-        },
-        current: () => !disposed,
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(row),
-      },
-      row,
-    );
-    actionBindings.push(action, kit);
+    actionBindings.push(kit);
     row.dataset.cardContents = "row";
     row.setAttribute("aria-label", label);
     kit.note.classList.add("ada-setting-note");
@@ -537,42 +522,22 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const installLabel = document.createElement("span");
   installLabel.className = "ui-control-label";
   installLabel.textContent = options.labels.install;
-  const installKit = createButton(document, {
+  const installKit = actionRoot.button({
     appearance: {
       className: "ada-button",
       contentClassName: "ada-button-content",
       layout: "caller",
     },
     content: { children: [installIcon, installLabel], kind: "compound" },
-    getAction: () => installBinding,
+    getAction: () => (disposed ? null : { activate: () => requestInstall() }),
     getState: (button) => ({
       availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
     }),
-    pressFeedback: "owned",
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
   });
   const installButton = installKit.element;
-  const installBinding = bindAdaAction(
-    {
-      click: {
-        availability: () => (installButton.disabled ? { kind: "omitted" } : { kind: "available" }),
-        run: () => requestInstall(),
-      },
-      current: () => !disposed,
-      nativeClickOwner: "factory",
-      pressFeedback: () => installKit,
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(installButton),
-    },
-    installButton,
-  );
   installButton.dataset.action = "install";
   setButtonRole("secondary", installButton);
-  const installAction = {
-    dispose() {
-      installBinding.dispose();
-      installKit.dispose();
-    },
-  };
+  const installAction = installKit;
   installButton.classList.add("ada-compact");
   const installFace = createFooterFace(installButton);
   installFace.classList.add("ada-install-row");
@@ -754,7 +719,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       cardFrame.hidden = false;
       graphics?.refresh();
       fitSettings();
-      assertAdaActionBindings(cardFrame);
+      actionRoot.assertBound(cardFrame);
       leaveSettingsPressView = layer.open(
         {
           backdrop: modal,
@@ -786,7 +751,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     cardFrame.hidden = true;
     stepsFrame.hidden = false;
     stepsParts.fit();
-    assertAdaActionBindings(stepsFrame);
+    actionRoot.assertBound(stepsFrame);
     leaveStepsPressView = layer.open(
       {
         backdrop: modal,
@@ -843,7 +808,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       fitSettings();
       previousFocus =
         document.activeElement instanceof HTMLElement ? document.activeElement : undefined;
-      assertAdaActionBindings(cardFrame);
+      actionRoot.assertBound(cardFrame);
       leaveSettingsPressView = layer.open(
         {
           backdrop: modal,
@@ -880,9 +845,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     root.remove();
   };
   try {
-    // Controls installs the live action root after this factory returns.
-    assertAdaActionMetadata(cardFrame);
-    assertAdaActionMetadata(stepsFrame);
+    actionRoot.assertBound(cardFrame);
+    actionRoot.assertBound(stepsFrame);
     parent.append(root);
     options.fpsCounter.set(settings.fpsCounter);
   } catch (error) {

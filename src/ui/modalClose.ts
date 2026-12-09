@@ -1,7 +1,5 @@
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
-
 import { HUD_BUTTON } from "../data/layout.ts";
-import { ADA_ACTION_HOLD_MS, bindAdaAction, resolveAdaHoldAction } from "./actions/index.ts";
+import { adaActions } from "./actions/index.ts";
 import { CARD_CLOSE, COLOURS, PRESS_CUE, units } from "./layout/core/index.ts";
 
 /** ui-close.svg as the close X's mask, smooth at the art square's size. */
@@ -92,11 +90,9 @@ ${selector}.ui-standard-button:focus-visible{background-color:transparent}
 interface StandardCloseActionOptions {
   readonly current: (button: HTMLButtonElement) => boolean;
   readonly run: () => void;
-  readonly slopPx: (button: HTMLButtonElement) => number;
-  readonly slopThreshold: number;
 }
 
-/** Kit owns native click. The existing action root guards the same action for click and hold. */
+/** A Kit button on the action root that owns root, the same action for click and hold. */
 export function createStandardCloseAction(
   root: HTMLElement,
   action: string,
@@ -109,42 +105,17 @@ export function createStandardCloseAction(
     }
     return button.hidden ? ({ kind: "omitted" } as const) : ({ kind: "available" } as const);
   };
-  const kit = createButton(root.ownerDocument, {
+  const kit = adaActions(root).button({
     appearance: {
       className: "ada-close",
       contentClassName: "ada-close-content",
       layout: "caller",
     },
     content: { kind: "icon", name: label },
-    getAction: (button) => {
-      const owned = resolveAdaHoldAction(root, button);
-      return owned?.available() ? owned : null;
-    },
+    getAction: (button) => (options.current(button) ? { activate: options.run } : null),
     getState: (button) => ({ availability: availability(button) }),
-    pressFeedback: "owned",
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: options.slopThreshold },
   });
   const button = kit.element;
   button.dataset.action = action;
-  const binding = bindAdaAction(
-    {
-      click: {
-        availability: () =>
-          availability(button).kind === "available" ? { kind: "available" } : { kind: "omitted" },
-        run: options.run,
-      },
-      current: () => options.current(button),
-      nativeClickOwner: "factory",
-      pressFeedback: () => kit,
-      slopPx: () => options.slopPx(button),
-    },
-    button,
-  );
-  return {
-    dispose() {
-      binding.dispose();
-      kit.dispose();
-    },
-    element: button,
-  };
+  return { dispose: kit.dispose, element: button };
 }

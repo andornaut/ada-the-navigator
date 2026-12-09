@@ -2,7 +2,6 @@ import { admitsShortcutEvent } from "@andornaut/game-kit/runtime/input/shortcutK
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -13,13 +12,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  invalidatePressScope,
-} from "../actions/index.ts";
+import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
   capTop,
@@ -43,7 +36,6 @@ import {
   routePoint,
   SAFE_MARGIN,
   safeEdge,
-  SCROLL,
   slice,
   SPACING,
   translucentInk,
@@ -557,6 +549,7 @@ function shipPlace(distance: number): { at: Point; tangent: Point } {
 }
 
 export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
+  const actions = adaActions(root);
   const { labels } = options;
   let viewingEarth = false;
   let view: GalaxyMapView | null = null;
@@ -605,10 +598,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       drawPanel();
       drawChart();
     };
-    const kit = createButton(document, {
+    const kit = actions.button({
       appearance: { layout: "caller" },
       content: { kind: "text", label: String(position) },
-      getAction: () => binding,
+      getAction: () => (current() ? { activate: () => selectGalaxy() } : null),
       getState: (button) => ({
         availability: button.hidden
           ? { kind: "omitted" }
@@ -616,24 +609,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      pressFeedback: "manual",
     });
     const button = kit.element;
-    const binding = bindAdaAction(
-      {
-        click: { availability: () => ({ kind: "available" }), run: () => selectGalaxy() },
-        current: () => current(),
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-      },
-      button,
-    );
-    bindings.push({
-      dispose() {
-        binding.dispose();
-        kit.dispose();
-      },
-    });
+    bindings.push(kit);
     // The chart supplies the marker's face and focus cue.
     button.className = "ada-route-marker";
     button.dataset.position = String(position);
@@ -707,10 +686,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   development.className = "ada-route-development";
   development.textContent = labels.development;
   // Earth is a Kit button like the galaxy markers, named by its title, with an empty disc.
-  const earthKit = createButton(root.ownerDocument, {
+  const earthKit = actions.button({
     appearance: { layout: "caller" },
     content: { kind: "icon", name: labels.earthTitle },
-    getAction: () => earthBinding,
+    getAction: () => (current() ? { activate: () => selectEarth() } : null),
     getState: (button) => ({
       availability: button.hidden
         ? { kind: "omitted" }
@@ -718,24 +697,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
           ? { kind: "disabled" }
           : { kind: "available" },
     }),
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+    pressFeedback: "manual",
   });
   const earth = earthKit.element;
-  const earthBinding = bindAdaAction(
-    {
-      click: { availability: () => ({ kind: "available" }), run: () => selectEarth() },
-      current: () => current(),
-      nativeClickOwner: "factory",
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(earth),
-    },
-    earth,
-  );
-  bindings.push({
-    dispose() {
-      earthBinding.dispose();
-      earthKit.dispose();
-    },
-  });
+  bindings.push(earthKit);
   earth.className = "ada-route-marker";
   const earthBacking = document.createElement("span");
   earthBacking.className = "ada-route-backing";
@@ -799,8 +764,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const closeXAction = createStandardCloseAction(root, "galaxy-close-x", labels.close, {
     current,
     run: () => options.onClose(),
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   bindings.push(closeXAction);
   const closeX = closeXAction.element;
@@ -1187,8 +1150,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   let panelLayout: ReturnType<typeof mountLayout<GalaxyPanelSchema>> | undefined;
   try {
     // The native chart already contains its markers. The Jump leaf joins the screen at mount.
-    assertAdaActionMetadata(screen);
-    assertAdaActionMetadata(jump);
+    actions.assertBound(screen);
+    actions.assertBound(jump);
     panelLayout = mountLayout<GalaxyPanelSchema>(
       {
         components: {
@@ -1216,7 +1179,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       },
       galaxyPanelTree(),
     );
-    assertAdaActionBindings(screen);
+    actions.assertBound(screen);
   } catch (error) {
     releaseActions();
     panelLayout?.dispose();

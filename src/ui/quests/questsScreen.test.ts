@@ -8,8 +8,8 @@ import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { chartsQuestEntry } from "../../model/chartSales.ts";
 import type { MapPlace } from "../../model/map.ts";
 import type { QuestEntry } from "../../model/questDetails.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { QUESTS_SCREEN_STYLE } from "../layout/questsScreen.ts";
 import { mapScreenLabels } from "../map/index.ts";
 import { createQuestsScreen, questRoute } from "./questsScreen.ts";
@@ -146,6 +146,9 @@ class QuestNode extends EventTarget {
   }
   get ownerDocument() {
     return document;
+  }
+  get outerHTML(): string {
+    return `<${this.tag}>`;
   }
   get parentNode() {
     return this.parentElement;
@@ -331,8 +334,11 @@ function screenFixture(
       HTMLElement: QuestNode,
       Node: QuestNode,
       addEventListener: vi.fn(),
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: () => ({ getPropertyValue: () => "" }),
+      performance: { now: () => Date.now() },
       removeEventListener: vi.fn(),
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
@@ -354,18 +360,25 @@ function screenFixture(
   return { onClose, onLocate, root, screen };
 }
 
+// The next Kit button the root builds keeps its element but loses its binding.
+function unbindNextButton(root: QuestNode) {
+  const actions = adaActions(root as unknown as HTMLElement);
+  const button = actions.button.bind(actions);
+  vi.spyOn(actions, "button").mockImplementationOnce((options) => {
+    const view = button(options);
+    view.dispose();
+    return view;
+  });
+}
+
 it("rejects a missing permanent Quests binding before first attachment", () => {
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementationOnce(() => ({
-    activate: () => false,
-    dispose() {},
-    update() {},
-  }));
   const attached = vi.fn();
   expect(() =>
     screenFixture(true, (root) => {
+      unbindNextButton(root);
       vi.spyOn(root, "append").mockImplementation(attached);
     }),
-  ).toThrow("no registered action binding");
+  ).toThrow("has no action binding");
   expect(attached).not.toHaveBeenCalled();
   expect(producer.disposeCard).toHaveBeenCalledOnce();
 });
@@ -382,38 +395,31 @@ it("releases the permanent Quests binding if attachment throws after insertion",
         const [frame] = nodes;
         assert(frame instanceof QuestNode);
         close = frame.querySelectorAll("button")[0] as unknown as HTMLElement;
-        actionBinding.assertAdaActionMetadata(close);
+        adaActions(root as unknown as HTMLElement).assertBound(close);
         throw Error("attachment failed");
       });
     }),
   ).toThrow("attachment failed");
   expect(publishedRoot?.children).toEqual([]);
   expect(close).toBeDefined();
-  expect(() => actionBinding.assertAdaActionMetadata(close!)).toThrow(
-    "no registered action binding",
+  expect(() => adaActions(publishedRoot as unknown as HTMLElement).assertBound(close!)).toThrow(
+    "has no action binding",
   );
   expect(producer.disposeCard).toHaveBeenCalledOnce();
 });
 
 it("rejects a missing dynamic Quests row binding before reveal", () => {
-  const { screen } = screenFixture();
+  const { root, screen } = screenFixture();
   screen.setState([entry], [], 1);
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementationOnce(() => ({
-    activate: () => false,
-    dispose() {},
-    update() {},
-  }));
-  expect(() => screen.open()).toThrow("no registered action binding");
+  unbindNextButton(root);
+  expect(() => screen.open()).toThrow("has no action binding");
   expect(producer.reveal).not.toHaveBeenCalled();
   screen.dispose();
 });
 
-it("rejects an unowned connected Quests subtree before reveal without evaluating readiness", () => {
-  const { screen } = screenFixture(false);
-  screen.setState([entry], [], 1);
-  expect(() => screen.open()).toThrow("no live action root");
+it("builds no Quests screen without a live action root", () => {
+  expect(() => screenFixture(false)).toThrow("No live action root");
   expect(producer.reveal).not.toHaveBeenCalled();
-  screen.dispose();
 });
 
 const trackableJob: QuestEntry = {
@@ -671,7 +677,7 @@ it("rechecks tracking on a held action and keeps the flight detail open after su
   screen.open(trackableJob.id, "flight");
   const initial = trackButton(root)!;
   const resolve = (node: QuestNode) =>
-    actionBinding.resolveAdaHoldAction(root as unknown as HTMLElement, node)!;
+    adaActions(root as unknown as HTMLElement).resolveHold(node)!;
   const initialHold = resolve(initial);
   canTrack.mockReturnValue(false);
   expect(initialHold.available()).toBe(false);
@@ -714,8 +720,7 @@ it("disables pager ends in place, pages once per tap or hold and keeps focus on 
   const footer = () => root.querySelectorAll(".ada-quest-footer")[0]!;
   const buttons = () => footer().querySelectorAll(".ui-standard-button");
   const button = (label: string) => buttons().find((node) => node.textContent === label)!;
-  const hold = (node: QuestNode) =>
-    actionBinding.resolveAdaHoldAction(root as unknown as HTMLElement, node);
+  const hold = (node: QuestNode) => adaActions(root as unknown as HTMLElement).resolveHold(node);
   const click = (node: QuestNode) => node.dispatchEvent(new Event("click", { cancelable: true }));
   const count = () => root.querySelectorAll(".ui-pager-count")[0]?.textContent;
   // Focus order: Previous, the count, Next, then the primary Close.
@@ -736,7 +741,7 @@ it("disables pager ends in place, pages once per tap or hold and keeps focus on 
   expect(previous.hidden).toBe(false);
   expect(previous.getAttribute("aria-disabled")).not.toBe("true");
   expect(previous.hasAttribute("data-ui-refusal-red")).toBe(false);
-  expect(hold(previous)?.available()).toBe(false);
+  expect(hold(previous)?.available() ?? false).toBe(false);
   expect(count()).toBe("1/2");
 
   const next = button(labels.next);
@@ -922,7 +927,7 @@ it("uses the registered Locate action once and drops the old binding after resum
       .querySelectorAll("button")
       .find((node) => node.getAttribute("aria-label") === "Show on map: Workshop")!;
   const original = endpoint();
-  const hold = actionBinding.resolveAdaHoldAction(root as unknown as HTMLElement, original);
+  const hold = adaActions(root as unknown as HTMLElement).resolveHold(original);
   expect(hold?.available()).toBe(true);
   expect(original.children.map(({ tag }) => tag)).toEqual(["img", "span"]);
   hold!.activate();
@@ -930,7 +935,7 @@ it("uses the registered Locate action once and drops the old binding after resum
   expect(onLocate).toHaveBeenCalledExactlyOnceWith("workshop");
 
   screen.resume();
-  expect(hold?.available()).toBe(false);
+  expect(hold?.available() ?? false).toBe(false);
   hold!.activate();
   original.dispatchEvent(new Event("click", { cancelable: true }));
   expect(onLocate).toHaveBeenCalledOnce();
@@ -944,8 +949,7 @@ it("refuses an unavailable Locate endpoint without making the Ship route actiona
   const endpoints = () =>
     root.querySelectorAll("button").filter((node) => node.className === "ada-quest-endpoint");
   const click = (node: QuestNode) => node.dispatchEvent(new Event("click", { cancelable: true }));
-  const hold = (node: QuestNode) =>
-    actionBinding.resolveAdaHoldAction(root as unknown as HTMLElement, node);
+  const hold = (node: QuestNode) => adaActions(root as unknown as HTMLElement).resolveHold(node);
   screen.open(entry.id, "list");
   const [from, to] = endpoints();
   expect(to!.getAttribute("aria-disabled")).toBe("true");

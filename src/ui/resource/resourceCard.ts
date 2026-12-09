@@ -2,16 +2,10 @@ import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/control
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView } from "../actions/index.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
 import { detailCount, renderDetailQuantity } from "../detailQuantity.ts";
 import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
-import { SCROLL } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
 import { withIconLevel } from "../levelPips.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
@@ -56,8 +50,6 @@ export function createResourceCard(
       inCurrentView(root, button) &&
       availability("close-resource").kind === "available",
     run: () => close(),
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   const frame = createDetailCardFrame(
     root,
@@ -226,7 +218,7 @@ export function createResourceCard(
     },
     resourceTree(data),
   );
-  assertAdaActionMetadata(modal);
+  adaActions(root).assertBound(modal);
   const dismiss = actions.querySelector<HTMLButtonElement>('[data-action="dismiss-resource"]')!;
   return {
     close,
@@ -270,8 +262,8 @@ export function createResourceCard(
       };
       mounted.update(resourceTree(data, trackingLabel, useLabel));
       refreshUse();
-      assertAdaActionMetadata(modal);
-      assertAdaActionBindings(modal);
+      adaActions(root).assertBound(modal);
+      adaActions(root).assertBound(modal);
       modal.hidden = false;
       card.fit();
       leaveView ??= layer.open(

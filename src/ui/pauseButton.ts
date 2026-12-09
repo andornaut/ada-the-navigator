@@ -1,16 +1,7 @@
-import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
-
 import { hudDiscFaces } from "../data/hudDiscs.ts";
-import { HUD_BUTTON, SCROLL } from "../data/layout.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  resolveAdaHoldAction,
-} from "./actions/index.ts";
+import { HUD_BUTTON } from "../data/layout.ts";
+import { adaActions } from "./actions/index.ts";
 import { mountHudDiscFaces } from "./hudDiscFaces.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
 
 // The press area's square; the 35 px face sits centred in it (navigationButton.ts).
 const NAVIGATION_SIZES = { navigation: { face: HUD_BUTTON.target, icon: HUD_BUTTON.target } };
@@ -30,12 +21,13 @@ export function createHudNavigationButton(
 ) {
   const mountFaces = (disc: HTMLButtonElement) =>
     mountHudDiscFaces(hudDiscFaces(options.action === "exit" ? "exit" : "pause"), disc);
-  const kit = createHudDisc(root.ownerDocument, {
+  const actions = adaActions(root);
+  let disposed = false;
+  const kit = actions.hudDisc({
     className: options.action === "exit" ? "ada-exit-open" : "ada-pause",
-    getAction: (button) => {
-      const owned = resolveAdaHoldAction(root, button);
-      return owned?.available() ? owned : null;
-    },
+    // A pointer release clears the pressed face through setPressed; a key never sets it.
+    getAction: (button) =>
+      !disposed && button.isConnected && (options.current?.(button) ?? true) ? { activate } : null,
     getState: (button) => ({
       availability: button.hidden
         ? { kind: "omitted" }
@@ -44,8 +36,8 @@ export function createHudNavigationButton(
           : { kind: "available" },
     }),
     name: label,
+    pressFeedback: "manual",
     pressedStrip: true,
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
     size: "navigation",
     sizes: NAVIGATION_SIZES,
   });
@@ -53,37 +45,18 @@ export function createHudNavigationButton(
   button.dataset.action = options.action;
   button.title = label;
   button.hidden = true;
-  let disposed = false;
   let faces: ReturnType<typeof mountFaces> | undefined;
-  const action = bindAdaAction(
-    {
-      click: {
-        availability: () =>
-          button.disabled || button.closest("[hidden], [inert]")
-            ? { kind: "omitted" }
-            : { kind: "available" },
-        // A pointer release clears the pressed face through setPressed; a key never sets it.
-        run: () => activate(),
-      },
-      current: () => !disposed && button.isConnected && (options.current?.(button) ?? true),
-      nativeClickOwner: "factory",
-      slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-    },
-    button,
-  );
   const dispose = () => {
     if (disposed) {
       return;
     }
     disposed = true;
-    action.dispose();
     kit.dispose();
     faces?.dispose();
   };
   try {
-    assertAdaActionMetadata(button);
     root.append(button);
-    assertAdaActionBindings(button);
+    actions.assertBound(button);
     faces = mountFaces(button);
   } catch (error) {
     dispose();
@@ -91,7 +64,15 @@ export function createHudNavigationButton(
     throw error;
   }
   return {
-    activate: action.activate,
+    /** Presses the disc from a shortcut; false when its action is not available. */
+    activate() {
+      const action = actions.resolveForeground(button);
+      if (!action?.available()) {
+        return false;
+      }
+      action.activate();
+      return true;
+    },
     button,
     dispose,
     setMode(mode: "pause" | "menu", label: string) {

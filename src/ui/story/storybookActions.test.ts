@@ -1,16 +1,14 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
-import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
+import { enterPressView } from "../actions/pressScope.ts";
 import { NO_INSETS } from "../layout/core/playView.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
@@ -195,7 +193,10 @@ const page: StoryPageView = {
   next: true,
   text: "Existing page facts",
 };
-function setup(beforeMount?: (host: Element) => void) {
+function setup(
+  beforeMount?: (host: Element, actions: ActionRoot) => void,
+  createRoot?: (host: Element) => ActionRoot,
+) {
   const win = Object.assign(new EventTarget(), {
     HTMLElement: Element,
     Node: Element,
@@ -229,10 +230,13 @@ function setup(beforeMount?: (host: Element) => void) {
   const host = new Element();
   host.attached = true;
   let allowed = true;
-  const unregister = registerAdaActionRoot(
-    { permits: () => allowed },
-    host as unknown as HTMLElement,
-  );
+  const actions =
+    createRoot?.(host) ??
+    createAdaActionRoot(
+      { required: { ready: () => allowed, subscribe: () => () => {} } },
+      host as unknown as HTMLElement,
+    );
+  const unregister = actions.dispose;
   const options = {
     labels: { next: "Next", previous: "Previous", skip: "Skip" },
     onChoose: vi.fn(),
@@ -243,7 +247,7 @@ function setup(beforeMount?: (host: Element) => void) {
   };
   let story: ReturnType<typeof createStorybook>;
   try {
-    beforeMount?.(host);
+    beforeMount?.(host, actions);
     story = createStorybook(host as unknown as HTMLElement, options);
     story.show(page);
   } catch (error) {
@@ -251,9 +255,9 @@ function setup(beforeMount?: (host: Element) => void) {
     throw error;
   }
   const button = (action: string) => host.all().find((node) => node.dataset.action === action)!;
-  const resolve = (element: Element) =>
-    resolveAdaHoldAction(host as unknown as HTMLElement, element as unknown as EventTarget);
+  const resolve = (element: Element) => actions.resolveHold(element as unknown as EventTarget);
   return {
+    actions,
     button,
     deny: () => {
       allowed = false;
@@ -273,40 +277,48 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+// The root's audit throws as for an unbound control when unbound(subtree) holds.
+function failAudit(actions: ActionRoot, unbound: (subtree: Element) => boolean) {
+  const audit = actions.assertBound;
+  return vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
+    if (subtree && unbound(subtree as unknown as Element)) {
+      throw new Error("Discrete control has no action binding");
+    }
+    audit(subtree);
+  });
+}
+
 it("rejects a missing Storybook navigation binding before mounting the hidden layer", () => {
-  const bind = actionBinding.bindAdaAction;
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((action, element) =>
-    action.nativeClickOwner === "factory" && element.textContent === "Previous"
-      ? { activate: () => false, dispose() {}, update() {} }
-      : bind(action, element),
-  );
   const insertions: Element[] = [];
   expect(() =>
-    setup((host) => {
+    setup((host, actions) => {
+      failAudit(actions, (subtree) =>
+        [subtree, ...subtree.all()].some((node) => node.dataset.action === "story-previous"),
+      );
       const insert = host.insertBefore.bind(host);
       vi.spyOn(host, "insertBefore").mockImplementation((node, before) => {
         insertions.push(node);
         insert(node, before);
       });
     }),
-  ).toThrow("no registered action binding");
+  ).toThrow("no action binding");
   expect(insertions).toEqual([]);
 });
 
-it("requires a live root when constructing the attached Storybook", () => {
-  let detached: Element | undefined;
+it("requires a live action root when constructing the Storybook", () => {
+  let disposed: Element | undefined;
   expect(() =>
-    setup((host) => {
-      detached = host;
-      host.attached = false;
+    setup((host, actions) => {
+      disposed = host;
+      actions.dispose();
     }),
-  ).toThrow("no live action root");
-  expect(detached?.children).toEqual([]);
+  ).toThrow("No live action root");
+  expect(disposed?.children).toEqual([]);
 });
 
 it("does not audit a disposed Storybook when font readiness arrives late", async () => {
   const f = setup();
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
+  const audit = vi.spyOn(f.actions, "assertBound");
   f.story.dispose();
   f.unregister();
   f.resolveFonts();
@@ -314,34 +326,17 @@ it("does not audit a disposed Storybook when font readiness arrives late", async
   expect(audit).not.toHaveBeenCalled();
 });
 
-it("rechecks a retained Storybook page after reattachment without a hidden render", () => {
+it("rechecks a retained Storybook page against its action root without a hidden render", () => {
   const f = setup();
-  const outer = new Element();
-  outer.attached = true;
-  const unregister = registerAdaActionRoot(
-    { permits: () => true },
-    outer as unknown as HTMLElement,
-  );
   const original = f.resolve(f.button("story-next"))!;
   try {
-    // Moving the Controls subtree changes its owning ancestor without showing another page.
-    outer.append(f.host);
-    unregister();
-    expect(() => f.story.show(page)).toThrow("no live action root");
+    f.unregister();
+    expect(() => f.story.show(page)).toThrow("action root has been disposed");
     expect(f.host.children[0]?.hidden).toBe(true);
     original.activate();
     expect(f.options.onNext).not.toHaveBeenCalled();
-
-    f.host.remove();
-    f.host.attached = true;
-    f.story.show(page);
-    expect(f.host.children[0]?.hidden).toBe(false);
-    f.resolve(f.button("story-next"))!.activate();
-    expect(f.options.onNext).toHaveBeenCalledOnce();
   } finally {
-    unregister();
     f.story.dispose();
-    f.unregister();
   }
 });
 
@@ -354,23 +349,16 @@ it("rejects an unbound Storybook choice before attaching any new choice and rele
   // The choice stack, holding one action face per choice.
   const row = previous.parentElement!.parentElement!;
   const attach = vi.spyOn(row, "insertBefore");
-  const bind = actionBinding.bindAdaAction;
-  const staged: HTMLElement[] = [];
-  const disposals: (() => void)[] = [];
-  const registrations = vi
-    .spyOn(actionBinding, "bindAdaAction")
-    .mockImplementation((action, element) => {
-      staged.push(element);
-      const binding =
-        element.textContent === "Second"
-          ? { activate: () => false, dispose() {}, update() {} }
-          : bind(action, element);
-      const dispose = vi.fn(binding.dispose);
-      disposals.push(dispose);
-      return { ...binding, dispose };
-    });
+  const staged: Element[] = [];
+  const registrations = failAudit(f.actions, (subtree) => {
+    if (subtree.dataset.action !== "story-choice") {
+      return false;
+    }
+    staged.push(subtree);
+    return subtree.textContent === "Second";
+  });
   try {
-    expect(() => f.story.show(choicePage)).toThrow("no registered action binding");
+    expect(() => f.story.show(choicePage)).toThrow("no action binding");
     expect(staged).toHaveLength(2);
     expect(attach).not.toHaveBeenCalled();
     expect(staged.every((element) => !element.isConnected && element.hidden)).toBe(true);
@@ -383,32 +371,23 @@ it("rejects an unbound Storybook choice before attaching any new choice and rele
     f.story.show(choicePage);
     expect(row.children.map((node) => node.textContent)).toEqual(["First", "Second"]);
     expect(document.activeElement).toBe(row.children[0]!.children[0]);
+    for (const element of staged.slice(0, 2)) {
+      expect(f.resolve(element)).toBeNull();
+    }
   } finally {
     f.story.dispose();
     f.unregister();
-  }
-  for (const dispose of disposals) {
-    expect(dispose).toHaveBeenCalledOnce();
   }
 });
 
 it("rejects an unbound overnight generation and keeps its surface semantic only while bound", () => {
   const f = setup();
   const background = f.host.all().find((node) => node.className === "ada-story-background")!;
-  const bind = actionBinding.bindAdaAction;
-  const registrations = vi
-    .spyOn(actionBinding, "bindAdaAction")
-    .mockImplementation((action, element) => {
-      if (element !== (background as unknown as HTMLElement)) {
-        return bind(action, element);
-      }
-      expect(background.dataset.action).toBeUndefined();
-      return { activate: () => false, dispose() {}, update() {} };
-    });
+  const registrations = failAudit(f.actions, (subtree) => subtree === background);
   const sleep = { ...page, canSkip: false, sleep: true };
   try {
     expect(background.dataset.action).toBeUndefined();
-    expect(() => f.story.show(sleep)).toThrow("no registered action binding");
+    expect(() => f.story.show(sleep)).toThrow("no action binding");
     expect(f.host.children[0]?.hidden).toBe(true);
     expect(background.dataset.action).toBeUndefined();
     expect(f.resolve(background)).toBeNull();
@@ -436,7 +415,6 @@ it("registers native navigation with default holds and current callbacks", () =>
       const button = f.button(action),
         binding = f.resolve(button)!;
       expect(binding.available()).toBe(true);
-      expect(binding.hold).toBeUndefined();
       const replacement = vi.fn();
       f.options[key] = replacement;
       binding.activate();
@@ -448,9 +426,9 @@ it("registers native navigation with default holds and current callbacks", () =>
       button.disabled = false;
     }
     f.story.show({ ...page, canGoBack: false, canSkip: false, next: false });
-    expect(f.resolve(f.button("story-skip"))!.available()).toBe(false);
-    expect(f.resolve(f.button("story-previous"))!.available()).toBe(false);
-    expect(f.resolve(f.button("story-next"))!.available()).toBe(false);
+    expect(f.resolve(f.button("story-skip"))?.available() ?? false).toBe(false);
+    expect(f.resolve(f.button("story-previous"))?.available() ?? false).toBe(false);
+    expect(f.resolve(f.button("story-next"))?.available() ?? false).toBe(false);
   } finally {
     f.story.dispose();
     f.unregister();
@@ -562,83 +540,105 @@ function controlsDeclaration(name: string): string {
   }
   return declaration.getText(controlsSource);
 }
+// The Controls action root factory that Controls passes to Settings as its actions option.
+function controlsActionsFactory(): string {
+  let factory: ts.Expression | undefined;
+  const visit = (node: ts.Node) => {
+    if (
+      ts.isPropertyAssignment(node) &&
+      node.name.getText(controlsSource) === "actions" &&
+      ts.isArrowFunction(node.initializer)
+    ) {
+      factory = node.initializer;
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(controlsSource);
+  if (!factory) {
+    throw new Error("Missing actual Controls action root factory");
+  }
+  return factory.getText(controlsSource);
+}
+// The actual Controls root on the Storybook host, created before the Storybook binds to it.
 function useFixture() {
   vi.useFakeTimers();
-  const f = setup();
-  f.unregister();
-  const useHost = new Element();
-  f.host.append(useHost);
   const canvas = new Element(),
     parent = new Element();
   canvas.attached = true;
   parent.append(canvas);
-  const hud = f.button("story-next");
   let physical: Element | null = canvas;
-  Object.assign(document, { elementFromPoint: () => physical });
   const layout = useDiscLayout({ height: 360, width: 720 }, NO_INSETS);
   const state = new ControlState();
   state.setUseAvailable(true);
   const request = vi.spyOn(state, "requestUse");
   let pointerAccept!: (event: PointerEvent) => boolean;
   let pointerHandlers!: { down: (press: { pointerId: number }, event: PointerEvent) => void };
-  const sandbox = createContext({
-    CONTENT,
-    Node: Element,
-    bindAdaActionRoot,
-    canvas,
-    canvasSize: () => ({ height: 360, width: 720 }),
-    context: { action: "dock", label: "Dock" },
-    createUseDisc,
-    disposed: false,
-    document,
-    joystickTarget: () => null,
-    listenPagePresses: (accept: typeof pointerAccept, handlers: typeof pointerHandlers) => {
-      pointerAccept = accept;
-      pointerHandlers = handlers;
-      return () => {};
-    },
-    now: () => Date.now(),
-    onPageControl: (target: unknown) => target !== canvas && target !== parent,
-    options: { subscribeRequired: () => () => {} },
-    parent,
-    point: (event: PointerEvent) => ({ x: event.clientX, y: event.clientY }),
-    release: (pointerId: number) => state.release(pointerId),
-    requiredReady: () => true,
-    rootPressGuard,
-    scene: {},
-    sceneFit: () => ({}),
-    settings: { root: f.host, setPressed: vi.fn(), useHost },
-    state,
-    useHeld: false,
-    useLayout: layout,
-    usePressed,
-    useShown: true,
-    weapons: { setPressed: vi.fn() },
-    window,
-  });
-  const declarations = [
-    "navigationPresentation",
-    "resolveUsePointer",
-    "actionRoot",
-    "use",
-    "useButton",
-    "stopPointers",
-  ];
-  const actual = runInContext(
-    ts.transpileModule(
-      `let ${controlsDeclaration("pressedStoryButton")};
-${declarations
-  .map((name) => `const ${controlsDeclaration(name)};`)
-  .join("\n")}\n({actionRoot,use,useButton,resolveUsePointer});`,
-      { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
-    ).outputText,
-    sandbox,
-  ) as {
-    actionRoot: ReturnType<typeof bindAdaActionRoot>;
-    use: ReturnType<typeof createUseDisc>;
-    useButton: Element;
-    resolveUsePointer: (event: PointerEvent) => HTMLElement | null | undefined;
+  const controls = (host: Element) => {
+    const useHost = new Element();
+    host.append(useHost);
+    Object.assign(document, { elementFromPoint: () => physical });
+    const sandbox = createContext({
+      CONTENT,
+      Node: Element,
+      canvas,
+      canvasSize: () => ({ height: 360, width: 720 }),
+      context: { action: "dock", label: "Dock" },
+      createAdaActionRoot,
+      createUseDisc,
+      created: {},
+      disposed: false,
+      document,
+      joystickTarget: () => null,
+      listenPagePresses: (accept: typeof pointerAccept, handlers: typeof pointerHandlers) => {
+        pointerAccept = accept;
+        pointerHandlers = handlers;
+        return () => {};
+      },
+      now: () => Date.now(),
+      onPageControl: (target: unknown) => target !== canvas && target !== parent,
+      options: { subscribeRequired: () => () => {} },
+      parent,
+      point: (event: PointerEvent) => ({ x: event.clientX, y: event.clientY }),
+      release: (pointerId: number) => state.release(pointerId),
+      requiredReady: () => true,
+      scene: {},
+      sceneFit: () => ({}),
+      settings: { root: host, setPressed: vi.fn(), useHost },
+      state,
+      useHeld: false,
+      useLayout: layout,
+      usePressed,
+      useShown: true,
+      weapons: { setPressed: vi.fn() },
+      window,
+    });
+    const declarations = ["navigationPresentation", "resolveUsePointer"];
+    const actual = runInContext(
+      ts.transpileModule(
+        `let ${controlsDeclaration("pressedStoryButton")};
+  ${declarations.map((name) => `const ${controlsDeclaration(name)};`).join("\n")}
+  const actionRoot = (${controlsActionsFactory()})(settings.root);
+  ${["use", "useButton", "stopPointers"]
+    .map((name) => `const ${controlsDeclaration(name)};`)
+    .join("\n")}\n({actionRoot,use,useButton,resolveUsePointer});`,
+        { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
+      ).outputText,
+      sandbox,
+    ) as {
+      actionRoot: ActionRoot;
+      use: ReturnType<typeof createUseDisc>;
+      useButton: Element;
+      resolveUsePointer: (event: PointerEvent) => HTMLElement | null | undefined;
+    };
+    return { actual, sandbox };
   };
+  let built: ReturnType<typeof controls> | undefined;
+  const f = setup(undefined, (host) => {
+    built = controls(host);
+    return built.actual.actionRoot;
+  });
+  const { actual, sandbox } = built!;
+  const hud = f.button("story-next");
   // The draw loop shows the disc while touch controls and a Use context show it.
   actual.useButton.hidden = false;
   const event = (

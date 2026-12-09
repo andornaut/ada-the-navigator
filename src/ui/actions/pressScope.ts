@@ -2,15 +2,12 @@ import {
   createModalInputGate,
   type ModalInputScope,
 } from "@andornaut/game-kit/runtime/input/modalInput";
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress";
 import {
   MODAL_BACKDROP_CLASS,
   MODAL_FRAME_CLASS,
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
-
-import { SCROLL } from "../../data/layout.ts";
-import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
-import { bindAdaAction } from "./actionBinding.ts";
 
 export interface ViewDismissal {
   readonly backdrop: HTMLElement;
@@ -122,11 +119,6 @@ export function inCurrentView(root: HTMLElement, element: HTMLElement): boolean 
     : root.contains(element);
 }
 
-/** Backdrop dismissal retains primary-pointer ownership even when other controls allow touch chords. */
-export function isCurrentViewBackdrop(root: HTMLElement, element: HTMLElement): boolean {
-  return state(owner(root)).views.at(-1)?.outside.includes(element) ?? false;
-}
-
 /** Registers top-only dismissal metadata; the published layer retains focus and navigation. */
 export function enterPressView(
   root: HTMLElement,
@@ -144,21 +136,17 @@ export function enterPressView(
     if (!metadata) {
       const current = () =>
         root.isConnected && (shared.views.at(-1)?.outside.includes(target) ?? false);
-      const binding = bindAdaAction(
+      // The root's pointer-release dispatcher owns both tap and hold activation.
+      const dispose = actionRootOf(target)?.bind(
         {
-          click: {
-            availability: () => (current() ? { kind: "available" } : { kind: "omitted" }),
-            run: () => shared.views.at(-1)?.dismissal?.close(),
-          },
-          current,
+          activate: () => shared.views.at(-1)?.dismissal?.close(),
+          available: current,
+          click: "element",
           hitTarget: "self",
-          // The root's published pointer-release dispatcher owns both tap and hold activation.
-          nativeClickOwner: "factory",
-          slopPx: () => SCROLL.dragThreshold * readViewUnit(target),
         },
         target,
       );
-      metadata = { dispose: binding.dispose, users: 0 };
+      metadata = { dispose: dispose ?? (() => {}), users: 0 };
       shared.dismissals.set(target, metadata);
     }
     metadata.users++;

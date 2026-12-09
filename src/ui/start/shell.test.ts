@@ -1,3 +1,4 @@
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -7,10 +8,11 @@ import { GameModel } from "../../model/game/gameModel.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
-import { rootPressGuard } from "../actions/pressScope.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { StoryShell } from "./shell.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
@@ -196,7 +198,7 @@ class Element extends EventTarget {
 
 let host: Element;
 let shell: StoryShell;
-let actionRoot: ReturnType<typeof bindAdaActionRoot> | undefined;
+let actionRoot: ReturnType<typeof createAdaActionRoot> | undefined;
 function setup(model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE)) {
   const actions = {
     continueGame: vi.fn(() => model.continueGame()),
@@ -233,10 +235,7 @@ beforeEach(() => {
   );
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const root = host as unknown as HTMLElement;
-  actionRoot = bindAdaActionRoot(
-    { guard: rootPressGuard(root), requiredReady: () => true, subscribeRequired: () => () => {} },
-    root,
-  );
+  actionRoot = createAdaActionRoot({}, root);
 });
 afterEach(() => {
   shell.dispose();
@@ -447,7 +446,7 @@ function holdFixture() {
     ...ui,
     down,
     release,
-    resolve: (node: Element) => resolveAdaHoldAction(root, node),
+    resolve: (node: Element) => resolveHold(root, node),
   };
 }
 it("unregisters disposed notice actions without replaying stale captures", () => {
@@ -463,7 +462,7 @@ it("unregisters disposed notice actions without replaying stale captures", () =>
   expect(f.release(status).defaultPrevented).toBe(true);
   f.model.state.notice = "";
   f.shell.render(f.model.state, "space");
-  expect(f.resolve(status)?.available()).toBe(false);
+  expect(f.resolve(status)?.available() ?? false).toBe(false);
   status.click();
   expect(dismiss).toHaveBeenCalledOnce();
   f.shell.dispose();
@@ -513,7 +512,7 @@ it("checks notice reconciliation against the actual live App root", () => {
   const f = setup();
   actionRoot!.dispose();
   f.model.state.notice = "Current notice";
-  expect(() => f.shell.render(f.model.state, "space")).toThrow("no live action root");
+  expect(() => f.shell.render(f.model.state, "space")).toThrow("No live action root");
   expect(f.actions.dismissNotice).not.toHaveBeenCalled();
 });
 

@@ -1,7 +1,6 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -16,14 +15,7 @@ import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  ADA_LEGACY_CLICK_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  inCurrentView,
-} from "../actions/index.ts";
+import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
 import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
@@ -349,13 +341,11 @@ function prose(className: string, text: DialogueText, lead?: string): HTMLParagr
  */
 export function createStationView(parent: HTMLElement, options: StationOptions) {
   const { labels } = options;
+  const actions = adaActions(parent);
   let disposed = false;
   const audit = (scope: HTMLElement) => {
     try {
-      assertAdaActionMetadata(scope);
-      if (scope.isConnected) {
-        assertAdaActionBindings(scope);
-      }
+      actions.assertBound(scope);
     } catch (error) {
       scope.hidden = true;
       throw error;
@@ -377,10 +367,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     !element.hidden &&
     !element.closest("[hidden], [inert]");
   const createRowButton = (run: (button: HTMLButtonElement) => void) => {
-    const kit = createButton(document, {
+    const kit = actions.button({
       appearance: { layout: "caller" },
       content: { kind: "text", label: labels.shop },
-      getAction: () => binding,
+      getAction: (button) =>
+        !button.disabled && canUse(button) ? { activate: () => run(button) } : null,
       getState: (button) => ({
         availability: button.hidden
           ? { kind: "omitted" }
@@ -388,30 +379,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      pressFeedback: "manual",
     });
     const button = kit.element;
     // The row layout provides its own name, face and direct children.
     button.replaceChildren();
-    const binding = bindAdaAction(
-      {
-        click: {
-          availability: () => (button.disabled ? { kind: "omitted" } : { kind: "available" }),
-          run: () => run(button),
-        },
-        current: () => canUse(button),
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-      },
-      button,
-    );
-    return {
-      button,
-      dispose() {
-        binding.dispose();
-        kit.dispose();
-      },
-    };
+    return { button, dispose: kit.dispose };
   };
   const textAction = (
     label: string,
@@ -464,8 +437,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const close = createStandardCloseAction(parent, action, labels.close, {
       current: canUse,
       run: () => back(),
-      slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-      slopThreshold: SCROLL.dragThreshold,
     });
     bindings.push(close);
     return close.element;
@@ -1674,7 +1645,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmActions,
     ];
     for (const scope of scopes) {
-      assertAdaActionMetadata(scope);
+      actions.assertBound(scope);
     }
     parent.append(modal, confirmModal);
     window.addEventListener("resize", fitConfirmation);
@@ -1682,9 +1653,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     stationLayer = createModalLayer(modal);
     confirmationLayer = createModalLayer(confirmModal);
     for (const scope of scopes) {
-      if (scope.isConnected) {
-        assertAdaActionBindings(scope);
-      }
+      actions.assertBound(scope);
     }
   } catch (error) {
     station.dispose();

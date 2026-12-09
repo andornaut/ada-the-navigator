@@ -4,10 +4,9 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { type MountedLayout, mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { createFooterFace } from "../actionFooter.ts";
-import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
-import { SCROLL, SPACING } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { SPACING } from "../layout/index.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -71,8 +70,6 @@ export function createShipPaintCard(
   const closeX = createStandardCloseAction(root, "close-ship-paint", options.closeLabel, {
     current,
     run: close,
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   const parts = createKitCard(
     document,
@@ -96,7 +93,7 @@ export function createShipPaintCard(
   setFooterAction("back", parts.footer);
   parts.body.append(grid);
   modal.append(parts.frame);
-  assertAdaActionMetadata(modal);
+  adaActions(root).assertBound(modal);
   root.append(modal);
   const layer = createModalLayer(modal);
   let mounted: MountedLayout<PaintLayout> | undefined;
@@ -154,7 +151,7 @@ export function createShipPaintCard(
     button.setAttribute("aria-describedby", descriptionId);
     setButtonRole("secondary", button);
     actions.set(id, action);
-    assertAdaActionMetadata(button);
+    adaActions(root).assertBound(button);
     return button;
   };
 
@@ -210,7 +207,7 @@ export function createShipPaintCard(
       selected = options.current();
       try {
         mounted = mountPaints();
-        assertAdaActionBindings(modal);
+        adaActions(root).assertBound(modal);
         modal.hidden = false;
         parts.fit();
         leave = layer.open({ close, focus: dismiss.element }, parts.card);

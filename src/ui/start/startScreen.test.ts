@@ -1,15 +1,21 @@
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
-import { rootPressGuard } from "../actions/pressScope.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
 
 class Element {
   readonly tag: string;
+  // The Kit root's binding audit names a failing control by its markup.
+  get outerHTML() {
+    return `<${this.tag}>`;
+  }
   constructor(tag = "div") {
     this.tag = tag;
   }
@@ -192,8 +198,8 @@ function installDocument() {
 function attachRoot(host: Element, requiredReady = () => true) {
   host.attached = true;
   const root = host as unknown as HTMLElement;
-  return bindAdaActionRoot(
-    { guard: rootPressGuard(root), requiredReady, subscribeRequired: () => () => {} },
+  return createAdaActionRoot(
+    { required: { ready: requiredReady, subscribe: () => () => {} } },
     root,
   ).dispose;
 }
@@ -325,10 +331,7 @@ it("retains supplied action order, labels, roles and callbacks with the status n
   buttons[1]!.click();
   expect(restart).toHaveBeenCalledTimes(1);
   expect(proceed).toHaveBeenCalledTimes(1);
-  const held = resolveAdaHoldAction(
-    host as unknown as HTMLElement,
-    buttons[1] as unknown as EventTarget,
-  )!;
+  const held = resolveHold(host as unknown as HTMLElement, buttons[1] as unknown as EventTarget)!;
   expect(held.rule.holdMs).toBe(500);
   expect(held.available()).toBe(true);
   held.activate();
@@ -352,7 +355,7 @@ it("retains supplied action order, labels, roles and callbacks with the status n
   view.dispose();
   held.activate();
   expect(
-    resolveAdaHoldAction(host as unknown as HTMLElement, buttons[1] as unknown as EventTarget),
+    resolveHold(host as unknown as HTMLElement, buttons[1] as unknown as EventTarget),
   ).toBeNull();
   release();
   buttons[1]!.click();
@@ -381,7 +384,7 @@ it.each(["hidden", "disabled"] as const)(
           paint: null,
           title: "Ada",
         }),
-      ).toThrow("Discrete action control has no registered action binding");
+      ).toThrow("Discrete control has no action binding");
     } finally {
       release();
     }
@@ -397,5 +400,5 @@ it("requires the actual parent action root for registered Start buttons", () => 
       paint: null,
       title: "Ada",
     }),
-  ).toThrow("Discrete action control has no live action root");
+  ).toThrow("No live action root owns this element");
 });

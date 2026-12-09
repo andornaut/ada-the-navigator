@@ -1,16 +1,25 @@
 import {
   bindForegroundInput,
+  type ForegroundAction,
   type ForegroundInput,
   type ForegroundInputOptions,
   type ForegroundSurface,
 } from "@andornaut/game-kit/runtime/web/input/dom/foregroundInput";
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import type { PressGuard } from "@andornaut/game-kit/runtime/web/ui/dom/domPress";
 
-import {
-  foregroundPressGuard,
-  resolveAdaForegroundAction,
-  rootPressGuard,
-} from "./actions/index.ts";
+import { rootPressGuard } from "./actions/index.ts";
+
+/** The click action of the action root that owns target, inside surface. */
+function resolveForeground(surface: HTMLElement, target: EventTarget): ForegroundAction | null {
+  const view = surface.ownerDocument.defaultView;
+  if (!view || !(target instanceof view.Node) || !surface.contains(target)) {
+    return null;
+  }
+  const element = target instanceof view.HTMLElement ? target : target.parentElement;
+  const action = element && actionRootOf(element)?.resolveForeground(target);
+  return action && surface.contains(action.element) ? action : null;
+}
 
 type GameEscape = NonNullable<ForegroundInputOptions["gameEscape"]>;
 
@@ -27,7 +36,7 @@ function createInput(document: Document) {
       const unblocked = () =>
         surface.layer === "crash" || surface.layer === "recovery" || gameBlocked?.() !== true;
       const guard = () =>
-        surface.guard ?? foregroundPressGuard(surface.root) ?? rootPressGuard(surface.root);
+        surface.guard ?? actionRootOf(surface.root)?.guard ?? rootPressGuard(surface.root);
       const press: PressGuard = {
         gate: {
           accepts: () => unblocked() && guard().gate.accepts(),
@@ -40,7 +49,7 @@ function createInput(document: Document) {
       };
       Object.defineProperty(press, "tapGuard", { get: () => guard().tapGuard });
       return router.register({
-        resolve: (target) => resolveAdaForegroundAction(surface.root, target),
+        resolve: (target) => resolveForeground(surface.root, target),
         ...surface,
         guard: press,
       });

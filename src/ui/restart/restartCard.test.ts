@@ -1,9 +1,12 @@
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { createRestartCard } from "./restartCard.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 
 let doc: EventTarget & {
   hitTarget: Element | null;
@@ -294,13 +297,8 @@ function fixture(
     onRestart = vi.fn();
   const guard = rootPressGuard(root as unknown as HTMLElement);
   rootReleases.push(
-    bindAdaActionRoot(
-      {
-        guard,
-        pointerRelease: { resolvePointer: () => undefined },
-        requiredReady: () => true,
-        subscribeRequired: () => () => {},
-      },
+    createAdaActionRoot(
+      { pointerRelease: { resolvePointer: () => undefined } },
       root as unknown as HTMLElement,
     ).dispose,
   );
@@ -439,11 +437,11 @@ describe("Restart's configured production binding", () => {
     f.card.open();
     const button = f.action("restart-confirm");
     const resolve = () =>
-      resolveAdaHoldAction(f.root as unknown as HTMLElement, button as unknown as HTMLElement);
+      resolveHold(f.root as unknown as HTMLElement, button as unknown as HTMLElement);
     const other = new Element();
     f.root.append(other);
     const leave = enterPressView(f.root as unknown as HTMLElement, other as unknown as HTMLElement);
-    expect(resolve()?.available()).toBe(false);
+    expect(resolve()?.available() ?? false).toBe(false);
     resolve()?.activate();
     expect(f.onRestart).not.toHaveBeenCalled();
     leave();

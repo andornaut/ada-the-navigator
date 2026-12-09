@@ -5,17 +5,12 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import type { Weapon } from "../../data/types.ts";
 import { WEAPON_DETAIL_LABELS } from "../../data/weaponDetails.ts";
 import { ammoGlyphPath, weaponGlyphPath } from "../../data/weaponGlyphs.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView } from "../actions/index.ts";
 import { compactLevelName } from "../compactLevelName.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
 import { detailCount, renderDetailQuantity } from "../detailQuantity.ts";
 import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
-import { HUD_BUTTON, SCROLL, units } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { HUD_BUTTON, units } from "../layout/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -53,8 +48,6 @@ export function createWeaponDetailCard(
       inCurrentView(root, button) &&
       availability().kind === "available",
     run: () => close(),
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   const frame = createDetailCardFrame(
     root,
@@ -159,7 +152,7 @@ export function createWeaponDetailCard(
     },
     weaponDetailTree({ closeLabel: dismissLabel, lines: [], title: "" }),
   );
-  assertAdaActionMetadata(modal);
+  adaActions(root).assertBound(modal);
   const dismiss = actions.querySelector<HTMLButtonElement>(
     '[data-action="dismiss-weapon-detail"]',
   )!;
@@ -185,8 +178,8 @@ export function createWeaponDetailCard(
       currentIdentity = identity;
       visible = true;
       mounted.update(weaponDetailTree({ closeLabel: dismissLabel, lines, title }));
-      assertAdaActionMetadata(modal);
-      assertAdaActionBindings(modal);
+      adaActions(root).assertBound(modal);
+      adaActions(root).assertBound(modal);
       modal.hidden = false;
       card.fit();
       leaveView ??= layer.open(

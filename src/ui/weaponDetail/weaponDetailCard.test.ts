@@ -2,8 +2,8 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { WEAPON_DETAIL_LABELS, weaponDetailLines } from "../../data/weaponDetails.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { compactLevelName } from "../compactLevelName.ts";
 import { HUD_BUTTON, units } from "../layout/index.ts";
@@ -45,9 +45,15 @@ const fixture = vi.hoisted(() => {
           }
         },
         Node,
+        clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
         getComputedStyle: () => ({}),
+        performance: { now: () => Date.now() },
+        setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
       });
       return document;
+    }
+    get outerHTML(): string {
+      return `<${this.tagName.toLowerCase()}>`;
     }
     get parentNode() {
       return this.parentElement;
@@ -491,8 +497,8 @@ it("retains native content nodes and original close actions across current view,
   expect(beforeOpen()).toBe(false);
   const dismiss = footer!.querySelector('[data-action="dismiss-weapon-detail"]')!;
   expect(dismiss.matches(".ui-standard-button")).toBe(true);
-  const headerAction = resolveAdaHoldAction(root as unknown as HTMLElement, fixture.card.close);
-  const dismissAction = resolveAdaHoldAction(root as unknown as HTMLElement, dismiss);
+  const headerAction = adaActions(root as unknown as HTMLElement).resolveHold(fixture.card.close);
+  const dismissAction = adaActions(root as unknown as HTMLElement).resolveHold(dismiss);
   expect(headerAction?.available()).toBe(true);
   expect(dismissAction?.available()).toBe(true);
   const openCapture = guard.gate.capture();
@@ -515,8 +521,8 @@ it("retains native content nodes and original close actions across current view,
     root as unknown as HTMLElement,
     cover as unknown as HTMLElement,
   );
-  expect(headerAction?.available()).toBe(false);
-  expect(dismissAction?.available()).toBe(false);
+  expect(headerAction?.available() ?? false).toBe(false);
+  expect(dismissAction?.available() ?? false).toBe(false);
   headerAction?.activate();
   dismissAction?.activate();
   expect(onOpenChange.mock.calls).toEqual([[true], [false], [true]]);
@@ -525,8 +531,8 @@ it("retains native content nodes and original close actions across current view,
   const beforeDispose = guard.gate.capture();
   detail.dispose();
   expect(beforeDispose()).toBe(false);
-  expect(resolveAdaHoldAction(root as unknown as HTMLElement, fixture.card.close)).toBeNull();
-  expect(resolveAdaHoldAction(root as unknown as HTMLElement, dismiss)).toBeNull();
+  expect(adaActions(root as unknown as HTMLElement).resolveHold(fixture.card.close)).toBeNull();
+  expect(adaActions(root as unknown as HTMLElement).resolveHold(dismiss)).toBeNull();
   headerAction?.activate();
   dismissAction?.activate();
   dismiss.dispatchEvent(new Event("click"));
@@ -557,7 +563,7 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
   try {
     expect(() =>
       detail.open("Laser", ["Approved description"], new fixture.Node() as unknown as HTMLElement),
-    ).toThrow("no registered action binding");
+    ).toThrow("has no action binding");
     expect(modal.hidden).toBe(true);
     expect(fixture.card.fit).not.toHaveBeenCalled();
     expect(onOpenChange).not.toHaveBeenCalled();

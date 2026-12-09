@@ -5,6 +5,7 @@ import {
   admitsShortcutEvent,
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -15,17 +16,14 @@ import {
   MENU_EXIT_KEY_TARGETS,
 } from "../../input/desktop.ts";
 import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
-import * as actionBinding from "../../ui/actions/actionBinding.ts";
-import { bindAdaActionRoot } from "../../ui/actions/holdActionsAdapter.ts";
-import { enterPressView, inCurrentView, rootPressGuard } from "../../ui/actions/pressScope.ts";
+import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
+import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
 import { SCROLL } from "../../ui/layout/core/contentCard.ts";
 import { readViewUnit } from "../../ui/layoutDom/viewScaleBridge.ts";
 import { createHudNavigationButton } from "../../ui/pauseButton.ts";
 import { EXIT_SHOWN_ATTRIBUTE } from "../../ui/settings/index.ts";
 import { createUseDisc } from "../../ui/useDisc.ts";
-
-const { assertAdaActionBindings, bindAdaAction: bindAction, resolveAdaHoldAction } = actionBinding;
 
 const source = ts.createSourceFile(
   "controls.ts",
@@ -73,7 +71,7 @@ function actualLeaves(): string {
       node.thenStatement.getText(source).includes("backStack.register("),
   );
   const audit = statements.find(
-    (node) => node.getText(source) === "assertAdaActionBindings(useButton);",
+    (node) => node.getText(source) === "actions.assertBound(useButton);",
   );
   const keys = ["requiredReady", "menuContext", "onBack", "keyDown", "gameEscape"].map((name) => {
     const statement = statements.find((node) => variable(node, name));
@@ -188,6 +186,9 @@ class Element extends EventTarget {
       (node instanceof Element && Boolean(node.parentElement && this.contains(node.parentElement)))
     );
   }
+  get outerHTML(): string {
+    return `<${this.tag}>`;
+  }
   get isContentEditable(): boolean {
     const editable = this.getAttribute("contenteditable");
     if (editable === "false") {
@@ -271,7 +272,7 @@ afterEach(() => {
 });
 function fixture(
   exit = true,
-  missing?: "exit" | "use",
+  audit?: (actions: ActionRoot) => void,
   update?: { defer(): void; isOpen(): boolean },
   onStartBack?: () => void,
 ) {
@@ -283,35 +284,23 @@ function fixture(
     useHost = document.createElement();
   root.connected = true;
   root.append(useHost);
-  const register: typeof bindAction = (options, element) => {
-    const binding = bindAction(options, element);
-    const kind = element.matches(".ada-use")
-      ? "use"
-      : element.matches(".ada-exit-open")
-        ? "exit"
-        : undefined;
-    if (missing && kind === missing) {
-      binding.dispose();
-    }
-    stops.push(binding.dispose);
-    return binding;
-  };
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation(register);
   let ready = true,
     notify = () => {};
   const host = root as unknown as HTMLElement;
-  const binding = bindAdaActionRoot(
+  const actions = createAdaActionRoot(
     {
-      guard: rootPressGuard(host),
-      requiredReady: () => ready,
-      subscribeRequired: (next) => {
-        notify = next;
-        return () => {};
+      required: {
+        ready: () => ready,
+        subscribe: (next) => {
+          notify = next;
+          return () => {};
+        },
       },
     },
     host,
   );
-  stops.push(binding.dispose);
+  stops.push(actions.dispose);
+  audit?.(actions);
   const backStack = createBackStack();
   const openNavigation = vi.fn();
   const options = {
@@ -332,11 +321,10 @@ function fixture(
       MENU_EXIT_KEY_TARGETS,
       PHONE_BACK_PRESSED,
       SCROLL,
+      actions,
       admitsShortcutEvent,
       admitsShortcutTarget,
-      assertAdaActionBindings,
       backStack,
-      bindAdaAction: register,
       context: undefined,
       createHudNavigationButton,
       createUseDisc,
@@ -483,16 +471,21 @@ it("keeps actual Exit unavailable under hidden, inert, covered, readiness and di
   vi.advanceTimersByTime(500);
   f.up(node);
   f.click(node);
-  expect(resolveAdaHoldAction(f.host, node)).toBeNull();
+  expect(adaActions(f.host).resolveHold(node as unknown as HTMLElement)).toBeNull();
   expect(run).not.toHaveBeenCalled();
 });
 
-it.each(["exit", "use"] as const)(
-  "rejects completed Controls construction with unbound %s",
-  (control) => {
-    expect(() => fixture(true, control)).toThrow("no registered action binding");
-  },
-);
+it("audits the completed Controls construction's Use and Exit bindings on the action root", () => {
+  const audited: Element[] = [];
+  const f = fixture(true, (actions) => {
+    const assertBound = actions.assertBound.bind(actions);
+    vi.spyOn(actions, "assertBound").mockImplementation((subtree) => {
+      audited.push(subtree as unknown as Element);
+      assertBound(subtree);
+    });
+  });
+  expect(audited).toEqual(expect.arrayContaining([f.useButton, f.exitButton]));
+});
 
 it("keeps optional Exit absent and retains the owned Use binding", () => {
   const f = fixture(false);
@@ -500,9 +493,11 @@ it("keeps optional Exit absent and retains the owned Use binding", () => {
   expect(f.options.exit).toBeUndefined();
   expect(f.useButton.hidden).toBe(true);
   expect(f.root.querySelectorAll("[data-action]")).toEqual([]);
-  expect(resolveAdaHoldAction(f.host, f.useButton)).not.toBeNull();
+  const actions = adaActions(f.host);
+  const audit = () => actions.assertBound(f.useButton as unknown as HTMLElement);
+  expect(audit).not.toThrow();
   f.dispose();
-  expect(resolveAdaHoldAction(f.host, f.useButton)).toBeNull();
+  expect(audit).toThrow("Discrete control has no action binding: <button>");
 });
 
 it("routes Start Q once and guards the game fallback and phone Back through disposal", () => {

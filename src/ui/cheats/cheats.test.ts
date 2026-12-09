@@ -2,10 +2,8 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { CHEAT_COPY } from "../../data/cheatCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
-import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
-import { rootPressGuard } from "../actions/pressScope.ts";
+import { adaActions } from "../actions/index.ts";
 import type { CheatAction } from "../cheatActions.ts";
 import { createCheats } from "./cheats.ts";
 
@@ -26,7 +24,6 @@ const kit = vi.hoisted(() => ({
   options: undefined as unknown,
 }));
 const mountedRoots = new Set<Element>();
-const roots: ReturnType<typeof bindAdaActionRoot>[] = [];
 class Element extends EventTarget {
   readonly tagName: string;
   type = "";
@@ -45,6 +42,9 @@ class Element extends EventTarget {
   }
   get ownerDocument() {
     return document;
+  }
+  get outerHTML(): string {
+    return `<${this.tagName.toLowerCase()}>`;
   }
   get parentElement(): Element | null {
     return this.parent ?? null;
@@ -278,9 +278,6 @@ beforeEach(() => {
   vi.stubGlobal("window", viewport);
 });
 afterEach(() => {
-  for (const root of roots.splice(0)) {
-    root.dispose();
-  }
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
@@ -292,19 +289,7 @@ function setup(
   reducedMotion = false,
 ) {
   const root = new Element();
-  if (hold) {
-    const html = root as unknown as HTMLElement;
-    roots.push(
-      bindAdaActionRoot(
-        {
-          guard: rootPressGuard(html),
-          requiredReady: () => true,
-          subscribeRequired: () => () => {},
-        },
-        html,
-      ),
-    );
-  } else if (placement === "connected") {
+  if (hold || placement === "connected") {
     fixtureActionRoot(root);
   }
   if (placement !== "detached") {
@@ -448,9 +433,13 @@ it("uses Back and X on the same guarded return path", () => {
   expect(dismiss.textContent).toBe("Back");
   expect(dismiss.matches(".ui-standard-button")).toBe(true);
   expect(dismiss.dataset.action).toBe("dismiss-cheats");
-  expect(resolveAdaHoldAction(f.root as unknown as HTMLElement, dismiss)?.available()).toBe(false);
+  expect(
+    adaActions(f.root as unknown as HTMLElement)
+      .resolveHold(dismiss)
+      ?.available() ?? false,
+  ).toBe(false);
   f.cheats.open();
-  const held = resolveAdaHoldAction(f.root as unknown as HTMLElement, dismiss)!;
+  const held = adaActions(f.root as unknown as HTMLElement).resolveHold(dismiss)!;
   expect(held.available()).toBe(true);
   held.activate();
   dismiss.dispatchEvent(new Event("click"));
@@ -509,7 +498,7 @@ it.each(["addOre", "unlockAllEquipment"])("runs a held %s action just once", (id
   expect(release(button).defaultPrevented).toBe(true);
   expect(add.run).toHaveBeenCalledOnce();
   f.cheats.dispose();
-  expect(resolveAdaHoldAction(f.root as unknown as HTMLElement, button)).toBeNull();
+  expect(adaActions(f.root as unknown as HTMLElement).resolveHold(button)).toBeNull();
 });
 
 it("rechecks a button that became busy since the last refresh before running its callback", () => {
@@ -520,7 +509,7 @@ it("rechecks a button that became busy since the last refresh before running its
   const f = setup([{ available, id, label: CHEAT_COPY.selectiveReset, run }]);
   const button = descendants(f.root).find((node) => node.dataset.cheat === id)!;
   f.cheats.open();
-  const held = resolveAdaHoldAction(f.root as unknown as HTMLElement, button)!;
+  const held = adaActions(f.root as unknown as HTMLElement).resolveHold(button)!;
   expect(held.available()).toBe(true);
   busy = true;
   expect(held.available()).toBe(false);
@@ -552,7 +541,7 @@ it.each([false, true])(
     cheats.open();
     expect(button.disabled).toBe(false);
     expect(button.getAttribute("aria-description")).toBe("Action unavailable.");
-    const refusal = resolveAdaHoldAction(root as unknown as HTMLElement, button)!;
+    const refusal = adaActions(root as unknown as HTMLElement).resolveHold(button)!;
     expect(refusal.ownAriaDisabled).toBe("refusal-feedback");
     refusal.activate();
     expect(button.hasAttribute("data-ui-refusal-red")).toBe(true);
@@ -572,7 +561,7 @@ it.each([false, true])(
 
 it("rejects an unregistered hidden disabled control in the completed Cheats modal", () => {
   corruption.factory = true;
-  expect(() => setup()).toThrow("no registered action binding");
+  expect(() => setup()).toThrow("has no action binding");
 });
 
 it("rechecks Cheats before opening while ignoring unowned Settings siblings", () => {
@@ -582,14 +571,14 @@ it("rechecks Cheats before opening while ignoring unowned Settings siblings", ()
   unbound.hidden = true;
   unbound.setAttribute("aria-disabled", "true");
   modal.append(unbound);
-  expect(f.cheats.open).toThrow("no registered action binding");
+  expect(f.cheats.open).toThrow("has no action binding");
   expect(f.cheats.isOpen()).toBe(false);
   expect(f.changed).not.toHaveBeenCalled();
   unbound.remove();
   f.cheats.open();
   expect(f.cheats.isOpen()).toBe(true);
   expect(
-    resolveAdaHoldAction(f.root as unknown as HTMLElement, f.close as unknown as HTMLElement),
+    adaActions(f.root as unknown as HTMLElement).resolveHold(f.close as unknown as HTMLElement),
   ).toBeNull();
   f.cheats.dispose();
 });

@@ -6,8 +6,8 @@ import {
   type ImmediateExchangeOrder,
   previewImmediateExchange,
 } from "../../model/exchange.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { REFUSAL } from "../refusal.ts";
 import { createExchangeView } from "./exchange.ts";
 
@@ -26,6 +26,9 @@ const dom = vi.hoisted(() => {
     nodeType = 1;
     get ownerDocument() {
       return document;
+    }
+    get outerHTML(): string {
+      return `<${this.tagName.toLowerCase()}>`;
     }
     get isConnected(): boolean {
       return this.parentElement?.isConnected ?? mountedRoots.has(this);
@@ -199,7 +202,10 @@ function fixture(
     defaultView: {
       HTMLElement: dom.Node,
       Node: dom.Node,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: () => ({ getPropertyValue: () => "1" }),
+      performance: { now: () => Date.now() },
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
@@ -448,13 +454,10 @@ it("rejects late unregistered Exchange controls before a transaction", () => {
   unbound.disabled = true;
   (f.view.root as unknown as InstanceType<typeof dom.Node>).append(unbound);
   const activate = () =>
-    actionBinding
-      .resolveAdaHoldAction(
-        f.root as unknown as HTMLElement,
-        f.action("exchange-ore-1") as unknown as HTMLElement,
-      )!
+    adaActions(f.root as unknown as HTMLElement)
+      .resolveHold(f.action("exchange-ore-1") as unknown as HTMLElement)!
       .activate();
-  expect(activate).toThrow("no registered action binding");
+  expect(activate).toThrow("has no action binding");
   expect(f.commit).not.toHaveBeenCalled();
   expect(f.onChange).not.toHaveBeenCalled();
   expect(f.view.root.hidden).toBe(true);
@@ -470,10 +473,10 @@ it("audits Exchange after the balance update without replaying the committed tra
   });
   const button = f.action("exchange-ore-1");
   const activate = () =>
-    actionBinding
-      .resolveAdaHoldAction(f.root as unknown as HTMLElement, button as unknown as HTMLElement)!
+    adaActions(f.root as unknown as HTMLElement)
+      .resolveHold(button as unknown as HTMLElement)!
       .activate();
-  expect(activate).toThrow("no registered action binding");
+  expect(activate).toThrow("has no action binding");
   expect(f.commit).toHaveBeenCalledExactlyOnceWith({ amount: 1, resource: "ore" });
   expect(f.onChange).toHaveBeenCalledOnce();
   expect(f.balances()).toEqual({ ore: 21, stardust: 98 });

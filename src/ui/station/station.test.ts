@@ -3,6 +3,7 @@ import { createContext, runInContext } from "node:vm";
 
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -24,12 +25,9 @@ import type { DialogueState, JobOffer } from "../../model/types.ts";
 import {
   ADA_ACTION_HOLD_MS,
   ADA_LEGACY_CLICK_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  resolveAdaHoldAction,
-} from "../actions/actionBinding.ts";
-import { registerAdaActionRoot } from "../actions/actionRegistry.ts";
+  adaActions,
+  createAdaActionRoot,
+} from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
@@ -55,6 +53,9 @@ import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
 import { stationMenuTree } from "./stationMenuTree.ts";
 import { stationShopRowTree } from "./stationShopTree.ts";
 import { createStationTalk, type StationTalkVisit } from "./stationTalk.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 
 describe("station card back steps", () => {
   it("returns from the shop and the job board to the station card and undocks only from it", () => {
@@ -205,6 +206,10 @@ function removeListener(
 function strictStation() {
   class Node extends EventTarget {
     readonly tagName: string;
+    // The Kit root's binding audit names a failing control by its markup.
+    get outerHTML() {
+      return `<${this.tagName.toLowerCase()}>`;
+    }
     override removeEventListener(
       type: string,
       listener: EventListenerOrEventListenerObject | null,
@@ -424,9 +429,11 @@ function strictStation() {
         }
       },
       Node,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: (element: Node) =>
         globalThis.getComputedStyle(element as unknown as Element),
       performance: { now: () => pointer.now },
+      setTimeout: (callback: () => void, delay: number) => setTimeout(callback, delay),
     }),
     elementFromPoint: () => pointer.under,
     hidden: false,
@@ -464,25 +471,19 @@ function strictStation() {
     confirmationLayer.dispose();
   });
   const back = vi.fn();
-  strictCleanup.push(
-    registerAdaActionRoot({ permits: () => true }, parent as unknown as HTMLElement),
-  );
+  const actions = createAdaActionRoot({}, parent as unknown as HTMLElement);
+  strictCleanup.push(actions.dispose);
   for (const parts of [stationCard, shopCard, jobsCard, confirmCard]) {
     strictCleanup.push(
-      bindAdaAction(
-        {
-          click: { availability: () => ({ kind: "available" }), run: back },
-          current: () => true,
-          slopPx: () => 8,
-        },
+      actions.bind(
+        { activate: back, available: () => true },
         parts.close as unknown as HTMLElement,
-      ).dispose,
+      ),
     );
   }
   const context = createContext({
     HTMLElement: Node,
-    assertAdaActionBindings,
-    assertAdaActionMetadata,
+    actions,
     back,
     confirm: null,
     confirmCard,
@@ -632,7 +633,12 @@ function constructedStation(
   const { Node } = f;
   const parent = new Node("div", connected);
   if (owned) {
-    strictCleanup.push(registerAdaActionRoot({ permits }, parent as unknown as HTMLElement));
+    strictCleanup.push(
+      createAdaActionRoot(
+        { required: { ready: permits, subscribe: () => () => {} } },
+        parent as unknown as HTMLElement,
+      ).dispose,
+    );
   }
   const state = { corruptConfirmation: false, corruptRow: "" };
   const native = new Map<string, ReturnType<typeof parts>>();
@@ -909,10 +915,8 @@ function constructedStation(
     STATION_FOOTER,
     TASK_COLORS,
     VIEW_SCALE_EVENT: "test-view-scale",
-    assertAdaActionBindings,
-    assertAdaActionMetadata,
+    adaActions,
     authoredDialogue,
-    bindAdaAction,
     bindListDragGuard,
     clampIndex,
     createButton,
@@ -998,10 +1002,7 @@ function constructedStation(
   ) as ReturnType<typeof stationSource.createStationView>;
   strictCleanup.push(station.dispose);
   const activate = (node: InstanceType<typeof Node>) =>
-    resolveAdaHoldAction(
-      parent as unknown as HTMLElement,
-      node as unknown as HTMLElement,
-    )!.activate();
+    resolveHold(parent as unknown as HTMLElement, node as unknown as HTMLElement)!.activate();
   const action = (name: string) => parent.querySelector(`[data-action="${name}"]`)!;
   return {
     Node,
@@ -1083,7 +1084,9 @@ it("publishes both hidden Station roots with their permanent actions bound", () 
           }
           const unbound = root.querySelectorAll("button").flatMap((element) => {
             try {
-              assertAdaActionMetadata(element as unknown as HTMLElement);
+              adaActions(parent as unknown as HTMLElement).assertBound(
+                element as unknown as HTMLElement,
+              );
               return [];
             } catch {
               return [element.dataset.action ?? element.dataset.tab ?? element.textContent];
@@ -1121,15 +1124,14 @@ it.each(["station-back", "confirm-actions"])(
           append(...nodes);
         });
       }),
-    ).toThrow("no registered action binding");
+    ).toThrow("no action binding");
     expect(published).not.toHaveBeenCalled();
   },
 );
 
-it("releases both Station roots and permanent bindings after a failed live-root audit", () => {
+it("refuses to build a Station without a live action root and publishes nothing", () => {
   const published = vi.fn();
   let parent: StationFixtureNode | undefined;
-  let controls: HTMLElement[] = [];
   expect(() =>
     constructedStation("", true, false, undefined, false, (root) => {
       parent = root;
@@ -1137,18 +1139,11 @@ it("releases both Station roots and permanent bindings after a failed live-root 
       vi.spyOn(root, "append").mockImplementation((...nodes) => {
         append(...nodes);
         published(nodes.length);
-        controls = nodes
-          .filter((node) => typeof node !== "string")
-          .flatMap((node) => node.querySelectorAll("button")) as unknown as HTMLElement[];
       });
     }),
-  ).toThrow("no live action root");
-  expect(published).toHaveBeenCalledExactlyOnceWith(2);
+  ).toThrow("No live action root");
+  expect(published).not.toHaveBeenCalled();
   expect(parent?.children).toEqual([]);
-  expect(controls.length).toBeGreaterThan(1);
-  for (const control of controls) {
-    expect(() => assertAdaActionMetadata(control)).toThrow("no registered action binding");
-  }
 });
 
 it("registers completed Shop rows and preserves confirmation and retry", () => {
@@ -1169,7 +1164,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
     title: "Buy Shield?",
   });
   expect(
-    resolveAdaHoldAction(f.parent as unknown as HTMLElement, row as unknown as HTMLElement),
+    resolveHold(f.parent as unknown as HTMLElement, row as unknown as HTMLElement),
   ).not.toBeNull();
   f.activate(row);
   expect(f.request).toHaveBeenCalledExactlyOnceWith("item-0");
@@ -1264,10 +1259,7 @@ function stationList(kind: "shop" | "jobs") {
     list.querySelector(kind === "shop" ? `[data-item="${key}"]` : `[data-job="${key}"]`)!;
   const id = kind === "shop" ? "item-0" : "job-1";
   const row = item(id);
-  const action = resolveAdaHoldAction(
-    f.parent as unknown as HTMLElement,
-    row as unknown as HTMLElement,
-  )!;
+  const action = resolveHold(f.parent as unknown as HTMLElement, row as unknown as HTMLElement)!;
   const calls = () =>
     kind === "shop"
       ? f.request.mock.calls
@@ -1457,7 +1449,7 @@ it("audits prepared off-page Shop rows after inert measurement has been removed"
   f.state.corruptRow = "item-7";
   f.native.get("shop-back")!.body.clientHeight = 96;
   f.station.setOpen(true);
-  expect(() => f.activate(f.action("open-shop"))).toThrow("no registered action binding");
+  expect(() => f.activate(f.action("open-shop"))).toThrow("no action binding");
   expect(f.parent.querySelectorAll(".ada-shop-measure")).toEqual([]);
   expect(f.parent.querySelector('[data-item="item-7"]')).toBeNull();
   expect(f.native.get("shop-back")!.frame.hidden).toBe(true);
@@ -1472,7 +1464,7 @@ it("audits completed Jobs reconstruction before replacement-row focus", () => {
   f.activate(row);
   expect(f.acceptJob).not.toHaveBeenCalled();
   f.state.corruptRow = "job-1";
-  expect(() => f.activate(f.action("confirm-buy"))).toThrow("no registered action binding");
+  expect(() => f.activate(f.action("confirm-buy"))).toThrow("no action binding");
   expect(f.acceptJob).toHaveBeenCalledExactlyOnceWith("job-1");
   expect(f.native.get("jobs-back")!.frame.hidden).toBe(true);
 });
@@ -1605,7 +1597,7 @@ it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
   f.activate(f.action("open-shop"));
   f.state.corruptConfirmation = true;
   expect(() => f.activate(f.parent.querySelector('[data-item="item-0"]')!)).toThrow(
-    "no registered action binding",
+    "no action binding",
   );
   expect(f.buy).not.toHaveBeenCalled();
   expect(f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!.hidden).toBe(
@@ -1775,10 +1767,7 @@ it("keeps the standard Station Close scoped to the welcome card", () => {
   expect(close.getAttribute("aria-label")).toBe(f.labels.close);
 
   f.station.setOpen(true);
-  const held = resolveAdaHoldAction(
-    f.parent as unknown as HTMLElement,
-    close as unknown as EventTarget,
-  )!;
+  const held = resolveHold(f.parent as unknown as HTMLElement, close as unknown as EventTarget)!;
   expect(held.available()).toBe(true);
   close.disabled = true;
   expect(held.available()).toBe(false);
@@ -2061,7 +2050,7 @@ it("audits the completed welcome view before strict focus on reopening", () => {
   const unbound = new f.Node("button", false);
   unbound.hidden = true;
   f.native.get("station-back")!.card.append(unbound);
-  expect(() => f.station.setOpen(true)).toThrow("no registered action binding");
+  expect(() => f.station.setOpen(true)).toThrow("no action binding");
   expect(f.doc.activeElement).toBeNull();
 });
 
@@ -2237,7 +2226,7 @@ it("keeps an unbound fixed Shop offer out of the mounted pane", () => {
   const f = constructedStation();
   f.station.setOpen(true);
   f.state.corruptRow = "item-0";
-  expect(() => f.activate(f.action("open-shop"))).toThrow("no registered action binding");
+  expect(() => f.activate(f.action("open-shop"))).toThrow("no action binding");
   const shop = f.native.get("shop-back")!;
   expect(shop.frame.hidden).toBe(true);
   expect(shop.body.querySelectorAll("[data-item]")).toEqual([]);

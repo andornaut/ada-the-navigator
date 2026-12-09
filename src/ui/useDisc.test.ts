@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { ADA_ACTION_HOLD_MS, resolveAdaHoldAction } from "./actions/actionBinding.ts";
-import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
+import { ADA_ACTION_HOLD_MS, adaActions, createAdaActionRoot } from "./actions/index.ts";
 import { Element, FixtureDocument } from "./hudDisc.fixture.ts";
 import { createUseDisc } from "./useDisc.ts";
 
@@ -15,14 +14,7 @@ function setup(admits = true) {
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const root = new Element(document);
   root.connected = true;
-  const attachment = bindAdaActionRoot(
-    {
-      guard: { gate: { accepts: () => true, capture: () => () => true } },
-      requiredReady: () => true,
-      subscribeRequired: () => () => {},
-    },
-    root as unknown as HTMLElement,
-  );
+  const attachment = createAdaActionRoot({}, root as unknown as HTMLElement);
   const host = new Element(document);
   root.append(host);
   const run = vi.fn();
@@ -93,43 +85,44 @@ it("holds the pressed strip while pressed and shows the refused face only on the
 });
 
 it.each([
-  [true, false],
-  [false, true],
+  [true, 1],
+  [false, 0],
 ])(
-  "when beforeClick admits a click (%s), leaves it to the Kit, else stops it",
-  (admits, stopped) => {
-    const { attachment, button, host, run, use } = setup(admits);
+  "when beforeClick admits a native click (%s), the Kit disc runs Use, else refuses it",
+  (admits, runs) => {
+    const { attachment, button, run, use } = setup(admits);
+    button.hidden = false;
     const click = new Event("click", { cancelable: true });
     Object.defineProperty(click, "target", { value: button });
-    host.dispatchEvent(click);
-    expect(click.defaultPrevented).toBe(stopped);
-    // The capture listener only refuses; Use runs from the Kit's own click, never from here.
-    expect(run).not.toHaveBeenCalled();
+    button.dispatchEvent(click);
+    expect(click.defaultPrevented).toBe(!admits);
+    expect(run).toHaveBeenCalledTimes(runs);
     use.dispose();
     const after = new Event("click", { cancelable: true });
     Object.defineProperty(after, "target", { value: button });
-    host.dispatchEvent(after);
-    expect(after.defaultPrevented).toBe(false);
+    button.dispatchEvent(after);
+    expect(run).toHaveBeenCalledTimes(runs);
     attachment.dispose();
   },
 );
 
-it("gesture probe: the registry owns the Use disc, so each tap or hold runs Use once", () => {
+it("gesture probe: the action root owns the Use disc, so each tap or hold runs Use once", () => {
   const { attachment, button, root, run, use } = setup();
   const resolve = () =>
-    resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
-  expect(resolve()?.available()).toBe(false);
+    adaActions(root as unknown as HTMLElement).resolveHold(button as unknown as HTMLElement);
+  expect(resolve()?.available() ?? false).toBe(false);
   button.hidden = false;
   const action = resolve()!;
   expect(action.rule.holdMs).toBe(ADA_ACTION_HOLD_MS);
-  expect(action.hold).toBeUndefined();
   expect(action.available()).toBe(true);
   // The dispatcher activates once for a tap's release or a hold's threshold, and never for a drag.
+  // Use has no separate hold: a held press runs the same activation.
   action.activate();
-  action.activate();
+  action.hold!();
   expect(run).toHaveBeenCalledTimes(2);
   use.dispose();
   action.activate();
+  action.hold!();
   expect(resolve()).toBeNull();
   expect(run).toHaveBeenCalledTimes(2);
   attachment.dispose();

@@ -9,11 +9,10 @@ import type { GalaxyNumber } from "../../data/types.ts";
 import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
-import { SCROLL } from "../layout/index.ts";
-import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
@@ -140,8 +139,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     const close = createStandardCloseAction(root, action, label, {
       current: () => !disposed,
       run,
-      slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-      slopThreshold: SCROLL.dragThreshold,
     });
     actionBindings.push(close);
     return close.element;
@@ -254,8 +251,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   ship.footer.append(createFooterFace(shipBack));
   modal.append(paused.frame, ship.frame);
   try {
-    assertAdaActionMetadata(paused.frame);
-    assertAdaActionMetadata(ship.frame);
+    adaActions(root).assertBound(paused.frame);
+    adaActions(root).assertBound(ship.frame);
     root.append(modal);
   } catch (error) {
     disposed = true;
@@ -380,12 +377,12 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     mapScreen.close();
     if (view === "ship") {
       renderShip();
-      assertAdaActionBindings(ship.frame);
+      adaActions(root).assertBound(ship.frame);
       layer = createModalLayer(modal);
       leaveLayer = layer.open({ close: closeShip, focus: shipBack }, ship.card);
       return;
     }
-    assertAdaActionBindings(paused.frame);
+    adaActions(root).assertBound(paused.frame);
     fitPaused();
     if (retainPause) {
       hidePause(true);
@@ -496,11 +493,11 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         disposeShipSections(shipRows);
       }
       shipRows = sections
-        ? renderShipSections(labels.shipHeadings, sections, openShipRow)
+        ? renderShipSections(adaActions(root), labels.shipHeadings, sections, openShipRow)
         : undefined;
       ship.body.replaceChildren(...(shipRows ? [shipRows] : []));
       if (shipRows) {
-        assertAdaActionBindings(shipRows);
+        adaActions(root).assertBound(shipRows);
       }
     }
     ship.fit();

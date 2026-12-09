@@ -2,19 +2,11 @@ import { fillNames } from "@andornaut/game-kit/runtime/lines";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
-import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
 import type { Weapon } from "../data/types.ts";
 import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-  invalidatePressScope,
-  resolveAdaHoldAction,
-} from "./actions/index.ts";
+import { adaActions, invalidatePressScope } from "./actions/index.ts";
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
 import {
   COLOURS,
@@ -27,11 +19,9 @@ import {
   HUD_DISC_ICON_CENTER_OFFSET,
   HUD_ROW,
   HUD_WEAPON_LEVEL,
-  SCROLL,
   TYPE,
   units,
 } from "./layout/index.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
 import { setLevelPips } from "./levelPips.ts";
 import { refuse } from "./refusal.ts";
 
@@ -469,6 +459,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
   const row = group.element;
   root.append(row);
   parent.append(root);
+  const actions = adaActions(parent);
   const buttons = new Map<Weapon, HTMLButtonElement>();
   let choices: readonly WeaponChoice[] = [];
   let enabled = false;
@@ -498,19 +489,36 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
         const current = () => choices.find((item) => item.id === choice.id);
         const glyph = document.createElement("span");
         glyph.className = "ada-weapon-glyph";
-        const kit = createHudDisc(document, {
+        let cancelRefusal: (() => void) | undefined;
+        const kit = actions.hudDisc({
           className: "ada-weapon",
-          getAction: (button) => {
-            const action = resolveAdaHoldAction(parent, button);
-            return action?.available() ? action : null;
-          },
+          getAction: (button) =>
+            enabled && !disposed && !button.disabled && current()
+              ? {
+                  activate: () => {
+                    if (options.onSelect(choice.id)) {
+                      cancelRefusal = refuse(button, options.reducedMotion());
+                    }
+                  },
+                  ...(options.onHold
+                    ? {
+                        hold: () => {
+                          const latest = current();
+                          if (latest) {
+                            options.onHold?.(latest, button);
+                          }
+                        },
+                      }
+                    : {}),
+                }
+              : null,
           getState: () => ({
             availability: enabled ? { kind: "available" } : { kind: "disabled" },
             toggled: current()?.selected ?? false,
           }),
           icon: glyph,
           name: weaponButtonLabel(options.labels, choice),
-          rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+          pressFeedback: "manual",
           size: "weapon",
           sizes: weaponSizes,
         });
@@ -536,55 +544,19 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
         gain.setAttribute("aria-live", "polite");
         gain.setAttribute("aria-atomic", "true");
         button.append(gain);
-        const availability = () =>
-          enabled && !disposed && !button.disabled && current()
-            ? { kind: "available" as const }
-            : { kind: "omitted" as const };
         const stopPointerDown = (event: PointerEvent) => event.stopPropagation();
         const cancelOnKeyDown = () => invalidatePressScope(parent);
         button.addEventListener("pointerdown", stopPointerDown);
         button.addEventListener("keydown", cancelOnKeyDown);
-        let cancelRefusal: (() => void) | undefined;
-        const binding = bindAdaAction(
-          {
-            click: {
-              availability,
-              run: () => {
-                if (enabled && !button.disabled && options.onSelect(choice.id)) {
-                  cancelRefusal = refuse(button, options.reducedMotion());
-                }
-              },
-            },
-            current: () => !disposed,
-            nativeClickOwner: "factory",
-            ...(options.onHold
-              ? {
-                  hold: {
-                    availability,
-                    run: () => {
-                      const latest = current();
-                      if (enabled && !button.disabled && latest) {
-                        options.onHold?.(latest, button);
-                      }
-                    },
-                  },
-                }
-              : {}),
-            slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-          },
-          button,
-        );
         const disposeButton = () => {
           cancelRefusal?.();
-          binding.dispose();
           kit.dispose();
           button.removeEventListener("pointerdown", stopPointerDown);
           button.removeEventListener("keydown", cancelOnKeyDown);
         };
         try {
-          assertAdaActionMetadata(button);
           row.append(button);
-          assertAdaActionBindings(button);
+          actions.assertBound(button);
         } catch (error) {
           disposeButton();
           button.remove();

@@ -7,14 +7,8 @@ import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import type { Screen } from "../../model/game/index.ts";
 import type { GameState } from "../../model/index.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-} from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
-import { SCROLL } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
 import { createStartScreen } from "./startScreen.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
 
@@ -31,7 +25,7 @@ export class StoryShell {
   private signature = "";
   private noticeInline: Exclude<DialogueText, string> | undefined;
   private disposed = false;
-  private readonly noticeAction: ReturnType<typeof bindAdaAction>;
+  private readonly noticeAction: (() => void) | undefined;
   // A newer save's forced update, while it runs: Start stays closed.
   private requiredUpdate: RequiredUpdateState | undefined;
   // The network-play notice while it shows, which takes the save status slot, and saving.
@@ -54,24 +48,17 @@ export class StoryShell {
     this.status.id = "game-status";
     this.status.setAttribute("role", "status");
     this.status.setAttribute("aria-live", "polite");
-    // The notice's box is its press area: a tap dismisses it, otherwise it clears on its own.
-    this.noticeAction = bindAdaAction(
-      {
-        click: {
-          availability: () =>
-            this.status.textContent ? { kind: "available" } : { kind: "omitted" },
-          run: () => this.actions.dismissNotice(),
-        },
-        current: () => !this.disposed && this.status.isConnected,
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(this.status),
-      },
-      this.status,
-    );
     document.getElementById("app")?.append(this.status, this.savingStatus);
-    assertAdaActionMetadata(this.status);
-    if (this.status.isConnected) {
-      assertAdaActionBindings(this.status);
-    }
+    // The notice's box is its press area: a tap dismisses it, otherwise it clears on its own.
+    this.noticeAction = this.status.isConnected
+      ? adaActions(this.status).bind(
+          {
+            activate: () => this.actions.dismissNotice(),
+            available: () => !this.disposed && this.status.textContent !== "",
+          },
+          this.status,
+        )
+      : undefined;
   }
 
   render(
@@ -107,9 +94,8 @@ export class StoryShell {
       } else {
         this.status.textContent = state.notice;
       }
-      assertAdaActionMetadata(this.status);
       if (this.status.isConnected) {
-        assertAdaActionBindings(this.status);
+        adaActions(this.status).assertBound(this.status);
       }
     }
     const nextSignature = JSON.stringify([
@@ -281,7 +267,7 @@ export class StoryShell {
 
   dispose(): void {
     this.disposed = true;
-    this.noticeAction.dispose();
+    this.noticeAction?.();
     this.startScreen?.dispose();
     this.savingStatus.remove();
     this.status.remove();

@@ -1,7 +1,7 @@
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import { assertAdaActionBindings } from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import {
   BUTTON_GAP,
   font,
@@ -200,7 +200,7 @@ export function createStartScreen(
   );
   // First in the play area, so its actions are the first Tab stops, before the HUD row's discs.
   parent.prepend(root);
-  assertAdaActionBindings(root);
+  adaActions(parent).assertBound(root);
   // Art's button faces, as the controls overlay takes them.
   void applyButtonSkin(root).catch(() => undefined);
   return {

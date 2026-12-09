@@ -9,6 +9,7 @@ import {
   type PagePointerEvent,
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
 import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import type { GameObjects, Scene } from "phaser";
 
@@ -46,12 +47,10 @@ import {
   createAchievementsCard,
 } from "../../ui/achievements/index.ts";
 import {
-  assertAdaActionBindings,
-  bindAdaActionRoot,
+  createAdaActionRoot,
   currentView,
-  foregroundPressGuard,
   inCurrentView,
-  rootPressGuard,
+  invalidatePressScope,
   subscribePressScope,
 } from "../../ui/actions/index.ts";
 import { type CheatLabels, createCheats } from "../../ui/cheats/index.ts";
@@ -319,7 +318,43 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let reducedMotion = false;
   let returnToPause: "achievements" | "cheats" | "settings" | undefined;
   let menuContext: "start" | "nonplay" = "nonplay";
+  let pressedStoryButton: HTMLElement | undefined;
+  const navigationPresentation: {
+    showPress?: (element: HTMLElement | null) => void;
+  } = {};
+  const created: { actions?: ActionRoot } = {};
   const settings = createSettings(parent, {
+    // The controls root's action root exists before any control on it binds.
+    actions: (root) =>
+      (created.actions = createAdaActionRoot(
+        {
+          allowNonPrimaryTouch: true,
+          pointerRelease: {
+            onPressChange: (element) => {
+              useHeld = element === useButton;
+              settings.setPressed(element);
+              weapons.setPressed(element);
+              navigationPresentation.showPress?.(element);
+              pressedStoryButton?.removeAttribute("data-story-pressed");
+              pressedStoryButton =
+                element &&
+                element.getAttribute("data-ui-press-feedback") !== "owned" &&
+                (element.classList.contains("ada-story-button") ||
+                  element.classList.contains("ada-story-skip"))
+                  ? element
+                  : undefined;
+              pressedStoryButton?.setAttribute("data-story-pressed", "");
+            },
+            pointerTarget: document,
+            resolvePointer: (event) => resolveUsePointer(event),
+          },
+          required: {
+            ready: requiredReady,
+            subscribe: options.subscribeRequired ?? (() => () => {}),
+          },
+        },
+        root,
+      )),
     build: BUILD_LABEL,
     fpsCounter: options.fpsCounter,
     graphicsContext: () => {
@@ -344,38 +379,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     storage: options.storage,
   });
-  let pressedStoryButton: HTMLElement | undefined;
-  const navigationPresentation: {
-    showPress?: (element: HTMLElement | null) => void;
-  } = {};
-  const actionRoot = bindAdaActionRoot(
-    {
-      allowNonPrimaryTouch: true,
-      guard: rootPressGuard(settings.root),
-      pointerRelease: {
-        onPressChange: (element) => {
-          useHeld = element === useButton;
-          settings.setPressed(element);
-          weapons.setPressed(element);
-          navigationPresentation.showPress?.(element);
-          pressedStoryButton?.removeAttribute("data-story-pressed");
-          pressedStoryButton =
-            element &&
-            element.getAttribute("data-ui-press-feedback") !== "owned" &&
-            (element.classList.contains("ada-story-button") ||
-              element.classList.contains("ada-story-skip"))
-              ? element
-              : undefined;
-          pressedStoryButton?.setAttribute("data-story-pressed", "");
-        },
-        pointerTarget: document,
-        resolvePointer: (event) => resolveUsePointer(event),
-      },
-      requiredReady,
-      subscribeRequired: options.subscribeRequired ?? (() => () => {}),
-    },
-    settings.root,
-  );
+  const { actions } = created;
+  if (!actions) {
+    throw new Error("Settings did not create the controls action root");
+  }
   const use = createUseDisc(settings.root, settings.useHost, {
     available: () => state.accepts() && context !== undefined && useShown,
     beforeClick: (event, button) => event.detail === 0 || resolveUsePointer(event) === button,
@@ -387,7 +394,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   // The router gives a page-layer key to the visible surface registered last, so the app surface
   // registers before the views inside it (the local map) and they outrank it while shown.
   const foregroundRoot = settings.root;
-  const foregroundGuard = foregroundPressGuard(foregroundRoot);
   const appRoot = foregroundRoot.closest<HTMLElement>("#app") ?? foregroundRoot;
   // The app's focus order is its DOM order, except that the HUD reads as it shows: the top row
   // (pause, the status pill and the weapons), the conversation box below it, the shield pill at
@@ -408,7 +414,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       .map(({ element }) => element);
   const leaveForeground = registerForegroundSurface({
     escape: "pass-through",
-    ...(foregroundGuard === undefined ? {} : { guard: foregroundGuard }),
+    guard: actions.guard,
     // Tab always steps the app's focus order, which includes the conversation box outside the
     // overlay; other keys stay with play while it accepts input outside the overlay.
     preserveKey: (event) =>
@@ -797,7 +803,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     desktop,
   );
   const stopDesktopScope = subscribePressScope(() => desktop.reset(), settings.root);
-  assertAdaActionBindings(useButton);
+  actions.assertBound(useButton);
   // Where the item notice's chip and destinations sit now, in HUD rect px.
   const noticePlaces = (): NoticePlaces => {
     const view = canvasSize(sceneFit(scene));
@@ -878,7 +884,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     pressBack(backStack, true, onBareScreen);
   };
   const reset = () => {
-    actionRoot.invalidate();
+    invalidatePressScope(settings.root);
     state.reset();
     desktop.reset();
   };
@@ -1026,7 +1032,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       disposed = true;
       leaveForeground();
       leaveEscape();
-      actionRoot.dispose();
+      actions.dispose();
       use.dispose();
       navigation.dispose();
       stopPointers();
@@ -1142,7 +1148,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     setEnabled(value) {
       const nextEnabled = value && requiredReady();
       if (enabled !== nextEnabled) {
-        actionRoot.invalidate();
+        invalidatePressScope(settings.root);
         desktop.reset();
       }
       enabled = nextEnabled;

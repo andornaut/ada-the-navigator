@@ -12,9 +12,8 @@ import {
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import type { RoutePosition } from "../data/galaxies.ts";
-import * as actionBinding from "./actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
+import { adaActions } from "./actions/index.ts";
 import { createGalaxyMap, type GalaxyMapView } from "./galaxy/index.ts";
 import { createJumpOverlay, type SheetArt } from "./jumpOverlay.ts";
 import { drawShipJets, drawShipTail } from "./shipJetCanvas.ts";
@@ -89,6 +88,9 @@ function dom(hasActionRoot = true) {
     parentNode: ElementFake | null = null;
     get ownerDocument() {
       return document;
+    }
+    get outerHTML(): string {
+      return `<${this.tag}>`;
     }
     get firstChild() {
       return this.children[0] ?? null;
@@ -268,12 +270,15 @@ function dom(hasActionRoot = true) {
     Element: ElementFake,
     HTMLElement: ElementFake,
     Node: ElementFake,
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
     devicePixelRatio: 2,
     getComputedStyle: () => ({
       display: "block",
       getPropertyValue: () => "",
       visibility: "visible",
     }),
+    performance: { now: () => performance.now() },
+    setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
   });
   const document = Object.assign(new EventTarget(), {
     activeElement: null as ElementFake | null,
@@ -512,34 +517,24 @@ it.each(["1", "galaxy-jump", "galaxy-close-x"])(
     const fixture = dom();
     const options = galaxyConstructionOptions();
     const mount = vi.spyOn(fixture.host, "insertBefore");
-    const bind = actionBinding.bindAdaAction;
-    const bindings = new WeakMap<HTMLElement, ReturnType<typeof bind>>();
-    vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((action, element) => {
-      if (
-        (element.dataset.action ?? element.dataset.position) === id ||
-        (id === "galaxy-jump" && action.ownAriaDisabled === "refusal-feedback")
-      ) {
-        return { activate: () => false, dispose() {}, update() {} };
-      }
-      const binding = bind(action, element);
-      bindings.set(element, binding);
-      return binding;
+    const root = adaActions(fixture.host);
+    const button = root.button.bind(root);
+    const views: ReturnType<typeof button>[] = [];
+    vi.spyOn(root, "button").mockImplementation((buttonOptions) => {
+      const view = button(buttonOptions);
+      views.push(view);
+      return view;
     });
-    const assertMetadata = actionBinding.assertAdaActionMetadata;
-    vi.spyOn(actionBinding, "assertAdaActionMetadata").mockImplementation((screen) => {
-      // The marker is bound before it receives its position.
-      if (id === "1") {
-        const target = [...screen.querySelectorAll<HTMLButtonElement>("button")].find(
-          (button) => button.dataset.position === id,
-        );
-        if (target) {
-          bindings.get(target)?.dispose();
-        }
-      }
-      assertMetadata(screen);
+    const assertBound = root.assertBound.bind(root);
+    // A marker receives its position after binding, so the control is found at the first audit.
+    vi.spyOn(root, "assertBound").mockImplementation((subtree) => {
+      views
+        .find(({ element }) => (element.dataset.action ?? element.dataset.position) === id)
+        ?.dispose();
+      assertBound(subtree);
     });
 
-    expect(() => createGalaxyMap(fixture.host, options)).toThrow("no registered action binding");
+    expect(() => createGalaxyMap(fixture.host, options)).toThrow("has no action binding");
     expect(mount).not.toHaveBeenCalled();
     expect(fixture.host.children.length).toBe(0);
     const actions = fixture.nodes.filter((node) => node.tag === "button");
@@ -555,35 +550,37 @@ it.each(["1", "galaxy-jump", "galaxy-close-x"])(
   },
 );
 
-it("removes the hidden Galaxy Map if the mounted screen has no live action root", () => {
+it("builds no Galaxy Map without a live action root", () => {
   const fixture = dom(false);
   const mount = vi.spyOn(fixture.host, "insertBefore");
   expect(() => createGalaxyMap(fixture.host, galaxyConstructionOptions())).toThrow(
-    "no live action root",
+    "No live action root",
   );
-  expect(mount).toHaveBeenCalledOnce();
+  expect(mount).not.toHaveBeenCalled();
   expect(fixture.host.children.length).toBe(0);
-  expect(fixture.nodes.find((node) => node.dataset.dialog === "galaxies")?.hidden).toBe(true);
+  expect(fixture.nodes.find((node) => node.dataset.dialog === "galaxies")).toBeUndefined();
 });
 
 it("checks all Galaxy Map controls in the attached hidden screen without reading runtime policy", () => {
   const fixture = dom();
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
-  const bind = actionBinding.bindAdaAction;
+  const actions = adaActions(fixture.host);
+  const audit = vi.spyOn(actions, "assertBound");
+  const button = actions.button.bind(actions);
   const policy = vi.fn(() => {
     throw new Error("construction read runtime action policy");
   });
-  vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((action, element) =>
-    bind({ ...action, click: { ...action.click, availability: policy }, current: policy }, element),
+  vi.spyOn(actions, "button").mockImplementation((buttonOptions) =>
+    button({ ...buttonOptions, getAction: policy }),
   );
   const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
   try {
     const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
     expect(screen.hidden).toBe(true);
-    expect(audit.mock.calls).toEqual([[screen]]);
     const primary = screen
       .querySelectorAll("button")
       .find((node) => node.dataset.action === "galaxy-jump")!;
+    // The chart before the Jump leaf joins it, the leaf, then the mounted screen.
+    expect(audit.mock.calls).toEqual([[screen], [primary], [screen]]);
     expect(screen.querySelectorAll("button")).toHaveLength(9);
     const view = mapView(null);
     map.show({
@@ -594,7 +591,7 @@ it("checks all Galaxy Map controls in the attached hidden screen without reading
     map.jump();
     map.show(null);
     expect(primary.isConnected).toBe(true);
-    expect(audit).toHaveBeenCalledOnce();
+    expect(audit).toHaveBeenCalledTimes(3);
     expect(policy).not.toHaveBeenCalled();
   } finally {
     map.dispose();
@@ -606,7 +603,10 @@ it("binds Galaxy X once and withholds it during the unlock and quantum jump", ()
   const options = galaxyConstructionOptions();
   const map = createGalaxyMap(fixture.host, options);
   const close = fixture.nodes.find((node) => node.dataset.action === "galaxy-close-x")!;
-  const binding = resolveAdaHoldAction(fixture.host, close as unknown as HTMLElement)!;
+  const available = () =>
+    adaActions(fixture.host)
+      .resolveHold(close as unknown as HTMLElement)
+      ?.available() ?? false;
   expect(close.className.split(" ")).toEqual(
     expect.arrayContaining(["ada-close", "ui-standard-button"]),
   );
@@ -615,18 +615,19 @@ it("binds Galaxy X once and withholds it during the unlock and quantum jump", ()
   expect(options.onClose).not.toHaveBeenCalled();
   map.show({ ...mapView({ from: 1, opened: [2], to: 2 }), panel: 1, ship: 1 });
   expect(close.hidden).toBe(true);
-  expect(binding.available()).toBe(false);
+  expect(available()).toBe(false);
   close.click();
   expect(options.onFlightEnd).not.toHaveBeenCalled();
   expect(options.onClose).not.toHaveBeenCalled();
   map.show(null);
   map.show(mapView(null));
   expect(close.hidden).toBe(false);
+  expect(available()).toBe(true);
   close.click();
   expect(options.onClose).toHaveBeenCalledOnce();
   map.jump();
   expect(close.hidden).toBe(true);
-  expect(binding.available()).toBe(false);
+  expect(available()).toBe(false);
   close.click();
   map.dispose();
   close.click();
@@ -844,7 +845,7 @@ it.each(["mouse", "hold"])(
         focus(marker(3));
         marker(3).click();
       } else {
-        const hold = resolveAdaHoldAction(fixture.host, marker(3) as unknown as HTMLElement)!;
+        const hold = adaActions(fixture.host).resolveHold(marker(3) as unknown as HTMLElement)!;
         expect(hold.available()).toBe(true);
         hold.activate();
         expect(onView.mock.calls).toEqual([[3]]);
@@ -923,18 +924,18 @@ it("registers native route actions once and releases selection callbacks on disp
   map.show({ ...mapView(null), panel: 1 });
   const marker = fixture.nodes.find((node) => node.dataset.position === "2")!;
   const primary = fixture.nodes.find((node) => node.dataset.action === "galaxy-jump")!;
-  const action = resolveAdaHoldAction(fixture.host, marker as unknown as HTMLElement)!;
+  const action = adaActions(fixture.host).resolveHold(marker as unknown as HTMLElement)!;
   expect(marker.listeners.get("click")).toHaveLength(1);
   expect(action.available()).toBe(true);
   expect(action.rule.holdMs).toBe(500);
-  expect(action.hold).toBeUndefined();
-  action.activate();
+  // The marker has one action: a hold runs the same selection a tap does.
+  action.hold!();
   expect(onView).toHaveBeenCalledExactlyOnceWith(2);
   for (const callback of marker.listeners.get("focus") ?? []) {
     callback();
   }
   expect(onView).toHaveBeenCalledOnce();
-  const jump = resolveAdaHoldAction(fixture.host, primary as unknown as HTMLElement)!;
+  const jump = adaActions(fixture.host).resolveHold(primary as unknown as HTMLElement)!;
   jump.activate();
   expect(onJump).toHaveBeenCalledOnce();
   fixture.nodes.find((node) => node.dataset.position === "earth")!.click();
@@ -960,7 +961,7 @@ it("registers native route actions once and releases selection callbacks on disp
     callback();
   }
   expect(onView).toHaveBeenCalledOnce();
-  expect(resolveAdaHoldAction(fixture.host, primary as unknown as HTMLElement)).toBeNull();
+  expect(adaActions(fixture.host).resolveHold(primary as unknown as HTMLElement)).toBeNull();
 });
 
 it("gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step", () => {

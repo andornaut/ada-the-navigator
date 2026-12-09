@@ -6,15 +6,9 @@ import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refus
 import { CHEAT_COPY } from "../../data/cheatCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView } from "../actions/index.ts";
 import { type CheatAction, runCheatAction } from "../cheatActions.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
-import { SCROLL } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -45,8 +39,6 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   const closeBinding = createStandardCloseAction(parent, "close-cheats", options.labels.close, {
     current,
     run: dismissAction,
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   const close = closeBinding.element;
   const parts = createKitCard(
@@ -189,10 +181,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   let open = false;
   let disposed = false;
   const audit = () => {
-    assertAdaActionMetadata(modal);
-    if (modal.isConnected) {
-      assertAdaActionBindings(modal);
-    }
+    adaActions(parent).assertBound(modal);
   };
   const setOpen = (value: boolean): void => {
     if (disposed || value === open) {

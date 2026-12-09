@@ -5,25 +5,13 @@ import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { canAffordMapJump, MAP_JUMP_COST } from "../../data/mapJump.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  bindAdaAction,
-  resolveAdaHoldAction,
-} from "../actions/actionBinding.ts";
-import { adaActionRootAllows } from "../actions/actionRegistry.ts";
-import { bindAdaActionRoot, bindAdaHoldActions } from "../actions/holdActionsAdapter.ts";
-import {
-  enterPressView,
-  inCurrentView,
-  invalidatePressScope,
-  rootPressGuard,
-} from "../actions/pressScope.ts";
+import { adaActions, createAdaActionRoot } from "../actions/index.ts";
+import { enterPressView, inCurrentView, invalidatePressScope } from "../actions/pressScope.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 import { framePoint, turnOf } from "../layoutDom/frameBox.ts";
@@ -52,20 +40,8 @@ const source = ts.createSourceFile(
 function actual(name: string, input = source): string {
   let found: ts.Node | undefined;
   const visit = (node: ts.Node) => {
-    if (
-      !["chip", "screen"].includes(name) &&
-      ts.isVariableDeclaration(node) &&
-      node.name.getText(input) === name
-    ) {
+    if (name !== "chip" && ts.isVariableDeclaration(node) && node.name.getText(input) === name) {
       found = node.initializer;
-    }
-    if (
-      name === "screen" &&
-      ts.isCallExpression(node) &&
-      node.expression.getText(input) === "registerAction" &&
-      node.arguments[1]?.getText(input) === name
-    ) {
-      found = node;
     }
     if (
       name === "chip" &&
@@ -274,32 +250,29 @@ function fixture(spatial = false) {
   button.parentElement = screen;
   document.hitTarget = spatial ? screen : button;
   const host = root as unknown as HTMLElement;
-  const guard = rootPressGuard(host);
-  const stop = spatial
-    ? bindAdaActionRoot(
-        {
-          guard,
+  // Ada's game root releases taps from pointerup on the document; the field maps its own taps.
+  const actionRoot = createAdaActionRoot(
+    spatial
+      ? {
           pointerRelease: {
             pointerTarget: document as unknown as Document,
             resolvePointer: () => undefined,
           },
-          requiredReady: () => true,
-          subscribeRequired: () => () => {},
-        },
-        host,
-      ).dispose
-    : bindAdaHoldActions(guard, host);
-  const bindings = new Set<Pick<ReturnType<typeof bindAdaAction>, "dispose">>();
+        }
+      : {},
+    host,
+  );
+  const bindings = new Set<{ dispose(): void }>();
   cleanup.push(() => {
     for (const b of bindings) {
       b.dispose();
     }
-    stop();
+    actionRoot.dispose();
   });
   const context = createContext({
     MAP_SCREEN,
     actionBindings: bindings,
-    bindAdaAction,
+    actionRoot,
     createStandardTextAction,
     disposed: false,
     inCurrentView,
@@ -312,19 +285,24 @@ function fixture(spatial = false) {
       ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText,
       context,
     );
-  for (const name of [
-    "buttonAvailability",
-    "actionCurrent",
-    "actionSlop",
-    "registerAction",
-    "forgetAction",
-  ]) {
+  for (const name of ["buttonAvailability", "actionCurrent", "forgetAction"]) {
     execute(`const ${name} = ${actual(name)};`);
   }
-  const register = execute("registerAction") as (
-    action: { run: () => void; availability?: () => { kind: "available" } },
-    target: unknown,
-  ) => ReturnType<typeof bindAdaAction>;
+  // A Map control bound as Map binds its own: the actual availability and current-view checks.
+  const register = (action: { run: () => void }, target: unknown) => {
+    const element = target as HTMLElement;
+    const available = execute(
+      "(element) => buttonAvailability(element).kind === 'available' && actionCurrent(element)",
+    ) as (element: HTMLElement) => boolean;
+    const binding = {
+      dispose: actionRoot.bind(
+        { activate: action.run, available: () => available(element) },
+        element,
+      ),
+    };
+    bindings.add(binding);
+    return binding;
+  };
   const event = (type: string, detail = 1, options = {}) => {
     const e = new Event(type, { cancelable: true });
     for (const [key, value] of Object.entries({
@@ -386,11 +364,11 @@ function fixture(spatial = false) {
   };
 }
 
-it("routes the actual Map binding through the public 500ms fallback once and suppresses release click", () => {
+it("routes a Map binding through the root 500ms hold once and suppresses release click", () => {
   const f = fixture(),
     run = vi.fn();
   f.register({ run }, f.button);
-  const action = resolveAdaHoldAction(f.root as unknown as HTMLElement, f.button)!;
+  const action = adaActions(f.root as unknown as HTMLElement).resolveHold(f.button)!;
   expect(action.rule).toEqual({ holdMs: 500, slopPx: MAP_SCREEN.dragThreshold * 2 });
   f.down();
   vi.advanceTimersByTime(499);
@@ -475,7 +453,7 @@ it("keeps the selected-place tracking binding across a toggle and refuses it whe
   cleanup.push(action.dispose);
   f.attach(action.element);
   const root = f.root as unknown as HTMLElement;
-  const binding = resolveAdaHoldAction(root, action.element);
+  const binding = adaActions(root).resolveHold(action.element);
   expect(binding?.available()).toBe(true);
 
   f.click(0);
@@ -540,16 +518,13 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
   const chips = new Map<string, Element>();
   const schedule = vi.fn();
   Object.assign(f.context, {
-    ADA_ACTION_HOLD_MS,
     Element,
     HIT_RULE,
     VIEW_SCALE_EVENT,
-    adaActionRootAllows,
     chipBindings: new Map(),
     chipRect,
     chips,
     chromeLayouts: [],
-    createButton,
     document: f.document,
     exceedsSlop,
     fieldAction: null,
@@ -596,7 +571,8 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
   ]) {
     f.execute(`const ${name} = ${actual(name)};`);
   }
-  f.execute(actual("screen"));
+  f.execute(`const unbindField = ${actual("unbindField")};`);
+  f.execute("actionBindings.add({ dispose: unbindField });");
   f.execute(`const leaveForeground = ${actual("leaveForeground")};`);
   cleanup.push(() => f.execute("leaveForeground()"));
   f.execute(actual("pointerdown"));
@@ -789,7 +765,7 @@ it("disposes the field and chip bindings while a gesture is armed", () => {
   expect(escape()).toBe(false);
   expect(f.onClose).toHaveBeenCalledOnce();
   expect(f.bindings.size).toBe(0);
-  expect(resolveAdaHoldAction(f.root as unknown as HTMLElement, f.screen)).toBeNull();
+  expect(adaActions(f.root as unknown as HTMLElement).resolveHold(f.screen)).toBeNull();
   vi.advanceTimersByTime(600);
   f.up();
   f.click(1, f.screen);

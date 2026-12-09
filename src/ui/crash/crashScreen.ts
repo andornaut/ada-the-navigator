@@ -24,14 +24,9 @@ import { BUILD_LABEL } from "../../buildLabel.ts";
 import { CRASH_COPY } from "../../data/crashCopy.ts";
 import { TEXT_BUTTON } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import {
-  bindAdaRecoveryActionRoot,
-  createAdaFactoryHoldBinding,
-  rootPressGuard,
-} from "../actions/index.ts";
+import { createAdaActionRoot } from "../actions/index.ts";
 import { adaForegroundInput } from "../foregroundInput.ts";
-import { CARD_WIDTH_CAPS, COLOURS, pixels, SCROLL } from "../layout/core/index.ts";
-import { readViewUnit } from "../layoutDom/viewScaleBridge.ts";
+import { CARD_WIDTH_CAPS, COLOURS, pixels } from "../layout/core/index.ts";
 
 // Recovery uses the primary control face, lip and cream text without game resources.
 export const CRASH_COLOURS: CrashColours = {
@@ -44,10 +39,9 @@ export const CRASH_COLOURS: CrashColours = {
 
 let recovery:
   | {
-      readonly bind: HoldActionBinding;
       readonly host: HTMLElement;
       live: boolean;
-      readonly root: ReturnType<typeof bindAdaRecoveryActionRoot>;
+      readonly root: ReturnType<typeof createAdaActionRoot>;
     }
   | undefined;
 const metadata = new Set<() => void>();
@@ -57,7 +51,7 @@ const disposeRecovery = () => {
   if (retiring) {
     retiring.live = false;
   }
-  retiring?.root.invalidate();
+  retiring?.root.cancel();
   for (const stop of [...metadata]) {
     stop();
   }
@@ -153,22 +147,11 @@ const bindHoldAction: HoldActionBinding = (action) => {
     throw new Error("Crash actions must share one recovery root");
   }
   if (!recovery) {
-    recovery = {
-      bind: createAdaFactoryHoldBinding(
-        {
-          current: () => host.isConnected,
-          slopPx: () => SCROLL.dragThreshold * readViewUnit(host),
-        },
-        host,
-      ),
-      host,
-      live: true,
-      root: bindAdaRecoveryActionRoot({ guard: rootPressGuard(host) }, host),
-    };
+    recovery = { host, live: true, root: createAdaActionRoot({}, host) };
     stopTeardown = watchPageTeardown(window, disposeRecovery);
   }
   const completed = recovery;
-  const bind = completed.bind;
+  const bind = completed.root.bindHoldAction;
   const unbind = details
     ? bind({
         ...action,
@@ -195,7 +178,7 @@ const bindHoldAction: HoldActionBinding = (action) => {
     recovery === completed &&
     completed.live
   ) {
-    completed.root.assertBindings();
+    completed.root.assertBound();
   }
   return stop;
 };

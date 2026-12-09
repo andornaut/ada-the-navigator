@@ -3,9 +3,8 @@ import { failingLocalStorage } from "@andornaut/game-kit/test/dom/failingLocalSt
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import * as actionBinding from "../actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
-import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { fixtureActionRoot, fixtureAdaActions } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
@@ -316,6 +315,7 @@ function setup(copy: SettingsLabels = labels, detached = false) {
   const settings = createSettings(
     detached ? (new Element() as unknown as HTMLElement) : fixtureParent(),
     {
+      actions: fixtureAdaActions,
       build: "test-build",
       fpsCounter,
       labels: copy,
@@ -325,7 +325,6 @@ function setup(copy: SettingsLabels = labels, detached = false) {
       storage: pageLocalStore(globalThis),
     },
   );
-  fixtureActionRoot(settings.root);
   const columns = (settings.card as unknown as Element).children[0]!.children;
   const rows = [...columns[0]!.children, ...columns[2]!.children];
   return { columns, fpsCounter, onFeedbackChange, onVisibilityChange, rows, settings };
@@ -541,7 +540,7 @@ it("registers the actual Settings switch callback for held activation and remove
   const row = rows[0]!;
   settings.open();
   onVisibilityChange.mockClear();
-  const action = resolveAdaHoldAction(settings.root, row as unknown as HTMLElement);
+  const action = adaActions(settings.root).resolveHold(row as unknown as HTMLElement);
   expect(action?.rule.holdMs).toBe(500);
   expect(action?.available()).toBe(true);
   action?.activate();
@@ -554,7 +553,7 @@ it("registers the actual Settings switch callback for held activation and remove
     [{ aim: true, move: true }],
   ]);
   settings.dispose();
-  expect(resolveAdaHoldAction(settings.root, row as unknown as HTMLElement)).toBeNull();
+  expect(adaActions(settings.root).resolveHold(row as unknown as HTMLElement)).toBeNull();
   expect(action?.available()).toBe(false);
   action?.activate();
   row.click();
@@ -568,6 +567,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   });
   const install = vi.fn(() => pending);
   const settings = createSettings(fixtureParent(), {
+    actions: fixtureAdaActions,
     build: "test-build",
     fpsCounter: fpsReadout(),
     install: {
@@ -585,7 +585,6 @@ it("offers one Install button and cancels a deferred guide after closing Setting
     onVisibilityChange: vi.fn(),
     storage: pageLocalStore(globalThis),
   });
-  fixtureActionRoot(settings.root);
   settings.open();
   const actions = settings.actions as unknown as Element;
   const button = actions.querySelector('[data-action="install"]')!;
@@ -606,7 +605,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   expect(icon?.getAttribute("aria-hidden")).toBe("true");
   expect(row.textContent).toBe(labels.install);
 
-  const held = resolveAdaHoldAction(settings.root, button as unknown as HTMLElement);
+  const held = adaActions(settings.root).resolveHold(button as unknown as HTMLElement);
   button.disabled = true;
   button.click();
   expect(held?.available()).toBe(false);
@@ -636,6 +635,7 @@ it("retains the switches and restores the same footer Install action after a sta
   let notify: (() => void) | undefined;
   const stop = vi.fn();
   const settings = createSettings(fixtureParent(), {
+    actions: fixtureAdaActions,
     build: "test-build",
     fpsCounter: fpsReadout(),
     install: {
@@ -656,7 +656,6 @@ it("retains the switches and restores the same footer Install action after a sta
     onVisibilityChange: vi.fn(),
     storage: pageLocalStore(globalThis),
   });
-  fixtureActionRoot(settings.root);
   const nodes = (node: Element): Element[] => [node, ...node.children.flatMap(nodes)];
   const modal = (settings.root as unknown as Element).children.find(
     (node) => node.className === "ada-modal",
@@ -722,6 +721,12 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
   const parent = fixtureParent();
   const append = parent.append.bind(parent);
   const published: string[][] = [];
+  let assertBound: ((subtree: HTMLElement) => void) | undefined;
+  const actions = (root: HTMLElement) => {
+    const made = fixtureAdaActions(root);
+    assertBound = made.assertBound;
+    return made;
+  };
   vi.spyOn(parent, "append").mockImplementation((...nodes) => {
     append(...nodes);
     const root = nodes[0] as HTMLElement;
@@ -731,7 +736,7 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
         .map((element) => {
           const id = element.dataset.action!;
           try {
-            actionBinding.assertAdaActionMetadata(element);
+            assertBound!(element);
             return id;
           } catch {
             return `${id} (unbound)`;
@@ -746,6 +751,7 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
     expect(host.children).toEqual([]);
   });
   const settings = createSettings(parent, {
+    actions,
     build: "test-build",
     fpsCounter: fpsReadout(),
     install: {
@@ -763,7 +769,6 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
     onVisibilityChange: vi.fn(),
     storage: pageLocalStore(globalThis),
   });
-  fixtureActionRoot(settings.root);
   const children = (settings.root as unknown as Element).children;
   expect(children.indexOf(settings.useHost as unknown as Element)).toBe(children.length - 2);
   expect(published).toEqual([
@@ -794,24 +799,37 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
   expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
 });
 
-it.each(["move", "close-settings", "close-install-steps"])(
-  "rejects missing Settings semantic metadata %s before publication and releases its registrations",
-  (id) => {
-    const original = actionBinding.bindAdaAction;
-    const disposals: (() => void)[] = [];
-    vi.spyOn(actionBinding, "bindAdaAction").mockImplementation((options, element) => {
-      if (element.dataset.setting === id || element.dataset.action === id) {
-        return { activate: () => false, dispose() {}, update() {} };
-      }
-      const binding = original(options, element);
-      const dispose = vi.spyOn(binding, "dispose");
-      disposals.push(dispose);
-      return binding;
-    });
+it.each(["card", "steps"] as const)(
+  "rolls back Settings before publication when the %s frame's audit fails and releases its bindings",
+  (failing) => {
+    const disposals: ReturnType<typeof vi.fn>[] = [];
+    const actions = (root: HTMLElement) => {
+      const made = fixtureAdaActions(root);
+      const watch = <View extends { dispose(): void }>(view: View): View => {
+        const dispose = vi.fn(view.dispose);
+        disposals.push(dispose);
+        return { ...view, dispose };
+      };
+      const button = made.button;
+      const formRow = made.formRow;
+      vi.spyOn(made, "button").mockImplementation((options) => watch(button(options)));
+      vi.spyOn(made, "formRow").mockImplementation((options) => watch(formRow(options)));
+      const assertBound = made.assertBound;
+      vi.spyOn(made, "assertBound").mockImplementation((subtree) => {
+        const frame = subtree as unknown as Element;
+        const steps = all(frame).some((node) => node.dataset.action === "close-install-steps");
+        if (steps === (failing === "steps")) {
+          throw new Error("Discrete control has no action binding");
+        }
+        assertBound(subtree);
+      });
+      return made;
+    };
     const parent = fixtureParent();
     const append = vi.spyOn(parent, "append");
     expect(() =>
       createSettings(parent, {
+        actions,
         build: "test-build",
         fpsCounter: fpsReadout(),
         labels,
@@ -819,7 +837,7 @@ it.each(["move", "close-settings", "close-install-steps"])(
         onVisibilityChange: vi.fn(),
         storage: pageLocalStore(globalThis),
       }),
-    ).toThrow("no registered action binding");
+    ).toThrow("no action binding");
     expect(append).not.toHaveBeenCalled();
     expect(disposals.length).toBeGreaterThan(0);
     for (const dispose of disposals) {
@@ -833,13 +851,14 @@ it("rejects an externally inserted unbound Settings launcher before entry focus"
   const launcher = document.createElement("button");
   settings.card.append(launcher);
   const focusedBefore = document.activeElement;
-  expect(() => settings.open()).toThrow("no registered action binding");
+  expect(() => settings.open()).toThrow("no action binding");
   expect(document.activeElement).toBe(focusedBefore);
   settings.dispose();
 });
 
 it("audits Settings and Install Steps entry scopes while retaining external binding ownership", async () => {
   const settings = createSettings(fixtureParent(), {
+    actions: fixtureAdaActions,
     build: "test-build",
     fpsCounter: fpsReadout(),
     install: {
@@ -857,18 +876,11 @@ it("audits Settings and Install Steps entry scopes while retaining external bind
     onVisibilityChange: vi.fn(),
     storage: pageLocalStore(globalThis),
   });
-  fixtureActionRoot(settings.root);
   const launcher = document.createElement("button");
   settings.card.append(launcher);
-  const external = actionBinding.bindAdaAction(
-    {
-      click: { availability: () => ({ kind: "available" }), run: vi.fn() },
-      current: () => true,
-      slopPx: () => 8,
-    },
-    launcher,
-  );
-  const audit = vi.spyOn(actionBinding, "assertAdaActionBindings");
+  const rootActions = adaActions(settings.root);
+  const unbindExternal = rootActions.bind({ activate: vi.fn(), available: () => true }, launcher);
+  const audit = vi.spyOn(rootActions, "assertBound");
   settings.open();
   const modal = (settings.root as unknown as Element).children.find(
     (node) => node.className === "ada-modal",
@@ -884,7 +896,7 @@ it("audits Settings and Install Steps entry scopes while retaining external bind
   settings.closeSteps();
   expect(audit.mock.calls.map(([scope]) => scope)).toEqual([card, steps, card]);
   expect(audit.mock.calls.every(([scope]) => scope !== settings.root)).toBe(true);
-  external.dispose();
+  unbindExternal();
   settings.dispose();
 });
 

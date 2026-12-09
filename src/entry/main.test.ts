@@ -5,12 +5,11 @@ import { createLoadingAttempts } from "@andornaut/game-kit/runtime/load/loadingA
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import type { AdaActionRootOptions } from "../ui/actions/holdActionsAdapter.ts";
+import type { AdaActionRootOptions } from "../ui/actions/index.ts";
 
 const boot = vi.hoisted(() => ({
   app: {},
   appDispose: vi.fn(),
-  appGuard: { gate: { accepts: () => true, capture: () => () => true } },
   appRoot: vi.fn(),
   blockWrites: vi.fn(),
   construct: vi.fn(),
@@ -47,13 +46,12 @@ vi.mock("../ui/foregroundInput.ts", () => ({
     return boot.foregroundLeave;
   },
 }));
-vi.mock("../ui/actions/holdActionsAdapter.ts", () => ({
-  bindAdaActionRoot: (options: AdaActionRootOptions, root: HTMLElement) => {
+vi.mock("../ui/actions/index.ts", () => ({
+  createAdaActionRoot: (options: AdaActionRootOptions, root: HTMLElement) => {
     boot.appRoot(options, root);
     return { dispose: boot.appDispose };
   },
 }));
-vi.mock("../ui/actions/pressScope.ts", () => ({ rootPressGuard: () => boot.appGuard }));
 vi.mock("./crash.ts", () => ({}));
 vi.mock("../ui/crash/crashScreen.ts", () => ({
   CRASH_SCREEN: {
@@ -480,15 +478,14 @@ it("owns one App root before game construction with the actual required registry
   const [options, root] = boot.appRoot.mock.calls[0] as [AdaActionRootOptions, HTMLElement];
   expect(root).toBe(boot.app);
   expect(options.allowNonPrimaryTouch).toBe(true);
-  expect(options.pointerRelease?.resolvePointer).toBeTypeOf("function");
-  expect(Reflect.apply(options.pointerRelease!.resolvePointer, undefined, [])).toBeUndefined();
-  expect(options.guard).toBe(boot.appGuard);
-  expect(options.requiredReady).toBe(requiredReady);
+  // The App root owns taps on release, with the Kit's own pointer resolution.
+  expect(options.pointerRelease).toEqual({});
+  expect(options.required?.ready).toBe(requiredReady);
   const subscribe = vi.spyOn(requiredLoading, "subscribe");
   const invalidate = vi.fn();
-  const stop = options.subscribeRequired(invalidate);
+  const stop = options.required!.subscribe(invalidate);
   expect(subscribe).toHaveBeenCalledWith(invalidate);
-  expect(options.requiredReady()).toBe(requiredLoading.state.kind === "ready");
+  expect(options.required!.ready()).toBe(requiredLoading.state.kind === "ready");
   stop();
   subscribe.mockRestore();
   await attempt.start();

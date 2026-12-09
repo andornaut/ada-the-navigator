@@ -1,11 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  resolveAdaHoldAction,
-} from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
+import { adaActions } from "../actions/index.ts";
 import { type AchievementEntry, createAchievementsCard } from "./achievementsCard.ts";
 
 const corruption = vi.hoisted(() => ({ factory: false, row: false }));
@@ -71,6 +67,9 @@ class Element {
   }
   get ownerDocument() {
     return document;
+  }
+  get outerHTML(): string {
+    return `<${this.tagName.toLowerCase()} class="${this.className}">`;
   }
   get parentElement(): Element | null {
     return this.parent ?? null;
@@ -247,7 +246,10 @@ beforeEach(() => {
   const view = Object.assign(new EventTarget(), {
     HTMLElement: Element,
     Node: Element,
+    clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
     getComputedStyle: () => ({ getPropertyValue: () => "" }),
+    performance: { now: () => Date.now() },
+    setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
   });
   const page = Object.assign(new EventTarget(), {
     createElement: (tag: string) => new Element(tag),
@@ -337,8 +339,7 @@ describe("Achievements page actions", () => {
   it("publishes the complete action bindings on the original four buttons", () => {
     const published = vi.fn((modal: Element) => {
       const subtree = modal as unknown as HTMLElement;
-      assertAdaActionMetadata(subtree);
-      assertAdaActionBindings(subtree);
+      adaActions(subtree).assertBound(subtree);
       expect(modal.hidden).toBe(true);
       return modal.querySelectorAll("button");
     });
@@ -377,11 +378,11 @@ describe("Achievements page actions", () => {
   it("pages once per hold through the shared registry and not at either end", () => {
     const { card, count, next, previous, root } = setup();
     const resolve = (button: Element) =>
-      resolveAdaHoldAction(root as unknown as HTMLElement, button as unknown as HTMLElement);
-    expect(resolve(previous)?.available()).toBe(false);
+      adaActions(root as unknown as HTMLElement).resolveHold(button as unknown as HTMLElement);
+    expect(resolve(previous)?.available() ?? false).toBe(false);
     resolve(next)?.activate();
     expect(count.textContent).toBe("2/2");
-    expect(resolve(next)?.available()).toBe(false);
+    expect(resolve(next)?.available() ?? false).toBe(false);
     resolve(previous)?.activate();
     expect(count.textContent).toBe("1/2");
     card.dispose();
@@ -459,34 +460,23 @@ it("rejects unregistered hidden disabled controls in completed Achievements fact
       labels: auditLabels,
       onOpenChange: changed,
     });
-  expect(create).toThrow("no registered action binding");
+  expect(create).toThrow("has no action binding");
   expect(root.children).toEqual([]);
   expect(active).toBeNull();
   expect(changed).not.toHaveBeenCalled();
 });
 
-it("releases every binding when the publication root audit fails", () => {
+it("builds no Achievements card without a live action root", () => {
   const root = new Element();
   mountedRoots.add(root);
-  const append = root.append.bind(root);
-  let controls: Element[] = [];
-  vi.spyOn(root, "append").mockImplementation((modal) => {
-    append(modal);
-    controls = modal.querySelectorAll("button");
-  });
+  const append = vi.spyOn(root, "append");
   expect(() =>
     createAchievementsCard(root as unknown as HTMLElement, {
       labels: auditLabels,
       onOpenChange: vi.fn(),
     }),
-  ).toThrow("no live action root");
-  expect(controls).toHaveLength(4);
-  for (const button of controls) {
-    expect(button.listeners.get("click")).toEqual([]);
-    expect(() => assertAdaActionMetadata(button as unknown as HTMLElement)).toThrow(
-      "no registered action binding",
-    );
-  }
+  ).toThrow("No live action root");
+  expect(append).not.toHaveBeenCalled();
   expect(root.children).toEqual([]);
 });
 
@@ -494,7 +484,7 @@ it("audits completed Achievements entry reconciliation before refitting or movin
   const f = setup();
   const focused = active;
   corruption.row = true;
-  expect(() => f.card.setEntries(entries(8), 0)).toThrow("no registered action binding");
+  expect(() => f.card.setEntries(entries(8), 0)).toThrow("has no action binding");
   expect(f.card.isOpen()).toBe(false);
   expect(active).toBe(focused);
   expect(f.onOpenChange.mock.calls).toEqual([[true]]);

@@ -11,11 +11,10 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { DialogueText } from "../data/dialogueText.ts";
-import { assertAdaActionBindings, assertAdaActionMetadata } from "./actions/index.ts";
+import { adaActions } from "./actions/index.ts";
 import { presentAdaButtonContent } from "./buttonPresentation.ts";
 import { createKitCard, presentedFooterActions } from "./kitCard.ts";
-import { type CardSize, SCROLL } from "./layout/index.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
+import type { CardSize } from "./layout/index.ts";
 import { type ButtonRole, setFooterAction } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
 import { createProse, setProseText } from "./prose.ts";
@@ -104,7 +103,7 @@ function standardButton<A extends string>(
   };
   try {
     update(initial);
-    assertAdaActionMetadata(presentation.element);
+    adaActions(root).assertBound(presentation.element);
   } catch (error) {
     dispose();
     throw error;
@@ -145,8 +144,6 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
             current: () =>
               !disposed && context.availability(current.closeAction).kind === "available",
             run: () => dispatch(current.closeAction),
-            slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-            slopThreshold: SCROLL.dragThreshold,
           },
         );
         const closeButton = close.element;
@@ -180,7 +177,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
         };
         update(initial);
         try {
-          assertAdaActionMetadata(parts.frame);
+          adaActions(context.actionRoot).assertBound(parts.frame);
         } catch (error) {
           disposed = true;
           close.dispose();
@@ -235,12 +232,7 @@ export function mountAdaLayout<A extends string>(
   tree: LayoutNode<AdaLayoutSchema<A>>,
 ) {
   const ports = createAdaLayoutPorts(context);
-  const audit = () => {
-    assertAdaActionMetadata(options.host);
-    if (options.host.isConnected) {
-      assertAdaActionBindings(options.host);
-    }
-  };
+  const audit = () => adaActions(context.actionRoot).assertBound(options.host);
   const mounted = mountLayout({ ...options, components: ports.components }, tree);
   try {
     audit();

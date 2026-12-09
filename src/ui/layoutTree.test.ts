@@ -1,11 +1,9 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bindAdaAction, resolveAdaHoldAction } from "./actions/actionBinding.ts";
-import { registerAdaActionRoot } from "./actions/actionRegistry.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
-import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
-import { enterPressView, rootPressGuard } from "./actions/pressScope.ts";
+import { adaActions, createAdaActionRoot } from "./actions/index.ts";
+import { enterPressView } from "./actions/pressScope.ts";
 import {
   type AdaButtonProps,
   type AdaCardProps,
@@ -47,13 +45,18 @@ class Element extends EventTarget {
     super();
     this.tag = tag;
   }
+  get outerHTML(): string {
+    return `<${this.tag}>`;
+  }
   ownerDocument = {
     createElement: (tag: string) => new Element(tag),
     createTextNode: (nodeValue: string) => ({ nodeType: 3, nodeValue }),
     defaultView: {
       HTMLElement: Element,
       Node: Element,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
       getComputedStyle: (element: HTMLElement) => globalThis.getComputedStyle(element),
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
     fonts: { ready: Promise.resolve() },
   };
@@ -267,7 +270,26 @@ function fixture(onUnavailable?: (reason: string) => void, actualInput = false) 
   let state: { kind: "available" } | { kind: "unavailable"; reason: string } | { kind: "omitted" } =
     { kind: "available" };
   const root = new Element();
-  if (!actualInput) {
+  let button: Element;
+  let reason: Element;
+  // The actual input path: a document with timers and hit testing, and a pointer-release root.
+  const document = Object.assign(new EventTarget(), root.ownerDocument, {
+    defaultView: Object.assign(new EventTarget(), root.ownerDocument.defaultView, {
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+      performance: { now: () => Date.now() },
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
+    }),
+    elementFromPoint: () => button as unknown as HTMLElement,
+    hidden: false,
+  });
+  if (actualInput) {
+    root.ownerDocument = document;
+    const input = createAdaActionRoot(
+      { pointerRelease: { resolvePointer: () => undefined } },
+      root as unknown as HTMLElement,
+    );
+    inputReleases.push(input.dispose);
+  } else {
     fixtureActionRoot(root);
   }
   const ports = createAdaLayoutPorts({
@@ -279,8 +301,6 @@ function fixture(onUnavailable?: (reason: string) => void, actualInput = false) 
     availability: () => state,
     ...(onUnavailable ? { onUnavailable } : {}),
   });
-  let button: Element;
-  let reason: Element;
   const mountButton = (props: AdaButtonProps<string>) => {
     const part = ports.components.button.create(props);
     root.append(part.element as unknown as Element);
@@ -291,6 +311,7 @@ function fixture(onUnavailable?: (reason: string) => void, actualInput = false) 
   return {
     button: () => button,
     dispose: factories.buttonDispose,
+    document,
     first,
     mountButton,
     ports,
@@ -360,7 +381,7 @@ it("retains native title and sibling body/footer slots without fitting before de
   f.root.append(card.element as unknown as Element);
   const close = (card.element as unknown as Element).children.at(-1)!;
   const resolve = () =>
-    resolveAdaHoldAction(f.root as unknown as HTMLElement, close as unknown as HTMLElement);
+    adaActions(f.root as unknown as HTMLElement).resolveHold(close as unknown as HTMLElement);
   const held = resolve()!;
   expect(close.matches(".ui-standard-button")).toBe(true);
   expect(close.getAttribute("aria-label")).toBe("Close");
@@ -428,14 +449,14 @@ it("registers held activation against updated action identity and removes it wit
     role: "secondary",
   });
   const resolve = () =>
-    resolveAdaHoldAction(f.root as unknown as HTMLElement, f.button() as unknown as HTMLElement);
+    adaActions(f.root as unknown as HTMLElement).resolveHold(f.button() as unknown as HTMLElement);
   expect(resolve()?.rule.slopPx).toBe(16);
   part.update({ actionId: "second", label: "Second", role: "primary" });
   resolve()?.activate();
   expect(f.first).not.toHaveBeenCalled();
   expect(f.second).toHaveBeenCalledOnce();
   f.setState({ kind: "unavailable", reason: "Needs weapon" });
-  expect(resolve()?.available()).toBe(false);
+  expect(resolve()?.available() ?? false).toBe(false);
   resolve()?.activate();
   expect(f.second).toHaveBeenCalledOnce();
   part.dispose();
@@ -490,9 +511,7 @@ function mountFixture(attached = false) {
     host = new Element();
   host.isConnected = attached;
   vi.stubGlobal("document", host.ownerDocument);
-  if (attached) {
-    fixtureActionRoot(host);
-  }
+  fixtureActionRoot(host);
   const mounted = mountAdaLayout(
     {
       actionRoot: host as unknown as HTMLElement,
@@ -516,7 +535,7 @@ it("audits complete initial semantic components, including hidden disabled and c
     element.append(extra);
   });
   expect(() => f.mountButton({ actionId: "first", label: "First", role: "primary" })).toThrow(
-    "no registered action binding",
+    "has no action binding",
   );
   expect(f.dispose).toHaveBeenCalledOnce();
   factories.unboundCard = true;
@@ -528,7 +547,7 @@ it("audits complete initial semantic components, including hidden disabled and c
       size: "small",
       title: "Card",
     }),
-  ).toThrow("no registered action binding");
+  ).toThrow("has no action binding");
   expect(factories.dispose).toHaveBeenCalledOnce();
 });
 it.each([false, true])("audits completed layout reconciliation with attached=%s", (attached) => {
@@ -552,7 +571,7 @@ it("rejects an attached layout with no owning root even when its metadata is com
       { artReady: Promise.resolve(), host: host as unknown as HTMLElement },
       { component: "text", key: "text", kind: "component", props: { text: "Text" } },
     ),
-  ).toThrow("no live action root");
+  ).toThrow("No live action root");
   expect(f.first).not.toHaveBeenCalled();
 });
 it("fails closed on an unbound lazy update before any asynchronous font/art settlement", async () => {
@@ -569,7 +588,7 @@ it("fails closed on an unbound lazy update before any asynchronous font/art sett
     extra.disabled = true;
     frame.append(extra);
   });
-  expect(() => f.mounted.update(cardTree("Lazy"))).toThrow("no registered action binding");
+  expect(() => f.mounted.update(cardTree("Lazy"))).toThrow("has no action binding");
   finish();
   await pending;
   expect(factories.fit).not.toHaveBeenCalled();
@@ -581,15 +600,16 @@ it("structurally audits custom native host controls without evaluating runtime p
   const policy = vi.fn(() => {
     throw Error("Runtime policy must not run");
   });
-  const release = registerAdaActionRoot({ permits: policy }, host as unknown as HTMLElement);
+  const actions = adaActions(fixtureActionRoot(host) as unknown as HTMLElement);
+  vi.spyOn(actions.guard.gate, "accepts").mockImplementation(policy);
   custom.hidden = true;
   custom.disabled = true;
   host.append(custom);
   const availability = vi.fn(() => {
     throw Error("Runtime availability must not run");
   });
-  const action = bindAdaAction(
-    { click: { availability, run: vi.fn() }, current: () => true, slopPx: () => 8 },
+  const unbind = actions.bind(
+    { activate: vi.fn(), available: availability },
     custom as unknown as HTMLElement,
   );
   vi.stubGlobal("document", host.ownerDocument);
@@ -606,8 +626,7 @@ it("structurally audits custom native host controls without evaluating runtime p
   expect(policy).not.toHaveBeenCalled();
   expect(availability).not.toHaveBeenCalled();
   mounted.dispose();
-  action.dispose();
-  release();
+  unbind();
 });
 
 function semanticRefusalFixture(onUnavailable?: (reason: string) => void) {
@@ -620,30 +639,11 @@ function semanticRefusalFixture(onUnavailable?: (reason: string) => void) {
     label: "First",
     role: "secondary",
   });
-  const { root } = f;
+  const { document, root } = f;
   const actionRoot = root as unknown as HTMLElement;
-  const document = Object.assign(new EventTarget(), root.ownerDocument, {
-    defaultView: Object.assign(new EventTarget(), root.ownerDocument.defaultView, {
-      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
-      performance: { now: () => Date.now() },
-      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
-    }),
-    elementFromPoint: () => f.button() as unknown as HTMLElement,
-    hidden: false,
-  });
-  for (const node of [root, part.element as unknown as Element, f.button(), f.reason()]) {
+  for (const node of [part.element as unknown as Element, f.button(), f.reason()]) {
     node.ownerDocument = document;
   }
-  const input = bindAdaActionRoot(
-    {
-      guard: rootPressGuard(actionRoot),
-      pointerRelease: { resolvePointer: () => undefined },
-      requiredReady: () => true,
-      subscribeRequired: () => () => {},
-    },
-    actionRoot,
-  );
-  inputReleases.push(input.dispose);
   const event = (type: string, detail = 1) => {
     const e = new Event(type, { cancelable: true });
     Object.defineProperties(e, {
@@ -668,7 +668,7 @@ function semanticRefusalFixture(onUnavailable?: (reason: string) => void) {
     }
     return e;
   };
-  return { ...f, actionRoot, document, event, input, part, root };
+  return { ...f, actionRoot, document, event, part, root };
 }
 
 it("gives an explicit semantic unavailable callback the same current refusal on hold once before release", () => {
@@ -706,9 +706,9 @@ it("gives an explicit semantic unavailable callback the same current refusal on 
 
 it("does not opt unavailable semantic controls into hold when no refusal callback exists", () => {
   const f = semanticRefusalFixture();
-  const action = resolveAdaHoldAction(f.actionRoot, f.button() as unknown as HTMLElement);
+  const action = adaActions(f.actionRoot).resolveHold(f.button() as unknown as HTMLElement);
   expect(action?.ownAriaDisabled).toBeUndefined();
-  expect(action?.available()).toBe(false);
+  expect(action?.available() ?? false).toBe(false);
   f.event("pointerdown");
   vi.advanceTimersByTime(530);
   f.event("pointerup");
@@ -798,12 +798,11 @@ it("does not add a refusal callback to a card close without an original native r
   });
   f.root.append(part.element as unknown as Element);
   const close = (part.element as unknown as Element).children.at(-1)!;
-  const action = resolveAdaHoldAction(
-    f.root as unknown as HTMLElement,
+  const action = adaActions(f.root as unknown as HTMLElement).resolveHold(
     close as unknown as HTMLElement,
   );
   expect(action?.ownAriaDisabled).toBeUndefined();
-  expect(action?.available()).toBe(false);
+  expect(action?.available() ?? false).toBe(false);
   close.click();
   expect(onUnavailable).not.toHaveBeenCalled();
   expect(f.first).not.toHaveBeenCalled();

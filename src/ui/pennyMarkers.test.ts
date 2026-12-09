@@ -16,12 +16,8 @@ import { TASK_COLORS, type TaskCategory } from "../data/taskCategories.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import type { PennyMarker } from "../model/pennyMarkers.ts";
 import { ART_MANIFEST, publicJson } from "../testing/publicArt.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  resolveAdaHoldAction,
-} from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
+import { adaActions } from "./actions/index.ts";
 import { units } from "./layout/core/css.ts";
 import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
@@ -218,6 +214,9 @@ class ElementFixture extends EventTarget {
     super();
     this.ownerDocument = ownerDocument;
   }
+  get outerHTML(): string {
+    return "<button>";
+  }
   connected = false;
   disabled = false;
   hidden = false;
@@ -378,7 +377,14 @@ function interactiveMarkerLayer(
   const doc: Document = {
     createElement: () => new ElementFixture(doc),
     createElementNS: () => new ElementFixture(doc),
-    defaultView: { HTMLElement: ElementFixture, Node: ElementFixture, getComputedStyle },
+    defaultView: {
+      HTMLElement: ElementFixture,
+      Node: ElementFixture,
+      clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
+      getComputedStyle,
+      performance: { now: () => Date.now() },
+      setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
+    },
   } as unknown as Document;
   const root = fixtureActionRoot(new ElementFixture(doc));
   root.connected = true;
@@ -387,12 +393,13 @@ function interactiveMarkerLayer(
 }
 
 it("binds a marker before publication and rolls back a failed append", () => {
-  const { layer, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
+  const { layer, root, ui } = interactiveMarkerLayer({ available: () => true, open() {} });
+  const actions = adaActions(root as unknown as HTMLElement);
   const append = layer.append.bind(layer);
   let original: HTMLElement | undefined;
   const failure = vi.spyOn(layer, "append").mockImplementationOnce((node) => {
     original = node as unknown as HTMLElement;
-    assertAdaActionMetadata(original);
+    actions.assertBound(original);
     append(node);
     throw new Error("Marker append failed");
   });
@@ -403,12 +410,12 @@ it("binds a marker before publication and rolls back a failed append", () => {
   expect(() => ui.place(player, area, style, [marker])).toThrow("Marker append failed");
   expect(shown).not.toHaveBeenCalled();
   expect(layer.children).toEqual([]);
-  expect(() => assertAdaActionMetadata(original!)).toThrow("no registered action binding");
+  expect(() => actions.assertBound(original!)).toThrow("has no action binding");
   failure.mockRestore();
   ui.place(player, area, style, [marker]);
   expect(shown).toHaveBeenCalledExactlyOnceWith(marker);
   expect(layer.children).toHaveLength(1);
-  assertAdaActionBindings(layer.children[0] as unknown as HTMLElement);
+  actions.assertBound(layer.children[0] as unknown as HTMLElement);
   ui.destroy();
 });
 
@@ -521,14 +528,14 @@ it("omits a POI button and its label while the artwork reaches the top", () => {
     );
   place(100);
   const button = layer.children[0]!;
-  const held = resolveAdaHoldAction(root as unknown as HTMLElement, button);
+  const held = adaActions(root as unknown as HTMLElement).resolveHold(button);
   expect(held?.available()).toBe(true);
   place(10);
   expect(button.hidden).toBe(true);
   expect(PENNY_MARKERS_STYLE).toContain(".ada-penny-marker[hidden]{display:none}");
   expect(button.children).toHaveLength(5);
   expect(shown).toHaveBeenCalledTimes(1);
-  expect(held?.available()).toBe(false);
+  expect(held?.available() ?? false).toBe(false);
   button.dispatchEvent(new Event("click"));
   held?.activate();
   expect(open).not.toHaveBeenCalled();
@@ -551,7 +558,7 @@ it("activates the latest marker once and gates hidden, unavailable, and removed 
   // The pointer's SVG, the glyph, the two chip badges, then the pointer over them.
   expect(button.children).toHaveLength(5);
   expect(button.children[1]!.className).toBe("ada-penny-glyph");
-  const held = resolveAdaHoldAction(root as unknown as HTMLElement, button);
+  const held = adaActions(root as unknown as HTMLElement).resolveHold(button);
   expect(held?.rule.holdMs).toBe(500);
 
   const latest = { ...marker, identified: true };
@@ -579,7 +586,7 @@ it("activates the latest marker once and gates hidden, unavailable, and removed 
   place([]);
   place([marker]);
   expect(layer.children[0]).not.toBe(button);
-  expect(held?.available()).toBe(false);
+  expect(held?.available() ?? false).toBe(false);
   held?.activate();
   button.dispatchEvent(new Event("click"));
   expect(open).toHaveBeenCalledTimes(2);

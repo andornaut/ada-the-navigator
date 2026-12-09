@@ -4,7 +4,15 @@ type Attach = (action: { readonly element: HTMLElement }) => () => void;
 const host = vi.hoisted(() => ({
   attach: undefined as Attach | undefined,
   duringBind: undefined as (() => void) | undefined,
-  newRoot: vi.fn(() => ({ assertBindings: vi.fn(), dispose: vi.fn(), invalidate: vi.fn() })),
+  newRoot: vi.fn(() => ({
+    assertBound: vi.fn(),
+    bindHoldAction: () => {
+      host.duringBind?.();
+      return host.unbind;
+    },
+    cancel: vi.fn(),
+    dispose: vi.fn(),
+  })),
   register: vi.fn(),
   stop: undefined as (() => void) | undefined,
   unbind: vi.fn(),
@@ -20,18 +28,7 @@ vi.mock("@andornaut/game-kit/runtime/web/crash/dom/crashScreen", () => ({
     };
   },
 }));
-vi.mock("../actions/actionBinding.ts", () => ({
-  createAdaFactoryHoldBinding: () => () => {
-    host.duringBind?.();
-    return host.unbind;
-  },
-}));
-vi.mock("../actions/holdActionsAdapter.ts", () => ({
-  bindAdaRecoveryActionRoot: host.newRoot,
-}));
-vi.mock("../actions/pressScope.ts", () => ({
-  rootPressGuard: () => ({}),
-}));
+vi.mock("../actions/index.ts", () => ({ createAdaActionRoot: host.newRoot }));
 function pageWindow() {
   const window = Object.assign(new EventTarget(), { location: { search: "" } });
   const document = Object.assign(new EventTarget(), { defaultView: window });
@@ -90,15 +87,15 @@ it("releases a binding retired during construction and audits only the next live
 
   host.attach!({ element })();
   const retired = host.newRoot.mock.results[0]!.value;
-  expect(retired.invalidate).toHaveBeenCalledOnce();
+  expect(retired.cancel).toHaveBeenCalledOnce();
   expect(retired.dispose).toHaveBeenCalledOnce();
   expect(host.unbind).toHaveBeenCalledOnce();
-  expect(retired.assertBindings).not.toHaveBeenCalled();
+  expect(retired.assertBound).not.toHaveBeenCalled();
 
   host.duringBind = undefined;
   host.attach!({ element })();
   expect(host.newRoot).toHaveBeenCalledTimes(2);
-  expect(retired.assertBindings).not.toHaveBeenCalled();
-  expect(host.newRoot.mock.results[1]!.value.assertBindings).toHaveBeenCalledOnce();
+  expect(retired.assertBound).not.toHaveBeenCalled();
+  expect(host.newRoot.mock.results[1]!.value.assertBound).toHaveBeenCalledOnce();
   expect(host.unbind).toHaveBeenCalledTimes(2);
 });

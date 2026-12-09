@@ -1,7 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import * as actionBinding from "./actions/actionBinding.ts";
-import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
+import { adaActions, createAdaActionRoot } from "./actions/index.ts";
 import { enterPressView } from "./actions/pressScope.ts";
 import { Element, FixtureDocument } from "./hudDisc.fixture.ts";
 import { activateNavigation, createNavigationButton } from "./navigationButton.ts";
@@ -23,13 +22,14 @@ it("holds the actual navigation button once and suppresses release click using t
   const menu = vi.fn();
   let ready = true;
   let requiredChanged = () => {};
-  const attachment = bindAdaActionRoot(
+  const attachment = createAdaActionRoot(
     {
-      guard: { gate: { accepts: () => true, capture: () => () => true } },
-      requiredReady: () => ready,
-      subscribeRequired: (changed) => {
-        requiredChanged = changed;
-        return () => {};
+      required: {
+        ready: () => ready,
+        subscribe: (changed) => {
+          requiredChanged = changed;
+          return () => {};
+        },
       },
     },
     root as unknown as HTMLElement,
@@ -123,14 +123,7 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const root = new Element(document);
   root.connected = true;
-  const attachment = bindAdaActionRoot(
-    {
-      guard: { gate: { accepts: () => true, capture: () => () => true } },
-      requiredReady: () => true,
-      subscribeRequired: () => () => {},
-    },
-    root as unknown as HTMLElement,
-  );
+  const attachment = createAdaActionRoot({}, root as unknown as HTMLElement);
   const navigation = createNavigationButton(
     root as unknown as HTMLElement,
     { menu: "Menu", pause: "Pause" },
@@ -170,30 +163,7 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   attachment.dispose();
 });
 
-it("audits Pause binding metadata before mounting into a detached parent", () => {
-  const document = new FixtureDocument();
-  vi.stubGlobal("document", document);
-  const parent = new Element(document);
-  const root = parent as unknown as HTMLElement;
-  const bind = actionBinding.bindAdaAction;
-  const omitBinding = vi
-    .spyOn(actionBinding, "bindAdaAction")
-    .mockImplementationOnce((options, element) => {
-      const binding = bind(options, element);
-      binding.dispose();
-      return binding;
-    });
-  try {
-    expect(() => createHudNavigationButton(root, { action: "pause" }, "Pause", () => {})).toThrow(
-      "no registered action binding",
-    );
-    expect(parent.children).toHaveLength(0);
-  } finally {
-    omitBinding.mockRestore();
-  }
-});
-
-it("rolls back a connected Pause button when the live root audit fails", () => {
+it("mounts no Pause button outside a live action root", () => {
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
   const parent = new Element(document);
@@ -206,11 +176,36 @@ it("rolls back a connected Pause button when the live root audit fails", () => {
       "Pause",
       () => {},
     ),
-  ).toThrow("no live action root");
-  const button = append.mock.calls[0]![0];
+  ).toThrow("No live action root");
+  expect(append).not.toHaveBeenCalled();
   expect(parent.children).toEqual([]);
-  expect(button.parentElement).toBeNull();
-  expect(() => actionBinding.assertAdaActionMetadata(button as unknown as HTMLElement)).toThrow(
-    "no registered action binding",
-  );
+});
+
+it("rolls back a connected Pause button and its binding when the live root audit fails", () => {
+  const document = new FixtureDocument();
+  vi.stubGlobal("document", document);
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
+  const parent = new Element(document);
+  parent.connected = true;
+  const actions = createAdaActionRoot({}, parent as unknown as HTMLElement);
+  vi.spyOn(actions, "assertBound").mockImplementation(() => {
+    throw new Error("Discrete control has no action binding");
+  });
+  const append = vi.spyOn(parent, "append");
+  try {
+    expect(() =>
+      createHudNavigationButton(
+        parent as unknown as HTMLElement,
+        { action: "pause" },
+        "Pause",
+        () => {},
+      ),
+    ).toThrow("no action binding");
+    const button = append.mock.calls[0]![0];
+    expect(parent.children).toEqual([]);
+    expect(button.parentElement).toBeNull();
+    expect(adaActions(parent as unknown as HTMLElement).resolveHold(button as never)).toBeNull();
+  } finally {
+    actions.dispose();
+  }
 });

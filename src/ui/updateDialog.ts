@@ -2,15 +2,8 @@ import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/control
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { UpdateOffer } from "../pwa/index.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-  registerAdaAncestorActionScope,
-} from "./actions/index.ts";
+import { adaActions, inCurrentView } from "./actions/index.ts";
 import { createKitCard } from "./kitCard.ts";
-import { SCROLL } from "./layout/index.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
 import { createAdaLayoutPorts } from "./layoutTree.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
 import { createModalLayer } from "./modalLayer.ts";
@@ -38,6 +31,7 @@ export function createUpdateDialog(
   restoreFocus: () => void,
   onOpenChange: (open: boolean) => void,
 ) {
+  const appActions = adaActions(actionRoot);
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
@@ -48,8 +42,6 @@ export function createUpdateDialog(
     current: (button) =>
       !disposed && open && inCurrentView(root, button) && availability().kind === "available",
     run: defer,
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   const close = headerBinding.element;
   const parts = createKitCard(
@@ -66,8 +58,7 @@ export function createUpdateDialog(
   const actions = parts.footer;
   modal.append(frame);
   root.append(modal);
-  const releaseActionScope =
-    root === actionRoot ? undefined : registerAdaAncestorActionScope(modal, actionRoot);
+  const releaseActionScope = root === actionRoot ? undefined : appActions.share(modal);
   let layer: ReturnType<typeof createModalLayer> | undefined;
   let leaveLayer: (() => void) | undefined;
   const availability = (): ControlAvailability =>
@@ -104,7 +95,7 @@ export function createUpdateDialog(
     },
     tree,
   );
-  assertAdaActionMetadata(modal);
+  appActions.assertBound(modal);
   const accept = actions.querySelector<HTMLButtonElement>('[data-action="accept-update"]')!;
   const cancel = actions.querySelector<HTMLButtonElement>('[data-action="cancel-update"]')!;
   const stop = offer.subscribe(({ visible }) => {
@@ -115,10 +106,7 @@ export function createUpdateDialog(
     // Read before hiding: a hidden card drops its focus to the page.
     const focused = modal.contains(document.activeElement);
     mounted.update(tree);
-    assertAdaActionMetadata(modal);
-    if (visible) {
-      assertAdaActionBindings(modal);
-    }
+    appActions.assertBound(modal);
     modal.hidden = !visible;
     if (visible) {
       parts.fit();

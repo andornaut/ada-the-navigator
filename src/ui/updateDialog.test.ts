@@ -1,14 +1,21 @@
 import { ObsoleteUpdateOfferError } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
+import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { createUpdateOffer, type UpdateOffer } from "../pwa/updateOffer.ts";
-import { resolveAdaHoldAction } from "./actions/actionBinding.ts";
-import { bindAdaActionRoot } from "./actions/holdActionsAdapter.ts";
+import { createAdaActionRoot } from "./actions/index.ts";
 import { rootPressGuard } from "./actions/pressScope.ts";
 import { createUpdateDialog } from "./updateDialog.ts";
+
+const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
+  actionRootOf(root)?.resolveHold(target) ?? null;
 const fixture = vi.hoisted(() => {
   class Node extends EventTarget {
     tagName = "DIV";
+    // The Kit root's binding audit names a failing control by its markup.
+    get outerHTML() {
+      return `<${this.tagName.toLowerCase()}>`;
+    }
     type = "";
     disabled = false;
     nodeType = 1;
@@ -301,15 +308,7 @@ function setup(initial = false, liveOffer?: UpdateOffer, applicationScope = fals
   for (const node of applicationScope ? [app, root] : [root]) {
     const host = node as unknown as HTMLElement;
     rootReleases.push(
-      bindAdaActionRoot(
-        {
-          guard: rootPressGuard(host),
-          pointerRelease: { resolvePointer: () => undefined },
-          requiredReady: () => true,
-          subscribeRequired: () => () => {},
-        },
-        host,
-      ).dispose,
+      createAdaActionRoot({ pointerRelease: { resolvePointer: () => undefined } }, host).dispose,
     );
   }
   const guard = rootPressGuard(root as unknown as HTMLElement);
@@ -452,13 +451,13 @@ it("invalidates previous captures and registers both native header and typed foo
   f.notify(true);
   expect(captured()).toBe(false);
   for (const button of [fixture.card.close, f.button("cancel"), f.button("accept")]) {
-    const action = resolveAdaHoldAction(f.root as unknown as HTMLElement, button);
+    const action = resolveHold(f.root as unknown as HTMLElement, button);
     expect(action?.available()).toBe(true);
     action!.activate();
   }
   expect(f.offer.accept).toHaveBeenCalledOnce();
   expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
-  const held = resolveAdaHoldAction(f.root as unknown as HTMLElement, f.button("accept"))!;
+  const held = resolveHold(f.root as unknown as HTMLElement, f.button("accept"))!;
   f.notify(false);
   expect(held.available()).toBe(false);
   f.notify(true);
@@ -529,11 +528,11 @@ it("owns the whole Update offer in the application action scope", () => {
   const controls = f.root as unknown as HTMLElement;
   const backdrop = f.root.children[0]!;
   for (const target of [f.button("accept"), f.button("cancel"), fixture.card.close, backdrop]) {
-    expect(resolveAdaHoldAction(controls, target)).toBeNull();
-    expect(resolveAdaHoldAction(app, target)?.available()).toBe(true);
+    expect(resolveHold(controls, target)).toBeNull();
+    expect(resolveHold(app, target)?.available()).toBe(true);
   }
   const close = fixture.card.close;
-  const held = resolveAdaHoldAction(app, close)!;
+  const held = resolveHold(app, close)!;
   expect(close.matches(".ui-standard-button")).toBe(true);
   expect(close.getAttribute("aria-label")).toBe(labels.close);
   close.dispatchEvent(new Event("click", { cancelable: true }));
@@ -542,8 +541,8 @@ it("owns the whole Update offer in the application action scope", () => {
   expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
   expect(f.offer.accept).not.toHaveBeenCalled();
   f.dialog.dispose();
-  expect(resolveAdaHoldAction(app, backdrop)).toBeNull();
-  expect(resolveAdaHoldAction(app, close)).toBeNull();
+  expect(resolveHold(app, backdrop)).toBeNull();
+  expect(resolveHold(app, close)).toBeNull();
   held.activate();
   close.dispatchEvent(new Event("click", { cancelable: true }));
   expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
@@ -560,7 +559,7 @@ it("checks completed offer reconciliation before exposing unbound controls", () 
   });
   modal.append(rogue);
   try {
-    expect(() => f.notify(true)).toThrow("no registered action binding");
+    expect(() => f.notify(true)).toThrow("no action binding");
     expect(modal.hidden).toBe(true);
     expect(fixture.opened).not.toHaveBeenCalled();
     expect(f.changed).not.toHaveBeenCalled();
@@ -570,12 +569,13 @@ it("checks completed offer reconciliation before exposing unbound controls", () 
   }
 });
 
-it("requires live connected ownership before an offer opens", () => {
+it("requires a live action root before an offer opens", () => {
   const f = setup();
-  f.root.remove();
-  expect(f.root.isConnected).toBe(false);
+  for (const stop of rootReleases.splice(0).reverse()) {
+    stop();
+  }
   try {
-    expect(() => f.notify(true)).toThrow("no live action root");
+    expect(() => f.notify(true)).toThrow("action root has been disposed");
     expect(fixture.opened).not.toHaveBeenCalled();
     expect(f.changed).not.toHaveBeenCalled();
   } finally {

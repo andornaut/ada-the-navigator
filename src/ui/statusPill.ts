@@ -1,19 +1,13 @@
 import { signedText } from "@andornaut/game-kit/runtime/lines";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import type { StatusAboardKind } from "../data/hudIconBearings.ts";
 import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
 import { HUD_TICK_TIMING } from "../data/noticeTiming.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import {
-  ADA_ACTION_HOLD_MS,
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  bindAdaAction,
-} from "./actions/index.ts";
+import { adaActions } from "./actions/index.ts";
 import {
   COLOURS,
   countSlot,
@@ -22,7 +16,6 @@ import {
   hudCentreX,
   PANEL_ALPHA,
   pixels,
-  SCROLL,
   SHIELD_PILL,
   shieldBarWidth,
   shieldFillWidth,
@@ -736,15 +729,10 @@ export function createStatusPill(
   root.className = "ada-status";
   root.hidden = true;
   const createShieldControl = () => {
-    let clickActivated = false;
-    const kit = createButton(parent.ownerDocument, {
+    const kit = adaActions(parent).button({
       appearance: { layout: "caller" },
       content: { kind: "icon", name: options.shieldLabel },
-      getAction: () => ({
-        activate() {
-          clickActivated = binding.activate();
-        },
-      }),
+      getAction: (button) => (disposed ? null : { activate: () => options.onShield?.(button) }),
       getState: (button) => ({
         availability: button.hidden
           ? { kind: "omitted" }
@@ -752,37 +740,20 @@ export function createStatusPill(
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      pressFeedback: "manual",
     });
     const button = kit.element;
     button.dataset.action = "shield-details";
-    const binding = bindAdaAction(
-      {
-        click: {
-          availability: () => ({ kind: "available" }),
-          run: () => options.onShield?.(button),
-        },
-        current: () => !disposed,
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-      },
-      button,
-    );
     button.setAttribute("aria-haspopup", "dialog");
     const pointerdown = (event: Event) => event.stopPropagation();
-    // Kit activates in capture. Keep accepted clicks out of flight input during bubbling.
-    const click = (event: Event) => {
-      if (clickActivated) {
-        clickActivated = false;
-        event.stopPropagation();
-      }
-    };
+    // Kit activates in capture and stops a click it refuses. Keep accepted clicks out of flight
+    // input during bubbling.
+    const click = (event: Event) => event.stopPropagation();
     button.addEventListener("pointerdown", pointerdown);
     button.addEventListener("click", click);
     return {
       button,
       dispose() {
-        binding.dispose();
         kit.dispose();
         button.removeEventListener("pointerdown", pointerdown);
         button.removeEventListener("click", click);
@@ -846,49 +817,28 @@ export function createStatusPill(
   aboardIcon.setAttribute("role", "img");
   // A resource opens its details: a Kit button holding its icon and count, its face the pill's.
   const resourceButton = (kind: "ore" | "stardust" | "aboard", parts: readonly HTMLElement[]) => {
-    let clickActivated = false;
-    const kit = createButton(document, {
+    const kit = adaActions(parent).button({
       appearance: { contentClassName: "ada-resource-content", layout: "caller" },
       content: { children: [...parts], kind: "compound" },
-      getAction: () => ({
-        activate() {
-          clickActivated = binding.activate();
-        },
-      }),
+      getAction: (button) =>
+        disposed ? null : { activate: () => options.onResource?.(kind, button) },
       getState: (button) => ({
         availability: button.hidden ? { kind: "omitted" } : { kind: "available" },
       }),
-      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+      pressFeedback: "manual",
     });
     const button = kit.element;
     // The pill paints the button's face and focus cue.
     button.className = "ada-resource";
     button.dataset.action = `resource-${kind}`;
     button.setAttribute("aria-haspopup", "dialog");
-    const binding = bindAdaAction(
-      {
-        click: {
-          availability: () => ({ kind: "available" }),
-          run: () => options.onResource?.(kind, button),
-        },
-        current: () => !disposed,
-        nativeClickOwner: "factory",
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-      },
-      button,
-    );
     const pointerdown = (event: Event) => event.stopPropagation();
-    // Kit activates in capture. Keep accepted clicks out of flight input during bubbling.
-    const click = (event: Event) => {
-      if (clickActivated) {
-        clickActivated = false;
-        event.stopPropagation();
-      }
-    };
+    // Kit activates in capture and stops a click it refuses. Keep accepted clicks out of flight
+    // input during bubbling.
+    const click = (event: Event) => event.stopPropagation();
     button.addEventListener("pointerdown", pointerdown);
     button.addEventListener("click", click);
     disposeResources.push(() => {
-      binding.dispose();
       kit.dispose();
       button.removeEventListener("pointerdown", pointerdown);
       button.removeEventListener("click", click);
@@ -919,14 +869,11 @@ export function createStatusPill(
     }
   };
   try {
-    assertAdaActionMetadata(root);
-    assertAdaActionMetadata(shieldRoot);
     parent.append(root, shieldRoot);
-    if (options.onResource) {
-      assertAdaActionBindings(root);
-    }
-    if (options.onShield) {
-      assertAdaActionBindings(shieldRoot);
+    if (options.onResource || options.onShield) {
+      const actions = adaActions(parent);
+      actions.assertBound(root);
+      actions.assertBound(shieldRoot);
     }
   } catch (error) {
     disposeInputs();

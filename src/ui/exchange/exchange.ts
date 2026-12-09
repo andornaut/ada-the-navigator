@@ -15,11 +15,7 @@ import {
   type ImmediateExchangePreview,
   type ImmediateExchangeResult,
 } from "../../model/index.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  inCurrentView,
-} from "../actions/index.ts";
+import { adaActions, inCurrentView } from "../actions/index.ts";
 import { refuse } from "../refusal.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { type ExchangeActionData, type ExchangeSchema, exchangeTree } from "./exchangeTree.ts";
@@ -73,10 +69,7 @@ export function createExchangeView(
               : EXCHANGE_COPY.unavailable;
   const audit = () => {
     try {
-      assertAdaActionMetadata(root);
-      if (root.isConnected) {
-        assertAdaActionBindings(root);
-      }
+      adaActions(actionRoot).assertBound(root);
     } catch (error) {
       root.hidden = true;
       throw error;

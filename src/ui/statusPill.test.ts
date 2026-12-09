@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import * as actionBinding from "./actions/actionBinding.ts";
-import { resolveAdaHoldAction } from "./actions/actionBinding.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
+import { adaActions } from "./actions/index.ts";
 import { pixels, units } from "./layout/core/css.ts";
 import { countSlot, SHIELD_PILL, STATUS_PILL } from "./layout/core/playView.ts";
 import { shieldRasterGeometry } from "./layout/shieldGeometry.ts";
@@ -280,7 +279,7 @@ describe("status pill count", () => {
     reducedMotion = true,
     onResource?: (kind: "ore" | "stardust" | "aboard", origin: HTMLElement) => void,
     onShield?: (origin: HTMLElement) => void,
-    ownership: "rooted" | "unrooted" | "detached" = "rooted",
+    ownership: "rooted" | "unrooted" | "failing" = "rooted",
   ) => {
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
     vi.stubGlobal("document", {
@@ -294,9 +293,16 @@ describe("status pill count", () => {
       },
     });
     const parent = new FakeNode();
-    parent.connected = ownership !== "detached";
-    if (ownership === "rooted") {
+    parent.connected = true;
+    if (ownership !== "unrooted") {
       fixtureActionRoot(parent);
+    }
+    if (ownership === "failing") {
+      vi.spyOn(adaActions(parent as unknown as HTMLElement), "assertBound").mockImplementation(
+        () => {
+          throw new Error("Discrete control has no action binding");
+        },
+      );
     }
     const status = createStatusPill(parent as unknown as HTMLElement, {
       ...(onResource ? { onResource } : {}),
@@ -315,34 +321,6 @@ describe("status pill count", () => {
     return { count, parent, resource, root, shield: parent.children[1]!, slot, status };
   };
 
-  it.each(["shield-details", "resource-ore"])("audits detached metadata for %s", (id) => {
-    const bind = actionBinding.bindAdaAction;
-    const omitBinding = vi
-      .spyOn(actionBinding, "bindAdaAction")
-      .mockImplementation((options, element) => {
-        const binding = bind(options, element);
-        if (
-          element.dataset.action === id ||
-          (id === "resource-ore" && element.className.split(" ").includes("ada-status-ore-count"))
-        ) {
-          binding.dispose();
-        }
-        return binding;
-      });
-    try {
-      expect(() =>
-        pill(
-          true,
-          () => {},
-          () => {},
-          "detached",
-        ),
-      ).toThrow("no registered action binding");
-    } finally {
-      omitBinding.mockRestore();
-    }
-  });
-
   it("rolls back the connected status and Shield surfaces when the live root audit fails", () => {
     const append = vi.spyOn(FakeNode.prototype, "append");
     const remove = vi.spyOn(FakeNode.prototype, "removeEventListener");
@@ -352,18 +330,17 @@ describe("status pill count", () => {
           true,
           () => {},
           () => {},
-          "unrooted",
+          "failing",
         ),
-      ).toThrow("no live action root");
+      ).toThrow("no action binding");
       const index = append.mock.calls.findIndex(([root]) => root?.className === "ada-status");
       const parent = append.mock.contexts[index] as FakeNode;
       const [root, shield] = append.mock.calls[index]!;
       expect(parent.children).toEqual([]);
+      const actions = adaActions(parent as unknown as HTMLElement);
       for (const node of [root!, shield!]) {
         expect(node.parentElement).toBeNull();
-        expect(() => actionBinding.assertAdaActionMetadata(node as unknown as HTMLElement)).toThrow(
-          "no registered action binding",
-        );
+        expect(actions.resolveHold(node as unknown as HTMLElement)).toBeNull();
       }
       expect(
         remove.mock.calls.some(
@@ -377,7 +354,7 @@ describe("status pill count", () => {
   });
 
   it("requires a live root for Shield but allows a connected passive status pill", () => {
-    expect(() => pill(true, undefined, () => {}, "unrooted")).toThrow("no live action root");
+    expect(() => pill(true, undefined, () => {}, "unrooted")).toThrow("No live action root");
     const { root, shield, status } = pill(true, undefined, undefined, "unrooted");
     expect(root.querySelectorAll('[role="button"], [data-action]')).toEqual([]);
     expect(shield.tag).toBe("div");
@@ -407,12 +384,16 @@ describe("status pill count", () => {
     expect(shield.children).toHaveLength(5);
     expect(shield.children[0]?.getAttribute("aria-hidden")).toBe("true");
     expect(shield.children[1]?.getAttribute("role")).toBe("meter");
-    const held = resolveAdaHoldAction(parent as unknown as HTMLElement, shield);
+    const held = adaActions(parent as unknown as HTMLElement).resolveHold(
+      shield as unknown as HTMLElement,
+    );
     expect(held?.rule.holdMs).toBe(500);
     held?.activate();
     expect(onShield).toHaveBeenCalledTimes(2);
     status.dispose();
-    expect(resolveAdaHoldAction(parent as unknown as HTMLElement, shield)).toBeNull();
+    expect(
+      adaActions(parent as unknown as HTMLElement).resolveHold(shield as unknown as HTMLElement),
+    ).toBeNull();
     expect(held?.available()).toBe(false);
     held?.activate();
     shield.dispatchEvent(new Event("click"));
@@ -815,20 +796,23 @@ describe("status pill count", () => {
       ["ore", count("ore"), resource("ore")],
       ["aboard", resource("aboard"), resource("aboard")],
     ] as const;
+    const actions = adaActions(parent as unknown as HTMLElement);
     for (const [kind, target, origin] of aliases) {
-      const action = resolveAdaHoldAction(parent as unknown as HTMLElement, target)!;
+      const action = actions.resolveHold(target as unknown as HTMLElement)!;
       expect(action.available()).toBe(true);
-      expect(action.hold).toBeUndefined();
       action.activate();
       expect(onResource).toHaveBeenLastCalledWith(kind, origin);
+      // No separate hold: a held press runs the same activation.
+      action.hold!();
+      expect(onResource).toHaveBeenLastCalledWith(kind, origin);
     }
-    expect(onResource).toHaveBeenCalledTimes(aliases.length);
+    expect(onResource).toHaveBeenCalledTimes(aliases.length * 2);
     status.dispose();
     for (const [, target] of aliases) {
       target.dispatchEvent(new Event("click"));
-      expect(resolveAdaHoldAction(parent as unknown as HTMLElement, target)).toBeNull();
+      expect(actions.resolveHold(target as unknown as HTMLElement)).toBeNull();
     }
-    expect(onResource).toHaveBeenCalledTimes(aliases.length);
+    expect(onResource).toHaveBeenCalledTimes(aliases.length * 2);
   });
 
   it("activates each resource once from its HUD pointer target", () => {

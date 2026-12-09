@@ -7,11 +7,7 @@ import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer"
 
 import { SCREEN } from "../../data/screen.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import {
-  assertAdaActionBindings,
-  assertAdaActionMetadata,
-  enterPressView,
-} from "../actions/index.ts";
+import { adaActions, enterPressView } from "../actions/index.ts";
 import { COMPLETION_INDICATOR, createCompletionIndicator } from "../completionIndicator.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { createKitCard } from "../kitCard.ts";
@@ -20,7 +16,6 @@ import {
   CARD_WIDTH_CAPS,
   cardWidth,
   listCardHeader,
-  SCROLL,
   SPACING,
   TYPE,
   units,
@@ -263,10 +258,7 @@ export function createAchievementsCard(
   modal.className = "ada-modal";
   modal.hidden = true;
   const audit = () => {
-    assertAdaActionMetadata(modal);
-    if (modal.isConnected) {
-      assertAdaActionBindings(modal);
-    }
+    adaActions(root).assertBound(modal);
   };
   const initialTree = achievementsTree({
     columnWidth: LARGE_COLUMN_WIDTH,
@@ -280,8 +272,6 @@ export function createAchievementsCard(
   const headerClose = createStandardCloseAction(root, closeAction, closeLabel, {
     current: () => !disposed,
     run: () => close(),
-    slopPx: (button) => SCROLL.dragThreshold * readViewUnit(button),
-    slopThreshold: SCROLL.dragThreshold,
   });
   bindings.push(headerClose);
   const cardClose = headerClose.element;
@@ -314,7 +304,7 @@ export function createAchievementsCard(
   let perPage = ACHIEVEMENTS_PER_PAGE;
   const dismissAction = textAction("achievements-close-footer", labels.close, () => close());
   const dismiss = dismissAction.element;
-  const pager = createAdaPager(document, {
+  const pager = createAdaPager(root, {
     actionIds: { next: "achievements-next", previous: "achievements-previous" },
     className: "ada-achievement-pager",
     countText: (state) => fillPage(labels.page, state.page + 1, state.pages),
@@ -487,10 +477,10 @@ export function createAchievementsCard(
   };
   try {
     mounted = mount();
-    assertAdaActionMetadata(modal);
+    adaActions(root).assertBound(modal);
     root.append(modal);
     if (modal.isConnected) {
-      assertAdaActionBindings(modal);
+      adaActions(root).assertBound(modal);
     }
     window.addEventListener(VIEW_SCALE_EVENT, render);
   } catch (error) {

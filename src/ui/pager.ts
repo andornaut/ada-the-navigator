@@ -1,10 +1,7 @@
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { pagerSize, type PagerState } from "@andornaut/game-kit/runtime/ui/pager";
-import { createPager } from "@andornaut/game-kit/runtime/web/ui/dom/pager";
 
-import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
-import { SCROLL } from "./layout/index.ts";
-import { readViewUnit } from "./layoutDom/index.ts";
+import { adaActions } from "./actions/index.ts";
 
 export interface AdaPagerOptions {
   /** data-action ids for Previous and Next. */
@@ -37,12 +34,11 @@ export interface AdaPager {
 /**
  * The Game Kit pager in Ada's standard text buttons: Previous, the page count and Next, 8 px
  * apart in that focus order. A step at either end is disabled in place; there is no refusal.
- * Each step is registered with Ada's action root, so taps and holds both page once.
+ * Both steps are on the action root that owns root, so taps and holds both page once.
  */
-export function createAdaPager(document: Document, options: AdaPagerOptions): AdaPager {
-  let ready = false;
-  const pager = createPager(document, {
-    active: () => ready && options.current(),
+export function createAdaPager(root: HTMLElement, options: AdaPagerOptions): AdaPager {
+  const pager = adaActions(root).pager({
+    active: options.current,
     appearance: {
       className: "ada-button",
       contentClassName: "ui-control-label",
@@ -52,51 +48,17 @@ export function createAdaPager(document: Document, options: AdaPagerOptions): Ad
     className: ["ada-pager", options.className].filter(Boolean).join(" "),
     countText: options.countText,
     labels: options.labels,
-    pressFeedback: "owned",
-    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
     state: options.state,
     step: options.step,
   });
   const previous = pager.previous.element as HTMLButtonElement;
   const next = pager.next.element as HTMLButtonElement;
-  const bindings = ([-1, 1] as const).map((direction) => {
-    const view = direction < 0 ? pager.previous : pager.next;
-    const button = view.element;
-    const id = direction < 0 ? options.actionIds?.previous : options.actionIds?.next;
-    if (id !== undefined) {
-      button.dataset.action = id;
-    }
-    return bindAdaAction(
-      {
-        click: {
-          availability: () => {
-            const state = options.state();
-            return ready &&
-              options.current() &&
-              button.closest("[hidden], [inert]") === null &&
-              (direction < 0 ? state.previous : state.next)
-              ? { kind: "available" }
-              : { kind: "omitted" };
-          },
-          run: () => options.step(direction),
-        },
-        current: () => ready && options.current(),
-        nativeClickOwner: "factory",
-        pressFeedback: () => view,
-        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
-      },
-      button,
-    );
-  });
-  ready = true;
+  if (options.actionIds) {
+    previous.dataset.action = options.actionIds.previous;
+    next.dataset.action = options.actionIds.next;
+  }
   return {
-    dispose() {
-      ready = false;
-      for (const binding of bindings) {
-        binding.dispose();
-      }
-      pager.dispose();
-    },
+    dispose: pager.dispose,
     element: pager.element,
     fit() {
       const sizes = pager.measure();

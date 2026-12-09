@@ -1,8 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 
-import { bindAdaAction } from "./actions/actionBinding.ts";
-import { bindAdaHoldActions } from "./actions/holdActionsAdapter.ts";
-import { rootPressGuard } from "./actions/pressScope.ts";
+import { adaActions, createAdaActionRoot } from "./actions/index.ts";
 import { createWeaponSelector, type WeaponLabels } from "./weapons.ts";
 let activeDocument: FixtureDocument;
 const disposers: (() => void)[] = [];
@@ -158,10 +156,7 @@ function setup(withOverride = true) {
   vi.stubGlobal("document", activeDocument);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   const host = new Element();
-  const stop = bindAdaHoldActions(
-    rootPressGuard(host as unknown as HTMLElement),
-    host as unknown as HTMLElement,
-  );
+  const stop = createAdaActionRoot({}, host as unknown as HTMLElement).dispose;
   disposers.push(stop);
   const onHold = vi.fn();
   const onSelect = vi.fn(() => false);
@@ -293,12 +288,8 @@ it("does not interrupt another UI action when an already disabled weapon group i
   const menu = new Element();
   f.host.append(menu);
   const run = vi.fn();
-  const binding = bindAdaAction(
-    {
-      click: { availability: () => ({ kind: "available" }), run },
-      current: () => true,
-      slopPx: () => 8,
-    },
+  const unbind = adaActions(f.host as unknown as HTMLElement).bind(
+    { activate: run, available: () => true },
     menu as unknown as HTMLElement,
   );
   f.down(menu);
@@ -307,7 +298,7 @@ it("does not interrupt another UI action when an already disabled weapon group i
   vi.advanceTimersByTime(300);
   expect(run).toHaveBeenCalledOnce();
   expect(f.onHold).not.toHaveBeenCalled();
-  binding.dispose();
+  unbind();
   f.selector.dispose();
   f.stop();
 });
@@ -356,7 +347,7 @@ it("removes a newly constructed weapon when its action root has been retired", (
       ...f.choices,
       { ammo: 10, id: "rapidMissile", level: 1, selected: false },
     ]),
-  ).toThrow("Discrete action control has no live action root");
+  ).toThrow("The action root has been disposed");
   expect(f.host.children[0]!.children[0]!.children).toEqual([f.button]);
   expect(f.onHold).not.toHaveBeenCalled();
   expect(f.onSelect).not.toHaveBeenCalled();
