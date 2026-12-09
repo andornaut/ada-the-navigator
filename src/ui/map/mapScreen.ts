@@ -14,6 +14,7 @@ import { edgeOffsets } from "@andornaut/game-kit/runtime/view/playView";
 import {
   bindActionGroupFit,
   createActionGroup,
+  watchRefits,
 } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
@@ -2101,6 +2102,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       render(true);
     }
   };
+  // Font loads and the map showing refit it. The watched subtree is the close X, which no render
+  // changes: each field render rewrites the rest of the map and must not refit it.
+  const stopRefits = watchRefits(refit, closeX);
   let checkedAttached = false;
   const map = {
     close(): void {
@@ -2131,7 +2135,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       chipBindings.clear();
       renderQueue.dispose();
       presentation.clear();
-      document.fonts.removeEventListener("loadingdone", refit);
+      stopRefits();
       window.removeEventListener(VIEW_SCALE_EVENT, refit);
       window.removeEventListener("resize", refit);
       for (const layout of chromeLayouts) {
@@ -2240,6 +2244,5 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   }
   window.addEventListener(VIEW_SCALE_EVENT, refit);
   window.addEventListener("resize", refit);
-  document.fonts.addEventListener("loadingdone", refit);
   return map;
 }

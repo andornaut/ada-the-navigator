@@ -560,6 +560,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     selected: null,
     shell: f.screen,
     shipMarker: { dispose: vi.fn() },
+    stopRefits: vi.fn(),
     toScreen,
     view: { centre: { x: 0, y: 0 }, scale: 0.1, worldSide: SIDE },
     window: f.document.defaultView,
