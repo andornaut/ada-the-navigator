@@ -56,9 +56,9 @@ const DOOR = hex("5a7fc6");
 const DOOR_D = hex("3f5f9e");
 
 /**
- * Rows the yard sits above its first layout, so the play structure and the children fit rows 61
- * to 95: the strip above the tallest story panel of the friends scene's run on a phone, where the
- * story camera holds the canvas at its bottom (art/storybook.md "Subject boxes").
+ * Rows the yard sits above its first layout, so the play structure and the children fit the strip
+ * above the tallest story panel of the friends scene's run on the notched phone, where the story
+ * camera holds the canvas at its bottom (art/storybook.md "Subject boxes").
  */
 const RISE = 12;
 /** The lawn behind the yard fence, then the yard's first asphalt row. */
@@ -309,9 +309,14 @@ export function schoolyard(): PixelCanvas {
   return c;
 }
 
-/** The four children, logical px: [asset id, x, y, scale], left to right. */
+/**
+ * The four children, logical px: [asset id, x, y, scale], left to right. Casey and the friend
+ * stand on native row 92, the tower's feet row, and Ada and Sam one native row in front, so
+ * every foot ends by canvas row 282, 2 or more above the notched phone's 105.22 strip with the
+ * canvas held at its bottom.
+ */
 const FRIENDS_X = 648;
-const FRIENDS_FEET = 318 - RISE * 3;
+const FRIENDS_FEET = 315 - RISE * 3;
 export const SCHOOLYARD_FIGURES = [
   ["story-schoolyard-casey", FRIENDS_X, FRIENDS_FEET - 55, 1],
   ["story-schoolyard-ada", FRIENDS_X + 24, FRIENDS_FEET + 3 - 54, 1],
@@ -338,10 +343,12 @@ export const SCHOOLYARD: PixelScene = {
 export const SCHOOLYARD_FRIENDS: PixelScene = {
   ...SCHOOLYARD,
   id: "story-schoolyard-friends",
-  // The play structure and the four children beside its slide.
+  // The play structure from its roof down and the four children beside its slide, down to Ada's
+  // and Sam's feet. The finial above the roof stays in view: the box's centre holds the camera
+  // at the canvas bottom on the notched phone, so the view starts at row 180, above the finial.
   subject: {
-    ...subjectOf({ ...YARD_SUBJECT, left: BARS_LEFT - 4 }),
+    ...subjectOf({ ...YARD_SUBJECT, left: BARS_LEFT - 4, top: TOWER.roof - ROOF_RISE }),
     right: FRIENDS_X + 73 + 30 + 6,
-    bottom: FRIENDS_FEET + 6,
+    bottom: FRIENDS_FEET + 3,
   },
 };

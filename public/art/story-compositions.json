@@ -561,7 +561,7 @@
           "asset": "story-schoolyard-casey",
           "atLogical": {
             "x": 648,
-            "y": 227
+            "y": 224
           },
           "displayWidth": 24,
           "displayHeight": 55
@@ -570,7 +570,7 @@
           "asset": "story-schoolyard-ada",
           "atLogical": {
             "x": 672,
-            "y": 231
+            "y": 228
           },
           "displayWidth": 26,
           "displayHeight": 54
@@ -579,7 +579,7 @@
           "asset": "story-schoolyard-sam",
           "atLogical": {
             "x": 699,
-            "y": 229
+            "y": 226
           },
           "displayWidth": 27,
           "displayHeight": 56
@@ -588,15 +588,15 @@
           "asset": "story-schoolyard-friend",
           "atLogical": {
             "x": 721,
-            "y": 228
+            "y": 225
           },
           "displayWidth": 30,
           "displayHeight": 54
         }
       ],
       "subject": {
-        "top": 183,
-        "bottom": 288,
+        "top": 189,
+        "bottom": 282,
         "left": 384,
         "right": 757
       }

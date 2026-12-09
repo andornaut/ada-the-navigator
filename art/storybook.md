@@ -266,48 +266,52 @@ above it.
 
 Skip sits on the HUD row, 48 logical px high, on the HUD rect's top-right
 corner or 57 logical px in from it beside Settings. Either way it lies 218 to
-348 logical px right of the box's centre in the phone and desktop views. In
+348 logical px right of the box's centre in both views. In
 Grandma's garden and its states and in the kitchen only plain fence, sky, wall
 or trees lie under it: the garden's box runs past its beds over the fence, to
 the 711 maximum, and the kitchen's second window stands left of the plain wall
 there.
 
-The strips are the run's tallest panel top, which follows the length of the
-run's copy:
+The strips are the run's tallest panel top on each background. The storybook
+measures every page of the run with its choices and Previous shown, so a
+two-choice opening or resolution page sets most strips: both of its choice
+labels wrap in the 874x402 choice column. Strips in logical px, as the running
+build lays them out:
 
-| Strip, phone / desktop | Runs                                                                                                   |
-| ---------------------: | ------------------------------------------------------------------------------------------------------ |
-|               89 / 153 | Grandma's garden and the community garden (Sunflower), the front hall, Andromeda's resolution          |
-|              111 / 175 | The hallway and the schoolyard (Whirlpool), Needle's room, Phantom's opening room, Andromeda's opening |
-|              133 / 197 | The park in Cartwheel's resolution, the rain                                                           |
-|            161 / 202.5 | Every other run with a panel                                                                           |
+| Strip, 874x402 / 720x360 | Runs and backgrounds                                                                                                                                                             |
+| -----------------------: | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|              93.23 / 112 | The prologue's aboard pages ([aboard](aboard.md#canvas-and-subject-band))                                                                                                        |
+|             105.22 / 124 | Sunflower's opening (Grandma's garden, the first launch's included) and resolution (community garden), Whirlpool's opening (front hall), Andromeda's resolution (spilled garden) |
+|             105.22 / 146 | Cartwheel's resolution (schoolyard), Needle's resolution (Ada's room)                                                                                                            |
+|             127.23 / 146 | Cartwheel's opening (hallway), Needle's opening (Ada's room), Andromeda's opening (spilled garden), Phantom's opening (party room)                                               |
+|             149.23 / 168 | Whirlpool's resolution (front hall), Phantom's resolution (rain)                                                                                                                 |
+|             161.19 / 180 | Every other run and background with a panel                                                                                                                                      |
 
-Each box is at most 711 logical px wide, so it fits a 720 wide desktop view.
+Each box is at most 711 logical px wide, so it fits the 720 wide view.
 The house's rooms are 84 tall: the back wall below the ceiling row down to the
-floor's third row, where figures stand. The downstairs box's centre, row 222,
-centres in the front hall's 89 strip with 2.5 to spare on each side, and the
-floor line and the figures' feet show above the panel. Without a panel (the
-sleep page) Ada's room's centre, row 120, is above the view's middle, so the
-camera clamps the canvas top to the view top. The house bases are 2880 by 1080
+floor's third row, where figures stand. The downstairs box centres in the
+front hall's strips with the floor line and the figures' feet above the panel.
+Without a panel (the sleep page) Ada's room's centre, row 120, is above the
+view's middle, so the camera clamps the canvas top to the view top. The house bases are 2880 by 1080
 encoded with `displayWidth` 1440; the composition document's `canvas` stays
 960 by 540. Every Ada's-room scene shares the room's box, which spans her
 doorway figure in `story-ada-room-party-ada`, so its variants, boarding glow
 steps and overnight cross-fades frame identically.
 
-| Scene                                        | Canvas | Rows     | Columns   | Frames                                        |
-| -------------------------------------------- | -----: | -------- | --------- | --------------------------------------------- |
-| `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock    |
-| `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                   |
-| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                   |
-| `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                |
-| `story-grandma-garden`                       |    960 | 183..267 | 132..843  | The cottage's door and window, beds and fence |
-| `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 297..699  | The potting table, tray and props, the beds   |
-| `story-community-garden`                     |    960 | 183..267 | 30..684   | The shed's doors and the three beds           |
-| `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                |
-| `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure        |
-| `story-schoolyard-friends`                   |    960 | 183..288 | 384..757  | The play structure and the four children      |
-| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball  |
-| `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                   |
+| Scene                                        | Canvas | Rows     | Columns   | Frames                                                 |
+| -------------------------------------------- | -----: | -------- | --------- | ------------------------------------------------------ |
+| `story-park`                                 |    960 | 237..306 | 336..627  | The bench and the dig spot, spade and rock             |
+| `story-ada-room` and its variants            |   1440 | 78..162  | 507..905  | Ada's room from the doorway                            |
+| `story-kitchen`                              |   1440 | 180..264 | 693..1383 | The kitchen                                            |
+| `story-front-door`, `story-front-door-mom`   |   1440 | 180..264 | 111..681  | The front hall                                         |
+| `story-grandma-garden`                       |    960 | 183..267 | 132..843  | The cottage's door and window, beds and fence          |
+| `story-grandma-garden-spilled`, `-replanted` |    960 | 183..267 | 297..699  | The potting table, tray and props, the beds            |
+| `story-community-garden`                     |    960 | 183..267 | 30..684   | The shed's doors and the three beds                    |
+| `story-community-garden-rain`                |    960 | 185..285 | 42..452   | The shed and the party figures                         |
+| `story-schoolyard`                           |    960 | 183..288 | 168..651  | The school door and the play structure                 |
+| `story-schoolyard-friends`                   |    960 | 189..282 | 384..757  | The play structure below its finial, the four children |
+| `story-school-hallway`                       |    960 | 180..285 | 114..825  | Lockers, doors, notice board, bench and ball           |
+| `story-concert-hall`                         |    960 | 132..267 | 264..699  | The stage in its proscenium                            |
 
 ## Garden Party environments
 
@@ -317,7 +321,7 @@ steps and overnight cross-fades frame identically.
 | `story-ada-room-party-ada`     | Party room with Ada holding her list in the doorway  | 78..162  |
 | `story-community-garden-rain`  | Rain beside the shed, with puddles and party figures | 185..285 |
 | `story-ada-room-night-glowing` | Night room with the peak rock-glow layer             | 78..162  |
-| `story-schoolyard-friends`     | Schoolyard with four children                        | 183..288 |
+| `story-schoolyard-friends`     | Schoolyard with four children                        | 189..282 |
 
 The party room has its own three boarding glow steps and shares Ada's room's
 subject box (columns 507..905).
@@ -344,7 +348,9 @@ drops and 10 shake marks around her where the source has them
 Casey, Sam and the friend each share one WebP across both scenes. Each scene
 keeps its figure IDs; `RAIN_FIGURES` and `SCHOOLYARD_FIGURES` stand them on
 the pixel ground at their shipped size, the adults at the back and the children
-14 logical px nearer. Ada has a separate pose at the schoolyard.
+14 logical px nearer. Ada has a separate pose at the schoolyard. There Casey
+and the friend stand on the play structure's feet row and Ada and Sam one
+native row nearer.
 
 ## Story figures
 
