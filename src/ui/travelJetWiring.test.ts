@@ -963,7 +963,7 @@ it("registers native route actions once and releases selection callbacks on disp
   expect(resolveAdaHoldAction(fixture.host, primary as unknown as HTMLElement)).toBeNull();
 });
 
-it("gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step", () => {
+it("gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step", () => {
   const fixture = dom();
   const options = galaxyConstructionOptions();
   const map = createGalaxyMap(fixture.host, options);
@@ -985,11 +985,15 @@ it("gesture probe: the chart's capture listeners act only during the unlock and 
       send("keyup", 0, { key: " " }),
       send("click", 0, { detail: 1, pointerId: 1 }),
     ]).toEqual([false, false, false, false, false]);
-    // Arrow keys step the selection one place each; other keys leave it.
-    expect(send("keydown", -1, { key: "ArrowRight" })).toBe(true);
-    expect(send("keydown", -1, { key: "ArrowLeft" })).toBe(true);
+    // Right, D and L step the selection on one place each, Left, A and H back; other keys and a
+    // modified alias leave it.
+    const steps = ["ArrowRight", "d", "L", "ArrowLeft", "a", "H"];
+    expect(steps.map((key) => send("keydown", -1, { key }))).toEqual(steps.map(() => true));
     expect(send("keydown", -1, { key: "Enter" })).toBe(false);
-    expect(vi.mocked(options.onStep).mock.calls).toEqual([[1], [-1]]);
+    expect(send("keydown", -1, { ctrlKey: true, key: "d" })).toBe(false);
+    expect(send("keydown", -1, { key: "w" })).toBe(false);
+    const calls = [[1], [1], [1], [-1], [-1], [-1]];
+    expect(vi.mocked(options.onStep).mock.calls).toEqual(calls);
     // During the unlock a press, tapped or held, skips once and suppresses only its own click.
     map.show(null);
     map.show({ ...mapView({ from: 1, opened: [2], to: 2 }), panel: 1, ship: 1 });
@@ -999,7 +1003,7 @@ it("gesture probe: the chart's capture listeners act only during the unlock and 
     expect(send("click", 0, { detail: 1, pointerId: 3 })).toBe(true);
     expect(send("click", 0, { detail: 1, pointerId: 3 })).toBe(false);
     expect(options.onFlightEnd).toHaveBeenCalledOnce();
-    expect(vi.mocked(options.onStep).mock.calls).toEqual([[1], [-1]]);
+    expect(vi.mocked(options.onStep).mock.calls).toEqual(calls);
     for (const callback of [options.onClose, options.onEarth, options.onJump, options.onView]) {
       expect(callback).not.toHaveBeenCalled();
     }

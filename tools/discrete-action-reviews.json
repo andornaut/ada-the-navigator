@@ -128,7 +128,7 @@
     "reason": "Capture pointerdown during the unlock completes the flight and latches the pointer so its release click is suppressed.",
     "probe": {
       "file": "src/ui/travelJetWiring.test.ts",
-      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step"
     }
   },
   {
@@ -139,7 +139,7 @@
     "reason": "Capture keydown during the unlock completes the flight; a skipping Space is latched until its keyup.",
     "probe": {
       "file": "src/ui/travelJetWiring.test.ts",
-      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step"
     }
   },
   {
@@ -150,18 +150,18 @@
     "reason": "Capture keyup consumes the Space that skipped the unlock, so it does not also activate.",
     "probe": {
       "file": "src/ui/travelJetWiring.test.ts",
-      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step"
     }
   },
   {
     "path": "src/ui/galaxy/galaxyMap.ts",
     "kind": "gesture-review",
-    "digest": "5f11a31514d69cc0",
+    "digest": "1a8f413c7f0f6924",
     "verdict": "keyboard-navigation",
-    "reason": "ArrowLeft and ArrowRight step the viewed galaxy one place.",
+    "reason": "Left, A and H step the viewed galaxy back one place; Right, D and L step it on.",
     "probe": {
       "file": "src/ui/travelJetWiring.test.ts",
-      "title": "gesture probe: the chart's capture listeners act only during the unlock and arrow keys only step"
+      "title": "gesture probe: the chart's capture listeners act only during the unlock and horizontal keys only step"
     }
   },
   {

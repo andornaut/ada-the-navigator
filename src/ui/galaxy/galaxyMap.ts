@@ -1,3 +1,4 @@
+import { admitsShortcutEvent } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
@@ -515,6 +516,21 @@ const LEG_PATHS = GALAXY_MAP_LEGS.map((curve, index) => {
     start: routeDistance((index + 1) as RoutePosition),
   };
 });
+
+/** The policy's horizontal aliases step the route: A, H and Left back, D, L and Right on. */
+const ROUTE_STEPS: Readonly<Record<string, -1 | 1>> = {
+  a: -1,
+  arrowleft: -1,
+  arrowright: 1,
+  d: 1,
+  h: -1,
+  l: 1,
+};
+
+/** A route step for an unmodified press of a horizontal alias, else undefined. */
+function routeStep(event: KeyboardEvent): -1 | 1 | undefined {
+  return admitsShortcutEvent({}, event) ? ROUTE_STEPS[event.key.toLowerCase()] : undefined;
+}
 
 const SVG = "http://www.w3.org/2000/svg";
 
@@ -1149,12 +1165,13 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const ownsChartKey = (event: KeyboardEvent) =>
     event.target instanceof Node &&
     screen.contains(event.target) &&
-    (unlock !== null || event.key === "ArrowRight" || event.key === "ArrowLeft");
+    (unlock !== null || routeStep(event) !== undefined);
   screen.addEventListener("keydown", (event) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowLeft") {
+    const step = routeStep(event);
+    if (step !== undefined) {
       event.preventDefault();
       viewingEarth = false;
-      options.onStep(event.key === "ArrowRight" ? 1 : -1);
+      options.onStep(step);
       drawPanel();
       drawChart();
     }
