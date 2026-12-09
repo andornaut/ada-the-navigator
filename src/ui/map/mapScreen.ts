@@ -1,6 +1,5 @@
 import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import {
   HIT_RULE,
@@ -848,12 +847,6 @@ ${mapCloseActionStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STA
   position:relative;
   inset-block-start:${units(placeTitleShift)}
 }
-.ada-controls .ada-map-place-actions{
-  display:flex;
-  flex-wrap:wrap;
-  gap:${units(ACTION_GAPS.standard.stack)} ${units(ACTION_GAPS.standard.row)};
-  min-width:0
-}
 .ada-controls .ada-map-place-actions[hidden]{
   display:none
 }
@@ -1405,8 +1398,26 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   setButtonRole("secondary", track);
   actionBindings.add(trackAction);
 
-  const actions = document.createElement("div");
-  actions.className = "ada-map-place-actions";
+  // Travel here, Quest and Track on the shared action footer: one row while it fits the panel's
+  // widest content, otherwise a stack.
+  const travelFace = createFooterFace(travel);
+  const questFace = createFooterFace(quest);
+  const trackFace = createFooterFace(track);
+  let placeActionRoom = Number.POSITIVE_INFINITY;
+  const placeFooter = createActionFooter(
+    document,
+    {
+      className: "ada-map-place-actions",
+      room: () => placeActionRoom,
+      shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
+    },
+    () => [
+      { button: travel, role: "secondary" },
+      { button: quest, role: "secondary" },
+      { button: track, role: "secondary" },
+    ],
+  );
+  const actions = placeFooter.element;
   const empty = document.createElement("p");
   empty.className = "ada-map-empty";
   empty.textContent = labels.travelEmpty;
@@ -1425,9 +1436,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     detail1: detail[1]!,
     empty,
     name,
-    quest,
-    track,
-    travel,
+    quest: questFace,
+    track: trackFace,
+    travel: travelFace,
   };
   const panelLayout = mountLayout<MapPanelSchema>(
     {
@@ -1814,6 +1825,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     const travelling = travelNow();
     const bottom = size.height - Math.max(SAFE_MARGIN.page, insets.bottom);
     panel.style.maxWidth = units(sideBySide);
+    placeActionRoom = Math.max(0, Math.floor(sideBySide - 2 * MAP_PANEL.padding));
     panel.style.maxHeight = place ? units(selectedPanelMaxHeight(fit, bottom)) : "";
     panel.hidden = !panelShown();
     row.hidden = place === null;
@@ -1844,6 +1856,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     );
     questAction.refresh();
     trackAction.refresh();
+    travelFace.hidden = travel.hidden;
+    questFace.hidden = quest.hidden;
+    trackFace.hidden = track.hidden;
+    placeFooter.fit();
     for (const key of reasonKeys) {
       reasons[key].toggleAttribute("data-shown", travelling.reason === key);
     }
@@ -2152,6 +2168,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         layout.dispose();
       }
       panelLayout.dispose();
+      placeFooter.dispose();
       navigationFooter.dispose();
       shipMarker.dispose();
       screen.remove();

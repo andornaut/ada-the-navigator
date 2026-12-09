@@ -773,7 +773,13 @@ it.each([
     const quest = button(map, "map-quest");
     const track = button(map, "map-track");
     const actions = map.querySelector(".ada-map-place-actions")!;
-    expect(actions.children).toEqual([travel, quest, track]);
+    // Each action sits in its own face on the Kit action group, in reading order.
+    expect(actions.children.map((face) => face.children[0])).toEqual([travel, quest, track]);
+    expect(actions.children.map(({ hidden }) => hidden)).toEqual([
+      travel.hidden,
+      quest.hidden,
+      track.hidden,
+    ]);
     expect(track.hidden).toBe(true);
     expect(travel.hidden).toBe(!travelOffered);
     expect(quest.hidden).toBe(false);
