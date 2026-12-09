@@ -1,3 +1,5 @@
+import { centredAt } from "@andornaut/game-kit/runtime/rect";
+
 import {
   type ControlState,
   MOVE_STICK_GEOMETRY,
@@ -46,10 +48,9 @@ export const STICK_DEPTHS = { knob: 10002, line: 10001, ring: 10000 } as const;
 // degrees of that side: the unit direction's x is at least sin(22.5 degrees) that way.
 export const MARKER_THRESHOLD = Math.sin(Math.PI / 8);
 
-// The top-left of an odd-sized frame whose centre pixel sits on centre.
-export function centredAt(centre: Point, frame: number): Point {
-  return { x: centre.x - (frame - 1) / 2, y: centre.y - (frame - 1) / 2 };
-}
+// The ring and knob frames, odd-sized, each drawn with its centre pixel on its centre.
+const RING_SIZE = { height: TOUCH_CHROME_FRAME, width: TOUCH_CHROME_FRAME };
+const KNOB_SIZE = { height: TOUCH_KNOB_FRAME, width: TOUCH_KNOB_FRAME };
 
 const rounded = (point: Point): Point => ({ x: Math.round(point.x), y: Math.round(point.y) });
 
@@ -110,12 +111,12 @@ export function stickViews(
     // The move line reaches the actual pointer independently of the capped sampled speed.
     const thumb = side === "move" ? stick?.position : undefined;
     views[side] = {
-      knob: centredAt(knob, TOUCH_KNOB_FRAME),
+      knob: centredAt(KNOB_SIZE, knob),
       knobPose: stick ? "held" : "rest",
       ...(stick && thumb && (thumb.x !== stick.origin.x || thumb.y !== stick.origin.y)
         ? { line: { from: stick.origin, to: thumb } }
         : {}),
-      ring: centredAt(centre, TOUCH_CHROME_FRAME),
+      ring: centredAt(RING_SIZE, centre),
       ringPose,
     };
   }

@@ -1,4 +1,4 @@
-import { containsPoint, type Point, type Rect } from "@andornaut/game-kit/runtime/rect";
+import { centredAt, containsPoint, type Point, type Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { STICK_AREA_MARGIN, STICK_DRAWN_HALF, TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
 import type { StickSide } from "../../input/index.ts";
@@ -41,8 +41,8 @@ export interface UseDiscLayout {
 
 // A frame's centre pixel sits on the control's logical centre.
 function controlFrame(size: number, centre: Point): Rect {
-  const half = (size - 1) / 2;
-  return { height: size, width: size, x: centre.x - half, y: centre.y - half };
+  const frame = { height: size, width: size };
+  return { ...frame, ...centredAt(frame, centre) };
 }
 
 /** The Use disc in a logical view. */

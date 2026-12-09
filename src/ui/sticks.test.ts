@@ -1,10 +1,11 @@
+import { centredAt } from "@andornaut/game-kit/runtime/rect";
 import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { describe, expect, it } from "vitest";
 
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
 import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/core/playView.ts";
 import { stickTargets } from "./layout/touchControls.ts";
-import { centredAt, STICK_DEPTHS, stickViews } from "./sticks.ts";
+import { STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
   KNOB_OUTER_RADIUS,
   MOVE_KNOB_REACH,
@@ -35,11 +36,13 @@ const knobCentre = (point: { x: number; y: number }) => ({
   y: point.y + (TOUCH_KNOB_FRAME - 1) / 2,
 });
 
+const RING = { height: TOUCH_CHROME_FRAME, width: TOUCH_CHROME_FRAME };
+
 describe("joystick placement", () => {
   it("rests both same-sized rings from the outer edges, mirrored across the view", () => {
     const views = stickViews(layout, new ControlState());
-    expect(views.move?.ring).toEqual(centredAt({ x: 116, y: 273 }, TOUCH_CHROME_FRAME));
-    expect(views.aim?.ring).toEqual(centredAt({ x: 603, y: 273 }, TOUCH_CHROME_FRAME));
+    expect(views.move?.ring).toEqual(centredAt(RING, { x: 116, y: 273 }));
+    expect(views.aim?.ring).toEqual(centredAt(RING, { x: 603, y: 273 }));
     expect(views.move?.ringPose).toBe("rest");
     expect(views.move?.knobPose).toBe("rest");
     expect(knobCentre(views.move!.knob)).toEqual({ x: 116, y: 273 });
@@ -82,7 +85,7 @@ describe("left stick deflection display", () => {
     state.down("move", 1, { x: 100, y: 100 });
     state.move(1, { x: 100 + travel(strength), y: 100 });
     const view = stickViews(layout, state).move!;
-    expect(view.ring).toEqual(centredAt({ x: 100, y: 100 }, TOUCH_CHROME_FRAME));
+    expect(view.ring).toEqual(centredAt(RING, { x: 100, y: 100 }));
     expect(knobCentre(view.knob)).toEqual({
       x: 100 + Math.round(strength * MOVE_KNOB_REACH),
       y: 100,
@@ -127,7 +130,7 @@ describe("right stick display", () => {
     state.move(2, { x: origin.x + distance, y: origin.y });
     const before = state.stickSample("aim");
     const view = stickViews(layout, state).aim!;
-    expect(view.ring).toEqual(centredAt(origin, TOUCH_CHROME_FRAME));
+    expect(view.ring).toEqual(centredAt(RING, origin));
     expect(knobCentre(view.knob)).toEqual({
       x: origin.x + Math.round(TOUCH_RING_OUTER_RADIUS),
       y: origin.y,
