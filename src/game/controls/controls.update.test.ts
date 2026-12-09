@@ -50,7 +50,7 @@ const adapter = ts.transpileModule(
 function harness(cached: boolean) {
   const state = new ControlState();
   const save = vi.fn();
-  const offer = createUpdateOffer({ save });
+  const offer = createUpdateOffer(save);
   const next = { dismiss: vi.fn(), updateNow: vi.fn(async () => {}), version: "next" };
   if (cached) {
     offer.offer(next);
@@ -72,7 +72,7 @@ function harness(cached: boolean) {
       sync: () => void,
     ) {
       let open = false;
-      const dispose = bridge.subscribe((visible) => {
+      const dispose = bridge.subscribe(({ visible }) => {
         if (open !== visible) {
           open = visible;
           sync();
@@ -114,7 +114,7 @@ it("synchronizes a cached ready offer once the scene owns its controls", async (
   expect(f.onPauseChange.mock.calls).toEqual([[true]]);
   expect(f.pauseButton.inert).toBe(true);
   expect(f.state.accepts()).toBe(false);
-  f.offer.defer();
+  f.offer.dismiss();
   expect(f.onPauseChange.mock.calls).toEqual([[true], [false]]);
   expect(f.pauseButton.inert).toBe(false);
   expect(f.state.accepts()).toBe(true);

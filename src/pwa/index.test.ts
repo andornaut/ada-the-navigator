@@ -342,7 +342,11 @@ describe("launch", () => {
     const { installProgress } = await import("../loading/progress.ts");
     void pwa.launchPhoneApp(loadingFailureChrome);
     const visible: boolean[] = [];
-    pwa.updateOffer.subscribe((shown) => visible.push(shown));
+    pwa.updateOffer.subscribe(({ visible: shown }) => {
+      if (shown !== visible.at(-1)) {
+        visible.push(shown);
+      }
+    });
     const save = vi.fn();
     pwa.saveBeforeUpdate(save);
     let active = false;
@@ -410,8 +414,8 @@ describe("launch", () => {
     void pwa.launchPhoneApp(loadingFailureChrome);
     const update = staged();
     options().onUpdateReady(update);
-    pwa.updateOffer.defer();
-    pwa.updateOffer.defer();
+    pwa.updateOffer.dismiss();
+    pwa.updateOffer.dismiss();
     pwa.updateOffer.accept();
     expect(update.dismiss).toHaveBeenCalledOnce();
     expect(update.updateNow).not.toHaveBeenCalled();

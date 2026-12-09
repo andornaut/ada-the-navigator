@@ -311,14 +311,20 @@ function setup(initial = false, liveOffer?: UpdateOffer, applicationScope = fals
     );
   }
   const guard = rootPressGuard(root as unknown as HTMLElement);
+  const snapshot = (visible: boolean) => ({
+    acceptFailed: false,
+    accepting: false,
+    version: visible ? "next" : undefined,
+    visible,
+  });
   let notify: (visible: boolean) => void = vi.fn();
   const stop = vi.fn();
   const offer = {
     accept: vi.fn(),
-    defer: vi.fn(),
-    subscribe: (listener: (visible: boolean) => void) => {
-      notify = listener;
-      listener(initial);
+    dismiss: vi.fn(),
+    subscribe: (listener: (next: ReturnType<typeof snapshot>) => void) => {
+      notify = (visible) => listener(snapshot(visible));
+      listener(snapshot(initial));
       return stop;
     },
   };
@@ -403,7 +409,7 @@ it("only Update now accepts; all defer routes retain visibility until notificati
   fixture.card.close.dispatchEvent(new Event("click"));
   fixture.opened.mock.calls[0]![0].close();
   f.dialog.defer();
-  expect(f.offer.defer).toHaveBeenCalledTimes(4);
+  expect(f.offer.dismiss).toHaveBeenCalledTimes(4);
   expect(f.offer.accept).toHaveBeenCalledOnce();
   f.notify(false);
   f.button("accept").dispatchEvent(new Event("click"));
@@ -416,8 +422,7 @@ it.each([
 ])(
   "keeps or dismisses the visible dialog after an obsolete %s version",
   async (version, remains) => {
-    const switching = vi.fn();
-    const offer = createUpdateOffer({ save: vi.fn(), switching });
+    const offer = createUpdateOffer(vi.fn());
     const f = setup(false, offer);
     let reject!: (reason: unknown) => void;
     const pending = new Promise<void>((_resolve, rejectPromise) => {
@@ -428,12 +433,14 @@ it.each([
     f.doc.activeElement = f.button("accept");
     f.button("accept").dispatchEvent(new Event("click"));
     expect(f.dialog.isOpen()).toBe(true);
+    expect(offer.current().accepting).toBe(true);
     expect(f.restore).not.toHaveBeenCalled();
     reject(new ObsoleteUpdateOfferError(version));
-    await vi.waitFor(() => expect(switching.mock.calls).toEqual([[true], [false]]));
+    await vi.waitFor(() => expect(offer.current().accepting).toBe(false));
     expect(f.dialog.isOpen()).toBe(remains);
     expect(f.restore).toHaveBeenCalledTimes(remains ? 0 : 1);
-    expect(update.dismiss).toHaveBeenCalledTimes(remains ? 0 : 1);
+    // The kit closes an obsolete offer without dismissing it: the launch already retired it.
+    expect(update.dismiss).not.toHaveBeenCalled();
     f.dialog.dispose();
   },
 );
@@ -448,7 +455,7 @@ it("invalidates previous captures and registers both native header and typed foo
     action!.activate();
   }
   expect(f.offer.accept).toHaveBeenCalledOnce();
-  expect(f.offer.defer).toHaveBeenCalledTimes(2);
+  expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
   const held = resolveAdaHoldAction(f.root as unknown as HTMLElement, f.button("accept"))!;
   f.notify(false);
   expect(held.available()).toBe(false);
@@ -496,22 +503,22 @@ it("requires an outside pointer origin and a tap, refusing inside-origin release
     }
   };
   event("click", 0);
-  expect(f.offer.defer).not.toHaveBeenCalled();
+  expect(f.offer.dismiss).not.toHaveBeenCalled();
   event("pointerdown", 0);
   event("pointerup", 30);
   event("click", 30);
-  expect(f.offer.defer).not.toHaveBeenCalled();
+  expect(f.offer.dismiss).not.toHaveBeenCalled();
   event("pointerdown", 0);
   event("pointerup", 2);
   event("click", 2);
-  expect(f.offer.defer).toHaveBeenCalledOnce();
+  expect(f.offer.dismiss).toHaveBeenCalledOnce();
   event("click", 2);
-  expect(f.offer.defer).toHaveBeenCalledOnce();
+  expect(f.offer.dismiss).toHaveBeenCalledOnce();
   f.dialog.dispose();
   event("pointerdown", 0);
   event("pointerup", 0);
   event("click", 0);
-  expect(f.offer.defer).toHaveBeenCalledOnce();
+  expect(f.offer.dismiss).toHaveBeenCalledOnce();
 });
 
 it("owns the whole Update offer in the application action scope", () => {
@@ -528,16 +535,16 @@ it("owns the whole Update offer in the application action scope", () => {
   expect(close.matches(".ui-standard-button")).toBe(true);
   expect(close.getAttribute("aria-label")).toBe(labels.close);
   close.dispatchEvent(new Event("click", { cancelable: true }));
-  expect(f.offer.defer).toHaveBeenCalledOnce();
+  expect(f.offer.dismiss).toHaveBeenCalledOnce();
   held.activate();
-  expect(f.offer.defer).toHaveBeenCalledTimes(2);
+  expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
   expect(f.offer.accept).not.toHaveBeenCalled();
   f.dialog.dispose();
   expect(resolveAdaHoldAction(app, backdrop)).toBeNull();
   expect(resolveAdaHoldAction(app, close)).toBeNull();
   held.activate();
   close.dispatchEvent(new Event("click", { cancelable: true }));
-  expect(f.offer.defer).toHaveBeenCalledTimes(2);
+  expect(f.offer.dismiss).toHaveBeenCalledTimes(2);
 });
 
 it("checks completed offer reconciliation before exposing unbound controls", () => {

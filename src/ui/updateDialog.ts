@@ -27,14 +27,14 @@ export interface UpdateLabels {
 // The in-session update offer, on any screen, as in Archie and Chibi: a compact card titled
 // Update available with no body text, secondary Cancel on the left, primary Update now on the
 // right and the close X. The open card pauses play. Only Update now switches versions; Cancel,
-// the X, an outside tap and Escape (through defer) continue play on the current version, and the
+// the X, an outside tap and Escape (through dismiss) continue play on the current version, and the
 // next launch applies the update silently. Closing with focus in the card hands it to
 // restoreFocus. Styled by Settings' sheet in the same root.
 export function createUpdateDialog(
   root: HTMLElement,
   actionRoot: HTMLElement,
   labels: UpdateLabels,
-  offer: Pick<UpdateOffer, "accept" | "defer" | "subscribe">,
+  offer: Pick<UpdateOffer, "accept" | "dismiss" | "subscribe">,
   restoreFocus: () => void,
   onOpenChange: (open: boolean) => void,
 ) {
@@ -43,7 +43,7 @@ export function createUpdateDialog(
   modal.hidden = true;
   let open = false;
   let disposed = false;
-  const defer = () => offer.defer();
+  const defer = () => offer.dismiss();
   const headerBinding = createStandardCloseAction(actionRoot, "close-update", labels.close, {
     current: (button) =>
       !disposed && open && inCurrentView(root, button) && availability().kind === "available",
@@ -107,7 +107,7 @@ export function createUpdateDialog(
   assertAdaActionMetadata(modal);
   const accept = actions.querySelector<HTMLButtonElement>('[data-action="accept-update"]')!;
   const cancel = actions.querySelector<HTMLButtonElement>('[data-action="cancel-update"]')!;
-  const stop = offer.subscribe((visible) => {
+  const stop = offer.subscribe(({ visible }) => {
     if (disposed || visible === open) {
       return;
     }

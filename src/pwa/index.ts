@@ -84,10 +84,8 @@ const networkPlays = createReplayState<NetworkPlayNotice>();
 let saveGame: () => void | PromiseLike<void> = () => undefined;
 
 // The in-session update offer, on any screen: Update now saves, then switches to the staged
-// build; a defer keeps the active build until the next launch applies the update silently.
-export const updateOffer = createUpdateOffer({
-  save: () => saveGame(),
-});
+// build; Cancel keeps the active build until the next launch applies the update silently.
+export const updateOffer = createUpdateOffer(() => saveGame());
 
 // The page's install flow, created on first use. setupPhoneApp uses it as the page loads, since
 // the browser's install prompt can come before anything is drawn.
