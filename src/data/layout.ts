@@ -10,6 +10,7 @@ import {
   SMALL_BUTTON_GAP,
   STACK_BUTTON_GAP,
 } from "@andornaut/game-kit/runtime/ui/spacing";
+import { TOUCH_KNOB_FRAME, TOUCH_RING_FRAME } from "@andornaut/game-kit/runtime/ui/touchChrome";
 
 import { SCREEN } from "./screen.ts";
 import { COLOURS, UNLISTED_COLOURS } from "./uiColours.ts";
@@ -511,9 +512,9 @@ export const START_SCREEN = {
 
 // touchControls (src/ui/layout/touchControls.ts)
 
-// The touch chrome's frames (src/ui/touchChrome.ts): the 75 ring and Use frame, the 11 knob.
-export const TOUCH_CHROME_FRAME = 75;
-export const TOUCH_KNOB_FRAME = 11;
+// The touch chrome's frames (src/ui/touchChrome.ts), the Kit's: the ring and Use frame, the knob.
+export const TOUCH_CHROME_FRAME = TOUCH_RING_FRAME;
+export { TOUCH_KNOB_FRAME };
 
 // The UI manifest sheet each kind reads its frames, tags and timing from. Both rings use the
 // move hint's frames; the aim ring omits the chevrons.

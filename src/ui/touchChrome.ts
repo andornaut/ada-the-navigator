@@ -1,25 +1,33 @@
 // The on-screen joysticks' and the Use disc's drawing, after Chibi's touch chrome
-// (chibis-way-home src/ui/chrome/touchChrome.ts): a hollow ring in a 75 pixel frame (an ink ring 5
-// wide round a cream ring 3 wide), an 11 pixel knob (a cream disc on an ink disc 1 wider) and the
-// Use disc's action symbols (art/controls.md "Use disc"). Lit parts turn white. Frames are vector
-// art, painted at the scene's SVG raster scale (texels per logical px) with antialiased edges and
-// shown TOUCH_CHROME_ALPHA opaque.
+// (chibis-way-home src/ui/chrome/touchChrome.ts): the Kit's sticks (ui/touchChrome) in Ada's cream,
+// ink and white, and the Use disc's ring round its action symbols (art/controls.md "Use disc").
+// Lit parts turn white. Frames are vector art, painted at the scene's SVG raster scale (texels per
+// logical px) with antialiased edges and shown TOUCH_CHROME_ALPHA opaque.
 
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import {
+  TOUCH_RING_FRAME,
+  TOUCH_RING_OUTER_RADIUS,
+  touchKnobLayers,
+  touchRingLayers,
+  touchStickLayers,
+  type TouchStickPose,
+} from "@andornaut/game-kit/runtime/ui/touchChrome";
 import type { ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 
-import { TOUCH_CHROME_FRAME, type TouchChromeKind } from "../data/layout.ts";
+import type { TouchChromeKind } from "../data/layout.ts";
 import type { UseAction } from "../model/index.ts";
 import { COLOURS, PENNY_MARKER, SPACING } from "./layout/index.ts";
 
 export { TOUCH_CHROME_FRAME, TOUCH_KNOB_FRAME } from "../data/layout.ts";
+export { TOUCH_RING_OUTER_RADIUS };
 
 export interface Point {
   readonly x: number;
   readonly y: number;
 }
 
-export type TouchChromePose = "held" | "held-left" | "held-right" | "rest";
+export type TouchChromePose = TouchStickPose;
 export const TOUCH_CHROME_POSES: readonly TouchChromePose[] = [
   "rest",
   "held",
@@ -49,50 +57,24 @@ export function isTouchChromePose(tag: string): tag is TouchChromePose {
   return (TOUCH_CHROME_POSES as readonly string[]).includes(tag);
 }
 
-export const TOUCH_CHROME_CENTRE = { x: 37.5, y: 37.5 };
+export const TOUCH_CHROME_CENTRE = { x: TOUCH_RING_FRAME / 2, y: TOUCH_RING_FRAME / 2 };
 const CENTRE = TOUCH_CHROME_CENTRE;
-// The knob's drawn radius, its ink disc, and the move markers' ink stroke width.
-export const KNOB_OUTER_RADIUS = 5.5;
-export const MARKER_INK_WIDTH = 6;
-const LEFT = [
-  { x: 18, y: 34 },
-  { x: 13, y: 37.5 },
-  { x: 18, y: 41 },
-] as const;
-const RIGHT = LEFT.map(({ x, y }) => ({ x: TOUCH_CHROME_FRAME - x, y }));
 
-// The ring's outer ink edge, shared by its rendering and the move knob's full-strength centre.
-export const TOUCH_RING_OUTER_RADIUS = (TOUCH_CHROME_FRAME - 2) / 2;
+// The ring's outer ink edge is the move knob's full-strength centre.
 export const MOVE_KNOB_REACH = TOUCH_RING_OUTER_RADIUS;
 
-// The layers of one frame, painted in order. The move ring carries Chibi's left and right
-// chevrons, each lit while the stick pushes that way; the aim ring is the plain ring. The knob
-// lights while held.
+// The layers of one frame, painted in order: the Kit's stick ring, with Chibi's left and right
+// chevrons on the move ring, each lit while the stick pushes that way, and the Kit's knob, lit
+// while held.
 export function touchChromeLayers(
   colours: TouchChromeColours,
   kind: TouchChromeKind,
   pose: TouchChromePose,
 ): readonly ChromePixelLayer[] {
-  const layers: ChromePixelLayer[] = [];
-  const core = pose === "held" ? colours.white : colours.cream;
-  if (kind === "knob") {
-    const centre = { x: 5.5, y: 5.5 };
-    layers.push({ centre, colour: colours.ink, kind: "disc", radius: KNOB_OUTER_RADIUS });
-    layers.push({ centre, colour: core, kind: "disc", radius: KNOB_OUTER_RADIUS - 1 });
-    return layers;
-  }
-  const outer = TOUCH_RING_OUTER_RADIUS;
-  layers.push({ centre: CENTRE, colour: colours.ink, inner: outer - 5, kind: "ring", outer });
-  layers.push({ centre: CENTRE, colour: core, inner: outer - 4, kind: "ring", outer: outer - 1 });
-  if (kind === "move") {
-    const stroke = (path: readonly Point[], colour: number) => {
-      layers.push({ colour: colours.ink, kind: "stroke", path, width: MARKER_INK_WIDTH });
-      layers.push({ colour, kind: "stroke", path, width: MARKER_INK_WIDTH - 2 });
-    };
-    stroke(LEFT, pose === "held-left" ? colours.white : colours.cream);
-    stroke(RIGHT, pose === "held-right" ? colours.white : colours.cream);
-  }
-  return layers;
+  const kit = { ink: colours.ink, lit: colours.white, rest: colours.cream };
+  return kind === "knob"
+    ? touchKnobLayers(kit, { colour: pose === "held" ? kit.lit : kit.rest })
+    : touchStickLayers(kit, { chevrons: kind === "move" }, pose);
 }
 
 /**
@@ -252,7 +234,7 @@ const SALVAGE_GAPS = [
 ] as const;
 
 /**
- * One Use disc frame: the open ring (its radii 1 larger in the press frame) and the action's
+ * One Use disc frame: the Kit's ring (grown 1 in the press frame) and the action's
  * symbol, each part's ink before every core, cream at rest, white while pressed or held and the
  * refusal red while refused.
  */
@@ -263,15 +245,13 @@ export function useDiscLayers(
 ): readonly ChromePixelLayer[] {
   const pressed = pose === "press" || pose === "held" || pose === "focus-held";
   const core = pose === "refused" ? colours.refusal : pressed ? colours.white : colours.cream;
-  const outer = 36.5 + (pose === "press" ? 1 : 0);
+  const grow = pose === "press" ? 1 : 0;
   const layers: ChromePixelLayer[] = [];
   if (pose === "focus" || pose === "focus-held") {
-    layers.push({ centre: CENTRE, colour: USE_CALLOUT_FACE, kind: "disc", radius: outer - 4 });
+    const radius = TOUCH_RING_OUTER_RADIUS + grow - 4;
+    layers.push({ centre: CENTRE, colour: USE_CALLOUT_FACE, kind: "disc", radius });
   }
-  layers.push(
-    { centre: CENTRE, colour: colours.ink, inner: outer - 5, kind: "ring", outer },
-    { centre: CENTRE, colour: core, inner: outer - 4, kind: "ring", outer: outer - 1 },
-  );
+  layers.push(...touchRingLayers(colours, { colour: core, grow }));
   const parts = action === "quest" ? [] : USE_SYMBOLS[action];
   // Lift the Dock arch and ship together for optical centering in the HUD.
   const hudPoints = (points: readonly Point[]): readonly Point[] =>

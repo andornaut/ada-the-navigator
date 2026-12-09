@@ -7,7 +7,6 @@ import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/core/pla
 import { stickTargets } from "./layout/touchControls.ts";
 import { STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
-  KNOB_OUTER_RADIUS,
   MOVE_KNOB_REACH,
   SPEED_LINE_CAP,
   SPEED_LINE_CAPSULE,
@@ -231,8 +230,10 @@ describe("move knob travel", () => {
     }
     expect(MOVE_KNOB_REACH).toBe(ring.outer);
     expect(Math.abs(distance - ring.outer)).toBeLessThanOrEqual(Math.SQRT1_2);
-    expect(distance - (KNOB_OUTER_RADIUS - 1)).toBeLessThan(ring.outer);
-    expect(distance + (KNOB_OUTER_RADIUS - 1)).toBeGreaterThan(ring.outer);
+    // The knob's cream disc, 1 inside its ink disc, straddles the ring's outer edge.
+    const knobCore = TOUCH_KNOB_FRAME / 2 - 1;
+    expect(distance - knobCore).toBeLessThan(ring.outer);
+    expect(distance + knobCore).toBeGreaterThan(ring.outer);
     expect(Math.hypot(state.sample().move.x, state.sample().move.y)).toBeCloseTo(1, 12);
   });
 
