@@ -1,4 +1,5 @@
 import {
+  fitFormRowGap,
   FORM_ROW_ICON_TEXT_GAP,
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
@@ -145,10 +146,10 @@ function naturalHeight(unit: number, layout: FormRowLayout, { kit }: SettingsFor
 }
 
 /**
- * Places each Kit list at its width with one visible gap between painted rows, the preferred gap
- * or the largest whole gap that fits every stack in room CSS px. Rows never overlap: where the
- * clear space around two rows' paint exceeds the gap, that space is their gap. Returns the gap in
- * CSS px between the lists when one column holds both.
+ * Places each Kit list at its width with one uniform visible gap between painted rows
+ * (fitFormRowGap): the preferred gap, or the largest whole gap that fits every stack in room CSS
+ * px, never below the gap that keeps adjacent rows' hit boxes disjoint. Returns the CSS px between
+ * the two lists' boxes when one column holds both.
  */
 export function placeSettingsRows(
   context: {
@@ -193,65 +194,27 @@ export function placeSettingsRows(
     })),
   );
   lists.forEach(({ list }, index) => list.place(contexts[index]!, sized[index]!));
-  const painted = lists.map(({ rows }, column) =>
+  const placed = lists.map(({ rows }, column) =>
     rows.map((row, index) => {
-      const { height } = sized[column]![index]!;
+      const entry = sized[column]![index]!;
       const ink = measureSettingsInk(measure, unit, row);
-      const top = Math.min(height - 1, Math.max(0, Math.floor(ink.top / unit + 1e-6)));
-      return {
-        bottom: Math.min(height, Math.max(top + 1, Math.ceil(ink.bottom / unit - 1e-6))),
-        top,
-      };
+      const top = Math.min(entry.height - 1, Math.max(0, Math.floor(ink.top / unit + 1e-6)));
+      const bottom = Math.min(entry.height, Math.max(top + 1, Math.ceil(ink.bottom / unit - 1e-6)));
+      return { ...entry, painted: { bottom, top } };
     }),
   );
-  // The clear space between each row's paint and the next row's, across their hit boxes.
-  const clearAbove = (column: number, index: number, previous: [number, number]) =>
-    sized[previous[0]]![previous[1]]!.height -
-    painted[previous[0]]![previous[1]]!.bottom +
-    painted[column]![index]!.top;
-  const positions = lists.map(({ rows }, column) =>
-    rows.map((_, index) => [column, index] as [number, number]),
+  const gap = fitFormRowGap(
+    { room: Number.isFinite(room) ? Math.max(0, room + 0.01) / unit : Number.MAX_SAFE_INTEGER },
+    columns === 1 ? [placed.flat()] : placed,
   );
-  const stacks = columns === 1 ? [positions.flat()] : positions;
-  const stackHeight = (gap: number, stack: readonly [number, number][]) =>
-    stack.reduce(
-      (height, [column, index], at) =>
-        height +
-        sized[column]![index]!.height +
-        (at ? Math.max(0, gap - clearAbove(column, index, stack[at - 1]!)) : 0),
-      0,
-    );
-  const fits = (gap: number) =>
-    stacks.every((stack) => stackHeight(gap, stack) * unit <= room + 0.01);
-  let gap: number = FORM_ROW_SPACING.rowGap;
-  if (!fits(gap)) {
-    // A physically non-fitting form scrolls at no gap.
-    let low = 0;
-    let high = gap;
-    while (low < high) {
-      const middle = Math.ceil((low + high) / 2);
-      if (fits(middle)) {
-        low = middle;
-      } else {
-        high = middle - 1;
-      }
-    }
-    gap = low;
-  }
   lists.forEach(({ list }, column) => {
     list.setLayout({ ...layout, spacing: { ...FORM_ROW_SPACING, rowGap: gap } });
-    list.place(
-      contexts[column]!,
-      sized[column]!.map((entry, index) => ({
-        ...entry,
-        ...(index ? { gap: Math.max(gap, clearAbove(column, index, [column, index - 1])) } : {}),
-        painted: painted[column]![index]!,
-      })),
-    );
+    list.place(contexts[column]!, placed[column]!);
   });
-  const leadingLast = positions[0]?.at(-1);
-  const trailingFirst = positions[1]?.[0];
-  return leadingLast && trailingFirst
-    ? Math.max(0, gap - clearAbove(trailingFirst[0], trailingFirst[1], leadingLast)) * unit
+  const leadingLast = placed[0]?.at(-1);
+  const trailingFirst = placed[1]?.[0];
+  // The gap is at least the clear space between these rows' paint, which the boxes already show.
+  return columns === 1 && leadingLast && trailingFirst
+    ? (gap - leadingLast.height + leadingLast.painted.bottom - trailingFirst.painted.top) * unit
     : undefined;
 }
