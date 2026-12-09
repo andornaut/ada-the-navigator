@@ -1,3 +1,5 @@
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
+
 import { type Insets, pixels, safeRect, type Size, SPACING, units } from "../layout/index.ts";
 import { frameSize } from "../layoutDom/index.ts";
 import {
@@ -107,17 +109,14 @@ export function createMapHeader(
       measure.fillStyle = "white";
       measure.fillText(text, origin / density, baseline / density);
       const raster = measure.getImageData(0, 0, measure.canvas.width, measure.canvas.height);
-      let left = raster.width;
-      let right = -1;
-      for (let y = 0; y < raster.height; y++) {
-        for (let x = 0; x < raster.width; x++) {
-          if (raster.data[(y * raster.width + x) * 4 + 3]! >= 128) {
-            left = Math.min(left, x);
-            right = Math.max(right, x);
-          }
-        }
-      }
-      const width = Math.max(0, right - left + 1);
+      const inked = opaqueBounds(
+        raster.width,
+        raster.height,
+        (x, y) => raster.data[(y * raster.width + x) * 4 + 3]! >= 128,
+      );
+      // Blank text has no width and keeps the offset at the raster's right edge.
+      const left = inked?.left ?? raster.width;
+      const width = inked ? inked.right - inked.left : 0;
       inkMeasurements.set(key, { offset: origin - left, width });
       box.style.width = pixels(width / density);
       ink.style.transform = `translateX(${pixels((origin - left) / density)})`;

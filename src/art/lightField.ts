@@ -1,3 +1,5 @@
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
+
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -93,14 +95,10 @@ export function alphaTopRow(
   threshold: number,
 ): number {
   const least = threshold * 255;
-  for (let row = 0; row < height; row++) {
-    for (let column = 0; column < width; column++) {
-      if (data[4 * (row * width + column) + 3]! >= least) {
-        return row;
-      }
-    }
-  }
-  return height;
+  return (
+    opaqueBounds(width, height, (column, row) => data[4 * (row * width + column) + 3]! >= least)
+      ?.top ?? height
+  );
 }
 
 /** Whether a keylined kind's drawn jets join its keyline silhouette (`jetKeyline`). */
