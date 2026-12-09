@@ -362,8 +362,8 @@ ${FOCUSED_LABEL}{
   color:${colors.ink}
 }
 ${PRESSED_LABEL}{
-  background-color:${TEXT_TOKENS.title};
-  color:${colors.ink}
+  background-color:${COLOURS.pressedFace};
+  color:${TEXT_TOKENS.title}
 }
 @media (forced-colors:active){
   /* Keep the ink backing, map hue and Earth artwork in forced colours. */

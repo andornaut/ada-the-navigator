@@ -260,7 +260,7 @@ describe("modal text", () => {
     expect(pressedFace).toContain(`border-radius:${units(CARD_CLOSE.pressedRadius)}`);
     expect(pressedFace).toContain("background:var(--ada-close-backing,transparent)");
     expect(rule(`${close}${PRESS_CUE}:not(:disabled)`)).toContain(
-      `--ada-close-backing:${COLOURS.closePressedFace}`,
+      `--ada-close-backing:${COLOURS.pressedFace}`,
     );
     expect(rule(`${close}::before`)).toContain("z-index:1");
     // The Kit fades a focused icon slot; the pressed face keeps its full colour.

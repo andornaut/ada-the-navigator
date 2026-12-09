@@ -741,7 +741,7 @@ ${mapCloseActionStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STA
   color:${TEXT_TOKENS.buttonLabel}
 }
 .ada-controls .ada-map-tool-group > .ada-map-tool:active{
-  --map-tool-face:${MAP_COLORS.ink};
+  --map-tool-face:${COLOURS.pressedFace};
   color:${TEXT_TOKENS.title}
 }
 .ada-controls .ada-map-tool-group > .ada-map-tool:is(:focus-visible,:active) > .ada-disc{

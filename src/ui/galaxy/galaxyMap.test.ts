@@ -22,6 +22,10 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(disc).toContain(`background:${GALAXY_MAP.colors.ink}`);
   expect(disc).toContain(`color:${GALAXY_MAP.colors.cream}`);
   expect(disc).not.toContain("border");
+  // A pressed label pill takes the shared pressed face under a white label.
+  expect(GALAXY_MAP_STYLE).toMatch(
+    /\[data-route-label="earth"\]\{\s*background-color:#3a4466;\s*color:#ffffff\s*\}/u,
+  );
 });
 
 // The destination actions as the scene reads them from content.

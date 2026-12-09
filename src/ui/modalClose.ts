@@ -83,7 +83,7 @@ ${selector} > .ada-close-content{
   background:var(--ada-close-backing,transparent);
   pointer-events:none
 }
-${selector}${PRESS_CUE}:not(:disabled){--ada-close-backing:${COLOURS.closePressedFace}}
+${selector}${PRESS_CUE}:not(:disabled){--ada-close-backing:${COLOURS.pressedFace}}
 ${selector}:focus-visible > .ada-close-content{opacity:1}
 ${selector}.ui-standard-button:focus-visible{background-color:transparent}
 `;

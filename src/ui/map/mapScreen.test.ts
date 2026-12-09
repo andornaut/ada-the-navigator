@@ -77,6 +77,14 @@ describe("explored places and posted leads on the map", () => {
     expect(MAP_SCREEN_STYLE).not.toContain('[aria-pressed="true"]::after');
     expect(MAP_SCREEN_STYLE).not.toContain("--map-selection");
   });
+
+  it("presses a Map tool disc to the shared pressed face under a white glyph", () => {
+    const pressed = /\.ada-map-tool-group > \.ada-map-tool:active\{([^}]*)\}/u.exec(
+      MAP_SCREEN_STYLE,
+    )![1]!;
+    expect(pressed).toContain("--map-tool-face:#3a4466");
+    expect(pressed).toContain("color:#ffffff");
+  });
 });
 
 describe("map distances", () => {

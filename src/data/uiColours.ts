@@ -48,8 +48,6 @@ export const COLOURS = {
   /** The card's upper-left edge, and the nested panel edge: quest detail, its column rule, quest
    * route and Exchange row. */
   cardRim: "#6b6685",
-  /** The pressed close X's face, also the switch's off edge. */
-  closePressedFace: "#403d55",
   /** Body text and row labels, the focus ring, the close X, card icons and HUD counts. */
   cream: "#ead4aa",
   /** Dad's name tab. */
@@ -82,7 +80,7 @@ export const COLOURS = {
   navy: "#262b44",
   /** The ore +N tick. */
   oreTick: "#e798cd",
-  /** A pressed or held navigation disc's face. */
+  /** Every pressed flat control's face: HUD and Map discs, the close X and galaxy label pills. */
   pressedFace: "#3a4466",
   primaryFace: "#bfa06f",
   primaryLip: "#8a7148",
