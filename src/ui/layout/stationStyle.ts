@@ -447,7 +447,7 @@ ${ACTIVITY_BOARD} .ada-station-projects .ada-shop-name > span{
   column-gap:${units(BUTTON_GAP)};
   padding-inline:${units(SPACING.gap)} ${units(BUTTON_GAP)};
   background:${UNLISTED_COLOURS.panelFace};
-  border:${slice(FRAME_LINE)} solid ${UNLISTED_COLOURS.exchangeRowEdge}
+  border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}
 }
 .ada-controls .ada-exchange-summary{
   container:ada-exchange-summary / inline-size;

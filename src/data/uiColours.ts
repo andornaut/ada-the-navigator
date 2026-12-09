@@ -45,7 +45,8 @@ export const COLOURS = {
   baseField: "#292734",
   /** The card and modal ground. */
   cardFace: "#3b3850",
-  /** The card's upper-left edge. */
+  /** The card's upper-left edge, and the nested panel edge: quest detail, its column rule, quest
+   * route and Exchange row. */
   cardRim: "#6b6685",
   /** The pressed close X's face, also the switch's off edge. */
   closePressedFace: "#403d55",
@@ -133,8 +134,6 @@ export const UNLISTED_COLOURS = {
   earthLand: "#8ab86b",
   /** The galaxy map's Earth marker ocean. */
   earthOcean: "#65aedd",
-  /** The exchange row's border. */
-  exchangeRowEdge: "#49465f",
   /** The local map fog mask's opaque fill. */
   fogMask: "#000",
   /** The frame rate readout's panel. */
@@ -161,10 +160,6 @@ export const UNLISTED_COLOURS = {
   questCompletionRim: "#fee096",
   /** The quest-completion label's cream text. */
   questCompletionText: "#fff3d1",
-  /** The quest detail's border and column rule. */
-  questDetailEdge: "#777186",
-  /** The quest route panel's border. */
-  questRouteEdge: "#55516b",
   /** The quiet Copy diagnostics text action in Settings. */
   settingsDiagnostics: "#d9d3ea",
   /** An unaffordable tile row's focus face and an unavailable exchange amount's face. */

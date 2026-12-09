@@ -1002,6 +1002,16 @@ it("shows an unavailable endpoint in Disabled label and underlines it on focus, 
   expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
 });
 
+it("edges the quest detail, its column rule and the route in the card rim at one game pixel", () => {
+  const edge = "var(--ada-slice-1) solid #6b6685";
+  const style = QUESTS_SCREEN_STYLE.replace(/\s+/gu, " ");
+  expect(style.split(`border:${edge}`)).toHaveLength(3);
+  expect(style).toMatch(
+    /\.ada-quest-content::before\{[^}]*width:var\(--ada-slice-1\);[^}]*#6b6685/u,
+  );
+  expect(style).not.toMatch(/(?:border|width):1px/u);
+});
+
 it("offers Track and Untrack on a galaxy's chart sale row", () => {
   const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
   let tracked = false;

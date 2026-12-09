@@ -75,17 +75,17 @@ export const QUESTS_SCREEN_STYLE = `
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-rows:auto auto;
   align-content:start;
-  gap:${units(SPACING.gap)} calc(${units(2 * DIVIDER_CLEARANCE)} + ${pixels(FRAME_LINE)});
+  gap:${units(SPACING.gap)} calc(${units(2 * DIVIDER_CLEARANCE)} + ${slice(FRAME_LINE)});
   padding:${units(SPACING.gap)} ${units(SPACING.gap)} ${units(SPACING.gap)};
   background:${UNLISTED_COLOURS.panelFace};
-  border:${pixels(FRAME_LINE)} solid ${UNLISTED_COLOURS.questDetailEdge}}
+  border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}}
 .ada-controls .ada-quest-content::before{content:"";
   position:absolute;
-  left:calc(50% - ${pixels(FRAME_LINE / 2)});
+  left:calc(50% - ${slice(FRAME_LINE)} / 2);
   top:${units(QUEST_DETAIL.ruleInset)};
   bottom:${units(QUEST_DETAIL.ruleInset)};
-  width:${pixels(FRAME_LINE)};
-  background:${UNLISTED_COLOURS.questDetailEdge}}
+  width:${slice(FRAME_LINE)};
+  background:${COLOURS.cardRim}}
 .ada-controls .ada-quest-content section{min-width:0}
 .ada-controls .ada-quest-objective{grid-row:1 / span 2}
 .ada-controls .ada-quest-reward{grid-column:2}
@@ -111,7 +111,7 @@ export const QUESTS_SCREEN_STYLE = `
   margin-top:${units(SPACING.gap)};
   padding:${units(SPACING.gap)};
   background:${COLOURS.navy};
-  border:${pixels(FRAME_LINE)} solid ${UNLISTED_COLOURS.questRouteEdge}}
+  border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}}
 @media ${NARROW_VIEWPORT}{
   .ada-controls .ada-quest-route{padding-block:${units(QUEST_DETAIL.compactRoutePadding)}}
 }
