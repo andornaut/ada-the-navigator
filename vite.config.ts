@@ -20,7 +20,8 @@ import type * as ConfigModules from "./src/build/index.ts";
 // pages and /manifest.webmanifest there (ICONS in src/build/pages/icons.ts); webManifestPlugin then fills
 // the manifest's description, before precachePlugin reads it.
 // precachePlugin writes /sw.js, the router service worker, and the build manifest and pointer
-// under /.game-kit/ that the page installs from.
+// under /.game-kit/ that the page installs from, and ships public/art/ and the other public files
+// the shipped pages name (publicFilesPlugin), never Vite's copy of the whole public directory.
 // securityHeadersPlugin writes /_headers, the response headers with each page's CSP: the Kit's
 // game file rules and base policy, with optional Cloudflare Web Analytics on the landing page only.
 export default ({ command }: ConfigEnv) =>
@@ -86,12 +87,5 @@ export default ({ command }: ConfigEnv) =>
     testTimeout: 10_000,
   }).then((config) => ({
     ...config,
-    // The precache producer owns emitted public assets. A second public copy would
-    // expose original files selected for the grouped archives.
-    build: { ...config.build, copyPublicDir: false },
-    test: {
-      ...config.test,
-      maxWorkers: 4,
-      setupFiles: ["src/testSetup.ts"],
-    },
+    test: { ...config.test, setupFiles: ["src/testSetup.ts"] },
   }));

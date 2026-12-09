@@ -10,7 +10,7 @@ vi.mock("@andornaut/game-kit/build/precachePlugin", () => ({
 }));
 import { bootUrls, precachePlugin } from "./precachePlugin.ts";
 
-it("forwards the build identity, boot files and grouped first install to the kit's producer", () => {
+it("forwards the build identity, boot files and grouped first install to the kit's producer", async () => {
   const full = "1".repeat(40);
   const discovery = {
     sounds: {},
@@ -64,6 +64,12 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(updateGroup("/art/manifest.json")).toMatch(/^art:core:[0-2]$/u);
   expect(updateGroup("/art/whales/whale-0.svg")).toMatch(/^art:whales:[0-3]$/u);
   expect(options.verifiedJsonBodies).toBeUndefined();
+  const files = vi.fn(async () => ["/art/app-icon/mask.svg", "/art/z.svg", "/art/a.svg"]);
+  expect(await options.publicFiles!({ files, read: vi.fn() })).toEqual([
+    "/art/a.svg",
+    "/art/z.svg",
+  ]);
+  expect(files).toHaveBeenCalledWith("/art");
   options.hashedFiles!((url) =>
     url === "/art/manifest.json"
       ? new TextEncoder().encode('{"assets":[{"path":"/art/a.svg"},{"path":"/art/gone.svg"}]}')

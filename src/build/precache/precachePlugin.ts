@@ -1,20 +1,15 @@
 import { createHash } from "node:crypto";
-import { readdir, readFile } from "node:fs/promises";
-import { join, relative, sep } from "node:path";
 
-import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
 import { staticBundleDependencies } from "@andornaut/game-kit/build/precacheList";
 import {
   type HashedFiles,
   precachePlugin as kitPrecachePlugin,
 } from "@andornaut/game-kit/build/precachePlugin";
+import { publicFilesPlugin } from "@andornaut/game-kit/build/publicFilesPlugin";
 import type { Plugin } from "vite";
 
 import { CACHE_POLICY } from "../../pwa/cache/index.ts";
 import { ART_DIRECTORY, artUrls } from "./precacheArt.ts";
-
-// The build's limit on files read at once, so a build stays under low open-file limits.
-const FILE_READ_CONCURRENCY = 16;
 
 const UPDATE_ART_BUCKETS: Readonly<Record<string, number>> = {
   andromeda: 4,
@@ -67,15 +62,15 @@ interface PrecachePluginOptions {
 // The kit's precache plugin with the game's cache policy, building /sw.js (the router) from
 // serviceWorkerSource (serviceWorker.ts) and writing the build's manifest and pointer under
 // /.game-kit/. The manifest lists the game page at pageHtmlFile, what it loads, and the art: the
-// game loads its art at runtime rather than linking it, so a first plugin emits every file
-// artUrls lists from public/art/ into the build output at its own path, for the kit's to name.
-// The complete build installs before first play.
+// game loads its art at runtime rather than linking it, so the kit's publicFiles writes every file
+// artUrls lists from public/art/ into the build output at its own path and names it. The kit's
+// publicFilesPlugin ships the other public files a shipped page, stylesheet or script names, the
+// landing page's /site.css among them. The complete build installs before first play.
 export function precachePlugin({
   buildId,
   pageHtmlFile,
   serviceWorkerSource,
 }: PrecachePluginOptions): Plugin[] {
-  let urls: string[] = [];
   let deferredOutputs = new Set<string>();
   let emitted: ((url: string) => Uint8Array | undefined) | undefined;
   const readJson = (url: string): unknown => {
@@ -85,10 +80,11 @@ export function precachePlugin({
     }
     return JSON.parse(new TextDecoder().decode(source));
   };
-  const emitArt: Plugin = {
+  // The build outputs only the game's dynamic imports reach, which the kit's publicFiles cannot
+  // see because it has no bundle access.
+  const deferred: Plugin = {
     apply: "build",
-    async generateBundle(_options, bundle) {
-      const { publicDir } = this.environment.config;
+    generateBundle(_options, bundle) {
       // Keep the static dependencies of both HTML entry points. The game itself loads
       // after the install, so dynamic imports and their own dependencies can be archived.
       const direct = new Set(
@@ -107,31 +103,12 @@ export function precachePlugin({
             !direct.has(name),
         ),
       );
-      this.emitFile({
-        fileName: "site.css",
-        source: await readFile(join(publicDir, "site.css")),
-        type: "asset",
-      });
-      const root = join(publicDir, ART_DIRECTORY);
-      const entries = await readdir(root, { recursive: true, withFileTypes: true });
-      urls = artUrls(
-        entries
-          .filter((entry) => entry.isFile())
-          .map((entry) => relative(root, join(entry.parentPath, entry.name)).split(sep).join("/")),
-      );
-      const files = await mapBounded(
-        FILE_READ_CONCURRENCY,
-        async (url) => [url, await readFile(join(publicDir, url))] as const,
-        urls,
-      );
-      for (const [url, source] of files) {
-        this.emitFile({ fileName: url.slice(1), source, type: "asset" });
-      }
     },
-    name: "ada-the-navigator-precache-art",
+    name: "ada-the-navigator-deferred-outputs",
   };
   return [
-    emitArt,
+    deferred,
+    publicFilesPlugin(),
     kitPrecachePlugin({
       boot: (files) => bootUrls(readJson, files),
       buildId,
@@ -141,10 +118,16 @@ export function precachePlugin({
       },
       hashedFiles: (bundleFile) => {
         emitted = bundleFile;
-        return { sounds: {}, urls };
+        return { sounds: {}, urls: [] };
       },
       pageHtmlFile,
       policy: CACHE_POLICY,
+      publicFiles: async (directory) =>
+        artUrls(
+          (await directory.files(`/${ART_DIRECTORY}`)).map((url) =>
+            url.slice(ART_DIRECTORY.length + 2),
+          ),
+        ),
       serviceWorkerSource,
       updateGroup,
     }),
