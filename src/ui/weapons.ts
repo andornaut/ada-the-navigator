@@ -1,4 +1,9 @@
-import { fillNames } from "@andornaut/game-kit/runtime/lines";
+import {
+  compactCount,
+  type CompactCountOptions,
+  fillNames,
+  groupedCount,
+} from "@andornaut/game-kit/runtime/lines";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
@@ -42,8 +47,6 @@ export interface WeaponLabels {
   readonly names: Readonly<Record<Weapon, string>>;
 }
 
-const SHOTS_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
 /**
  * A weapon button's accessible label: Laser's name, or the weapon and its exact count, en-US
  * grouped ("Rapid Missile, 1,200 left"), not the pill's four-character form.
@@ -54,7 +57,7 @@ export function weaponButtonLabel(labels: WeaponLabels, choice: WeaponChoice): s
     return name;
   }
   return fillNames(labels.ammo, {
-    count: SHOTS_FORMAT.format(choice.ammo),
+    count: groupedCount(choice.ammo),
     weapon: name,
   });
 }
@@ -81,18 +84,22 @@ export function weaponButtonState(choice: WeaponChoice): WeaponButtonState {
 }
 
 /**
- * A weapon's ammunition count in at most four characters: the exact number to 9999, then
- * whole thousands from 10k to 999k, then whole millions from 1m to 999m.
+ * The ammunition count preset, at most four characters: the exact number to 9999, then whole
+ * thousands from 10k to 999k, then whole millions from 1m to 999m.
  */
+const AMMO_COUNT: CompactCountOptions = {
+  from: 10_000,
+  rounding: "floor",
+  trailingZero: "keep",
+  units: [
+    { most: 999, size: 1000, suffix: "k" },
+    { most: 999, size: 1_000_000, suffix: "m" },
+  ],
+};
+
+/** A weapon's ammunition count of its whole shots, a negative count as 0. */
 export function ammoCount(shots: number): string {
-  const whole = Math.max(0, Math.floor(shots));
-  if (whole <= 9999) {
-    return String(whole);
-  }
-  if (whole < 1_000_000) {
-    return `${Math.floor(whole / 1000)}k`;
-  }
-  return `${Math.min(999, Math.floor(whole / 1_000_000))}m`;
+  return compactCount(AMMO_COUNT, Math.max(0, Math.floor(shots)));
 }
 
 // Shared HUD disc defaults and weapon state glyph colours
@@ -679,7 +686,7 @@ export function createWeaponSelector(parent: HTMLElement, options: WeaponSelecto
         const frame = frames.get(weapon);
         gain.hidden = !running || frame === undefined;
         if (frame) {
-          const text = `+${SHOTS_FORMAT.format(frame.added)}`;
+          const text = `+${groupedCount(frame.added)}`;
           if (gain.textContent !== text) {
             gain.setAttribute("aria-label", `${options.labels.names[weapon]} ${text}`);
             gain.textContent = text;

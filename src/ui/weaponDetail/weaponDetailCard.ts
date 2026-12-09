@@ -1,3 +1,4 @@
+import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -8,7 +9,7 @@ import { ammoGlyphPath, weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { adaActions, inCurrentView } from "../actions/index.ts";
 import { compactLevelName } from "../compactLevelName.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
-import { detailCount, renderDetailQuantity } from "../detailQuantity.ts";
+import { renderDetailQuantity } from "../detailQuantity.ts";
 import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { HUD_BUTTON, units } from "../layout/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
@@ -125,7 +126,7 @@ export function createWeaponDetailCard(
         ammoIcon.style.setProperty("--glyph", `url('${ammoGlyphPath(identity.id)}')`);
       }
       amount =
-        identity.ammo === null ? WEAPON_DETAIL_LABELS.detailUnlimited : detailCount(identity.ammo);
+        identity.ammo === null ? WEAPON_DETAIL_LABELS.detailUnlimited : groupedCount(identity.ammo);
     }
     renderDetailQuantity(quantity, ammoIcon, amount, identity?.ammoLabel);
     renderItemDetailDescription(levelSubtitle, identity?.levelSubtitle ?? "");

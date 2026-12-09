@@ -1,8 +1,3 @@
-/** A full current quantity, without the HUD's compact abbreviation. */
-export function detailCount(value: number): string {
-  return new Intl.NumberFormat("en-US").format(value);
-}
-
 export function renderDetailQuantity(
   row: HTMLElement,
   icon: HTMLElement | undefined,

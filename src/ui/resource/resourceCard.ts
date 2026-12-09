@@ -1,10 +1,11 @@
+import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { adaActions, inCurrentView } from "../actions/index.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
-import { detailCount, renderDetailQuantity } from "../detailQuantity.ts";
+import { renderDetailQuantity } from "../detailQuantity.ts";
 import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
 import { withIconLevel } from "../levelPips.ts";
@@ -243,7 +244,7 @@ export function createResourceCard(
           ? (details.icon?.cloneNode(true) as HTMLElement | undefined)
           : undefined;
       const amount =
-        details.quantity ?? (details.count === undefined ? undefined : detailCount(details.count));
+        details.quantity ?? (details.count === undefined ? undefined : groupedCount(details.count));
       openQuests = details.quests?.onOpen;
       tracking = details.tracking;
       trackingLabel = tracking?.label() ?? null;

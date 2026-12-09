@@ -1,4 +1,5 @@
 import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
+import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import {
@@ -291,8 +292,6 @@ export interface MapScreenOptions {
   readonly reducedMotion: () => boolean;
 }
 
-const DISTANCE_THOUSANDS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
-
 /** Format a measured world distance, with one million kilometers per half galaxy side. */
 export function mapDistance(
   labels: Pick<MapScreenLabels, "distance">,
@@ -301,7 +300,7 @@ export function mapDistance(
 ): string {
   const km = (units / (worldSide / 2)) * 1_000_000;
   const whole = Math.round(km);
-  const value = whole < 1000 ? String(whole) : `${DISTANCE_THOUSANDS.format(km / 1000)}K`;
+  const value = whole < 1000 ? String(whole) : `${groupedCount(Math.round(km / 1000))}K`;
   return labels.distance.replace("{distance}", value);
 }
 

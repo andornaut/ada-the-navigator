@@ -1,5 +1,10 @@
 import { cssHex, hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
-import { signedText } from "@andornaut/game-kit/runtime/lines";
+import {
+  compactCount,
+  type CompactCountOptions,
+  groupedCount,
+  signedText,
+} from "@andornaut/game-kit/runtime/lines";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 
@@ -204,33 +209,35 @@ export class ShieldOreSpendCounter {
   }
 }
 
+// An amount's whole part, with a negative or non-finite amount as 0.
+const wholeCount = (amount: number) =>
+  Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
+
 // An exact count, en-US grouped: the counts' accessible labels and the Ship card
 // (gameplay/economy.md). The pill draws its counts and +N ticks with pillCount.
-const COUNT_FORMAT = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
 export function stardustCount(amount: number): string {
-  return COUNT_FORMAT.format(Math.max(0, Math.floor(amount)));
+  return groupedCount(wholeCount(amount));
 }
 
 /**
- * A pill count in at most five characters (gameplay/economy.md "Player strings"): the integer
- * below 10,000; thousands to the nearest tenth to 99,999 ("44.4k"), a value that rounds to 100.0k
- * showing "100k"; whole thousands, rounded, to "9999k"; then whole millions, rounded, at most
- * "9999m".
+ * The pill count preset (gameplay/economy.md "Player strings"), at most five characters: the
+ * integer below 10,000; thousands to the nearest tenth to 99,999 ("44.4k"), a value that rounds to
+ * 100.0k showing "100k"; whole thousands, rounded, to "9999k"; then whole millions, rounded, at
+ * most "9999m".
  */
+const PILL_COUNT: CompactCountOptions = {
+  from: 10_000,
+  rounding: "round",
+  trailingZero: "keep",
+  units: [
+    { decimalsBelow: 100, most: 9999, size: 1000, suffix: "k" },
+    { most: 9999, size: 1_000_000, suffix: "m" },
+  ],
+};
+
+/** A pill count of an amount's whole part, a negative or non-finite amount as 0. */
 export function pillCount(amount: number): string {
-  const whole = Number.isFinite(amount) ? Math.max(0, Math.floor(amount)) : 0;
-  if (whole < 10_000) {
-    return String(whole);
-  }
-  const tenths = Math.round(whole / 100);
-  if (tenths < 1000) {
-    return `${Math.floor(tenths / 10)}.${tenths % 10}k`;
-  }
-  const thousands = Math.round(whole / 1000);
-  if (thousands < 10_000) {
-    return `${thousands}k`;
-  }
-  return `${Math.min(9999, Math.round(whole / 1_000_000))}m`;
+  return compactCount(PILL_COUNT, wholeCount(amount));
 }
 
 const { bar } = SHIELD_PILL;
