@@ -220,20 +220,16 @@ describe("story panel layout", () => {
 });
 
 describe("story text fit", () => {
-  it("fits every page but Astra's questions under the top cap at every screen", () => {
-    // Astra's questions: three choices over Previous and Sit down. Only at 720x360 with the
-    // phone insets do the two not fit side by side in the choice column; stacked, they reach past
-    // the top cap there, so its choices scroll.
-    const questions = PAGES.find(({ questions }) => questions)!.text;
+  it("fits every page under the top cap at every screen", () => {
+    // Astra's questions: three choices over Previous and Sit down, side by side in the choice
+    // column at every screen.
     const overflows = SCREENS.flatMap((screen) =>
       PAGES.filter((page) => {
         const { cap, reach } = panelFor(page, screen);
         return reach < cap;
       }).map((page) => `${screen.name}: ${page.text}`),
     );
-    expect(overflows).toEqual(
-      [NOTCH_VIEW.name, "720x360", "844x390"].map((name) => `${name}: ${questions}`),
-    );
+    expect(overflows).toEqual([]);
   });
 
   it("sizes the garden opening and Astra's questions as the browser draws them", () => {
@@ -246,10 +242,14 @@ describe("story text fit", () => {
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
     expect(heights(opening)).toEqual([236, 236, 236, 236]);
-    // Astra's questions: stacked under the top cap at 720x360 with the phone insets, and with
-    // Previous beside Sit down at every other screen.
-    expect(heights(questions)).toEqual([304, 248, 248, 248]);
-    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([68, 93, 112, 157]);
+    // Astra's questions: Previous beside Sit down at every screen.
+    expect(heights(questions)).toEqual([248, 248, 248, 248]);
+    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([
+      storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 248,
+      112,
+      112,
+      157,
+    ]);
   });
 });
 
@@ -447,11 +447,10 @@ describe("story background placement", () => {
     // The panel is at least half the view tall: a run's shorter pages hold that floor.
     const floor = (screen: Screen) =>
       storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
-    // The run tops: Astra's questions page reaches the top cap below 1280x720 and Grandma's
-    // garden pages grow past the floor, the garden opening's 236 up from the panel's bottom; the
-    // park and Ada's room hold it.
+    // The run tops: Astra's questions page and Grandma's garden pages grow past the floor, 248
+    // and the garden opening's 236 up from the panel's bottom; the park and Ada's room hold it.
     expect(tops(SCREENS[0]!)).toEqual({
-      aboard: 68,
+      aboard: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 248,
       adaRoom: floor(SCREENS[0]!),
       grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 236,
       park: floor(SCREENS[0]!),
@@ -463,8 +462,7 @@ describe("story background placement", () => {
       park: floor(SCREENS[3]!),
     });
     // Every background's subject box, the aboard band from aboard.json among them, sits in its
-    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser, except
-    // the aboard strips listed below.
+    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser.
     const misfits: string[] = [];
     for (const screen of [SCREENS[0]!, SCREENS[3]!]) {
       for (const [key, strip] of Object.entries(tops(screen)) as [Background, number][]) {
@@ -478,12 +476,7 @@ describe("story background placement", () => {
         }
       }
     }
-    // Astra's questions page, past the top cap, leaves the aboard strip shorter than its subject
-    // box allows at the phone screen and pushes the box's bottom past it at 1280x720.
-    expect(misfits).toEqual([
-      `aboard ${NOTCH_VIEW.name}: -8 to 81 in 68`,
-      "aboard 1280x720: 37 to 126 in 101",
-    ]);
+    expect(misfits).toEqual([]);
     expect(subject("aboard")).toEqual({ bottom: 261, top: 172 });
   });
 });
