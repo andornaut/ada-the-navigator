@@ -14,7 +14,6 @@ import {
   font,
   FRAME_LINE,
   PILL,
-  pixels,
   slice,
   SPACING,
   TEXT_BUTTON,
@@ -25,7 +24,7 @@ import {
   UNLISTED_COLOURS,
 } from "./core/index.ts";
 import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
-import { SHOP_STOCK_MIN_TARGET_CSS_PX, STATION_FOOTER } from "./stationCard.ts";
+import { STATION_FOOTER } from "./stationCard.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const PANE_HINT_GLYPH_GAP = 2;
@@ -60,9 +59,10 @@ const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
 // The Jobs and Projects pages' one full-width pane, and the Shop's two.
 const BOARD = `${PAGE_CONTENT} > .ada-station-board`;
-const BOARD_LIST = `${BOARD} :is(.ada-job-list,.ada-station-projects)`;
 const PANES = ".ada-controls :is(.ada-station-panes,.ada-station-board)";
-const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
+// The Shop, Jobs and Projects panes, which fit their fixed-height rows to the page's body room.
+const FITTED = `${PAGE_CONTENT} > :is(.ada-station-panes,.ada-station-board)`;
+const FITTED_LIST = `${FITTED} :is(.ada-job-list,.ada-station-projects,.ada-stock-rows)`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
@@ -165,49 +165,7 @@ ${STOCK}{
   overflow:hidden
 }
 ${STOCK} h3{
-  flex:none;
   color:${TEXT_TOKENS.label}
-}
-/* Shop measures the stock space left below its heading in both panes. Use the longest pane's
-   count for both, so the rows still align and the shorter pane keeps its spare space. */
-${STOCK} .ada-station-panes > section{
-  display:flex;
-  flex-direction:column;
-  min-height:0
-}
-${STOCK} .ada-stock-rows{
-  flex:1 1 0;
-  min-height:0;
-  align-content:start;
-  container-type:size;
-  overflow-y:auto;
-  overscroll-behavior:contain
-}
-${STOCK_TILE}{
-  --ada-stock-row-height:max(${pixels(SHOP_STOCK_MIN_TARGET_CSS_PX)},min(${units(PANE_ROW_HEIGHT)},calc(
-    (100cqb - (var(--ada-shop-stock-count) - 1) * ${units(SPACING.rowGap)}) /
-    var(--ada-shop-stock-count)
-  )));
-  --ada-stock-row-trim:max(0px,calc(${units(PANE_ROW_HEIGHT)} - var(--ada-stock-row-height)));
-  --ada-stock-well:max(0px,calc(${units(PANE_WELL)} - var(--ada-stock-row-trim)));
-  --ada-stock-name-pitch:min(${units(TYPE.body.lineHeight - SPACING.rowGap)},max(0px,calc(
-    (var(--ada-stock-row-height) - ${units(SPACING.rowGap)}) / 2
-  )));
-  height:var(--ada-stock-row-height);
-  min-width:${pixels(SHOP_STOCK_MIN_TARGET_CSS_PX)}
-}
-${STOCK_TILE} .ada-well,
-${STOCK_TILE} .ada-glyph-swatch{
-  width:var(--ada-stock-well);
-  height:var(--ada-stock-well)
-}
-${STOCK_TILE} .ada-shop-name{
-  font-size:min(${units(TYPE.body.size)},calc(var(--ada-stock-row-height) / 2));
-  line-height:var(--ada-stock-name-pitch);
-  row-gap:max(0px,calc(var(--ada-stock-name-pitch) - 1cap))
-}
-${STOCK_TILE} .ada-price{
-  height:max(0px,calc(${units(SHOP_ROW.pill.pill.height)} - var(--ada-stock-row-trim)))
 }
 /* The Shop's two panes share the inner width around the divider band. */
 ${PAGE_CONTENT} > .ada-station-panes{
@@ -226,43 +184,47 @@ ${BOARD}{
   width:100%;
   display:grid;
   grid-template-columns:minmax(0,1fr);
-  grid-template-rows:minmax(0,1fr);
-  container-type:size
+  grid-template-rows:minmax(0,1fr)
 }
 ${PANES} h3{
   margin:0 0 ${units(SPACING.gap)};
   font:${font(TYPE.label)}
 }
-/* Keep Jobs and Projects buttons full height. Use remaining space for heading and row gaps. */
-${BOARD} > section{
+/* Shop, Jobs and Projects rows keep their full height; the room left sets the heading line, the
+   heading gap and the row gaps. The Shop uses its longer pane's count for both panes, so the rows
+   align and the shorter pane keeps its spare space. */
+${FITTED}{
+  container-type:size
+}
+${FITTED} > section{
   display:flex;
   flex-direction:column;
   min-height:0;
-  --jobs-intervals:max(1,var(--ada-station-job-count) - 1);
-  --jobs-decoration:calc(100cqb - var(--ada-station-job-count) * ${units(PANE_ROW_HEIGHT)});
-  --jobs-heading-line:clamp(${units(TYPE.label.size)},
-    calc(var(--jobs-decoration) - ${units(SPACING.rowGap)} - var(--jobs-intervals) * ${units(WHOLE_PX)}),
+  --pane-intervals:max(1,var(--ada-station-row-count) - 1);
+  --pane-decoration:calc(100cqb - var(--ada-station-row-count) * ${units(PANE_ROW_HEIGHT)});
+  --pane-heading-line:clamp(${units(TYPE.label.size)},
+    calc(var(--pane-decoration) - ${units(SPACING.rowGap)} - var(--pane-intervals) * ${units(WHOLE_PX)}),
     ${units(TYPE.label.lineHeight)});
-  --jobs-heading-gap:min(
+  --pane-heading-gap:min(
     clamp(${units(SPACING.rowGap)},
-      calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(SPACING.rowGap)}),
+      calc(var(--pane-decoration) - var(--pane-heading-line) - var(--pane-intervals) * ${units(SPACING.rowGap)}),
       ${units(SPACING.gap)}),
     max(${units(WHOLE_PX)},
-      calc(var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-intervals) * ${units(WHOLE_PX)})))
+      calc(var(--pane-decoration) - var(--pane-heading-line) - var(--pane-intervals) * ${units(WHOLE_PX)})))
 }
-${BOARD} h3{
+${FITTED} h3{
   flex:none;
-  margin-bottom:var(--jobs-heading-gap);
-  line-height:var(--jobs-heading-line)
+  margin-bottom:var(--pane-heading-gap);
+  line-height:var(--pane-heading-line)
 }
-${BOARD_LIST}{
+${FITTED_LIST}{
   align-content:start;
   flex:1 1 auto;
   min-height:0;
   overflow-y:auto;
   overscroll-behavior:contain;
   row-gap:clamp(${units(WHOLE_PX)},
-    calc((var(--jobs-decoration) - var(--jobs-heading-line) - var(--jobs-heading-gap)) / var(--jobs-intervals)),
+    calc((var(--pane-decoration) - var(--pane-heading-line) - var(--pane-heading-gap)) / var(--pane-intervals)),
     ${units(SPACING.rowGap)})
 }
 .ada-controls .ada-station-pane-hint{

@@ -993,7 +993,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         return section;
       });
       shopStock.style.setProperty(
-        "--ada-shop-stock-count",
+        "--ada-station-row-count",
         String(Math.max(...groups.map(({ offers }) => offers.length))),
       );
       shopStock.replaceChildren(...sections);
@@ -1119,7 +1119,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const previousLayouts = layouts.splice(0);
     try {
       const shown = rows();
-      board.style.setProperty("--ada-station-job-count", String(shown.length));
+      board.style.setProperty("--ada-station-row-count", String(shown.length));
       for (const row of shown) {
         audit(row);
       }

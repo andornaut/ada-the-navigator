@@ -14,7 +14,6 @@ import {
   fitStationFooterGap,
   KEEPER_BLOCK,
   keeperPips,
-  SHOP_STOCK_MIN_TARGET_CSS_PX,
   STATION_FOOTER,
   stationCardRect,
 } from "./stationCard.ts";
@@ -73,22 +72,25 @@ describe("station footer", () => {
     expect(fitStationFooterGap({ width: 528 }, buttons)).toBeUndefined();
   });
 
-  it("reserves the divider while keeping four usable Shop stock rows", () => {
+  it("reserves the divider while four full-height Shop rows fit by tightening their spacing", () => {
     const header = TYPE.heading.lineHeight + 2 * CARD_CONTENT.padding;
-    const headingAndRowGaps = TYPE.label.lineHeight + SPACING.gap + 3 * SPACING.rowGap;
-    const ordinaryHeight = SHOP_ROW.height - SPACING.gap;
-    const heights = VIEWS.map(({ insets, name, view }) => {
+    const rows = 4 * (SHOP_ROW.height - SPACING.gap);
+    // The heading line tightens to the label size, the heading gap and each row gap to 1.
+    const least = TYPE.label.size + 1 + rows + 3 * 1;
+    const full = TYPE.label.lineHeight + SPACING.gap + rows + 3 * SPACING.rowGap;
+    const rooms = VIEWS.map(({ insets, name, view }) => {
       const { height } = stationCardRect(insets, view);
       const body =
         height - header - STATION_FOOTER.gap - TEXT_BUTTON.height - STATION_FOOTER.bottom;
-      const stock = body - STATION_FOOTER.bodyInset - headingAndRowGaps;
-      const row = Math.min(ordinaryHeight, stock / 4);
-      expect(row, name).toBeGreaterThanOrEqual(SHOP_STOCK_MIN_TARGET_CSS_PX);
-      return row;
+      const room = body - STATION_FOOTER.bodyInset;
+      expect(room, name).toBeGreaterThanOrEqual(least);
+      return room;
     });
-    // The notched phone's 325.19 card is the shortest: a quarter of its stock height each.
-    expect(Math.min(...heights)).toBeCloseTo(35.8, 2);
-    expect(heights).toContain(ordinaryHeight);
+    // The 720x360 and notched phone cards are short of the full spacing; the notched phone's
+    // 325.19 card is the shortest.
+    expect(rooms[0]).toBe(186);
+    expect(rooms[1]).toBeCloseTo(183.19, 2);
+    expect(Math.max(rooms[0]!, rooms[1]!)).toBeLessThan(full);
   });
 });
 

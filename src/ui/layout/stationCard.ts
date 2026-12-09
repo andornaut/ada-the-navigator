@@ -70,9 +70,6 @@ export function fitStationFooterGap(
   };
 }
 
-/** The approved CSS hit floor for compact Shop stock, including reduced view scales. */
-export const SHOP_STOCK_MIN_TARGET_CSS_PX = 24;
-
 /** Where the pips' first disc starts in the panel, and its top for a text of lineCount lines. */
 export function keeperPips(lineCount: number): { readonly x: number; readonly y: number } {
   const lines = Math.min(Math.max(lineCount, 1), CONVERSATION_BOX.lines);
