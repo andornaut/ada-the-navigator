@@ -11,7 +11,66 @@ interface UiPage {
   readonly window: Pick<Window, "clearTimeout" | "fetch" | "setTimeout">;
 }
 
-/** The UI manifest and its required bitmap sheets retain successful resources across Retry. */
+const UI_ROOT = "/art/ui/";
+
+/** A UI manifest "icons" entry: an SVG control the HTML UI draws from CSS, at /art/ui/{svg}. */
+export interface UiManifestIcon {
+  readonly key: string;
+  readonly svg: string;
+}
+
+function record(entry: unknown): Record<string, unknown> {
+  if (!entry || typeof entry !== "object") {
+    throw new Error("Required UI manifest entry is not an object");
+  }
+  return entry as Record<string, unknown>;
+}
+
+function bitmapPath(entry: unknown): string {
+  const { png } = record(entry);
+  if (typeof png !== "string" || !png) {
+    throw new Error("Required UI bitmap path is missing");
+  }
+  return png;
+}
+
+function iconPath(entry: unknown): string {
+  const { key, svg } = record(entry);
+  if (typeof key !== "string" || !key || typeof svg !== "string" || !svg.endsWith(".svg")) {
+    throw new Error("Required UI icon needs a key and an .svg path");
+  }
+  return svg;
+}
+
+// Each list the UI manifest must hold, non-empty, and the path each of its entries names under
+// /art/ui/: bitmap sheets ({ key, png }) and SVG controls ({ key, svg }).
+const REQUIRED_LISTS = [
+  { list: "sprites", path: bitmapPath },
+  { list: "fonts", path: bitmapPath },
+  { list: "icons", path: iconPath },
+] as const;
+
+/** The absolute URL of every image the UI manifest requires before boot, in list order. Throws
+ * when a list is missing or empty, or an entry is malformed or outside the UI package. */
+export function uiManifestUrls(data: unknown, baseURI: string): string[] {
+  const manifest = record(data);
+  return REQUIRED_LISTS.flatMap(({ list, path }) => {
+    const entries = manifest[list];
+    if (!Array.isArray(entries) || entries.length === 0) {
+      throw new Error(`Required UI manifest has no ${list}`);
+    }
+    return entries.map((entry: unknown) => {
+      const url = new URL(`${UI_ROOT}${path(entry)}`, baseURI);
+      if (!url.pathname.startsWith(UI_ROOT)) {
+        throw new Error(`Required UI ${list} path is outside the UI package`);
+      }
+      return url.href;
+    });
+  });
+}
+
+/** The UI manifest and the images it requires (bitmap sheets and SVG controls) retain successful
+ * resources across Retry. */
 export function requireBootUi(required: RequiredLoading, page: UiPage) {
   let disposed = false;
   let validatedManifest: unknown;
@@ -91,7 +150,7 @@ export function requireBootUi(required: RequiredLoading, page: UiPage) {
         );
       });
       const load = async () => {
-        const response = await page.window.fetch("/art/ui/manifest.json", {
+        const response = await page.window.fetch(`${UI_ROOT}manifest.json`, {
           signal: abort.signal,
         });
         if (!response.ok) {
@@ -101,35 +160,7 @@ export function requireBootUi(required: RequiredLoading, page: UiPage) {
         if (!attempt.isCurrent()) {
           return;
         }
-        if (
-          !data ||
-          typeof data !== "object" ||
-          !("sprites" in data) ||
-          !Array.isArray(data.sprites) ||
-          data.sprites.length === 0 ||
-          !("fonts" in data) ||
-          !Array.isArray(data.fonts) ||
-          data.fonts.length === 0
-        ) {
-          throw new Error("Required UI manifest has no bitmap sheets");
-        }
-        const paths = [...data.sprites, ...data.fonts].map((entry: unknown) => {
-          if (
-            !entry ||
-            typeof entry !== "object" ||
-            !("png" in entry) ||
-            typeof entry.png !== "string" ||
-            !entry.png
-          ) {
-            throw new Error("Required UI bitmap path is missing");
-          }
-          const url = new URL(`/art/ui/${entry.png}`, page.document.baseURI);
-          if (!url.pathname.startsWith("/art/ui/")) {
-            throw new Error("Required UI bitmap path is outside the UI package");
-          }
-          return url.href;
-        });
-        paths.forEach((url) => requireImage(url));
+        uiManifestUrls(data, page.document.baseURI).forEach((url) => requireImage(url));
         validatedManifest = data;
       };
       try {

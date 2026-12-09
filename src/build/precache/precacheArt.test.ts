@@ -45,6 +45,15 @@ describe("artUrls", () => {
     ).toEqual(["/art/manifest.json", "/art/ship.svg", "/art/ui/icons/ui-close.svg"]);
   });
 
+  it("precaches each SVG control the UI manifest boot-gates once", () => {
+    const urls = artUrls(artFiles);
+    const ui = read("/art/ui/manifest.json") as { icons: { svg: string }[] };
+    expect(ui.icons).not.toHaveLength(0);
+    for (const { svg } of ui.icons) {
+      expect(urls.filter((url) => url === `/art/ui/${svg}`)).toHaveLength(1);
+    }
+  });
+
   it("precaches the aboard data and holodisk sheet the manifest links, with no retired aboard art", () => {
     const urls = artUrls(artFiles);
     const manifest = read("/art/manifest.json") as {

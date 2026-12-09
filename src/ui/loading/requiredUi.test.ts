@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
+
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { afterEach, expect, it, vi } from "vitest";
 
-import { requireBootUi } from "./requiredUi.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { MODAL_STYLE } from "../modal/style.ts";
+import { requireBootUi, type UiManifestIcon, uiManifestUrls } from "./requiredUi.ts";
 
 async function settle() {
   for (let n = 0; n < 20; n++) {
@@ -55,8 +59,12 @@ function fixture() {
 }
 const manifest = {
   fonts: [{ png: "fonts/body.png" }],
+  icons: [{ key: "close", svg: "icons/close.svg" }],
   sprites: [{ png: "sprites/button.png" }],
 };
+const shipped = JSON.parse(
+  readFileSync(new URL("../../../public/art/ui/manifest.json", import.meta.url), "utf8"),
+) as { icons: UiManifestIcon[] };
 afterEach(() => vi.useRealTimers());
 it("rejects malformed manifest and retries its body before discovering all required sheets", async () => {
   const f = fixture();
@@ -70,7 +78,7 @@ it("rejects malformed manifest and retries its body before discovering all requi
   expect(ui.manifest).toBeUndefined();
   const retry = f.required.retry();
   await settle();
-  expect(f.images).toHaveLength(2);
+  expect(f.images).toHaveLength(3);
   f.images.forEach((i) => i.resolve());
   await retry;
   expect(f.required.state.kind).toBe("ready");
@@ -87,14 +95,15 @@ it("preserves successful bitmap decodes and retries only the failed image, enter
   await settle();
   f.images[0]!.resolve();
   f.images[1]!.reject();
+  f.images[2]!.resolve();
   await settle();
   expect(enter).not.toHaveBeenCalled();
   const retry = f.required.retry();
   await settle();
   expect(f.fetch).toHaveBeenCalledOnce();
-  expect(f.images).toHaveLength(3);
-  expect(f.images[2]!.src).toBe(f.images[1]!.src);
-  f.images[2]!.resolve();
+  expect(f.images).toHaveLength(4);
+  expect(f.images[3]!.src).toBe(f.images[1]!.src);
+  f.images[3]!.resolve();
   await retry;
   expect(enter).toHaveBeenCalledOnce();
   f.required.dispose();
@@ -171,6 +180,7 @@ it("times out a required bitmap and rejects late decode completion without grant
   f.required.wait(enter);
   await settle();
   f.images[0]!.resolve();
+  f.images[2]!.resolve();
   await vi.advanceTimersByTimeAsync(LOADER_CONFIG.timeout);
   expect(f.required.state.kind).toBe("failed");
   f.images[1]!.resolve();
@@ -178,9 +188,64 @@ it("times out a required bitmap and rejects late decode completion without grant
   expect(enter).not.toHaveBeenCalled();
   const retry = f.required.retry();
   await settle();
-  f.images[2]!.resolve();
+  f.images[3]!.resolve();
   await retry;
   expect(enter).toHaveBeenCalledOnce();
   f.required.dispose();
   ui.dispose();
+});
+
+it("requires each listed SVG control, entering only once it decodes and retrying it alone", async () => {
+  const f = fixture();
+  f.fetch.mockResolvedValue({ json: async () => manifest, ok: true });
+  const ui = requireBootUi(f.required, f.page);
+  const enter = vi.fn();
+  f.required.wait(enter);
+  await settle();
+  const svg = f.images.find((image) => image.src === "https://game.test/art/ui/icons/close.svg")!;
+  f.images.filter((image) => image !== svg).forEach((image) => image.resolve());
+  await settle();
+  expect(enter).not.toHaveBeenCalled();
+  expect(f.required.state.kind).toBe("loading");
+  svg.reject();
+  await settle();
+  expect(f.required.state.kind).toBe("failed");
+  const retry = f.required.retry();
+  await settle();
+  expect(f.fetch).toHaveBeenCalledOnce();
+  expect(f.images).toHaveLength(4);
+  expect(f.images[3]!.src).toBe(svg.src);
+  f.images[3]!.resolve();
+  await retry;
+  expect(enter).toHaveBeenCalledOnce();
+  f.required.dispose();
+  ui.dispose();
+});
+
+it.each([
+  ["no icons list", { fonts: manifest.fonts, sprites: manifest.sprites }],
+  ["an empty icons list", { ...manifest, icons: [] }],
+  ["an icon without a key", { ...manifest, icons: [{ svg: "icons/close.svg" }] }],
+  ["an icon with an empty key", { ...manifest, icons: [{ key: "", svg: "icons/close.svg" }] }],
+  ["an icon without an svg path", { ...manifest, icons: [{ key: "close" }] }],
+  ["an icon with a raster path", { ...manifest, icons: [{ key: "close", svg: "close.png" }] }],
+  ["an icon that is not an object", { ...manifest, icons: ["icons/close.svg"] }],
+  ["an icon outside the UI package", { ...manifest, icons: [{ key: "x", svg: "../x.svg" }] }],
+])("rejects a manifest with %s", (_, data) => {
+  expect(() => uiManifestUrls(data, "https://game.test/play/")).toThrow();
+});
+
+it("boot-gates every SVG control the modal CSS draws, at the URL the CSS names", () => {
+  const urls = uiManifestUrls(shipped, "https://game.test/play/");
+  const icons = shipped.icons.map(({ key, svg }) => {
+    expect(`/art/ui/${svg}`).toBe(uiIconUrl(key));
+    return `https://game.test${uiIconUrl(key)}`;
+  });
+  expect(urls).toEqual(expect.arrayContaining(icons));
+  const drawn = new Set(
+    [
+      ...MODAL_STYLE.matchAll(/url\('(\/art\/ui\/icons\/ui-(?:close|switch-[a-z-]+)\.svg)'\)/gu),
+    ].map(([, url]) => url!),
+  );
+  expect([...drawn].sort()).toEqual(shipped.icons.map(({ key }) => uiIconUrl(key)).sort());
 });

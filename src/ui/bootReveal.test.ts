@@ -69,6 +69,7 @@ function fixture() {
   const fetch = vi.fn(async () => ({
     json: async () => ({
       fonts: [{ png: "fonts/body.png" }],
+      icons: [{ key: "close", svg: "icons/close.svg" }],
       sprites: [{ png: "sprites/button.png" }],
     }),
     ok: true,
@@ -122,7 +123,7 @@ it("requires active screen decodes and two paint turns before registration", asy
   await settle();
   expect(f.ui.inert).toBe(true);
   expect(shown).not.toHaveBeenCalled();
-  expect(f.images).toHaveLength(3);
+  expect(f.images).toHaveLength(4);
   f.images.forEach((i) => i.resolve());
   await settle();
   expect(commit).toHaveBeenCalledOnce();
@@ -156,7 +157,7 @@ it("retries a failed active image while leaving hidden optional art alone", asyn
   expect(shown).not.toHaveBeenCalled();
   const retry = f.required.retry();
   await settle();
-  expect(f.images).toHaveLength(4);
+  expect(f.images).toHaveLength(5);
   f.images.at(-1)!.resolve();
   await retry;
   await settle();

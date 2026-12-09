@@ -5,6 +5,28 @@
       "png": "fonts/font-body.png"
     }
   ],
+  "icons": [
+    {
+      "key": "ui-close",
+      "svg": "icons/ui-close.svg"
+    },
+    {
+      "key": "ui-switch-off",
+      "svg": "icons/ui-switch-off.svg"
+    },
+    {
+      "key": "ui-switch-off-disabled",
+      "svg": "icons/ui-switch-off-disabled.svg"
+    },
+    {
+      "key": "ui-switch-on",
+      "svg": "icons/ui-switch-on.svg"
+    },
+    {
+      "key": "ui-switch-on-disabled",
+      "svg": "icons/ui-switch-on-disabled.svg"
+    }
+  ],
   "sprites": [
     {
       "key": "icon-achievements",
