@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { KEEPERS } from "../../data/keepers.ts";
 import { CARD_CONTENT, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.ts";
+import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
 import { type Insets, NO_INSETS, SAFE_MARGIN, safeRect, type Size } from "./core/playView.ts";
@@ -15,8 +16,6 @@ import {
   STATION_FOOTER,
   stationCardRect,
 } from "./stationCard.ts";
-
-const PHONE: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
 const VIEWS: readonly {
   readonly available: string;
@@ -33,18 +32,11 @@ const VIEWS: readonly {
     view: { height: 360, width: 720 },
   },
   {
-    available: "634x325",
-    insets: PHONE,
-    name: "720x360, phone insets",
-    top: 64.5,
-    view: { height: 360, width: 720 },
-  },
-  {
-    available: "693.08x325",
-    insets: PHONE,
-    name: "844x390, insets 43",
-    top: 64.5,
-    view: { height: 360, width: (844 * 360) / 390 },
+    available: "671.64x325.19",
+    insets: NOTCH.insets,
+    name: NOTCH_VIEW.name,
+    top: 64.6,
+    view: NOTCH.view,
   },
   {
     available: "688x373",
@@ -92,7 +84,8 @@ describe("station footer", () => {
       expect(row, name).toBeGreaterThanOrEqual(SHOP_STOCK_MIN_TARGET_CSS_PX);
       return row;
     });
-    expect(Math.min(...heights)).toBe(35.75);
+    // The notched phone's 325.19 card is the shortest: a quarter of its stock height each.
+    expect(Math.min(...heights)).toBeCloseTo(35.8, 2);
     expect(heights).toContain(ordinaryHeight);
   });
 });

@@ -270,6 +270,24 @@ A run fails on every failed request except an update group archive
 
 The smoke has a 900 second limit.
 
+### Layout views
+
+Layout is verified in two views, defined in `src/testing/deviceViews.ts` and
+shared by the unit tests, the smoke and the capture sets. Logical size depends
+only on the aspect ratio (`s = min(cssW / 720, cssH / 360)`), so the 2:1 view is
+the smallest logical view any screen gets. The notched phone is the narrowest
+usable notched iPhone in landscape, with that device's real safe-area insets.
+
+| View            | CSS viewport | CSS insets (left, right, top, bottom) | Logical view | Logical insets         |
+| --------------- | ------------ | ------------------------------------- | ------------ | ---------------------- |
+| `720x360`       | 720 × 360    | none                                  | 720 × 360    | none                   |
+| `874x402-notch` | 874 × 402    | 62, 62, 0, 21                         | 782.69 × 360 | 55.52, 55.52, 0, 18.81 |
+
+The game reads safe-area insets only from `env(safe-area-inset-*)`. A check
+that needs the notched phone's insets opens its viewport and publishes the view
+properties the view-scale bridge would for them. "The notched phone" below
+means that view with its insets.
+
 ### Art review captures
 
 Art's review screenshots run separately from the gating smoke, against the same
@@ -302,8 +320,7 @@ dark and a light field and every UI view that draws their icons. `jobs-board`
 opens the hub's Jobs pane on a full board (a held job, the mining contract, a
 posted lead and three offers) beside its unfunded projects at 720x360 and
 1280x720, and fails when the pane shows other than the first four rows or clips
-one. `job-copy-<view>-<galaxy>` (views `640x320-insets`, `720x360-insets` and
-`720x360`) docks at the galaxy's nearest seeded station with its chapter
+one. `job-copy-<view>-<galaxy>` (views `874x402-notch` and `720x360`) docks at the galaxy's nearest seeded station with its chapter
 resolved, so Jobs shares the page with Projects. The board holds one offer of
 each job type the galaxy gives, each with the longest item, landmark or
 destination its board can show. The set measures the Jobs rows, each offer's
@@ -316,8 +333,8 @@ checklist item in its own text column. The set saves
 Jobs pane showing other than its board's first four rows, a box on the page
 that scrolls or a footer on more than one row. A set takes about a minute, so
 name one per run. `ada-0659-policy`, `ada-0659-policy-flight` and
-`ada-0659-policy-story` take each view at 640x320 with the phone insets and at
-720x360: the start screen's Menu, Settings with the FPS counter off and on and the
+`ada-0659-policy-story` take each view on the notched phone and at 720x360: the
+start screen's Menu, Settings with the FPS counter off and on and the
 website's Menus table; the Paused card and the galaxy map after D, L, H and A with
 Jump focused; and a first storybook page's Menu. `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
 enabled and disabled, the Ship card's disabled empty Carrying and Towing rows, and
@@ -345,7 +362,7 @@ in each galaxy outside Cartwheel, every variant in one of them, and Cartwheel's
 first ore field, each rock full of crystals. `approach-ring` takes Ada 150 and
 170 world units from the centre of Sunflower's station, inside and outside Talk
 range, where Use offers Dock.
-`use-proximity` takes the phone layout with its insets at 720x360: Ada in open
+`use-proximity` takes the notched phone: Ada in open
 space after closing the growers' question at the growers, where Use offers
 nothing, then Ada 150 world units from Sunflower's nearest station, where Use
 offers Dock.
@@ -361,7 +378,7 @@ furthest apart, at 2 device px per CSS px with a close-up of each.
 `asteroid-density` takes the generated rocks around one open point in each
 galaxy, in route order. `asteroid-clumps` takes the same open point in each
 galaxy, then a close-up with the largest clump generated there just above Ada.
-The story sets take each view: `phone` (844x390 with the phone insets),
+The story sets take each view: `phone` (the notched phone),
 `desktop-960` (960x540), `desktop` (1280x720) and `desktop-1920` (1920x1080).
 `story-scenes-<view>` continues a held story at each Earth story background's
 first page and records the shown background, the panel top and the canvas rect
@@ -372,7 +389,7 @@ each boarding rock glow's steps and the sleep page's glow.
 their first page and record the run's measured panel tops by background in
 `story-strips-<view>-<part>.json`. `aboard-field` takes each aboard page type (an
 ordinary page, the holodisk moment at its last frame and the jump home) on
-Sunflower and Phantom at 844x390 with the phone insets and at 1920x1080, with each
+Sunflower and Phantom on the notched phone and at 1920x1080, with each
 canvas rect and the ship's frame box on the aboard canvas in
 `aboard-field-<view>.json`; `aboard-field-phone` and `aboard-field-desktop-1920`
 take one view each. `aboard-field-cost` records the main thread's task and script
@@ -382,8 +399,8 @@ views, in `aboard-field-cost.json`. `ui-policy` and `ui-policy-flight` take each
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
 start screen, the Menu and Settings cards (Back focused, the Menu disc and close X
-disabled) and a storybook page (its copy focused, and the choice column on its
-232 floor at 720x360 with phone insets). `ui-policy-flight` covers the HUD (the weapon and pause
+disabled) and a storybook page (its copy focused, and on the notched phone the
+choice column at its share of the panel's inner width). `ui-policy-flight` covers the HUD (the weapon and pause
 discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 (its close X disabled) and Cartwheel hub's station pages, with the docking bay
 funded and no Stardust; in forced colors every line of the shop's locked packs
@@ -414,13 +431,12 @@ both sizes, idle and with its primary footer action pressed.
 pressed strip held mid-strip and at its held frame, disabled, and in forced
 colours; Exit only where it shows. Use shows in Talk range of Sunflower's
 nearest station, with its refused face and the whole view.
-`ada-0390-achievements-insets` opens Achievements at 1280x720 and with the
-phone insets at 720x360 and 844x390, saves the content rect after the Kit's
-inward rounding, the card, the body and its rows in a fixture file, and fails
-if the list scrolls or the rows differ from three at 1280x720 and two with the
-insets.
+`ada-0390-achievements-insets` opens Achievements at 1280x720, 720x360 and on
+the notched phone, saves the content rect after the Kit's inward rounding, the
+card, the body and its rows in a fixture file, and fails if the list scrolls or
+the rows differ from two.
 `ada-0390-station-header` docks at Cartwheel's hub with 999999 Stardust and
-9999 ore at 1280x720 and with the phone insets at 720x360 and 844x390, saves
+9999 ore at 1280x720, 720x360 and on the notched phone, saves
 the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
@@ -429,7 +445,7 @@ purchase confirmation.
 `ada-0390-screens-station`, `ada-0390-screens-map`, `ada-0390-screens-galaxy`,
 `ada-0390-screens-story` and `ada-0390-screens-cheats` take each screen whose
 action rows or body moved to the shared action footer or the Kit layout nodes,
-at 844x390 with the phone insets, idle and with keyboard focus on a button:
+on the notched phone, idle and with keyboard focus on a button:
 Cartwheel hub's welcome greeting and Talk's first two pages; Sunflower's Local
 Map; the galaxy map's Jump, then a locked galaxy and Earth; a first launch's
 storybook at its first page, its second and the opening's choice page (its
@@ -442,12 +458,11 @@ comparison before and after a migration.
 `ada-0659-art-policy-weapons` take the same storybook pages, the supply run's
 Talk offer, and the weapon HUD on Sunflower and
 Phantom with Rapid Missile selected (at rest, the selected and an idle disc
-focused, every disc disabled, in normal and forced colours) at 640x320 with
-the phone insets and at 720x360, idle and with a button focused. The story and
+focused, every disc disabled, in normal and forced colours) on the notched
+phone and at 720x360, idle and with a button focused. The story and
 dialogue sets save their action rows and choice stacks in a fixture file.
-`ada-0493-station-shops` (720x360 with the phone insets) and its
-`-720`, `-844-insets` (a phone's 47, 47 and 21 CSS px safe-area insets),
-`-1280` and `-1920` variants dock at Sunflower's four nearest stations and
+`ada-0493-station-shops` (the notched phone) and its `-720`, `-1280` and
+`-1920` variants dock at Sunflower's four nearest stations and
 Cartwheel's hub for the first welcome, take the welcome, the Shop and Jobs &
 Projects where the footer offers them, and save each station's footer actions
 and each pane page's body height, row clearance above the footer separator,
@@ -464,40 +479,40 @@ button or the Jobs page title is not "Jobs" before and "Jobs & Projects" after,
 if the keeper's projects line shows before unlock or is missing after, or if a
 relayed line does not show.
 `jobs-full-width` docks at Sunflower's nearest station before its projects
-unlock and opens its Jobs page at 720x360 with the phone insets and with a 43
-left notch, at 844x390 with a phone's insets and at 1280x720. It saves the
+unlock and opens its Jobs page on the notched phone, at 720x360 and at
+1280x720. It saves the
 inner width, the lone Jobs pane's box and its first row's width in logical px,
 then sets that row's title to a long string and counts the characters before
 its ellipsis at the row's width and at the former centred pane width `P`. It
 fails unless the lone pane fills the inner width from its left edge at
-art/layout.md "Shop panes" widths (602, 629, 656, 656) and the long title,
+art/layout.md "Shop panes" widths (639.64, 656, 656) and the long title,
 still cut, shows more characters than at `P`.
-`station-footer-gap` docks at Cartwheel's hub at 1280x720 and with the phone
-insets at 720x360, with the Shop's Equipment pane holding four rows. On the
+`station-footer-gap` docks at Cartwheel's hub at 1280x720 and on the notched
+phone, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs & Projects, Exchange and Shop it reads the drawn pixels
 between the separator and each footer button's top, and between the button's
 bottom and the card frame, and every box in the body that scrolls, then reads
 the Ship card's footer for comparison. It saves the figures in a fixture file
 and fails if a Station page's two gaps differ by more than 1 logical px,
 anything in its body scrolls, or the Equipment pane does not show its four rows
-whole. `station-welcome-fit` (720x360 with the phone insets) and
+whole. `station-welcome-fit` (the notched phone) and
 `station-welcome-fit-1280` (1280x720) dock at each galaxy's nearest station
 and Cartwheel's hub, whose title wraps to two lines, take the welcome and Talk,
 and fail if anything in either body scrolls.
-`shop-row-centring` docks at Cartwheel's hub at 720x360 with the phone insets
-and 2 device px per CSS px, and crops each control: the Shop's Equipment rows
+`shop-row-centring` docks at Cartwheel's hub on the notched phone at 2 device
+px per CSS px, and crops each control: the Shop's Equipment rows
 Owned, priced, held pressed, focused, In use and unaffordable, an ammo row, a
 job row, the footer's Talk and Undock, Undock pressed and disabled, the Paused
-card's Map, Resume and Resume disabled, and a story page's compact Skip, shown
-over the choice that hides it. It reads each face from the drawn rows and each
+card's Map, Resume and Resume disabled, and, at 720x360, a story page's compact
+Skip, shown over the choice that hides it. It reads each face from the drawn rows and each
 part from its box, with text from its first cap top to its last baseline, and
 every Shop, Jobs and projects row's text lines against their text column. It
 saves the figures and fails if a part's centre sits more than 0.5 from its
 face's, or a line reaches past its column or overflows it without an ellipsis.
 `two-button-centre` takes the Restart confirmation, Drop and a job's Quests
 detail (Track and Back), and `two-button-centre-station` Cartwheel hub's
-welcome and a Shop purchase confirmation, each at 1280x720 and with the phone
-insets at 720x360, in normal and forced colours. Each saves its footer faces in
+welcome and a Shop purchase confirmation, each at 1280x720 and on the notched
+phone, in normal and forced colours. Each saves its footer faces in
 a fixture file and fails unless a two-action footer centres its pair, the
 primary on the right `BUTTON_GAP` from the secondary and the spare width equal
 on each side within the Kit's odd unit and a device pixel, or unless the
@@ -544,32 +559,32 @@ neighbour, focused. It fails unless each disabled row shows its switch's
 disabled frame, its title, note and state in `#9a96ad` and its icon as a
 `#9a96ad` mask, Tab, ArrowDown and ArrowUp from Aim never reach a disabled row,
 and each enabled row keeps its own frame, colours and icon.
-`ada-0659-svg-glyphs` opens Settings the same way at 640x320 with the phone
-insets and at 720x360 and saves it at rest, with the close X focused by Tab and
+`ada-0659-svg-glyphs` opens Settings the same way on the notched phone and at
+720x360 and saves it at rest, with the close X focused by Tab and
 pressed, and with the close X disabled beside disabled Sound and Reduced
 motion rows, each with crops of the close X and the switch column.
 `ada-0659-svg-glyphs-2x` and `ada-0659-svg-glyphs-4x` take the crops alone at
 2 and 4 device px per CSS px.
-`ada-0659-gk0124-platform` (640x320 with the phone insets) and
+`ada-0659-gk0124-platform` (the notched phone) and
 `ada-0659-gk0124-platform-720` (720x360) take Settings from the start screen's
 Menu and its install steps card where the browser offers one, the landing page and
 its install steps dialog, the flight as it opens and settled with 1,234,567
 Stardust and 12,345 ore, the Ship card, the Local Map and Galaxies.
-`ada-0659-gk0124-form` (640x320 with the phone insets), `ada-0659-gk0124-form-720`
+`ada-0659-gk0124-form` (the notched phone), `ada-0659-gk0124-form-720`
 (720x360) and `ada-0659-gk0124-form-turned` (320x640, a portrait touch page that
 turns the frame) take Settings from the start screen's Menu, then after each switch
 in turn, its install steps card where the browser offers one, and the Cheats card
 from a flight's Paused card. Each set saves every shot's row and part boxes, the
 Settings scroll extent and the page turn in a JSON file named after the set.
-`ada-0659-gk0124-cards-home`, `-flight` and `-station` (640x320 with the phone
-insets) and their `-720` variants (720x360) take every card at rest. Home: the
+`ada-0659-gk0124-cards-home`, `-flight` and `-station` (the notched phone) and
+their `-720` variants (720x360) take every card at rest. Home: the
 start screen's Menu, Settings, Achievements and the restart card. Flight, with
 two delivery jobs: Pause, the Ship card, Quests and a job's detail, the Local
 Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
 Jobs & Projects and Exchange. The Menu, Pause, Station, Local Map and Galaxies
 close X are also taken focused by Tab and held down.
 
-`gk0124-shells` takes each view at 640x320 with the phone insets and at 720x360:
+`gk0124-shells` takes each view on the notched phone and at 720x360:
 the Local Map idle, panned, with a place selected and with its close X focused by
 Tab, then Galaxies with Whirlpool selected and with its close X focused. The map's
 close X then takes a press moved within the drag threshold, a press dragged off
@@ -577,8 +592,8 @@ and back, a pan from the field below it released over it and a tap after that
 pan; `gk0124-shells-<view>.json` records whether the map stayed open after each.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
-Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
-720x360, then Sunflower's two landmarks at three other offsets from Ada, which
+Phantom at 2 device px per CSS px, on the notched phone and at 720x360, then
+Sunflower's two landmarks at three other offsets from Ada, which
 place the chip on other fractional pixels. It saves each page, a close-up of
 the selected chip, and the ring's styled box and the colour runs right, down,
 left and up from the chip's centre in `map-ring.json`, and fails unless each

@@ -20,7 +20,8 @@ import { PREFERRED_RANGES } from "../data/ranges.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { fromScreen, toScreen } from "../lib/index.ts";
-import { logicalView, safeGameArea } from "../ui/layout/core/playView.ts";
+import { NOTCH } from "../testing/deviceViews.ts";
+import { safeGameArea } from "../ui/layout/core/playView.ts";
 import {
   aimDrift,
   createEnemy,
@@ -531,15 +532,14 @@ describe("preferred range", () => {
   });
 
   it("caps the maximum inside the safe game area with the phone insets", () => {
-    // A phone at 844x390 with its notch insets: 43 logical px left and right, 19 below.
-    const logical = logicalView({ height: 390, width: 844 });
-    const insets = { bottom: 19, left: 43, right: 43, top: 0 };
+    // The notched phone at 874x402: 62 CSS px left and right and 21 below, at s = 402 / 360.
+    const bottom = 180 - (21 * 360) / 402;
     const safe = viewExtent(
-      { viewportHeight: logical.height, viewportWidth: logical.width },
-      safeGameArea(insets, logical),
+      { viewportHeight: NOTCH.view.height, viewportWidth: NOTCH.view.width },
+      safeGameArea(NOTCH.insets, NOTCH.view),
     );
     expect(safe.top).toBe(180);
-    expect(safe.bottom).toBeCloseTo(161, 9);
+    expect(safe.bottom).toBeCloseTo(bottom, 9);
     expect(safe.left).toBeLessThan(360);
     expect(safe.right).toBeLessThan(360);
     // Without a safe area, the whole game area.
@@ -549,7 +549,7 @@ describe("preferred range", () => {
     const below = fromScreen({ x: 0, y: Math.SQRT1_2 });
     const towardAda = (from: { x: number; y: number }) => ({ x: -from.x, y: -from.y });
     expect(heldRange(safe, towardAda(below), PREFERRED_RANGES.fighter).max).toBeCloseTo(
-      161 * Math.SQRT2,
+      bottom * Math.SQRT2,
       9,
     );
     expect(

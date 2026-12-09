@@ -1,10 +1,10 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
+import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import {
   hudButtonTarget,
   hudRect,
-  type Insets,
   logicalView,
   playView,
   SAFE_MARGIN,
@@ -15,7 +15,6 @@ import { startScreenRects } from "./startScreen.ts";
 // Art's table (art/layout.md "Start screen"), as left to right and top to bottom.
 const span = ({ height, width, x, y }: Rect) =>
   [x, x + width, y, y + height].map((value) => Math.round(value * 100) / 100);
-const PHONE_INSETS: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
 describe("start screen layout", () => {
   it("places every part relative to the centred play view on a wide phone", () => {
@@ -36,21 +35,9 @@ describe("start screen layout", () => {
     ]);
   });
 
+  // The notched phone's HUD rect ends at 726, 25 inside the play edge at 751.
   it.each([
-    [
-      "720x360 with insets",
-      { height: 360, width: 720 },
-      PHONE_INSETS,
-      [579.5, 627.5],
-      [636.5, 684.5],
-    ],
-    [
-      "844x390 with insets",
-      { height: 390, width: 844 },
-      PHONE_INSETS,
-      [637.5, 685.5],
-      [694.5, 742.5],
-    ],
+    [NOTCH_VIEW.name, NOTCH_VIEW.viewport, NOTCH.insets, [628.5, 676.5], [685.5, 733.5]],
   ] as const)(
     "at %s keeps Achievements and Settings on the HUD row, clear of the wordmark and the note",
     (_, css, insets, achievements, settings) => {

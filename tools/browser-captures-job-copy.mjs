@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { measureJobCopy } from "./browser-job-copy.mjs";
 import { output, pauseClock, save } from "./browser-support.mjs";
 
@@ -12,8 +13,8 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 // galaxy's repeatable
 // activity, the activity row, its Drop, its refused offers and its Quests detail (Cartwheel's
 // mining contract in its single-shipment and legacy forms). Each text is counted in its actual
-// column (tools/browser-job-copy.mjs). The views are 640x320 and 720x360 with the phone insets
-// and 720x360 without them. The set saves job-copy-<view>-<galaxy>.json and fails on any text
+// column (tools/browser-job-copy.mjs). The views are 720x360 and the notched phone (874x402 with
+// its safe-area insets). The set saves job-copy-<view>-<galaxy>.json and fails on any text
 // over two lines or clipped, a Jobs pane showing other than its board's first four rows, a box on
 // the page that scrolls or a footer on more than one row.
 
@@ -48,10 +49,9 @@ const [
 ]);
 
 const GALAXIES = [1, 2, 3, 4, 5, 6];
-/** Each view's viewport and whether it takes the phone insets. */
+/** Each view's viewport and whether it takes the notched phone's insets. */
 const VIEWS = {
-  "640x320-insets": [{ height: 320, width: 640 }, true],
-  "720x360-insets": [{ height: 360, width: 720 }, true],
+  [NOTCH_VIEW.name]: [NOTCH_VIEW.viewport, true],
   "720x360": [{ height: 360, width: 720 }, false],
 };
 /** The most lines each fitted description or checklist item may take. */

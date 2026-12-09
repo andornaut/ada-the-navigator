@@ -3,6 +3,7 @@ import { writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
 import { SCREEN } from "../src/data/screen.ts";
+import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import {
   assertWeaponsDestroyed,
   batchCaptures,
@@ -457,27 +458,26 @@ async function captureRocks() {
   });
 }
 
-// Phone insets in logical px (art/layout.md): 43 left and right, 19 bottom.
-const PHONE_INSETS = { bottom: 19, left: 43, right: 43, top: 0 };
 /**
- * Publishes the view properties the view scale bridge would for the phone insets on the open
- * fixture's canvas size, then steps the held flight a frame so the scene lays out with them.
- * `css`, when given, is a device's safe-area insets in CSS px, used as they are.
+ * Publishes the view properties the view scale bridge would for the notched phone's safe-area
+ * insets (NOTCH_VIEW) on the open fixture's canvas, which must have that phone's 874x402
+ * viewport, then steps the held flight a frame so the scene lays out with them.
  */
-async function phoneInsets(css) {
+async function phoneInsets() {
   const size = await page.evaluate(() => {
     const canvas = document.querySelector("#game-canvas > canvas").getBoundingClientRect();
     return { height: canvas.height, width: canvas.width };
   });
+  assert.ok(
+    Math.abs(size.width - NOTCH_VIEW.viewport.width) < 0.5 &&
+      Math.abs(size.height - NOTCH_VIEW.viewport.height) < 0.5,
+    `The notched phone's insets need its viewport: ${JSON.stringify(size)}`,
+  );
   const plain = viewScale.playLayout(size);
-  const cssInsets =
-    css ??
-    Object.fromEntries(
-      Object.entries(PHONE_INSETS).map(([side, value]) => [side, value * plain.s]),
-    );
-  const insets = css
-    ? Object.fromEntries(Object.entries(css).map(([side, value]) => [side, value / plain.s]))
-    : { ...PHONE_INSETS };
+  const { cssInsets } = NOTCH_VIEW;
+  const insets = Object.fromEntries(
+    Object.entries(cssInsets).map(([side, value]) => [side, value / plain.s]),
+  );
   await page.evaluate(
     ({ entries, event }) => {
       const app = document.querySelector("#app");
@@ -496,7 +496,7 @@ async function phoneInsets(css) {
 
 /**
  * Light-field keylines (art/galaxies.md "Light fields"): each light galaxy's held flight with its
- * keylined play objects, debris and enemy jets, at 1280x720 and at 720x360 with the phone insets.
+ * keylined play objects, debris and enemy jets, at 1280x720 and on the notched phone.
  */
 async function captureKeylines([galaxy, ...rest] = [1, 2, 3, 4, 5]) {
   if (galaxy === undefined) {
@@ -508,9 +508,9 @@ async function captureKeylines([galaxy, ...rest] = [1, 2, 3, 4, 5]) {
   // Each size opens its own page, one renderer at a time.
   await openFixture(serialized);
   await shot(`keylines-${name}-1280x720.png`);
-  await openFixture(serialized, { viewport: { width: 720, height: 360 } });
+  await openFixture(serialized, { viewport: NOTCH_VIEW.viewport });
   await phoneInsets();
-  await shot(`keylines-${name}-720x360-insets.png`);
+  await shot(`keylines-${name}-${NOTCH_VIEW.name}.png`);
   await captureKeylines(rest);
 }
 
@@ -535,10 +535,10 @@ async function captureHub() {
   await openFixture(serialized);
   await awaitGalaxyArt();
   await shot("keylines-cartwheel-hub-1280x720.png");
-  await openFixture(serialized, { viewport: { width: 720, height: 360 } });
+  await openFixture(serialized, { viewport: NOTCH_VIEW.viewport });
   await awaitGalaxyArt();
   await phoneInsets();
-  await shot("keylines-cartwheel-hub-720x360-insets.png");
+  await shot(`keylines-cartwheel-hub-${NOTCH_VIEW.name}.png`);
 }
 
 /**

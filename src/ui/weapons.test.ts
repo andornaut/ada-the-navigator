@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import type { Weapon } from "../data/types.ts";
+import { NOTCH_VIEW } from "../testing/deviceViews.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/core/css.ts";
 import {
@@ -285,10 +286,7 @@ describe("HUD weapon buttons", () => {
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, Insets])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],
-      [
-        { height: 390, width: 844 },
-        { bottom: 21, left: 47, right: 47, top: 0 },
-      ],
+      [NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
       [{ height: 720, width: 1280 }, NO_INSETS],
       [
         { height: 390, width: 844 },

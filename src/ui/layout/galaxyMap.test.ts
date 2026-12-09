@@ -2,6 +2,7 @@ import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/
 import { describe, expect, it } from "vitest";
 
 import { SHIP_NOSE } from "../../model/nose.ts";
+import { NOTCH } from "../../testing/deviceViews.ts";
 import { NO_INSETS } from "./core/playView.ts";
 import { SPACING } from "./core/tokens.ts";
 import {
@@ -18,38 +19,40 @@ import {
 } from "./galaxyMap.ts";
 
 const BASE = { height: 360, width: 720 };
-const PHONE = { bottom: 19, left: 43, right: 43, top: 0 };
 const box = ({ height, width, x, y }: Rect) => [x, y, width, height];
+const near = (value: number) => expect.closeTo(value, 2);
 const inside = (outer: Rect, inner: Rect) => rectContains(insetRect(-1e-9, outer), inner);
 
 describe("route map layout", () => {
-  it("places the panel, capture, text and the destination action as Art's table at 720x360", () => {
+  it("places the panel, capture, text and the destination action at 720x360 and on the phone", () => {
+    // On the notched phone the game area starts at 31 and the 18.81 bottom inset, past the 16
+    // page margin, lifts the column by 2.81.
     const plain = galaxyMapRects(NO_INSETS, BASE);
-    const phone = galaxyMapRects(PHONE, BASE);
+    const phone = galaxyMapRects(NOTCH.insets, NOTCH.view);
     expect([plain, phone].map((rects) => box(rects.available))).toEqual([
       [16, 16, 688, 328],
-      [43, 16, 634, 325],
+      [near(55.52), 16, near(671.64), near(325.19)],
     ]);
     expect([plain, phone].map((rects) => box(rects.panel))).toEqual([
       [53, 176, 614, 112],
-      [53, 173, 614, 112],
+      [84, near(173.19), 614, 112],
     ]);
     expect([plain, phone].map((rects) => box(rects.capture))).toEqual([
       [61, 184, 182, 92],
-      [61, 181, 182, 92],
+      [92, near(181.19), 182, 92],
     ]);
     expect([plain, phone].map(({ text }) => [text.x, text.y, text.width])).toEqual([
       [255, 184, 404],
-      [255, 181, 404],
+      [286, near(181.19), 404],
     ]);
     // The action's widest box: the panel's width, centred on the view.
     expect([plain, phone].map(({ action }) => box(action))).toEqual([
       [53, 296, 614, 48],
-      [53, 293, 614, 48],
+      [near(84.34), near(293.19), 614, 48],
     ]);
   });
 
-  it("keeps every rect in the available rect, the end labels 15 and 12 above the panel", () => {
+  it("keeps every rect in the available rect, the end labels 15 and 12.19 above the panel", () => {
     // Markers 1 and 6 sit lowest on the arc, so their label pills end lowest, at 161.
     const labelBottoms = GALAXY_MAP.centres.map(
       ({ y }) => y + GALAXY_MAP.label.top + GALAXY_MAP.label.height,
@@ -57,11 +60,12 @@ describe("route map layout", () => {
     expect(labelBottoms[0]).toBeCloseTo(161, 9);
     expect(labelBottoms[5]).toBeCloseTo(161, 9);
     expect(Math.max(...labelBottoms)).toBeCloseTo(161, 9);
-    for (const [insets, gap] of [
-      [NO_INSETS, 15],
-      [PHONE, 12],
+    // The gap is 31 less the safe page's bottom margin: 16, or the phone's 18.81 bottom inset.
+    for (const [insets, view, gap] of [
+      [NO_INSETS, BASE, 15],
+      [NOTCH.insets, NOTCH.view, 31 - NOTCH.insets.bottom],
     ] as const) {
-      const rects = galaxyMapRects(insets, BASE);
+      const rects = galaxyMapRects(insets, view);
       for (const rect of [rects.panel, rects.action, ...rects.markers]) {
         expect(inside(rects.available, rect)).toBe(true);
       }
@@ -71,8 +75,11 @@ describe("route map layout", () => {
   });
 
   it("keeps marker press areas apart from each other", () => {
-    for (const insets of [NO_INSETS, PHONE]) {
-      const { markers } = galaxyMapRects(insets, BASE);
+    for (const [insets, view] of [
+      [NO_INSETS, BASE],
+      [NOTCH.insets, NOTCH.view],
+    ] as const) {
+      const { markers } = galaxyMapRects(insets, view);
       const overlap = (a: Rect, b: Rect) =>
         a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
       for (const [index, marker] of markers.entries()) {

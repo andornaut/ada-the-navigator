@@ -21,6 +21,7 @@ import {
   type StoryPage,
 } from "../../model/storybook.ts";
 import { SAVE_RESTORE } from "../../saving/index.ts";
+import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { supportEntropy } from "../../testing/launchSeeds.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { isBedroom } from "../story/bedroom.ts";
@@ -129,12 +130,12 @@ interface Screen {
   readonly name: string;
   readonly view: Size;
 }
-const PHONE = { bottom: 19, left: 43, right: 43, top: 0 };
 const NONE = { bottom: 0, left: 0, right: 0, top: 0 };
-// Art's four screens, as logical views and logical insets (art/layout.md "Storybook page").
+// Four screens, as logical views and logical insets (art/layout.md "Storybook page"): the notched
+// phone, the 2:1 base view, a wider phone without insets and a 16:9 desktop.
 const SCREENS: readonly Screen[] = [
-  { insets: PHONE, name: "720x360, insets", view: { height: 360, width: 720 } },
-  { insets: PHONE, name: "844x390, insets", view: { height: 360, width: (844 * 360) / 390 } },
+  { insets: NOTCH.insets, name: NOTCH_VIEW.name, view: NOTCH.view },
+  { insets: NONE, name: "720x360", view: { height: 360, width: 720 } },
   { insets: NONE, name: "844x390", view: { height: 360, width: (844 * 360) / 390 } },
   { insets: NONE, name: "1280x720", view: { height: 405, width: 720 } },
 ];
@@ -196,8 +197,8 @@ describe("story panel layout", () => {
     // choice column ending on Skip's right edge at the HUD rect's (the smoke's 1280x720 story
     // shows the rule at 441.5).
     const expected = [
-      [43, 634, 341, 59, 359, 430, 443, 232],
-      [43, 693.08, 341, 58.46, 403.38, 473.84, 486.84, 247.23],
+      [55.52, 671.64, 341.19, 71.18, 389.97, 473.15, 486.15, 239.01],
+      [0, 720, 360, 16, 413.54, 441.54, 454.54, 253.46],
       [29.54, 720, 360, 45, 413.54, 470.54, 483.54, 253.46],
       [0, 720, 405, 16, 413.54, 441.54, 454.54, 253.46],
     ];
@@ -231,7 +232,7 @@ describe("story text fit", () => {
       }).map((page) => `${screen.name}: ${page.text}`),
     );
     expect(overflows).toEqual(
-      ["720x360, insets", "844x390, insets", "844x390"].map((name) => `${name}: ${questions}`),
+      [NOTCH_VIEW.name, "720x360", "844x390"].map((name) => `${name}: ${questions}`),
     );
   });
 
@@ -446,11 +447,12 @@ describe("story background placement", () => {
     const floor = (screen: Screen) =>
       storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
     // The run tops: Astra's questions page reaches the top cap below 1280x720 and Grandma's
-    // garden pages grow past the floor; the park and Ada's room hold it.
+    // garden pages grow past the floor, the garden opening's 236 up from the panel's bottom; the
+    // park and Ada's room hold it.
     expect(tops(SCREENS[0]!)).toEqual({
       aboard: 68,
       adaRoom: floor(SCREENS[0]!),
-      grandmaGarden: 105,
+      grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 236,
       park: floor(SCREENS[0]!),
     });
     expect(tops(SCREENS[3]!)).toEqual({
@@ -478,7 +480,7 @@ describe("story background placement", () => {
     // Astra's questions page, past the top cap, leaves the aboard strip shorter than its subject
     // box allows at the phone screen and pushes the box's bottom past it at 1280x720.
     expect(misfits).toEqual([
-      "aboard 720x360, insets: -8 to 81 in 68",
+      `aboard ${NOTCH_VIEW.name}: -8 to 81 in 68`,
       "aboard 1280x720: 37 to 126 in 101",
     ]);
     expect(subject("aboard")).toEqual({ bottom: 261, top: 172 });

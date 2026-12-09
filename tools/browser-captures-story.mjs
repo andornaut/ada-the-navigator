@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 
-// The story scene review sets for tools/browser-captures.mjs, each at 844x390 with the phone
-// insets (`-phone`), 960x540 (`-desktop-960`), 1280x720 (`-desktop`) and 1920x1080
+// The story scene review sets for tools/browser-captures.mjs, each on the notched phone (874x402
+// with its safe-area insets, `-phone`), 960x540 (`-desktop-960`), 1280x720 (`-desktop`) and 1920x1080
 // (`-desktop-1920`). `story-scenes-<view>` takes every Earth story background on its first page in
 // Gameplay's scenes, opened from a held story cursor and continued, so each page draws at the
 // story camera's placement for its run; `-a` and `-b` take its first and second half. Each writes
@@ -14,9 +15,9 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 // background in story-strips-<view>-<part>.json.
 //
 // `aboard-field` takes each aboard page type (an ordinary page, the holodisk moment at its last
-// frame and the jump home) on Sunflower and Phantom, at 844x390 with the phone insets and at
-// 1920x1080, for Art's pixel check of the zoomed-out field behind the title ship
-// (art/aboard.md): aboard-field-<type>-<galaxy>-<view>.png, with aboard-field-<view>.json giving
+// frame and the jump home) on Sunflower and Phantom, on the notched phone and at 1920x1080, for
+// Art's pixel check of the zoomed-out field behind the title ship (art/aboard.md):
+// aboard-field-<type>-<galaxy>-<view>.png, with aboard-field-<view>.json giving
 // each canvas rect and the ship's frame box on the 960x540 aboard canvas.
 // `aboard-field-phone` and `aboard-field-desktop-1920` take one view each. `aboard-field-cost`
 // measures the main thread over two seconds on an ordinary aboard page and in flight in the same
@@ -194,7 +195,7 @@ export function storyCaptures(ctx) {
     desktop: { insets: false, name: "1280x720", viewport: { height: 720, width: 1280 } },
     "desktop-1920": { insets: false, name: "1920x1080", viewport: { height: 1080, width: 1920 } },
     "desktop-960": { insets: false, name: "960x540", viewport: { height: 540, width: 960 } },
-    phone: { insets: true, name: "844x390-insets", viewport: { height: 390, width: 844 } },
+    phone: { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
   };
   /** Opens the held story at `entry` in `view`, continued, with every drawn image decoded. */
   async function openStory(view, entry, paused = false) {

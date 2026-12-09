@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DISPLAY, FRAME } from "../../../art/tools/ship-model.ts";
 import { SHIP_HEADINGS } from "../../model/nose.ts";
+import { NOTCH } from "../../testing/deviceViews.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
 import {
   CONVERSATION_BOX,
@@ -30,14 +31,12 @@ import {
 } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
 
-// Phone landscape and desktop CSS boxes, at the logical view each gives.
+// The notched phone and a desktop CSS box, at the logical view each gives.
 const BASE = { height: 360, width: 720 };
-const PHONE = logicalView({ height: 390, width: 844 });
 const DESKTOP = logicalView({ height: 720, width: 1280 });
-const PHONE_INSETS = { bottom: 21, left: 47, right: 47, top: 0 };
 
 const VIEWS = [
-  ["a phone", PHONE, PHONE_INSETS],
+  ["the notched phone", NOTCH.view, NOTCH.insets],
   ["a desktop", DESKTOP, NO_INSETS],
 ] as const;
 
@@ -107,7 +106,7 @@ describe("conversation box", () => {
   });
 
   it("keeps at least 24 clear above Ada's ship on a notched phone", () => {
-    expect(conversationShipClearance(PHONE_INSETS, PHONE)).toBeGreaterThanOrEqual(
+    expect(conversationShipClearance(NOTCH.insets, NOTCH.view)).toBeGreaterThanOrEqual(
       CONVERSATION_BOX.shipClearance,
     );
   });

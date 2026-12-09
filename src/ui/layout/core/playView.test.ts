@@ -2,6 +2,7 @@ import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/
 import { describe, expect, it } from "vitest";
 
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
+import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
 import { conversationBoxRect } from "../conversationBox.ts";
 import {
   stickRestCentres,
@@ -50,8 +51,6 @@ import {
 import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./tokens.ts";
 import { playLayout, viewProperties } from "./viewScale.ts";
 
-const PHONE: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
-
 describe("view scale", () => {
   it.each([
     [844, 390, 1.0833, 779.08, 360, 52],
@@ -89,7 +88,7 @@ describe("view scale", () => {
 
 describe("safe-margin clamp", () => {
   const view = { height: 360, width: 720 };
-  const phone: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
+  const near = (value: number) => expect.closeTo(value, 2);
 
   it("moves each edge in by the larger of the margin and the inset", () => {
     expect(safeRect(NO_INSETS, CONTROL_EDGE, view)).toEqual({
@@ -98,26 +97,35 @@ describe("safe-margin clamp", () => {
       x: 8,
       y: 8,
     });
-    expect(safeRect(phone, CONTROL_EDGE, view)).toEqual({ height: 333, width: 634, x: 43, y: 8 });
-    expect(safeRect(phone, SAFE_MARGIN.page, view)).toEqual({
-      height: 325,
-      width: 634,
-      x: 43,
+    // The notched phone: insets of 55.52 at the sides of its 782.69 view and 18.81 below exceed
+    // every margin; the top has no inset and keeps the margin.
+    const { insets, view: phone } = NOTCH;
+    expect(safeRect(insets, CONTROL_EDGE, phone)).toEqual({
+      height: near(333.19),
+      width: near(671.64),
+      x: near(55.52),
+      y: 8,
+    });
+    expect(safeRect(insets, SAFE_MARGIN.page, phone)).toEqual({
+      height: near(325.19),
+      width: near(671.64),
+      x: near(55.52),
       y: 16,
     });
-    expect(safeRect(phone, SAFE_MARGIN.edge, view)).toEqual({
-      height: 341,
-      width: 634,
-      x: 43,
+    expect(safeRect(insets, SAFE_MARGIN.edge, phone)).toEqual({
+      height: near(341.19),
+      width: near(671.64),
+      x: near(55.52),
       y: 0,
     });
   });
 
   it("reads CSS px insets as logical px at s", () => {
-    expect(safeInsets({ bottom: 21, left: 47, right: 47, top: 0 }, 1.0833)).toEqual({
-      bottom: 21 / 1.0833,
-      left: 47 / 1.0833,
-      right: 47 / 1.0833,
+    const s = 402 / 360;
+    expect(safeInsets(NOTCH_VIEW.cssInsets, s)).toEqual({
+      bottom: 21 / s,
+      left: 62 / s,
+      right: 62 / s,
       top: 0,
     });
   });
@@ -137,7 +145,8 @@ describe("HUD rect", () => {
   });
 
   it.each([
-    [844, 390, { bottom: 0, left: 43, right: 43, top: 0 }, { left: 43, right: 735, top: 12 }],
+    // The notched phone: the 55.52 insets push both sides 25 in from the play edges at 31 and 751.
+    [874, 402, NOTCH.insets, { left: 56, right: 726, top: 12 }],
     // A one-sided notch sets a common clearance from the two play edges.
     [844, 390, { bottom: 0, left: 47, right: 0, top: 0 }, { left: 47, right: 731, top: 12 }],
     [844, 390, { bottom: 0, left: 0, right: 47, top: 0 }, { left: 46, right: 732, top: 12 }],
@@ -179,12 +188,10 @@ describe("HUD rect", () => {
 });
 
 describe("HUD anchors", () => {
-  const view = logicalView({ height: 390, width: 844 });
-  const phone: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
   // The pause disc and the weapon discs lie inside the play view inset by HUD_EDGE.
-  for (const [name, insets] of [
-    ["no insets", NO_INSETS],
-    ["phone insets", phone],
+  for (const [name, insets, view] of [
+    ["no insets", NO_INSETS, logicalView({ height: 390, width: 844 })],
+    ["the notched phone's insets", NOTCH.insets, NOTCH.view],
   ] as const) {
     const hud = hudRect(insets, view);
     const play = playView(view);
@@ -345,13 +352,8 @@ describe("HUD anchors", () => {
 
   it.each([
     ["1280x720", logicalView({ height: 720, width: 1280 }), NO_INSETS, [282, 252, 222, 192], 342],
-    [
-      "844x390 with phone insets",
-      logicalView({ height: 390, width: 844 }),
-      { bottom: 19, left: 43, right: 43, top: 0 },
-      [311, 281, 251, 221],
-      313,
-    ],
+    // The notched phone's HUD rect: 56 to 726, its bottom 341 on the whole px above the inset.
+    [NOTCH_VIEW.name, NOTCH.view, NOTCH.insets, [313, 283, 253, 223], 313],
   ] as const)("put the shield pill at the bottom centre at %s", (_, view, insets, xs, y) => {
     const { aim, move } = stickRestCentres(view, insets);
     for (const level of [1, 2, 3, 4] as const) {
@@ -370,8 +372,7 @@ describe("HUD anchors", () => {
   });
 
   it("lands a Shield notice on the pill's icon centre with phone insets", () => {
-    const view = { height: 360, width: 720 };
-    const insets = { bottom: 19, left: 43, right: 43, top: 0 };
+    const { insets, view } = NOTCH;
     const y = 327;
     const hud = hudRect(insets, view);
     for (const level of [1, 2, 3, 4] as const) {
@@ -403,11 +404,11 @@ describe("HUD anchors", () => {
   });
 
   it("keeps the widest pill a page inset clear of six weapons with phone insets", () => {
-    const view = { height: 360, width: 720 };
-    const insets = PHONE;
-    const left = 93.75;
-    const leftmost = 351.5;
-    const clearance = 14.11;
+    // The notched phone's HUD rect runs from 56 to 726.
+    const { insets, view } = NOTCH;
+    const left = 106.75;
+    const leftmost = 400.5;
+    const clearance = 50.11;
     const hud = hudRect(insets, view);
     const pillLeft = hud.x + STATUS_PILL.x;
     const first = hud.x + hud.width + hudButtonTarget(5).x;
@@ -427,10 +428,15 @@ const SCREENS = [
 ] as const;
 const contains = (outer: Rect, rect: Rect) => rectContains(insetRect(-1e-9, outer), rect);
 
-describe.each(SCREENS)("control bounds with phone insets at %o", (screen) => {
-  const view = logicalView(screen);
+describe.each([
+  { insets: NOTCH.insets, name: NOTCH_VIEW.name, view: NOTCH.view },
+  ...SCREENS.map((screen) => ({
+    insets: NO_INSETS,
+    name: `${screen.width}x${screen.height}`,
+    view: logicalView(screen),
+  })),
+])("control bounds at $name", ({ insets, view }) => {
   const area = playView(view);
-  const insets = PHONE;
   const hud = hudRect(insets, view);
   const fromLeft = (rect: Rect): Rect => ({ ...rect, x: hud.x + rect.x, y: hud.y + rect.y });
   const fromRight = (rect: Rect): Rect => ({
@@ -501,12 +507,11 @@ describe("stick insets", () => {
 
 describe("touch controls", () => {
   const view = { height: 360, width: 720 };
-  const phone: Insets = { bottom: 19, left: 43, right: 43, top: 0 };
 
   it("keeps the Use disc offset from the aim ring on a wide phone", () => {
-    const size = logicalView({ height: 390, width: 844 });
-    const insets = phone;
-    const at = { x: 582, y: 193 };
+    // The notched phone's aim ring rests 80 from the view's whole 782 px right edge, at 665.
+    const { insets, view: size } = NOTCH;
+    const at = { x: 585, y: 193 };
     const { aim } = stickRestCentres(size, insets);
     const disc = useDiscLayout(size, insets);
     expect(disc.centre).toEqual(at);
@@ -540,12 +545,12 @@ describe("touch controls", () => {
   });
 
   it("reaches the conversation box's lower right by 33.5 regardless of phone insets", () => {
-    for (const [insets, depth] of [
-      [NO_INSETS, 33.5],
-      [phone, 33.5],
+    for (const [insets, size, depth] of [
+      [NO_INSETS, view, 33.5],
+      [NOTCH.insets, NOTCH.view, 33.5],
     ] as const) {
-      const disc = useDiscLayout(view, insets);
-      const box = conversationBoxRect(insets, view);
+      const disc = useDiscLayout(size, insets);
+      const box = conversationBoxRect(insets, size);
       const boxBottom = box.y + box.height;
       expect(boxBottom).toBe(126.5);
       expect(boxBottom - (disc.centre.y - USE_DISC.radius)).toBe(depth);

@@ -9,6 +9,7 @@ import { decodePng } from "@andornaut/art-kit/build/png";
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
+import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
   asteroidFixture,
@@ -563,10 +564,8 @@ try {
   events.checks.push("Real renderer and accessible home status");
   // Use is Chibi's touch disc, drawn on the canvas: its accessible button takes no pointer input,
   // so a thumb taps the canvas at the disc's centre, where the press circle takes it.
-  // Phone insets in logical px (art/layout.md): 43 left and right, 19 bottom.
   const viewScale = await import(new URL("../src/ui/layout/core/viewScale.ts", import.meta.url));
   const insetLayout = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
-  const PHONE_INSETS = { bottom: 19, left: 43, right: 43, top: 0 };
   // Writes view properties onto #app, where every inset-aware part reads them, and signals a refit.
   const writeView = (entries) =>
     page.evaluate(
@@ -580,10 +579,12 @@ try {
       { entries, event: viewScale.VIEW_SCALE_EVENT },
     );
   // The full-viewport policy keeps hardware insets zero, so an inset proof publishes what the view
-  // scale bridge would for the phone insets: viewProperties of the bridge's own layout with them.
-  // The bridge writes only when the view's size changes, so they hold until restore puts its own
-  // values back. Waits for the bridges to settle on the current size first, and checks that what
-  // they published is the no-inset layout this starts from. Returns the logical view, and restore.
+  // scale bridge would for the notched phone's safe-area insets (NOTCH_VIEW), at that phone's
+  // 874x402 viewport, which the page must have: viewProperties of the bridge's own layout with
+  // them. The bridge writes only when the view's size changes, so they hold until restore puts its
+  // own values back. Waits for the bridges to settle on the current size first, and checks that
+  // what they published is the no-inset layout this starts from. Returns the logical insets and
+  // view, and restore.
   async function setPhoneInsets() {
     const read = () =>
       page.evaluate(() => {
@@ -625,6 +626,11 @@ try {
         }),
     );
     const before = await read();
+    assert.ok(
+      Math.abs(before.size.width - NOTCH_VIEW.viewport.width) < 0.5 &&
+        Math.abs(before.size.height - NOTCH_VIEW.viewport.height) < 0.5,
+      `The notched phone's insets need its viewport: ${JSON.stringify(before.size)}`,
+    );
     const plain = viewScale.playLayout(before.size);
     const published = viewScale.viewProperties(plain);
     assert.ok(
@@ -633,25 +639,19 @@ try {
       ),
       `The bridge published the no-inset layout: ${JSON.stringify({ before, published })}`,
     );
-    const cssInsets = Object.fromEntries(
-      Object.entries(PHONE_INSETS).map(([side, value]) => [side, value * plain.s]),
-    );
-    await writeView(viewScale.viewProperties({ ...plain, cssInsets, insets: { ...PHONE_INSETS } }));
+    const { cssInsets } = NOTCH_VIEW;
+    const insets = insetLayout.safeInsets(cssInsets, plain.s);
+    await writeView(viewScale.viewProperties({ ...plain, cssInsets, insets }));
     await page.waitForTimeout(250);
-    return { restore: () => writeView(published), view: plain.view };
+    return { insets, restore: () => writeView(published), view: plain.view };
   }
-  // The phone insets are still in effect, as set: a proof taken now shows them.
+  // The notched phone's insets are still in effect, as set: a proof taken now shows them.
   async function assertPhoneInsets(name) {
     const left = await page.evaluate(() =>
       document.querySelector("#app").style.getPropertyValue("--ada-safe-left"),
     );
-    const unit = Number(
-      await page.evaluate(() =>
-        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-      ),
-    );
     assert.ok(
-      Math.abs(parseFloat(left) - PHONE_INSETS.left * unit) < 0.01,
+      Math.abs(parseFloat(left) - NOTCH_VIEW.cssInsets.left) < 0.01,
       `${name}: the phone insets hold through the proof: ${left}`,
     );
   }
@@ -674,19 +674,20 @@ try {
         return { height: canvas.height, width: canvas.width };
       }),
     ).view;
-  // Art review proofs of what shows now: at 1280x720, then at 720x360 with the phone insets. Each
-  // runs check(insets, view) on what it shows; both are undone after.
+  // Art review proofs of what shows now: at 1280x720, then on the notched phone. Each runs
+  // check(insets, view, name) on what it shows; both are undone after.
   async function proofsAt(name, check = async () => {}) {
     const viewport = page.viewportSize();
     await page.setViewportSize({ height: 720, width: 1280 });
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/${name}-1280x720.png` });
     await check(insetLayout.NO_INSETS, await currentView(), `${name}-1280x720`);
-    await page.setViewportSize({ height: 360, width: 720 });
+    await page.setViewportSize(NOTCH_VIEW.viewport);
     const phone = await setPhoneInsets();
-    await capturePage(page, { path: `${output}/${name}-720x360-insets.png` });
-    await assertPhoneInsets(`${name}-720x360-insets`);
-    await check(PHONE_INSETS, phone.view, `${name}-720x360-insets`);
+    const notched = `${name}-${NOTCH_VIEW.name}`;
+    await capturePage(page, { path: `${output}/${notched}.png` });
+    await assertPhoneInsets(notched);
+    await check(phone.insets, phone.view, notched);
     await phone.restore();
     await page.setViewportSize(viewport);
     await page.waitForTimeout(250);
@@ -2283,7 +2284,7 @@ try {
     };
     await proofsAt("cheats", async (insets, view, name) => {
       await checkCheatsCard(insets, view, name);
-      if (name !== "cheats-720x360-insets") {
+      if (name !== `cheats-${NOTCH_VIEW.name}`) {
         return;
       }
       const constrained = await cheatDialog.evaluate((dialog) => {
@@ -2346,9 +2347,9 @@ try {
     });
     const cheatViewport = page.viewportSize();
     try {
-      await page.setViewportSize({ height: 320, width: 640 });
+      await page.setViewportSize({ height: 360, width: 720 });
       await page.waitForTimeout(250);
-      await checkCheatsCard(insetLayout.NO_INSETS, await currentView(), "cheats-640x320");
+      await checkCheatsCard(insetLayout.NO_INSETS, await currentView(), "cheats-720x360");
     } finally {
       await page.setViewportSize(cheatViewport);
     }
@@ -2593,8 +2594,8 @@ try {
   await page.locator(".ada-use").waitFor({ state: "visible" });
   await tapUse(CONTENT.labels.talk);
   await interactionCard().waitFor({ state: "visible" });
-  // The card at 1280x720, 844x390 and 720x360 with the phone insets, which move the HUD row in
-  // from the right by the HUD rect's right edge.
+  // The card at 1280x720, 844x390 and on the notched phone. Its HUD row keeps to the HUD rect's
+  // top-right corner, which the notched phone's insets move in from its play area's.
   const interactionViewport = page.viewportSize();
   const interactionRows = {
     "1280x720": await interactionHudProof("interaction-hud-1280x720"),
@@ -2602,44 +2603,46 @@ try {
   await page.setViewportSize({ height: 390, width: 844 });
   await page.waitForTimeout(250);
   interactionRows["844x390"] = await interactionHudProof("interaction-hud-844x390");
-  await page.setViewportSize({ height: 360, width: 720 });
+  await page.setViewportSize(NOTCH_VIEW.viewport);
   const interactionInsets = await setPhoneInsets();
-  interactionRows["720x360-insets"] = await interactionHudProof("interaction-hud-720x360-insets");
-  await assertPhoneInsets("interaction-hud-720x360-insets");
+  const notchedHud = `interaction-hud-${NOTCH_VIEW.name}`;
+  interactionRows[NOTCH_VIEW.name] = await interactionHudProof(notchedHud);
+  await assertPhoneInsets(notchedHud);
   await interactionInsets.restore();
-  // 1280x720 is the same 720 logical width, so the row moves by the HUD rect's right edge alone.
-  const hudRight = (insets) => {
-    const hud = insetLayout.hudRect(insets, interactionInsets.view);
-    return interactionInsets.view.width - hud.x - hud.width;
+  // The HUD rect's top-right corner in each view: 1280x720's 720x405 view centres the game area
+  // 22 down, and the notched phone's 782.69x360 view 31 across, inside its insets.
+  const hudCorner = (insets, view) => {
+    const hud = insetLayout.hudRect(insets, view);
+    return { right: hud.x + hud.width, top: hud.y };
   };
-  const rowShift = hudRight(PHONE_INSETS) - hudRight(insetLayout.NO_INSETS);
-  // 1280x720's 720x405 view centres the game area 22 down, and the HUD row with it.
-  const rowDrop =
-    insetLayout.hudRect(
-      insetLayout.NO_INSETS,
-      insetLayout.logicalView({ height: 720, width: 1280 }),
-    ).y - insetLayout.hudRect(PHONE_INSETS, interactionInsets.view).y;
+  const plainCorner = hudCorner(
+    insetLayout.NO_INSETS,
+    insetLayout.logicalView({ height: 720, width: 1280 }),
+  );
+  const notchCorner = hudCorner(interactionInsets.insets, interactionInsets.view);
+  const rowShift = notchCorner.right - plainCorner.right;
+  const rowDrop = notchCorner.top - plainCorner.top;
   for (const part of ["close", "skip"]) {
-    const [plain, inset] = [interactionRows["1280x720"], interactionRows["720x360-insets"]];
+    const [plain, inset] = [interactionRows["1280x720"], interactionRows[NOTCH_VIEW.name]];
     if (plain[part] === null) {
       assert.equal(inset[part], null, "Insets do not alter Skip eligibility");
       continue;
     }
     assert.ok(inset[part]);
+    const shown = JSON.stringify({ inset: inset[part], plain: plain[part] });
     assert.ok(
       near(
         inset[part],
         [
-          plain[part][0] - rowShift,
-          plain[part][1] - rowShift,
-          plain[part][2] - rowDrop,
-          plain[part][3] - rowDrop,
+          plain[part][0] + rowShift,
+          plain[part][1] + rowShift,
+          plain[part][2] + rowDrop,
+          plain[part][3] + rowDrop,
         ],
         0.15,
       ),
-      `With phone insets the Interaction card's ${part} moves ${rowShift} in from the right: ${JSON.stringify(
-        { inset: inset[part], plain: plain[part], rowDrop },
-      )}`,
+      `On the notched phone the Interaction card's ${part} moves with the HUD rect's corner, ` +
+        `${rowShift} across and ${rowDrop} down: ${shown}`,
     );
   }
   await page.setViewportSize(interactionViewport);
@@ -2647,7 +2650,7 @@ try {
   save("interaction-hud-proof.json", interactionRows);
   events.checks.push(
     "The Interaction card's close X and any eligible Skip retain distinct press areas across " +
-      "1280x720, 844x390 and 720x360 with insets",
+      "1280x720, 844x390 and the notched phone",
   );
   await leaveInteraction();
   events.checks.push(
@@ -2703,25 +2706,19 @@ try {
     pauseOrder,
     "Pause keeps its stack reading order and all actions available in danger",
   );
-  // Proofs at 1280x720 and at 720x360 with phone insets.
+  // Proofs at 1280x720 and on the notched phone, with a device's safe-area insets in CSS px.
   const within = (a, b) => Math.abs(a - b) <= 0.5;
-  const pauseGridAt = async (name, size, insets) => {
+  const pauseGridAt = async (name, size, cssInsets) => {
     await page.setViewportSize(size);
-    await page.evaluate((logical) => {
-      const unit = Number(
-        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-      );
+    await page.evaluate((css) => {
       for (const side of ["bottom", "left", "right", "top"]) {
-        if (side in logical) {
-          document.documentElement.style.setProperty(
-            `--inset-${side}`,
-            `${logical[side] * unit}px`,
-          );
+        if (side in css) {
+          document.documentElement.style.setProperty(`--inset-${side}`, `${css[side]}px`);
         } else {
           document.documentElement.style.removeProperty(`--inset-${side}`);
         }
       }
-    }, insets);
+    }, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/pause-flight-${name}.png` });
     const pauseGrid = await page.locator(pauseStack).evaluate((stack) => {
@@ -2772,10 +2769,10 @@ try {
     return pauseGrid;
   };
   const pauseFlightProof = { 1280: await pauseGridAt("1280", { height: 720, width: 1280 }, {}) };
-  // The 720x360 proof opens its own fresh page fixture at that size, so the long-lived page is
-  // not resized; the flow then resumes on a fresh 1280x720 fixture of the same flight.
+  // The notched phone's proof opens its own fresh page fixture at that size, so the long-lived page
+  // is not resized; the flow then resumes on a fresh 1280x720 fixture of the same flight.
   const pauseGridFixture = await openFixture(
-    { ...(await leaveFixture()), viewport: { height: 360, width: 720 } },
+    { ...(await leaveFixture()), viewport: NOTCH_VIEW.viewport },
     dangerInput.save(),
     "ada-browser.pause-grid-720.v1",
   );
@@ -2784,10 +2781,10 @@ try {
   await page.goto(pauseGridFixture.url);
   await continueFlight();
   await openPause();
-  pauseFlightProof["720-insets"] = await pauseGridAt(
-    "720-insets",
-    { height: 360, width: 720 },
-    { bottom: 19, left: 43, right: 43, top: 0 },
+  pauseFlightProof[NOTCH_VIEW.name] = await pauseGridAt(
+    NOTCH_VIEW.name,
+    NOTCH_VIEW.viewport,
+    NOTCH_VIEW.cssInsets,
   );
   save("pause-flight-proof.json", pauseFlightProof);
   const resumedFixture = await openFixture(
@@ -3174,11 +3171,11 @@ try {
   save("quest-column-proof.json", questColumns);
   events.checks.push(
     "Each quest line's disc centres in its chip slot and its label starts on the text column " +
-      "at 1280x720 and at 720x360 with phone insets",
+      "at 1280x720 and on the notched phone",
   );
   events.checks.push(
     "The map header starts SPACING.gap right of the pause press area and stays in its cap at " +
-      "1280x720 and at 720x360 with phone insets, behind Quests too, with ten unscaled survey " +
+      "1280x720 and on the notched phone, behind Quests too, with ten unscaled survey " +
       "pips filled by tenths and the widest galaxy name at 100% inside the cap",
   );
   await page.keyboard.press("Escape");
@@ -3388,8 +3385,8 @@ try {
   await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
   await proofsAt("map-pips-35", checkMapHeader);
   assert.deepEqual(
-    ["map-pips-35-1280x720", "map-pips-35-720x360-insets"].map((name) => mapHeaders[name].pips),
-    ["map-pips-35-1280x720", "map-pips-35-720x360-insets"].map((name) => ({
+    ["map-pips-35-1280x720", `map-pips-35-${NOTCH_VIEW.name}`].map((name) => mapHeaders[name].pips),
+    ["map-pips-35-1280x720", `map-pips-35-${NOTCH_VIEW.name}`].map((name) => ({
       ...mapHeaders[name].pips,
       filled: 3,
     })),
@@ -3399,7 +3396,7 @@ try {
   save("map-header-proof.json", mapHeaders);
   events.checks.push(
     "With 35 to 39% of the survey charted the map header shows three cream pips and seven rings at 1280x720 " +
-      "and at 720x360 with phone insets",
+      "and on the notched phone",
   );
   // The shared Quests list's proofs (art/map.md "Quests modal"): three quests across two
   // galaxies page two at a time, and the held job's target is unmapped, so its detail page's To
@@ -3530,7 +3527,7 @@ try {
   events.checks.push(
     "The shared Quests list pages three quests two at a time with Previous and Next, keeps a " +
       "line whose target is unmapped, and its detail page refuses the unmapped To endpoint, " +
-      "at 1280x720 and at 720x360 with phone insets",
+      "at 1280x720 and on the notched phone",
   );
   // Back to title from a flight in danger: the start screen with the flight kept and saved, no
   // sleep scene; Continue resumes that flight exactly (rules.md "What each event keeps").
@@ -4721,7 +4718,7 @@ try {
   );
 
   // Story run strips (art/storybook.md "Subject boxes"): each story run the review sets open, held
-  // at its first page, at 1280x720 and at 844x390 with the phone insets. The storybook keeps the
+  // at its first page, at 1280x720 and on the notched phone. The storybook keeps the
   // run's strips, its tallest panel's top on each background as laid out, in the background's
   // data-strips; the story camera must hold every page's subject box inside its strip with 2
   // logical px to spare above and below. Runs alike to the panel and the camera are measured once,
@@ -4839,7 +4836,7 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
         const desktop = await readStrips();
-        await page.setViewportSize({ height: 390, width: 844 });
+        await page.setViewportSize(NOTCH_VIEW.viewport);
         const { restore } = await setPhoneInsets();
         await page.waitForTimeout(300);
         const phone = await readStrips();
@@ -4849,7 +4846,7 @@ try {
           desktop,
           misfits: [
             ...stripMisfits(`${name} at 1280x720`, pages, desktop),
-            ...stripMisfits(`${name} at 844x390 with insets`, pages, phone),
+            ...stripMisfits(`${name} at ${NOTCH_VIEW.name}`, pages, phone),
           ],
           name,
           phone,
@@ -4866,24 +4863,25 @@ try {
   );
   events.checks.push(
     "Every story run's measured strip holds each page's subject box with 2 logical px to spare " +
-      "at 1280x720 and at 844x390 with the phone insets",
+      "at 1280x720 and on the notched phone",
   );
 
   // The start screen (art/layout.md "Start screen"): every part in play-view px from the game
-  // area's left edge, at 720x360 and on an 844x390 phone, without and with insets (left and right
-  // 43, bottom 19 logical), first run and with a save.
+  // area's left edge, at 720x360, on an 844x390 phone and on the notched phone with its
+  // safe-area insets in CSS px, first run and with a save.
   const { START_SCREEN } = await import(new URL("../src/data/layout.ts", import.meta.url));
   const startPlayView = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
-  const startScreenAt = async (name, size, insets) => {
+  const startScreenAt = async (name, size, cssInsets) => {
     await page.setViewportSize(size);
-    await page.evaluate((logical) => {
-      const unit = Number(
-        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-      );
-      for (const [side, value] of Object.entries(logical)) {
-        document.documentElement.style.setProperty(`--inset-${side}`, `${value * unit}px`);
+    await page.evaluate((css) => {
+      for (const side of ["bottom", "left", "right", "top"]) {
+        if (side in css) {
+          document.documentElement.style.setProperty(`--inset-${side}`, `${css[side]}px`);
+        } else {
+          document.documentElement.style.removeProperty(`--inset-${side}`);
+        }
       }
-    }, insets);
+    }, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/start-screen-${name}.png` });
     return page.evaluate(() => {
@@ -4933,9 +4931,8 @@ try {
   };
   const sizes = [
     ["720", { height: 360, width: 720 }, {}],
-    ["720-insets", { height: 360, width: 720 }, { bottom: 19, left: 43, right: 43, top: 0 }],
+    [NOTCH_VIEW.name, NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
     ["844", { height: 390, width: 844 }, {}],
-    ["844-insets", { height: 390, width: 844 }, { bottom: 19, left: 43, right: 43, top: 0 }],
   ];
   const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const saved = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -5113,7 +5110,7 @@ try {
   );
   events.checks.push(
     "The start screen draws the field, ship, wordmark and actions at their play-view places " +
-      "and the Menu at the pause button's, at 720x360 and 844x390, with and without insets, " +
+      "and the Menu at the pause button's, at 720x360, 844x390 and on the notched phone, " +
       "defaults to Start or Continue and tabs Continue, the Menu, Restart",
   );
 
@@ -5458,22 +5455,17 @@ try {
   await selector().locator(".ada-route-marker[data-earth]").click();
   await destinationReads("Stay on Earth");
   await proofsAt("galaxy-map-earth", checkGalaxyMap);
-  // The galaxy map at 844x390, without and with phone insets, also at boarding.
+  // The galaxy map at 844x390 too, also at boarding.
   const boardingViewport = page.viewportSize();
   await page.setViewportSize({ height: 390, width: 844 });
   await page.waitForTimeout(250);
   await capturePage(page, { path: `${output}/galaxy-map-844.png` });
   await checkGalaxyMap(insetLayout.NO_INSETS, await currentView(), "galaxy-map-844");
-  const galaxyInsets = await setPhoneInsets();
-  await capturePage(page, { path: `${output}/galaxy-map-844-insets.png` });
-  await assertPhoneInsets("galaxy-map-844-insets");
-  await checkGalaxyMap(PHONE_INSETS, galaxyInsets.view, "galaxy-map-844-insets");
-  await galaxyInsets.restore();
   await page.setViewportSize(boardingViewport);
   await page.waitForTimeout(250);
   events.checks.push(
-    "The galaxy map's panel and one destination action sit as galaxyMapRects at 1280x720, at " +
-      "720x360 with phone insets and at 844x390 without and with them",
+    "The galaxy map's panel and one destination action sit as galaxyMapRects at 1280x720, on " +
+      "the notched phone and at 844x390",
   );
   await selector().locator('.ada-route-marker[data-position="2"]').click();
   await destinationReads("Jump to Whirlpool");
@@ -7045,7 +7037,7 @@ try {
   assert.equal(page.url(), "http://ada-preview:4173/play/", "Q does nothing in a browser tab");
   events.checks.push("A browser tab shows no Exit disc or Menu Exit, and Q stays on the game");
   // Exit in an installed app window that can close: desktop Chromium's app window at 1280x720 and
-  // Chrome's Android app at 720x360 with phone insets, each emulated with an installed display
+  // Chrome's Android app on the notched phone, each emulated with an installed display
   // mode, a close watcher and a counted window.close(). Exit shows at hudButtonTarget(0).
   // The disc and Q close the window from bare Start and never navigate.
   const ANDROID_CHROME =
@@ -7055,17 +7047,18 @@ try {
   const appWindows = [
     ["1280", { viewport: { height: 720, width: 1280 } }, {}],
     [
-      "720-insets",
+      NOTCH_VIEW.name,
       {
         hasTouch: true,
         isMobile: true,
         userAgent: ANDROID_CHROME,
-        viewport: { height: 360, width: 720 },
+        viewport: NOTCH_VIEW.viewport,
       },
-      { bottom: 19, left: 43, right: 43, top: 0 },
+      NOTCH_VIEW.cssInsets,
     ],
   ];
-  const appWindowAt = async ([name, contextOptions, insets]) => {
+  // Each window's safe-area insets in CSS px.
+  const appWindowAt = async ([name, contextOptions, cssInsets]) => {
     const appContext = await browser.newContext(contextOptions);
     await appContext.addInitScript(reportViolations);
     await appContext.addInitScript(fakeWakeLock);
@@ -7124,14 +7117,11 @@ try {
       exitShown,
       `${name}: an installed app window shows Exit: ${JSON.stringify(emulation)}`,
     );
-    await page.evaluate((logical) => {
-      const unit = Number(
-        getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-      );
-      for (const [side, value] of Object.entries(logical)) {
-        document.documentElement.style.setProperty(`--inset-${side}`, `${value * unit}px`);
+    await page.evaluate((css) => {
+      for (const [side, value] of Object.entries(css)) {
+        document.documentElement.style.setProperty(`--inset-${side}`, `${value}px`);
       }
-    }, insets);
+    }, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/start-screen-app-${name}.png` });
     const shot = await page.evaluate(() => {

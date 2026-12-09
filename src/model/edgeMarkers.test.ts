@@ -14,6 +14,7 @@ import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
+import { NOTCH } from "../testing/deviceViews.ts";
 import { displayMarkerFixtures, markerEdges, markerModel } from "../testing/markerModel.ts";
 import { logicalView, NO_INSETS, playView, safeGameArea } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -329,28 +330,33 @@ describe("edge marker placement", () => {
 
 describe("edge markers inside the safe game area", () => {
   // art/layout.md "Edge markers": each view's safe game area and the 12-across kinds' centre
-  // lines on a dark field, in logical view px. Phone insets are 43 at the sides and 19 below.
-  const phone = { bottom: 19, left: 43, right: 43, top: 0 };
+  // lines on a dark field, in logical view px. The notched phone's 782.69 view has its game area
+  // at 31 and insets of 55.52 at the sides and 18.81 below, which clamp it.
   const wide = logicalView({ height: 390, width: 844 });
   it.each([
     ["720x360", SCREEN, NO_INSETS, [0, 720, 0, 360], [7, 713, 7, 353]],
-    ["720x360, phone insets", SCREEN, phone, [43, 677, 0, 341], [50, 670, 7, 334]],
     ["844x390", wide, NO_INSETS, [29, 749, 0, 360], [36, 742, 7, 353]],
-    ["844x390, insets 43", wide, phone, [43, 736.08, 0, 341], [50, 729.08, 7, 334]],
+    [
+      "874x402-notch",
+      NOTCH.view,
+      NOTCH.insets,
+      [55.52, 727.16, 0, 341.19],
+      [62.52, 720.16, 7, 334.19],
+    ],
   ] as const)("%s", (_, view, insets, safe, centres) => {
     const area = safeGameArea(insets, view);
     const left = playView(view).x;
     expect(area.x + left).toBeCloseTo(safe[0], 2);
     expect(area.x + area.width + left).toBeCloseTo(safe[1], 2);
     expect(area.y).toBeCloseTo(safe[2], 9);
-    expect(area.y + area.height).toBeCloseTo(safe[3], 9);
+    expect(area.y + area.height).toBeCloseTo(safe[3], 2);
     const inset = edgeMarkerInset(0, "guard");
     const from = { x: area.x + area.width / 2, y: area.y + area.height / 2 };
     const at = (to: Vec) => edgePoint(area, inset, from, to);
     expect(at({ x: -1e5, y: from.y }).x + left).toBeCloseTo(centres[0], 2);
     expect(at({ x: 1e5, y: from.y }).x + left).toBeCloseTo(centres[1], 2);
     expect(at({ x: from.x, y: -1e5 }).y).toBeCloseTo(centres[2], 9);
-    expect(at({ x: from.x, y: 1e5 }).y).toBeCloseTo(centres[3], 9);
+    expect(at({ x: from.x, y: 1e5 }).y).toBeCloseTo(centres[3], 2);
   });
 });
 

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { NOTCH } from "../../testing/deviceViews.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { adaActions } from "../actions/index.ts";
 import { type AchievementEntry, createAchievementsCard } from "./achievementsCard.ts";
@@ -325,9 +326,9 @@ function setup(onPublish?: (modal: Element) => void) {
 
 describe("Achievements rows", () => {
   it("fits the rows to the body the Kit card leaves at the phone-inset height", () => {
-    // With phone insets the 325 px safe rect leaves 193 for the body. The summary takes 28,
+    // The notched phone's 325.19 px safe rect leaves 193.19 for the body. The summary takes 28,
     // leaving two 60 px rows and their gap.
-    kit.laidOut = 325 - 60 - 8 - 48 - 16;
+    kit.laidOut = NOTCH.view.height - 16 - NOTCH.insets.bottom - 60 - 8 - 48 - 16;
     const f = setup();
     f.card.setEntries(entries(9), 0);
     expect(f.count.textContent).toBe("1/3");

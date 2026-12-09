@@ -3,7 +3,8 @@ import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { describe, expect, it } from "vitest";
 
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
-import { logicalView, NO_INSETS, safeInsets, viewScale } from "./layout/core/playView.ts";
+import { NOTCH } from "../testing/deviceViews.ts";
+import { logicalView, NO_INSETS } from "./layout/core/playView.ts";
 import { stickTargets } from "./layout/touchControls.ts";
 import { STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
@@ -47,11 +48,8 @@ describe("joystick placement", () => {
     expect(knobCentre(views.move!.knob)).toEqual({ x: 116, y: 273 });
   });
 
-  it("keeps both DOM targets concentric with their drawn rings at 844x390 after inset conversion", () => {
-    const css = { bottom: 21, left: 47, right: 47, top: 0 };
-    const screen = { height: 390, width: 844 };
-    const view = logicalView(screen);
-    const insets = safeInsets(css, viewScale(screen));
+  it("keeps both DOM targets concentric with their drawn rings on the notched phone", () => {
+    const { insets, view } = NOTCH;
     const views = stickViews(
       { ...view, insets, visibility: layout.visibility, visible: true },
       new ControlState(),

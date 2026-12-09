@@ -1,6 +1,7 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
+import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { type Insets, logicalView, type Size } from "./core/playView.ts";
 import {
   STORY_BACKGROUND,
@@ -10,12 +11,11 @@ import {
   type SubjectBand,
 } from "./storyPage.ts";
 
-const PHONE = { bottom: 19, left: 43, right: 43, top: 0 };
 const NONE = { bottom: 0, left: 0, right: 0, top: 0 };
 
 // The browser checks' viewports in CSS px, as logical views.
 const VIEWS: readonly { insets: Insets; name: string; view: Size }[] = [
-  { insets: PHONE, name: "844x390, insets", view: logicalView({ height: 390, width: 844 }) },
+  { insets: NOTCH.insets, name: NOTCH_VIEW.name, view: NOTCH.view },
   { insets: NONE, name: "1024x768", view: logicalView({ height: 768, width: 1024 }) },
   { insets: NONE, name: "2560x1080", view: logicalView({ height: 1080, width: 2560 }) },
   { insets: NONE, name: "768x1024", view: logicalView({ height: 1024, width: 768 }) },
@@ -118,11 +118,11 @@ describe("story camera", () => {
   );
 
   it("pins a subject past the overhang to the canvas edge on the phone", () => {
-    const view = logicalView({ height: 390, width: 844 });
+    const { view } = NOTCH;
     const canvas = STORY_BACKGROUND;
     const camera = (stripTop: number | null, subject: SubjectBand) =>
       storyCamera(view, stripTop, { canvas, subject });
-    // The canvas overhangs the 779-wide view by 90.5 a side and the 360-high view by 90.
+    // The canvas overhangs the 782.69-wide view by 88.66 a side and the 360-high view by 90.
     expect(camera(null, { bottom: 40, left: 0, right: 40, top: 0 })).toEqual({
       height: 540,
       width: 960,
@@ -143,7 +143,7 @@ describe("story camera", () => {
   });
 
   it("centres the canvas across for a subject without columns, and both ways without one", () => {
-    const view = logicalView({ height: 390, width: 844 });
+    const { view } = NOTCH;
     const house = { height: 540, width: 1440 };
     expect(storyCamera(view, 229, { canvas: house, subject: { bottom: 285, top: 220 } })).toEqual({
       height: 540,
@@ -165,7 +165,7 @@ describe("story camera", () => {
 
   describe("the house cutaway on its 1440 canvas", () => {
     const house = { height: 540, width: 1440 };
-    // Art's three room boxes (art/storybook.md), each within a 779-wide crop.
+    // Art's three room boxes (art/storybook.md), each within the notched phone's 782.69-wide crop.
     const rooms = {
       adaRoom: { bottom: 165, left: 528, right: 912, top: 75 },
       frontHall: { bottom: 267, left: 111, right: 681, top: 177 },
@@ -194,9 +194,9 @@ describe("story camera", () => {
     );
 
     it("keeps the three crops distinct on the phone, one room each", () => {
-      const view = logicalView({ height: 390, width: 844 });
+      const { view } = NOTCH;
       const left = (subject: SubjectBand) => storyCamera(view, 221, { canvas: house, subject }).x;
-      // About 330 of overhang a side: each room's crop starts about 330 further along the house.
+      // About 329 of overhang a side: each room's crop starts about 330 further along the house.
       expect(left(rooms.frontHall)).toBeCloseTo(view.width / 2 - 396, 9);
       expect(left(rooms.adaRoom)).toBeCloseTo(view.width / 2 - 720, 9);
       expect(left(rooms.kitchen)).toBeCloseTo(view.width / 2 - 1038, 9);

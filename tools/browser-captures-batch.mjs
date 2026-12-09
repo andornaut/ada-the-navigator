@@ -9,7 +9,8 @@ import {
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
-import { STATION_FOOTER } from "../src/ui/layout/index.ts";
+import { NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
@@ -156,6 +157,12 @@ const CRYSTAL_FIELD = [
 ];
 
 /** Runs `step` for each item in turn, one renderer at a time. */
+/** A view's name in capture files: its CSS size, or the notched phone's name with its insets. */
+const sizeName = (insets, viewport) =>
+  insets ? NOTCH_VIEW.name : `${viewport.width}x${viewport.height}`;
+// The notched phone's viewport with its insets, as the capture sets' views give it.
+const NOTCH_INSET_VIEW = { insets: true, viewport: NOTCH_VIEW.viewport };
+
 const inTurn = (items, step) =>
   items.reduce((previous, item) => previous.then(() => step(item)), Promise.resolve());
 
@@ -1496,13 +1503,21 @@ export function batchCaptures(ctx) {
     // at each view's size from the start (a story run keeps its first placement).
     const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
     const copy = `${panel} .ada-story-copy`;
-    await inTurn(UI_POLICY_VIEWS, async (view) => {
+    await inTurn(UI_POLICY_VIEWS, async (policy) => {
+      // The small views take the notched phone instead, whose safe-area insets narrow the panel
+      // most (art/layout.md "Storybook page").
+      const notch = policy.viewport.width === 720;
+      const view = notch
+        ? {
+            ...policy,
+            name: policy.name.replace("720x360", NOTCH_VIEW.name),
+            viewport: NOTCH_VIEW.viewport,
+          }
+        : policy;
       const story = await ctx.openHome(null, { viewport: view.viewport });
       await story.emulateMedia({ forcedColors: view.colours });
       await shown(story, '[data-action="start"]', `ui-policy-story-home-${view.name}.png`);
-      // At 720x360 the phone's safe-area insets narrow the panel until the choice column takes
-      // its floor (art/layout.md "Storybook page", 720x360 with insets).
-      if (view.viewport.width === 720) {
+      if (notch) {
         await pauseClock(story);
         await ctx.phoneInsets();
         await story.clock.resume();
@@ -1520,13 +1535,17 @@ export function batchCaptures(ctx) {
         .locator(copy)
         .evaluate((node) => getComputedStyle(node).outlineStyle);
       assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
-      // The 720x360 view is the logical view at 1 CSS px per unit; with the insets the column
-      // takes its 232 floor (STORY_PANEL.choiceColumn).
-      if (view.viewport.width === 720) {
+      // On the notched phone the insets narrow the choice column to its share of the panel's
+      // inner width, 239.01 logical px (STORY_PANEL.choiceColumn), at s CSS px each.
+      if (notch) {
         const width = await story
           .locator(`${panel} .ada-story-choice-column`)
           .evaluate((node) => node.getBoundingClientRect().width);
-        assert.ok(Math.abs(width - 232) < 1, `The 720x360 choice column is 232 wide: ${width}`);
+        const expected = storyPanelLayout(NOTCH.insets, NOTCH.view).choice.width * NOTCH.s;
+        assert.ok(
+          Math.abs(width - expected) < 1,
+          `The ${view.name} choice column is ${expected} CSS px wide: ${width}`,
+        );
       }
       await ctx.pageShot(`ui-policy-story-copy-focus-${view.name}.png`);
     });
@@ -1643,13 +1662,13 @@ export function batchCaptures(ctx) {
     noPolicyProblems(problems);
   }
 
-  // The cross-game policy views (ada-0659): 640x320 with the phone insets and 720x360.
+  // The cross-game policy views (ada-0659): the notched phone with its insets and 720x360.
   const POLICY_VIEWS = [
-    { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
+    { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
     { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
   ];
   const NAVIGATION_CARD = '[data-dialog="pause"]:visible';
-  /** Opens `view` on the open page, with the phone insets where the view has them. */
+  /** Opens `view` on the open page, with the notched phone's insets where the view has them. */
   async function policyView(page, view) {
     await page.setViewportSize(view.viewport);
     await page.waitForTimeout(300);
@@ -3480,7 +3499,7 @@ export function batchCaptures(ctx) {
   // Ada, most beyond the view, with no scenery within 900 world units and their fire held, and
   // close to their preferred ranges. Released from its saved start, four frames 1.5 s of clock
   // time apart show each mobile ship holding its range with its centre in the view, at 1280x720
-  // and at 844x390 with the phone insets.
+  // and on the notched phone.
   async function enemyRanges() {
     const ships = [
       { archetype: "capital", screen: { x: 560, y: -60 } },
@@ -3499,10 +3518,7 @@ export function batchCaptures(ctx) {
       { archetype: "retaliator", screen: { x: 40, y: 280 } },
       { archetype: "retaliator", screen: { x: -40, y: -290 } },
     ];
-    const views = [
-      { insets: false, viewport: { height: 720, width: 1280 } },
-      { insets: true, viewport: { height: 390, width: 844 } },
-    ];
+    const views = [{ insets: false, viewport: { height: 720, width: 1280 } }, NOTCH_INSET_VIEW];
     await inTurn(views, async ({ insets, viewport }) => {
       const model = flightModel(6);
       const flight = model.state.flight;
@@ -3520,7 +3536,7 @@ export function batchCaptures(ctx) {
           weaponLevel: pairLevel(6),
         });
       }
-      const name = `enemy-ranges-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const name = `enemy-ranges-${sizeName(insets, viewport)}`;
       await open(canonical(model, name), { viewport });
       if (insets) {
         await ctx.phoneInsets();
@@ -3532,8 +3548,8 @@ export function batchCaptures(ctx) {
 
   // An ambient capital group (gameplay/ships.md "Ambient admission"): Needle's Manta dreadnought
   // and Phantom's Forked fortress, each in an ambient pack with its three interceptors and its
-  // fire held, at 844x390 with the phone insets. Each is released from its saved start and
-  // stepped two frames 1 s of clock time apart.
+  // fire held, on the notched phone. Each is released from its saved start and stepped two
+  // frames 1 s of clock time apart.
   async function ambientCapital() {
     const ships = [
       { archetype: "capital", screen: { x: 150, y: -20 } },
@@ -3559,8 +3575,8 @@ export function batchCaptures(ctx) {
           weaponLevel: pairLevel(galaxy),
         });
       }
-      const name = `ambient-capital-${GALAXY_ID[galaxy]}-844x390-insets`;
-      await open(canonical(model, name), { viewport: { height: 390, width: 844 } });
+      const name = `ambient-capital-${GALAXY_ID[galaxy]}-${NOTCH_VIEW.name}`;
+      await open(canonical(model, name), { viewport: NOTCH_VIEW.viewport });
       await ctx.phoneInsets();
       await ctx.release();
       await ctx.frames(name, { after: 1000, every: 1000, shots: 2 });
@@ -3773,7 +3789,7 @@ export function batchCaptures(ctx) {
 
   // The shared sensing range in a fresh game: Sunflower flown east for 60 seconds of ordinary
   // flight, Ada protected and the scene's identifications applied, then the flight view and the
-  // Local Map at 844x390 with a phone's insets and at 1280x720, the map also at its largest and
+  // Local Map on the notched phone and at 1280x720, the map also at its largest and
   // smallest scale for the reveal's fog feather on a light field.
   async function senseRange() {
     const { protectAda } = await import(new URL("../src/testing/arrivalGrace.ts", import.meta.url));
@@ -3815,13 +3831,13 @@ export function batchCaptures(ctx) {
     model.state.dialogue = null;
     const serialized = canonical(model, "sense-range");
     const views = [
-      ["844x390-insets", { height: 390, width: 844 }, { bottom: 21, left: 47, right: 47, top: 0 }],
-      ["1280x720", { height: 720, width: 1280 }, null],
+      [NOTCH_VIEW.name, NOTCH_VIEW.viewport, true],
+      ["1280x720", { height: 720, width: 1280 }, false],
     ];
     await inTurn(views, async ([name, viewport, insets]) => {
       await open(serialized, { viewport });
       if (insets) {
-        await ctx.phoneInsets(insets);
+        await ctx.phoneInsets();
       }
       await ctx.pageShot(`sense-range-flight-${name}.png`);
       const page = ctx.page();
@@ -3942,7 +3958,7 @@ export function batchCaptures(ctx) {
       async ([name, model]) => {
         await ctx.openFixture(canonical(model, name), {
           frozen: false,
-          viewport: { height: 360, width: 720 },
+          viewport: NOTCH_VIEW.viewport,
         });
         await ctx.awaitGalaxyArt();
         await ctx.phoneInsets();
@@ -3955,7 +3971,7 @@ export function batchCaptures(ctx) {
         await page.clock.resume();
         await page.waitForTimeout(400);
         await pauseClock(page);
-        await ctx.pageShot(`${name}-720x360-insets.png`);
+        await ctx.pageShot(`${name}-${NOTCH_VIEW.name}.png`);
       },
     );
   }
@@ -4248,7 +4264,7 @@ export function batchCaptures(ctx) {
         await open(serialized, {
           frozen: false,
           reducedMotion,
-          viewport: { height: 390, width: 844 },
+          viewport: NOTCH_VIEW.viewport,
         });
         const page = ctx.page();
         await ctx.phoneInsets();
@@ -4641,19 +4657,19 @@ export function batchCaptures(ctx) {
       press: "settings-close",
     });
   }
-  // Ada-0390 Achievements at 1280x720, and with the phone insets at 720x360 and 844x390: the
-  // card with its rows fitted to the body the Kit card leaves, and the figures behind them in
-  // logical px: the content rect after the Kit's inward rounding, the card, the body and the rows.
+  // Ada-0390 Achievements at 1280x720, 720x360 and on the notched phone: the card with its rows
+  // fitted to the body the Kit card leaves, and the figures behind them in logical px: the
+  // content rect after the Kit's inward rounding, the card, the body and the rows.
   async function achievementsInsets() {
     await inTurn(
       [
         // The summary leaves two rows at all three sizes.
         { insets: false, rows: "2", viewport: { height: 720, width: 1280 } },
-        { insets: true, rows: "2", viewport: { height: 360, width: 720 } },
-        { insets: true, rows: "2", viewport: { height: 390, width: 844 } },
+        { insets: false, rows: "2", viewport: { height: 360, width: 720 } },
+        { ...NOTCH_INSET_VIEW, rows: "2" },
       ],
       async ({ insets, rows, viewport }) => {
-        const shot = `ada-0390-achievements-insets-${viewport.width}x${viewport.height}`;
+        const shot = `ada-0390-achievements-insets-${sizeName(insets, viewport)}`;
         const page = await openView(shot, viewport, false);
         if (insets) {
           await pauseClock(page);
@@ -4786,10 +4802,10 @@ export function batchCaptures(ctx) {
     await page.emulateMedia({ forcedColors: "none" });
   }
   // Ada-0390 screen migrations: each screen whose action rows move onto the shared action footer,
-  // at 844x390 with the phone insets, idle and with keyboard focus on a button. Each step saves
-  // every shown action row's buttons in focus order, with their faces in logical px from the
-  // view's corner, for a paired comparison before and after a migration.
-  const SCREEN_VIEWS = [{ insets: true, viewport: { height: 390, width: 844 } }];
+  // on the notched phone, idle and with keyboard focus on a button. Each step saves every shown
+  // action row's buttons in focus order, with their faces in logical px from the view's corner,
+  // for a paired comparison before and after a migration.
+  const SCREEN_VIEWS = [NOTCH_INSET_VIEW];
   const SCREEN_ROWS = [
     ".ada-dialogue-controls",
     ".ada-map-navigation",
@@ -4828,7 +4844,7 @@ export function batchCaptures(ctx) {
   async function screenViews(set, steps, views = SCREEN_VIEWS, rows = SCREEN_ROWS) {
     const figures = {};
     await inTurn(views, async ({ insets, viewport }) => {
-      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const size = sizeName(insets, viewport);
       const { home = false, model, steps: list } = steps();
       // A first launch opens on the start screen, with no save.
       const page = home
@@ -5215,9 +5231,9 @@ export function batchCaptures(ctx) {
   };
   const screensStory = () => screenViews("ada-0390-screens-story", storySteps);
   // Ada-0659 Art policy: story and dialogue actions, the weapon discs' states and the dialogue
-  // heading, at 640x320 with the phone insets and at 720x360.
+  // heading, on the notched phone and at 720x360.
   const ART_POLICY_VIEWS = [
-    { insets: true, viewport: { height: 320, width: 640 } },
+    NOTCH_INSET_VIEW,
     { insets: false, viewport: { height: 360, width: 720 } },
   ];
   const ART_POLICY_ROWS = [...SCREEN_ROWS, ".ada-story-choices"];
@@ -5225,8 +5241,8 @@ export function batchCaptures(ctx) {
   // the prologue's named actions and the boarding topic list, idle and with a button focused.
   const artPolicyStory = () =>
     screenViews("ada-0659-art-policy-story", storySteps, ART_POLICY_VIEWS, ART_POLICY_ROWS);
-  // A pressed story action: the first page's Next and the opening's first choice, held down at
-  // 640x320 with the phone insets.
+  // A pressed story action: the first page's Next and the opening's first choice, held down on
+  // the notched phone.
   const storyPress = () => {
     const story = storySteps();
     const panel =
@@ -5249,7 +5265,7 @@ export function batchCaptures(ctx) {
   async function artPolicyDialogue() {
     const figures = {};
     await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
-      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const size = sizeName(insets, viewport);
       const { model: offer } = supplyModel({ x: -40, y: -10 });
       offer.interact();
       assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
@@ -5283,7 +5299,7 @@ export function batchCaptures(ctx) {
   async function artPolicyWeapons() {
     await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
       await inTurn([1, 6], async (galaxy) => {
-        const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+        const size = sizeName(insets, viewport);
         const name = `ada-0659-art-policy-weapons-${size}-${GALAXY_ID[galaxy]}`;
         await open(canonical(fullRack(galaxy, "rapidMissile"), name), {
           deviceScaleFactor: 2,
@@ -5378,16 +5394,16 @@ export function batchCaptures(ctx) {
   }
 
   // Ada-0390 Station header: docked at Cartwheel's hub with six-digit Stardust and four-digit
-  // ore in the hold, wider balances than play reaches without cheats, at 1280x720 and with the phone insets at
-  // 720x360 and 844x390. Each welcome card's header holds the balances in its start slot and the
+  // ore in the hold, wider balances than play reaches without cheats, at 1280x720, 720x360 and on
+  // the notched phone. Each welcome card's header holds the balances in its start slot and the
   // title centred clear of them. The set saves the figures in logical px and fails if the title
   // breaks inside a word or meets the balances.
   async function stationHeader() {
     await inTurn(
       [
         { insets: false, viewport: { height: 720, width: 1280 } },
-        { insets: true, viewport: { height: 360, width: 720 } },
-        { insets: true, viewport: { height: 390, width: 844 } },
+        { insets: false, viewport: { height: 360, width: 720 } },
+        NOTCH_INSET_VIEW,
       ],
       async ({ insets, viewport }) => {
         const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -5400,7 +5416,7 @@ export function batchCaptures(ctx) {
         hub.state.flight.dangerFor = 0;
         hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
         assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-        const shot = `ada-0390-station-header-${viewport.width}x${viewport.height}`;
+        const shot = `ada-0390-station-header-${sizeName(insets, viewport)}`;
         const page = await openView(shot, viewport, true, hub);
         if (insets) {
           await pauseClock(page);
@@ -5606,8 +5622,8 @@ export function batchCaptures(ctx) {
         .map((box) => `${box.className}: ${box.scrollHeight} in ${box.clientHeight}`),
     );
 
-  // Station footer gaps: docked at Cartwheel's hub with the shop-rows stock, at 1280x720 and
-  // with the phone insets at 720x360. Each Station page (the welcome, Talk, Jobs & Projects,
+  // Station footer gaps: docked at Cartwheel's hub with the shop-rows stock, at 1280x720 and on
+  // the notched phone. Each Station page (the welcome, Talk, Jobs & Projects,
   // Exchange and Shop) is taken and its drawn gaps above and below each footer button are read
   // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
   // a separator, is read the same way for comparison. The set saves the figures, then fails if a
@@ -5616,12 +5632,9 @@ export function batchCaptures(ctx) {
   async function stationFooterGap() {
     const figures = {};
     await inTurn(
-      [
-        { insets: false, viewport: { height: 720, width: 1280 } },
-        { insets: true, viewport: { height: 360, width: 720 } },
-      ],
+      [{ insets: false, viewport: { height: 720, width: 1280 } }, NOTCH_INSET_VIEW],
       async ({ insets, viewport }) => {
-        const size = `${viewport.width}x${viewport.height}`;
+        const size = sizeName(insets, viewport);
         const shot = `station-footer-gap-${size}`;
         const page = await openView(shot, viewport, true, shopStockHub(2000));
         if (insets) {
@@ -5693,11 +5706,8 @@ export function batchCaptures(ctx) {
   // Two-action footers (art/layout.md "Modals" footer rule): exactly two visible actions without
   // a pager centre together as one pair, the secondary left and the primary right, BUTTON_GAP
   // apart. The Station pages keep their services at the left edge and Undock at the right. Each
-  // footer at 1280x720 and with the phone insets at 720x360, in normal and forced colours.
-  const PAIR_VIEWS = [
-    { insets: false, viewport: { height: 720, width: 1280 } },
-    { insets: true, viewport: { height: 360, width: 720 } },
-  ];
+  // footer at 1280x720 and on the notched phone, in normal and forced colours.
+  const PAIR_VIEWS = [{ insets: false, viewport: { height: 720, width: 1280 } }, NOTCH_INSET_VIEW];
   /**
    * The shown footer holding the `primary` action: its shown faces in order, each in logical px
    * from the card's left and right edges, and the footer slot's own insets where it has one.
@@ -5745,7 +5755,7 @@ export function batchCaptures(ctx) {
     { counted = false, edges = false, flight = false, model, open, paging, primary },
   ) {
     await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
-      const shot = `${name}-${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const shot = `${name}-${sizeName(insets, viewport)}`;
       const page = await openView(shot, viewport, flight, model?.());
       if (insets) {
         await pauseClock(page);
@@ -5926,13 +5936,12 @@ export function batchCaptures(ctx) {
     }
   }
   // A first launch's storybook: the opening's first page offers a lone Next, and the page after
-  // it Previous and Next, at 1280x720 and with the phone insets at 720x360, in normal and forced
-  // colours.
+  // it Previous and Next, at 1280x720 and on the notched phone, in normal and forced colours.
   async function twoButtonCentrePaging() {
     const figures = {};
     const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
     await inTurn(PAIR_VIEWS, async ({ insets, viewport }) => {
-      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const size = sizeName(insets, viewport);
       const page = await ctx.openHome(null, { viewport });
       await page.locator('[data-action="start"]').waitFor();
       if (insets) {
@@ -5989,12 +5998,12 @@ export function batchCaptures(ctx) {
   }
 
   // The welcome and Talk at each galaxy's nearest seeded station and Cartwheel's hub, whose
-  // titles run to two lines, at `viewport`, with the phone insets when `insets`. Each page is
-  // taken and read for anything in its body that scrolls; the set saves the figures and fails if
-  // anything does. `station-welcome-fit` takes 720x360 with the phone insets,
+  // titles run to two lines, at `viewport`, with the notched phone's insets when `insets`. Each
+  // page is taken and read for anything in its body that scrolls; the set saves the figures and
+  // fails if anything does. `station-welcome-fit` takes the notched phone,
   // `station-welcome-fit-1280` 1280x720, so each set stays within the run's limit.
   async function stationWelcomeFit(viewport, insets) {
-    const size = `${viewport.width}x${viewport.height}`;
+    const size = sizeName(insets, viewport);
     const figures = {};
     // Docked at the galaxy's nearest seeded station that its flight places.
     const docked = (galaxy) => {
@@ -6132,21 +6141,21 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // The panes' inner width at each ada-0493 capture view (art/layout.md "Shop panes").
+  // The panes' inner width at each ada-0493 capture view (art/layout.md "Shop panes"): the card
+  // less its 16 padding each side, the 688 card at most, or the notched phone's 671.64 safe page.
   const SHOP_PANE_INNER = {
     "1280x720": 656,
     "1920x1080": 656,
-    "720x360-insets": 602,
-    "844x390-insets": 656,
+    "720x360": 656,
+    [NOTCH_VIEW.name]: 639.64,
   };
   // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
-  // docked for its first welcome at `viewport`, with the phone insets when `insets`: the welcome,
-  // the Shop and Jobs & Projects where the footer offers them. The set saves, in logical px, each
-  // station's footer actions and each pane page's inner width and panes (box, content width,
-  // rows and cut names), with every box that scrolls (art/layout.md "Shop panes"). It fails if a
-  // station lacks Shop or Jobs & Projects, a pane page scrolls, a row overlaps the footer separator
-  // or a pane leaves the pane rule. `insets` is true for the phone insets, or a device's safe-area
-  // insets in CSS px.
+  // docked for its first welcome at `viewport`, with the notched phone's insets when `insets`:
+  // the welcome, the Shop and Jobs & Projects where the footer offers them. The set saves, in
+  // logical px, each station's footer actions and each pane page's inner width and panes (box,
+  // content width, rows and cut names), with every box that scrolls (art/layout.md "Shop panes").
+  // It fails if a station lacks Shop or Jobs & Projects, a pane page scrolls, a row overlaps the
+  // footer separator or a pane leaves the pane rule.
   async function stationShops(name, viewport, insets) {
     const figures = {};
     const dockAt = (galaxy, station, model) => {
@@ -6238,7 +6247,7 @@ export function batchCaptures(ctx) {
       const page = await openView(shot, viewport, true, make());
       if (insets) {
         await pauseClock(page);
-        await ctx.phoneInsets(insets === true ? undefined : insets);
+        await ctx.phoneInsets();
         await page.clock.resume();
       }
       const card = page.locator("[data-station] .ada-station-page >> visible=true");
@@ -6332,20 +6341,10 @@ export function batchCaptures(ctx) {
   const LONG_JOB_TITLE =
     "a crate of seedling trays for the hydroponics deck on the far side of the outer habitat ring";
   async function jobsFullWidth() {
+    // The inner width: the 688 card at most, or the notched phone's 671.64 safe page, less 32.
     const views = [
-      ["720x360-insets", { height: 360, width: 720 }, true, 602],
-      [
-        "720x360-left-notch",
-        { height: 360, width: 720 },
-        { bottom: 19, left: 43, right: 0, top: 0 },
-        629,
-      ],
-      [
-        "844x390-insets",
-        { height: 390, width: 844 },
-        { bottom: 21, left: 47, right: 47, top: 0 },
-        656,
-      ],
+      [NOTCH_VIEW.name, NOTCH_VIEW.viewport, true, 639.64],
+      ["720x360", { height: 360, width: 720 }, false, 656],
       ["1280x720", { height: 720, width: 1280 }, false, 656],
     ];
     const figures = {};
@@ -6357,7 +6356,7 @@ export function batchCaptures(ctx) {
       const page = await openView(shot, viewport, true, model);
       if (insets) {
         await pauseClock(page);
-        await ctx.phoneInsets(insets === true ? undefined : insets);
+        await ctx.phoneInsets();
         await page.clock.resume();
       }
       await page.keyboard.press("KeyE");
@@ -6667,12 +6666,12 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub at 720x360 with the phone
-  // insets, at 2 device px per CSS px. Each control is cropped and read (controlCentres): the
+  // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub on the notched phone, at 2
+  // device px per CSS px. Each control is cropped and read (controlCentres): the
   // Equipment rows Owned, with a price, held pressed, with keyboard focus, In use and, at 300
   // Stardust, unaffordable; an ammo row with its price; a job row; the footer's Talk and Undock,
-  // Undock held pressed and disabled; the Paused card's Map and Resume; and a story page's
-  // compact Skip where it shows. The set
+  // Undock held pressed and disabled; the Paused card's Map and Resume; and, at 720x360, a story
+  // page's compact Skip where it shows. The set
   // saves the figures, then fails if a part's centre sits more than 0.5 from its face's.
   async function shopRowCentring() {
     const viewport = { height: 360, width: 720 };
@@ -6684,7 +6683,7 @@ export function batchCaptures(ctx) {
       await ctx.openFixture(canonical(shopStockHub(stardust), name), {
         deviceScaleFactor: 2,
         frozen: false,
-        viewport,
+        viewport: NOTCH_VIEW.viewport,
       });
       const page = ctx.page();
       await page.clock.resume();
@@ -6938,8 +6937,8 @@ export function batchCaptures(ctx) {
   // (Owned), the Shield upgrade offer, the paint In use and an unowned paint, and its Ammo slots
   // an owned weapon's pack, a pack at 9,999 and a pack that Requires its weapon. 300 Stardust
   // leaves the upgrade and the paint unaffordable; 2000 affords both. Each balance at 1280x720
-  // and with the phone insets at 720x360, in normal and forced colours. A pane that scrolls also
-  // shows its end. The set saves each row's state and spoken label.
+  // and on the notched phone, in normal and forced colours. A pane that scrolls also shows its
+  // end. The set saves each row's state and spoken label.
   async function assertShopPipColours(page, forced, scope = "[data-shop-stock]") {
     const colours = await page.locator(`${scope} .ada-shop-tier-pips > span`).evaluateAll(
       (pips, { disabledLabel, forced }) => {
@@ -6970,10 +6969,7 @@ export function batchCaptures(ctx) {
   }
 
   async function shopRows() {
-    const views = [
-      { insets: false, viewport: { height: 720, width: 1280 } },
-      { insets: true, viewport: { height: 360, width: 720 } },
-    ];
+    const views = [{ insets: false, viewport: { height: 720, width: 1280 } }, NOTCH_INSET_VIEW];
     const balances = [
       ["low", 300],
       ["high", 2000],
@@ -6985,7 +6981,7 @@ export function batchCaptures(ctx) {
         const shieldLevel = balance === "low" ? 4 : 2;
         economy.levels.shield = shieldLevel - 1;
         flight.levels.shield = shieldLevel - 1;
-        const shot = `shop-rows-${viewport.width}x${viewport.height}-${balance}`;
+        const shot = `shop-rows-${sizeName(insets, viewport)}-${balance}`;
         const page = await openView(shot, viewport, true, hub);
         if (insets) {
           await pauseClock(page);
@@ -7779,12 +7775,12 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Chart sale tracking (gameplay/quests.md "Chart sales") at 844x390 with the phone insets:
+  // Chart sale tracking (gameplay/quests.md "Chart sales") on the notched phone:
   // Sunflower with two unsold charts and no station discovered. The chart row's Quest Details
   // stays open and updates through Track and Untrack. Back returns to the list, then the
   // flight and Local Map show the revealed station as the job-tinted objective.
   async function chartTrack() {
-    const viewport = { height: 390, width: 844 };
+    const viewport = NOTCH_VIEW.viewport;
     const model = flightModel(1);
     const { flight } = model.state;
     const progress = model.state.progress[1];
@@ -8598,14 +8594,11 @@ export function batchCaptures(ctx) {
   }
 
   // The close X and Settings switches drawn from Art's SVGs (ada-0659): Settings from the start
-  // screen's Menu at 640x320 with the phone insets and at 720x360, at rest (switches on and off),
-  // with the close X focused, pressed, and then disabled beside Sound and Reduced motion rows
-  // marked disabled (aria-disabled and tab index -1). Each state saves a crop of the close X and
-  // one of the switch column, and at one device px per CSS px the whole page too.
-  const GLYPH_VIEWS = [
-    { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
-    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
-  ];
+  // screen's Menu on the notched phone and at 720x360, at rest (switches on and off), with the
+  // close X focused, pressed, and then disabled beside Sound and Reduced motion rows marked
+  // disabled (aria-disabled and tab index -1). Each state saves a crop of the close X and one of
+  // the switch column, and at one device px per CSS px the whole page too.
+  const GLYPH_VIEWS = POLICY_VIEWS;
   async function svgGlyphs(deviceScaleFactor) {
     const serialized = canonical(flightModel(1), "ada-0659-svg-glyphs");
     const settings = '[data-dialog="settings"]';
@@ -8746,14 +8739,14 @@ export function batchCaptures(ctx) {
 
   // The Local Map's selection ring for Art's pixel check (art/map.md): a charted landmark beside
   // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px,
-  // at 844x390 with the phone insets and at 720x360, plus Sunflower's two landmarks at other
+  // on the notched phone and at 720x360, plus Sunflower's two landmarks at other
   // offsets from Ada, which land the chip on other fractional pixel positions. Each view saves
   // the page and a close-up of the selected chip, and map-ring.json records the ring's box and
   // shadows as the page styles them and the colour runs out from the chip's centre (ringRays).
   // A view fails when, in any of the four directions, the band is missing or anything but the
   // chip's ink or an ink and band blend shows between the chip's ink edge and the band.
   async function mapRing() {
-    const phone = { insets: true, viewport: { height: 390, width: 844 } };
+    const phone = NOTCH_INSET_VIEW;
     const small = { insets: false, viewport: { height: 360, width: 720 } };
     // Far enough that Ada's map ship clears the chip and its ring.
     const away = { x: -2400, y: -20 };
@@ -8778,7 +8771,7 @@ export function batchCaptures(ctx) {
       const progress = model.state.progress[galaxy];
       progress.charted = [...new Set([...progress.charted, site.id])];
       exploreAround(progress, [site, flight.player]);
-      const size = `${viewport.width}x${viewport.height}`;
+      const size = sizeName(insets, viewport);
       const name = [`map-ring-${GALAXY_ID[galaxy]}`, suffix, size].filter(Boolean).join("-");
       await open(canonical(model, name), { deviceScaleFactor: 2, frozen: false, viewport });
       const page = ctx.page();
@@ -9086,7 +9079,7 @@ export function batchCaptures(ctx) {
   // and the Galaxies chart with Earth selected.
   // One view per set keeps each run inside the capture limit.
   async function uiRound2(insets, viewport) {
-    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const size = sizeName(insets, viewport);
     const model = flightModel(1);
     model.state.economy.stardust = 1234;
     model.state.flight.cargo = 56;
@@ -9136,7 +9129,7 @@ export function batchCaptures(ctx) {
   // it opens (the galaxy's loading bar) and settled, the status pill's and Ship card's counts, and
   // the Local Map and Galaxies shells. One view per set keeps each run inside the capture limit.
   async function platform0124(insets, viewport) {
-    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const size = sizeName(insets, viewport);
     const name = (part) => `ada-0659-gk0124-platform-${part}-${size}.png`;
     const visible = (locator) => locator.isVisible().catch(() => false);
     const withInsets = async (page) => {
@@ -9205,7 +9198,7 @@ export function batchCaptures(ctx) {
   // Cheats card from a flight's Paused card. `form.json` keeps each shot's row and part boxes and
   // the page turn. One view per set keeps each run inside the capture limit.
   async function form0124(name, insets, viewport) {
-    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const size = sizeName(insets, viewport);
     const file = (part) => `ada-0659-gk0124-form-${part}-${size}`;
     const records = {};
     const withInsets = async (page) => {
@@ -9285,7 +9278,7 @@ export function batchCaptures(ctx) {
   // are the ada-0659-art-policy-story and -dialogue sets. One context per set keeps each run
   // inside the capture limit.
   async function cards0124(part, insets, viewport) {
-    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const size = sizeName(insets, viewport);
     const name = (shot) => `ada-0659-gk0124-cards-${shot}-${size}.png`;
     const settle = async (page) => {
       await page.mouse.move(0, 0);
@@ -9398,24 +9391,23 @@ export function batchCaptures(ctx) {
   }
 
   return {
-    "ada-0659-gk0124-cards-home": () => cards0124("home", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-home": () => cards0124("home", true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-cards-home-720": () => cards0124("home", false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-cards-flight": () => cards0124("flight", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-flight": () => cards0124("flight", true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-cards-flight-720": () =>
       cards0124("flight", false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-cards-station": () => cards0124("station", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-station": () => cards0124("station", true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-cards-station-720": () =>
       cards0124("station", false, { height: 360, width: 720 }),
     "ada-0602-galaxy-warp": () => galaxyWarp(),
-    "ada-0659-gk0124-form": () =>
-      form0124("ada-0659-gk0124-form", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-form": () => form0124("ada-0659-gk0124-form", true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-form-720": () =>
       form0124("ada-0659-gk0124-form-720", false, { height: 360, width: 720 }),
     "ada-0659-gk0124-form-turned": () =>
       form0124("ada-0659-gk0124-form-turned", false, { height: 640, width: 320 }),
-    "ada-0659-ui-round2": () => uiRound2(true, { height: 320, width: 640 }),
+    "ada-0659-ui-round2": () => uiRound2(true, NOTCH_VIEW.viewport),
     "ada-0659-ui-round2-720": () => uiRound2(false, { height: 360, width: 720 }),
-    "ada-0659-gk0124-platform": () => platform0124(true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-platform": () => platform0124(true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-platform-720": () => platform0124(false, { height: 360, width: 720 }),
     "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
@@ -9442,16 +9434,8 @@ export function batchCaptures(ctx) {
     "ada-0659-art-policy-weapons": artPolicyWeapons,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
-    "ada-0493-station-shops": () =>
-      stationShops("720x360-insets", { height: 360, width: 720 }, true),
+    "ada-0493-station-shops": () => stationShops(NOTCH_VIEW.name, NOTCH_VIEW.viewport, true),
     "ada-0493-station-shops-720": () => stationShops("720x360", { height: 360, width: 720 }, false),
-    // A 844x390 phone's safe-area insets in CSS px.
-    "ada-0493-station-shops-844-insets": () =>
-      stationShops(
-        "844x390-insets",
-        { height: 390, width: 844 },
-        { bottom: 21, left: 47, right: 47, top: 0 },
-      ),
     "ada-0493-station-shops-1280": () =>
       stationShops("1280x720", { height: 720, width: 1280 }, false),
     "ada-0493-station-shops-1920": () =>
@@ -9562,7 +9546,7 @@ export function batchCaptures(ctx) {
     "two-button-centre": twoButtonCentre,
     "two-button-centre-paging": twoButtonCentrePaging,
     "two-button-centre-station": twoButtonCentreStation,
-    "station-welcome-fit": () => stationWelcomeFit({ height: 360, width: 720 }, true),
+    "station-welcome-fit": () => stationWelcomeFit(NOTCH_VIEW.viewport, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,

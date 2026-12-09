@@ -130,6 +130,7 @@ export {
   storyBackdropRect,
   storyBackgroundScale,
   storyCamera,
+  storyPanelLayout,
   type StoryScene,
   type SubjectBand,
 } from "./storyPage.ts";

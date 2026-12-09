@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
+import { NOTCH_VIEW } from "../testing/deviceViews.ts";
 import { HUB_STATION, stationDisplayName, stationWords } from "./stations/index.ts";
 import { canonicalCell, periodicWorldGrid } from "./world/index.ts";
 
@@ -28,8 +29,8 @@ const IDS = [
 const HEADING_SIZE = 24;
 
 // The Station card's title room at each view (art/layout.md "Station pages"): the 688 card less
-// 173 each side for the balances, or the 634 card with the phone insets.
-const TITLE_ROOMS = { "1280x720": 342, "720x360": 342, "844x390 with insets": 288 } as const;
+// 173 each side for the balances, or the notched phone's 671.64 card.
+const TITLE_ROOMS = { "1280x720": 342, "720x360": 342, [NOTCH_VIEW.name]: 325.64 } as const;
 
 /** Each character's advance in logical px at TYPE.heading, from AdaUI Bold's cmap and hmtx. */
 function headingAdvances(font: Uint8Array): (character: string) => number {

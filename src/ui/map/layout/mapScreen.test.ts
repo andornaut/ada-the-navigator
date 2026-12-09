@@ -3,6 +3,7 @@ import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui
 import { describe, expect, it } from "vitest";
 
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../../model/world/index.ts";
+import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
 import { CARD_CLOSE } from "../../layout/core/cardFrame.ts";
 import {
   logicalView,
@@ -93,28 +94,35 @@ describe("map projection and fit", () => {
     expect(mapQuestsRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 378, y: 296 });
     expect(mapGalaxiesRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 492, y: 296 });
     expect(mapCloseRect(NO_INSETS, BASE)).toEqual({ height: 48, width: 98, x: 606, y: 296 });
-    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
-    expect(mapCloseRect(phone, BASE)).toEqual({ height: 48, width: 98, x: 579, y: 293 });
+    // On the notched phone: the safe page's right edge at 727.16 and its bottom at 341.19.
+    expect(mapCloseRect(NOTCH.insets, NOTCH.view)).toEqual({
+      height: 48,
+      width: 98,
+      x: expect.closeTo(629.16, 2),
+      y: expect.closeTo(293.19, 2),
+    });
     expect(MAP_TOOLS.map(({ id }) => id)).toEqual(["zoomOut", "zoomIn", "recentre"]);
     expect(toolColumnLeft(NO_INSETS, BASE)).toBe(542 - CARD_CLOSE.hit.width);
   });
 
   it("keeps both divider gutters at the phone header's tool-column limit", () => {
-    const phone = { bottom: 19, left: 43, right: 43, top: 0 };
-    const cap = mapHeaderCap(phone, BASE);
-    const name = cap - (44 + 107 + 2 + 4 * 12 + 2 * 8);
-    expect(mapHeaderWidth(name, 44)).toBe(cap);
-    expect(mapHeaderWidthForView(phone, BASE, mapHeaderWidth(name, 44))).toBe(cap);
-    expect(mapHeaderLeft(phone, BASE) + cap + SPACING.gap).toBe(toolColumnLeft(phone, BASE));
+    const { insets, view } = NOTCH;
+    const cap = mapHeaderCap(insets, view);
+    expect(mapHeaderLeft(insets, view) + cap + SPACING.gap).toBeCloseTo(
+      toolColumnLeft(insets, view),
+      9,
+    );
+    // The header is whole px wide: the widest that fits is the cap's whole part.
+    const widest = Math.floor(cap);
+    const name = widest - (44 + 107 + 2 + 4 * 12 + 2 * 8);
+    expect(mapHeaderWidth(name, 44)).toBe(widest);
+    expect(mapHeaderWidthForView(insets, view, mapHeaderWidth(name, 44))).toBe(widest);
   });
 
   it("reserves destination details left of footer actions at every supported inset", () => {
     expect(panelMaxWidth(NO_INSETS, BASE)).toBe(354);
     for (const [css, cssInsets] of [
-      [
-        { height: 390, width: 844 },
-        { bottom: 21, left: 47, right: 47, top: 0 },
-      ],
+      [NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
       [{ height: 720, width: 1280 }, NO_INSETS],
     ] as const) {
       const view = logicalView(css);
@@ -196,10 +204,7 @@ describe("close places", () => {
   });
 
   it("keeps 1020-apart places selectable at the closest zoom", () => {
-    const { field, inner } = regionsAt(
-      { height: 390, width: 844 },
-      { bottom: 21, left: 47, right: 47, top: 0 },
-    );
+    const { field, inner } = regionsAt(NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets);
     const { max } = scaleLimits(inner, field, SIDE);
     const fullPageLimit = Math.min(
       inner.width / MAP_SCREEN.minBox.width,
