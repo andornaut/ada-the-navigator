@@ -14,7 +14,6 @@ import {
 } from "@andornaut/game-kit/runtime/web/crash/dom/crashScreen";
 import type { HoldActionBinding } from "@andornaut/game-kit/runtime/web/input/dom/holdActions";
 import { watchPageTeardown } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { BUILD_LABEL } from "../../buildLabel.ts";
 import { TEXT_BUTTON } from "../../data/layout.ts";
@@ -62,34 +61,22 @@ const recoveryLength = (value: number) => {
   return `min(${wide}, ${narrow})`;
 };
 
-function placeCrashActions(host: HTMLElement): void {
-  const panel = host.querySelector<HTMLElement>(".crash-panel");
-  if (!panel) {
+// Ada's skin on the Kit's panel: its width and action sizes, the gap below the body and details,
+// and the secondary Copy face. The Kit places Copy and Reload in one centred row after the
+// details (reloadPlacement "actions").
+function skinCrashPanel(host: HTMLElement): void {
+  const style = host.querySelector<HTMLElement>(".crash-panel")?.style;
+  if (!style) {
     return;
   }
-  const { style } = panel;
   style.setProperty("--ada-crash-panel-width", pixels(CARD_WIDTH_CAPS.medium));
   style.setProperty("--ada-crash-action-height", pixels(TEXT_BUTTON.height));
   style.setProperty("--ada-crash-action-inset", recoveryLength(TEXT_BUTTON.inset));
   style.setProperty("--ada-crash-action-label", pixels(TEXT_BUTTON.label.size));
   style.setProperty("--ada-crash-action-line", pixels(TEXT_BUTTON.label.lineHeight));
-  style.setProperty("--ada-crash-action-gap", pixels(BUTTON_GAP));
+  style.setProperty("--ada-crash-body-gap", pixels(BUTTON_GAP));
   style.setProperty("--ada-crash-secondary-face", COLOURS.secondaryFace);
   style.setProperty("--ada-crash-secondary-lip", COLOURS.secondaryLip);
-  const details = panel.querySelector(".crash-details");
-  const actions = details?.querySelector(".crash-actions");
-  const reload = panel.querySelector<HTMLButtonElement>(
-    ':scope > .crash-button[data-ui-button-role="primary"]',
-  );
-  if (details && actions && reload) {
-    const focused = reload === host.ownerDocument.activeElement;
-    // Keep Kit's native controls and put the details status before the shared action row.
-    details.after(actions);
-    actions.append(reload);
-    if (focused && reload !== host.ownerDocument.activeElement) {
-      focusTarget(reload);
-    }
-  }
 }
 
 const bindHoldAction: HoldActionBinding = (action) => {
@@ -129,9 +116,9 @@ const bindHoldAction: HoldActionBinding = (action) => {
   }
   metadata.add(stop);
   if (metadata.size === host.querySelectorAll("button").length) {
-    placeCrashActions(host);
+    skinCrashPanel(host);
   }
-  // Moving the focused Reload can dispatch focus events. Audit the still-live final subtree.
+  // Audit the still-live final subtree once every action is bound.
   if (
     metadata.size === host.querySelectorAll("button").length &&
     recovery === completed &&
@@ -152,6 +139,7 @@ const pageCrash = installCrashScreen(
     colours: CRASH_COLOURS,
     dev: new URLSearchParams(window.location.search).get("dev") === "1",
     foregroundInput: adaForegroundInput(window.document),
+    reloadPlacement: "actions",
   },
   window,
 );

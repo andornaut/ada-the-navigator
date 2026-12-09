@@ -1,5 +1,3 @@
-import { BUTTON_GAP } from "@andornaut/game-kit/runtime/ui/spacing";
-
 import { SPACING, TEXT_BUTTON } from "../../data/layout.ts";
 import { COLOURS, pixels, UNLISTED_COLOURS } from "./core/index.ts";
 
@@ -31,7 +29,7 @@ export const CRASH_RECOVERY_STYLE = `
 }
 
 .crash-panel > :is(.crash-body, .crash-details) {
-  margin-bottom: var(--ada-crash-action-gap, ${pixels(CRASH_RECOVERY.fallbackBodyGap)});
+  margin-bottom: var(--ada-crash-body-gap, ${pixels(CRASH_RECOVERY.fallbackBodyGap)});
 }
 
 .crash-panel .crash-stack {
@@ -61,13 +59,6 @@ export const CRASH_RECOVERY_STYLE = `
     box-sizing: content-box;
     max-height: 2lh;
   }
-}
-
-.crash-panel > .crash-actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--ada-crash-action-gap, ${pixels(BUTTON_GAP)});
 }
 
 /* Specificity keeps the inline padding through the Kit's pressed padding shorthand. */
