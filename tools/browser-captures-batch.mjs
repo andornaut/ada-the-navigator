@@ -8252,6 +8252,98 @@ export function batchCaptures(ctx) {
     }
   }
 
+  // The close X and Settings switches drawn from Art's SVGs (ada-0659): Settings from the start
+  // screen's Menu at 640x320 with the phone insets and at 720x360, at rest (switches on and off),
+  // with the close X focused, pressed, and then disabled beside disabled Sound and Reduced motion
+  // rows, as createSwitchRow's show marks them. Each state saves a crop of the close X and one of
+  // the switch column, and at one device px per CSS px the whole page too.
+  const GLYPH_VIEWS = [
+    { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
+    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
+  ];
+  async function svgGlyphs(deviceScaleFactor) {
+    const serialized = canonical(flightModel(1), "ada-0659-svg-glyphs");
+    const settings = '[data-dialog="settings"]';
+    const pad = 8;
+    const around = (box) => ({
+      height: box.height + 2 * pad,
+      width: box.width + 2 * pad,
+      x: box.x - pad,
+      y: box.y - pad,
+    });
+    await inTurn(GLYPH_VIEWS, async (view) => {
+      const page = await ctx.openHome(serialized, { deviceScaleFactor, viewport: view.viewport });
+      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      if (view.insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      await page.locator('[data-action="menu"]').click();
+      await page.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+      const close = page.locator(`${settings} [data-action="close-settings"]`);
+      await close.waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      const scale = deviceScaleFactor === 1 ? "" : `-${deviceScaleFactor}x`;
+      const switches = () =>
+        page.evaluate((dialog) => {
+          const boxes = [...document.querySelectorAll(`${dialog} .ada-switch`)].map((node) =>
+            node.getBoundingClientRect(),
+          );
+          const x = Math.min(...boxes.map((box) => box.left));
+          const y = Math.min(...boxes.map((box) => box.top));
+          return {
+            height: Math.max(...boxes.map((box) => box.bottom)) - y,
+            width: Math.max(...boxes.map((box) => box.right)) - x,
+            x,
+            y,
+          };
+        }, settings);
+      const shots = async (state) => {
+        const name = `ada-0659-svg-glyphs-${view.name}${scale}-${state}`;
+        if (deviceScaleFactor === 1) {
+          await ctx.pageShot(`${name}.png`);
+        }
+        await ctx.pageShot(`${name}-close.png`, around(await close.boundingBox()));
+        await ctx.pageShot(`${name}-switches.png`, around(await switches()));
+      };
+      await shots("rest");
+      // Tab through the card until the close X holds keyboard focus.
+      const tabToClose = async (left) => {
+        assert.ok(left > 0, `Tab reaches the close X at ${view.name}`);
+        await page.keyboard.press("Tab");
+        const reached = await close.evaluate(
+          (node) => node === document.activeElement && node.matches(":focus-visible"),
+        );
+        if (!reached) {
+          await tabToClose(left - 1);
+        }
+      };
+      await tabToClose(20);
+      await page.waitForTimeout(200);
+      await shots("close-focused");
+      await page.evaluate(() => document.activeElement?.blur?.());
+      const box = await close.boundingBox();
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(150);
+      await shots("close-pressed");
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+      await page.evaluate((dialog) => {
+        document.activeElement?.blur?.();
+        document.querySelector(`${dialog} [data-action="close-settings"]`).disabled = true;
+        for (const setting of ["sound", "reducedMotion"]) {
+          const row = document.querySelector(`${dialog} [data-setting="${setting}"]`);
+          row.setAttribute("aria-disabled", "true");
+          row.setAttribute("tabindex", "-1");
+        }
+      }, settings);
+      await page.waitForTimeout(200);
+      await shots("disabled");
+    });
+  }
+
   /** A galaxy's own kind's landmark by its permanent id (GALAXY_KIND_SITES). */
   function kindSite(galaxy, id) {
     const site = landmarkSites(galaxy).find((entry) => entry.id === id);
@@ -8662,6 +8754,9 @@ export function batchCaptures(ctx) {
     "pause-keyboard": pauseKeyboard,
     "pause-keyboard-station": pauseKeyboardStation,
     "switch-disabled": switchDisabled,
+    "ada-0659-svg-glyphs": () => svgGlyphs(1),
+    "ada-0659-svg-glyphs-2x": () => svgGlyphs(2),
+    "ada-0659-svg-glyphs-4x": () => svgGlyphs(4),
     "ada-0390-achievements-insets": achievementsInsets,
     "ada-0390-hud-discs": hudDiscs,
     "ada-0390-screens-cheats": screensCheats,

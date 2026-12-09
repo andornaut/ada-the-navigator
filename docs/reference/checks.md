@@ -533,6 +533,12 @@ neighbour, focused. It fails unless each disabled row shows its switch's
 disabled frame, its title, note and state in `#9a96ad` and its icon as a
 `#9a96ad` mask, Tab, ArrowDown and ArrowUp from Aim never reach a disabled row,
 and each enabled row keeps its own frame, colours and icon.
+`ada-0659-svg-glyphs` opens Settings the same way at 640x320 with the phone
+insets and at 720x360 and saves it at rest, with the close X focused by Tab and
+pressed, and with the close X disabled beside disabled Sound and Reduced
+motion rows, each with crops of the close X and the switch column.
+`ada-0659-svg-glyphs-2x` and `ada-0659-svg-glyphs-4x` take the crops alone at
+2 and 4 device px per CSS px.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
