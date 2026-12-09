@@ -8946,6 +8946,24 @@ export function batchCaptures(ctx) {
       await card.waitFor({ state: "visible", timeout: 60000 });
       await page.waitForTimeout(500);
       await ctx.pageShot(`update-card-${name}.png`);
+      // Update now carries the Kit button role mark, which draws Ada's primary face; Cancel does
+      // not.
+      const roles = await card.evaluate((node) =>
+        [...node.querySelectorAll("button:not([hidden])")]
+          .filter((button) => button.textContent.trim() !== "")
+          .map((button) => [
+            button.textContent.trim(),
+            button.getAttribute("data-ui-button-role") === "primary",
+          ]),
+      );
+      assert.deepEqual(
+        roles,
+        [
+          [CONTENT.update.cancel, false],
+          [CONTENT.update.accept, true],
+        ],
+        `Update now is the update card's one primary button at ${name}`,
+      );
       await page.keyboard.press("Tab");
       await page.waitForTimeout(300);
       const focused = await page.evaluate(() => ({
