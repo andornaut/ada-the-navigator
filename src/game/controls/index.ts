@@ -71,7 +71,7 @@ import {
   createHudNavigationButton,
   createNavigationButton,
   createStatusPill,
-  createUpdateDialog,
+  createUpdateCard,
   createUseDisc,
   createViewScaleBridge,
   createWeaponSelector,
@@ -87,7 +87,7 @@ import {
   type StatusView,
   STICK_DEPTHS,
   stickViews,
-  type UpdateLabels,
+  type UpdateCardOptions,
   type WeaponChoice,
   type WeaponLabels,
 } from "../../ui/index.ts";
@@ -179,12 +179,7 @@ export interface ControlsOptions {
   // RASTER_SCALE_EVENT with each new one, and the touch chrome paints again at it.
   readonly rasterScale: number;
   // The in-session update offer, on any screen; its card pauses play while it shows.
-  readonly update?: {
-    readonly labels: UpdateLabels;
-    readonly offer: UpdateOffer;
-    // Focuses the current screen's default control as the offer closes.
-    readonly restoreFocus: () => void;
-  };
+  readonly update?: Omit<UpdateCardOptions, "onOpenChange"> & { readonly offer: UpdateOffer };
   // Returns whether the switch was refused.
   readonly onWeaponSelect: (weapon: Weapon) => boolean;
   // Player copy for the item notices (src/ui/flightFeedback/itemNotice.ts).
@@ -703,24 +698,27 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let statusView: StatusView | undefined;
   let creatingUpdate = true;
   const update = options.update
-    ? createUpdateDialog(
+    ? createUpdateCard(
         settings.root,
         host ?? settings.root,
-        options.update.labels,
-        options.update.offer,
-        options.update.restoreFocus,
-        () => {
-          if (!creatingUpdate) {
-            syncModal();
-          } else {
-            // An already-visible offer replays during construction, before the scene owns Controls.
-            queueMicrotask(() => {
-              if (!disposed && update?.isOpen()) {
-                syncModal();
-              }
-            });
-          }
+        {
+          onOpenChange() {
+            if (!creatingUpdate) {
+              syncModal();
+            } else {
+              // An already-visible offer opens during construction, before the scene owns Controls.
+              queueMicrotask(() => {
+                if (!disposed && update?.isOpen()) {
+                  syncModal();
+                }
+              });
+            }
+          },
+          restore: options.update.restore,
+          save: options.update.save,
+          text: options.update.text,
         },
+        options.update.offer,
       )
     : undefined;
   creatingUpdate = false;

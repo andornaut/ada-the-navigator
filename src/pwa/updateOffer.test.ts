@@ -4,7 +4,7 @@ import { createUpdateOffer } from "./updateOffer.ts";
 
 function fixture() {
   const save = vi.fn();
-  const offer = createUpdateOffer(save);
+  const offer = createUpdateOffer();
   const visible: boolean[] = [];
   offer.subscribe((snapshot) => {
     if (snapshot.visible !== visible.at(-1)) {
@@ -26,8 +26,8 @@ describe("in-session update offer", () => {
     const f = fixture();
     const update = f.staged();
     f.offer.offer(update);
-    f.offer.accept();
-    f.offer.accept();
+    f.offer.accept(f.save);
+    f.offer.accept(f.save);
     f.offer.dismiss();
     expect(update.updateNow).toHaveBeenCalledOnce();
     expect(f.save).toHaveBeenCalledOnce();
@@ -42,7 +42,7 @@ describe("in-session update offer", () => {
     const error = new Error("save unavailable");
     const update = { ...f.staged(), updateNow: vi.fn(() => Promise.reject(error)) };
     f.offer.offer(update);
-    f.offer.accept();
+    f.offer.accept(f.save);
     await vi.waitFor(() => expect(f.visible).toEqual([false, true, false]));
     expect(warn).toHaveBeenCalledExactlyOnceWith("Update now could not switch builds.", error);
     expect(update.dismiss).not.toHaveBeenCalled();
@@ -60,15 +60,15 @@ describe("in-session update offer", () => {
       }),
     );
     f.offer.offer(old);
-    f.offer.accept();
+    f.offer.accept(f.save);
     f.offer.offer(newer);
     expect(f.offer.current()).toMatchObject({ accepting: true, version: "newer" });
-    f.offer.accept();
+    f.offer.accept(f.save);
     expect(newer.updateNow).not.toHaveBeenCalled();
     finish();
     await vi.waitFor(() => expect(f.offer.current().accepting).toBe(false));
     expect(f.visible).toEqual([false, true]);
-    f.offer.accept();
+    f.offer.accept(f.save);
     expect(newer.updateNow).toHaveBeenCalledOnce();
   });
 });

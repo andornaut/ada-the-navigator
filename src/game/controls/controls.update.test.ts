@@ -50,7 +50,7 @@ const adapter = ts.transpileModule(
 function harness(cached: boolean) {
   const state = new ControlState();
   const save = vi.fn();
-  const offer = createUpdateOffer(save);
+  const offer = createUpdateOffer();
   const next = { dismiss: vi.fn(), updateNow: vi.fn(async () => {}), version: "next" };
   if (cached) {
     offer.offer(next);
@@ -63,19 +63,17 @@ function harness(cached: boolean) {
     HTMLElement: class {},
     achievements: closed,
     cheats: closed,
-    createUpdateDialog(
+    createUpdateCard(
       _root: unknown,
       _host: unknown,
-      _labels: unknown,
+      card: { onOpenChange(open: boolean): void },
       bridge: UpdateOffer,
-      _restoreFocus: unknown,
-      sync: () => void,
     ) {
       let open = false;
       const dispose = bridge.subscribe(({ visible }) => {
         if (open !== visible) {
           open = visible;
-          sync();
+          card.onOpenChange(open);
         }
       });
       return { dispose, isOpen: () => open };
@@ -127,7 +125,7 @@ it("pauses active controls synchronously when the verified offer arrives", async
   expect(f.onPauseChange.mock.calls).toEqual([[true]]);
   expect(f.state.accepts()).toBe(false);
   expect(f.next.updateNow).not.toHaveBeenCalled();
-  f.offer.accept();
+  f.offer.accept(f.save);
   expect(f.next.updateNow).toHaveBeenCalledExactlyOnceWith(f.save);
   await Promise.resolve();
   expect(f.onPauseChange.mock.calls).toEqual([[true], [false]]);

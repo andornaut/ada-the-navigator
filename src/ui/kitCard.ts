@@ -145,6 +145,40 @@ function contentRect(modal: HTMLElement, unit: number) {
 }
 
 /**
+ * Ada's placement for a card the Kit builds in a shown `.ada-modal`, such as the update offer
+ * card: the modal's content rect, Ada's width families, close X and card metrics, and a refit on
+ * view resizes and view scale changes.
+ */
+export function kitCardPlacement(modal: HTMLElement, size: KitCardSize) {
+  const window = modal.ownerDocument.defaultView;
+  return {
+    content: () => {
+      if (modal.hidden) {
+        return undefined;
+      }
+      const content = contentRect(modal, readViewUnit(modal));
+      return content.width === 0 || content.height === 0 ? undefined : content;
+    },
+    families: KIT_CARD_FAMILIES,
+    family: size,
+    frame: {
+      close: KIT_CARD_CLOSE,
+      gap: CARD_CONTENT.gap,
+      // The modal's padding already holds the screen margin.
+      margin: 0,
+      padding: CARD_CONTENT.padding,
+    },
+    refit:
+      window === null
+        ? []
+        : [
+            { target: window, type: "resize" },
+            { target: window, type: VIEW_SCALE_EVENT },
+          ],
+  };
+}
+
+/**
  * An Ada card on the Game Kit modal card (mountModalCard): the Kit header with its centred title
  * between the close X's mirrored clearances, the scroll body, and the footer pinned below it with
  * secondary actions at the left and the primary at the right; a sole action, or two without a

@@ -71,12 +71,9 @@ const requiredUpdates = createReplayState<RequiredUpdateState>();
 // Why this document plays from the network after a first install could not complete, replayed
 // to each listener.
 const networkPlays = createReplayState<NetworkPlayNotice>();
-// The game's save, which Update now awaits before it switches builds (saveBeforeUpdate).
-let saveGame: () => void | PromiseLike<void> = () => undefined;
-
 // The in-session update offer, on any screen: Update now saves, then switches to the staged
 // build; Cancel keeps the active build until the next launch applies the update silently.
-export const updateOffer = createUpdateOffer(() => saveGame());
+export const updateOffer = createUpdateOffer();
 
 // The page's install flow, created on first use. setupPhoneApp uses it as the page loads, since
 // the browser's install prompt can come before anything is drawn.
@@ -234,11 +231,6 @@ export function requestUpdateCheck(): void {
 // that outcome now, if known, and each report until the returned function is called.
 export function networkPlayNotice(onNotice: (notice: NetworkPlayNotice) => void): () => void {
   return networkPlays.subscribe(onNotice);
-}
-
-// The game's save, which Update now awaits before it switches builds.
-export function saveBeforeUpdate(save: () => void | PromiseLike<void>): void {
-  saveGame = save;
 }
 
 // "installed" while it runs as an installed app, otherwise "prompt" while the browser holds its

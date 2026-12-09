@@ -198,12 +198,9 @@ export class StoryShell {
     this.signature = "";
   }
 
-  /** Focuses the start screen's default button, its first, as a card over it closes. */
-  focusDefault(): void {
-    const first = this.startScreen?.root.querySelector<HTMLButtonElement>("button");
-    if (first) {
-      focusTarget(first);
-    }
+  /** The start screen's default button, its first, which takes the focus as a card over it closes. */
+  defaultControl(): HTMLButtonElement | null {
+    return this.startScreen?.root.querySelector<HTMLButtonElement>("button") ?? null;
   }
 
   /** Art's start screen art; the start screen redraws with it. */

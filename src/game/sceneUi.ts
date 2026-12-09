@@ -8,6 +8,7 @@ import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/do
 import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
+import { UPDATE_OFFER_TEXT } from "@andornaut/game-kit/runtime/web/pwa/updateOfferText";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { Scale, type Scene, Scenes } from "phaser";
 
@@ -92,7 +93,6 @@ import {
   onInstallStateChange,
   requestUpdateCheck,
   requireNewerVersion,
-  saveBeforeUpdate,
   stepsKind,
   updateOffer,
 } from "../pwa/index.ts";
@@ -764,8 +764,6 @@ export function buildScene(scene: UiContext): void {
       (scene.aboardArt && titleShipAt(scene.aboardArt.emergency.engineLevel)) ?? titleArt,
   });
   scene.shell.setTitleArt(titleArt);
-  // Update now saves the game before it switches builds.
-  saveBeforeUpdate(() => flushScene(scene));
   let rewindSource: CampaignSave | null = null;
   let rewindRequest = 0;
   const canRewind = () => !newer && campaignRewindAllowed(scene);
@@ -1022,14 +1020,15 @@ export function buildScene(scene: UiContext): void {
     storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
-      labels: {
-        accept: CONTENT.update.accept,
-        cancel: CONTENT.update.cancel,
-        close: CONTENT.labels.close ?? "",
-        title: CONTENT.update.title,
-      },
       offer: updateOffer,
-      restoreFocus: () => scene.shell.focusDefault(),
+      restore: () => scene.shell.defaultControl(),
+      // Update now saves the game before it switches builds.
+      save: () => flushScene(scene),
+      text: {
+        ...UPDATE_OFFER_TEXT,
+        ...CONTENT.update,
+        close: CONTENT.labels.close ?? UPDATE_OFFER_TEXT.close,
+      },
     },
     weaponLabels: {
       ammo: CONTENT.labels.weaponAmmoLabel ?? "",

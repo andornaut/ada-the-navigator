@@ -349,7 +349,6 @@ describe("launch", () => {
       }
     });
     const save = vi.fn();
-    pwa.saveBeforeUpdate(save);
     let active = false;
     const stop = installProgress.subscribe((state) => {
       active = state.active;
@@ -371,8 +370,8 @@ describe("launch", () => {
     expect(visible).toEqual([false]);
     options().onUpdateReady(update);
     expect(visible).toEqual([false, true]);
-    pwa.updateOffer.accept();
-    pwa.updateOffer.accept();
+    pwa.updateOffer.accept(save);
+    pwa.updateOffer.accept(save);
     expect(visible).toEqual([false, true]);
     expect(active).toBe(true);
     await vi.waitFor(() => expect(visible).toEqual([false, true, false]));
@@ -400,7 +399,7 @@ describe("launch", () => {
         }),
       ),
     );
-    pwa.updateOffer.accept();
+    pwa.updateOffer.accept(() => undefined);
     expect(active).toBe(true);
     await vi.waitFor(() => expect(console.warn).toHaveBeenCalledOnce());
     expect(active).toBe(true);
@@ -417,7 +416,7 @@ describe("launch", () => {
     options().onUpdateReady(update);
     pwa.updateOffer.dismiss();
     pwa.updateOffer.dismiss();
-    pwa.updateOffer.accept();
+    pwa.updateOffer.accept(() => undefined);
     expect(update.dismiss).toHaveBeenCalledOnce();
     expect(update.updateNow).not.toHaveBeenCalled();
   });
