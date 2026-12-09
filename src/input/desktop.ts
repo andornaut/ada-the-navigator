@@ -1,13 +1,7 @@
-import {
-  createHeldKeys,
-  type HeldKeyEvent,
-  type HeldKeys,
-} from "@andornaut/game-kit/runtime/input/heldKeys";
-import {
-  admitsShortcutTarget,
-  type ShortcutEventOptions,
-  type ShortcutTargetEvent,
-  type ShortcutTargetOptions,
+import { createHeldKeys, type HeldKeys } from "@andornaut/game-kit/runtime/input/heldKeys";
+import type {
+  ShortcutEventOptions,
+  ShortcutTargetOptions,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 
 import type { Vector } from "./state.ts";
@@ -102,21 +96,6 @@ export const DESKTOP_SHORTCUT_KEYS: ShortcutEventOptions & ShortcutTargetOptions
   keyCode229: "admit",
 };
 
-/**
- * The held flight keys' Kit admission (createHeldKeys): DESKTOP_SHORTCUT_KEYS's event half with the
- * Kit's text entry rules, so focus moving into text entry releases a held key while focus moving
- * to a button or link keeps it. A key down there still belongs to that control
- * (admitsFlightKeyTarget).
- */
-export const HELD_FLIGHT_KEYS: ShortcutEventOptions & ShortcutTargetOptions = {
-  keyCode229: "admit",
-};
-
-/** Whether a key down's target leaves the key to flight: DESKTOP_SHORTCUT_KEYS's target half. */
-export function admitsFlightKeyTarget(event: ShortcutTargetEvent): boolean {
-  return admitsShortcutTarget(DESKTOP_SHORTCUT_KEYS, event);
-}
-
 const zero = (): Vector => ({ x: 0, y: 0 });
 const unit = (vector: Vector): Vector => {
   const length = Math.hypot(vector.x, vector.y);
@@ -138,21 +117,19 @@ export class DesktopControlState {
 
   constructor(accepts: () => boolean) {
     this.accepts = accepts;
-    const held = createHeldKeys({
-      accepts: (event) => this.accepts() && admitsFlightKeyTarget(event),
-      admission: HELD_FLIGHT_KEYS,
+    // A key down on a button or link stays that control's; focus moving there keeps a held key,
+    // and focus moving into text entry releases it.
+    this.keys = createHeldKeys({
+      accepts: () => this.accepts(),
+      admission: DESKTOP_SHORTCUT_KEYS,
       codes: new Set(flightBindings.keys.keys()),
-    });
-    this.keys = {
-      ...held,
-      down: (event: HeldKeyEvent) => {
-        const fresh = held.down(event);
-        if (fresh && flightBindings.keys.get(event.code)?.trigger === "held-and-press") {
+      focusAdmission: {},
+      press: (event) => {
+        if (flightBindings.keys.get(event.code)?.trigger === "held-and-press") {
           this.pendingNoseFire = true;
         }
-        return fresh;
       },
-    };
+    });
   }
 
   down(button: number, pointerId: number, point: Vector): boolean {

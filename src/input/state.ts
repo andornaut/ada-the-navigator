@@ -1,15 +1,11 @@
-import {
-  createHeldKeys,
-  type HeldKeyEvent,
-  type HeldKeys,
-} from "@andornaut/game-kit/runtime/input/heldKeys";
+import { createHeldKeys, type HeldKeys } from "@andornaut/game-kit/runtime/input/heldKeys";
 import {
   createModalInputGate,
   type ModalInputScope,
 } from "@andornaut/game-kit/runtime/input/modalInput";
 
 import { TOUCH_STICK } from "../ui/layout/index.ts";
-import { admitsFlightKeyTarget, HELD_FLIGHT_KEYS } from "./desktop.ts";
+import { DESKTOP_SHORTCUT_KEYS } from "./desktop.ts";
 
 export interface Vector {
   readonly x: number;
@@ -104,22 +100,17 @@ export class ControlState {
       throw new Error("Invalid stick geometry");
     }
     this.geometry = geometry;
-    const held = createHeldKeys({
-      accepts: (event) =>
-        this.accepts() && (keys.accepts?.() ?? true) && admitsFlightKeyTarget(event),
-      admission: HELD_FLIGHT_KEYS,
+    this.keys = createHeldKeys({
+      accepts: () => this.accepts() && (keys.accepts?.() ?? true),
+      admission: DESKTOP_SHORTCUT_KEYS,
       codes: CONTROL_KEYS,
-    });
-    this.keys = {
-      ...held,
-      down: (event: HeldKeyEvent) => {
-        const fresh = held.down(event);
-        if (fresh && event.code === "Space" && (keys.spaceUse?.() ?? true)) {
+      focusAdmission: {},
+      press: (event) => {
+        if (event.code === "Space" && (keys.spaceUse?.() ?? true)) {
           this.requestUse();
         }
-        return fresh;
       },
-    };
+    });
   }
 
   accepts(): boolean {

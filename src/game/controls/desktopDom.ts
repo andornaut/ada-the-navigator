@@ -100,23 +100,18 @@ export function bindDesktopInput(
   host.addEventListener("mousedown", down);
   host.addEventListener("mousemove", move);
   host.addEventListener("mouseup", up);
-  // A held key enters desktop mode; a fresh Use key requests Use once, never on a repeat.
+  // A key's first press enters desktop mode; a fresh Use key requests Use once, never on a repeat.
   const stopKeys = bindHeldKeys(
-    { view: host },
     {
-      ...keys,
-      clear: reset,
-      down(event) {
-        const fresh = keys.down(event);
-        if (keys.has(event.code)) {
-          mode(true);
-        }
-        if (fresh && flightBindings.keys.get(event.code) === DESKTOP_FLIGHT_BINDINGS.use) {
+      press(event) {
+        mode(true);
+        if (flightBindings.keys.get(event.code) === DESKTOP_FLIGHT_BINDINGS.use) {
           options.onUse?.();
         }
-        return fresh;
       },
+      view: host,
     },
+    { ...keys, clear: reset },
   );
   host.addEventListener("contextmenu", contextMenu);
   return {
