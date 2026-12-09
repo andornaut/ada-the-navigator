@@ -134,14 +134,14 @@ export interface MapScreenLabels {
   /** The recentre tool's accessible label. */
   readonly centerOnAda: string;
   readonly close: string;
+  /** The Quests list's heading for tracked projects, the Station's Projects page title. */
+  readonly communityProjects: string;
   /** "{distance} km". */
   readonly distance: string;
   /** "Job: {objective}", under the held job's target's type line. */
   readonly jobObjective: string;
   /** The Station's Jobs tab, the cue on a station holding a posted job lead. */
   readonly jobs: string;
-  /** The Quests list's heading for station jobs beside a tracked project. */
-  readonly jobsProjects: string;
   readonly map: string;
   /** "{percent}% mapped". */
   readonly galaxies: string;
@@ -214,11 +214,11 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     carryTravel: label("carryTravel"),
     centerOnAda: label("mapCenterOnAda"),
     close: label("close"),
+    communityProjects: label("communityProjects"),
     distance: label("mapDistance"),
     galaxies: label("galaxies"),
     jobObjective: label("jobObjective"),
     jobs: label("jobs"),
-    jobsProjects: label("jobsProjects"),
     map: label("map"),
     mapPercent: label("mapPercent"),
     ...(strings.mapSurveyInfo ? { mapSurveyInfo: strings.mapSurveyInfo } : {}),

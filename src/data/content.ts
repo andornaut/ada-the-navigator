@@ -442,7 +442,6 @@ export const CONTENT: GameContent = {
     jobTypeSurvey: STATION_JOB_TYPE_LABELS.survey,
     jobs: "Jobs",
     jobsEarnStardust: "Jobs, earn Stardust",
-    jobsProjects: "Jobs & Projects",
     jobsRewards: "Rewards",
     jump: "Jump",
     jumpHome: "Astra jumped you back to Earth to recharge. Your story progress is saved.",

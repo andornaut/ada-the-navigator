@@ -492,6 +492,32 @@ it("tracks the chosen project through the selected map place without replacing t
   screen.dispose();
 });
 
+it("lists tracked projects under Community projects after Station jobs", () => {
+  const { root, screen } = screenFixture();
+  const project: QuestEntry = {
+    ...trackableJob,
+    id: "greenhouseRing",
+    line: { kind: "job", target: "station", text: "Greenhouse ring" },
+    project: true,
+  };
+  screen.setState([project, trackableJob], [], 1);
+  screen.open();
+  const headings = root.querySelectorAll("h3");
+  expect(headings.map(({ textContent }) => textContent)).toEqual([
+    CONTENT.labels.questsJobsHeading,
+    CONTENT.labels.communityProjects,
+  ]);
+  expect(headings.map(({ style }) => style)).toMatchObject([
+    { color: TASK_COLORS.job },
+    { color: TASK_COLORS.project },
+  ]);
+  expect(root.querySelectorAll("button").flatMap(({ dataset }) => dataset.questId ?? [])).toEqual([
+    trackableJob.id,
+    project.id,
+  ]);
+  screen.dispose();
+});
+
 it("stops tracking through the footer and badges only a tracked quest's row and title", () => {
   let tracked = true;
   const stop = vi.fn(() => {

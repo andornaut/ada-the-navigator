@@ -486,10 +486,11 @@ export function createQuestsScreen(
           render();
         });
       }
-      const ordered = [
-        ...visibleEntries.filter((entry) => entry.line.kind === "story"),
-        ...visibleEntries.filter((entry) => entry.line.kind === "job"),
-      ];
+      // Station jobs hold job, lead, survey and activity rows; tracked projects list after them.
+      const categories = ["story", "job", "project"] as const;
+      const ordered = categories.flatMap((category) =>
+        visibleEntries.filter((entry) => questCategory(entry) === category),
+      );
       const pages = Math.max(1, Math.ceil(ordered.length / QUEST_LIST_PAGE_SIZE));
       listPage = Math.min(listPage, pages - 1);
       const visible = ordered.slice(
@@ -497,20 +498,16 @@ export function createQuestsScreen(
         (listPage + 1) * QUEST_LIST_PAGE_SIZE,
       );
       const groups: Extract<QuestsBodyData, { mode: "list" }>["groups"][number][] = [];
-      for (const kind of ["story", "job"] as const) {
-        const group = visible.filter((entry) => entry.line.kind === kind);
-        if (!group.length) {
-          continue;
+      const headings = {
+        job: labels.questsJobsHeading,
+        project: labels.communityProjects,
+        story: labels.questsStoryHeading,
+      };
+      for (const category of categories) {
+        const group = visible.filter((entry) => questCategory(entry) === category);
+        if (group.length) {
+          groups.push({ category, entries: group, heading: headings[category] ?? "" });
         }
-        groups.push({
-          entries: group,
-          heading:
-            (kind === "story"
-              ? labels.questsStoryHeading
-              : group.some(({ project }) => project)
-                ? labels.jobsProjects
-                : labels.questsJobsHeading) ?? "",
-        });
       }
       if (pages > 1) {
         stepPage = (direction) => {
@@ -542,9 +539,7 @@ export function createQuestsScreen(
             create(initial) {
               const heading = document.createElement("h3");
               heading.textContent = initial.text;
-              if (initial.category) {
-                heading.style.color = TASK_COLORS[initial.category];
-              }
+              heading.style.color = TASK_COLORS[initial.category];
               return { dispose() {}, element: heading, slots: {}, update() {} };
             },
             slots: [],

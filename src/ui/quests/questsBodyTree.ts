@@ -1,6 +1,7 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { DialogueText } from "../../data/dialogueText.ts";
+import type { TaskCategory } from "../../data/taskCategories.ts";
 import type { QuestEntry, QuestObjective } from "../../model/index.ts";
 import type { questRoute } from "./questsScreen.ts";
 
@@ -13,6 +14,9 @@ export interface QuestFlightLogEntry {
   readonly id: string;
   readonly text: string;
 }
+
+/** A Quests list group, which also tints its heading (gameplay/player-copy.md "Quests list"). */
+export type QuestGroupCategory = Exclude<TaskCategory, "generic">;
 
 export type QuestsBodyData =
   | {
@@ -34,6 +38,7 @@ export type QuestsBodyData =
   | {
       readonly mode: "list";
       readonly groups: readonly {
+        readonly category: QuestGroupCategory;
         readonly heading: string;
         readonly entries: readonly QuestEntry[];
       }[];
@@ -42,7 +47,10 @@ export type QuestsBodyData =
   | { readonly mode: "flightLog"; readonly entries: readonly QuestFlightLogEntry[] };
 export type QuestsBodySchema = {
   body: { props: Record<string, never>; slots: "content" };
-  heading: { props: { readonly text: string; readonly category?: "story" | "job" }; slots: never };
+  heading: {
+    props: { readonly text: string; readonly category: QuestGroupCategory };
+    slots: never;
+  };
   log: { props: Record<string, never>; slots: "entries" };
   logEntry: { props: QuestFlightLogEntry; slots: never };
   objective: {
@@ -149,12 +157,11 @@ export function questsBodyTree(
     });
   } else {
     for (const [index, group] of data.groups.entries()) {
-      const category = group.entries[0]?.line.kind;
       content.push({
         component: "heading",
         key: `heading:${index}`,
         kind: "component",
-        props: { text: group.heading, ...(category ? { category } : {}) },
+        props: { category: group.category, text: group.heading },
       });
       content.push(
         ...group.entries.map((entry) => ({
