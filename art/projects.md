@@ -6,14 +6,13 @@ order, prices, eligibility and strings ([Donations](../gameplay/economy.md)).
 
 <a id="projects-tab"></a>
 
-## Jobs & Projects
+## Projects page
 
-Open [Jobs & Projects](shop.md#jobs--projects) from the Station footer
-at every station. Jobs sits on the left with a Rewards
-hint. Community projects sits on the right with a Contributions hint. Both
-hints use the Stardust icon and equivalent spoken text. The project pane
-lists the galaxy's projects in Gameplay order when the station offers them
-after chapter completion.
+Open the Projects page from its Station footer tab where Gameplay shows it
+([Jobs and Projects](shop.md#jobs-and-projects)). Its one full-width
+Community projects pane has a Donations hint with the Stardust icon and
+equivalent spoken text. The pane lists the galaxy's projects in Gameplay
+order once they unlock.
 
 ### Project row
 
@@ -59,7 +58,7 @@ Selected effect lines from Gameplay:
 
 ## Donation confirm
 
-Selecting a project opens its detail over the dimmed Jobs & Projects page.
+Selecting a project opens its detail over the dimmed Projects page.
 Cancel, the close X, outside tap, back and Escape dismiss one layer and
 return focus to the project row or an available board control.
 

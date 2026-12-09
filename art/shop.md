@@ -1,6 +1,7 @@
 # Station and shop
 
-Station pages share a Large card footprint and common navigation. Purchase
+Station pages share one full-size page footprint
+([Station pages](layout.md#station-pages)) and common navigation. Purchase
 and task decisions use a separate dialog over the current page. Gameplay
 owns the strings, prices, stock order, eligibility and transaction rules.
 
@@ -35,17 +36,19 @@ The shared Stardust and Ore group anchors at the top left of each Station
 page. Its top and left margins match the content inset. Both icons have
 spoken resource names paired with their displayed amounts.
 
-The footer follows the [footer pattern](layout.md#groups). It places
-available Shop and Jobs & Projects actions, then Exchange, on the left,
-`BUTTON_GAP` (16) apart. Primary Undock sits on the right. The current
-service button
-takes the card face `#3b3850`, a cream label and a thick underline in the
-primary colour. Keyboard focus draws the
+The footer follows the [footer pattern](layout.md#groups). It places the
+available Talk, Shop, Jobs and Projects actions, then Exchange, on the left,
+`BUTTON_GAP` (16) apart. Primary Undock sits on the right. Gameplay sets
+which of the Jobs and Projects tabs a station shows
+([Job board](../gameplay/quests.md#job-board)): a station whose galaxy has no
+unlocked projects has no Projects tab. The current service button takes the
+card face `#3b3850`, a cream label and a thick underline in the primary
+colour. Keyboard focus draws the
 [focus ring](controls.md#focus-ring) around the button and leaves the face,
 label and underline unchanged.
 
 On the welcome, the close X, outside tap, back and Escape undock. From Shop,
-Jobs & Projects or Exchange the same inputs return to the welcome and focus
+Jobs, Projects or Exchange the same inputs return to the welcome and focus
 the service that opened the page. Undock remains available in the footer on
 every Station page.
 
@@ -123,26 +126,29 @@ beneath the name and omits the price. The locked row takes the unaffordable
 face, stays focusable and plays the [refusal cue](controls.md#refusal-cue) on
 press. Once unlocked, an unaffordable pack uses the same refusal state.
 
-## Jobs & Projects
+## Jobs and Projects
 
-The page and footer both say Jobs & Projects. Every station has jobs. A
-station without projects hides the project pane, and the Jobs pane fills the
-inner width, left-aligned ([Shop panes](layout.md#shop-panes)).
+Jobs and Community projects are separate Station pages, each with its own
+footer tab and centred page title. Gameplay supplies the footer labels and
+page titles ([Donations](../gameplay/economy.md#donations)) and sets which
+tabs a station shows ([Job board](../gameplay/quests.md#job-board)).
+Geometry is in [Job board row](layout.md#job-board-row).
 
 ### Job board
 
-The pane grid matches a two-pane Shop, with Jobs on the left and Community
-projects on the right. The Jobs pane shows at most four rows without
-pagination. The issuing board keeps the hub activity, the posted lead, then
-ordinary offers by slot, with the affected row updated in place on accept
-or drop. A held job from another station appears first so Drop is reachable.
-Offers past the cap wait on the board, and unfunded projects take no Jobs
-rows. Completed jobs replenish through the Gameplay board. Projects stay in
-Gameplay table order as their rows update on contribution and funding.
+The Jobs page has one full-width Jobs pane. It shows at most four rows
+without pagination. The issuing board keeps the hub activity, the posted
+lead, then ordinary offers by slot, with the affected row updated in place on
+accept or drop. A held job from another station appears first so Drop is
+reachable. Offers past the cap wait on the board, and unfunded projects take
+no Jobs rows. Completed jobs replenish through the Gameplay board.
+
+The Projects page has one full-width Community projects pane. Projects stay
+in Gameplay table order as their rows update on contribution and funding.
 
 The Jobs heading pairs its category colour with Rewards and the Stardust
-icon. Community projects pairs its category colour with Contributions and
-the same icon. Both hints have equivalent spoken text. The job and project
+icon. Community projects pairs its category colour with Donations and the
+same icon. Both hints have equivalent spoken text. The job and project
 colours (`#feae34` and `#8f9cf0`) also tint the well edges.
 
 Each tile has one action. A job shows its type glyph, title, detail and

@@ -211,7 +211,7 @@ below.
 | Token          | Value                                                                                                                                           | Rule                                                                                                                                                                                                                                         | Constant                                                                    |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Content rect   | The modal's padding box less its padding (safe insets, game-area bands and the 16 screen margin), each edge rounded to the nearest whole px     | The Kit card's room; the Kit's own card margin is 0                                                                                                                                                                                          | `contentRect`, `kitCard.ts`                                                 |
-| Card width     | `min(family, content width)`                                                                                                                    | Large 688, Medium 500, Small 400                                                                                                                                                                                                             | `CARD_WIDTH_CAPS`, `contentCard.ts`; Kit `modalFrameRooms`                  |
+| Card width     | `min(family, content width)`; a Station page takes the whole [Station rect](#station-pages)                                                     | Large 688, Medium 500, Small 400; Station pages take no family                                                                                                                                                                               | `CARD_WIDTH_CAPS`, `contentCard.ts`; Kit `modalFrameRooms`                  |
 | Card height    | Header + body, then `8 + footer + 16` for standard footers. See [Station pages](#station-pages) for station framing.                            | Capped at the content rect's height, past which the body scrolls; no minimum. A `fill` card's body takes the whole room, so the card is the content rect's height                                                                            | Kit `placeModalFrame`                                                       |
 | Card place     | Centred in the content rect, `floor((content - card) / 2)` on each axis                                                                         | The odd px falls right and below the card                                                                                                                                                                                                    | Kit `placeModalFrame`                                                       |
 | Frame border   | 2                                                                                                                                               | The `ui-settings-card` nine-slice on the skin layer, inside the 16 padding                                                                                                                                                                   | `CARD_CONTENT.frameBorder`, `.ada-card-skin`                                |
@@ -247,12 +247,13 @@ below.
   720-pixel game area to its 16-pixel margins when no larger safe-area inset
   applies.
 - Families: every modal takes one family's width, never a content-fitted
-  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests,
-  Map Quests and the Station pages. Medium: Paused, Settings in one column,
+  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests
+  and Map Quests. Medium: Paused, Settings in one column,
   install steps. Small: Menu, Restart, the Cheats selective reset confirmation,
   Update offer, resource and weapon details and Station decision dialogs. A
   card created without a family is Medium. Settings is Large when its rows fit
-  two columns and Medium when they take one.
+  two columns and Medium when they take one. Station pages are full-size
+  pages outside the families ([Station pages](#station-pages)).
 - Scrolling: a card taller than the content rect caps there and its body
   scrolls; the header, close X and footer stay fixed. Keyboard focus scrolls
   the focused control fully into view, including its focus ring.
@@ -951,7 +952,8 @@ token above; strings are Gameplay's.
 | Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                                     | Text column  |
 | Station       | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))                                | None         |
 | Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                     | None         |
-| Job board     | Kit header: shared balances, centred Jobs & Projects title, close X. Fixed Jobs and Community projects panes. Pinned Kit footer                                                                                                         | None         |
+| Jobs          | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                            | None         |
+| Projects      | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                          | None         |
 | Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
 | Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                           | None         |
 | Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred | Body         |
@@ -1132,35 +1134,81 @@ confirmation and detail cards use their own layouts. The ambient in-flight
 
 ### Station pages
 
-The welcome and Talk, Shop, Jobs & Projects and Exchange are Large Kit cards
-whose body fills the room between the header and the footer, so each card is
-the content rect's height (`createKitCard` with `fill`). Dock shows the
-station title and a single keeper paragraph with name and portrait when
-authored. The keeper's line and Talk's choices are the dialogue panel's
-content in the body. The ordinary welcome shows services immediately with no
-Continue or Skip. Only the shown page lays out; the balances and the footer's
-faces move to it.
+The welcome and Talk, Shop, Jobs, Projects and Exchange are full-size pages:
+each is a Kit card that takes the whole Station rect, unlike the width-family
+modal cards, which take a family width inside the content rect and its 16
+screen margin. The body fills the room between the header and the footer
+(`createKitCard` with `fill`). Dock shows the station title and a single
+keeper paragraph with name and portrait when authored. The keeper's line and
+Talk's choices are the dialogue panel's content in the body. The ordinary
+welcome shows services immediately with no Continue or Skip. Only the shown
+page lays out; the balances and the footer's faces move to it.
+
+| Part           | Value                                                                                   | Rule                                                                                                                        |
+| -------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Station rect   | The view less, per edge, `max(safe inset, game-area band)`, each edge at its nearest px | The [content rect](#modals) without the 16 screen margin: the 720x360 game area clipped by the safe insets, at most 720x360 |
+| Card           | The whole Station rect, placed at its origin                                            | No family width; the Large 688 cap does not apply                                                                           |
+| Frame border   | 2                                                                                       | As [Modals](#modals)                                                                                                        |
+| Header         | 60 for a one-line title                                                                 | As [Modals](#modals); each wrapped title line adds 28                                                                       |
+| Body           | 16 content inset at each side                                                           | As [Modals](#modals)                                                                                                        |
+| Separator band | 25: 12, the 1 px `cardRim` stroke, 12                                                   | Full width, between the body and the footer                                                                                 |
+| Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom              | One row; type and faces never shrink                                                                                        |
+| Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)             | For a one-line title                                                                                                        |
+
+| View, CSS px                     | `s`   | Safe insets, logical (left, right, bottom, top) | Station rect | Inner and footer width | Body room |
+| -------------------------------- | ----- | ----------------------------------------------- | ------------ | ---------------------- | --------- |
+| 640x320, insets 38.2/38.2/16.9/0 | 0.889 | 43, 43, 19, 0                                   | 634x341      | 602                    | 199       |
+| 720x360, insets 43/43/19/0       | 1     | 43, 43, 19, 0                                   | 634x341      | 602                    | 199       |
+| 720x360, no insets               | 1     | 0, 0, 0, 0                                      | 720x360      | 688                    | 218       |
 
 - Header: the shared Stardust and Ore balances are the Kit header's start
   content, 16 in from the card's left edge and centred down the header
   ([Modals](#modals)). Each 20 px resource icon is `BALANCE.markGap` (6) from
   its `TYPE.label` amount, and the two balances are `SPACING.gap` (8) apart.
-- Title: centred on the card. Each side clears `max(50, 16 + balances + 8)`,
-  so with balances 149 wide the title room is 342 in the 688 card and 288 in
+- Title: each page shows its own title, centred on the card: the station
+  title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
+  Projects and Exchange. Each side clears `max(50, 16 + balances + 8)`, so
+  with balances 149 wide the title room is 374 in the 720 card and 288 in
   the 634 card. The title wraps between words (`overflow-wrap: anywhere`
   breaks inside a word only when one word is wider than the room); each
   wrapped line adds 28 to the header.
 - Footer: the services and primary Undock are in the shown page's pinned
-  Kit footer. A full-width 1 px `cardRim` separator sits between the body
-  and footer, within a Game Kit band that gives each side 12 logical px of
-  clearance. The footer's bottom inset is 9 logical px.
-  It follows the [footer pattern](#groups): service buttons from the left
-  edge, `BUTTON_GAP` (16) apart, and primary Undock on the right edge. See
-  [Station and shop](shop.md#station-pages) for service order and dismissal.
+  Kit footer, below the separator band. It follows the
+  [footer pattern](#groups): service buttons from the left edge,
+  `BUTTON_GAP` (16) apart, and primary Undock on the right edge. See
+  [Station and shop](shop.md#station-pages) for service order, the current
+  tab's face and dismissal.
 - Welcome and Talk: the dialogue panel reserves `STORY_HIT` (9 logical px)
   below its bottom-anchored Next for the press area. Station layout accounts
   for that inset when reserving the remaining clearance above the separator,
   keeping Next's face 12 logical px from the stroke.
+
+#### Footer fit
+
+Faces are the label's advance in `TEXT_BUTTON.label` (18 bold) plus 2 x 16
+insets. Talk, Shop, Exchange and Undock are measured at 640x320 with the
+phone insets (CSS px / 0.889); Jobs and Projects are computed from the AdaUI
+Bold advances of Gameplay's labels.
+
+| Button         | Face, logical | Face at 640x320, CSS px |
+| -------------- | ------------- | ----------------------- |
+| Talk           | 67.5          | 60                      |
+| Shop           | 76.5          | 68                      |
+| Jobs           | 74            | 66                      |
+| Projects       | 103           | 92                      |
+| Exchange       | 118           | 105                     |
+| Undock         | 99            | 88                      |
+| Gaps, 5 x 16   | 80            | 71                      |
+| Six-button row | 618           | 550                     |
+
+| Footer set                                   | Width | Phone insets, room 602 | 720x360 no insets, room 688 |
+| -------------------------------------------- | ----- | ---------------------- | --------------------------- |
+| Talk, Shop, Jobs, Projects, Exchange, Undock | 618   | Over by 16             | Fits, 70 spare              |
+| Shop, Jobs, Projects, Exchange, Undock       | 535   | Fits, 67 spare         | Fits, 153 spare             |
+| Talk, Shop, Jobs, Exchange, Undock           | 499   | Fits, 103 spare        | Fits, 189 spare             |
+
+The six-button footer, at a station with a keeper and unlocked projects, is
+wider than the footer room at the phone-inset views.
 
 ### Achievements card
 
@@ -1407,19 +1455,17 @@ Clearances, smallest at 720x360 with insets:
 ### Shop panes
 
 A shop has two stock panes: Weapons or Equipment on the left, Ammo on the
-right, each the two-pane column width `P`. A Jobs & Projects page without
-projects has one pane, the Jobs pane, at the full inner width.
+right, each the two-pane column width `P`. The Jobs and Projects pages each
+have one pane at the full inner width ([Job board row](#job-board-row)).
 
-- The divider band is 25 logical px, with 12 px of clearance on each side
-  of the 1 px stroke. The left pane takes `P = floor((inner - 25) / 2)`.
-  The right pane takes the rest after the band. A single Jobs pane fills
-  the inner width.
+- The Shop's divider band is 25 logical px, with 12 px of clearance on each
+  side of the 1 px stroke. The left pane takes `P = floor((inner - 25) / 2)`.
+  The right pane takes the rest after the band.
 - Each pane starts with its `TYPE.label` heading. It uses the heading's
   20 px line, 8 px below it, and 4 px between rows where space permits.
 - Stock rows fit to the available height with a 24 CSS px minimum target
   in each axis. Jobs and Projects keep their 40 logical px rows and
-  tighten heading and row spacing as needed. Four rows fit at 720 × 360
-  with 43/43/19 CSS px safe insets and at unnotched 640 × 320.
+  tighten heading and row spacing as needed.
 
 ### Shop item row
 
@@ -1461,14 +1507,52 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 ### Job board row
 
-Jobs & Projects uses the [Shop panes](#shop-panes) geometry and compact tile
-geometry: Jobs in the left pane and Community projects in the right where
-offered, and Jobs alone as one full-width, left-aligned pane where no projects
-are offered.
-Each tile keeps the glyph and text beside a trailing reward, contribution or
-status. Decisions use a separate detail dialog. The board has no pager or
-scrolling list. See [Jobs & Projects](shop.md#job-board) and
-[Donation confirm](projects.md#donation-confirm) for row and detail behaviour.
+The Jobs page has one full-width, left-aligned Jobs pane with its Rewards
+hint; the Projects page has one full-width Community projects pane with its
+Donations hint. Both use the [Shop panes](#shop-panes) heading and compact
+tile geometry. Each tile keeps the glyph and text beside a trailing reward,
+contribution or status. Decisions use a separate detail dialog. Neither page
+has a pager or a scrolling list. See [Jobs and Projects](shop.md#job-board)
+and [Donation confirm](projects.md#donation-confirm) for row and detail
+behaviour.
+
+- Jobs: at most four 40 px rows. Each row's title and its detail line each
+  fit one line in the text column without truncation at every view below.
+- Projects: one row per project in Gameplay order. Rows wrap and grow
+  by 16 per wrapped line to show the full name and second line, never
+  truncating. Every current project's name and effect line fit one line, so rows stay 40.
+
+The text column is the pane less the 8 side insets, the 32 well, the 8 gaps
+on each side of the text and the trailing slot. The widest trailing slot is
+66: a three-digit price pill or the Active status.
+
+| View                              | Pane | Text column |
+| --------------------------------- | ---- | ----------- |
+| 640x320 and 720x360, phone insets | 602  | 472         |
+| 720x360, no insets                | 688  | 558         |
+
+Longest current strings, as AdaUI 16 advances, with job titles and the job
+category counted bold:
+
+| Line            | String                                                     | Width |
+| --------------- | ---------------------------------------------------------- | ----- |
+| Job title       | Deliver spare parts to the growers' outpost                | 326   |
+| Job title       | Chart the Little Star Nursery Acorn                        | 264   |
+| Job detail      | Delivery · They're waiting for it.                         | 224   |
+| Activity detail | Repeatable mark, 8, Clear the 10 rings of the long course. | 374   |
+| Project name    | Second docking bay                                         | 144   |
+| Project effect  | A place to watch and try again                             | 214   |
+
+The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
+(262). The widest string leaves 98 spare at the phone insets.
+
+| View               | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4` | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
+| ------------------ | --------- | ------------------------------- | ----------------------------------- |
+| Phone insets       | 199       | 200: row gaps tighten by 1      | 156: 43 spare                       |
+| 720x360, no insets | 218       | 200: 18 spare                   | 156: 62 spare                       |
+
+Gameplay's galaxies offer two or three projects, so the Projects page never
+scrolls at these views.
 
 ### Storybook page
 
@@ -1884,7 +1968,7 @@ identify pending runtime changes.
 | Start screen nav discs show a pressed state: white glyph on a `#3a4466` face                                                                                                                                                 | Idle in every state                                                                                                                                     |
 | Kit cards scroll their body with the header, close X and footer fixed                                                                                                                                                        | The whole card scrolls                                                                                                                                  |
 | Cards are Game Kit modal frame cards: the header is `max(title + 2 * 16, 42 + 8)` (60 for one line) with the title centred in it, and the footer is pinned 8 below the body and 16 above the card's bottom                   | Header balance with the first group at 58; the footer inside the card body                                                                              |
-| Station pages are Kit cards that fill the content rect's height: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator       | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
+| Station pages are full-size Kit cards that fill the Station rect: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator      | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
 | Achievements rows fit the Kit card's body room, the list at 60: three rows at a 328 content rect, two at the phone insets' 325, and the list never scrolls                                                                   | The list at 50 and three rows at every view, the body scrolling at the phone insets                                                                     |
 | Pagers are the Game Kit pager: Previous, the page count and Next 8 apart, centred on the footer's full width; Previous and Next stay visible and are disabled at the list's ends                                             | Previous and Next hidden at the list's ends                                                                                                             |
 | Pause, Menu and Exit are Game Kit navigation discs and Use a Game Kit HUD disc, with Art's faces; a press plays a 3-frame, 180 ms pressed strip and holds its last frame until release                                       | Pose SVGs swapped per `ui-pause` tag; Use drawn on the Phaser canvas                                                                                    |
@@ -1895,7 +1979,7 @@ identify pending runtime changes.
 | Story panel: content-fitted per page, a `TYPE.story` text column beside a column of standard 48 text-action choices and page controls, over a background framed per story run by its subject box                             | A bottom panel up to 640 wide over a centred background, `TYPE.body` prose, 48 stacked choices                                                          |
 | Story page HUD row on the 12 edge rect (the HUD symmetry rule)                                                                                                                                                               | Skip and Settings on the `CONTROL_EDGE` 8 HUD rect                                                                                                      |
 | Shop row: name to trailing slot is `SPACING.gap`; the paint heading sits on a 20 line                                                                                                                                        | 16; a 24 line                                                                                                                                           |
-| Shop panes: two, sharing the inner width around a centred 12, 1, 12 divider gutter; a lone Jobs pane fills the inner width                                                                                                   | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
+| Shop panes: two, sharing the inner width around a centred 12, 1, 12 divider gutter; the Jobs and Projects pages each have one full-width pane                                                                                | Two equal grid columns 8 apart; the right pane's 1 divider and 8 padding sat inside its column, so its rows were 9 narrower                             |
 | Galaxy selection is a route map (`GALAXY_MAP`): six galaxy markers on an arc, a panel, Earth and Jump                                                                                                                        | A modal card per galaxy with Previous, Home, Jump and Next (`GALAXY_CARD`)                                                                              |
 | Pause offers Map: a full-screen map (`MAP_SCREEN`, [Map](map.md)) with symbol chips, fog and a place panel                                                                                                                   | A 288x160 chart in a Map card (`MAP_CARD`)                                                                                                              |
 

@@ -1,6 +1,6 @@
 # Shop icons
 
-The [Shop](shop.md) and Jobs & Projects draw their glyphs from
+The [Shop](shop.md), Jobs and Projects pages draw their glyphs from
 `/art/ui/icons/`. The normal ink is cream `#ead4aa` on the navy
 `#262b44` item well. Shop rows and their confirm dialogs share
 `src/ui/stationItemIcon.ts`.
