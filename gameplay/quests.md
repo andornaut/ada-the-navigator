@@ -1227,9 +1227,9 @@ The Dock repair run uses `questDockRepairDetail`, because every settlement has
 the same sentence name. Each Quest details description fits two lines in both
 layout views.
 
-Story quest details describe the current story step. Before the galaxy's story
-starts, every galaxy's first objective, "Explore the galaxy.", uses
-`questExploreDetail` with no route.
+Story quest details describe the current story step. While a galaxy's current
+story objective is its first, "Explore the galaxy.", Quest details and the map's
+objective line use `questExploreDetail` with no route.
 
 | Key                     | Text                                                                                                   |
 | ----------------------- | ------------------------------------------------------------------------------------------------------ |
