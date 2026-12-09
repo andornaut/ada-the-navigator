@@ -1,4 +1,4 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
@@ -200,18 +200,13 @@ describe("HUD anchors", () => {
       x: hud.x + hud.width + rect.x,
       y: hud.y + rect.y,
     });
-    const inside = (rect: Rect, outer: Rect) =>
-      rect.x >= outer.x &&
-      rect.y >= outer.y &&
-      rect.x + rect.width <= outer.x + outer.width &&
-      rect.y + rect.height <= outer.y + outer.height;
 
     it(`with ${name}, put the pause disc's edge on the HUD rect's corner in a 52.5 press area`, () => {
       expect(PAUSE_BUTTON.art).toEqual({ height: 35, width: 35, x: -1, y: -1 });
       expect(PAUSE_BUTTON.hit.width).toBe(52.5);
-      expect(inside(fromLeft({ height: 33, width: 33, x: 0, y: 0 }), bounds)).toBe(true);
+      expect(rectContains(bounds, fromLeft({ height: 33, width: 33, x: 0, y: 0 }))).toBe(true);
       expect(
-        inside(fromLeft({ height: 33, width: 33, x: 0, y: 0 }), safeRect(insets, 12, view)),
+        rectContains(safeRect(insets, 12, view), fromLeft({ height: 33, width: 33, x: 0, y: 0 })),
       ).toBe(true);
     });
 
@@ -227,8 +222,8 @@ describe("HUD anchors", () => {
         expect(target.y).toBe(hud.y - 7.5);
         const disc = { height: 33, width: 33, x: target.x + 7.5, y: target.y + 7.5 };
         expect(disc.y).toBe(hud.y);
-        expect(inside(disc, bounds)).toBe(true);
-        expect(inside(disc, safeRect(insets, HUD_EDGE, view))).toBe(true);
+        expect(rectContains(bounds, disc)).toBe(true);
+        expect(rectContains(safeRect(insets, HUD_EDGE, view), disc)).toBe(true);
       }
       expect(fromRight(hudButtonTarget(0)).x + 7.5 + 33).toBeCloseTo(hud.x + hud.width, 9);
       const pause = fromLeft(PAUSE_BUTTON.hit);

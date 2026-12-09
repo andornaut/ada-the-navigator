@@ -1,4 +1,4 @@
-import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -268,11 +268,6 @@ export function layoutTrackedLabels(
   gap: number,
   labels: readonly EdgeLabel[],
 ): ReadonlyMap<string, Vec> {
-  const fits = (box: Rect): boolean =>
-    box.x >= area.x &&
-    box.y >= area.y &&
-    box.x + box.width <= area.x + area.width &&
-    box.y + box.height <= area.y + area.height;
   const candidates = labels.map(({ at, edge, extent, id, size }) => {
     const axis = edge === "top" || edge === "bottom" ? "x" : "y";
     const across = axis === "x" ? "y" : "x";
@@ -312,8 +307,8 @@ export function layoutTrackedLabels(
           first.towardHigh ? first.high : first.low,
           second.towardHigh ? second.high : second.low,
         ) &&
-        fits(first.low) &&
-        fits(second.high) &&
+        rectContains(area, first.low) &&
+        rectContains(area, second.high) &&
         !rectsOverlap(first.low, second.high)
       ) {
         first.towardHigh = false;
@@ -328,7 +323,7 @@ export function layoutTrackedLabels(
     const preferred = towardHigh ? high : low;
     const opposite = towardHigh ? low : high;
     for (const box of [preferred, opposite]) {
-      if (fits(box) && !occupied.some((other) => rectsOverlap(box, other))) {
+      if (rectContains(area, box) && !occupied.some((other) => rectsOverlap(box, other))) {
         placed.set(id, box);
         occupied.push(box);
         break;
