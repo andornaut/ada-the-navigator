@@ -898,7 +898,7 @@ try {
   const galaxyLayout = await import(new URL("../src/ui/layout/galaxyMap.ts", import.meta.url));
   async function checkGalaxyMap(insets, view, name) {
     const rects = galaxyLayout.galaxyMapRects(insets, view);
-    const dialog = '.ada-route[data-dialog="galaxies"]';
+    const dialog = '[data-dialog="galaxies"]';
     const panel = await logicalBox(`${dialog} .ada-route-panel`);
     const action = await logicalBox(`${dialog} [data-action="galaxy-jump"]`);
     const { action: a, panel: p } = rects;
@@ -924,7 +924,7 @@ try {
     await page.waitForFunction(
       ({ text }) =>
         document
-          .querySelector('.ada-route[data-dialog="galaxies"] [data-action="galaxy-jump"]')
+          .querySelector('[data-dialog="galaxies"] [data-action="galaxy-jump"]')
           ?.textContent?.trim() === text,
       { text: label },
     );
@@ -1173,7 +1173,7 @@ try {
         document.querySelector(
           '.ada-story-panel:not(.ada-dialogue-panel):not([hidden]) [data-action="story-next"]',
         ) ||
-        document.querySelector('.ada-route[data-dialog="galaxies"]:not([hidden])'),
+        document.querySelector('.ada-galaxies-frame:not([hidden]) > [data-dialog="galaxies"]'),
     );
     const panel = page.locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])");
     if (!(await panel.count())) {
@@ -1642,7 +1642,7 @@ try {
   );
   assert.equal(previewResponse.status(), 200, "Galaxy preview cards must be served");
   assert.equal(
-    (await selector().locator("h2").textContent())?.trim(),
+    (await selector().locator(".ada-route h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "1"),
   );
   await capturePage(page, { path: `${output}/galaxy-select.png` });
@@ -2918,6 +2918,21 @@ try {
       getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
     );
     const box = (selector) => screen.querySelector(selector).getBoundingClientRect();
+    // The Kit frame's close X: its box is its face, its press target the face grown by the
+    // frame's outsets.
+    const pressBox = (selector) => {
+      const element = screen.querySelector(selector);
+      const face = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      const outset = (side) =>
+        (parseFloat(style.getPropertyValue(`--ui-modal-close-outset-${side}`)) || 0) * unit;
+      return {
+        bottom: face.bottom + outset("bottom"),
+        left: face.left - outset("left"),
+        right: face.right + outset("right"),
+        top: face.top - outset("top"),
+      };
+    };
     // A footer action's label advance, from its text nodes, in logical px.
     const label = (selector) => {
       const range = document.createRange();
@@ -2941,7 +2956,7 @@ try {
       screen: screen.getBoundingClientRect(),
       quests: box('[data-action="map-quests"]'),
       tools: box(".ada-map-tools"),
-      closeX: box('[data-action="map-close-x"]'),
+      closeX: pressBox('[data-action="map-close-x"]'),
       labels: [
         label('[data-action="map-quests"]'),
         label('[data-action="map-galaxies"]'),
@@ -3588,7 +3603,7 @@ try {
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
   await capturePage(page, { path: `${output}/map-earth.png` });
-  const galaxyMap = page.locator('.ada-route[data-dialog="galaxies"]');
+  const galaxyMap = page.locator('[data-dialog="galaxies"]');
   const localMap = page.locator('[data-dialog="map"]');
   const warp = () => page.locator("canvas.ada-jump");
   const galaxiesAction = localMap.locator('[data-action="map-galaxies"]');
@@ -3608,7 +3623,7 @@ try {
     "The galaxy map opened in flight offers Stay in on the galaxy Ada is flying in",
   );
   assert.equal(
-    (await galaxyMap.locator("h2").textContent())?.trim(),
+    (await galaxyMap.locator(".ada-route h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "1"),
     "The galaxy map opens on Sunflower, where Ada is flying",
   );
@@ -3651,7 +3666,7 @@ try {
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(
     (label) =>
-      document.querySelector('.ada-route[data-dialog="galaxies"] h2')?.textContent?.trim() ===
+      document.querySelector('[data-dialog="galaxies"] .ada-route h2')?.textContent?.trim() ===
       label,
     CONTENT.labels.galaxyNumber.replace("{number}", "2"),
   );
@@ -5404,13 +5419,13 @@ try {
   await selector().waitFor({ state: "visible" });
   // The first boarding after the unlock flies the ship from Sunflower to Whirlpool.
   assert.equal(
-    (await selector().locator("h2").textContent())?.trim(),
+    (await selector().locator(".ada-route h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "1"),
     "The unlock flight starts on Sunflower",
   );
-  await page.locator('.ada-route[data-dialog="galaxies"]:not([data-flight])').waitFor();
+  await page.locator('[data-dialog="galaxies"] .ada-route:not([data-flight])').waitFor();
   assert.equal(
-    (await selector().locator("h2").textContent())?.trim(),
+    (await selector().locator(".ada-route h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "2"),
     "Galaxy selection opens on the farthest unlocked galaxy, Whirlpool at route position 2",
   );
@@ -5436,7 +5451,7 @@ try {
     page.waitForFunction(
       (label) =>
         document
-          .querySelector('.ada-route[data-dialog="galaxies"] [data-action="galaxy-jump"]')
+          .querySelector('[data-dialog="galaxies"] [data-action="galaxy-jump"]')
           ?.textContent?.trim() === label,
       text,
     );
@@ -5519,12 +5534,12 @@ try {
     page
       .waitForFunction(
         ({ index, label }) => {
-          const route = document.querySelector('.ada-route[data-dialog="galaxies"]');
+          const route = document.querySelector('[data-dialog="galaxies"]');
           const markers = [
             ...(route?.querySelectorAll(".ada-route-marker:not([data-earth])") ?? []),
           ];
           return (
-            route?.querySelector("h2")?.textContent?.trim() === label &&
+            route?.querySelector(".ada-route h2")?.textContent?.trim() === label &&
             markers.findIndex((marker) => marker.hasAttribute("data-selected")) === index
           );
         },
@@ -5546,7 +5561,7 @@ try {
   await page.keyboard.press("ArrowRight");
   await page.waitForTimeout(500);
   assert.equal(
-    (await selector().locator("h2").textContent())?.trim(),
+    (await selector().locator(".ada-route h2").textContent())?.trim(),
     panelNumber("2"),
     "Right skips locked galaxies",
   );

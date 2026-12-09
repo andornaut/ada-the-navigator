@@ -68,6 +68,7 @@ import {
   turnOf,
   VIEW_SCALE_EVENT,
 } from "../layoutDom/index.ts";
+import { createMapFrame, MAP_CLOSE_REACH } from "../mapFrame.ts";
 import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
@@ -465,18 +466,19 @@ const placeGlyphTop =
   (MAP_SYMBOL.chip - MAP_SYMBOL.glyph) / 2;
 
 export const MAP_SCREEN_STYLE = `
-/* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. */
+/* The full-screen Map covers the HUD. Its Quests and Galaxies dialogs stack above it. The field
+   fills the Kit frame's bleeding body, under the close X. */
+.ada-controls .ada-map-frame{
+  z-index:${MODAL_LAYER - 2}
+}
 .ada-controls .ada-map-screen{
   position:absolute;
   inset:0;
-  z-index:${MODAL_LAYER - 2};
+  z-index:0;
   overflow:hidden;
   pointer-events:auto;
   touch-action:none;
   background:var(--map-field,${UNLISTED_COLOURS.pageBackground})
-}
-.ada-controls .ada-map-screen[hidden]{
-  display:none
 }
 .ada-controls .ada-map-fog{
   position:absolute;
@@ -690,7 +692,7 @@ ${chipBadgeStyle({
    so the 7.5 reach stays whole in the group's integer ports. */
 .ada-controls .ada-map-tools{
   position:absolute;
-  right:calc(${safeEdge("right", SPACING.pageInset)} + ${units(CARD_CLOSE.hit.width)});
+  right:var(${MAP_CLOSE_REACH},calc(${safeEdge("right", SPACING.pageInset)} + ${units(CARD_CLOSE.hit.width)}));
   top:${safeEdge("top", SPACING.pageInset)};
   box-sizing:border-box;
   width:${units(MAP_SCREEN.toolRow.width)};
@@ -706,12 +708,7 @@ ${chipBadgeStyle({
   color:${HUD_DISC_STATES.idle.glyph};
   touch-action:manipulation
 }
-.ada-controls .ada-map-screen > .ada-close{
-  top:${safeEdge("top", SPACING.pageInset)};
-  right:${safeEdge("right", SPACING.pageInset)};
-  z-index:2
-}
-${mapCloseStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STATES.idle.face)}
+${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_DISC_STATES.idle.face)}
 .ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc{
   background:var(--map-tool-face,${HUD_DISC_STATES.idle.face});
   box-shadow:inset 0 0 0 ${units(HUD_DISC_STATES.idle.edge)} ${MAP_COLORS.ink}
@@ -1092,12 +1089,22 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const actionRoot = adaActions(root);
   const screen = document.createElement("div");
   screen.className = "ada-map-screen";
-  screen.dataset.dialog = "map";
-  screen.setAttribute("role", "dialog");
-  screen.setAttribute("aria-modal", "true");
-  screen.setAttribute("aria-label", labels.map);
+  // The field is hidden while the map is closed, and the frame root with it.
   screen.hidden = true;
   let disposed = false;
+  const closeXAction = createStandardCloseAction(root, "map-close-x", labels.close, {
+    current: (button) => !disposed && !screen.hidden && inCurrentView(root, button),
+    run: () => options.onClose(),
+  });
+  const closeX = closeXAction.element;
+  const frame = createMapFrame(document, closeX, {
+    dialog: "map",
+    frameClassName: "ada-map-frame",
+    id: "ada-map",
+    label: labels.map,
+  });
+  const shell = frame.element;
+  frame.content.append(screen);
   let state: MapScreenState | null = null;
   let selected: string | null = null;
   const places = () => state?.map.places ?? [];
@@ -1504,12 +1511,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     ),
   );
   const hudRow = navigationFooter.element;
-  const closeXAction = createStandardCloseAction(root, "map-close-x", labels.close, {
-    current: (button) => !disposed && !screen.hidden && inCurrentView(root, button),
-    run: () => options.onClose(),
-  });
   actionBindings.add(closeXAction);
-  const closeX = closeXAction.element;
   const chromeGroups: Readonly<Record<MapChromeGroup, HTMLElement>> = {
     header: header.element,
     headerRow: header.row,
@@ -1558,7 +1560,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       tree,
     ),
   );
-  screen.append(fog, placesLayer, adaLayer, header.element, hudRow, tools, closeX, panel);
+  screen.append(fog, placesLayer, adaLayer, header.element, hudRow, tools, panel);
   toolGroup.arrange(
     {
       axis: "row",
@@ -1943,8 +1945,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   const onChrome = (target: EventTarget | null) =>
     target instanceof Element &&
-    target.closest(".ada-map-tools,.ada-map-hud-row .ada-button,.ada-map-panel,.ada-close") !==
-      null;
+    target.closest(".ada-map-tools,.ada-map-hud-row .ada-button,.ada-map-panel") !== null;
   const pinchOf = (): { distance: number; mid: Point } | null => {
     const [a, b] = [...pointers.values()];
     return a && b
@@ -2100,15 +2101,16 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     dismiss: () => ({
       activate: options.onClose,
       available: () => !screen.hidden,
-      element: screen,
+      element: frame.card,
     }),
-    root: screen,
+    root: frame.card,
     tabTargets: focusOrder,
     targets: focusOrder,
   });
   const refit = () => {
     cancelFieldAction();
     presentation.clear();
+    frame.fit();
     if (!screen.hidden && view) {
       const { field, inner } = layout();
       view = clampView(inner, field, view);
@@ -2121,7 +2123,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       cancelFieldAction();
       renderQueue.cancel();
       presentation.clear();
-      screen.hidden = true;
+      screen.hidden = shell.hidden = true;
       selected = null;
       view = null;
       pointers.clear();
@@ -2155,9 +2157,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       placeFooter.dispose();
       navigationFooter.dispose();
       shipMarker.dispose();
-      screen.remove();
+      frame.dispose();
+      shell.remove();
     },
-    element: screen,
+    element: shell,
     /** Focuses Galaxies, as the galaxy map it opened closes back to the local map. */
     focusGalaxies(): void {
       focusTarget(galaxies);
@@ -2175,12 +2178,13 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     /** Opens at the opening fit with nothing selected, focus on close. */
     open(): void {
       if (!checkedAttached) {
-        actionRoot.assertBound(screen);
+        actionRoot.assertBound(shell);
         checkedAttached = true;
       }
       addChips(places());
       cancelFieldAction();
-      screen.hidden = false;
+      screen.hidden = shell.hidden = false;
+      frame.fit();
       selected = null;
       view = null;
       render();
@@ -2240,11 +2244,11 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   try {
     // The completed panel includes its actions even while hidden.
-    actionRoot.assertBound(screen);
-    root.append(screen);
-    checkedAttached = screen.isConnected;
+    actionRoot.assertBound(shell);
+    root.append(shell);
+    checkedAttached = shell.isConnected;
     if (checkedAttached) {
-      actionRoot.assertBound(screen);
+      actionRoot.assertBound(shell);
     }
   } catch (error) {
     map.dispose();

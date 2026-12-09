@@ -533,6 +533,8 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     document: f.document,
     exceedsSlop,
     fieldAction: null,
+    // The Kit frame's card and root stand in as the field itself.
+    frame: { card: f.screen, dispose: vi.fn(), fit: vi.fn() },
     framePoint,
     hitAround,
     invalidatePressScope,
@@ -556,6 +558,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     renderQueue: { cancel: vi.fn(), dispose: vi.fn(), schedule },
     select,
     selected: null,
+    shell: f.screen,
     shipMarker: { dispose: vi.fn() },
     toScreen,
     turnOf,

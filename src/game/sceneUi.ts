@@ -1358,6 +1358,7 @@ export function buildScene(scene: UiContext): void {
       earthDescription: label("galaxyEarthDescription"),
       earthKicker: label("galaxyEarthKicker"),
       earthTitle: label("galaxyEarthTitle"),
+      galaxies: label("galaxies"),
       home: label("homeButton"),
       jump: label("jump"),
       jumpEarth: label("galaxyJumpEarth"),

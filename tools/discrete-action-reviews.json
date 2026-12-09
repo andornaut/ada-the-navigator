@@ -167,7 +167,7 @@
   {
     "path": "src/ui/galaxy/galaxyMap.ts",
     "kind": "gesture-review",
-    "digest": "1a8f413c7f0f6924",
+    "digest": "d30c6addb28d2372",
     "verdict": "keyboard-navigation",
     "reason": "Left, A and H step the viewed galaxy back one place; Right, D and L step it on.",
     "probe": {

@@ -226,14 +226,17 @@ describe("modal text", () => {
       "background-color:var(--ada-close-rest,transparent)",
     );
     const face = rule(`${close}:where(:not(.ui-modal-close)) > .ui-close-face`);
-    expect(face).toContain(`width:var(--ada-close-face-size,${units(CARD_CLOSE.art.width)})`);
-    expect(face).toContain(`height:var(--ada-close-face-size,${units(CARD_CLOSE.art.height)})`);
+    expect(face).toContain(`width:${units(CARD_CLOSE.art.width)}`);
+    expect(face).toContain(`height:${units(CARD_CLOSE.art.height)}`);
     expect(MODAL_STYLE).toContain("background-color:Highlight");
     expect(MODAL_STYLE).toContain("color:HighlightText");
     expect(mapCloseStyle(".map-close", "#262b44")).toContain("--ada-close-rest:#262b44");
     expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:transparent");
     expect(mapCloseStyle(".map-close")).toContain(
-      `--ada-close-face-size:${units(HUD_BUTTON.disc)}`,
+      `box-shadow:0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)} var(--ada-close-disc)`,
+    );
+    expect(mapCloseStyle(".map-close")).toContain(
+      `.map-close:focus-visible{--ada-close-disc:${TEXT_TOKENS.label}}`,
     );
     expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:ButtonFace");
     expect(mapCloseStyle(".map-close")).toContain("color:ButtonText");

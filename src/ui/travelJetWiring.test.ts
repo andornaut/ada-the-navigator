@@ -34,6 +34,7 @@ const destinationLabels = {
   earthDescription: CONTENT.labels.galaxyEarthDescription!,
   earthKicker: CONTENT.labels.galaxyEarthKicker!,
   earthTitle: CONTENT.labels.galaxyEarthTitle!,
+  galaxies: CONTENT.labels.galaxies!,
   jumpEarth: CONTENT.labels.galaxyJumpEarth!,
   jumpTo: CONTENT.labels.galaxyJumpTo!,
   stayEarth: CONTENT.labels.galaxyStayEarth!,
@@ -141,7 +142,13 @@ function dom(hasActionRoot = true) {
     height = 0;
     disabled = false;
     hidden = false;
-    style = { backgroundImage: "", removeProperty() {}, setProperty() {}, zIndex: "" };
+    style = {
+      backgroundImage: "",
+      getPropertyValue: () => "",
+      removeProperty() {},
+      setProperty() {},
+      zIndex: "",
+    };
     width = 0;
     private text = "";
     get textContent(): string {
@@ -580,8 +587,9 @@ it("checks all Galaxy Map controls in the attached hidden screen without reading
   );
   const map = createGalaxyMap(fixture.host, galaxyConstructionOptions());
   try {
+    // The dialog card, inside the Kit frame that hides it.
     const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
-    expect(screen.hidden).toBe(true);
+    expect(screen.parentElement!.hidden).toBe(true);
     const primary = screen
       .querySelectorAll("button")
       .find((node) => node.dataset.action === "galaxy-jump")!;
@@ -647,7 +655,8 @@ it.each(["Space", "pointer"])(
     const fixture = dom();
     const options = galaxyConstructionOptions();
     const map = createGalaxyMap(fixture.host, options);
-    const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
+    // The chart inside the dialog card holds the unlock's capture listeners.
+    const screen = fixture.nodes.find((node) => node.className === "ada-route")!;
     const jump = fixture.nodes.find((node) => node.dataset.action === "galaxy-jump")!;
     const capture = (type: string, properties = {}) => {
       const event = Object.assign(new Event(type, { cancelable: true }), properties);
@@ -830,7 +839,9 @@ it.each(["mouse", "hold"])(
         callback();
       }
     };
-    const currentTitle = () => fixture.nodes.find((node) => node.tag === "h2")!.textContent;
+    // The panel's title; the Kit frame's own title stays hidden behind the dialog's label.
+    const currentTitle = () =>
+      fixture.nodes.find((node) => node.tag === "h2" && !node.hidden)!.textContent;
     try {
       map.show(view);
       const selected = () =>
@@ -975,11 +986,14 @@ it("gesture probe: the chart's capture listeners act only during the unlock and 
   const fixture = dom();
   const options = galaxyConstructionOptions();
   const map = createGalaxyMap(fixture.host, options);
-  const screen = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
-  // The capture listeners register first; the arrow keys' listener is the last keydown.
+  // The capture listeners are the chart's; the arrow keys' listener is the dialog card's, so a
+  // focused close X steps the chart too.
+  const chart = fixture.nodes.find((node) => node.className === "ada-route")!;
+  const card = fixture.nodes.find((node) => node.dataset.dialog === "galaxies")!;
   const send = (type: string, index: number, properties = {}) => {
     const event = Object.assign(new Event(type, { cancelable: true }), properties);
-    const listener = screen.listeners.get(type)!.at(index) as (event: Event) => void;
+    const target = index < 0 ? card : chart;
+    const listener = target.listeners.get(type)!.at(index) as (event: Event) => void;
     listener(event);
     return event.defaultPrevented;
   };

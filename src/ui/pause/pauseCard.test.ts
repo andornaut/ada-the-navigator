@@ -672,7 +672,7 @@ it("shows the nearby Travel reason without a press and restores the same button 
   pause.setState(state({ map: selectedMap }));
   pause.open();
   button(modal, "pause-map").click();
-  const map = root.children.find((node) => node.dataset.dialog === "map")!;
+  const map = root.querySelector('[data-dialog="map"]')!;
   buttonsOf(map)
     .find((node) => node.dataset.place === STATION.id)!
     .click();
@@ -781,7 +781,7 @@ it.each([
     );
     pause.open();
     button(modal, "pause-map").click();
-    const map = root.children.find((node) => node.dataset.dialog === "map")!;
+    const map = root.querySelector('[data-dialog="map"]')!;
     const chip = buttonsOf(map).find((node) => node.dataset.place === site.id)!;
     chip.click();
     expect(chip.getAttribute("aria-pressed")).toBe("true");
@@ -868,7 +868,7 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
       .sort();
     observed({
       controls,
-      field: fields.has(screen),
+      field: fields.has(screen.querySelector(".ada-map-screen")),
       hidden: screen.hidden,
       travelHidden: screen.querySelector(".ada-map-panel")!.hidden,
     });
@@ -905,7 +905,7 @@ it("rolls back the Local Map before publication when its audit fails and release
   const root = mountedRoot();
   const append = vi.spyOn(root, "append");
   const made = watchButtons(root);
-  failAudit(root, (subtree) => subtree.dataset.dialog === "map");
+  failAudit(root, (subtree) => subtree.children.some((node) => node.dataset.dialog === "map"));
   expect(() => standaloneMap(root)).toThrow("no action binding");
   expect(append).not.toHaveBeenCalled();
   expect(made.length).toBeGreaterThan(0);
@@ -1028,11 +1028,13 @@ describe("Paused card", () => {
         ...map,
         close: () => {
           map.element.hidden = true;
+          map.element.querySelector<HTMLElement>(".ada-map-screen")!.hidden = true;
           mapOpen = false;
         },
         isOpen: () => mapOpen,
         open: () => {
           map.element.hidden = false;
+          map.element.querySelector<HTMLElement>(".ada-map-screen")!.hidden = false;
           mapOpen = true;
         },
       };
@@ -2102,7 +2104,7 @@ it("publishes the hidden Pause and Ship controls already bound before Map and Qu
       hidden: true,
     },
   ]);
-  expect(root.children[1]!.dataset.dialog).toBe("map");
+  expect(root.children[1]!.querySelector('[data-dialog="map"]')).not.toBeNull();
   expect(root.children[2]!.querySelector('[data-dialog="quests"]')).not.toBeNull();
   pause.dispose();
 });

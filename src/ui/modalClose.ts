@@ -25,8 +25,8 @@ ${selector}:where(:not(.ui-modal-close)){
   place-items:center
 }
 ${selector}:where(:not(.ui-modal-close)) > .ui-close-face{
-  width:var(--ada-close-face-size,${units(CARD_CLOSE.art.width)});
-  height:var(--ada-close-face-size,${units(CARD_CLOSE.art.height)})
+  width:${units(CARD_CLOSE.art.width)};
+  height:${units(CARD_CLOSE.art.height)}
 }
 ${selector} > .ui-close-face{
   background-color:var(--ada-close-rest,transparent);
@@ -81,15 +81,23 @@ ${selector}:disabled > .ui-close-face{
 `;
 }
 
-/** Each Map's close X: its resting disc face at the HUD disc's size, under the card close's art. */
+/**
+ * Each Map's close X on its Kit frame: the face's resting and focus fills reach past the face rect
+ * to the HUD disc's size, under the card close's art.
+ */
 export function mapCloseStyle(selector: string, restFace = "transparent"): string {
   return `
 ${selector}{
   --ada-close-rest:${restFace};
-  --ada-close-face-size:${units(HUD_BUTTON.disc)}
+  --ada-close-disc:var(--ada-close-rest)
 }
+${selector} > .ui-close-face{
+  box-shadow:0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)} var(--ada-close-disc)
+}
+${selector}:focus-visible{--ada-close-disc:${TEXT_TOKENS.label}}
 @media (forced-colors:active){
   ${selector}{--ada-close-rest:ButtonFace}
+  ${selector}:focus-visible{--ada-close-disc:Highlight}
   ${selector}:not(${PRESS_CUE}):not(:focus-visible):not(:disabled) > .ui-close-face{
     color:ButtonText
   }

@@ -1043,7 +1043,7 @@ export function batchCaptures(ctx) {
     await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-    await page.locator('.ada-route[data-dialog="galaxies"]').waitFor();
+    await page.locator('[data-dialog="galaxies"]').waitFor();
     await page.waitForTimeout(800);
     return page;
   }
@@ -1085,7 +1085,7 @@ export function batchCaptures(ctx) {
     });
     const page = ctx.page();
     const warp = page.locator("canvas.ada-jump");
-    const route = page.locator('.ada-route[data-dialog="galaxies"]');
+    const route = page.locator('[data-dialog="galaxies"]');
     await page.clock.resume();
     await waitForWarpEnd(page);
     if (withLandmarks) {
@@ -1324,7 +1324,7 @@ export function batchCaptures(ctx) {
     await page.locator(back).click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-    const dialog = '.ada-route[data-dialog="galaxies"]';
+    const dialog = '[data-dialog="galaxies"]';
     await page.locator(dialog).waitFor();
     const jump = `${dialog} [data-action="galaxy-jump"]`;
     const widths = [];
@@ -1586,7 +1586,7 @@ export function batchCaptures(ctx) {
       await auditFocus(page, problems, "map", view);
       await disabledShot(
         page,
-        ".ada-map-screen > .ada-close",
+        ".ada-map-frame .ada-map-card > .ada-close",
         `ui-policy-map-close-disabled-${view.name}.png`,
       );
     });
@@ -1715,7 +1715,7 @@ export function batchCaptures(ctx) {
       await navigationCard(page, "pause", `ada-0659-policy-pause-${view.name}.png`);
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
-      const jump = '.ada-route[data-dialog="galaxies"] [data-action="galaxy-jump"]';
+      const jump = '[data-dialog="galaxies"] [data-action="galaxy-jump"]';
       await page.locator(jump).waitFor({ state: "visible" });
       await page.locator(jump).focus();
       await page.waitForTimeout(400);
@@ -4819,7 +4819,7 @@ export function batchCaptures(ctx) {
       model.state.progress[1].opened = true;
       model.state.progress[3].opened = true;
       model.state.flight.objects = [];
-      const dialog = '.ada-route[data-dialog="galaxies"]';
+      const dialog = '[data-dialog="galaxies"]';
       const jump = `${dialog} [data-action="galaxy-jump"]`;
       const select = (marker) => (page) => page.locator(`${dialog} ${marker}`).click();
       return {
@@ -7816,10 +7816,10 @@ export function batchCaptures(ctx) {
     await run.step("map", async () => {
       await openWith(page, "pause-map", '[data-dialog="map"]');
       await page.waitForTimeout(400);
-      await run.check(page, "map", { groups: MAP_GROUPS, scope: ".ada-map-screen" });
+      await run.check(page, "map", { groups: MAP_GROUPS, scope: '[data-dialog="map"]' });
     });
     await run.step("galaxies", async () => {
-      await openWith(page, "map-galaxies", '.ada-route[data-dialog="galaxies"]');
+      await openWith(page, "map-galaxies", '[data-dialog="galaxies"]');
       await page.waitForTimeout(400);
       // Gameplay's order: the markers in route order, left to right, then Earth, the destination
       // action and the close X.
@@ -7828,7 +7828,7 @@ export function batchCaptures(ctx) {
           { order: "across", selector: ".ada-route-marker:not([data-earth])" },
           { selector: ".ada-route-marker[data-earth]" },
         ],
-        scope: '.ada-route[data-dialog="galaxies"]',
+        scope: '[data-dialog="galaxies"]',
       });
     });
     run.finish();
@@ -8043,9 +8043,9 @@ export function batchCaptures(ctx) {
       await run.arrows(page, view, "quests", { scope: ".ada-quests-screen" });
       await run.step(view, "quests-escape", () => escapeTo(page, pause, action("pause-quests")));
       await run.step(view, "map-enter", () => keyOpen(page, action("pause-map"), "Enter", map));
-      await run.arrows(page, view, "map", { groups: MAP_GROUPS, scope: ".ada-map-screen" });
+      await run.arrows(page, view, "map", { groups: MAP_GROUPS, scope: '[data-dialog="map"]' });
       await run.step(view, "galaxies-enter", async () => {
-        await keyOpen(page, action("map-galaxies"), "Enter", '.ada-route[data-dialog="galaxies"]');
+        await keyOpen(page, action("map-galaxies"), "Enter", '[data-dialog="galaxies"]');
       });
       // Left and Right step the route chart's galaxy, a key the chart owns.
       await run.arrows(page, view, "galaxies", {
@@ -8053,7 +8053,7 @@ export function batchCaptures(ctx) {
           { order: "across", selector: ".ada-route-marker:not([data-earth])" },
           { selector: ".ada-route-marker[data-earth]" },
         ],
-        scope: '.ada-route[data-dialog="galaxies"]',
+        scope: '[data-dialog="galaxies"]',
       });
       await run.step(view, "galaxies-escape", async () => {
         await escapeTo(page, map, action("map-galaxies"));
@@ -8843,7 +8843,7 @@ export function batchCaptures(ctx) {
     await page.keyboard.press("Enter");
     await shot("map-place", ".ada-map-place-actions button:not([hidden])");
     await page.locator(`${map} [data-action="map-galaxies"]`).click();
-    const galaxies = '.ada-route[data-dialog="galaxies"]';
+    const galaxies = '[data-dialog="galaxies"]';
     await page.locator(galaxies).waitFor();
     await page.waitForTimeout(800);
     await page.locator(`${galaxies} .ada-route-marker[data-earth]`).click();

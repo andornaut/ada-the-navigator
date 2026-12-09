@@ -50,6 +50,7 @@ import {
   unlockFlightSeconds,
 } from "../layout/index.ts";
 import { BUTTON_SLICE, CARD_SLICE, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { createMapFrame } from "../mapFrame.ts";
 import { BUTTON_FACE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
@@ -81,6 +82,8 @@ export interface GalaxyMapLabels {
   readonly earthKicker: string;
   /** Earth's marker label and panel title. */
   readonly earthTitle: string;
+  /** The dialog's accessible name. */
+  readonly galaxies: string;
   readonly home: string;
   readonly jump: string;
   /** The destination action on Earth when Ada is away from it. */
@@ -195,20 +198,19 @@ export const GALAXY_MAP_STYLE = `
   /* Phaser centres the canvas from its measured bounds. Keep zoom in the camera. */
   filter:url(#${WARP_BEND_FILTER_ID}) saturate(calc(1 + 0.25 * var(--ada-warp-distortion,0)))
 }
+.ada-controls .ada-galaxies-frame{
+  z-index:${MODAL_LAYER}
+}
+/* The chart fills the Kit frame's bleeding body, under the close X. */
 .ada-controls .ada-route{
   position:absolute;
   inset:0;
-  z-index:${MODAL_LAYER};
+  z-index:0;
   overflow:hidden;
   background:${GALAXY_MAP_SKY.top};
   pointer-events:auto
 }
-.ada-controls .ada-route > .ada-close{
-  top:${safeEdge("top", SPACING.pageInset)};
-  right:${safeEdge("right", SPACING.pageInset)};
-  z-index:1
-}
-${mapCloseStyle(".ada-controls .ada-route > .ada-close")}
+${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
 .ada-controls .ada-route-world,
 .ada-controls .ada-route-backdrop{
   position:absolute
@@ -560,10 +562,22 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const leaveFocus: (() => void)[] = [];
   const screen = document.createElement("div");
   screen.className = "ada-route";
-  screen.dataset.dialog = "galaxies";
-  screen.setAttribute("role", "dialog");
-  screen.setAttribute("aria-modal", "true");
+  // The chart is hidden while the map is closed, and the frame root with it.
   screen.hidden = true;
+  const closeXAction = createStandardCloseAction(root, "galaxy-close-x", labels.close, {
+    current,
+    run: () => options.onClose(),
+  });
+  bindings.push(closeXAction);
+  const closeX = closeXAction.element;
+  const frame = createMapFrame(document, closeX, {
+    dialog: "galaxies",
+    frameClassName: "ada-galaxies-frame",
+    id: "ada-galaxies",
+    label: labels.galaxies,
+  });
+  const shell = frame.element;
+  frame.content.append(screen);
   const world = document.createElement("div");
   world.className = "ada-route-world";
   const backdrop = document.createElement("div");
@@ -775,15 +789,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const flightActions = document.createElement("div");
   flightActions.className = "ada-route-flight-actions";
   flightActions.append(jumpFooter.element);
-  const closeXAction = createStandardCloseAction(root, "galaxy-close-x", labels.close, {
-    current,
-    run: () => options.onClose(),
-  });
-  bindings.push(closeXAction);
-  const closeX = closeXAction.element;
   backdrop.append(sky, ground);
   world.append(backdrop, rules, chart);
-  screen.append(world, closeX);
+  screen.append(world);
   const panelGroups: Readonly<Record<GalaxyPanelGroup, HTMLElement>> = {
     footer: flightActions,
     panel,
@@ -1141,9 +1149,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   // The chart owns horizontal route steps and the unlock cutscene's input.
   const ownsChartKey = (event: KeyboardEvent) =>
     event.target instanceof Node &&
-    screen.contains(event.target) &&
+    frame.card.contains(event.target) &&
     (unlock !== null || routeStep(event) !== undefined);
-  screen.addEventListener("keydown", (event) => {
+  frame.card.addEventListener("keydown", (event) => {
     const step = routeStep(event);
     if (step !== undefined) {
       event.preventDefault();
@@ -1164,7 +1172,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   let panelLayout: ReturnType<typeof mountLayout<GalaxyPanelSchema>> | undefined;
   try {
     // The native chart already contains its markers. The Jump leaf joins the screen at mount.
-    actions.assertBound(screen);
+    actions.assertBound(frame.card);
     actions.assertBound(jump);
     panelLayout = mountLayout<GalaxyPanelSchema>(
       {
@@ -1189,15 +1197,17 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
             slots: [],
           },
         },
-        host: root,
+        host: frame.content,
       },
       galaxyPanelTree(),
     );
-    actions.assertBound(screen);
+    root.append(shell);
+    actions.assertBound(frame.card);
   } catch (error) {
     releaseActions();
     panelLayout?.dispose();
-    screen.remove();
+    frame.dispose();
+    shell.remove();
     throw error;
   }
   // Keyboard order: the markers in route order, Earth, the destination action, then the close X.
@@ -1207,13 +1217,15 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     dismiss: () => ({
       activate: options.onClose,
       available: () => !screen.hidden,
-      element: screen,
+      element: frame.card,
     }),
     preserveKey: ownsChartKey,
-    root: screen,
+    root: frame.card,
     tabTargets: focusOrder,
     targets: focusOrder,
   });
+  window.addEventListener("resize", frame.fit);
+  window.addEventListener(VIEW_SCALE_EVENT, frame.fit);
   return {
     /** The warp ship now draws over Ada's, which hides until the map closes. */
     coverShip(): void {
@@ -1221,6 +1233,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     },
     dispose(): void {
       disposed = true;
+      window.removeEventListener("resize", frame.fit);
+      window.removeEventListener(VIEW_SCALE_EVENT, frame.fit);
       leaveForeground();
       releaseActions();
       stop();
@@ -1276,7 +1290,8 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         invalidatePressScope(root);
       }
       view = next;
-      screen.hidden = view === null;
+      screen.hidden = shell.hidden = view === null;
+      frame.fit();
       if (!view) {
         viewingEarth = false;
         skippedPointer = null;
