@@ -46,19 +46,26 @@ the game; do not modify the source games.
 All UI fits the game area in the layout table below, centred on both axes so
 any bands split evenly. Backgrounds may bleed
 across the phone display. Intersect the actual game area with device-safe insets
-for the common UI rectangle. Modal windows use the shared width families with
+for the common UI rectangle. On a notched phone the canvas stays full-screen and
+only the HUD and edge controls move inward: the left and right edges both by
+the larger of the left and right insets, the top and bottom edges by their own
+insets. Layout checks use exactly two views: the base view and the notched
+phone reference view in the table below. Modal windows use the shared width families with
 the table's screen margin; height
-follows content and fonts stay full size. Station pages (Talk, Shop, Jobs, Projects and Trade) are full-size;
+follows content and fonts stay full size. Station pages (Talk, Shop, Jobs, Projects and Trade) are full-size pages: they
+fill the common UI rectangle, with no modal screen margin and no width cap;
 confirms and details are Small cards. The local and galaxy maps are full-screen
 space views. Earth uses its own storybook page. Preserve existing padding and reflow. Do not mask or clip text or buttons to conceal overflow.
 
-| Value      | Setting                             | Used by                    |
-| ---------- | ----------------------------------- | -------------------------- |
-| 720 by 360 | Logical pixel game area             | All UI                     |
-| 16         | Modal screen margin, logical pixels | Modal windows              |
-| 688        | Large modal width                   | Shop and Jobs              |
-| 500        | Medium modal width                  | Shared Medium width family |
-| 400        | Small modal width                   | Confirms and details       |
+| Value         | Setting                                                               | Used by                                         |
+| ------------- | --------------------------------------------------------------------- | ----------------------------------------------- |
+| 720 by 360    | Logical pixel game area                                               | All UI                                          |
+| 874 by 402    | Notched phone reference view, CSS pixels at DPR 3                     | Layout checks                                   |
+| 62, 62, 0, 21 | Notched phone safe-area insets (left, right, top, bottom), CSS pixels | Layout checks                                   |
+| 16            | Modal screen margin, logical pixels                                   | Modal windows                                   |
+| 688           | Large modal width                                                     | Quests, Ship, Settings, Achievements and Cheats |
+| 500           | Medium modal width                                                    | Shared Medium width family                      |
+| 400           | Small modal width                                                     | Confirms and details                            |
 
 ## Start, Home and Space
 

@@ -78,7 +78,7 @@ Both delivery distances use the Delivery label. Apply the four type labels
 only to station jobs, including posted leads and held jobs.
 
 In Station Jobs and related Quest views, give each description and each
-checklist item at most two rendered lines in the narrow supported layout.
+checklist item at most two rendered lines in both layout views.
 Measure with the actual type label, icons and progress count in place.
 Revise copy that exceeds the budget while preserving the objective's action,
 target, quantity and other requirements. Keep the complete required text
@@ -900,7 +900,7 @@ task colour; every other unidentified marker keeps the generic colour.
 
 ### Marker acceptance matrix
 
-Review all four edges, corners, narrow viewports, overlap, and the visible
+Review all four edges, corners, both layout views, overlap, and the visible
 outline of scaled known and unknown glyphs. Exercise identification, range
 exit and re-entry, view transitions, wrapped seams, Continue, disposal versus
 removal, multiple contributors and distinct targets on overlapping bearings.
@@ -1224,8 +1224,8 @@ other places "the mining hub", "the whale family" or "the settlement". So:
 
 Quest details use the same sentence names for `{source}` and `{destination}`.
 The Dock repair run uses `questDockRepairDetail`, because every settlement has
-the same sentence name. Each Quest details description fits two lines in the
-narrow supported layout.
+the same sentence name. Each Quest details description fits two lines in both
+layout views.
 
 ## Achievements
 
