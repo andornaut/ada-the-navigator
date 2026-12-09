@@ -999,7 +999,12 @@ The contextual Use replacement remains approved; full interaction checks and
 acceptance remain unverified. Real Scan, Dock, Deliver and
 other immediate actions take priority, including every available repeatable
 action. Dock remains repeatable on every visit: a visited or action-done flag
-must never replace available Dock with Quest details. When a nearby object
+must never replace available Dock with Quest details. Every Use input,
+including the in-world Use icon, runs the available interaction in the order
+[Flight and combat](rules.md#flight-and-combat) gives, and Quest details or
+Track opens only when no interaction is available. In Use range, the tracked
+name above the Use icon belongs to the same control and also presses Use;
+out of range, the pin and its name open Quest details. When a nearby object
 has no real action and is the completed step of exactly one ongoing linked
 task with actionable guidance, offer “Repeat next step” through Use. A
 scanned point uses the Scan glyph and action for its
