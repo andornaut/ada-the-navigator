@@ -319,13 +319,12 @@ painted edge by one pixel.
 | -------------- | ---------------------------------- | ------------ | ----------- | ----------- | --------------------------------- |
 | 720x360        | None                               | 720x360      | 0           | 0           | 12, 708, 12, 348                  |
 | 874x402        | Left and right 55.52, bottom 18.81 | 782.69x360   | 31          | 0           | 56, 726, 12, 341                  |
-| 844x390        | Left 0, right 47                   | 779.08x360   | 29          | 0           | 47, 731, 12, 348                  |
 
 At 874x402 the play area runs from x 31 to x 751. `side` is
 `ceil(55.52 - 31)` = 25, so the HUD edges are x 56 and x 726, and the
-bottom is `360 - ceil(18.81)` = 341. The 844x390 row is a one-sided inset:
-the edge offsets are 47 on both sides, so `side` is `ceil(47 - 29)` = 18 on
-both, and the rect mirrors to x 47 and x 731.
+bottom is `360 - ceil(18.81)` = 341. Both edge offsets take the larger side
+inset, so a screen with an inset on one side only gets the same HUD margin on
+both sides.
 
 | Element      | Geometry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Constant                                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -2081,7 +2080,7 @@ Tests:
   is 10 above it; the "999m" pill is narrower than the target and centred on
   the disc.
 - `hudRect(HUD_AREA, insets, view)` matches the HUD rect table at 720x360,
-  874x402 and the one-sided 844x390 row; the pause disc and every weapon disc
+  874x402, and is symmetric when only one side has an inset; the pause disc and every weapon disc
   lie inside `playView(PLAY_AREA, insets, view)` inset by `HUD_EDGE`.
 - At 874x402 with the 62 CSS px side insets on the page frame, side edge
   markers sit inside the marker rect (55.52 to 727.16), and the Interaction
