@@ -103,7 +103,7 @@ export const CRASH_RECOVERY_STYLE = `
 }
 
 .crash-panel
-  .crash-button[data-ui-button-role="primary"]:is(:active, [data-ada-reload-pressed]):not(
+  .crash-button[data-ui-button-role="primary"]:is(:active, [data-ui-pressed]):not(
     :disabled
   ) {
   background-color: var(--crash-text);
@@ -112,7 +112,7 @@ export const CRASH_RECOVERY_STYLE = `
 
 @media (forced-colors: active) {
   .crash-panel
-    .crash-button[data-ui-button-role="primary"]:is(:active, [data-ada-reload-pressed]):not(
+    .crash-button[data-ui-button-role="primary"]:is(:active, [data-ui-pressed]):not(
       :disabled
     ) {
     forced-color-adjust: none;

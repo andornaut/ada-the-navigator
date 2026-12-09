@@ -13,10 +13,6 @@ import {
   installCrashScreen,
 } from "@andornaut/game-kit/runtime/web/crash/dom/crashScreen";
 import type { HoldActionBinding } from "@andornaut/game-kit/runtime/web/input/dom/holdActions";
-import {
-  listenPagePresses,
-  type PagePress,
-} from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
 import { watchPageTeardown } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
@@ -66,39 +62,6 @@ const recoveryLength = (value: number) => {
   return `min(${wide}, ${narrow})`;
 };
 
-// Touch can activate the native button without exposing :active before release.
-function bindReloadPress(element: HTMLElement): () => void {
-  const page = element.ownerDocument;
-  let pointer: number | undefined;
-  const clear = ({ pointerId }: PagePress) => {
-    if (pointerId === pointer) {
-      pointer = undefined;
-      element.removeAttribute("data-ada-reload-pressed");
-    }
-  };
-  const stop = listenPagePresses(
-    (event) => pointer === undefined && event.pointerType === "touch" && event.target === element,
-    {
-      cancel: clear,
-      down: (press) => {
-        pointer = press.pointerId;
-        element.setAttribute("data-ada-reload-pressed", "");
-      },
-      move: (press, event) => {
-        if (!element.contains(page.elementFromPoint(event.clientX, event.clientY))) {
-          clear(press);
-        }
-      },
-      up: clear,
-    },
-    page,
-  );
-  return () => {
-    stop();
-    element.removeAttribute("data-ada-reload-pressed");
-  };
-}
-
 function placeCrashActions(host: HTMLElement): void {
   const panel = host.querySelector<HTMLElement>(".crash-panel");
   if (!panel) {
@@ -131,7 +94,6 @@ function placeCrashActions(host: HTMLElement): void {
 
 const bindHoldAction: HoldActionBinding = (action) => {
   const { element } = action;
-  const isReload = element.matches('.crash-button[data-ui-button-role="primary"]');
   const details = element.closest<HTMLDetailsElement>(".crash-details");
   const body = element.ownerDocument.body;
   let ancestor = element;
@@ -157,10 +119,8 @@ const bindHoldAction: HoldActionBinding = (action) => {
         available: () => details.open && !element.hidden && action.available(),
       })
     : bind(action);
-  const stopPress = isReload ? bindReloadPress(element) : undefined;
   const stop = () => {
     metadata.delete(stop);
-    stopPress?.();
     unbind();
   };
   if (recovery !== completed || !completed.live) {
