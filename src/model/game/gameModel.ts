@@ -906,6 +906,7 @@ export class GameModel {
       markerStore: (flight) => this.markerStore(flight),
       objective: () => this.objective,
       objectiveId: (galaxy) => this.objectiveId(galaxy),
+      objectiveIndex: (galaxy) => this.objectiveIndex(galaxy),
       placeLabel: (id) => this.placeLabel(id),
       postedLeadIssuer: (galaxy, id) => this.postedLeadIssuer(galaxy, id),
       questLines: (galaxy) => this.questLines(galaxy),
@@ -6459,6 +6460,7 @@ export class GameModel {
         ...this.questText(galaxy),
         miningMilestones: this.content.tuning.miningMilestones,
         storyObjective: () => this.objectiveFor(galaxy),
+        storyObjectiveIndex: () => this.objectiveIndex(galaxy),
         taskObjective: () => this.taskObjective(galaxy),
       },
       {

@@ -97,6 +97,8 @@ export interface QuestDetailSnapshot {
     readonly tow?: Vec;
   };
   readonly task?: Readonly<OptionalTask>;
+  /** The index of the galaxy's current story objective in its chapter's objectives. */
+  readonly objectiveIndex: number;
 }
 
 /** Destination is distinct from the map's current-step target while cargo awaits collection. */
@@ -168,7 +170,10 @@ export function questDetails(
     },
   ];
   let storyDetails: RoutedQuestDetails | undefined;
-  if (!progress.resolved && !progress.questComplete && progress.introduced) {
+  if (!progress.resolved && !progress.questComplete && snapshot.objectiveIndex === 0) {
+    // Every galaxy's first objective, "Explore the galaxy.", names no place, so it has no route.
+    storyDetails = { description: context.label("questExploreDetail") };
+  } else if (!progress.resolved && !progress.questComplete && progress.introduced) {
     if (context.galaxy === 1) {
       // These are the three exchanges performed by interact, including replacement cargo.
       const exchange = [

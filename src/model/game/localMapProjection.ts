@@ -71,6 +71,8 @@ export interface LocalMapContext extends MarkerTaskContext {
   readonly locatedProgress: (galaxy: GalaxyNumber) => GalaxyProgress;
   readonly markerStore: (flight: FlightState) => TargetKnowledgeStore;
   readonly objective: () => string;
+  /** The index of a galaxy's current story objective in its chapter's objectives. */
+  readonly objectiveIndex: (galaxy: GalaxyNumber) => number;
   readonly placeLabel: (id: string) => string;
   readonly postedLeadIssuer: (galaxy: GalaxyNumber, id: string) => boolean;
   readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
@@ -337,6 +339,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         },
         {
           flight: f,
+          objectiveIndex: context.objectiveIndex(f.galaxy),
           progress: context.locatedProgress(f.galaxy),
           ...(context.state().tasks[f.galaxy] ? { task: context.state().tasks[f.galaxy]! } : {}),
         },

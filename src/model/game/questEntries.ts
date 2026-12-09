@@ -29,6 +29,8 @@ type QuestEntryLine = Omit<QuestEntry, "locations">;
 
 interface QuestLineContext extends QuestDetailContext {
   readonly storyObjective: () => string;
+  /** The index of the galaxy's current story objective in its chapter's objectives. */
+  readonly storyObjectiveIndex: () => number;
   readonly taskObjective: () => string | null;
 }
 
@@ -100,6 +102,7 @@ export function projectQuestLines(
   const flight = state.flight?.galaxy === galaxy ? state.flight : undefined;
   const details = questDetails(context, {
     flight: flight ?? { cargo: 0 },
+    objectiveIndex: context.storyObjectiveIndex(),
     progress,
     ...(task ? { task } : {}),
   });

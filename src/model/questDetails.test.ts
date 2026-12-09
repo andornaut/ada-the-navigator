@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { MINING_CONTRACT_DEPOSITS, SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TYPES } from "../data/jobs.ts";
 import { questReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
@@ -11,6 +12,7 @@ import { activityDeliveryItem } from "./activities.ts";
 import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
+import { newProgress } from "./progress.ts";
 import { type QuestDetailContext, questDetails, type QuestDetailSnapshot } from "./questDetails.ts";
 import type { FlightState, HeldJob, OptionalTask } from "./types.ts";
 
@@ -57,9 +59,11 @@ function flight() {
   return model;
 }
 function snapshot(model: GameModel, task?: OptionalTask): QuestDetailSnapshot {
+  const galaxy = model.state.flight!.galaxy;
   return {
     flight: model.state.flight!,
-    progress: model.state.progress[model.state.flight!.galaxy],
+    objectiveIndex: CONTENT.chapters[galaxy]!.objectives.indexOf(model.objective),
+    progress: model.state.progress[galaxy],
     ...(task ? { task } : {}),
   };
 }
@@ -141,12 +145,30 @@ describe("story quest facts", () => {
     );
   });
 
-  it("does not add unapproved details before introduction, after resolution or in other chapters", () => {
+  it("describes every galaxy's Explore the galaxy step with no route", () => {
     const model = flight();
-    const state = snapshot(model);
-    expect(questDetails(context(), state)).not.toHaveProperty("storyDetails");
+    expect(model.objective).toBe("Explore the galaxy.");
+    expect(questDetails(context(), snapshot(model)).storyDetails).toEqual({
+      description: CONTENT.labels.questExploreDetail,
+    });
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(CONTENT.chapters[galaxy]!.objectives[0]).toBe("Explore the galaxy.");
+      const details = questDetails(context(galaxy), {
+        flight: { cargo: 0 },
+        objectiveIndex: 0,
+        progress: newProgress(),
+      }).storyDetails;
+      expect(details).toEqual({ description: CONTENT.labels.questExploreDetail });
+    }
+  });
+
+  it("does not add unapproved details after resolution or in other chapters", () => {
+    const state = { ...snapshot(flight()), objectiveIndex: 1 };
     const progress = { ...state.progress, introduced: true, resolved: true, stage: 1 };
     expect(questDetails(context(), { ...state, progress })).not.toHaveProperty("storyDetails");
+    expect(questDetails(context(), { ...state, objectiveIndex: 0, progress })).not.toHaveProperty(
+      "storyDetails",
+    );
     expect(
       questDetails(context(3), { ...state, progress: { ...progress, resolved: false } }),
     ).not.toHaveProperty("storyDetails");
@@ -168,13 +190,17 @@ describe("story quest facts", () => {
       };
       const view = questDetails(
         { ...context(2), miningMilestones: milestones },
-        { ...state, progress },
+        { ...state, objectiveIndex: stage, progress },
       );
       expect(view.storyDetails?.progress).toBe(`${progress.deposited}/${milestones[index]}`);
       expect(view.storyDetails?.nextStep).toBe("collect:ore");
       expect(
-        questDetails(context(2), { ...state, flight: { cargo: 7 }, progress }).storyDetails
-          ?.nextStep,
+        questDetails(context(2), {
+          ...state,
+          flight: { cargo: 7 },
+          objectiveIndex: stage,
+          progress,
+        }).storyDetails?.nextStep,
       ).toBe("deliver:7 ore");
       expect(view.storyDetails).not.toHaveProperty("reward");
     }
@@ -393,7 +419,11 @@ describe("actual named quest requirements", () => {
     model.state.selectedGalaxy = 2;
     const progress = model.state.progress[2];
     Object.assign(progress, { deposited: 2, introduced: true, stage: 1 });
-    const details = questDetails(context(2), { flight: { cargo: 99 }, progress });
+    const details = questDetails(context(2), {
+      flight: { cargo: 99 },
+      objectiveIndex: 1,
+      progress,
+    });
     expect(details.storyDetails?.requirements).toEqual([
       { count: `2/${CONTENT.tuning.miningMilestones[0]}`, label: label("questOreDeposited") },
     ]);

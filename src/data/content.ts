@@ -675,6 +675,7 @@ export const CONTENT: GameContent = {
     questDeliveryDetail: "Take {item} to {place}.",
     questDockRepairDetail: "Carry {item} to another freed settlement.",
     questExplore: "Explore to locate",
+    questExploreDetail: "Fly out and look around. Someone in this galaxy needs help.",
     questFoodAboard: "Food aboard",
     questFoodDelivered: "Food delivered",
     questFoodDetail:

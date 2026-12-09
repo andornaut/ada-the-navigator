@@ -910,6 +910,25 @@ it("locates the revealed story objective from the current map when the quest has
   screen.dispose();
 });
 
+it("shows the Explore the galaxy description alone, with no route or repeated title row", () => {
+  const { root, screen } = screenFixture();
+  const description = CONTENT.labels.questExploreDetail!;
+  const story: QuestEntry = {
+    galaxy: 1,
+    id: "story:1:0",
+    line: { description, kind: "story", target: null, text: "Explore the galaxy." },
+    locations: [],
+  };
+  screen.setState([story], [place("growers")], 1);
+  screen.open(story.id, "list");
+  const objective = root.querySelector(".ada-quest-objective")!;
+  expect(objective.children).toHaveLength(1);
+  expect(objective.querySelector(".ada-quest-description")?.textContent).toBe(description);
+  expect(root.querySelector(".ada-quest-route")).toBeNull();
+  expect(root.querySelector(".ada-quest-objectives")).toBeNull();
+  screen.dispose();
+});
+
 it("focuses dismissal when the located endpoint is no longer on the map", () => {
   const { onClose, root, screen } = screenFixture();
   screen.setState([entry], [place("growers"), place("workshop")], 1);

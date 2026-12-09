@@ -508,7 +508,14 @@ describe("galaxy map", () => {
     expect(
       localMap(context(model, { known: [], stations: [] }, NO_LANDMARKS, null, null, none)).quests,
     ).toEqual([]);
-    expect(model.map?.quests).toEqual([{ kind: "story", target: null, text: model.objective }]);
+    expect(model.map?.quests).toEqual([
+      {
+        description: CONTENT.labels.questExploreDetail,
+        kind: "story",
+        target: null,
+        text: model.objective,
+      },
+    ]);
   });
 
   it("gives each place its symbol and keeps Ada's facing and explored chunks", () => {
