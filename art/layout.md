@@ -103,7 +103,8 @@ icon whose drawn pixels sit 3 inside its 20 box takes 3 less on that side.
 | Story line box    | 26    | 18 px storybook text column                                                                            | `TYPE.story.lineHeight`, `tokens.ts`                          |
 
 Type roles: `TYPE.heading` 24 bold on 28; `TYPE.body` 16 regular on 20;
-`TYPE.label` 16 bold on 20; `TYPE.story` 18 regular on 26, for the storybook
+`TYPE.label` 16 bold on 20; `TEXT_BUTTON.label` 18 bold on 22, for the label
+of every 48 text action; `TYPE.story` 18 regular on 26, for the storybook
 text column only; `TYPE.count` 12 bold on 14, for the HUD weapon
 counts only. The [Quest detail](#quest-detail) route labels use 14 on 18.
 Text never shrinks to fit. Wrap, grow the region, reflow or scroll. Colours
@@ -175,7 +176,8 @@ largest padded width. The runtime rows size through CSS.
 | -------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
 | Action height        | 48                                                                 | 44 face between the 2 top edge and the 2 lip                                                                                                      | `TEXT_BUTTON.height`, `controls.ts`                                                              |
 | Lip, pressed sink    | 2, 2                                                               | Face geometry per state, in [Controls](controls.md)                                                                                               | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                                               |
-| Action inset         | 16 horizontal, 12 vertical                                         | Content inset per side; a wrapped label grows the face by 20 per line                                                                             | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                                                 |
+| Action inset         | 16 horizontal, 11 vertical                                         | Content inset per side; the 44 face holds one 22 label line, and a wrapped label grows the face by 22 per line                                    | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                                                 |
+| Action label         | 18 bold on 22                                                      | The label of every 48 text action, its own metric; `TYPE.label` stays 16 bold on 20 for its other uses                                            | `TEXT_BUTTON.label`                                                                              |
 | Compact height       | 28                                                                 | Row actions and pills: the native 16x28 nine-slice frame                                                                                          | `TEXT_BUTTON.compactHeight`, `controls.ts`                                                       |
 | Story action         | 48: a 44 face between the 2 top edge and the 2 lip, pressed sink 2 | Every story and dialogue choice, named action, Previous and Next is the standard text action with the standard insets                             | `TEXT_BUTTON`                                                                                    |
 | Compact width        | 72, or the label plus 8 px insets when that is wider               | Compact button face                                                                                                                               | `cardActionsSize`, `contentCard.ts`                                                              |
@@ -1933,7 +1935,7 @@ Tests:
   capped at the available width, at 720 and 779 logical wide, whatever the
   content width.
 - Verify horizontal and wrapping rows with unequal labels. Every standard
-  button keeps `TYPE.label`, `TEXT_BUTTON.height` and the standard insets,
+  button keeps `TEXT_BUTTON.label`, `TEXT_BUTTON.height` and the standard insets,
   and each row button fits its own content. Check that one visible action
   centres with hidden siblings or native wrappers present, including in
   dismissal footers. Verify stretched stack widths and primary order in each

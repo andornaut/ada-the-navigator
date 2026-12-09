@@ -34,12 +34,12 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 
 | Rule         | Value                                                                                                                                                                                                                                                |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Geometry     | `TEXT_BUTTON` uses the standard 48 px height and 16 px horizontal and 12 px vertical text insets. Authored compact and round controls keep their specified geometry. See [Layout](layout.md#controls-and-targets).                                   |
+| Geometry     | `TEXT_BUTTON` uses the standard 48 px height and 16 px horizontal and 11 px vertical text insets. Authored compact and round controls keep their specified geometry. See [Layout](layout.md#controls-and-targets).                                   |
 | Pressed      | Face, label and icon sink by `TEXT_BUTTON.pressedSink` (2); the face covers the lip                                                                                                                                                                  |
 | Disabled     | Flat face over the full height, no lip, no press displacement                                                                                                                                                                                        |
 | Unavailable  | The disabled face, but focusable; activation plays the refusal cue                                                                                                                                                                                   |
 | Width        | In a horizontal row or a row that wraps, each button fits its own content plus the standard insets. A sole visible action centres in its row, independent of hidden controls and wrappers. A vertical stack stretches its buttons to a shared width. |
-| Label        | `TYPE.label`, centred by visible ink in each state's face                                                                                                                                                                                            |
+| Label        | `TEXT_BUTTON.label`, 18 bold on 22, centred by visible ink in each state's face                                                                                                                                                                      |
 | Leading icon | Centred with the label as one group, `SPACING.markGap` apart                                                                                                                                                                                         |
 | Focus        | The [focus ring](#focus-ring) around the frame box; face, label and icon keep their state colours                                                                                                                                                    |
 | Primary      | Keep the existing primary last in its own group, rightmost in a horizontal layout and at the bottom of a vertical layout. Preserve secondary order, safety roles and separate command groups.                                                        |
@@ -341,16 +341,16 @@ A repeat activation during the cue restarts it.
 
 Runtime text is drawn by the game, never baked into sprites.
 
-| Text            | Colour    | Role           | Ground    | Contrast |
-| --------------- | --------- | -------------- | --------- | -------- |
-| Title           | `#ffffff` | `TYPE.heading` | `#3b3850` | 11.25:1  |
-| Body, row label | `#ead4aa` | `TYPE.body`    | `#3b3850` | 7.76:1   |
-| Supporting text | `#b8b3c9` | `TYPE.body`    | `#3b3850` | 5.53:1   |
-| Primary label   | `#181425` | `TYPE.label`   | `#bfa06f` | 7.27:1   |
-| Secondary label | `#181425` | `TYPE.label`   | `#9690b4` | 5.96:1   |
-| Disabled label  | `#9a96ad` | `TYPE.label`   | `#2f2d3d` | 4.69:1   |
-| Row supporting  | `#c0bbd0` | `TYPE.body`    | `#46425e` | 5.11:1   |
-| Row disabled    | `#a6a2b8` | Any            | `#2f2d3d` | 5.42:1   |
+| Text            | Colour    | Role                | Ground    | Contrast |
+| --------------- | --------- | ------------------- | --------- | -------- |
+| Title           | `#ffffff` | `TYPE.heading`      | `#3b3850` | 11.25:1  |
+| Body, row label | `#ead4aa` | `TYPE.body`         | `#3b3850` | 7.76:1   |
+| Supporting text | `#b8b3c9` | `TYPE.body`         | `#3b3850` | 5.53:1   |
+| Primary label   | `#181425` | `TEXT_BUTTON.label` | `#bfa06f` | 7.27:1   |
+| Secondary label | `#181425` | `TEXT_BUTTON.label` | `#9690b4` | 5.96:1   |
+| Disabled label  | `#9a96ad` | `TEXT_BUTTON.label` | `#2f2d3d` | 4.69:1   |
+| Row supporting  | `#c0bbd0` | `TYPE.body`         | `#46425e` | 5.11:1   |
+| Row disabled    | `#a6a2b8` | Any                 | `#2f2d3d` | 5.42:1   |
 
 Tile rows (shop items, ammunition, projects and jobs) draw their second line
 and Owned in row supporting, on the `#46425e` tile face, and every text of an
