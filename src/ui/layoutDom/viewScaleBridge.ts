@@ -18,7 +18,8 @@ export { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom
 // Keeps host's view properties current from the canvas's display size (Phaser's scale manager
 // displaySize, its CSS box) and the page frame's safe-area insets. update measures and applies,
 // writing only on a change (the kit's writeLayoutProperties, behind a per-frame comparison of the
-// values); call it before each frame draws. It returns the layout in effect.
+// values); call it before each frame draws. An inset change applies at once, also while the
+// render loop is stopped. update returns the layout in effect.
 export function createViewScaleBridge(
   host: HTMLElement,
   displaySize: Size,
@@ -26,10 +27,7 @@ export function createViewScaleBridge(
   host.style.setProperty("--ui-unit", `var(${VIEW_PROPERTIES.unit}, 1)`);
   let applied = "";
   let cssInsets: EdgeBox = NO_INSETS;
-  const stopInsets = followFrameInsets(host.ownerDocument, (insets) => {
-    cssInsets = insets;
-  });
-  let current = playLayout(cssInsets, SCREEN);
+  let current: PlayLayout;
   const update = (): PlayLayout => {
     const size = { height: displaySize.height, width: displaySize.width };
     if (!(size.width > 0 && size.height > 0)) {
@@ -47,5 +45,15 @@ export function createViewScaleBridge(
     }
     return current;
   };
+  // The follower reports the current insets at once, before the first layout exists.
+  let following = false;
+  const stopInsets = followFrameInsets(host.ownerDocument, (insets) => {
+    cssInsets = insets;
+    if (following) {
+      update();
+    }
+  });
+  following = true;
+  current = playLayout(cssInsets, SCREEN);
   return { dispose: stopInsets, update };
 }
