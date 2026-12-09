@@ -1712,7 +1712,7 @@ or replay rewards.
 - Project donation details at a balance of 0 Stardust: the contribution shows
   0, followed by the status note "You have 0 Stardust. Any amount helps when you
   return." Accept then refuses with the shared refusal feedback.
-- Trade: Buy ore and Sell ore offer the immediate amounts in the exact
+- Exchange: Buy ore and Sell ore offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that
   table.
 - Scan outcome copy follows [Scan feedback](#canonical-astra-outcome-copy).
@@ -1848,9 +1848,9 @@ Exact values for the list above:
 
 | Item                                       | Value              |
 | ------------------------------------------ | ------------------ |
-| Trade immediate amounts (units bought)     | 1, 10 and 100      |
-| Trade price to buy ore                     | 2 Stardust per ore |
-| Trade price to buy Stardust                | 2 ore per Stardust |
+| Exchange immediate amounts (units bought)  | 1, 10 and 100      |
+| Exchange price to buy ore                  | 2 Stardust per ore |
+| Exchange price to buy Stardust             | 2 ore per Stardust |
 | Shield `{delay}` (seconds)                 | 30                 |
 | Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |

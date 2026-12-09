@@ -52,7 +52,7 @@ the larger of the left and right insets, the top and bottom edges by their own
 insets. Layout checks use exactly two views: the base view and the notched
 phone reference view in the table below. Modal windows use the shared width families with
 the table's screen margin; height
-follows content and fonts stay full size. Station pages (Talk, Shop, Jobs, Projects and Trade) are full-size pages: they
+follows content and fonts stay full size. Station pages (Talk, Shop, Jobs, Projects and Exchange) are full-size pages: they
 fill the common UI rectangle, with no modal screen margin and no width cap;
 confirms and details are Small cards. The local and galaxy maps are full-screen
 space views. Earth uses its own storybook page. Preserve existing padding and reflow. Do not mask or clip text or buttons to conceal overflow.
@@ -561,7 +561,7 @@ from Pip; return to Earth. Archie's drones are hunting here openly. Andromeda's 
 groups with more frigates than Needle's; its roster is tuned like the others.
 
 Andromeda's stations are settlers' stations, drawn with the settlers' art, as
-Cartwheel's station is the mining hub: each is a full station with dock, Trade,
+Cartwheel's station is the mining hub: each is a full station with dock, Exchange,
 its supported specialties and, once the chapter is complete, projects. The local
 map calls it Station.
 Going with Pip to the settlers ends at the nearest settlers' station. Getting the beacon parts with Pip ends at the
@@ -1630,7 +1630,7 @@ Protection follows Ada's state, never a place. While Ada is protected, no enemy
 can target her: enemies do not aim, fire or chase at her, and sight aggression
 does not latch. Enemy shots and collisions with enemies deal her no damage.
 
-- Docked, in a station menu (the Station welcome and the Shop, Jobs and Trade
+- Docked, in a station menu (the Station welcome and the Shop, Jobs and Exchange
   opened from it) and in a conversation card (Talk, Deliver, Tow and
   Deposit), play is paused, so nothing moves, fires or deals damage. The
   in-flight speech box and notices never pause play and give no protection.
@@ -2010,7 +2010,7 @@ below. It uses normal contact
 collection and the tractor beam. It is not special: Penny does not sense it,
 and it has no edge marker or map chip. Like other ordinary chunk contents, a
 collected cache can return when its chunk regenerates. Weapons come only from shops and rare enemy drops. Stations are rare
-points of interest with Trade everywhere and seeded equipment,
+points of interest with Exchange everywhere and seeded equipment,
 weapons-and-ammunition or jobs specialties, at the density in
 [Economy](economy.md#stations).
 
