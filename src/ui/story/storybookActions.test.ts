@@ -222,7 +222,7 @@ function setup(
     createElement: (tag: string) => new Element(tag),
     createElementNS: (_namespace: string, tag: string) => new Element(tag),
     defaultView: win,
-    fonts: { ready: fontsReady },
+    fonts: Object.assign(new EventTarget(), { ready: fontsReady }),
   });
   vi.stubGlobal("document", doc);
   vi.stubGlobal("window", win);
