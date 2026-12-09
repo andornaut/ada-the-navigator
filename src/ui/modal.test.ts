@@ -19,7 +19,6 @@ import {
   MODAL_STYLE,
   setFooterAction,
   STANDARD_CARD_TEXT_BUTTON,
-  SWITCH_ROW_PARTS,
   switchState,
   TEXT_TOKENS,
   UI_SCOPE,
@@ -42,8 +41,7 @@ const rule = (selector: string) => {
 };
 
 describe("Settings control rows", () => {
-  it("hold icon, label and switch, left to right, in one control-row press target", () => {
-    expect(SWITCH_ROW_PARTS).toEqual(["icon", "text", "switch"]);
+  it("keep one control-row press target", () => {
     expect(rule(`${UI_SCOPE} .ada-row`)).toContain(`min-height:${units(CONTROL_ROW.height)}`);
     expect(rule(`${UI_SCOPE} .ada-row`)).toContain("cursor:pointer");
   });

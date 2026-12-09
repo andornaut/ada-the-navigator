@@ -241,18 +241,6 @@ vi.mock("../kitCard.ts", async (original) => ({
   },
 }));
 vi.mock("../modal.ts", () => ({
-  createSwitchRow: (options: {
-    readonly icon: Element;
-    readonly id: string;
-    readonly label: string;
-  }) => {
-    const row = Object.assign(new Element("button"), { textContent: options.label });
-    row.append(options.icon, new Element(), new Element());
-    return {
-      row,
-      show: (on: boolean) => row.setAttribute("aria-checked", String(on)),
-    };
-  },
   setFooterAction: (action: string, row: Element) => {
     row.dataset.footerAction = action;
   },

@@ -8090,8 +8090,8 @@ export function batchCaptures(ctx) {
   }
 
   // Disabled switch rows (art/controls.md "Disabled", art/polish-handoff.md): no Settings switch
-  // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as createSwitchRow's
-  // show does for a disabled row (aria-disabled and tab index -1). At
+  // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as a disabled row
+  // shows (aria-disabled and tab index -1). At
   // 1280x720 and 720x360 it saves Settings at rest and with Aim, an enabled neighbour, focused by
   // keyboard. It fails unless each disabled row shows its disabled frame, its title, note and
   // state in #9a96ad and its icon as a #9a96ad mask; Tab, ArrowDown and ArrowUp from Aim never
@@ -8215,9 +8215,9 @@ export function batchCaptures(ctx) {
 
   // The close X and Settings switches drawn from Art's SVGs (ada-0659): Settings from the start
   // screen's Menu at 640x320 with the phone insets and at 720x360, at rest (switches on and off),
-  // with the close X focused, pressed, and then disabled beside disabled Sound and Reduced motion
-  // rows, as createSwitchRow's show marks them. Each state saves a crop of the close X and one of
-  // the switch column, and at one device px per CSS px the whole page too.
+  // with the close X focused, pressed, and then disabled beside Sound and Reduced motion rows
+  // marked disabled (aria-disabled and tab index -1). Each state saves a crop of the close X and
+  // one of the switch column, and at one device px per CSS px the whole page too.
   const GLYPH_VIEWS = [
     { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
     { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },

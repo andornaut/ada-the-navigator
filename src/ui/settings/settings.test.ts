@@ -8,7 +8,6 @@ import { resolveAdaHoldAction } from "../actions/actionBinding.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
-import * as modal from "../modal.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
@@ -893,41 +892,4 @@ it("shows the Use disc's refused face as one frame over a held press's strip", (
   expect(rule).toContain("background-size:100% 100%");
   expect(rule).toContain("animation:none");
   expect(SETTINGS_STYLE).toContain("opacity:var(--ada-hud-disc-opacity,1)");
-});
-
-it("keeps a disabled switch row's setting on its disabled frame and never toggles it", () => {
-  const parent = fixtureParent();
-  let disabled = true;
-  const run = vi.fn();
-  const control = modal.createSwitchRow({
-    current: () => true,
-    disabled: () => disabled,
-    icon: document.createElement("span"),
-    id: "sound",
-    label: "Sound effects",
-    run,
-  });
-  parent.append(control.row);
-  const row = control.row as unknown as Element;
-  // The Kit switch draws the frame the row's ARIA state selects, with no state of its own.
-  const toggle = row.children.find((node) => node.className === "ada-switch ui-switch")!;
-  expect(toggle.dataset.tag).toBeUndefined();
-  control.show(true);
-  expect(row.attributes.get("aria-checked")).toBe("true");
-  expect(row.attributes.get("aria-disabled")).toBe("true");
-  // Tab and the arrow keys step only controls with a tab index of 0 or more, so they skip it.
-  expect(row.attributes.get("tabindex")).toBe("-1");
-  row.click();
-  expect(run).not.toHaveBeenCalled();
-  control.show(false);
-  expect(row.attributes.get("aria-checked")).toBe("false");
-
-  disabled = false;
-  control.show(false);
-  expect(row.attributes.get("aria-disabled")).toBe("false");
-  expect(row.attributes.get("tabindex")).toBe("0");
-  expect(toggle.dataset.tag).toBeUndefined();
-  row.click();
-  expect(run).toHaveBeenCalledOnce();
-  control.dispose();
 });
