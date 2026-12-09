@@ -15,6 +15,7 @@ import {
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
 import { DIALOGUE_TEXT_STYLE, setDialogueText } from "../dialogueText.ts";
 import {
+  CARD_SLICE,
   font,
   FRAME_LINE,
   SPACING,
@@ -62,6 +63,12 @@ ${DIALOGUE_TEXT_STYLE}
   background:color-mix(in srgb, var(--ada-dialogue-accent) 21%, ${UNLISTED_COLOURS.panelFace});
   outline:${units(FRAME_LINE)} solid var(--ada-dialogue-accent);
   outline-offset:${units(-FRAME_LINE)}
+}
+/* A card's border-image fill paints the card face over its background, so a quest card draws its
+   frame without the fill and clips the tint to the face inside the frame. */
+.ada-controls .ada-card.ada-dialogue-panel[data-quest]{
+  border-image-slice:${CARD_SLICE};
+  background-clip:padding-box
 }
 .ada-controls .ada-dialogue-frame{
   position:absolute;
