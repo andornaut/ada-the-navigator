@@ -8888,6 +8888,160 @@ export function batchCaptures(ctx) {
     run.finish();
   }
 
+  // Held keys (gc-0064): a held focus-move key moves focus on its press and on each auto-repeat,
+  // and a held Enter or Space acts once. The page route is Settings from the start screen's Menu,
+  // from its first switch; the dialog route is the storybook's resolution page, which asks a
+  // choice, from its first choice. Each key is held as trusted CDP key events: a press, three
+  // auto-repeats and the release. held-key-focus.json records each focus sequence and how often
+  // each activation acted.
+  const HELD_REPEATS = 3;
+  const HELD_KEYS = {
+    ArrowDown: { code: "ArrowDown", key: "ArrowDown", vk: 40 },
+    Enter: { code: "Enter", key: "Enter", text: "\r", vk: 13 },
+    Space: { code: "Space", key: " ", text: " ", vk: 32 },
+    Tab: { code: "Tab", key: "Tab", vk: 9 },
+  };
+  /** Holds `name`: its press, HELD_REPEATS auto-repeats and its release. */
+  async function holdKey(session, name) {
+    const { code, key, text, vk } = HELD_KEYS[name];
+    for (let count = 0; count <= HELD_REPEATS; count++) {
+      // Each key event follows the one before it.
+      // eslint-disable-next-line no-await-in-loop
+      await session.send("Input.dispatchKeyEvent", {
+        autoRepeat: count > 0,
+        code,
+        key,
+        type: text === undefined ? "rawKeyDown" : "keyDown",
+        windowsVirtualKeyCode: vk,
+        ...(text === undefined ? {} : { text, unmodifiedText: text }),
+      });
+    }
+    await session.send("Input.dispatchKeyEvent", {
+      code,
+      key,
+      type: "keyUp",
+      windowsVirtualKeyCode: vk,
+    });
+  }
+  /**
+   * Focuses `start`, holds `name` and returns the focus sequence it took: each focused control,
+   * numbered by identity, with its action, setting or label.
+   */
+  async function heldFocus(page, session, start, name) {
+    await page.locator(start).first().focus();
+    const first = await page.evaluate(() => {
+      const label = (node) =>
+        node.dataset.action ??
+        node.dataset.setting ??
+        node.getAttribute("aria-label") ??
+        node.textContent.trim().slice(0, 40);
+      const numbered = new Map();
+      const name = (node) => {
+        if (!numbered.has(node)) {
+          numbered.set(node, numbered.size);
+        }
+        return `${numbered.get(node)}:${label(node)}`;
+      };
+      const sequence = [];
+      document.addEventListener("focusin", ({ target }) => sequence.push(name(target)));
+      Reflect.set(window, "adaHeldFocus", () => sequence.splice(0));
+      return name(document.activeElement);
+    });
+    await holdKey(session, name);
+    await page.waitForTimeout(300);
+    const moves = await page.evaluate(() => Reflect.get(window, "adaHeldFocus")());
+    const sequence = [first, ...moves];
+    const moved = moves.length === HELD_REPEATS + 1 && moves.every((at, i) => at !== sequence[i]);
+    return { moved, sequence };
+  }
+  async function heldKeyFocus() {
+    const results = {};
+    const page = await ctx.openHome(canonical(flightModel(1), "held-key-focus"));
+    const session = await page.context().newCDPSession(page);
+    await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
+    const menu = '[data-dialog="pause"][data-navigation="menu"]';
+    const settings = '[data-dialog="settings"]';
+    await openWith(page, "menu", menu);
+    await openWith(page, "pause-settings", settings);
+    const firstSwitch = `${settings} [role="switch"]`;
+    results.page = {
+      ArrowDown: await heldFocus(page, session, firstSwitch, "ArrowDown"),
+      Tab: await heldFocus(page, session, firstSwitch, "Tab"),
+    };
+    // A held Enter, then a held Space, on a switch: each toggles it once.
+    const toggle = page.locator(firstSwitch).first();
+    const toggles = async (name) => {
+      await toggle.focus();
+      await toggle.evaluate((node) => {
+        const changes = [];
+        new MutationObserver(() => changes.push(node.getAttribute("aria-checked"))).observe(node, {
+          attributeFilter: ["aria-checked"],
+        });
+        Reflect.set(window, "adaHeldChanges", changes);
+      });
+      await holdKey(session, name);
+      await page.waitForTimeout(300);
+      return page.evaluate(() => Reflect.get(window, "adaHeldChanges").length);
+    };
+    results.page.Enter = await toggles("Enter");
+    results.page.Space = await toggles("Space");
+    // The dialog route: a storybook page with its choices.
+    const story = await ctx.openHome(storyResizeModel().save());
+    const storySession = await story.context().newCDPSession(story);
+    await story.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+    const choice = '.ada-story-panel:not([hidden]) [data-action="story-choice"]';
+    await story.locator(choice).first().waitFor();
+    await story.waitForTimeout(500);
+    results.dialog = {
+      ArrowDown: await heldFocus(story, storySession, choice, "ArrowDown"),
+      Tab: await heldFocus(story, storySession, choice, "Tab"),
+    };
+    // A held Enter, then a held Space, on the first choice: each chooses once. A choice turns the
+    // page, so each press starts on the resolution page again; the pages it showed are counted
+    // by their paragraph text.
+    const chooses = async (name) => {
+      const opened = await ctx.openHome(storyResizeModel().save());
+      const openedSession = await opened.context().newCDPSession(opened);
+      await opened.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      await opened.locator(choice).first().waitFor();
+      await opened.waitForTimeout(500);
+      await opened.locator(choice).first().focus();
+      await opened.evaluate(() => {
+        const paragraph = () =>
+          document.querySelector(".ada-story-panel:not([hidden]) .ada-story-paragraph")
+            ?.textContent ?? "";
+        const pages = [paragraph()];
+        new MutationObserver(() => {
+          const text = paragraph();
+          if (text !== "" && text !== pages.at(-1)) {
+            pages.push(text);
+          }
+        }).observe(document.body, { characterData: true, childList: true, subtree: true });
+        Reflect.set(window, "adaHeldPages", pages);
+      });
+      await holdKey(openedSession, name);
+      await opened.waitForTimeout(1000);
+      return opened.evaluate(() => Reflect.get(window, "adaHeldPages").length - 1);
+    };
+    results.dialog.Enter = await chooses("Enter");
+    results.dialog.Space = await chooses("Space");
+    save("held-key-focus.json", results);
+    const misses = [];
+    for (const [route, keys] of Object.entries(results)) {
+      for (const name of ["ArrowDown", "Tab"]) {
+        if (!keys[name].moved) {
+          misses.push({ key: name, route, sequence: keys[name].sequence });
+        }
+      }
+      for (const name of ["Enter", "Space"]) {
+        if (keys[name] !== 1) {
+          misses.push({ acted: keys[name], key: name, route });
+        }
+      }
+    }
+    assert.deepEqual(misses, [], `Held key misses: ${JSON.stringify(misses, null, 1)}`);
+  }
+
   // Disabled switch rows (art/controls.md "Disabled", art/polish-handoff.md): no Settings switch
   // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as a disabled row
   // shows (aria-disabled and tab index -1). At
@@ -10094,6 +10248,7 @@ export function batchCaptures(ctx) {
     "focus-order": focusOrderHome,
     "focus-order-flight": focusOrderFlight,
     "focus-order-station": focusOrderStation,
+    "held-key-focus": heldKeyFocus,
     "pause-keyboard": pauseKeyboard,
     "pause-keyboard-station": pauseKeyboardStation,
     "switch-disabled": switchDisabled,

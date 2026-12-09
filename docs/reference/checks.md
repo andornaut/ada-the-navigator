@@ -579,7 +579,13 @@ Cartwheel's hub and checks the arrow keys on the welcome, Shop, Jobs &
 Projects and Exchange, Enter opening each page, Escape returning to the welcome
 with focus on the service, Escape on the welcome undocking and Escape in
 flight opening Pause. Each saves its results as `<set>.json` and fails on any
-miss. `switch-disabled` opens Settings from the start screen's Menu, marks
+miss. `held-key-focus` holds keys as trusted key events, a press, three
+auto-repeats and the release, on a page (Settings from the start screen's Menu)
+and on a dialog (the storybook's resolution page, which asks a choice). A held
+ArrowDown or Tab must move focus on the press and on every repeat; a held Enter
+or Space must toggle a switch once and choose a story choice once. It saves the
+focus sequences and activation counts as `held-key-focus.json`.
+`switch-disabled` opens Settings from the start screen's Menu, marks
 Sound (on) and Reduced motion (off) disabled as a disabled switch row does, and
 saves Settings at 1280x720 and 720x360 at rest and with Aim, an enabled
 neighbour, focused. It fails unless each disabled row shows its switch's
