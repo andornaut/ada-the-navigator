@@ -2,8 +2,8 @@ import {
   animationKey,
   type AsepriteSheet,
   sheetTags,
-  tagRepeat,
 } from "@andornaut/game-kit/runtime/art/aseprite";
+import { createSheetAnimations } from "@andornaut/game-kit/runtime/art/phaser/sheetAnimations";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { chromePixel, type ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
@@ -222,15 +222,11 @@ export function createTouchChrome(
     );
     const manifest = scene.cache.json.get(UI_MANIFEST_KEY) as UiManifest | undefined;
     const once = manifest?.sprites?.find((entry) => entry.key === source)?.once ?? [];
-    for (const [tag, frames] of tags) {
-      if (isTouchChromePose(tag)) {
-        scene.anims.create({
-          frames: frames.map(({ duration, frame }) => ({ duration, frame, key })),
-          key: animationKey(key, tag),
-          repeat: tagRepeat(once, tag),
-        });
-      }
-    }
+    createSheetAnimations(
+      scene.anims,
+      { include: isTouchChromePose, once, textureKey: key },
+      sheet,
+    );
   }
   const rest = tags.get("rest")?.[0]?.frame;
   return scene.add
