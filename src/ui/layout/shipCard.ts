@@ -1,12 +1,13 @@
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import type { FormRowLayout } from "@andornaut/game-kit/runtime/ui/formRow";
 
 import {
   BUTTON_FACE,
-  capTop,
   font,
   SPACING,
   TEXT_TOKENS,
   TYPE,
+  UI_FONT_FACE,
   UI_SCOPE,
   units,
 } from "./core/index.ts";
@@ -123,7 +124,7 @@ ${UI_SCOPE} .ada-ship-icon{
   image-rendering:pixelated
 }
 ${UI_SCOPE} .ada-ship-row[data-item="equipment:paint"] .ada-ship-icon{
-  --ada-ship-swatch-offset:${units(Math.floor(capTop(TYPE.body)) - PAINT_SWATCH_INK_TOP)}
+  --ada-ship-swatch-offset:${units(Math.floor(capTop(UI_FONT_FACE, TYPE.body)) - PAINT_SWATCH_INK_TOP)}
 }
 ${UI_SCOPE} .ada-ship-paint-grid{
   width:100%

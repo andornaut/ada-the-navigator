@@ -1,8 +1,9 @@
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createFooterFace } from "./actionFooter.ts";
 import { createKitCard, KIT_CARD_CLOSE } from "./kitCard.ts";
-import { BUTTON_GAP, capTop, CARD_CLOSE, CARD_CONTENT, TYPE } from "./layout/index.ts";
+import { BUTTON_GAP, CARD_CLOSE, CARD_CONTENT, TYPE, UI_FONT_FACE } from "./layout/index.ts";
 
 vi.mock("./layoutDom/index.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
@@ -447,7 +448,7 @@ it("measures the title and body only once the Kit has set the rooms they wrap in
 });
 
 it.each([
-  { first: "ada-prose", inkTop: capTop(TYPE.body) },
+  { first: "ada-prose", inkTop: capTop(UI_FONT_FACE, TYPE.body) },
   { first: "ada-detail-quantity", inkTop: 0 },
   { first: "ada-quest-content", inkTop: 0 },
   { first: "ui-standard-button", inkTop: 0 },

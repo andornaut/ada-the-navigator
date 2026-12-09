@@ -1,6 +1,7 @@
 import { admitsShortcutEvent } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -16,7 +17,6 @@ import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
-  capTop,
   cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
@@ -42,6 +42,7 @@ import {
   translucentInk,
   trimmedRouteLeg,
   TYPE,
+  UI_FONT_FACE,
   units,
   UNLISTED_COLOURS,
   unlockFlightSeconds,
@@ -178,7 +179,8 @@ const PRESSED_LABEL = labelCue(":active");
 // The kicker and name share the heading space. Move them together within the space
 // above the first prose line, leaving the preview and the text stack in normal flow.
 const routeTitleShift =
-  cardTitleInkOffset(capTop(TYPE.body)) + (GALAXY_MAP_PANEL.rowGap - GALAXY_MAP_PANEL.padding) / 2;
+  cardTitleInkOffset(capTop(UI_FONT_FACE, TYPE.body)) +
+  (GALAXY_MAP_PANEL.rowGap - GALAXY_MAP_PANEL.padding) / 2;
 
 export const GALAXY_MAP_STYLE = `
 .ada-controls .ada-warp-filter{

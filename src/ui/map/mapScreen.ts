@@ -1,6 +1,7 @@
 import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import {
   HIT_RULE,
@@ -39,7 +40,6 @@ import { adaActions, inCurrentView, invalidatePressScope } from "../actions/inde
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
-  capTop,
   CARD_CLOSE,
   cardTitleInkOffset,
   COLOURS,
@@ -52,6 +52,7 @@ import {
   SPACING,
   translucentInk,
   TYPE,
+  UI_FONT_FACE,
   units,
   UNLISTED_COLOURS,
   VIEW_PROPERTIES,
@@ -454,11 +455,11 @@ const MAP_TOOL_SIZES = { tool: { face: HUD_BUTTON.disc, icon: HUD_BUTTON.glyph }
 // With a detail line, the padded text fills the chip row. The name ends at the first
 // detail's line box. Balance it within that room while leaving the detail lines in place.
 const placeTitleShift =
-  cardTitleInkOffset(capTop(TYPE.body)) - (MAP_PANEL.padding + MAP_PANEL.textTop) / 2;
+  cardTitleInkOffset(capTop(UI_FONT_FACE, TYPE.body)) - (MAP_PANEL.padding + MAP_PANEL.textTop) / 2;
 const placeGlyphTop =
   MAP_PANEL.textTop +
   placeTitleShift +
-  capTop(TYPE.label) -
+  capTop(UI_FONT_FACE, TYPE.label) -
   (MAP_SYMBOL.chip - MAP_SYMBOL.glyph) / 2;
 
 export const MAP_SCREEN_STYLE = `

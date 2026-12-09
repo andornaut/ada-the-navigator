@@ -1,3 +1,4 @@
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 
 import { CARD_CLOSE_ART, CARD_CONTENT, TYPE, UI_FONT_FACE } from "../../../data/layout.ts";
@@ -22,13 +23,6 @@ export function cardTitleReserve(close: boolean): number {
     : CARD_CONTENT.padding;
 }
 
-// How far the cap height's top sits below the top of a CSS line box of a type role in the UI
-// font: the half-leading, then the ascent above the cap height.
-export function capTop(type: { readonly lineHeight: number; readonly size: number }): number {
-  const { ascent, capHeight, descent } = UI_FONT_FACE;
-  return (type.lineHeight - (ascent + descent) * type.size) / 2 + (ascent - capHeight) * type.size;
-}
-
 // A list card's header, as Chibi's Achievements card (art/layout.md "Achievements card"): the
 // list starts a gap below the close target's press area, and the title's cap height sits midway
 // between the frame's inner top edge and the cap top of the list's first line, of type `first`.
@@ -37,11 +31,11 @@ export function listCardHeader(first: { readonly lineHeight: number; readonly si
   readonly titleTop: number;
 } {
   const bodyTop = CARD_CLOSE.hit.y + CARD_CLOSE.hit.height + CARD_CONTENT.gap;
-  const middle = (CARD_CONTENT.frameBorder + bodyTop + capTop(first)) / 2;
+  const middle = (CARD_CONTENT.frameBorder + bodyTop + capTop(UI_FONT_FACE, first)) / 2;
   const heading = TYPE.heading;
   return {
     bodyTop,
-    titleTop: middle - capTop(heading) - (UI_FONT_FACE.capHeight * heading.size) / 2,
+    titleTop: middle - capTop(UI_FONT_FACE, heading) - (UI_FONT_FACE.capHeight * heading.size) / 2,
   };
 }
 

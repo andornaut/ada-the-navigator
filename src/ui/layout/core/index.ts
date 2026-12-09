@@ -1,7 +1,6 @@
 /** Core layout: tokens, colours, CSS units, the play view frame and scale, and the card and control frames. */
 
 export {
-  capTop,
   CARD_CLOSE,
   cardHeaderLayout,
   cardTitleInkOffset,

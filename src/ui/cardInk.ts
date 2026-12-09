@@ -1,4 +1,6 @@
-import { capTop, TYPE } from "./layout/index.ts";
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
+
+import { TYPE, UI_FONT_FACE } from "./layout/index.ts";
 import { frameBoxIn } from "./layoutDom/frameBox.ts";
 
 /** The first visible group, including any inset from its layout container to its paint. */
@@ -28,9 +30,9 @@ export function cardBodyInkTop(unit: number, body: HTMLElement): number | undefi
       }
       inset = inner;
     } else if (child.classList.contains("ada-prose") || child.tagName === "P") {
-      inset = capTop(TYPE.body);
+      inset = capTop(UI_FONT_FACE, TYPE.body);
     } else if (child.tagName === "H3") {
-      inset = capTop(TYPE.label);
+      inset = capTop(UI_FONT_FACE, TYPE.label);
     }
     const inkTop = top + inset;
     if (!parallel) {

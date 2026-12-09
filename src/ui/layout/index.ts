@@ -8,7 +8,6 @@ export {
   BUTTON_SLICE,
   buttonProperty,
   type ButtonTag,
-  capTop,
   CARD_CLOSE,
   CARD_CONTENT,
   CARD_SLICE,

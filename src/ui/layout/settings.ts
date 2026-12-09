@@ -1,13 +1,21 @@
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import type { LayoutColumnSizing } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import { CONTROL_ROW } from "../../data/layout.ts";
-import { capTop, CARD_CONTENT, CARD_WIDTH_CAPS, lineInkTop, SPACING, TYPE } from "./core/index.ts";
+import {
+  CARD_CONTENT,
+  CARD_WIDTH_CAPS,
+  lineInkTop,
+  SPACING,
+  TYPE,
+  UI_FONT_FACE,
+} from "./core/index.ts";
 import { PAGE_DIVIDER_STYLE } from "./pageDivider.ts";
 
 export const SETTINGS_OUTER_PADDING = SPACING.panelPadding;
 export const SETTINGS_COLUMN_GAP = dividerBandSize(PAGE_DIVIDER_STYLE.thickness);
-export const SETTINGS_TITLE_INK_TOP = CONTROL_ROW.textInset + capTop(TYPE.body);
+export const SETTINGS_TITLE_INK_TOP = CONTROL_ROW.textInset + capTop(UI_FONT_FACE, TYPE.body);
 
 /** The title's visible cap top, from the actual loaded font's metrics. */
 export function settingsTitleInkTop(metrics: {

@@ -264,7 +264,6 @@ function stateCases(call: ReturnType<typeof recorder>): void {
     }
   }
   for (const role of [tokens.TYPE.body, tokens.TYPE.heading, tokens.TYPE.label]) {
-    call("cardFrame.ts", "capTop", cardFrame.capTop, role);
     call("cardFrame.ts", "listCardHeader", cardFrame.listCardHeader, role);
   }
   for (const close of [false, true]) {

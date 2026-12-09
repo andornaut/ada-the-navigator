@@ -1,8 +1,8 @@
+import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
 import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
-  capTop,
   COLOURS,
   NARROW_VIEWPORT,
   pixels,
@@ -10,6 +10,7 @@ import {
   slice,
   SPACING,
   TEXT_TOKENS,
+  UI_FONT_FACE,
   units,
   UNLISTED_COLOURS,
 } from "./core/index.ts";
@@ -136,7 +137,7 @@ export const QUESTS_SCREEN_STYLE = `
   align-items:start
 }
 .ada-controls .ada-quest-endpoint:has(> span > small:not(:empty)) > .ada-quest-icon{
-  margin-block-start:calc(${units(capTop(QUEST_ROUTE_TYPE) - QUEST_DETAIL.iconPadding)} -
+  margin-block-start:calc(${units(capTop(UI_FONT_FACE, QUEST_ROUTE_TYPE) - QUEST_DETAIL.iconPadding)} -
     var(--ada-chip-glyph-ink-top))
 }
 /* Unavailable: the faceless rule, every line in Disabled label at full opacity; keyboard focus
@@ -235,7 +236,7 @@ export const QUESTS_SCREEN_STYLE = `
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}
 .ada-controls .ada-quest-list [data-quest-id][data-repeatable] > .ada-quest-icon{
   align-self:flex-start;
-  margin-block-start:calc(${units(capTop(TYPE.label) - QUEST_DETAIL.iconPadding)} -
+  margin-block-start:calc(${units(capTop(UI_FONT_FACE, TYPE.label) - QUEST_DETAIL.iconPadding)} -
     var(--ada-chip-glyph-ink-top))
 }
 /* A tracked quest's badge stands at its row's right end (gameplay/quests.md "Tracked quest
