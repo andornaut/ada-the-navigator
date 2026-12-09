@@ -41,13 +41,8 @@ function namedArtUrls(json: unknown): string[] {
 describe("artUrls", () => {
   it("lists every art file by URL, in order, apart from the app icons", () => {
     expect(
-      artUrls([
-        "ship.svg",
-        "app-icon/contact-sheet.png",
-        "ui/sprites/ui-close.png",
-        "manifest.json",
-      ]),
-    ).toEqual(["/art/manifest.json", "/art/ship.svg", "/art/ui/sprites/ui-close.png"]);
+      artUrls(["ship.svg", "app-icon/contact-sheet.png", "ui/icons/ui-close.svg", "manifest.json"]),
+    ).toEqual(["/art/manifest.json", "/art/ship.svg", "/art/ui/icons/ui-close.svg"]);
   });
 
   it("precaches the aboard data and holodisk sheet the manifest links, with no retired aboard art", () => {
