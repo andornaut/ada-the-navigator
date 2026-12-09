@@ -4,55 +4,68 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { BUTTON_GAP } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
-import type { PauseColumn } from "../pause.ts";
 
 export interface PauseLayoutAction {
   /** The native button, already inside its face (createFooterFace). */
   readonly button: HTMLElement;
-  readonly column: PauseColumn;
   readonly role: ButtonRole;
 }
 
 export interface PauseLayout {
+  /**
+   * Places the actions in one column or two, each listed top to bottom; DOM and keyboard order
+   * run down the first column, then down the second. Actions in no column follow the last
+   * column's, and the caller keeps them hidden.
+   */
+  place(columns: readonly (readonly HTMLElement[])[]): void;
   /** Arranges the shown actions, then lets the card take their height (fitCard). */
   fit(fitCard: () => void): void;
   dispose(): void;
 }
 
-const COLUMNS = ["left", "right"] as const;
 // A hidden action measures nothing and takes no space, but Kit still checks its size.
 const HIDDEN_SIZE = { height: 1, width: 1 };
-type PauseLayoutSchema = { column: { props: { readonly column: PauseColumn }; slots: never } };
+type PauseLayoutSchema = { column: { props: { readonly column: number }; slots: never } };
 
 /**
- * The Pause and Menu actions in a Kit columns node of two equal columns BUTTON_GAP apart, each a
- * Kit action group stacking its faces STACK_BUTTON_GAP apart at the column's full width. DOM and
- * keyboard order run down the left column, then down the right.
+ * The Pause and Menu actions in a Kit columns node of one column or two equal columns BUTTON_GAP
+ * apart, each a Kit action group stacking its faces STACK_BUTTON_GAP apart at the column's full
+ * width.
  */
 export function createPauseLayout(
   document: Document,
   host: HTMLElement,
   actions: readonly PauseLayoutAction[],
 ): PauseLayout {
-  const groups = {
-    left: createActionGroup(document, { className: "ada-action-footer ada-pause-actions" }),
-    right: createActionGroup(document, { className: "ada-action-footer ada-pause-actions" }),
-  };
-  const parts = {
-    left: actions.filter(({ column }) => column === "left"),
-    right: actions.filter(({ column }) => column === "right"),
-  };
-  for (const column of COLUMNS) {
-    groups[column].element.dataset.inkTop = "0";
-    groups[column].element.append(...parts[column].map(({ button }) => button.parentElement!));
+  const groups = [0, 1].map(() =>
+    createActionGroup(document, { className: "ada-action-footer ada-pause-actions" }),
+  );
+  for (const { element } of groups) {
+    element.dataset.inkTop = "0";
   }
+  const roles = new Map(actions.map(({ button, role }) => [button, role]));
+  // Each used column's actions in screen order, the unplaced ones at the end of the last.
+  let parts: HTMLElement[][] = [actions.map(({ button }) => button)];
+  const tree = (count: number) => ({
+    children: groups.slice(0, count).map((_, column) => ({
+      component: "column" as const,
+      key: `column-${column}`,
+      kind: "component" as const,
+      props: { column },
+    })),
+    gap: BUTTON_GAP,
+    key: "pause-actions",
+    kind: "columns" as const,
+    padding: 0,
+    sizing: { mode: "equal" as const },
+  });
   const layout = mountLayout<PauseLayoutSchema>(
     {
       components: {
         column: {
           create: ({ column }) => ({
             dispose() {},
-            element: groups[column].element,
+            element: groups[column]!.element,
             slots: {},
             update() {},
           }),
@@ -61,59 +74,60 @@ export function createPauseLayout(
       },
       host,
     },
-    {
-      children: COLUMNS.map((column) => ({
-        component: "column" as const,
-        key: column,
-        kind: "component" as const,
-        props: { column },
-      })),
-      gap: BUTTON_GAP,
-      key: "pause-actions",
-      kind: "columns",
-      padding: 0,
-      sizing: { mode: "equal" },
-    },
+    tree(1),
   );
-  const columns = groups.left.element.parentElement!;
-  const shown = ({ button }: PauseLayoutAction) => !button.parentElement!.hidden;
+  const columnsNode = groups[0]!.element.parentElement!;
+  const shown = (button: HTMLElement) => !button.parentElement!.hidden;
+  const place = (columns: readonly (readonly HTMLElement[])[]) => {
+    const placed = new Set(columns.flat());
+    const unplaced = actions.map(({ button }) => button).filter((button) => !placed.has(button));
+    parts = columns.map((column, index) => [
+      ...column,
+      ...(index === columns.length - 1 ? unplaced : []),
+    ]);
+    layout.update(tree(parts.length));
+    for (const [index, part] of parts.entries()) {
+      groups[index]!.element.append(...part.map((button) => button.parentElement!));
+    }
+  };
+  place([actions.map(({ button }) => button)]);
   return {
     dispose() {
       layout.dispose();
-      groups.left.dispose();
-      groups.right.dispose();
+      for (const group of groups) {
+        group.dispose();
+      }
     },
     fit(fitCard) {
-      const sizes = {
-        left: groups.left.measure(parts.left.map(({ button }) => button)),
-        right: groups.right.measure(parts.right.map(({ button }) => button)),
-      };
+      const sizes = parts.map((part, index) => groups[index]!.measure(part));
       // Without a laid-out visible button there is nothing to arrange; the next fit places it.
       if (
-        COLUMNS.some((column) =>
-          sizes[column].some(
-            ({ height, width }, index) =>
-              shown(parts[column][index]!) && (height === 0 || width === 0),
+        parts.some((part, column) =>
+          part.some(
+            (button, index) =>
+              shown(button) &&
+              (sizes[column]![index]!.height === 0 || sizes[column]![index]!.width === 0),
           ),
         )
       ) {
         return;
       }
-      // Each column takes half the body's width less the gap, in whole units; a face wider than
-      // that widens its column rather than clip.
-      const room = Math.floor(columns.clientWidth / readViewUnit(columns));
-      const half = Math.max(0, Math.floor((room - BUTTON_GAP) / 2));
+      // Each column takes its share of the body's width less the gaps, in whole units; a face
+      // wider than that widens its column rather than clip.
+      const room = Math.floor(columnsNode.clientWidth / readViewUnit(columnsNode));
+      const share = Math.max(
+        0,
+        Math.floor((room - BUTTON_GAP * (parts.length - 1)) / parts.length),
+      );
       const widest = Math.max(
         0,
-        ...COLUMNS.flatMap((column) =>
-          sizes[column]
-            .filter((_, index) => shown(parts[column][index]!))
-            .map(({ width }) => width),
+        ...parts.flatMap((part, column) =>
+          part.filter(shown).map((button) => sizes[column]![part.indexOf(button)]!.width),
         ),
       );
-      const width = Math.max(half, widest);
-      for (const column of COLUMNS) {
-        groups[column].arrange(
+      const width = Math.max(share, widest);
+      for (const [column, part] of parts.entries()) {
+        groups[column]!.arrange(
           {
             axis: "stack",
             gap: "standard",
@@ -122,14 +136,15 @@ export function createPauseLayout(
             variant: "footer",
             width,
           },
-          parts[column].map((action, index) => ({
-            element: action.button.parentElement!,
-            role: action.role,
-            size: shown(action) ? sizes[column][index]! : HIDDEN_SIZE,
+          part.map((button, index) => ({
+            element: button.parentElement!,
+            role: roles.get(button)!,
+            size: shown(button) ? sizes[column]![index]! : HIDDEN_SIZE,
           })),
         );
       }
       fitCard();
     },
+    place,
   };
 }

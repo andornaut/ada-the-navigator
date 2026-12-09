@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { type NavigationActivity, navigationEntry } from "./navigationEntry.ts";
-import { pauseActions, pauseActionShown, type PauseContext } from "./pause.ts";
+import { pauseColumns } from "./pause.ts";
 
 const active: NavigationActivity = {
   background: false,
@@ -39,17 +39,11 @@ describe("caller-owned Pause/Menu policy", () => {
       settings: "Settings",
       ship: "Ship",
     };
-    const shown = (context: PauseContext) =>
-      pauseActions(labels)
-        .map(({ id }) => id)
-        .filter((id) => pauseActionShown(context, id));
-    expect(shown("start")).toEqual(["cheats", "achievements", "settings", "close"]);
-    expect(shown("nonplay")).toEqual([
-      "cheats",
-      "achievements",
-      "settings",
-      "backToTitle",
-      "close",
+    expect(pauseColumns("start", labels)).toEqual([
+      ["achievements", "cheats", "settings", "close"],
+    ]);
+    expect(pauseColumns("nonplay", labels)).toEqual([
+      ["achievements", "cheats", "settings", "backToTitle", "close"],
     ]);
   });
 });

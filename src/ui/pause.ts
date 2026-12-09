@@ -47,17 +47,10 @@ const PAUSE_RIGHT_ACTIONS: readonly PauseAction[] = [
   "close",
 ];
 
-/** The card's two equal columns: the game destinations on the left, the fixed list on the right. */
-export type PauseColumn = "left" | "right";
-
-export function pauseColumn(id: PauseAction): PauseColumn {
-  return PAUSE_RIGHT_ACTIONS.includes(id) ? "right" : "left";
-}
-
 /**
- * Every action in DOM and keyboard order: down the left column, the game destinations sorted by
- * label, then down the fixed right column (PAUSE_RIGHT_ACTIONS). Back to title stays available in
- * danger; Map still opens, where Travel here and Galaxies are unavailable instead.
+ * Every action, in Pause's order: down the left column, the game destinations sorted by label,
+ * then down the fixed right column (PAUSE_RIGHT_ACTIONS). Back to title stays available in danger;
+ * Map still opens, where Travel here and Galaxies are unavailable instead.
  */
 export function pauseActions(
   labels: Readonly<Record<(typeof LEFT_ACTIONS)[number], string>>,
@@ -68,6 +61,31 @@ export function pauseActions(
     id,
     role: id === "resume" || id === "close" ? "primary" : "secondary",
   }));
+}
+
+/** The Menu's one column, top to bottom; Back to title shows outside Start (pauseActionShown). */
+const MENU_ACTIONS: readonly PauseAction[] = [
+  "achievements",
+  "cheats",
+  "settings",
+  "backToTitle",
+  "close",
+];
+
+/**
+ * The context's shown actions by column, each top to bottom, in DOM and keyboard order: Pause's
+ * two equal columns, or the Menu's one column.
+ */
+export function pauseColumns(
+  context: PauseContext,
+  labels: Readonly<Record<(typeof LEFT_ACTIONS)[number], string>>,
+): readonly (readonly PauseAction[])[] {
+  const shown = (ids: readonly PauseAction[]) => ids.filter((id) => pauseActionShown(context, id));
+  if (context !== "pause") {
+    return [shown(MENU_ACTIONS)];
+  }
+  const ids = pauseActions(labels).map(({ id }) => id);
+  return [shown(ids.filter((id) => !PAUSE_RIGHT_ACTIONS.includes(id))), shown(PAUSE_RIGHT_ACTIONS)];
 }
 
 /** Map, Quests, Ship and Resume show in flight, Close outside it, Back to title outside Start. */

@@ -23,7 +23,7 @@ import {
   type PauseAction,
   pauseActions,
   pauseActionShown,
-  pauseColumn,
+  pauseColumns,
   type PauseContext,
   type PausePlace,
 } from "../pause.ts";
@@ -163,7 +163,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   let context: PauseContext = "pause";
   // The X, an outside tap, back and Escape take the bottom action: Resume in flight, else Close.
   const pausedClose = closeControl("close-pause", labels.close, dismiss);
-  // The Paused card's actions fill its body in two columns; it has no footer.
+  // The Paused card's actions fill its body; it has no footer. Pause is Medium, Menu Small.
   const paused = createKitCard(
     document,
     pausedClose,
@@ -198,9 +198,10 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     setButtonRole(view.role, button);
     buttons.set(view.id, button);
     createFooterFace(button);
-    return { button, column: pauseColumn(view.id), role: view.role };
+    return { button, role: view.role };
   });
-  // The actions fill the card's body in two equal columns (pauseLayout.ts).
+  // The actions fill the card's body: Pause's two equal columns, or the Menu's one column
+  // (pauseLayout.ts).
   const actions = createPauseLayout(document, paused.body, layoutActions);
   // The card gives the actions their room, then takes their height.
   const fitPaused = () => {
@@ -219,6 +220,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     for (const refresh of refreshers) {
       refresh();
     }
+    actions.place(pauseColumns(next, text).map((column) => column.map((id) => buttons.get(id)!)));
+    paused.setSize(next === "pause" ? "medium" : "small");
     paused.setTitle(next === "pause" ? labels.title : labels.menuTitle);
     paused.card.dataset.navigation = next === "pause" ? "pause" : "menu";
     paused.card.dataset.menuContext = next;
@@ -262,7 +265,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     modal.remove();
     throw error;
   }
-  // A view resize refits the card around its columns once they have refit.
+  // A view resize refits the card around its actions once they have refit.
   const pageView = root.ownerDocument.defaultView;
   pageView?.addEventListener("resize", fitPaused);
   pageView?.addEventListener(VIEW_SCALE_EVENT, fitPaused);

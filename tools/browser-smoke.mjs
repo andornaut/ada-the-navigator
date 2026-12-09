@@ -1358,21 +1358,20 @@ try {
   );
   const startMenuBox = await menuDisc().boundingBox();
   assert.ok(startMenuBox, "The start screen's Menu has a box");
-  // The start Menu in a browser tab holds Cheats in the left column, then Achievements, Settings
-  // and primary Close in the right, each labelled from Gameplay's strings; Exit shows only in an
-  // installed app window.
+  // The start Menu in a browser tab holds Achievements, Cheats and Settings, then primary Close, each
+  // labelled from Gameplay's strings; Exit shows only in an installed app window.
   const { CHEAT_COPY } = await import(new URL("../src/data/cheatCopy.ts", import.meta.url));
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["pause-cheats", "pause-achievements", "pause-settings", "pause-close"],
-    "The start screen's Menu in a tab holds Cheats, Achievements, Settings, then Close, with no Exit",
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
+    "The start screen's Menu in a tab holds Achievements, Cheats, Settings, then Close, with no Exit",
   );
   assert.deepEqual(
     await menuCard()
       .locator('button[data-action^="pause-"]:not([hidden])')
       .evaluateAll((buttons) => buttons.map((button) => button.textContent?.trim())),
-    [CHEAT_COPY.title, CONTENT.labels.achievements, CONTENT.labels.settings, CONTENT.labels.close],
+    [CONTENT.labels.achievements, CHEAT_COPY.title, CONTENT.labels.settings, CONTENT.labels.close],
     "The start screen's Menu actions read Gameplay's strings",
   );
   const startCheats = menuCard().locator('[data-action="pause-cheats"]');
@@ -3566,7 +3565,7 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["pause-cheats", "pause-achievements", "pause-settings", "pause-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
     "The title's Menu is the start Menu, with no Exit in a browser tab",
   );
   await menuCard().locator('[data-action="pause-achievements"]').click();
@@ -3737,8 +3736,8 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["pause-cheats", "pause-achievements", "pause-settings", "pause-backToTitle", "pause-close"],
-    "Ada's room page's Menu holds Cheats, then Achievements, Settings, Back to title and Close",
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-backToTitle", "pause-close"],
+    "Ada's room page's Menu holds Achievements, Cheats, Settings, Back to title, then Close",
   );
   await capturePage(page, { path: `${output}/menu-room.png` });
   await menuCard().locator('[data-action="pause-settings"]').click();
@@ -7031,7 +7030,7 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["pause-cheats", "pause-achievements", "pause-settings", "pause-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
     "A browser tab's start Menu has no Exit",
   );
   await closeMenu();
@@ -7183,8 +7182,8 @@ try {
     await openMenu();
     assert.deepEqual(
       await menuActionIds(),
-      ["pause-cheats", "pause-achievements", "pause-settings", "pause-close"],
-      `${name}: the installed app's start Menu holds Cheats, Achievements, Settings, then Close`,
+      ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
+      `${name}: the installed app's start Menu holds Achievements, Cheats, Settings, then Close`,
     );
     await capturePage(page, { path: `${output}/start-menu-app-${name}.png` });
     const closes = [];

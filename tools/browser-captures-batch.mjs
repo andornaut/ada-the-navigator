@@ -8324,10 +8324,7 @@ export function batchCaptures(ctx) {
     const menu = '[data-dialog="pause"][data-navigation="menu"]';
     await run.step("menu", async () => {
       await openWith(page, "menu", menu);
-      await run.check(page, "menu", {
-        groups: columnGroups(`${menu} .ui-layout-columns`),
-        scope: menu,
-      });
+      await run.check(page, "menu", { scope: menu });
     });
     await run.step("settings", async () => {
       await openWith(page, "pause-settings", '[data-dialog="settings"]');
@@ -8800,10 +8797,7 @@ export function batchCaptures(ctx) {
         await page.keyboard.press("Escape");
         await shows(page, menu);
       });
-      await run.arrows(page, view, "menu", {
-        groups: columnGroups(`${menu} .ui-layout-columns`),
-        scope: menu,
-      });
+      await run.arrows(page, view, "menu", { scope: menu });
       await run.step(view, "pause-settings", async () => {
         await keyOpen(page, action("pause-settings"), "Enter", settings);
         await escapeTo(page, menu, action("pause-settings"));

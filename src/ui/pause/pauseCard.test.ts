@@ -1450,15 +1450,19 @@ describe("Menu", () => {
     return entry;
   };
 
-  it("shows Start's actions in Pause's columns with Close last on the right and returns to its opener", () => {
+  it("shows Start's actions in one column above the primary Close and returns to its opener", () => {
     const { body, modal, options, pause } = cards();
     const entry = opener();
     pause.setState(state({ menuContext: "start", place: null }));
     pause.openMenu(entry as unknown as HTMLElement);
     const actions = body.children[0]!;
-    const [left, right] = actions.children;
-    expect(shownActions(left!)).toEqual(["pause-cheats"]);
-    expect(shownActions(right!)).toEqual(["pause-achievements", "pause-settings", "pause-close"]);
+    expect(actions.children).toHaveLength(1);
+    expect(shownActions(actions.children[0]!)).toEqual([
+      "pause-achievements",
+      "pause-cheats",
+      "pause-settings",
+      "pause-close",
+    ]);
     expect(button(actions, "pause-close").className).toContain("ada-primary");
     const card = dialogOf(modal.children[0]!);
     expect(card.dataset.navigation).toBe("menu");
@@ -1479,9 +1483,10 @@ describe("Menu", () => {
     pause.setState(state({ menuContext: "nonplay", place: null }));
     pause.openMenu(entry as unknown as HTMLElement);
     const actions = body.children[0]!;
+    expect(actions.children).toHaveLength(1);
     expect(shownActions(actions)).toEqual([
-      "pause-cheats",
       "pause-achievements",
+      "pause-cheats",
       "pause-settings",
       "pause-backToTitle",
       "pause-close",
@@ -1507,6 +1512,7 @@ describe("Menu", () => {
     pause.open();
     expect(pause.menuOpen()).toBe(false);
     expect(dialogOf(modal.children[0]!).dataset.navigation).toBe("pause");
+    expect(actions.children).toHaveLength(2);
     expect(shownActions(actions)).toContain("pause-resume");
     expect(shownActions(actions)).not.toContain("pause-close");
     pause.dispose();
