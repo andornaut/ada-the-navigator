@@ -1,3 +1,4 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -973,7 +974,10 @@ export function spark(at: Vec, angle: number, reducedMotion: boolean, t: number)
     const half = flecks.size / 2;
     for (const fleck of flecks.degrees) {
       const direction = angle + degrees(fleck);
-      const centre = frame(at, direction)(flecks.distance + flecks.reach * (1 - (1 - m) ** 2), 0);
+      const centre = frame(at, direction)(
+        flecks.distance + flecks.reach * easeProgress("quadOut", m),
+        0,
+      );
       shapes.push(
         polygon(frame(centre, direction), amber, m < 0.5 ? 1 : 0.5, [
           [half, 0],

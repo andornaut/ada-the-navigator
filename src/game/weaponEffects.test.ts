@@ -1,3 +1,4 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -501,6 +502,21 @@ describe("the hit spark", () => {
     expect(turned.x).toBeCloseTo(-unturned.y, 9);
     expect(turned.y).toBeCloseTo(unturned.x, 9);
     expect(spark(origin, 0, false, 160)).toEqual([]);
+  });
+
+  it("throws its fleck diamonds out from 6 px on the quadratic ease-out over 5 px", () => {
+    // Flecks start at 20 percent of the spark; at 60 percent they are halfway through their reach.
+    const flecks = ofKind(spark(origin, 0, false, 0.6 * SPARK_MS), "polygon").filter(
+      ({ colour }) => colour === EFFECT_COLOURS.amber,
+    );
+    expect(flecks).toHaveLength(3);
+    for (const { points } of flecks) {
+      const centre = {
+        x: points.reduce((sum, { x }) => sum + x, 0) / points.length,
+        y: points.reduce((sum, { y }) => sum + y, 0) / points.length,
+      };
+      expect(Math.hypot(centre.x, centre.y)).toBeCloseTo(6 + 5 * easeProgress("quadOut", 0.5), 9);
+    }
   });
 
   it("becomes a still cream ring of radius 3 and width 2 at the held fade under reduced motion", () => {

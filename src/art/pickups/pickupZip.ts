@@ -1,3 +1,5 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+
 import type { Vec } from "../../data/types.ts";
 
 // A collected pickup's zip into the ship (gameplay/rules.md forgiving contacts): drawn only, as
@@ -17,9 +19,8 @@ export function zipAt(
   if (!(duration > 0) || elapsed >= duration) {
     return null;
   }
-  const t = Math.max(0, elapsed / duration);
   // Ease-in: it leaves gently and lands fast, pulled in.
-  const eased = t * t;
+  const eased = easeProgress("quadIn", elapsed / duration);
   return {
     at: { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased },
     scale: 1 - (1 - ZIP_END_SCALE) * eased,
