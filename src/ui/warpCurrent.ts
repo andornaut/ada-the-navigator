@@ -1,4 +1,4 @@
-import { chance } from "@andornaut/game-kit/runtime/random";
+import { chance, seededRandom } from "@andornaut/game-kit/runtime/random";
 
 import { WARP_COLOURS } from "../data/uiColours.ts";
 
@@ -8,14 +8,8 @@ const radii = [210, 170, 136, 102, 80, 55, 35, 21];
 const CURRENT_SPEED = 1.2;
 
 export function createWarpCurrent(seed: number) {
-  // Keep the authored cosmetic sequence local to this play, including for seed zero.
-  let state = seed || 1;
-  const next = () => {
-    state ^= state << 13;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    return (state >>> 0) / 0x100000000;
-  };
+  // The cosmetic sequence stays local to this play.
+  const next = seededRandom(seed);
   const direction = chance(next, 0.5) ? -1 : 1;
   const bands = radii.map((radius, i) => {
     const size = radius * (0.95 + next() * 0.1);
