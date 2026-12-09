@@ -32,43 +32,21 @@ html {
   image-rendering: pixelated;
 }
 
+/* Kit-generated rules (src/build/pages/bootProgress.ts) place the bar, its track and its band;
+   these follow them. */
 #boot-progress {
   --boot-unit: min(calc(100vw / 720), calc(100vh / 360));
-  --progress-bar-cycle: 1500ms;
-  --progress-bar-segment: 0.3;
   position: fixed;
-  top: 0;
-  left: 0;
   z-index: 40;
-  width: 100%;
-  height: calc(var(--boot-unit) * 3);
-  pointer-events: none;
-}
-
-#boot-progress .boot-progress-track,
-#boot-progress .progress-bar-band {
-  position: absolute;
-  inset: 0 0 auto;
-  height: calc(var(--boot-unit) * 2);
-}
-
-#boot-progress .boot-progress-track {
-  background: var(--ada-boot-track);
-}
-
-#boot-progress .progress-bar-band {
-  overflow: hidden;
 }
 
 #boot-progress .progress-bar-band > div {
-  height: 100%;
-  background: var(--ada-boot-fill);
   animation-delay: -750ms;
 }
 
 #boot-progress .boot-progress-rule {
   position: absolute;
-  inset: auto 0 0;
+  inset: calc(var(--boot-unit) * 2) 0 auto;
   height: var(--boot-unit);
   background: var(--ada-boot-rule);
 }

@@ -3,6 +3,7 @@
 // as the app does.
 export { authoredGeometryChunk } from "./authoredGeometry.ts";
 export { downloadSizeAssetsPlugin } from "./downloadSizeAssets.ts";
+export { bootProgressPlugin } from "./pages/bootProgress.ts";
 export { homePagePlugin, webManifestPlugin } from "./pages/homePage.ts";
 export { ICONS } from "./pages/icons.ts";
 export { sitePages } from "./pages/sitePages.ts";

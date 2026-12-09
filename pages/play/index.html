@@ -9,6 +9,7 @@
     <meta name="apple-mobile-web-app-title" content="Ada the Navigator" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <title>Ada the Navigator</title>
+    <!-- %BOOT_PROGRESS_STYLE% -->
     <link rel="stylesheet" href="/src/ui/layout/bootSplash.css" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="icon" href="/art/app-icon/favicon.ico" sizes="any" />
@@ -22,19 +23,7 @@
       <div id="boot-splash" aria-hidden="true">
         <img src="%CLASSIC_SHIP_START%" width="96" height="96" alt="" />
       </div>
-      <div
-        id="boot-progress"
-        class="progress-bar"
-        data-state="pending"
-        role="progressbar"
-        aria-label="Ada the Navigator"
-        aria-valuemin="0"
-        aria-valuemax="1"
-      >
-        <div class="boot-progress-track"></div>
-        <div class="progress-bar-band"><div></div></div>
-        <div class="boot-progress-rule"></div>
-      </div>
+      <!-- %BOOT_PROGRESS% -->
     </main>
     <script type="module" src="/src/entry/bootstrap.ts"></script>
   </body>

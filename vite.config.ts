@@ -8,6 +8,7 @@ import type * as ConfigModules from "./src/build/index.ts";
 
 // The landing page at / and the game at /play/, from pages/.
 // homePagePlugin fills the landing page's copy (src/data/homeCopy.ts).
+// bootProgressPlugin writes the Play page's pre-script loading bar (src/build/pages/bootProgress.ts).
 // sitePages, on the dev server only, redirects /play to /play/.
 // phaserBuildPlugin, in a build only, bundles Phaser from its source without the namespaces the
 // game does not use and without the Canvas renderer (PHASER_BUILD in src/build/phaserBuild.ts).
@@ -33,6 +34,7 @@ export default ({ command }: ConfigEnv) =>
     },
     plugins: (modules, repoPath, metadata) => [
       modules.homePagePlugin(),
+      modules.bootProgressPlugin(),
       modules.sitePages(),
       modules.phaserBuildPlugin(modules.PHASER_BUILD),
       modules.authoredGeometryChunk(repoPath),
