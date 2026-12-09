@@ -19,7 +19,9 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   const disc = GALAXY_MAP_STYLE.match(
     /\.ada-route-marker\[data-selected\]:not\(\[data-earth\]\) > \.ada-route-disc\{([^}]+)\}/u,
   )?.[1];
-  expect(disc).toContain(`background:${GALAXY_MAP.colors.ink}`);
+  expect(disc).toContain(
+    `background-image:linear-gradient(${GALAXY_MAP.colors.ink},${GALAXY_MAP.colors.ink})`,
+  );
   expect(disc).toContain(`color:${GALAXY_MAP.colors.cream}`);
   expect(disc).not.toContain("border");
   // A pressed label pill takes the shared pressed face under a white label.

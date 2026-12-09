@@ -320,9 +320,10 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
   color:${colors.ink};
   transition:background-color ${GALAXY_MAP_MOVE.unlock.fade}s ease-out
 }
-/* The selected numbered marker inverts: an ink disc inside its ink edge, a cream route number. */
+/* The selected numbered marker inverts: an ink disc inside its ink edge, a cream route number. The
+   ink is an image layer over the hue, so selection switches at once while the unlock fades the hue. */
 .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
-  background:${colors.ink};
+  background-image:linear-gradient(${colors.ink},${colors.ink});
   color:${colors.cream}
 }
 .ada-controls .ada-route-pulse{
