@@ -1,10 +1,18 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import {
+  admitsShortcutEvent,
+  admitsShortcutTarget,
+} from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { isMenuExitKey } from "../../input/desktop.ts";
+import {
+  DESKTOP_SHORTCUT_KEYS,
+  isMenuExitKey,
+  MENU_EXIT_KEY_TARGETS,
+} from "../../input/desktop.ts";
 import { type ControlSample, ControlState } from "../../input/state.ts";
 
 const source = ts.createSourceFile(
@@ -42,17 +50,13 @@ function harness(required?: () => boolean) {
   const actionRoot = { invalidate: vi.fn() };
   const weapons = { setEnabled: vi.fn() };
   const editable = { closest: () => true };
-  class Element {
-    closest() {
-      return false;
-    }
-  }
-  Object.setPrototypeOf(editable, Element.prototype);
   const sandbox = createContext({
     CONTROL_KEYS: new Set(["KeyW", "Space"]),
-    Element,
-    HTMLElement: Element,
+    DESKTOP_SHORTCUT_KEYS,
+    MENU_EXIT_KEY_TARGETS,
     actionRoot,
+    admitsShortcutEvent,
+    admitsShortcutTarget,
     backStack: { anyOpen: () => false, back },
     coarsePointer: () => true,
     consumeContextQuestUse: vi.fn(

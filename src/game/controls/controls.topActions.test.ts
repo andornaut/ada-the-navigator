@@ -1,11 +1,19 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import {
+  admitsShortcutEvent,
+  admitsShortcutTarget,
+} from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import { isMenuExitKey } from "../../input/desktop.ts";
+import {
+  DESKTOP_SHORTCUT_KEYS,
+  isMenuExitKey,
+  MENU_EXIT_KEY_TARGETS,
+} from "../../input/desktop.ts";
 import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
 import * as actionBinding from "../../ui/actions/actionBinding.ts";
 import { bindAdaActionRoot } from "../../ui/actions/holdActionsAdapter.ts";
@@ -195,7 +203,10 @@ class Element extends EventTarget {
   closest(selector: string): Element | null {
     return (selector.includes("[hidden]") && this.hidden) ||
       (selector.includes("[inert]") && this.inert) ||
-      selector.split(",").includes(this.tag)
+      selector
+        .split(",")
+        .map((part) => part.trim())
+        .includes(this.tag)
       ? this
       : (this.parentElement?.closest(selector) ?? null);
   }
@@ -314,11 +325,15 @@ function fixture(
     createContext({
       CONTENT,
       CONTROL_KEYS: new Set(),
+      DESKTOP_SHORTCUT_KEYS,
       EXIT_SHOWN_ATTRIBUTE,
       Element,
       HTMLElement: Element,
+      MENU_EXIT_KEY_TARGETS,
       PHONE_BACK_PRESSED,
       SCROLL,
+      admitsShortcutEvent,
+      admitsShortcutTarget,
       assertAdaActionBindings,
       backStack,
       bindAdaAction: register,

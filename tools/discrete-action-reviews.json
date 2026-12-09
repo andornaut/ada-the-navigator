@@ -57,7 +57,7 @@
   {
     "path": "src/game/controls/desktopDom.ts",
     "kind": "gesture-review",
-    "digest": "15745550aac24c42",
+    "digest": "6033e18ea398fbec",
     "verdict": "device-shortcut",
     "reason": "keydown holds flight keys; the Use keys request Use once per fresh press and never on a repeat.",
     "probe": {
@@ -79,7 +79,7 @@
   {
     "path": "src/game/controls/index.ts",
     "kind": "gesture-review",
-    "digest": "b2c2db3cb31d2e5d",
+    "digest": "eccca615f17df5db",
     "verdict": "device-shortcut",
     "reason": "keydown: Q activates the registered Exit binding on the bare start screen; touch-mode flight keys hold.",
     "probe": {

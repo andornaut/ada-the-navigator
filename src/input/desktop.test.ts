@@ -178,10 +178,10 @@ describe("desktop input listeners", () => {
       this.parent = parent;
     }
     closest(selector: string): FixtureElement | null {
-      const selectors = selector.split(",");
+      const selectors = selector.split(",").map((part) => part.trim());
       if (
         selectors.includes(this.tag) ||
-        (this.editable && selectors.includes("[contenteditable]:not([contenteditable=false])"))
+        (this.editable && selectors.some((part) => part.startsWith("[contenteditable]")))
       ) {
         return this;
       }

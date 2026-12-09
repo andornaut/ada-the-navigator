@@ -1,3 +1,7 @@
+import {
+  admitsShortcutEvent,
+  admitsShortcutTarget,
+} from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import {
   listenPagePresses,
@@ -19,9 +23,11 @@ import {
   coarsePointer,
   type ControlSample,
   ControlState,
+  DESKTOP_SHORTCUT_KEYS,
   DesktopControlState,
   type DesktopFrame,
   isMenuExitKey,
+  MENU_EXIT_KEY_TARGETS,
   touchControlsActive,
   useDiscShown,
 } from "../../input/index.ts";
@@ -956,39 +962,24 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   };
   const leaveEscape = registerGameEscape(document, gameEscape);
   const keyDown = (event: KeyboardEvent) => {
-    if (
-      event.defaultPrevented ||
-      event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.isComposing ||
-      !requiredReady()
-    ) {
+    if (!admitsShortcutEvent(DESKTOP_SHORTCUT_KEYS, event) || !requiredReady()) {
       return;
     }
-    // Q exits from the bare start screen, wherever Exit shows.
+    // Q exits from the bare start screen, wherever Exit shows, unless text entry has the key.
     if (
       isMenuExitKey(event) &&
       menuContext === "start" &&
       !backStack.anyOpen() &&
-      !(
-        event.target instanceof Element &&
-        (event.target.closest("input,textarea,select") ||
-          (event.target instanceof HTMLElement && event.target.isContentEditable))
-      ) &&
+      admitsShortcutTarget(MENU_EXIT_KEY_TARGETS, event) &&
       exit?.activate()
     ) {
       event.preventDefault();
       return;
     }
-    if (!state.accepts() || !CONTROL_KEYS.has(event.code)) {
-      return;
-    }
     if (
-      event.target instanceof Element &&
-      event.target.closest(
-        "input,textarea,select,button,a,[contenteditable]:not([contenteditable=false])",
-      )
+      !state.accepts() ||
+      !CONTROL_KEYS.has(event.code) ||
+      !admitsShortcutTarget(DESKTOP_SHORTCUT_KEYS, event)
     ) {
       return;
     }

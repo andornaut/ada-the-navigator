@@ -1,3 +1,9 @@
+import {
+  type ShortcutEventOptions,
+  type ShortcutTargetOptions,
+  TEXT_ENTRY_SELECTOR,
+} from "@andornaut/game-kit/runtime/input/shortcutKeys";
+
 import type { Vector } from "./state.ts";
 
 export const DESKTOP_SHIFT_THROTTLE = 0.2;
@@ -80,17 +86,20 @@ export function isMenuExitKey(event: Pick<KeyboardEvent, "code" | "repeat">): bo
   return !event.repeat && menuBindings.keys.get(event.code) === DESKTOP_MENU_BINDINGS.exit;
 }
 
-export function acceptsDesktopKeyDown(
-  event: Pick<KeyboardEvent, "altKey" | "ctrlKey" | "defaultPrevented" | "isComposing" | "metaKey">,
-): boolean {
-  return !(
-    event.defaultPrevented ||
-    event.altKey ||
-    event.ctrlKey ||
-    event.metaKey ||
-    event.isComposing
-  );
-}
+/**
+ * Admission for the flight and control keys (admitsShortcutKey): a keyCode 229 keydown outside
+ * composition still counts, and a key on text entry, a link or a button, native or by role,
+ * belongs to that control.
+ */
+export const DESKTOP_SHORTCUT_KEYS: ShortcutEventOptions & ShortcutTargetOptions = {
+  keyCode229: "admit",
+  rules: [{ selector: `${TEXT_ENTRY_SELECTOR}, a, button, [role=button]` }],
+};
+
+/** Q exit yields to a text field or editable target; a contenteditable="false" child exits. */
+export const MENU_EXIT_KEY_TARGETS: ShortcutTargetOptions = {
+  rules: [{ selector: "input, select, textarea" }],
+};
 
 const zero = (): Vector => ({ x: 0, y: 0 });
 const unit = (vector: Vector): Vector => {

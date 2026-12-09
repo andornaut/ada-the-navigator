@@ -1,8 +1,9 @@
+import { admitsShortcutKey } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 
 import {
-  acceptsDesktopKeyDown,
   DESKTOP_FLIGHT_BINDINGS,
+  DESKTOP_SHORTCUT_KEYS,
   type DesktopControlState,
   flightBindings,
   type Vector,
@@ -48,13 +49,6 @@ export function bindDesktopInput(
     }
   };
   const onSurface = (event: Event) => event.target === surface;
-  const onControl = (target: EventTarget | null) =>
-    target instanceof Element &&
-    Boolean(
-      target.closest(
-        "button,a,input,textarea,select,[role=button],[contenteditable]:not([contenteditable=false])",
-      ),
-    );
   const pointerDown = (event: PointerEvent) => {
     pointerType = event.pointerType;
     if (event.pointerType !== "mouse" && onSurface(event) && options.accepts()) {
@@ -92,10 +86,9 @@ export function bindDesktopInput(
   const keyDown = (event: KeyboardEvent) => {
     const binding = flightBindings.keys.get(event.code);
     if (
-      !acceptsDesktopKeyDown(event) ||
+      !admitsShortcutKey(DESKTOP_SHORTCUT_KEYS, event) ||
       !options.accepts() ||
-      binding === undefined ||
-      onControl(event.target)
+      binding === undefined
     ) {
       return;
     }
