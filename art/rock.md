@@ -34,8 +34,8 @@ Every sheet has the same four frames and three tags:
 - The close-up frame is the 64 px rock with a 3 px margin on every side. Its
   glowing frames add a dithered outer aura in that margin (sparser on the dim
   step); the dug-up and polished frames leave it clear. Item icons have no aura.
-- The close-up uses its own rock shape (seed 8); the three item sizes share one
-  (seed 3).
+- Shapes and dug-up speckle draw from Game Kit `seededRandom`. The close-up
+  uses its own rock shape (seed 8); the three item sizes share one (seed 3).
 
 ## Colour
 

@@ -3,8 +3,9 @@
 // Ada and Penny stand on. The sky is held dark behind every chart mark (the guard), and the build
 // fails if a mark's ground is brighter than the guard's cap. art/tools/storybook.ts draws Ada and
 // Penny's sprites.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
+import { type Random, seededRandom, weightedPick } from "@andornaut/game-kit/runtime/random";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -15,7 +16,6 @@ import { decodeWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 import { placeEntries } from "./manifest.ts";
 import { rgb } from "./oklab.ts";
 import { writePng } from "./paint.ts";
-import { Random } from "./random.ts";
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
 
@@ -124,10 +124,10 @@ class Pixels {
 
 // Smooth value noise in [0, 1] on a lattice `cell` logical px apart.
 function valueNoise(seed: number, width: number, height: number, cell: number) {
-  const random = new Random(seed);
+  const random = seededRandom(seed);
   const cols = Math.ceil(width / cell) + 2;
   const rows = Math.ceil(height / cell) + 2;
-  const lattice = Array.from({ length: cols * rows }, () => random.random());
+  const lattice = Array.from({ length: cols * rows }, () => random());
   return (x: number, y: number) => {
     const [gx, gy] = [x / cell, y / cell];
     const [ix, iy] = [Math.floor(gx), Math.floor(gy)];
@@ -167,16 +167,6 @@ const STAR_WEIGHTS = [5, 4, 3, 1, 1, 1] as const;
 
 // Play view px to sky canvas px.
 const P = (x: number, y: number) => [x + SKY.offset, y] as const;
-
-function weighted(random: Random) {
-  const total = STAR_WEIGHTS.reduce((a, b) => a + b, 0);
-  let r = random.random() * total;
-  for (let i = 0; i < STARS.length; i++) {
-    r -= STAR_WEIGHTS[i]!;
-    if (r < 0) return STARS[i]!;
-  }
-  return STARS[0];
-}
 
 const fieldTones: readonly Colour[] = Array.from(
   { length: FIELD_STEPS },
@@ -306,8 +296,8 @@ function phenomena(): Shape[] {
 
 // A standard normal deviate (Box-Muller) from the seeded generator.
 function normal(random: Random) {
-  const u = 1 - random.random();
-  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * random.random());
+  const u = 1 - random();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * random());
 }
 
 // The legs: the arc between consecutive markers.
@@ -401,22 +391,21 @@ function stars(sky: Pixels) {
         cell(cx + i, cy + j, colour, a * step);
     }
   };
-  const random = new Random(11);
+  const random = seededRandom(11);
   for (let i = 0; i < 1210; i++) {
     const bright = i >= 1100;
-    const x = random.uniform(0, SKY.width);
-    const y = random.uniform(0, SKY.height);
-    const colour = unit(weighted(random));
-    const a = bright ? random.uniform(0.55, 0.95) : random.uniform(0.12, 0.45);
-    random.uniform(0, 1); // the retired glow size, so each star keeps its place
-    const spikes = bright && random.random() < 0.35;
+    const x = lerp(0, SKY.width, random());
+    const y = lerp(0, SKY.height, random());
+    const colour = unit(weightedPick(random, STARS, STAR_WEIGHTS));
+    const a = bright ? lerp(0.55, 0.95, random()) : lerp(0.12, 0.45, random());
+    const spikes = bright && random() < 0.35;
     star(x, y, colour, a, bright ? (spikes ? 2 : 1) : 0);
   }
   // A star cluster under Phantom, for taller views.
-  const cluster = new Random(4);
+  const cluster = seededRandom(4);
   for (let i = 0; i < 26; i++) {
     const [x, y] = P(128 + 9 * normal(cluster), 196 + 6 * normal(cluster));
-    star(x, y, unit("#dcc3f2"), cluster.uniform(0.4, 0.9), 0);
+    star(x, y, unit("#dcc3f2"), lerp(0.4, 0.9, cluster()), 0);
   }
 }
 
@@ -570,10 +559,10 @@ const RIM_STEPS = [
 export function routeGround(): RgbaImage {
   const d = GROUND.density;
   const ground = new Pixels(GROUND.width * d, GROUND.height * d);
-  const random = new Random(9);
+  const random = seededRandom(9);
   const tufts = Array.from({ length: Math.round(GROUND.width / 5) }, () => ({
-    x: random.uniform(-10, GROUND.width + 10),
-    height: random.uniform(2, 6),
+    x: lerp(-10, GROUND.width + 10, random()),
+    height: lerp(2, 6, random()),
   }));
   // The sunset sits left of the play view, where the warm light comes from.
   const sun = (x: number) => Math.exp(-0.5 * ((x - (SKY.offset - 40)) / 260) ** 2);

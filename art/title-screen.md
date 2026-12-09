@@ -94,9 +94,10 @@ one image px.
 Centres and rects are play-view px. Each bank's edge stays clear of the
 wordmark, the ship's hull, the widest action row (x 160 to 560) and the note,
 so those sit on the plain ground; the banks show in the corners and the
-letterbox bleed. Each star band draws from its own stream at the same density
-(one star per 1920 square px), and a star stays inside its band. The star-free
-rects hold the wordmark and the note with a margin.
+letterbox bleed. Each star band draws from its own Game Kit `seededRandom`
+stream at the same density (one star per 1920 square px), and a star stays
+inside its band. The star-free rects hold the wordmark and the note with a
+margin.
 
 ## Contrast
 

@@ -11,181 +11,181 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 418.45,
+          "seed": 23,
+          "reach": 415.05,
           "rocks": [
             {
-              "id": "asteroid-l3",
-              "position": [15.86, -184.36],
-              "frame": 0
-            },
-            {
               "id": "asteroid-l1",
-              "position": [-279.92, 226.65],
+              "position": [341.61, -102.9],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
+              "position": [-47.31, -178.16],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
-              "position": [-152.8, -120.69],
-              "frame": 13
+              "position": [-355.5, 62.64],
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
-              "position": [8.92, 140.22],
-              "frame": 10
+              "position": [198.99, -18.07],
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
-              "position": [-125.4, -359.09],
-              "frame": 5
+              "id": "asteroid-m1",
+              "position": [23.65, 188.94],
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
-              "position": [246.29, -169.65],
-              "frame": 22
+              "id": "asteroid-m3",
+              "position": [194.96, 295.57],
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 441.06,
+          "seed": 24,
+          "reach": 409.91,
           "rocks": [
             {
               "id": "asteroid-l3",
-              "position": [-38.36, -306.3],
+              "position": [247.63, -240.04],
               "frame": 0
             },
             {
               "id": "asteroid-l1",
-              "position": [-252.31, -287.8],
+              "position": [-61.92, 113.16],
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
-              "position": [-322.35, 207.02],
+              "id": "asteroid-m1",
+              "position": [-121.17, -224.81],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
-              "position": [90.47, -16.23],
-              "frame": 7
+              "id": "asteroid-m3",
+              "position": [-157.82, 334.18],
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
-              "position": [124.18, 158.45],
+              "id": "asteroid-m1",
+              "position": [327.12, -72.33],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
-              "position": [215.75, -345.42],
-              "frame": 11
+              "id": "asteroid-m2",
+              "position": [122.74, 143.91],
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
-              "position": [12.86, 321.92],
-              "frame": 0
+              "id": "asteroid-m2",
+              "position": [-75.1, -370.17],
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
-          "reach": 446.42,
+          "seed": 25,
+          "reach": 442.59,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [-31.31, -205.66],
+              "id": "asteroid-l3",
+              "position": [-1.22, 199.38],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [48.39, 262.97],
+              "id": "asteroid-l2",
+              "position": [-167.03, -26.6],
               "frame": 0
             },
             {
               "id": "asteroid-l3",
-              "position": [302.91, 237.71],
+              "position": [-211.84, 160.52],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [-265.24, 143.12],
-              "frame": 23
+              "id": "asteroid-m2",
+              "position": [304.01, -264.49],
+              "frame": 19
             },
             {
-              "id": "asteroid-m4",
-              "position": [26.77, 93.5],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-180.45, -276.26],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-237.32, 276.83],
-              "frame": 11
+              "id": "asteroid-m1",
+              "position": [96.97, -56.16],
+              "frame": 3
             },
             {
               "id": "asteroid-m2",
-              "position": [222.76, -44.58],
-              "frame": 10
+              "position": [148.53, 127.32],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [345.21, 221.93],
+              "frame": 9
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [131.72, -239.31],
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
-          "reach": 440.27,
+          "seed": 31,
+          "reach": 446.53,
           "rocks": [
             {
               "id": "asteroid-l3",
-              "position": [-54.53, -336.77],
+              "position": [-142.73, 301.22],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l3",
+              "position": [-291.78, 156],
               "frame": 0
             },
             {
               "id": "asteroid-l1",
-              "position": [-327.08, 67.18],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [212.52, 188.77],
+              "position": [-76.97, -333.89],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
-              "position": [-137.27, 384.29],
-              "frame": 2
+              "position": [183.85, -319.08],
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
-              "position": [-265.03, -223.12],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-50.96, -81.14],
-              "frame": 6
+              "position": [327.58, -90.75],
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
-              "position": [128.56, 60.11],
-              "frame": 21
+              "position": [177.84, 39.72],
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
-              "position": [170.15, -241.42],
-              "frame": 9
+              "id": "asteroid-m4",
+              "position": [-243.87, -332.98],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [-86.16, 87.26],
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
-              "position": [124.05, -63.55],
+              "position": [312.32, -268.19],
               "frame": 15
             }
           ]
@@ -193,58 +193,58 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
-          "reach": 441.48,
+          "seed": 30,
+          "reach": 436.3,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [210.25, 160.42],
+              "id": "asteroid-l3",
+              "position": [-330.44, 148.78],
               "frame": 0
             },
             {
               "id": "asteroid-l2",
-              "position": [41.02, -118.43],
+              "position": [91.09, -329.04],
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
-              "position": [-145.72, 267.85],
+              "id": "asteroid-l1",
+              "position": [63.8, 214.3],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [200.08, -29],
-              "frame": 13
-            },
-            {
               "id": "asteroid-m1",
-              "position": [-159.27, -309.1],
-              "frame": 16
+              "position": [393.99, 13.15],
+              "frame": 8
             },
             {
-              "id": "asteroid-m3",
-              "position": [113.66, 324.64],
-              "frame": 9
+              "id": "asteroid-m2",
+              "position": [-109.63, 305.53],
+              "frame": 21
             },
             {
               "id": "asteroid-m4",
-              "position": [170.68, -370.23],
-              "frame": 15
+              "position": [-184.48, 23.33],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-256.12, -312.57],
+              "frame": 23
             },
             {
               "id": "asteroid-m4",
-              "position": [-360.42, -35.68],
-              "frame": 9
+              "position": [-100.83, -169.75],
+              "frame": 10
             },
             {
-              "id": "asteroid-m1",
-              "position": [-288.68, -175.89],
-              "frame": 12
+              "id": "asteroid-m2",
+              "position": [208.31, -231.46],
+              "frame": 3
             },
             {
-              "id": "asteroid-m1",
-              "position": [284.2, -219.67],
-              "frame": 11
+              "id": "asteroid-m4",
+              "position": [77.28, -95.16],
+              "frame": 0
             }
           ]
         }
@@ -256,45 +256,45 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 426.37,
+          "seed": 23,
+          "reach": 426.01,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
+              "position": [-204.11, -302.6],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
               "position": [98.16, -351.55],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [331.34, -153.1],
-              "frame": 0
-            },
-            {
               "id": "asteroid-m2",
-              "position": [-204.11, -302.6],
-              "frame": 13
+              "position": [331.34, -153.1],
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [331.34, 153.1],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [98.16, 351.55],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [-204.11, 302.6],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
+          "seed": 24,
           "reach": 426.37,
           "rocks": [
             {
@@ -308,86 +308,91 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-204.11, -302.6],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m3",
               "position": [365, 0],
-              "frame": 7
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [274.07, 241.06],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [46.59, 362.01],
-              "frame": 11
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [-204.11, 302.6],
-              "frame": 0
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
+          "seed": 25,
           "reach": 426.37,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [-204.11, -302.6],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [9.1, -364.89],
-              "frame": 0
-            },
-            {
               "id": "asteroid-l3",
+              "position": [218.93, -292.05],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
               "position": [347.69, -111.06],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [218.93, -292.05],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m4",
+              "id": "asteroid-l3",
               "position": [347.69, 111.06],
-              "frame": 11
+              "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
+              "position": [-204.11, -302.6],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [9.1, -364.89],
+              "frame": 3
+            },
+            {
+              "id": "asteroid-m2",
               "position": [218.93, 292.05],
-              "frame": 23
+              "frame": 15
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [9.1, 364.89],
-              "frame": 11
+              "frame": 9
             },
             {
               "id": "asteroid-m2",
               "position": [-204.11, 302.6],
-              "frame": 10
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
+          "seed": 31,
           "reach": 426.37,
           "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [-19.1, -364.5],
+              "frame": 0
+            },
             {
               "id": "asteroid-l3",
               "position": [365, 0],
@@ -399,38 +404,33 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [-204.11, 302.6],
-              "frame": 0
-            },
-            {
               "id": "asteroid-m2",
               "position": [-204.11, -302.6],
-              "frame": 2
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-19.1, -364.5],
-              "frame": 9
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [171.36, -322.28],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
               "position": [312.87, -187.99],
-              "frame": 21
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m4",
               "position": [312.87, 187.99],
-              "frame": 9
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [-19.1, 364.5],
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
-              "position": [-19.1, 364.5],
+              "position": [-204.11, 302.6],
               "frame": 15
             }
           ]
@@ -438,58 +438,58 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
+          "seed": 30,
           "reach": 426.37,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [-204.11, -302.6],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l2",
+              "id": "asteroid-l3",
               "position": [131.46, -340.5],
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
-              "position": [131.46, 340.5],
+              "id": "asteroid-l2",
+              "position": [354.5, -86.93],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [-40.97, -362.69],
-              "frame": 13
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [274.07, -241.06],
-              "frame": 16
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [354.5, -86.93],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [354.5, 86.93],
-              "frame": 15
-            },
-            {
-              "id": "asteroid-m4",
+              "id": "asteroid-l1",
               "position": [274.07, 241.06],
-              "frame": 9
+              "frame": 0
             },
             {
               "id": "asteroid-m1",
+              "position": [-204.11, -302.6],
+              "frame": 8
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-40.97, -362.69],
+              "frame": 21
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [274.07, -241.06],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [354.5, 86.93],
+              "frame": 23
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [131.46, 340.5],
+              "frame": 10
+            },
+            {
+              "id": "asteroid-m2",
               "position": [-40.97, 362.69],
-              "frame": 12
+              "frame": 3
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m4",
               "position": [-204.11, 302.6],
-              "frame": 11
+              "frame": 0
             }
           ]
         }
@@ -501,135 +501,44 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 370.12,
+          "seed": 23,
+          "reach": 369.35,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [-280, 112.58],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [201.41, -129.29],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [-85, 0],
-              "frame": 13
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [-280, -112.58],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [333.76, 52.88],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [109.83, 76.41],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 399.29,
-          "rocks": [
-            {
-              "id": "asteroid-l3",
-              "position": [333.76, 52.88],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [201.41, -129.29],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-85, 0],
-              "frame": 22
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [-215, 130],
-              "frame": 7
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-345, 0],
-              "frame": 15
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-215, -130],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [109.83, 76.41],
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "count": 8,
-          "large": 3,
-          "seed": 23,
-          "reach": 378.8,
-          "rocks": [
-            {
-              "id": "asteroid-l1",
-              "position": [-85, 0],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [162.12, 118.76],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l3",
-              "position": [267.88, -118.76],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-215, 130],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-345, 0],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-215, -130],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [333.76, 52.88],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [96.24, -52.88],
-              "frame": 10
-            }
-          ]
-        },
-        {
-          "count": 9,
-          "large": 3,
           "seed": 24,
           "reach": 399.29,
           "rocks": [
@@ -640,6 +549,97 @@
             },
             {
               "id": "asteroid-l1",
+              "position": [201.41, -129.29],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [-85, 0],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m3",
+              "position": [-215, 130],
+              "frame": 9
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [-345, 0],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-215, -130],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [109.83, 76.41],
+              "frame": 9
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "large": 3,
+          "seed": 25,
+          "reach": 406.01,
+          "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [-85, 0],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
+              "position": [-345, 0],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l3",
+              "position": [333.76, 52.88],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-215, 130],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [-215, -130],
+              "frame": 3
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [162.12, 118.76],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [96.24, -52.88],
+              "frame": 9
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [267.88, -118.76],
+              "frame": 5
+            }
+          ]
+        },
+        {
+          "count": 9,
+          "large": 3,
+          "seed": 31,
+          "reach": 399.29,
+          "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [333.76, 52.88],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l3",
               "position": [96.24, -52.88],
               "frame": 0
             },
@@ -651,27 +651,27 @@
             {
               "id": "asteroid-m2",
               "position": [-85, 0],
-              "frame": 2
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [-174.83, 123.64],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-320.17, 76.41],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
-              "position": [-320.17, -76.41],
-              "frame": 21
+              "position": [-320.17, 76.41],
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m4",
+              "position": [-320.17, -76.41],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
               "position": [-174.83, -123.64],
-              "frame": 9
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
@@ -683,58 +683,58 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
-          "reach": 390.17,
+          "seed": 30,
+          "reach": 398.93,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [-85, 0],
               "frame": 0
             },
             {
               "id": "asteroid-l2",
-              "position": [-320.17, 76.41],
+              "position": [333.76, 52.88],
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [150, -112.58],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [-174.83, 123.64],
-              "frame": 13
-            },
-            {
               "id": "asteroid-m1",
-              "position": [-320.17, -76.41],
-              "frame": 16
+              "position": [-174.83, 123.64],
+              "frame": 8
             },
             {
-              "id": "asteroid-m3",
-              "position": [-174.83, -123.64],
-              "frame": 9
+              "id": "asteroid-m2",
+              "position": [-320.17, 76.41],
+              "frame": 21
             },
             {
               "id": "asteroid-m4",
-              "position": [333.76, 52.88],
-              "frame": 15
+              "position": [-320.17, -76.41],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-174.83, -123.64],
+              "frame": 23
             },
             {
               "id": "asteroid-m4",
               "position": [201.41, 129.29],
-              "frame": 9
+              "frame": 10
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [87.84, 27.03],
-              "frame": 12
+              "frame": 3
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m4",
               "position": [301.99, -96.61],
-              "frame": 11
+              "frame": 0
             }
           ]
         }
@@ -746,45 +746,45 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 401.37,
+          "seed": 23,
+          "reach": 401.01,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
+              "position": [-294.45, -170],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
               "position": [0, -340],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [294.45, -170],
-              "frame": 0
-            },
-            {
               "id": "asteroid-m2",
-              "position": [-294.45, -170],
-              "frame": 13
+              "position": [294.45, -170],
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [294.45, 170],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [0, 340],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [-294.45, 170],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
+          "seed": 24,
           "reach": 401.37,
           "rocks": [
             {
@@ -798,46 +798,46 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-294.45, -170],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m3",
               "position": [340, 0],
-              "frame": 7
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [218.55, 260.46],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [-59.04, 334.83],
-              "frame": 11
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [-294.45, 170],
-              "frame": 0
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
+          "seed": 25,
           "reach": 401.37,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [-294.45, -170],
+              "id": "asteroid-l3",
+              "position": [-100.22, -324.89],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [-100.22, -324.89],
+              "id": "asteroid-l2",
+              "position": [147.52, -306.33],
               "frame": 0
             },
             {
@@ -846,36 +846,36 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [147.52, -306.33],
-              "frame": 23
+              "id": "asteroid-m2",
+              "position": [-294.45, -170],
+              "frame": 19
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [316.5, -124.22],
-              "frame": 11
+              "frame": 3
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [316.5, 124.22],
-              "frame": 23
+              "frame": 15
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [147.52, 306.33],
-              "frame": 11
+              "frame": 9
             },
             {
               "id": "asteroid-m2",
               "position": [-294.45, 170],
-              "frame": 10
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
+          "seed": 31,
           "reach": 401.37,
           "rocks": [
             {
@@ -884,43 +884,43 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [340, 0],
+              "id": "asteroid-l3",
+              "position": [88, 328.41],
               "frame": 0
             },
             {
               "id": "asteroid-l1",
-              "position": [88, 328.41],
+              "position": [-294.45, 170],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [-294.45, -170],
-              "frame": 2
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [-130.11, -314.12],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [269.74, -206.98],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
-              "position": [269.74, 206.98],
-              "frame": 21
+              "position": [269.74, -206.98],
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
-              "position": [-130.11, 314.12],
-              "frame": 9
+              "id": "asteroid-m4",
+              "position": [340, 0],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [269.74, 206.98],
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
-              "position": [-294.45, 170],
+              "position": [-130.11, 314.12],
               "frame": 15
             }
           ]
@@ -928,58 +928,58 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
+          "seed": 30,
           "reach": 401.37,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [-294.45, -170],
               "frame": 0
             },
             {
               "id": "asteroid-l2",
-              "position": [39.47, 337.7],
+              "position": [39.47, -337.7],
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
-              "position": [-294.45, 170],
+              "id": "asteroid-l1",
+              "position": [325.72, -97.51],
               "frame": 0
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-152.59, -303.84],
-              "frame": 13
             },
             {
               "id": "asteroid-m1",
-              "position": [39.47, -337.7],
-              "frame": 16
+              "position": [-152.59, -303.84],
+              "frame": 8
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [218.55, -260.46],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [325.72, -97.51],
-              "frame": 15
+              "frame": 21
             },
             {
               "id": "asteroid-m4",
               "position": [325.72, 97.51],
-              "frame": 9
+              "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [218.55, 260.46],
-              "frame": 12
+              "frame": 23
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m4",
+              "position": [39.47, 337.7],
+              "frame": 10
+            },
+            {
+              "id": "asteroid-m2",
               "position": [-152.59, 303.84],
-              "frame": 11
+              "frame": 3
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [-294.45, 170],
+              "frame": 0
             }
           ]
         }
@@ -991,46 +991,46 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 403.8,
+          "seed": 23,
+          "reach": 403,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [-210, 134.69],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [-70, -96.22],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [-350, -120],
-              "frame": 13
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [70, 143.78],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [210, -105.31],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [350, 120],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 403.8,
+          "seed": 24,
+          "reach": 402.2,
           "rocks": [
             {
               "id": "asteroid-l3",
@@ -1043,45 +1043,45 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-350, -120],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m3",
               "position": [0, 145],
-              "frame": 7
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [116.67, -98.35],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [233.33, 132.5],
-              "frame": 11
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [350, -120],
-              "frame": 0
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
-          "reach": 403,
+          "seed": 25,
+          "reach": 402.2,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [-250, 130.85],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [-150, -100.45],
               "frame": 0
             },
@@ -1091,38 +1091,43 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [-350, -120],
-              "frame": 23
+              "frame": 19
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-50, 144.37],
-              "frame": 11
+              "frame": 3
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [50, -95.63],
-              "frame": 23
+              "frame": 15
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [250, -109.15],
-              "frame": 11
+              "frame": 9
             },
             {
               "id": "asteroid-m2",
               "position": [350, 120],
-              "frame": 10
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
+          "seed": 31,
           "reach": 403,
           "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [-262.5, 129.57],
+              "frame": 0
+            },
             {
               "id": "asteroid-l3",
               "position": [-175, -102.32],
@@ -1134,34 +1139,29 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [175, -102.32],
-              "frame": 0
-            },
-            {
               "id": "asteroid-m2",
               "position": [-350, -120],
-              "frame": 2
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-262.5, 129.57],
-              "frame": 9
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [-87.5, 143.1],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
               "position": [0, -95],
-              "frame": 21
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m4",
+              "position": [175, -102.32],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
               "position": [262.5, 129.57],
-              "frame": 9
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
@@ -1173,11 +1173,11 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
+          "seed": 30,
           "reach": 431.37,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [-350, -120],
               "frame": 0
             },
@@ -1187,44 +1187,44 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
-              "position": [350, 120],
+              "id": "asteroid-l1",
+              "position": [-38.89, -95.38],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [-194.44, -103.93],
-              "frame": 13
-            },
-            {
               "id": "asteroid-m1",
-              "position": [-116.67, 141.65],
-              "frame": 16
+              "position": [-194.44, -103.93],
+              "frame": 8
             },
             {
-              "id": "asteroid-m3",
-              "position": [-38.89, -95.38],
-              "frame": 9
+              "id": "asteroid-m2",
+              "position": [-116.67, 141.65],
+              "frame": 21
             },
             {
               "id": "asteroid-m4",
               "position": [38.89, 144.62],
-              "frame": 15
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [116.67, -98.35],
+              "frame": 23
             },
             {
               "id": "asteroid-m4",
-              "position": [116.67, -98.35],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m1",
               "position": [194.44, 136.07],
-              "frame": 12
+              "frame": 10
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [272.22, -111.45],
-              "frame": 11
+              "frame": 3
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [350, 120],
+              "frame": 0
             }
           ]
         }
@@ -1236,46 +1236,46 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
+          "seed": 23,
           "reach": 376.79,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [110, 235],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [-103.03, -72.76],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [-110, 235],
-              "frame": 13
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [-304.01, -162.24],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [277.12, -35.75],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [129.91, -199.25],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 378.39,
+          "seed": 24,
+          "reach": 376.79,
           "rocks": [
             {
               "id": "asteroid-l3",
@@ -1288,14 +1288,62 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [110, 235],
               "frame": 22
             },
             {
+              "id": "asteroid-m3",
+              "position": [-55, 330.26],
+              "frame": 9
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [-55, 139.74],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-304.01, -162.24],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [129.91, -199.25],
+              "frame": 9
+            }
+          ]
+        },
+        {
+          "count": 8,
+          "large": 3,
+          "seed": 25,
+          "reach": 366.24,
+          "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [-292.51, -52.84],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
+              "position": [277.12, -35.75],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l3",
+              "position": [129.91, -199.25],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [110, 235],
+              "frame": 19
+            },
+            {
               "id": "asteroid-m1",
               "position": [-55, 330.26],
-              "frame": 7
+              "frame": 3
             },
             {
               "id": "asteroid-m2",
@@ -1303,69 +1351,21 @@
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
-              "position": [-304.01, -162.24],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [129.91, -199.25],
-              "frame": 0
-            }
-          ]
-        },
-        {
-          "count": 8,
-          "large": 3,
-          "seed": 23,
-          "reach": 368.61,
-          "rocks": [
-            {
-              "id": "asteroid-l1",
+              "id": "asteroid-m2",
               "position": [-103.03, -72.76],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [277.12, -35.75],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l3",
-              "position": [129.91, -199.25],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [110, 235],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-55, 330.26],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-55, 139.74],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-292.51, -52.84],
-              "frame": 11
+              "frame": 9
             },
             {
               "id": "asteroid-m2",
               "position": [-215.01, -226.9],
-              "frame": 10
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
+          "seed": 31,
           "reach": 367.01,
           "rocks": [
             {
@@ -1374,8 +1374,8 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
-              "position": [-103.03, -72.76],
+              "id": "asteroid-l3",
+              "position": [-292.51, -52.84],
               "frame": 0
             },
             {
@@ -1386,27 +1386,27 @@
             {
               "id": "asteroid-m2",
               "position": [-55, 330.26],
-              "frame": 2
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [-55, 139.74],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-292.51, -52.84],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
-              "position": [-215.01, -226.9],
-              "frame": 21
+              "position": [-103.03, -72.76],
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m4",
+              "position": [-215.01, -226.9],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
               "position": [95.92, -94.63],
-              "frame": 9
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
@@ -1418,58 +1418,58 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
-          "reach": 376.43,
+          "seed": 30,
+          "reach": 383.47,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [-292.51, -52.84],
+              "id": "asteroid-l3",
+              "position": [-103.03, -72.76],
               "frame": 0
             },
             {
               "id": "asteroid-l2",
-              "position": [-215.01, -226.9],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l3",
               "position": [277.12, -35.75],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [110, 235],
-              "frame": 13
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [0, 345],
-              "frame": 16
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-110, 235],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [0, 125],
-              "frame": 15
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [-103.03, -72.76],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [95.92, -94.63],
-              "frame": 12
-            },
-            {
-              "id": "asteroid-m1",
+              "id": "asteroid-l1",
               "position": [237.51, -222.12],
-              "frame": 11
+              "frame": 0
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [110, 235],
+              "frame": 8
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, 345],
+              "frame": 21
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [-110, 235],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, 125],
+              "frame": 23
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [-292.51, -52.84],
+              "frame": 10
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-215.01, -226.9],
+              "frame": 3
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [95.92, -94.63],
+              "frame": 0
             }
           ]
         }
@@ -1481,46 +1481,46 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 413.8,
+          "seed": 23,
+          "reach": 413,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [0, -170],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [147.22, 85],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [0, 0],
-              "frame": 13
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [0, -380],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [329.09, 190],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [-329.09, 190],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 412.2,
+          "seed": 24,
+          "reach": 413,
           "rocks": [
             {
               "id": "asteroid-l3",
@@ -1533,142 +1533,41 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [0, 0],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m3",
               "position": [0, -380],
-              "frame": 7
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [329.09, 190],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [-147.22, 85],
-              "frame": 11
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [-329.09, 190],
-              "frame": 0
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
-          "reach": 441.37,
+          "seed": 25,
+          "reach": 441.01,
           "rocks": [
             {
-              "id": "asteroid-l1",
-              "position": [0, -380],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [147.22, 85],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l3",
-              "position": [329.09, 190],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [0, 0],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [0, -130],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m4",
-              "position": [107.77, -231.11],
-              "frame": 23
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-147.22, 85],
-              "frame": 11
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [-329.09, 190],
-              "frame": 10
-            }
-          ]
-        },
-        {
-          "count": 9,
-          "large": 3,
-          "seed": 24,
-          "reach": 441.37,
-          "rocks": [
-            {
-              "id": "asteroid-l3",
-              "position": [0, -380],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [329.09, 190],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-l1",
-              "position": [-147.22, 85],
-              "frame": 0
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [0, 0],
-              "frame": 2
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [0, -130],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [107.77, -231.11],
-              "frame": 6
-            },
-            {
-              "id": "asteroid-m1",
-              "position": [112.58, 65],
-              "frame": 21
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [146.26, 208.88],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m3",
-              "position": [-329.09, 190],
-              "frame": 15
-            }
-          ]
-        },
-        {
-          "count": 10,
-          "large": 3,
-          "seed": 29,
-          "reach": 441.37,
-          "rocks": [
-            {
-              "id": "asteroid-l1",
-              "position": [0, -380],
               "frame": 0
             },
             {
@@ -1678,43 +1577,144 @@
             },
             {
               "id": "asteroid-l3",
-              "position": [-329.09, 190],
+              "position": [-147.22, 85],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [0, 0],
-              "frame": 13
+              "frame": 19
             },
             {
               "id": "asteroid-m1",
               "position": [0, -130],
-              "frame": 16
+              "frame": 3
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [107.77, -231.11],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, -380],
               "frame": 9
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [-329.09, 190],
+              "frame": 5
+            }
+          ]
+        },
+        {
+          "count": 9,
+          "large": 3,
+          "seed": 31,
+          "reach": 441.37,
+          "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [0, -380],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l3",
+              "position": [-147.22, 85],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l1",
+              "position": [-329.09, 190],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, 0],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, -130],
+              "frame": 15
+            },
+            {
+              "id": "asteroid-m1",
+              "position": [107.77, -231.11],
+              "frame": 4
             },
             {
               "id": "asteroid-m4",
               "position": [112.58, 65],
-              "frame": 15
+              "frame": 19
             },
             {
               "id": "asteroid-m4",
               "position": [146.26, 208.88],
-              "frame": 9
+              "frame": 20
+            },
+            {
+              "id": "asteroid-m3",
+              "position": [329.09, 190],
+              "frame": 15
+            }
+          ]
+        },
+        {
+          "count": 10,
+          "large": 3,
+          "seed": 30,
+          "reach": 441.37,
+          "rocks": [
+            {
+              "id": "asteroid-l3",
+              "position": [0, -380],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l2",
+              "position": [329.09, 190],
+              "frame": 0
+            },
+            {
+              "id": "asteroid-l1",
+              "position": [-329.09, 190],
+              "frame": 0
             },
             {
               "id": "asteroid-m1",
+              "position": [0, 0],
+              "frame": 8
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [0, -130],
+              "frame": 21
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [107.77, -231.11],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
+              "position": [112.58, 65],
+              "frame": 23
+            },
+            {
+              "id": "asteroid-m4",
+              "position": [146.26, 208.88],
+              "frame": 10
+            },
+            {
+              "id": "asteroid-m2",
               "position": [-112.58, 65],
-              "frame": 12
+              "frame": 3
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m4",
               "position": [-254.03, 22.22],
-              "frame": 11
+              "frame": 0
             }
           ]
         }
@@ -1726,46 +1726,46 @@
         {
           "count": 6,
           "large": 2,
-          "seed": 28,
-          "reach": 398.8,
+          "seed": 23,
+          "reach": 398,
           "rocks": [
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [234.71, 24.67],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [-19.46, 278.32],
               "frame": 0
             },
             {
               "id": "asteroid-m2",
               "position": [-147.72, -26.05],
-              "frame": 13
+              "frame": 1
             },
             {
               "id": "asteroid-m2",
               "position": [26.86, -191.12],
-              "frame": 10
+              "frame": 20
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [-321.8, -11.24],
-              "frame": 5
+              "frame": 18
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m3",
               "position": [0, -365],
-              "frame": 22
+              "frame": 8
             }
           ]
         },
         {
           "count": 7,
           "large": 2,
-          "seed": 26,
-          "reach": 396.43,
+          "seed": 24,
+          "reach": 397.2,
           "rocks": [
             {
               "id": "asteroid-l3",
@@ -1778,45 +1778,45 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-147.72, -26.05],
               "frame": 22
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m3",
               "position": [-21.57, -184.58],
-              "frame": 7
+              "frame": 9
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m1",
               "position": [-161.19, 245.08],
               "frame": 15
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [-315.34, -94.41],
-              "frame": 11
+              "frame": 19
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [0, -365],
-              "frame": 0
+              "frame": 9
             }
           ]
         },
         {
           "count": 8,
           "large": 3,
-          "seed": 23,
+          "seed": 25,
           "reach": 397.2,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [151.35, -147.63],
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l2",
               "position": [229.53, 77.12],
               "frame": 0
             },
@@ -1826,36 +1826,36 @@
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [-147.72, -26.05],
-              "frame": 23
+              "frame": 19
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m1",
               "position": [-53.27, -172.69],
-              "frame": 11
+              "frame": 3
             },
             {
-              "id": "asteroid-m4",
+              "id": "asteroid-m2",
               "position": [-246.48, 177.21],
-              "frame": 23
+              "frame": 15
             },
             {
-              "id": "asteroid-m3",
+              "id": "asteroid-m2",
               "position": [-297.47, -152.5],
-              "frame": 11
+              "frame": 9
             },
             {
               "id": "asteroid-m2",
               "position": [0, -365],
-              "frame": 10
+              "frame": 5
             }
           ]
         },
         {
           "count": 9,
           "large": 3,
-          "seed": 24,
+          "seed": 31,
           "reach": 398,
           "rocks": [
             {
@@ -1864,7 +1864,7 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [165.52, 197.26],
               "frame": 0
             },
@@ -1876,27 +1876,27 @@
             {
               "id": "asteroid-m2",
               "position": [-147.72, -26.05],
-              "frame": 2
+              "frame": 19
             },
             {
               "id": "asteroid-m2",
               "position": [-74.75, -160.3],
-              "frame": 9
-            },
-            {
-              "id": "asteroid-m2",
-              "position": [101.88, -176.45],
-              "frame": 6
+              "frame": 15
             },
             {
               "id": "asteroid-m1",
-              "position": [-292.48, 106.45],
-              "frame": 21
+              "position": [101.88, -176.45],
+              "frame": 4
             },
             {
-              "id": "asteroid-m2",
+              "id": "asteroid-m4",
+              "position": [-292.48, 106.45],
+              "frame": 19
+            },
+            {
+              "id": "asteroid-m4",
               "position": [-276.98, -193.94],
-              "frame": 9
+              "frame": 20
             },
             {
               "id": "asteroid-m3",
@@ -1908,11 +1908,11 @@
         {
           "count": 10,
           "large": 3,
-          "seed": 29,
-          "reach": 396.43,
+          "seed": 30,
+          "reach": 398.8,
           "rocks": [
             {
-              "id": "asteroid-l1",
+              "id": "asteroid-l3",
               "position": [203.54, -87.8],
               "frame": 0
             },
@@ -1922,44 +1922,44 @@
               "frame": 0
             },
             {
-              "id": "asteroid-l3",
+              "id": "asteroid-l1",
               "position": [72.26, 259.57],
               "frame": 0
             },
             {
-              "id": "asteroid-m3",
-              "position": [-147.72, -26.05],
-              "frame": 13
-            },
-            {
               "id": "asteroid-m1",
-              "position": [-89.85, -148.88],
-              "frame": 16
+              "position": [-147.72, -26.05],
+              "frame": 8
             },
             {
-              "id": "asteroid-m3",
-              "position": [60.39, -188.33],
-              "frame": 9
+              "id": "asteroid-m2",
+              "position": [-89.85, -148.88],
+              "frame": 21
             },
             {
               "id": "asteroid-m4",
+              "position": [60.39, -188.33],
+              "frame": 22
+            },
+            {
+              "id": "asteroid-m2",
               "position": [-161.19, 245.08],
-              "frame": 15
+              "frame": 23
             },
             {
               "id": "asteroid-m4",
               "position": [-314.3, 42.93],
-              "frame": 9
+              "frame": 10
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m2",
               "position": [-257.01, -224.29],
-              "frame": 12
+              "frame": 3
             },
             {
-              "id": "asteroid-m1",
+              "id": "asteroid-m4",
               "position": [0, -365],
-              "frame": 11
+              "frame": 0
             }
           ]
         }

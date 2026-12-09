@@ -5,6 +5,8 @@
 // Writes
 // public/art/cartwheel/ore-field.json and links it from Cartwheel's manifest as `oreField`.
 // Usage: node art/tools/ore-field.ts (after node art/tools/asteroids.ts)
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { randomInt, randomPick, seededRandom } from "@andornaut/game-kit/runtime/random";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -12,7 +14,6 @@ import { format, resolveConfig } from "prettier";
 
 import { linkData } from "./manifest.ts";
 import { json } from "./projection.ts";
-import { Random, roundHalfEven } from "./random.ts";
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
 const dir = `${art}cartwheel/`;
@@ -22,8 +23,8 @@ mkdirSync(dir, { recursive: true });
 const COUNT = [6, 10] as const;
 const RADIUS = 450;
 const MEDIUM_SHARE = 2 / 3;
-// Art values: footprint clearance, placement tries per rock, the approved seed, and the disc
-// fraction a rock centre never falls inside (so the centre stays open).
+// Art values: footprint clearance, placement tries per rock, the first seed searched, and the
+// disc fraction a rock centre never falls inside (so the centre stays open).
 const GAP = 55;
 const TRIES = 4000;
 const FIRST_SEED = 23;
@@ -55,21 +56,23 @@ interface Placed {
 
 // The loose cluster's seeded draw order: count, kinds, then each rock's tries and start frame.
 function cluster(seed: number): Placed[] {
-  const rnd = new Random(seed);
-  const count = COUNT[0] + rnd.below(COUNT[1] - COUNT[0] + 1);
-  const large = roundHalfEven(count * (1 - MEDIUM_SHARE));
-  const kinds = Array.from({ length: count }, (_, i) => rnd.choice(i < large ? LARGE : MEDIUM));
+  const rnd = seededRandom(seed);
+  const count = randomInt(rnd, COUNT[0], COUNT[1] + 1);
+  const large = Math.round(count * (1 - MEDIUM_SHARE));
+  const kinds = Array.from({ length: count }, (_, i) =>
+    randomPick(rnd, i < large ? LARGE : MEDIUM),
+  );
   const placed: Placed[] = [];
   for (const rock of kinds) {
     const fp = rock.footprintRadius;
     let spot: Placed | undefined;
     for (let t = 0; t < TRIES && !spot; t++) {
-      const a = rnd.uniform(0, 2 * Math.PI);
-      const d = (RADIUS - fp) * Math.sqrt(rnd.uniform(INNER, 1));
+      const a = lerp(0, 2 * Math.PI, rnd());
+      const d = (RADIUS - fp) * Math.sqrt(lerp(INNER, 1, rnd()));
       const [x, y] = [d * Math.cos(a), d * Math.sin(a)];
       if (placed.every((p) => Math.hypot(x - p.x, y - p.y) >= fp + p.footprintRadius + GAP)) {
         // Every rock draws a start frame; still rocks show their only frame.
-        const frame = rnd.below(24) % rock.frames.length;
+        const frame = randomInt(rnd, 0, 24) % rock.frames.length;
         spot = { footprintRadius: fp, frame, id: rock.id, x, y };
       }
     }
@@ -80,7 +83,7 @@ function cluster(seed: number): Placed[] {
 }
 
 function countOf(seed: number): number {
-  return COUNT[0] + new Random(seed).below(COUNT[1] - COUNT[0] + 1);
+  return randomInt(seededRandom(seed), COUNT[0], COUNT[1] + 1);
 }
 
 interface Layout {

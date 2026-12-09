@@ -1,11 +1,13 @@
 // The in-between field: slow diagonal bands of the violet ramp with soft glows and sparkles.
 // Positions are design px: the 844 by 390 design frame is 779 by 360 logical px, the view of
 // an 844 by 390 phone. A view maps its output pixels onto that frame and may extend past it.
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { type Random, seededRandom } from "@andornaut/game-kit/runtime/random";
+
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { blur, disc, over, rgba } from "./paint.ts";
 import { IN_BETWEEN, SHIMMER } from "./palette.ts";
-import { Random } from "./random.ts";
 
 export const DESIGN = { width: 844, height: 390 } as const;
 // Logical px per design px.
@@ -39,7 +41,7 @@ const TINT = rgba(SHIMMER);
 const LIGHT = "dcc3f2";
 const SPARK = "f3e6ff";
 
-const lerp = (a: readonly number[], b: readonly number[], t: number) =>
+const mixRgb = (a: readonly number[], b: readonly number[], t: number) =>
   [0, 1, 2].map((i) => Math.round(a[i]! + (b[i]! - a[i]!) * t));
 
 export interface Field {
@@ -60,10 +62,10 @@ export function shimmer(view: View, { contrast = 1, phase = 0, sparkle = true }:
       const c = Math.sin(X * 0.017 + Y * 0.006 + phase * 2 * Math.PI * 0.7 + 2.1);
       const v = Math.max(0, Math.min(0.999, 0.5 + contrast * (0.22 * a + 0.16 * b + 0.08 * c))) * 4;
       const i = Math.floor(v);
-      let colour = lerp(RAMP[i]!, RAMP[Math.min(i + 1, 4)]!, v - i);
+      let colour = mixRgb(RAMP[i]!, RAMP[Math.min(i + 1, 4)]!, v - i);
       // A faint cool tint in the bright crests.
       if (a > 0.75) {
-        colour = lerp(colour, TINT, 0.12 * contrast * (a - 0.75) * 4);
+        colour = mixRgb(colour, TINT, 0.12 * contrast * (a - 0.75) * 4);
       }
       image.data.set([colour[0]!, colour[1]!, colour[2]!, 255], (y * view.width + x) * 4);
     }
@@ -91,11 +93,11 @@ export interface Spot {
   colour: string;
 }
 
-// 26 glows and 40 sparkles in the design frame (seed 7, as approved); the area a view adds
+// 26 glows and 40 sparkles in the design frame (seed 7); the area a view adds
 // outside it takes the same density from seed 17. A sparkle's colour draw happens only while
 // it is lit, so the sequence depends on the phase.
 export function sparkles(view: View, phase: number): Spot[] {
-  const frame = draw(new Random(7), [0, 0, DESIGN.width, DESIGN.height], [26, 40], phase);
+  const frame = draw(seededRandom(7), [0, 0, DESIGN.width, DESIGN.height], [26, 40], phase);
   const x1 = view.x0 + view.width / view.scale;
   const y1 = view.y0 + view.height / view.scale;
   const area = ((x1 - view.x0) * (y1 - view.y0)) / (DESIGN.width * DESIGN.height);
@@ -103,7 +105,7 @@ export function sparkles(view: View, phase: number): Spot[] {
     return frame;
   }
   const counts = [Math.round(26 * area), Math.round(40 * area)] as const;
-  const outside = draw(new Random(17), [view.x0, view.y0, x1, y1], counts, phase).filter(
+  const outside = draw(seededRandom(17), [view.x0, view.y0, x1, y1], counts, phase).filter(
     ({ x, y }) => x < 0 || y < 0 || x >= DESIGN.width || y >= DESIGN.height,
   );
   return [...frame, ...outside];
@@ -115,21 +117,21 @@ function draw(
   [glows, dots]: readonly [number, number],
   phase: number,
 ): Spot[] {
-  const twinkle = () => (Math.sin(phase * 2 * Math.PI + random.random() * 6.28) + 1) / 2;
+  const twinkle = () => (Math.sin(phase * 2 * Math.PI + random() * 6.28) + 1) / 2;
   const spots: Spot[] = [];
   for (let i = 0; i < glows; i++) {
-    const x = random.uniform(x0, x1);
-    const y = random.uniform(y0, y1);
-    const r = random.uniform(6, 22);
+    const x = lerp(x0, x1, random());
+    const y = lerp(y0, y1, random());
+    const r = lerp(6, 22, random());
     spots.push({ colour: LIGHT, glow: true, r, tw: twinkle(), x, y });
   }
   for (let i = 0; i < dots; i++) {
-    const x = random.uniform(x0, x1);
-    const y = random.uniform(y0, y1);
+    const x = lerp(x0, x1, random());
+    const y = lerp(y0, y1, random());
     const tw = twinkle();
     if (tw > 0.4) {
       spots.push({
-        colour: random.random() < 0.5 ? SHIMMER : SPARK,
+        colour: random() < 0.5 ? SHIMMER : SPARK,
         glow: false,
         r: 1.5,
         tw,

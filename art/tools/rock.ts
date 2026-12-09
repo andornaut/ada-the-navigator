@@ -1,4 +1,5 @@
-import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
+import { randomPick, seededRandom } from "@andornaut/game-kit/runtime/random";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -7,7 +8,6 @@ import { decodePng } from "@andornaut/art-kit/build/png";
 import { spriteSheet } from "@andornaut/art-kit/build/spriteSheet";
 
 import { BAYER, IN_BETWEEN, INK } from "./palette.ts";
-import { Random, roundHalfEven } from "./random.ts";
 import { prettify } from "./sprite-sheet.ts";
 
 const sprites = fileURLToPath(new URL("../../public/art/ui/sprites/", import.meta.url));
@@ -27,16 +27,26 @@ type State = "raw" | "polished" | "glow";
 type Cell = readonly [number, number];
 const key = (x: number, y: number) => y * 4096 + x;
 
+// The nearest integer, ties to even: the rock's centres sit on half pixels.
+function roundHalfEven(value: number): number {
+  const floor = Math.floor(value);
+  const diff = value - floor;
+  if (diff !== 0.5) {
+    return diff > 0.5 ? floor + 1 : floor;
+  }
+  return floor % 2 === 0 ? floor : floor + 1;
+}
+
 // A lumpy ellipse: three seeded sine bumps on the radius.
 function mask(n: number, seed: number) {
-  const random = new Random(seed);
+  const random = seededRandom(seed);
   const cx = (n - 1) / 2;
   const cy = (n - 1) / 2 + n * 0.04;
   const rx = n * 0.46;
   const ry = n * 0.38;
   const bumps = [2, 3, 5].map((k) => {
-    const amp = random.uniform(0.02, n <= 32 ? 0.07 : 0.09);
-    return { amp, k, phase: random.uniform(0, 6.28) };
+    const amp = lerp(0.02, n <= 32 ? 0.07 : 0.09, random());
+    return { amp, k, phase: lerp(0, 6.28, random()) };
   });
   const cells: Cell[] = [];
   for (let y = 0; y < n; y++) {
@@ -73,7 +83,7 @@ function spiral(n: number, cx: number, cy: number, scale: number): Set<number> {
 // Glow: the spiral lit in the in-between ramp; `bright` picks the brighter pulse step.
 function rock(n: number, state: State, bright = true, seed = 3): Frame {
   const { cells, cx, cy, inside, rx, ry } = mask(n, seed);
-  const random = new Random(seed + 11);
+  const random = seededRandom(seed + 11);
   const px: Frame = Array.from({ length: n }, () => Array<string | null>(n).fill(null));
   const at = (k: number) => px[Math.floor(k / 4096)]![k % 4096];
   for (const [x, y] of cells) {
@@ -81,7 +91,7 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
     const ny = (y - cy) / ry;
     let v = 0.5 + 0.45 * -(nx * 0.7 + ny * 0.9);
     if (state === "raw") {
-      v = Math.min(v + random.uniform(-0.22, 0.22), 0.62);
+      v = Math.min(v + lerp(-0.22, 0.22, random()), 0.62);
     }
     const t = state === "raw" ? (BAYER[y % 4]![x % 4]! + 0.5) / 16 : 0.5;
     let index = Math.trunc((1 - Math.max(0, Math.min(0.999, v))) * 4 + (t - 0.5) * 0.9);
@@ -105,9 +115,9 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
   if (state === "raw") {
     const sorted = [...cells].sort(([ax, ay], [bx, by]) => ax - bx || ay - by);
     for (let i = 0; i < Math.max(2, Math.floor(n / 4)); i++) {
-      const [x, y] = random.choice(sorted);
+      const [x, y] = randomPick(random, sorted);
       if (px[y]![x] !== INK) {
-        px[y]![x] = random.choice(DIRT);
+        px[y]![x] = randomPick(random, DIRT);
       }
     }
     return px;

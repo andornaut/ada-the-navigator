@@ -237,11 +237,11 @@ no field speck can read as a nugget or Stardust.
   `broken-ring`, `scattered-trail`, `three-pockets`, `forked-trail` and `open-spiral`.
   Each family has one realization for each rock count from 6 to 10: 40 records,
   with eight families available for every count.
-- The loose cluster uses the first seed from 23 up that draws its count
-  (Python's `random.Random` sequence, `art/tools/random.ts`). Its published
-  positions, rock order, shapes and start frames are retained. Every other
-  family reuses that count's exact rock order, shapes and frames; only positions
-  differ. Large counts remain 2, 2, 3, 3 and 3 for totals 6 through 10.
+- The loose cluster uses the first seed from 23 up that draws its count from
+  Game Kit `seededRandom`. That seed's stream also picks its rock order, shapes,
+  positions and start frames. Every other family reuses that count's exact rock
+  order, shapes and frames; only positions differ. Large counts are 2, 2, 3, 3
+  and 3 for totals 6 through 10.
 - Every footprint stays inside the 450 world unit radius and at least 55 world
   units clear of every other footprint. Rounded positions are checked using
   the asteroid catalog's footprint radii. The open gaps provide ship routes;
@@ -264,17 +264,17 @@ rocks' class data.
   `asteroid-{shape}`, drawn as its `full` crystal variant.
 - `radius` (450), `gap` (55) and `count` (`[6, 10]`).
 - `variants[i]`: the family `id` and its five `layouts`.
-- Each layout: `count`, `large` (its large rocks), `seed` (the retained rock
-  selection seed), `reach` (the farthest footprint edge from the centre) and
+- Each layout: `count`, `large` (its large rocks), `seed` (the loose
+  cluster's seed), `reach` (the farthest footprint edge from the centre) and
   `rocks`, each with `id`, `position` (`[x, y]` from the field centre on the
   world plane) and `frame` (the start frame).
 
-The loose cluster retains these seed and reach values:
+The loose cluster's seeds and reaches:
 
 | Rocks | Seed | Large |  Reach |
 | ----: | ---: | ----: | -----: |
-|     6 |   28 |     2 | 418.45 |
-|     7 |   26 |     2 | 441.06 |
-|     8 |   23 |     3 | 446.42 |
-|     9 |   24 |     3 | 440.27 |
-|    10 |   29 |     3 | 441.48 |
+|     6 |   23 |     2 | 415.05 |
+|     7 |   24 |     2 | 409.91 |
+|     8 |   25 |     3 | 442.59 |
+|     9 |   31 |     3 | 446.53 |
+|    10 |   30 |     3 | 436.30 |

@@ -4,7 +4,8 @@
 // Writes public/art/ui/title-wordmark.svg, public/art/title-field.png and
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
+import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -13,7 +14,6 @@ import { svgText } from "./svg-text.ts";
 import { INK, SPACE_BG } from "./palette.ts";
 import { linkData, replaceEntries } from "./manifest.ts";
 import { json, SHIP_HEADINGS, SHIP_HEADING_CONTRACT } from "./projection.ts";
-import { Random } from "./random.ts";
 import { JET_LENGTH, plumeReach } from "./ship-jet-layers.ts";
 import { FRAME, mouthEdgeJetMouths } from "./ship-model.ts";
 
@@ -258,13 +258,13 @@ function field(): RgbaImage {
       (r) => x + size > r.x && x < r.x + r.width && y + size > r.y && y < r.y + r.height,
     );
   for (const band of STARS.bands) {
-    const random = new Random(band.seed);
+    const random = seededRandom(band.seed);
     const top = band.y - FIELD.y;
     for (let n = 0; n < band.count; n++) {
-      const x = Math.floor(random.uniform(0, FIELD.width));
-      const y = Math.floor(random.uniform(0, band.height));
-      const bright = random.random() < STARS.bright.share;
-      const tone = random.random() < 0.5 ? 0 : 1;
+      const x = Math.floor(lerp(0, FIELD.width, random()));
+      const y = Math.floor(lerp(0, band.height, random()));
+      const bright = random() < STARS.bright.share;
+      const tone = random() < 0.5 ? 0 : 1;
       const size = bright ? STARS.bright.size : STARS.dust.size;
       if (
         clear(FIELD.x + x, band.y + y, size) ||
