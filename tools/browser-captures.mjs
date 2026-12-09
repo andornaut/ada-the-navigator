@@ -8,6 +8,7 @@ import {
   batchCaptures,
   destroyWeapons,
 } from "./browser-captures-batch.mjs";
+import { jobCopyCaptures } from "./browser-captures-job-copy.mjs";
 import { storyCaptures } from "./browser-captures-story.mjs";
 import {
   asteroidFixture,
@@ -603,6 +604,7 @@ const SETS = {
     served: servedJson,
     shot,
   }),
+  ...jobCopyCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
   ...storyCaptures({ openHome, pageShot, phoneInsets }),
 };
 const DEFAULT_SETS = ["heavies", "rocks", "keylines", "hub"];
