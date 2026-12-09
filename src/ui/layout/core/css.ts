@@ -112,7 +112,9 @@ export function slice(edge: number): string {
   return `var(${VIEW_PROPERTIES.slice(edge)})`;
 }
 
-// The full-viewport policy also applies to the published turned frame's body padding.
+// The full-viewport policy: the page frame's --inset-* are 0px, turned or not, so Kit rules that
+// read them add no inset; the UI keeps clear of the safe area through the safe-margin clamp
+// (playView.ts).
 export function viewStyle(edges: readonly number[]): string {
   return `
 html:root,
