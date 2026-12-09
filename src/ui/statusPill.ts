@@ -1,3 +1,4 @@
+import { signedText } from "@andornaut/game-kit/runtime/lines";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
@@ -619,7 +620,7 @@ function createCounter(
     node.className = "ada-status-tick";
     node.dataset.kind = kind;
     node.setAttribute("aria-hidden", "true");
-    node.textContent = `${total < 0 ? "-" : "+"}${pillCount(Math.abs(total))}`;
+    node.textContent = signedText(total, pillCount(Math.abs(total)));
     slot.append(node);
     const { fadeMs, holdMs } = HUD_TICK_TIMING[reduced ? "reduced" : "normal"];
     const duration = holdMs + fadeMs;

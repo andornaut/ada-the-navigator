@@ -640,14 +640,14 @@ describe("status pill count", () => {
           // eslint-disable-next-line no-await-in-loop
           await Promise.resolve();
         }
-        expect(shown).toEqual(["-10", "-10", "-10", `-${remainder}`]);
-        expect(shown.reduce((sum, value) => sum - Number(value), 0)).toBe(total);
+        expect(shown).toEqual(["−10", "−10", "−10", `−${remainder}`]);
+        expect(shown.reduce((sum, value) => sum - Number(value?.replace("−", "-")), 0)).toBe(total);
         expect(tick()).toBeUndefined();
         status.setStatus(ended, 42);
         expect(tick()).toBeUndefined();
         status.setStatus({ ...ended, recharging: true, shield: 50 }, 43);
         status.setStatus({ ...ended, recharging: false, shieldOreSpent: total + 3 }, 44);
-        expect(tick()!.textContent).toBe("-3");
+        expect(tick()!.textContent).toBe("−3");
         status.resetShieldOreSpent(500);
         status.setStatus({ ...ended, shieldOreSpent: 500 }, 45);
         expect(tick()).toBeUndefined();
@@ -674,14 +674,14 @@ describe("status pill count", () => {
     status.setStatus(view, 0);
     status.setStatus({ ...view, ore: 63, recharging: false, shieldOreSpent: 37 }, 16);
     const first = tick()!;
-    expect(first.textContent).toBe("-10");
+    expect(first.textContent).toBe("−10");
     status.resetShieldOreSpent(503);
     status.setStatus({ ...view, ore: 63, shieldOreSpent: 503 }, 32);
     first.animations[0]!.finish();
     await Promise.resolve();
     expect(tick()).toBeUndefined();
     status.setStatus({ ...view, ore: 61, recharging: false, shieldOreSpent: 505 }, 48);
-    expect(tick()!.textContent).toBe("-2");
+    expect(tick()!.textContent).toBe("−2");
     status.dispose();
   });
 
@@ -708,7 +708,7 @@ describe("status pill count", () => {
       expect(tick()).toBeUndefined();
       expect(shield.dataset.tone).toBe("empty");
       status.setStatus({ ...view, ore: 0, shieldOreSpent: 100 }, 48);
-      expect(tick()!.textContent).toBe("-10");
+      expect(tick()!.textContent).toBe("−10");
       expect(slot("ore").hidden).toBe(false);
       expect(count("ore").children[0]!.data).toBe("0");
       expect(count("ore").animations).toHaveLength(0);
