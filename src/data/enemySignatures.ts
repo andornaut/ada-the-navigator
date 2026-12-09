@@ -1,3 +1,5 @@
+import { randomPick } from "@andornaut/game-kit/runtime/random";
+
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
@@ -153,12 +155,7 @@ export function isPlatformWeapon(value: unknown): value is PlatformWeapon {
 
 /** Draws a platform's variant with equal weight from the placement's uniform draw source. */
 export function drawPlatformWeapon(random: () => number): PlatformWeapon {
-  const { variants } = PLATFORM_SIGNATURE;
-  const roll = random();
-  if (!Number.isFinite(roll) || roll < 0 || roll >= 1) {
-    throw new RangeError("Platform variant draw must be in [0, 1)");
-  }
-  return variants[Math.floor(roll * variants.length)]!;
+  return randomPick(random, PLATFORM_SIGNATURE.variants);
 }
 
 /**

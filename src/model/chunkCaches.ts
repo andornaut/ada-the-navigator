@@ -1,3 +1,5 @@
+import { randomPick, weightedPick } from "@andornaut/game-kit/runtime/random";
+
 import type { AsteroidField, ChunkCatalog, ChunkTemplateId } from "../data/chunkCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -78,22 +80,6 @@ function mix(seed: number, value: number): number {
 }
 const unit = (seed: number, value: number) => mix(seed, value) / 0x100000000;
 
-function weighted<T extends string>(
-  weights: Readonly<Partial<Record<T, number>>>,
-  roll: number,
-): T | undefined {
-  const entries = (Object.entries(weights) as [T, number][]).filter(([, weight]) => weight > 0);
-  const total = entries.reduce((sum, [, weight]) => sum + weight, 0);
-  let threshold = roll * total;
-  for (const [key, weight] of entries) {
-    if (threshold < weight) {
-      return key;
-    }
-    threshold -= weight;
-  }
-  return entries.at(-1)?.[0];
-}
-
 function validate(options: ChunkCacheOptions): void {
   if (
     ![options.seed, options.x, options.y, options.objectsPerChunk].every(Number.isSafeInteger) ||
@@ -132,15 +118,11 @@ function chunkTemplate(
     throw new RangeError("Chunk catalog requires positive weight");
   }
   const seed = mix(mix(mix(options.seed, options.galaxy), options.x), options.y);
-  let roll = (seed / 0x100000000) * total;
-  let id = choices.find((choice) => choice.weight > 0)!.id;
-  for (const choice of choices) {
-    if (roll < choice.weight) {
-      id = choice.id;
-      break;
-    }
-    roll -= choice.weight;
-  }
+  const { id } = weightedPick(
+    () => seed / 0x100000000,
+    choices,
+    choices.map((choice) => choice.weight),
+  );
   return { id, seed };
 }
 
@@ -158,9 +140,19 @@ function featureQuadrant(
   if (options.spawnWeights.rock <= 0 || unit(seed, 997) >= (field.featureChance[id] ?? 0)) {
     return undefined;
   }
-  const size = weighted(field.featureSizes, unit(seed, 1009));
+  const sizes = (Object.entries(field.featureSizes) as [string, number][]).filter(
+    ([, weight]) => weight > 0,
+  );
+  if (!sizes.length) {
+    return undefined;
+  }
+  const [size] = weightedPick(
+    () => unit(seed, 1009),
+    sizes,
+    sizes.map(([, weight]) => weight),
+  );
   const variants = options.shapes.filter((shape) => shape.size === size);
-  const shape = variants[mix(seed, 1010) % variants.length];
+  const shape = variants.length ? randomPick(() => unit(seed, 1010), variants) : undefined;
   const halfWidth = options.shipRadius + options.clearance;
   if (!shape || shape.radius + halfWidth > options.size / 4) {
     return undefined;
@@ -189,13 +181,16 @@ export function planChunkCaches(catalog: ChunkCatalog, raw: ChunkCacheOptions): 
   const slots = TEMPLATES[id];
   const count = Math.min(options.objectsPerChunk, slots.length);
   const weights = options.spawnWeights;
-  const total = weights.rock + weights.enemy + weights.pickup;
   const feature = featureQuadrant(options, grid, id, seed);
   const boundary = options.radius + halfWidth;
   const caches: ChunkCache[] = [];
   for (let slot = 0; slot < count; slot++) {
-    const choice = (mix(seed, slot + 1) / 0x100000000) * total;
-    if (choice < weights.rock + weights.enemy) {
+    const kind = weightedPick(() => unit(seed, slot + 1), ["rock", "enemy", "pickup"] as const, [
+      weights.rock,
+      weights.enemy,
+      weights.pickup,
+    ]);
+    if (kind !== "pickup") {
       continue;
     }
     const local = slots[(slot + (seed % slots.length)) % slots.length]!;

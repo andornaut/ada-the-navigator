@@ -1,3 +1,5 @@
+import { weightedPick } from "@andornaut/game-kit/runtime/random";
+
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { AsteroidLootContext } from "../data/asteroidLoot.ts";
 
@@ -75,17 +77,13 @@ export function rollAsteroidLoot(
   next: () => number,
 ): AsteroidLoot {
   const { minimum, weights } = context.totals[size];
-  const draw = next();
-  const sum = weights.reduce((sum, weight) => sum + weight, 0);
-  let cumulative = 0;
-  let total = minimum;
-  for (let index = 0; index < weights.length - 1; index++) {
-    cumulative += weights[index]!;
-    if (draw < cumulative / sum) {
-      break;
-    }
-    total++;
-  }
+  const total =
+    minimum +
+    weightedPick(
+      next,
+      weights.map((_, index) => index),
+      weights,
+    );
   let ore = 0,
     residual = 0;
   // Each Stardust unit's conditional residual, uniform without advancing the drop stream.

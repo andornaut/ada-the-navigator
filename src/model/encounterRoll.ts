@@ -1,3 +1,5 @@
+import { randomInt, weightedPick } from "@andornaut/game-kit/runtime/random";
+
 import type { EncounterEntry, EnemyArchetype } from "../data/enemyCatalog.ts";
 
 /**
@@ -10,21 +12,17 @@ export function rollEncounter(
   countRoll: number,
   archetypeRoll: number,
 ): { archetype: EnemyArchetype; count: number; escorts?: EncounterEntry["escorts"] } {
-  const total = table.reduce((sum, entry) => sum + Math.max(0, entry.weight), 0);
-  let threshold = archetypeRoll * total;
-  let chosen = table.at(-1);
-  for (const entry of table) {
-    const weight = Math.max(0, entry.weight);
-    if (threshold < weight) {
-      chosen = entry;
-      break;
-    }
-    threshold -= weight;
-  }
+  const chosen = table.length
+    ? weightedPick(
+        () => archetypeRoll,
+        table,
+        table.map((entry) => Math.max(0, entry.weight)),
+      )
+    : undefined;
   const [low, high] = chosen?.groupSize ?? [1, 1];
   const result = {
     archetype: chosen?.archetype ?? "fighter",
-    count: low + Math.floor(countRoll * (high - low + 1)),
+    count: randomInt(() => countRoll, low, high + 1),
   };
   return chosen?.escorts ? { ...result, escorts: chosen.escorts } : result;
 }

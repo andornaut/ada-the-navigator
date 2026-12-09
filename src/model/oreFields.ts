@@ -1,3 +1,5 @@
+import { randomPick } from "@andornaut/game-kit/runtime/random";
+
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
 import { ORE_FIELD_LAYOUTS, oreFieldLayout } from "../data/oreFieldLayouts.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -75,8 +77,7 @@ export function worldOreFieldInCell(
   const turn = roll(0x2b3c) * Math.PI * 2;
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
-  const variant =
-    ORE_FIELD_LAYOUTS.variants[Math.floor(roll(0x8e13) * ORE_FIELD_LAYOUTS.variants.length)]!;
+  const variant = randomPick(() => roll(0x8e13), ORE_FIELD_LAYOUTS.variants);
   const rocks = oreFieldLayout(variant.id, total).map((rock) => ({
     asteroid: rock.asteroid,
     spinStart: rock.frame,
