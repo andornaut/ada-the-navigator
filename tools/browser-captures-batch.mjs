@@ -8919,8 +8919,94 @@ export function batchCaptures(ctx) {
     await ctx.pageShot(name("galaxies"));
   }
 
+  // The Game Kit 0.124.0 form adoption's views (ada-0659): Settings from the start screen's Menu,
+  // then after each switch in turn, its install steps card where the browser offers one, and the
+  // Cheats card from a flight's Paused card. `form.json` keeps each shot's row and part boxes and
+  // the page turn. One view per set keeps each run inside the capture limit.
+  async function form0124(name, insets, viewport) {
+    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const file = (part) => `ada-0659-gk0124-form-${part}-${size}`;
+    const records = {};
+    const withInsets = async (page) => {
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+    };
+    const shot = async (page, part, scope) => {
+      records[part] = await page.evaluate((selector) => {
+        const box = (element) => {
+          if (!element || element.hidden) {
+            return undefined;
+          }
+          const { height, width, x, y } = element.getBoundingClientRect();
+          return { height, width, x, y };
+        };
+        const card = document.querySelector(selector);
+        const rows = [...(card?.querySelectorAll(".ui-form-row, [data-cheat]") ?? [])];
+        const scroller = card?.querySelector(".ada-settings-rows");
+        return {
+          rows: rows.map((row) => ({
+            id: row.dataset.setting ?? row.dataset.cheat,
+            icon: box(row.querySelector(".ui-form-row-icon > *")),
+            label: box(row.querySelector(".ui-form-row-label")),
+            note: box(row.querySelector(".ui-form-row-note")),
+            row: box(row),
+            state: box(row.querySelector(".ui-form-row-state")),
+            switch: box(row.querySelector(".ui-switch")),
+          })),
+          scroll: scroller && {
+            clientHeight: scroller.clientHeight,
+            scrollHeight: scroller.scrollHeight,
+            stackGap: scroller.style.getPropertyValue("--settings-column-stack-gap"),
+          },
+          turn: getComputedStyle(document.body).transform,
+        };
+      }, scope);
+      await ctx.pageShot(`${file(part)}.png`);
+    };
+    const settings = '[data-dialog="settings"]';
+    const home = await openView(file("home"), viewport, false);
+    await home.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await withInsets(home);
+    await home.locator('[data-action="menu"]').click();
+    await home
+      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+      .click();
+    await home.locator(settings).waitFor({ state: "visible" });
+    await home.waitForTimeout(400);
+    await shot(home, "settings", settings);
+    await inTurn(["move", "aim", "sound", "fpsCounter", "reducedMotion"], async (setting) => {
+      await home.locator(`${settings} [data-setting="${setting}"]`).click();
+      await home.waitForTimeout(300);
+      await shot(home, `settings-${setting}`, settings);
+    });
+    const install = home.locator(`${settings} [data-action="install"]`);
+    if (await install.isVisible().catch(() => false)) {
+      await install.click();
+      await home.locator('[data-dialog="install-steps"]').waitFor({ state: "visible" });
+      await home.waitForTimeout(300);
+      await shot(home, "settings-install-steps", '[data-dialog="install-steps"]');
+    }
+    const page = await openView(file("flight"), viewport, true);
+    await withInsets(page);
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-cheats"]').click();
+    await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
+    await page.waitForTimeout(400);
+    await shot(page, "cheats", ".ada-cheats-card");
+    save(`${name}.json`, records);
+  }
+
   return {
     "ada-0602-galaxy-warp": () => galaxyWarp(),
+    "ada-0659-gk0124-form": () =>
+      form0124("ada-0659-gk0124-form", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-form-720": () =>
+      form0124("ada-0659-gk0124-form-720", false, { height: 360, width: 720 }),
+    "ada-0659-gk0124-form-turned": () =>
+      form0124("ada-0659-gk0124-form-turned", false, { height: 640, width: 320 }),
     "ada-0659-ui-round2": () => uiRound2(true, { height: 320, width: 640 }),
     "ada-0659-ui-round2-720": () => uiRound2(false, { height: 360, width: 720 }),
     "ada-0659-gk0124-platform": () => platform0124(true, { height: 320, width: 640 }),

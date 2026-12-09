@@ -547,6 +547,12 @@ motion rows, each with crops of the close X and the switch column.
 Menu and its install steps card where the browser offers one, the landing page and
 its install steps dialog, the flight as it opens and settled with 1,234,567
 Stardust and 12,345 ore, the Ship card, the Local Map and Galaxies.
+`ada-0659-gk0124-form` (640x320 with the phone insets), `ada-0659-gk0124-form-720`
+(720x360) and `ada-0659-gk0124-form-turned` (320x640, a portrait touch page that
+turns the frame) take Settings from the start screen's Menu, then after each switch
+in turn, its install steps card where the browser offers one, and the Cheats card
+from a flight's Paused card. Each set saves every shot's row and part boxes, the
+Settings scroll extent and the page turn in a JSON file named after the set.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
