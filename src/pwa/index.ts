@@ -21,6 +21,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/pwa/dom/installFlow";
 import {
   createLaunch,
+  createReplayState,
   type LaunchContext,
   prepareBrowserLaunch,
   type RequiredUpdateState,
@@ -74,13 +75,11 @@ type PhoneLaunch =
     };
 let preparedLaunch: PhoneLaunch | undefined;
 let screenWakeLock: ScreenWakeLock | undefined;
-// The forced update's state once a newer save requires it, and who hears it.
-let required: RequiredUpdateState | undefined;
-let onRequired: ((state: RequiredUpdateState) => void) | undefined;
-// Why this document plays from the network after a first install could not complete, and who
-// hears it.
-let networkPlay: NetworkPlayNotice | undefined;
-let onNetworkPlay: ((notice: NetworkPlayNotice) => void) | undefined;
+// The forced update's state once a newer save requires it, replayed to each listener.
+const requiredUpdates = createReplayState<RequiredUpdateState>();
+// Why this document plays from the network after a first install could not complete, replayed
+// to each listener.
+const networkPlays = createReplayState<NetworkPlayNotice>();
 // The game's save, which Update now awaits before it switches builds (saveBeforeUpdate).
 let saveGame: () => void | PromiseLike<void> = () => undefined;
 
@@ -101,18 +100,14 @@ function installFlow(): InstallFlow {
 // bar shows travelling, and "unavailable" while it cannot (offline), which the start screen shows
 // as one message. The kit retries on its own and reloads once the newer version is in.
 function requiredUpdate(state: RequiredUpdateState): void {
-  required = state;
   requiredUpdateActivity(state);
-  onRequired?.(state);
+  requiredUpdates.report(state);
 }
 
 function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaunch> {
   const created = createLaunch(context, {
     onFailure: installationFailure.reportFailure,
-    onNetworkPlay(notice) {
-      networkPlay = notice;
-      onNetworkPlay?.(notice);
-    },
+    onNetworkPlay: networkPlays.report,
     onProgress: launchProgressReport,
     onRequireNewer: requiredUpdate,
     onUpdateProgress: updateProgressActivity,
@@ -200,19 +195,17 @@ export function exitGame(): void {
 
 // A save written by a newer version: the game must update before it plays, so the kit installs
 // the newer version and reloads into it. The save stays untouched and Start stays closed.
-// onState hears the forced update's state now, if known, and on each change. Outside the
-// production build, with no launch, the state is "unavailable" at once.
-export function requireNewerVersion(onState: (state: RequiredUpdateState) => void): void {
-  const known = required;
-  onRequired = onState;
-  if (known !== undefined) {
-    onState(known);
-  }
+// onState hears the forced update's state now, if known, and on each report until the returned
+// function is called. Outside the production build, with no launch, the state is "unavailable" at
+// once.
+export function requireNewerVersion(onState: (state: RequiredUpdateState) => void): () => void {
+  const stop = requiredUpdates.subscribe(onState);
   if (launch) {
     launch.requireNewer();
   } else {
     requiredUpdate("unavailable");
   }
+  return stop;
 }
 
 interface LoadingFailureChrome {
@@ -276,12 +269,9 @@ export function requestUpdateCheck(): void {
 }
 
 // A supported launcher can fall back to network play after an install attempt. onNotice hears
-// that outcome now, if known, and when it happens.
-export function networkPlayNotice(onNotice: (notice: NetworkPlayNotice) => void): void {
-  onNetworkPlay = onNotice;
-  if (networkPlay !== undefined) {
-    onNotice(networkPlay);
-  }
+// that outcome now, if known, and each report until the returned function is called.
+export function networkPlayNotice(onNotice: (notice: NetworkPlayNotice) => void): () => void {
+  return networkPlays.subscribe(onNotice);
 }
 
 // The game's save, which Update now awaits before it switches builds.

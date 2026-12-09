@@ -45,10 +45,8 @@ const kit = vi.hoisted(() => {
   };
 });
 vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/launch", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@andornaut/game-kit/runtime/web/pwa/dom/launch")>()),
   createLaunch: kit.create,
-  createLaunchFailureState: (
-    await importOriginal<typeof import("@andornaut/game-kit/runtime/web/pwa/dom/launch")>()
-  ).createLaunchFailureState,
   prepareBrowserLaunch: (
     { onUnsupported }: { readonly onUnsupported: () => void },
     policy: unknown,
@@ -324,12 +322,17 @@ describe("launch", () => {
       void pwa.launchPhoneApp(loadingFailureChrome);
       options().onNetworkPlay({ reason });
       const early = vi.fn();
-      pwa.networkPlayNotice(early);
+      const stopEarly = pwa.networkPlayNotice(early);
       expect(early).toHaveBeenCalledExactlyOnceWith({ reason });
       const late = vi.fn();
       pwa.networkPlayNotice(late);
       options().onNetworkPlay({ reason });
+      expect(early.mock.calls).toEqual([[{ reason }], [{ reason }]]);
       expect(late.mock.calls).toEqual([[{ reason }], [{ reason }]]);
+      stopEarly();
+      options().onNetworkPlay({ reason });
+      expect(early).toHaveBeenCalledTimes(2);
+      expect(late).toHaveBeenCalledTimes(3);
     },
   );
 

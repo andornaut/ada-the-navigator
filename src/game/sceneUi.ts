@@ -1592,11 +1592,13 @@ export function buildScene(scene: UiContext): void {
   observeFeedback(scene);
   scene.shell.setSavingAvailable(!scene.savingUnavailable);
   if (newer) {
-    requireNewerVersion((state) => scene.shell.setRequiredUpdate(state));
+    partial.push(requireNewerVersion((state) => scene.shell.setRequiredUpdate(state)));
   }
-  networkPlayNotice((notice) => {
-    networkPlays.set(scene, { reason: notice.reason });
-  });
+  partial.push(
+    networkPlayNotice((notice) => {
+      networkPlays.set(scene, { reason: notice.reason });
+    }),
+  );
   refreshScene(scene);
   loadAsteroidArt(scene);
 }
