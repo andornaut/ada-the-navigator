@@ -6,13 +6,7 @@ import { describe, expect, it } from "vitest";
 import { SPEAKING_FRAME_MS } from "../dialoguePortraits.ts";
 import { fromHudEdge, units } from "../layout/core/css.ts";
 import { STORY_SKIP } from "../layout/core/playView.ts";
-import {
-  preloadStoryImages,
-  STORYBOOK_STYLE,
-  storyPageView,
-  storyPortrait,
-  storyPortraitFrame,
-} from "./storybook.ts";
+import { STORYBOOK_STYLE, storyPageView, storyPortrait, storyPortraitFrame } from "./storybook.ts";
 
 // One CSS rule's body from the storybook style.
 function rule(selector: string): string {
@@ -227,37 +221,3 @@ it.each([true, false])(
     expect(document.activeElement).toBe(focusPrevious ? previous : outside);
   },
 );
-
-describe("holodisk frame preload", () => {
-  // An Image stand-in whose decode settles when the test says.
-  function fakeImages() {
-    const made: { decode: () => Promise<void>; settle: (ok: boolean) => void; src: string }[] = [];
-    const create = () => {
-      let settle!: (ok: boolean) => void;
-      const decoded = new Promise<void>((resolve, reject) => {
-        settle = (ok) => (ok ? resolve() : reject(new Error("decode failed")));
-      });
-      const image = { decode: () => decoded, settle, src: "" };
-      made.push(image);
-      return image as unknown as HTMLImageElement;
-    };
-    return { create, made };
-  }
-  const frames = ["/art/aboard-holodisk-0.svg", "/art/aboard-holodisk-1.svg"];
-
-  it("is ready only once every listed frame has decoded, a failed decode included", async () => {
-    const { create, made } = fakeImages();
-    const preload = preloadStoryImages(frames, create);
-    let ready = false;
-    void preload.ready(frames).then(() => {
-      ready = true;
-    });
-    made[0]!.settle(true);
-    await Promise.resolve();
-    await Promise.resolve();
-    expect(ready).toBe(false);
-    made[1]!.settle(false);
-    await preload.ready(frames);
-    expect(ready).toBe(true);
-  });
-});

@@ -2,6 +2,7 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { createImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import {
@@ -233,38 +234,6 @@ export const STORY_TAB_COLOURS: Readonly<Record<string, string>> = {
   Dad: COLOURS.dadTab,
   Mom: COLOURS.momTab,
 };
-
-/** Decoded story images, held for the storybook's life, and each one's decode. */
-export interface StoryImagePreload {
-  readonly images: readonly HTMLImageElement[];
-  /** Resolves once every listed image has decoded or failed to; an unlisted URL is ready. */
-  ready(urls: readonly string[]): Promise<void>;
-}
-
-/**
- * Fetches and decodes each URL once and keeps the Image, so a frame swap, such as the holodisk's
- * four overlays, paints from a decoded image instead of decoding on first show.
- */
-export function preloadStoryImages(
-  urls: Iterable<string>,
-  createImage: () => HTMLImageElement = () => new Image(),
-): StoryImagePreload {
-  const images: HTMLImageElement[] = [];
-  const decoded = new Map<string, Promise<void>>();
-  for (const url of new Set(urls)) {
-    const image = createImage();
-    image.src = url;
-    images.push(image);
-    decoded.set(
-      url,
-      image.decode().catch(() => undefined),
-    );
-  }
-  return {
-    images,
-    ready: (wanted) => Promise.all(wanted.map((url) => decoded.get(url))).then(() => undefined),
-  };
-}
 
 /** The speaker's name tab fill: their story, cast or conversation tab, or the neutral one. */
 export function storyTabColour(name: string): string {
@@ -923,7 +892,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   );
   artWindow.append(background);
   layer.append(artWindow, panel, skip);
-  let preload: StoryImagePreload = preloadStoryImages([]);
+  // Decoded holodisk frames, held for the storybook's life so a frame swap paints at once.
+  const preload = createImageCache(document);
   // Bumped as each page shows, so a holodisk start that waited on its decodes plays only if its
   // page still shows.
   let showing = 0;
@@ -1334,7 +1304,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       }
       // The frames swap without fades, so they play once all four have decoded.
       const shown = showing;
-      void preload.ready(holodisk.overlays.map((overlay) => overlay.url)).then(() => {
+      void preload.decoded(holodisk.overlays.map((overlay) => overlay.url)).then(() => {
         if (!disposed && shown === showing) {
           playNight(overnightSteps(holodisk, options.reducedMotion()));
         }
@@ -1588,7 +1558,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     // Fetches every image, so a page or transition frame draws without a blank. The holodisk
     // frames swap with no fade, so they are also decoded and held for the storybook's life.
     const frames = art.holodisk?.overlays.map((overlay) => overlay.url) ?? [];
-    preload = preloadStoryImages(frames);
+    preload.retain(frames);
     for (const url of new Set([
       ...Object.values(art.backgrounds),
       ...Object.values(art.composites).flatMap((shown) => shown.map((overlay) => overlay.url)),
