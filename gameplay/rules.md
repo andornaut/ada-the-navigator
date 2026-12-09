@@ -985,8 +985,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | 89      | World units per second at three quarters deflection, base engine | Example speed |
   | 175     | World units per second at full deflection, base engine           | Example speed |
 
-- The ship's thrust jets scale with current speed as a fraction of maximum speed,
-  not with stick deflection. Their colour follows engine tuning: pale blue at
+- Ada's thrust jets show her engine's requested speed, not inertia: jet length
+  is the requested speed fraction this frame (stick deflection or throttle), and
+  jet direction, forward or retro, follows the requested movement, not the
+  velocity. With no movement input the jets are off, even while Ada coasts or
+  brakes. Under tow the fraction stays relative to the request, so full
+  deflection shows a full engine. Their colour follows engine tuning: pale blue at
   base, orange at Engine level 2 and purple at level 3, on every paint scheme.
 - Right joystick aims and fires continuously while deflected. The ship turns toward
   the aim with damping. Shots follow the ship's current facing and start
