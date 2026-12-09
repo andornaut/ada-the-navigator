@@ -8973,15 +8973,19 @@ export function batchCaptures(ctx) {
     const toggles = async (name) => {
       await toggle.focus();
       await toggle.evaluate((node) => {
-        const changes = [];
-        new MutationObserver(() => changes.push(node.getAttribute("aria-checked"))).observe(node, {
-          attributeFilter: ["aria-checked"],
-        });
+        // Each change of state, not each write of the attribute.
+        const changes = [node.getAttribute("aria-checked")];
+        new MutationObserver(() => {
+          const state = node.getAttribute("aria-checked");
+          if (state !== changes.at(-1)) {
+            changes.push(state);
+          }
+        }).observe(node, { attributeFilter: ["aria-checked"] });
         Reflect.set(window, "adaHeldChanges", changes);
       });
       await holdKey(session, name);
       await page.waitForTimeout(300);
-      return page.evaluate(() => Reflect.get(window, "adaHeldChanges").length);
+      return page.evaluate(() => Reflect.get(window, "adaHeldChanges").length - 1);
     };
     results.page.Enter = await toggles("Enter");
     results.page.Space = await toggles("Space");
@@ -8990,8 +8994,9 @@ export function batchCaptures(ctx) {
     const storySession = await story.context().newCDPSession(story);
     await story.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     const choice = '.ada-story-panel:not([hidden]) [data-action="story-choice"]';
+    // A page takes keys once its reveal has run.
     await story.locator(choice).first().waitFor();
-    await story.waitForTimeout(500);
+    await story.waitForTimeout(1500);
     results.dialog = {
       ArrowDown: await heldFocus(story, storySession, choice, "ArrowDown"),
       Tab: await heldFocus(story, storySession, choice, "Tab"),
@@ -9004,7 +9009,7 @@ export function batchCaptures(ctx) {
       const openedSession = await opened.context().newCDPSession(opened);
       await opened.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
       await opened.locator(choice).first().waitFor();
-      await opened.waitForTimeout(500);
+      await opened.waitForTimeout(1500);
       await opened.locator(choice).first().focus();
       await opened.evaluate(() => {
         const paragraph = () =>
