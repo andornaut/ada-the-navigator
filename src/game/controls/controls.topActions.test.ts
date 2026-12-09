@@ -5,6 +5,7 @@ import {
   admitsShortcutEvent,
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
+import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
@@ -15,7 +16,6 @@ import {
   isMenuExitKey,
   MENU_EXIT_KEY_TARGETS,
 } from "../../input/desktop.ts";
-import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
 import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
 import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
@@ -82,7 +82,7 @@ function actualLeaves(): string {
   });
   const listen = [
     'window.addEventListener("keydown", keyDown);',
-    "window.addEventListener(PHONE_BACK_PRESSED, onBack);",
+    "window.addEventListener(PAGE_BACK_EVENT, onBack);",
   ];
   const listeners = statements.filter((node) => listen.includes(node.getText(source)));
   const cleanup =
@@ -319,7 +319,7 @@ function fixture(
       Element,
       HTMLElement: Element,
       MENU_EXIT_KEY_TARGETS,
-      PHONE_BACK_PRESSED,
+      PAGE_BACK_EVENT,
       SCROLL,
       actions,
       admitsShortcutEvent,
@@ -401,7 +401,7 @@ function fixture(
     key,
     openNavigation,
     options,
-    phoneBack: () => document.defaultView.dispatchEvent(new Event(PHONE_BACK_PRESSED)),
+    phoneBack: () => document.defaultView.dispatchEvent(new Event(PAGE_BACK_EVENT)),
     root,
     setReady(value: boolean) {
       ready = value;

@@ -99,6 +99,17 @@
     }
   },
   {
+    "path": "src/game/controls/index.ts",
+    "kind": "unresolved-event",
+    "digest": "73caedcc1f07dc5c",
+    "verdict": "cancellation",
+    "reason": "The kit's platform Back event closes the innermost open card, or opens navigation on a bare screen, once required resources are ready.",
+    "probe": {
+      "file": "src/game/controls/controls.topActions.test.ts",
+      "title": "fences phone Back on an open stack, then restores focus one layer at a time"
+    }
+  },
+  {
     "path": "src/game/sceneUi.ts",
     "kind": "raw-discrete",
     "digest": "cefe5fab0837916c",

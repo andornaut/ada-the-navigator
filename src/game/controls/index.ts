@@ -9,6 +9,7 @@ import {
   onPageControl,
   type PagePointerEvent,
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
+import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import { watchPageHideSignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -40,7 +41,6 @@ import {
   type UseAction,
   weaponName,
 } from "../../model/index.ts";
-import { PHONE_BACK_PRESSED } from "../../pwa/back/index.ts";
 import type { UpdateOffer } from "../../pwa/index.ts";
 import {
   type AchievementEntry,
@@ -934,7 +934,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     }
   };
   const keyUp = (event: KeyboardEvent) => state.keyUp(event.code);
-  window.addEventListener(PHONE_BACK_PRESSED, onBack);
+  window.addEventListener(PAGE_BACK_EVENT, onBack);
   window.addEventListener("keydown", keyDown);
   window.addEventListener("keyup", keyUp);
   window.addEventListener("blur", reset);
@@ -1062,7 +1062,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       for (const part of stickParts) {
         part.destroy();
       }
-      window.removeEventListener(PHONE_BACK_PRESSED, onBack);
+      window.removeEventListener(PAGE_BACK_EVENT, onBack);
       for (const leave of leaveBack) {
         leave();
       }

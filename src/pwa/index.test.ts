@@ -1,3 +1,4 @@
+import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import type { UpdateProgress } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -578,7 +579,7 @@ describe("shared platform Back", () => {
     pwa.setupPhoneApp();
     pwa.setupPhoneApp();
     const backs = vi.fn();
-    page.addEventListener(pwa.PHONE_BACK_PRESSED, backs);
+    page.addEventListener(PAGE_BACK_EVENT, backs);
     expect(watchers).toHaveLength(1);
     const first = watchers[0]!;
     first.dispatchEvent(new Event("close"));
@@ -615,7 +616,7 @@ describe("shared platform Back", () => {
     const pwa = await import("./index.ts");
     pwa.setupPhoneApp();
     const backs = vi.fn();
-    app.addEventListener(pwa.PHONE_BACK_PRESSED, backs);
+    app.addEventListener(PAGE_BACK_EVENT, backs);
     expect(await pwa.leaveViaBack()).toBe(true);
     expect(watchers).toHaveLength(1);
     expect(watchers[0]!.destroy).toHaveBeenCalledOnce();
@@ -644,7 +645,7 @@ describe("shared platform Back", () => {
       const pwa = await import("./index.ts");
       pwa.setupPhoneApp();
       const backs = vi.fn();
-      page.addEventListener(pwa.PHONE_BACK_PRESSED, backs);
+      page.addEventListener(PAGE_BACK_EVENT, backs);
       page.dispatchEvent(new Event("pointerup"));
       page.dispatchEvent(new Event("popstate"));
       expect(backs).not.toHaveBeenCalled();

@@ -77,7 +77,6 @@ const ENCAPSULATED_AREAS = [
   "src/model/stations/",
   "src/model/world/",
   "src/model/",
-  "src/pwa/back/",
   "src/pwa/cache/",
   "src/pwa/installation/",
   "src/pwa/",
