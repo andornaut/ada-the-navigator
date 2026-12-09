@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
-import { homePageHtml, prebootShipHtml, webManifestJson } from "./homePage.ts";
+import { homePageHtml, prebootShipHtml } from "./homePage.ts";
 
 const copy = { description: 'Ada & Penny "fly" <far>', mobile: "Tap {use} & go." } as const;
 
-describe("the landing page's and manifest's copy", () => {
+describe("the landing page's copy", () => {
   it("fills every description token in the page, escaped", () => {
     expect(
       homePageHtml(copy, '<meta content="%HOME_DESCRIPTION%" /><p>%HOME_DESCRIPTION%</p>'),
@@ -28,15 +28,6 @@ describe("the landing page's and manifest's copy", () => {
 
   it("refuses a token it has no string for", () => {
     expect(() => homePageHtml(copy, "%HOME_PITCH%")).toThrow("Unknown home page copy token PITCH");
-  });
-
-  it("writes the description into the manifest as JSON, and refuses a manifest without it", () => {
-    expect(JSON.parse(webManifestJson(copy, '{"description": "%HOME_DESCRIPTION%"}'))).toEqual({
-      description: copy.description,
-    });
-    expect(() => webManifestJson(copy, '{"description": "Fixed"}')).toThrow(
-      'manifest.webmanifest has no "%HOME_DESCRIPTION%" description',
-    );
   });
 });
 

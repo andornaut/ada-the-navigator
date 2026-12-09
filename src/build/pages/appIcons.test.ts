@@ -5,15 +5,37 @@ import { fileURLToPath } from "node:url";
 import { expect, it } from "vitest";
 
 import { HOME_COPY } from "../../data/homeCopy.ts";
-import { homePageHtml, webManifestJson } from "./homePage.ts";
+import { homePageHtml, webManifestPlugin } from "./homePage.ts";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
+type GenerateBundle = (
+  this: { error(message: string): never },
+  options: unknown,
+  bundle: Record<string, { source: string | Uint8Array; type: "asset" }>,
+) => void;
+
 // The manifest and the pages as the build writes them, with the landing page's copy filled in.
-const manifestJson = () =>
-  JSON.parse(
-    webManifestJson(HOME_COPY, readFileSync(resolve(root, "public/manifest.webmanifest"), "utf8")),
+function manifestJson() {
+  const fileName = "manifest.webmanifest";
+  const bundle = {
+    [fileName]: {
+      source: readFileSync(resolve(root, "public", fileName), "utf8"),
+      type: "asset" as const,
+    },
+  };
+  const generateBundle = webManifestPlugin().generateBundle as GenerateBundle;
+  generateBundle.call(
+    {
+      error(message) {
+        throw new Error(message);
+      },
+    },
+    {},
+    bundle,
   );
+  return JSON.parse(String(bundle[fileName].source));
+}
 const pageHtml = (page: string) =>
   homePageHtml(HOME_COPY, readFileSync(resolve(root, page), "utf8"));
 

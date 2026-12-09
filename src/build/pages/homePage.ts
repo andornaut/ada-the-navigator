@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 
+import { webManifestPlugin as kitWebManifestPlugin } from "@andornaut/game-kit/build/webManifestPlugin";
 import type { Plugin } from "vite";
 
 import {
@@ -88,42 +89,14 @@ export function homePagePlugin(): Plugin {
   };
 }
 
-const WEB_MANIFEST = "manifest.webmanifest";
-
 // The web app manifest (public/manifest.webmanifest) with the landing page's description in
-// place of its "%HOME_DESCRIPTION%" string.
-export function webManifestJson(copy: HomeCopy, json: string): string {
-  if (!json.includes('"%HOME_DESCRIPTION%"')) {
-    throw new Error(`${WEB_MANIFEST} has no "%HOME_DESCRIPTION%" description`);
-  }
-  return json.replace('"%HOME_DESCRIPTION%"', JSON.stringify(copy.description));
-}
-
-// Renders the manifest's description in dev and in the build output. In a build it runs after the
-// kit's hashedIconsPlugin writes the manifest and before precachePlugin reads it, so vite.config.ts
-// lists it between them.
+// place of its "%HOME_DESCRIPTION%" string, in dev and in the build output. In a build it runs
+// after the kit's hashedIconsPlugin writes the manifest and before precachePlugin reads it, so
+// vite.config.ts lists it between them.
 export function webManifestPlugin(): Plugin {
-  return {
-    configureServer(server) {
-      server.middlewares.use(`/${WEB_MANIFEST}`, (_request, response, next) => {
-        readFile(`${server.config.publicDir}/${WEB_MANIFEST}`, "utf8").then((json) => {
-          response.setHeader("Content-Type", "application/manifest+json");
-          response.end(webManifestJson(HOME_COPY, json));
-        }, next);
-      });
-    },
-    enforce: "post",
-    generateBundle(_options, bundle) {
-      const file = bundle[WEB_MANIFEST];
-      if (file?.type !== "asset") {
-        this.error(`${WEB_MANIFEST} is not in the build output`);
-      }
-      const { source } = file;
-      file.source = webManifestJson(
-        HOME_COPY,
-        typeof source === "string" ? source : new TextDecoder().decode(source),
-      );
-    },
-    name: "ada-web-manifest",
-  };
+  return kitWebManifestPlugin({
+    token: '"%HOME_DESCRIPTION%"',
+    value: HOME_COPY.description,
+    webManifest: "/manifest.webmanifest",
+  });
 }
