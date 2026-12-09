@@ -1,4 +1,5 @@
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
+import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import type { DialogueText } from "../../data/dialogueText.ts";
@@ -6,10 +7,14 @@ import { type DialogueCategory, TASK_COLORS } from "../../data/taskCategories.ts
 import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
-  createActionFooter,
+  CONTENT_STACK,
   createFooterFace,
+  createFooterGroup,
+  fittedFooter,
+  FOOTER_ROW,
   type FooterAction,
   innerRoom,
+  stackRoom,
 } from "../actionFooter.ts";
 import {
   type DialoguePanelContainer,
@@ -195,47 +200,69 @@ export function createDialoguePanel(options: {
   // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
   // choice on its own face.
   let choiceButtons: readonly HTMLButtonElement[] = [];
-  const choiceStack = createActionFooter(
-    document,
-    {
-      className: "ada-story-choice-stack",
-      room: () => innerRoom(choices),
-      shown: () => card.isConnected && !choices.hidden,
-      stack: true,
-    },
-    () =>
-      choiceButtons.map((button) => ({
-        button,
-        role:
-          button.getAttribute("data-ui-button-role") === "primary"
-            ? ("primary" as const)
-            : ("secondary" as const),
-      })),
+  const choiceGroup = createFooterGroup(document, "ada-story-choice-stack");
+  const choiceStack = fittedFooter(
+    choiceGroup,
+    bindActionGroupFit(
+      {
+        context: () => CONTENT_STACK,
+        events: [VIEW_SCALE_EVENT],
+        room: stackRoom(choiceGroup.element, () => innerRoom(choices)),
+        shown: () => card.isConnected && !choices.hidden,
+        width: "row",
+        wrap: true,
+      },
+      choiceGroup,
+      () =>
+        choiceButtons.map((button) => ({
+          element: button.parentElement!,
+          measure: button,
+          role:
+            button.getAttribute("data-ui-button-role") === "primary"
+              ? ("primary" as const)
+              : ("secondary" as const),
+        })),
+    ),
   );
   choices.append(choiceStack.element);
   let paging: readonly FooterAction[] = [];
-  const footer = createActionFooter(
-    document,
-    {
-      className: "ada-dialogue-controls",
-      ...(options.sizeChoiceColumnToActions && {
-        room: (shownSizes) => {
-          const unit = readViewUnit(column);
-          if (choices.hidden) {
-            return Math.floor(column.clientWidth / unit);
-          }
-          const pagerWidth =
-            shownSizes.reduce((width, size) => width + size.width, 0) +
-            (shownSizes.length - 1) * ACTION_GAPS.standard.row;
-          footer.element.style.setProperty("--ada-dialogue-pager-width", units(pagerWidth));
-          // Read the fractional CSS width so an exact logical row still fits at a scaled viewport.
-          const width = parseFloat(getComputedStyle(column).inlineSize) || column.clientWidth;
-          return Math.round(width / unit);
-        },
-      }),
-      shown: () => card.isConnected && !footer.element.hidden,
-    },
-    () => paging,
+  const footerGroup = createFooterGroup(document, "ada-dialogue-controls");
+  const footer = fittedFooter(
+    footerGroup,
+    bindActionGroupFit(
+      {
+        context: () => FOOTER_ROW,
+        events: [VIEW_SCALE_EVENT],
+        room: options.sizeChoiceColumnToActions
+          ? (shownSizes) => {
+              const unit = readViewUnit(column);
+              if (choices.hidden) {
+                return Math.floor(column.clientWidth / unit);
+              }
+              const pagerWidth =
+                shownSizes.reduce((width, size) => width + size.width, 0) +
+                (shownSizes.length - 1) * ACTION_GAPS.standard.row;
+              footerGroup.element.style.setProperty(
+                "--ada-dialogue-pager-width",
+                units(pagerWidth),
+              );
+              // Read the fractional CSS width so an exact logical row still fits at a scaled viewport.
+              const width = parseFloat(getComputedStyle(column).inlineSize) || column.clientWidth;
+              return Math.round(width / unit);
+            }
+          : "padding",
+        shown: () => card.isConnected && !footerGroup.element.hidden,
+        width: "row",
+      },
+      footerGroup,
+      () =>
+        paging.map(({ button, edge, role }) => ({
+          element: button.parentElement!,
+          measure: button,
+          role,
+          ...(edge === undefined ? {} : { edge }),
+        })),
+    ),
   );
   const controls = footer.element;
   const { close } = options;

@@ -22,19 +22,18 @@ import { createDialoguePanel } from "./dialoguePanel.ts";
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
   actionRootOf(root)?.resolveHold(target) ?? null;
 
-// The shared action footer arranges its faces in layout, which these fixtures lack: its element
-// holds each face, and fit and dispose do nothing.
-vi.mock("../actionFooter.ts", () => ({
-  createActionFooter: (document: Document, options: { readonly className: string }) => {
+// The Kit action groups arrange their faces in layout, which these fixtures lack: each group's
+// element holds its faces, and fit and dispose do nothing.
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/actionGroup", async (original) => ({
+  ...(await original()),
+  bindActionGroupFit: () => ({ dispose() {}, fit() {} }),
+}));
+vi.mock("../actionFooter.ts", async (original) => ({
+  ...(await original()),
+  createFooterGroup: (document: Document, className: string) => {
     const element = document.createElement("div");
-    element.className = `ada-action-footer ${options.className}`;
-    return { dispose() {}, element, fit() {} };
-  },
-  createFooterFace: (button: HTMLElement) => {
-    const face = button.ownerDocument.createElement("div");
-    face.className = "ada-footer-face";
-    face.append(button);
-    return face;
+    element.className = `ada-action-footer ${className}`;
+    return { append: (...faces: Node[]) => element.append(...faces), dispose() {}, element };
   },
   innerRoom: () => 0,
 }));

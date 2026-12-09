@@ -1,5 +1,6 @@
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -22,7 +23,15 @@ import { ARCHIE_NAMED, SPEAKERS } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
-import { createActionFooter, createFooterFace, innerRoom } from "../actionFooter.ts";
+import {
+  CONTENT_STACK,
+  createFooterFace,
+  createFooterGroup,
+  fittedFooter,
+  FOOTER_ROW,
+  innerRoom,
+  stackRoom,
+} from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON, ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
@@ -708,34 +717,49 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   const nextFace = createFooterFace(next);
   const columnRoom = () =>
     Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3);
-  const controlsFooter = createActionFooter(
-    document,
-    {
-      className: "ada-story-controls",
-      fill: true,
-      room: columnRoom,
-      shown: () => controls.isConnected && !layer.hidden && !panel.hidden && !controls.hidden,
-      stackFill: true,
-      wrap: true,
-    },
-    () => [
-      { button: previous, edge: "start", role: "secondary" },
-      { button: next, edge: "end", role: "primary" },
-    ],
+  const controlsGroup = createFooterGroup(document, "ada-story-controls");
+  const controlsFooter = fittedFooter(
+    controlsGroup,
+    bindActionGroupFit(
+      {
+        context: () => ({ ...FOOTER_ROW, stackWidth: "fill" }),
+        events: [VIEW_SCALE_EVENT],
+        room: columnRoom,
+        shown: () => controls.isConnected && !layer.hidden && !panel.hidden && !controls.hidden,
+        width: "room",
+        wrap: true,
+      },
+      controlsGroup,
+      () => [
+        { edge: "start", element: previousFace, measure: previous, role: "secondary" },
+        { edge: "end", element: nextFace, measure: next, role: "primary" },
+      ],
+    ),
   );
   const controls = controlsFooter.element;
   // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
   // choice on its own face; the room is the region's content width, less its scroll reserve.
   let choiceButtons: HTMLButtonElement[] = [];
-  const choiceStack = createActionFooter(
-    document,
-    {
-      className: "ada-story-choice-stack",
-      room: () => innerRoom(choices),
-      shown: () => choices.isConnected && !layer.hidden && !panel.hidden && !choices.hidden,
-      stack: true,
-    },
-    () => choiceButtons.map((button) => ({ button, role: "secondary" as const })),
+  const choiceGroup = createFooterGroup(document, "ada-story-choice-stack");
+  const choiceStack = fittedFooter(
+    choiceGroup,
+    bindActionGroupFit(
+      {
+        context: () => CONTENT_STACK,
+        events: [VIEW_SCALE_EVENT],
+        room: stackRoom(choiceGroup.element, () => innerRoom(choices)),
+        shown: () => choices.isConnected && !layer.hidden && !panel.hidden && !choices.hidden,
+        width: "row",
+        wrap: true,
+      },
+      choiceGroup,
+      () =>
+        choiceButtons.map((button) => ({
+          element: button.parentElement!,
+          measure: button,
+          role: "secondary" as const,
+        })),
+    ),
   );
   choices.append(choiceStack.element);
   const panelContainers: Readonly<Record<StoryPanelContainer, HTMLElement>> = {

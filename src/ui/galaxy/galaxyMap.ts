@@ -4,6 +4,7 @@ import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { foregroundDirection } from "@andornaut/game-kit/runtime/ui/focusKeys";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -13,7 +14,7 @@ import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace, createFooterGroup, fittedFooter, FOOTER_ROW } from "../actionFooter.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
@@ -48,7 +49,7 @@ import {
   UNLISTED_COLOURS,
   unlockFlightSeconds,
 } from "../layout/index.ts";
-import { BUTTON_SLICE, CARD_SLICE, readViewUnit } from "../layoutDom/index.ts";
+import { BUTTON_SLICE, CARD_SLICE, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { BUTTON_FACE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
@@ -754,14 +755,21 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   // Jump is the shared action footer's sole action, centred on the view across, its label
   // wrapping at the panel's width.
   const jumpFace = createFooterFace(jump);
-  const jumpFooter = createActionFooter(
-    document,
-    {
-      room: () => GALAXY_MAP_PANEL.width,
-      shown: () => screen.isConnected && !screen.hidden,
-      wrap: true,
-    },
-    () => [{ button: jump, role: "primary" }],
+  const jumpGroup = createFooterGroup(document);
+  const jumpFooter = fittedFooter(
+    jumpGroup,
+    bindActionGroupFit(
+      {
+        context: () => FOOTER_ROW,
+        events: [VIEW_SCALE_EVENT],
+        room: () => GALAXY_MAP_PANEL.width,
+        shown: () => screen.isConnected && !screen.hidden,
+        width: "row",
+        wrap: true,
+      },
+      jumpGroup,
+      () => [{ element: jumpFace, measure: jump, role: "primary" }],
+    ),
   );
   bindings.push(jumpFooter);
   const flightActions = document.createElement("div");

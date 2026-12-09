@@ -10,7 +10,10 @@ import {
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
-import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import {
+  bindActionGroupFit,
+  createActionGroup,
+} from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -35,7 +38,7 @@ import {
   shipHeading,
 } from "../../model/index.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, wrappedDistance } from "../../model/world/index.ts";
-import { createActionFooter, createFooterFace } from "../actionFooter.ts";
+import { createFooterFace, createFooterGroup, fittedFooter, FOOTER_ROW } from "../actionFooter.ts";
 import { adaActions, inCurrentView, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
@@ -1360,18 +1363,24 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const questFace = createFooterFace(quest);
   const trackFace = createFooterFace(track);
   let placeActionRoom = Number.POSITIVE_INFINITY;
-  const placeFooter = createActionFooter(
-    document,
-    {
-      className: "ada-map-place-actions",
-      room: () => placeActionRoom,
-      shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
-    },
-    () => [
-      { button: travel, role: "secondary" },
-      { button: quest, role: "secondary" },
-      { button: track, role: "secondary" },
-    ],
+  const placeGroup = createFooterGroup(document, "ada-map-place-actions");
+  const placeFooter = fittedFooter(
+    placeGroup,
+    bindActionGroupFit(
+      {
+        context: () => FOOTER_ROW,
+        events: [VIEW_SCALE_EVENT],
+        room: () => placeActionRoom,
+        shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
+        width: "row",
+      },
+      placeGroup,
+      () => [
+        { element: travelFace, measure: travel, role: "secondary" },
+        { element: questFace, measure: quest, role: "secondary" },
+        { element: trackFace, measure: track, role: "secondary" },
+      ],
+    ),
   );
   const actions = placeFooter.element;
   const empty = document.createElement("p");
@@ -1475,14 +1484,24 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   );
   // Quests, Galaxies and the primary Close on the shared action footer.
   const navigationFaces = [questsButton, galaxies, closeButton].map(createFooterFace);
-  const navigationFooter = createActionFooter(
-    document,
-    { className: "ada-map-hud-row ada-map-navigation", shown: () => !screen.hidden },
-    () => [
-      { button: questsButton, role: "secondary" },
-      { button: galaxies, role: "secondary" },
-      { button: closeButton, role: "primary" },
-    ],
+  const navigationGroup = createFooterGroup(document, "ada-map-hud-row ada-map-navigation");
+  const navigationFooter = fittedFooter(
+    navigationGroup,
+    bindActionGroupFit(
+      {
+        context: () => FOOTER_ROW,
+        events: [VIEW_SCALE_EVENT],
+        room: "padding",
+        shown: () => !screen.hidden,
+        width: "row",
+      },
+      navigationGroup,
+      () => [
+        { element: navigationFaces[0]!, measure: questsButton, role: "secondary" },
+        { element: navigationFaces[1]!, measure: galaxies, role: "secondary" },
+        { element: navigationFaces[2]!, measure: closeButton, role: "primary" },
+      ],
+    ),
   );
   const hudRow = navigationFooter.element;
   const closeXAction = createStandardCloseAction(root, "map-close-x", labels.close, {
