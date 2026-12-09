@@ -2692,7 +2692,7 @@ try {
     ["pause-backToTitle", CONTENT.labels.backToTitle, null],
     ["pause-resume", CONTENT.labels.resume, null],
   ];
-  const pauseStack = '[data-dialog="pause"] .ui-action-group';
+  const pauseStack = '[data-dialog="pause"] .ui-layout-stack';
   const pauseActions = () => page.locator(`${pauseStack} button:not([hidden])`);
   assert.deepEqual(
     await pauseActions().evaluateAll((buttons) =>
@@ -2731,25 +2731,44 @@ try {
         const rect = node.getBoundingClientRect();
         return { bottom: rect.bottom, left: rect.left, right: rect.right, top: rect.top };
       };
+      const scroll = stack.closest(".ui-modal-body");
       return {
+        axis: stack.querySelector(".ui-action-group").getAttribute("data-ui-action-axis"),
+        body: box(scroll),
         buttons: [...stack.querySelectorAll("button:not([hidden])")].map((button) => [
           button.dataset.action,
           box(button),
         ]),
-        stack: box(stack),
       };
     });
-    const { buttons } = pauseGrid;
+    const { axis, body, buttons } = pauseGrid;
     const detail = `${name}: ${JSON.stringify(pauseGrid)}`;
-    const [, first] = buttons[0];
-    const gap = buttons.length > 1 ? buttons[1][1].top - first.bottom : 0;
-    assert.ok(gap > 0, `Paused: the stack separates its actions: ${detail}`);
-    for (const [index, [action, button]] of buttons.entries()) {
+    const boxes = Object.fromEntries(buttons);
+    const resume = boxes["pause-resume"];
+    assert.ok(
+      resume.top >= body.top - 0.5 && resume.bottom <= body.bottom + 0.5,
+      `Paused: Resume shows without scrolling: ${detail}`,
+    );
+    // One stack: equal faces in order. A grid: the sorted actions two to a row in equal columns,
+    // then Back to title and Resume across both columns.
+    const sorted = buttons.slice(0, -2).map(([, button]) => button);
+    const bottom = buttons.slice(-2).map(([, button]) => button);
+    const [first] = sorted;
+    const columns = axis === "grid" ? 2 : 1;
+    const right = sorted[columns - 1];
+    for (const [index, button] of sorted.entries()) {
+      const column = sorted[index % columns];
       assert.ok(
-        within(button.left, first.left) &&
-          within(button.right, first.right) &&
-          (index === 0 || within(button.top, buttons[index - 1][1].bottom + gap)),
-        `Paused: ${action} takes the stack's width at the expected position: ${detail}`,
+        within(button.left, column.left) &&
+          within(button.right - button.left, first.right - first.left) &&
+          within(button.top, sorted[index - (index % columns)].top),
+        `Paused: ${buttons[index][0]} takes its ${axis} cell: ${detail}`,
+      );
+    }
+    for (const button of bottom) {
+      assert.ok(
+        within(button.left, first.left) && within(button.right, right.right),
+        `Paused: Back to title and Resume span the ${axis}: ${detail}`,
       );
     }
     return pauseGrid;

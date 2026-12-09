@@ -8,11 +8,11 @@ import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
-import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
+import { createFooterFace } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
 import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
-import { SCROLL, SPACING, STACK_BUTTON_GAP } from "../layout/index.ts";
+import { SCROLL } from "../layout/index.ts";
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
@@ -42,6 +42,7 @@ import {
 } from "../ship/index.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { createWeaponDetailCard } from "../weaponDetail/index.ts";
+import { createPauseLayout, type PauseLayoutAction } from "./pauseLayout.ts";
 
 export interface PauseLabels {
   readonly achievements: string;
@@ -174,7 +175,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   const buttons = new Map<PauseAction, HTMLButtonElement>();
   const refreshers: (() => void)[] = [];
   // Every action is built once, in stack order; each context shows its own (pauseActionShown).
-  const footerActions: FooterAction[] = ordered.map((view) => {
+  const layoutActions: PauseLayoutAction[] = ordered.map((view) => {
     const standard = createStandardTextAction(root, text[view.id], {
       availability: (element) =>
         element?.disabled
@@ -197,49 +198,21 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     setButtonRole(view.role, button);
     buttons.set(view.id, button);
     createFooterFace(button);
-    return { button, role: view.role };
+    return {
+      bottom: view.id === "backToTitle" || view.role === "primary",
+      button,
+      role: view.role,
+    };
   });
-  // The stack's gap: the standard one, compacted toward SPACING.rowGap where the card overflows.
-  let stackGap = STACK_BUTTON_GAP;
-  const actions = createActionFooter(
-    document,
-    {
-      arrange: () => ({
-        axis: "stack",
-        ...(stackGap < STACK_BUTTON_GAP && {
-          gap: { name: "pause-compact", row: STACK_BUTTON_GAP, stack: stackGap },
-        }),
-      }),
-      className: "ada-pause-actions",
-      // The stack is as wide as its widest face, so the card body centres it.
-      room: (shownSizes) => Math.max(0, ...shownSizes.map(({ width }) => width)),
-      shown: () => !modal.hidden && !paused.frame.hidden,
-    },
-    () => footerActions,
-  );
-  actions.element.append(...footerActions.map(({ button }) => button.parentElement!));
-  paused.body.append(actions.element);
-  // The card gives the stack its room, then takes its height. Where the card's scroll body still
-  // overflows, the gaps shrink toward SPACING.rowGap so more whole faces show.
+  // The actions fill the card's body: one stack where it fits, else the sorted actions in two
+  // columns above Back to title and the primary (pauseLayout.ts).
+  const actions = createPauseLayout(document, paused.body, layoutActions);
+  // The card gives the actions their room, then takes their height.
   const fitPaused = () => {
-    if (modal.hidden || paused.frame.hidden) {
-      return;
+    if (!modal.hidden && !paused.frame.hidden) {
+      paused.fit();
+      actions.fit(paused.fit);
     }
-    stackGap = STACK_BUTTON_GAP;
-    paused.fit();
-    actions.fit();
-    paused.fit();
-    const scroll = paused.body.parentElement!;
-    const overflow = scroll.scrollHeight - scroll.clientHeight;
-    const gaps = [...buttons.values()].filter((button) => !button.hidden).length - 1;
-    if (!(overflow > 0) || gaps <= 0) {
-      return;
-    }
-    const shortage = Math.ceil(overflow / readViewUnit(actions.element));
-    stackGap =
-      STACK_BUTTON_GAP - Math.min(STACK_BUTTON_GAP - SPACING.rowGap, Math.ceil(shortage / gaps));
-    actions.fit();
-    paused.fit();
   };
   const showContext = (next: PauseContext) => {
     context = next;

@@ -1135,7 +1135,13 @@ describe("Paused card", () => {
     pause.open();
     expect(body.children).toHaveLength(1);
     const actions = body.children[0]!;
-    expect(actions.className).toContain("ui-action-group");
+    expect(actions.className).toBe("ui-layout-stack");
+    const [top, bottom] = actions.children;
+    expect([top, bottom].map((group) => group!.getAttribute("data-ui-action-axis"))).toEqual([
+      "stack",
+      "stack",
+    ]);
+    expect(shownActions(bottom!)).toEqual(["pause-backToTitle", "pause-resume"]);
     expect(shownActions(actions)).toEqual([
       "pause-achievements",
       "pause-cheats",
@@ -1159,6 +1165,27 @@ describe("Paused card", () => {
       "Resume",
       "Close",
     ]);
+    pause.dispose();
+  });
+
+  it("puts the sorted actions in two Kit grid columns where one stack overflows the card", () => {
+    const { body, pause } = cards();
+    // The card's scroll body overflows at every arrangement, so the stack gives way to the grid.
+    Object.assign(body.parentElement!, { scrollHeight: 1000 });
+    pause.setState(state());
+    pause.open();
+    const [top, bottom] = body.children[0]!.children;
+    expect(top!.getAttribute("data-ui-action-axis")).toBe("grid");
+    expect(bottom!.getAttribute("data-ui-action-axis")).toBe("stack");
+    expect(shownActions(top!)).toEqual([
+      "pause-achievements",
+      "pause-cheats",
+      "pause-map",
+      "pause-quests",
+      "pause-settings",
+      "pause-ship",
+    ]);
+    expect(shownActions(bottom!)).toEqual(["pause-backToTitle", "pause-resume"]);
     pause.dispose();
   });
 
@@ -2172,8 +2199,7 @@ it.each(["pause-resume", "close-ship"])(
       return original(options, element);
     });
     const published = vi.fn();
-    // The Paused and Ship Kit cards and the Paused card's action stack each refit on the document
-    // view's resizes and scale changes.
+    // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes.
     const view = PAGE.defaultView;
     const added = vi.spyOn(view, "addEventListener");
     const removed = vi.spyOn(view, "removeEventListener");
@@ -2195,8 +2221,8 @@ it.each(["pause-resume", "close-ship"])(
         "no registered action binding",
       );
     }
-    expect(refits(added.mock.calls)).toHaveLength(6);
-    expect(refits(removed.mock.calls)).toHaveLength(6);
+    expect(refits(added.mock.calls)).toHaveLength(4);
+    expect(refits(removed.mock.calls)).toHaveLength(4);
     expect(refits(removed.mock.calls)).toEqual(expect.arrayContaining(refits(added.mock.calls)));
     expect(window.addEventListener).not.toHaveBeenCalled();
   },
