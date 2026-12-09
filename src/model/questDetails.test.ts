@@ -133,7 +133,7 @@ describe("story quest facts", () => {
     }
     expect(p.questComplete).toBe(true);
     expect(questDetails(context(), snapshot(model)).storyDetails?.objectives).toEqual(
-      ["Food", "Tool kit", "Spare parts"].map((item) => ({
+      ["food", "tool kit", "spare parts"].map((item) => ({
         checked: true,
         itemKind: "carrying",
         label: `deliver:${item}`,
@@ -171,11 +171,11 @@ describe("story quest facts", () => {
         { ...state, progress },
       );
       expect(view.storyDetails?.progress).toBe(`${progress.deposited}/${milestones[index]}`);
-      expect(view.storyDetails?.nextStep).toBe(`collect:${label("ore")}`);
+      expect(view.storyDetails?.nextStep).toBe("collect:ore");
       expect(
         questDetails(context(2), { ...state, flight: { cargo: 7 }, progress }).storyDetails
           ?.nextStep,
-      ).toBe(`deliver:7 ${label("ore")}`);
+      ).toBe("deliver:7 ore");
       expect(view.storyDetails).not.toHaveProperty("reward");
     }
   });
@@ -227,7 +227,7 @@ describe("accepted optional task facts", () => {
     ).jobDetails!;
     expect(collecting).toMatchObject({
       destination: null,
-      nextStep: "collect:Seeds",
+      nextStep: "collect:seeds",
       source: null,
     });
     expect(placeLabel.mock.calls).toEqual([[task.target.id]]);
@@ -247,7 +247,7 @@ describe("accepted optional task facts", () => {
     ).jobDetails!;
     expect(delivering).toMatchObject({
       destination: task.target.id,
-      nextStep: "deliver:Seeds",
+      nextStep: "deliver:seeds",
       source: task.station,
     });
   });
@@ -273,10 +273,10 @@ describe("accepted optional task facts", () => {
     });
     expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
     expect(view.destination).toBeNull();
-    expect(view.nextStep).toBe("deliver:Repaired tools");
+    expect(view.nextStep).toBe(`deliver:${SUPPLY_ITEMS[task.place]}`);
     expect(
       questDetails(context(), snapshot(model, { ...task, carrying: false })).jobDetails?.nextStep,
-    ).toBe("collect:Repaired tools");
+    ).toBe(`collect:${SUPPLY_ITEMS[task.place]}`);
   });
 
   it("names no settlement in the Dock repair run's description", () => {
@@ -406,20 +406,20 @@ describe("revealed objective checklist facts", () => {
     Object.assign(model.state.progress[1], { introduced: true, questItem: "food", stage: 1 });
     const first = questDetails(context(), snapshot(model)).storyDetails!.objectives!;
     expect(first.map(({ checked, label }) => [checked, label])).toEqual([
-      [true, "collect:Food"],
-      [false, "deliver:Food"],
+      [true, "collect:food"],
+      [false, "deliver:food"],
     ]);
-    expect(JSON.stringify(first)).not.toMatch(/Tool kit|Spare parts/u);
+    expect(JSON.stringify(first)).not.toMatch(/tool kit|spare parts/iu);
     Object.assign(model.state.progress[1], { questItem: null, stage: 3 });
     expect(
       questDetails(context(), snapshot(model)).storyDetails!.objectives!.map(
         ({ checked, label }) => [checked, label],
       ),
     ).toEqual([
-      [true, "deliver:Food"],
-      [true, "deliver:Tool kit"],
-      [false, "collect:Spare parts"],
-      [false, "deliver:Spare parts"],
+      [true, "deliver:food"],
+      [true, "deliver:tool kit"],
+      [false, "collect:spare parts"],
+      [false, "deliver:spare parts"],
     ]);
   });
 
@@ -433,7 +433,7 @@ describe("revealed objective checklist facts", () => {
       .jobDetails!.objectives!;
     expect(entered).toEqual([
       { checked: true, label: "Find the search area" },
-      { checked: false, itemKind: "carrying", label: "collect:Seeds" },
+      { checked: false, itemKind: "carrying", label: "collect:the seeds" },
     ]);
     expect(state).toEqual(before);
   });
@@ -453,7 +453,7 @@ describe("revealed objective checklist facts", () => {
       checked: false,
       count: `${MINING_CONTRACT_DEPOSITS - 1}/${MINING_CONTRACT_DEPOSITS}`,
       itemKind: "ore",
-      label: `deliver:${label("ore")}`,
+      label: "deliver:ore",
     });
   });
 

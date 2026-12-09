@@ -1,7 +1,7 @@
 import { MINING_CONTRACT_DEPOSITS } from "../data/activities.ts";
 import type { MapSymbol } from "../data/destinations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
-import { carriedItemName, STORY_ITEM_NAMES } from "../data/itemNames.ts";
+import { STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
@@ -124,6 +124,14 @@ function storyCargoDescription(description: string, clause: string, item: string
   };
 }
 
+/**
+ * An item's name inside an objective sentence. Capitalized display names belong to the status
+ * pill, Ship card and item notices (gameplay/player-copy.md "Carried item names").
+ */
+function sentenceName(name: string): string {
+  return name.charAt(0).toLowerCase() + name.slice(1);
+}
+
 /** Presentation only: no economy, task, progress or fog mutation. */
 export function questDetails(
   context: QuestDetailContext,
@@ -144,17 +152,19 @@ export function questDetails(
     { checked: carried, itemKind: "carrying", label: text("questCollect", { item }) },
     { checked: false, itemKind: "carrying", label: text("questDeliver", { item }) },
   ];
+  const ore = sentenceName(context.label("ore"));
+  const storyItem = (item: string) => sentenceName(STORY_ITEM_NAMES[item]!);
   const mining = (deposited: number, required: number): readonly QuestObjective[] => [
     {
       checked: deposited > 0 || flight.cargo > 0,
       itemKind: "ore",
-      label: text("questCollect", { item: context.label("ore") }),
+      label: text("questCollect", { item: ore }),
     },
     {
       checked: deposited >= required,
       count: count(deposited, required),
       itemKind: "ore",
-      label: text("questDeliver", { item: context.label("ore") }),
+      label: text("questDeliver", { item: ore }),
     },
   ];
   let storyDetails: RoutedQuestDetails | undefined;
@@ -192,14 +202,14 @@ export function questDetails(
             storyCargoDescription(context.label(exchange.key), exchange.clause, exchange.noun),
           ),
           destination: destination === null ? null : visible(destination),
-          nextStep: carrying(STORY_ITEM_NAMES[exchange.item]!, carried),
+          nextStep: carrying(storyItem(exchange.item), carried),
           objectives: [
             ...["food", "toolkit"].slice(0, progress.stage - 1).map((item): QuestObjective => ({
               checked: true,
               itemKind: "carrying",
-              label: text("questDeliver", { item: STORY_ITEM_NAMES[item]! }),
+              label: text("questDeliver", { item: storyItem(item) }),
             })),
-            ...delivery(STORY_ITEM_NAMES[exchange.item]!, carried),
+            ...delivery(storyItem(exchange.item), carried),
           ],
           progress: count(Number(carried), 1),
           requirements: [
@@ -226,10 +236,7 @@ export function questDetails(
       const required = index === undefined ? undefined : context.miningMilestones[index];
       if (required !== undefined) {
         storyDetails = {
-          nextStep: carrying(
-            flight.cargo > 0 ? `${flight.cargo} ${context.label("ore")}` : context.label("ore"),
-            flight.cargo > 0,
-          ),
+          nextStep: carrying(flight.cargo > 0 ? `${flight.cargo} ${ore}` : ore, flight.cargo > 0),
           objectives: mining(progress.deposited, required),
           progress: count(progress.deposited, required),
           requirements: [
@@ -247,7 +254,7 @@ export function questDetails(
       objectives: ["food", "toolkit", "parts"].map((item) => ({
         checked: true,
         itemKind: "carrying" as const,
-        label: text("questDeliver", { item: STORY_ITEM_NAMES[item]! }),
+        label: text("questDeliver", { item: storyItem(item) }),
       })),
     };
   }
@@ -303,7 +310,8 @@ export function questDetails(
             {
               checked: false,
               itemKind: "carrying",
-              label: text("questCollect", { item: carriedItemName(task.item) }),
+              // The lost item takes "the", as in questHuntDetail.
+              label: text("questCollect", { item: `the ${task.item}` }),
             },
           ],
         };
@@ -331,8 +339,8 @@ export function questDetails(
         jobDetails = {
           ...jobDetails,
           destination: visible(task.target.id),
-          nextStep: carrying(carriedItemName(task.item), task.carrying === true),
-          objectives: delivery(carriedItemName(task.item), task.carrying === true),
+          nextStep: carrying(task.item, task.carrying === true),
+          objectives: delivery(task.item, task.carrying === true),
           progress: count(Number(task.carrying === true), 1),
           source: visible(task.station),
         };
@@ -354,8 +362,8 @@ export function questDetails(
           ),
         ),
         destination: task.target ? visible(task.target.id) : null,
-        nextStep: carrying(carriedItemName(activityItem), task.carrying === true),
-        objectives: delivery(carriedItemName(activityItem), task.carrying === true),
+        nextStep: carrying(activityItem, task.carrying === true),
+        objectives: delivery(activityItem, task.carrying === true),
         progress: count(Number(task.carrying === true), 1),
         reward,
         source: visible(task.place),
@@ -381,10 +389,7 @@ export function questDetails(
     } else if (task.id === "miningContract") {
       jobDetails = {
         description: text("questMiningDetail", { required: MINING_CONTRACT_DEPOSITS }),
-        nextStep: carrying(
-          flight.cargo > 0 ? `${flight.cargo} ${context.label("ore")}` : context.label("ore"),
-          flight.cargo > 0,
-        ),
+        nextStep: carrying(flight.cargo > 0 ? `${flight.cargo} ${ore}` : ore, flight.cargo > 0),
         objectives: mining(task.deposited ?? 0, MINING_CONTRACT_DEPOSITS),
         progress: count(task.deposited ?? 0, MINING_CONTRACT_DEPOSITS),
         requirements: [

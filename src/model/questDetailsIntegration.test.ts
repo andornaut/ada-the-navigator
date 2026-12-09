@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
-import { carriedItemName } from "../data/itemNames.ts";
 import { questReward } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
@@ -49,7 +48,7 @@ describe("GameModel map quest detail integration", () => {
     const collecting = model.map!.quests.find((quest) => quest.kind === "story")!;
     expect(collecting).not.toEqual(delivering);
     expect(collecting).toMatchObject({
-      nextStep: fill(CONTENT.labels.questCollect!, { item: "Food" }),
+      nextStep: fill(CONTENT.labels.questCollect!, { item: "food" }),
     });
   });
 
@@ -58,7 +57,7 @@ describe("GameModel map quest detail integration", () => {
     const task: HeldJob = {
       carrying: false,
       id: "accepted-delivery",
-      item: "Toolbox",
+      item: "toolbox",
       kind: "job",
       reward: 73,
       station: "growers",
@@ -70,7 +69,7 @@ describe("GameModel map quest detail integration", () => {
     const before = structuredClone(task);
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: null,
-      nextStep: fill(CONTENT.labels.questCollect!, { item: carriedItemName(task.item) }),
+      nextStep: fill(CONTENT.labels.questCollect!, { item: task.item }),
       reward: fill(CONTENT.labels.jobReward!, { amount: questReward(task.reward) }),
     });
     expect(task).toEqual(before);
@@ -79,7 +78,7 @@ describe("GameModel map quest detail integration", () => {
     model.state.progress[1].known.push(task.target.id);
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: task.target.id,
-      nextStep: fill(CONTENT.labels.questDeliver!, { item: carriedItemName(task.item) }),
+      nextStep: fill(CONTENT.labels.questDeliver!, { item: task.item }),
       reward: fill(CONTENT.labels.jobReward!, { amount: questReward(task.reward) }),
     });
   });
@@ -100,6 +99,10 @@ describe("GameModel map quest detail integration", () => {
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
     expect(entry.line.text).toBe("Deliver a crate of seedling trays to the workshop");
     expect(entry.line.description).toBe("Take a crate of seedling trays to the workshop.");
+    expect(entry.line.objectives?.map(({ label }) => label)).toEqual([
+      "Collect a crate of seedling trays",
+      "Deliver a crate of seedling trays",
+    ]);
     const [from, to] = questRoute(entry, model.map!.places);
     expect(from?.location?.id).toBe("growers");
     expect(to).toEqual({ kind: "target", location: null, place: null });
@@ -166,9 +169,7 @@ describe("GameModel map quest detail integration", () => {
     progress.deposited = 3;
     flight.cargo = 7;
     expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
-      nextStep: fill(CONTENT.labels.questDeliver!, {
-        item: `${flight.cargo} ${CONTENT.labels.ore}`,
-      }),
+      nextStep: fill(CONTENT.labels.questDeliver!, { item: `${flight.cargo} ore` }),
       progress: fill(CONTENT.labels.questProgress!, {
         current: progress.deposited,
         required: CONTENT.tuning.miningMilestones[0]!,
@@ -176,7 +177,7 @@ describe("GameModel map quest detail integration", () => {
     });
     flight.cargo = 0;
     expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
-      nextStep: fill(CONTENT.labels.questCollect!, { item: CONTENT.labels.ore! }),
+      nextStep: fill(CONTENT.labels.questCollect!, { item: "ore" }),
     });
   });
 });
