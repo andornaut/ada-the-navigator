@@ -1,4 +1,4 @@
-import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { frameAtMs } from "@andornaut/game-kit/runtime/art/aseprite";
 import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
 
 import type { Vec } from "../data/types.ts";
@@ -52,19 +52,9 @@ export function loopPhase(id: string, loopMs: number): number {
 }
 
 /** The loop's sheet frame at timeMs from phaseMs. */
-export function loopFrame(
-  art: Pick<LoopArt, "loop" | "loopMs">,
-  phaseMs: number,
-  timeMs: number,
-): number {
-  let at = modulo(art.loopMs, timeMs + phaseMs);
-  for (const step of art.loop) {
-    if (at < step.ms) {
-      return step.frame;
-    }
-    at -= step.ms;
-  }
-  return art.loop[0]!.frame;
+export function loopFrame(art: Pick<LoopArt, "loop">, phaseMs: number, timeMs: number): number {
+  const durations = art.loop.map((step) => step.ms);
+  return art.loop[frameAtMs({ repeat: "loop" }, durations, timeMs + phaseMs)]!.frame;
 }
 
 export const HOLODISK_FRAMES = ["rest", "turn1", "edge", "turn2"] as const;

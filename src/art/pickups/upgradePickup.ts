@@ -1,4 +1,4 @@
-import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { frameAtMs } from "@andornaut/game-kit/runtime/art/aseprite";
 
 import type { Vec } from "../../data/types.ts";
 import { finite } from "../../lib/index.ts";
@@ -69,13 +69,6 @@ export function upgradeFrame(art: UpgradePickupArt, reducedMotion: boolean, ms: 
   if (reducedMotion) {
     return art.rest;
   }
-  const period = art.climb.reduce((sum, key) => sum + key.ms, 0);
-  let at = modulo(period, ms);
-  for (const key of art.climb) {
-    if (at < key.ms) {
-      return key.frame;
-    }
-    at -= key.ms;
-  }
-  return art.rest;
+  const durations = art.climb.map((key) => key.ms);
+  return art.climb[frameAtMs({ repeat: "loop" }, durations, ms)]!.frame;
 }
