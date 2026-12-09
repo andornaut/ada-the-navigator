@@ -180,6 +180,14 @@ underneath.
 
 ### Close X
 
+Every close X is the Game Kit close button (`createCloseButton`) with
+`ui-close.svg` as its glyph and Ada's focus, pressed and disabled skins
+(`src/ui/modalClose.ts`). On a Kit card the button's box is the 24x24 face at
+the card's close geometry, with the 48 press target outset around it
+([Modals](layout.md#modals)). Elsewhere (the conversation card, the Local Map
+and Galaxies) the button's box is the 48 press target with the face centred
+in it.
+
 `public/art/ui/icons/ui-close.svg` (24x24, written by
 `art/tools/control-glyphs-svg.ts`) is two crossed round-cap strokes in black.
 The runtime uses it as a mask and fills it with the state's colour; the
@@ -202,8 +210,9 @@ pressed face is drawn behind it, not in the file.
 The rim is part of each authored pose. The press changes the face and glyph
 colour and keeps the existing swell and held geometry.
 
-- Pause button: a Game Kit HUD disc (`createHudDisc` with `pressedStrip`)
-  whose box is its press area, with a 35x35 logical vector face centred in it,
+- Pause button: a Game Kit navigation disc (`createNavigationDisc` with
+  `pressedStrip`, its mode in `data-ui-navigation`, its faces shown through
+  `setHudDiscFaces`) whose box is its press area, with a 35x35 logical vector face centred in it,
   drawn with smooth sampling (never `image-rendering: pixelated`), so it stays
   sharp at every view scale. Its placement and press area are `PAUSE_BUTTON`
   in [Layout](layout.md#hud-and-overlays). It is a touch control, hidden on
@@ -225,7 +234,8 @@ colour and keeps the existing swell and held geometry.
   `pause-rest.svg`, `pause-disabled.svg` and `pause-pressed-strip.svg`, three
   35x35 frames left to right (the press pose, then the held pose twice). The
   faces are pixel-identical to the poses.
-- Menu button: the same disc, face size, timing and press area, with three
+- Menu button: the same navigation disc in its `menu` mode, with the same
+  face size, timing and press area and three
   11x3 bars at x 12, y 11, 16 and 21 (2 apart) in place of the pause bars:
   `menu.svg`, `menu-press.svg`, `menu-held.svg` and `menu-disabled.svg` beside
   the pause files, drawn as `menu-rest.svg`, `menu-pressed-strip.svg` and
@@ -235,7 +245,8 @@ colour and keeps the existing swell and held geometry.
 - Timing: a press plays the strip once over 180 ms, 60 ms per frame, so the
   swell shows for 60 ms and the held pose follows; the last frame holds until
   release, and the next press restarts the strip. Reduced motion shows the
-  held frame at once. The 60 ms frame is the `ui-pause` sheet's `press` frame
+  strip's last (held) frame at once and holds it until release, as on the
+  [Use disc](#use-disc). The 60 ms frame is the `ui-pause` sheet's `press` frame
   time; the sheet's PNG is not drawn. Strip layout:
   [HUD disc strips](#hud-disc-strips).
 - Focus: the circular [focus ring](#focus-ring) around the rest ink edge;
@@ -432,15 +443,15 @@ such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 
-| Sprite                                             | Disabled frame                                                                                                                                                                                    |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                    |
-| Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                                                                                                                       |
-| Weapon discs                                       | Drawn from colour tokens; no sprite                                                                                                                                                               |
-| `ui-close.svg`                                     | A mask filled in `#9a96ad`                                                                                                                                                                        |
-| `ui-switch-on.svg`, `ui-switch-off.svg`            | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                      |
-| Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the HUD disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
-| Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                  |
+| Sprite                                             | Disabled frame                                                                                                                                                                                           |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
+| Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
+| Weapon discs                                       | Drawn from colour tokens; no sprite                                                                                                                                                                      |
+| `ui-close.svg`                                     | A mask filled in `#9a96ad`                                                                                                                                                                               |
+| `ui-switch-on.svg`, `ui-switch-off.svg`            | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
+| Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
+| Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
 
 ## Conversation box
 
@@ -796,8 +807,9 @@ the pause disc on the left. Every state shares the 33 disc. Settings opens from 
 The retained trophy and gear nav-disc art is documented in [Achievements](achievements-icon.md#states).
 
 On the Start screen in an installed app window that can close the app, Exit
-takes the rightmost target, `hudButtonTarget(0)`: a Game Kit HUD disc whose
-48 box is its press area, with the 35x35 Exit face (`exit-rest.svg`, from
+takes the rightmost target, `hudButtonTarget(0)`: a Game Kit navigation disc
+(`createNavigationDisc`, `data-ui-navigation` `exit`) whose 48 box is its
+press area, with the 35x35 Exit face (`exit-rest.svg`, from
 Archie's door and arrow on the Pause rest pose) centred in it, so its drawn
 33 disc's right edge and top sit on the HUD rect's corner. A press plays
 `exit-pressed-strip.svg` with the [Pause](#pause) timing; focus is the
@@ -946,6 +958,11 @@ the refusal cue's red, and stays sharp at fractional scales such as 1.78.
 
 ## Touch sticks
 
+The stick rings, the move ring's chevrons and the knobs are the Game Kit
+`touchChrome` layer builders (`touchStickLayers`, `touchKnobLayers`) in Ada's
+cream, ink and white. `TOUCH_CHROME_FRAME` is an alias of the Kit
+`TOUCH_RING_FRAME` (75); the knob frame is the Kit `TOUCH_KNOB_FRAME` (11).
+
 Placement is `TOUCH_STICK` in [Layout](layout.md#hud-and-overlays): each ring's
 outer painted edge sits 80 logical px from its screen side and 50 above
 the screen bottom. The resolver ignores safe insets and clamps each ring
@@ -990,8 +1007,9 @@ Geometry is in the 75x75 frame's px, centre (37.5, 37.5), in Chibi's layer
 model: each disc, ring or stroke draws over an ink layer 1 px wider each side
 (a stroke's ink is 2 wider than its core), all ink before the cores where
 shapes touch. The faces are SVG circles, round-capped strokes and polygons
-(`node art/tools/hud-discs.ts`, from `useDiscLayers`), rasterised by the
-browser at device resolution.
+(`node art/tools/hud-discs.ts`, from `useDiscLayers`, whose ring is the Game
+Kit `touchRingLayers` in the `TOUCH_RING_FRAME`), rasterised by the browser at
+device resolution.
 
 | Part        | Geometry                                                                                                                                                                                                                                |
 | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -1031,8 +1049,9 @@ symbol on whole pixels at 16x16; see
 
 ## HUD disc strips
 
-Pause, Menu, Exit and the Use disc have faces for Game Kit's HUD disc
-(`createHudDisc` with `pressedStrip: true`): a rest SVG for
+Pause, Menu and Exit are Game Kit navigation discs (`createNavigationDisc`)
+and Use is a Game Kit HUD disc, each with `pressedStrip: true` and its faces
+shown through the Kit's `setHudDiscFaces`: a rest SVG for
 `--ui-hud-disc-image` and a pressed strip for `--ui-hud-disc-pressed-strip`,
 with `--ui-hud-disc-pressed-frames` and `--ui-hud-disc-pressed-duration` from
 the index. `node art/tools/hud-discs.ts` writes them under
