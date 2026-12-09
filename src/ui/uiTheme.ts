@@ -27,6 +27,7 @@ export const ADA_UI_COLOURS = {
   buttonSelectedText: COLOURS.cream,
   buttonText: COLOURS.ink,
   cardFace: COLOURS.cardFace,
+  focusRing: COLOURS.cream,
   frame: COLOURS.cardRim,
   textPrimary: COLOURS.cream,
   textSecondary: COLOURS.supporting,
