@@ -1,4 +1,4 @@
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { easeProgress, progressAt } from "@andornaut/game-kit/runtime/motion";
 
 import type { Vec } from "../data/types.ts";
 import { WARP_COLOURS } from "../data/uiColours.ts";
@@ -29,10 +29,8 @@ export interface WarpFrame {
   readonly zoom: number;
 }
 
-const ease = (from: number, to: number, ms: number): number => {
-  const t = clamp01((ms - from) / (to - from));
-  return t * t * (3 - 2 * t);
-};
+const ease = (from: number, to: number, ms: number): number =>
+  easeProgress("smoothstep", progressAt(from, to - from, ms));
 
 /** Open to the farthest corner even when the live ship is off-centre. */
 export function titleApertureRadius(

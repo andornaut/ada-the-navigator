@@ -1,3 +1,4 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
@@ -822,12 +823,11 @@ function navigate(
       state.position,
     );
     const radius = stationGuardPatrolRadius(context, stationAnchor, state.home);
-    const fraction = Math.min(
-      1,
+    const approach = easeProgress(
+      "smoothstep",
       Math.abs(worldDistance(context, stationAnchor.center, state.position) - radius) /
         tuning.approachRadius,
     );
-    const approach = fraction * fraction * (3 - 2 * fraction);
     const combatShare =
       definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
     const pace =
@@ -859,8 +859,7 @@ function navigate(
       y: (y * correction + side * x) * ellipse,
     }),
   );
-  const fraction = clamp01(((radial - 1) * radius) / tuning.approachRadius);
-  const approach = fraction * fraction * (3 - 2 * fraction);
+  const approach = easeProgress("smoothstep", ((radial - 1) * radius) / tuning.approachRadius);
   const toward = unit(worldDelta(context, state.position, anchor));
   const course = unit({
     x: orbit.x * (1 - approach) + toward.x * approach,
@@ -1005,8 +1004,9 @@ function beginRetreat(
 }
 function retreatCourse(policy: RetreatPolicy, state: EnemyState): Point {
   const retreat = state.retreat!;
-  const fraction = clamp01((state.age - retreat.startedAt) / policy.seconds);
-  const curve = fraction * fraction * (3 - 2 * fraction) * policy.curveRadians;
+  const curve =
+    easeProgress("smoothstep", (state.age - retreat.startedAt) / policy.seconds) *
+    policy.curveRadians;
   return rotate((seeded(state.id, 21) < 0.5 ? -1 : 1) * curve, retreat.away);
 }
 

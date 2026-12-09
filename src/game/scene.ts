@@ -1,5 +1,5 @@
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { GameObjects, Loader, Scene, Scenes } from "phaser";
@@ -1689,8 +1689,7 @@ export class GameScene extends Scene {
     const axis = jets.headings[index]![0]!.axis;
     const endOn = (2 * Math.abs(axis.y)) / Math.hypot(axis.x, 2 * axis.y);
     const lateral = Math.abs(axis.x) / Math.hypot(axis.x, axis.y);
-    const profile = clamp01((lateral - 0.55) / 0.45);
-    const rearRestore = Math.max(profile ** 2 * (3 - 2 * profile), endOn ** 4);
+    const rearRestore = Math.max(easeProgress("smoothstep", (lateral - 0.55) / 0.45), endOn ** 4);
     if (
       !this.forwardJetComposition.draw(
         this.ship,

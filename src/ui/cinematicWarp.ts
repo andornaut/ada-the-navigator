@@ -1,11 +1,6 @@
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 
 import type { Vec } from "../data/types.ts";
-
-export function eased(value: number): number {
-  const t = clamp01(value);
-  return t * t * (3 - 2 * t);
-}
 
 export const COVER_MS = 833;
 export const IGNITION_RADIUS = 60;
@@ -34,14 +29,14 @@ export function cinematicFrame(
   return {
     arrival,
     destinationPeak,
-    enter: eased(ms / COVER_MS),
+    enter: easeProgress("smoothstep", ms / COVER_MS),
     glow:
       hulls.source && ms > 0 && ms < IGNITION_MS ? Math.sin((Math.PI * ms) / IGNITION_MS) ** 2 : 0,
     hullVisible: (hulls.source && sinceReady < TELEPORT_SOURCE_PEAK_MS) || arrival,
     pulse: hulls.destination
       ? teleportPulse(sinceReady - destinationPeak + TELEPORT_SOURCE_PEAK_MS)
       : 0,
-    reveal: eased((sinceReady - revealAt) / COVER_MS),
+    reveal: easeProgress("smoothstep", (sinceReady - revealAt) / COVER_MS),
     sourcePulse: hulls.source ? teleportPulse(sinceReady) : 0,
   };
 }
