@@ -3642,13 +3642,14 @@ try {
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
   await capturePage(page, { path: `${output}/map-earth.png` });
-  const galaxyMap = page.locator('[data-dialog="galaxies"]');
-  const localMap = page.locator('[data-dialog="map"]');
+  // Each resolves on the current page, which a reseeded fixture replaces.
+  const galaxyMap = () => page.locator('[data-dialog="galaxies"]');
+  const localMap = () => page.locator('[data-dialog="map"]');
   const warp = () => page.locator("canvas.ada-jump");
-  const galaxiesAction = localMap.locator('[data-action="map-galaxies"]');
+  const galaxiesAction = () => localMap().locator('[data-action="map-galaxies"]');
   async function openGalaxiesFromFlight() {
-    await galaxiesAction.click();
-    assert.ok(await galaxyMap.isVisible(), "Galaxies opens immediately from the local map");
+    await galaxiesAction().click();
+    assert.ok(await galaxyMap().isVisible(), "Galaxies opens immediately from the local map");
     assert.equal(await warp().count(), 0, "Opening Galaxies does not start a warp");
   }
   const flightSaved = () =>
@@ -3656,27 +3657,27 @@ try {
   const flightBefore = await flightSaved();
   await openGalaxiesFromFlight();
   assert.equal(
-    (await galaxyMap.locator('[data-action="galaxy-jump"]').textContent())?.trim(),
+    (await galaxyMap().locator('[data-action="galaxy-jump"]').textContent())?.trim(),
     // Gameplay's "Stay in {galaxy}" (gameplay/player-copy.md).
     "Stay in Sunflower",
     "The galaxy map opened in flight offers Stay in on the galaxy Ada is flying in",
   );
   assert.equal(
-    (await galaxyMap.locator(".ada-route h2").textContent())?.trim(),
+    (await galaxyMap().locator(".ada-route h2").textContent())?.trim(),
     CONTENT.labels.galaxyNumber.replace("{number}", "1"),
     "The galaxy map opens on Sunflower, where Ada is flying",
   );
   // The destination action remains separate from the top-right X.
   assert.equal(
-    await galaxyMap.locator('.ada-close[data-action="galaxy-close-x"]').getAttribute("aria-label"),
+    await galaxyMap().locator('.ada-close[data-action="galaxy-close-x"]').getAttribute("aria-label"),
     CONTENT.labels.close,
     "The galaxy map has a labelled close X",
   );
   // Stay in {galaxy}: the destination action on the galaxy Ada is flying in returns to the local
   // map the galaxy map opened from, focus on its Galaxies, the same flight kept with no jump.
-  await galaxyMap.locator('[data-action="galaxy-jump"]').click();
-  await galaxyMap.waitFor({ state: "hidden" });
-  assert.ok(await localMap.isVisible(), "Stay in returns to the local map");
+  await galaxyMap().locator('[data-action="galaxy-jump"]').click();
+  await galaxyMap().waitFor({ state: "hidden" });
+  assert.ok(await localMap().isVisible(), "Stay in returns to the local map");
   assert.equal(await focusedAction(), "map-galaxies", "Focus returns to the local map's Galaxies");
   const flightAfter = await flightSaved();
   assert.ok(
@@ -3689,19 +3690,19 @@ try {
   // Escape closes the galaxy map back to the local map too, focus again on Galaxies.
   await openGalaxiesFromFlight();
   await page.keyboard.press("Escape");
-  await galaxyMap.waitFor({ state: "hidden" });
-  assert.ok(await localMap.isVisible(), "Escape closes the galaxy map back to the local map");
+  await galaxyMap().waitFor({ state: "hidden" });
+  assert.ok(await localMap().isVisible(), "Escape closes the galaxy map back to the local map");
   assert.equal(await focusedAction(), "map-galaxies", "Escape returns focus to Galaxies");
   await openGalaxiesFromFlight();
-  await galaxyMap.locator('[data-action="galaxy-close-x"]').click();
-  await galaxyMap.waitFor({ state: "hidden" });
-  assert.ok(await localMap.isVisible(), "The X returns to the local map");
+  await galaxyMap().locator('[data-action="galaxy-close-x"]').click();
+  await galaxyMap().waitFor({ state: "hidden" });
+  assert.ok(await localMap().isVisible(), "The X returns to the local map");
   assert.equal(await focusedAction(), "map-galaxies", "The X returns focus to Galaxies");
   // Jump to another unlocked galaxy: Right moves the ship to Whirlpool, where the action reads Jump to
   // Whirlpool, and
   // the flight there begins.
   await openGalaxiesFromFlight();
-  await galaxyMap.locator('[data-action="galaxy-jump"]').focus();
+  await galaxyMap().locator('[data-action="galaxy-jump"]').focus();
   await page.keyboard.press("ArrowRight");
   await page.waitForFunction(
     (label) =>
@@ -3710,13 +3711,13 @@ try {
     CONTENT.labels.galaxyNumber.replace("{number}", "2"),
   );
   assert.equal(
-    (await galaxyMap.locator('[data-action="galaxy-jump"]').textContent())?.trim(),
+    (await galaxyMap().locator('[data-action="galaxy-jump"]').textContent())?.trim(),
     "Jump to Whirlpool",
     "The destination action reads Jump to Whirlpool on another open galaxy",
   );
-  await galaxyMap.locator('[data-action="galaxy-jump"]').click();
+  await galaxyMap().locator('[data-action="galaxy-jump"]').click();
   await warp().waitFor({ state: "attached" });
-  await galaxyMap.waitFor({ state: "hidden" });
+  await galaxyMap().waitFor({ state: "hidden" });
   await warp().waitFor({ state: "detached" });
   const jumped = await page
     .waitForFunction(
@@ -3736,7 +3737,7 @@ try {
   await openPause();
   await page.locator('[data-action="pause-map"]').click();
   await openGalaxiesFromFlight();
-  await chooseEarth(galaxyMap, "Jump to Earth");
+  await chooseEarth(galaxyMap(), "Jump to Earth");
   await page
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
     .getByText(CONTENT.labels.pickUpRock, { exact: true })
@@ -3984,7 +3985,7 @@ try {
         }, storageKey);
   assert.equal(towDisabled, null, `Towing keeps Galaxies available: ${JSON.stringify(towDanger)}`);
   await openGalaxiesFromFlight();
-  await chooseEarth(galaxyMap, "Jump to Earth");
+  await chooseEarth(galaxyMap(), "Jump to Earth");
   await page
     .locator(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
     .getByText(CONTENT.labels.pickUpRock, { exact: true })
