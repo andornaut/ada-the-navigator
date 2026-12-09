@@ -1222,10 +1222,9 @@ try {
         return {
           art: [art.left - view.left, art.top - view.top, art.width].map(round).join(","),
           heading: node.querySelector(".ada-story-heading:not([hidden])")?.textContent ?? "",
-          scrolls: node.querySelector(".ada-story-copy").classList.contains("ada-story-scrolls"),
-          choicesScroll: node
-            .querySelector(".ada-story-choices")
-            .classList.contains("ada-story-scrolls"),
+          // The Kit marks a scroller whose content is taller than it.
+          scrolls: node.querySelector(".ada-story-copy").hasAttribute("data-ui-scrolls"),
+          choicesScroll: node.querySelector(".ada-story-choices").hasAttribute("data-ui-scrolls"),
           // The choice column never overflows its panel: every choice and page control shows.
           clipped: [
             ...node.querySelectorAll(".ada-story-choices button, .ada-story-controls button"),

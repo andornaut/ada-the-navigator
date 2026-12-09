@@ -1567,15 +1567,24 @@ export function batchCaptures(ctx) {
       await story.locator(`${panel} [data-action="story-next"]`).waitFor();
       await story.waitForTimeout(1500);
       await auditFocus(story, problems, "storybook", view);
-      // The copy takes focus only while it scrolls; the frame shows its focus at any length.
-      await story.locator(copy).evaluate((node) => {
-        node.tabIndex = 0;
-      });
-      await keyboardFocus(story, copy);
-      const outline = await story
+      // The copy is a Kit scroller: in the Tab order only while it scrolls (data-ui-scrolls),
+      // when a key's focus shows the Kit scroller ring as a solid outline inside its edge.
+      const scrolls = await story
         .locator(copy)
-        .evaluate((node) => getComputedStyle(node).outlineStyle);
-      assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
+        .evaluate((node) => ({ marked: node.hasAttribute("data-ui-scrolls"), tab: node.tabIndex }));
+      if (scrolls.marked) {
+        await keyboardFocus(story, copy);
+        const outline = await story
+          .locator(copy)
+          .evaluate((node) => getComputedStyle(node).outlineStyle);
+        assert.equal(
+          outline,
+          "solid",
+          `The scrolling story copy shows the Kit ring (${view.name})`,
+        );
+      } else {
+        assert.ok(scrolls.tab < 0, `A story copy that fits takes no Tab stop (${view.name})`);
+      }
       // On the notched phone the insets narrow the choice column to its share of the panel's
       // inner width (STORY_PANEL.choiceColumn), at s CSS px each. The dialogue panel lays its
       // columns out in whole units, so the column is within one unit of the share. The column is
@@ -9816,7 +9825,7 @@ export function batchCaptures(ctx) {
     await page.mouse.move(0, 0);
     await page.waitForTimeout(1500);
     await ctx.pageShot(name("hud"));
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
     await page.locator('[data-action="pause-ship"]').click();
     await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
@@ -9906,7 +9915,7 @@ export function batchCaptures(ctx) {
     }
     const page = await openView(file("flight"), viewport, true);
     await withInsets(page);
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-cheats"]').click();
     await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
     await page.waitForTimeout(400);
