@@ -1,6 +1,7 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
+import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { Scale, type Scene, Scenes } from "phaser";
 
@@ -1553,8 +1554,10 @@ export function buildScene(scene: UiContext): void {
   for (const type of ["keydown", "pointerdown", "click"]) {
     window.addEventListener(type, blockReturnInput, true);
   }
-  window.addEventListener("pointerdown", scene.feedbackSound.unlock);
-  window.addEventListener("keydown", scene.feedbackSound.unlock);
+  // The kit's gesture events: a touch's pointerdown is not a gesture that starts audio on iOS.
+  for (const type of AUDIO_UNLOCK_EVENTS) {
+    window.addEventListener(type, scene.feedbackSound.unlock);
+  }
   const stopVisibility = watchVisibilitySignals(
     { pageHideTarget: window, visibilityTarget: document },
     hide,
@@ -1569,8 +1572,9 @@ export function buildScene(scene: UiContext): void {
     scene.events.off(Scenes.Events.DESTROY, disposeUi);
     flushScene(scene);
     stopVisibility();
-    window.removeEventListener("pointerdown", scene.feedbackSound.unlock);
-    window.removeEventListener("keydown", scene.feedbackSound.unlock);
+    for (const type of AUDIO_UNLOCK_EVENTS) {
+      window.removeEventListener(type, scene.feedbackSound.unlock);
+    }
     scene.feedbackSound.dispose();
     unregisterReturn();
     for (const type of ["keydown", "pointerdown", "click"]) {

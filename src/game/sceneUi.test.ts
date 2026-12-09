@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -2179,8 +2180,9 @@ it.each(["shutdown", "destroy", "cancel"])(
       unregisterReturn = vi.fn(),
       stopPartial = vi.fn(),
       flushScene = vi.fn();
-    window.addEventListener("pointerdown", scene.feedbackSound.unlock);
-    window.addEventListener("keydown", scene.feedbackSound.unlock);
+    for (const type of AUDIO_UNLOCK_EVENTS) {
+      window.addEventListener(type, scene.feedbackSound.unlock);
+    }
     for (const type of ["keydown", "pointerdown", "click"]) {
       window.addEventListener(type, blockReturnInput, true);
     }
@@ -2214,6 +2216,7 @@ it.each(["shutdown", "destroy", "cancel"])(
     runInContext(
       code,
       createContext({
+        AUDIO_UNLOCK_EVENTS,
         Scenes: { Events: { DESTROY: "destroy", SHUTDOWN: "shutdown" } },
         blockReturnInput,
         disposePartial,
@@ -2237,7 +2240,10 @@ it.each(["shutdown", "destroy", "cancel"])(
     scene.disposeEntryResources!();
     document.dispatchEvent(new Event("visibilitychange"));
     window.dispatchEvent(new Event("pagehide"));
-    window.dispatchEvent(new Event("keydown"));
+    for (const type of AUDIO_UNLOCK_EVENTS) {
+      window.dispatchEvent(new Event(type));
+    }
+    expect(scene.feedbackSound.unlock).not.toHaveBeenCalled();
     expect(disposePartial).toHaveBeenCalledOnce();
     partial.forEach((dispose) => expect(dispose).toHaveBeenCalledOnce());
     expect(scene.feedbackSound.dispose).toHaveBeenCalledOnce();
