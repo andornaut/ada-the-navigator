@@ -1,7 +1,9 @@
-/** Inspect each fitted item in its actual text column. Scrolling the card does not hide an item. */
+/**
+ * Inspect each fitted item in its actual text column. Scrolling the card does not hide an item.
+ * The page-level query lets a selector name the dialog itself, as the Station confirmation's does.
+ */
 export function measureJobCopy(page) {
   return page
-    .getByRole("dialog")
     .locator(
       [
         ".ada-job-row .ada-shop-level",
