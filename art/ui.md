@@ -34,6 +34,12 @@ cream and ink already match Ada's HUD buttons, so it is not recoloured. Ada
 draws the button from the [pause SVGs](controls.md#pause); the sheet supplies
 its tags and frame timing.
 Resolve those paths against `/art/ui/` instead of `/art/`; no entry rewrite is needed.
+Boot-required SVG controls are listed in the manifest's top-level `icons`
+array, between `fonts` and `sprites`, as `{ "key", "svg" }` entries whose `svg`
+is `icons/<key>.svg` under `/art/ui/`. Boot waits for each to decode, and a
+failure shows Loading failed with Retry, as for a sprite. The list holds
+`ui-close`, `ui-switch-off`, `ui-switch-off-disabled`, `ui-switch-on` and
+`ui-switch-on-disabled`; add each later SVG control there.
 The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged,
 except the three button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
 to the 2 px lip. JSON whitespace is normalized.
@@ -224,7 +230,7 @@ control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 | sprites/ui-focus.json                       | `1ab8a4c81c35ab038530df74ae6be1f696a5dd766f4688f22dc6411ae521390c` |
 | palette.json                                | `083925bef07449205f067a6826adab748fa8e3d33658d111d6259f77292c9928` |
 | manifest.json (source full)                 | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
-| manifest.json (destination subset)          | `16f73deb34e35a7c6c8788a4c810459cd9dfe0323cd418f3e504d6dbe222754f` |
+| manifest.json (destination subset)          | `1c8d0292d2d3c72bfc690442c35278ac2bf4ac6d34144d288d8129ad6cc30bba` |
 
 ## Formatted destination metadata SHA-256
 
