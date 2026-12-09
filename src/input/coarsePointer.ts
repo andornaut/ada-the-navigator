@@ -1,4 +1,8 @@
-import { coarsePointer } from "@andornaut/game-kit/runtime/web/input/dom/coarsePointer";
+import {
+  coarsePointer,
+  touchScreen,
+  type TouchScreenHost,
+} from "@andornaut/game-kit/runtime/web/input/dom/coarsePointer";
 
 // The on-screen joysticks and their pointer targets exist only on a touch screen, while controls
 // are enabled and no modal is open. Keyboard play does not depend on them.
@@ -10,16 +14,13 @@ export function touchControlsActive(
   return enabled && !modalOpen && coarsePointer(host);
 }
 
-// Keep the Use disc reachable on a touchscreen when a keyboard or mouse takes over the sticks.
+// Keep the Use disc reachable on a touch screen (the Kit's touchScreen: any coarse pointer or touch
+// points) when a keyboard or mouse takes over the sticks.
 export function useDiscShown(
-  host: Pick<Window, "matchMedia"> & { navigator: Pick<Navigator, "maxTouchPoints"> },
+  host: TouchScreenHost,
   flightShown: boolean,
   available: boolean,
   touchActive: boolean,
 ): boolean {
-  return (
-    flightShown &&
-    available &&
-    (touchActive || host.navigator.maxTouchPoints > 0 || coarsePointer(host))
-  );
+  return flightShown && available && (touchActive || touchScreen(host));
 }
