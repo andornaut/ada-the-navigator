@@ -396,7 +396,20 @@ canvas rect and the ship's frame box on the aboard canvas in
 `aboard-field-<view>.json`; `aboard-field-phone` and `aboard-field-desktop-1920`
 take one view each. `aboard-field-cost` records the main thread's task and script
 time per frame on an ordinary aboard page and in flight in the same galaxy, at both
-views, in `aboard-field-cost.json`. `ui-policy` and `ui-policy-flight` take each surface at
+views, in `aboard-field-cost.json`. `astra-questions` opens the first launch's
+questions page, reached from the page before it, at 720x360 and on the notched
+phone, and fails unless Previous and the Sit down primary share one row (tops
+within 1 CSS px) with neither face past the panel or the view nor its label cut
+off. It also opens the Outposts chapter's opening question and its first answer.
+Each page saves `astra-questions-<page>-<view>.png`; `astra-questions.json` gives
+each page's Previous and primary face boxes in CSS px, its panel's CSS box, and
+its text column, rule and choice column in logical px. `gc0063-flight` and
+`gc0063-station` take 720x360 and the notched phone in logical px:
+`gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the
+Ship card's rows with any box that scrolls or clips, for the ordinary and a
+populated inventory; `gc0063-station.json` holds the hub's footer faces and
+row, the same footer with the Talk face and with the Projects face hidden in the
+page, and the title room (card, header, title, balances and close X). `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
 outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the

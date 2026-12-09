@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { BASE_VIEW, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 
 // The story scene review sets for tools/browser-captures.mjs, each on the notched phone (874x402
@@ -22,6 +22,13 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 // `aboard-field-phone` and `aboard-field-desktop-1920` take one view each. `aboard-field-cost`
 // measures the main thread over two seconds on an ordinary aboard page and in flight in the same
 // galaxy, at both views, in aboard-field-cost.json.
+//
+// `astra-questions` opens the first launch's questions page at 720x360 and on the notched phone and
+// fails unless Previous and the Sit down primary share one row (tops within 1 CSS px) with neither
+// face past the panel or the view nor its label cut off. It also opens the Outposts chapter's
+// opening question and its first answer. Each page saves astra-questions-<page>-<view>.png;
+// astra-questions.json gives each page's Previous and primary face boxes in CSS px, its panel's
+// CSS box and its text column, rule and choice column in logical px.
 
 const [
   { GameModel },
@@ -85,16 +92,16 @@ export function storyReferences() {
 }
 
 /**
- * A started game's save holding the story at `page` of the scene `reference`, its document first
- * changed by `edit`.
+ * A started game's save holding the story at `page` of the scene `reference`, reached through the
+ * cursor steps in `trail`, its document first changed by `edit`.
  */
-export function heldStorySave({ page, reference }, edit = () => {}) {
+export function heldStorySave({ page, reference, trail = [] }, edit = () => {}) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.start();
   const document = model.saveDocument();
   edit(document);
   document.pendingStory = {
-    cursor: { current: { asked: [], page, scene: reference }, trail: [], version: 1 },
+    cursor: { current: { asked: [], page, scene: reference }, trail, version: 1 },
     slept: 0,
   };
   const serialized = JSON.stringify(document);
@@ -375,6 +382,133 @@ export function storyCaptures(ctx) {
     });
     save("aboard-field-cost.json", report);
   }
+  // The faces of Previous and the page's primary, their boxes in CSS px, and whether either is
+  // cut off: past the panel or the view, or its label wider than its button.
+  function questionsFaces() {
+    const panel = document
+      .querySelector(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])")
+      .getBoundingClientRect();
+    const round = (value) => Math.round(value * 100) / 100;
+    const face = (action) => {
+      const button = document.querySelector(`[data-action="${action}"]`);
+      const box = button.parentElement.getBoundingClientRect();
+      const clipped =
+        box.left < panel.left - 0.5 ||
+        box.right > panel.right + 0.5 ||
+        box.top < panel.top - 0.5 ||
+        box.bottom > panel.bottom + 0.5 ||
+        box.left < -0.5 ||
+        box.right > innerWidth + 0.5 ||
+        box.top < -0.5 ||
+        box.bottom > innerHeight + 0.5 ||
+        button.scrollWidth > button.clientWidth + 1 ||
+        button.scrollHeight > button.clientHeight + 1;
+      return {
+        box: {
+          height: round(box.height),
+          width: round(box.width),
+          x: round(box.left),
+          y: round(box.top),
+        },
+        clipped,
+        hidden: button.hidden,
+        label: button.textContent.trim(),
+      };
+    };
+    return { previous: face("story-previous"), primary: face("story-next") };
+  }
+  // The story panel's CSS box and its columns in logical px of the view (CSS over --ada-unit):
+  // the text column, the rule between the columns and the choice column.
+  function storyColumns() {
+    const unit =
+      Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) || 1;
+    const panelNode = document.querySelector(
+      ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])",
+    );
+    const panel = panelNode.getBoundingClientRect();
+    const column = panelNode.querySelector(".ada-story-choice-column");
+    const columnBox = column.getBoundingClientRect();
+    const rule = getComputedStyle(column, "::before");
+    const round = (value) => Math.round(value * 100) / 100;
+    const logical = (box) => ({ width: round(box.width / unit), x: round(box.left / unit) });
+    return {
+      choice: logical(columnBox),
+      panel: {
+        ...logical(panel),
+        css: {
+          x: [round(panel.left), round(panel.right)],
+          y: [round(panel.top), round(panel.bottom)],
+        },
+        top: round(panel.top / unit),
+      },
+      rule: {
+        width: round(Number.parseFloat(rule.width) / unit),
+        x: round((columnBox.left + Number.parseFloat(rule.left)) / unit),
+      },
+      text: logical(panelNode.querySelector(".ada-story-copy").getBoundingClientRect()),
+      unit: round(unit),
+    };
+  }
+  // The pages the set opens: Astra's questions, reached from the page before it so Previous
+  // shows, then the Outposts chapter's opening question and its first answer, reached from it.
+  const QUESTIONS_PAGES = {
+    astra: {
+      ...ABOARD_PAGES.ordinary,
+      trail: [{ asked: [], page: "prologue:18", scene: { id: "prologue" } }],
+    },
+    "outposts-opening": { page: "opening", reference: { id: "opening:1" } },
+    "outposts-answer": {
+      page: "opening:branch:0",
+      reference: { id: "opening:1" },
+      trail: [{ asked: [], page: "opening", scene: { id: "opening:1" } }],
+    },
+  };
+  async function astraQuestions() {
+    const questionsViews = [
+      { insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport },
+      views.phone,
+    ];
+    const report = [];
+    await inTurn(questionsViews, async (view) => {
+      const measured = { view: view.name };
+      report.push(measured);
+      await inTurn(Object.entries(QUESTIONS_PAGES), async ([name, entry]) => {
+        const page = await ctx.openHome(heldStorySave(entry), { viewport: view.viewport });
+        if (view.insets) {
+          await pauseClock(page);
+          await ctx.phoneInsets();
+          await page.clock.resume();
+        }
+        await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+        if (name === "astra") {
+          await page.locator(".ada-story-ship:not([hidden])").waitFor({ state: "attached" });
+          await fieldDrawn(page);
+        } else {
+          await waitForWarpEnd(page);
+          await page.locator(".ada-story-art").waitFor({ state: "attached" });
+          await page.waitForFunction(
+            () => document.querySelector(".ada-story-art")?.style.backgroundImage,
+          );
+          await page.waitForTimeout(600);
+        }
+        const file = `astra-questions-${name}-${view.name}.png`;
+        await ctx.pageShot(file);
+        const faces = await page.evaluate(questionsFaces);
+        measured[name] = {
+          file,
+          oneRow: Math.abs(faces.previous.box.y - faces.primary.box.y) <= 1,
+          ...faces,
+          ...(await page.evaluate(storyColumns)),
+        };
+        save("astra-questions.json", report);
+      });
+      const { oneRow, previous, primary } = measured.astra;
+      assert.equal(primary.label, "Sit down", `${view.name} primary`);
+      assert.ok(!previous.hidden, `${view.name} shows Previous`);
+      assert.ok(oneRow, `${view.name} Previous and Sit down share one row`);
+      assert.ok(!previous.clipped && !primary.clipped, `${view.name} faces unclipped`);
+    });
+  }
   async function scenes(view, part) {
     const report = [];
     const all = [...storyScenePages()];
@@ -522,6 +656,7 @@ export function storyCaptures(ctx) {
     ["aboard-field-phone", () => aboardField([views.phone])],
     ["aboard-field-desktop-1920", () => aboardField([views["desktop-1920"]])],
     ["aboard-field-cost", aboardFieldCost],
+    ["astra-questions", astraQuestions],
     ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],
       [`story-strips-${key}-1`, () => strips(view, 1)],

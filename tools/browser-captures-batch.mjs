@@ -9449,6 +9449,257 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // The gc-0063 views (art/layout.md): 720x360 and the notched phone with its insets.
+  const GC0063_VIEWS = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+  /** Opens `model`'s flight or docked page at `view`, with the phone's insets where it has them. */
+  async function gc0063Open(name, view, model) {
+    const page = await openView(name, view.viewport, true, model);
+    if (view.insets) {
+      await pauseClock(page);
+      await ctx.phoneInsets();
+      await page.clock.resume();
+    }
+    return page;
+  }
+  // In the page: the shown footer faces under `scope`, each with its action and label, and their
+  // row, all in logical px of the view (CSS over --ada-unit), x from the view's left edge.
+  const gc0063Faces = (scope) =>
+    scope.evaluate((node) => {
+      const unit =
+        Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
+        1;
+      const round = (value) => Math.round(value * 100) / 100;
+      const shown = [...node.querySelectorAll(".ada-footer-face")].filter(
+        (face) => face.getClientRects().length > 0 && !face.closest("[hidden]"),
+      );
+      const boxes = shown.map((face) => face.getBoundingClientRect());
+      return {
+        faces: shown.map((face, index) => {
+          const button = face.querySelector("button");
+          return {
+            action: button.dataset.action,
+            label: button.textContent.trim(),
+            top: round(boxes[index].top / unit),
+            width: round(boxes[index].width / unit),
+            x: round(boxes[index].left / unit),
+          };
+        }),
+        row: boxes.length ? round((boxes.at(-1).right - boxes[0].left) / unit) : 0,
+        unit: round(unit),
+      };
+    });
+  // In the page: the card's rows (`selector`) in logical px of the view, and every box in its body
+  // that scrolls (its content outgrows it) or clips (hidden overflow cutting its content, or a
+  // row past the body).
+  const cardFit = (card, selector) =>
+    card.evaluate((node, rowSelector) => {
+      const unit =
+        Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
+        1;
+      const round = (value) => Math.round(value * 100) / 100;
+      const body = node.querySelector(".ui-modal-body");
+      const bodyBox = body.getBoundingClientRect();
+      const boxes = [body, ...body.querySelectorAll("*")].filter(
+        (box) => box.getClientRects().length > 0,
+      );
+      const name = (box) => box.className || box.tagName.toLowerCase();
+      const scrolls = boxes
+        .filter(
+          (box) =>
+            /auto|scroll/u.test(getComputedStyle(box).overflowY) &&
+            box.scrollHeight > box.clientHeight + 1,
+        )
+        .map((box) => `${name(box)}: ${box.scrollHeight} in ${box.clientHeight}`);
+      const clips = boxes
+        .filter((box) => {
+          const style = getComputedStyle(box);
+          return (
+            (/hidden|clip/u.test(style.overflowX) && box.scrollWidth > box.clientWidth + 1) ||
+            (/hidden|clip/u.test(style.overflowY) && box.scrollHeight > box.clientHeight + 1)
+          );
+        })
+        .map(
+          (box) =>
+            `${name(box)}: ${box.scrollWidth}x${box.scrollHeight} in ${box.clientWidth}x${box.clientHeight}`,
+        );
+      const rows = [...node.querySelectorAll(rowSelector)]
+        .filter((row) => row.getClientRects().length > 0)
+        .map((row) => {
+          const box = row.getBoundingClientRect();
+          return {
+            height: round(box.height / unit),
+            label: row.textContent.trim().replace(/\s+/gu, " ").slice(0, 40),
+            past:
+              box.top < bodyBox.top - 0.5 ||
+              box.bottom > bodyBox.bottom + 0.5 ||
+              box.left < bodyBox.left - 0.5 ||
+              box.right > bodyBox.right + 0.5,
+            width: round(box.width / unit),
+            x: round(box.left / unit),
+            y: round(box.top / unit),
+          };
+        });
+      const cardBox = node.getBoundingClientRect();
+      return {
+        body: {
+          height: round(bodyBox.height / unit),
+          width: round(bodyBox.width / unit),
+          x: round(bodyBox.left / unit),
+          y: round(bodyBox.top / unit),
+        },
+        card: {
+          height: round(cardBox.height / unit),
+          width: round(cardBox.width / unit),
+          x: round(cardBox.left / unit),
+          y: round(cardBox.top / unit),
+        },
+        clips,
+        rows,
+        scrolls,
+      };
+    }, selector);
+
+  // gc-0063 flight measures at 720x360 and on the notched phone: the map's Quests, Galaxies and
+  // Back faces, then the Ship card's rows, scrolling and clipping for the ordinary inventory (a
+  // Sunflower flight) and a populated one (every weapon owned and levelled, with ammunition,
+  // cargo and Stardust). Saves gc0063-flight-<view>-<surface>.png and gc0063-flight.json.
+  async function gc0063Flight() {
+    const report = {};
+    const ordinary = () => {
+      const model = flightModel(1);
+      model.state.prologueSeen = true;
+      model.state.progress[1].opened = true;
+      model.state.flight.objects = [];
+      return model;
+    };
+    const populated = () => {
+      const model = fullRack(1, "multiLaser");
+      Object.assign(model.state, { prologueSeen: true });
+      model.state.progress[1].opened = true;
+      model.state.flight.objects = [];
+      model.state.flight.cargo = 12_345;
+      model.state.economy.stardust = 12_345;
+      return model;
+    };
+    const openShip = async (page) => {
+      if (!(await page.locator('[data-action="pause-ship"]').isVisible())) {
+        await page.locator('[data-ui-navigation="pause"]').click();
+      }
+      await page.locator('[data-action="pause-ship"]').click();
+      const ship = page.locator('[data-dialog="ship"]');
+      await ship.waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      return ship;
+    };
+    await inTurn(GC0063_VIEWS, async (view) => {
+      const size = sizeName(view.insets, view.viewport);
+      const measured = {};
+      report[size] = measured;
+      const page = await gc0063Open(`gc0063-flight-${size}`, view, ordinary());
+      const ship = await openShip(page);
+      await ctx.pageShot(`gc0063-flight-${size}-ship.png`);
+      measured.shipOrdinary = await cardFit(ship, ".ada-ship-row");
+      await page.locator('[data-action="close-ship"]').click();
+      await page.locator('[data-action="pause-map"]').click();
+      const map = page.locator('[data-dialog="map"]');
+      await page.locator('[data-action="map-close"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`gc0063-flight-${size}-map.png`);
+      measured.mapFooter = await gc0063Faces(map);
+      const full = await gc0063Open(`gc0063-flight-${size}-full`, view, populated());
+      const fullShip = await openShip(full);
+      await ctx.pageShot(`gc0063-flight-${size}-ship-populated.png`);
+      measured.shipPopulated = await cardFit(fullShip, ".ada-ship-row");
+      save("gc0063-flight.json", report);
+    });
+  }
+
+  // gc-0063 Station measures at 720x360 and on the notched phone, docked at Cartwheel's hub: the
+  // welcome page's footer faces and row, then the same footer with the Talk face hidden and with
+  // the Projects face hidden in the page (the two five-button sets), refitted by the view scale
+  // event with the clock held; and the title room: the card, its header, the title box, the start
+  // slot (the balances) and the close X. Saves gc0063-station-<view>-<footer>.png and
+  // gc0063-station.json.
+  async function gc0063Station() {
+    const report = {};
+    await inTurn(GC0063_VIEWS, async (view) => {
+      const size = sizeName(view.insets, view.viewport);
+      const measured = {};
+      report[size] = measured;
+      const page = await gc0063Open(`gc0063-station-${size}`, view, shopStockHub(2000));
+      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(400);
+      await pauseClock(page);
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      await ctx.pageShot(`gc0063-station-${size}-six.png`);
+      measured.footer = await gc0063Faces(card);
+      measured.title = await card.evaluate((node) => {
+        const unit =
+          Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
+          1;
+        const round = (value) => Math.round(value * 100) / 100;
+        const box = (selector) => {
+          const element = selector ? node.querySelector(selector) : node;
+          if (!element || element.getClientRects().length === 0) {
+            return null;
+          }
+          const rect = element.getBoundingClientRect();
+          return {
+            height: round(rect.height / unit),
+            right: round(rect.right / unit),
+            width: round(rect.width / unit),
+            x: round(rect.left / unit),
+          };
+        };
+        const start = box(".ui-modal-start");
+        const close = box(".ui-modal-close, .ada-close");
+        const header = box(".ui-modal-header");
+        return {
+          card: box(),
+          close,
+          header,
+          room: close && start ? round(close.x - start.right) : null,
+          start,
+          text: node.querySelector(".ui-modal-title")?.textContent.trim(),
+          title: box(".ui-modal-title"),
+          titleText: box(".ui-modal-title-text"),
+        };
+      });
+      const without = async (service) => {
+        await page.evaluate(
+          ({ action, event }) => {
+            for (const button of document.querySelectorAll(`[data-action="${action}"]`)) {
+              button.hidden = true;
+              button.parentElement.hidden = true;
+            }
+            window.dispatchEvent(new Event(event));
+          },
+          { action: `open-${service}`, event: "ada-view-scale" },
+        );
+        await page.clock.runFor(100);
+        await page.waitForTimeout(200);
+        await ctx.pageShot(`gc0063-station-${size}-no-${service}.png`);
+        const faces = await gc0063Faces(card);
+        await page.evaluate(
+          ({ action, event }) => {
+            for (const button of document.querySelectorAll(`[data-action="${action}"]`)) {
+              button.hidden = false;
+              button.parentElement.hidden = false;
+            }
+            window.dispatchEvent(new Event(event));
+          },
+          { action: `open-${service}`, event: "ada-view-scale" },
+        );
+        await page.clock.runFor(100);
+        return faces;
+      };
+      measured.footerNoTalk = await without("talk");
+      measured.footerNoProjects = await without("projects");
+      save("gc0063-station.json", report);
+    });
+  }
+
   return {
     "ada-0659-gk0124-cards-home": () => cards0124("home", true, NOTCH_VIEW.viewport),
     "ada-0659-gk0124-cards-home-720": () => cards0124("home", false, { height: 360, width: 720 }),
@@ -9528,6 +9779,8 @@ export function batchCaptures(ctx) {
     "ada-0659-policy": policyHome,
     "ada-0659-policy-flight": policyFlight,
     "ada-0659-policy-story": policyStory,
+    "gc0063-flight": gc0063Flight,
+    "gc0063-station": gc0063Station,
     "gk0124-shells": shells,
     "approach-ring": approachRing,
     "sense-range": senseRange,
