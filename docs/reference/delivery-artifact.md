@@ -1,23 +1,25 @@
 # Hosted delivery workflow
 
 [The caller](../../.github/workflows/delivery-artifact.yml) pins
-Delivery Kit 9.1.1 at `1d20bec7555c8075b82a428ea6d3c4614e82a43b`.
+Delivery Kit 10.0.0 at `4a56f4e748cd9fdf4f7b8fd15a10aef6190697d1`.
 Its `Protected delivery` job supplies Ada's inputs and the shared workflow
 owns admission, artifact retention, CI verification and the protected upload.
 
 ## Ada inputs
 
 - `make build` builds the exact checkout with frozen dependencies and exports
-  `dist`, including `dist/.game-kit`. Ada's assets-only `wrangler.jsonc` has
-  no Worker entrypoint. The deploy job uses the callable's Wrangler lock,
-  currently 4.169.0, with `--no-bundle`.
+  the Cloudflare Build Output to the default `build_output`,
+  `.cloudflare/output/v1`, with the site, including `.game-kit/`, in
+  `workers/default/assets/`. `worker_name` is `ada-the-navigator`, the name
+  [`cloudflare.config.ts`](../../cloudflare.config.ts) declares for the
+  assets-only Worker, which has no entrypoint. The deploy job validates the
+  Build Output and deploys it with the callable's `cf` 1.0.0 lock.
 - The required checks are `AI attributions` from `ai-attributions.yml` and
   `Changes`, `Lint`, and `Test` from `test.yml`. They match
   `delivery-kit.json`. The shared job verifies the newest eligible push
   runs for the exact commit.
-- The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It has
-  three root entries, `dist/`, `wrangler.jsonc`, and
-  `delivery-kit-manifest.json`. A deploy retry in the same run can consume
+- The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It holds
+  the validated Build Output directory and a root manifest. A deploy retry in the same run can consume
   its earlier successful producing attempt by ID and digest. A rebuild
   produces a new attempt's artifact.
 

@@ -106,9 +106,5 @@ export function homePagePlugin(): Plugin {
 // after the kit's hashedIconsPlugin writes the manifest and before precachePlugin reads it, so
 // vite.config.ts lists it between them.
 export function webManifestPlugin(): Plugin {
-  return kitWebManifestPlugin({
-    token: '"%HOME_DESCRIPTION%"',
-    value: HOME_COPY.description,
-    webManifest: "/manifest.webmanifest",
-  });
+  return kitWebManifestPlugin({ value: HOME_COPY.description });
 }

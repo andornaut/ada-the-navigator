@@ -75,6 +75,7 @@ export function snapshot(checkout = root) {
     "vite.config.ts",
     "tsconfig.json",
     "tsconfig.node.json",
+    "cloudflare.config.ts",
     "wrangler.jsonc",
   ]);
   const folders = new Set([
@@ -319,8 +320,8 @@ try {
     const result = spawnSync(command,args,{cwd:'/tmp/work',env:process.env,stdio:['ignore',log,log]});
     if (result.error || result.status !== 0) {code=result.status || 1;break;}
   }
-  if (existsSync('/tmp/work/dist')) {
-    cpSync('/tmp/work/dist','/tmp/evidence/dist',{recursive:true});
+  if (existsSync('/tmp/work/.cloudflare/output/v1')) {
+    cpSync('/tmp/work/.cloudflare/output/v1','/tmp/evidence/build-output',{recursive:true});
   }
 } catch(error) {writeFileSync('/tmp/evidence/error.txt',error.message);code=1;}
 writeFileSync('/tmp/evidence/result.json',JSON.stringify({code})+'\\n');

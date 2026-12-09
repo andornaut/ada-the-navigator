@@ -24,8 +24,9 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 //   tools' node:test suites (art/tools/**/*.test.ts, ship-check.ts and character-check.ts) with at
 //   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
 //   the ship geometry.
-// - build: bundle, then Wrangler's packaging dry run of dist/.
-// - bundle: the Vite build, naming the checked commit.
+// - build: bundle.
+// - bundle: the Vite build, naming the checked commit, which writes the Cloudflare Build Output
+//   to .cloudflare/output/v1/.
 const [category = "check", ...args] = process.argv.slice(2);
 const evidence = "/tmp/evidence";
 
@@ -53,17 +54,7 @@ if (!process.env.WORKERS_CI_COMMIT_SHA && process.env.CHECK_REVISION) {
 
 const node = (script, ...rest) => ["node", script, ...rest];
 const RECIPES = {
-  build: [
-    ["bundle"],
-    node(
-      "node_modules/wrangler/bin/wrangler.js",
-      "deploy",
-      "--config",
-      "wrangler.jsonc",
-      "--no-bundle",
-      "--dry-run",
-    ),
-  ],
+  build: [["bundle"]],
   bundle: [node("node_modules/vite/bin/vite.js", "build")],
   check: (process.env.CHECK_TASKS || "lint test build")
     .split(/\s+/)

@@ -1,7 +1,7 @@
 .DEFAULT_GOAL := check
 
 CHECK_TASKS := lint test build
-BUILD_OUTPUTS := dist
+BUILD_OUTPUTS := .cloudflare/output/v1
 TEST_OUTPUTS :=
 CHECK_ADMISSION := tests/container/admit
 CHECK_SOURCE_IDENTITY := tools/checks.mjs

@@ -14,7 +14,7 @@ load below 20, four CPUs, four test workers and the configured memory ceilings.
 | `npm run lint`                         | `lint-only`: ShellCheck 0.11.0, Prettier, ESLint and Markdown lint     |
 | `npm test`                             | `test`: Vitest once with at most four workers, then the art tool tests |
 | `npm run test:game-kit`                | The game-owned game-kit consumer tests, run directly by Vitest         |
-| `npm run build`                        | `bundle`: Vite, writing `dist/`                                        |
+| `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`      |
 | `make check`                           | Complete container profile, the default Make target                    |
 | `make lint`, `make test`, `make build` | Optional aliases for this repository's categories                      |
 
@@ -22,8 +22,8 @@ Hook verification creates its own scratch Git repository and preserves the
 caller's working files and index. `--output <proof.json>` selects explicit hook
 evidence; the default output remains in owned scratch. Normal staged-file
 formatting and fixes are unchanged. The container's `lint` category is
-`typecheck`, the hook proof and `lint-only`; its `build` category is `bundle` and
-the Wrangler packaging dry run. The recipes hold the direct commands the delivery
+`typecheck`, the hook proof and `lint-only`; its `build` category is `bundle`.
+The recipes hold the direct commands the delivery
 runner, the container and the npm scripts use.
 
 The test category runs the suite once, with every test case on a pinned
@@ -58,7 +58,7 @@ Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
 category start, with a five-second limit. It preserves revision, source hash,
 dirty inventory and `SOURCE_DATE_EPOCH` provenance, and rejects changed source.
-`make check` exports no artifacts. Explicit `make build` exports `dist/`;
+`make check` exports no artifacts. Explicit `make build` exports `.cloudflare/output/v1/`;
 explicit `make test` exports only configured
 `TEST_OUTPUTS`, empty by default. Exports validate and replace ignored generated
 paths, removing stale content.
@@ -77,7 +77,7 @@ a base that is not an ancestor or a failed `Changes` job runs `Test`.
 Both Make jobs set up Node.js from `.nvmrc` and use pinned Docker and Buildx.
 `tools/ci-evidence.mjs` records the command, exit code and source fingerprints.
 Both jobs retain their logs and receipts as CI artifacts. A successful legacy
-build also retains the verified `dist/` copy. `AI attributions` is a separate
+build also retains the verified Build Output copy as `build-output/`. `AI attributions` is a separate
 workflow.
 
 See [container compatibility](container-adoption.md) for runner boundaries.
@@ -172,7 +172,7 @@ reuses Make's layers. The image supplies ShellCheck and the locked dependencies;
 the container runs without a network and copies source into writable `/tmp/work`
 scratch. `startup.json` records the image ID. The `lint` mode dispatches inner `lint`;
 `test` and `all` dispatch inner `lint`, `test` and `build`. This includes hook
-acceptance/rejection, types, the full tests, build and the Wrangler packaging dry run.
+acceptance/rejection, types, the full tests and the build.
 All categories invoke `tests/container/check` directly, without Make or Docker
 inside the container. Its recipes are the only category command source.
 Published kit API coverage belongs to the application tests.
@@ -182,8 +182,9 @@ four CPUs and a four-worker test limit. The checkout mount
 is read-only. The container layer is disposable writable scratch. An explicit source-file allowlist is copied to writable `/tmp`
 scratch; Git metadata, nested worktrees, dependency directories, instruction
 files and credential files are excluded. Host files receive no writable mount.
-Logs and build outputs leave through `docker cp`. The gate copies the built
-`dist/` into evidence for the bus and the browser harness. It passes the checked
+Logs and build outputs leave through `docker cp`. The gate copies the Build
+Output `.cloudflare/output/v1/` into evidence as `build-output/` for the bus and
+the browser harness. It passes the checked
 revision as `CHECK_REVISION`; the inner checks build with it as
 `WORKERS_CI_COMMIT_SHA` unless a deploy gate sets that itself, so the build
 names its commit without Git metadata.
@@ -201,17 +202,17 @@ to the allowlist.
 
 ## Cloudflare build and deployment checks
 
-`wrangler.jsonc` defines the existing assets-only Worker `ada-the-navigator`
+`cloudflare.config.ts` defines the existing assets-only Worker `ada-the-navigator`
 with compatibility date `2026-11-10`, its shared account and custom domain, and
 logs and traces enabled. No application Worker entrypoint is configured.
 
-The bus-compatible Wrangler packaging check uses the built assets, as the last
-step of the container's `build` category, after `bundle`. It runs pinned Wrangler
-with `deploy --config wrangler.jsonc --no-bundle --dry-run`.
-Root `wrangler.jsonc` points `assets.directory` to `./dist` and defines no Worker
-entrypoint or build command. This route needs the gated `dist/` and locked
-`node_modules/`, without a deployment rebuild. The dry run is part of the
-isolated `all` gate's build category.
+Game Kit's `gameViteConfig` builds the site with `@cloudflare/vite-plugin` from
+that file into the Cloudflare Build Output `.cloudflare/output/v1/`: `config.json`,
+`workers/default/worker.config.json` and the site files in
+`workers/default/assets/`. The [hosted delivery workflow](delivery-artifact.md)
+validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with
+`cf` 1.0.0; the container's `build` category runs only `bundle`. The previous
+`wrangler.jsonc` stays until the first verified `cf` delivery; nothing reads it.
 
 The existing Delivery Kit runner uses the same gate and push path for the exact
 local `main` commit on scheduled and user-authorized ad hoc departures. It
@@ -233,7 +234,8 @@ part of this procedure.
 ## Browser smoke checks
 
 After collecting a successful `all` or `test` gate, use its evidence directory
-containing the built `dist` artifact:
+containing the Build Output copy `build-output/`, whose
+`workers/default/assets/` the preview serves:
 
 ```bash
 node tools/browser-check.mjs start .check-results/ada-check-UUID

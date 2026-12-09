@@ -1,7 +1,6 @@
 .github/
 AGENTS.md
 .wrangler/
-dist/
 node_modules/
 package-lock.json
 .agents/

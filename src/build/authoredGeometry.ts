@@ -1,4 +1,7 @@
-import { normalizePath, type Plugin } from "vite";
+import { resolve } from "node:path";
+
+import type { ChunkGroup } from "@andornaut/game-kit/build/gameConfig";
+import { normalizePath } from "vite";
 
 // These authored JSON modules travel with the deferred game and often outlive source updates.
 const AUTHORED_GEOMETRY = [
@@ -43,24 +46,11 @@ const AUTHORED_GEOMETRY = [
   "public/art/whirlpool/debris.json",
 ];
 
-export function authoredGeometryChunk(repoPath: (path: string) => string): Plugin {
-  const geometry = new Set(AUTHORED_GEOMETRY.map((path) => normalizePath(repoPath(path))));
+// The chunk group that keeps the authored geometry in its own chunk, for gameViteConfig's chunkGroups.
+export function authoredGeometryChunk(repoRoot: string): ChunkGroup {
+  const geometry = new Set(AUTHORED_GEOMETRY.map((path) => normalizePath(resolve(repoRoot, path))));
   return {
-    apply: "build",
-    config(config) {
-      const output = config.build?.rolldownOptions?.output;
-      if (!output || Array.isArray(output) || typeof output.codeSplitting !== "object") {
-        throw new Error("Expected Game Kit's chunk group configuration");
-      }
-      const { groups } = output.codeSplitting;
-      if (!groups) {
-        throw new Error("Expected Game Kit's existing chunk groups");
-      }
-      groups.push({
-        name: "authored-geometry",
-        test: (id) => geometry.has(normalizePath(id)),
-      });
-    },
-    name: "ada-authored-geometry-chunk",
+    name: "authored-geometry",
+    test: (id) => geometry.has(normalizePath(id)),
   };
 }

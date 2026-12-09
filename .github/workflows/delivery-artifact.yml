@@ -13,14 +13,13 @@ jobs:
       contents: read
       actions: read
       checks: read
-    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@1d20bec7555c8075b82a428ea6d3c4614e82a43b
+    uses: andornaut/delivery-kit/.github/workflows/cloudflare-delivery.yml@4a56f4e748cd9fdf4f7b8fd15a10aef6190697d1
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     with:
       admission_actor_id: ${{ fromJSON(vars.DELIVERY_ADMISSION_ACTOR_ID) }}
       build_command: make build
-      output_directory: dist
-      wrangler_config: wrangler.jsonc
+      worker_name: ada-the-navigator
       required_checks: >-
         [{"workflow":"ai-attributions.yml","jobs":["AI attributions"]},
         {"workflow":"test.yml","jobs":["Changes","Lint","Test"]}]

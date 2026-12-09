@@ -26,7 +26,8 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(options.packs).toBeUndefined();
   expect(options.wholeBuild).toBeUndefined();
   expect(options.omitDecodedGroupCopies).toBeUndefined();
-  const archiveOnly = options.groupedFirstInstall!.archiveOnly;
+  expect(options.groupedFirstInstall!.deferDynamicImports).toBe(true);
+  const archiveOnly = options.groupedFirstInstall!.archiveOnly!;
   expect(archiveOnly("/art/manifest.json")).toBe(true);
   expect(archiveOnly("/art/previews/card-sunflower.png")).toBe(true);
   for (const direct of [

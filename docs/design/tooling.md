@@ -5,7 +5,8 @@ and `bundle` runs only inside the check container, which Make starts from the cu
 image CI also uses. Containers start only when the one-minute load is below 20 and are capped at
 four CPUs and four test workers. The `Test` workflow runs lint and test-and-build jobs through
 Make; `AI attributions` is a separate required check. The Vite build reads `pages/` and
-`public/`, compacts emitted JSON and writes `dist/`, the only directory Wrangler deploys.
+`public/`, compacts emitted JSON and writes the Cloudflare Build Output to
+`.cloudflare/output/v1/`, the only directory the hosted delivery deploys.
 `docs/` is never served or packaged.
 
 Reference: [checks](../reference/checks.md), [container adoption](../reference/container-adoption.md),

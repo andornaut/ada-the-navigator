@@ -102,7 +102,6 @@ export default defineConfig(
       ".check-results/",
       ".worktrees/",
       ".wrangler/",
-      "dist/",
       "node_modules/",
       "var/",
     ],

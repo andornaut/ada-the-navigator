@@ -10,8 +10,9 @@ vi.mock("./layoutDom/index.ts", () => ({
   readViewUnit: () => 1,
 }));
 
-// Lengths are CSS px at one CSS px per base px. Each node reports its own laid-out size.
-class Node {
+// Lengths are CSS px at one CSS px per base px. Each node reports its own laid-out size, and takes
+// listeners, such as the Kit modal frame's canvas press stops.
+class Node extends EventTarget {
   readonly attributes = new Map<string, string>();
   readonly children: Node[] = [];
   className = "";
@@ -47,6 +48,7 @@ class Node {
   readonly ownerDocument: unknown;
   readonly tagName: string;
   constructor(ownerDocument: unknown, tagName = "DIV") {
+    super();
     this.ownerDocument = ownerDocument;
     this.tagName = tagName;
   }

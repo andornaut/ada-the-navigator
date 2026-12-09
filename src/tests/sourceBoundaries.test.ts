@@ -65,9 +65,13 @@ function runtimeClosure(start: string): Set<string> {
 
 describe("source boundaries", () => {
   it("loads project Vite plugins through the build entry", () => {
+    // The authored geometry chunk group is a gameViteConfig option, read before the build entry
+    // loads, so the config imports it directly; it imports no other project module.
     expect(relativeImports("vite.config.ts")).toEqual([
+      { target: "src/build/authoredGeometry.ts", typeOnly: false },
       { target: "src/build/index.ts", typeOnly: true },
     ]);
+    expect(relativeImports("src/build/authoredGeometry.ts")).toEqual([]);
   });
 
   it("loads save codecs and integrity checks without loading chapter or flight runtimes", () => {

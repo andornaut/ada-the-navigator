@@ -4,9 +4,11 @@
 import { gameViteConfig } from "@andornaut/game-kit/build/gameConfig";
 import type { ConfigEnv } from "vite";
 
+import { authoredGeometryChunk } from "./src/build/authoredGeometry.ts";
 import type * as ConfigModules from "./src/build/index.ts";
 
 // The landing page at / and the game at /play/, from pages/.
+// authoredGeometryChunk keeps the authored geometry JSON in its own chunk (src/build/authoredGeometry.ts).
 // homePagePlugin fills the landing page's copy (src/data/homeCopy.ts).
 // bootProgressPlugin writes the Play page's pre-script loading bar (src/build/pages/bootProgress.ts).
 // sitePages, on the dev server only, redirects /play to /play/.
@@ -26,6 +28,7 @@ import type * as ConfigModules from "./src/build/index.ts";
 // game file rules and base policy, with optional Cloudflare Web Analytics on the landing page only.
 export default ({ command }: ConfigEnv) =>
   gameViteConfig<typeof ConfigModules>({
+    chunkGroups: [authoredGeometryChunk(import.meta.dirname)],
     // The trimmed Phaser chunk alone is about 1 MB minified, so the 500 kB default always warns.
     // Set just above it so that growth in Phaser or game code still warns.
     chunkSizeWarningLimit: 1100,
@@ -39,7 +42,6 @@ export default ({ command }: ConfigEnv) =>
       modules.bootProgressPlugin(),
       modules.sitePages(),
       modules.phaserBuildPlugin(modules.PHASER_BUILD),
-      modules.authoredGeometryChunk(repoPath),
       modules.generatedStylesheetTransformPlugin({
         exportName: "BOOT_SPLASH_COLOURS",
         prefix: "ada-boot",

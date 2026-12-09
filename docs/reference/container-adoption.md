@@ -20,8 +20,8 @@ tmpfs, so identity staging remains on that filesystem. Writable exec retains
 
 The delivery runner and detached receipt adapter keep their direct
 `tests/container/check` categories and their recipes. Hook and type
-checks belong to `lint`; tests use at most four workers; build writes `dist/`
-and performs the Wrangler packaging dry run. Source checks build with Node.js
+checks belong to `lint`; tests use at most four workers; build writes the
+Build Output `.cloudflare/output/v1/`. Source checks build with Node.js
 24.23.0. The scheduled runner uses the immutable gate image ID in
 `delivery-kit.json`.
 
@@ -39,4 +39,4 @@ CI executes Make directly and records stable source fingerprints, logs and the
 exact exported build. The generic source-tar hash and the detached adapter's
 source fingerprint remain distinct formats. Never relabel a result from one
 execution path as another. Browser proof requires matching source receipts and
-the actual reviewed `dist/` copy.
+the actual reviewed Build Output copy.

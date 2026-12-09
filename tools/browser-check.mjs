@@ -105,6 +105,10 @@ function stageCheckout(gate, source, checkout) {
   }
 }
 
+// The site files in a gate's evidence: the Build Output's assets, which the gate copies from
+// .cloudflare/output/v1/ to build-output/.
+const SITE = "build-output/workers/default/assets";
+
 // The gating smoke, or Art's review captures (`--captures`): each runs against the gate's built
 // artifact in the same isolated containers and is collected the same way.
 const RUNS = {
@@ -123,18 +127,18 @@ function start(argument, mode = "browser", sets = []) {
   if (!proof.stable || proof.exitCode !== 0 || proof.after !== source.fingerprint) {
     throw new Error("Require successful gate evidence for the unchanged source");
   }
-  const dist = realpathSync(resolve(gate, "dist"));
-  if (!dist.startsWith(`${gate}${sep}`)) {
+  const site = realpathSync(resolve(gate, SITE));
+  if (!site.startsWith(`${gate}${sep}`)) {
     throw new Error("Artifact escapes gate evidence");
   }
-  if (!lstatSync(resolve(dist, "index.html")).isFile()) {
+  if (!lstatSync(resolve(site, "index.html")).isFile()) {
     throw new Error("Missing built index.html");
   }
   const name = `${RUNS[mode].prefix}-${randomUUID()}`;
   const directory = resolve(evidenceRoot, name);
   const checkout = resolve(directory, "checkout");
   mkdirSync(directory, { recursive: true });
-  const receipt = { ...source, gate, artifact: artifactHash(dist) };
+  const receipt = { ...source, gate, artifact: artifactHash(site) };
   save(resolve(directory, "source.json"), receipt);
   const network = `${name}-net`;
   const group = String(lstatSync(root).gid);
@@ -166,7 +170,7 @@ function start(argument, mode = "browser", sets = []) {
     "--mount",
     `type=bind,source=${checkout},target=/source,readonly`,
     "--mount",
-    `type=bind,source=${dist},target=/dist,readonly`,
+    `type=bind,source=${site},target=/site,readonly`,
   ];
   const created = [];
   let networkCreated = false;
@@ -271,7 +275,7 @@ function collect(name) {
   const checkout = resolve(directory, "checkout");
   try {
     after = snapshot();
-    artifact = artifactHash(resolve(before.gate, "dist"));
+    artifact = artifactHash(resolve(before.gate, SITE));
     if (before.stagedFingerprint !== undefined) {
       stagedFingerprint = artifactHash(checkout, resolve(checkout, "node_modules"));
     }
@@ -305,9 +309,9 @@ function collect(name) {
   process.exitCode = stable && !missingEvidence ? state.ExitCode : 1;
 }
 
-// dist/_headers' rules (securityHeadersPlugin in vite.config.ts) as Cloudflare reads them: a path pattern
-// at the line start, where * matches any run of characters, then its indented "Name: value"
-// lines. Comments start with #.
+// The site's _headers rules (securityHeadersPlugin in vite.config.ts) as Cloudflare reads them: a
+// path pattern at the line start, where * matches any run of characters, then its indented
+// "Name: value" lines. Comments start with #.
 function headerRules(text) {
   const rules = [];
   for (const line of text.split("\n")) {
@@ -348,7 +352,7 @@ function headersFor(rules, pathname) {
 }
 
 function serve() {
-  const rules = headerRules(readFileSync("/dist/_headers", "utf8"));
+  const rules = headerRules(readFileSync("/site/_headers", "utf8"));
   const types = {
     ".html": "text/html",
     ".js": "text/javascript",
@@ -373,10 +377,10 @@ function serve() {
         return;
       }
       const path = resolve(
-        "/dist",
+        "/site",
         `.${decodeURIComponent(url.pathname.endsWith("/") ? `${url.pathname}index.html` : url.pathname)}`,
       );
-      if (!path.startsWith("/dist/") || !lstatSync(path).isFile()) {
+      if (!path.startsWith("/site/") || !lstatSync(path).isFile()) {
         throw new Error("Missing asset");
       }
       const type = Object.entries(types).find(([extension]) => path.endsWith(extension))?.[1];

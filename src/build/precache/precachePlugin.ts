@@ -1,6 +1,5 @@
 import { createHash } from "node:crypto";
 
-import { staticBundleDependencies } from "@andornaut/game-kit/build/precacheList";
 import {
   type HashedFiles,
   precachePlugin as kitPrecachePlugin,
@@ -65,13 +64,14 @@ interface PrecachePluginOptions {
 // game loads its art at runtime rather than linking it, so the kit's publicFiles writes every file
 // artUrls lists from public/art/ into the build output at its own path and names it. The kit's
 // publicFilesPlugin ships the other public files a shipped page, stylesheet or script names, the
-// landing page's /site.css among them. The complete build installs before first play.
+// landing page's /site.css among them. The complete build installs before first play. The grouped
+// first install archives the art that neither page loads directly and every file the site
+// reaches only through a dynamic import (the game, which loads after the install).
 export function precachePlugin({
   buildId,
   pageHtmlFile,
   serviceWorkerSource,
 }: PrecachePluginOptions): Plugin[] {
-  let deferredOutputs = new Set<string>();
   let emitted: ((url: string) => Uint8Array | undefined) | undefined;
   const readJson = (url: string): unknown => {
     const source = emitted?.(url);
@@ -80,41 +80,14 @@ export function precachePlugin({
     }
     return JSON.parse(new TextDecoder().decode(source));
   };
-  // The build outputs only the game's dynamic imports reach, which the kit's publicFiles cannot
-  // see because it has no bundle access.
-  const deferred: Plugin = {
-    apply: "build",
-    generateBundle(_options, bundle) {
-      // Keep the static dependencies of both HTML entry points. The game itself loads
-      // after the install, so dynamic imports and their own dependencies can be archived.
-      const direct = new Set(
-        staticBundleDependencies(
-          bundle,
-          Object.values(bundle).flatMap((file) =>
-            file.type === "chunk" && file.isEntry ? [file.fileName] : [],
-          ),
-        ),
-      );
-      deferredOutputs = new Set(
-        Object.keys(bundle).filter(
-          (name) =>
-            name.startsWith("assets/") &&
-            !name.startsWith("assets/art/app-icon/") &&
-            !direct.has(name),
-        ),
-      );
-    },
-    name: "ada-the-navigator-deferred-outputs",
-  };
   return [
-    deferred,
     publicFilesPlugin(),
     kitPrecachePlugin({
       boot: (files) => bootUrls(readJson, files),
       buildId,
       groupedFirstInstall: {
-        archiveOnly: (url) =>
-          deferredOutputs.has(url.slice(1)) || (url.startsWith("/art/") && !DIRECT_ART.has(url)),
+        archiveOnly: (url) => url.startsWith("/art/") && !DIRECT_ART.has(url),
+        deferDynamicImports: true,
       },
       hashedFiles: (bundleFile) => {
         emitted = bundleFile;

@@ -9,7 +9,7 @@ with the existing update policy.
 Measure a production artifact inside the isolated check container:
 
 ```sh
-node tools/download-size.mjs dist /tmp/download-size.json
+node tools/download-size.mjs .cloudflare/output/v1/workers/default/assets /tmp/download-size.json
 ```
 
 The report includes file counts, raw bytes, per-file gzip level 9 and Brotli

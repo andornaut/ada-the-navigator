@@ -59,10 +59,10 @@ if (action === "begin") {
   };
   if (proof.stable && proof.exitCode === 0 && mode === "test-build") {
     try {
-      const dist = join(root, "dist");
-      const artifact = artifactHash(dist);
-      cpSync(dist, join(directory, "dist"), { recursive: true });
-      if (artifact !== artifactHash(join(directory, "dist"))) {
+      const output = join(root, ".cloudflare", "output", "v1");
+      const artifact = artifactHash(output);
+      cpSync(output, join(directory, "build-output"), { recursive: true });
+      if (artifact !== artifactHash(join(directory, "build-output"))) {
         throw new Error("Evidence copy differs from the exported build");
       }
       save("artifact-receipt.json", { artifact, head: after.head, command: commands[mode] });

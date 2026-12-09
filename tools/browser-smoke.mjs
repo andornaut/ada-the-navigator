@@ -444,7 +444,7 @@ try {
   }
   const response = await page.goto("http://ada-preview:4173/");
   assert.equal(response.status(), 200);
-  // The preview serves dist/_headers as Cloudflare does: each page's CSP, styles from its own
+  // The preview serves the site's _headers as Cloudflare does: each page's CSP, styles from its own
   // origin and its inline style hashes, with optional platform analytics permitted only on the landing page,
   // and the wake lock allowed.
   const pageHeaders = await Promise.all(

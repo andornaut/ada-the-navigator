@@ -25,16 +25,16 @@ Use `make check` to run the full isolated profile, or `make lint`, `make test` a
 for individual categories. See [isolated checks](../reference/checks.md) for the npm equivalents, Docker
 requirements, CI, and build evidence.
 
-| Command           | Result                                                       |
-| ----------------- | ------------------------------------------------------------ |
-| `npm run build`   | Build the website and game into `dist/`.                     |
-| `npm run preview` | Build, then serve the output locally through `wrangler dev`. |
-| `npm run format`  | Apply Prettier and ESLint fixes across the tree.             |
-| `npm run clean`   | Remove generated `dist/` and `.wrangler/`.                   |
+| Command           | Result                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| `npm run build`   | Build the website and game into the Build Output `.cloudflare/output/v1/`. |
+| `npm run preview` | Build, then serve the Build Output locally through `vite preview`.         |
+| `npm run format`  | Apply Prettier and ESLint fixes across the tree.                           |
+| `npm run clean`   | Remove generated `.cloudflare/` and `.wrangler/`.                          |
 
 ## Delivery
 
-[Wrangler's configuration](../../wrangler.jsonc) serves the checked `dist/` as
-[Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/).
+[The Cloudflare configuration](../../cloudflare.config.ts) serves the site files in the Build
+Output as [Cloudflare Workers static assets](https://developers.cloudflare.com/workers/static-assets/).
 The [deployment checks](../reference/checks.md#cloudflare-build-and-deployment-checks) describe the existing
-Delivery Kit runner, its schedule, required CI and the packaging dry run.
+Delivery Kit runner, its schedule and required CI.
