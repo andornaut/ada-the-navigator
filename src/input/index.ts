@@ -1,5 +1,5 @@
 /** Input state, physical bindings and pointer capability shared with views and Scene. */
-export { coarsePointer, touchControlsActive, useDiscShown } from "./coarsePointer.ts";
+export { touchControlsActive, useDiscShown } from "./coarsePointer.ts";
 export {
   acceptsDesktopKeyDown,
   DESKTOP_FLIGHT_BINDINGS,
@@ -16,3 +16,4 @@ export {
   stickVector,
   type Vector,
 } from "./state.ts";
+export { coarsePointer } from "@andornaut/game-kit/runtime/web/input/dom/coarsePointer";

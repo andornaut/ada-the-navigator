@@ -1,30 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { coarsePointer, touchControlsActive, useDiscShown } from "./coarsePointer.ts";
+import { touchControlsActive, useDiscShown } from "./coarsePointer.ts";
 
 function host(matches: boolean, maxTouchPoints = 0) {
-  const queries: string[] = [];
-  const list = { matches };
-  return {
-    list,
-    matchMedia: (query: string) => {
-      queries.push(query);
-      return list as unknown as MediaQueryList;
-    },
-    navigator: { maxTouchPoints },
-    queries,
-  };
+  const list = { matches } as MediaQueryList;
+  return { matchMedia: () => list, navigator: { maxTouchPoints } };
 }
 
 describe("touch-only joysticks", () => {
-  it("asks for the primary pointer once per window and follows its changes", () => {
-    const touch = host(true);
-    expect(coarsePointer(touch)).toBe(true);
-    touch.list.matches = false;
-    expect(coarsePointer(touch)).toBe(false);
-    expect(touch.queries).toEqual(["(pointer: coarse)"]);
-  });
-
   it("shows and accepts joysticks only on a coarse pointer while enabled and unobstructed", () => {
     expect(touchControlsActive(host(true), true, false)).toBe(true);
     expect(touchControlsActive(host(false), true, false)).toBe(false);
