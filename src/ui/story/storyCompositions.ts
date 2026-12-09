@@ -1,3 +1,5 @@
+import { rectContains } from "@andornaut/game-kit/runtime/rect";
+
 import { fields, finite, positive } from "../../lib/index.ts";
 import { STORY_BACKGROUND } from "../layout/index.ts";
 import type { ArtAsset, StoryOverlay, StorySourceRect } from "./storyArt.ts";
@@ -59,12 +61,9 @@ export function validStorySourceRect(
 ): boolean {
   return (
     [rect.x, rect.y, rect.width, rect.height].every(Number.isInteger) &&
-    rect.x >= 0 &&
-    rect.y >= 0 &&
     rect.width > 0 &&
     rect.height > 0 &&
-    rect.x + rect.width <= sheet.width &&
-    rect.y + rect.height <= sheet.height
+    rectContains({ x: 0, y: 0, ...sheet }, rect)
   );
 }
 

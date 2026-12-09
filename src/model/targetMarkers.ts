@@ -1,4 +1,4 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 
 import type { MapSymbol } from "../data/destinations.ts";
 import type { EdgeMarkerKind } from "../data/edgeMarkers.ts";
@@ -297,11 +297,8 @@ export class TargetMarkerRegistry {
       }
       const at = gameAreaPoint(context.player, point);
       const { area } = context;
-      const onScreen =
-        at.x >= area.x &&
-        at.x <= area.x + area.width &&
-        at.y >= area.y &&
-        at.y <= area.y + area.height;
+      // The area's edges count as on screen.
+      const onScreen = rectContains(area, { ...at, height: 0, width: 0 });
       const scanLead = group.some(({ source }) => source === "scan");
       if (onScreen && !tracked && !scanLead) {
         continue;
