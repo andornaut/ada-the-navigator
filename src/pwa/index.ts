@@ -8,17 +8,10 @@
 // construction or save access; during a session the staged version is offered through Update now
 // on any screen. A newer save is the automatic exception (requireNewerVersion).
 import type { LoadingFailurePresentation } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
-import { canExitApp } from "@andornaut/game-kit/runtime/web/pwa/appWindow";
-import { backCloseWatcher } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import type {
   LaunchResult,
   NetworkPlayNotice,
 } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
-import {
-  type BackNavigationGuard,
-  browserCloseWatcher,
-  createBackNavigationGuard,
-} from "@andornaut/game-kit/runtime/web/pwa/dom/backNavigation";
 import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import {
   type InstallFlow,
@@ -32,6 +25,10 @@ import {
   prepareBrowserLaunch,
   type RequiredUpdateState,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
+import {
+  createPageBackNavigation,
+  type PageBackNavigation,
+} from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import {
   createScreenWakeLock,
   type ScreenWakeLock,
@@ -131,41 +128,33 @@ function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaun
   return created;
 }
 
-let backGuard: BackNavigationGuard | undefined;
-// The separate title Exit button reads its existing app-window eligibility at launch.
-let exitOffered = false;
+// The page's one platform Back owner, which also reads the title Exit's app-window eligibility
+// at launch. Start and its confirmation own Back just as play does, so it stays enabled; a
+// back-forward cache return re-enables it after a departure.
+let backNavigation: PageBackNavigation | undefined;
 
 function guardBack(): void {
-  if (backGuard) {
-    return;
-  }
-  const createCloseWatcher = backCloseWatcher(navigator.userAgent, browserCloseWatcher());
-  exitOffered = canExitApp(createCloseWatcher, window);
-  backGuard = createBackNavigationGuard(
+  backNavigation ??= createPageBackNavigation(
     {
-      createCloseWatcher,
-      history: window.history,
+      firefoxAndroidApp: "guard",
       onBack: () => dispatchPhoneBack(window),
       stateKey: BACK_GUARD_KEY,
-      timer: window,
     },
     window,
   );
-  // Start and its confirmation own Back just as play does. Kit disarms after a departure.
-  backGuard.setEnabled(true);
 }
 
 export function canLeaveViaBack(): boolean {
-  return backGuard?.canLeave() ?? false;
+  return backNavigation?.canLeave() ?? false;
 }
 
 export function leaveViaBack(): Promise<boolean> {
-  return backGuard?.leave() ?? Promise.resolve(false);
+  return backNavigation?.leave() ?? Promise.resolve(false);
 }
 
 export function disposePlatformBack(): void {
-  backGuard?.dispose();
-  backGuard = undefined;
+  backNavigation?.dispose();
+  backNavigation = undefined;
 }
 
 // Sets up the install offer, the back gesture and persistent storage.
@@ -199,7 +188,7 @@ export function keepScreenOn(on: boolean): void {
 // an installed app window that can close it (the kit's canExitApp), never in a browser tab or in
 // an app whose platform never closes or whose history holds more than the game's entry.
 export function exitShown(): boolean {
-  return exitOffered;
+  return backNavigation?.exitOffered ?? false;
 }
 
 // Closes the installed app's window where Exit shows (the kit's exitApp in an app window);

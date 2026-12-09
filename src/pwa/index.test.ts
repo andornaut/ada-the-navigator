@@ -133,6 +133,7 @@ function stubDevice({
     matchMedia: () => ({ addEventListener: () => undefined, matches: app }),
     navigator,
     setTimeout,
+    ...(closeWatcher ? { CloseWatcher: TestCloseWatcher } : {}),
   });
   // The history stubbed now or later in the test, as window.history reads the global.
   Object.defineProperty(page, "history", { get: () => history });
@@ -584,6 +585,29 @@ describe("shared platform Back", () => {
     expect(app.close).toHaveBeenCalledOnce();
     expect(pwa.canLeaveViaBack()).toBe(false);
     expect(pwa.exitShown()).toBe(true);
+  });
+
+  it("owns Back again after a departure and a back-forward cache return", async () => {
+    const app = stubDevice({ app: true, closeWatcher: true }) as unknown as Window & {
+      closed: boolean;
+    };
+    const pwa = await import("./index.ts");
+    pwa.setupPhoneApp();
+    const backs = vi.fn();
+    app.addEventListener(pwa.PHONE_BACK_PRESSED, backs);
+    expect(await pwa.leaveViaBack()).toBe(true);
+    expect(watchers).toHaveLength(1);
+    expect(watchers[0]!.destroy).toHaveBeenCalledOnce();
+    expect(pwa.canLeaveViaBack()).toBe(false);
+    // The page returns from the back-forward cache instead of closing.
+    app.closed = false;
+    app.dispatchEvent(new Event("pageshow"));
+    expect(watchers).toHaveLength(1);
+    app.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
+    expect(watchers).toHaveLength(2);
+    expect(pwa.canLeaveViaBack()).toBe(true);
+    watchers[1]!.dispatchEvent(new Event("close"));
+    expect(backs).toHaveBeenCalledOnce();
   });
 
   it.each([
