@@ -60,12 +60,13 @@ above the run's tallest panel.
 - `subject` 172..261 (`aboard.json`) spans everything aboard pages draw over
   the field: the ship's ink (hull, jets and keyline, canvas rows 173 to 261)
   and every holodisk frame (Astra's light reaches row 172).
-- The band is 89 rows. The tightest aboard strip is the first launch's: the
-  questions page's panel top is 93 at a 360-high view (720x360 and 844x390
-  with the phone insets), which leaves 2 px above and below the band. Every
-  other aboard strip is taller: in play-view px the first launch's panel top
-  is 135 at 1280x720 and 1920x1080, and the boarding, holodisk and jump-home
-  runs' are 161 at the phone sizes and 180.5 at 1280x720 and 1920x1080.
+- The band is 89 rows. The tightest aboard strip is the first launch's
+  questions page; every other aboard strip is taller:
+
+  | View    | Questions panel top | Room above and below the band | Boarding, holodisk and jump-home panel top |
+  | ------- | ------------------: | ----------------------------: | -----------------------------------------: |
+  | 720x360 |                 112 |                          11.5 |                                        180 |
+  | 874x402 |               93.19 |                           2.1 |                                     161.19 |
 
 ## Jump-home tint
 

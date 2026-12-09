@@ -43,7 +43,7 @@ design, including pending state migration in [Controls](controls.md#buttons).
     logical px for memory, and every SVG rasterizes again when a resize moves
     that scale more than 1.25 times either way. They draw with linear
     filtering. At 1280x720 with a ratio of 1 the scale is 1.78, so desktop
-    vectors stay sharp; 844x390 at a ratio of 3 gives `1.083 * 2` = 2.17;
+    vectors stay sharp; 874x402 at a ratio of 3 gives `1.117 * 2` = 2.23;
     1440x900 at 2 reaches the cap (`2 * 2` = 4).
   - Authored pixel sprites, world and UI alike (portraits, icons, HUD glyphs),
     draw with nearest-neighbour filtering at their fractional scale.
@@ -51,8 +51,8 @@ design, including pending state migration in [Controls](controls.md#buttons).
     browser rasterizes DOM SVGs (pause, the HUD glyph masks) at device
     resolution itself.
   - Line widths, keylines and outlines stay in logical px at every ratio.
-- The logical width varies with aspect (720 at 2:1 or narrower, 779 on an
-  844x390 phone), as `Scale.EXPAND` did. The game area is the 2:1 play view,
+- The logical width varies with aspect (720 at 2:1 or narrower, 782.69 at
+  874x402), as `Scale.EXPAND` did. The game area is the 2:1 play view,
   centred on both axes on whole logical px. The top controls (pause,
   the status pill, weapons, Skip and Settings) anchor through `hudRect`. Its
   left and right edges use the same clearance from their respective play-area
@@ -64,7 +64,7 @@ design, including pending state migration in [Controls](controls.md#buttons).
   zero (`playLayout`, `viewScale.ts`). Cards and page content keep the available rect.
 - Nine-slice edges are whole CSS px: each slice edge is `round(edge * s)`, set
   as a variable for `border-image-width` and outset, so edges never blur while
-  the body scales freely. Review at native and fractional scales (1.083 and
+  the body scales freely. Review at native and fractional scales (1.117 and
   1.778).
 
 All current Ada specs give CSS px at 1x. Every token keeps its number and
@@ -72,7 +72,7 @@ becomes logical px, so UI now grows with the canvas:
 
 | Screen, CSS px | `s`   | Logical view | 48 button, CSS px |
 | -------------- | ----- | ------------ | ----------------- |
-| 844x390 phone  | 1.083 | 779x360      | 52                |
+| 874x402 phone  | 1.117 | 782.69x360   | 53.6              |
 | 1280x720       | 1.778 | 720x405      | 85                |
 | 1440x900       | 2     | 720x450      | 96                |
 | 1920x1080      | 2.667 | 720x405      | 128               |
@@ -104,7 +104,7 @@ icon whose drawn pixels sit 3 inside its 20 box takes 3 less on that side.
 
 Type roles: `TYPE.heading` 24 bold on 28; `TYPE.body` 16 regular on 20;
 `TYPE.label` 16 bold on 20; `TEXT_BUTTON.label` 18 bold on 22, for the label
-of every 48 text action; `TYPE.story` 18 regular on 26, for the storybook
+of every 48 text action and every 28 compact action; `TYPE.story` 18 regular on 26, for the storybook
 text column only; `TYPE.count` 12 bold on 14, for the HUD weapon
 counts only. The [Quest detail](#quest-detail) route labels use 14 on 18.
 Text never shrinks to fit. Wrap, grow the region, reflow or scroll. Colours
@@ -177,7 +177,7 @@ largest padded width. The runtime rows size through CSS.
 | Action height        | 48                                                                 | 44 face between the 2 top edge and the 2 lip                                                                                                      | `TEXT_BUTTON.height`, `controls.ts`                                                              |
 | Lip, pressed sink    | 2, 2                                                               | Face geometry per state, in [Controls](controls.md)                                                                                               | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                                               |
 | Action inset         | 16 horizontal, 11 vertical                                         | Content inset per side; the 44 face holds one 22 label line, and a wrapped label grows the face by 22 per line                                    | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                                                 |
-| Action label         | 18 bold on 22                                                      | The label of every 48 text action, its own metric; `TYPE.label` stays 16 bold on 20 for its other uses                                            | `TEXT_BUTTON.label`                                                                              |
+| Action label         | 18 bold on 22                                                      | The label of every 48 text action and 28 compact action, its own metric; `TYPE.label` stays 16 bold on 20 for its other uses                      | `TEXT_BUTTON.label`                                                                              |
 | Compact height       | 28                                                                 | Row actions and pills: the native 16x28 nine-slice frame                                                                                          | `TEXT_BUTTON.compactHeight`, `controls.ts`                                                       |
 | Story action         | 48: a 44 face between the 2 top edge and the 2 lip, pressed sink 2 | Every story and dialogue choice, named action, Previous and Next is the standard text action with the standard insets                             | `TEXT_BUTTON`                                                                                    |
 | Compact width        | 72, or the label plus 8 px insets when that is wider               | Compact button face                                                                                                                               | `cardActionsSize`, `contentCard.ts`                                                              |
@@ -226,10 +226,8 @@ below.
 
 - A one-line title's line box spans 16 to 44 below the card's top and the
   body starts at 60. A two-line title spans 16 to 72 and the body starts at 88.
-- The Kit rounds the measured title up to a whole px with no slack. Where
-  the view scale is fractional a 28 line box can measure a fraction over 28:
-  at 640x320 with safe insets the title box is 29, the header 61 and the body
-  content starts 1 lower than at 720x360.
+- The Kit rounds the measured title up to a whole px with no slack. The title
+  box is 28 and the header 60 at both views.
 - Station confirmations supply their title inset and ink offset to the shared
   frame. Balance the title between the frame's inner top edge and the first
   visible body content, allowing for close-X clearance. Use the measured title
@@ -313,35 +311,28 @@ painted edge by one pixel.
 | HUD row    | Targets reach 7.5 (the disc inset) past the HUD rect's top and right; centre line HUD rect top + 16.5; targets' bottom HUD rect top + 40.5                                                    | The outermost disc's drawn edge and every disc's drawn top sit on the rect; the pause disc, the discs, the pill and Skip share the centre line                                   | `HUD_ROW` = `{ reach, centre, bottom }`, `playView.ts`                                        |
 | Count pill | 14 high, radius 4, padding 4, top 43 below the target top, clearance 5                                                                                                                        | Opaque navy pill with a 1 px inset ink rim on the disc's lower edge; the conversation box top sits the clearance below its bottom                                                | `HUD_AMMO_COUNT` = `{ height, radius, padding, top, clearance }`, `playView.ts`, to implement |
 
-| Screen, CSS px | Insets, logical   | Logical view | Play view x | Play view y | HUD rect left, right, top, bottom |
-| -------------- | ----------------- | ------------ | ----------- | ----------- | --------------------------------- |
-| 720x360        | None              | 720x360      | 0           | 0           | 12, 708, 12, 348                  |
-| 720x360        | Left and right 43 | 720x360      | 0           | 0           | 43, 677, 12, 348                  |
-| 744x396        | None              | 720x383.23   | 0           | 11          | 12, 708, 23, 359                  |
-| 844x390        | None              | 779x360      | 29          | 0           | 41, 737, 12, 348                  |
-| 844x390        | Left and right 43 | 779x360      | 29          | 0           | 43, 735, 12, 348                  |
-| 844x390        | Left 47, right 0  | 779x360      | 29          | 0           | 47, 731, 12, 348                  |
-| 1280x720       | None              | 720x405      | 0           | 22          | 12, 708, 34, 370                  |
-| 1920x1080      | None              | 720x405      | 0           | 22          | 12, 708, 34, 370                  |
+| Screen, CSS px | Insets, logical                    | Logical view | Play view x | Play view y | HUD rect left, right, top, bottom |
+| -------------- | ---------------------------------- | ------------ | ----------- | ----------- | --------------------------------- |
+| 720x360        | None                               | 720x360      | 0           | 0           | 12, 708, 12, 348                  |
+| 874x402        | Left and right 55.52, bottom 18.81 | 782.69x360   | 31          | 0           | 56, 726, 12, 341                  |
 
-At 844x390 the play area runs from x 29 to x 749. The default HUD edges
-are x 41 and x 737, even though the viewport bands differ in width.
-Vertically, the bands are 22 above and 23 below the game area at 1280x720,
-and 11 above and 12.23 below at 744x396.
+At 874x402 the play area runs from x 31 to x 751. `side` is
+`ceil(55.52 - 31)` = 25, so the HUD edges are x 56 and x 726, and the
+bottom is `360 - ceil(18.81)` = 341.
 
-| Element      | Geometry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Constant                                                                                                                    |
-| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Pause        | Touch only (desktop pauses with Escape): a Game Kit navigation disc (`createNavigationDisc`, `data-ui-navigation` `pause`) whose box is the press area `hitAround(frame)` = 52.5, HUD rect left and top - 9.75 to + 42.75, with the 35x35 face centred in it; 33 disc, drawn edge on the HUD rect's top-left corner (frame 1 outside it), so the disc spans 12 to 45 on both axes at the 720 base; faces and pressed strip in [Controls](controls.md#pause)                                                                                                                                                                                                                                                                                                                                                                                    | `PAUSE_BUTTON`, `playView.ts`; `createHudNavigationButton`, `pauseButton.ts`                                                |
-| Weapons      | One `HUD_ROW` of `HUD_BUTTON` targets, `HUD_BUTTON.gap` apart: target `i` from the right at `x = right + 7.5 - 48 - 57 * i`, `y = top - 7.5`; disc and glyph centred in it (disc at 7.5, glyph at 14), so the rightmost disc's drawn right edge and every disc's drawn top sit on the HUD rect (disc 675 to 708, 12 to 45 at the 720 base; the focus ring reaches 4 beyond, 671 to 712, 8 to 49); the target is the press area (48, `HIT_RULE.minTarget`), 4.5 to 52.5 at a top of 12; each non-Laser weapon carries its [count pill](#weapon-count-pill) under the disc                                                                                                                                                                                                                                                                       | `HUD_BUTTON`, `hudButtonTarget(index)`, `playView.ts`                                                                       |
-| Status pill  | One `PILL` always holding the Stardust and ore counts, including zero, followed by any carried job or story item or towed craft: left edge `SPACING.gap` right of the pause press area (`PAUSE_BUTTON.hit` right + `SPACING.gap` = HUD rect left + 50.75, 62.75 at the 720 base) while the pause button shows, and on the HUD rect's left edge (`STATUS_PILL.xAlone` 0, so 12) while it is hidden; centred on the HUD row's centre line (HUD rect top + 16.5, so the pill spans HUD rect top + 2.5 to + 30.5, 14.5 to 42.5). Parts and states in [Status pill](#status-pill)                                                                                                                                                                                                                                                                   | `STATUS_PILL`, `playView.ts`, to implement                                                                                  |
-| Shield pill  | Bottom centre: one `PILL` with the shield icon and a bar whose length follows Shield level (120, 180 or 240, so the pill is 156, 216 or 276 wide), centred on the HUD rect (the play midpoint), its drawn bottom on the HUD rect's bottom edge, `HUD_EDGE` (12) above the game area's bottom as the pause disc's drawn top sits 12 below its top (see [Shield pill](#shield-pill)), independent of the sticks: x 282 to 438, 252 to 468 or 222 to 498 and y 320 to 348 at the 720 base, 313 to 341 with phone insets, 342 to 370 at 1280x720. The same place on touch and desktop; [Touch controls by view](#touch-controls-by-view) lists every view. See [Shield pill](#shield-pill)                                                                                                                                                         | `SHIELD_PILL`, `playView.ts`, to implement                                                                                  |
-| Item notice  | A 24-high chip under the status pill, top HUD rect top + 34.5 (46.5), centred under where the gain lands and clamped between the pill's left edge and `SPACING.pageInset` left of the leftmost weapon target; draws over the conversation box and under the HUD controls; takes no input. See [Item notice](#item-notice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `ITEM_NOTICE`, `itemNotice.ts`, to implement                                                                                |
-| Sticks       | Drawn ring edges 80 logical px from each outer screen side and 50 above the screen bottom, ignoring safe insets, moved inward only to stay at least 8 inside the game area. Both sticks use canonical TOUCH_STICK; Use sits (-80, -80) from the aim stick.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `TOUCH_STICK`, `touchControls.ts`, to implement, now `sticks.ts`; `STICK_AREA_MARGIN` and `controlsBottom()`, `playView.ts` |
-| Use          | Touch only: Chibi's touch disc as a Game Kit HUD disc off the canvas, its box the 75 frame (`USE_DISC.frame`), drawing Art's face for the action (an open ring 73 across and the action's symbol) at the index's 0.85 opacity ([Controls](controls.md#use-disc)); its centre is the aim stick's rest centre plus `USE_DISC.fromAim` (-80, -80), as Chibi places Use from Jump: (523, 193) at the 720 base and (582, 193) at 844x390, the same with phone insets because the sticks ignore them; the disc takes no pointer input itself: its press shape, a circle of radius 100 (`TOUCH_CIRCLE_RADIUS` 63 plus the 37 hint radius) about the centre, cut on the line midway to the aim stick's centre, routes a touch to it; shown only while an interaction is available, on a touch screen, outside modals, between the sticks and the cards | `USE_DISC`, `useDiscLayout`, `touchControls.ts`; `createUseDisc`, `useDisc.ts`                                              |
-| Menu         | Start screen and every Earth story page: the Pause navigation disc in its `menu` mode, with the pause disc's box, face size and press area (`PAUSE_BUTTON`) and the three-bar Menu faces; opens the Menu card. See [Cards](#cards)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `PAUSE_BUTTON`, `pauseButton.ts`, `navigationButton.ts`                                                                     |
-| Exit         | Start screen only, and only in an installed app window that can close the app (Chromium on Android and desktop), never in a plain browser tab: a Game Kit navigation disc (`createNavigationDisc`, `data-ui-navigation` `exit`) whose box is the 48 target `hudButtonTarget(0)`, with the 35x35 Exit face (Archie's door and arrow glyph on the Pause disc) centred in it, so its drawn disc's right edge and top sit on the HUD rect's top-right corner. See [Start screen](#start-screen)                                                                                                                                                                                                                                                                                                                                                    | `HUD_BUTTON`, `hudButtonTarget(0)`, `playView.ts`; `pauseButton.ts`                                                         |
-| Notice       | The conversation box's slot and panel: same rect and ink panel at 0.65, one or two `TYPE.body` cream lines centred in the box, no portrait or name tab, a tap on the box dismisses it; shows at once and holds the slot ahead of a conversation line, which resumes after; a press refusal's notice (Dock, Travel here, Galaxies, Earth, tow and carry travel, job and activity busy) takes the slot at once over a warning, and the covered line resumes with its remaining time if its cause still holds; a newer notice replaces the current one in place. See [Conversation box](#conversation-box)                                                                                                                                                                                                                                        | `CONVERSATION_BOX`, `conversationBox.ts`, to implement; drawn by `notice.ts`                                                |
-| Conversation | In-flight dialogue box below the weapon row: box top `HUD_AMMO_COUNT.clearance` (5) below the count pills' bottom, HUD rect top + 54.5 (66.5 at a top of 12), name tab top 10 higher (56.5), centred, `min(availableWidth, 480)` wide, 60 high, one 48 portrait slot, a name tab overhanging the top edge and up to two lines; the whole box is one press area; non-modal, no dim. See [Conversation box](#conversation-box)                                                                                                                                                                                                                                                                                                                                                                                                                   | `CONVERSATION_BOX`, `conversationBox.ts`, to implement                                                                      |
+| Element      | Geometry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Constant                                                                                                                    |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Pause        | Touch only (desktop pauses with Escape): a Game Kit navigation disc (`createNavigationDisc`, `data-ui-navigation` `pause`) whose box is the press area `hitAround(frame)` = 52.5, HUD rect left and top - 9.75 to + 42.75, with the 35x35 face centred in it; 33 disc, drawn edge on the HUD rect's top-left corner (frame 1 outside it), so the disc spans 12 to 45 on both axes at the 720 base; faces and pressed strip in [Controls](controls.md#pause)                                                                                                                                                                                                                                                                                                                                                     | `PAUSE_BUTTON`, `playView.ts`; `createHudNavigationButton`, `pauseButton.ts`                                                |
+| Weapons      | One `HUD_ROW` of `HUD_BUTTON` targets, `HUD_BUTTON.gap` apart: target `i` from the right at `x = right + 7.5 - 48 - 57 * i`, `y = top - 7.5`; disc and glyph centred in it (disc at 7.5, glyph at 14), so the rightmost disc's drawn right edge and every disc's drawn top sit on the HUD rect (disc 675 to 708, 12 to 45 at the 720 base; the focus ring reaches 4 beyond, 671 to 712, 8 to 49); the target is the press area (48, `HIT_RULE.minTarget`), 4.5 to 52.5 at a top of 12; each non-Laser weapon carries its [count pill](#weapon-count-pill) under the disc                                                                                                                                                                                                                                        | `HUD_BUTTON`, `hudButtonTarget(index)`, `playView.ts`                                                                       |
+| Status pill  | One `PILL` always holding the Stardust and ore counts, including zero, followed by any carried job or story item or towed craft: left edge `SPACING.gap` right of the pause press area (`PAUSE_BUTTON.hit` right + `SPACING.gap` = HUD rect left + 50.75, 62.75 at the 720 base) while the pause button shows, and on the HUD rect's left edge (`STATUS_PILL.xAlone` 0, so 12) while it is hidden; centred on the HUD row's centre line (HUD rect top + 16.5, so the pill spans HUD rect top + 2.5 to + 30.5, 14.5 to 42.5). Parts and states in [Status pill](#status-pill)                                                                                                                                                                                                                                    | `STATUS_PILL`, `playView.ts`, to implement                                                                                  |
+| Shield pill  | Bottom centre: one `PILL` with the shield icon and a bar whose length follows Shield level (120, 180 or 240, so the pill is 156, 216 or 276 wide), centred on the HUD rect (the play midpoint), its drawn bottom on the HUD rect's bottom edge, `HUD_EDGE` (12) above the game area's bottom as the pause disc's drawn top sits 12 below its top (see [Shield pill](#shield-pill)), independent of the sticks: x 282 to 438, 252 to 468 or 222 to 498 and y 320 to 348 at 720x360, x 313 to 469, 283 to 499 or 253 to 529 and y 313 to 341 at 874x402. The same place on touch and desktop; [Touch controls by view](#touch-controls-by-view) lists both views. See [Shield pill](#shield-pill)                                                                                                                 | `SHIELD_PILL`, `playView.ts`, to implement                                                                                  |
+| Item notice  | A 24-high chip under the status pill, top HUD rect top + 34.5 (46.5), centred under where the gain lands and clamped between the pill's left edge and `SPACING.pageInset` left of the leftmost weapon target; draws over the conversation box and under the HUD controls; takes no input. See [Item notice](#item-notice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `ITEM_NOTICE`, `itemNotice.ts`, to implement                                                                                |
+| Sticks       | Drawn ring edges 80 logical px from each outer screen side and 50 above the screen bottom, ignoring safe insets, moved inward only to stay at least 8 inside the game area. Both sticks use canonical TOUCH_STICK; Use sits (-80, -80) from the aim stick.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `TOUCH_STICK`, `touchControls.ts`, to implement, now `sticks.ts`; `STICK_AREA_MARGIN` and `controlsBottom()`, `playView.ts` |
+| Use          | Touch only: Chibi's touch disc as a Game Kit HUD disc off the canvas, its box the 75 frame (`USE_DISC.frame`), drawing Art's face for the action (an open ring 73 across and the action's symbol) at the index's 0.85 opacity ([Controls](controls.md#use-disc)); its centre is the aim stick's rest centre plus `USE_DISC.fromAim` (-80, -80), as Chibi places Use from Jump: (523, 193) at 720x360 and (585, 193) at 874x402, as the sticks ignore the insets; the disc takes no pointer input itself: its press shape, a circle of radius 100 (`TOUCH_CIRCLE_RADIUS` 63 plus the 37 hint radius) about the centre, cut on the line midway to the aim stick's centre, routes a touch to it; shown only while an interaction is available, on a touch screen, outside modals, between the sticks and the cards | `USE_DISC`, `useDiscLayout`, `touchControls.ts`; `createUseDisc`, `useDisc.ts`                                              |
+| Menu         | Start screen and every Earth story page: the Pause navigation disc in its `menu` mode, with the pause disc's box, face size and press area (`PAUSE_BUTTON`) and the three-bar Menu faces; opens the Menu card. See [Cards](#cards)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `PAUSE_BUTTON`, `pauseButton.ts`, `navigationButton.ts`                                                                     |
+| Exit         | Start screen only, and only in an installed app window that can close the app (Chromium on Android and desktop), never in a plain browser tab: a Game Kit navigation disc (`createNavigationDisc`, `data-ui-navigation` `exit`) whose box is the 48 target `hudButtonTarget(0)`, with the 35x35 Exit face (Archie's door and arrow glyph on the Pause disc) centred in it, so its drawn disc's right edge and top sit on the HUD rect's top-right corner. See [Start screen](#start-screen)                                                                                                                                                                                                                                                                                                                     | `HUD_BUTTON`, `hudButtonTarget(0)`, `playView.ts`; `pauseButton.ts`                                                         |
+| Notice       | The conversation box's slot and panel: same rect and ink panel at 0.65, one or two `TYPE.body` cream lines centred in the box, no portrait or name tab, a tap on the box dismisses it; shows at once and holds the slot ahead of a conversation line, which resumes after; a press refusal's notice (Dock, Travel here, Galaxies, Earth, tow and carry travel, job and activity busy) takes the slot at once over a warning, and the covered line resumes with its remaining time if its cause still holds; a newer notice replaces the current one in place. See [Conversation box](#conversation-box)                                                                                                                                                                                                         | `CONVERSATION_BOX`, `conversationBox.ts`, to implement; drawn by `notice.ts`                                                |
+| Conversation | In-flight dialogue box below the weapon row: box top `HUD_AMMO_COUNT.clearance` (5) below the count pills' bottom, HUD rect top + 54.5 (66.5 at a top of 12), name tab top 10 higher (56.5), centred, `min(availableWidth, 480)` wide, 60 high, one 48 portrait slot, a name tab overhanging the top edge and up to two lines; the whole box is one press area; non-modal, no dim. See [Conversation box](#conversation-box)                                                                                                                                                                                                                                                                                                                                                                                    | `CONVERSATION_BOX`, `conversationBox.ts`, to implement                                                                      |
 
 ### Touch controls by view
 
@@ -351,23 +342,13 @@ the screen bottom, moved inward only as far as needed to stay at least 8 inside
 the game area. The shield is independent of them: centred on the HUD rect, its
 drawn bottom on that rect's bottom edge, 12 above the game area's bottom, or
 `ceil(max(12, inset bottom))` above the view's bottom where that is higher.
-Phone insets in this table are
-left 43, right 43, top 0 and bottom 19 logical px.
+The 874x402 insets are left 55.52, right 55.52, top 0 and bottom 18.81
+logical px.
 
-| Screen, insets              | Logical view, play view x, y | Move ring, x and y | Aim ring, x and y | Rest centres           | Shield pill x at levels 1, 2, 3; y                   | Use centre |
-| --------------------------- | ---------------------------- | ------------------ | ----------------- | ---------------------- | ---------------------------------------------------- | ---------- |
-| 720x360                     | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498; 320-348                   | (523, 193) |
-| 720x360, phone insets       | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498; 313-341                   | (523, 193) |
-| 844x390                     | 779.08x360, 29, 0            | 80-153, 237-310    | 626-699, 237-310  | (116, 273), (662, 273) | 311-467, 281-497, 251-527; 320-348                   | (582, 193) |
-| 844x390, phone insets       | 779.08x360, 29, 0            | 80-153, 237-310    | 626-699, 237-310  | (116, 273), (662, 273) | 311-467, 281-497, 251-527; 313-341                   | (582, 193) |
-| 844x390, bottom 19          | 779.08x360, 29, 0            | 80-153, 237-310    | 626-699, 237-310  | (116, 273), (662, 273) | 311-467, 281-497, 251-527; 313-341                   | (582, 193) |
-| 720x360, left 43, bottom 19 | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498; 313-341                   | (523, 193) |
-| 844x390, left 47            | 779.08x360, 29, 0            | 80-153, 237-310    | 626-699, 237-310  | (116, 273), (662, 273) | 311-467, 281-497, 251-527; 320-348                   | (582, 193) |
-| 1280x720                    | 720x405, 0, 22               | 80-153, 282-355    | 567-640, 282-355  | (116, 318), (603, 318) | 282-438, 252-468, 222-498; 342-370                   | (533, 248) |
-| 2400x1080                   | 800x360, 40, 0               | 80-153, 237-310    | 647-720, 237-310  | (116, 273), (683, 273) | 322-478, 292-508, 262-538; 320-348                   | (613, 203) |
-| 2404x1080 at dpr 2.5        | 801.33x360, 40, 0            | 80-153, 237-310    | 648-721, 237-310  | (116, 273), (684, 273) | 322.67-478.67, 292.67-508.67, 262.67-538.67; 320-348 | (614, 203) |
-| 2560x1080                   | 853.33x360, 66, 0            | 80-153, 237-310    | 700-773, 237-310  | (116, 273), (736, 273) | 348.67-504.67, 318.67-534.67, 288.67-564.67; 320-348 | (666, 203) |
-| 3000x1080                   | 1000x360, 140, 0             | 148-221, 237-310   | 779-852, 237-310  | (184, 273), (815, 273) | 422-578, 392-608, 362-638; 320-348                   | (745, 203) |
+| Screen  | Logical view, play view x, y | Move ring, x and y | Aim ring, x and y | Rest centres           | Shield pill x at levels 1, 2, 3; y | Use centre |
+| ------- | ---------------------------- | ------------------ | ----------------- | ---------------------- | ---------------------------------- | ---------- |
+| 720x360 | 720x360, 0, 0                | 80-153, 237-310    | 567-640, 237-310  | (116, 273), (603, 273) | 282-438, 252-468, 222-498; 320-348 | (523, 193) |
+| 874x402 | 782.69x360, 31, 0            | 80-153, 237-310    | 629-702, 237-310  | (116, 273), (665, 273) | 313-469, 283-499, 253-529; 313-341 | (585, 193) |
 
 The joystick ring offsets are independent of the shield's bottom margin.
 `USE_DISC.fromAim` (-80, -80) places Use relative to the aim stick's
@@ -380,17 +361,16 @@ follow the shield icon's current HUD-relative centre.
   keep at least `SPACING.pageInset` from the weapon press areas. The `+N`
   labels sit under their counts ([Status pill](#status-pill)), so they add
   nothing across. The pill's width follows its counts and segments
-  ([Status pill](#status-pill)), from 44.90 ("0" alone) to 205.64 ("9999m"
+  ([Status pill](#status-pill)), from 44.90 ("0" alone) to 227.64 ("9999m"
   Stardust and ore, and cargo), the widest. The leftmost of six weapon targets
   starts at
   `hudRect.right + 7.5 - 48 - 57 * 5`:
 
-  | View                        | Pill left | Leftmost of six targets | Pill may reach | Clearance at 205.64 |
-  | --------------------------- | --------: | ----------------------: | -------------: | ------------------: |
-  | 720x360, 1280x720           |     62.75 |                   382.5 |         303.75 |               98.11 |
-  | 720x360, phone insets       |     93.75 |                   351.5 |         241.75 |               36.11 |
-  | 844x390, phone insets       |     93.75 |                   409.5 |         299.75 |               94.11 |
-  | Desktop, no pause, 720 wide |        12 |                   382.5 |          354.5 |              148.86 |
+  | View                      | Pill left | Leftmost of six targets | Pill may reach | Clearance at 227.64 |
+  | ------------------------- | --------: | ----------------------: | -------------: | ------------------: |
+  | 720x360                   |     62.75 |                   382.5 |         303.75 |               76.11 |
+  | 874x402                   |    106.75 |                   400.5 |         277.75 |               50.11 |
+  | 720x360, desktop no pause |        12 |                   382.5 |          354.5 |              126.86 |
 
   "Pill may reach" is the leftmost target less `SPACING.pageInset` less the
   pill's left; the widest pill clears at every view with six weapons, so every
@@ -405,14 +385,12 @@ follow the shield icon's current HUD-relative centre.
   conversation box and its name tab, in the item notice's layer
   ([Status pill](#status-pill)).
 - Use's press circle reaches the conversation box's lower right (to + 114.5,
-  126.5 at a top of 12) by 33.5 at every 360-high view, with or without phone
-  insets (33.4 at 3000x1080, where the box ends 5 left of Use's centre); at
-  1280x720 its top sits 10.5 inside the box (137.5). The conversation box always
-  wins a press in the overlap. The 360-high views are the tightest: Use's
-  drawn ring stays 30.5 below the box, and its press circle 31.5 below the
-  weapon count pills' bottom (HUD rect top + 49.5, so 61.5) and 40.5 below the
-  weapon targets (52.5); every view is in
+  126.5 at a top of 12) by 33.5 at both views. The conversation box always
+  wins a press in the overlap. Use's drawn ring stays 30.5 below the box, and
+  its press circle 31.5 below the weapon count pills' bottom (HUD rect top +
+  49.5, so 61.5) and 40.5 below the weapon targets (52.5); both views are in
   [Touch controls by view](#touch-controls-by-view).
+
 - Use's drawn ring clears the aim ring by about 40 along the diagonal (centres
   113.14 apart, each ring 73 across). Their 75 frames stay 5 apart on each
   axis.
@@ -532,17 +510,18 @@ Quests closes back to the paused map through its existing navigation.
 | "44.4k"  | None    | None         |  76.04 |
 | "100k"   | None    | None         |  71.59 |
 | "9999m"  | None    | None         |  85.82 |
-| "42"     | "18"    | None         | 108.59 |
-| "9999"   | "18"    | Cargo        | 159.39 |
-| "42"     | None    | Tow          |  86.80 |
-| "44.4k"  | "100k"  | Cargo        | 181.63 |
-| "9999m"  | "9999m" | None         | 172.64 |
-| "9999m"  | "9999m" | Cargo or tow | 205.64 |
+| "42"     | "18"    | None         | 120.59 |
+| "9999"   | "18"    | Cargo        | 181.39 |
+| "42"     | None    | Tow          |  93.80 |
+| "44.4k"  | "100k"  | Cargo        | 203.63 |
+| "9999m"  | "9999m" | None         | 184.64 |
+| "9999m"  | "9999m" | Tow          | 224.64 |
+| "9999m"  | "9999m" | Cargo        | 227.64 |
 
 Slot widths: one digit 8.90, "k" 8.90, "m" 14.23, "." 4.45; the widest
-count is "9999m" (49.82). The widest pill, 205.64, keeps 36.11 to the leftmost
-of six weapon targets less `SPACING.pageInset` at 720x360 with phone insets
-(it may reach 241.75), the tightest view. The ore segment holds ore
+count is "9999m" (49.82). The widest pill, 227.64, keeps 50.11 to the leftmost
+of six weapon targets less `SPACING.pageInset` at 874x402 (it may reach
+277.75), the tighter view. The ore segment holds ore
 carried this flight; the cargo segment the carried job or story item or the
 towed craft, one at a time.
 
@@ -688,19 +667,19 @@ gain except Stardust, Ore and ammo shows one, queued one at a time.
 
 Destinations, at HUD rect top + 16.5 (the HUD row's centre line) on the y axis:
 
-| Gain                                           | Destination centre x                                                                                                                                                                           |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Job, story or lost item, a tow                 | The cargo segment's icon: pill left + pill width - 16                                                                                                                                          |
-| New weapon                                     | That weapon's disc: its target's left + 24                                                                                                                                                     |
-| Holodisk                                       | None; the chip centres on the pill and fades in place                                                                                                                                          |
-| Weapon level                                   | That weapon's disc: its target's left + 24                                                                                                                                                     |
-| Shield level                                   | The shield pill's shield icon: the shield pill's left + 15 (the icon box's centre), on the pill's centre line (y 334 at the 720 base, 327 with phone insets, 356 at 1280x720), not the HUD row |
-| Engine level, Tractor beam level, paint scheme | None; the chip centres on the pill and fades in place, as a holodisk's                                                                                                                         |
+| Gain                                           | Destination centre x                                                                                                                                              |
+| ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Job, story or lost item, a tow                 | The cargo segment's icon: pill left + pill width - 16                                                                                                             |
+| New weapon                                     | That weapon's disc: its target's left + 24                                                                                                                        |
+| Holodisk                                       | None; the chip centres on the pill and fades in place                                                                                                             |
+| Weapon level                                   | That weapon's disc: its target's left + 24                                                                                                                        |
+| Shield level                                   | The shield pill's shield icon: the shield pill's left + 15 (the icon box's centre), on the pill's centre line (y 334 at 720x360, 327 at 874x402), not the HUD row |
+| Engine level, Tractor beam level, paint scheme | None; the chip centres on the pill and fades in place, as a holodisk's                                                                                            |
 
 A Shield level's fly runs the same curve to the bottom centre: across under
 the HUD row, then down to the shield pill, under the pill's icon as it lands;
 the pill's icon bumps on arrival. The widest upgrade label, "+ Heavy Missile
-level 3" (172.12), fits the 199.75 room of six weapons at 720x360 with phone insets.
+level 3" (172.12), fits the 235.75 room of six weapons at 874x402.
 
 The cargo segment and a new weapon's disc appear at pickup (Gameplay), so the
 row may already have shifted; the fly reads the destination each frame and
@@ -747,12 +726,10 @@ collapse, fly or bump.
 Label room (the clamp's width less 42), with the pause button showing; with
 it hidden the pill starts 50.75 further left and the room grows by as much:
 
-| View                  | Pill left | Four weapons |   Five |    Six |
-| --------------------- | --------: | -----------: | -----: | -----: |
-| 720x360, 1280x720     |     62.75 |       375.75 | 318.75 | 261.75 |
-| 720x360, phone insets |     93.75 |       313.75 | 256.75 | 199.75 |
-| 844x390               |     91.75 |       375.75 | 318.75 | 261.75 |
-| 844x390, insets 43    |     93.75 |       371.75 | 314.75 | 257.75 |
+| View    | Pill left | Four weapons |   Five |    Six |
+| ------- | --------: | -----------: | -----: | -----: |
+| 720x360 |     62.75 |       375.75 | 318.75 | 261.75 |
+| 874x402 |    106.75 |       349.75 | 292.75 | 235.75 |
 
 Example labels are "+ Drifting lamp buoy" at 155.12 and "+ Heavy Missile" at
 118.74. A label wider than its room draws in `TYPE.body` without wrapping or
@@ -849,48 +826,44 @@ the stated views, before raster rounding. See
 Safe game area and the centre lines of the heavy and guard discs (dark field; on a light
 field each line moves 1 further in, and an enemy's lines sit 2 further out):
 
-| View                  | Safe game area, x and y | Left, right centres | Top, bottom centres | Corners                                        |
-| --------------------- | ----------------------- | ------------------- | ------------------- | ---------------------------------------------- |
-| 720x360               | 0 to 720, 0 to 360      | 6, 714              | 6, 354              | (6, 6), (714, 6), (6, 354), (714, 354)         |
-| 1280x720              | 0 to 720, 22 to 382     | 6, 714              | 28, 376             | (6, 28), (714, 28), (6, 376), (714, 376)       |
-| 720x360, phone insets | 43 to 677, 0 to 341     | 49, 671             | 6, 335              | (49, 6), (671, 6), (49, 335), (671, 335)       |
-| 844x390               | 29 to 749, 0 to 360     | 35, 743             | 6, 354              | (35, 6), (743, 6), (35, 354), (743, 354)       |
-| 844x390, insets 43    | 43 to 736.08, 0 to 341  | 49, 730.08          | 6, 335              | (49, 6), (730.08, 6), (49, 335), (730.08, 335) |
+| View    | Safe game area, x and y      | Left, right centres | Top, bottom centres | Corners                                                    |
+| ------- | ---------------------------- | ------------------- | ------------------- | ---------------------------------------------------------- |
+| 720x360 | 0 to 720, 0 to 360           | 6, 714              | 6, 354              | (6, 6), (714, 6), (6, 354), (714, 354)                     |
+| 874x402 | 55.52 to 727.16, 0 to 341.19 | 61.52, 721.16       | 6, 335.19           | (61.52, 6), (721.16, 6), (61.52, 335.19), (721.16, 335.19) |
 
-Phone insets are 43 left and right, 0 top and 19 bottom. The marker rect takes
-each edge's own inset, so a one-sided notch moves only its side.
+The 874x402 insets are 55.52 left and right, 0 top and 18.81 bottom. The
+marker rect takes each edge's own inset.
 
 Nominal clearances from the heavy and guard disc band (dark field, with the
 light-field band 2 deeper):
 
-| Edge and control                        | 720x360 | Phone insets | 844x390 | 844x390, insets 43 |
-| --------------------------------------- | ------: | -----------: | ------: | -----------------: |
-| Top band to the pause and weapon discs  |       1 |            1 |       1 |                  1 |
-| Side band to the pause and weapon discs |       1 |      11 over |       1 |            11 over |
-| Side band to the stick rings            |      69 |           26 |      39 |                 26 |
-| Bottom band to the stick rings          |      39 |           20 |      39 |                 20 |
-| Bottom band to the shield pill bottom   |       1 |      11 over |       1 |            11 over |
+| Edge and control                        | 720x360 |                          874x402 |
+| --------------------------------------- | ------: | -------------------------------: |
+| Top band to the pause and weapon discs  |       1 |                                1 |
+| Side band to the pause and weapon discs |       1 | 10.52 over left, 9.84 over right |
+| Side band to the stick rings            |      69 |                            13.48 |
+| Bottom band to the stick rings          |      39 |                            20.19 |
+| Bottom band to the shield pill bottom   |       1 |                       10.81 over |
 
 - The original canvas markers drew below the sticks (`STICK_DEPTHS`).
   The current DOM marker layer is pointer-transparent. Treat these overlap
   examples as clearance measurements.
 - Top band: 1 to 11 on a dark field and 1 to 13 on a light one; the discs start
   at 12, so a light-field marker directly behind a disc loses 1 row to it.
-- With phone insets the side bands (44 to 54, or 44 to 56 lit) share their
-  columns with the pause disc and the outermost weapon disc, which start at
-  the same 43 inset: a side marker in the HUD row's span (12 to 61.5, count
-  pills included) sits under that disc. With these insets, the side marker
-  bands clear the stick rings by at least 24 logical px in both fields.
+- At 874x402 the side bands (56.52 to 66.52 at the left and 716.16 to 726.16
+  at the right, each 2 deeper lit) share their columns with the pause disc
+  (from 56) and the outermost weapon disc (to 726): a side marker in the HUD
+  row's span (12 to 61.5, count pills included) sits under that disc. The
+  side marker bands clear the stick rings by at least 11.48 logical px in both
+  fields.
 - Bottom markers draw under the shield pill like other controls: they keep
   their place on the edge. Without a bottom inset the dark band clears the
-  pill's drawn bottom by 1 and a light band reaches 1 under it; with the 19
-  inset the pill's bottom (341) is the safe bottom, so the band lies under the
-  pill across its width.
-- The Use disc's drawn ring sits at least 90 from every dark band and 88 from
-  every light band at these views, nearest the bottom band with a 19 bottom
-  inset (band top 330, ring bottom 240). Across
-  [Touch controls by view](#touch-controls-by-view) the nearest is the right
-  band at 3000x1080: 67 dark and 65 light (band 849, ring right 782).
+  pill's drawn bottom by 1 and a light band reaches 1 under it; at 874x402
+  the pill's bottom (341) is 0.19 above the safe bottom (341.19), so the band
+  lies under the pill across its width.
+- The Use disc's drawn ring (radius 36.5 about its centre) sits at least 94.66
+  from every dark band and 92.66 from every light band at both views, nearest
+  the right band at 874x402 (band 716.16, ring right 621.5).
 
 ### Loading bar
 
@@ -972,7 +945,7 @@ right.
 Map always opens the local map from Pause. The Map and Resume buttons
 have a 44 logical px face between a 2 px top edge and a 2 px lip. At viewport widths of 720 CSS px
 or less or heights of 360 CSS px or less, their labels move down 1 logical px
-to centre the cap bands on those faces.
+to centre the cap bands on those faces: at 720x360, not at 874x402.
 
 Achievements opens the shared [Achievements card](#achievements-card). Its
 Back button, close X and Escape return to the Paused card and restore focus to
@@ -1158,10 +1131,13 @@ page lays out; the balances and the footer's faces move to it.
 Fit is checked at two views. The second is a notched phone in landscape with
 its real safe-area insets; its logical view is about 782.69x360.
 
-| View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Station rect  | Inner and footer width | Body room |
-| ------------------------------------ | ------- | ----------------------------------------------- | ------------- | ---------------------- | --------- |
-| 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 720x360       | 688                    | 218       |
-| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671.64x341.19 | 639.64                 | 199.19    |
+| View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Station rect | Inner and footer width | Body room |
+| ------------------------------------ | ------- | ----------------------------------------------- | ------------ | ---------------------- | --------- |
+| 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 720x360      | 688                    | 218       |
+| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671x341      | 639                    | 199       |
+
+The Station rect rounds each edge to the nearest whole px, so at 874x402 it
+spans x 56 to 727 and y 0 to 341.
 
 - Header: the shared Stardust and Ore balances are the Kit header's start
   content, 16 in from the card's left edge and centred down the header
@@ -1170,8 +1146,8 @@ its real safe-area insets; its logical view is about 782.69x360.
 - Title: each page shows its own title, centred on the card: the station
   title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
   Projects and Exchange. Each side clears `max(50, 16 + balances + 8)`, so
-  with balances 149 wide the title room is 374 in the 720 card and 325.64
-  in the 671.64 card. The title wraps between words (`overflow-wrap: anywhere`
+  with balances 149 wide the title room is 374 in the 720 card and 325 in
+  the 671 card. The title wraps between words (`overflow-wrap: anywhere`
   breaks inside a word only when one word is wider than the room); each
   wrapped line adds 28 to the header.
 - Footer: the services and primary Undock are in the shown page's pinned
@@ -1198,24 +1174,30 @@ its real safe-area insets; its logical view is about 782.69x360.
 #### Footer fit
 
 Faces are the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold)
-plus 2 x 16 insets, in logical px, so they are the same at both views.
+plus 2 x 16 insets, as rendered. Measured at 720x360, in logical px:
 
 | Button         | Face, logical |
 | -------------- | ------------- |
-| Talk           | 67.5          |
-| Shop           | 76.5          |
-| Jobs           | 74            |
-| Projects       | 103           |
+| Talk           | 67            |
+| Shop           | 77            |
+| Jobs           | 75            |
+| Projects       | 104           |
 | Exchange       | 118           |
 | Undock         | 99            |
 | Gaps, 5 x 16   | 80            |
-| Six-button row | 618           |
+| Six-button row | 620           |
 
-| Footer set                                   | Width | 720x360, room 688 | 874x402, room 639.64 |
-| -------------------------------------------- | ----- | ----------------- | -------------------- |
-| Talk, Shop, Jobs, Projects, Exchange, Undock | 618   | Fits, 70 spare    | Fits, 21.64 spare    |
-| Shop, Jobs, Projects, Exchange, Undock       | 534.5 | Fits, 153.5 spare | Fits, 105.14 spare   |
-| Talk, Shop, Jobs, Exchange, Undock           | 499   | Fits, 189 spare   | Fits, 140.64 spare   |
+The six-button row measures 616.97 at 874x402; its faces there are to be
+measured.
+
+| Footer set                                   | 720x360, room 688 | 874x402, room 639   |
+| -------------------------------------------- | ----------------- | ------------------- |
+| Talk, Shop, Jobs, Projects, Exchange, Undock | 620: 68 spare     | 616.97: 22.03 spare |
+| Shop, Jobs, Projects, Exchange, Undock       | 537: 151 spare    | measure             |
+| Talk, Shop, Jobs, Exchange, Undock           | 500: 188 spare    | measure             |
+
+Each five-button set is the six-button row less one face and one gap, so it
+fits wherever the six-button row fits.
 
 The six-button footer, at a station with a keeper and unlocked projects, fits
 the footer room at both views, with the least spare at 874x402.
@@ -1242,23 +1224,21 @@ Constants: `ACHIEVEMENTS_CARD`, `ACHIEVEMENTS_LIST_TOP`, `achievementRowsIn`,
 | Rows       | As many as fit the body room, so the list never scrolls: `max(1, floor((room + 8) / 68))`, room = the body height the Kit card's last layout leaves between the header and the footer (`bodyRoom`): content height - 60 - `SPACING.gap` - `TEXT_BUTTON.height` - 16. Before the first layout, the same from the modal's padding box height. Every page keeps the same rows |
 | Footer     | The Kit footer, 8 below the list: the [pager](controls.md#cards-and-modals) centred on the full width and primary Close at the right edge; with one page the pager hides and Close centres                                                                                                                                                                                 |
 
-| View                  | Content rect | Card    | Column | Body room | Rows | Pages |
-| --------------------- | ------------ | ------- | -----: | --------: | ---: | ----: |
-| 720x360               | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
-| 720x360, phone insets | 634x325      | 634x260 |    293 |       193 |    2 |     4 |
-| 844x390, phone insets | 688x325      | 688x260 |    320 |       193 |    2 |     4 |
-| 1280x720 (720x405)    | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
+| View    | Content rect | Card    | Column | Body room | Rows | Pages |
+| ------- | ------------ | ------- | -----: | --------: | ---: | ----: |
+| 720x360 | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
+| 874x402 | 671x325      | 671x260 |  311.5 |       193 |    2 |     4 |
 
-Each content rect edge rounds to the nearest whole px; the phone insets (the
-captures' `PHONE_INSETS`) are 43 left and right and 19 at the bottom. Card height:
+Each content rect edge rounds to the nearest whole px: at 874x402 it spans
+x 56 to 727 and y 16 to 341. Card height:
 `60 + rows * 60 + (rows - 1) * 8 + 8 + 48 + 16`, 328 at three rows and 260 at
 two. A page holds two columns of the rows; the 14 entries take three pages at
 three rows and four at two.
 
 - Where the content rect is narrower than 688, the columns narrow; the card
   never scales, as a label never shrinks to fit. At 688 each column is 320 and
-  its text column 296. At 634 each column
-  is 293 and its text column 269: the widest name with a count, "Friends
+  its text column 296. At 671 each column
+  is 311.5 and its text column 287.5: the widest name with a count, "Friends
   Everywhere" with "99/99", is 200.11, and the longest condition, "Make every
   optional ally: quest and project allies." (348.60), wraps to two lines, so
   every entry keeps its three lines.
@@ -1299,7 +1279,8 @@ return to Paused. Strings and row content are Gameplay's
 column tree is `shipTree` in `src/ui/shipTree.ts`.
 
 The body is three top-aligned columns, Cargo, Equipment and Weapons from left
-to right, at every width and with phone insets. The three content tracks are
+to right, at both views. The three content tracks are
+
 equal (`minmax(0, 1fr)`), so content never sizes a column; a page divider sits
 in its own intrinsic track between each pair. Each section is one list under
 its heading, never a nested grid.
@@ -1352,8 +1333,8 @@ shrinking type.
    blank. With no owned weapons the heading remains and no empty-state copy is
    added. There is no "Ammo" heading.
 
-The checked ordinary and populated Ship inventories fit without clipping or
-scrolling at 844x390 and 1280x720. Height follows the content up to the
+The ordinary and populated Ship inventories fit without clipping or
+scrolling at 720x360 and 874x402 (measure). Height follows the content up to the
 available rect. The body scrolls only at the least row gap, with all three
 columns and both dividers together, while the title, close X and Back stay
 fixed.
@@ -1415,43 +1396,41 @@ at every aspect.
   face box is its press area (at least 48 per axis); the 16 gap separates
   Restart and Continue.
 - Draw order: field, jets, ship frame, wordmark, actions, note, nav discs.
-- Taller views (1280x720 is 720x405, `y0` 22) keep every part at its
-  play-view place, so the parts move down with the centred game area, and show
-  more field below. The field's top-left is also from (`x0`, `y0`): at
-  1280x720 it spans view y -98 to 562, so it covers the game area and the
-  bands above and below it.
+- A taller view keeps every part at its play-view place, so the parts move
+  down with the centred game area, and shows more field below. The field's
+  top-left is also from (`x0`, `y0`): it spans view y `y0 - 120` to
+  `y0 + 540`, so it covers the game area and the bands above and below it.
 
-Native Start measurements at 720x360 with left and right insets of 43,
-bottom 19 and top 0 recorded face widths of 73.02 for Start, 94.03 for
-Restart and 110 for Continue, each 48 logical px high.
+Native Start measurements at 720x360 recorded face widths of 73.02 for
+Start, 94.03 for Restart and 110 for Continue, each 48 logical px high.
 
-Anchor rects in logical px. Insets are left and right 43, bottom 19, top 0;
-at 844x390 the logical view is 779.08x360 and `x0` is 29.
+Anchor rects in logical px. At 874x402 the logical view is 782.69x360, `x0`
+is 31 and the insets are left and right 55.52, bottom 18.81, top 0.
 
-| Part             | 720x360                      | 720x360, insets               | 844x390                       | 844x390, insets               |
-| ---------------- | ---------------------------- | ----------------------------- | ----------------------------- | ----------------------------- |
-| HUD rect         | 12 to 708, top 12            | 43 to 677, top 12             | 41 to 737, top 12             | 43 to 735, top 12             |
-| Available rect   | 16 to 704, 16 to 344         | 43 to 677, 16 to 341          | 16 to 763.08, 16 to 344       | 43 to 736.08, 16 to 341       |
-| Field            | -120 to 840, -120 to 540     | -120 to 840, -120 to 540      | -91 to 869, -120 to 540       | -91 to 869, -120 to 540       |
-| Ship frame       | 220 to 500, 40 to 320        | 220 to 500, 40 to 320         | 249 to 529, 40 to 320         | 249 to 529, 40 to 320         |
-| Ship ink         | 193.2 to 466, 136.5 to 237   | 193.2 to 466, 136.5 to 237    | 222.2 to 495, 136.5 to 237    | 222.2 to 495, 136.5 to 237    |
-| Wordmark         | 225 to 495, 16 to 118        | 225 to 495, 16 to 118         | 254 to 524, 16 to 118         | 254 to 524, 16 to 118         |
-| Note line box    | Centre 360, 320 to 340       | Centre 360, 320 to 340        | Centre 389, 320 to 340        | Centre 389, 320 to 340        |
-| Menu             | 2.25 to 54.75, 2.25 to 54.75 | 33.25 to 85.75, 2.25 to 54.75 | 31.25 to 83.75, 2.25 to 54.75 | 33.25 to 85.75, 2.25 to 54.75 |
-| Exit, when shown | 667.5 to 715.5, 4.5 to 52.5  | 636.5 to 684.5, 4.5 to 52.5   | 696.5 to 744.5, 4.5 to 52.5   | 694.5 to 742.5, 4.5 to 52.5   |
+| Part             | 720x360                      | 874x402                       |
+| ---------------- | ---------------------------- | ----------------------------- |
+| HUD rect         | 12 to 708, top 12            | 56 to 726, top 12             |
+| Available rect   | 16 to 704, 16 to 344         | 55.52 to 727.16, 16 to 341.19 |
+| Field            | -120 to 840, -120 to 540     | -89 to 871, -120 to 540       |
+| Ship frame       | 220 to 500, 40 to 320        | 251 to 531, 40 to 320         |
+| Ship ink         | 193.2 to 466, 136.5 to 237   | 224.2 to 497, 136.5 to 237    |
+| Wordmark         | 225 to 495, 16 to 118        | 256 to 526, 16 to 118         |
+| Note line box    | Centre 360, 320 to 340       | Centre 391, 320 to 340        |
+| Menu             | 2.25 to 54.75, 2.25 to 54.75 | 46.25 to 98.75, 2.25 to 54.75 |
+| Exit, when shown | 667.5 to 715.5, 4.5 to 52.5  | 685.5 to 733.5, 4.5 to 52.5   |
 
-Clearances, smallest at 720x360 with insets:
+Clearances, smallest at 874x402:
 
 | Pair                              | Arithmetic      | Result                                    |
 | --------------------------------- | --------------- | ----------------------------------------- |
-| Menu to ship ink                  | `193.2 - 85.75` | 107.45                                    |
-| Menu to wordmark                  | `225 - 85.75`   | 139.25                                    |
-| Ship ink to Exit, shown           | `636.5 - 466`   | 170.5, beside the HUD row, never under it |
-| Wordmark to Exit, shown           | `636.5 - 495`   | 141.5 (170.5 at 844x390 with insets)      |
+| Menu to ship ink                  | `224.2 - 98.75` | 125.45                                    |
+| Menu to wordmark                  | `256 - 98.75`   | 157.25                                    |
+| Ship ink to Exit, shown           | `685.5 - 497`   | 188.5, beside the HUD row, never under it |
+| Wordmark to Exit, shown           | `685.5 - 526`   | 159.5 (172.5 at 720x360)                  |
 | Wordmark to ship ink              | `136.5 - 118`   | 18.5                                      |
 | Ship ink to the action row        | `264 - 237`     | 27                                        |
 | Action row to the note            | `320 - 312`     | 8, `SPACING.gap`                          |
-| Note to the available rect bottom | `341 - 340`     | 1 (4 without a bottom inset)              |
+| Note to the available rect bottom | `341.19 - 340`  | 1.19 (4 at 720x360)                       |
 
 - Keep the 16 gap between the actions and the 27 from the ship ink to the row. Start actions,
   Menu and Exit show focus with the [focus ring](controls.md#focus-ring): a
@@ -1460,7 +1439,7 @@ Clearances, smallest at 720x360 with insets:
 - Menu takes the pause button's place and press area on the HUD rect's top-left
   corner. Exit's target is `hudButtonTarget(0)`: its disc has its drawn right
   edge and top on the HUD rect's corner, and its target reaches 7.5 past it
-  (into the 43 inset with phone insets).
+  (to 733.5 at 874x402, into the 55.52 right inset).
 
 ### Shop panes
 
@@ -1538,13 +1517,13 @@ behaviour.
   truncating. Every current project's name and effect line fit one line, so rows stay 40.
 
 The text column is the pane less the 8 side insets, the 32 well, the 8 gaps
-on each side of the text and the trailing slot. The widest trailing slot is
-66: a three-digit price pill or the Active status.
+on each side of the text and the trailing slot, so it varies with the row's
+trailing slot (a price pill or the Active status).
 
-| View    | Pane   | Text column |
-| ------- | ------ | ----------- |
-| 720x360 | 688    | 558         |
-| 874x402 | 639.64 | 509.64      |
+| View    | Pane   | Text column, measured |
+| ------- | ------ | --------------------- |
+| 720x360 | 688    | 559 to 568            |
+| 874x402 | 639.64 | 510.41 to 519.31      |
 
 Longest current strings, as AdaUI 16 advances, with job titles and the job
 category counted bold:
@@ -1559,12 +1538,12 @@ category counted bold:
 | Project effect  | A place to watch and try again                             | 214   |
 
 The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
-(262). The widest string leaves 135.64 spare at 874x402.
+(262). The widest string leaves 136.41 spare in the narrowest 874x402 column.
 
-| View    | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4` | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
-| ------- | --------- | ------------------------------- | ----------------------------------- |
-| 720x360 | 218       | 200: 18 spare                   | 156: 62 spare                       |
-| 874x402 | 199.19    | 200: spacing tightens by 0.81   | 156: 43.19 spare                    |
+| View    | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4`                     | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
+| ------- | --------- | --------------------------------------------------- | ----------------------------------- |
+| 720x360 | 218       | 200: 18 spare, heading gap 8                        | 156: 62 spare                       |
+| 874x402 | 199       | 200: the heading gap tightens from 8 to 7; four fit | 156: 43 spare                       |
 
 Gameplay's galaxies offer two or three projects, so the Projects page never
 scrolls at these views.
@@ -1612,15 +1591,14 @@ Constants: `STORY_PANEL` and `STORY_BACKGROUND`, `storyPage.ts`;
 
 Columns in logical px (x is the left edge), as the browser lays them out:
 
-| View                         | Panel x, width | Text x, width | Rule x | Choice x, width |
-| ---------------------------- | -------------: | ------------: | -----: | --------------: |
-| 720x360, insets              |        43, 634 |       59, 359 |    430 |        443, 232 |
-| 844x390, insets              |     43, 693.09 |  58.46, 403.5 | 473.95 |  486.95, 247.28 |
-| 844x390                      |     29.54, 720 |    45, 413.55 | 470.55 |  483.55, 253.46 |
-| 1280x720, 960x540, 1920x1080 |         0, 720 |    16, 413.55 | 441.54 |  454.54, 253.46 |
+| View    | Panel x, width | Text x, width |  Rule x | Choice x, width |
+| ------- | -------------: | ------------: | ------: | --------------: |
+| 720x360 |         0, 720 |    16, 413.55 |  441.54 |  454.54, 253.46 |
+| 874x402 |  55.52, 671.64 |       measure | measure | measure, 239.01 |
 
-At the 232 floor (720x360 with insets), Previous and the primary sit side by
-side when their two face widths plus 16 are at most 232.
+The choice column is above the 232 floor at both views. Previous and the
+primary sit side by side when their two face widths plus 16 are at most the
+choice column's width.
 
 The edge rect for Pause, Settings and Skip is the shared `hudRect`.
 The top-corner controls use the common side clearance from the play-area
@@ -1629,24 +1607,21 @@ use `fromHudEdge("right")` for their right anchor.
 
 Measured panels in CSS px:
 
-| Capture                  | Panel x range | Panel y range |
-| ------------------------ | ------------: | ------------: |
-| 720x360 Outposts         |        0..720 |      180..360 |
-| 720x360 Astra questions  |        0..720 |      112..360 |
-| 1280x544 Outposts        |      96..1184 |      272..544 |
-| 1280x544 Outposts, inset |     112..1160 |      254..526 |
+| Capture                 | Panel x range | Panel y range |
+| ----------------------- | ------------: | ------------: |
+| 720x360 Outposts        |        0..720 |      180..360 |
+| 720x360 Astra questions |        0..720 |      112..360 |
+| 874x402 Outposts        |       62..812 |  measure..381 |
+| 874x402 Astra questions |       62..812 |  measure..381 |
 
 The 720x360 Astra panel is a topic page: three questions and the Take the
 seat action, `SPACING.gap` (8) apart. Four 48 px faces, three 8 px gaps and
 16 px of padding and frame above and below make the panel 248 px high. All
-four faces are visible with no choice scrollbar. The 1280x544 Astra capture
-also fits the questions and the action without one.
+four faces are visible with no choice scrollbar.
 
-The 1280x544 Outposts capture uses a centred 96 px gutter on each side.
-With safe insets of 112 px left, 120 px right and 18 px bottom, its panel
-edges move independently to x 112 and 1160 and its bottom moves to y 526.
-The art sits 9 px higher in the inset capture: the panel top rises 18 px, and
-the story camera centres the subject box in the strip above it.
+At 874x402 the safe insets exceed the 31.34 centred gutter, so the panel
+edges move to the insets (CSS x 62 and 812) and its bottom to CSS y 381; the
+story camera centres the subject box in the strip above the panel.
 
 Gameplay's copy, by group:
 
@@ -1720,7 +1695,7 @@ and the name tab overhangs it by 10.
 
 | Token          | Value                                                                                      | Rule                                                                                                                              |
 | -------------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------- |
-| Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                  | Centred on the available rect; 480 at every supported view (the page rect is at least 634 wide)                                   |
+| Width          | `min(availableWidth, CONVERSATION_BOX.maxWidth)`, max 480                                  | Centred on the available rect; 480 at both views (the page rect is 688 or 671.64 wide)                                            |
 | Top            | The count pills' bottom plus `HUD_AMMO_COUNT.clearance` (5) (`CONVERSATION_BOX.top`)       | HUD rect top `- 7.5 + 43 + 14 + 5` = + 54.5, so 66.5 without a top inset; the same rule in both games                             |
 | Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                         | HUD rect top + 44.5, so 56.5 without a top inset                                                                                  |
 | Height         | Minimum 60 logical px                                                                      | Grows with wrapped speech. The portrait and speech are vertically centered.                                                       |
@@ -1757,13 +1732,10 @@ and the name tab overhangs it by 10.
   column's top-left and above its first line box.
 - Portrait-less transmissions keep a 12 logical px inset on both sides and
   the name tab aligns with the text.
-- Clearance at the 360-high view: the minimum-height box spans 66.5 to 126.5. The ship's
+- Clearance at both views: the minimum-height box spans 66.5 to 126.5. The ship's
   pivot sits at the play view's centre (180) with a 42 display frame; its highest
   drawn hull point across the 64 headings is 167.52 (heading 8, the apex),
   41.02 below the box. The rule is at least 24.
-- At the 1280x720 view (720x405 logical) the HUD rect and the ship's pivot
-  move down 22 with the game area: the minimum-height box spans 88.5 to 148.5 and the hull top
-  is 189.52, 41.02 below, as at the 360-high view.
 
 #### Tab clearance
 
@@ -1776,21 +1748,19 @@ Ada's tab ("Ada", 42.23) starts 64 in and every other tab 12 in, the widest
 "Unknown voice" (129.35; "Admiral Archie" is 125.81). With six weapons the leftmost target is Laser's
 (target 5, no count pill) and the leftmost count pill is target 4's.
 
-| View                  | Box              | Ada's tab        | Widest other tab | Pause press right | Target 5 left | Target 4 (pill centre) | Nearest across                     |
-| --------------------- | ---------------- | ---------------- | ---------------- | ----------------- | ------------- | ---------------------- | ---------------------------------- |
-| 720x360, 1280x720     | 120 to 600       | 184 to 226.23    | 132 to 261.35    | 54.75             | 382.5         | 439.5 (463.5)          | 77.25 to pause, 121.15 to target 5 |
-| 720x360, phone insets | 120 to 600       | 184 to 226.23    | 132 to 261.35    | 85.75             | 351.5         | 408.5 (432.5)          | 46.25 to pause, 90.15 to target 5  |
-| 844x390               | 149.54 to 629.54 | 213.54 to 255.77 | 161.54 to 290.89 | 83.75             | 412.58        | 469.58 (493.58)        | 77.79 to pause, 121.69 to target 5 |
-| 844x390, insets 43    | 149.54 to 629.54 | 213.54 to 255.77 | 161.54 to 290.89 | 85.75             | 410.58        | 467.58 (491.58)        | 75.79 to pause, 119.69 to target 5 |
+| View    | Box              | Ada's tab        | Widest other tab | Pause press right | Target 5 left | Target 4 (pill centre) | Nearest across                     |
+| ------- | ---------------- | ---------------- | ---------------- | ----------------- | ------------- | ---------------------- | ---------------------------------- |
+| 720x360 | 120 to 600       | 184 to 226.23    | 132 to 261.35    | 54.75             | 382.5         | 439.5 (463.5)          | 77.25 to pause, 121.15 to target 5 |
+| 874x402 | 151.34 to 631.34 | 215.34 to 257.57 | 163.34 to 292.69 | 98.75             | 400.5         | 457.5 (481.5)          | 64.59 to pause, 107.81 to target 5 |
 
-- No overlaps: every tab ends at least 90.15 left of any weapon column and
-  starts at least 46.25 right of the pause press area, the two it shares rows
+- No overlaps: every tab ends at least 107.81 left of any weapon column and
+  starts at least 64.59 right of the pause press area, the two it shares rows
   with; the status pill ends above the tab. The `+N` labels and the item notice
   draw over it.
 - Ada's tab starts 12 right of her portrait frame; the 10 of every
   tab inside the panel stay above the text block's first line box.
 - The status pill keeps `SPACING.pageInset` from the weapon press areas at
-  every width above.
+  both views.
 
 ### Galaxy selector
 
@@ -1805,9 +1775,8 @@ its own row below the informational panel.
 
 Constants: `GALAXY_MAP`, `GALAXY_MAP_PANEL`, `GALAXY_MAP_ACTIONS` and `GALAXY_MAP_MOVE`,
 `src/ui/layout/galaxyMap.ts`. Positions are logical px from the play view's
-top-left (add `playView.x` and `playView.y`: 29 and 0 at 779 wide, 0 and 22
-at 720x405); "insets" means the phone insets 43
-left and right and 19 bottom at 720x360. Route order, numbers, names and
+top-left (add `playView.x` and `playView.y`: 0 and 0 at 720x360, 31 and 0
+at 874x402). Route order, numbers, names and
 flavour lines are Gameplay's; marker colours and previews are in
 [Galaxies](galaxies.md#markers).
 
@@ -1828,7 +1797,8 @@ Chart (`GALAXY_MAP`):
 | Earth marker   | A seventh marker centred at (360, 122), midway between markers 1 and 6, inside the arc: the galaxy marker's frame, backing, its disc blue `#65AEDD` with two green `#8AB86B` patches and no number; label "Earth" on the same pill, top at 141                                                                                                                                                |
 | Press area     | 48x48 centred on each marker (`HIT_RULE.minTarget`); galaxy centres are 111.1 apart and Earth's is 91.64 or more from each (markers 3 and 4), so press areas never overlap                                                                                                                                                                                                                    |
 
-At viewport widths of 720 CSS px or less or heights of 360 CSS px or less,
+At viewport widths of 720 CSS px or less or heights of 360 CSS px or less
+(720x360, not 874x402),
 named destination labels, including Earth, use a 22 logical px line height
 to lower their cap bands by 1 within the 20 px pill. Locked labels centre
 the visible dots optically within the same 20 px height. Their line height
@@ -1852,14 +1822,14 @@ Panel and action (`GALAXY_MAP_PANEL`, `GALAXY_MAP_ACTIONS`):
 The chart anchors to the play view's top; the panel and action anchor to the
 available rect's bottom, so a taller view opens the gap between them.
 
-| At 720x360     | No insets              | Phone insets           |
-| -------------- | ---------------------- | ---------------------- |
-| Available rect | (16, 16) to (704, 344) | (43, 16) to (677, 341) |
-| Panel          | (53, 176) 614x112      | (53, 173) 614x112      |
-| Capture frame  | (61, 184) 182x92       | (61, 181) 182x92       |
-| Text column    | x 255, top 184, w 404  | x 255, top 181, w 404  |
-| Action         | Centred, y 296, h 48   | Centred, y 293, h 48   |
-| End label gap  | 161 to 176: 15         | 161 to 173: 12         |
+| Play-view px   | 720x360                | 874x402                         |
+| -------------- | ---------------------- | ------------------------------- |
+| Available rect | (16, 16) to (704, 344) | (24.52, 16) to (696.16, 341.19) |
+| Panel          | (53, 176) 614x112      | (53, 173.19) 614x112            |
+| Capture frame  | (61, 184) 182x92       | (61, 181.19) 182x92             |
+| Text column    | x 255, top 184, w 404  | x 255, top 181.19, w 404        |
+| Action         | Centred, y 296, h 48   | Centred, y 293.19, h 48         |
+| End label gap  | 161 to 176: 15         | 161 to 173.19: 12.19            |
 
 Markers, labels, rules inside the frame and the ship are the same in both;
 the label pills of markers 1 and 6 and of Earth end at 161, the chart's lowest
@@ -1964,7 +1934,7 @@ identify pending runtime changes.
 | Change                                                                                                                                                                                                                       | Was                                                                                                                                                     |
 | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ------------------------------------------------------------------------------------------------------------------------------                                                                                               | -----------------------------------------------------------------------------------                                                                     |
-| UI is logical px scaled by `s`: about 8% larger on an 844x390 phone, 1.78x at 1280x720, 2.67x at 1920x1080                                                                                                                   | CSS px at 1x, independent of the canvas                                                                                                                 |
+| UI is logical px scaled by `s`: about 12% larger at 874x402, 1.78x at 1280x720, 2.67x at 1920x1080                                                                                                                           | CSS px at 1x, independent of the canvas                                                                                                                 |
 | Safe insets clamp HUD controls, cards and page content                                                                                                                                                                       | Insets not read                                                                                                                                         |
 | Sticks sit 80 from the outer sides and 50 above the screen bottom, ignoring safe insets, moved inward to stay `STICK_AREA_MARGIN` 8 inside the game area; Use follows the aim stick                                          | 24 from its sides, each side's own inset replacing it, and 20 above its bottom                                                                          |
 | Every action stack fills the inner width with `STACK_BUTTON_GAP`                                                                                                                                                             | Generic stacks 4 apart                                                                                                                                  |
@@ -1984,7 +1954,7 @@ identify pending runtime changes.
 | Kit cards scroll their body with the header, close X and footer fixed                                                                                                                                                        | The whole card scrolls                                                                                                                                  |
 | Cards are Game Kit modal frame cards: the header is `max(title + 2 * 16, 42 + 8)` (60 for one line) with the title centred in it, and the footer is pinned 8 below the body and 16 above the card's bottom                   | Header balance with the first group at 58; the footer inside the card body                                                                              |
 | Station pages are full-size Kit cards that fill the Station rect: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator      | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
-| Achievements rows fit the Kit card's body room, the list at 60: three rows at a 328 content rect, two at the phone insets' 325, and the list never scrolls                                                                   | The list at 50 and three rows at every view, the body scrolling at the phone insets                                                                     |
+| Achievements rows fit the Kit card's body room, the list at 60: three rows at a 328 content rect, two at 874x402's 325, and the list never scrolls                                                                           | The list at 50 and three rows at every view, the body scrolling at the phone insets                                                                     |
 | Pagers are the Game Kit pager: Previous, the page count and Next 8 apart, centred on the footer's full width; Previous and Next stay visible and are disabled at the list's ends                                             | Previous and Next hidden at the list's ends                                                                                                             |
 | Pause, Menu and Exit are Game Kit navigation discs and Use a Game Kit HUD disc, with Art's faces; a press plays a 3-frame, 180 ms pressed strip and holds its last frame until release                                       | Pose SVGs swapped per `ui-pause` tag; Use drawn on the Phaser canvas                                                                                    |
 | Prose never widens a card                                                                                                                                                                                                    | 36em prose cap                                                                                                                                          |
@@ -2000,14 +1970,14 @@ identify pending runtime changes.
 
 ## Exceptions
 
-| Exception           | Reason                                                                                                                                                                                               | Retained rules                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Card press areas    | DOM hit-tests element boxes                                                                                                                                                                          | See [Controls and targets](#controls-and-targets); close uses `hitAround`                              |
-| Touch sticks        | Continuous input with floating origins                                                                                                                                                               | `TOUCH_STICK` anchors, the `STICK_AREA_MARGIN` clamp, 85% opacity                                      |
-| Landing page        | Responsive HTML outside the game canvas                                                                                                                                                              | Same token numbers in CSS px, CSS safe insets                                                          |
-| Procedural chrome   | Stick rings, knobs and the speed line draw in frame px                                                                                                                                               | Frames and opacity from [touch joystick sheets](touch-joystick.md)                                     |
-| Route panel padding | The historical two-row chart ended at 164. Padding 16 made the panel 128 and overlapped the labels by 7. On the arc, the labels end at 161 and the 112 panel starts at 176, or 173 with phone insets | `SPACING.gap` (8) as padding, the 2 px frame inside it; type roles, row gaps and the capture unchanged |
-| Ship card sections  | Cargo, Equipment and Weapons remain side by side at every width, with decorative dividers                                                                                                            | Shared clearance at each divider; distinct list row and heading gaps                                   |
+| Exception           | Reason                                                                                                                                                                                           | Retained rules                                                                                         |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ |
+| Card press areas    | DOM hit-tests element boxes                                                                                                                                                                      | See [Controls and targets](#controls-and-targets); close uses `hitAround`                              |
+| Touch sticks        | Continuous input with floating origins                                                                                                                                                           | `TOUCH_STICK` anchors, the `STICK_AREA_MARGIN` clamp, 85% opacity                                      |
+| Landing page        | Responsive HTML outside the game canvas                                                                                                                                                          | Same token numbers in CSS px, CSS safe insets                                                          |
+| Procedural chrome   | Stick rings, knobs and the speed line draw in frame px                                                                                                                                           | Frames and opacity from [touch joystick sheets](touch-joystick.md)                                     |
+| Route panel padding | The historical two-row chart ended at 164. Padding 16 made the panel 128 and overlapped the labels by 7. On the arc, the labels end at 161 and the 112 panel starts at 176, or 173.19 at 874x402 | `SPACING.gap` (8) as padding, the 2 px frame inside it; type roles, row gaps and the capture unchanged |
+| Ship card sections  | Cargo, Equipment and Weapons remain side by side at every width, with decorative dividers                                                                                                        | Shared clearance at each divider; distinct list row and heading gaps                                   |
 
 ## Verification
 
@@ -2026,12 +1996,12 @@ Tests:
   `bottom`, `gap`, `padding`, `margin`, `inset`). The allowlist is explicit
   and short: `0`, sprite frame offsets read from manifests, and
   `src/ui/touchChrome.ts` (procedural chrome). Each entry names its reason.
-- `viewScale` and `logicalView` at 844x390, 1280x720 and 1920x1080 match the
-  table above; a 48 button is 52 CSS px at 844x390.
+- `viewScale` and `logicalView` at 874x402, 1280x720 and 1920x1080 match the
+  table above; a 48 button is 53.6 CSS px at 874x402.
 - `cardTitleReserve(true)` equals 50, derived from `hitAround` of the close
   face, not stored.
 - Card width equals its family's width (Large 688, Medium 500, Small 400)
-  capped at the available width, at 720 and 779 logical wide, whatever the
+  capped at the available width, at 720 and 782.69 logical wide, whatever the
   content width.
 - Verify horizontal and wrapping rows with unequal labels. Every standard
   button keeps `TEXT_BUTTON.label`, `TEXT_BUTTON.height` and the standard insets,
@@ -2043,15 +2013,15 @@ Tests:
   `SMALL_BUTTON_GAP` in any direction when either is small. Verify that each
   pinned footer keeps its secondary actions on the left edge and its primary
   on the right edge.
-- With phone insets (left and right 43, bottom 19 logical) at 720x360, every
+- At 874x402 (insets left and right 55.52, bottom 18.81 logical), every
   HUD drawn rect lies in its safe rect and the top clusters' press areas keep
   `SPACING.pageInset` apart.
-- At every view and inset case, one-sided notches included, the leftmost drawn
+- At both views, the leftmost drawn
   art (the pause disc, or the pill with pause hidden) and the rightmost disc's
   drawn edge sit the same whole-pixel distance in from their view edges,
   `HUD_EDGE` from the game area without insets; the pause disc and every weapon
   disc share one drawn top.
-- At every view in [Touch controls by view](#touch-controls-by-view) the rest
+- At both views in [Touch controls by view](#touch-controls-by-view) the rest
   centres, rings, shield pill and Use centre match the table: each ring
   80 from its outer side and 50 above the screen bottom, ignoring safe
   insets, no ring nearer
@@ -2060,7 +2030,7 @@ Tests:
 - `STATUS_PILL`'s left edge equals the pause press area's right plus
   `SPACING.gap` while the pause button shows and the HUD rect's left while it
   is hidden; its centre is the HUD row's centre line; with six weapons at
-  720x360 and phone insets, the widest pill (205.64) keeps `SPACING.pageInset`
+  874x402, the widest pill (227.64) keeps `SPACING.pageInset` and 50.11 more
   from the leftmost weapon target.
 - `SHIELD_PILL` is 156, 216 or 276 wide by Shield level, centred on the HUD
   rect, its drawn bottom on the HUD rect's bottom edge (`HUD_EDGE` above the
@@ -2073,22 +2043,22 @@ Tests:
   `HUD_AMMO_COUNT.clearance` (5) at every HUD rect top, and the name tab top
   is 10 above it; the "999m" pill is narrower than the target and centred on
   the disc.
-- `hudRect` matches the HUD rect table at 720x360, 844x390 (without insets,
-  with both insets and with a left notch), 1280x720 and 1920x1080; the pause
+- `hudRect` matches the HUD rect table at 720x360 and 874x402; the pause
   disc and every weapon disc lie inside `playView` inset by `HUD_EDGE`.
-- On the start screen at 720x360 with phone insets, the Menu target is the
-  pause press area (33.25 to 85.75, top 2.25) and the Exit target, when shown,
-  is `hudButtonTarget(0)` (636.5 to 684.5, top 4.5), 141.5 from the wordmark
-  and 170.5 from the ship's ink. Keep the row top at 264 and the note at
-  320 to 340 at 720x360 and 844x390, with and without insets.
+- On the start screen at 874x402, the Menu target is the pause press area
+  (46.25 to 98.75, top 2.25) and the Exit target, when shown, is
+  `hudButtonTarget(0)` (685.5 to 733.5, top 4.5), 159.5 from the wordmark
+  and 188.5 from the ship's ink. Keep the row top at 264 and the note at
+  320 to 340 at both views.
   Check the centred, content-sized row against the
   [Start screen](#start-screen) sizing rule and measure Start on its own.
 - Each card, filled with Gameplay's longest strings at 720x360, fits the
   available rect or scrolls only its scroll group. Card text stays at 16 px
   or above except for the 14 px route labels in [Quest detail](#quest-detail).
   Check that the full route can scroll into view above the fixed footer.
-- The route panel keeps one size for every galaxy and state. At 720x360 with
-  and without phone insets, every route map rect lies in the available rect,
+- The route panel keeps one size for every galaxy and state. At both views,
+  every route map rect lies in the available rect,
+
   the lowest labels end at least `SPACING.gap` above the panel, and the
   marker press areas remain disjoint. The story panel matches the
   storybook rect and height tables at each screen, keeps its width and bottom
@@ -2097,6 +2067,7 @@ Tests:
   page on that background; a test page longer than the
   column scrolls only the text column, with the choices and page controls in
   place.
+
 - Standard story choices and linear page controls have 48 px single-line
   faces including the lip. Check Previous on the left edge and Next on the
   right edge, alone and together. Verify Skip on the first, linear,

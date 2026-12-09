@@ -257,8 +257,8 @@ Each pixel scene's composition entry gives `subject: { top, bottom, left, right 
 logical px on its own canvas, edges exclusive: the box the story camera frames.
 The camera centres the box in the strip above the tallest panel of the story
 run, clamped to keep cover, so a box low on its canvas holds the canvas at its
-bottom: the view then starts at canvas row 180 (native row 60) on an 844 by 390
-phone with insets and at row 135 (native row 45) in a 720 by 405 desktop view.
+bottom: the view then starts at canvas row 180 (native row 60) at both
+views, 720x360 and 874x402.
 Each box fits the strips of its runs in both views with at least 2 logical px
 to spare, and at every view's top edge only plain wall, ceiling, sky or trees
 cross: roofs, clocks, crests and finials sit wholly inside a view or wholly
@@ -412,8 +412,8 @@ All Ada's-room backgrounds, aliases and glow frames share Ada's room's
 them identically across story runs, Previous navigation, boarding glow steps
 and overnight cross-fades.
 
-Scenes are composed for the 779 by 360 logical view of an 844 by 390 phone and
-the 720 by 405 logical desktop view: each subject box fits the strips of its
+Scenes are composed for the 720 by 360 base view and the 782.69 by 360
+logical view of an 874 by 402 phone: each subject box fits the strips of its
 runs there at 1:1 ([subject boxes](#subject-boxes)). Taller views reveal more of
 the canvas above and below the subject box; wider views reveal more at the
 sides.
@@ -519,8 +519,7 @@ rows (logical px) its key objects span (pixel scenes add `left` and `right`; see
 [story camera](#canvas) centres the band in the strip above the tallest panel in
 the story run ([run anchor](layout.md#storybook-page)). At a 360-high view the
 canvas can rise at most 180 (90 past centred), so a band's bottom shows only
-while it is at most the panel top + 180; at 720x405 the limit is the panel
-top + 135.
+while it is at most the panel top + 180.
 
 | Id                               | Band     | Key objects                                         |
 | -------------------------------- | -------- | --------------------------------------------------- |

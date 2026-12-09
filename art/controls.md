@@ -145,9 +145,9 @@ row's compact action is the same part). Job rows use it for Accept and Drop.
 | --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Geometry  | `TEXT_BUTTON.compactHeight` 28: a 24 face (2 to 26) between the 2 px top edge and the 2 px lip; 72 wide, or the label plus 8 px insets when wider |
 | Sheets    | `ui-button-primary` for the row's one action, `ui-button` for Drop; nine-slice 2/4/2/4                                                            |
-| Label     | `TYPE.label`, ink `#181425`, its 20 line box centred on the face (4 to 24)                                                                        |
+| Label     | `TEXT_BUTTON.label` 18 bold on 22, as every text action, ink `#181425`, its 22 line box centred on the face (3 to 25)                             |
 | Pressed   | Follows the row: the row's press sinks the whole row, the action included; it has no press of its own                                             |
-| Disabled  | In a busy row: the disabled frame, flat over the full 28, the label in row disabled `#a6a2b8`, centred at 4                                       |
+| Disabled  | In a busy row: the disabled frame, flat over the full 28, the label in row disabled `#a6a2b8`, centred at 3                                       |
 | Placement | `SPACING.gap` right of the reward pill, at the row's right inset, centred on the row's face                                                       |
 
 Accept ink is 7.26:1 on the primary face and Drop ink 5.95:1 on the secondary

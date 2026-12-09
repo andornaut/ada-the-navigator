@@ -28,9 +28,12 @@ return and focus restoration. The 48 x 48 target centres the 24 px
 `ui-close.svg` frame over the Map's 33 px resting disc.
 
 The existing page-relative parts use `safeRect(insets, SPACING.pageInset, view)`:
-16 in from each view edge, or the safe inset where that is larger. At the 720
-base it spans 16 to 704 across and 16 to 344 down; with phone insets (left and
-right 43, bottom 19) 43 to 677 and 16 to 341.
+16 in from each view edge, or the safe inset where that is larger:
+
+| View    | Page rect, x    | Page rect, y |
+| ------- | --------------- | ------------ |
+| 720x360 | 16 to 704       | 16 to 344    |
+| 874x402 | 55.52 to 727.16 | 16 to 341.19 |
 
 | Part   | Anchor                                                                                                                        |
 | ------ | ----------------------------------------------------------------------------------------------------------------------------- |
@@ -66,7 +69,7 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
 | `MAP_SCREEN.header.pipPitch` | 11    | Pip centre to centre, with a 3 px gap between discs                                                    |
 | `MAP_SCREEN.header.pips`     | 10    | Pips in the row, one per tenth of the charted landmarks; the row is 107 wide (`9 * pipPitch + pip`)    |
 
-- Left: the page rect's left, 16 at the 720 base and 43 with phone insets.
+- Left: the page rect's left, 16 at 720x360 and 55.52 at 874x402.
   Top: the page rect's top.
 - Row: centre the name, dividers, percent and pips as one group on the 36 px
   row. Use Game Kit's `DIVIDER_CLEARANCE` of 12 logical px between each
@@ -87,12 +90,16 @@ galactic center.". Strings are Gameplay's (`gameplay/player-copy.md`).
   charted fills all ten, and a galaxy with no landmark inside the circle fills
   none.
 - The header's width is capped at `mapHeaderCap`:
-  `toolColumnLeft - SPACING.gap - header left`, 470 at the 720 base
-  (`494 - 8 - 16`) and 416 with phone insets (`467 - 8 - 43`), so it
-  always ends at least `SPACING.gap` left of the tools. The pips always draw
-  at full size, never scaled. With the 720 × 360 reference ink widths, the
-  longest galaxy name with "100% mapped" and the 107 px pip row fits within
-  the phone cap at 395 logical px.
+  `toolColumnLeft - SPACING.gap - header left`, so it always ends at least
+  `SPACING.gap` left of the tools. The pips always draw at full size, never
+  scaled. With the 720x360 reference ink widths, the longest galaxy name with
+  "100% mapped" and the 107 px pip row is 395 logical px:
+
+  | View    | `toolColumnLeft` | Cap                           | Spare at 395 |
+  | ------- | ---------------: | ----------------------------- | -----------: |
+  | 720x360 |              494 | 470 (`494 - 8 - 16`)          |           75 |
+  | 874x402 |           517.16 | 453.64 (`517.16 - 8 - 55.52`) |        58.64 |
+
 - The fit region's top is `SPACING.gap` below the header's 64.
 - The header takes no input. Its accessible text is the name and the percent;
   the pips are decorative.
@@ -104,7 +111,7 @@ out, zoom in, recentre (`MAP_TOOLS`). The row ends at the left of the Close X
 target, so target `i` (0 to 2) is at
 `x = toolColumnLeft + MAP_SCREEN.tools.pitch * i`, `y = page top`, where
 `toolColumnLeft = page right - CARD_CLOSE.hit.width - MAP_SCREEN.toolRow.width`:
-494 at the 720 base, 467 with phone insets.
+494 at 720x360, 517.16 at 874x402.
 
 | Token                       | Value | Rule                                                                                                           |
 | --------------------------- | ----- | -------------------------------------------------------------------------------------------------------------- |
@@ -119,11 +126,11 @@ target, so target `i` (0 to 2) is at
 | Zoom in  | `map-zoom-in.svg`  | Supporting `#b8b3c9` | Scale times `zoomStep` about the fit region centre   |
 | Recentre | `map-recentre.svg` | Supporting `#b8b3c9` | Pan so Ada sits at the fit region centre, same scale |
 
-| Tool     | Target, 720 base | Disc, 720 base | Target, phone insets | Disc, phone insets |
-| -------- | ---------------- | -------------- | -------------------- | ------------------ |
-| Zoom out | 494 to 542       | 501.5 to 534.5 | 467 to 515           | 474.5 to 507.5     |
-| Zoom in  | 551 to 599       | 558.5 to 591.5 | 524 to 572           | 531.5 to 564.5     |
-| Recentre | 608 to 656       | 615.5 to 648.5 | 581 to 629           | 588.5 to 621.5     |
+| Tool     | Target, 720x360 | Disc, 720x360  | Target, 874x402  | Disc, 874x402    |
+| -------- | --------------- | -------------- | ---------------- | ---------------- |
+| Zoom out | 494 to 542      | 501.5 to 534.5 | 517.16 to 565.16 | 524.66 to 557.66 |
+| Zoom in  | 551 to 599      | 558.5 to 591.5 | 574.16 to 622.16 | 581.66 to 614.66 |
+| Recentre | 608 to 656      | 615.5 to 648.5 | 631.16 to 679.16 | 638.66 to 671.66 |
 
 - Face, edge and glyph geometry are the idle `HUD_BUTTON`
   ([Controls](controls.md#top-right-hud-icon-buttons), `HUD_DISC_STATES.idle`):
@@ -139,12 +146,13 @@ target, so target `i` (0 to 2) is at
   the rectangular ring 4 outside their frame; a focusable unavailable action
   keeps its disabled face and label under it.
 - Down, at a top inset up to 16, every target spans 16 to 64 and every disc
-  23.5 to 56.5. The row ends at the Close X target's left (656, or 629 with
-  phone insets), with the recentre disc's right edge 7.5 inside the row.
+  23.5 to 56.5. The row ends at the Close X target's left (656 at 720x360,
+  679.16 at 874x402), with the recentre disc's right edge 7.5 inside the row.
   The targets end 24 above the fit region's top (88).
 - The footer and the place panel anchor to the page rect's bottom, so they
   never reach the tools: the tallest panel (128, the job and reason lines)
-  tops at 216 (213 with phone insets), 152 (149) below the targets' end.
+  tops at 216 at 720x360 (213.19 at 874x402), 152 (149.19) below the
+  targets' end.
 - At `maxScale`, zoom in plays the [refusal cue](controls.md#refusal-cue) with
   its glyph as the label and does not zoom; zoom out does the same at
   `minScale`. Neither changes face.
@@ -165,11 +173,14 @@ and its whole box is the press area. Faces are `BUTTON_GAP` (16) apart
 the top X target's right edge. The fit region stops `SPACING.gap` above
 the footer.
 
-Measured at 720x360, opened from Paused, in logical px:
+Opened from Paused, in logical px. The dismissal ends on the page rect's
+right and every face's bottom on its bottom; other 874x402 edges are to be
+measured:
 
-| Quests           | Galaxies         | Back          | Down       |
-| ---------------- | ---------------- | ------------- | ---------- |
-| 397.88 to 490.91 | 506.91 to 612.97 | 628.97 to 704 | 296 to 344 |
+| View    | Quests           | Galaxies         | Back              | Down             |
+| ------- | ---------------- | ---------------- | ----------------- | ---------------- |
+| 720x360 | 397.88 to 490.91 | 506.91 to 612.97 | 628.97 to 704     | 296 to 344       |
+| 874x402 | measure          | measure          | measure to 727.16 | 293.19 to 341.19 |
 
 - Quests opens [Shared Quests](#shared-quests) through the Pause controller.
   It stays available in danger and while towing. After Locate, it resumes the
@@ -254,8 +265,15 @@ the Map's Quests button and keeps the Map's view and selection. It is the
 [footer rule](layout.md#modals), and its pager is the Game Kit pager in
 [Cards and modals](controls.md#cards-and-modals).
 
-The shared list groups “Story quests” before “Station jobs” and shows
-`QUEST_LIST_PAGE_SIZE` (2) entries per page. Selecting a quest opens its
+The shared list has three groups, in this order:
+
+| Group                | Rows                                                                    |
+| -------------------- | ----------------------------------------------------------------------- |
+| “Story quests”       | Story quests                                                            |
+| “Station jobs”       | Job, lead, survey and activity rows                                     |
+| “Community projects” | Tracked [projects](projects.md), the heading in the `project` task tint |
+
+It shows `QUEST_LIST_PAGE_SIZE` (2) entries per page. Selecting a quest opens its
 detail in the shared card. An empty list shows “Explore to find something
 to do.”
 
@@ -716,11 +734,10 @@ their own.
   `rx = 3000 * sqrt(2) * scale` is the reveal circle's on-screen x radius, so
   the feather scales with the reveal; at `minScale` it rests on the 3 floor:
 
-| View, CSS px    | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
-| --------------- | ------------------ | ------------------- | ------------------ | ------------------- |
-| 844x390, insets | 88.2               | 14.1                | 13.8               | 3.0                 |
-| 720x360 (base)  | 89.3               | 14.3                | 12.7               | 3.0                 |
-| 1280x720        | 101.2              | 16.2                | 16.1               | 3.0                 |
+| View, CSS px   | `rx` at `maxScale` | Sigma at `maxScale` | `rx` at `minScale` | Sigma at `minScale` |
+| -------------- | ------------------ | ------------------- | ------------------ | ------------------- |
+| 720x360 (base) | 89.3               | 14.3                | 12.7               | 3.0                 |
+| 874x402        | 88.4               | 14.1                | 13.8               | 3.0                 |
 
 - The explored record (the flown cells, run-length encoded) persists per
   galaxy across flights and clears on Restart.
@@ -752,13 +769,13 @@ their own.
 - Fit region (`fitRegion`): left and right the page rect's, top
   `page top + MAP_SCREEN.header.height + SPACING.gap` (88 at a top inset up
   to 16, below the header and the tools), bottom `Close top - SPACING.gap`
-  (288 at the 720 base, 285 with phone insets, above the footer). Inset by
+  (288 at 720x360, 285.19 at 874x402, above the footer). Inset by
   `fitMargin` on every side it is the inner region. The panel floats over its
   lower part.
 - The zoom-in bound is `maxScale = close fit / 1.5²`, two steps outward from
   `close fit = min(innerWidth / minBox.width, zoomHeight / minBox.height)`,
   where `zoomHeight` is the page rect's height less `2 * fitMargin` (284 at
-  the 720 base).
+  720x360, 281.19 at 874x402).
 - `minScale = min(maxScale, max(disc fit / 1.5, world fit * 1.5))`. Take the
   larger of the two floors, capped at `maxScale`. Disc fit is
   `min(innerWidth / (2 sqrt(2) R), innerHeight / (sqrt(2) R))` for
@@ -792,11 +809,10 @@ box height), minScale, maxScale)`; the box centre at the inner region's
   catalog fills every cell). Once discovered, each is a place, and the opening
   fit reaches it within the square.
 
-| View, CSS px    | Fit region      | Inner region    | `maxScale` | `minScale` | Zoom steps between |
-| --------------- | --------------- | --------------- | ---------- | ---------- | ------------------ |
-| 844x390, insets | 692.31 x 196.62 | 648.31 x 152.62 | 0.02079    | 0.00325    | 4.58               |
-| 720x360 (base)  | 688 x 200       | 644 x 156       | 0.02104    | 0.00300    | 4.80               |
-| 1280x720        | 688 x 245       | 644 x 201       | 0.02385    | 0.00379    | 4.54               |
+| View, CSS px   | Fit region      | Inner region    | `maxScale` | `minScale` | Zoom steps between |
+| -------------- | --------------- | --------------- | ---------- | ---------- | ------------------ |
+| 720x360 (base) | 688 x 200       | 644 x 156       | 0.02104    | 0.00300    | 4.80               |
+| 874x402        | 671.64 x 197.19 | 627.64 x 153.19 | 0.02083    | 0.00326    | 4.57               |
 
 ### Close places
 

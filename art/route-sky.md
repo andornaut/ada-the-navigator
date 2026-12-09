@@ -41,9 +41,8 @@ looking up at it.
 - The figures' foot centres are ground canvas (213, 112) and (236, 112), 26
   below the grass line: Ada at play view x 79 to 107, Penny 108 to 131, left
   of Earth (play view x 160) and clear of every press area at every view.
-  Ada's top is 60 above the view bottom: 300 at 360 high, 12 below the panel's
-  bottom at 288 (15 below 285 with the phone insets), and 345 at 405 high, 12
-  below 333.
+  Ada's top is 60 above the view bottom, 300 at both views: 12 below the
+  panel's bottom at 288 at 720x360, and 14.81 below 285.19 at 874x402.
 
 ## Sky
 
