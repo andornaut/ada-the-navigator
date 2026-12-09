@@ -1485,7 +1485,8 @@ export function batchCaptures(ctx) {
   // UI policy on the start screen, the Menu and Settings cards and a storybook page, in each
   // view: every button's focus cue (no ring, a visible change), Settings' Back focused, the Menu
   // disc and the close X disabled (forced, for their look), and a storybook page's copy focused,
-  // the one ring (a reading region), with its choice column on the 232 floor at 720x360.
+  // the one ring (a reading region), with its choice column at its share of the panel's inner
+  // width on the notched phone.
   async function uiPolicy() {
     const problems = [];
     const page = await ctx.openHome(canonical(flightModel(1), "ui-policy-home"));

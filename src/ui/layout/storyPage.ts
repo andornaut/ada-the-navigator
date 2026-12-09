@@ -2,7 +2,7 @@ import { clamp, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { hudRect, NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
-import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
+import { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { HUD_AREA, PLAY_AREA, STORY_SKIP } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
@@ -55,8 +55,8 @@ export function storyChoiceWidth(inner: number): number {
  * storybook draws it (art/layout.md "Storybook page"): each side at the greater of its centred
  * gutter round the 720 game width and its safe inset, the bottom on the bottom inset. The copy
  * starts the padding inside the game area's left edge; the choice column ends at Skip's right
- * edge, on the HUD rect's right edge (a story page shows the Menu disc, not Settings), or at the
- * panel's frame where that is further in.
+ * edge, on the HUD rect's right edge (a story page shows the Menu disc, not Settings), or as far
+ * inside the panel's right edge as the copy starts inside its left, where that is further in.
  */
 export function storyPanelLayout(insets: EdgeBox, view: Size): StoryPanelLayout {
   const { columnGap, padding, rule } = STORY_PANEL;
@@ -64,11 +64,12 @@ export function storyPanelLayout(insets: EdgeBox, view: Size): StoryPanelLayout 
   const left = Math.max(gutter, insets.left);
   const right = Math.max(gutter, insets.right);
   const hud = hudRect(HUD_AREA, insets, view);
+  const textInset = padding + playView(PLAY_AREA, NO_INSETS, view).x - gutter;
   const action = Math.max(
     view.width - hud.x - hud.width + STORY_SKIP.right.corner,
-    right + CARD_SLICE,
+    right + textInset,
   );
-  const x = left + padding + playView(PLAY_AREA, NO_INSETS, view).x - gutter;
+  const x = left + textInset;
   const inner = view.width - action - x;
   const choiceWidth = storyChoiceWidth(inner);
   const text = { width: inner - columnGap - choiceWidth, x };

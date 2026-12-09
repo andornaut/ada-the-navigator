@@ -190,13 +190,13 @@ describe("story panel layout", () => {
       return [panel.x, panel.width, bottom, text.x, text.width, rule, choice.x, choice.width];
     });
     // The panel's sides on the gutter or the inset, the copy 16 inside the game area, and the
-    // choice column ending on Skip's right edge at the HUD rect's (the smoke's 1280x720 story
-    // shows the rule at 441.5).
+    // choice column ending as far inside the panel's right edge as the copy starts inside its left
+    // (art/layout.md "Storybook page" columns, as the browser lays them out).
     const expected = [
-      [55.52, 671.64, 341.19, 71.18, 389.97, 473.15, 486.15, 239.01],
-      [0, 720, 360, 16, 413.54, 441.54, 454.54, 253.46],
-      [29.54, 720, 360, 45, 413.54, 470.54, 483.54, 253.46],
-      [0, 720, 405, 16, 413.54, 441.54, 454.54, 253.46],
+      [55.52, 671.64, 341.19, 71.18, 381.5, 464.68, 477.68, 233.82],
+      [0, 720, 360, 16, 411.06, 439.06, 452.06, 251.94],
+      [29.54, 720, 360, 45, 411.73, 468.73, 481.73, 252.35],
+      [0, 720, 405, 16, 411.06, 439.06, 452.06, 251.94],
     ];
     rows.forEach((row, index) => {
       row.forEach((value, column) => {
