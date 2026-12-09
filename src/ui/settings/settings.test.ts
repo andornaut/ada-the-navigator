@@ -593,7 +593,11 @@ it("offers one Install button and cancels a deferred guide after closing Setting
   const row = button.parent!;
   expect((settings.card as unknown as Element).contains(button)).toBe(false);
   expect(actions.children).toEqual([row, back.parent]);
-  const [icon, label] = button.children;
+  // Kit's compound content holds the icon and label, laid out as the button's flex items.
+  const [content] = button.children;
+  expect(content?.className).toBe("ada-button-content");
+  const [icon, label] = content!.children;
+  expect(label?.className).toBe("ui-control-label");
   const event = new Event("click", { cancelable: true });
   Object.defineProperty(event, "target", { value: label });
   expect(button.matches(".ui-standard-button")).toBe(true);

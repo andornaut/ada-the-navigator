@@ -331,6 +331,10 @@ ${UI_SCOPE} .ada-button{
   cursor:pointer;
   pointer-events:auto
 }
+/* Compound content lays out its mark and label as the button's own flex items. */
+${UI_SCOPE} .ada-button-content{
+  display:contents
+}
 ${UI_SCOPE} .ada-button:not(:where(${SPECIAL_BUTTON_SHAPES})){
   width:max-content;
   max-width:100%;

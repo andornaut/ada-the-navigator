@@ -1,4 +1,5 @@
 import { FORM_ROW_MIN_TARGET_CSS_PX } from "@andornaut/game-kit/runtime/ui/formRow";
+import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -530,16 +531,51 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         buildInfo,
       )
     : undefined;
-  // The button asks for the native prompt or opens the browser's steps in place of Settings.
-  const installAction = textAction("install", options.labels.install, "secondary", () =>
-    requestInstall(),
-  );
-  const installButton = installAction.element;
-  installButton.classList.add("ada-compact");
+  // The button asks for the native prompt or opens the browser's steps in place of Settings. Its
+  // Kit compound content is the install mark, then the label.
   const installIcon = document.createElement("span");
   installIcon.className = "ada-install-icon";
   installIcon.setAttribute("aria-hidden", "true");
-  installButton.insertBefore(installIcon, installButton.firstChild);
+  const installLabel = document.createElement("span");
+  installLabel.className = "ui-control-label";
+  installLabel.textContent = options.labels.install;
+  const installKit = createButton(document, {
+    appearance: {
+      className: "ada-button",
+      contentClassName: "ada-button-content",
+      layout: "caller",
+    },
+    content: { children: [installIcon, installLabel], kind: "compound" },
+    getAction: () => installBinding,
+    getState: (button) => ({
+      availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+    }),
+    pressFeedback: "owned",
+    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+  });
+  const installButton = installKit.element;
+  const installBinding = bindAdaAction(
+    {
+      click: {
+        availability: () => (installButton.disabled ? { kind: "omitted" } : { kind: "available" }),
+        run: () => requestInstall(),
+      },
+      current: () => !disposed,
+      nativeClickOwner: "factory",
+      pressFeedback: () => installKit,
+      slopPx: () => SCROLL.dragThreshold * readViewUnit(installButton),
+    },
+    installButton,
+  );
+  installButton.dataset.action = "install";
+  setButtonRole("secondary", installButton);
+  const installAction = {
+    dispose() {
+      installBinding.dispose();
+      installKit.dispose();
+    },
+  };
+  installButton.classList.add("ada-compact");
   const installFace = createFooterFace(installButton);
   installFace.classList.add("ada-install-row");
 
