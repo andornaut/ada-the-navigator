@@ -4914,17 +4914,11 @@ try {
   // safe-area insets in CSS px, first run and with a save.
   const { START_SCREEN } = await import(new URL("../src/data/layout.ts", import.meta.url));
   const startPlayView = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
-  // The notched phone opens at its device pixel ratio, left again before the next size.
-  let leaveStartDevice = null;
+  // The notched phone opens at its device pixel ratio, left again once its proof is read.
   const startScreenAt = async (name, size, cssInsets, device = null) => {
-    if (leaveStartDevice) {
-      await leaveStartDevice(size);
-      leaveStartDevice = null;
-    } else {
+    const leaveDevice = device ? await setDeviceView(page, device) : null;
+    if (!device) {
       await page.setViewportSize(size);
-    }
-    if (device) {
-      leaveStartDevice = await setDeviceView(page, device);
     }
     await setFrameInsets(page, cssInsets);
     await page.waitForTimeout(250);
@@ -4973,6 +4967,7 @@ try {
         x0,
       };
     });
+    await leaveDevice?.(size);
     return { ...shot, cssInsets: { ...kitView.NO_INSETS, ...cssInsets } };
   };
   const sizes = [
