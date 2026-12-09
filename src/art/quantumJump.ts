@@ -1,7 +1,7 @@
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp01, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite, fraction, hexColour, modulo, nonEmptyText } from "../lib/index.ts";
+import { fields, finite, fraction, hexColour, nonEmptyText } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 

@@ -1,5 +1,7 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../../data/types.ts";
-import { finite, modulo } from "../../lib/index.ts";
+import { finite } from "../../lib/index.ts";
 
 /** The core manifest's upgrade chevron strip (art/friendly-redesign.md "Pickup animations"). */
 export const UPGRADE_CHEVRON = "upgrade-chevron";

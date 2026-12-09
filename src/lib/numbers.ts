@@ -1,7 +1,4 @@
-/** `value` modulo `modulus`, with the sign of `modulus`: `-1` modulo 16 is 15. */
-export function modulo(modulus: number, value: number): number {
-  return ((value % modulus) + modulus) % modulus;
-}
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 /**
  * The nearest of `count` equal headings to a direction: index `k` faces world angle

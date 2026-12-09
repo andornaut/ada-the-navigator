@@ -1,6 +1,8 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
 import { BEAM, WEAPON_CATALOG } from "../data/weaponCatalog.ts";
-import { headingIndex, modulo, toScreen } from "../lib/index.ts";
+import { headingIndex, toScreen } from "../lib/index.ts";
 import type { WeaponImpact } from "../model/index.ts";
 
 // Art's weapon effects in their flat look (art/weapons.md "Flat look") as screen-space shapes in

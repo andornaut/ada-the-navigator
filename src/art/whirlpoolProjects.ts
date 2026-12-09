@@ -1,6 +1,8 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, modulo, positive, readPoint } from "../lib/index.ts";
+import { fields, finite, positive, readPoint } from "../lib/index.ts";
 import { type Current, currentsNear, nearestOnCurrent, pointOnCurrent } from "../model/index.ts";
 import { type PlacedProjectArt, readPlacedProject } from "./projectArt.ts";
 

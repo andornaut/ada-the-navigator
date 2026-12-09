@@ -1,3 +1,5 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { stepDebris } from "../ai/index.ts";
@@ -117,9 +119,7 @@ function placeRiverRock(flight: FlightState, object: SpaceObject): void {
     object.hp = 0;
     return;
   }
-  const arc =
-    (((river.arc + CURRENTS.peakFlow * flight.time) % current.length) + current.length) %
-    current.length;
+  const arc = modulo(current.length, river.arc + CURRENTS.peakFlow * flight.time);
   const { point, tangent } = pointOnCurrent(current, arc);
   // Adding 0 turns -0 into 0, so a saved and restored rock compares equal.
   object.x = point.x + 0;

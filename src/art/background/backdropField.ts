@@ -1,4 +1,6 @@
-import { hashUnit, modulo } from "../../lib/index.ts";
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
+import { hashUnit } from "../../lib/index.ts";
 
 // The layered backdrop's seeded placement (art/backdrop.md, Generation), the same
 // rules as Art's generator (art/tools/backdrop-field.ts), so the game draws the sky Art's

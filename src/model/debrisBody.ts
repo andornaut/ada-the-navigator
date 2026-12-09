@@ -1,7 +1,8 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import cartwheel from "../../public/art/cartwheel/debris.json" with { type: "json" };
 import whirlpool from "../../public/art/whirlpool/debris.json" with { type: "json" };
 import type { GalaxyNumber } from "../data/types.ts";
-import { modulo } from "../lib/index.ts";
 import type { Silhouette } from "./asteroids.ts";
 import { partsReach } from "./convex.ts";
 import type { SpaceObject } from "./types.ts";

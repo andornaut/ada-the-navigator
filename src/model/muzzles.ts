@@ -1,7 +1,9 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json" with { type: "json" };
 import type { Point } from "../data/enemyCatalog.ts";
 import { ENEMY_DISPLAY_SCALE, type MuzzleArt, type MuzzleLayout } from "../data/enemyMuzzles.ts";
-import { fromScreen, headingIndex, modulo } from "../lib/index.ts";
+import { fromScreen, headingIndex } from "../lib/index.ts";
 
 /** Art's sixteen hull headings and turret aim frames. */
 export const DRAWN_DIRECTIONS = 16;

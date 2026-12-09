@@ -11,7 +11,7 @@ export {
   positive,
   readPoint,
 } from "./json.ts";
-export { headingIndex, modulo } from "./numbers.ts";
+export { headingIndex } from "./numbers.ts";
 export {
   add,
   distance,

@@ -1,3 +1,5 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   ASTEROID_ART,
   type AsteroidArt,
@@ -9,7 +11,7 @@ import {
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { MOVING_ROCK_TOP_SPEED, MOVING_ROCKS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { add, dot, fromScreen, hashUnit, modulo, scale, subtract, toScreen } from "../lib/index.ts";
+import { add, dot, fromScreen, hashUnit, scale, subtract, toScreen } from "../lib/index.ts";
 import {
   closestOnSegment,
   type Contact,

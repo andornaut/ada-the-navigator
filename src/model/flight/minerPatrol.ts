@@ -1,6 +1,7 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import { ENEMY_AVOIDANCE, ENEMY_KEEP_MOVING } from "../../data/enemyNavigation.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { modulo } from "../../lib/index.ts";
 import { type EnemyContext, minerNeedsPick, outlineEdge, type TracedEdge } from "../ai/index.ts";
 import { placementRadius } from "../asteroids.ts";
 import { worldParts } from "../convex.ts";

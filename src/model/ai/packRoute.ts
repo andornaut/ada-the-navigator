@@ -1,7 +1,7 @@
-import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { EnemyNavigation, Point } from "../../data/enemyCatalog.ts";
-import { modulo, rotate } from "../../lib/index.ts";
+import { rotate } from "../../lib/index.ts";
 import { type WorldContext, worldDelta } from "../world/index.ts";
 import { seeded } from "./course.ts";
 

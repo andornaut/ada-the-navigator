@@ -1,7 +1,9 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, hexColour, modulo, positive } from "../lib/index.ts";
+import { fields, finite, hexColour, positive } from "../lib/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
 // The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the

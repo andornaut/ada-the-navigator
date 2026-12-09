@@ -1,8 +1,9 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import type { EnemyDefinition } from "../../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../../data/enemyNavigation.ts";
 import type { RoutePosition } from "../../../data/galaxies.ts";
 import type { Vec } from "../../../data/types.ts";
-import { modulo } from "../../../lib/index.ts";
 import {
   sceneryBound,
   type Silhouette,

@@ -1,5 +1,6 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
-import { modulo } from "../lib/index.ts";
 import type { SpaceObject } from "../model/index.ts";
 
 // Art's looping world sheets: the holodisk pickup (art/holodisk.md) and the ammo pack

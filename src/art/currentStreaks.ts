@@ -1,5 +1,7 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import type { Vec } from "../data/types.ts";
-import { fields, finite, finitePair, modulo } from "../lib/index.ts";
+import { fields, finite, finitePair } from "../lib/index.ts";
 import { type Current, streakFrame } from "../model/index.ts";
 
 // Art's Whirlpool current streaks (art/whirlpool.md "Current streaks", "Ordered darts"): filled

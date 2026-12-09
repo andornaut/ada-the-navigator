@@ -1,7 +1,9 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
+
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
 import { NEEDLE, NEEDLE_ACTIVITY_TARGET } from "../data/needle.ts";
 import type { Vec } from "../data/types.ts";
-import { modulo, toScreen } from "../lib/index.ts";
+import { toScreen } from "../lib/index.ts";
 import type { FlightState, SpaceObject } from "../model/index.ts";
 import {
   activeNeedleCourses,
