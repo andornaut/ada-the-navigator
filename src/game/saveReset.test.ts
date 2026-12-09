@@ -1,3 +1,4 @@
+import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import { expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -20,12 +21,11 @@ function fixture(raw: string | null, version = "0.0.1") {
   if (raw !== null) {
     values.set(SAVE_KEYS.save, raw);
   }
-  const port = {
-    read: vi.fn(async (key: string) => values.get(key) ?? null),
-    write: vi.fn(async (key: string, value: string) => {
-      values.set(key, value);
-    }),
-  };
+  const storage = storageFixture({}, values);
+  const port = Object.assign(storage, {
+    read: vi.spyOn(storage, "read"),
+    write: vi.spyOn(storage, "write"),
+  });
   return { port, store: createAdaSaves(port, version), values };
 }
 it.each([

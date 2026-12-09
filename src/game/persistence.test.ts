@@ -1,6 +1,7 @@
 import { saveStore } from "@andornaut/game-kit/runtime/save/saveStore";
-import type { SaveStorage } from "@andornaut/game-kit/runtime/save/storage";
 import { localSaveStorage } from "@andornaut/game-kit/runtime/web/save/dom/localSaveStorage";
+import { failingLocalStorage } from "@andornaut/game-kit/test/dom/failingLocalStorage";
+import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -41,12 +42,11 @@ function disableStoryGuard(content: GameContent, flight: FlightState, id: string
 
 function storage(raw?: string) {
   const values = new Map<string, string>(raw === undefined ? [] : [[SAVE_KEYS.save, raw]]);
-  const port = {
-    read: vi.fn(async (key: string) => values.get(key) ?? null),
-    write: vi.fn(async (key: string, value: string) => {
-      values.set(key, value);
-    }),
-  } satisfies SaveStorage;
+  const fixture = storageFixture({}, values);
+  const port = Object.assign(fixture, {
+    read: vi.spyOn(fixture, "read"),
+    write: vi.spyOn(fixture, "write"),
+  });
   return { port, store: saveStore(port, SAVE_KEYS, SAVE_FORMAT), values };
 }
 function pendingOffer(): GameModel {
@@ -328,10 +328,7 @@ describe("canonical Ada save storage", () => {
 
   it("the page-session store preserves its last browser save after the crash fence", async () => {
     const values = new Map<string, string>();
-    vi.stubGlobal("localStorage", {
-      getItem: (key: string) => values.get(key) ?? null,
-      setItem: (key: string, value: string) => values.set(key, value),
-    });
+    vi.stubGlobal("localStorage", failingLocalStorage({}, values));
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     expect(await saves.save(model.saveDocument())).toEqual({ status: "saved" });
     const before = [...values];

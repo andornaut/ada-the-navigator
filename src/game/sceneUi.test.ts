@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
@@ -1653,12 +1654,8 @@ describe("ammo pickup scene drain", () => {
 // A scene wired with the production apply, cheat and flush callbacks over a real store.
 function cheatScene(model: GameModel) {
   const values = new Map<string, string>([["ada-the-navigator.sound", "off"]]);
-  const port = {
-    read: async (key: string) => values.get(key) ?? null,
-    write: vi.fn(async (key: string, value: string) => {
-      values.set(key, value);
-    }),
-  };
+  const storage = storageFixture({}, values);
+  const port = Object.assign(storage, { write: vi.spyOn(storage, "write") });
   const scene = {
     controls: { closePause: vi.fn(), closeSettings: vi.fn(), reset: vi.fn(), setGains: vi.fn() },
     emergencyReturn: { active: false },
