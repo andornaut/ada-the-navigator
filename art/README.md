@@ -7,6 +7,7 @@ Gameplay supplies semantic requirements.
 
 - [Layout](layout.md) defines coordinates, spacing, sizes and screen groups.
   [Controls](controls.md) defines button, switch, focus and refusal states.
+  [UI theme roles](ui-theme.md) maps Ada's tokens to the Game Kit theme roles.
 - [UI provenance](ui.md) covers fonts, slices and licences.
   [Title screen art](title-screen.md) and [route sky](route-sky.md) cover the
   Start and galaxy-selector backgrounds.
