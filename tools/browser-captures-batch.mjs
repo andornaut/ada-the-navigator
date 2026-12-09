@@ -8695,8 +8695,60 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("repeatable-labels-3-quests.png");
   }
 
+  // The Game Kit adoption's visible surfaces (ada-0659), each at rest and keyboard focused: the
+  // status pill's resources, the Ship card's rows, the Local Map's tools and a place's actions,
+  // and the Galaxies chart with Earth selected.
+  // One view per set keeps each run inside the capture limit.
+  async function uiRound2(insets, viewport) {
+    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const model = flightModel(1);
+    model.state.economy.stardust = 1234;
+    model.state.flight.cargo = 56;
+    const page = await openView(`ada-0659-ui-round2-${size}`, viewport, true, model);
+    if (insets) {
+      await pauseClock(page);
+      await ctx.phoneInsets();
+      await page.clock.resume();
+    }
+    const shot = async (name, focus) => {
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`ada-0659-ui-round2-${name}-${size}.png`);
+      if (focus) {
+        await page.keyboard.press("Shift");
+        await page.locator(`${focus} >> visible=true`).first().focus();
+        await page.waitForTimeout(200);
+        await ctx.pageShot(`ada-0659-ui-round2-${name}-${size}-focus.png`);
+      }
+    };
+    await shot("hud", '[data-action="resource-stardust"]');
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
+    await page.locator('[data-action="pause-ship"]').click();
+    await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
+    await shot("ship", ".ada-ship-row:not(:disabled)");
+    await page.locator('[data-action="close-ship"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+    const map = '[data-dialog="map"]';
+    await page.locator(map).waitFor({ state: "visible" });
+    await shot("map", '[data-action="map-zoomIn"]');
+    // The map's own press handling covers its places, so select one from the keyboard.
+    await page.keyboard.press("Shift");
+    await page.locator(`${map} button[data-place] >> visible=true`).first().focus();
+    await page.keyboard.press("Enter");
+    await shot("map-place", ".ada-map-place-actions button:not([hidden])");
+    await page.locator(`${map} [data-action="map-galaxies"]`).click();
+    const galaxies = '.ada-route[data-dialog="galaxies"]';
+    await page.locator(galaxies).waitFor();
+    await page.waitForTimeout(800);
+    await page.locator(`${galaxies} .ada-route-marker[data-earth]`).click();
+    await shot("galaxies-earth", `${galaxies} .ada-route-marker[data-earth]`);
+  }
+
   return {
     "ada-0602-galaxy-warp": () => galaxyWarp(),
+    "ada-0659-ui-round2": () => uiRound2(true, { height: 320, width: 640 }),
+    "ada-0659-ui-round2-720": () => uiRound2(false, { height: 360, width: 720 }),
     "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
