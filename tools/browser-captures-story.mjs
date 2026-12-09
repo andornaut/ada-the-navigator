@@ -438,9 +438,15 @@ export function storyCaptures(ctx) {
       ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])",
     );
     const panel = panelNode.getBoundingClientRect();
-    const column = panelNode.querySelector(".ada-story-choice-column");
-    const columnBox = column.getBoundingClientRect();
-    const rule = getComputedStyle(column, "::before");
+    // The choice column is the dialogue panel grid's second track, there on a page without
+    // choices too, and the rule is the panel body's ::before.
+    const grid = panelNode.querySelector(".ui-dialogue-panel");
+    const gridBox = grid.getBoundingClientRect();
+    const gridStyle = getComputedStyle(grid);
+    const [lead, width] = gridStyle.gridTemplateColumns.split(" ").map(Number.parseFloat);
+    const columnBox = { left: gridBox.left + lead + Number.parseFloat(gridStyle.columnGap), width };
+    const body = panelNode.querySelector(".ada-dialogue-body");
+    const rule = getComputedStyle(body, "::before");
     const round = (value) => Math.round(value * 100) / 100;
     const logical = (box) => ({ width: round(box.width / unit), x: round(box.left / unit) });
     return {
@@ -455,7 +461,7 @@ export function storyCaptures(ctx) {
       },
       rule: {
         width: round(Number.parseFloat(rule.width) / unit),
-        x: round((columnBox.left + Number.parseFloat(rule.left)) / unit),
+        x: round((body.getBoundingClientRect().left + Number.parseFloat(rule.left)) / unit),
       },
       text: logical(panelNode.querySelector(".ada-story-copy").getBoundingClientRect()),
       unit: round(unit),
