@@ -407,8 +407,8 @@ its text column, rule and choice column in logical px. `gc0063-flight` and
 `gc0063-station` take 720x360 and the notched phone in logical px:
 `gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the
 Ship card's rows with any box that scrolls or clips, for the ordinary and a
-populated inventory; `gc0063-station.json` holds the hub's footer faces and
-row, the same footer with the Talk face and with the Projects face hidden in the
+populated inventory; `gc0063-station.json` holds the footer faces, gaps, total
+width and span of the hub with its chapter resolved, the same footer with the Talk face and with the Projects face hidden in the
 page, and the title room (card, header, title, balances and close X). `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus

@@ -9463,13 +9463,13 @@ export function batchCaptures(ctx) {
   }
   // In the page: the shown footer faces under `scope`, each with its action and label, and their
   // row, all in logical px of the view (CSS over --ada-unit), x from the view's left edge.
-  const gc0063Faces = (scope) =>
-    scope.evaluate((node) => {
+  const gc0063Faces = (scope, selector = ".ada-footer-face") =>
+    scope.evaluate((node, faceSelector) => {
       const unit =
         Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
         1;
       const round = (value) => Math.round(value * 100) / 100;
-      const shown = [...node.querySelectorAll(".ada-footer-face")].filter(
+      const shown = [...node.querySelectorAll(faceSelector)].filter(
         (face) => face.getClientRects().length > 0 && !face.closest("[hidden]"),
       );
       const boxes = shown.map((face) => face.getBoundingClientRect());
@@ -9484,10 +9484,13 @@ export function batchCaptures(ctx) {
             x: round(boxes[index].left / unit),
           };
         }),
-        row: boxes.length ? round((boxes.at(-1).right - boxes[0].left) / unit) : 0,
-        unit: round(unit),
+        // The gaps between neighbouring faces, the faces' total width and their span.
+        gaps: boxes.slice(1).map((box, index) => round((box.left - boxes[index].right) / unit)),
+        span: boxes.length ? round((boxes.at(-1).right - boxes[0].left) / unit) : 0,
+        sum: round(boxes.reduce((total, box) => total + box.width, 0) / unit),
+        unit: Math.round(unit * 1e5) / 1e5,
       };
-    });
+    }, selector);
   // In the page: the card's rows (`selector`) in logical px of the view, and every box in its body
   // that scrolls (its content outgrows it) or clips (hidden overflow cutting its content, or a
   // row past the body).
@@ -9614,26 +9617,29 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // gc-0063 Station measures at 720x360 and on the notched phone, docked at Cartwheel's hub: the
-  // welcome page's footer faces and row, then the same footer with the Talk face hidden and with
-  // the Projects face hidden in the page (the two five-button sets), refitted by the view scale
-  // event with the clock held; and the title room: the card, its header, the title box, the start
-  // slot (the balances) and the close X. Saves gc0063-station-<view>-<footer>.png and
-  // gc0063-station.json.
+  // gc-0063 Station measures at 720x360 and on the notched phone, docked at Cartwheel's hub with
+  // its chapter resolved: the welcome page's footer faces, their gaps, total width and span, then
+  // the same footer with the Talk face and with the Projects face hidden in the page (the two
+  // five-button sets), refitted by the view scale event with the clock held; and the title room:
+  // the card, its header, the title box, the start slot (the balances) and the close X. Saves
+  // gc0063-station-<view>-<footer>.png and gc0063-station.json.
   async function gc0063Station() {
     const report = {};
     await inTurn(GC0063_VIEWS, async (view) => {
       const size = sizeName(view.insets, view.viewport);
       const measured = {};
       report[size] = measured;
-      const page = await gc0063Open(`gc0063-station-${size}`, view, shopStockHub(2000));
+      // Cartwheel's chapter resolved, so its projects open and Projects shows.
+      const hub = shopStockHub(2000);
+      hub.state.progress[2].resolved = true;
+      const page = await gc0063Open(`gc0063-station-${size}`, view, hub);
       await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
       await page.mouse.move(0, 0);
       await page.waitForTimeout(400);
       await pauseClock(page);
       const card = page.locator("[data-station] .ada-station-page >> visible=true");
       await ctx.pageShot(`gc0063-station-${size}-six.png`);
-      measured.footer = await gc0063Faces(card);
+      measured.footer = await gc0063Faces(card, ".ui-modal-footer .ada-footer-face");
       measured.title = await card.evaluate((node) => {
         const unit =
           Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
@@ -9680,7 +9686,7 @@ export function batchCaptures(ctx) {
         await page.clock.runFor(100);
         await page.waitForTimeout(200);
         await ctx.pageShot(`gc0063-station-${size}-no-${service}.png`);
-        const faces = await gc0063Faces(card);
+        const faces = await gc0063Faces(card, ".ui-modal-footer .ada-footer-face");
         await page.evaluate(
           ({ action, event }) => {
             for (const button of document.querySelectorAll(`[data-action="${action}"]`)) {
