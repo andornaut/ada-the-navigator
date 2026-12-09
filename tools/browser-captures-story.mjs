@@ -240,8 +240,10 @@ export function storyCaptures(ctx) {
     });
     return page;
   }
-  // Waits for the scene to draw the galaxy's field (its plates) and for its art to load.
+  // Waits for Continue's warp to end, its closing disc being drawn over the page at the view's
+  // centre, then for the scene to draw the galaxy's field (its plates) and for its art to load.
   async function fieldDrawn(page) {
+    await waitForWarpEnd(page);
     await page.waitForFunction(
       () => Number(document.querySelector("#game-status")?.dataset.plates) > 0,
     );
