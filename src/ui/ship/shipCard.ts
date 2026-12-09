@@ -1,4 +1,4 @@
-import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
+import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import {
   type LayoutComponentPorts,
   mountLayout,
@@ -14,7 +14,7 @@ import { type Aboard, fill, type ShipItemFact, weaponName } from "../../model/in
 import { ADA_ACTION_HOLD_MS, assertAdaActionMetadata, bindAdaAction } from "../actions/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import { compactLevelName } from "../compactLevelName.ts";
-import { SCROLL } from "../layout/index.ts";
+import { SCROLL, SHIP_FORM_ROWS } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { withIconLevel } from "../levelPips.ts";
 import { TEXT_TOKENS } from "../modal.ts";
@@ -235,16 +235,23 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
   return node;
 }
 
+// A Kit form row: the icon, the label with any action hint as its note, and a count or a
+// weapon's ammunition in the list's shared value column.
 function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, initial: ShipRow) {
   let row = initial;
   let disposed = false;
-  const kit = createButton(document, {
-    appearance: { layout: "caller" },
-    content: { kind: "icon", name: initial.label.trim() || "Ship" },
+  const kit = createFormRow(document, {
+    className: "ada-ship-row",
     getAction: () => binding,
-    getState: () => ({
-      availability: { kind: row.interactive === false ? "disabled" : "available" },
-    }),
+    getState: () => {
+      const value = row.count || row.ammo;
+      return {
+        availability: { kind: row.interactive === false ? "disabled" : "available" },
+        ...(value ? { value } : {}),
+      };
+    },
+    icon: withIconLevel(document, initial.tier, shipIconNode(initial.icon)),
+    label: compactLevelName(initial.tier, initial.label),
     rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
   });
   const line = kit.element;
@@ -260,48 +267,24 @@ function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, init
     },
     line,
   );
+  const iconCell = line.firstElementChild!;
   const update = (next: ShipRow) => {
+    const iconChanged = next.icon !== row.icon || next.tier !== row.tier;
     row = next;
     line.dataset.item = shipItemKey(row.item);
+    if (iconChanged) {
+      iconCell.replaceChildren(withIconLevel(document, row.tier, shipIconNode(row.icon)));
+    }
+    kit.setLabel(compactLevelName(row.tier, row.label));
+    kit.setNote(row.actionLabel);
     kit.refresh();
     line.tabIndex = row.interactive === false ? -1 : 0;
-    // Keep the row's own icon and text as direct children for its existing flex layout.
-    line.replaceChildren();
+    // The note and the value are the row's description; the name is its full label and level.
+    line.setAttribute("aria-label", [row.label, row.level].filter(Boolean).join(", "));
     if (row.tier === undefined) {
       delete line.dataset.level;
-    }
-    line.className = "ada-ship-row";
-    const label = document.createElement("span");
-    label.className = "ada-ship-label";
-    label.textContent = compactLevelName(row.tier, row.label);
-    const name = row.actionLabel ? `${row.label} ${row.actionLabel}` : row.label;
-    line.setAttribute(
-      "aria-label",
-      [name, row.level, row.count, row.ammo].filter(Boolean).join(", "),
-    );
-    if (row.tier !== undefined) {
+    } else {
       line.dataset.level = String(row.tier);
-    }
-    const content = document.createElement("span");
-    content.className = "ada-ship-text";
-    content.append(label);
-    if (row.actionLabel) {
-      const action = document.createElement("span");
-      action.className = "ada-ship-action-label";
-      action.textContent = row.actionLabel;
-      label.append(action);
-    }
-    line.append(withIconLevel(document, row.tier, shipIconNode(row.icon)), content);
-    for (const [part, text] of [
-      ["count", row.count],
-      ["ammo", row.ammo],
-    ] as const) {
-      if (text !== undefined) {
-        const value = document.createElement("span");
-        value.className = `ada-ship-${part}`;
-        value.textContent = text;
-        content.append(value);
-      }
     }
   };
   update(initial);
@@ -339,8 +322,9 @@ export function renderShipSections(
         section.className = "ada-ship-section";
         section.setAttribute("data-card-contents", "");
         const heading = document.createElement("h3");
-        const grid = document.createElement("div");
-        grid.className = "ada-ship-grid";
+        const grid = createFormRows(document, SHIP_FORM_ROWS, {
+          className: "ada-ship-grid",
+        }).element;
         section.append(heading, grid);
         const update = (next: ShipLayoutSchema["inventoryColumn"]["props"]) => {
           section.dataset.section = next.id;

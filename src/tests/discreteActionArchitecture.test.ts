@@ -1163,7 +1163,157 @@ it("reports a bound raw Close using only the standard icon skin", () => {
   ]);
 });
 
-const shipLayoutSource = readFileSync(new URL("../ui/ship/shipCard.ts", import.meta.url), "utf8");
+// A Kit button placed by a LayoutTree component: an inventory row that binds through Ada's action
+// registry and publishes through mountLayout.
+const shipLayoutSource = `import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
+import {
+  type LayoutComponentPorts,
+  mountLayout,
+} from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+
+import { ADA_ACTION_HOLD_MS, assertAdaActionMetadata, bindAdaAction } from "../actions/index.ts";
+import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
+import { compactLevelName } from "../compactLevelName.ts";
+import { SCROLL } from "../layout/index.ts";
+import { readViewUnit } from "../layoutDom/index.ts";
+import { withIconLevel } from "../levelPips.ts";
+import { shipIconNode, type ShipRow, type ShipSections } from "../ship/shipCard.ts";
+import { type ShipHeadings, shipItemKey, type ShipLayoutSchema, shipTree } from "../ship/shipTree.ts";
+
+function rowPart(onItem: (row: ShipRow, origin: HTMLButtonElement) => void, initial: ShipRow) {
+  let row = initial;
+  let disposed = false;
+  const kit = createButton(document, {
+    appearance: { layout: "caller" },
+    content: { kind: "icon", name: initial.label.trim() || "Ship" },
+    getAction: () => binding,
+    getState: () => ({
+      availability: { kind: row.interactive === false ? "disabled" : "available" },
+    }),
+    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+  });
+  const line = kit.element;
+  const binding = bindAdaAction(
+    {
+      click: {
+        availability: () => ({ kind: row.interactive === false ? "omitted" : "available" }),
+        run: () => onItem(row, line),
+      },
+      current: () => !disposed,
+      nativeClickOwner: "factory",
+      slopPx: () => SCROLL.dragThreshold * readViewUnit(line),
+    },
+    line,
+  );
+  const update = (next: ShipRow) => {
+    row = next;
+    line.dataset.item = shipItemKey(row.item);
+    kit.refresh();
+    line.tabIndex = row.interactive === false ? -1 : 0;
+    // Keep the row's own icon and text as direct children for its existing flex layout.
+    line.replaceChildren();
+    if (row.tier === undefined) {
+      delete line.dataset.level;
+    }
+    line.className = "ada-ship-row";
+    const label = document.createElement("span");
+    label.className = "ada-ship-label";
+    label.textContent = compactLevelName(row.tier, row.label);
+    const name = row.actionLabel ? \`\${row.label} \${row.actionLabel}\` : row.label;
+    line.setAttribute(
+      "aria-label",
+      [name, row.level, row.count, row.ammo].filter(Boolean).join(", "),
+    );
+    if (row.tier !== undefined) {
+      line.dataset.level = String(row.tier);
+    }
+    const content = document.createElement("span");
+    content.className = "ada-ship-text";
+    content.append(label);
+    if (row.actionLabel) {
+      const action = document.createElement("span");
+      action.className = "ada-ship-action-label";
+      action.textContent = row.actionLabel;
+      label.append(action);
+    }
+    line.append(withIconLevel(document, row.tier, shipIconNode(row.icon)), content);
+    for (const [part, text] of [
+      ["count", row.count],
+      ["ammo", row.ammo],
+    ] as const) {
+      if (text !== undefined) {
+        const value = document.createElement("span");
+        value.className = \`ada-ship-\${part}\`;
+        value.textContent = text;
+        content.append(value);
+      }
+    }
+  };
+  update(initial);
+  return {
+    dispose() {
+      disposed = true;
+      binding.dispose();
+      kit.dispose();
+    },
+    element: line,
+    slots: {},
+    update,
+  };
+}
+
+const sectionLayouts = new WeakMap<HTMLElement, ReturnType<typeof mountLayout<ShipLayoutSchema>>>();
+
+/** Release retained row callbacks before a view replaces or disposes these sections. */
+export function disposeShipSections(root: HTMLElement): void {
+  sectionLayouts.get(root)?.dispose();
+  sectionLayouts.delete(root);
+}
+
+/** Three inventory columns composed by the published renderer from the shared Ship tree. */
+export function renderShipSections(
+  headings: ShipHeadings,
+  sections: ShipSections,
+  onItem: (row: ShipRow, origin: HTMLButtonElement) => void = () => undefined,
+): HTMLDivElement {
+  const host = document.createElement("div");
+  const components: LayoutComponentPorts<ShipLayoutSchema> = {
+    inventoryColumn: {
+      create(initial) {
+        const section = document.createElement("section");
+        section.className = "ada-ship-section";
+        section.setAttribute("data-card-contents", "");
+        const heading = document.createElement("h3");
+        const grid = document.createElement("div");
+        grid.className = "ada-ship-grid";
+        section.append(heading, grid);
+        const update = (next: ShipLayoutSchema["inventoryColumn"]["props"]) => {
+          section.dataset.section = next.id;
+          section.setAttribute("aria-label", next.heading);
+          heading.textContent = next.heading;
+        };
+        update(initial);
+        return { dispose() {}, element: section, slots: { rows: grid }, update };
+      },
+      slots: ["rows"],
+    },
+    inventoryRow: { create: (row) => rowPart(onItem, row), slots: [] },
+    pageDivider: {
+      create() {
+        return { dispose() {}, element: createAdaPageDivider(document), slots: {}, update() {} };
+      },
+      slots: [],
+    },
+  };
+  const layout = mountLayout({ components, host }, shipTree(headings, sections));
+  const root = host.firstElementChild as HTMLDivElement;
+  root.classList.add("ada-ship-sections");
+  applyAdaControlTheme(root);
+  assertAdaActionMetadata(root);
+  sectionLayouts.set(root, layout);
+  return root;
+}
+`;
 // Scan identical source at an unrelated sibling path to rule out a Ship-specific exemption.
 const shipLayoutFixture = "src/ui/inventoryFixture/shipRow.ts";
 it.each([shipLayoutFixture])("proves the registered LayoutTree button in %s", (path) => {

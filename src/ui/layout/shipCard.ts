@@ -1,3 +1,5 @@
+import type { FormRowLayout } from "@andornaut/game-kit/runtime/ui/formRow";
+
 import {
   BUTTON_FACE,
   capTop,
@@ -16,6 +18,22 @@ export const SHIP_CARD = {
   row: TYPE.body.lineHeight,
   rowGap: (SPACING.rowGap + SPACING.gap) / 2,
 } as const;
+
+/**
+ * The Kit form rows for each inventory list: the icon slot, a mark gap, the label, then the shared
+ * value column for counts and ammunition, end-aligned. Rows start-align so a wrapped label keeps its icon and
+ * value on the first line.
+ */
+export const SHIP_FORM_ROWS: FormRowLayout = {
+  align: "start",
+  columnGap: 0,
+  gap: SHIP_CARD.rowGap,
+  height: SHIP_CARD.row,
+  icon: { size: SHIP_CARD.icon, slot: SHIP_CARD.icon },
+  iconTextGap: SPACING.markGap,
+  // Counts and ammunition end on the list's right edge.
+  value: { state: "end" },
+};
 
 // The heading-48 paint has six clear rows in the Ship card's 20 px swatch.
 const PAINT_SWATCH_INK_TOP = 6;
@@ -42,27 +60,32 @@ ${UI_SCOPE} .ada-ship-section h3{
   color:${TEXT_TOKENS.supporting}
 }
 ${UI_SCOPE} .ada-ship-grid{
-  display:grid;
-  row-gap:${units(SHIP_CARD.rowGap)};
-  min-width:0;
-  align-content:start
+  min-width:0
 }
+/* Ada's type and colours on the Kit's form row; the row itself keeps the card face. */
 ${UI_SCOPE} .ada-ship-row{
-  display:flex;
-  align-items:flex-start;
-  gap:${units(SPACING.markGap)};
-  min-width:0;
   min-height:${units(SHIP_CARD.row)};
-  padding:0;
-  border:0;
   background:transparent;
-  margin:0;
-  text-align:left;
   font:${font(TYPE.body)};
   line-height:${units(SHIP_CARD.row)};
-  color:${TEXT_TOKENS.label};
-  cursor:pointer;
-  pointer-events:auto
+  color:${TEXT_TOKENS.label}
+}
+${UI_SCOPE} .ada-ship-row .ui-form-row-label,
+${UI_SCOPE} .ada-ship-row .ui-form-row-note{
+  font:${font(TYPE.body)};
+  line-height:${units(SHIP_CARD.row)};
+  color:inherit
+}
+${UI_SCOPE} .ada-ship-row .ui-form-row-state{
+  font:${font(TYPE.label)};
+  line-height:${units(SHIP_CARD.row)};
+  white-space:normal;
+  overflow-wrap:anywhere
+}
+/* The value keeps a mark gap from the label inside its own cell, so the focus and press fill
+   runs unbroken from the label to the row's end. */
+${UI_SCOPE} .ada-ship-row > .ui-form-row-value{
+  padding-inline-start:${units(SPACING.markGap)}
 }
 /* A disabled row keeps the card face; its text takes the Disabled label colour. */
 ${UI_SCOPE} .ada-ship-row:disabled{
@@ -75,18 +98,19 @@ ${UI_SCOPE} .ada-ship-row:disabled{
 }
 ${UI_SCOPE} .ada-ship-row:focus-visible{
   outline:none;
-  box-shadow:none
+  box-shadow:none;
+  background:transparent
 }
-/* Paint the text area in place so the icon stays on its authored background. */
-${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) .ada-ship-text{
+/* Paint the text and value cells in place so the icon stays on its authored background. */
+${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) > :is(.ui-form-row-text,.ui-form-row-value){
   background-color:${TEXT_TOKENS.label};
   color:${TEXT_TOKENS.buttonLabel}
 }
-${UI_SCOPE} .ada-ship-row:not(:disabled):active .ada-ship-text{
+${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
   background-color:${BUTTON_FACE.primary}
 }
 @media (forced-colors: active){
-  ${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) .ada-ship-text{
+  ${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) > :is(.ui-form-row-text,.ui-form-row-value){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText
@@ -98,36 +122,8 @@ ${UI_SCOPE} .ada-ship-icon{
   height:${units(SHIP_CARD.icon)};
   image-rendering:pixelated
 }
-${UI_SCOPE} .ada-ship-row[data-item="equipment:paint"] > .ada-ship-icon{
+${UI_SCOPE} .ada-ship-row[data-item="equipment:paint"] .ada-ship-icon{
   --ada-ship-swatch-offset:${units(Math.floor(capTop(TYPE.body)) - PAINT_SWATCH_INK_TOP)}
-}
-${UI_SCOPE} .ada-ship-text{
-  display:flex;
-  flex:1;
-  flex-wrap:wrap;
-  gap:0 ${units(SPACING.markGap)};
-  min-width:0
-}
-${UI_SCOPE} .ada-ship-label{
-  flex:1 1 auto;
-  min-width:0;
-  overflow-wrap:anywhere
-}
-${UI_SCOPE} .ada-ship-action-label{
-  display:block;
-  font:${font(TYPE.body)}
-}
-${UI_SCOPE} .ada-ship-count{
-  margin-inline-start:auto;
-  text-align:end
-}
-${UI_SCOPE} .ada-ship-count,
-${UI_SCOPE} .ada-ship-ammo{
-  min-width:0;
-  max-width:100%;
-  overflow-wrap:anywhere;
-  font:${font(TYPE.label)};
-  line-height:${units(SHIP_CARD.row)}
 }
 ${UI_SCOPE} .ada-ship-paint-grid{
   width:100%

@@ -140,7 +140,9 @@ class ShipElement extends EventTarget {
         this.contains(target.parentElement))
     );
   }
-  readonly classList = { add: vi.fn(), remove: vi.fn() };
+  readonly classList = { add: vi.fn(), remove: vi.fn(), toggle: vi.fn() };
+  id = "";
+  hidden = false;
   get parentNode() {
     return this.parentElement;
   }
@@ -221,7 +223,11 @@ function rendered(sections: ReturnType<typeof shipSections>): ShipElement {
   ) as unknown as ShipElement;
 }
 
-const rowText = (row: ShipElement) => row.children[1]!.children.map((part) => part.textContent);
+// A Kit form row's label, then its value: [icon, text (label, note), value (state)].
+const rowText = (row: ShipElement) =>
+  [row.children[1]!.children[0]!, row.children[2]!.children.at(-1)!]
+    .map((part) => part.textContent)
+    .filter(Boolean);
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -237,11 +243,15 @@ describe("Ship sections rendering", () => {
     const rows = root.children[2]!.children[1]!.children;
     const paint = rows.at(-1)!;
     expect(rows.filter(({ dataset }) => dataset.item === "equipment:paint")).toEqual([paint]);
-    expect(paint.attributes.get("aria-label")).toBe("Obsidian paint (Click to change)");
+    expect(paint.attributes.get("aria-label")).toBe("Obsidian paint");
     expect(rowText(paint)).toEqual(["Obsidian paint"]);
-    expect(paint.children[1]!.children[0]!.children[0]!.textContent).toBe("(Click to change)");
-    expect(paint.children[0]!.style.background).toContain(swatch);
-    expect(paint.children[0]!.attributes.get("aria-hidden")).toBe("true");
+    // The hint is the row's note, describing the same button.
+    const note = paint.children[1]!.children[1]!;
+    expect(note.textContent).toBe("(Click to change)");
+    expect(paint.attributes.get("aria-describedby")).toBe(note.id);
+    const icon = paint.children[0]!.children[0]!;
+    expect(icon.style.background).toContain(swatch);
+    expect(icon.attributes.get("aria-hidden")).toBe("true");
   });
 
   it.each([1, 4])(
@@ -326,14 +336,16 @@ it("routes clickable inventory identities without reading labels", () => {
   root.attached = true;
   fixtureActionRoot(root);
   const row = root.children[4]!.children[1]!.children[0]!;
-  expect(row.children).toHaveLength(2);
+  // A Kit form row: the icon cell, the text and the value.
+  expect(row.children).toHaveLength(3);
   expect(row.attributes.get("aria-label")).toContain("Laser");
-  expect(row.children[0]?.children[1]?.children).toHaveLength(2);
+  const iconOf = (item: ShipElement) => item.children[0]!.children[0]!;
+  expect(iconOf(row).children[1]?.children).toHaveLength(2);
   const baseWeapon = root.children[4]!.children[1]!.children[1]!;
-  expect(baseWeapon.children[0]?.className).toBe("ada-ship-icon");
-  expect(baseWeapon.children[0]?.children).toHaveLength(0);
+  expect(iconOf(baseWeapon).className).toBe("ada-ship-icon");
+  expect(iconOf(baseWeapon).children).toHaveLength(0);
   const equipment = root.children[2]!.children[1]!.children;
-  expect(equipment.map((item) => item.children[0]?.children[1]?.children.length ?? 0)).toEqual([
+  expect(equipment.map((item) => iconOf(item).children[1]?.children.length ?? 0)).toEqual([
     2, 0, 3, 0,
   ]);
   const click = () => row.dispatchEvent(new Event("click", { cancelable: true }));
