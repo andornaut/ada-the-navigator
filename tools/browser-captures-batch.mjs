@@ -8999,7 +8999,132 @@ export function batchCaptures(ctx) {
     save(`${name}.json`, records);
   }
 
+  // The Game Kit 0.124.0 card adoption's visible surfaces (ada-0659): each card, the station
+  // pages, the maps' close X, and one close X focused and pressed. The story and dialogue panels
+  // are the ada-0659-art-policy-story and -dialogue sets. One context per set keeps each run
+  // inside the capture limit.
+  async function cards0124(part, insets, viewport) {
+    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const name = (shot) => `ada-0659-gk0124-cards-${shot}-${size}.png`;
+    const settle = async (page) => {
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(400);
+    };
+    const shot = async (page, card) => {
+      await settle(page);
+      await ctx.pageShot(name(card));
+    };
+    const close = (page, action) => page.locator(`[data-action="${action}"] >> visible=true`);
+    // The close X focused from the keyboard, then held down.
+    const closeStates = async (page, card, action) => {
+      const button = close(page, action);
+      await page.keyboard.press("Shift");
+      await button.focus();
+      await page.waitForTimeout(200);
+      await ctx.pageShot(name(`${card}-close-focus`));
+      await page.locator(":focus").evaluate((element) => element.blur());
+      const box = await button.boundingBox();
+      assert.ok(box, `${card}: the close X has a box`);
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.waitForTimeout(120);
+      await ctx.pageShot(name(`${card}-close-pressed`));
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    };
+    // Opens the view and waits for ready, the control that shows once it has settled, before the
+    // insets pause its clock.
+    const open = async (shotName, flight, model, ready) => {
+      const page = await openView(
+        `ada-0659-gk0124-cards-${shotName}-${size}`,
+        viewport,
+        flight,
+        model,
+      );
+      if (ready) {
+        await page.locator(ready).waitFor({ state: "visible" });
+      }
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+      return page;
+    };
+    if (part === "home") {
+      const page = await open("home", false, undefined, '[data-ui-navigation="menu"]');
+      await page.locator('[data-ui-navigation="menu"]').click();
+      await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
+      await shot(page, "menu");
+      await closeStates(page, "menu", "close-pause");
+      await page.locator('[data-dialog="pause"] [data-action="pause-settings"]').click();
+      await page.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
+      await shot(page, "settings");
+      await close(page, "close-settings").click();
+      await page.locator('[data-dialog="pause"] [data-action="pause-achievements"]').click();
+      await page.locator('[data-dialog="achievements"]').waitFor({ state: "visible" });
+      await shot(page, "achievements");
+      await close(page, "close-achievements").click();
+      await close(page, "close-pause").click();
+      await page.locator('.ada-start [data-action="restart"]').click();
+      await page.locator('[data-dialog="restart"]').waitFor({ state: "visible" });
+      await shot(page, "restart");
+      return;
+    }
+    if (part === "flight") {
+      const page = await open("flight", true, twoJobs(), '[data-ui-navigation="pause"]');
+      await page.locator('[data-ui-navigation="pause"]').click();
+      await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
+      await shot(page, "pause");
+      await closeStates(page, "pause", "close-pause");
+      await page.locator('[data-action="pause-ship"]').click();
+      await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
+      await shot(page, "ship");
+      await close(page, "close-ship").click();
+      await page.locator('[data-action="pause-quests"]').click();
+      await page.locator('[data-dialog="quests"]').waitFor({ state: "visible" });
+      await shot(page, "quests");
+      await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
+      // The card's frame, not its copy: the job copy sets check the fixture job's wording.
+      await settle(page);
+      await ctx.pageShot(name("quest-detail"), undefined, await page.screenshot());
+      await page.keyboard.press("Escape");
+      await page.keyboard.press("Escape");
+      await page.locator('[data-dialog="quests"]').waitFor({ state: "hidden" });
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
+      await shot(page, "map");
+      await closeStates(page, "map", "map-close-x");
+      await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+      await page.locator('[data-dialog="galaxies"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await shot(page, "galaxies");
+      await closeStates(page, "galaxies", "galaxy-close-x");
+      return;
+    }
+    const { model } = stationSteps();
+    const page = await open("station", true, model);
+    await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
+    await shot(page, "station-welcome");
+    await closeStates(page, "station", "station-back");
+    await inTurn(["talk", "shop", "jobs", "exchange"], async (pane) => {
+      const button = page.locator(`[data-station] [data-action="open-${pane}"] >> visible=true`);
+      if (await button.count()) {
+        await button.click();
+        await shot(page, `station-${pane}`);
+      }
+    });
+  }
+
   return {
+    "ada-0659-gk0124-cards-home": () => cards0124("home", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-home-720": () => cards0124("home", false, { height: 360, width: 720 }),
+    "ada-0659-gk0124-cards-flight": () => cards0124("flight", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-flight-720": () =>
+      cards0124("flight", false, { height: 360, width: 720 }),
+    "ada-0659-gk0124-cards-station": () => cards0124("station", true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-cards-station-720": () =>
+      cards0124("station", false, { height: 360, width: 720 }),
     "ada-0602-galaxy-warp": () => galaxyWarp(),
     "ada-0659-gk0124-form": () =>
       form0124("ada-0659-gk0124-form", true, { height: 320, width: 640 }),

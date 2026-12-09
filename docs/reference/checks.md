@@ -553,6 +553,13 @@ turns the frame) take Settings from the start screen's Menu, then after each swi
 in turn, its install steps card where the browser offers one, and the Cheats card
 from a flight's Paused card. Each set saves every shot's row and part boxes, the
 Settings scroll extent and the page turn in a JSON file named after the set.
+`ada-0659-gk0124-cards-home`, `-flight` and `-station` (640x320 with the phone
+insets) and their `-720` variants (720x360) take every card at rest. Home: the
+start screen's Menu, Settings, Achievements and the restart card. Flight, with
+two delivery jobs: Pause, the Ship card, Quests and a job's detail, the Local
+Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
+Jobs & Projects and Exchange. The Menu, Pause, Station, Local Map and Galaxies
+close X are also taken focused by Tab and held down.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, at 844x390 with the phone insets and at
