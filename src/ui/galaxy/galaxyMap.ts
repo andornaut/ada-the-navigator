@@ -45,6 +45,7 @@ import {
   SCROLL,
   slice,
   SPACING,
+  translucentInk,
   trimmedRouteLeg,
   TYPE,
   units,
@@ -181,12 +182,6 @@ const SELECTED_LABEL = labelCue("[data-selected]");
 const FOCUSED_LABEL = labelCue(":focus-visible");
 const PRESSED_LABEL = labelCue(":active");
 
-// Ink at an alpha, as a colour rather than opacity, so the backing stays under the disc it backs.
-const inkAt = (alpha: number) =>
-  `${colors.ink}${Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, "0")}`;
-
 // The kicker and name share the heading space. Move them together within the space
 // above the first prose line, leaving the preview and the text stack in normal flow.
 const routeTitleShift =
@@ -302,7 +297,7 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
 .ada-controls .ada-route-backing{
   width:${units(2 * marker.backing.radius)};
   height:${units(2 * marker.backing.radius)};
-  background:${inkAt(marker.backing.alpha)}
+  background:${translucentInk(marker.backing.alpha)}
 }
 .ada-controls .ada-route-marker[data-earth] .ada-route-disc{
   background:${UNLISTED_COLOURS.earthOcean};
@@ -344,7 +339,7 @@ ${mapCloseActionStyle(".ada-controls .ada-route > .ada-close")}
   padding:0 ${units(label.padding)};
   transform:translateX(-50%);
   border-radius:${units(label.radius)};
-  background:${inkAt(label.alpha)};
+  background:${translucentInk(label.alpha)};
   font:${font(TYPE.label)};
   color:${colors.cream};
   white-space:nowrap

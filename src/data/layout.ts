@@ -98,6 +98,10 @@ export const CARD_SLICE = 2;
 // A 1 px drawn line: the route map's inset rules and the galaxy preview's frame.
 export const FRAME_LINE = 1;
 
+// The ink alpha of every translucent overlay panel: the conversation box and notices, the status
+// and shield pills, the shield track and the Local Map header.
+export const PANEL_ALPHA = 0.65;
+
 // Art's focus ring outside the drawn face in every state: a 1 ink fringe, a 2 cream band, then
 // ink out to the 4 outset.
 export const FOCUS_RING = {
@@ -410,7 +414,7 @@ export const CONVERSATION_BOX = {
   noticeInset: SPACING.gap,
   padding: CONVERSATION_PADDING,
   // The ink panel, translucent so space shows through; text, tab and portrait stay opaque.
-  panel: { alpha: 0.65, ink: COLOURS.ink },
+  panel: { alpha: PANEL_ALPHA, ink: COLOURS.ink },
   // A 22 compact frame at 2x, centred in the navy slot inside the 2 ink frame edge.
   portrait: {
     art: 44,
@@ -662,7 +666,7 @@ export const MAP_SCREEN_LAYOUT = {
   },
   header: {
     /** Ink panel alpha, the HUD panel's. */
-    alpha: 0.65,
+    alpha: PANEL_ALPHA,
     /** The divider between the name and the percent. */
     divider: { height: 16, width: 1 },
     /** Clearance on either side of both header dividers. */

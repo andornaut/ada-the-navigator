@@ -19,7 +19,7 @@ import {
 import { bindAdaActionRoot } from "../actions/holdActionsAdapter.ts";
 import { rootPressGuard } from "../actions/pressScope.ts";
 import { units, VIEW_HOST_ID } from "../layout/core/css.ts";
-import { boxOccupant } from "../notice.ts";
+import { boxOccupant, NOTICE_STYLE } from "../notice.ts";
 import {
   COMPACT_PORTRAITS,
   CONVERSATION_STYLE,
@@ -53,6 +53,14 @@ describe("conversation box style", () => {
     expect(rules(forced ?? "").get(selector)).toBe(
       "forced-color-adjust:none;background:Highlight;color:HighlightText",
     );
+  });
+
+  it("draws the conversation, game notice and save status on one ink panel at 0.65", () => {
+    const panel = "background:rgb(242037/0.65)";
+    expect(css.get(".ada-conversation")).toContain(panel);
+    const notices = rules(NOTICE_STYLE);
+    expect(notices.get("#game-status,\n#save-status")?.replace(/\s+/gu, "")).toContain(panel);
+    expect(notices.get("#game-status")).not.toContain("background");
   });
 
   it("keeps only the emergency warning above the warp canvas", () => {

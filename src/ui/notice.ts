@@ -5,6 +5,7 @@ import {
   font,
   fromHudEdge,
   SAFE_MARGIN,
+  translucentInk,
   units,
   VIEW_PROPERTIES,
 } from "./layout/index.ts";
@@ -43,14 +44,8 @@ const PAGE_WIDTH = `calc(100% - 2 * max(var(${VIEW_PROPERTIES.safe("left")}),var
   "right",
 )}),${units(SAFE_MARGIN.page)}))`;
 
-const backgroundAt = (alpha: number): string =>
-  `${panel.ink}${Math.round(alpha * 255)
-    .toString(16)
-    .padStart(2, "0")}`;
-
-// The in-flight speech and game notice share one panel. Station and save surfaces retain theirs.
-export const PANEL_BACKGROUND = backgroundAt(panel.alpha);
-export const FLIGHT_PANEL_BACKGROUND = backgroundAt(0.55);
+// The in-flight speech, the game notice and the save status share one ink panel.
+export const PANEL_BACKGROUND = translucentInk(panel.alpha);
 export const ACHIEVEMENT_TROPHY_MASK = `url('${uiIconUrl("achievements")}') center / contain no-repeat`;
 
 // The conversation box's slot, shared by the box and notices.
@@ -79,7 +74,6 @@ export const NOTICE_STYLE = `
 }
 
 #game-status{
-  background:${FLIGHT_PANEL_BACKGROUND};
   z-index:6;
   cursor:pointer;
   pointer-events:auto;

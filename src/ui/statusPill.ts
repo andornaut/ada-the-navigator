@@ -20,6 +20,7 @@ import {
   font,
   fromHudEdge,
   hudCentreX,
+  PANEL_ALPHA,
   pixels,
   SCROLL,
   SHIELD_PILL,
@@ -55,7 +56,7 @@ export const STATUS_COLOURS = {
   lowPeak: COLOURS.shieldLowPeak,
   // The ore +N tick: ore's light rust (art/controls.md "Status pill").
   oreTick: COLOURS.oreTick,
-  panel: translucentInk(0.65),
+  panel: translucentInk(PANEL_ALPHA),
   // The separate recharge timer fill and its ink track (art/controls.md "Status pill").
   recharge: COLOURS.cream,
   rechargeEdge: COLOURS.ink,
@@ -63,8 +64,8 @@ export const STATUS_COLOURS = {
   shield: COLOURS.adaBlue,
   shieldDelay: COLOURS.shieldDelay,
   tick: COLOURS.stardustTick,
-  // Its own ink layer at 0.65 over the panel, not a hole in it.
-  track: translucentInk(0.65),
+  // Its own ink layer at the panel alpha over the panel, not a hole in it.
+  track: translucentInk(PANEL_ALPHA),
 } as const;
 
 // The light-field outline around the shield icon and bar (`lightField.hudOutline`), in ink.

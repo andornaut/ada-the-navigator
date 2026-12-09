@@ -74,7 +74,7 @@ import {
 } from "../layout/index.ts";
 import { readViewUnit } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
-import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, FLIGHT_PANEL_BACKGROUND } from "../notice.ts";
+import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
@@ -243,7 +243,7 @@ export const INTERACTION_STYLE = `${DIALOGUE_PANEL_STYLE}
 
 export const CONVERSATION_STYLE = `
 .ada-conversation{${CONVERSATION_SLOT};
-  background:${FLIGHT_PANEL_BACKGROUND};
+  background:${PANEL_BACKGROUND};
   z-index:5;
   height:auto;
   padding:${units(padding)} ${units(textInset)};

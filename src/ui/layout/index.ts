@@ -45,6 +45,7 @@ export {
   listCardHeader,
   loadingFailureLayout,
   MODAL_SCREEN_MARGIN,
+  PANEL_ALPHA,
   PAUSE_BUTTON,
   pixels,
   type PlayLayout,

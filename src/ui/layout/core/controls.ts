@@ -10,6 +10,7 @@ export {
   FOCUS_RING,
   FRAME_LINE,
   INLINE_CONTROL,
+  PANEL_ALPHA,
   PILL,
   TEXT_BUTTON,
 } from "../../../data/layout.ts";
