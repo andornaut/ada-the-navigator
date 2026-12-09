@@ -1,22 +1,13 @@
+/* Noneditable UI takes no selection, mobile long-press callout included; fields keep both. */
+@import "@andornaut/game-kit/runtime/web/ui/dom/textSelection.css";
+
 :root {
   font-family: AdaUI, system-ui, sans-serif;
   font-synthesis: none;
   color-scheme: dark;
 }
-/* Noneditable UI takes no selection, mobile long-press callout included; fields keep both. */
 * {
   box-sizing: border-box;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-}
-input,
-textarea,
-[contenteditable]:not([contenteditable="false"]),
-[contenteditable]:not([contenteditable="false"]) * {
-  -webkit-user-select: text;
-  user-select: text;
-  -webkit-touch-callout: default;
 }
 body,
 #app,
