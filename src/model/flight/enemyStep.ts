@@ -1,3 +1,5 @@
+import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
+
 /**
  * One flight step for the loaded enemies: sensing Ada, steering, aiming and firing, keeping clear
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
@@ -250,11 +252,7 @@ function enemySees(flight: FlightState, perception: number, object: SpaceObject)
 }
 
 function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boolean {
-  let hash = 2166136261;
-  for (let index = 0; index < id.length; index++) {
-    hash = Math.imul(hash ^ id.charCodeAt(index), 16777619);
-  }
-  const offset = ((hash >>> 0) % 1000) / 1000;
+  const offset = (fnv1a(FNV_BASIS, id) % 1000) / 1000;
   const tick = (time: number) => Math.floor(time / OFFSCREEN_STEP_SECONDS + offset);
   return tick(flight.time) !== tick(flight.time - sliceDt);
 }

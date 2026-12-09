@@ -1,11 +1,10 @@
+import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
+
 // Stable seeded values for procedural placement and art, from integer hashes.
 
-/** FNV-1a over `text` from `seed`, then a final mix. */
+/** FNV-1a over `text`'s UTF-16 code units from `seed` (0 meaning the FNV basis), then a final mix. */
 function textHash(seed: number, text: string): number {
-  let value = seed >>> 0 || 0x811c9dc5;
-  for (const character of text) {
-    value = Math.imul(value ^ character.charCodeAt(0), 0x01000193) >>> 0;
-  }
+  let value = fnv1a(seed >>> 0 || FNV_BASIS, text);
   value ^= value >>> 15;
   value = Math.imul(value, 0x2c1b3c6d) >>> 0;
   return (value ^ (value >>> 12)) >>> 0;

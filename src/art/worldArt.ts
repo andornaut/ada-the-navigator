@@ -1,4 +1,5 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
 
 import type { Vec } from "../data/types.ts";
 import type { SpaceObject } from "../model/index.ts";
@@ -47,11 +48,7 @@ export function readLoopArt<T extends LoopAsset>(
 
 /** A stable start phase per object, so neighbours loop out of step. */
 export function loopPhase(id: string, loopMs: number): number {
-  let n = 2166136261;
-  for (let index = 0; index < id.length; index++) {
-    n = Math.imul(n ^ id.charCodeAt(index), 16777619);
-  }
-  return (n >>> 0) % Math.max(1, Math.round(loopMs));
+  return fnv1a(FNV_BASIS, id) % Math.max(1, Math.round(loopMs));
 }
 
 /** The loop's sheet frame at timeMs from phaseMs. */

@@ -1,3 +1,5 @@
+import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
+
 import type { Vec } from "../data/types.ts";
 import { fields, positive } from "../lib/index.ts";
 
@@ -185,11 +187,7 @@ export function familyMembers(
 
 /** A stable start phase per whale, so a family never beats in step. */
 export function whalePhase(id: string, loopMs: number): number {
-  let n = 2166136261;
-  for (let index = 0; index < id.length; index++) {
-    n = Math.imul(n ^ id.charCodeAt(index), 16777619);
-  }
-  return (n >>> 0) % Math.max(1, Math.round(loopMs));
+  return fnv1a(FNV_BASIS, id) % Math.max(1, Math.round(loopMs));
 }
 
 /**
