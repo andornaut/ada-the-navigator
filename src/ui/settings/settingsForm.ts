@@ -1,13 +1,14 @@
 import {
   FORM_ROW_ICON_TEXT_GAP,
+  FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
   type FormRowLayout,
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import type { FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import type { FormRowsView, FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 
-import { lineInkTop, pixels, SPACING, UI_FONT_FACE } from "../layout/index.ts";
+import { lineInkTop, SPACING, UI_FONT_FACE } from "../layout/index.ts";
 import { CONTROL_ROW, frameGridOrigin, measureFrame } from "../layoutDom/index.ts";
 
 interface SettingsFormRow {
@@ -83,7 +84,7 @@ function textInsets(measure: CanvasRenderingContext2D, element: HTMLElement) {
   };
 }
 
-export function measureSettingsInk(
+function measureSettingsInk(
   measure: CanvasRenderingContext2D,
   unit: number,
   { iconInset, kit, sprite }: SettingsFormRow,
@@ -118,38 +119,115 @@ export function measureSettingsInk(
   };
 }
 
-/** Keep one visible gap across both columns, reducing it only as much as available room requires. */
-export function spaceSettingsRows(
-  host: HTMLElement,
-  lists: readonly (readonly SettingsFormRow[])[],
-  painted: readonly (readonly RowInk[])[],
-  columns: 1 | 2,
-  room: number,
-  unit: number,
-): void {
-  const preferred = FORM_ROW_SPACING.rowGap * unit;
-  if (!painted.length) {
-    host.style.setProperty("--settings-column-stack-gap", pixels(preferred));
-    return;
+/** One Kit list and its rows, in reading order. */
+export interface SettingsFormList {
+  readonly list: FormRowsView;
+  readonly rows: readonly SettingsFormRow[];
+}
+
+/** A row's natural height in whole units: its padding and tallest part, at least the target. */
+function naturalHeight(unit: number, layout: FormRowLayout, { kit }: SettingsFormRow): number {
+  const { element } = kit;
+  const style = getComputedStyle(element);
+  const icon = element.querySelector<HTMLElement>(".ui-form-row-icon");
+  const iconExtent = icon
+    ? layoutBorderBoxSize(icon).height + parseFloat(getComputedStyle(icon).marginTop)
+    : 0;
+  const content = Math.max(
+    layoutBorderBoxSize(kit.label.parentElement!).height,
+    layoutBorderBoxSize(kit.value).height,
+    iconExtent,
+  );
+  const padding = parseFloat(style.paddingTop) + parseFloat(style.paddingBottom);
+  return Math.ceil(
+    Math.max(FORM_ROW_MIN_TARGET_CSS_PX / unit, layout.height, (padding + content) / unit) - 1e-6,
+  );
+}
+
+/**
+ * Places each Kit list at its width with one visible gap between painted rows, the preferred gap
+ * or the largest whole gap that fits every stack in room CSS px. Rows never overlap: where the
+ * clear space around two rows' paint exceeds the gap, that space is their gap. Returns the gap in
+ * CSS px between the lists when one column holds both.
+ */
+export function placeSettingsRows(
+  context: {
+    readonly columns: 1 | 2;
+    readonly layout: FormRowLayout;
+    readonly measure: CanvasRenderingContext2D;
+    readonly room: number;
+    readonly unit: number;
+  },
+  lists: readonly SettingsFormList[],
+): number | undefined {
+  const { columns, layout, measure, room, unit } = context;
+  const project = {
+    x: (edge: number) => Math.round(edge * unit),
+    y: (edge: number) => Math.round(edge * unit),
+  };
+  const contexts = lists.map(({ list }) => ({
+    project,
+    width: Math.floor(layoutBorderBoxSize(list.element).width / unit + 1e-6),
+  }));
+  if (contexts.some(({ width }) => width <= 0)) {
+    // An unrendered list keeps its last placement; the next fit places it.
+    lists.forEach(({ list }) => list.setLayout(layout));
+    return undefined;
   }
-  const stacks = columns === 1 ? [painted.flat()] : painted;
-  const hitsBetween = (size: number, upper: RowInk, lower: RowInk) =>
-    Math.max(0, size - (upper.height - upper.bottom + lower.top));
-  const fits = (gap: number) =>
-    stacks.every(
-      (stack) =>
-        stack.reduce(
-          (height, row, index) =>
-            height + row.height + (index ? hitsBetween(gap, stack[index - 1]!, row) : 0),
-          0,
-        ) <=
-        room + 0.01,
+  // The columns at this width first, so labels wrap as they will be placed.
+  lists.forEach(({ list, rows }, index) => {
+    list.place(
+      contexts[index]!,
+      rows.map(({ kit }) => ({ element: kit.element })),
     );
-  let gap = preferred;
+    list.setLayout(layout);
+    for (const row of rows) {
+      measureSettingsInk(measure, unit, row);
+    }
+  });
+  const sized = lists.map(({ rows }) =>
+    rows.map((row) => ({
+      element: row.kit.element,
+      height: naturalHeight(unit, layout, row),
+      valueHeight: layoutBorderBoxSize(row.kit.value).height / unit,
+    })),
+  );
+  lists.forEach(({ list }, index) => list.place(contexts[index]!, sized[index]!));
+  const painted = lists.map(({ rows }, column) =>
+    rows.map((row, index) => {
+      const { height } = sized[column]![index]!;
+      const ink = measureSettingsInk(measure, unit, row);
+      const top = Math.min(height - 1, Math.max(0, Math.floor(ink.top / unit + 1e-6)));
+      return {
+        bottom: Math.min(height, Math.max(top + 1, Math.ceil(ink.bottom / unit - 1e-6))),
+        top,
+      };
+    }),
+  );
+  // The clear space between each row's paint and the next row's, across their hit boxes.
+  const clearAbove = (column: number, index: number, previous: [number, number]) =>
+    sized[previous[0]]![previous[1]]!.height -
+    painted[previous[0]]![previous[1]]!.bottom +
+    painted[column]![index]!.top;
+  const positions = lists.map(({ rows }, column) =>
+    rows.map((_, index) => [column, index] as [number, number]),
+  );
+  const stacks = columns === 1 ? [positions.flat()] : positions;
+  const stackHeight = (gap: number, stack: readonly [number, number][]) =>
+    stack.reduce(
+      (height, [column, index], at) =>
+        height +
+        sized[column]![index]!.height +
+        (at ? Math.max(0, gap - clearAbove(column, index, stack[at - 1]!)) : 0),
+      0,
+    );
+  const fits = (gap: number) =>
+    stacks.every((stack) => stackHeight(gap, stack) * unit <= room + 0.01);
+  let gap: number = FORM_ROW_SPACING.rowGap;
   if (!fits(gap)) {
-    // Whole CSS pixels are a stable step for the fallback. A physically non-fitting form scrolls.
+    // A physically non-fitting form scrolls at no gap.
     let low = 0;
-    let high = Math.floor(preferred);
+    let high = gap;
     while (low < high) {
       const middle = Math.ceil((low + high) / 2);
       if (fits(middle)) {
@@ -160,24 +238,20 @@ export function spaceSettingsRows(
     }
     gap = low;
   }
-  lists.forEach((list, column) => {
-    list.forEach(({ kit }, index) => {
-      kit.element.style.setProperty(
-        "margin-block-start",
-        pixels(
-          index
-            ? hitsBetween(gap, painted[column]![index - 1]!, painted[column]![index]!) - preferred
-            : 0,
-        ),
-      );
-    });
-  });
-  const leadingLast = painted[0]?.at(-1);
-  const trailingFirst = painted[1]?.[0];
-  if (leadingLast && trailingFirst) {
-    host.style.setProperty(
-      "--settings-column-stack-gap",
-      pixels(hitsBetween(gap, leadingLast, trailingFirst)),
+  lists.forEach(({ list }, column) => {
+    list.setLayout({ ...layout, spacing: { ...FORM_ROW_SPACING, rowGap: gap } });
+    list.place(
+      contexts[column]!,
+      sized[column]!.map((entry, index) => ({
+        ...entry,
+        ...(index ? { gap: Math.max(gap, clearAbove(column, index, [column, index - 1])) } : {}),
+        painted: painted[column]![index]!,
+      })),
     );
-  }
+  });
+  const leadingLast = positions[0]?.at(-1);
+  const trailingFirst = positions[1]?.[0];
+  return leadingLast && trailingFirst
+    ? Math.max(0, gap - clearAbove(trailingFirst[0], trailingFirst[1], leadingLast)) * unit
+    : undefined;
 }

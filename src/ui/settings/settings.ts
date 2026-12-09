@@ -1,4 +1,7 @@
-import { FORM_ROW_MIN_TARGET_CSS_PX } from "@andornaut/game-kit/runtime/ui/formRow";
+import {
+  FORM_ROW_MIN_TARGET_CSS_PX,
+  FORM_ROW_SPACING,
+} from "@andornaut/game-kit/runtime/ui/formRow";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
@@ -70,7 +73,7 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
-import { measureSettingsInk, settingsFormLayout, spaceSettingsRows } from "./settingsForm.ts";
+import { placeSettingsRows, settingsFormLayout } from "./settingsForm.ts";
 import {
   SETTING_ICON_INK_TOP,
   SETTING_ICONS,
@@ -618,7 +621,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const leading = [switches.move, switches.aim, switches.sound];
   const trailing = [switches.fpsCounter, switches.reducedMotion];
   const formRows = [...leading, ...trailing];
-  const formColumns = [leading, trailing];
+  const formLists = [
+    { list: left, rows: leading },
+    { list: right, rows: trailing },
+  ];
   let pressedSwitch: (typeof formRows)[number]["kit"] | undefined;
   const setPressed = (element: HTMLElement | null) => {
     const next = open ? formRows.find(({ kit }) => kit.element === element)?.kit : undefined;
@@ -688,8 +694,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       Math.max(CONTROL_ROW.switch.width, ...formRows.map(({ kit }) => intrinsicWidth(kit.state))),
     );
     const layout = settingsFormLayout(track);
-    left.setLayout(layout);
-    right.setLayout(layout);
+    if (!textMeasure) {
+      left.setLayout(layout);
+      right.setLayout(layout);
+    }
     const widths = formRows.map(
       ({ kit }) =>
         intrinsicWidth(kit.label) +
@@ -716,10 +724,16 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       room === undefined
         ? Infinity
         : room * unit - metadataHeight - (graphics ? 0 : SPACING.rowGap * unit);
-    const painted = textMeasure
-      ? formColumns.map((column) => column.map((row) => measureSettingsInk(textMeasure, unit, row)))
-      : [];
-    spaceSettingsRows(rows, formColumns, painted, arrangementColumns, rowRoom, unit);
+    const stackGap = textMeasure
+      ? placeSettingsRows(
+          { columns: arrangementColumns, layout, measure: textMeasure, room: rowRoom, unit },
+          formLists,
+        )
+      : undefined;
+    rows.style.setProperty(
+      "--settings-column-stack-gap",
+      pixels(stackGap ?? FORM_ROW_SPACING.rowGap * unit),
+    );
     if (room !== undefined) {
       // Reserve diagnostics and the footer. Scroll only the options when their content cannot fit.
       rows.style.maxHeight = units(Math.max(FORM_ROW_MIN_TARGET_CSS_PX / unit, rowRoom / unit));
