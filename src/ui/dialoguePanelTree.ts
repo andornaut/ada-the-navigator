@@ -27,7 +27,9 @@ const container = (
 
 /**
  * Arrangement only: caller-owned native ports retain text, Art, actions and lifecycle. A panel
- * hosted in another card leaves the close X to that card.
+ * with its own close X is its own dialog, so its title heads the card above both columns as the
+ * Kit modal title. A panel hosted in another card leaves the close X and the dialog's title to
+ * that card, keeping any title at the top of its text column.
  */
 export function dialoguePanelTree(
   includeSkip: boolean,
@@ -36,9 +38,10 @@ export function dialoguePanelTree(
 ): ComponentNode<DialoguePanelSchema> {
   return container("frame", [
     container("card", [
+      ...(includeClose ? [native("title")] : []),
       container("copy", [
         container("body", [
-          native("title"),
+          ...(includeClose ? [] : [native("title")]),
           container("portrait", [native("face")]),
           native("speaker"),
           native("words"),

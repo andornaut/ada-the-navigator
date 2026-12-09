@@ -24,7 +24,8 @@ it("composes native copy, portrait, choices and navigation without introducing w
       [
         "card",
         [
-          ["copy", [["body", ["title", ["portrait", ["face"]], "speaker", "words"]]]],
+          "title",
+          ["copy", [["body", [["portrait", ["face"]], "speaker", "words"]]]],
           ["column", ["choices", "controls"]],
         ],
       ],
@@ -35,6 +36,16 @@ it("composes native copy, portrait, choices and navigation without introducing w
   expect(dialoguePanelTree(false).slots?.children?.map((node) => node.key)).toEqual([
     "card",
     "close",
+  ]);
+  // A hosted panel keeps its title at the top of the text column.
+  const hosted = dialoguePanelTree(false, false);
+  const card = hosted.slots!.children![0]!;
+  expect(shape(card as typeof tree)).toEqual([
+    "card",
+    [
+      ["copy", [["body", ["title", ["portrait", ["face"]], "speaker", "words"]]]],
+      ["column", ["choices", "controls"]],
+    ],
   ]);
 });
 

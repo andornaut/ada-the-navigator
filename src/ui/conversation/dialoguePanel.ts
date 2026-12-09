@@ -20,6 +20,7 @@ import {
 import { portraitBackground, selectPortraitCrop, storySpeakerName } from "../dialoguePortraits.ts";
 import { DIALOGUE_TEXT_STYLE, setDialogueText } from "../dialogueText.ts";
 import {
+  CARD_CONTENT,
   CARD_SLICE,
   font,
   FRAME_LINE,
@@ -32,6 +33,7 @@ import {
 import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { fitModalTitle } from "../modalTitle.ts";
 import {
+  STORY_CHOICE_WIDTH,
   STORY_PORTRAITS,
   storyPortrait,
   storyPortraitFrame,
@@ -82,6 +84,28 @@ ${DIALOGUE_TEXT_STYLE}
 }
 .ada-controls .ada-dialogue-panel .ada-story-choice-column{
   min-width:0
+}
+/* A dialog's own panel: its title is the Kit modal title, centred across the card on the
+   heading's line boxes, CARD_CONTENT.padding below the card's top and above the columns, which
+   take the rest; the text column alone scrolls past the panel's top cap. A story chapter
+   heading stays left-aligned column content. */
+.ada-controls .ada-dialogue-frame > .ada-dialogue-panel{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) ${STORY_CHOICE_WIDTH};
+  grid-template-rows:auto minmax(0,1fr);
+  column-gap:${units(STORY_PANEL.columnGap)};
+  row-gap:0
+}
+.ada-controls .ada-dialogue-frame > .ada-dialogue-panel > :is(.ada-story-copy,.ada-story-choice-column){
+  grid-row:2
+}
+.ada-controls .ada-dialogue-frame > .ada-dialogue-panel > .ada-story-heading{
+  grid-column:1 / -1;
+  margin:0 0 ${units(CARD_CONTENT.padding)};
+  text-align:center
+}
+.ada-controls .ada-dialogue-frame > .ada-dialogue-panel > .ada-story-heading.ada-activity-heading:not([hidden]){
+  justify-content:center
 }
 .ada-controls .ada-dialogue-frame .ada-dialogue-panel .ada-story-text > .ada-story-frame{
   margin-bottom:0

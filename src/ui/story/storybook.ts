@@ -318,7 +318,7 @@ const halfActionRight = (skipOffset: number) =>
 
 const { choiceColumn, columnGap, rule } = STORY_PANEL;
 // The choice column: its share of the inner width less the column gap, within its min and max.
-const CHOICE_WIDTH = `clamp(${units(choiceColumn.min)}, calc((100% - ${units(columnGap)}) * ${
+export const STORY_CHOICE_WIDTH = `clamp(${units(choiceColumn.min)}, calc((100% - ${units(columnGap)}) * ${
   choiceColumn.share
 }), ${units(choiceColumn.max)})`;
 const { tab } = CONVERSATION_BOX;
@@ -528,7 +528,7 @@ ${STORY_PORTRAIT_RULES}
    at least STACK_BUTTON_GAP below them, at its own width whatever their faces' natural widths.
    A 1 rule in the card rim runs the full inner height in the middle of the column gap. */
 .ada-controls .ada-story-choice-column{
-  flex:0 0 ${CHOICE_WIDTH};
+  flex:0 0 ${STORY_CHOICE_WIDTH};
   min-width:0;
   min-height:0;
   position:relative;

@@ -1,5 +1,6 @@
 export {
   createStorybook,
+  STORY_CHOICE_WIDTH,
   STORY_PORTRAITS,
   STORYBOOK_STYLE,
   storyPageView,
