@@ -1687,7 +1687,7 @@ or replay rewards.
   existing purchase guard, prices, unlocks, rates and quantities. Runtime
   placement remains with the existing shop consumer.
 - Survey job details, in the accepted survey's Quests detail: "Fly close to
-  {landmark}, then use Scan to chart it." `{landmark}` is the landmark's map
+  {landmark} and Scan it." `{landmark}` is the landmark's map
   name. Runtime key `questSurveyDetail`.
 - Rescue handoff action: "Deliver". For the Sunflower seed pod, the receiving
   contact says "You brought the seed pod back! We can get planting." For other
