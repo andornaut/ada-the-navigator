@@ -298,41 +298,34 @@ Place chips are native buttons. The current selected place alone has
 handles pointer selection and dragging; the chip handles keyboard and
 assistive activation. Apply the [button state rules](controls.md#buttons) to
 the chip's face or glyph for press, and draw the circular
-[focus ring](controls.md#focus-ring) around it for focus: r14 to 18, or r18
-to 22 outside the selected ring. Use the face for press when a chip has no
-glyph. Keep its permanent ink edge, place or job identity,
+[focus ring](controls.md#focus-ring) around it for focus, r14 to 18 in
+every state. Use the face for press when a chip has no glyph. Keep its permanent ink edge, place or job identity,
 target, selected stacking and current keep-clear reservations. Decorative chips, Ada's keyline, objective marks
 and search dashes keep their authored geometry.
 
-The Local Map selection ring reserves 20 logical px from the chip centre,
-including 2 px beyond the outer ink.
-The ring hugs the chip with no field gap: from the centre, the face to 13, the
-chip's ink edge to 14, the 3 px mint band to 17 and the ring's ink fringe to 18. The
-chip's own edge is the only ink between band and face.
+A chip keeps clear 20 logical px from its centre, 2 beyond the focus ring's
+outer ink at 18.
 
-| Token                         | Value  | Rule                                                                             |
-| ----------------------------- | ------ | -------------------------------------------------------------------------------- |
-| `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                                    |
-| `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13                               |
-| `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face                  |
-| `MAP_SYMBOL.ring.radius`      | 15.5   | Band centre radius: the band sits on the chip's ink edge                         |
-| `MAP_SYMBOL.ring.band`        | 3      | Active mint `#65C9BF` band width                                                 |
-| `MAP_SYMBOL.ring.fringe`      | 1      | Ink `#181425` fringe outside the band only, 18 px outer radius                   |
-| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre                                           |
-| `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                                              |
-| `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                           |
-| `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                         |
-| `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                        |
-| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; ink fill                      |
-| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                             |
-| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                     |
-| `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                        |
-| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                   |
-| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5                      |
-| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the selection reservation |
-| `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`                               |
-| `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                  |
-| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                |
+| Token                         | Value  | Rule                                                                              |
+| ----------------------------- | ------ | --------------------------------------------------------------------------------- |
+| `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                                     |
+| `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13                                |
+| `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face                   |
+| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre                                            |
+| `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                                               |
+| `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                            |
+| `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                          |
+| `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                         |
+| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; ink fill                       |
+| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                              |
+| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                      |
+| `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                         |
+| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                    |
+| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5                       |
+| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the keep-clear reservation |
+| `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`                                |
+| `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                   |
+| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                 |
 
 | Symbol           | Place                       | Glyph                     | Type line    |
 | ---------------- | --------------------------- | ------------------------- | ------------ |
@@ -398,12 +391,26 @@ chip's own edge is the only ink between band and face.
   `map-job-survey`, `map-job-delivery`, `map-job-rescue` or `map-job-hunt`
   (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
   [search area](#search-area).
-- Selection adds a ring in the [space palette's active mint](space-palette.md)
-  around the chip and keeps its task tint face and ink glyph. Keyboard focus
-  adds the focus ring outside it and changes no colour. In forced colors use
-  `ButtonFace` and `ButtonText` for the resting face and glyph and a system
-  color that keeps the selection ring distinct, with the focus ring's band in
-  `Highlight`.
+- Selection inverts the chip at its unselected size, r14 including its ink
+  edge: an ink `#181425` face with the glyph, `?` included, in the chip's
+  face colour (table below). It adds no ring. Keyboard focus adds the focus
+  ring and changes no colour. In forced colors use `ButtonFace` and
+  `ButtonText` for the resting face and glyph, `SelectedItem` and
+  `SelectedItemText` for the selected pair, and `Highlight` for the focus
+  ring's band.
+
+| Selected chip glyph | Colour    | On the ink face | On Phantom's field |
+| ------------------- | --------- | --------------- | ------------------ |
+| `generic`           | `#EAD4AA` | 12.43:1         | 5.95:1             |
+| `job`               | `#FEAE34` | 9.71:1          | 4.64:1             |
+| `story`             | `#65C9BF` | 9.14:1          | 4.37:1             |
+| `project`           | `#8F9CF0` | 7.01:1          | 3.36:1             |
+| `threat`            | `#FF6B6B` | 6.49:1          | 3.10:1             |
+
+- The selected chip's ink face takes the ink row of
+  [Contrast per field](#contrast-per-field), 7.17:1 or more on the light
+  fields. On Phantom the ink face is 2.08:1 and the coloured glyph carries
+  the chip.
 - Objective indicator: one ink-filled triangle pointing down at the chip,
   with a lavender rim and no circle. Above the chip at `(x, y)`: tip
   `(x, y - 23)` (`objective.tip`), base corners `(x ± 6, y - 41)`
@@ -414,7 +421,7 @@ chip's own edge is the only ink between band and face.
 - The ink face is 10.89:1 on Sunflower and 7.17:1 on Cartwheel, and the
   lavender rim carries it on Phantom (4.25:1); see
   [Contrast per field](#contrast-per-field). The ink edge's round tip
-  reaches `y - 21`, 3 clear of the selected ring's 18 outer radius and 9
+  reaches `y - 21`, 3 clear of the focus ring's 18 outer radius and 9
   clear of the lead badge.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
   existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
@@ -435,7 +442,7 @@ chip's own edge is the only ink between band and face.
   `#FEAE34` rim, carrying a job-orange "!" of whole-pixel runs (a 2 x 3 bar, a
   1 px gap and a 2 x 2 dot), 1 px or more inside the rim. On a chip centred at
   `(x, y)` its centre is `(x + 9, y - 9)` for every issuer and chip state, so
-  it reaches 18.73 and stays inside the 20 px selection reservation. It
+  it reaches 18.73 and stays inside the 20 px keep-clear reservation. It
   covers part of the growers, workshop and salvagers glyphs (the workshop's
   jaw); the station glyph keeps 1.81 px or more of clearance.
 - The orange "!" on the ink disc is 9.71:1. The ink disc carries the badge on
@@ -461,7 +468,7 @@ chip's own edge is the only ink between band and face.
   centre is always `(x - 9, y - 9)`, the upper left, whether or not the chip
   also carries a lead badge, so the corner itself marks a repeatable place:
   upper left is repeat, upper right is lead. It reaches 18.73 inside the 20 px
-  selection reservation and draws in the same layer, directly above its chip.
+  keep-clear reservation and draws in the same layer, directly above its chip.
 - The objective indicator's ink edge (`y - 21`) stays 6 clear of the badge
   top (`y - 15`), and beside a lead badge the two are 6 apart. Of the
   offering places' glyphs the upper-left badge covers part of the growers,
@@ -475,7 +482,7 @@ chip's own edge is the only ink between band and face.
 
 Draw order, bottom to top: field, fog, the search area, landmark chips, other chips (an
 issuer's lead badge and an offering place's repeat badge directly above its chip), the
-objective indicator, the selected chip, its ring and its badges, Ada, then the header,
+objective indicator, the selected chip and its badges, Ada, then the header,
 footer, tools and panel. Within a layer, later places in the map's order draw on top.
 
 ### Glyphs
@@ -622,14 +629,13 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Repeat badge disc                         | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
 | Ada hull                                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
 | Objective stroke                          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Selection band                            | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
 | Ink edge, keyline, fringe, objective face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
 | Tool disc face                            | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
 
 - Light-field keyline rule: on a light field (`tint.light`) every face and the
-  stroke and selection band fall below 2:1, and Ada's hull is 2.51:1 or less, so the
+  stroke fall below 2:1, and Ada's hull is 2.51:1 or less, so the
   ink parts carry each mark at 7.17:1 or more (Cartwheel; 10.89:1 on
-  Sunflower): the chip's edge, the ring's fringes, Ada's keyline and the indicator's ink stroke.
+  Sunflower): the chip's edge, Ada's keyline and the indicator's ink stroke.
   On Phantom the colours carry it
   (3.36:1 or more) and the ink parts are outlines. Every mark draws its ink parts on
   every field, so a mark has one look across galaxies; a map mark with no ink
@@ -834,7 +840,7 @@ and take presses first; a chip under them takes no press there.
 
 ## States
 
-The selected Local Map chip uses the teal ring described under [Symbols](#symbols).
+The selected Local Map chip uses the inverted ink face described under [Symbols](#symbols).
 
 | State                 | Field and symbols                            | Panel                                                                           |
 | --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
@@ -842,8 +848,8 @@ The selected Local Map chip uses the teal ring described under [Symbols](#symbol
 | Places, none selected | Chips; the objective's indicator once mapped | None; in danger, the reason-only panel                                          |
 | Travel place selected | Selected chip                                | Chip, name, type line, Travel here (secondary)                                  |
 | Other place selected  | Selected landmark or holodisk chip           | Chip, name, type line; no action                                                |
-| Job target selected   | Selected orange-faced chip                   | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
-| Job spot selected     | Selected orange job chip                     | Job chip and the job's name; no action                                          |
+| Job target selected   | Selected chip, orange glyph on ink           | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
+| Job spot selected     | Selected job chip, orange glyph on ink       | Job chip and the job's name; no action                                          |
 | In danger             | Galaxies unavailable                         | Travel here unavailable, "Unavailable while you are in danger."                 |
 | Towing                | Galaxies available                           | Travel here unavailable, "Unavailable while towing."                            |
 | Quests open           | Under the modal dim                          | Under the modal dim                                                             |

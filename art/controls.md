@@ -21,11 +21,9 @@ in face fill, label or icon colour; a selection with a change in face fill,
 label or icon colour. Neither uses an outline, border ring or ring-shaped
 shadow. Ordinary borders present in every state stay. Keep focus and press
 visible in forced-colors mode. Preserve native focus, tab order, keyboard
-activation, focus restoration and a distinct disabled state. The selected
-[Local Map place](map.md#symbols) ring and the selected numbered
-[galaxy marker](layout.md#galaxy-selector) ring are selection rings on
-controls, in conflict with this rule; their replacement cue is an open
-decision.
+activation, focus restoration and a distinct disabled state. A selected
+[Local Map place](map.md#symbols) chip inverts to an ink face, and a selected
+[galaxy marker](layout.md#galaxy-selector) fills its disc teal.
 
 Padding and margins are measured to drawn pixels, counting icon side bearings
 ([Spacing tokens](layout.md#spacing-tokens)).
@@ -105,26 +103,26 @@ is its full width.
 | Sprite         | The `ui-focus` 16x16 nine-slice, 4 px margins (1 ink, 2 cream, 1 ink), placed 4 outside a rectangular ring edge                                                   |
 | Canvas and SVG | The three layers as concentric strokes following the shape below                                                                                                  |
 
-| Control                                                             | Shape          | Ring edge                                                         | Outer extent            | Corner radius, edge and outer |
-| ------------------------------------------------------------------- | -------------- | ----------------------------------------------------------------- | ----------------------- | ----------------------------- |
-| Standard text button, Station page button, pager step, story action | Rectangle      | The 48 high frame box                                             | Width + 8 by 56         | 0, 0                          |
-| Compact or small button                                             | Rectangle      | The 28 high frame box                                             | Width + 8 by 36         | 0, 0                          |
-| Station tile row (stock, ammunition, job, project)                  | Rectangle      | The 40 high row box                                               | Width + 8 by 48         | 0, 0                          |
-| Settings, switch, slider and other form rows                        | Rectangle      | The row box, 48 high or grown                                     | Width + 8 by height + 8 | 0, 0                          |
-| Any other rectangular control, focusable reading region             | Rectangle      | Its frame or face box                                             | Width + 8 by height + 8 | 0, 0                          |
-| Close X                                                             | Rounded square | The 24x24 face box                                                | 32x32                   | 2, 6                          |
-| Pause, Menu and Exit discs                                          | Circle         | The rest pose's ink edge, r16.5 about the 35 face's centre        | r20.5, 41 across        | None                          |
-| Weapon disc, Map tool disc, retained nav discs                      | Circle         | The 33 disc's edge, r16.5                                         | r20.5, 41 across        | None                          |
-| Use disc                                                            | Circle         | The ring's ink edge, r36.5 about the 75 frame's centre            | r40.5, 81 across        | None                          |
-| Map place chip                                                      | Circle         | The chip's ink edge, r14; the selected ring's fringe, r18         | r18; r22 when selected  | None                          |
-| Galaxy and Earth markers                                            | Circle         | The ink backing, r15; the teal backing, r16, on a selected marker | r19; r20 when selected  | None                          |
+| Control                                                             | Shape          | Ring edge                                                  | Outer extent            | Corner radius, edge and outer |
+| ------------------------------------------------------------------- | -------------- | ---------------------------------------------------------- | ----------------------- | ----------------------------- |
+| Standard text button, Station page button, pager step, story action | Rectangle      | The 48 high frame box                                      | Width + 8 by 56         | 0, 0                          |
+| Compact or small button                                             | Rectangle      | The 28 high frame box                                      | Width + 8 by 36         | 0, 0                          |
+| Station tile row (stock, ammunition, job, project)                  | Rectangle      | The 40 high row box                                        | Width + 8 by 48         | 0, 0                          |
+| Settings, switch, slider and other form rows                        | Rectangle      | The row box, 48 high or grown                              | Width + 8 by height + 8 | 0, 0                          |
+| Any other rectangular control, focusable reading region             | Rectangle      | Its frame or face box                                      | Width + 8 by height + 8 | 0, 0                          |
+| Close X                                                             | Rounded square | The 24x24 face box                                         | 32x32                   | 2, 6                          |
+| Pause, Menu and Exit discs                                          | Circle         | The rest pose's ink edge, r16.5 about the 35 face's centre | r20.5, 41 across        | None                          |
+| Weapon disc, Map tool disc, retained nav discs                      | Circle         | The 33 disc's edge, r16.5                                  | r20.5, 41 across        | None                          |
+| Use disc                                                            | Circle         | The ring's ink edge, r36.5 about the 75 frame's centre     | r40.5, 81 across        | None                          |
+| Map place chip                                                      | Circle         | The chip's ink edge, r14, in every state                   | r18                     | None                          |
+| Galaxy and Earth markers                                            | Circle         | The ink backing, r15, in every state                       | r19                     | None                          |
 
 | Overlap         | Rule                                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | Weapon disc     | The level pips and count pill draw over the ring; its lower arc reaches target y 44.5, under the pill from 43 |
 | Use disc        | The ring reaches 3 past the 75 frame and draws at full opacity, outside the faces' 0.85                       |
 | Map place chip  | The chip's badges and the objective indicator draw over the ring                                              |
-| Galaxy marker   | The label pill, top at centre + 19, draws over the selected marker's ring from r19                            |
+| Galaxy marker   | The ring's outer edge meets the label pill's top at centre + 19                                               |
 | Rows and stacks | The ring draws over the 4 to 8 gap to a neighbour and never shifts it                                         |
 
 The cream band is 7.76:1 on the card `#3b3850`, 10.11:1 on the page

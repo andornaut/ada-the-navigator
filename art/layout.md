@@ -1684,20 +1684,20 @@ flavour lines are Gameplay's; marker colours and previews are in
 
 Chart (`GALAXY_MAP`):
 
-| Part                  | Geometry                                                                                                                                                                                                                                                                                                                                                                                      |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backdrop              | `route-sky`, top-centre on the play view's top-centre, and `route-ground` with Ada and Penny, bottom on the view's bottom, at 1x under the insets ([route sky](route-sky.md)); no ink layer: the sky's guard holds it at relative luminance 0.028 or less behind the six galaxy markers, their labels and every leg; the Earth marker and its label are outside the guard's footprint         |
-| Rules                 | 1 px `#6B6685` on the available rect, and 1 px `#4A4660` 3 inside it, as Chibi's paper's inset rules (`GALAXY_MAP.rules`), over the sky and under the ground                                                                                                                                                                                                                                  |
-| Marker centres        | On one circular arc through route positions 1 (96, 122) and 6 (624, 122) whose top is (360, 46): radius `(264² + 76²) / 152` = 496.53 about (360, 542.53), the six centres at equal angles from -32.12° to 32.12° off vertical, 12.85° apart: 1 (96, 122), 2 (196.12, 73.82), 3 (304.45, 49.12), 4 (415.55, 49.12), 5 (523.88, 73.82), 6 (624, 122), left to right in route order (`centres`) |
-| Marker                | 36 frame: disc radius 12 with a 1.5 ink edge, the route number in `TYPE.label` ink centred on it, over an ink backing disc radius 15 at 0.85 (`marker`)                                                                                                                                                                                                                                       |
-| Current selected ring | For the selected numbered marker, an active teal `#65C9BF` backing out to radius 16 under the unchanged radius-12 disc, leaving a 4 logical px band. Earth keeps its artwork and label selection cue                                                                                                                                                                                          |
-| Route line            | Antialiased circular SVG paths follow the arc between consecutive markers. Each full leg measures 111.34 logical px along the arc. The stroke stops 15 logical px from each marker centre (`path`).                                                                                                                                                                                           |
-| Line looks            | By the leg's destination: open 4 px solid cream; locked 2 px `#B8B3C9` dashes, 6 on and 4 off                                                                                                                                                                                                                                                                                                 |
-| Label                 | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 19 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
-| Ship                  | Selected ship frame (`ship-N`) at 42 display, the game area's in-flight size, pivot at (centre x, centre y - 33) (`ship`)                                                                                                                                                                                                                                                                     |
-| Ship heading          | Of the 32 headings, the one whose nose angle (`ship-nose.json`) is nearest the arc's tangent at the marker, toward the next galaxy; at galaxy 6, the incoming leg's at its end. Rest headings 24, 25, 27, 29, 31 and 0 for galaxies 1 to 6                                                                                                                                                    |
-| Earth marker          | A seventh marker centred at (360, 122), midway between markers 1 and 6, inside the arc: the galaxy marker's frame, backing, its disc blue `#65AEDD` with two green `#8AB86B` patches and no number; label "Earth" on the same pill, top at 141                                                                                                                                                |
-| Press area            | 48x48 centred on each marker (`HIT_RULE.minTarget`); galaxy centres are 111.1 apart and Earth's is 91.64 or more from each (markers 3 and 4), so press areas never overlap                                                                                                                                                                                                                    |
+| Part           | Geometry                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Backdrop       | `route-sky`, top-centre on the play view's top-centre, and `route-ground` with Ada and Penny, bottom on the view's bottom, at 1x under the insets ([route sky](route-sky.md)); no ink layer: the sky's guard holds it at relative luminance 0.028 or less behind the six galaxy markers, their labels and every leg; the Earth marker and its label are outside the guard's footprint         |
+| Rules          | 1 px `#6B6685` on the available rect, and 1 px `#4A4660` 3 inside it, as Chibi's paper's inset rules (`GALAXY_MAP.rules`), over the sky and under the ground                                                                                                                                                                                                                                  |
+| Marker centres | On one circular arc through route positions 1 (96, 122) and 6 (624, 122) whose top is (360, 46): radius `(264² + 76²) / 152` = 496.53 about (360, 542.53), the six centres at equal angles from -32.12° to 32.12° off vertical, 12.85° apart: 1 (96, 122), 2 (196.12, 73.82), 3 (304.45, 49.12), 4 (415.55, 49.12), 5 (523.88, 73.82), 6 (624, 122), left to right in route order (`centres`) |
+| Marker         | 36 frame: disc radius 12 with a 1.5 ink edge, the route number in `TYPE.label` ink centred on it, over an ink backing disc radius 15 at 0.85 (`marker`)                                                                                                                                                                                                                                       |
+| Selected disc  | The selected numbered marker fills its radius-12 disc teal `#65C9BF` inside the unchanged 1.5 ink edge, with the ink route number; the ink backing stays radius 15. Earth keeps its artwork and label selection cue                                                                                                                                                                           |
+| Route line     | Antialiased circular SVG paths follow the arc between consecutive markers. Each full leg measures 111.34 logical px along the arc. The stroke stops 15 logical px from each marker centre (`path`).                                                                                                                                                                                           |
+| Line looks     | By the leg's destination: open 4 px solid cream; locked 2 px `#B8B3C9` dashes, 6 on and 4 off                                                                                                                                                                                                                                                                                                 |
+| Label          | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 19 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
+| Ship           | Selected ship frame (`ship-N`) at 42 display, the game area's in-flight size, pivot at (centre x, centre y - 33) (`ship`)                                                                                                                                                                                                                                                                     |
+| Ship heading   | Of the 32 headings, the one whose nose angle (`ship-nose.json`) is nearest the arc's tangent at the marker, toward the next galaxy; at galaxy 6, the incoming leg's at its end. Rest headings 24, 25, 27, 29, 31 and 0 for galaxies 1 to 6                                                                                                                                                    |
+| Earth marker   | A seventh marker centred at (360, 122), midway between markers 1 and 6, inside the arc: the galaxy marker's frame, backing, its disc blue `#65AEDD` with two green `#8AB86B` patches and no number; label "Earth" on the same pill, top at 141                                                                                                                                                |
+| Press area     | 48x48 centred on each marker (`HIT_RULE.minTarget`); galaxy centres are 111.1 apart and Earth's is 91.64 or more from each (markers 3 and 4), so press areas never overlap                                                                                                                                                                                                                    |
 
 At viewport widths of 720 CSS px or less or heights of 360 CSS px or less,
 named destination labels, including Earth, use a 22 logical px line height
@@ -1737,32 +1737,33 @@ the label pills of markers 1 and 6 and of Earth end at 161, the chart's lowest
 mark. Across the
 32 headings the ship's hull spans 11.8 above to 9.8 below its pivot at 42, so
 a resting hull ends 23.2 or more above its marker's centre, clear of the
-selected ring (radius 16). Resting and in flight, the
+focus ring (radius 19). Resting and in flight, the
 hull keeps 23.5 from every label pill, 18.8 from every leg's stroke and 6.1
 from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 7.8 at 360-high views, over the rules at 16 and 19, which draw under it.
 
 Galaxy and Earth markers use native buttons with accessible names. Keyboard
 focus draws the circular [focus ring](controls.md#focus-ring) around the
-marker: r15 to 19, or r16 to 20 around a selected numbered marker's teal
-backing. The label pill provides the press cue. In forced colors, keep the
-marker artwork, use `SelectedItem` and `SelectedItemText` on a selected
-label pill and `ButtonText` and `ButtonFace` on a pressed one, and draw the
-ring's band in `Highlight`.
+ink backing, r15 to 19, in every state. The label pill provides the press
+cue. In forced colors, keep the unselected marker artwork, use
+`SelectedItem` and `SelectedItemText` for a selected numbered marker's disc
+and number and for a selected label pill, `ButtonText` and `ButtonFace` on a
+pressed label pill, and `Highlight` for the focus ring's band.
 
-| State    | Disc                        | Backing                                   | Number                  | Label                   |
-| -------- | --------------------------- | ----------------------------------------- | ----------------------- | ----------------------- |
-| Unlocked | The galaxy's `marker`       | Ink                                       | Ink                     | Name, cream on ink      |
-| Locked   | Shared grey `#8B8B8B`       | Ink                                       | Ink, 5.29:1             | "...", `#B8B3C9` on ink |
-| Selected | Its unlocked or locked face | Teal for numbered markers, ink for Earth  | Ink on numbered markers | Ink on cream            |
-| Focused  | The face it has             | The backing it has, inside the focus ring | As on the resting disc  | The label it has        |
+| State    | Disc                                                | Backing                                   | Number                 | Label                   |
+| -------- | --------------------------------------------------- | ----------------------------------------- | ---------------------- | ----------------------- |
+| Unlocked | The galaxy's `marker`                               | Ink                                       | Ink                    | Name, cream on ink      |
+| Locked   | Shared grey `#8B8B8B`                               | Ink                                       | Ink, 5.29:1            | "...", `#B8B3C9` on ink |
+| Selected | Teal `#65C9BF` on numbered markers; Earth's artwork | Ink                                       | Ink on teal, 9.15:1    | Ink on cream            |
+| Focused  | The face it has                                     | The backing it has, inside the focus ring | As on the resting disc | The label it has        |
 
 A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
 greyscale with "..." for its name and dashes on its leg, so the state reads by
 its label and line as well as its colour. Against the ink backing over the
 guarded sky, unselected numbered discs reach 5.11:1 or more (the locked grey;
-the hues 9.97:1 or more). The selected disc keeps its ink route number and
-its ink-to-face contrast. The teal band marks which destination the panel shows.
+the hues 9.97:1 or more). The selected numbered disc fills teal with its ink
+route number at 9.15:1; the teal disc marks which destination the panel
+shows, whether that galaxy is open or locked.
 On the sky the cream line is 9.29:1 or more and the `#B8B3C9` dashes 6.62:1 or
 more ([route sky](route-sky.md#guard)).
 
@@ -1786,9 +1787,9 @@ Input and focus:
   previous one, skipping locked galaxies, as Chibi's walk skips unavailable
   zones. At either end the ship stays. The arrows (and the gamepad d-pad)
   work wherever focus is and return the panel to the ship's galaxy.
-- Tapping or focusing an open marker snaps the ring, panel and resting ship
-  to that galaxy together. Tapping or focusing a locked marker shows its ring
-  and panel immediately while the ship stays on its open galaxy. The action
+- Tapping or focusing an open marker snaps the selection, panel and resting
+  ship to that galaxy together. Tapping or focusing a locked marker selects it
+  and shows its panel immediately while the ship stays on its open galaxy. The action
   is then unavailable and refuses. Tapping or focusing Earth shows Earth's
   panel and selected label cue.
 - In the current selector, Tab focuses every galaxy marker in route order,
@@ -1809,13 +1810,13 @@ Selection and unlock (`GALAXY_MAP_MOVE` for the earned unlock):
 
 | Move           | Rule                                                                                                                                                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Selection      | Normal selection updates the ring and panel immediately. When the ship changes marker, it snaps to its resting pose on the same update in both motion settings                                                                                                      |
+| Selection      | Normal selection updates the teal disc and panel immediately. When the ship changes marker, it snaps to its resting pose on the same update in both motion settings                                                                                                 |
 | Unlock         | The first boarding after an unlock opens with the ship on the galaxy it flew from and every newly unlocked galaxy still locked, plays the steps below, then waits for the player's choice                                                                           |
 | 0 to 300 ms    | Every newly unlocked marker crossfades from its locked face to its hue (ease-out quad). The solid stroke reveals by distance along the arc from the ship's marker, replacing the locked dashes.                                                                     |
 | 0 to 400 ms    | A 2 px ring in the farthest new marker's hue grows from radius 13 to 26, alpha 0.8 to 0                                                                                                                                                                             |
 | 400 ms         | The ship departs on its heading frame, selected each frame from the path tangent; it flies the legs to the farthest newly unlocked galaxy as one path at clamp(length / 180 px/s, 0.8, 2.0) s, easeInOutSine on arc length, so the whole unlock takes at most 2.4 s |
 | Timeline       | Sunflower to Whirlpool, one 111.34 leg: 800 ms of flight (the 0.8 s floor), arrival at 1200 ms. Whirlpool to Cartwheel, 334.02 over three legs: 1856 ms of flight, arrival at 2256 ms                                                                               |
-| Arrival        | The ship rests at the new galaxy and its selection ring appears immediately. The panel crossfades to the new galaxy over 160 ms and focus moves to the action                                                                                                       |
+| Arrival        | The ship rests at the new galaxy and its disc turns teal immediately. The panel crossfades to the new galaxy over 160 ms and focus moves to the action                                                                                                              |
 | Skip           | A tap, key or button press during the unlock jumps to the arrived state                                                                                                                                                                                             |
 | Reduced motion | The unlock fades the ship out over 150 ms, switches the markers and legs at 150 ms, then fades the ship in at the new galaxy over 150 ms: 300 ms in all. The ship stays off the flight path and the pulse is omitted                                                |
 
