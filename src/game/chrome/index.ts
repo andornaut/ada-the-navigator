@@ -5,7 +5,7 @@ import {
   tagRepeat,
 } from "@andornaut/game-kit/runtime/art/aseprite";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
-import { chromePixel,type ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
+import { chromePixel, type ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { GameObjects, Scene, Textures } from "phaser";
 
