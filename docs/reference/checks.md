@@ -611,6 +611,15 @@ close X then takes a press moved within the drag threshold, a press dragged off
 and back, a pan from the field below it released over it and a tap after that
 pan; `gk0124-shells-<view>.json` records whether the map stayed open after each.
 
+`focus-ring-home`, `focus-ring-flight` and `focus-ring-station` take each
+control keyboard-focused on the notched phone and at 720x360, in normal and
+forced colours, the page and a crop 16 px around the control: the start
+screen's Menu disc, the Menu card's Settings entry, a Settings switch row,
+Back and the close X; in flight the Pause disc, a weapon disc, the Paused
+card's Resume and the Local Map's close X; and docked at Cartwheel's hub the
+footer's Shop page button and a Shop stock row. Art reviews the ring before
+and after a change to it.
+
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
 Phantom at 2 device px per CSS px, on the notched phone and at 720x360, then
 Sunflower's two landmarks at three other offsets from Ada, which

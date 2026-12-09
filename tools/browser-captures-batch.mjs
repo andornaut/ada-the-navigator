@@ -1676,6 +1676,147 @@ export function batchCaptures(ctx) {
     noPolicyProblems(problems);
   }
 
+  // The focus ring sets (gc-0062, art/controls.md "Focus ring"): each control keyboard-focused
+  // on the notched phone with its insets and at 720x360, in normal and forced colours, the page
+  // and a crop around the control. Taken before and after a change to the ring for review.
+  const FOCUS_RING_VIEWS = [
+    { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
+    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
+  ];
+  const FOCUS_RING_COLOURS = ["none", "active"];
+  /** Gives `selector`'s first shown match keyboard focus: a key press, then a focus move. */
+  async function ringFocus(page, selector) {
+    const control = page.locator(`${selector} >> visible=true`).first();
+    await page.keyboard.press("Shift");
+    await control.focus();
+    assert.ok(
+      await control.evaluate(
+        (node) => node === document.activeElement && node.matches(":focus-visible"),
+      ),
+      `${selector} takes keyboard focus`,
+    );
+    await page.waitForTimeout(150);
+    return control;
+  }
+  /**
+   * Saves `selector` keyboard-focused in each colour mode as `<set>-<view>[-forced]-<name>`: the
+   * page and a crop 16 px around the control.
+   */
+  async function ringShots(page, set, view, name, selector) {
+    await inTurn(FOCUS_RING_COLOURS, async (colours) => {
+      await page.emulateMedia({ forcedColors: colours });
+      const control = await ringFocus(page, selector);
+      const box = await control.boundingBox();
+      const pad = 16;
+      const file = `${set}-${view.name}${colours === "active" ? "-forced" : ""}-${name}`;
+      await ctx.pageShot(`${file}.png`);
+      await ctx.pageShot(`${file}-crop.png`, {
+        height: box.height + 2 * pad,
+        width: box.width + 2 * pad,
+        x: Math.max(0, box.x - pad),
+        y: Math.max(0, box.y - pad),
+      });
+      await control.evaluate((node) => node.blur());
+    });
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+  /** Applies the notched phone's insets where `view` has them, on a paused clock. */
+  async function ringView(page, view) {
+    if (view.insets) {
+      await pauseClock(page);
+      await ctx.phoneInsets();
+      await page.clock.resume();
+    }
+    await page.waitForTimeout(300);
+  }
+  // The start screen's Menu disc, the Menu card's Settings entry (a sprite text button), and on
+  // Settings a switch row, Back and the close X.
+  async function focusRingHome() {
+    const set = "focus-ring-home";
+    const serialized = canonical(flightModel(1), set);
+    await inTurn(FOCUS_RING_VIEWS, async (view) => {
+      const page = await ctx.openHome(serialized, { viewport: view.viewport });
+      const menu = '[data-ui-navigation="menu"]';
+      await page.locator(menu).waitFor({ state: "visible" });
+      await ringView(page, view);
+      await ringShots(page, set, view, "menu-disc", menu);
+      await page.locator(menu).click();
+      const entry = '[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]';
+      await page.locator(entry).waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await ringShots(page, set, view, "menu-settings", entry);
+      await page.locator(entry).click();
+      const settings = '[data-dialog="settings"]';
+      await page.locator(`${settings} [data-action="close-settings"]`).waitFor();
+      await page.waitForTimeout(400);
+      await ringShots(page, set, view, "settings-row", `${settings} .ada-row[role=switch]`);
+      await ringShots(
+        page,
+        set,
+        view,
+        "settings-back",
+        `${settings} [data-action="settings-close"]`,
+      );
+      await ringShots(
+        page,
+        set,
+        view,
+        "settings-close",
+        `${settings} [data-action="close-settings"]`,
+      );
+    });
+  }
+  // In flight: the Pause disc and a weapon disc, the Paused card's Resume, and the Local Map's
+  // close X.
+  async function focusRingFlight() {
+    const set = "focus-ring-flight";
+    const model = flightModel(1);
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    model.state.flight.objects = [];
+    const serialized = canonical(model, set);
+    await inTurn(FOCUS_RING_VIEWS, async (view) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await ringView(page, view);
+      const pause = '[data-ui-navigation="pause"]';
+      await page.locator(pause).waitFor({ state: "visible" });
+      await ringShots(page, set, view, "pause-disc", pause);
+      await ringShots(page, set, view, "weapon-disc", ".ada-weapon-group > .ada-weapon");
+      await page.locator(pause).click();
+      const resume = '[data-action="pause-resume"]';
+      await page.locator(resume).waitFor({ state: "visible" });
+      await page.waitForTimeout(300);
+      await ringShots(page, set, view, "paused-resume", resume);
+      await page.locator('[data-action="pause-map"]').click();
+      const close = ".ada-map-frame .ada-map-card > .ada-close";
+      await page.locator(close).waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await ringShots(page, set, view, "map-close", close);
+    });
+  }
+  // Docked at Cartwheel's hub: the footer's Shop page button, then on the Shop a stock row.
+  async function focusRingStation() {
+    const set = "focus-ring-station";
+    const serialized = canonical(shopStockHub(1000), set);
+    await inTurn(FOCUS_RING_VIEWS, async (view) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await ringView(page, view);
+      const shop = '[data-station] [data-action="open-shop"]';
+      await page.locator(`${shop} >> visible=true`).waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ringShots(page, set, view, "footer-shop", shop);
+      await openStockedShop(page, `${set}-${view.name}`);
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(300);
+      await ringShots(page, set, view, "shop-row", "[data-shop-stock] .ada-shop-row");
+    });
+  }
+
   // The cross-game policy views (ada-0659): the notched phone with its insets and 720x360.
   const POLICY_VIEWS = [
     { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
@@ -9875,6 +10016,9 @@ export function batchCaptures(ctx) {
     "two-button-centre-station": twoButtonCentreStation,
     "station-welcome-fit": () => stationWelcomeFit(NOTCH_VIEW.viewport, true),
     "station-welcome-fit-1280": () => stationWelcomeFit({ height: 720, width: 1280 }, false),
+    "focus-ring-flight": focusRingFlight,
+    "focus-ring-home": focusRingHome,
+    "focus-ring-station": focusRingStation,
     "ui-policy": uiPolicy,
     "ui-policy-flight": uiPolicyFlight,
     "story-resize": storyResize,
