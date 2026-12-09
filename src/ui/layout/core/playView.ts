@@ -44,12 +44,6 @@ export {
 
 export const EXPANDED_RAPID_DISC_INK_OFFSET = 0.75;
 export const HUD_DISC_ICON_CENTER_OFFSET = 0.5;
-// The 3 px selected weapon band spans r13.5 to 16.5, with ink from r12.5 and out to r17.5.
-export const EQUIPPED_WEAPON_RING_WIDTH = 3;
-export const EQUIPPED_WEAPON_RING_OUTSET = 0;
-export const EQUIPPED_WEAPON_INNER_INK_WIDTH = 1;
-export const EQUIPPED_WEAPON_OUTLINE_WIDTH = 1;
-
 export interface Size {
   readonly height: number;
   readonly width: number;

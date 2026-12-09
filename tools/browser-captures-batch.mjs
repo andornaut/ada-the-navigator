@@ -117,7 +117,7 @@ const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta
 const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
 
 const ALL = [1, 2, 3, 4, 5, 6];
-/** A selected ring's teal band and the ink inside it: the Map chip's and the weapon disc's. */
+/** A selected ring's teal band and the ink inside it: the Map chip's. */
 const RING_COLOURS = { band: TASK_COLORS.story, ink: COLOURS.ink };
 /**
  * Each galaxy's nearest landmark of each of its own two kinds (ada-0480), by its permanent id, so a
@@ -2049,69 +2049,6 @@ export function batchCaptures(ctx) {
     await ctx.pageShot(`${name}-forced.png`, clip);
     await page.emulateMedia({ forcedColors: "none" });
   }
-  // The drawn gap below a selected disc, in logical px, read at the capture's device pixels down
-  // the disc's centre column: each row is ink or field by the nearer of the pill's ink and the
-  // field beside the disc on that row, 20 right of the centre. Up from inside the count pill, its
-  // ink rim, the field rows, then the ring's ink outline, whose first row from the top gives the
-  // ring's drawn height (35 across). The figures also hold the disc's and pill's laid-out and
-  // drawn tops from the disc's top. Each drawn edge rounds to its nearest device row.
-  async function ringToPill(page, button) {
-    const geometry = await button.evaluate((node) => {
-      const disc = node.querySelector(".ada-disc").getBoundingClientRect();
-      const pill = node.querySelector(".ada-ammo");
-      const app = document.querySelector("#app");
-      return {
-        centre: disc.left + disc.width / 2,
-        discTop: disc.top,
-        ink: getComputedStyle(pill).boxShadow.match(/rgba?\([^)]*\)/u)[0],
-        pillTop: pill.getBoundingClientRect().top,
-        unit: parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1,
-      };
-    });
-    const { centre, discTop, pillTop, unit } = geometry;
-    const top = Math.floor(discTop - 4 * unit);
-    const left = Math.floor(centre);
-    const clip = {
-      height: Math.ceil(pillTop + 2 * unit) - top,
-      width: Math.ceil(centre + 21 * unit) - left,
-      x: left,
-      y: top,
-    };
-    const { data, height, width } = decodePng(await page.screenshot({ clip }));
-    const inkRgb = geometry.ink.match(/\d+/gu).map(Number);
-    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-    const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const beside = (centre + 20 * unit - clip.x) / clip.width;
-    const column = Math.round(beside * width);
-    const rows = Array.from({ length: height }, (_, y) => {
-      const pixel = colourAt(0, y);
-      return distance(pixel, inkRgb) < distance(pixel, colourAt(column, y));
-    });
-    const scale = rows.length / clip.height;
-    // The first row at or above `from` that is ink (true) or field (false).
-    const above = (from, ink) => {
-      let row = from;
-      while (row > 0 && rows[row] !== ink) {
-        row -= 1;
-      }
-      return row;
-    };
-    const rim = above(above(rows.length - 1, true), false) + 1;
-    const outline = above(rim - 1, true);
-    assert.ok(rim > 0 && outline > 0, "The ring's outline and the pill's rim draw");
-    const ringTop = rows.indexOf(true);
-    const fromDisc = (row) => row - (discTop - clip.y) * scale;
-    const logical = (value) => Math.round((value / scale / unit) * 100) / 100;
-    return {
-      gap: logical(rim - outline - 1),
-      pillDrawn: logical(fromDisc(rim)),
-      pillTop: logical((pillTop - discTop) * scale),
-      ring: logical(outline - ringTop + 1),
-      ringTop: logical(fromDisc(ringTop)),
-      // One device row, under half a logical px so a half-px error never passes.
-      tolerance: Math.min(Math.round((1 / scale / unit) * 100) / 100 + 0.01, 0.49),
-    };
-  }
   const weaponButton = (page, weapon) =>
     page.locator(`.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]`);
   /** The weapon HUD with each weapon equipped in turn at `viewport`, in Sunflower and Phantom. */
@@ -2174,14 +2111,12 @@ export function batchCaptures(ctx) {
     await weaponHud(`${name}-laser`);
   }
 
-  // The selected weapon disc's solid teal ring (art/controls.md "Top-right HUD icon buttons"): the
+  // The selected weapon disc's cream face (art/controls.md "Top-right HUD icon buttons"): the
   // weapon HUD with Rapid Missile selected, then with it focused, Multi-Laser focused, Rapid
   // Missile pressed and every disc disabled, on Sunflower and Phantom at 2 device px per CSS px,
   // each in normal and forced colours. `weapon-selected` takes 1280x720, `weapon-selected-720`
-  // 720x360, so each set stays within the run's limit. Each set saves the drawn gap from the
-  // selected ring's ink outline to its count pill (ringToPill) and fails unless it is 1.5.
+  // 720x360, so each set stays within the run's limit.
   async function weaponSelected(viewport) {
-    const gaps = {};
     await inTurn([1, 6], async (galaxy) => {
       const name = `weapon-selected-${viewport.width}x${viewport.height}-${GALAXY_ID[galaxy]}`;
       await open(canonical(fullRack(galaxy, "rapidMissile"), name), {
@@ -2194,7 +2129,6 @@ export function batchCaptures(ctx) {
       const isSelected = async () => (await selected.getAttribute("data-state")) === "selected";
       assert.ok(await isSelected(), "Rapid Missile is equipped");
       await weaponHud(`${name}-selected`);
-      gaps[name] = await ringToPill(page, selected);
       // Keyboard focus, as the focus audit takes it: a key press, then focus.
       await inTurn(
         [
@@ -2239,74 +2173,6 @@ export function batchCaptures(ctx) {
       await disable(false);
       assert.ok(await isSelected(), "Rapid Missile stays equipped");
     });
-    const size = `${viewport.width}x${viewport.height}`;
-    ctx.fixtureFile(
-      `weapon-selected-${size}-ring-to-pill`,
-      "Drawn rows from the selected ring's ink outline to the count pill, in logical px",
-      JSON.stringify(gaps),
-    );
-    // The outline reaches target 41.5, 1.5 above the pill's top at 43,
-    // within the edges' rounding to device rows.
-    for (const [name, { gap, tolerance }] of Object.entries(gaps)) {
-      assert.ok(
-        Math.abs(gap - 1.5) <= tolerance,
-        `${name}: the pill sits ${gap} below the selected ring, expected 1.5: ${JSON.stringify(gaps)}`,
-      );
-    }
-  }
-
-  // The selected weapon disc's inner ink ring (art/controls.md "Top-right HUD icon buttons"), as
-  // the selected Map chip's ink edge under its band: the weapon HUD with Laser selected (level 1,
-  // so no pips or count pill cross the ring), resting and focused, on Sunflower and Phantom at
-  // 2 device px per CSS px, at 844x390 with the phone insets and at 720x360. Each view saves the
-  // HUD in normal and forced colours and a close-up of the disc, and weapon-ring.json records the
-  // colour runs out from the disc's centre (ringRays). A view fails when, in any of the four
-  // directions, the band is missing or anything but ink or an ink and band blend shows between
-  // the inner ink ring and the band.
-  async function weaponRing() {
-    const views = [
-      { insets: true, viewport: { height: 390, width: 844 } },
-      { insets: false, viewport: { height: 360, width: 720 } },
-    ];
-    const results = [];
-    await inTurn([1, 6], (galaxy) =>
-      inTurn(views, async ({ insets, viewport }) => {
-        const name = `weapon-ring-${GALAXY_ID[galaxy]}-${viewport.width}x${viewport.height}`;
-        await open(canonical(fullRack(galaxy, "laser"), name), { deviceScaleFactor: 2, viewport });
-        const page = ctx.page();
-        if (insets) {
-          await ctx.phoneInsets();
-        }
-        await ctx.release();
-        const laser = weaponButton(page, "laser");
-        assert.equal(await laser.getAttribute("data-state"), "selected", `${name}: Laser equipped`);
-        await inTurn(["resting", "focused"], async (state) => {
-          if (state === "focused") {
-            // Keyboard focus, as the focus audit takes it: a key press, then focus.
-            await page.keyboard.press("Shift");
-            await laser.focus();
-            await page
-              .locator('.ada-weapon-group > button.ada-weapon[data-weapon="laser"]:focus-visible')
-              .waitFor();
-          }
-          const shot = `${name}-${state}`;
-          await weaponHud(shot);
-          const box = await laser.locator(".ada-disc").boundingBox();
-          assert.ok(box, `${shot}: the disc is laid out`);
-          const centre = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-          await ctx.pageShot(`${shot}-disc.png`, {
-            height: 60,
-            width: 60,
-            x: centre.x - 30,
-            y: centre.y - 30,
-          });
-          // Out past the outline's radius of 17.5.
-          results.push({ name: shot, rays: await ringRays(page, centre, 21) });
-        });
-      }),
-    );
-    save("weapon-ring.json", results);
-    assertRingRays(results, { inner: 13.5, outer: 16.5 });
   }
 
   // The enemy Rapid and Heavy Missiles' frames over their coral flames, each at two headings,
@@ -8562,7 +8428,7 @@ export function batchCaptures(ctx) {
 
   // A selected ring's colours out from `centre`, right, down, left and up, to `reach` logical px,
   // in device px of a crop starting on whole CSS px. The ring is a teal band with ink inside it
-  // (the Map chip's ink edge, the weapon disc's inner ink ring). Each ray reports its colour runs,
+  // (the Map chip's ink edge). Each ray reports its colour runs,
   // the band's inner and outer pixel, the ink pixel just inside the band (-1 when none within
   // 3 px) and every pixel between them that is neither ink nor an ink and band blend.
   async function ringRays(page, centre, reach) {
@@ -8982,7 +8848,6 @@ export function batchCaptures(ctx) {
     "story-resize": storyResize,
     "weapon-selected": () => weaponSelected({ height: 720, width: 1280 }),
     "weapon-selected-720": () => weaponSelected({ height: 360, width: 720 }),
-    "weapon-ring": weaponRing,
     weapons,
     "weapons-flat": weaponsFlat,
   };

@@ -4,7 +4,6 @@ import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
-import { TASK_COLORS } from "../data/taskCategories.ts";
 import type { Weapon } from "../data/types.ts";
 import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
@@ -19,10 +18,6 @@ import {
 import { AmmoFeedbackQueue } from "./ammoFeedback.ts";
 import {
   COLOURS,
-  EQUIPPED_WEAPON_INNER_INK_WIDTH,
-  EQUIPPED_WEAPON_OUTLINE_WIDTH,
-  EQUIPPED_WEAPON_RING_OUTSET,
-  EQUIPPED_WEAPON_RING_WIDTH,
   EXPANDED_RAPID_DISC_INK_OFFSET,
   EXPANDED_VIEWPORT,
   font,
@@ -112,11 +107,12 @@ export function ammoCount(shots: number): string {
 
 // Shared HUD disc defaults and weapon state glyph colours
 // (art/controls.md "Top-right HUD icon buttons"). Empty is an unselected weapon with no
-// ammunition: its glyph is the idle lavender mixed toward the navy face.
+// ammunition: its glyph is the idle lavender mixed toward the navy face. Every state keeps the
+// idle ring; selection is the cream face under a navy glyph.
 export const HUD_DISC_STATES = {
   empty: { edge: HUD_BUTTON.edge, face: COLOURS.navy, glyph: COLOURS.emptyGlyph },
   idle: { edge: HUD_BUTTON.edge, face: COLOURS.navy, glyph: COLOURS.supporting },
-  selected: { edge: HUD_BUTTON.annulus, face: COLOURS.cream, glyph: COLOURS.navy },
+  selected: { edge: HUD_BUTTON.edge, face: COLOURS.cream, glyph: COLOURS.navy },
 } as const satisfies Record<WeaponButtonState, unknown>;
 
 /** Solid weapon faces use existing dark colours from Ada's fields and HUD palette. */
@@ -144,8 +140,8 @@ export const SELECTED_WEAPON_FOCUS = {
 } as const;
 // A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
-// An enabled disc with keyboard focus or a press.
-const FOCUSED_OR_PRESSED = ":is(:focus-visible,:active,[data-weapon-pressed]):not(:disabled)";
+// An enabled disc with neither keyboard focus nor a press.
+const ENABLED_AT_REST = ":not(:focus-visible,:active,[data-weapon-pressed],:disabled)";
 const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
@@ -360,8 +356,7 @@ ${keysOf(WEAPON_FILLS)
   color:${AMMO_COUNT_TEXT.normal}
 }
 .ada-controls .ada-weapon[data-state=selected]{
-  color:${HUD_DISC_STATES.selected.glyph};
-  --disc-edge:${units(HUD_DISC_STATES.selected.edge)}
+  color:${HUD_DISC_STATES.selected.glyph}
 }
 .ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc{
   background:${HUD_DISC_STATES.selected.face}
@@ -400,7 +395,8 @@ ${PRESSED_WEAPON}{
     background:var(--disc-focus-glyph,ButtonText)
   }
 }
-/* Every unselected weapon uses one annulus inside the canonical disc, with ink on both edges. */
+/* Every weapon, selected or not, uses one annulus inside the canonical disc, with ink on both
+   edges. */
 .ada-controls .ada-weapon .ada-disc::after{
   content:"";
   forced-color-adjust:auto;
@@ -417,9 +413,8 @@ ${PRESSED_WEAPON}{
 .ada-controls .ada-weapon[data-state=empty] .ada-disc::after{
   border-color:${HUD_DISC_STATES.empty.glyph}
 }
-/* Disabled: the glyph in Disc disabled at full opacity at every level and selection, and an idle
-   disc's band too; the face, fringes, selected ring and count pill keep their look
-   (art/controls.md "Disabled states"). */
+/* Disabled: the glyph and band in Disc disabled at full opacity at every level and selection;
+   the face, fringes and count pill keep their look (art/controls.md "Disabled states"). */
 .ada-controls .ada-weapon:disabled{
   color:${WEAPON_DISABLED_MARK};
   cursor:default
@@ -436,33 +431,13 @@ ${PRESSED_WEAPON}{
     border-color:GrayText
   }
 }
-/* The selected weapon's annulus becomes one solid teal band with
-   a 1 ink ring inside it on the face and a 1 ink outline outside it, and keeps them when
-   disabled. In forced colours the ring draws in Highlight and GrayText when disabled, with no
-   ink ring or outline. Focused or pressed, the disc fills Highlight under a HighlightText glyph
-   and ring, since Highlight has no guaranteed contrast against ButtonText. */
-.ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
-  inset:${units(-EQUIPPED_WEAPON_RING_OUTSET)};
-  border:${units(EQUIPPED_WEAPON_RING_WIDTH)} solid ${TASK_COLORS.story};
-  box-shadow:0 0 0 ${units(EQUIPPED_WEAPON_OUTLINE_WIDTH)} ${INK},
-    inset 0 0 0 ${units(EQUIPPED_WEAPON_INNER_INK_WIDTH)} ${INK}
-}
+/* In forced colours the enabled selected disc's face is SelectedItem under a SelectedItemText
+   glyph; focus and a press keep their own faces, and a disabled disc its GrayText marks. */
 @media (forced-colors:active){
-  .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
+  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${ENABLED_AT_REST} .ada-disc{
     forced-color-adjust:none;
-    border-color:Highlight;
-    box-shadow:none
-  }
-  .ada-controls .ada-weapon[data-state=selected]:disabled .ada-disc::after{
-    border-color:GrayText
-  }
-  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${FOCUSED_OR_PRESSED} .ada-disc{
-    forced-color-adjust:none;
-    background:Highlight;
-    --disc-focus-glyph:HighlightText
-  }
-  .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${FOCUSED_OR_PRESSED} .ada-disc::after{
-    border-color:HighlightText
+    background:SelectedItem;
+    --disc-focus-glyph:SelectedItemText
   }
 }
 /* The dot row centres on the lower rim and stays above the ammo count. */

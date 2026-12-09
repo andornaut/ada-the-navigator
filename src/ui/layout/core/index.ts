@@ -56,10 +56,6 @@ export {
 export { loadingFailureLayout } from "./loadingFailureLayout.ts";
 export {
   countSlot,
-  EQUIPPED_WEAPON_INNER_INK_WIDTH,
-  EQUIPPED_WEAPON_OUTLINE_WIDTH,
-  EQUIPPED_WEAPON_RING_OUTSET,
-  EQUIPPED_WEAPON_RING_WIDTH,
   EXPANDED_RAPID_DISC_INK_OFFSET,
   HUD_AMMO_COUNT,
   HUD_BUTTON,
