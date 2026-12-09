@@ -37,8 +37,9 @@ Row states:
 - **Funded**. The check and Funded replace the price. The second line
   retains the progress text and the row cannot activate.
 
-Use face, text or icon colour cues for focus, press and selection. Keep the
-ordinary tile border in every state.
+Show focus with the [focus ring](controls.md#focus-ring), and press and
+selection with face, text or icon colour cues. Keep the ordinary tile border
+in every state.
 
 Selected effect lines from Gameplay:
 

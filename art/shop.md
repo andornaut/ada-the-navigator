@@ -40,8 +40,9 @@ available Shop and Jobs & Projects actions, then Exchange, on the left,
 `BUTTON_GAP` (16) apart. Primary Undock sits on the right. The current
 service button
 uses the flat disabled face colour, yellow text and a thick underline in the
-primary colour. Keyboard focus remains visible on the face, with a brighter
-and thicker underline on the current page.
+primary colour. Keyboard focus draws the
+[focus ring](controls.md#focus-ring) around the button and leaves the face,
+label and underline unchanged.
 
 On the welcome, the close X, outside tap, back and Escape undock. From Shop,
 Jobs & Projects or Exchange the same inputs return to the welcome and focus
@@ -89,9 +90,9 @@ is above 1.
   colours), with no fade, so greyed paints share one grey outline and the
   name tells them apart. The row stays focusable and
   activation plays the [refusal cue](controls.md#refusal-cue).
-- **Keyboard focus.** Shop stock tints the face inside the tile, keeping its
-  edges, lip and pressed art. Installed paint uses the supporting colour
-  when focused. An unaffordable focused row uses `#514b68` with white text.
+- **Keyboard focus.** The [focus ring](controls.md#focus-ring) draws 4
+  outside the tile over its current frame. Face, text, glyph and price keep
+  the row's state colours, an unaffordable row's flat face included.
 
 On the normal `#46425e` face, names are 6.58:1 and secondary lines are 5.11:1.
 Disabled text is 5.42:1 on the resting `#2f2d3d` face. Cream and disabled
@@ -150,8 +151,9 @@ held task shows Active in cream with the check. Project tiles show the
 project glyph, name, detail and contribution or Funded. Busy jobs use the
 flat disabled appearance and remain inspectable.
 
-Use changes in face fill, text or icon colour for focus, press and selection.
-Keep the tile's ordinary border in every state.
+Show focus with the [focus ring](controls.md#focus-ring), and press and
+selection with changes in face fill, text or icon colour. Keep the tile's
+ordinary border in every state.
 
 ### Repeatable mark
 
@@ -180,8 +182,8 @@ status pattern: a small icon, `SHOP_ROW.markGap` (6), then the word in
   The name keeps its whole line, the row stays 40 high and the spoken row
   label keeps the full goal. The mark applies to the Active activity row and
   to the mining contract's offer row.
-- A state that recolours the row's text (focus, press) recolours the icon and
-  the word together to that text colour. In forced colors both use the row's
+- A state that recolours the row's text recolours the icon and the word
+  together to that text colour. In forced colors both use the row's
   text system colour.
 - Station jobs and posted leads carry no mark.
 

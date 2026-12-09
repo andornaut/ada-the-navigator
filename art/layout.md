@@ -171,22 +171,22 @@ largest padded width. The runtime rows size through CSS.
 
 ## Controls and targets
 
-| Token                 | Value                                                              | Rule                                                                                                                                                             | Constant                                                                                         |
-| --------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| Action height         | 48                                                                 | 44 face between the 2 top edge and the 2 lip                                                                                                                     | `TEXT_BUTTON.height`, `controls.ts`                                                              |
-| Lip, pressed sink     | 2, 2                                                               | Face geometry per state, in [Controls](controls.md)                                                                                                              | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                                               |
-| Action inset          | 16 horizontal, 12 vertical                                         | Content inset per side; a wrapped label grows the face by 20 per line                                                                                            | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                                                 |
-| Compact height        | 28                                                                 | Row actions and pills: the native 16x28 nine-slice frame                                                                                                         | `TEXT_BUTTON.compactHeight`, `controls.ts`                                                       |
-| Story action          | 48: a 44 face between the 2 top edge and the 2 lip, pressed sink 2 | Storybook choices and page controls use the standard text action. Choice hit expansion still uses the 36 px `STORY_BUTTON.height` as its press-margin reference. | `TEXT_BUTTON`, `standardTextAction.ts`                                                           |
-| Compact width         | 72, or the label plus 8 px insets when that is wider               | Compact button face                                                                                                                                              | `cardActionsSize`, `contentCard.ts`                                                              |
-| Control row           | 48 high, 16 icon, 8, label, 8, action                              | Whole row is one control; action at the row's right end                                                                                                          | `CONTROL_ROW`, `controls.ts`                                                                     |
-| Row growth            | `max(48, text + 2 * SPACING.rowGap)`                               | A row with a wrapped note grows by 20 per line                                                                                                                   | `CONTROL_ROW`, `controls.ts`                                                                     |
-| Switch                | 32x16                                                              | `ui-switch-on.svg` or `ui-switch-off.svg` frame, or its disabled counterpart                                                                                     | `CONTROL_ROW.switch`                                                                             |
-| Row icon              | 16x16                                                              | Settings and install-step icons                                                                                                                                  | `CONTROL_ROW.icon`                                                                               |
-| Minimum press target  | `HIT_RULE.minTarget` per axis                                      | Buttons, including icon buttons. Links are exempt                                                                                                                | [Game Kit hit areas](https://github.com/andornaut/game-kit/blob/main/src/ui/actions/hitAreas.ts) |
-| Press-area growth     | Game Kit `hitAround`                                               | Pause, Use and the close X; nearest drawn centre wins an overlap                                                                                                 | `hitAround`, `pressedArea`, `HIT_RULE`                                                           |
-| Authored focus outset | 4                                                                  | For controls with the `ui-focus` treatment. Game button states follow [Controls](controls.md#buttons). Retain existing layout reserves during migration.         | `FOCUS_RING.outset`                                                                              |
-| Pill                  | 28 high, radius 4, 8 side padding                                  | Price pills and the HUD status pill                                                                                                                              | `PILL`, `controls.ts`                                                                            |
+| Token                | Value                                                              | Rule                                                                                                                                                             | Constant                                                                                         |
+| -------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Action height        | 48                                                                 | 44 face between the 2 top edge and the 2 lip                                                                                                                     | `TEXT_BUTTON.height`, `controls.ts`                                                              |
+| Lip, pressed sink    | 2, 2                                                               | Face geometry per state, in [Controls](controls.md)                                                                                                              | `TEXT_BUTTON.lipHeight`, `TEXT_BUTTON.pressedSink`                                               |
+| Action inset         | 16 horizontal, 12 vertical                                         | Content inset per side; a wrapped label grows the face by 20 per line                                                                                            | `TEXT_BUTTON.inset`, `TEXT_BUTTON.verticalInset`                                                 |
+| Compact height       | 28                                                                 | Row actions and pills: the native 16x28 nine-slice frame                                                                                                         | `TEXT_BUTTON.compactHeight`, `controls.ts`                                                       |
+| Story action         | 48: a 44 face between the 2 top edge and the 2 lip, pressed sink 2 | Storybook choices and page controls use the standard text action. Choice hit expansion still uses the 36 px `STORY_BUTTON.height` as its press-margin reference. | `TEXT_BUTTON`, `standardTextAction.ts`                                                           |
+| Compact width        | 72, or the label plus 8 px insets when that is wider               | Compact button face                                                                                                                                              | `cardActionsSize`, `contentCard.ts`                                                              |
+| Control row          | 48 high, 16 icon, 8, label, 8, action                              | Whole row is one control; action at the row's right end                                                                                                          | `CONTROL_ROW`, `controls.ts`                                                                     |
+| Row growth           | `max(48, text + 2 * SPACING.rowGap)`                               | A row with a wrapped note grows by 20 per line                                                                                                                   | `CONTROL_ROW`, `controls.ts`                                                                     |
+| Switch               | 32x16                                                              | `ui-switch-on.svg` or `ui-switch-off.svg` frame, or its disabled counterpart                                                                                     | `CONTROL_ROW.switch`                                                                             |
+| Row icon             | 16x16                                                              | Settings and install-step icons                                                                                                                                  | `CONTROL_ROW.icon`                                                                               |
+| Minimum press target | `HIT_RULE.minTarget` per axis                                      | Buttons, including icon buttons. Links are exempt                                                                                                                | [Game Kit hit areas](https://github.com/andornaut/game-kit/blob/main/src/ui/actions/hitAreas.ts) |
+| Press-area growth    | Game Kit `hitAround`                                               | Pause, Use and the close X; nearest drawn centre wins an overlap                                                                                                 | `hitAround`, `pressedArea`, `HIT_RULE`                                                           |
+| Focus ring outset    | 4                                                                  | Every focusable game control: the [focus ring](controls.md#focus-ring) lies 0 to 4 outside its ring edge, over neighbours, with no layout reserve                | `FOCUS_RING.outset`                                                                              |
+| Pill                 | 28 high, radius 4, 8 side padding                                  | Price pills and the HUD status pill                                                                                                                              | `PILL`, `controls.ts`                                                                            |
 
 Inline actions presented as links follow the link rule.
 
@@ -248,8 +248,7 @@ below.
   two columns and Medium when they take one.
 - Scrolling: a card taller than the content rect caps there and its body
   scrolls; the header, close X and footer stay fixed. Keyboard focus scrolls
-  the focused control fully into view, including any authored non-button
-  focus treatment.
+  the focused control fully into view, including its focus ring.
 - Every modal dims the whole view and takes input exclusively; outside taps
   never activate controls underneath. One card shows at a time over one dim,
   except a Station decision dialog over the dimmed Station page.
@@ -325,7 +324,7 @@ and 11 above and 12.23 below at 744x396.
 | Element      | Geometry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | Constant                                                                                                                    |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
 | Pause        | Touch only (desktop pauses with Escape): a Game Kit HUD disc whose box is the press area `hitAround(frame)` = 52.5, HUD rect left and top - 9.75 to + 42.75, with the 35x35 face centred in it; 33 disc, drawn edge on the HUD rect's top-left corner (frame 1 outside it), so the disc spans 12 to 45 on both axes at the 720 base; faces and pressed strip in [Controls](controls.md#pause)                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `PAUSE_BUTTON`, `playView.ts`; `createHudNavigationButton`, `pauseButton.ts`                                                |
-| Weapons      | One `HUD_ROW` of `HUD_BUTTON` targets, `HUD_BUTTON.gap` apart: target `i` from the right at `x = right + 7.5 - 48 - 57 * i`, `y = top - 7.5`; disc and glyph centred in it (disc at 7.5, glyph at 14), so the rightmost disc's drawn right edge and every disc's drawn top sit on the HUD rect (disc 675 to 708, 12 to 45 at the 720 base; a selected disc's ring and outline reach 2 beyond, 673 to 710, 10 to 47); the target is the press area (48, `HIT_RULE.minTarget`), 4.5 to 52.5 at a top of 12; each non-Laser weapon carries its [count pill](#weapon-count-pill) under the disc                                                                                                                                                                                                                                                    | `HUD_BUTTON`, `hudButtonTarget(index)`, `playView.ts`                                                                       |
+| Weapons      | One `HUD_ROW` of `HUD_BUTTON` targets, `HUD_BUTTON.gap` apart: target `i` from the right at `x = right + 7.5 - 48 - 57 * i`, `y = top - 7.5`; disc and glyph centred in it (disc at 7.5, glyph at 14), so the rightmost disc's drawn right edge and every disc's drawn top sit on the HUD rect (disc 675 to 708, 12 to 45 at the 720 base; the focus ring reaches 4 beyond, 671 to 712, 8 to 49); the target is the press area (48, `HIT_RULE.minTarget`), 4.5 to 52.5 at a top of 12; each non-Laser weapon carries its [count pill](#weapon-count-pill) under the disc                                                                                                                                                                                                                                                                       | `HUD_BUTTON`, `hudButtonTarget(index)`, `playView.ts`                                                                       |
 | Status pill  | One `PILL` always holding the Stardust and ore counts, including zero, followed by any carried job or story item or towed craft: left edge `SPACING.gap` right of the pause press area (`PAUSE_BUTTON.hit` right + `SPACING.gap` = HUD rect left + 50.75, 62.75 at the 720 base) while the pause button shows, and on the HUD rect's left edge (`STATUS_PILL.xAlone` 0, so 12) while it is hidden; centred on the HUD row's centre line (HUD rect top + 16.5, so the pill spans HUD rect top + 2.5 to + 30.5, 14.5 to 42.5). Parts and states in [Status pill](#status-pill)                                                                                                                                                                                                                                                                   | `STATUS_PILL`, `playView.ts`, to implement                                                                                  |
 | Shield pill  | Bottom centre: one `PILL` with the shield icon and a bar whose length follows Shield level (120, 180 or 240, so the pill is 156, 216 or 276 wide), centred on the HUD rect (the play midpoint), its drawn bottom on the HUD rect's bottom edge, `HUD_EDGE` (12) above the game area's bottom as the pause disc's drawn top sits 12 below its top (see [Shield pill](#shield-pill)), independent of the sticks: x 282 to 438, 252 to 468 or 222 to 498 and y 320 to 348 at the 720 base, 313 to 341 with phone insets, 342 to 370 at 1280x720. The same place on touch and desktop; [Touch controls by view](#touch-controls-by-view) lists every view. See [Shield pill](#shield-pill)                                                                                                                                                         | `SHIELD_PILL`, `playView.ts`, to implement                                                                                  |
 | Item notice  | A 24-high chip under the status pill, top HUD rect top + 34.5 (46.5), centred under where the gain lands and clamped between the pill's left edge and `SPACING.pageInset` left of the leftmost weapon target; draws over the conversation box and under the HUD controls; takes no input. See [Item notice](#item-notice)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `ITEM_NOTICE`, `itemNotice.ts`, to implement                                                                                |
@@ -764,12 +763,10 @@ Weapon level dots use `HUD_WEAPON_LEVEL.below`, derived from the containing
 ring's stroke centre: 14.5 below the disc centre. The
 [shared level-pip rule](controls.md#weapon-level) sets the count, centred
 horizontally. Their ink ends at target
-41.5, 1.5 above the ammo pill's top at 43. The selected weapon's 3 px teal
-ring spans r13.5 to 16.5. Its 1 px outer ink outline reaches r17.5 (35 across)
-and ends at the same target y 41.5.
-The idle annulus dimensions and press targets stay unchanged. Selected weapon
-faces are opaque cream with a navy glyph; inactive faces keep their distinct
-dark palette colours. Ammo numbers are cream when active and are grey
+41.5, 1.5 above the ammo pill's top at 43. Every weapon disc, selected or
+not, is the 33 idle disc with its annulus from r12.5 to 16.5, ending at
+target y 40.5. Selected weapon faces are opaque cream with a navy glyph;
+inactive faces keep their distinct dark palette colours. Ammo numbers are cream when active and are grey
 when inactive, including zero; navy count pills and their geometry stay
 unchanged. See [Controls](controls.md#top-right-hud-icon-buttons).
 
@@ -783,21 +780,20 @@ ammunition count string; Laser shows none. An ammo gain shows `+N` below that
 weapon's count pill using the short cadence in
 [Flight notice timing](#flight-notice-timing).
 
-| Part     | Geometry                                                                                                                                                                                             |
-| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Panel    | Opaque navy `#262b44` with a 1 px inset ink rim, `HUD_AMMO_COUNT.height` 14, radius 4, `HUD_AMMO_COUNT.padding` 4 at each end; no geometry change                                                    |
-| Width    | The count's width plus 8, sized to its text: 14.67 at "0", 34.70 at "9999", 38.69 at "999m" (the widest)                                                                                             |
-| Text     | The count in `TYPE.count` (12 bold) on its 14 line, centred in the pill                                                                                                                              |
-| Position | Centred on the disc horizontally; top `HUD_AMMO_COUNT.top` 43 below the target top (HUD rect top + 35.5, so 47.5), applied as a translate so the half pixel is kept, never rounded by layout         |
-| Box      | Relative to the target's top-left: `x = 24 - w / 2`, `y = 43`, `w` = count width + 8, `h = 14`; so `x` 16.66 and `w` 14.67 at "0", `x` 4.65 and `w` 38.69 at "999m"                                  |
-| Vertical | Spans HUD rect top + 35.5 to + 49.5 (47.5 to 61.5); clears the disc's lower edge (+ 33) by 2.5 and the selected disc's outline (+ 34) by 1.5; digit ink from + 38.3 to + 46.8, wholly below the disc |
-| Layer    | A child of the weapon button, drawn over the disc; it takes no input and moves with the button's shake                                                                                               |
+| Part     | Geometry                                                                                                                                                                                     |
+| -------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Panel    | Opaque navy `#262b44` with a 1 px inset ink rim, `HUD_AMMO_COUNT.height` 14, radius 4, `HUD_AMMO_COUNT.padding` 4 at each end; no geometry change                                            |
+| Width    | The count's width plus 8, sized to its text: 14.67 at "0", 34.70 at "9999", 38.69 at "999m" (the widest)                                                                                     |
+| Text     | The count in `TYPE.count` (12 bold) on its 14 line, centred in the pill                                                                                                                      |
+| Position | Centred on the disc horizontally; top `HUD_AMMO_COUNT.top` 43 below the target top (HUD rect top + 35.5, so 47.5), applied as a translate so the half pixel is kept, never rounded by layout |
+| Box      | Relative to the target's top-left: `x = 24 - w / 2`, `y = 43`, `w` = count width + 8, `h = 14`; so `x` 16.66 and `w` 14.67 at "0", `x` 4.65 and `w` 38.69 at "999m"                          |
+| Vertical | Spans HUD rect top + 35.5 to + 49.5 (47.5 to 61.5); clears the disc's lower edge (+ 33) by 2.5; digit ink from + 38.3 to + 46.8, wholly below the disc                                       |
+| Layer    | A child of the weapon button, drawn over the disc; it takes no input and moves with the button's shake                                                                                       |
 
-- Position rule: the pill clears the selected disc's outline by 1.5 and the disc's
-  lower edge by 2.5. Its bottom is HUD rect top + 49.5, and the conversation
-  box top sits `HUD_AMMO_COUNT.clearance` (5) below it. Its lower 9 lie below
-  the target,
-  outside the press area.
+- Position rule: the pill clears the disc's lower edge by 2.5 in every state
+  and draws over the focus ring's lower arc. Its bottom is HUD rect top +
+  49.5, and the conversation box top sits `HUD_AMMO_COUNT.clearance` (5) below
+  it. Its lower 9 lie below the target, outside the press area.
 - Count strings fit one line at every value: the widest pill (38.69) leaves
   9.31 inside the 48 target and 18.31 between neighbouring pills.
 
@@ -1368,11 +1364,10 @@ Clearances, smallest at 720x360 with insets:
 | Action row to the note            | `320 - 312`     | 8, `SPACING.gap`                          |
 | Note to the available rect bottom | `341 - 340`     | 1 (4 without a bottom inset)              |
 
-- Keep the 16 gap between the actions and the 27 from the ship ink to the row. Start actions show focus in
-  the face ([button state cues](controls.md#buttons)), with no outset.
-  Menu and Exit show focus by tinting the disc's inner face, and in forced
-  colors by inverting the face and glyph, keeping the authored rim. Each
-  nav disc's target is its press area.
+- Keep the 16 gap between the actions and the 27 from the ship ink to the row. Start actions,
+  Menu and Exit show focus with the [focus ring](controls.md#focus-ring): a
+  rectangle 4 outside each action's frame and a circle from r16.5 to 20.5
+  around each disc. Each nav disc's target is its press area.
 - Menu takes the pause button's place and press area on the HUD rect's top-left
   corner. Exit's target is `hudButtonTarget(0)`: its disc has its drawn right
   edge and top on the HUD rect's corner, and its target reaches 7.5 past it
@@ -1747,17 +1742,20 @@ hull keeps 23.5 from every label pill, 18.8 from every leg's stroke and 6.1
 from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 7.8 at 360-high views, over the rules at 16 and 19, which draw under it.
 
-Galaxy and Earth markers use native buttons with accessible names. The label
-pill provides the [Controls](controls.md#buttons) cues for keyboard focus
-and press. In forced colors, keep the marker artwork and use the system
-selection, focus and press colors on the label pill.
+Galaxy and Earth markers use native buttons with accessible names. Keyboard
+focus draws the circular [focus ring](controls.md#focus-ring) around the
+marker: r15 to 19, or r16 to 20 around a selected numbered marker's teal
+backing. The label pill provides the press cue. In forced colors, keep the
+marker artwork, use `SelectedItem` and `SelectedItemText` on a selected
+label pill and `ButtonText` and `ButtonFace` on a pressed one, and draw the
+ring's band in `Highlight`.
 
-| State    | Disc                        | Backing                                      | Number                  | Label                   |
-| -------- | --------------------------- | -------------------------------------------- | ----------------------- | ----------------------- |
-| Unlocked | The galaxy's `marker`       | Ink                                          | Ink                     | Name, cream on ink      |
-| Locked   | Shared grey `#8B8B8B`       | Ink                                          | Ink, 5.29:1             | "...", `#B8B3C9` on ink |
-| Selected | Its unlocked or locked face | Teal for numbered markers, ink for Earth     | Ink on numbered markers | Ink on cream            |
-| Focused  | The face it has             | Teal if selected and numbered, otherwise ink | As on the resting disc  | Ink on `#B8B3C9`        |
+| State    | Disc                        | Backing                                   | Number                  | Label                   |
+| -------- | --------------------------- | ----------------------------------------- | ----------------------- | ----------------------- |
+| Unlocked | The galaxy's `marker`       | Ink                                       | Ink                     | Name, cream on ink      |
+| Locked   | Shared grey `#8B8B8B`       | Ink                                       | Ink, 5.29:1             | "...", `#B8B3C9` on ink |
+| Selected | Its unlocked or locked face | Teal for numbered markers, ink for Earth  | Ink on numbered markers | Ink on cream            |
+| Focused  | The face it has             | The backing it has, inside the focus ring | As on the resting disc  | The label it has        |
 
 A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
 greyscale with "..." for its name and dashes on its leg, so the state reads by

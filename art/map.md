@@ -130,12 +130,13 @@ target, so target `i` (0 to 2) is at
   navy `#262b44` 33 disc centred in its target (7.5 in on each side), 1 ink
   edge, 20 glyph mask in supporting `#b8b3c9`. The tools are native buttons
   and share the [button state rules](controls.md#buttons) with the footer and
-  Travel here. Keyboard focus fills the tool disc with cream and uses an ink
-  glyph. Press uses an ink face with a light glyph. In forced colors the
-  focused disc uses `Highlight` and `HighlightText`, with its inset edge
-  following the glyph colour. Enabled footer and Travel here actions show
-  focus in the face, preserving the border and lip. A focusable unavailable
-  action keeps its disabled face and uses a label cue.
+  Travel here. Keyboard focus draws the circular
+  [focus ring](controls.md#focus-ring) around the tool disc, r16.5 to 20.5,
+  and changes no colour. Press uses an ink face with a light glyph. In forced
+  colors the ring's band is `Highlight`, and a pressed disc uses `ButtonText`
+  with a `ButtonFace` glyph. Footer and Travel here actions show focus with
+  the rectangular ring 4 outside their frame; a focusable unavailable action
+  keeps its disabled face and label under it.
 - Down, at a top inset up to 16, every target spans 16 to 64 and every disc
   23.5 to 56.5. The row ends at the Close X target's left (656, or 629 with
   phone insets), with the recentre disc's right edge 7.5 inside the row.
@@ -276,7 +277,7 @@ An activity's row (under “Station jobs”) adds the
 in the text column: `SPACING.rowGap` (4) below the label's last line, the 12
 `icon-repeat-12` centred on the 20 line box, `SPACING.markGap` (6) to
 “Repeatable” in `TYPE.label`. Icon and text take the row's label colour: ink
-`#181425` on the secondary face `#9690b4` (5.95:1), and each focus, press and
+`#181425` on the secondary face `#9690b4` (5.95:1), and each press and
 forced-colors state the label takes. The row grows by 24, and its chip stays
 centred on the text column as on other rows.
 
@@ -296,8 +297,10 @@ Place chips are native buttons. The current selected place alone has
 `aria-pressed="true"` and supplies the Place panel's content. The Map field
 handles pointer selection and dragging; the chip handles keyboard and
 assistive activation. Apply the [button state rules](controls.md#buttons) to
-the chip's face or glyph for focus and press. Use the face when a chip has
-no glyph. Keep its permanent ink edge, place or job identity,
+the chip's face or glyph for press, and draw the circular
+[focus ring](controls.md#focus-ring) around it for focus: r14 to 18, or r18
+to 22 outside the selected ring. Use the face for press when a chip has no
+glyph. Keep its permanent ink edge, place or job identity,
 target, selected stacking and current keep-clear reservations. Decorative chips, Ada's keyline, objective marks
 and search dashes keep their authored geometry.
 
@@ -397,10 +400,10 @@ chip's own edge is the only ink between band and face.
   [search area](#search-area).
 - Selection adds a ring in the [space palette's active mint](space-palette.md)
   around the chip and keeps its task tint face and ink glyph. Keyboard focus
-  lightens the face as usual, with the ring still visible when the chip is
-  also selected. In forced colors use `ButtonFace` and `ButtonText` for the
-  resting face and glyph, and `Highlight` and `HighlightText` for the focused
-  pair. Use system colors that keep the selection ring distinct in both states.
+  adds the focus ring outside it and changes no colour. In forced colors use
+  `ButtonFace` and `ButtonText` for the resting face and glyph and a system
+  color that keeps the selection ring distinct, with the focus ring's band in
+  `Highlight`.
 - Objective indicator: one ink-filled triangle pointing down at the chip,
   with a lavender rim and no circle. Above the chip at `(x, y)`: tip
   `(x, y - 23)` (`objective.tip`), base corners `(x ± 6, y - 41)`
