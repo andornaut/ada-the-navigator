@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { decodePng } from "@andornaut/art-kit/build/png";
 import {
   DIVIDER_CLEARANCE,
   dividerBandSize,
@@ -2075,30 +2076,16 @@ export function batchCaptures(ctx) {
       x: left,
       y: top,
     };
-    const image = await page.screenshot({ clip });
-    const rows = await page.evaluate(
-      async ({ beside, encoded, ink }) => {
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-        const drawing = canvas.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        const inkRgb = ink.match(/\d+/gu).map(Number);
-        const rgb = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-        const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-        const column = Math.round(beside * width);
-        return Array.from({ length: height }, (_, y) => {
-          const pixel = rgb(0, y);
-          return distance(pixel, inkRgb) < distance(pixel, rgb(column, y));
-        });
-      },
-      {
-        beside: (centre + 20 * unit - clip.x) / clip.width,
-        encoded: image.toString("base64"),
-        ink: geometry.ink,
-      },
-    );
+    const { data, height, width } = decodePng(await page.screenshot({ clip }));
+    const inkRgb = geometry.ink.match(/\d+/gu).map(Number);
+    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+    const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    const beside = (centre + 20 * unit - clip.x) / clip.width;
+    const column = Math.round(beside * width);
+    const rows = Array.from({ length: height }, (_, y) => {
+      const pixel = colourAt(0, y);
+      return distance(pixel, inkRgb) < distance(pixel, colourAt(column, y));
+    });
     const scale = rows.length / clip.height;
     // The first row at or above `from` that is ink (true) or field (false).
     const above = (from, ink) => {
@@ -3243,92 +3230,79 @@ export function batchCaptures(ctx) {
    * where the capture differs from `field`, the same view without the heavies (art/heavies.md
    * "Hull bar"). A bar is the refusal-red fill inside its ink track, 64 logical px wide.
    */
-  async function hullBarGaps(page, image, field) {
-    return page.evaluate(
-      async ({ encoded, fill, ink }) => {
-        const pixels = async (base64) => {
-          const bytes = Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
-          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-          const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-          const drawing = canvas.getContext("2d");
-          drawing.drawImage(bitmap, 0, 0);
-          return drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        };
-        const [shot, bare] = await Promise.all(encoded.map(pixels));
-        const { height, width } = shot;
-        const rgb = ({ data }, x, y) => [
-          ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3),
-        ];
-        const near = (a, b, tolerance) =>
-          Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= tolerance;
-        const seen = new Set();
-        const gaps = [];
-        for (let y = 0; y < height; y++) {
-          for (let x = 0; x < width; x++) {
-            if (seen.has(y * width + x) || !near(rgb(shot, x, y), fill, 12)) {
-              continue;
-            }
-            // The fill's rows and columns, then its track around it.
-            let right = x;
-            while (right + 1 < width && near(rgb(shot, right + 1, y), fill, 12)) {
-              right += 1;
-            }
-            let bottom = y;
-            while (bottom + 1 < height && near(rgb(shot, x, bottom + 1), fill, 12)) {
-              bottom += 1;
-            }
-            for (let row = y; row <= bottom; row++) {
-              for (let column = x; column <= right; column++) {
-                seen.add(row * width + column);
-              }
-            }
-            let left = x;
-            while (left > 0 && near(rgb(shot, left - 1, y), ink, 12)) {
-              left -= 1;
-            }
-            let end = right;
-            while (end + 1 < width && near(rgb(shot, end + 1, y), ink, 12)) {
-              end += 1;
-            }
-            let base = bottom;
-            while (base + 1 < height && near(rgb(shot, x, base + 1), ink, 12)) {
-              base += 1;
-            }
-            const scale = (end - left + 1) / 64;
-            if (scale < 1 || bottom - y < 2) {
-              continue;
-            }
-            let first = Infinity;
-            const reach = Math.round(64 * scale);
-            for (
-              let column = Math.max(0, left - reach);
-              column <= Math.min(width - 1, end + reach);
-              column++
-            ) {
-              const rows = [];
-              for (let row = base + 1; row < Math.min(height, base + 40 * scale); row++) {
-                rows.push(row);
-              }
-              // Only a column a heavy crosses: a rock's light can shift slightly between loads.
-              if (rows.every((row) => near(rgb(shot, column, row), rgb(bare, column, row), 96))) {
-                continue;
-              }
-              const top = rows.find(
-                (row) => !near(rgb(shot, column, row), rgb(bare, column, row), 24),
-              );
-              first = Math.min(first, top);
-            }
-            gaps.push(Math.round(((first - base - 1) / scale) * 100) / 100);
+  function hullBarGaps(image, field) {
+    const fill = [228, 87, 78];
+    const ink = [24, 20, 37];
+    const [shot, bare] = [image, field].map(decodePng);
+    const { height, width } = shot;
+    const colourAt = ({ data }, x, y) => [
+      ...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3),
+    ];
+    const near = (a, b, tolerance) =>
+      Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) <= tolerance;
+    const seen = new Set();
+    const gaps = [];
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        if (seen.has(y * width + x) || !near(colourAt(shot, x, y), fill, 12)) {
+          continue;
+        }
+        // The fill's rows and columns, then its track around it.
+        let right = x;
+        while (right + 1 < width && near(colourAt(shot, right + 1, y), fill, 12)) {
+          right += 1;
+        }
+        let bottom = y;
+        while (bottom + 1 < height && near(colourAt(shot, x, bottom + 1), fill, 12)) {
+          bottom += 1;
+        }
+        for (let row = y; row <= bottom; row++) {
+          for (let column = x; column <= right; column++) {
+            seen.add(row * width + column);
           }
         }
-        return gaps;
-      },
-      {
-        encoded: [image.toString("base64"), field.toString("base64")],
-        fill: [228, 87, 78],
-        ink: [24, 20, 37],
-      },
-    );
+        let left = x;
+        while (left > 0 && near(colourAt(shot, left - 1, y), ink, 12)) {
+          left -= 1;
+        }
+        let end = right;
+        while (end + 1 < width && near(colourAt(shot, end + 1, y), ink, 12)) {
+          end += 1;
+        }
+        let base = bottom;
+        while (base + 1 < height && near(colourAt(shot, x, base + 1), ink, 12)) {
+          base += 1;
+        }
+        const scale = (end - left + 1) / 64;
+        if (scale < 1 || bottom - y < 2) {
+          continue;
+        }
+        let first = Infinity;
+        const reach = Math.round(64 * scale);
+        for (
+          let column = Math.max(0, left - reach);
+          column <= Math.min(width - 1, end + reach);
+          column++
+        ) {
+          const rows = [];
+          for (let row = base + 1; row < Math.min(height, base + 40 * scale); row++) {
+            rows.push(row);
+          }
+          // Only a column a heavy crosses: a rock's light can shift slightly between loads.
+          if (
+            rows.every((row) => near(colourAt(shot, column, row), colourAt(bare, column, row), 96))
+          ) {
+            continue;
+          }
+          const top = rows.find(
+            (row) => !near(colourAt(shot, column, row), colourAt(bare, column, row), 24),
+          );
+          first = Math.min(first, top);
+        }
+        gaps.push(Math.round(((first - base - 1) / scale) * 100) / 100);
+      }
+    }
+    return gaps;
   }
   const enemyWeaponSet = (set) => async () => {
     await inTurn(ENEMY_WEAPON_CASES[set], async ([name, galaxy, ships]) => {
@@ -3393,7 +3367,7 @@ export function batchCaptures(ctx) {
         await ctx.release();
         await ctx.page().clock.runFor(450);
         const field = await ctx.shot(`art-${fixture}-field.png`);
-        const gaps = await hullBarGaps(ctx.page(), image, field);
+        const gaps = hullBarGaps(image, field);
         assert.equal(gaps.length, placed.length, `${fixture} draws a hull bar over each heavy`);
         for (const gap of gaps) {
           assert.ok(
@@ -5169,53 +5143,41 @@ export function batchCaptures(ctx) {
       x: Math.floor(boxes.card.left),
       y: top,
     };
-    const image = await page.screenshot({ clip });
-    const rows = await page.evaluate(
-      async ({ encoded, frame, geometry }) => {
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-        const drawing = canvas.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        const at = (x, y) => data.slice((y * width + x) * 4, (y * width + x) * 4 + 3);
-        const differs = (a, b) =>
-          Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24;
-        const [first, second] = geometry.buttons;
-        const middle = Math.round((first.top + first.bottom) / 2 - frame.y);
-        const reference = Math.round(
-          (second === undefined
-            ? first.left - 6 * geometry.unit
-            : (first.right + second.left) / 2) - frame.x,
-        );
-        const face = at(reference, middle);
-        let drawn = middle;
-        while (drawn > 0 && !differs(at(reference, drawn), face)) {
-          drawn -= 1;
-        }
-        let edge = middle;
-        while (edge < height - 1 && !differs(at(reference, edge), face)) {
-          edge += 1;
-        }
-        return geometry.buttons.map((button) => {
-          const x = Math.round((button.left + button.right) / 2 - frame.x);
-          let buttonTop = drawn + 1;
-          while (buttonTop < edge && !differs(at(x, buttonTop), face)) {
-            buttonTop += 1;
-          }
-          let buttonBottom = edge - 1;
-          while (buttonBottom > buttonTop && !differs(at(x, buttonBottom), face)) {
-            buttonBottom -= 1;
-          }
-          return {
-            above: buttonTop - drawn - 1,
-            action: button.action,
-            below: edge - buttonBottom - 1,
-          };
-        });
-      },
-      { encoded: image.toString("base64"), frame: clip, geometry: boxes },
+    const { data, height, width } = decodePng(await page.screenshot({ clip }));
+    const at = (x, y) => data.slice((y * width + x) * 4, (y * width + x) * 4 + 3);
+    const differs = (a, b) =>
+      Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24;
+    const [first, second] = boxes.buttons;
+    const middle = Math.round((first.top + first.bottom) / 2 - clip.y);
+    const reference = Math.round(
+      (second === undefined ? first.left - 6 * boxes.unit : (first.right + second.left) / 2) -
+        clip.x,
     );
+    const face = at(reference, middle);
+    let drawn = middle;
+    while (drawn > 0 && !differs(at(reference, drawn), face)) {
+      drawn -= 1;
+    }
+    let edge = middle;
+    while (edge < height - 1 && !differs(at(reference, edge), face)) {
+      edge += 1;
+    }
+    const rows = boxes.buttons.map((button) => {
+      const x = Math.round((button.left + button.right) / 2 - clip.x);
+      let buttonTop = drawn + 1;
+      while (buttonTop < edge && !differs(at(x, buttonTop), face)) {
+        buttonTop += 1;
+      }
+      let buttonBottom = edge - 1;
+      while (buttonBottom > buttonTop && !differs(at(x, buttonBottom), face)) {
+        buttonBottom -= 1;
+      }
+      return {
+        above: buttonTop - drawn - 1,
+        action: button.action,
+        below: edge - buttonBottom - 1,
+      };
+    });
     const logical = (value) => Math.round((value / boxes.unit) * 100) / 100;
     return {
       buttons: rows.map(({ above, action, below }) => ({
@@ -6118,98 +6080,100 @@ export function batchCaptures(ctx) {
       x: Math.max(0, Math.floor(box.x - 4)),
       y: Math.max(0, Math.floor(box.y - 4)),
     };
-    const image = await page.screenshot({ clip });
+    const { data, height, width } = decodePng(await page.screenshot({ clip }));
     await ctx.pageShot(`${name}.png`, clip);
-    return control.evaluate(
-      async (node, { encoded, frame, metrics }) => {
-        const app = document.querySelector("#app");
-        const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
-        const top = node.getBoundingClientRect().top;
-        const logical = (y) => Math.round(((y - top) / unit) * 100) / 100;
-        const span = (rect) => rect && { bottom: logical(rect.bottom), top: logical(rect.top) };
-        // The face: the rows matching the middle row's colour down the column.
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-        const drawing = canvas.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        const scale = width / frame.width;
-        const rect = node.getBoundingClientRect();
-        const x = Math.round((rect.left + 4 * unit - frame.x) * scale);
-        const rgb = (y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-        const middle = Math.round(((rect.top + rect.bottom) / 2 - frame.y) * scale);
-        const face = rgb(middle);
-        const same = (y) =>
-          rgb(y).reduce((sum, value, index) => sum + Math.abs(value - face[index]), 0) < 30;
-        let faceTop = middle;
-        while (faceTop > 0 && same(faceTop - 1)) {
-          faceTop -= 1;
-        }
-        let faceBottom = middle;
-        while (faceBottom < height - 1 && same(faceBottom + 1)) {
-          faceBottom += 1;
-        }
-        const device = (row) => frame.y + row / scale;
-        // Text ink from the content-area boxes of the label's or name's lines.
-        const textNode =
-          node.querySelector(".ada-shop-name, .ui-control-label, .ui-button-label") ?? node;
-        const lines = [];
-        for (
-          const walker = document.createTreeWalker(textNode, NodeFilter.SHOW_TEXT);
-          walker.nextNode();
+    // The control's laid-out parts in logical px from its top, and the boxes the pixels need.
+    const geometry = await control.evaluate((node, metrics) => {
+      const app = document.querySelector("#app");
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const rect = node.getBoundingClientRect();
+      const logical = (y) => Math.round(((y - rect.top) / unit) * 100) / 100;
+      const span = (box) => box && { bottom: logical(box.bottom), top: logical(box.top) };
+      // Text ink from the content-area boxes of the label's or name's lines.
+      const textNode =
+        node.querySelector(".ada-shop-name, .ui-control-label, .ui-button-label") ?? node;
+      const lines = [];
+      for (
+        const walker = document.createTreeWalker(textNode, NodeFilter.SHOW_TEXT);
+        walker.nextNode();
+      ) {
+        if (
+          walker.currentNode.data.trim() &&
+          walker.currentNode.parentElement.getClientRects().length
         ) {
-          if (
-            walker.currentNode.data.trim() &&
-            walker.currentNode.parentElement.getClientRects().length
-          ) {
-            const range = document.createRange();
-            range.selectNodeContents(walker.currentNode);
-            const size = parseFloat(getComputedStyle(walker.currentNode.parentElement).fontSize);
-            for (const line of range.getClientRects()) {
-              const baseline =
-                line.top + (line.height * metrics.ascent) / (metrics.ascent + metrics.descent);
-              lines.push({ baseline, capTop: baseline - metrics.capHeight * size });
-            }
+          const range = document.createRange();
+          range.selectNodeContents(walker.currentNode);
+          const size = parseFloat(getComputedStyle(walker.currentNode.parentElement).fontSize);
+          for (const line of range.getClientRects()) {
+            const baseline =
+              line.top + (line.height * metrics.ascent) / (metrics.ascent + metrics.descent);
+            lines.push({ baseline, capTop: baseline - metrics.capHeight * size });
           }
         }
-        lines.sort((a, b) => a.baseline - b.baseline);
-        const text = lines.length
+      }
+      lines.sort((a, b) => a.baseline - b.baseline);
+      const textBox = textNode.getBoundingClientRect();
+      const part = (selector) => span(node.querySelector(selector)?.getBoundingClientRect());
+      return {
+        check: part(".ada-owned"),
+        ink: getComputedStyle(textNode).color.match(/\d+/gu).slice(0, 3).map(Number),
+        name: part(".ada-shop-name"),
+        pill: part(".ada-price"),
+        rect: { bottom: rect.bottom, left: rect.left, top: rect.top },
+        text: lines.length
           ? { bottom: logical(lines.at(-1).baseline), top: logical(lines[0].capTop) }
-          : null;
-        // The drawn ink: the rows, across the text's box, holding a pixel nearer its colour
-        // than the face's.
-        const textBox = textNode.getBoundingClientRect();
-        const ink = getComputedStyle(textNode).color.match(/\d+/gu).slice(0, 3).map(Number);
-        const near = (pixel, colour) =>
-          pixel.reduce((sum, value, index) => sum + Math.abs(value - colour[index]), 0);
-        const left = Math.max(0, Math.round((textBox.left - frame.x) * scale));
-        const right = Math.min(width, Math.round((textBox.right - frame.x) * scale));
-        const inked = [];
-        for (let y = faceTop; y <= faceBottom; y += 1) {
-          for (let column = left; column < right; column += 1) {
-            const pixel = [...data.slice((y * width + column) * 4, (y * width + column) * 4 + 3)];
-            if (near(pixel, ink) < near(pixel, face)) {
-              inked.push(y);
-              break;
-            }
-          }
+          : null,
+        textBox: { left: textBox.left, right: textBox.right },
+        unit,
+        well: part(".ada-well"),
+      };
+    }, UI_FONT_FACE);
+    const { ink, rect, textBox, unit } = geometry;
+    const logical = (y) => Math.round(((y - rect.top) / unit) * 100) / 100;
+    // The face: the rows matching the middle row's colour down the column.
+    const scale = width / clip.width;
+    const x = Math.round((rect.left + 4 * unit - clip.x) * scale);
+    const colourAt = (y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+    const middle = Math.round(((rect.top + rect.bottom) / 2 - clip.y) * scale);
+    const face = colourAt(middle);
+    const same = (y) =>
+      colourAt(y).reduce((sum, value, index) => sum + Math.abs(value - face[index]), 0) < 30;
+    let faceTop = middle;
+    while (faceTop > 0 && same(faceTop - 1)) {
+      faceTop -= 1;
+    }
+    let faceBottom = middle;
+    while (faceBottom < height - 1 && same(faceBottom + 1)) {
+      faceBottom += 1;
+    }
+    const device = (row) => clip.y + row / scale;
+    // The drawn ink: the rows, across the text's box, holding a pixel nearer its colour than the
+    // face's.
+    const near = (pixel, colour) =>
+      pixel.reduce((sum, value, index) => sum + Math.abs(value - colour[index]), 0);
+    const left = Math.max(0, Math.round((textBox.left - clip.x) * scale));
+    const right = Math.min(width, Math.round((textBox.right - clip.x) * scale));
+    const inked = [];
+    for (let y = faceTop; y <= faceBottom; y += 1) {
+      for (let column = left; column < right; column += 1) {
+        const pixel = [...data.slice((y * width + column) * 4, (y * width + column) * 4 + 3)];
+        if (near(pixel, ink) < near(pixel, face)) {
+          inked.push(y);
+          break;
         }
-        const part = (selector) => span(node.querySelector(selector)?.getBoundingClientRect());
-        return {
-          check: part(".ada-owned"),
-          face: { bottom: logical(device(faceBottom + 1)), top: logical(device(faceTop)) },
-          ink: inked.length
-            ? { bottom: logical(device(inked.at(-1) + 1)), top: logical(device(inked[0])) }
-            : null,
-          name: part(".ada-shop-name"),
-          pill: part(".ada-price"),
-          text,
-          well: part(".ada-well"),
-        };
-      },
-      { encoded: image.toString("base64"), frame: clip, metrics: UI_FONT_FACE },
-    );
+      }
+    }
+    return {
+      check: geometry.check,
+      face: { bottom: logical(device(faceBottom + 1)), top: logical(device(faceTop)) },
+      ink: inked.length
+        ? { bottom: logical(device(inked.at(-1) + 1)), top: logical(device(inked[0])) }
+        : null,
+      name: geometry.name,
+      pill: geometry.pill,
+      text: geometry.text,
+      well: geometry.well,
+    };
   }
 
   async function assertBlockedStationAction(page, expectedReason) {
@@ -8524,93 +8488,84 @@ export function batchCaptures(ctx) {
       x,
       y,
     };
-    const image = await page.screenshot({ clip });
-    return page.evaluate(
-      async ({ centre, clip, colours, encoded, reach }) => {
-        const parse = (colour) => colour.match(/[\da-f]{2}/giu).map((pair) => parseInt(pair, 16));
-        const band = parse(colours.band);
-        const ink = parse(colours.ink);
-        const app = document.querySelector("#app");
-        const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
-        const bytes = Uint8Array.from(atob(encoded), (char) => char.charCodeAt(0));
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-        const drawing = canvas.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        const { data, height, width } = drawing.getImageData(0, 0, bitmap.width, bitmap.height);
-        const scale = width / clip.width;
-        const cx = Math.floor((centre.x - clip.x) * scale);
-        const cy = Math.floor((centre.y - clip.y) * scale);
-        const rgb = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-        const hex = (colour) =>
-          `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-        const distance = (a, b) => Math.hypot(...a.map((value, index) => value - b[index]));
-        // Distance from the ink to band segment, where an anti-aliased edge pixel lies.
-        const along = band.map((value, index) => value - ink[index]);
-        const length = along.reduce((sum, value) => sum + value * value, 0);
-        const offBlend = (colour) => {
-          const dot = along.reduce(
-            (sum, value, index) => sum + value * (colour[index] - ink[index]),
-            0,
-          );
-          const t = Math.min(1, Math.max(0, dot / length));
-          return distance(
-            colour,
-            ink.map((value, index) => value + t * along[index]),
-          );
-        };
-        // The navy focus face is 41 from ink, so ink matches closer than that.
-        const nearInk = 24;
-        const near = 40;
-        const steps = Math.ceil(reach * unit * scale);
-        const directions = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
-        return Object.fromEntries(
-          Object.entries(directions).map(([direction, [dx, dy]]) => {
-            const fits = (k) =>
-              cx + dx * k >= 0 && cx + dx * k < width && cy + dy * k >= 0 && cy + dy * k < height;
-            const ray = Array.from({ length: steps + 1 }, (_, k) => k)
-              .filter(fits)
-              .map((k) => rgb(cx + dx * k, cy + dy * k));
-            const runs = [];
-            ray.forEach((colour, k) => {
-              const last = runs.at(-1);
-              if (last?.colour === hex(colour)) {
-                last.to = k;
-              } else {
-                runs.push({ colour: hex(colour), from: k, to: k });
-              }
-            });
-            // Inward from outside the ring: the band, then up to 3 px to the ink inside it. A ray
-            // the crop cuts short reports no band.
-            let k = ray.length - 1;
-            while (k >= 0 && distance(ray[k], band) >= near) {
-              k -= 1;
-            }
-            const outer = ray.length === steps + 1 ? k : -1;
-            while (k >= 0 && distance(ray[k], band) < near) {
-              k -= 1;
-            }
-            const inner = k + 1;
-            const gap = [];
-            let inkAt = -1;
-            const last = outer >= 0 ? Math.max(0, k - 2) : k + 1;
-            for (; k >= last; k -= 1) {
-              if (distance(ray[k], ink) < nearInk) {
-                inkAt = k;
-                break;
-              }
-              if (offBlend(ray[k]) >= near) {
-                gap.push({ at: k, colour: hex(ray[k]) });
-              }
-            }
-            return [
-              direction,
-              { band: { inner, outer }, gap, ink: inkAt, pixelsPerUnit: scale * unit, runs },
-            ];
-          }),
-        );
-      },
-      { centre, clip, colours: RING_COLOURS, encoded: image.toString("base64"), reach },
+    const { data, height, width } = decodePng(await page.screenshot({ clip }));
+    const unit = await page.evaluate(() => {
+      const app = document.querySelector("#app");
+      return parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+    });
+    const parse = (colour) => colour.match(/[\da-f]{2}/giu).map((pair) => parseInt(pair, 16));
+    const band = parse(RING_COLOURS.band);
+    const ink = parse(RING_COLOURS.ink);
+    const scale = width / clip.width;
+    const cx = Math.floor((centre.x - clip.x) * scale);
+    const cy = Math.floor((centre.y - clip.y) * scale);
+    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+    const hex = (colour) =>
+      `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
+    const distance = (a, b) => Math.hypot(...a.map((value, index) => value - b[index]));
+    // Distance from the ink to band segment, where an anti-aliased edge pixel lies.
+    const along = band.map((value, index) => value - ink[index]);
+    const length = along.reduce((sum, value) => sum + value * value, 0);
+    const offBlend = (colour) => {
+      const dot = along.reduce(
+        (sum, value, index) => sum + value * (colour[index] - ink[index]),
+        0,
+      );
+      const t = Math.min(1, Math.max(0, dot / length));
+      return distance(
+        colour,
+        ink.map((value, index) => value + t * along[index]),
+      );
+    };
+    // The navy focus face is 41 from ink, so ink matches closer than that.
+    const nearInk = 24;
+    const near = 40;
+    const steps = Math.ceil(reach * unit * scale);
+    const directions = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
+    return Object.fromEntries(
+      Object.entries(directions).map(([direction, [dx, dy]]) => {
+        const fits = (k) =>
+          cx + dx * k >= 0 && cx + dx * k < width && cy + dy * k >= 0 && cy + dy * k < height;
+        const ray = Array.from({ length: steps + 1 }, (_, k) => k)
+          .filter(fits)
+          .map((k) => colourAt(cx + dx * k, cy + dy * k));
+        const runs = [];
+        ray.forEach((colour, k) => {
+          const last = runs.at(-1);
+          if (last?.colour === hex(colour)) {
+            last.to = k;
+          } else {
+            runs.push({ colour: hex(colour), from: k, to: k });
+          }
+        });
+        // Inward from outside the ring: the band, then up to 3 px to the ink inside it. A ray
+        // the crop cuts short reports no band.
+        let k = ray.length - 1;
+        while (k >= 0 && distance(ray[k], band) >= near) {
+          k -= 1;
+        }
+        const outer = ray.length === steps + 1 ? k : -1;
+        while (k >= 0 && distance(ray[k], band) < near) {
+          k -= 1;
+        }
+        const inner = k + 1;
+        const gap = [];
+        let inkAt = -1;
+        const last = outer >= 0 ? Math.max(0, k - 2) : k + 1;
+        for (; k >= last; k -= 1) {
+          if (distance(ray[k], ink) < nearInk) {
+            inkAt = k;
+            break;
+          }
+          if (offBlend(ray[k]) >= near) {
+            gap.push({ at: k, colour: hex(ray[k]) });
+          }
+        }
+        return [
+          direction,
+          { band: { inner, outer }, gap, ink: inkAt, pixelsPerUnit: scale * unit, runs },
+        ];
+      }),
     );
   }
 

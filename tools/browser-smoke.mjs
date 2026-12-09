@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
+import { rgb } from "@andornaut/art-kit/build/colour";
+import { decodePng } from "@andornaut/art-kit/build/png";
+
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
@@ -41,26 +44,15 @@ const watchdog = setTimeout(() => {
   process.exit(124);
 }, SMOKE_LIMIT_SECONDS * 1000);
 
-// Browser callback: count the same device pixels against each palette's three-channel tolerance.
+// Count a PNG screenshot's device pixels against each palette's three-channel tolerance.
 // Split the target list by red channel once, away from the per-pixel scan.
-async function countPalettePixels({ encoded, ramps }) {
-  const bitmap = await createImageBitmap(
-    new Blob([Uint8Array.fromBase64(encoded)], { type: "image/png" }),
-  );
-  const sample = document.createElement("canvas");
-  sample.width = bitmap.width;
-  sample.height = bitmap.height;
-  const drawing = sample.getContext("2d");
-  drawing.drawImage(bitmap, 0, 0);
-  bitmap.close();
-  const { data } = drawing.getImageData(0, 0, sample.width, sample.height);
+function countPalettePixels(ramps, png) {
+  const { data } = decodePng(png);
   return Object.fromEntries(
     Object.entries(ramps).map(([name, colors]) => {
       const targetsByRed = Array.from({ length: 256 }, () => []);
       for (const hex of colors) {
-        const red = Number.parseInt(hex.slice(1, 3), 16);
-        const green = Number.parseInt(hex.slice(3, 5), 16);
-        const blue = Number.parseInt(hex.slice(5, 7), 16);
+        const [red, green, blue] = rgb(hex.slice(1));
         for (let channel = Math.max(0, red - 3); channel <= Math.min(255, red + 3); channel++) {
           targetsByRed[channel].push([green, blue]);
         }
@@ -77,6 +69,27 @@ async function countPalettePixels({ encoded, ramps }) {
       return [name, count];
     }),
   );
+}
+
+// A decoded image's pixels inside `region`, as canvas getImageData reads them: rows and columns
+// outside the image are transparent black.
+function cropImage(region, image) {
+  const data = new Uint8Array(region.width * region.height * 4);
+  for (let y = 0; y < region.height; y++) {
+    const row = region.y + y;
+    if (row < 0 || row >= image.height) {
+      continue;
+    }
+    const from = Math.max(0, region.x);
+    const to = Math.min(image.width, region.x + region.width);
+    if (from < to) {
+      data.set(
+        image.data.subarray((row * image.width + from) * 4, (row * image.width + to) * 4),
+        (y * region.width + from - region.x) * 4,
+      );
+    }
+  }
+  return { data, height: region.height, width: region.width };
 }
 
 // The screen wake lock as the game asks for it: held counts the sentinels not yet released.
@@ -5805,120 +5818,92 @@ try {
     const combatImage = await canvas.screenshot({
       path: `${output}/combat-canvas-${view.archetype}.png`,
     });
-    return page.evaluate(
-      async ({ backdropBox, encoded, heavyColors, intrinsic, names, paletteColors, regions }) => {
-        const bytes = Uint8Array.fromBase64(encoded);
-        const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-        const sample = document.createElement("canvas");
-        sample.width = bitmap.width;
-        sample.height = bitmap.height;
-        const drawing = sample.getContext("2d");
-        drawing.drawImage(bitmap, 0, 0);
-        bitmap.close();
-        return Object.fromEntries(
-          names
-            .map((name) => [name, regions[name]])
-            .map(([name, region]) => {
-              const scaleX = sample.width / intrinsic.width;
-              const scaleY = sample.height / intrinsic.height;
-              const bitmapRegion = {
-                x: Math.floor((region.x + Math.max(0, (intrinsic.width - 720) / 2)) * scaleX),
-                y: Math.floor(
-                  (region.y + Math.max(0, Math.floor((Math.floor(intrinsic.height) - 360) / 2))) *
-                    scaleY,
-                ),
-                width: Math.max(1, Math.floor(region.width * scaleX)),
-                height: Math.max(1, Math.floor(region.height * scaleY)),
-              };
-              const image = drawing.getImageData(
-                bitmapRegion.x,
-                bitmapRegion.y,
-                bitmapRegion.width,
-                bitmapRegion.height,
-              );
-              const colors = Object.fromEntries(
-                [
-                  "obstacle",
-                  "shipHardpoint",
-                  "weapon",
-                  "environment",
-                  "environmentDetail",
-                  "background",
-                  ...Object.keys(heavyColors),
-                ].map((role) => {
-                  const hex = paletteColors[role] ?? heavyColors[role];
-                  if (!/^#[0-9a-f]{6}$/i.test(hex)) {
-                    throw new Error(`Missing valid palette role: ${role}`);
-                  }
-                  return [
-                    role,
-                    [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16)),
-                  ];
-                }),
-              );
-              const palette = Object.entries(colors);
-              const counts = Object.fromEntries(palette.map(([role]) => [role, 0]));
-              counts.backdrop = 0;
-              const outline = {
-                minX: Infinity,
-                maxX: -Infinity,
-                minY: Infinity,
-                maxY: -Infinity,
-              };
-              for (let offset = 0; offset < image.data.length; offset += 4) {
-                if (
-                  backdropBox.every(
-                    ([low, high], index) =>
-                      image.data[offset + index] >= low && image.data[offset + index] <= high,
-                  )
-                ) {
-                  counts.backdrop++;
-                }
-                for (const [role, [red, green, blue]] of palette) {
-                  // Small channel tolerance permits raster rounding without accepting another palette class.
-                  if (
-                    Math.abs(image.data[offset] - red) <= 3 &&
-                    Math.abs(image.data[offset + 1] - green) <= 3 &&
-                    Math.abs(image.data[offset + 2] - blue) <= 3
-                  ) {
-                    counts[role]++;
-                    if (role === "obstacle") {
-                      const index = offset / 4;
-                      const x = index % image.width;
-                      const y = Math.floor(index / image.width);
-                      outline.minX = Math.min(outline.minX, x);
-                      outline.maxX = Math.max(outline.maxX, x);
-                      outline.minY = Math.min(outline.minY, y);
-                      outline.maxY = Math.max(outline.maxY, y);
-                    }
-                  }
+    const sample = decodePng(combatImage);
+    return Object.fromEntries(
+      view.names
+        .map((name) => [name, combatRegionsByName[name]])
+        .map(([name, region]) => {
+          const scaleX = sample.width / intrinsic.width;
+          const scaleY = sample.height / intrinsic.height;
+          const bitmapRegion = {
+            x: Math.floor((region.x + Math.max(0, (intrinsic.width - 720) / 2)) * scaleX),
+            y: Math.floor(
+              (region.y + Math.max(0, Math.floor((Math.floor(intrinsic.height) - 360) / 2))) *
+                scaleY,
+            ),
+            width: Math.max(1, Math.floor(region.width * scaleX)),
+            height: Math.max(1, Math.floor(region.height * scaleY)),
+          };
+          const image = cropImage(bitmapRegion, sample);
+          const colors = Object.fromEntries(
+            [
+              "obstacle",
+              "shipHardpoint",
+              "weapon",
+              "environment",
+              "environmentDetail",
+              "background",
+              ...Object.keys(heavyColors),
+            ].map((role) => {
+              const hex = paletteColors[role] ?? heavyColors[role];
+              if (!/^#[0-9a-f]{6}$/i.test(hex)) {
+                throw new Error(`Missing valid palette role: ${role}`);
+              }
+              return [role, rgb(hex.slice(1))];
+            }),
+          );
+          const palette = Object.entries(colors);
+          const counts = Object.fromEntries(palette.map(([role]) => [role, 0]));
+          counts.backdrop = 0;
+          const outline = {
+            minX: Infinity,
+            maxX: -Infinity,
+            minY: Infinity,
+            maxY: -Infinity,
+          };
+          for (let offset = 0; offset < image.data.length; offset += 4) {
+            if (
+              backdropBox.every(
+                ([low, high], index) =>
+                  image.data[offset + index] >= low && image.data[offset + index] <= high,
+              )
+            ) {
+              counts.backdrop++;
+            }
+            for (const [role, [red, green, blue]] of palette) {
+              // Small channel tolerance permits raster rounding without accepting another palette class.
+              if (
+                Math.abs(image.data[offset] - red) <= 3 &&
+                Math.abs(image.data[offset + 1] - green) <= 3 &&
+                Math.abs(image.data[offset + 2] - blue) <= 3
+              ) {
+                counts[role]++;
+                if (role === "obstacle") {
+                  const index = offset / 4;
+                  const x = index % image.width;
+                  const y = Math.floor(index / image.width);
+                  outline.minX = Math.min(outline.minX, x);
+                  outline.maxX = Math.max(outline.maxX, x);
+                  outline.minY = Math.min(outline.minY, y);
+                  outline.maxY = Math.max(outline.maxY, y);
                 }
               }
-              return [
-                name,
-                {
-                  logical: region,
-                  bitmap: bitmapRegion,
-                  counts,
-                  area: image.width * image.height,
-                  outlineSpan: {
-                    x: counts.obstacle ? (outline.maxX - outline.minX) / scaleX : 0,
-                    y: counts.obstacle ? (outline.maxY - outline.minY) / scaleY : 0,
-                  },
-                },
-              ];
-            }),
-        );
-      },
-      {
-        backdropBox,
-        encoded: combatImage.toString("base64"),
-        heavyColors,
-        intrinsic,
-        names: view.names,
-        paletteColors,
-        regions: combatRegionsByName,
-      },
+            }
+          }
+          return [
+            name,
+            {
+              logical: region,
+              bitmap: bitmapRegion,
+              counts,
+              area: image.width * image.height,
+              outlineSpan: {
+                x: counts.obstacle ? (outline.maxX - outline.minX) / scaleX : 0,
+                y: counts.obstacle ? (outline.maxY - outline.minY) / scaleY : 0,
+              },
+            },
+          ];
+        }),
     );
   }
   await renderCombatView({
@@ -5962,8 +5947,8 @@ try {
   // Art's rocks in each galaxy (art/asteroids.md): one rock of each size and a drifting rock
   // around Ada, with a backdrop rock in view, draw in stone over the tinted backdrop field. The
   // spin frames and footprint overlay are review captures (browser-captures.mjs).
-  async function stonePixels(image, ramps) {
-    return page.evaluate(countPalettePixels, { encoded: image.toString("base64"), ramps });
+  function stonePixels(image, ramps) {
+    return countPalettePixels(ramps, image);
   }
   const asteroidCaptures = {};
   // A backdrop rock tone moved toward the galaxy's field background to `value` of its distance
@@ -6166,15 +6151,12 @@ try {
     await proof.evaluate(() => {
       window.adaSmokeFrozen = false;
     });
-    // Pixels within 3 of the blast ring's amber (EFFECT_COLOURS.amber), decoded on the proof page.
+    // Pixels within 3 of the blast ring's amber (EFFECT_COLOURS.amber), decoded in Node.
     async function amber() {
       const showOverCanvas = await hideOverCanvas(proof);
       const image = await canvas.screenshot();
       await showOverCanvas();
-      const { amber: count } = await proof.evaluate(countPalettePixels, {
-        encoded: image.toString("base64"),
-        ramps: { amber: ["#f0bd68"] },
-      });
+      const { amber: count } = countPalettePixels({ amber: ["#f0bd68"] }, image);
       return count;
     }
     const before = await amber();
@@ -6431,37 +6413,20 @@ try {
     await proof.keyboard.up("KeyW");
     await proof.keyboard.up("KeyL");
     // Ada moves and turns between the frames, so each differs from the last.
-    const changed = await proof.evaluate(
-      async (encoded) => {
-        const decode = async (data) => {
-          const bytes = Uint8Array.fromBase64(data);
-          const bitmap = await createImageBitmap(new Blob([bytes], { type: "image/png" }));
-          const sample = document.createElement("canvas");
-          sample.width = bitmap.width;
-          sample.height = bitmap.height;
-          const drawing = sample.getContext("2d");
-          drawing.drawImage(bitmap, 0, 0);
-          bitmap.close();
-          return drawing.getImageData(0, 0, sample.width, sample.height).data;
-        };
-        const images = await Promise.all(encoded.map(decode));
-        return images.slice(1).map((image, index) => {
-          let count = 0;
-          for (let offset = 0; offset < image.length; offset += 4) {
-            if (
-              [0, 1, 2].some(
-                (channel) =>
-                  Math.abs(image[offset + channel] - images[index][offset + channel]) > 8,
-              )
-            ) {
-              count++;
-            }
-          }
-          return count;
-        });
-      },
-      frames.map(({ image }) => image.toString("base64")),
-    );
+    const images = frames.map(({ image }) => decodePng(image).data);
+    const changed = images.slice(1).map((image, index) => {
+      let count = 0;
+      for (let offset = 0; offset < image.length; offset += 4) {
+        if (
+          [0, 1, 2].some(
+            (channel) => Math.abs(image[offset + channel] - images[index][offset + channel]) > 8,
+          )
+        ) {
+          count++;
+        }
+      }
+      return count;
+    });
     await opened.close();
     const resumed = left.stored.find(([name]) => name === storageKey)[1];
     const back = await openFixture(left, resumed, "ada-browser.phaser-follow-return.v1");
