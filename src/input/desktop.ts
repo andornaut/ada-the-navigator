@@ -1,7 +1,6 @@
-import {
-  type ShortcutEventOptions,
-  type ShortcutTargetOptions,
-  TEXT_ENTRY_SELECTOR,
+import type {
+  ShortcutEventOptions,
+  ShortcutTargetOptions,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 
 import type { Vector } from "./state.ts";
@@ -88,12 +87,12 @@ export function isMenuExitKey(event: Pick<KeyboardEvent, "code" | "repeat">): bo
 
 /**
  * Admission for the flight and control keys (admitsShortcutKey): a keyCode 229 keydown outside
- * composition still counts, and a key on text entry, a link or a button, native or by role,
- * belongs to that control.
+ * composition still counts, and a key on text entry (the Kit's TEXT_ENTRY_RULES), a link or a
+ * button, native or by role, belongs to that control.
  */
 export const DESKTOP_SHORTCUT_KEYS: ShortcutEventOptions & ShortcutTargetOptions = {
+  activators: "reject",
   keyCode229: "admit",
-  rules: [{ selector: `${TEXT_ENTRY_SELECTOR}, a, button, [role=button]` }],
 };
 
 /** Q exit yields to a text field or editable target; a contenteditable="false" child exits. */
