@@ -76,6 +76,7 @@ const dom = vi.hoisted(() => {
       add: (name: string) => {
         this.classList.toggle(name, true);
       },
+      contains: (name: string) => this.className.split(" ").includes(name),
       toggle: (name: string, force?: boolean) => {
         const classes = new Set(this.className.split(" ").filter(Boolean));
         const present = force ?? !classes.has(name);
