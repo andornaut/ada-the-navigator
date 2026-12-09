@@ -1136,15 +1136,15 @@ panel's content in the body. The ordinary welcome shows services immediately
 with no Continue or Skip. Only the shown page lays out; the balances and the
 footer's faces move to it.
 
-| Part           | Value                                                                                                 | Rule                                                                                                                                                                                               |
-| -------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Card           | Large: `min(688, content width)` by the [content rect](#modals)'s height, centred in the content rect | The card fills the content rect's height, so it sits at the content rect's top                                                                                                                     |
-| Frame border   | 2                                                                                                     | As [Modals](#modals)                                                                                                                                                                               |
-| Header         | 60 for a one-line title                                                                               | As [Modals](#modals); each wrapped title line adds 28                                                                                                                                              |
-| Body           | 16 content inset at each side                                                                         | As [Modals](#modals)                                                                                                                                                                               |
-| Separator band | 25: 12, the 1 px `cardRim` stroke, 12                                                                 | Full width, between the body and the footer, in place of the standard 8 body-to-footer gap                                                                                                         |
-| Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom (`STATION_FOOTER.bottom`)  | One row; type and faces never shrink. The 9 is the 2 frame plus `CARD_CONTENT.gap` less the 1 stroke. The standard 16 would leave 179 and 176 of body room, below the 180 that four Jobs rows need |
-| Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)                           | For a one-line title                                                                                                                                                                               |
+| Part           | Value                                                                                                 | Rule                                                                                                                                                                                                                                   |
+| -------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Card           | Large: `min(688, content width)` by the [content rect](#modals)'s height, centred in the content rect | The card fills the content rect's height, so it sits at the content rect's top                                                                                                                                                         |
+| Frame border   | 2                                                                                                     | As [Modals](#modals)                                                                                                                                                                                                                   |
+| Header         | 60 for a one-line title                                                                               | As [Modals](#modals); each wrapped title line adds 28                                                                                                                                                                                  |
+| Body           | 16 content inset at each side                                                                         | As [Modals](#modals)                                                                                                                                                                                                                   |
+| Separator band | 25: 12, the 1 px `cardRim` stroke, 12                                                                 | Full width, between the body and the footer, in place of the standard 8 body-to-footer gap                                                                                                                                             |
+| Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom (`STATION_FOOTER.bottom`)  | One row; type and faces never shrink. The 9 is the 2 frame plus `CARD_CONTENT.gap` less the 1 stroke. The standard 16 would leave 179 and 176 of body room, below the 180 that four Shop or Jobs rows need ([Shop panes](#shop-panes)) |
+| Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)                           | For a one-line title                                                                                                                                                                                                                   |
 
 Fit is checked at two views. The second is a notched phone in landscape with
 its real safe-area insets; its logical view is about 782.69x360. Each content
@@ -1237,20 +1237,19 @@ the row is one line with Undock at its end:
 | Shop           |      77 |   76.99 |
 | Jobs           |      75 |   73.99 |
 | Projects       |     104 |     103 |
-| Trade          |      81 |      81 |
+| Trade          |      81 |      80 |
 | Undock         |      99 |   97.99 |
-| Gaps, 5 x 16   |      80 |   79.99 |
-| Six-button row |     583 |  579.96 |
+| Faces          |     503 |  498.96 |
+| Gaps, 5 x 16   |      80 |   80.01 |
+| Six-button row |     583 |  578.97 |
 
-The other faces are in-game measurements, up to 1 more than a Chromium render
-of the same labels outside the game. Trade's advance plus 32 renders 80.03 at
-720x360 and 80.02 at 874x402 there, so the table takes 81 at both views.
+The footer room measures 638.98 at 874x402.
 
-| Footer set                                | 720x360, room 656 | 874x402, room 639    |
+| Footer set                                | 720x360, room 656 | 874x402, room 638.98 |
 | ----------------------------------------- | ----------------- | -------------------- |
-| Talk, Shop, Jobs, Projects, Trade, Undock | 583: 73 spare     | 579.96: 59.04 spare  |
-| Shop, Jobs, Projects, Trade, Undock       | 500: 156 spare    | 496.96: 142.04 spare |
-| Talk, Shop, Jobs, Trade, Undock           | 463: 193 spare    | 460.96: 178.04 spare |
+| Talk, Shop, Jobs, Projects, Trade, Undock | 583: 73 spare     | 578.97: 60.01 spare  |
+| Shop, Jobs, Projects, Trade, Undock       | 500: 156 spare    | 495.97: 143.01 spare |
+| Talk, Shop, Jobs, Trade, Undock           | 463: 193 spare    | 459.98: 179 spare    |
 
 These are the only five-button sets. Each is the six-button row less one
 face and one gap, so it fits wherever the six-button row fits.
@@ -1514,9 +1513,22 @@ have one pane at the full inner width ([Job board row](#job-board-row)).
   The right pane takes the rest after the band.
 - Each pane starts with its `TYPE.label` heading. It uses the heading's
   20 px line, 8 px below it, and 4 px between rows where space permits.
-- Stock rows fit to the available height with a 24 CSS px minimum target
-  in each axis. Jobs and Projects keep their 40 logical px rows and
-  tighten heading and row spacing as needed.
+- Every row is 40 logical px high ([Shop item row](#shop-item-row)) and never
+  shrinks. Both Shop panes take the longer pane's row count, so their rows
+  align across the divider.
+- Where the rows do not fit the body room at the full spacing, the Shop,
+  Jobs and Projects panes tighten it in this order, each step stopping as
+  soon as the rows fit: the heading gap from 8 to 4, the row gap from 4 down
+  to 1 in whole px, the heading line from 20 to 16 (`TYPE.label.size`), then
+  the heading gap from 4 to 1. Four rows need at least
+  `16 + 1 + 4 x 40 + 3 x 1` = 180.
+
+| View    | Body room | Rows | Heading line | Heading gap | Row gap | Height | Spare |
+| ------- | --------- | ---- | ------------ | ----------- | ------- | ------ | ----- |
+| 720x360 | 186       | 4    | 19           | 4           | 1       | 186    | 0     |
+| 720x360 | 186       | 3    | 20           | 8           | 4       | 156    | 30    |
+| 874x402 | 183       | 4    | 16           | 4           | 1       | 183    | 0     |
+| 874x402 | 183       | 3    | 20           | 8           | 4       | 156    | 27    |
 
 | View    | Inner width | Shop left pane `P` | Shop right pane | Jobs or Projects pane |
 | ------- | ----------- | ------------------ | --------------- | --------------------- |
@@ -1528,16 +1540,16 @@ have one pane at the full inner width ([Job board row](#job-board-row)).
 Each `ui-button-tile` is one control. Geometry uses `SHOP_ROW` and the
 Station pane rules in `src/ui/layout/stationStyle.ts`.
 
-| Part          | Geometry                                                                                              |
-| ------------- | ----------------------------------------------------------------------------------------------------- |
-| Row           | `SHOP_ROW.height - SPACING.gap` (40), with 8 px side insets                                           |
-| Item well     | `SHOP_ROW.well - SPACING.rowGap` (32 square). Centre the 20 px glyph, 24 px composite or 32 px swatch |
-| Text          | 8 px from the well, on 16 px line boxes. The flexible column truncates long lines                     |
-| Trailing slot | Content-width price or status, 8 px from the text and aligned to the right inset                      |
-| Price pill    | 28 px high, with 8 px side padding and a 16 px icon 6 px from the price                               |
-| Status        | 12x8 check with a 6 px gap to its label                                                               |
-| Detail glyph  | Place the item well to the left of the [shared title](shop.md#buy-confirm)                            |
-| Confirm price | 20 px Stardust icon, 6 px gap and price in `TYPE.heading`                                             |
+| Part          | Geometry                                                                                                                                                          |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Row           | `SHOP_ROW.height - SPACING.gap` (40), with 8 px side insets                                                                                                       |
+| Item well     | `SHOP_ROW.well - SPACING.rowGap` (32 square). Centre the 20 px glyph, 24 px composite or 32 px swatch                                                             |
+| Text          | 8 px from the well, on 16 px line boxes. The flexible column truncates long lines, such as an ammo requirement at 720x360; the detail dialog shows the whole line |
+| Trailing slot | Content-width price or status, 8 px from the text and aligned to the right inset                                                                                  |
+| Price pill    | 28 px high, with 8 px side padding and a 16 px icon 6 px from the price                                                                                           |
+| Status        | 12x8 check with a 6 px gap to its label                                                                                                                           |
+| Detail glyph  | Place the item well to the left of the [shared title](shop.md#buy-confirm)                                                                                        |
+| Confirm price | 20 px Stardust icon, 6 px gap and price in `TYPE.heading`                                                                                                         |
 
 Vertical centring: every part centres on the visible face of the row's
 current frame, the face rows between the 2 px top edge and the 2 px lip, never
@@ -1605,16 +1617,9 @@ category counted bold:
 The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
 (262). The widest string leaves 136.41 spare in the narrowest 874x402 column.
 
-| View    | Body room | Four Jobs rows: heading line, heading gap, row gap | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
-| ------- | --------- | -------------------------------------------------- | ----------------------------------- |
-| 720x360 | 186       | 19, 4, 1: `19 + 4 + 4 x 40 + 3 x 1` = 186          | 156: 30 spare                       |
-| 874x402 | 183       | 16, 4, 1: `16 + 4 + 4 x 40 + 3 x 1` = 183          | 156: 27 spare                       |
-
-Four Jobs rows take 200 at the full heading line (20), heading gap (8) and
-row gap (4). Short of that, the heading line tightens to no less than 16
-(`TYPE.label.size`), the heading gap to no less than 1 and each row gap to no
-less than 1, so four rows need at least `16 + 1 + 4 x 40 + 3 x 1` = 180. Both
-views fit four rows without scrolling; 874x402 has no spare.
+Four Jobs rows and three Projects rows fit the body room at both views with
+the spacing in [Shop panes](#shop-panes): four rows fill it with no spare and
+three take 156 at the full spacing.
 
 Gameplay's galaxies offer two or three projects, so the Projects page never
 scrolls at these views.
