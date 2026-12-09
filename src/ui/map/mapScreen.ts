@@ -13,6 +13,7 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
+import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
@@ -914,51 +915,53 @@ function objectiveIndicator(): SVGSVGElement {
   return svg;
 }
 
-/** Decode only requested canonical headings, retaining the last ready frame during loading. */
+/**
+ * Decode only requested canonical headings, retaining the last ready frame during loading. A
+ * heading whose decode failed is requested again the next time Ada faces it.
+ */
 export function createMapShipMarker(
   source: (heading: number) => string | undefined,
-  image: () => HTMLImageElement = () => new Image(),
+  decode: (url: string) => Promise<HTMLImageElement> = createDecodedImageCache(document),
 ) {
   const element = document.createElement("div");
   element.className = "ada-map-ship";
   element.setAttribute("aria-hidden", "true");
-  const ready = new Set<number>();
   const frames = new Map<number, HTMLImageElement>();
+  const pending = new Set<number>();
   let wanted = 0;
   let shown: number | null = null;
   let disposed = false;
   const show = () => {
-    if (disposed || !ready.has(wanted) || shown === wanted) {
+    const frame = frames.get(wanted);
+    if (disposed || !frame || shown === wanted) {
       return;
     }
-    element.replaceChildren(frames.get(wanted)!);
+    element.replaceChildren(frame);
     element.dataset.heading = String(wanted);
     shown = wanted;
   };
   const request = (heading: number) => {
-    if (frames.has(heading)) {
+    if (frames.has(heading) || pending.has(heading)) {
       return;
     }
     const url = source(heading);
     if (!url) {
       return;
     }
-    const frame = image();
-    frame.alt = "";
-    frame.draggable = false;
-    frame.loading = "eager";
-    frames.set(heading, frame);
-    frame.src = url;
-    void frame
-      .decode()
-      .then(() => {
+    pending.add(heading);
+    void decode(url).then(
+      (frame) => {
+        pending.delete(heading);
         if (disposed) {
           return;
         }
-        ready.add(heading);
+        frame.alt = "";
+        frame.draggable = false;
+        frames.set(heading, frame);
         show();
-      })
-      .catch(() => {});
+      },
+      () => pending.delete(heading),
+    );
   };
   return {
     dispose() {

@@ -217,6 +217,28 @@ describe("map screen place panel", () => {
 
 const shipSource = (heading: number) => `data:image/svg+xml,fixture-${heading}`;
 
+interface Load {
+  frame: HTMLImageElement;
+  reject: () => void;
+  resolve: () => void;
+  url: string;
+}
+
+/** Lets pending decode callbacks run. */
+const settle = () =>
+  new Promise<void>((resolve) => {
+    setTimeout(resolve, 0);
+  });
+
+/** A decode stand-in: each request is one pending load, settled by the test. */
+function decoder(loads: Load[]) {
+  return (url: string) =>
+    new Promise<HTMLImageElement>((yes, no) => {
+      const frame = {} as HTMLImageElement;
+      loads.push({ frame, reject: () => no(new Error(url)), resolve: () => yes(frame), url });
+    });
+}
+
 it("decodes only requested canonical headings and retains a ready ship while the next frame loads", async () => {
   const element = {
     className: "",
@@ -225,52 +247,44 @@ it("decodes only requested canonical headings and retains a ready ship while the
     setAttribute: vi.fn(),
   };
   vi.stubGlobal("document", { createElement: () => element });
-  const loads: { frame: HTMLImageElement; resolve: () => void; reject: () => void }[] = [];
+  const loads: Load[] = [];
   try {
-    const marker = createMapShipMarker(shipSource, () => {
-      let resolve!: () => void;
-      let reject!: () => void;
-      const ready = new Promise<void>((yes, no) => {
-        resolve = yes;
-        reject = no;
-      });
-      const frame = { decode: () => ready } as HTMLImageElement;
-      loads.push({ frame, reject, resolve });
-      return frame;
-    });
+    const marker = createMapShipMarker(shipSource, decoder(loads));
     expect(loads).toHaveLength(0);
     marker.setFacing({ x: 1, y: 0 });
     loads[0]!.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[0]!.frame);
     const before = element.replaceChildren.mock.calls.length;
     marker.setFacing({ x: 0, y: 1 });
     expect(element.replaceChildren).toHaveBeenCalledTimes(before);
     loads[1]!.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[1]!.frame);
     marker.setFacing({ x: -1, y: 0 });
     loads[2]!.reject();
-    await Promise.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[1]!.frame);
     marker.setFacing({ x: 1, y: 1 });
     marker.setFacing({ x: 0, y: 1 });
     loads[3]!.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[1]!.frame);
-    marker.setFacing({ x: 0, y: -1 });
+    // A failed heading is requested again when Ada faces it next.
+    marker.setFacing({ x: -1, y: 0 });
     expect(loads).toHaveLength(5);
-    expect(loads.map(({ frame }) => frame.src)).toEqual([0, 16, 32, 8, 48].map(shipSource));
-    expect(
-      loads.every(({ frame }) => frame.loading === "eager" && frame.alt === "" && !frame.draggable),
-    ).toBe(true);
+    marker.setFacing({ x: 0, y: -1 });
+    expect(loads).toHaveLength(6);
+    expect(loads.map(({ url }) => url)).toEqual([0, 16, 32, 8, 32, 48].map(shipSource));
+    expect([0, 1, 3].every((i) => loads[i]!.frame.alt === "" && !loads[i]!.frame.draggable)).toBe(
+      true,
+    );
     marker.dispose();
-    loads[4]!.resolve();
-    await Promise.resolve();
+    loads[5]!.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith();
     marker.setFacing({ x: 1, y: -1 });
-    expect(loads).toHaveLength(5);
+    expect(loads).toHaveLength(6);
   } finally {
     vi.unstubAllGlobals();
   }
@@ -284,32 +298,18 @@ it("deduplicates pending and ready headings and never displays stale initial com
     setAttribute: vi.fn(),
   };
   vi.stubGlobal("document", { createElement: () => element });
-  const loads: {
-    frame: HTMLImageElement;
-    decode: ReturnType<typeof vi.fn>;
-    resolve: () => void;
-  }[] = [];
+  const loads: Load[] = [];
   try {
-    const marker = createMapShipMarker(shipSource, () => {
-      let resolve!: () => void;
-      const promise = new Promise<void>((yes) => {
-        resolve = yes;
-      });
-      const decode = vi.fn(() => promise);
-      const frame = { decode } as unknown as HTMLImageElement;
-      loads.push({ decode, frame, resolve });
-      return frame;
-    });
+    const marker = createMapShipMarker(shipSource, decoder(loads));
     marker.setFacing({ x: 0, y: 1 });
     marker.setFacing({ x: 0, y: 1 });
     expect(loads).toHaveLength(1);
-    expect(loads[0]!.decode).toHaveBeenCalledOnce();
     marker.setFacing({ x: 1, y: 0 });
     loads[0]!.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).not.toHaveBeenCalled();
     loads[1]!.resolve();
-    await Promise.resolve();
+    await settle();
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[1]!.frame);
     marker.setFacing({ x: 0, y: 1 });
     expect(element.replaceChildren).toHaveBeenLastCalledWith(loads[0]!.frame);
