@@ -49,7 +49,7 @@ import {
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
 import { BUTTON_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
-import { FOCUS_STYLE, TEXT_TOKENS } from "../modal.ts";
+import { TEXT_TOKENS } from "../modal.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
 import { bedroomBackground, isBedroom } from "./bedroom.ts";
 import {
@@ -309,7 +309,8 @@ export const STORYBOOK_STYLE = `
 }
 
 /* The text column: the heading, the name tab and portrait, then the paragraph; it alone scrolls,
-   once the panel reaches its top cap, reserving the scroll track on its right. */
+   once the panel reaches its top cap. While it scrolls (the Kit's markScroller) it reserves the
+   scroll track on its right and takes the Kit's scroller tab stop and ring. */
 .ada-controls .ada-story-copy{
   flex:1 1 0;
   min-width:0;
@@ -318,10 +319,8 @@ export const STORYBOOK_STYLE = `
   overscroll-behavior:contain;
   scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
 }
-.ada-controls .ada-story-copy.ada-story-scrolls{
-  padding-right:${units(SCROLL.gap + SCROLL.track)}
-}
-.ada-controls .ada-story-copy:focus-visible{${FOCUS_STYLE}
+.ada-controls :is(.ada-story-copy,.ada-story-choices){
+  --ui-scroll-reserve:${SCROLL.gap + SCROLL.track}
 }
 
 /* Floats stay inside, so the column's height includes a portrait taller than its text. */
@@ -391,11 +390,8 @@ ${STORY_PORTRAIT_RULES}
 .ada-controls .ada-story-choices{
   display:flex;
   flex-direction:column;
-  align-items:flex-start
-}
-.ada-controls .ada-story-choices.ada-story-scrolls{
-  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace};
-  padding-right:${units(SCROLL.gap + SCROLL.track)}
+  align-items:flex-start;
+  scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
 }
 
 /* A pressed story action keeps its sprite frame and shows the shared pressed face inside it under

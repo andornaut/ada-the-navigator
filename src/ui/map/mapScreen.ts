@@ -23,6 +23,7 @@ import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/do
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { clearScroller, markScroller } from "@andornaut/game-kit/runtime/web/ui/dom/scroller";
 import {
   readFrameAxes,
   readFrameInsets,
@@ -1837,12 +1838,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       travel.removeAttribute("aria-describedby");
     }
     galaxiesAction.refresh();
-    if (place && panel.scrollHeight > panel.clientHeight) {
-      panel.tabIndex = 0;
+    // The Kit marks the panel while it scrolls (markScroller), a tab stop while it holds no shown
+    // action; a scrolling panel is a region named for its place.
+    let scrolls = false;
+    if (place) {
+      scrolls = markScroller({}, panel);
+    } else {
+      clearScroller(panel);
+    }
+    if (place && scrolls) {
       panel.setAttribute("role", "region");
       panel.setAttribute("aria-label", placeName(place));
     } else {
-      panel.removeAttribute("tabindex");
       panel.removeAttribute("role");
       panel.removeAttribute("aria-label");
     }

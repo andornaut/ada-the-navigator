@@ -402,8 +402,8 @@ export function createQuestsScreen(
       body.dataset.jobQuest = detail.id;
     }
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
+    // The Kit's modal body is the scroller: it takes the tab stop while the log overflows it.
     if (showingFlightLog) {
-      body.tabIndex = 0;
       body.setAttribute("role", "region");
       body.setAttribute("aria-label", FLIGHT_LOG_LABEL);
     }

@@ -29,9 +29,11 @@ describe("storybook page", () => {
     const copy = rule(".ada-controls .ada-story-copy");
     expect(copy).toContain("overflow-y:auto");
     expect(copy).toContain("min-height:0");
-    expect(rule(".ada-controls .ada-story-copy.ada-story-scrolls")).toContain(
-      `padding-right:${units(14)}`,
+    // The Kit pads a scrolling column (data-ui-scrolls) by its --ui-scroll-reserve.
+    expect(rule(".ada-controls :is(.ada-story-copy,.ada-story-choices)")).toContain(
+      "--ui-scroll-reserve:14",
     );
+    expect(STORYBOOK_STYLE).not.toContain("ada-story-scrolls");
     // The Kit hosted dialogue panel places the choice column and the page controls.
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-choice-column");
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-controls");
@@ -68,9 +70,6 @@ describe("storybook page", () => {
   it("reserves the scroll track of a page's choices past the limits", () => {
     // The Kit panel scrolls the choices region; Ada leaves its overflow to the Kit.
     expect(rule(".ada-controls .ada-story-choices")).not.toContain("overflow");
-    const choices = rule(".ada-controls .ada-story-choices.ada-story-scrolls");
-    expect(choices).not.toContain("overflow");
-    expect(choices).toContain(`padding-right:${units(14)}`);
     // The choices are Kit's content-sized stack at the column's left edge, its faces placed by
     // Kit.
     expect(rule(".ada-controls .ada-story-choices")).toContain("align-items:flex-start");

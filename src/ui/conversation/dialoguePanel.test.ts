@@ -3,6 +3,7 @@ import { setImmediate } from "node:timers/promises";
 
 import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
+import { DIALOGUE_CHOICE_STACK_CLASS } from "@andornaut/game-kit/runtime/web/ui/dom/dialoguePanel";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -30,21 +31,6 @@ const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/actionGroup", async (original) => ({
   ...(await original()),
   bindActionGroupFit: () => ({ dispose() {}, fit() {} }),
-}));
-vi.mock("../actionFooter.ts", async (original) => ({
-  ...(await original()),
-  createFooterGroup: (document: Document, className: string) => {
-    const element = document.createElement("div");
-    element.className = `ada-action-footer ${className}`;
-    // Nothing is laid out here, so every face measures empty.
-    return {
-      append: (...faces: Node[]) => element.append(...faces),
-      dispose() {},
-      element,
-      measure: (faces: readonly Node[]) => faces.map(() => ({ height: 0, width: 0 })),
-    };
-  },
-  innerRoom: () => 0,
 }));
 
 // The paging footer's buttons in screen order, each on its own face.
@@ -905,7 +891,7 @@ it.each(["open", "replace"])(
       interaction.show(1, prior);
     }
     const modal = parent.children[1]!;
-    const row = modal.querySelector(".ada-story-choice-stack")!;
+    const row = modal.querySelector(`.${DIALOGUE_CHOICE_STACK_CLASS}`)!;
     const old = row.children[0]?.children[0];
     const attach = vi.spyOn(row, "insertBefore");
     const focus = vi.spyOn(Element.prototype, "focus");
@@ -986,7 +972,7 @@ it("registers native material choices with default hold dispatch, live callbacks
     });
     const choices = parent
       .all()
-      .find((node) => node.className.includes("ada-story-choice-stack"))!
+      .find((node) => node.className.includes(DIALOGUE_CHOICE_STACK_CLASS))!
       .children.map((face) => face.children[0]!);
     const accept = choices[0]!,
       binding = resolve(accept)!;
@@ -1040,7 +1026,7 @@ it("refuses on the original Interaction choice and reads current reduced motion"
     const choices = () =>
       parent
         .all()
-        .find((node) => node.className.includes("ada-story-choice-stack"))!
+        .find((node) => node.className.includes(DIALOGUE_CHOICE_STACK_CLASS))!
         .children.map((face) => face.children[0]!);
     const button = choices()[0]!;
     const binding = resolveHold(

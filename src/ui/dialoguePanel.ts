@@ -1,8 +1,5 @@
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
-import {
-  type ActionGroupView,
-  bindActionGroupFit,
-} from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import { ACTION_MEASURING_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createHostedDialoguePanel } from "@andornaut/game-kit/runtime/web/ui/dom/dialoguePanel";
@@ -13,14 +10,7 @@ import type { DialogueText } from "../data/dialogueText.ts";
 import { type DialogueCategory, TASK_COLORS } from "../data/taskCategories.ts";
 import { UNLISTED_COLOURS } from "../data/uiColours.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
-import {
-  CONTENT_STACK,
-  createFooterFace,
-  createFooterGroup,
-  fittedFooter,
-  innerRoom,
-  stackRoom,
-} from "./actionFooter.ts";
+import { createFooterFace } from "./actionFooter.ts";
 import { adaActions } from "./actions/index.ts";
 import {
   portraitBackground,
@@ -308,8 +298,15 @@ export function createDialoguePanel(options: {
   const shown = () => card.isConnected && (options.shown?.() ?? true);
   card.append(...(close ? [title] : []), body);
   const pagingRow = actionsColumn ? document.createElement("div") : undefined;
+  // The choices: the Kit's content-sized choice stack (setChoices), each choice on its own face,
+  // STACK_BUTTON_GAP apart, its press area the face.
   const view = createHostedDialoguePanel(
-    { next, previous, ...(pagingRow ? { pagingHost: pagingRow } : {}) },
+    {
+      choiceStack: { gap: "standard", press: { margin: 0 } },
+      next,
+      previous,
+      ...(pagingRow ? { pagingHost: pagingRow } : {}),
+    },
     body,
   );
   if (pagingRow) {
@@ -334,34 +331,27 @@ export function createDialoguePanel(options: {
   // Every speaker's portrait but Ada's sits at the text column's end.
   view.setSide("end");
   frame.append(card, ...(skip ? [skip] : []), ...(close ? [close] : []));
-  // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
-  // choice on its own face.
   let choiceButtons: readonly HTMLButtonElement[] = [];
-  const choiceGroup = createFooterGroup(document, "ada-story-choice-stack");
-  const choiceStack = fittedFooter(
-    choiceGroup,
-    bindActionGroupFit(
-      {
-        context: () => CONTENT_STACK,
-        events: [VIEW_SCALE_EVENT],
-        room: stackRoom(choiceGroup.element, () => innerRoom(choices)),
-        shown: () => shown() && !choices.hidden,
-        width: "row",
-        wrap: true,
-      },
-      choiceGroup,
-      () =>
-        choiceButtons.map((button) => ({
-          element: button.parentElement!,
-          measure: button,
-          role:
-            button.getAttribute("data-ui-button-role") === "primary"
-              ? ("primary" as const)
-              : ("secondary" as const),
-        })),
-    ),
-  );
-  choices.append(choiceStack.element);
+  // The choice stack from the start, so it holds its place in the choices before the first page.
+  view.setChoices([]);
+  // The shown choices' natural widths in whole units, measured at max-content in the Kit's choice
+  // stack, which exposes no measure of its own.
+  const choiceWidths = (): number[] => {
+    const faces = choiceButtons
+      .map((button) => button.parentElement!)
+      .filter((face) => !face.hidden);
+    const stack = faces[0]?.parentElement;
+    if (!stack) {
+      return [];
+    }
+    const unit = readViewUnit(stack);
+    stack.setAttribute(ACTION_MEASURING_ATTRIBUTE, "");
+    try {
+      return faces.map((face) => Math.ceil(layoutBorderBoxSize(face).width / unit - 1e-6));
+    } finally {
+      stack.removeAttribute(ACTION_MEASURING_ATTRIBUTE);
+    }
+  };
   // The column's width in whole units: its share, or as wide as its widest choice and its paging
   // row side by side.
   const columnWidth = (width: number): number => {
@@ -369,14 +359,13 @@ export function createDialoguePanel(options: {
       // Rounded, as the browser rounds the fractional share the column is drawn at.
       return Math.round(storyChoiceWidth(width));
     }
-    const widths = (group: ActionGroupView, faces: readonly HTMLElement[]) =>
-      group.measure(faces.filter((element) => !element.hidden)).map((size) => size.width);
-    const choiceFaces = choiceButtons.map((button) => button.parentElement!);
-    const paging = widths(view.paging, [previous, next]);
+    const paging = view.paging
+      .measure([previous, next].filter((element) => !element.hidden))
+      .map((size) => size.width);
     const pagingWidth =
       paging.reduce((sum, length) => sum + length, 0) +
       Math.max(0, paging.length - 1) * ACTION_GAPS.standard.row;
-    return Math.max(1, pagingWidth, ...widths(choiceGroup, choiceFaces));
+    return Math.max(1, pagingWidth, ...choiceWidths());
   };
   let disposed = false;
   const fit = (): void => {
@@ -423,23 +412,6 @@ export function createDialoguePanel(options: {
     } else {
       delete body.dataset.adaRule;
     }
-    // Choices past the column's height scroll in their region, which reserves the scroll track:
-    // the stack refits in the room the reserve leaves.
-    choices.classList.remove("ada-story-scrolls");
-    choiceStack.fit();
-    if (choices.scrollHeight > choices.clientHeight + 1) {
-      choices.classList.add("ada-story-scrolls");
-      choiceStack.fit();
-    }
-    // The text column scrolls on its own, focusable while it does.
-    copy.classList.remove("ada-story-scrolls");
-    const scrolls = copy.scrollHeight > copy.clientHeight + 1;
-    copy.classList.toggle("ada-story-scrolls", scrolls);
-    if (scrolls) {
-      copy.tabIndex = 0;
-    } else {
-      copy.removeAttribute("tabindex");
-    }
   };
   const window = frame.ownerDocument.defaultView;
   window?.addEventListener(VIEW_SCALE_EVENT, fit);
@@ -458,7 +430,6 @@ export function createDialoguePanel(options: {
       selectPortraitCrop(face, undefined);
       window?.removeEventListener(VIEW_SCALE_EVENT, fit);
       resized?.disconnect();
-      choiceStack.dispose();
       view.dispose();
     },
     face,
@@ -467,10 +438,16 @@ export function createDialoguePanel(options: {
     /** The Kit panel element, the body's first child. */
     panel: view.element,
     portrait,
-    /** Replaces the choices, each on its own face of the choice stack; fit places them. */
+    /** Replaces the choices, each on its own face of the Kit's choice stack; fit places them. */
     setChoices(buttons: readonly HTMLButtonElement[]): void {
       choiceButtons = buttons;
-      choiceStack.element.replaceChildren(...buttons.map(createFooterFace));
+      view.setChoices(
+        buttons.map((button) => ({
+          element: createFooterFace(button),
+          measure: button,
+          role: button.getAttribute("data-ui-button-role") === "primary" ? "primary" : "secondary",
+        })),
+      );
     },
     /** Puts the portrait on the speaker's side of the text column: Ada's left, others' right. */
     setSide(side: "left" | "right"): void {

@@ -73,7 +73,7 @@ const RING = [
 ];
 
 describe("focus (art/controls.md Focus ring)", () => {
-  it("draws Ada's own ring only on the story copy and the route marker, not on Kit controls", () => {
+  it("draws Ada's own ring only on the route marker, not on Kit controls or scrollers", () => {
     for (const part of RING) {
       expect(FOCUS_STYLE).toContain(part);
     }
@@ -82,7 +82,6 @@ describe("focus (art/controls.md Focus ring)", () => {
     ).map(({ selector }) => selector);
     expect(ringed.sort()).toEqual([
       ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing",
-      ".ada-controls .ada-story-copy:focus-visible",
     ]);
   });
 
