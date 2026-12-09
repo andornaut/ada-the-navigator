@@ -153,7 +153,7 @@ export function questDetails(
     { checked: false, itemKind: "carrying", label: text("questDeliver", { item }) },
   ];
   const ore = sentenceName(context.label("ore"));
-  const storyItem = (item: string) => sentenceName(STORY_ITEM_NAMES[item]!);
+  const storyItem = (item: string) => `the ${sentenceName(STORY_ITEM_NAMES[item]!)}`;
   const mining = (deposited: number, required: number): readonly QuestObjective[] => [
     {
       checked: deposited > 0 || flight.cargo > 0,

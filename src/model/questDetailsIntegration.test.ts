@@ -48,7 +48,7 @@ describe("GameModel map quest detail integration", () => {
     const collecting = model.map!.quests.find((quest) => quest.kind === "story")!;
     expect(collecting).not.toEqual(delivering);
     expect(collecting).toMatchObject({
-      nextStep: fill(CONTENT.labels.questCollect!, { item: "food" }),
+      nextStep: fill(CONTENT.labels.questCollect!, { item: "the food" }),
     });
   });
 

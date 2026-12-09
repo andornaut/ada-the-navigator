@@ -136,7 +136,7 @@ describe("story quest facts", () => {
       ["food", "tool kit", "spare parts"].map((item) => ({
         checked: true,
         itemKind: "carrying",
-        label: `deliver:${item}`,
+        label: `deliver:the ${item}`,
       })),
     );
   });
@@ -406,8 +406,8 @@ describe("revealed objective checklist facts", () => {
     Object.assign(model.state.progress[1], { introduced: true, questItem: "food", stage: 1 });
     const first = questDetails(context(), snapshot(model)).storyDetails!.objectives!;
     expect(first.map(({ checked, label }) => [checked, label])).toEqual([
-      [true, "collect:food"],
-      [false, "deliver:food"],
+      [true, "collect:the food"],
+      [false, "deliver:the food"],
     ]);
     expect(JSON.stringify(first)).not.toMatch(/tool kit|spare parts/iu);
     Object.assign(model.state.progress[1], { questItem: null, stage: 3 });
@@ -416,10 +416,10 @@ describe("revealed objective checklist facts", () => {
         ({ checked, label }) => [checked, label],
       ),
     ).toEqual([
-      [true, "deliver:food"],
-      [true, "deliver:tool kit"],
-      [false, "collect:spare parts"],
-      [false, "deliver:spare parts"],
+      [true, "deliver:the food"],
+      [true, "deliver:the tool kit"],
+      [false, "collect:the spare parts"],
+      [false, "deliver:the spare parts"],
     ]);
   });
 
