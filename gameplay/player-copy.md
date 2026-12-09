@@ -31,6 +31,20 @@ In-flight chatter and drone/Admiral broadcasts remain in the small conversation
 box with touch dismissal. Automatic gate and battle reactions below stay chatter;
 their presence in a chapter does not turn them into Use interactions.
 
+A line that advances, offers or acknowledges a story quest, job or community
+project takes that task's dialogue colour in every surface that shows it: the
+conversation box, the Interaction card and Station Talk. At a station that
+covers a story Talk while a story line there is unheard, the Deliver handoff
+for a story delivery or a job, and a job or project completion
+acknowledgement. Greetings, topic answers and other ordinary lines keep the
+plain panel.
+
+| Task    | Hue       | Panel fill                         | Outline           |
+| ------- | --------- | ---------------------------------- | ----------------- |
+| Story   | `#65c9bf` | 21% of the hue over the panel face | 1 unit of the hue |
+| Job     | `#feae34` | 21% of the hue over the panel face | 1 unit of the hue |
+| Project | `#8f9cf0` | 21% of the hue over the panel face | 1 unit of the hue |
+
 Keep dialogue warm, playful and specific to the speaker. Use small observations,
 affection and gentle jokes when they fit. Give urgent instructions plainly
 and let serious moments land.
