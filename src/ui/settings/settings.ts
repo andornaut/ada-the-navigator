@@ -435,7 +435,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       getState: () => {
         const checked = settings[setting];
         const value =
-          setting === "aim" || setting === "move"
+          setting === "aim" || setting === "move" || setting === "fpsCounter"
             ? checked
               ? (options.labels.stateShown ?? SETTINGS_STATE_LABELS.shown)
               : (options.labels.stateHidden ?? SETTINGS_STATE_LABELS.hidden)

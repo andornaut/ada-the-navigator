@@ -1657,7 +1657,7 @@ or replay rewards.
 - Start screen: Ada the Navigator; Start on first launch, then Continue and
   Restart.
 - Restart card: Restart? with Restart and Cancel.
-- Settings: FPS counter (On or Off), Off by default. Help below the label:
+- Settings: FPS counter (Shown or Hidden), Hidden by default. Help below the label:
   "Shows FPS in the bottom right." The choice stays on the device across
   sessions and updates.
 - Cheats opens from Menu or Pause in a browser tab or installed app. See

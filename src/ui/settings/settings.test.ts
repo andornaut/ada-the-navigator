@@ -369,7 +369,7 @@ describe("Settings current-state labels", () => {
       "Shown",
       "Shown",
       "On",
-      "Off",
+      "Hidden",
       "Off",
     ]);
     expect(rows.map((row) => row.attributes.get("aria-label"))).toEqual([
@@ -400,7 +400,7 @@ describe("Settings current-state labels", () => {
     );
     expect(row.attributes.get("role")).toBe("switch");
     expect(row.attributes.get("aria-checked")).toBe("false");
-    expect(state(row).textContent).toBe("Off");
+    expect(state(row).textContent).toBe("Hidden");
     expect(row.children[0]!.children[0]!.dataset.icon).toBe("icon-fps-counter");
     expect(settings.isOpen()).toBe(false);
     expect(fpsCounter.set).toHaveBeenCalledExactlyOnceWith(false);
@@ -413,7 +413,7 @@ describe("Settings current-state labels", () => {
     expect(fpsCounter.set).toHaveBeenLastCalledWith(true);
     expect([...stored]).toEqual([...priorStored, [key, "on"]]);
     expect(row.attributes.get("aria-checked")).toBe("true");
-    expect(state(row).textContent).toBe("On");
+    expect(state(row).textContent).toBe("Shown");
     expect(onFeedbackChange).toHaveBeenCalledTimes(priorFeedbackCalls);
     expect(onVisibilityChange).toHaveBeenCalledTimes(priorVisibilityCalls);
     settings.dispose();
@@ -422,12 +422,12 @@ describe("Settings current-state labels", () => {
     const restored = reopened.rows.find((node) => node.dataset.setting === "fpsCounter")!;
     expect(reopened.settings.isOpen()).toBe(false);
     expect(reopened.fpsCounter.set).toHaveBeenCalledExactlyOnceWith(true);
-    expect(state(restored).textContent).toBe("On");
+    expect(state(restored).textContent).toBe("Shown");
     reopened.settings.open();
     restored.click();
     expect(reopened.fpsCounter.set).toHaveBeenLastCalledWith(false);
     expect(restored.attributes.get("aria-checked")).toBe("false");
-    expect(state(restored).textContent).toBe("Off");
+    expect(state(restored).textContent).toBe("Hidden");
     expect([...stored]).toEqual([...priorStored, [key, "off"]]);
     reopened.settings.dispose();
 
@@ -435,7 +435,7 @@ describe("Settings current-state labels", () => {
     expect(disabled.fpsCounter.set).toHaveBeenCalledExactlyOnceWith(false);
     expect(
       state(disabled.rows.find((node) => node.dataset.setting === "fpsCounter")!).textContent,
-    ).toBe("Off");
+    ).toBe("Hidden");
     disabled.settings.dispose();
   });
 
