@@ -179,7 +179,6 @@ const inTurn = (items, step) =>
 function focusAudit({ scope }) {
   const PAINT = [
     "background-image",
-    "background-position",
     "border-image-source",
     "filter",
     "text-decoration-line",
@@ -204,8 +203,14 @@ function focusAudit({ scope }) {
       transparent(style.backgroundColor) ? "" : style.backgroundColor,
       border(style, "top"),
       border(style, "bottom"),
-      ...PAINT.map((name) => style.getPropertyValue(name)),
-    ].join("|");
+      style.backgroundImage === "none" ? "" : `background-position ${style.backgroundPosition}`,
+      ...PAINT.map((name) => {
+        const value = style.getPropertyValue(name);
+        return value === "none" ? "" : `${name} ${value}`;
+      }),
+    ]
+      .filter(Boolean)
+      .join("|");
   };
   const layers = (value) => (value === "none" ? [] : value.split(/,(?![^(]*\))/u));
   // The ring geometry: the outline's width and offset, and each shadow without its colour.
@@ -1573,11 +1578,12 @@ export function batchCaptures(ctx) {
       assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
       // On the notched phone the insets narrow the choice column to its share of the panel's
       // inner width (STORY_PANEL.choiceColumn), at s CSS px each. The dialogue panel lays its
-      // columns out in whole units, so the column is within one unit of the share.
+      // columns out in whole units, so the column is within one unit of the share. The column is
+      // the panel grid's second track, there on a page without choices too.
       if (notch) {
         const width = await story
-          .locator(`${panel} .ada-story-choices`)
-          .evaluate((node) => node.getBoundingClientRect().width);
+          .locator(`${panel} .ui-dialogue-panel`)
+          .evaluate((node) => parseFloat(getComputedStyle(node).gridTemplateColumns.split(" ")[1]));
         const expected = storyPanelLayout(NOTCH.insets, NOTCH.view).choice.width * NOTCH.s;
         assert.ok(
           Math.abs(width - expected) < NOTCH.s + 1,
