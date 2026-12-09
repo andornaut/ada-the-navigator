@@ -14,13 +14,14 @@ design, including pending state migration in [Controls](controls.md#buttons).
 
 ## Coordinates and scale
 
-| Token          | Value                            | Rule                                                                               | Constant                                   |
-| -------------- | -------------------------------- | ---------------------------------------------------------------------------------- | ------------------------------------------ |
-| Base view      | 720x360                          | Smallest logical view; Chibi's base view                                           | Verified `SCREEN`, `src/data/screen.ts`    |
-| View scale `s` | `min(cssW / 720, cssH / 360)`    | Logical px to CSS px, for the canvas and the DOM overlay alike                     | `viewScale(cssSize)`, `playView.ts`        |
-| Logical view   | `cssW / s` by `cssH / s`         | At least 720x360; one axis widens past the base with the screen aspect             | `logicalView(cssSize)`, `playView.ts`      |
-| Safe insets    | `env(safe-area-inset-*) / s`     | Per edge, in logical px, in the turned frame's orientation                         | `safeInsets(cssInsets, s)`, `playView.ts`  |
-| Safe rect      | Edge moved in by `max(m, inset)` | The shared safe-margin clamp: margin `m` from the view edge, never inside an inset | `safeRect(insets, m, view)`, `playView.ts` |
+| Token          | Value                                              | Rule                                                                                                                                                              | Constant                                                      |
+| -------------- | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------- |
+| Base view      | 720x360                                            | Smallest logical view; Chibi's base view                                                                                                                          | Verified `SCREEN`, `src/data/screen.ts`                       |
+| View scale `s` | `min(cssW / 720, cssH / 360)`                      | Logical px to CSS px, for the canvas and the DOM overlay alike                                                                                                    | `viewScale(SCREEN, css)`, Game Kit `view/playView`            |
+| Logical view   | `cssW / s` by `cssH / s`                           | At least 720x360; one axis widens past the base with the screen aspect                                                                                            | `logicalView(SCREEN, css)`, Game Kit `view/playView`          |
+| Safe insets    | The page frame's `--inset-*` / `s`                 | Per edge, in logical px, on the turned frame's own edges: Game Kit's frame stylesheet sets `--inset-*` from `env(safe-area-inset-*)`, read by `followFrameInsets` | `safeInsets(s, cssInsets)`, Game Kit `view/playView`          |
+| Edge offsets   | Left and right both `max(inset left, inset right)` | The insets layout clears; top and bottom keep their own. CSS reads the same lengths as Game Kit's `--ui-edge-offset-*`                                            | `edgeOffsets(insets)`, Game Kit; `playLayout`, `viewScale.ts` |
+| Safe rect      | Edge moved in by `max(m, offset)`                  | The shared safe-margin clamp: margin `m` from the view edge, never inside an edge offset                                                                          | `safeRect(insets, m, view)`, Game Kit `view/playView`         |
 
 - Measure all UI in logical px. The Phaser canvas draws the logical view
   through game-kit's `followFrameTurn` with `Scale.NONE` and a device-pixel
@@ -59,9 +60,11 @@ design, including pending state migration in [Controls](controls.md#buttons).
   edges. The sticks are placed in the game area and ignore safe-area
   insets: each sits from its outer screen side and the screen bottom, mirrored
   as in Chibi, moved inward only to stay inside the game area, and Use follows
-  the aim stick ([HUD and overlays](#hud-and-overlays)). Under the
-  [full-viewport layout](../docs/work/ada-0106.md) the game's layout insets are
-  zero (`playLayout`, `viewScale.ts`). Cards and page content keep the available rect.
+  the aim stick ([HUD and overlays](#hud-and-overlays)). The canvas covers the
+  whole frame, insets included; the HUD, edge controls, cards and page content
+  lay out against the edge offsets (`playLayout`, `viewScale.ts`), and Game Kit
+  edge-anchored UI reads `--ui-edge-offset-*`. Cards and page content keep the
+  available rect.
 - Nine-slice edges are whole CSS px: each slice edge is `round(edge * s)`, set
   as a variable for `border-image-width` and outset, so edges never blur while
   the body scales freely. Review at native and fractional scales (1.117 and
@@ -112,8 +115,9 @@ per role are in [Controls](controls.md#colour-tokens).
 
 ## Page bounds
 
-- HUD top controls sit in `hudRect(insets, view)`; the other HUD controls sit
-  in `safeRect(insets, CONTROL_EDGE, view)`.
+- `insets` are the edge offsets in logical px (`playLayout`).
+- HUD top controls sit in `hudRect(HUD_AREA, insets, view)`; the other HUD
+  controls sit in `safeRect(insets, CONTROL_EDGE, view)`.
 - Modals and page content (story panel) fit in
   `safeRect(insets, SPACING.pageInset, view)`, the available rect.
 - Backgrounds and the modal dim cover the whole logical view, under the insets.
@@ -282,9 +286,8 @@ and skill row (`chibis-way-home` `src/ui/layout/playView.ts` `playView`,
 `topShift` and `CONTROL_EDGE`; `src/ui/layout/skillHud.ts`). The rect moves
 with the centred base view, so on screens wider than 2:1 the controls sit
 inside the game area, clear of curved screen corners and the bands; the
-safe-rect clamp still keeps them out of every inset. The sticks are placed in
-the game area and ignore safe-area insets, since the game's layout insets are
-zero under the [full-viewport layout](../docs/work/ada-0106.md): each ring's
+HUD rect keeps them clear of the edge offsets. The sticks are placed in the
+game area and ignore safe-area insets: each ring's
 drawn edge sits 80 from its outer screen side and 50 above the screen bottom,
 moved inward only to stay
 `STICK_AREA_MARGIN` (8) inside the game area; Use follows the aim stick (see
@@ -292,21 +295,22 @@ their rows).
 
 The outside drawn edges of Pause and the rightmost weapon mirror across
 the centre of the visible play area. They share the same drawn top offset.
-The default side clearance is `HUD_EDGE` (12 logical px). If either safe
-inset requires more clearance, both sides move inward by the same amount.
-When Pause is hidden, the status pill takes the left HUD edge.
+The default side clearance is `HUD_EDGE` (12 logical px). If either side's
+edge offset requires more clearance, both sides move inward by the same
+amount. When Pause is hidden, the status pill takes the left HUD edge.
 
-`hudRect` uses
-`side = ceil(max(HUD_EDGE, insetLeft - playLeft, playRight - (viewWidth - insetRight)))`.
+Game Kit `hudRect(HUD_AREA, insets, view)` clears `edgeOffsets(insets)`, so
+left and right both clear the larger side inset, and uses
+`side = ceil(max(HUD_EDGE, offsetLeft - playLeft, playRight - (viewWidth - offsetRight)))`.
 Its left edge is `playLeft + side` and its right edge is `playRight - side`.
-View-based callers keep `mirroredSide`. The HUD top and bottom still use
-their own clamps. At fractional scales, device pixel rounding can shift a
+A one-sided inset therefore clears both sides alike. The HUD top and bottom
+use their own clamps. At fractional scales, device pixel rounding can shift a
 painted edge by one pixel.
 
 | Token      | Value                                                                                                                                                                                         | Rule                                                                                                                                                                             | Constant                                                                                      |
 | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-| Play view  | 720x360 at `x = floor((floor(view.width) - 720) / 2)`, `y = floor((floor(view.height) - 360) / 2)`                                                                                            | The game area: the base view centred in the logical view on both axes, on whole logical px; the bands outside it split evenly (one 1 wider where the spare is odd or fractional) | `playView(view)`, `playView.ts` (Chibi `playView`)                                            |
-| HUD rect   | Side offsets are `side` logical px inward from both play-area edges; top `ceil(max(play view y + 12, inset top))`; bottom `min(play view y + 348, view bottom - ceil(max(12, inset bottom)))` | The lines the HUD's drawn art meets: the top controls at its top corners, the shield pill's drawn bottom on its bottom edge; the sticks and Use follow their own rule            | `hudRect(insets, view)`, `HUD_EDGE`, `playView.ts` (Chibi `topShift`)                         |
+| Play view  | 720x360 at `x = floor((floor(view.width) - 720) / 2)`, `y = floor((floor(view.height) - 360) / 2)`                                                                                            | The game area: the base view centred in the logical view on both axes, on whole logical px; the bands outside it split evenly (one 1 wider where the spare is odd or fractional) | `playView(PLAY_AREA, insets, view)`, Game Kit `view/playView`; `PLAY_AREA`, `playView.ts`     |
+| HUD rect   | Side offsets are `side` logical px inward from both play-area edges; top `ceil(max(play view y + 12, inset top))`; bottom `min(play view y + 348, view bottom - ceil(max(12, inset bottom)))` | The lines the HUD's drawn art meets: the top controls at its top corners, the shield pill's drawn bottom on its bottom edge; the sticks and Use follow their own rule            | `hudRect(HUD_AREA, insets, view)`, Game Kit `view/playView`; `HUD_AREA`, `playView.ts`        |
 | HUD button | Target 48, disc 33, common weapon annulus 4, glyph 20, gap 9; pitch 57                                                                                                                        | Chibi's `SKILL_BUTTON`; the disc equals the pause disc; small, so discs sit `SMALL_BUTTON_GAP` (24) apart face to face: gap = 24 - 15 = 9 between targets; pitch = target + gap  | `HUD_BUTTON` = `{ target, disc, annulus, glyph, gap }`, `playView.ts`                         |
 | HUD row    | Targets reach 7.5 (the disc inset) past the HUD rect's top and right; centre line HUD rect top + 16.5; targets' bottom HUD rect top + 40.5                                                    | The outermost disc's drawn edge and every disc's drawn top sit on the rect; the pause disc, the discs, the pill and Skip share the centre line                                   | `HUD_ROW` = `{ reach, centre, bottom }`, `playView.ts`                                        |
 | Count pill | 14 high, radius 4, padding 4, top 43 below the target top, clearance 5                                                                                                                        | Opaque navy pill with a 1 px inset ink rim on the disc's lower edge; the conversation box top sits the clearance below its bottom                                                | `HUD_AMMO_COUNT` = `{ height, radius, padding, top, clearance }`, `playView.ts`, to implement |
@@ -315,10 +319,13 @@ painted edge by one pixel.
 | -------------- | ---------------------------------- | ------------ | ----------- | ----------- | --------------------------------- |
 | 720x360        | None                               | 720x360      | 0           | 0           | 12, 708, 12, 348                  |
 | 874x402        | Left and right 55.52, bottom 18.81 | 782.69x360   | 31          | 0           | 56, 726, 12, 341                  |
+| 844x390        | Left 0, right 47                   | 779.08x360   | 29          | 0           | 47, 731, 12, 348                  |
 
 At 874x402 the play area runs from x 31 to x 751. `side` is
 `ceil(55.52 - 31)` = 25, so the HUD edges are x 56 and x 726, and the
-bottom is `360 - ceil(18.81)` = 341.
+bottom is `360 - ceil(18.81)` = 341. The 844x390 row is a one-sided inset:
+the edge offsets are 47 on both sides, so `side` is `ceil(47 - 29)` = 18 on
+both, and the rect mirrors to x 47 and x 731.
 
 | Element      | Geometry                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | Constant                                                                                                                    |
 | ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
@@ -398,6 +405,11 @@ follow the shield icon's current HUD-relative centre.
   Desktop hides them with no hint; Space still activates Use.
 - Press areas may reach past the HUD rect into a side inset (the pause press
   area 9.75, the outermost weapon target 7.5); drawn art never does.
+- The Interaction card's close X keeps its press area inside the edge
+  offsets: its row's top-right corner moves in until the target, 7.5
+  (`HUD_ROW.reach`) past the corner, ends on the right edge offset. At 874x402
+  the press area's right edge is 727.16 and the row's corner 719.66, 6.34
+  inside the HUD rect's 726; at 720x360 the row's corner is the HUD rect's.
 - Sticks sit below the HUD row at every view; the view is at least 360 high.
 - Press areas inside one cluster may overlap; `pressedArea` gives the press to
   the nearest drawn centre.
@@ -578,7 +590,7 @@ The shield pill's drawn bottom sits on the HUD rect's bottom edge, `HUD_EDGE`
 bottom, and the pill with it, sits there instead, clear of the inset. CSS anchors the pill's bottom
 with `fromHudEdge("bottom")`; layout geometry uses
 `shieldPillRect(insets, view, level)`, whose bottom is the bottom of
-`hudRect(insets, view)`. This anchor is independent of the sticks' drawn edges
+`hudRect(HUD_AREA, insets, view)`. This anchor is independent of the sticks' drawn edges
 and clamp.
 
 Delay strip (`SHIELD_PILL.delayStrip`), Gameplay's recharge timer:
@@ -831,8 +843,12 @@ field each line moves 1 further in, and an enemy's lines sit 2 further out):
 | 720x360 | 0 to 720, 0 to 360           | 6, 714              | 6, 354              | (6, 6), (714, 6), (6, 354), (714, 354)                     |
 | 874x402 | 55.52 to 727.16, 0 to 341.19 | 61.52, 721.16       | 6, 335.19           | (61.52, 6), (721.16, 6), (61.52, 335.19), (721.16, 335.19) |
 
-The 874x402 insets are 55.52 left and right, 0 top and 18.81 bottom. The
-marker rect takes each edge's own inset.
+The 874x402 insets are 55.52 left and right (62 CSS px), 0 top and 18.81
+bottom. The marker rect is the game area clamped by the edge offsets
+(`safeGameArea(SAFE_AREA, insets, view)`, `SAFE_AREA` margin 0): left and right
+both take the larger side inset, top and bottom their own. Its left edge sits
+24.52 inside the game area's left edge (31) and its right edge 23.84 inside the
+game area's right edge (751), so side markers stay clear of both side insets.
 
 Nominal clearances from the heavy and guard disc band (dark field, with the
 light-field band 2 deeper):
@@ -1393,7 +1409,7 @@ width. `START_SCREEN.actions.width` (192) is only a per-button maximum,
 and the row maximum is two such widths plus `BUTTON_GAP`.
 
 Every part except the field and the nav discs is placed in play-view px, from
-`playView(view)`'s top-left (`x0`, `y0`), so it stays centred on the game area
+`playView(PLAY_AREA, NO_INSETS, view)`'s top-left (`x0`, `y0`), so it stays centred on the game area
 at every aspect.
 
 | Token             | Value                                               | Rule                                                                                                | Constant                                    |
@@ -1586,7 +1602,7 @@ Constants: `STORY_PANEL` and `STORY_BACKGROUND`, `storyPage.ts`;
 | Background     | Each scene's canvas at 2x, `displayWidth` by 540 logical px (960, or 1440 for the house cutaway; [storybook](storybook.md#canvas)), scale `k = max(1, viewW / displayWidth, viewH / 540)`, nearest neighbour                                                                                                                        | The canvas covers the whole view behind the spread.                                                                                                                                                                                                                                                                                |
 | Run anchor     | The story camera: canvas left `clamp(viewW - displayWidth * k, viewW / 2 - k * (subject.left + subject.right) / 2, 0)` and top `clamp(viewH - 540 * k, stripTop / 2 - k * (subject.top + subject.bottom) / 2, 0)`, with `stripTop` the panel top of the tallest page in the run on that background, or `viewH` while no panel shows | Every scene, aboard and Ada's room included, centres its subject box in the visible strip above the tallest panel, or in the whole view on the sleep page and its cross-fades, each axis clamped so the canvas keeps full cover. A subject without columns centres the canvas across; a scene without a subject centres both ways. |
 | Subject band   | `subject: { top, bottom, left, right }` in canvas logical px, on each background's manifest entry ([storybook](storybook.md#subject-boxes)); `left` and `right` are optional                                                                                                                                                        | The box the scene's key objects span                                                                                                                                                                                                                                                                                               |
-| Panel rect     | Centre the 720 logical px game width. Each side uses the greater of its centred gutter and its own safe inset. The bottom edge uses the bottom safe inset.                                                                                                                                                                          | Each side clamps independently when insets are asymmetric. The `ui-settings-card` face sits over the background.                                                                                                                                                                                                                   |
+| Panel rect     | Centre the 720 logical px game width. Each side uses the greater of its centred gutter and its edge offset. The bottom edge uses the bottom safe inset.                                                                                                                                                                             | Left and right edge offsets are both the larger side inset, so both sides clamp alike. The `ui-settings-card` face sits over the background.                                                                                                                                                                                       |
 | Panel height   | At least half the view height, growing to fit the taller column and vertical padding                                                                                                                                                                                                                                                | The bottom edge stays put. The top moves up as the content grows, subject to the top cap.                                                                                                                                                                                                                                          |
 | Panel top cap  | `STORY_PANEL_TOP` clears the HUD controls. Ada's room uses `STORY_ROOM_PANEL_TOP`.                                                                                                                                                                                                                                                  | The maximum height runs from that top edge, or the top safe inset where that is lower, to the panel's bottom edge.                                                                                                                                                                                                                 |
 | Padding        | `STORY_PANEL.padding` = `SPACING.panelPadding` 16 at the top, bottom and left, including the 2 frame                                                                                                                                                                                                                                | The text column starts at panel x + 16 + (game area x - centred gutter): 16 inside the game area's left edge on a gutter, and 16 inside an inset panel edge less the game area's whole-px snap. The choice column ends as far inside the panel's right edge as the text column starts inside its left.                             |
@@ -1964,7 +1980,7 @@ identify pending runtime changes.
 | Use is Chibi's touch disc with an action symbol, (-80, -80) from the aim stick; sticks and Use are touch only                                                                                                                | A labelled `TEXT_BUTTON` at the bottom centre                                                                                                           |
 | `+N` labels under their counts, over the conversation box, in the item notice's layer                                                                                                                                        | Beside the pill on its row                                                                                                                              |
 | Conversation, notice and status pill panels and the shield track are ink at 0.65 in every galaxy                                                                                                                             | Panels at 0.70; opaque ink track                                                                                                                        |
-| HUD top controls anchor to `hudRect`: drawn art `HUD_EDGE` 12 in from the game area's top and sides, mirrored with the larger side inset; the pill takes the left edge while pause is hidden                                 | Press targets `CONTROL_EDGE` 8 in, each side clamped by its own inset; the pill kept its place beside the hidden pause button                           |
+| HUD top controls anchor to `hudRect`: drawn art `HUD_EDGE` 12 in from the game area's top and sides, mirrored by the edge offsets (`hudRect(HUD_AREA, insets, view)`); the pill takes the left edge while pause is hidden    | Press targets `CONTROL_EDGE` 8 in, each side clamped by its own inset; the pill kept its place beside the hidden pause button                           |
 | Weapon buttons: 48 targets 9 apart (discs 24), 33 disc, 20 glyph, common ink annulus; target is the press area                                                                                                               | 48 squares, 24 glyph, cream ring                                                                                                                        |
 | Ammunition counts: an ink count pill under each non-Laser weapon disc                                                                                                                                                        | No counts; ammunition was unlimited                                                                                                                     |
 | Pause draws `pause.svg` with smooth sampling                                                                                                                                                                                 | `ui-pause` PNG, nearest neighbour                                                                                                                       |
@@ -2017,8 +2033,8 @@ Tests:
   `bottom`, `gap`, `padding`, `margin`, `inset`). The allowlist is explicit
   and short: `0`, sprite frame offsets read from manifests, and
   `src/ui/touchChrome.ts` (procedural chrome). Each entry names its reason.
-- `viewScale` and `logicalView` at 874x402, 1280x720 and 1920x1080 match the
-  table above; a 48 button is 53.6 CSS px at 874x402.
+- Game Kit `viewScale(SCREEN, css)` and `logicalView(SCREEN, css)` at
+  874x402, 1280x720 and 1920x1080 match the table above; a 48 button is 53.6 CSS px at 874x402.
 - `cardTitleReserve(true)` equals 50, derived from `hitAround` of the close
   face, not stored.
 - Card width equals its family's width (Large 688, Medium 500, Small 400)
@@ -2064,8 +2080,12 @@ Tests:
   `HUD_AMMO_COUNT.clearance` (5) at every HUD rect top, and the name tab top
   is 10 above it; the "999m" pill is narrower than the target and centred on
   the disc.
-- `hudRect` matches the HUD rect table at 720x360 and 874x402; the pause
-  disc and every weapon disc lie inside `playView` inset by `HUD_EDGE`.
+- `hudRect(HUD_AREA, insets, view)` matches the HUD rect table at 720x360,
+  874x402 and the one-sided 844x390 row; the pause disc and every weapon disc
+  lie inside `playView(PLAY_AREA, insets, view)` inset by `HUD_EDGE`.
+- At 874x402 with the 62 CSS px side insets on the page frame, side edge
+  markers sit inside the marker rect (55.52 to 727.16), and the Interaction
+  card's close X press area ends at 727.16.
 - On the start screen at 874x402, the Menu target is the pause press area
   (46.25 to 98.75, top 2.25) and the Exit target, when shown, is
   `hudButtonTarget(0)` (685.5 to 733.5, top 4.5), 159.5 from the wordmark

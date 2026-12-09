@@ -28,7 +28,8 @@ return and focus restoration. The 48 x 48 target centres the 24 px
 `ui-close.svg` frame over the Map's 33 px resting disc.
 
 The existing page-relative parts use `safeRect(insets, SPACING.pageInset, view)`:
-16 in from each view edge, or the safe inset where that is larger:
+16 in from each view edge, or the edge offset (left and right both the larger
+side inset) where that is larger:
 
 | View    | Page rect, x    | Page rect, y |
 | ------- | --------------- | ------------ |

@@ -71,8 +71,9 @@ the borrowed UI palette remains separate.
 
 A seen object outside the view shows a marker on the border of the safe game
 area, on the line from the view's centre to the object. The safe game area is
-the game area clamped by the safe insets, `safeRect(insets, SAFE_MARGIN.edge,
-view)` (each edge moved in by its own inset); the marker's outermost drawn
+the game area clamped by the edge offsets, `safeGameArea(SAFE_AREA, insets,
+view)` (left and right both moved in by the larger side inset, top and bottom
+by their own); the marker's outermost drawn
 pixel, its ink edge or outline included, sits 1 logical px inside it.
 Positions are in [Layout](layout.md#edge-markers). Markers draw in the edge
 marker layer above every play object and under the sticks and the HTML HUD,
