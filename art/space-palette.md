@@ -120,9 +120,11 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
   never drawn as solid ink.
 - Forced colors: every badge uses `forced-color-adjust: none`, with the face
   and pointer face in `ButtonFace`, and the edge, pointer edge and glyph in
-  `ButtonText`. A focused badge takes `Highlight` for the face and pointer
-  face and `HighlightText` for the glyph. The `threat` and task tints give way
-  to the system colours; the glyph and the `?` keep each target apart.
+  `ButtonText`. The `threat` and task tints give way to the system colours;
+  the glyph and the `?` keep each target apart.
+- Keyboard focus draws the Kit [focus ring](controls.md#focus-ring), all
+  three bands, around the badge's disc and changes no colour; in forced colors
+  it is a full-depth `Highlight` outline. The Use callout takes the same ring.
 - A badge carries its own ink edge and takes no light-field outline.
 
 #### Chip badges on edge markers

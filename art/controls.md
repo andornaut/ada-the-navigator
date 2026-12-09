@@ -74,13 +74,13 @@ frame (`#bfa06f`, `#9690b4` and `#46425e` respectively); their press cue is
 the press dip. A focusable unavailable action keeps its flat disabled face and
 Disabled label colour under the focus ring.
 
-| Forced-colors state   | Face                | Label, icon and glyph                                                  |
-| --------------------- | ------------------- | ---------------------------------------------------------------------- |
-| Normal                | `ButtonFace`        | `ButtonText`                                                           |
-| Pressed               | `ButtonText`        | `ButtonFace`; the press dip still applies                              |
-| Selected              | `SelectedItem`      | `SelectedItemText`                                                     |
-| Disabled, unavailable | `ButtonFace`        | `GrayText`                                                             |
-| Focused               | The current state's | The current state's; the [focus ring](#focus-ring) band in `Highlight` |
+| Forced-colors state   | Face                | Label, icon and glyph                                                                  |
+| --------------------- | ------------------- | -------------------------------------------------------------------------------------- |
+| Normal                | `ButtonFace`        | `ButtonText`                                                                           |
+| Pressed               | `ButtonText`        | `ButtonFace`; the press dip still applies                                              |
+| Selected              | `SelectedItem`      | `SelectedItemText`                                                                     |
+| Disabled, unavailable | `ButtonFace`        | `GrayText`                                                                             |
+| Focused               | The current state's | The current state's; the [focus ring](#focus-ring) as a full-depth `Highlight` outline |
 
 Game Kit owns shared button rendering and states. Tech owns Ada's skin and
 local overrides. Verify the shared defaults and Ada's buttons in source
@@ -95,23 +95,24 @@ place while the face dips or swells for a press; a swell frame draws over its
 inner fringe. `FOCUS_RING.outset` ([Layout](layout.md#controls-and-targets))
 is its full width.
 
-| Layer     | Offset outside the ring edge | Colour          | Forced colors |
-| --------- | ---------------------------- | --------------- | ------------- |
-| Inner ink | 0 to 1                       | Ink `#181425`   | Not drawn     |
-| Band      | 1 to 3                       | Cream `#ead4aa` | `Highlight`   |
-| Outer ink | 3 to 4                       | Ink `#181425`   | Not drawn     |
+| Layer     | Offset outside the ring edge | Colour          | Forced colors, Kit controls |
+| --------- | ---------------------------- | --------------- | --------------------------- |
+| Inner ink | 0 to 1                       | Ink `#181425`   | `Highlight`                 |
+| Band      | 1 to 3                       | Cream `#ead4aa` | `Highlight`                 |
+| Outer ink | 3 to 4                       | Ink `#181425`   | `Highlight`                 |
 
-| Surface        | Drawing                                                                                                                                                           |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| HTML           | On the element whose box is the ring edge: `outline: 2px solid #ead4aa`, `outline-offset: 1px`, `box-shadow: 0 0 0 1px #181425, 0 0 0 4px #181425`, in logical px |
-| Sprite         | The `ui-focus` 16x16 nine-slice, 4 px margins (1 ink, 2 cream, 1 ink), placed 4 outside a rectangular ring edge                                                   |
-| Canvas and SVG | The three layers as concentric strokes following the shape below                                                                                                  |
+| Surface            | Drawing                                                                                                                                                                                                                                                                                              |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| HTML, Kit controls | The Kit focus ring: `setFocusRing` on Ada's UI roots sets the three bands, drawn as stacked spread shadows on the control's `::after`, `--ui-focus-ring-edge` outside its box. No focus fill. Forced colors draw the whole depth as one `Highlight` outline                                          |
+| HTML, other        | `FOCUS_STYLE` on the element whose box is the ring edge (the galaxy and Earth markers' ink backing, the story text column): `outline: 2px solid #ead4aa`, `outline-offset: 1px`, `box-shadow: 0 0 0 1px #181425, 0 0 0 4px #181425`, in logical px. Forced colors draw the band alone in `Highlight` |
+| Sprite             | The `ui-focus` 16x16 nine-slice, 4 px margins (1 ink, 2 cream, 1 ink), placed 4 outside a rectangular ring edge                                                                                                                                                                                      |
+| Canvas and SVG     | The three layers as concentric strokes following the shape below                                                                                                                                                                                                                                     |
 
 | Control                                                             | Shape          | Ring edge                                                  | Outer extent            | Corner radius, edge and outer |
 | ------------------------------------------------------------------- | -------------- | ---------------------------------------------------------- | ----------------------- | ----------------------------- |
 | Standard text button, Station page button, pager step, story action | Rectangle      | The 48 high frame box                                      | Width + 8 by 56         | 0, 0                          |
 | Compact or small button                                             | Rectangle      | The 28 high frame box                                      | Width + 8 by 36         | 0, 0                          |
-| Station tile row (stock, ammunition, job, project)                  | Rectangle      | The 40 high row box                                        | Width + 8 by 48         | 0, 0                          |
+| Station tile row (stock, ammunition, job, project)                  | Rectangle      | The 40 high row box, ring drawn inside it                  | The row box             | 0, 0                          |
 | Settings, switch, slider and other form rows                        | Rectangle      | The row box, 48 high or grown                              | Width + 8 by height + 8 | 0, 0                          |
 | Any other rectangular control, focusable reading region             | Rectangle      | Its frame or face box                                      | Width + 8 by height + 8 | 0, 0                          |
 | Close X                                                             | Rounded square | The 24x24 face box                                         | 32x32                   | 2, 6                          |
@@ -181,12 +182,16 @@ underneath.
 ### Close X
 
 Every close X is the Game Kit close button (`createCloseButton`) with
-`ui-close.svg` as its glyph and Ada's focus, pressed and disabled skins
-(`src/ui/modalClose.ts`). On a Kit card the button's box is the 24x24 face at
-the card's close geometry, with the 48 press target outset around it
-([Modals](layout.md#modals)). Elsewhere (the conversation card, the Local Map
-and Galaxies) the button's box is the 48 press target with the face centred
-in it.
+`ui-close.svg` as its glyph and Ada's pressed and disabled skins
+(`src/ui/modalClose.ts`); focus is the Kit focus ring around the face box. On
+a Kit card the button's box is the 24x24 face at the card's close geometry,
+with the 48 press target outset around it ([Modals](layout.md#modals)).
+Elsewhere (the conversation card, the Local Map and Galaxies) the button's box
+is the 48 press target with the face centred in it. On the Local Map and Galaxies the close X sets the Kit's resting close
+disc, the HUD disc's size (`--ui-close-disc`), in the idle HUD disc face on
+the Local Map and clear on Galaxies (`--ui-close-disc-colour`), and moves the
+focus ring's edge out to that disc (`--ui-focus-ring-edge`). In forced colors
+the disc draws `ButtonFace`.
 
 `public/art/ui/icons/ui-close.svg` (24x24, written by
 `art/tools/control-glyphs-svg.ts`) is two crossed round-cap strokes in black.
@@ -252,7 +257,7 @@ colour and keeps the existing swell and held geometry.
 - Focus: the circular [focus ring](#focus-ring) around the rest ink edge;
   the face, ring and bars keep their rest, pressed or disabled colours. In
   forced colors the discs keep Art's faces, a press shows the held frame, and
-  the focus ring's band draws in `Highlight`.
+  the focus ring draws its full depth as a `Highlight` outline.
 - Contrast: cream bars and ring 9.59:1 on the navy face and 10.11:1 on the
   space background `#292734`; pressed white bars 9.55:1 on `#3a4466`.
 - Pause opens the [Paused card](layout.md#cards), where Cheats is a direct
@@ -872,7 +877,7 @@ including the automatic fallback to Laser.
 - Forced colors: an idle or empty disc uses `ButtonFace` with a `ButtonText`
   glyph, the annulus band in the system colour and `GrayText` when disabled, a selected disc `SelectedItem` with a `SelectedItemText`
   glyph, and a pressed disc `ButtonText` with a `ButtonFace` glyph. Focus adds
-  the ring's band in `Highlight`.
+  the ring as a full-depth `Highlight` outline.
 - Empty applies to a non-Laser weapon with no ammunition left. It is never
   selected: when the selected weapon fires its last shot, Laser is selected in
   the same frame, ignoring the switch wait, and the empty disc takes the Empty
@@ -952,7 +957,7 @@ Draw the chrome in CSS at logical units so it stays sharp at any scale
 | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                              |
 | Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle and selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled |
-| Focus      | `.ada-weapon-group > .ada-weapon:focus-visible`: the disc draws the [focus ring](#focus-ring) (`outline: calc(u * 2) solid #ead4aa`, `outline-offset: calc(u * 1)`, `box-shadow: 0 0 0 calc(u * 1) #181425, 0 0 0 calc(u * 4) #181425`); face, annulus and glyph unchanged; `outline-color: Highlight` in forced colors                                                |
+| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                 |
 | Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                     |
 | Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                            |
 | Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                |
@@ -1004,9 +1009,9 @@ and Space activates the action. Its accessible name is the action's Gameplay
 string. The disc is a native button that takes no pointer input itself: the
 press circle routes a touch to it, and assistive technology activates it.
 Keyboard focus draws the circular [focus ring](#focus-ring) around the
-ring's ink edge, r36.5 to 40.5, and changes no face colour; its band is
-`Highlight` in forced colors. The authored ring, action symbol and press
-geometry stay in place.
+ring's ink edge, r36.5 to 40.5, and changes no face colour; in forced colors
+it is a full-depth `Highlight` outline. The authored ring, action symbol and
+press geometry stay in place.
 
 Geometry is in the 75x75 frame's px, centre (37.5, 37.5), in Chibi's layer
 model: each disc, ring or stroke draws over an ink layer 1 px wider each side

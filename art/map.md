@@ -141,7 +141,7 @@ target, so target `i` (0 to 2) is at
   [focus ring](controls.md#focus-ring) around the tool disc, r16.5 to 20.5,
   and changes no colour. Press fills the disc with the pressed face `#3a4466` under a white glyph
   (9.55:1), as the HUD discs do. In forced
-  colors the ring's band is `Highlight`, and a pressed disc uses `ButtonText`
+  colors the ring is a full-depth `Highlight` outline, and a pressed disc uses `ButtonText`
   with a `ButtonFace` glyph. Footer and Travel here actions show focus with
   the rectangular ring 4 outside their frame; a focusable unavailable action
   keeps its disabled face and label under it.
@@ -428,8 +428,8 @@ outer ink at 18.
   face colour (table below). It adds no ring. Keyboard focus adds the focus
   ring and changes no colour. In forced colors use `ButtonFace` and
   `ButtonText` for the resting face and glyph, `SelectedItem` and
-  `SelectedItemText` for the selected pair, and `Highlight` for the focus
-  ring's band.
+  `SelectedItemText` for the selected pair, and a full-depth `Highlight`
+  outline for the focus ring.
 
 | Selected chip glyph | Colour    | On the ink face | On Phantom's field |
 | ------------------- | --------- | --------------- | ------------------ |

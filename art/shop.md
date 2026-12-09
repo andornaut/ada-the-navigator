@@ -93,9 +93,10 @@ is above 1.
   colours), with no fade, so greyed paints share one grey outline and the
   name tells them apart. The row stays focusable and
   activation plays the [refusal cue](controls.md#refusal-cue).
-- **Keyboard focus.** The [focus ring](controls.md#focus-ring) draws 4
-  outside the tile over its current frame. Face, text, glyph and price keep
-  the row's state colours, an unaffordable row's flat face included.
+- **Keyboard focus.** The stock scroller clips its overflow, so the
+  [focus ring](controls.md#focus-ring) draws its three bands inside the
+  tile's edge, over its current frame. Face, text, glyph and price keep the
+  row's state colours, an unaffordable row's flat face included.
 
 On the normal `#46425e` face, names are 6.58:1 and secondary lines are 5.11:1.
 Disabled text is 5.42:1 on the resting `#2f2d3d` face. Cream and disabled

@@ -1,6 +1,7 @@
 // The Game Kit HUD disc faces (art/controls.md "HUD disc strips"): for Pause, Menu, Exit and each
-// Use action, a rest SVG and a pressed strip of equal frames left to right, plus the disabled,
-// focus and refused faces each disc has, and public/art/ui/hud-discs.json indexing them.
+// Use action, a rest SVG and a pressed strip of equal frames left to right, plus the disabled and
+// refused faces each disc has, and public/art/ui/hud-discs.json indexing them. Keyboard focus is the
+// Kit's focus ring, not a face.
 // Usage: node art/tools/hud-discs.ts
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -54,7 +55,7 @@ if (USE_PRESS_MS !== frameMs) throw new Error("The Use press frame must match ui
 const STRIP_POSES = ["press", "held", "held"] as const;
 const strip = { durationMs: frameMs * STRIP_POSES.length, frameMs, frames: STRIP_POSES.length };
 
-type Pose = "disabled" | "focus" | "held" | "press" | "refused" | "rest";
+type Pose = "disabled" | "held" | "press" | "refused" | "rest";
 type Face = { readonly content: string; readonly height: number; readonly width: number };
 
 // One pose SVG's size and inner markup; each pose is a single root with a 0 0 width height view.
@@ -141,7 +142,6 @@ for (const action of actions) {
   const pose = (name: UseDiscPose) => useFace(action, name);
   discs.set(`use-${action}`, {
     faces: {
-      focus: pose("focus"),
       held: pose("held"),
       press: pose("press"),
       refused: pose("refused"),
@@ -179,7 +179,6 @@ for (const [id, { faces, opacity }] of [...discs].sort(([a], [b]) => (a < b ? -1
     durationMs: strip.durationMs,
     frameMs: STRIP_POSES.map(() => strip.frameMs),
     disabled: single("disabled"),
-    focus: single("focus"),
     refused: single("refused"),
     opacity,
   };
