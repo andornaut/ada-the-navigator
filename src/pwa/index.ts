@@ -323,8 +323,5 @@ export function stepsKind(): InstallStepsKind {
 }
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(() => {
-    launch?.dispose();
-    installationFailure.dispose();
-  });
+  import.meta.hot.dispose(() => launch?.dispose());
 }
