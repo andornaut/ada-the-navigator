@@ -1,3 +1,5 @@
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+
 import { SPEAKERS } from "../data/conversations.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import type { GameState } from "../model/index.ts";
@@ -31,7 +33,7 @@ export class EmergencyReturn {
       this.elapsed <= EXPAND_SECONDS
         ? (this.elapsed / EXPAND_SECONDS) ** 2
         : Math.max(0, 1 - (this.elapsed - EXPAND_SECONDS) / RETRACT_SECONDS);
-    return (PEAK_PULSE_SECONDS * (1 - Math.cos(Math.PI * phase))) / 2;
+    return easeProgress("sineInOut", phase) * PEAK_PULSE_SECONDS;
   }
 
   /** Hand off the held flight to the warp on the frame the ring finishes retracting. */
