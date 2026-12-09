@@ -1,10 +1,9 @@
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { logicalView } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
 import { SCREEN } from "../../data/screen.ts";
 import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
-import type { Size } from "./core/playView.ts";
 import {
   STORY_BACKGROUND,
   storyBackgroundScale,

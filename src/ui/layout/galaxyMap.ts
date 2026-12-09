@@ -1,6 +1,6 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, playView, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
@@ -15,7 +15,7 @@ import {
 } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SHIP_HEADINGS, SHIP_NOSE } from "../../model/index.ts";
-import { PLAY_AREA, type Size } from "./core/index.ts";
+import { PLAY_AREA } from "./core/index.ts";
 export {
   GALAXY_MAP_ACTIONS,
   GALAXY_MAP_MOVE,

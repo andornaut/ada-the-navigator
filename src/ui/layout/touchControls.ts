@@ -4,12 +4,13 @@ import {
   type EdgeBox,
   type Point,
   type Rect,
+  type Size,
 } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { STICK_AREA_MARGIN, STICK_DRAWN_HALF, TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
 import type { StickSide } from "../../input/index.ts";
-import { PLAY_AREA, type Size } from "./core/index.ts";
+import { PLAY_AREA } from "./core/index.ts";
 export { TOUCH_STICK, USE_DISC } from "../../data/layout.ts";
 
 // Ring edges sit TOUCH_STICK.side logical px from the outer sides and TOUCH_STICK.bottom

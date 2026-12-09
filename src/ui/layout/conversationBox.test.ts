@@ -1,4 +1,4 @@
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import {
   hudRect,
   logicalView,
@@ -30,7 +30,6 @@ import {
   hudButtonTarget,
   PAUSE_BUTTON,
   SAFE_MARGIN,
-  type Size,
   STATUS_PILL,
 } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";

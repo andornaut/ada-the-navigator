@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { hudRect } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
@@ -37,7 +37,7 @@ import {
 } from "../story/storyArt.ts";
 import { readStoryCompositionAssets } from "../story/storyCompositions.ts";
 import { TEXT_BUTTON } from "./core/controls.ts";
-import { HUD_AREA, type Size, STORY_PANEL_TOP, STORY_ROOM_PANEL_TOP } from "./core/playView.ts";
+import { HUD_AREA, STORY_PANEL_TOP, STORY_ROOM_PANEL_TOP } from "./core/playView.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./core/tokens.ts";
 import {
   STORY_BACKGROUND,

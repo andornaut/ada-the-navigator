@@ -75,7 +75,6 @@ export {
   shieldFillWidth,
   shieldIconCentre,
   shieldPillWidth,
-  type Size,
   startNavOrder,
   STATUS_PILL,
   statusCargoInset,

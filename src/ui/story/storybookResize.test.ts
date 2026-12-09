@@ -1,13 +1,13 @@
 import { readFileSync } from "node:fs";
 import { compileFunction } from "node:vm";
 
+import type { Size } from "@andornaut/game-kit/runtime/rect";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CARD_SLICE } from "../../data/layout.ts";
 import { noFrameInset } from "../../testing/frameInsets.ts";
 import { slice } from "../layout/core/css.ts";
-import type { Size } from "../layout/core/playView.ts";
 import { STORY_PANEL, storyChoiceWidth } from "../layout/storyPage.ts";
 import { createViewScaleBridge, VIEW_SCALE_EVENT } from "../layoutDom/viewScaleBridge.ts";
 import { STORYBOOK_STYLE } from "./storybook.ts";

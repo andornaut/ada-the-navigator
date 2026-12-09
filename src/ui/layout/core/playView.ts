@@ -1,5 +1,5 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { dividerBandSize } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { hudRect, type PlayArea, playView } from "@andornaut/game-kit/runtime/view/playView";
@@ -45,8 +45,6 @@ export {
 
 export const EXPANDED_RAPID_DISC_INK_OFFSET = 0.75;
 export const HUD_DISC_ICON_CENTER_OFFSET = 0.5;
-// Kit view/playView exports no size type; this is its own.
-export type Size = Readonly<Pick<Rect, "height" | "width">>;
 
 // Ada's game area: the 720x360 base view centred in the logical view on both axes.
 export const PLAY_AREA: PlayArea = { align: "centre", base: SCREEN };

@@ -1,4 +1,4 @@
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { describe, expect, it } from "vitest";
 
@@ -8,7 +8,7 @@ import { CARD_CONTENT, SHOP_ROW, SPACING, TEXT_BUTTON } from "../../data/layout.
 import { NOTCH, NOTCH_VIEW } from "../../testing/deviceViews.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 import { CONVERSATION_BOX } from "./conversationBox.ts";
-import { SAFE_MARGIN, type Size } from "./core/playView.ts";
+import { SAFE_MARGIN } from "./core/playView.ts";
 import { TYPE } from "./core/tokens.ts";
 import {
   fitStationFooterGap,

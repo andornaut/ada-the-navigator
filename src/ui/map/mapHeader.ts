@@ -1,9 +1,9 @@
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { safeRect } from "@andornaut/game-kit/runtime/view/playView";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 
-import { pixels, type Size, SPACING, units } from "../layout/index.ts";
+import { pixels, SPACING, units } from "../layout/index.ts";
 import {
   filledPips,
   MAP_SCREEN,

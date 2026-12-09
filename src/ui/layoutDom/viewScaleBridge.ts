@@ -1,4 +1,4 @@
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS } from "@andornaut/game-kit/runtime/view/playView";
 import { writeLayoutProperties } from "@andornaut/game-kit/runtime/web/ui/dom/layoutProperties";
 import { followFrameInsets } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
@@ -7,7 +7,6 @@ import { SCREEN } from "../../data/screen.ts";
 import {
   type PlayLayout,
   playLayout,
-  type Size,
   VIEW_PROPERTIES,
   VIEW_SCALE_EVENT,
   viewProperties,

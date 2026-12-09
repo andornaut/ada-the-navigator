@@ -1,6 +1,6 @@
 import { cssHex, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
-import { type EdgeBox, insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
+import { type EdgeBox, insetRect, type Rect, type Size } from "@andornaut/game-kit/runtime/rect";
 import { safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
 import type { MapSymbol } from "../../../data/destinations.ts";
@@ -15,14 +15,7 @@ import {
 import { TASK_COLORS } from "../../../data/taskCategories.ts";
 import { CHARTING_ORIGIN, CHARTING_RADIUS, EXPLORED_RADIUS } from "../../../model/index.ts";
 import { wrapPoint } from "../../../model/world/index.ts";
-import {
-  BUTTON_GAP,
-  CARD_CLOSE,
-  COLOURS,
-  type Size,
-  TYPE,
-  UNLISTED_COLOURS,
-} from "../../layout/index.ts";
+import { BUTTON_GAP, CARD_CLOSE, COLOURS, TYPE, UNLISTED_COLOURS } from "../../layout/index.ts";
 export { MAP_PANEL, MAP_SYMBOL } from "../../../data/layout.ts";
 
 // The pause menu's full-screen map (art/map.md): the screen's header, tools, fog and fit

@@ -59,7 +59,6 @@ export {
   shieldFillWidth,
   shieldIconCentre,
   shieldPillWidth,
-  type Size,
   slice,
   SMALL_BUTTON_GAP,
   SPACING,

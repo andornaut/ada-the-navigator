@@ -1,4 +1,4 @@
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { ACTION_GAPS, type ActionGapSelection } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import {
@@ -20,7 +20,7 @@ import {
   TYPE,
 } from "../../data/layout.ts";
 import { conversationSpeakerLayout, conversationTextTop } from "./conversationBox.ts";
-import { cardHeaderLayout, type Size } from "./core/index.ts";
+import { cardHeaderLayout } from "./core/index.ts";
 
 // The station card (art/layout.md "Station card"), in logical px: header, the balance, the
 // keeper's block and the action row. The block is the conversation box's panel inside the card:

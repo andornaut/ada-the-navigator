@@ -1,8 +1,8 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { START_SCREEN } from "../../data/layout.ts";
-import { PLAY_AREA, type Size } from "./core/index.ts";
+import { PLAY_AREA } from "./core/index.ts";
 export { START_SCREEN } from "../../data/layout.ts";
 
 // The start screen (art/layout.md "Start screen"), after Chibi's START_SCREEN: Ada's ship above

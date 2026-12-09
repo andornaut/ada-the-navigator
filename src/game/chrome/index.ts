@@ -5,6 +5,7 @@ import {
 } from "@andornaut/game-kit/runtime/art/aseprite";
 import { createSheetAnimations } from "@andornaut/game-kit/runtime/art/phaser/sheetAnimations";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
+import type { Size } from "@andornaut/game-kit/runtime/rect";
 import { chromePixel, type ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { GameObjects, Scene, Textures } from "phaser";
@@ -65,8 +66,6 @@ export function preloadTouchChrome(scene: Scene, supplied?: unknown): void {
     scene.load.json(UI_MANIFEST_KEY, UI_MANIFEST_PATH);
   }
 }
-
-type Size = { readonly height: number; readonly width: number };
 
 // What a chrome texture is painted from, kept on it so it can paint again at a new scale.
 interface ChromePaint {

@@ -1,4 +1,4 @@
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import {
   edgeOffsets,
   hudRect,
@@ -11,7 +11,7 @@ import {
 import { SCREEN } from "../../../data/screen.ts";
 import { WHOLE_PX_EDGES } from "./controls.ts";
 import { HUD_SIDES, type HudSide, VIEW_PROPERTIES } from "./css.ts";
-import { HUD_AREA, PLAY_AREA, type Size } from "./playView.ts";
+import { HUD_AREA, PLAY_AREA } from "./playView.ts";
 
 // The view-scale bridge: gives the DOM UI the canvas's scale s, as --ada-unit on the play area,
 // with the HUD and game-area edges and whole-pixel nine-slice edges, so DOM layout reads and

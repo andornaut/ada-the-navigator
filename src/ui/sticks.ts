@@ -1,4 +1,4 @@
-import { centredAt, type EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import { centredAt, type EdgeBox, type Size } from "@andornaut/game-kit/runtime/rect";
 
 import {
   type ControlState,
@@ -16,11 +16,6 @@ import {
   TOUCH_RING_OUTER_RADIUS,
   type TouchChromePose,
 } from "./touchChrome.ts";
-
-interface Size {
-  readonly height: number;
-  readonly width: number;
-}
 
 interface StickLayout extends Size {
   // The safe-area insets in logical px.

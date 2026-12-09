@@ -1,5 +1,5 @@
 import { contrast } from "@andornaut/art-kit/build/colour";
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import {
   hudRect,
   logicalView,
@@ -23,7 +23,6 @@ import {
   HUD_ROW,
   HUD_WEAPON_LEVEL,
   hudButtonTarget,
-  type Size,
 } from "./layout/core/playView.ts";
 import { LEVEL_PIPS } from "./levelPips.ts";
 import {

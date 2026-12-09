@@ -1,5 +1,6 @@
 import { asRecord, isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
+import type { Size } from "@andornaut/game-kit/runtime/rect";
 
 import {
   ABOARD_HOLODISK_FRAMES,
@@ -18,7 +19,7 @@ import {
   BACKGROUND_ART,
   backgroundId,
 } from "../../data/storybook.ts";
-import { type Size, START_SCREEN, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
+import { START_SCREEN, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
 import { readStoryCompositionAssets, validStorySourceRect } from "./storyCompositions.ts";
 
 export type { CanvasBox, StoryOverlay, StorySourceRect } from "../../art/index.ts";

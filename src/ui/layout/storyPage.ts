@@ -1,10 +1,10 @@
 import { clamp, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { hudRect, NO_INSETS, playView } from "@andornaut/game-kit/runtime/view/playView";
 
 import { CARD_SLICE, STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
-import { HUD_AREA, PLAY_AREA, type Size, STORY_SKIP } from "./core/index.ts";
+import { HUD_AREA, PLAY_AREA, STORY_SKIP } from "./core/index.ts";
 export { STORY_BACKGROUND, STORY_PANEL } from "../../data/layout.ts";
 
 export const STORY_CHOICE_QUEST_ICON_SIZE = 16;

@@ -1,4 +1,10 @@
-import { type EdgeBox, insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
+import {
+  type EdgeBox,
+  insetRect,
+  type Rect,
+  rectContains,
+  type Size,
+} from "@andornaut/game-kit/runtime/rect";
 import {
   hudRect,
   logicalView,
@@ -43,7 +49,6 @@ import {
   shieldIconCentre,
   shieldPillRect,
   shieldPillWidth,
-  type Size,
   startNavOrder,
   STATUS_PILL,
   statusCargoInset,

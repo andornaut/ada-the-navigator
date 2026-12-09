@@ -1,8 +1,8 @@
-import type { EdgeBox, Rect } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { hudRect, NO_INSETS, playView, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
 import { CONVERSATION_BOX, SAFE_MARGIN } from "../../data/layout.ts";
-import { HUD_AREA, PLAY_AREA, type Size } from "./core/index.ts";
+import { HUD_AREA, PLAY_AREA } from "./core/index.ts";
 export { CONVERSATION_BOX } from "../../data/layout.ts";
 
 // The in-flight conversation box (art/layout.md "Conversation box"), shared with Chibi, in logical

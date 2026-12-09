@@ -1,9 +1,8 @@
-import type { EdgeBox } from "@andornaut/game-kit/runtime/rect";
+import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { logicalView, safeInsets, viewScale } from "@andornaut/game-kit/runtime/view/playView";
 import { type LayoutView, layoutViews } from "@andornaut/game-kit/test/layoutViews";
 
 import { SCREEN } from "../data/screen.ts";
-import type { Size } from "../ui/layout/core/index.ts";
 
 // The two layout verification views, Game Kit's layoutViews for a landscape game on the 720x360
 // base. Logical layout depends only on the aspect (s = min(cssW / 720, cssH / 360)), so a 2:1
