@@ -1,5 +1,4 @@
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
-import { ACTION_MEASURING_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createHostedDialoguePanel } from "@andornaut/game-kit/runtime/web/ui/dom/dialoguePanel";
@@ -323,24 +322,6 @@ export function createDialoguePanel(options: {
   let choiceButtons: readonly HTMLButtonElement[] = [];
   // The choice stack from the start, so it holds its place in the choices before the first page.
   view.setChoices([]);
-  // The shown choices' natural widths in whole units, measured at max-content in the Kit's choice
-  // stack, which exposes no measure of its own.
-  const choiceWidths = (): number[] => {
-    const faces = choiceButtons
-      .map((button) => button.parentElement!)
-      .filter((face) => !face.hidden);
-    const stack = faces[0]?.parentElement;
-    if (!stack) {
-      return [];
-    }
-    const unit = readViewUnit(stack);
-    stack.setAttribute(ACTION_MEASURING_ATTRIBUTE, "");
-    try {
-      return faces.map((face) => Math.ceil(layoutBorderBoxSize(face).width / unit - 1e-6));
-    } finally {
-      stack.removeAttribute(ACTION_MEASURING_ATTRIBUTE);
-    }
-  };
   // The column's width in whole units: its share, or as wide as its widest choice and its paging
   // row side by side.
   const columnWidth = (width: number): number => {
@@ -354,7 +335,7 @@ export function createDialoguePanel(options: {
     const pagingWidth =
       paging.reduce((sum, length) => sum + length, 0) +
       Math.max(0, paging.length - 1) * ACTION_GAPS.standard.row;
-    return Math.max(1, pagingWidth, ...choiceWidths());
+    return Math.max(1, pagingWidth, view.measureChoices()?.width ?? 0);
   };
   let disposed = false;
   const fit = (): void => {
