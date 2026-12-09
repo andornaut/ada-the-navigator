@@ -6,7 +6,9 @@ import {
   signedText,
 } from "@andornaut/game-kit/runtime/lines";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { frameGridOrigin } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import type { StatusAboardKind } from "../data/hudIconBearings.ts";
@@ -33,7 +35,7 @@ import {
   TYPE,
   units,
 } from "./layout/index.ts";
-import { frameGridOrigin, readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
+import { readViewUnit, VIEW_SCALE_EVENT } from "./layoutDom/index.ts";
 import { createLevelPips, setLevelPips } from "./levelPips.ts";
 import { createShieldDrawing } from "./shieldDrawing.ts";
 
@@ -953,7 +955,10 @@ export function createStatusPill(
         raster = shieldRasterGeometry(
           readViewUnit(shieldRoot),
           density,
-          frameGridOrigin(shieldRoot),
+          frameGridOrigin(
+            readFrameTurn(shieldRoot.ownerDocument),
+            shieldRoot.getBoundingClientRect(),
+          ),
           Number(level),
         );
         rasterLevel = level;

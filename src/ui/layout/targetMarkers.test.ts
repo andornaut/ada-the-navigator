@@ -149,7 +149,7 @@ describe("displayed marker bearing", () => {
   );
   it("moves an edge inward to the device pixel grid, never a whole CSS px", () => {
     // The reported phone: devicePixelRatio 30 / 11 and 1.0333 CSS px per logical px, turned, so
-    // the bottom edge's grid counts from the frame's physical right edge (frameDeviceOrigin).
+    // the bottom edge's grid counts from the frame's physical right edge (Game Kit frameGridOrigin).
     const dpr = 30 / 11;
     const scale = (744 / 720) * dpr;
     for (const origin of [

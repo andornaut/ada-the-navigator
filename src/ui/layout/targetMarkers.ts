@@ -33,7 +33,7 @@ export interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
   readonly player: Vec;
   /**
    * The device pixel grid: area px v lie on a device pixel edge where origin + v * scale is whole
-   * on that axis, in the frame's axes (frameDeviceOrigin); scale is device px per area px.
+   * on that axis, in the frame's axes (Game Kit frameGridOrigin); scale is device px per area px.
    */
   readonly raster?: {
     readonly origin: Vec;

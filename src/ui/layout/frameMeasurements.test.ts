@@ -13,14 +13,16 @@ const SRC = new URL("../../", import.meta.url).pathname;
 const PAGE_BOX_USES: Readonly<Record<string, string>> = {
   "game/controls/index.ts":
     "Maps a pointer's client point into the game through pageToGame and the turn",
-  "ui/layoutDom/frameBox.ts": "Places the device pixel grid along the frame axes",
+  "ui/formRowPlacement.ts":
+    "Places the device pixel grid along the frame axes with frameGridOrigin",
   "ui/layoutTreeMeasurements.ts":
     "Turns every box and text line into the host's frame axes with pageRectToFrame",
   "ui/map/mapRenderQueue.ts": "A change key for re-rendering, compared and never laid out",
   "ui/map/mapScreen.ts": "Maps a pointer's client point into the map's frame with pageToGame",
   "ui/markerFootprints.ts": "Turns each footprint into the host's frame axes with pageRectToFrame",
   "ui/pennyMarkers.ts":
-    "Turns each marker box into the frame axes with pageRectToFrame and frameDeviceOrigin",
+    "Turns each marker box into the frame axes with pageRectToFrame and frameGridOrigin",
+  "ui/statusPill.ts": "Places the device pixel grid along the frame axes with frameGridOrigin",
 };
 
 function sources(directory: string): string[] {
@@ -49,9 +51,7 @@ describe("turned-frame measurements", () => {
 
   it("never take a page box's size or edge straight off getBoundingClientRect", () => {
     const direct = /\.getBoundingClientRect\(\)\??\.(?:width|height|top|bottom|left|right|x|y)\b/u;
-    const offenders = files
-      .filter(({ file, text }) => file !== "ui/layoutDom/frameBox.ts" && direct.test(text))
-      .map(({ file }) => file);
+    const offenders = files.filter(({ text }) => direct.test(text)).map(({ file }) => file);
     expect(offenders).toEqual([]);
   });
 });

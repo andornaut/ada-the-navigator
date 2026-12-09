@@ -12,7 +12,7 @@ export {
   TEXT_BUTTON,
   WHOLE_PX_EDGES,
 } from "../layout/index.ts";
-export { frameBoxIn, frameDeviceOrigin, frameGridOrigin } from "./frameBox.ts";
+export { frameBoxIn } from "./frameBox.ts";
 export {
   createViewScaleBridge,
   type PlayLayout,

@@ -4,6 +4,7 @@ import {
   FORM_ROW_SPACING,
   type FormRowLayout,
 } from "@andornaut/game-kit/runtime/ui/formRow";
+import { frameGridOrigin } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import type { FormRowsView, FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import {
@@ -12,10 +13,9 @@ import {
   measureFormRowPaint,
 } from "@andornaut/game-kit/runtime/web/ui/dom/formRowInk";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
-import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
-import { lineInkTop, UI_FONT_FACE } from "./layout/index.ts";
-import { frameBoxIn, frameGridOrigin } from "./layoutDom/index.ts";
+import { UI_FONT_FACE } from "./layout/index.ts";
 
 /** A Kit form row to place. A switch row names its sprite strip and its icon's inset in units. */
 export interface PlacedFormRow {
@@ -33,38 +33,32 @@ export interface PlacedFormList {
 /**
  * Sets the row's ink spacing from the Kit's paint measure (measureFormRowPaint) and returns its
  * paint measured again with that spacing. A switch row also puts its icon's ink top on the label's
- * first ink line, snapped to a device pixel, which the Kit's measure leaves to the game.
+ * first ink line (labelInkTopPx), snapped to a device pixel, which the Kit's measure leaves to the
+ * game.
  */
 function measurePaint(
   context: FormRowInkContext,
   { kit, switch: control }: PlacedFormRow,
 ): FormRowPaint {
-  const { ink } = measureFormRowPaint(context, kit);
-  if (!control) {
+  const { ink, labelInkTopPx } = measureFormRowPaint(context, kit);
+  if (!control || labelInkTopPx === undefined) {
     kit.setInkSpacing(ink);
     return measureFormRowPaint(context, kit);
   }
-  const { element, label } = kit;
-  const style = getComputedStyle(label);
-  const size = parseFloat(style.fontSize);
-  const baseline = lineInkTop({
-    ascent: UI_FONT_FACE.ascent * size,
-    descent: UI_FONT_FACE.descent * size,
-    inkAscent: 0,
-    lineHeight: parseFloat(style.lineHeight),
-  });
-  context.measure.font = style.font;
-  const above =
-    baseline - context.measure.measureText(label.textContent ?? "").actualBoundingBoxAscent;
-  const labelTop = frameBoxIn(readFrameAxes(element.ownerDocument), element, label).y + above;
+  const { element } = kit;
+  const style = getComputedStyle(element);
+  const contentTop = parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
   // The Kit takes signed optical insets in CSS px.
-  const origin = frameGridOrigin(element).y;
+  const origin = frameGridOrigin(
+    readFrameTurn(element.ownerDocument),
+    element.getBoundingClientRect(),
+  ).y;
   const ratio = renderScale(Infinity, window.devicePixelRatio);
+  const labelTop = contentTop + labelInkTopPx;
   const snappedTop = Math.floor((origin + labelTop) * ratio) / ratio - origin;
-  const paddingTop = parseFloat(getComputedStyle(element).paddingTop);
   kit.setInkSpacing({
     ...ink,
-    iconTopPx: snappedTop - paddingTop - control.iconInset * context.unit,
+    iconTopPx: snappedTop - contentTop - control.iconInset * context.unit,
   });
   return measureFormRowPaint(context, kit);
 }

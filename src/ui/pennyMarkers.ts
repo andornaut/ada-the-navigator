@@ -1,6 +1,6 @@
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
-import { pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { frameGridOrigin, pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
@@ -27,7 +27,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "./layout/index.ts";
-import { frameDeviceOrigin, readViewUnit } from "./layoutDom/index.ts";
+import { readViewUnit } from "./layoutDom/index.ts";
 import { chipBadgeStyle, chipGlyph, MAP_COLORS, MAP_SYMBOL, UNKNOWN_SIGNAL } from "./map/index.ts";
 import { createTrackedBadge, TRACKED_BADGE } from "./trackedBadge.ts";
 const { size: SIZE } = PENNY_MARKER;
@@ -534,7 +534,9 @@ export function createPennyMarkerLayer(
       const areaTop = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaTop)) || 0;
       const turn = readFrameTurn(layer.ownerDocument);
       const layerBounds = layer.getBoundingClientRect();
-      const grid = frameDeviceOrigin(turn, layerBounds, dpr);
+      // The Kit grid origin is in CSS px; the marker raster takes device px.
+      const cssGrid = frameGridOrigin(turn, layerBounds);
+      const grid = { x: cssGrid.x * dpr, y: cssGrid.y * dpr };
       const extents = new Map<string, TargetMarkerExtent>();
       const paintSizes = new Map<
         string,
