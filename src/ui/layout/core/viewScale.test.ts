@@ -29,7 +29,10 @@ describe("full-viewport layout policy", () => {
     vi.stubGlobal("document", { createElement: probe });
     const properties = new Map<string, string>();
     const host = {
-      style: { setProperty: (name: string, value: string) => properties.set(name, value) },
+      style: {
+        getPropertyValue: (name: string) => properties.get(name) ?? "",
+        setProperty: (name: string, value: string) => properties.set(name, value),
+      },
     } as unknown as HTMLElement;
     const bridge = createViewScaleBridge(host, size);
     const layout = bridge.update();
@@ -64,10 +67,13 @@ describe("full-viewport layout policy", () => {
     vi.stubGlobal("window", window);
     const changed = vi.fn();
     window.addEventListener(VIEW_SCALE_EVENT, changed);
-    const setProperty = vi.fn();
+    const properties = new Map<string, string>();
+    const setProperty = vi.fn((name: string, value: string) => properties.set(name, value));
     const size = { height: 0, width: 0 };
     const bridge = createViewScaleBridge(
-      { style: { setProperty } } as unknown as HTMLElement,
+      {
+        style: { getPropertyValue: (name: string) => properties.get(name) ?? "", setProperty },
+      } as unknown as HTMLElement,
       size,
     );
     expect(setProperty.mock.calls).toEqual([["--ui-unit", "var(--ada-unit, 1)"]]);
@@ -84,6 +90,7 @@ describe("full-viewport layout policy", () => {
     expect(Object.fromEntries(viewProperties(portrait))[VIEW_PROPERTIES.unit]).toBe(
       String(portrait.s),
     );
+    expect(properties.get(VIEW_PROPERTIES.unit)).toBe(String(portrait.s));
     expect(changed).toHaveBeenCalledTimes(2);
     Object.assign(size, { height: 0, width: 0 });
     expect(bridge.update()).toBe(portrait);

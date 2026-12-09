@@ -61,7 +61,10 @@ function openAt(size: Size, customParent = false) {
   const scale = { ...emitter(), displaySize: { ...size } };
   const scene = { children: { list: [] }, events: emitter(), scale };
   const mount = {
-    style: { setProperty: (name: string, value: string) => properties.set(name, value) },
+    style: {
+      getPropertyValue: (name: string) => properties.get(name) ?? "",
+      setProperty: (name: string, value: string) => properties.set(name, value),
+    },
   };
   const bindings: Record<string, unknown> = {
     camera: { ignore() {} },

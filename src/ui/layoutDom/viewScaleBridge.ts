@@ -1,3 +1,5 @@
+import { writeLayoutProperties } from "@andornaut/game-kit/runtime/web/ui/dom/layoutProperties";
+
 import { SCREEN } from "../../data/screen.ts";
 import {
   type PlayLayout,
@@ -12,8 +14,9 @@ export { type PlayLayout, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
 export { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom/viewUnits";
 
 // Keeps host's view properties current from the canvas's display size (Phaser's scale manager
-// displaySize, its CSS box). update measures and applies, writing only on a change; call it
-// before each frame draws. It returns the layout in effect.
+// displaySize, its CSS box). update measures and applies, writing only on a change (the kit's
+// writeLayoutProperties, behind a per-frame comparison of the values); call it before each frame
+// draws. It returns the layout in effect.
 export function createViewScaleBridge(
   host: HTMLElement,
   displaySize: Size,
@@ -32,10 +35,9 @@ export function createViewScaleBridge(
     current = next;
     if (key !== applied) {
       applied = key;
-      for (const [name, value] of properties) {
-        host.style.setProperty(name, value);
+      if (writeLayoutProperties(Object.fromEntries(properties), host)) {
+        window.dispatchEvent(new Event(VIEW_SCALE_EVENT));
       }
-      window.dispatchEvent(new Event(VIEW_SCALE_EVENT));
     }
     return current;
   };
