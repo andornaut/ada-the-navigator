@@ -9,7 +9,7 @@ import {
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
-import { NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
@@ -4939,9 +4939,8 @@ export function batchCaptures(ctx) {
   // set fails unless the panel carries the story tint and draws that fill, each run is
   // SPACING.gap within a device pixel, and nothing scrolls or clips.
   const STATION_TALK_TINT_VIEWS = [
-    { viewport: { height: 360, width: 720 } },
-    // A 874x402 phone's safe-area insets in CSS px.
-    { css: { bottom: 21, left: 62, right: 62, top: 0 }, viewport: { height: 402, width: 874 } },
+    { viewport: BASE_VIEW.viewport },
+    { css: NOTCH_VIEW.cssInsets, viewport: NOTCH_VIEW.viewport },
   ];
   async function stationTalkTint() {
     const figures = {};
