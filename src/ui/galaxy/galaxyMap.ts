@@ -13,6 +13,7 @@ import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
   capTop,
@@ -52,7 +53,6 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
 import { drawShipJets } from "../shipJetCanvas.ts";
 import { createShipTailView } from "../shipTailView.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { setStoryScenePreview } from "../story/index.ts";
 import {
   type GalaxyPanelGroup,
@@ -721,24 +721,31 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   earthName.textContent = labels.earthTitle;
   earthName.style.left = units((GALAXY_MAP.centres[0]!.x + GALAXY_MAP.centres.at(-1)!.x) / 2);
   chart.append(earth, earthName);
-  const jumpAction = createStandardTextAction(root, labels.jump, {
-    availability: () =>
-      !view
+  const jumpAction = actions.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: labels.jump },
+    getAction: () =>
+      current()
+        ? {
+            activate: () => {
+              if (viewingEarth) {
+                options.onEarth();
+              } else if (view?.stay) {
+                options.onClose();
+              } else {
+                options.onJump();
+              }
+            },
+          }
+        : null,
+    getState: () => ({
+      availability: !view
         ? { kind: "omitted" }
         : viewingEarth || view.galaxies[view.panel - 1]?.unlocked
           ? { kind: "available" }
           : { kind: "unavailable", reason: labels.lockedAction },
-    current,
-    refuse: () => refuse(jumpAction.element, reduced()),
-    run: () => {
-      if (viewingEarth) {
-        options.onEarth();
-      } else if (view?.stay) {
-        options.onClose();
-      } else {
-        options.onJump();
-      }
-    },
+    }),
+    onUnavailable: () => refuse(jumpAction.element, reduced()),
   });
   const jump = jumpAction.element;
   jump.classList.add("ada-primary", "ada-route-action");
@@ -894,7 +901,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     if (!view) {
       return;
     }
-    jumpAction.setLabel(destinationAction(labels, viewingEarth, view));
+    jumpAction.setContent({ kind: "text", label: destinationAction(labels, viewingEarth, view) });
     jumpAction.refresh();
     jumpFace.hidden = jump.hidden;
     jumpFooter.fit();

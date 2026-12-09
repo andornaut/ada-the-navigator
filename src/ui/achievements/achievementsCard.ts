@@ -8,6 +8,7 @@ import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer"
 import { SCREEN } from "../../data/screen.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions, enterPressView } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { COMPLETION_INDICATOR, createCompletionIndicator } from "../completionIndicator.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { createKitCard } from "../kitCard.ts";
@@ -23,8 +24,7 @@ import {
 import { readViewUnit, TEXT_BUTTON, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
-import { createAdaPager } from "../pager.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
+import { fitPager } from "../pager.ts";
 import {
   ACHIEVEMENT_COLUMNS,
   type AchievementsLayoutSchema,
@@ -235,16 +235,17 @@ export function createAchievementsCard(
   let leavePressView: (() => void) | undefined;
   const bindings: { dispose(): void }[] = [];
   const textAction = (id: "achievements-close-footer", label: string, run: () => void) => {
-    const action = createStandardTextAction(root, label, {
-      availability: (button) =>
-        button?.disabled
+    const action = adaActions(root).button({
+      appearance: ADA_FACED_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: () => (disposed ? null : { activate: run }),
+      getState: (button) => ({
+        availability: button.disabled
           ? { kind: "disabled" }
-          : button?.hidden
+          : button.hidden
             ? { kind: "omitted" }
             : { kind: "available" },
-      current: () => !disposed,
-      run,
-      separateFace: true,
+      }),
     });
     bindings.push(action);
     const button = action.element;
@@ -283,7 +284,7 @@ export function createAchievementsCard(
     {
       id: "ada-card-achievements",
       middle: () => {
-        const size = pager.element.hidden ? undefined : pager.fit();
+        const size = pager.element.hidden ? undefined : fitPager(pager);
         return size && { element: pager.element, size };
       },
       size,
@@ -304,19 +305,20 @@ export function createAchievementsCard(
   let perPage = ACHIEVEMENTS_PER_PAGE;
   const dismissAction = textAction("achievements-close-footer", labels.close, () => close());
   const dismiss = dismissAction.element;
-  const pager = createAdaPager(root, {
-    actionIds: { next: "achievements-next", previous: "achievements-previous" },
-    className: "ada-achievement-pager",
+  const pager = adaActions(root).pager({
+    active: () => !disposed && !modal.hidden,
+    appearance: ADA_FACED_TEXT_BUTTON,
+    className: "ada-pager ada-achievement-pager",
     countText: (state) => fillPage(labels.page, state.page + 1, state.pages),
-    current: () => !disposed && !modal.hidden,
     labels: { next: labels.next, previous: labels.previous },
-    separateFace: true,
     state: () => pagerState(page, achievementPages(entries.length, perPage)),
     step: (direction) => {
       page = clampIndex(achievementPages(entries.length, perPage), page + direction);
       render();
     },
   });
+  pager.previous.element.dataset.action = "achievements-previous";
+  pager.next.element.dataset.action = "achievements-next";
   bindings.push(pager);
   const footer = card.footer;
   footer.append(pager.element, createFooterFace(dismiss));
@@ -420,7 +422,7 @@ export function createAchievementsCard(
         return;
       }
       // A step that reaches its end is disabled in place: focus moves to the other step.
-      const { next, previous } = pager;
+      const [next, previous] = [pager.next.element, pager.previous.element];
       if ((focused === previous && previous.disabled) || (focused === next && next.disabled)) {
         focusTarget(
           !previous.disabled && !pager.element.hidden
@@ -495,7 +497,7 @@ export function createAchievementsCard(
       if (!modal.hidden) {
         return;
       }
-      dismissAction.setLabel(dismissal?.label ?? labels.close);
+      dismissAction.setContent({ kind: "text", label: dismissal?.label ?? labels.close });
       setFooterAction(dismissal?.intent ?? "close", footer);
       setOpen(true);
     },

@@ -29,6 +29,7 @@ import {
   interactionCopy,
 } from "../../model/index.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import {
   COMPACT_PORTRAITS,
@@ -67,7 +68,6 @@ import { TEXT_TOKENS } from "../modal.ts";
 import { ACHIEVEMENT_TROPHY_MASK, CONVERSATION_SLOT, PANEL_BACKGROUND } from "../notice.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 
 // The in-flight conversation box (layout/conversationBox.ts): one line at a time with the
 // speaker's name tab and portrait, over the play view and under the HUD controls and cards. The
@@ -604,19 +604,27 @@ export function createInteractionCard(
   let disposed = false;
   const state = new InteractionConversation();
   let context: InteractionContext;
-  const skipAction = createStandardTextAction(parent, CONTENT.labels.skip ?? "", {
-    availability: (button) => (button?.disabled ? { kind: "disabled" } : { kind: "available" }),
-    current: () => !disposed && state.canSkip,
-    run: () => {
-      if (!state.canSkip) {
-        return;
-      }
-      state.skip();
-      if (state.linearContinuation) {
-        options.skip();
-      }
-      draw();
-    },
+  const skipAction = actionRoot.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: CONTENT.labels.skip ?? "" },
+    getAction: () =>
+      !disposed && state.canSkip
+        ? {
+            activate: () => {
+              if (!state.canSkip) {
+                return;
+              }
+              state.skip();
+              if (state.linearContinuation) {
+                options.skip();
+              }
+              draw();
+            },
+          }
+        : null,
+    getState: (button) => ({
+      availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+    }),
   });
   const skip = skipAction.element;
   skip.classList.add("ada-compact", "ada-story-skip");
@@ -693,22 +701,26 @@ export function createInteractionCard(
       status?: "completed" | "quest",
     ) => {
       let stopRefusal: (() => void) | undefined;
-      const action = createStandardTextAction(parent, label, {
-        availability: (button) => (button?.disabled ? { kind: "disabled" } : { kind: "available" }),
-        current: () => !disposed && action.element.isConnected,
-        run: () => {
-          if (!callback) {
-            if (
-              !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
-              !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
-            ) {
-              stopRefusal = refuse(button, options.reducedMotion());
-            }
-            return;
+      const run = () => {
+        if (!callback) {
+          if (
+            !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
+            !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
+          ) {
+            stopRefusal = refuse(button, options.reducedMotion());
           }
-          callback();
-          draw();
-        },
+          return;
+        }
+        callback();
+        draw();
+      };
+      const action = actionRoot.button({
+        appearance: ADA_TEXT_BUTTON,
+        content: { kind: "text", label },
+        getAction: (element) => (!disposed && element.isConnected ? { activate: run } : null),
+        getState: (element) => ({
+          availability: element.disabled ? { kind: "disabled" } : { kind: "available" },
+        }),
       });
       const { element: button } = action;
       button.classList.add("ada-story-button");

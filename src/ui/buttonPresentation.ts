@@ -1,3 +1,4 @@
+import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import {
   setButtonFrame,
   setButtonRole,
@@ -13,6 +14,19 @@ import { PAGE_DIVIDER_STYLE } from "./layout/index.ts";
 import { BUTTON_METRICS, TEXT_BUTTON } from "./layoutDom/index.ts";
 export { PAGE_DIVIDER_STYLE } from "./layout/index.ts";
 import type { AdaButtonPresentation, AdaButtonProps } from "./layoutTree.ts";
+
+/** Ada's text button skin on a Kit button; the caller owns its size and placement. */
+export const ADA_TEXT_BUTTON = {
+  className: "ada-button",
+  contentClassName: "ui-control-label",
+  layout: "caller",
+} as const satisfies ButtonAppearance;
+
+/** Ada's text button skin drawn on a face layer inside the button. */
+export const ADA_FACED_TEXT_BUTTON = {
+  ...ADA_TEXT_BUTTON,
+  face: {},
+} as const satisfies ButtonAppearance;
 
 /** Apply once on the shared page/modal root used by production and mocks. */
 export function applyAdaControlTheme(root: HTMLElement): void {

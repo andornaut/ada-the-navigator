@@ -1,6 +1,6 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
-import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
+import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -16,6 +16,7 @@ import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
@@ -44,7 +45,6 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -393,27 +393,28 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     actionId?: string,
     blockedReason?: () => string | undefined,
   ) => {
-    const action = createStandardTextAction(parent, label, {
-      availability: (button): ControlAvailability | { kind: "disabled" } => {
-        if (button.disabled) {
-          return { kind: "disabled" };
-        }
-        if (button.hidden) {
-          return { kind: "omitted" };
-        }
-        const reason = blockedReason?.();
-        return reason === undefined ? { kind: "available" } : { kind: "unavailable", reason };
-      },
+    const availability = (button: HTMLButtonElement): NonNullable<ButtonState["availability"]> => {
+      if (button.disabled) {
+        return { kind: "disabled" };
+      }
+      if (button.hidden) {
+        return { kind: "omitted" };
+      }
+      const reason = blockedReason?.();
+      return reason === undefined ? { kind: "available" } : { kind: "unavailable", reason };
+    };
+    const action = actions.button({
+      appearance: ADA_FACED_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: (button) => (canUse(button) ? { activate: run } : null),
+      getState: (button) => ({ availability: availability(button) }),
       ...(blockedReason
         ? {
-            refuse: (): void => {
+            onUnavailable: (): void => {
               refuse(action.element, options.reducedMotion());
             },
           }
         : {}),
-      current: (): boolean => canUse(action.element),
-      run,
-      separateFace: true,
     });
     const button = action.element;
     if (actionId !== undefined) {
@@ -554,7 +555,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               element: createFooterFace(button),
               slots: {},
               update(data) {
-                action.setLabel(data.label);
+                action.setContent({ kind: "text", label: data.label });
               },
             };
           },
@@ -1252,7 +1253,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     if (detail.donation !== undefined && detail.donation > 0) {
       const template = CONTENT.labels.donateAmount ?? "";
       const text = fill(template, { amount: detail.donation });
-      buyAction.setLabel(text);
+      buyAction.setContent({ kind: "text", label: text });
       const label = buy.querySelector<HTMLElement>(".ui-control-label");
       if (label) {
         setDialogueText(label, {
@@ -1261,7 +1262,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         });
       }
     } else {
-      action.setLabel(detail.action);
+      action.setContent({ kind: "text", label: detail.action });
     }
     confirmCard.body.replaceChildren(...content);
     action.refresh();

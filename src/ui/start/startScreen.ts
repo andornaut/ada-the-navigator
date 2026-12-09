@@ -2,6 +2,7 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { adaActions } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import {
   BUTTON_GAP,
   font,
@@ -13,7 +14,6 @@ import {
   units,
 } from "../layout/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
 import { type StartScreenSchema, startScreenTree } from "./startScreenTree.ts";
 import type { TitleScreenArt } from "./titleScreen.ts";
@@ -153,17 +153,19 @@ export function createStartScreen(
       components: {
         action: {
           create(initial) {
-            const action = createStandardTextAction(parent, initial.label, {
-              availability: (button) =>
-                button?.disabled
+            const action = adaActions(parent).button({
+              // Keep the Kit focus fill above the existing nine-slice face.
+              appearance: ADA_FACED_TEXT_BUTTON,
+              content: { kind: "text", label: initial.label },
+              getAction: () =>
+                disposed ? null : { activate: () => callbacks.get(initial.action)!() },
+              getState: (button) => ({
+                availability: button.disabled
                   ? { kind: "disabled" }
-                  : button?.hidden
+                  : button.hidden
                     ? { kind: "omitted" }
                     : { kind: "available" },
-              current: () => !disposed,
-              run: () => callbacks.get(initial.action)!(),
-              // Keep the Kit focus fill above the existing nine-slice face.
-              separateFace: true,
+              }),
             });
             const button = action.element;
             button.dataset.action = initial.action;

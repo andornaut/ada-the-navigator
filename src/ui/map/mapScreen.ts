@@ -8,8 +8,9 @@ import {
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
-import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
+import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -34,6 +35,7 @@ import {
 import { CURRENT_FLIGHT_TOPOLOGY, wrappedDistance } from "../../model/world/index.ts";
 import { createActionFooter, createFooterFace } from "../actionFooter.ts";
 import { adaActions, inCurrentView, invalidatePressScope } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
   capTop,
@@ -65,7 +67,6 @@ import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
 import { refuse } from "../refusal.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import {
   chipGlyphInkTop,
   chipRect,
@@ -1265,27 +1266,34 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     reasons[key].id = `ada-map-travel-${key}`;
     reasons[key].textContent = travelReasons[key];
   }
-  const travelAction = createStandardTextAction(root, labels.travelHere, {
-    availability: () => {
-      const { offered, reason } = travelNow();
-      if (!offered) {
-        return { kind: "omitted" };
-      }
-      if (reason === "nearby" || !state || !canAffordMapJump(state.stardust)) {
-        return { kind: "disabled" };
-      }
-      return reason === null
-        ? { kind: "available" }
-        : { kind: "unavailable", reason: travelReasons[reason] };
-    },
-    current: () => !disposed && !screen.hidden && inCurrentView(root, travelAction.element),
-    refuse: () => refuse(travelAction.element, options.reducedMotion()),
-    run: () => {
-      const place = selectedPlace();
-      if (place) {
-        options.onTravel(place.id);
-      }
-    },
+  const travelAvailability = (): NonNullable<ButtonState["availability"]> => {
+    const { offered, reason } = travelNow();
+    if (!offered) {
+      return { kind: "omitted" };
+    }
+    if (reason === "nearby" || !state || !canAffordMapJump(state.stardust)) {
+      return { kind: "disabled" };
+    }
+    return reason === null
+      ? { kind: "available" }
+      : { kind: "unavailable", reason: travelReasons[reason] };
+  };
+  const travelAction = actionRoot.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: labels.travelHere },
+    getAction: (button) =>
+      actionCurrent(button)
+        ? {
+            activate: () => {
+              const place = selectedPlace();
+              if (place) {
+                options.onTravel(place.id);
+              }
+            },
+          }
+        : null,
+    getState: () => ({ availability: travelAvailability() }),
+    onUnavailable: () => refuse(travelAction.element, options.reducedMotion()),
   });
   const travel = travelAction.element;
   travel.dataset.action = "map-travel";
@@ -1298,33 +1306,49 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   setButtonRole("secondary", travel);
   actionBindings.add(travelAction);
   const questLabel = "Quest";
-  const questAction = createStandardTextAction(root, questLabel, {
-    availability: () => ({ kind: selectedQuests().length ? "available" : "omitted" }),
-    current: () => actionCurrent(questAction.element),
-    run: () => {
-      const place = selectedPlace();
-      if (place?.questLinks?.length) {
-        options.onPlaceQuest?.(place);
-      }
-    },
+  const questAction = actionRoot.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: questLabel },
+    getAction: (button) =>
+      actionCurrent(button)
+        ? {
+            activate: () => {
+              const place = selectedPlace();
+              if (place?.questLinks?.length) {
+                options.onPlaceQuest?.(place);
+              }
+            },
+          }
+        : null,
+    getState: () => ({
+      availability: { kind: selectedQuests().length ? "available" : "omitted" },
+    }),
   });
   const quest = questAction.element;
   quest.dataset.action = "map-quest";
   setButtonRole("secondary", quest);
   actionBindings.add(questAction);
   let shownTrackingLabel: string | null = null;
-  const trackAction = createStandardTextAction(root, "Track", {
-    availability: () => ({ kind: shownTrackingLabel === null ? "omitted" : "available" }),
-    current: () => actionCurrent(trackAction.element),
-    run: () => {
-      const place = selectedPlace();
-      if (place && placeTracking) {
-        placeTracking.toggle(place);
-        if (!disposed && !screen.hidden) {
-          render(true);
-        }
-      }
-    },
+  const trackAction = actionRoot.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: "Track" },
+    getAction: (button) =>
+      actionCurrent(button)
+        ? {
+            activate: () => {
+              const place = selectedPlace();
+              if (place && placeTracking) {
+                placeTracking.toggle(place);
+                if (!disposed && !screen.hidden) {
+                  render(true);
+                }
+              }
+            },
+          }
+        : null,
+    getState: () => ({
+      availability: { kind: shownTrackingLabel === null ? "omitted" : "available" },
+    }),
   });
   const track = trackAction.element;
   track.dataset.action = "map-track";
@@ -1402,14 +1426,19 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     role: "primary" | "secondary",
     run: () => void,
   ) => {
-    const action = createStandardTextAction(root, label, {
-      availability: (button) => (button?.disabled ? { kind: "disabled" } : { kind: "available" }),
-      current: () =>
+    const action = actionRoot.button({
+      appearance: ADA_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: (button) =>
         !disposed &&
         !screen.hidden &&
-        !action.element.closest("[hidden], [inert]") &&
-        inCurrentView(root, action.element),
-      run,
+        !button.closest("[hidden], [inert]") &&
+        inCurrentView(root, button)
+          ? { activate: run }
+          : null,
+      getState: (button) => ({
+        availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+      }),
     });
     const button = action.element;
     button.dataset.action = id;
@@ -1422,14 +1451,17 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     options.onQuests(),
   );
   questsButton.setAttribute("aria-haspopup", "dialog");
-  const galaxiesAction = createStandardTextAction(root, labels.galaxies, {
-    availability: () =>
-      galaxiesAvailable(state?.inDanger ?? false)
+  const galaxiesAction = actionRoot.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: labels.galaxies },
+    getAction: (button) =>
+      actionCurrent(button) ? { activate: () => options.onGalaxies() } : null,
+    getState: () => ({
+      availability: galaxiesAvailable(state?.inDanger ?? false)
         ? { kind: "available" }
         : { kind: "unavailable", reason: labels.travelUnavailable },
-    current: () => !disposed && !screen.hidden && inCurrentView(root, galaxiesAction.element),
-    refuse: () => refuse(galaxiesAction.element, options.reducedMotion()),
-    run: () => options.onGalaxies(),
+    }),
+    onUnavailable: () => refuse(galaxiesAction.element, options.reducedMotion()),
   });
   const galaxies = galaxiesAction.element;
   setButtonRole("secondary", galaxies);
@@ -1777,7 +1809,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     const links = selectedQuests();
     const trackLabel = trackingLabel(place);
     if (trackLabel !== null && trackLabel !== shownTrackingLabel) {
-      trackAction.setLabel(trackLabel);
+      trackAction.setContent({ kind: "text", label: trackLabel });
     }
     shownTrackingLabel = trackLabel;
     actions.hidden = !travelling.offered && !links.length && trackLabel === null;

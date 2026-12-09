@@ -1,4 +1,7 @@
-import { FORM_ROW_MIN_TARGET_CSS_PX, FORM_ROW_SPACING } from "@andornaut/game-kit/runtime/ui/formRow";
+import {
+  FORM_ROW_MIN_TARGET_CSS_PX,
+  FORM_ROW_SPACING,
+} from "@andornaut/game-kit/runtime/ui/formRow";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
@@ -21,7 +24,7 @@ import {
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import { applyAdaControlTheme } from "../buttonPresentation.ts";
+import { ADA_TEXT_BUTTON, applyAdaControlTheme } from "../buttonPresentation.ts";
 import {
   type ControlVisibility,
   type DeviceSetting,
@@ -61,7 +64,6 @@ import {
 } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
 import { placeSettingsRows, settingsFormLayout } from "./settingsForm.ts";
 import {
@@ -378,10 +380,13 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   });
   const actionBindings: { dispose(): void }[] = [];
   const textAction = (id: string, label: string, role: ButtonRole, run: () => void) => {
-    const action = createStandardTextAction(root, label, {
-      availability: (button) => (button?.disabled ? { kind: "disabled" } : { kind: "available" }),
-      current: () => !disposed,
-      run,
+    const action = actionRoot.button({
+      appearance: ADA_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: () => (disposed ? null : { activate: run }),
+      getState: (button) => ({
+        availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+      }),
     });
     const button = action.element;
     button.dataset.action = id;

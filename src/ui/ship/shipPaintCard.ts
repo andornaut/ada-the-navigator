@@ -1,16 +1,17 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
+import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { type MountedLayout, mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import { SPACING } from "../layout/index.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 
 interface ShipPaintScheme {
   readonly id: string;
@@ -80,10 +81,10 @@ export function createShipPaintCard(
   parts.card.dataset.dialog = "ship-paint";
   const grid = document.createElement("div");
   grid.className = "ada-ship-paint-grid";
-  const dismiss = createStandardTextAction(root, options.backLabel, {
-    availability: () => ({ kind: "available" }),
-    current,
-    run: close,
+  const dismiss = adaActions(root).button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: options.backLabel },
+    getAction: () => (current() ? { activate: close } : null),
   });
   dismiss.element.dataset.action = "dismiss-ship-paint";
   dismiss.element.classList.add("ada-primary");
@@ -97,7 +98,7 @@ export function createShipPaintCard(
   root.append(modal);
   const layer = createModalLayer(modal);
   let mounted: MountedLayout<PaintLayout> | undefined;
-  const actions = new Map<string, ReturnType<typeof createStandardTextAction>>();
+  const actions = new Map<string, ButtonView>();
 
   function hide(): void {
     modal.hidden = true;
@@ -127,7 +128,10 @@ export function createShipPaintCard(
       return;
     }
     for (const [scheme, action] of actions) {
-      action.setLabel(scheme === selected ? options.inUseLabel : options.applyLabel);
+      action.setContent({
+        kind: "text",
+        label: scheme === selected ? options.inUseLabel : options.applyLabel,
+      });
       action.refresh();
     }
     if (focused && selected === id) {
@@ -137,15 +141,14 @@ export function createShipPaintCard(
   }
 
   const createApplyButton = (id: string, descriptionId: string) => {
-    const action = createStandardTextAction(
-      root,
-      id === selected ? options.inUseLabel : options.applyLabel,
-      {
-        availability: () => (id === selected ? { kind: "disabled" } : { kind: "available" }),
-        current,
-        run: () => apply(id),
-      },
-    );
+    const action = adaActions(root).button({
+      appearance: ADA_TEXT_BUTTON,
+      content: { kind: "text", label: id === selected ? options.inUseLabel : options.applyLabel },
+      getAction: () => (current() ? { activate: () => apply(id) } : null),
+      getState: () => ({
+        availability: id === selected ? { kind: "disabled" } : { kind: "available" },
+      }),
+    });
     const button = action.element;
     button.dataset.action = "apply-ship-paint";
     button.setAttribute("aria-describedby", descriptionId);

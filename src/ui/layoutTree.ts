@@ -12,13 +12,12 @@ import {
 
 import type { DialogueText } from "../data/dialogueText.ts";
 import { adaActions } from "./actions/index.ts";
-import { presentAdaButtonContent } from "./buttonPresentation.ts";
+import { ADA_TEXT_BUTTON, presentAdaButtonContent } from "./buttonPresentation.ts";
 import { createKitCard, presentedFooterActions } from "./kitCard.ts";
 import type { CardSize } from "./layout/index.ts";
 import { type ButtonRole, setFooterAction } from "./modal.ts";
 import { createStandardCloseAction } from "./modalClose.ts";
 import { createProse, setProseText } from "./prose.ts";
-import { createStandardTextAction } from "./standardTextAction.ts";
 
 export interface AdaCardProps<A extends string> {
   /** Footer-only confirmations omit the empty content slot without reserving a gap. */
@@ -70,22 +69,27 @@ function standardButton<A extends string>(
   let disposed = false;
   const root = context.actionRoot;
   const reason = root.ownerDocument.createElement("p");
-  const kit = createStandardTextAction(root, initial.label, {
-    availability: () => context.availability(current.actionId),
-    current: () => !disposed,
-    reason,
+  const kit = adaActions(root).button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: initial.label },
+    getAction: () => (disposed ? null : { activate: () => dispatch(current.actionId) }),
+    getState: () => ({ availability: context.availability(current.actionId) }),
     ...(context.onUnavailable
       ? {
-          refuse: (message: string) => {
+          onUnavailable: (message: string) => {
             kit.refresh();
             context.onUnavailable?.(message);
           },
         }
       : {}),
-    run: () => dispatch(current.actionId),
+    reason,
   });
   const button = kit.element;
-  const presentation = presentAdaButtonContent<A>(button, kit.setLabel, reason);
+  const presentation = presentAdaButtonContent<A>(
+    button,
+    (label) => kit.setContent({ kind: "text", label }),
+    reason,
+  );
   const update = (next: AdaButtonProps<A>) => {
     if (disposed) {
       return;

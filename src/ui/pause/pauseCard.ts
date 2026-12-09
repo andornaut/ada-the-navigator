@@ -10,6 +10,7 @@ import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
@@ -39,7 +40,6 @@ import {
   shipSections,
   type ShipView,
 } from "../ship/index.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { createWeaponDetailCard } from "../weaponDetail/index.ts";
 import { createPauseLayout, type PauseLayoutAction } from "./pauseLayout.ts";
 
@@ -173,19 +173,20 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   const refreshers: (() => void)[] = [];
   // Every action is built once, in stack order; each context shows its own (pauseActionShown).
   const layoutActions: PauseLayoutAction[] = ordered.map((view) => {
-    const standard = createStandardTextAction(root, text[view.id], {
-      availability: (element) =>
-        element?.disabled
+    const standard = adaActions(root).button({
+      appearance: ADA_FACED_TEXT_BUTTON,
+      content: { kind: "text", label: text[view.id] },
+      getAction: () => (disposed ? null : { activate: () => act(view.id) }),
+      getState: (element) => ({
+        availability: element.disabled
           ? { kind: "disabled" }
-          : element?.hidden
+          : element.hidden
             ? { kind: "omitted" }
             : view.available
               ? { kind: "available" }
               : { kind: "unavailable", reason: "Action unavailable." },
-      current: () => !disposed,
-      refuse: () => refuse(button, options.reducedMotion()),
-      run: () => act(view.id),
-      separateFace: true,
+      }),
+      onUnavailable: () => refuse(button, options.reducedMotion()),
     });
     actionBindings.push(standard);
     refreshers.push(standard.refresh);
@@ -235,11 +236,10 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   );
   ship.card.dataset.dialog = "ship";
   ship.frame.hidden = true;
-  const shipBackAction = createStandardTextAction(root, backLabel, {
-    availability: () => ({ kind: "available" }),
-    current: () => !disposed,
-    run: closeShip,
-    separateFace: true,
+  const shipBackAction = adaActions(root).button({
+    appearance: ADA_FACED_TEXT_BUTTON,
+    content: { kind: "text", label: backLabel },
+    getAction: () => (disposed ? null : { activate: closeShip }),
   });
   actionBindings.push(shipBackAction);
   const shipBack = shipBackAction.element;

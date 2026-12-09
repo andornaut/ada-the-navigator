@@ -1,3 +1,4 @@
+import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -7,13 +8,13 @@ import { CHEAT_COPY } from "../../data/cheatCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions, inCurrentView } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { type CheatAction, runCheatAction } from "../cheatActions.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { refuse } from "../refusal.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { type CheatRowData, type CheatsSchema, cheatsTree } from "./cheatsTree.ts";
 
 export interface CheatLabels {
@@ -49,10 +50,10 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   );
   const { body, card, fit, footer, frame } = parts;
   card.classList.add("ada-cheats-card");
-  const dismissButton = createStandardTextAction(parent, options.labels.back, {
-    availability: () => ({ kind: "available" }),
-    current: () => current(dismissButton.element),
-    run: dismissAction,
+  const dismissButton = adaActions(parent).button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: options.labels.back },
+    getAction: (button) => (current(button) ? { activate: dismissAction } : null),
   });
   const dismiss = dismissButton.element;
   dismiss.classList.add("ada-primary");
@@ -62,7 +63,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
   setFooterAction("back", footer);
   const closeBindings = [closeBinding, dismissButton];
   const rows = new Map(options.rows.map((row) => [row.id, row]));
-  const actions = new Set<ReturnType<typeof createStandardTextAction>>();
+  const actions = new Set<ButtonView>();
   const mounted = mountLayout<CheatsSchema>(
     {
       components: {
@@ -78,33 +79,32 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
                 refresh();
               }
             };
-            const textAction = createStandardTextAction(
-              parent,
-              resource ? CHEAT_COPY.amount : data.label,
-              {
-                availability: () => {
-                  if (action.available()) {
-                    return { kind: "available" };
-                  }
-                  const reason = action.refusalReason?.();
-                  return reason ? { kind: "unavailable", reason } : { kind: "disabled" };
-                },
-                current: () => current(button),
-                ...(action.refusalReason
-                  ? {
-                      refuse: () => {
-                        if (
-                          !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
-                          !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
-                        ) {
-                          stopRefusal = refuse(button, options.reducedMotion());
-                        }
-                      },
-                    }
-                  : {}),
-                run,
+            const textAction = adaActions(parent).button({
+              appearance: ADA_TEXT_BUTTON,
+              content: { kind: "text", label: resource ? CHEAT_COPY.amount : data.label },
+              getAction: (element) => (current(element) ? { activate: run } : null),
+              getState: () => {
+                if (action.available()) {
+                  return { availability: { kind: "available" } };
+                }
+                const reason = action.refusalReason?.();
+                return {
+                  availability: reason ? { kind: "unavailable", reason } : { kind: "disabled" },
+                };
               },
-            );
+              ...(action.refusalReason
+                ? {
+                    onUnavailable: () => {
+                      if (
+                        !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
+                        !button.hasAttribute(REFUSAL_ATTRIBUTES.shake)
+                      ) {
+                        stopRefusal = refuse(button, options.reducedMotion());
+                      }
+                    },
+                  }
+                : {}),
+            });
             const button: HTMLButtonElement = textAction.element;
             setButtonRole("secondary", button);
             button.dataset.cheat = data.id;
@@ -112,7 +112,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
               if (resource) {
                 button.setAttribute("aria-label", next.label);
               } else {
-                textAction.setLabel(next.label);
+                textAction.setContent({ kind: "text", label: next.label });
               }
             };
             if (resource) {
@@ -144,7 +144,7 @@ export function createCheats(parent: HTMLElement, options: CheatOptions) {
         footer: {
           create(data) {
             const update = (next: CheatsSchema["footer"]["props"]) => {
-              dismissButton.setLabel(next.label);
+              dismissButton.setContent({ kind: "text", label: next.label });
               fit();
             };
             update(data);

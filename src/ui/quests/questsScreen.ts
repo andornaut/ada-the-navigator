@@ -2,6 +2,7 @@ import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import type { PagerView } from "@andornaut/game-kit/runtime/web/ui/dom/pager";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
@@ -19,6 +20,7 @@ import {
 } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions, inCurrentView } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { createCompletionIndicator } from "../completionIndicator.ts";
 import { matchingDialogueText, miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { renderItemDetailHeader } from "../itemDetailContent.ts";
@@ -30,12 +32,11 @@ import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { setFooterAction } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { type AdaPager, createAdaPager } from "../pager.ts";
+import { fitPager } from "../pager.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
 import { createTrackedBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
@@ -203,14 +204,14 @@ export function createQuestsScreen(
     run: () => back(),
   });
   // The rendered list's pager, centred in the pinned footer between its pinned actions.
-  let renderedPager: AdaPager | undefined;
+  let renderedPager: PagerView | undefined;
   const card = createKitCard(
     document,
     headerClose.element,
     {
       id: "ada-card-quests",
       middle: () => {
-        const size = renderedPager?.fit();
+        const size = renderedPager && fitPager(renderedPager);
         return size && renderedPager && { element: renderedPager.element, size };
       },
       size: "large",
@@ -614,15 +615,22 @@ export function createQuestsScreen(
           quest: {
             create(initial) {
               const item = initial.entry;
-              const action = createStandardTextAction(root, item.line.text, {
-                availability: (button) =>
-                  button?.disabled ? { kind: "disabled" } : { kind: "available" },
-                current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
-                run: () => {
-                  selected = item.id;
-                  origin = "list";
-                  render();
-                },
+              const action = adaActions(root).button({
+                appearance: ADA_TEXT_BUTTON,
+                content: { kind: "text", label: item.line.text },
+                getAction: (button) =>
+                  !disposed && !modal.hidden && inCurrentView(root, button)
+                    ? {
+                        activate: () => {
+                          selected = item.id;
+                          origin = "list";
+                          render();
+                        },
+                      }
+                    : null,
+                getState: (button) => ({
+                  availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+                }),
               });
               const button = action.element;
               button.dataset.questId = item.id;
@@ -679,16 +687,32 @@ export function createQuestsScreen(
                 // Ship shows route context without offering Map navigation.
                 const pointerRefusal = disabled && origin !== "ship" && name !== "";
                 let stopRefusal: (() => void) | undefined;
-                const action = createStandardTextAction(root, name || labels.quests, {
-                  availability: (element) =>
-                    pointerRefusal
-                      ? { kind: "unavailable", reason: location || name }
+                const action = adaActions(root).button({
+                  appearance: ADA_TEXT_BUTTON,
+                  content: { kind: "text", label: name || labels.quests },
+                  getAction: (element) =>
+                    !disposed && !modal.hidden && inCurrentView(root, element)
+                      ? {
+                          activate: () => {
+                            if (disabled || placeId === undefined) {
+                              return;
+                            }
+                            suspended = { kind: endpoint.kind, placeId };
+                            release();
+                            modal.hidden = true;
+                            options.onLocate(placeId);
+                          },
+                        }
+                      : null,
+                  // A located endpoint off the Ship refuses a tap with the cue, not a key.
+                  getState: (element) => ({
+                    availability: pointerRefusal
+                      ? { kind: "pointer-refusal" }
                       : { kind: disabled || element.disabled ? "disabled" : "available" },
-                  current: (): boolean => !disposed && !modal.hidden && inCurrentView(root, button),
-                  pointerRefusal,
+                  }),
                   ...(pointerRefusal
                     ? {
-                        refuse: () => {
+                        onPointerRefusal: () => {
                           focusTarget(card.card);
                           if (
                             !button.hasAttribute(REFUSAL_ATTRIBUTES.red) &&
@@ -699,15 +723,6 @@ export function createQuestsScreen(
                         },
                       }
                     : {}),
-                  run: () => {
-                    if (disabled || placeId === undefined) {
-                      return;
-                    }
-                    suspended = { kind: endpoint.kind, placeId };
-                    release();
-                    modal.hidden = true;
-                    options.onLocate(placeId);
-                  },
                 });
                 const button = action.element;
                 // Keep the route's compound content and layout on the Kit-owned button.
@@ -889,14 +904,20 @@ export function createQuestsScreen(
             create: (initial) => {
               const run = footerRun(initial.action);
               let props = initial;
-              const action = createStandardTextAction(root, initial.label, {
-                availability: () =>
-                  (initial.action === "track" && trackKey(trackAction()) !== renderedTrack) ||
-                  (initial.action === "use" && Boolean(use?.reason?.()))
-                    ? { kind: "disabled" }
-                    : { kind: "available" },
-                current: () => !disposed && !modal.hidden && inCurrentView(root, action.element),
-                run,
+              const action = adaActions(root).button({
+                appearance: ADA_TEXT_BUTTON,
+                content: { kind: "text", label: initial.label },
+                getAction: (button) =>
+                  !disposed && !modal.hidden && inCurrentView(root, button)
+                    ? { activate: run }
+                    : null,
+                getState: () => ({
+                  availability:
+                    (initial.action === "track" && trackKey(trackAction()) !== renderedTrack) ||
+                    (initial.action === "use" && Boolean(use?.reason?.()))
+                      ? { kind: "disabled" }
+                      : { kind: "available" },
+                }),
               });
               const button = action.element;
               if (initial.actionId !== undefined) {
@@ -914,7 +935,7 @@ export function createQuestsScreen(
               if (initial.action === "track") {
                 renderedTrackButton = button;
                 updateTrackButton = (label) => {
-                  action.setLabel(label);
+                  action.setContent({ kind: "text", label });
                   action.refresh();
                 };
                 if (focus.track) {
@@ -923,7 +944,7 @@ export function createQuestsScreen(
               }
               const update = (data: QuestsFooterSchema["button"]["props"]) => {
                 if (data.label !== props.label) {
-                  action.setLabel(data.label);
+                  action.setContent({ kind: "text", label: data.label });
                 }
                 props = data;
                 if (data.action === "use" && useReason && !useReason.hidden) {
@@ -958,17 +979,20 @@ export function createQuestsScreen(
           pager: {
             create(initial) {
               let props = initial;
-              const pager = createAdaPager(root, {
-                actionIds: { next: "quest-next", previous: "quest-previous" },
+              const pager = adaActions(root).pager({
+                active: () => !disposed && !modal.hidden && inCurrentView(root, pager.element),
+                appearance: ADA_TEXT_BUTTON,
+                className: "ada-pager",
                 countText: (state) =>
                   labels.page
                     .replace("{page}", String(state.page + 1))
                     .replace("{pages}", String(state.pages)),
-                current: () => !disposed && !modal.hidden && inCurrentView(root, pager.element),
                 labels: { next: labels.next, previous: labels.previous },
                 state: () => pagerState(props.page, props.pages),
                 step: (direction) => stepPage(direction),
               });
+              pager.previous.element.dataset.action = "quest-previous";
+              pager.next.element.dataset.action = "quest-next";
               renderedPager = pager;
               const update = (data: QuestsFooterSchema["pager"]["props"]) => {
                 props = data;
@@ -1009,7 +1033,7 @@ export function createQuestsScreen(
     }
     if (renderedPager && focus.pager !== undefined) {
       // Paging keeps focus on the step that paged, or the other step once it reaches its end.
-      const { next, previous } = renderedPager;
+      const [next, previous] = [renderedPager.next.element, renderedPager.previous.element];
       const [same, other] = focus.pager < 0 ? [previous, next] : [next, previous];
       questFocus = !same.disabled ? same : !other.disabled ? other : questFocus;
     }

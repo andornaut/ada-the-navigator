@@ -5,6 +5,7 @@ import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -12,10 +13,10 @@ import { canAffordMapJump, MAP_JUMP_COST } from "../../data/mapJump.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "../../model/world/index.ts";
 import { adaActions, createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView, inCurrentView, invalidatePressScope } from "../actions/pressScope.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
 import { framePoint, turnOf } from "../layoutDom/frameBox.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import {
   chipRect,
   clampView,
@@ -270,10 +271,10 @@ function fixture(spatial = false) {
     actionRoot.dispose();
   });
   const context = createContext({
+    ADA_TEXT_BUTTON,
     MAP_SCREEN,
     actionBindings: bindings,
     actionRoot,
-    createStandardTextAction,
     disposed: false,
     inCurrentView,
     readViewUnit: () => 2,
@@ -399,8 +400,10 @@ it("keeps the actual travel refusal and rechecks travel eligibility for click an
     travelReasons: { danger: "Danger" },
   });
   const action = f.execute(
-    `const travelAction = ${actual("travelAction")}; travelAction;`,
-  ) as ReturnType<typeof createStandardTextAction>;
+    `const travelAvailability = ${actual("travelAvailability")};
+    const travelAction = ${actual("travelAction")};
+    travelAction;`,
+  ) as ReturnType<ActionRoot["button"]>;
   cleanup.push(action.dispose);
   f.attach(action.element);
   expect(action.element.getAttribute("aria-disabled")).toBe("true");
@@ -444,12 +447,14 @@ it("keeps the selected-place tracking binding across a toggle and refuses it whe
   const place = { id: "station" };
   const toggle = vi.fn();
   const render = vi.fn(() => {
-    f.execute('shownTrackingLabel = "Untrack"; trackAction.setLabel(shownTrackingLabel);');
+    f.execute(
+      'shownTrackingLabel = "Untrack"; trackAction.setContent({ kind: "text", label: shownTrackingLabel });',
+    );
   });
   Object.assign(f.context, { placeTracking: { toggle }, render, selectedPlace: () => place });
   const action = f.execute(
     `let shownTrackingLabel = "Track"; const trackAction = ${actual("trackAction")}; trackAction;`,
-  ) as ReturnType<typeof createStandardTextAction>;
+  ) as ReturnType<ActionRoot["button"]>;
   cleanup.push(action.dispose);
   f.attach(action.element);
   const root = f.root as unknown as HTMLElement;

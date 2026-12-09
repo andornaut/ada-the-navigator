@@ -29,6 +29,7 @@ import {
   createAdaActionRoot,
 } from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
   createItemLevelSubtitle,
@@ -46,7 +47,6 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
@@ -905,6 +905,7 @@ function constructedStation(
   const context = createContext({
     ...stationSource,
     ADA_ACTION_HOLD_MS,
+    ADA_FACED_TEXT_BUTTON,
     ADA_LEGACY_CLICK_MS,
     CONFIRM_ITEM,
     CONTENT,
@@ -943,7 +944,6 @@ function constructedStation(
     createModalLayer,
     createRepeatableMark,
     createStandardCloseAction,
-    createStandardTextAction,
     createStationItemIcon: (glyph: { readonly key?: string }) => {
       const icon = new Node("span", false);
       icon.setAttribute("data-art-key", glyph.key ?? "");

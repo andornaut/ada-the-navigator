@@ -1,5 +1,6 @@
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -20,6 +21,7 @@ import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
 import { createActionFooter, createFooterFace, innerRoom } from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON, ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import {
   type StoryPanelContainer,
@@ -63,7 +65,6 @@ import {
 } from "../layout/index.ts";
 import { BUTTON_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { FOCUS_STYLE, TEXT_TOKENS } from "../modal.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
 import { bedroomBackground, isBedroom } from "./bedroom.ts";
 import {
@@ -668,16 +669,17 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   choices.className = "ada-story-choices";
   let disposed = false;
   const navigationAction = (id: "skip" | "previous" | "next", label: string, run: () => void) => {
-    const action = createStandardTextAction(root, label, {
-      availability: (button) =>
-        button?.disabled
+    const action = actionRoot.button({
+      appearance: ADA_FACED_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: () => (disposed ? null : { activate: run }),
+      getState: (button) => ({
+        availability: button.disabled
           ? { kind: "disabled" }
-          : button?.hidden
+          : button.hidden
             ? { kind: "omitted" }
             : { kind: "available" },
-      current: () => !disposed,
-      run,
-      separateFace: true,
+      }),
     });
     const button = action.element;
     const primary = id === "next";
@@ -793,7 +795,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     layer.remove();
     throw error;
   }
-  let choiceActions: ReturnType<typeof createStandardTextAction>[] = [];
+  let choiceActions: ButtonView[] = [];
   const forgetChoices = () => {
     for (const action of choiceActions) {
       action.dispose();
@@ -895,11 +897,13 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     let buttons: HTMLButtonElement[];
     try {
       buttons = (page.choices ?? []).map(({ completed, label }, index) => {
-        const action = createStandardTextAction(root, label, {
-          availability: (button) =>
-            button?.disabled ? { kind: "disabled" } : { kind: "available" },
-          current: () => !disposed,
-          run: () => options.onChoose(index),
+        const action = actionRoot.button({
+          appearance: ADA_TEXT_BUTTON,
+          content: { kind: "text", label },
+          getAction: () => (disposed ? null : { activate: () => options.onChoose(index) }),
+          getState: (button) => ({
+            availability: button.disabled ? { kind: "disabled" } : { kind: "available" },
+          }),
         });
         const button = action.element;
         button.classList.add("ada-story-button");
@@ -933,7 +937,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     choices.hidden = buttons.length === 0;
     previous.hidden = !page.canGoBack;
     previousFace.hidden = previous.hidden;
-    previousAction.setLabel(page.previousAction ?? labels.previous);
+    previousAction.setContent({ kind: "text", label: page.previousAction ?? labels.previous });
     controls.hidden = !page.canGoBack && !page.next;
     controls.classList.toggle("ada-story-no-previous", !page.canGoBack);
     controls.classList.toggle("ada-story-no-next", !page.next);
@@ -941,7 +945,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     controls.classList.toggle("ada-story-linear", linear);
     next.hidden = !page.next;
     nextFace.hidden = next.hidden;
-    nextAction.setLabel(page.action ?? labels.next);
+    nextAction.setContent({ kind: "text", label: page.action ?? labels.next });
     controlsFooter.fit();
     // A page past Gameplay's limits scrolls its choices, the page controls fixed below: one whose
     // page controls fall below the choice column at the panel's top cap. The stack refits in the

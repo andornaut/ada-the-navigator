@@ -1,3 +1,4 @@
+import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
@@ -9,11 +10,11 @@ import {
   interactionCopy,
 } from "../../model/index.ts";
 import type { FooterAction } from "../actionFooter.ts";
-import { invalidatePressScope } from "../actions/index.ts";
+import { adaActions, invalidatePressScope } from "../actions/index.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import type { createDialoguePanel } from "../conversation/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import { matchingDialogueText } from "../dialogueText.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 
 /** The caller supplies the eligible conversation and accepts only the current panel's choice. */
 export interface StationTalkVisit {
@@ -38,7 +39,7 @@ export function createStationTalk(
   const state = new InteractionConversation();
   let stationId: string | undefined;
   let panel: DialogueState | null = null;
-  let actions: ReturnType<typeof createStandardTextAction>[] = [];
+  let actions: ButtonView[] = [];
   let preferred: HTMLButtonElement | undefined;
   const clearActions = () => {
     for (const action of actions) {
@@ -88,31 +89,33 @@ export function createStationTalk(
       status?: "completed" | "quest",
       enabled = true,
     ) => {
-      const action = createStandardTextAction(actionRoot, label, {
-        availability: () => ({ kind: enabled ? "available" : "disabled" }),
-        current: (): boolean => {
-          if (!canUse(action.element)) {
-            return false;
-          }
-          const live = readVisit();
-          return live?.stationId === visit.stationId && live.panel === visit.panel;
-        },
-        run: () => {
-          run();
-          const next = readVisit();
-          if (next?.stationId === visit.stationId) {
-            update(next);
-            if (next.panel) {
-              draw(next);
-              if (preferred && canUse(preferred)) {
-                focusTarget(preferred);
-              }
-            } else {
-              showWelcome();
+      const current = (button: HTMLButtonElement): boolean => {
+        if (!canUse(button)) {
+          return false;
+        }
+        const live = readVisit();
+        return live?.stationId === visit.stationId && live.panel === visit.panel;
+      };
+      const activate = () => {
+        run();
+        const next = readVisit();
+        if (next?.stationId === visit.stationId) {
+          update(next);
+          if (next.panel) {
+            draw(next);
+            if (preferred && canUse(preferred)) {
+              focusTarget(preferred);
             }
+          } else {
+            showWelcome();
           }
-        },
-        separateFace: true,
+        }
+      };
+      const action = adaActions(actionRoot).button({
+        appearance: ADA_FACED_TEXT_BUTTON,
+        content: { kind: "text", label },
+        getAction: (button) => (current(button) ? { activate } : null),
+        getState: () => ({ availability: { kind: enabled ? "available" : "disabled" } }),
       });
       const { element: button } = action;
       actions.push(action);

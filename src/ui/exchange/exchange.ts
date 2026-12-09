@@ -1,4 +1,5 @@
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
@@ -16,8 +17,8 @@ import {
   type ImmediateExchangeResult,
 } from "../../model/index.ts";
 import { adaActions, inCurrentView } from "../actions/index.ts";
+import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { refuse } from "../refusal.ts";
-import { createStandardTextAction } from "../standardTextAction.ts";
 import { type ExchangeActionData, type ExchangeSchema, exchangeTree } from "./exchangeTree.ts";
 
 export interface ExchangePort {
@@ -54,7 +55,7 @@ export function createExchangeView(
   const status = document.createElement("p");
   status.setAttribute("role", "status");
   let disposed = false;
-  const actions: ReturnType<typeof createStandardTextAction>[] = [];
+  const actions: ButtonView[] = [];
   const refusal = (value: ImmediateExchangePreview | ImmediateExchangeResult): string =>
     value.kind !== "refused"
       ? ""
@@ -126,19 +127,22 @@ export function createExchangeView(
         action: {
           create(initial) {
             const order = initial;
-            const action = createStandardTextAction(actionRoot, String(order.amount), {
-              availability: () => {
+            const action = adaActions(actionRoot).button({
+              appearance: ADA_TEXT_BUTTON,
+              content: { kind: "text", label: String(order.amount) },
+              getAction: (button) =>
+                !disposed && !root.hidden && inCurrentView(parent, button)
+                  ? { activate: () => execute(button, order) }
+                  : null,
+              getState: () => {
                 const state = availability(order);
-                return state.kind === "omitted" ? { kind: "disabled" } : state;
+                return { availability: state.kind === "omitted" ? { kind: "disabled" } : state };
               },
-              current: (): boolean =>
-                !disposed && !root.hidden && inCurrentView(parent, action.element),
-              refuse: (reason) => {
+              onUnavailable: (reason) => {
                 audit();
                 reportRefusal(action.element, reason);
                 render();
               },
-              run: (): void => execute(action.element, order),
             });
             const button = action.element;
             button.classList.add("ada-exchange-amount");
