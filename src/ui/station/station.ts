@@ -1206,7 +1206,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         .inlineText,
     );
     const spoken = document.createElement("span");
-    spoken.className = "ada-confirm-stardust-spoken";
+    spoken.className = "ada-confirm-stardust-spoken ui-visually-hidden";
     spoken.textContent = `${amount.label}: ${amount.spoken}`;
     line.append(visible, spoken);
     return line;

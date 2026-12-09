@@ -22,11 +22,6 @@ export const DIALOGUE_TEXT_STYLE = `
   margin-inline-end:${units(INLINE_CONTROL.gap)};
   vertical-align:-0.15em
 }
-.ada-dialogue-inline > .ada-dialogue-inline-spoken{
-  position:absolute;
-  white-space:nowrap;
-  clip-path:inset(50%)
-}
 `;
 
 /** A mining contract's named quantity, preserving the authored spelling and surrounding copy. */
@@ -87,7 +82,7 @@ export function setDialogueText(
       visible.setAttribute("aria-hidden", "true");
       visible.textContent = visibleText;
       const spoken = document.createElement("span");
-      spoken.className = "ada-dialogue-inline-spoken";
+      spoken.className = "ada-dialogue-inline-spoken ui-visually-hidden";
       spoken.textContent = phrase;
       word.append(image, visible, spoken);
     }

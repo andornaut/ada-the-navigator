@@ -1046,7 +1046,7 @@ it.each([
   expect(visible?.textContent).toBe(amount);
   expect(visible?.getAttribute("aria-hidden")).toBe("true");
   expect(spoken?.textContent).toBe(`${amount} Stardust`);
-  expect(spoken?.className).toBe("ada-dialogue-inline-spoken");
+  expect(spoken?.className).toBe("ada-dialogue-inline-spoken ui-visually-hidden");
   expect(spoken?.getAttribute("aria-hidden")).toBeNull();
 });
 

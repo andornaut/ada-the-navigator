@@ -400,12 +400,6 @@ export const ITEM_NOTICE_STYLE = `
 .ada-controls .ada-item-notice-plus{
   color:var(--notice-accent)
 }
-/* The announced label: present for assistive technology, clipped from view. */
-.ada-controls .ada-item-notice-live{
-  position:absolute;
-  white-space:nowrap;
-  clip-path:inset(50%)
-}
 `;
 
 /** Where the chip and its destinations sit now, in HUD rect px. */
@@ -483,7 +477,7 @@ export function createItemNotices(
   root.append(panel, icon, label);
   // Each notice's label, announced politely; the chip itself is hidden from assistive technology.
   const live = document.createElement("div");
-  live.className = "ada-item-notice-live";
+  live.className = "ada-item-notice-live ui-visually-hidden";
   live.setAttribute("aria-live", "polite");
   parent.prepend(root, live);
   const queue = new NoticeQueue(options.reducedMotion);

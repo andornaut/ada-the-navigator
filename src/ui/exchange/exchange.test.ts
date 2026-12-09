@@ -288,7 +288,7 @@ describe("immediate fixed Exchange actions", () => {
       const rate = labels.children[1]!;
       expect(rate.children.map((part) => part.className)).toEqual([
         "ada-exchange-rate-visual",
-        "ada-exchange-rate-spoken",
+        "ada-exchange-rate-spoken ui-visually-hidden",
       ]);
       const [visual, spoken] = rate.children;
       expect(visual!.getAttribute("aria-hidden")).toBe("true");
@@ -365,7 +365,7 @@ describe("immediate fixed Exchange actions", () => {
       expect(f.action(id).getAttribute("aria-disabled")).toBe("true");
       f.click(id);
       expect(status.textContent).toBe(reason);
-      expect(status.hasAttribute("data-exchange-affordability")).toBe(true);
+      expect(status.classList.contains("ui-visually-hidden")).toBe(true);
       expect(f.action(id).hasAttribute("data-ui-refusal-red")).toBe(true);
       expect(f.action(id).hasAttribute("data-ui-refusal-shake")).toBe(true);
       vi.advanceTimersByTime(200);
@@ -397,7 +397,7 @@ describe("immediate fixed Exchange actions", () => {
     f.click("exchange-ore-1");
     const status = f.nodes().find((node) => node.getAttribute("role") === "status")!;
     expect(status.textContent).toBe("Balances changed. Review the exchange again.");
-    expect(status.hasAttribute("data-exchange-affordability")).toBe(false);
+    expect(status.classList.contains("ui-visually-hidden")).toBe(false);
     expect(f.action("exchange-ore-1").hasAttribute("data-ui-refusal-red")).toBe(false);
     expect(f.commit).toHaveBeenCalledExactlyOnceWith({ amount: 1, resource: "ore" });
     expect(f.onChange).not.toHaveBeenCalled();

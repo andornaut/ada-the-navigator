@@ -97,7 +97,7 @@ export function createExchangeView(
     }
   };
   const reportStatus = (reason: string, visuallyHidden: boolean) => {
-    status.toggleAttribute("data-exchange-affordability", visuallyHidden);
+    status.classList.toggle("ui-visually-hidden", visuallyHidden);
     status.textContent = reason;
   };
   const reportRefusal = (button: HTMLButtonElement, reason: string) => {
@@ -198,7 +198,7 @@ export function createExchangeView(
               }
             }
             const spoken = document.createElement("span");
-            spoken.className = "ada-exchange-rate-spoken";
+            spoken.className = "ada-exchange-rate-spoken ui-visually-hidden";
             spoken.textContent = fill(EXCHANGE_COPY.rate, values);
             rate.append(visual, spoken);
             summary.append(heading, rate);

@@ -593,13 +593,6 @@ ${EXCHANGE_DISABLED}:focus-visible{
   inset-block-start:0;
   inset-inline-start:0
 }
-.ada-controls .ada-confirm-stardust-spoken,
-.ada-controls .ada-exchange-rate-spoken,
-.ada-controls .ada-exchange [data-exchange-affordability]{
-  position:absolute;
-  white-space:nowrap;
-  clip-path:inset(50%)
-}
 
 .ada-controls [data-station-confirm] .ada-detail-header>span:last-child{
   min-width:0;
