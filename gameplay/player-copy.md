@@ -1338,10 +1338,12 @@ Ore guidance does not change the shield recharge rate, delay or free floor.
 Give each exchange its own once-per-save key. The event named in the table
 must actually occur. The exchange can wait for a safe moment after the
 existing story or completion dialogue, with the same cooldown and relevance
-checks as the contextual flight quips. Keep one optional exchange waiting at
-a time. A one-time exchange whose event occurs while the slot is taken waits
-its turn and shows once the slot is free, in event order. A repeatable exchange
-is skipped instead and recurs with its next event. Penny's dialogue is dog sound or a narrated reaction. Her sound
+checks as the contextual flight quips. Keep one optional exchange waiting at a
+time. A one-time exchange whose event occurs while the slot is taken waits its
+turn and shows once the slot is free, in event order. A repeatable exchange is
+skipped instead and recurs with its next event. Waiting exchanges are not
+saved: one still waiting when the flight ends or the game reloads is lost for
+that save. Penny's dialogue is dog sound or a narrated reaction. Her sound
 varies with the moment.
 
 | Galaxy    | Event                                                                     | Exchange                                                                                                     |
