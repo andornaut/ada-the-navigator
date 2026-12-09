@@ -1,3 +1,5 @@
+import { hasFiniteFields } from "@andornaut/game-kit/runtime/json";
+
 import { NEEDLE } from "../../../data/needle.ts";
 import type { Vec } from "../../../data/types.ts";
 
@@ -95,11 +97,7 @@ export function validNeedleFlight(value: unknown): value is NeedleFlight {
     return false;
   }
   const state = value as NeedleFlight & { readonly guidance?: unknown };
-  const point = (point: unknown): point is Vec =>
-    Boolean(point) &&
-    typeof point === "object" &&
-    Number.isFinite((point as Vec).x) &&
-    Number.isFinite((point as Vec).y);
+  const point = (value: unknown): value is Vec => hasFiniteFields(["x", "y"], value);
   return (
     point(state.anchor) &&
     (state.activityPatrol === undefined ||

@@ -1,3 +1,5 @@
+import { hasFiniteFields } from "@andornaut/game-kit/runtime/json";
+
 import jumpData from "../../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   PHANTOM_DESTINATIONS,
@@ -122,13 +124,7 @@ function validBlockadePhases(state: PhantomFlight): boolean {
       case "warning":
       case "fighters":
       case "recovery": {
-        const point = phase.withdrawal;
-        if (
-          !point ||
-          typeof point !== "object" ||
-          !Number.isFinite(point.x) ||
-          !Number.isFinite(point.y)
-        ) {
+        if (!hasFiniteFields(["x", "y"], phase.withdrawal)) {
           return false;
         }
         if (phase.phase === "fighters") {
@@ -153,11 +149,7 @@ export function validPhantomFlight(value: unknown): value is PhantomFlight {
     return false;
   }
   const state = value as PhantomFlight;
-  const point = (p: unknown): p is Vec =>
-    Boolean(p) &&
-    typeof p === "object" &&
-    Number.isFinite((p as Vec).x) &&
-    Number.isFinite((p as Vec).y);
+  const point = (value: unknown): value is Vec => hasFiniteFields(["x", "y"], value);
   const id = (value: unknown) =>
     typeof value === "string" &&
     (value === PHANTOM_FLAGSHIP ||

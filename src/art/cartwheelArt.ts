@@ -1,3 +1,5 @@
+import { isFiniteNumber, isFinitePair } from "@andornaut/game-kit/runtime/json";
+
 import { STORY_SHIP_CRAFT, type StoryShipId } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import type { StoryNoses } from "../model/index.ts";
@@ -166,12 +168,7 @@ export function readCraftNose(jets: unknown): CraftNose[] | undefined {
   const entries: CraftNose[] = [];
   for (const entry of nose as unknown[]) {
     const { distance, tip } = (entry ?? {}) as { distance?: unknown; tip?: unknown };
-    const finite = (value: unknown): value is number =>
-      typeof value === "number" && Number.isFinite(value);
-    if (!finite(distance) || distance < 0 || !Array.isArray(tip) || tip.length !== 2) {
-      return undefined;
-    }
-    if (!finite(tip[0]) || !finite(tip[1])) {
+    if (!isFiniteNumber(distance) || distance < 0 || !isFinitePair(tip)) {
       return undefined;
     }
     entries.push({ distance, tip: { x: tip[0], y: tip[1] } });

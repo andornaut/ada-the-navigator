@@ -1,5 +1,5 @@
 import { frameAtMs } from "@andornaut/game-kit/runtime/art/aseprite";
-import { isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+import { isFiniteNumber, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import type { Vec } from "../../data/types.ts";
 
@@ -16,20 +16,17 @@ export interface UpgradePickupArt {
   readonly climb: readonly { readonly frame: number; readonly ms: number }[];
 }
 
-const record = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null;
-
 /**
  * The chevron row's display size, pivot and climb from the core manifest's assets, or undefined.
  * A step's `lit` names the frame it shows; a step without one shows `rest`.
  */
 export function readUpgradePickup(assets: readonly unknown[]): UpgradePickupArt | undefined {
-  const entry = assets.find((asset) => record(asset) && asset.id === UPGRADE_CHEVRON);
+  const entry = assets.find((asset) => isRecord(asset) && asset.id === UPGRADE_CHEVRON);
   if (
-    !record(entry) ||
-    !record(entry.frames) ||
+    !isRecord(entry) ||
+    !isRecord(entry.frames) ||
     !Array.isArray(entry.climb) ||
-    !record(entry.pivot) ||
+    !isRecord(entry.pivot) ||
     !isFiniteNumber(entry.pivot.x) ||
     !isFiniteNumber(entry.pivot.y) ||
     !isFiniteNumber(entry.displayWidth) ||
@@ -44,7 +41,7 @@ export function readUpgradePickup(assets: readonly unknown[]): UpgradePickupArt 
     typeof name === "string" && Number.isInteger(frames[name]) ? (frames[name] as number) : null;
   const rest = frame("rest");
   const climb = (entry.climb as unknown[]).map((key) => {
-    if (!record(key) || !isFiniteNumber(key.ms) || key.ms <= 0) {
+    if (!isRecord(key) || !isFiniteNumber(key.ms) || key.ms <= 0) {
       return null;
     }
     const shown = key.lit === undefined ? rest : frame(key.lit);

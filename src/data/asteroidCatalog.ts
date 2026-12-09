@@ -1,6 +1,7 @@
 import {
   asRecord,
   isFiniteNumber,
+  isFinitePair,
   isHexColour,
   isNonEmptyString,
   isPositive,
@@ -111,12 +112,7 @@ export interface AsteroidArtCatalog {
 }
 
 const pair = (value: unknown): value is [number, number] =>
-  Array.isArray(value) &&
-  value.length === 2 &&
-  isFiniteNumber(value[0]) &&
-  isFiniteNumber(value[1]) &&
-  value[0] >= 0 &&
-  value[0] <= value[1];
+  isFinitePair(value) && value[0] >= 0 && value[0] <= value[1];
 const size = (value: unknown): Size2 | undefined => {
   const entry = asRecord(value);
   return entry && isPositive(entry.width) && isPositive(entry.height)

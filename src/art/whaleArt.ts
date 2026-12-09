@@ -1,4 +1,4 @@
-import { asRecord, isPositive } from "@andornaut/game-kit/runtime/json";
+import { asRecord, isFinitePair, isPositive } from "@andornaut/game-kit/runtime/json";
 import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
 
 import type { Vec } from "../data/types.ts";
@@ -152,18 +152,13 @@ function readWhaleKinds<T extends WhaleFrame>(
   for (const entry of root.family as unknown[]) {
     const member = asRecord(entry);
     const offset = member?.offset;
-    if (
-      !isKind(member?.kind) ||
-      !Array.isArray(offset) ||
-      offset.length !== 2 ||
-      !offset.every((value) => typeof value === "number" && Number.isFinite(value))
-    ) {
+    if (!isKind(member?.kind) || !isFinitePair(offset)) {
       return undefined;
     }
     if (required.includes(member.kind)) {
       family.push({
         kind: member.kind,
-        offset: { x: offset[0] as number, y: offset[1] as number },
+        offset: { x: offset[0], y: offset[1] },
       });
     }
   }
