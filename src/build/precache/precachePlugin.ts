@@ -3,6 +3,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { join, relative, sep } from "node:path";
 
 import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
+import { bundleDependencies } from "@andornaut/game-kit/build/precacheList";
 import {
   type HashedFiles,
   precachePlugin as kitPrecachePlugin,
@@ -90,24 +91,20 @@ export function precachePlugin({
       const { publicDir } = this.environment.config;
       // Keep the static dependencies of both HTML entry points. The game itself loads
       // after the install, so dynamic imports and their own dependencies can be archived.
-      const direct = new Set<string>();
-      const pending = Object.values(bundle).flatMap((file) =>
-        file.type === "chunk" && file.isEntry ? [file.fileName] : [],
+      const staticFiles = Object.fromEntries(
+        Object.entries(bundle).map(([name, file]) => [
+          name,
+          file.type === "chunk" ? { ...file, dynamicImports: [] } : file,
+        ]),
       );
-      for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
-        const file = bundle[name];
-        if (!file || direct.has(name)) {
-          continue;
-        }
-        direct.add(name);
-        if (file.type === "chunk") {
-          pending.push(
-            ...file.imports,
-            ...(file.viteMetadata?.importedAssets ?? []),
-            ...(file.viteMetadata?.importedCss ?? []),
-          );
-        }
-      }
+      const direct = new Set(
+        bundleDependencies(
+          staticFiles,
+          Object.values(bundle).flatMap((file) =>
+            file.type === "chunk" && file.isEntry ? [file.fileName] : [],
+          ),
+        ),
+      );
       deferredOutputs = new Set(
         Object.keys(bundle).filter(
           (name) =>
