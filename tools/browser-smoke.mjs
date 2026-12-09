@@ -2613,11 +2613,16 @@ try {
   interactionRows[NOTCH_VIEW.name] = await interactionHudProof(notchedHud);
   await assertPhoneInsets(notchedHud);
   await interactionInsets.restore();
-  // The HUD rect's top-right corner in each view: 1280x720's 720x405 view centres the game area
-  // 22 down, and the notched phone's 782.69x360 view 31 across, inside its insets.
+  // The row's top-right corner in each view: the HUD rect's (1280x720's 720x405 view centres the
+  // game area 22 down, and the notched phone's 782.69x360 view 31 across), moved in so the close
+  // X's outboard press area, HUD_ROW.reach past it, stays clear of the edge offsets.
   const hudCorner = (insets, view) => {
     const hud = kitView.hudRect(insetLayout.HUD_AREA, insets, view);
-    return { right: hud.x + hud.width, top: hud.y };
+    const { reach } = insetLayout.HUD_ROW;
+    return {
+      right: view.width - Math.max(view.width - hud.x - hud.width, insets.right + reach),
+      top: Math.max(hud.y, insets.top + reach),
+    };
   };
   const plainCorner = hudCorner(
     kitView.NO_INSETS,
@@ -2645,7 +2650,7 @@ try {
         ],
         0.15,
       ),
-      `On the notched phone the Interaction card's ${part} moves with the HUD rect's corner, ` +
+      `On the notched phone the Interaction card's ${part} moves with the row's corner, ` +
         `${rowShift} across and ${rowDrop} down: ${shown}`,
     );
   }
