@@ -1,4 +1,4 @@
-import { type Rect, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
+import { insetRect, type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import {
   type LayoutMeasurement,
   type LayoutObservation,
@@ -27,11 +27,8 @@ const intersection = (a: Rect, b: Rect): Rect => ({
   x: Math.max(a.x, b.x),
   y: Math.max(a.y, b.y),
 });
-const contains = (outer: Rect, inner: Rect) =>
-  inner.x >= outer.x - 0.01 &&
-  inner.y >= outer.y - 0.01 &&
-  right(inner) <= right(outer) + 0.01 &&
-  bottom(inner) <= bottom(outer) + 0.01;
+// Measured edges may land a hundredth of a unit outside their clip.
+const CLIP_TOLERANCE = 0.01;
 
 /** Measures physical DOM in the same caller-supplied base units as the viewport. */
 export function measurePhysicalLayout(
@@ -158,11 +155,11 @@ export function measurePhysicalLayout(
   }
   const available = intersection(allocation, clipBounds);
   const clipped =
-    !contains(clipBounds, required) ||
+    !rectContains(insetRect(-CLIP_TOLERANCE, clipBounds), required) ||
     (/^(auto|scroll|hidden|clip)$/.test(style.overflowX) &&
-      (required.x < drawn.x - 0.01 || right(required) > right(drawn) + 0.01)) ||
+      (required.x < drawn.x - CLIP_TOLERANCE || right(required) > right(drawn) + CLIP_TOLERANCE)) ||
     (/^(auto|scroll|hidden|clip)$/.test(style.overflowY) &&
-      (required.y < drawn.y - 0.01 || bottom(required) > bottom(drawn) + 0.01));
+      (required.y < drawn.y - CLIP_TOLERANCE || bottom(required) > bottom(drawn) + CLIP_TOLERANCE));
   const overlaps = (hasArea(drawn) ? nodes : [])
     .filter((other) => {
       if (

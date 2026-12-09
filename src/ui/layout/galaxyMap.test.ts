@@ -1,4 +1,4 @@
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import { SHIP_NOSE } from "../../model/nose.ts";
@@ -20,11 +20,7 @@ import {
 const BASE = { height: 360, width: 720 };
 const PHONE = { bottom: 19, left: 43, right: 43, top: 0 };
 const box = ({ height, width, x, y }: Rect) => [x, y, width, height];
-const inside = (outer: Rect, inner: Rect) =>
-  inner.x >= outer.x &&
-  inner.y >= outer.y &&
-  inner.x + inner.width <= outer.x + outer.width + 1e-9 &&
-  inner.y + inner.height <= outer.y + outer.height + 1e-9;
+const inside = (outer: Rect, inner: Rect) => rectContains(insetRect(-1e-9, outer), inner);
 
 describe("route map layout", () => {
   it("places the panel, capture, text and the destination action as Art's table at 720x360", () => {

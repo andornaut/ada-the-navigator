@@ -1,4 +1,4 @@
-import { type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
+import { insetRect, type Rect, rectContains } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
@@ -425,11 +425,7 @@ const SCREENS = [
   { height: 844, width: 390 },
   { height: 1080, width: 2400 },
 ] as const;
-const contains = (outer: Rect, rect: Rect) =>
-  rect.x >= outer.x - 1e-9 &&
-  rect.y >= outer.y - 1e-9 &&
-  rect.x + rect.width <= outer.x + outer.width + 1e-9 &&
-  rect.y + rect.height <= outer.y + outer.height + 1e-9;
+const contains = (outer: Rect, rect: Rect) => rectContains(insetRect(-1e-9, outer), rect);
 
 describe.each(SCREENS)("control bounds with phone insets at %o", (screen) => {
   const view = logicalView(screen);
