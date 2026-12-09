@@ -190,7 +190,7 @@ Elsewhere (the conversation card, the Local Map and Galaxies) the button's box
 is the 48 press target with the face centred in it. On the Local Map and Galaxies the close X sets the Kit's resting close
 disc, the HUD disc's size (`--ui-close-disc`), in the idle HUD disc face on
 the Local Map and clear on Galaxies (`--ui-close-disc-colour`), and moves the
-focus ring's edges out to that disc (`--ui-focus-ring-edge-<side>`). In forced colors
+focus ring's edge out to that disc (the single `--ui-focus-ring-edge`). In forced colors
 the disc draws `ButtonFace`.
 
 `public/art/ui/icons/ui-close.svg` (24x24, written by
