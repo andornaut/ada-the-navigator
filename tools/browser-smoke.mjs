@@ -3669,7 +3669,9 @@ try {
   );
   // The destination action remains separate from the top-right X.
   assert.equal(
-    await galaxyMap().locator('.ada-close[data-action="galaxy-close-x"]').getAttribute("aria-label"),
+    await galaxyMap()
+      .locator('.ada-close[data-action="galaxy-close-x"]')
+      .getAttribute("aria-label"),
     CONTENT.labels.close,
     "The galaxy map has a labelled close X",
   );
