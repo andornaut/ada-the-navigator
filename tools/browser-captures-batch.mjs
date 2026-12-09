@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 
+import { rgb } from "@andornaut/art-kit/build/colour";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import {
   DIVIDER_CLEARANCE,
@@ -6197,19 +6198,15 @@ export function batchCaptures(ctx) {
         };
       });
     const idleFace = await facePaint();
-    const disabledFace = COLOURS.disabledFace.match(/[\da-f]{2}/gu).map((c) => parseInt(c, 16));
+    const disabledFace = rgb(COLOURS.disabledFace.slice(1));
     assert.equal(idleFace.background, `rgb(${disabledFace.join(", ")})`);
     const label = button.locator(".ui-control-label");
     const labelColour = () => label.evaluate((node) => getComputedStyle(node).color);
-    const rgb = (hex) =>
-      `rgb(${hex
-        .match(/[\da-f]{2}/gu)
-        .map((c) => parseInt(c, 16))
-        .join(", ")})`;
+    const cssRgb = (hex) => `rgb(${rgb(hex.slice(1)).join(", ")})`;
     await page.keyboard.press("Tab");
     await button.focus();
     assert.equal(await button.evaluate((node) => node.matches(":focus-visible")), true);
-    assert.equal(await labelColour(), rgb(COLOURS.disabledLabel));
+    assert.equal(await labelColour(), cssRgb(COLOURS.disabledLabel));
     assert.deepEqual(await facePaint(), idleFace, "Keyboard focus keeps the disabled face");
     const bounds = await button.boundingBox();
     assert.ok(bounds);
@@ -6225,10 +6222,10 @@ export function batchCaptures(ctx) {
     await page.mouse.up();
     assert.deepEqual(await facePaint(), idleFace, "The refusal flash keeps the disabled face");
     assert.notEqual(await button.getAttribute("data-ui-refusal-shake"), null);
-    assert.equal(await labelColour(), rgb(COLOURS.refusalRed));
+    assert.equal(await labelColour(), cssRgb(COLOURS.refusalRed));
     await page.clock.runFor(400);
     await page.clock.resume();
-    assert.equal(await labelColour(), rgb(COLOURS.disabledLabel));
+    assert.equal(await labelColour(), cssRgb(COLOURS.disabledLabel));
     assert.ok(await dialog.isVisible(), "Pressing the unavailable action keeps details open");
     assert.equal(await dialog.getByRole("status").textContent(), expectedReason);
   }
@@ -6277,7 +6274,7 @@ export function batchCaptures(ctx) {
           style,
         }),
       );
-      const teal = TASK_COLORS.story.match(/[\da-f]{2}/gu).map((channel) => parseInt(channel, 16));
+      const teal = rgb(TASK_COLORS.story.slice(1));
       assert.equal(style.outlineColor, `rgb(${teal.join(", ")})`);
       assert.ok(parseFloat(style.outlineWidth) > 0, "The active outline has visible width");
       for (const edge of ["above", "below"]) {
@@ -8493,9 +8490,8 @@ export function batchCaptures(ctx) {
       const app = document.querySelector("#app");
       return parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
     });
-    const parse = (colour) => colour.match(/[\da-f]{2}/giu).map((pair) => parseInt(pair, 16));
-    const band = parse(RING_COLOURS.band);
-    const ink = parse(RING_COLOURS.ink);
+    const band = rgb(RING_COLOURS.band.slice(1));
+    const ink = rgb(RING_COLOURS.ink.slice(1));
     const scale = width / clip.width;
     const cx = Math.floor((centre.x - clip.x) * scale);
     const cy = Math.floor((centre.y - clip.y) * scale);
