@@ -9,9 +9,9 @@ export const EXCHANGE_COPY = {
   notEnoughOre: "Not enough ore",
   oreAfter: "Ore after",
   rate: "1 {received} costs {cost} {spent}",
-  stale: "Balances changed. Review the exchange again.",
+  stale: "Balances changed. Review the trade again.",
   stardustAfter: "Stardust after",
-  title: "Exchange",
+  title: "Trade",
   totalPrice: "Total price",
-  unavailable: "Exchange unavailable",
+  unavailable: "Trade unavailable",
 } as const;

@@ -218,7 +218,7 @@ function viewportCases(call: ReturnType<typeof recorder>): void {
     ]) {
       call("touchControls.ts", "usePressed", touchControls.usePressed, disc, point);
     }
-    // Modal widths use the game area; the station shop uses the full page's safe rect.
+    // Modal widths use the game area; the Station shop measures against the safe page rect.
     const availableWidth = game.width - 2 * contentCard.MODAL_SCREEN_MARGIN;
     for (const size of ["small", "medium", "large"] as const) {
       call("contentCard.ts", "cardWidth", contentCard.cardWidth, { availableWidth, size });

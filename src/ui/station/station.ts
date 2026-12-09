@@ -454,9 +454,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     bindings.push(close);
     return close.element;
   };
-  // Every Station page is a full-size Kit card that fills the Station rect: the balances in its
-  // header's start slot, the title centred, and the services and Undock in its pinned footer. Only
-  // the shown page lays out, so the balances and the footer's faces move to it.
+  // Every Station page is a Large Kit card that fills the content rect's height: the balances in
+  // its header's start slot, the title centred, and the services and Undock in its pinned footer.
+  // Only the shown page lays out, so the balances and the footer's faces move to it.
   const menuButtons = new Map<StationMenuButton, HTMLButtonElement>();
   const pageCard = (
     id: string,
@@ -475,7 +475,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         footerRowGap: fitStationFooterGap,
         id,
         insets: { bottom: STATION_FOOTER.bottom },
-        size: "full",
+        size: "large",
         start: () => balances,
         title,
       },

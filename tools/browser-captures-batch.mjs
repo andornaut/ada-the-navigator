@@ -793,7 +793,7 @@ export function batchCaptures(ctx) {
   // Resources (art/stardust.md): Stardust and ore of one and five in flight on
   // Phantom's dark field and Sunflower's light field, one Stardust inside Ada's tractor radius
   // with its pull streak, each with the HUD status pill; then the Ship card, the station's
-  // welcome balances, Shop price pills, buy confirm, Jobs pane hints and Exchange, and the
+  // welcome balances, Shop price pills, buy confirm, Jobs pane hints and Trade, and the
   // Quests detail of Cartwheel's ore objective, each drawing the Stardust or ore icons.
   async function resources() {
     await inTurn(
@@ -846,7 +846,7 @@ export function batchCaptures(ctx) {
     await shipPage.waitForTimeout(300);
     await ctx.pageShot("resources-ship-card.png");
     // Docked at Sunflower's nearest station: welcome balances, Shop, a buy confirm, Jobs and
-    // Exchange.
+    // Trade.
     const docked = stationModel(1);
     docked.state.economy.stardust = 345;
     const nearest = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
@@ -5716,7 +5716,7 @@ export function batchCaptures(ctx) {
     });
   }
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
-  // views. The welcome with Undock held down, then Talk, Shop, Jobs and Exchange, each
+  // views. The welcome with Undock held down, then Talk, Shop, Jobs and Trade, each
   // with the pinned footer, and a purchase confirmation's Cancel and Buy.
   async function stationFooter() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
@@ -6003,7 +6003,7 @@ export function batchCaptures(ctx) {
 
   // Station footer gaps: docked at Cartwheel's hub with the shop-rows stock, at 1280x720 and on
   // the notched phone. Each Station page (the welcome, Talk, Jobs,
-  // Exchange and Shop) is taken and its drawn gaps above and below each footer button are read
+  // Trade and Shop) is taken and its drawn gaps above and below each footer button are read
   // (footerGaps), with every box in its body that scrolls. The Ship card, a footer card without
   // a separator, is read the same way for comparison. The set saves the figures, then fails if a
   // Station page misses its separator or frame clearance, anything in its body scrolls, or the
@@ -6676,14 +6676,14 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // The full-size pages' inner width at each ada-0493 capture view: the Station rect less the
-  // 16 content inset at each side (art/layout.md "Station pages"), or the notched phone's 671.64
-  // safe page less 32.
+  // The Large Station pages' inner width at each ada-0493 capture view: the card, min(688, content
+  // width), less the 16 content inset at each side (art/layout.md "Modals"): 688 - 32, or on the
+  // notched phone its 671 content rect less 32.
   const SHOP_PANE_INNER = {
-    "1280x720": 688,
-    "1920x1080": 688,
-    "720x360": 688,
-    [NOTCH_VIEW.name]: 639.64,
+    "1280x720": 656,
+    "1920x1080": 656,
+    "720x360": 656,
+    [NOTCH_VIEW.name]: 639,
   };
   // Ada-0493 station shops: Sunflower's four nearest seeded stations and Cartwheel's hub, each
   // docked for its first welcome at `viewport`, with the notched phone's insets when `insets`:
@@ -8539,7 +8539,7 @@ export function batchCaptures(ctx) {
   }
 
   // Docked at Cartwheel's hub with its introduction due in Talk: the welcome page, Talk's
-  // choices, the Shop, Jobs and Exchange, and a purchase confirmation; then Drop's confirmation
+  // choices, the Shop, Jobs and Trade, and a purchase confirmation; then Drop's confirmation
   // at Sunflower's nearest station.
   async function focusOrderStation() {
     const run = focusOrderRun("focus-order-station");

@@ -404,7 +404,7 @@ describe("immediate fixed Exchange actions", () => {
     f.commit.mockReturnValue({ kind: "refused", reason: "stale" });
     f.click("exchange-ore-1");
     const status = f.nodes().find((node) => node.getAttribute("role") === "status")!;
-    expect(status.textContent).toBe("Balances changed. Review the exchange again.");
+    expect(status.textContent).toBe("Balances changed. Review the trade again.");
     expect(status.classList.contains("ui-visually-hidden")).toBe(false);
     expect(f.action("exchange-ore-1").hasAttribute("data-ui-refusal-red")).toBe(false);
     expect(f.commit).toHaveBeenCalledExactlyOnceWith({ amount: 1, resource: "ore" });

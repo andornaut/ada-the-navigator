@@ -724,15 +724,25 @@ function constructedStation(
   }
   // A Station page's Kit card: the native parts with a footer group, the start content moved
   // into the header on each fit, and the footer's actions read as the Kit card reads them.
+  // Each Kit card's id, width family and fill, as the Station created it.
+  const cardOptions: { readonly fill?: boolean; readonly id: string; readonly size: string }[] = [];
   function kitCard(
     _document: unknown,
     close: InstanceType<typeof Node>,
     options: {
+      readonly fill?: boolean;
+      readonly id: string;
+      readonly size: string;
       readonly start?: () => InstanceType<typeof Node> | undefined;
       readonly title: string;
     },
     footerActions: () => readonly { button: InstanceType<typeof Node>; role: string }[],
   ) {
+    cardOptions.push({
+      ...(options.fill === undefined ? {} : { fill: options.fill }),
+      id: options.id,
+      size: options.size,
+    });
     const page = parts({ close, title: options.title });
     const fit = vi.fn(() => {
       const start = options.start?.();
@@ -1031,6 +1041,7 @@ function constructedStation(
     activate,
     balance,
     buy,
+    cardOptions,
     context,
     doc,
     dropJob,
@@ -1048,6 +1059,24 @@ function constructedStation(
     undock,
   };
 }
+
+it("frames every Station page as a filling Large card and its decisions as Small cards", () => {
+  const f = constructedStation();
+  expect(f.cardOptions).toEqual([
+    { fill: true, id: "ada-station-card", size: "large" },
+    { fill: true, id: "ada-station-shop", size: "large" },
+    { fill: true, id: "ada-station-exchange", size: "large" },
+    { id: "ada-station-confirm", size: "small" },
+    { fill: true, id: "ada-station-jobs", size: "large" },
+    { fill: true, id: "ada-station-projects", size: "large" },
+  ]);
+});
+
+it("names the Trade tab and page Trade", () => {
+  const f = constructedStation();
+  expect(f.action("open-exchange").textContent).toBe("Trade");
+  expect(f.native.get("exchange-back")!.title.textContent).toBe("Trade");
+});
 
 it.each([
   ["You charted Iris! Here's 50 Stardust for that chart.", "50"],

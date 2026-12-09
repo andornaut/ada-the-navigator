@@ -18,7 +18,6 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
-import { SCREEN } from "../data/screen.ts";
 import type { FooterAction } from "./actionFooter.ts";
 import { cardBodyInkTop } from "./cardInk.ts";
 import {
@@ -48,16 +47,8 @@ export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CL
 
 const HIDDEN_SIZE = { height: 1, width: 1 };
 
-/**
- * A card's width family: a CARD_WIDTH_CAPS family, or full for a full-size page, which takes the
- * whole content rect. The content rect is at most the game area's width, so the full family's cap
- * never narrows it.
- */
-export type KitCardSize = CardSize | "full";
-const KIT_CARD_FAMILIES: Readonly<Record<KitCardSize, number>> = {
-  ...CARD_WIDTH_CAPS,
-  full: SCREEN.width,
-};
+/** The Kit card width families: CARD_WIDTH_CAPS. */
+const KIT_CARD_FAMILIES: Readonly<Record<CardSize, number>> = CARD_WIDTH_CAPS;
 
 export interface KitCardOptions {
   /** Whether the body takes the whole room between the header and footer, however short its
@@ -88,7 +79,7 @@ export interface KitCardOptions {
    * element is a child of the footer, arranged at its returned size.
    */
   readonly middle?: () => { readonly element: HTMLElement; readonly size: ButtonSize } | undefined;
-  readonly size: KitCardSize;
+  readonly size: CardSize;
   /**
    * The caller's start content, such as balances: the Kit moves it into the header's start slot
    * before the title, at its max-content size, and the title's clearance on each side becomes the
@@ -117,7 +108,7 @@ export interface KitCard {
    * into screen order, which focus follows.
    */
   readonly footer: HTMLElement;
-  setSize(size: KitCardSize): void;
+  setSize(size: CardSize): void;
   setTitle(title: string): void;
   /**
    * The height in logical px the last layout left the body between the header and the footer,
@@ -150,7 +141,7 @@ function contentRect(modal: HTMLElement, unit: number) {
  * card: the modal's content rect, Ada's width families, close X and card metrics, and a refit on
  * view resizes and view scale changes.
  */
-export function kitCardPlacement(modal: HTMLElement, size: KitCardSize) {
+export function kitCardPlacement(modal: HTMLElement, size: CardSize) {
   const window = modal.ownerDocument.defaultView;
   return {
     content: () => {

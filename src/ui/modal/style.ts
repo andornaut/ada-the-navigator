@@ -120,11 +120,6 @@ ${UI_SCOPE} .ada-modal.ada-update-modal{
   --ui-modal-backdrop:${COLOURS.modalDim};
   background:none
 }
-/* Full-size Station pages take the Station rect: the content rect without the screen margin
-   (art/layout.md "Station pages"). */
-${UI_SCOPE} .ada-modal[data-station]{
-  padding:${modalPadding(0)}
-}
 
 /* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. A Kit
    modal frame card (src/ui/kitCard.ts) is placed by the Kit and takes its face on its skin. */

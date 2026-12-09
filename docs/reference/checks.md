@@ -468,7 +468,7 @@ the rows differ from two.
 the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
 `ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
-idle and with Undock held, then Talk, Shop, Jobs, Exchange and a purchase
+idle and with Undock held, then Talk, Shop, Jobs, Trade and a purchase
 confirmation.
 `ada-0642-station-pages-720x360` and `-874x402-notch` (the notched phone) dock at Cartwheel's hub with its introduction due in Talk, before
 and after its galaxy's projects unlock, and take each page the footer offers.
@@ -516,7 +516,7 @@ do not read "Projects" and "Community projects", if the keeper's projects line
 shows before unlock or is missing after, or if a relayed line does not show.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and on the notched
 phone, with the Shop's Equipment pane holding four rows. On the
-welcome, Talk, Jobs, Exchange and Shop it reads the drawn pixels
+welcome, Talk, Jobs, Trade and Shop it reads the drawn pixels
 between the separator and each footer button's top, and between the button's
 bottom and the card frame, and every box in the body that scrolls, then reads
 the Ship card's footer for comparison. It saves the figures in a fixture file
@@ -576,7 +576,7 @@ Enter each toggle a Settings switch once, Escape backs out one layer and
 returns focus to the control that opened it, Escape on Pause resumes, and
 Escape on the start screen opens the Menu. `pause-keyboard-station` docks at
 Cartwheel's hub and checks the arrow keys on the welcome, Shop, Jobs &
-Projects and Exchange, Enter opening each page, Escape returning to the welcome
+Projects and Trade, Enter opening each page, Escape returning to the welcome
 with focus on the service, Escape on the welcome undocking and Escape in
 flight opening Pause. Each saves its results as `<set>.json` and fails on any
 miss. `held-key-focus` holds keys as trusted key events, a press, three
@@ -622,7 +622,7 @@ their `-720` variants (720x360) take every card at rest. Home: the
 start screen's Menu, Settings, Achievements and the restart card. Flight, with
 two delivery jobs: Pause, the Ship card, Quests and a job's detail, the Local
 Map and Galaxies. Station, docked at Cartwheel's hub: the welcome, Talk, Shop,
-Jobs and Exchange. The Menu, Pause, Station, Local Map and Galaxies
+Jobs and Trade. The Menu, Pause, Station, Local Map and Galaxies
 close X are also taken focused by Tab and held down.
 
 `gk0124-shells` takes each view on the notched phone and at 720x360:
