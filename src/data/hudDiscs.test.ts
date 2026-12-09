@@ -35,12 +35,23 @@ it.each([
     "discs.pause.rest",
   ],
   [
-    "frames that do not split the duration equally",
+    "frames before the last of unequal duration",
     (index: ReturnType<typeof shipped>) => (index.discs.pause!.frameMs = [40, 80, 60]),
     "discs.pause.frameMs",
+  ],
+  [
+    "a total that is not the frames' sum",
+    (index: ReturnType<typeof shipped>) => (index.discs.pause!.durationMs = 240),
+    "discs.pause.durationMs",
   ],
 ])("rejects %s", (_name, corrupt, field) => {
   const index = shipped();
   corrupt(index);
   expect(() => readHudDiscs(index)).toThrow(`Invalid HUD disc index: ${field}`);
+});
+
+it("plays a strip with a longer last frame in the earlier frames' steps, then holds it", () => {
+  const index = shipped();
+  Object.assign(index.discs.pause!, { durationMs: 240, frameMs: [60, 60, 120] });
+  expect(readHudDiscs(index).pause).toMatchObject({ durationMs: 180, frames: 3 });
 });

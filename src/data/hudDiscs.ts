@@ -1,10 +1,15 @@
+import { pressedStripTiming } from "@andornaut/game-kit/runtime/ui/hudDisc";
+
 import index from "../../public/art/ui/hud-discs.json" with { type: "json" };
 
 /** One HUD disc's faces from Art's index (art/controls.md "HUD disc strips"). */
 export interface HudDiscFaces {
   /** The disabled face, or null where the disc has none. */
   readonly disabled: string | null;
-  /** The pressed strip's whole duration, each frame an equal share. */
+  /**
+   * The pressed strip's play time: every frame at the first frame's duration, the last then held
+   * (the Kit's pressedStripTiming).
+   */
   readonly durationMs: number;
   /** The focus face, or null where the disc's own focus cue serves. */
   readonly focus: string | null;
@@ -23,8 +28,8 @@ const FACE_URL = /^\/art\/ui\/hud-discs\/[a-z0-9-]+\.svg$/u;
 
 /**
  * Reads Art's HUD disc index. Throws a TypeError naming the first malformed field: an unknown
- * version, a face outside public/art/ui/hud-discs, a frame count below two, or frame times that
- * do not split the duration equally.
+ * version, a face outside public/art/ui/hud-discs, a frame count below two, frame times the Kit
+ * cannot play (frames before the last of unequal duration) or a total that is not their sum.
  */
 export function readHudDiscs(value: unknown): Readonly<Record<string, HudDiscFaces>> {
   const fail = (path: string): never => {
@@ -58,16 +63,21 @@ export function readHudDiscs(value: unknown): Readonly<Record<string, HudDiscFac
       if (frames < 2 || frameMs.length !== frames) {
         fail(`${at}.frames`);
       }
-      // The Kit plays the strip in equal steps over one duration.
-      if (frameMs.some((ms) => ms * frames !== durationMs)) {
-        fail(`${at}.frameMs`);
+      let timing: ReturnType<typeof pressedStripTiming>;
+      try {
+        timing = pressedStripTiming(frameMs);
+      } catch {
+        return fail(`${at}.frameMs`);
+      }
+      if (frameMs.reduce((total, ms) => total + ms, 0) !== durationMs) {
+        fail(`${at}.durationMs`);
       }
       const { opacity } = disc;
       return [
         id,
         {
           disabled: optional(disc.disabled, `${at}.disabled`),
-          durationMs,
+          durationMs: timing.durationMs,
           focus: optional(disc.focus, `${at}.focus`),
           frame: {
             height: whole(frame.height, `${at}.frame.height`),
