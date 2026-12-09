@@ -811,7 +811,7 @@ export function createInteractionCard(
     card.showLine(
       presentation?.speaker ?? line?.speaker,
       matchingDialogueText(line?.text ?? "", line?.inlineText),
-      presentation?.category,
+      state.category,
     );
     skip.hidden = !state.canSkip;
     if (reveal) {

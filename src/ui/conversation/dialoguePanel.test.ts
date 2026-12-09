@@ -603,6 +603,38 @@ describe("shared Earth and space dialogue presentation", () => {
     interaction.dispose();
   });
 
+  it("keeps a story Interaction card's tint off its topic answers", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose: vi.fn(),
+      close: vi.fn(),
+      reducedMotion: () => false,
+      skip: vi.fn(),
+    });
+    interaction.show(4, {
+      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      context: "needle.arrival",
+      presentation: { category: "story" },
+      text: "",
+      title: "Elder Loom",
+    });
+    const button = (label: string) =>
+      parent.all().find((node) => node.tag === "button" && node.textContent === label)!;
+    const quest = () =>
+      parent.all().find((node) => node.className.split(" ").includes("ada-dialogue-panel"))!.dataset
+        .quest;
+    expect(quest()).toBe("story");
+    button("Next").click();
+    expect(quest()).toBe("story");
+    button("Who flies here?").click();
+    expect(quest()).toBeUndefined();
+    button("Next").click();
+    expect(quest()).toBe("story");
+    interaction.dispose();
+  });
+
   it("hides Skip at material decisions and cannot bypass or select an outcome", () => {
     setup();
     const parent = connectedParent();
