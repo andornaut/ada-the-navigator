@@ -672,7 +672,7 @@ export const CONTENT: GameContent = {
     questCalfDetail: "Find the whale calf and stay close so it follows you home.",
     questCollect: "Collect {item}",
     questDeliver: "Deliver {item}",
-    questDeliveryDetail: "Take {item} to {place}, where it is needed.",
+    questDeliveryDetail: "Take {item} to {place}.",
     questDockRepairDetail: "Carry {item} to another freed settlement.",
     questExplore: "Explore to locate",
     questFoodAboard: "Food aboard",

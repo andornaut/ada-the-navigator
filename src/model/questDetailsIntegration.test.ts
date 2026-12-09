@@ -99,9 +99,7 @@ describe("GameModel map quest detail integration", () => {
     model.state.progress[1].known = ["growers"];
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
     expect(entry.line.text).toBe("Deliver a crate of seedling trays to the workshop");
-    expect(entry.line.description).toBe(
-      "Take a crate of seedling trays to the workshop, where it is needed.",
-    );
+    expect(entry.line.description).toBe("Take a crate of seedling trays to the workshop.");
     const [from, to] = questRoute(entry, model.map!.places);
     expect(from?.location?.id).toBe("growers");
     expect(to).toEqual({ kind: "target", location: null, place: null });
