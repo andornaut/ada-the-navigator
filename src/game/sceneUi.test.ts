@@ -1,7 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
-import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -2222,7 +2221,7 @@ it.each(["shutdown", "destroy", "cancel"])(
       disposeEntryResources: undefined as (() => void) | undefined,
       emergencyReturn: { cancel: vi.fn() },
       events,
-      feedbackSound: { dispose: vi.fn(), unlock: vi.fn() },
+      feedbackSound: { dispose: vi.fn() },
       registerEntryCleanup: vi.fn<(cleanup: () => void) => () => void>(() => () => {}),
     };
     const hide = vi.fn(),
@@ -2230,9 +2229,6 @@ it.each(["shutdown", "destroy", "cancel"])(
       unregisterReturn = vi.fn(),
       stopPartial = vi.fn(),
       flushScene = vi.fn();
-    for (const type of AUDIO_UNLOCK_EVENTS) {
-      window.addEventListener(type, scene.feedbackSound.unlock);
-    }
     for (const type of ["keydown", "pointerdown", "click"]) {
       window.addEventListener(type, blockReturnInput, true);
     }
@@ -2266,7 +2262,6 @@ it.each(["shutdown", "destroy", "cancel"])(
     runInContext(
       code,
       createContext({
-        AUDIO_UNLOCK_EVENTS,
         Scenes: { Events: { DESTROY: "destroy", SHUTDOWN: "shutdown" } },
         blockReturnInput,
         disposePartial,
@@ -2290,10 +2285,9 @@ it.each(["shutdown", "destroy", "cancel"])(
     scene.disposeEntryResources!();
     document.dispatchEvent(new Event("visibilitychange"));
     window.dispatchEvent(new Event("pagehide"));
-    for (const type of AUDIO_UNLOCK_EVENTS) {
+    for (const type of ["keydown", "pointerdown", "click"]) {
       window.dispatchEvent(new Event(type));
     }
-    expect(scene.feedbackSound.unlock).not.toHaveBeenCalled();
     expect(disposePartial).toHaveBeenCalledOnce();
     partial.forEach((dispose) => expect(dispose).toHaveBeenCalledOnce());
     expect(scene.feedbackSound.dispose).toHaveBeenCalledOnce();

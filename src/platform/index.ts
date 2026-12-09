@@ -1,3 +1,8 @@
+import {
+  type AudioKeeper,
+  keepAudioRunning,
+} from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
+
 import type { FeedbackKind } from "../art/index.ts";
 
 const tones: Record<FeedbackKind, [number, number]> = {
@@ -12,25 +17,24 @@ const tones: Record<FeedbackKind, [number, number]> = {
 /** The audio context is created only from a browser user gesture. */
 export class FeedbackSound {
   enabled = true;
-  private context: AudioContext | undefined;
+  private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
   private disposed = false;
 
-  unlock = (): void => {
-    if (this.disposed || !this.enabled || typeof AudioContext === "undefined") {
+  // Each Game Kit gesture on gestureTarget opens the context while sound is on, retrying where
+  // the browser cannot open audio (visual feedback remains), and resumes it whenever it stops.
+  keepRunning(gestureTarget: EventTarget): void {
+    if (this.disposed || this.keeper) {
       return;
     }
-    try {
-      this.context ??= new AudioContext();
-      void this.context.resume().catch(() => undefined);
-    } catch {
-      // Visual feedback remains available when the browser cannot open audio.
-      this.context = undefined;
-    }
-  };
+    this.keeper = keepAudioRunning(
+      { allowed: () => this.enabled, source: { create: () => new AudioContext(), kind: "lazy" } },
+      gestureTarget,
+    );
+  }
 
   play(kinds: readonly FeedbackKind[]): void {
-    const context = this.context;
+    const context = this.keeper?.context();
     if (
       !this.enabled ||
       !context ||
@@ -64,6 +68,6 @@ export class FeedbackSound {
 
   dispose(): void {
     this.disposed = true;
-    void this.context?.close().catch(() => undefined);
+    this.keeper?.dispose();
   }
 }

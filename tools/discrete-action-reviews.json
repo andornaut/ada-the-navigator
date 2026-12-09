@@ -110,18 +110,6 @@
     }
   },
   {
-    "path": "src/game/sceneUi.ts",
-    "kind": "unresolved-event",
-    "digest": "d6789e898dfbe838",
-    "pins": ["src/platform/index.ts#FeedbackSound.unlock"],
-    "verdict": "audio-unlock",
-    "reason": "Each Game Kit audio unlock gesture event opens or resumes the feedback audio context and leaves the gesture to its owner.",
-    "probe": {
-      "file": "src/platform/index.test.ts",
-      "title": "gesture probe: unlock opens one audio context and leaves every gesture to its owner"
-    }
-  },
-  {
     "path": "src/ui/cheats/cheats.ts",
     "kind": "gesture-review",
     "digest": "cd9b8c6370aa36f7",

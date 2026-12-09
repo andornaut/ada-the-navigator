@@ -7,14 +7,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it("gesture probe: unlock opens one audio context and leaves every gesture to its owner", () => {
+it("gesture probe: keepRunning opens audio while sound is on, resumes it and leaves each gesture to its owner", () => {
   const resume = vi.fn(() => Promise.resolve());
+  const close = vi.fn(() => Promise.resolve());
   const opened = vi.fn();
+  let state = "suspended";
   vi.stubGlobal(
     "AudioContext",
     class {
       readonly resume = resume;
-      readonly close = vi.fn(() => Promise.resolve());
+      readonly close = close;
+      get state() {
+        return state;
+      }
       constructor() {
         opened();
       }
@@ -23,8 +28,9 @@ it("gesture probe: unlock opens one audio context and leaves every gesture to it
   const sound = new FeedbackSound();
   const page = new EventTarget();
   const owner = vi.fn();
+  sound.enabled = false;
+  sound.keepRunning(page);
   for (const type of AUDIO_UNLOCK_EVENTS) {
-    page.addEventListener(type, sound.unlock);
     page.addEventListener(type, owner);
   }
   const press = (type: string) => {
@@ -37,19 +43,28 @@ it("gesture probe: unlock opens one audio context and leaves every gesture to it
       stopped: stop.mock.calls.length + stopNow.mock.calls.length,
     };
   };
-  // Every Kit gesture event reaches its owner intact.
+  // Muted, a gesture opens nothing.
+  press(AUDIO_UNLOCK_EVENTS[0]);
+  expect(opened).not.toHaveBeenCalled();
+
+  // Every Kit gesture event reaches its owner intact and resumes the stopped context.
+  sound.enabled = true;
   expect(AUDIO_UNLOCK_EVENTS.map(press)).toEqual(
     AUDIO_UNLOCK_EVENTS.map(() => ({ prevented: false, stopped: 0 })),
   );
-  expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
   expect(opened).toHaveBeenCalledOnce();
   expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
 
-  sound.enabled = false;
-  press(AUDIO_UNLOCK_EVENTS[0]);
-  sound.enabled = true;
-  sound.dispose();
+  state = "running";
   press(AUDIO_UNLOCK_EVENTS[1]);
   expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length);
-  expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 2);
+  state = "interrupted";
+  press(AUDIO_UNLOCK_EVENTS[2]);
+  expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 1);
+
+  sound.dispose();
+  expect(close).toHaveBeenCalledOnce();
+  press(AUDIO_UNLOCK_EVENTS[3]);
+  expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 1);
+  expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 4);
 });
