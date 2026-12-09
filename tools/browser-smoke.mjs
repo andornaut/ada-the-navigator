@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
@@ -443,15 +444,15 @@ try {
   const response = await page.goto("http://ada-preview:4173/");
   assert.equal(response.status(), 200);
   // The preview serves dist/_headers as Cloudflare does: each page's CSP, styles from its own
-  // origin only, with optional platform analytics permitted only on the landing page,
+  // origin and its inline style hashes, with optional platform analytics permitted only on the landing page,
   // and the wake lock allowed.
   const pageHeaders = await Promise.all(
-    ["/", "/play/"].map(async (pagePath) => [
-      pagePath,
-      (await page.request.get(`http://ada-preview:4173${pagePath}`)).headers(),
-    ]),
+    ["/", "/play/"].map(async (pagePath) => {
+      const pageResponse = await page.request.get(`http://ada-preview:4173${pagePath}`);
+      return [pagePath, pageResponse.headers(), await pageResponse.text()];
+    }),
   );
-  for (const [pagePath, headers] of pageHeaders) {
+  for (const [pagePath, headers, html] of pageHeaders) {
     const landing = pagePath === "/";
     const policy = headers["content-security-policy"] ?? "";
     const directives = Object.fromEntries(
@@ -460,7 +461,15 @@ try {
         return [name, sources];
       }),
     );
-    assert.deepEqual(directives["style-src"], ["'self'"], `${pagePath} styles from its origin`);
+    // Inline styles the build writes into the page (the pre-script loading bar) are allowed by hash.
+    const inlineStyleHashes = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map(
+      ([, css]) => `'sha256-${createHash("sha256").update(css).digest("base64")}'`,
+    );
+    assert.deepEqual(
+      directives["style-src"],
+      ["'self'", ...inlineStyleHashes],
+      `${pagePath} styles from its origin and its own inline style hashes`,
+    );
     assert.deepEqual(
       directives["script-src"],
       ["'self'", ...(landing ? ["https://static.cloudflareinsights.com"] : [])],
