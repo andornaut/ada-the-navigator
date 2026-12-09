@@ -132,7 +132,7 @@ is its full width.
 | Rows and stacks | The ring draws over the 4 to 8 gap to a neighbour and never shifts it                                         |
 
 The cream band is 7.76:1 on the card `#3b3850`, 10.11:1 on the page
-background `#292734`, 9.09:1 on the Exchange row `#302e42`, 6.59:1 on a tile
+background `#292734`, 9.09:1 on the Trade row `#302e42`, 6.59:1 on a tile
 `#46425e`, 5.96:1 on Phantom's field `#514955` and 3.64:1 on its environment
 detail `#75677b`. On Sunflower `#d8c994` the outer ink fringe carries the ring
 at 10.90:1.
@@ -334,11 +334,11 @@ A repeat activation during the cue restarts it.
 | Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                                                                                              |
 | Disabled mark        | `#9a96ad` | Icons, glyphs and marks of a disabled control, the Disabled label colour                                                                          |
 | Disc disabled        | `#75748c` | Ring, bars and glyph of a disabled or empty HUD disc                                                                                              |
-| Quantity unavailable | `#514b68` | Flat face of an unavailable Exchange quantity                                                                                                     |
+| Quantity unavailable | `#514b68` | Flat face of an unavailable Trade quantity                                                                                                        |
 | Focus ring           | `#ead4aa` | Cream band with ink fringes                                                                                                                       |
 | Close X              | `#ead4aa` | Normal close mark; white on the pressed face when pressed                                                                                         |
 | Pressed face         | `#3a4466` | Face of every pressed flat control, under a white label or glyph                                                                                  |
-| Nested panel edge    | `#6b6685` | Card rim, 1 game pixel: quest detail, its column rule, quest route, Exchange row                                                                  |
+| Nested panel edge    | `#6b6685` | Card rim, 1 game pixel: quest detail, its column rule, quest route, Trade row                                                                     |
 | Switch on            | `#2f7d76` | Track, with `#1f5a55` edge                                                                                                                        |
 | Switch off           | `#57536e` | Track, with `#403d55` edge                                                                                                                        |
 | Switch knob          | `#ffffff` | Knob, shaded `#c9c4d8`                                                                                                                            |
@@ -405,7 +405,7 @@ disabled colours.
 | Standard text button, secondary                                       | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`), flat over the full 48                                                                         | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
 | Compact or small button                                               | Disabled face `#2f2d3d`                                          | The same sheets' frame 2, flat over the full 28                                                                                 | Disabled label `#9a96ad`; Row disabled `#a6a2b8` inside a busy tile row | Disabled mark `#9a96ad`                                               | 4.69:1; 5.42:1 in a row                                 | Ink, 7.27:1 or 5.96:1        |
 | Shop, ammunition, job and project rows (unaffordable, busy or locked) | Disabled face `#2f2d3d`, the well included                       | `ui-button-tile` frame 2 (`disabled`), flat over the full height                                                                | Row disabled `#a6a2b8`, every line and the price                        | Disabled mark `#9a96ad`: mask ink, or the glyph's `-disabled.svg`     | Text 5.42:1, glyph 4.69:1, price 7.27:1 on its ink pill | Cream on `#46425e`, 6.58:1   |
-| Exchange quantity                                                     | Quantity unavailable `#514b68`, 1.60:1 against its row `#302e42` | None: a flat face with no frame                                                                                                 | Cream `#ead4aa`                                                         | The resource icon, unchanged                                          | 5.67:1                                                  | Ink on `#9690b4`, 5.96:1     |
+| Trade quantity                                                        | Quantity unavailable `#514b68`, 1.60:1 against its row `#302e42` | None: a flat face with no frame                                                                                                 | Cream `#ead4aa`                                                         | The resource icon, unchanged                                          | 5.67:1                                                  | Ink on `#9690b4`, 5.96:1     |
 | Ship card row                                                         | None: the card `#3b3850`                                         | None                                                                                                                            | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`: mask ink, or the icon's disabled counterpart | 3.93:1                                                  | Cream, 7.76:1                |
 | Station page buttons (tabs)                                           | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`)                                                                                                | Disabled label `#9a96ad`, no underline                                  | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
 | Switch row                                                            | None: the card `#3b3850`                                         | The switch's `on-disabled` or `off-disabled` frame: Disabled face track, Disabled mark knob with its tick or cross in `#2f2d3d` | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`, the leading icon                             | Label and icon 3.93:1; knob 4.69:1 on its track         | Cream, 7.76:1                |
@@ -417,7 +417,7 @@ disabled colours.
   takes the card face `#3b3850` with a cream label (7.76:1) and the primary
   underline `#bfa06f` (4.54:1 on the card face)
   ([Station pages](shop.md#station-pages)).
-- The Exchange quantity is the one exception to the Disabled face: its row
+- The Trade quantity is the one exception to the Disabled face: its row
   ground `#302e42` is 1.02:1 against `#2f2d3d`, so the flat face would not
   show there.
 - A locked ammunition row (Requires {weapon}) takes the disabled row face,

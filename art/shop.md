@@ -1,23 +1,23 @@
 # Station and shop
 
-Station pages share one full-size page footprint
+Station pages share one Large card footprint
 ([Station pages](layout.md#station-pages)) and common navigation. Purchase
 and task decisions use a separate dialog over the current page. Gameplay
 owns the strings, prices, stock order, eligibility and transaction rules.
 
 ## Shared parts
 
-| Part                | Asset or token                                                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Card and close      | `ui-settings-card`, `ui-close.svg`                                                                    |
-| Footer controls     | `ui-button` for service pages and `ui-button-primary` for Undock                                      |
-| Item row            | `ui-button-tile` normal, pressed and disabled frames, nine-slice 2/4/2/4                              |
-| Resources           | `icon-stardust-20` at 16 px in pills. `icon-stardust-20` and `icon-ore-20` for balances and Exchange. |
-| Item glyphs         | Weapon and ammo SVG masks, equipment and project SVGs. See [Shop icons](shop-icons.md).               |
-| Job glyphs          | `icon-job-*.svg` and disabled counterparts. See [Shop icons](shop-icons.md#job-icons).                |
-| Status mark         | `icon-shop-check.svg`, 12x8                                                                           |
-| Repeatable mark     | `icon-repeat-12`, 12x12, as a mask. See [Repeatable mark](#repeatable-mark).                          |
-| Ship paint swatches | The scheme's 48-heading ship art, `ship-48` for Classic and `ship-<scheme>-48` for other schemes      |
+| Part                | Asset or token                                                                                     |
+| ------------------- | -------------------------------------------------------------------------------------------------- |
+| Card and close      | `ui-settings-card`, `ui-close.svg`                                                                 |
+| Footer controls     | `ui-button` for service pages and `ui-button-primary` for Undock                                   |
+| Item row            | `ui-button-tile` normal, pressed and disabled frames, nine-slice 2/4/2/4                           |
+| Resources           | `icon-stardust-20` at 16 px in pills. `icon-stardust-20` and `icon-ore-20` for balances and Trade. |
+| Item glyphs         | Weapon and ammo SVG masks, equipment and project SVGs. See [Shop icons](shop-icons.md).            |
+| Job glyphs          | `icon-job-*.svg` and disabled counterparts. See [Shop icons](shop-icons.md#job-icons).             |
+| Status mark         | `icon-shop-check.svg`, 12x8                                                                        |
+| Repeatable mark     | `icon-repeat-12`, 12x12, as a mask. See [Repeatable mark](#repeatable-mark).                       |
+| Ship paint swatches | The scheme's 48-heading ship art, `ship-48` for Classic and `ship-<scheme>-48` for other schemes   |
 
 Text uses the [controls text tokens](controls.md#colour-tokens). Titles are
 white `#ffffff`, names and balance amounts are cream `#ead4aa`, and supporting
@@ -37,7 +37,7 @@ page. Its top and left margins match the content inset. Both icons have
 spoken resource names paired with their displayed amounts.
 
 The footer follows the [footer pattern](layout.md#groups). It places the
-available Talk, Shop, Jobs and Projects actions, then Exchange, on the left,
+available Talk, Shop, Jobs and Projects actions, then Trade, on the left,
 `BUTTON_GAP` (16) apart. Primary Undock sits on the right. Gameplay sets
 which of the Jobs and Projects tabs a station shows
 ([Job board](../gameplay/quests.md#job-board)): a station whose galaxy has no
@@ -48,7 +48,7 @@ colour. Keyboard focus draws the
 label and underline unchanged.
 
 On the welcome, the close X, outside tap, back and Escape undock. From Shop,
-Jobs, Projects or Exchange the same inputs return to the welcome and focus
+Jobs, Projects or Trade the same inputs return to the welcome and focus
 the service that opened the page. Undock remains available in the footer on
 every Station page.
 
@@ -210,7 +210,7 @@ Funded project rows cannot activate. See [Donation confirm](projects.md#donation
 for project details. Closing a detail restores focus to its row or an
 available board control.
 
-## Exchange
+## Trade
 
 Buy Stardust and Buy ore each put the buy label and rate at the left, with
 1, 10 and 100 actions beside them. The rate uses both resource icons and

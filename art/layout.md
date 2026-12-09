@@ -215,7 +215,7 @@ below.
 | Token          | Value                                                                                                                                           | Rule                                                                                                                                                                                                                                         | Constant                                                                    |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
 | Content rect   | The modal's padding box less its padding (safe insets, game-area bands and the 16 screen margin), each edge rounded to the nearest whole px     | The Kit card's room; the Kit's own card margin is 0                                                                                                                                                                                          | `contentRect`, `kitCard.ts`                                                 |
-| Card width     | `min(family, content width)`; a Station page takes the whole [Station rect](#station-pages)                                                     | Large 688, Medium 500, Small 400; Station pages take no family                                                                                                                                                                               | `CARD_WIDTH_CAPS`, `contentCard.ts`; Kit `modalFrameRooms`                  |
+| Card width     | `min(family, content width)`                                                                                                                    | Large 688, Medium 500, Small 400                                                                                                                                                                                                             | `CARD_WIDTH_CAPS`, `contentCard.ts`; Kit `modalFrameRooms`                  |
 | Card height    | Header + body, then `8 + footer + 16` for standard footers. See [Station pages](#station-pages) for station framing.                            | Capped at the content rect's height, past which the body scrolls; no minimum. A `fill` card's body takes the whole room, so the card is the content rect's height                                                                            | Kit `placeModalFrame`                                                       |
 | Card place     | Centred in the content rect, `floor((content - card) / 2)` on each axis                                                                         | The odd px falls right and below the card                                                                                                                                                                                                    | Kit `placeModalFrame`                                                       |
 | Frame border   | 2                                                                                                                                               | The `ui-settings-card` nine-slice on the skin layer, inside the 16 padding                                                                                                                                                                   | `CARD_CONTENT.frameBorder`, `.ada-card-skin`                                |
@@ -249,13 +249,12 @@ below.
   720-pixel game area to its 16-pixel margins when no larger safe-area inset
   applies.
 - Families: every modal takes one family's width, never a content-fitted
-  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests
-  and Map Quests. Medium: Paused, Settings in one column,
+  width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests,
+  Map Quests and the Station pages. Medium: Paused, Settings in one column,
   install steps. Small: Menu, Restart, the Cheats selective reset confirmation,
   Update offer, resource and weapon details and Station decision dialogs. A
   card created without a family is Medium. Settings is Large when its rows fit
-  two columns and Medium when they take one. Station pages are full-size
-  pages outside the families ([Station pages](#station-pages)).
+  two columns and Medium when they take one.
 - Scrolling: a card taller than the content rect caps there and its body
   scrolls; the header, close X and footer stay fixed. Keyboard focus scrolls
   the focused control fully into view, including its focus ring.
@@ -942,7 +941,7 @@ token above; strings are Gameplay's.
 | Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                                                                                                                      | None         |
 | Jobs          | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                                             | None         |
 | Projects      | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                           | None         |
-| Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
+| Trade         | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
 | Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                                                                                                                            | None         |
 | Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred                                                                                                  | Body         |
 
@@ -1127,37 +1126,46 @@ confirmation and detail cards use their own layouts. The ambient in-flight
 
 ### Station pages
 
-The welcome and Talk, Shop, Jobs, Projects and Exchange are full-size pages:
-each is a Kit card that takes the whole Station rect, unlike the width-family
-modal cards, which take a family width inside the content rect and its 16
-screen margin. The body fills the room between the header and the footer
-(`createKitCard` with `fill`). Dock shows the station title and a single
-keeper paragraph with name and portrait when authored. The keeper's line and
-Talk's choices are the dialogue panel's content in the body. The ordinary
-welcome shows services immediately with no Continue or Skip. Only the shown
-page lays out; the balances and the footer's faces move to it.
+The welcome and Talk, Shop, Jobs, Projects and Trade are Large Kit cards
+([Modals](#modals)), framed like every other modal: each takes
+`min(688, content width)` and the content rect's whole height (`createKitCard`
+with `fill`), so the body fills the room between the header and the footer.
+Dock shows the station title and a single keeper paragraph with name and
+portrait when authored. The keeper's line and Talk's choices are the dialogue
+panel's content in the body. The ordinary welcome shows services immediately
+with no Continue or Skip. Only the shown page lays out; the balances and the
+footer's faces move to it.
 
-| Part           | Value                                                                                   | Rule                                                                                                                        |
-| -------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Station rect   | The view less, per edge, `max(safe inset, game-area band)`, each edge at its nearest px | The [content rect](#modals) without the 16 screen margin: the 720x360 game area clipped by the safe insets, at most 720x360 |
-| Card           | The whole Station rect, placed at its origin                                            | No family width; the Large 688 cap does not apply                                                                           |
-| Frame border   | 2                                                                                       | As [Modals](#modals)                                                                                                        |
-| Header         | 60 for a one-line title                                                                 | As [Modals](#modals); each wrapped title line adds 28                                                                       |
-| Body           | 16 content inset at each side                                                           | As [Modals](#modals)                                                                                                        |
-| Separator band | 25: 12, the 1 px `cardRim` stroke, 12                                                   | Full width, between the body and the footer                                                                                 |
-| Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom              | One row; type and faces never shrink                                                                                        |
-| Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)             | For a one-line title                                                                                                        |
+| Part           | Value                                                                                                 | Rule                                                                                                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Card           | Large: `min(688, content width)` by the [content rect](#modals)'s height, centred in the content rect | The card fills the content rect's height, so it sits at the content rect's top                                                                                                                     |
+| Frame border   | 2                                                                                                     | As [Modals](#modals)                                                                                                                                                                               |
+| Header         | 60 for a one-line title                                                                               | As [Modals](#modals); each wrapped title line adds 28                                                                                                                                              |
+| Body           | 16 content inset at each side                                                                         | As [Modals](#modals)                                                                                                                                                                               |
+| Separator band | 25: 12, the 1 px `cardRim` stroke, 12                                                                 | Full width, between the body and the footer, in place of the standard 8 body-to-footer gap                                                                                                         |
+| Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom (`STATION_FOOTER.bottom`)  | One row; type and faces never shrink. The 9 is the 2 frame plus `CARD_CONTENT.gap` less the 1 stroke. The standard 16 would leave 179 and 176 of body room, below the 180 that four Jobs rows need |
+| Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)                           | For a one-line title                                                                                                                                                                               |
 
 Fit is checked at two views. The second is a notched phone in landscape with
-its real safe-area insets; its logical view is about 782.69x360.
+its real safe-area insets; its logical view is about 782.69x360. Each content
+rect edge is `max(safe inset, game-area band + 16)`, rounded to the nearest
+whole px.
 
-| View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Station rect | Inner and footer width | Body room |
-| ------------------------------------ | ------- | ----------------------------------------------- | ------------ | ---------------------- | --------- |
-| 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 720x360      | 688                    | 218       |
-| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671x341      | 639                    | 199       |
+| View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Game-area band + 16, left and right | Content rect and card | Card x, y | Inner and footer width | Body room |
+| ------------------------------------ | ------- | ----------------------------------------------- | ----------------------------------- | --------------------- | --------- | ---------------------- | --------- |
+| 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 16                                  | 688x328               | 16, 16    | 656                    | 186       |
+| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 47.35                               | 671x325               | 56, 16    | 639                    | 183       |
 
-The Station rect rounds each edge to the nearest whole px, so at 874x402 it
-spans x 56 to 727 and y 0 to 341. The inner width is the card less 32.
+At 874x402 the side insets exceed the band plus the margin and the bottom
+inset exceeds 16, so the card spans x 56 to 727 and y 16 to 341. At 720x360 it
+spans x 16 to 704 and y 16 to 344. The inner width is the card less 32.
+
+Vertical parts, y from the view's top edge:
+
+| View    | Header   | Body      | Separator stroke | Footer     | Card bottom |
+| ------- | -------- | --------- | ---------------- | ---------- | ----------- |
+| 720x360 | 16 to 76 | 76 to 262 | 274 to 275       | 287 to 335 | 344         |
+| 874x402 | 16 to 76 | 76 to 259 | 271 to 272       | 284 to 332 | 341         |
 
 The browser snaps layout boxes and text widths to device pixels: one device
 pixel is 0.2985 logical px at 874x402. Measured values in these sections can
@@ -1170,18 +1178,21 @@ measures 638.98); the rule values are the specification.
   its `TYPE.label` amount, and the two balances are `SPACING.gap` (8) apart.
 - Title: each page shows its own title, centred on the card: the station
   title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
-  Projects and Exchange. Each side clears `max(50, 16 + balances + 8)`. The
+  Projects and Trade. Each side clears `max(50, 16 + balances + 8)`. The
   title wraps between words (`overflow-wrap: anywhere` breaks inside a word
   only when one word is wider than the room); each wrapped line adds 28 to
   the header.
 
-  Measured 60 high header with balances 105 wide, in logical px (x from the
-  view's left edge):
+  Header with balances 105 wide, rule values in logical px (x from the view's
+  left edge):
 
-  | View    | Card | Balances x      | Title x       | Title room | Close x       |
-  | ------- | ---- | --------------- | ------------- | ---------- | ------------- |
-  | 720x360 | 720  | 16 to 121       | 129 to 591    | 462        | 690 to 714    |
-  | 874x402 | 671  | 71.99 to 176.99 | 185 to 597.99 | 412.99     | 697 to 720.99 |
+  | View    | Card x    | Balances x | Title x    | Title room | Close face x |
+  | ------- | --------- | ---------- | ---------- | ---------- | ------------ |
+  | 720x360 | 16 to 704 | 32 to 137  | 145 to 575 | 430        | 674 to 698   |
+  | 874x402 | 56 to 727 | 72 to 177  | 185 to 598 | 413        | 697 to 721   |
+
+  At 874x402 the browser measures the balances at 71.99 to 176.99, the title
+  room at 412.99 and the close face at 697 to 720.99.
 
 - Footer: the services and primary Undock are in the shown page's pinned
   Kit footer, below the separator band. It follows the
@@ -1226,16 +1237,20 @@ the row is one line with Undock at its end:
 | Shop           |      77 |   76.99 |
 | Jobs           |      75 |   73.99 |
 | Projects       |     104 |     103 |
-| Exchange       |     118 |     118 |
+| Trade          |      81 |      81 |
 | Undock         |      99 |   97.99 |
 | Gaps, 5 x 16   |      80 |   79.99 |
-| Six-button row |     620 |  616.96 |
+| Six-button row |     583 |  579.96 |
 
-| Footer set                                   | 720x360, room 688 | 874x402, room 639    |
-| -------------------------------------------- | ----------------- | -------------------- |
-| Talk, Shop, Jobs, Projects, Exchange, Undock | 620: 68 spare     | 616.96: 22.04 spare  |
-| Shop, Jobs, Projects, Exchange, Undock       | 537: 151 spare    | 533.97: 105.03 spare |
-| Talk, Shop, Jobs, Exchange, Undock           | 500: 188 spare    | 497.96: 141.04 spare |
+The other faces are in-game measurements, up to 1 more than a Chromium render
+of the same labels outside the game. Trade's advance plus 32 renders 80.03 at
+720x360 and 80.02 at 874x402 there, so the table takes 81 at both views.
+
+| Footer set                                | 720x360, room 656 | 874x402, room 639    |
+| ----------------------------------------- | ----------------- | -------------------- |
+| Talk, Shop, Jobs, Projects, Trade, Undock | 583: 73 spare     | 579.96: 59.04 spare  |
+| Shop, Jobs, Projects, Trade, Undock       | 500: 156 spare    | 496.96: 142.04 spare |
+| Talk, Shop, Jobs, Trade, Undock           | 463: 193 spare    | 460.96: 178.04 spare |
 
 These are the only five-button sets. Each is the six-button row less one
 face and one gap, so it fits wherever the six-button row fits.
@@ -1505,8 +1520,8 @@ have one pane at the full inner width ([Job board row](#job-board-row)).
 
 | View    | Inner width | Shop left pane `P` | Shop right pane | Jobs or Projects pane |
 | ------- | ----------- | ------------------ | --------------- | --------------------- |
-| 720x360 | 688         | 331                | 332             | 688                   |
-| 874x402 | 639.64      | 307                | 307.64          | 639.64                |
+| 720x360 | 656         | 315                | 316             | 656                   |
+| 874x402 | 639         | 307                | 307             | 639                   |
 
 ### Shop item row
 
@@ -1567,10 +1582,13 @@ The text column is the pane less the 8 side insets, the 32 well, the 8 gaps
 on each side of the text and the trailing slot, so it varies with the row's
 trailing slot (a price pill or the Active status).
 
-| View    | Pane   | Text column, measured |
-| ------- | ------ | --------------------- |
-| 720x360 | 688    | 559 to 568            |
-| 874x402 | 639.64 | 510.41 to 519.31      |
+| View    | Pane | Text column      |
+| ------- | ---- | ---------------- |
+| 720x360 | 656  | 527 to 536       |
+| 874x402 | 639  | 510.41 to 519.31 |
+
+The 874x402 range is measured; the 720x360 range is the 656 pane less the
+same fixed parts.
 
 Longest current strings, as AdaUI 16 advances, with job titles and the job
 category counted bold:
@@ -1587,10 +1605,16 @@ category counted bold:
 The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
 (262). The widest string leaves 136.41 spare in the narrowest 874x402 column.
 
-| View    | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4`                     | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
-| ------- | --------- | --------------------------------------------------- | ----------------------------------- |
-| 720x360 | 218       | 200: 18 spare, heading gap 8                        | 156: 62 spare                       |
-| 874x402 | 199       | 200: the heading gap tightens from 8 to 7; four fit | 156: 43 spare                       |
+| View    | Body room | Four Jobs rows: heading line, heading gap, row gap | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
+| ------- | --------- | -------------------------------------------------- | ----------------------------------- |
+| 720x360 | 186       | 19, 4, 1: `19 + 4 + 4 x 40 + 3 x 1` = 186          | 156: 30 spare                       |
+| 874x402 | 183       | 16, 4, 1: `16 + 4 + 4 x 40 + 3 x 1` = 183          | 156: 27 spare                       |
+
+Four Jobs rows take 200 at the full heading line (20), heading gap (8) and
+row gap (4). Short of that, the heading line tightens to no less than 16
+(`TYPE.label.size`), the heading gap to no less than 1 and each row gap to no
+less than 1, so four rows need at least `16 + 1 + 4 x 40 + 3 x 1` = 180. Both
+views fit four rows without scrolling; 874x402 has no spare.
 
 Gameplay's galaxies offer two or three projects, so the Projects page never
 scrolls at these views.
@@ -2017,7 +2041,7 @@ identify pending runtime changes.
 | Start screen nav discs show a pressed state: white glyph on a `#3a4466` face                                                                                                                                                 | Idle in every state                                                                                                                                     |
 | Kit cards scroll their body with the header, close X and footer fixed                                                                                                                                                        | The whole card scrolls                                                                                                                                  |
 | Cards are Game Kit modal frame cards: the header is `max(title + 2 * 16, 42 + 8)` (60 for one line) with the title centred in it, and the footer is pinned 8 below the body and 16 above the card's bottom                   | Header balance with the first group at 58; the footer inside the card body                                                                              |
-| Station pages are full-size Kit cards that fill the Station rect: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator      | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
+| Station pages are Large Kit cards that fill the content rect's height: the balances in the header's start slot, the title centred clear of them, and the services and Undock in the pinned Kit footer under a 1 px separator | Ada-frame cards: the balances 16 from the top and left in the body, the title at 16, and the footer inside the card with a 1 px separator and 8 padding |
 | Achievements rows fit the Kit card's body room, the list at 60: three rows at a 328 content rect, two at 874x402's 325, and the list never scrolls                                                                           | The list at 50 and three rows at every view, the body scrolling at the phone insets                                                                     |
 | Pagers are the Game Kit pager: Previous, the page count and Next 8 apart, centred on the footer's full width; Previous and Next stay visible and are disabled at the list's ends                                             | Previous and Next hidden at the list's ends                                                                                                             |
 | Pause, Menu and Exit are Game Kit navigation discs and Use a Game Kit HUD disc, with Art's faces; a press plays a 3-frame, 180 ms pressed strip and holds its last frame until release                                       | Pose SVGs swapped per `ui-pause` tag; Use drawn on the Phaser canvas                                                                                    |
