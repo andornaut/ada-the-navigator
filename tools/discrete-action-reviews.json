@@ -79,7 +79,7 @@
   {
     "path": "src/game/controls/index.ts",
     "kind": "gesture-review",
-    "digest": "eccca615f17df5db",
+    "digest": "be61aa36a9f8c173",
     "verdict": "device-shortcut",
     "reason": "keydown: Q activates the registered Exit binding on the bare start screen; touch-mode flight keys hold.",
     "probe": {

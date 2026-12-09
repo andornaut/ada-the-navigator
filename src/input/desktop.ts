@@ -95,11 +95,6 @@ export const DESKTOP_SHORTCUT_KEYS: ShortcutEventOptions & ShortcutTargetOptions
   keyCode229: "admit",
 };
 
-/** Q exit yields to a text field or editable target; a contenteditable="false" child exits. */
-export const MENU_EXIT_KEY_TARGETS: ShortcutTargetOptions = {
-  rules: [{ selector: "input, select, textarea" }],
-};
-
 const zero = (): Vector => ({ x: 0, y: 0 });
 const unit = (vector: Vector): Vector => {
   const length = Math.hypot(vector.x, vector.y);

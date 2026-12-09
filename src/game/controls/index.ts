@@ -31,7 +31,6 @@ import {
   DesktopControlState,
   type DesktopFrame,
   isMenuExitKey,
-  MENU_EXIT_KEY_TARGETS,
   touchControlsActive,
   useDiscShown,
 } from "../../input/index.ts";
@@ -918,12 +917,13 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     if (!admitsShortcutEvent(DESKTOP_SHORTCUT_KEYS, event) || !requiredReady()) {
       return;
     }
-    // Q exits from the bare start screen, wherever Exit shows, unless text entry has the key.
+    // Q exits from the bare start screen, wherever Exit shows, unless text entry has the key (the
+    // Kit's default TEXT_ENTRY_RULES).
     if (
       isMenuExitKey(event) &&
       menuContext === "start" &&
       !backStack.anyOpen() &&
-      admitsShortcutTarget(MENU_EXIT_KEY_TARGETS, event) &&
+      admitsShortcutTarget({}, event) &&
       exit?.activate()
     ) {
       event.preventDefault();

@@ -11,11 +11,7 @@ import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import {
-  DESKTOP_SHORTCUT_KEYS,
-  isMenuExitKey,
-  MENU_EXIT_KEY_TARGETS,
-} from "../../input/desktop.ts";
+import { DESKTOP_SHORTCUT_KEYS, isMenuExitKey } from "../../input/desktop.ts";
 import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
 import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
@@ -321,7 +317,6 @@ function fixture(
       EXIT_SHOWN_ATTRIBUTE,
       Element,
       HTMLElement: Element,
-      MENU_EXIT_KEY_TARGETS,
       PAGE_BACK_EVENT,
       SCROLL,
       actions,

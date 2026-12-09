@@ -7,7 +7,6 @@ export {
   type DesktopFrame,
   flightBindings,
   isMenuExitKey,
-  MENU_EXIT_KEY_TARGETS,
 } from "./desktop.ts";
 export {
   type ControlSample,

@@ -8,11 +8,7 @@ import {
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  DESKTOP_SHORTCUT_KEYS,
-  isMenuExitKey,
-  MENU_EXIT_KEY_TARGETS,
-} from "../../input/desktop.ts";
+import { DESKTOP_SHORTCUT_KEYS, isMenuExitKey } from "../../input/desktop.ts";
 import { type ControlSample, ControlState } from "../../input/state.ts";
 
 const source = ts.createSourceFile(
@@ -54,7 +50,6 @@ function harness(required?: () => boolean) {
   const sandbox = createContext({
     CONTROL_KEYS: new Set(["KeyW", "Space"]),
     DESKTOP_SHORTCUT_KEYS,
-    MENU_EXIT_KEY_TARGETS,
     admitsShortcutEvent,
     admitsShortcutTarget,
     backStack: { anyOpen: () => false, back },
