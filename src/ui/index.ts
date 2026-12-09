@@ -33,7 +33,7 @@ export { galaxiesAvailable } from "./pause.ts";
 export { createHudNavigationButton } from "./pauseButton.ts";
 export { createPennyMarkerLayer, markerName } from "./pennyMarkers.ts";
 export { questContextIcon } from "./quests/index.ts";
-export { refusalPose } from "./refusal.ts";
+export { REFUSAL_CUE } from "./refusal.ts";
 export { createRestartCard } from "./restart/index.ts";
 export { shieldDetails } from "./shieldDetails.ts";
 export { aboardLabel, type ShipView } from "./ship/index.ts";

@@ -2,6 +2,7 @@ import {
   admitsShortcutEvent,
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
+import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { canvasSize } from "@andornaut/game-kit/runtime/view/renderScale";
 import {
@@ -79,7 +80,7 @@ import {
   pillCount,
   type PlayLayout,
   pressBack,
-  refusalPose,
+  REFUSAL_CUE,
   registerForegroundSurface,
   registerGameEscape,
   shieldDetails,
@@ -979,7 +980,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       // Art's focus face. The refusal cue's tinted beats show the refused face and its shake
       // moves the disc.
       const refusal =
-        useRefused === undefined ? null : refusalPose(reducedMotion, now() - useRefused);
+        useRefused === undefined
+          ? null
+          : refusalPose(REFUSAL_CUE, reducedMotion, now() - useRefused);
       use.setPressed(useHeld);
       use.setRefused(refusal?.tinted === true);
       useButton.style.left = units(useLayout.frame.x + (refusal?.shake ?? 0));

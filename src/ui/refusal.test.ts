@@ -1,3 +1,4 @@
+import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import {
   REFUSAL_ATTRIBUTES,
   REFUSAL_SHAKE,
@@ -5,7 +6,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { REFUSAL, refusalPose, refuse } from "./refusal.ts";
+import { REFUSAL, REFUSAL_CUE, refuse } from "./refusal.ts";
 
 function target() {
   const attributes = new Map<string, string>();
@@ -98,34 +99,32 @@ describe("published refusal cue adapter", () => {
   });
 });
 
-describe("the canvas refusal cue", () => {
+describe("the Use disc's refusal pose", () => {
+  const pose = (reducedMotion: boolean, elapsed: number) =>
+    refusalPose(REFUSAL_CUE, reducedMotion, elapsed);
+
   it("tints on the kit's beats from 0 to 80 and 160 to 240 ms", () => {
     const tinted = [0, 79, 80, 159, 160, 239, 240, 319].map(
-      (elapsed) => refusalPose(false, elapsed)!.tinted,
+      (elapsed) => pose(false, elapsed)!.tinted,
     );
     expect(tinted).toEqual([true, true, false, false, true, true, false, false]);
     expect(REFUSAL.color).toBe("#e4574e");
   });
 
-  it("shakes 3 px right and back four times, 40 ms each way", () => {
-    const shake = (elapsed: number) => refusalPose(false, elapsed)!.shake;
-    for (const start of [0, 80, 160, 240]) {
-      expect(shake(start)).toBe(0);
-      expect(shake(start + 20)).toBeCloseTo(1.5);
-      expect(shake(start + 40)).toBe(3);
-      expect(shake(start + 60)).toBeCloseTo(1.5);
-    }
+  it("holds 3 px left, then right, a step each, as the DOM cue does", () => {
+    const shake = (elapsed: number) => pose(false, elapsed)!.shake;
+    expect([0, 79, 80, 159, 160, 239, 240, 319].map(shake)).toEqual([-3, -3, 3, 3, -3, -3, 3, 3]);
   });
 
   it("holds the tint with no shake under reduced motion", () => {
     for (const elapsed of [0, 40, 100, 200, 319]) {
-      expect(refusalPose(true, elapsed)).toEqual({ shake: 0, tinted: true });
+      expect(pose(true, elapsed)).toEqual({ shake: 0, tinted: true });
     }
   });
 
   it("ends after 320 ms and is absent before it starts", () => {
-    expect(refusalPose(false, 320)).toBeNull();
-    expect(refusalPose(true, 320)).toBeNull();
-    expect(refusalPose(false, -1)).toBeNull();
+    expect(pose(false, 320)).toBeNull();
+    expect(pose(true, 320)).toBeNull();
+    expect(pose(false, -1)).toBeNull();
   });
 });

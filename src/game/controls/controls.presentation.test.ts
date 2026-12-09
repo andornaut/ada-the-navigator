@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
 import { touchControlsActive, useDiscShown } from "../../input/coarsePointer.ts";
 import { units } from "../../ui/layout/core/css.ts";
 import { stickTargets, useDiscLayout, usePressed } from "../../ui/layout/touchControls.ts";
-import { refusalPose } from "../../ui/refusal.ts";
+import { REFUSAL_CUE } from "../../ui/refusal.ts";
 
 const source = ts.createSourceFile(
   "controls.ts",
@@ -55,6 +56,7 @@ function render(
   const use = { setPressed: vi.fn(), setRefused: vi.fn() };
   const pauseButton = { hidden: true, inert: false };
   const context = createContext({
+    REFUSAL_CUE,
     cheats: { refresh: vi.fn() },
     context: { action: "dock" },
     desktopBinding: { active: () => desktop, touchActive: () => false },
@@ -155,10 +157,11 @@ it("keeps navigation inactive behind direct modal scopes outside the controls mo
 });
 
 describe("the Use disc's refusal cue", () => {
+  // The Kit's alternate hold: 3 px left on even steps, right on odd ones.
   it.each([
-    [40, true, 43],
-    [100, false, 40 + 3 * (20 / 40)],
-    [200, true, 40 + 3 * (40 / 40)],
+    [40, true, 37],
+    [100, false, 43],
+    [200, true, 37],
     [320, false, 40],
   ])("at %i ms shows the refused face %s with the disc at x %d", (elapsed, tinted, x) => {
     const view = render(true, false, true, false, true, { now: 1000 + elapsed, refusedAt: 1000 });
