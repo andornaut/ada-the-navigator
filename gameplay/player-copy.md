@@ -1873,6 +1873,16 @@ without an article, starting with a capital.
 Whirlpool, Needle and Cartwheel have no carried story item; Cartwheel's ore is
 cargo, not a carried item.
 
+Quest objectives ("Collect {item}", "Deliver {item}") and the next step use the
+item's sentence form, never its display name:
+
+| Source                             | Item in objectives                    | Example                         |
+| ---------------------------------- | ------------------------------------- | ------------------------------- |
+| Story items                        | "the" and the lowercase name          | Deliver the tool kit            |
+| Delivery jobs, supply, Dock repair | The job's item as offered             | Collect a crate of repair parts |
+| Lost-item hunts                    | "the" and the lowercase name          | Collect the watering can        |
+| Mining contract ore                | "ore", with the count when it has one | Collect ore, Deliver 7 ore      |
+
 ## Install steps
 
 Shown when the browser holds no install prompt. Title, then steps:
