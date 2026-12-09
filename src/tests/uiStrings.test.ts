@@ -3,10 +3,10 @@ import { createRequire } from "node:module";
 import { posix } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { fontCoverageOf } from "@andornaut/art-kit/build/fontCoverage";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import {
-  cmapCoverage,
   collectUiStrings,
   FALLBACK_CHARACTERS,
   type UiString,
@@ -34,7 +34,7 @@ describe("the shipped AdaUI subsets", () => {
     async (weight) => {
       const font = `AdaUI-${weight}.woff2`;
       const bytes = readFileSync(`${root}public/art/ui/fonts/adaui/${font}`);
-      const coverage = cmapCoverage(await decompress(bytes));
+      const coverage = fontCoverageOf(await decompress(bytes));
       expect(uncoveredCharacters(font, coverage, strings)).toEqual([]);
     },
   );
