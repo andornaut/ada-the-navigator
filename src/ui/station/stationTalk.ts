@@ -28,7 +28,7 @@ export function createStationTalk(
   actionRoot: HTMLElement,
   card: Pick<
     ReturnType<typeof createDialoguePanel>,
-    "choices" | "controls" | "fit" | "setControls" | "showLine"
+    "choices" | "controls" | "fit" | "setChoices" | "setControls" | "showLine"
   >,
   readVisit: () => StationTalkVisit | null,
   canUse: (button: HTMLButtonElement) => boolean,
@@ -46,7 +46,7 @@ export function createStationTalk(
     }
     actions = [];
     preferred = undefined;
-    card.choices.replaceChildren();
+    card.setChoices([]);
     card.setControls([]);
   };
   const reset = () => {
@@ -77,7 +77,8 @@ export function createStationTalk(
   };
   const draw = (visit: StationTalkVisit) => {
     clearActions();
-    // Previous and Next, on the panel's paging footer.
+    // The choices, on the panel's choice stack, and Previous and Next, on its paging footer.
+    const choices: HTMLButtonElement[] = [];
     const navigation: FooterAction[] = [];
     const add = (
       label: string,
@@ -125,7 +126,7 @@ export function createStationTalk(
         preferred = button;
       }
       if (placement === "choice") {
-        card.choices.append(button);
+        choices.push(button);
       } else {
         navigation.push({ button, edge: placement, role: "secondary" });
       }
@@ -171,6 +172,7 @@ export function createStationTalk(
         );
       }
     }
+    card.setChoices(choices);
     card.setControls(navigation);
     invalidatePressScope(actionRoot);
     audit(card.choices);

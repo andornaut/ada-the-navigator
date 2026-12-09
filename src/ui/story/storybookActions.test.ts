@@ -351,7 +351,8 @@ it("rejects an unbound Storybook choice before attaching any new choice and rele
   f.story.show({ ...choicePage, choices: [{ label: "Original" }] });
   const previous = f.button("story-choice");
   const old = f.resolve(previous)!;
-  const row = previous.parentElement!;
+  // The choice stack, holding one action face per choice.
+  const row = previous.parentElement!.parentElement!;
   const attach = vi.spyOn(row, "insertBefore");
   const bind = actionBinding.bindAdaAction;
   const staged: HTMLElement[] = [];
@@ -381,7 +382,7 @@ it("rejects an unbound Storybook choice before attaching any new choice and rele
     registrations.mockRestore();
     f.story.show(choicePage);
     expect(row.children.map((node) => node.textContent)).toEqual(["First", "Second"]);
-    expect(document.activeElement).toBe(row.children[0]);
+    expect(document.activeElement).toBe(row.children[0]!.children[0]);
   } finally {
     f.story.dispose();
     f.unregister();
@@ -881,14 +882,15 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
       panel.querySelectorAll("button").filter((button) => button.dataset.action !== undefined),
     ).toEqual([previous, next]);
     expect(document.activeElement).toBe(previous);
-    // A named action too wide to sit beside Previous fills the column below it, still after it.
+    // A named action too wide to sit beside Previous fills the column below it, still after it,
+    // STACK_BUTTON_GAP apart.
     f.story.show({ ...page, action: "Continue the long walk home" });
     next.size = { height: 40, width: 700 };
     window.dispatchEvent(new Event("resize"));
-    expect(footer.className).toContain("ada-story-wide");
+    expect(footer.getAttribute("data-ui-action-axis")).toBe("stack");
     expect(footer.children).toEqual([previous.parentElement, next.parentElement]);
     expect(box(previous)).toEqual(["0", "0", "720", "40"]);
-    expect(box(next)).toEqual(["0", "56", "720", "40"]);
+    expect(box(next)).toEqual(["0", "48", "720", "40"]);
   } finally {
     f.story.dispose();
     f.unregister();

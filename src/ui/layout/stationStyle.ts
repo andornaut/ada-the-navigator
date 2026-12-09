@@ -19,7 +19,6 @@ import {
   pixels,
   slice,
   SPACING,
-  STORY_HIT,
   TEXT_BUTTON,
   TEXT_TOKENS,
   TYPE,
@@ -95,15 +94,10 @@ ${PAGE_CONTENT}{
   min-height:0;
   padding-block-end:${units(STATION_FOOTER.bodyInset)}
 }
-/* A Talk action's hit area already reserves part of the space above the stroke. */
-${PAGE_CONTENT}:has(> .ada-station-talk){
-  padding-block-end:${units(STATION_FOOTER.bodyInset - STORY_HIT)}
-}
 ${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes){
   flex:1 1 0
 }
-/* The panel keeps STORY_HIT below its bottom-anchored action, so the action's press area stays
-   inside the body and the body never scrolls for it. */
+/* Talk's actions are standard actions whose faces are their press areas. */
 ${TALK_PANEL}{
   position:static;
   transform:none;
@@ -111,7 +105,7 @@ ${TALK_PANEL}{
   width:100%;
   min-height:0;
   max-height:none;
-  padding:0 0 ${units(STORY_HIT)};
+  padding:0;
   flex-direction:column;
   gap:${units(SPACING.gap)}
 }

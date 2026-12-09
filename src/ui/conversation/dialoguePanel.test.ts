@@ -35,6 +35,7 @@ vi.mock("../actionFooter.ts", () => ({
     face.append(button);
     return face;
   },
+  innerRoom: () => 0,
 }));
 
 // The paging footer's buttons in screen order, each on its own face.
@@ -844,8 +845,8 @@ it.each(["open", "replace"])(
       interaction.show(1, prior);
     }
     const modal = parent.children[1]!;
-    const row = modal.querySelector(".ada-story-choices")!;
-    const old = row.children[0];
+    const row = modal.querySelector(".ada-story-choice-stack")!;
+    const old = row.children[0]?.children[0];
     const attach = vi.spyOn(row, "insertBefore");
     const focus = vi.spyOn(Element.prototype, "focus");
     const bind = actionBinding.bindAdaAction;
@@ -890,8 +891,11 @@ it.each(["open", "replace"])(
       expect(options.skip).not.toHaveBeenCalled();
       registrations.mockRestore();
       interaction.show(1, panel);
-      expect(row.children.map((button) => button.textContent)).toEqual(["Accept", "Decline"]);
-      expect(document.activeElement).toBe(row.children[0]);
+      expect(row.children.map((face) => face.children[0]!.textContent)).toEqual([
+        "Accept",
+        "Decline",
+      ]);
+      expect(document.activeElement).toBe(row.children[0]!.children[0]);
     } finally {
       interaction.dispose();
     }
@@ -923,10 +927,13 @@ it("registers native material choices with default hold dispatch, live callbacks
       text: "Decision",
       title: "Rivet",
     });
-    const choices = parent.all().find((node) => node.className === "ada-story-choices")!;
-    const accept = choices.children[0]!,
+    const choices = parent
+      .all()
+      .find((node) => node.className.includes("ada-story-choice-stack"))!
+      .children.map((face) => face.children[0]!);
+    const accept = choices[0]!,
       binding = resolve(accept)!;
-    expect(choices.children.map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
+    expect(choices.map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
     expect(binding.hold).toBeUndefined();
     const current = vi.fn(() => expect(parent.contains(accept)).toBe(true));
     options.choose = current;
@@ -974,8 +981,12 @@ it("refuses on the original Interaction choice and reads current reduced motion"
       text: "Decision",
       title: "Rivet",
     });
-    const choices = parent.all().find((node) => node.className === "ada-story-choices")!,
-      button = choices.children[0]!;
+    const choices = () =>
+      parent
+        .all()
+        .find((node) => node.className.includes("ada-story-choice-stack"))!
+        .children.map((face) => face.children[0]!);
+    const button = choices()[0]!;
     const binding = resolveAdaHoldAction(
       parent as unknown as HTMLElement,
       button as unknown as EventTarget,
@@ -989,13 +1000,13 @@ it("refuses on the original Interaction choice and reads current reduced motion"
     button.click();
     expect(cue).toHaveBeenCalledExactlyOnceWith(button, true);
     expect(choose).not.toHaveBeenCalled();
-    expect(choices.children[0]).toBe(button);
+    expect(choices()[0]).toBe(button);
     expect(document.activeElement).toBe(button);
     expect(
       resolveAdaHoldAction(parent as unknown as HTMLElement, button as unknown as EventTarget),
     ).not.toBeNull();
-    expect(choices.children.map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
-    choices.children[1]!.click();
+    expect(choices().map((node) => node.textContent)).toEqual(["Accept", "Decline"]);
+    choices()[1]!.click();
     expect(choose).toHaveBeenCalledExactlyOnceWith("decline");
     expect(stopCue).toHaveBeenCalledOnce();
   } finally {

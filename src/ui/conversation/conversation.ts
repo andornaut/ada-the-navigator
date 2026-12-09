@@ -225,10 +225,6 @@ export const INTERACTION_STYLE = `${DIALOGUE_PANEL_STYLE}
 .ada-controls .ada-interaction-modal > .ada-dialogue-frame:has(> .ada-story-skip[hidden]) > .ada-dialogue-panel{
   max-height:${interactionHeight(panelTopWithoutSkip)}
 }
-.ada-controls .ada-interaction-modal .ada-dialogue-panel[data-choice-page]
-  :is(.ada-story-choice-column,.ada-story-choices){
-  row-gap:${units(SPACING.gap)}
-}
 .ada-controls .ada-interaction-modal .ada-dialogue-panel[data-choice-page] .ada-story-choices{
   overflow-x:hidden;
   padding-bottom:${units(SPACING.rowGap)}
@@ -703,7 +699,7 @@ export function createInteractionCard(
   const rejectPage = () => {
     hide();
     disposePageActions();
-    card.choices.replaceChildren();
+    card.setChoices([]);
     card.setControls([]);
   };
   const isPrimary = (button: Element) => button.className.split(" ").includes("ada-primary");
@@ -802,7 +798,7 @@ export function createInteractionCard(
       // A touch release can redraw the row before its native click finds a different button.
       invalidatePressScope(parent);
       disposePageActions();
-      card.choices.replaceChildren(...choices);
+      card.setChoices(choices);
       card.setControls(
         controls.map((button) =>
           isPrimary(button)

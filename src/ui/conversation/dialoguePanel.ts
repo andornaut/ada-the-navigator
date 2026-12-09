@@ -5,7 +5,12 @@ import type { DialogueText } from "../../data/dialogueText.ts";
 import { type DialogueCategory, TASK_COLORS } from "../../data/taskCategories.ts";
 import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
+import {
+  createActionFooter,
+  createFooterFace,
+  type FooterAction,
+  innerRoom,
+} from "../actionFooter.ts";
 import {
   type DialoguePanelContainer,
   type DialoguePanelNative,
@@ -83,9 +88,6 @@ ${DIALOGUE_TEXT_STYLE}
 }
 .ada-controls .ada-station-talk .ada-story-text > .ada-story-frame{
   margin-bottom:0
-}
-.ada-controls .ada-station-talk .ada-story-choices{
-  gap:${units(SPACING.gap)}
 }
 /* The paging row is the shared action footer, at the column's bottom. */
 .ada-controls .ada-dialogue-panel .ada-dialogue-controls{
@@ -166,6 +168,27 @@ export function createDialoguePanel(options: {
   column.className = "ada-story-choice-column";
   const choices = document.createElement("div");
   choices.className = "ada-story-choices";
+  // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
+  // choice on its own face.
+  let choiceButtons: readonly HTMLButtonElement[] = [];
+  const choiceStack = createActionFooter(
+    document,
+    {
+      className: "ada-story-choice-stack",
+      room: () => innerRoom(choices),
+      shown: () => card.isConnected && !choices.hidden,
+      stack: true,
+    },
+    () =>
+      choiceButtons.map((button) => ({
+        button,
+        role:
+          button.getAttribute("data-ui-button-role") === "primary"
+            ? ("primary" as const)
+            : ("secondary" as const),
+      })),
+  );
+  choices.append(choiceStack.element);
   let paging: readonly FooterAction[] = [];
   const footer = createActionFooter(
     document,
@@ -243,14 +266,15 @@ export function createDialoguePanel(options: {
     if (disposed || !card.isConnected) {
       return;
     }
-    for (const face of controls.children) {
+    for (const face of [...controls.children, ...choiceStack.element.children]) {
       (face as HTMLElement).hidden = face.querySelector("button")!.hidden;
     }
     controls.hidden = !Array.from(controls.children).some(
       (child) => !(child as HTMLElement).hidden,
     );
-    choices.hidden = !Array.from(choices.children).some((child) => !(child as HTMLElement).hidden);
+    choices.hidden = !choiceButtons.some((button) => !button.hidden);
     fitModalTitle(title);
+    choiceStack.fit();
     footer.fit();
     const scrolls = copy.scrollHeight > copy.clientHeight + 1;
     copy.classList.toggle("ada-story-scrolls", scrolls);
@@ -269,11 +293,17 @@ export function createDialoguePanel(options: {
       disposed = true;
       selectPortraitCrop(face, undefined);
       view?.removeEventListener(VIEW_SCALE_EVENT, fit);
+      choiceStack.dispose();
       footer.dispose();
       arrangement.dispose();
     },
     fit,
     frame,
+    /** Replaces the choices, each on its own face of the choice stack; fit places them. */
+    setChoices(buttons: readonly HTMLButtonElement[]): void {
+      choiceButtons = buttons;
+      choiceStack.element.replaceChildren(...buttons.map(createFooterFace));
+    },
     /** Replaces the paging buttons, each on its own footer face; fit places them. */
     setControls(actions: readonly FooterAction[]): void {
       paging = actions;

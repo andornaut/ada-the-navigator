@@ -32,7 +32,6 @@ export {
   FRAME_LINE,
   INLINE_CONTROL,
   PILL,
-  STORY_HIT,
   TEXT_BUTTON,
   WHOLE_PX_EDGES,
 } from "./controls.ts";

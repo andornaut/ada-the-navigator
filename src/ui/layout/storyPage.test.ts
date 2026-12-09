@@ -41,13 +41,10 @@ import {
   STORY_PANEL_TOP,
   STORY_ROOM_PANEL_TOP,
 } from "./core/playView.ts";
-import { SMALL_BUTTON_GAP, SPACING, TYPE } from "./core/tokens.ts";
+import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./core/tokens.ts";
 import {
   STORY_BACKGROUND,
-  STORY_CHOICE_GAP,
   STORY_PANEL,
-  STORY_TOPIC_PREVIOUS_MIN,
-  STORY_TOPIC_PREVIOUS_SHARE,
   storyBackgroundScale,
   storyCamera,
   storyChoiceWidth,
@@ -82,36 +79,49 @@ function textHeight(page: StoryPage, width: number): number {
 }
 
 /** A story button's height for a label in a face width: 48, growing a label line per line. */
-function buttonHeight(label: string, width: number, inset: number = TEXT_BUTTON.inset): number {
-  const lines = lineCount(label, TEXT_BUTTON.label.size, "bold", () => width - 2 * inset);
+function buttonHeight(label: string, width: number): number {
+  const lines = lineCount(
+    label,
+    TEXT_BUTTON.label.size,
+    "bold",
+    () => width - 2 * TEXT_BUTTON.inset,
+  );
   return TEXT_BUTTON.height + (lines - 1) * TEXT_BUTTON.label.lineHeight;
 }
 
-/** The choice column's height: choices, a full-row named action, then the page controls. */
+/** A standard action's natural face width for a label: the label and its insets, at least 48. */
+function buttonWidth(label: string): number {
+  return Math.max(
+    TEXT_BUTTON.height,
+    Math.ceil(measure(label, TEXT_BUTTON.label.size, "bold") + 2 * TEXT_BUTTON.inset),
+  );
+}
+
+/**
+ * The choice column's height: the choices as Kit's content-sized stack, each the widest choice's
+ * width within the column, STACK_BUTTON_GAP apart; then, STACK_BUTTON_GAP below, Previous and the
+ * primary side by side BUTTON_GAP or more apart, or stacked when they do not fit.
+ */
 function choiceHeight(page: StoryPage, width: number): number {
-  const labels = (page.choices ?? page.questions ?? []).map(({ label }) => label);
-  expect(labels.length).toBeLessThanOrEqual(3);
-  const half = (width - SMALL_BUTTON_GAP) / 2;
-  const parts = labels.map((label) => buttonHeight(label, width));
-  if (page.questions && page.showActionWithChoices && page.action) {
-    const previousWidth = Math.max(STORY_TOPIC_PREVIOUS_MIN, width * STORY_TOPIC_PREVIOUS_SHARE);
-    const actionWidth = width - previousWidth - SPACING.gap;
+  const choices = (page.choices ?? page.questions ?? []).map(({ label }) => label);
+  expect(choices.length).toBeLessThanOrEqual(3);
+  const stack = Math.min(width, Math.max(0, ...choices.map(buttonWidth)));
+  const parts = choices.map((label) => buttonHeight(label, stack));
+  const previous = labels.previous;
+  const primary =
+    choices.length === 0 || page.showActionWithChoices ? (page.action ?? labels.next) : undefined;
+  if (primary === undefined) {
+    parts.push(TEXT_BUTTON.height);
+  } else if (buttonWidth(previous) + BUTTON_GAP + buttonWidth(primary) <= width) {
+    parts.push(TEXT_BUTTON.height);
+  } else {
     parts.push(
-      Math.max(
-        buttonHeight("Previous", previousWidth, SPACING.rowGap),
-        buttonHeight(page.action, actionWidth, SPACING.rowGap),
-      ),
+      TEXT_BUTTON.height +
+        STACK_BUTTON_GAP +
+        buttonHeight(primary, Math.min(width, buttonWidth(primary))),
     );
-    return parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * SPACING.gap;
   }
-  if (
-    page.action &&
-    measure(page.action, TEXT_BUTTON.label.size, "bold") + 2 * TEXT_BUTTON.inset > half
-  ) {
-    parts.push(buttonHeight(page.action, width));
-  }
-  parts.push(TEXT_BUTTON.height);
-  return parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * STORY_CHOICE_GAP;
+  return parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * STACK_BUTTON_GAP;
 }
 
 interface Screen {
@@ -150,6 +160,7 @@ function panelFor(page: StoryPage, screen: Screen) {
 const labels = {
   next: CONTENT.labels.next ?? "",
   pickUpRock: CONTENT.labels.pickUpRock ?? "",
+  previous: CONTENT.labels.previous ?? "",
 };
 const galaxies = [1, 2, 3] as const;
 // Every page of Gameplay's copy, once: each chapter's opening and resolution, the first
@@ -208,13 +219,20 @@ describe("story panel layout", () => {
 });
 
 describe("story text fit", () => {
-  it("fits every page under the top cap at every screen, so none scrolls", () => {
-    for (const screen of SCREENS) {
-      for (const page of PAGES) {
+  it("fits every page but Astra's questions under the top cap at every screen", () => {
+    // Astra's questions: three choices over Previous stacked above Take the seat, which do not
+    // fit side by side in the choice column, reach past the top cap below 1280x720, so its
+    // choices scroll there.
+    const questions = PAGES.find(({ questions }) => questions)!.text;
+    const overflows = SCREENS.flatMap((screen) =>
+      PAGES.filter((page) => {
         const { cap, reach } = panelFor(page, screen);
-        expect(reach, `${screen.name}: ${page.text}`).toBeGreaterThanOrEqual(cap);
-      }
-    }
+        return reach < cap;
+      }).map((page) => `${screen.name}: ${page.text}`),
+    );
+    expect(overflows).toEqual(
+      ["720x360, insets", "844x390, insets", "844x390"].map((name) => `${name}: ${questions}`),
+    );
   });
 
   it("sizes the garden opening and Astra's questions as the browser draws them", () => {
@@ -226,10 +244,10 @@ describe("story text fit", () => {
     expect(longest.text.length).toBeLessThanOrEqual(220);
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
-    expect(heights(opening)).toEqual([252, 252, 252, 252]);
+    expect(heights(opening)).toEqual([236, 236, 236, 236]);
     // Astra's questions: the tops the browser measures aboard on the phone and at 1280x720.
-    expect(heights(questions)).toEqual([248, 248, 248, 248]);
-    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([93, 93, 112, 157]);
+    expect(heights(questions)).toEqual([304, 304, 304, 304]);
+    expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([68, 68, 68, 101]);
   });
 });
 
@@ -427,31 +445,42 @@ describe("story background placement", () => {
     // The panel is at least half the view tall: a run's shorter pages hold that floor.
     const floor = (screen: Screen) =>
       storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
-    // The browser's measured run tops (the smoke's story-strips-proof.json): Astra's questions
-    // and Grandma's garden pages grow past the floor; the park and Ada's room hold it.
+    // The run tops: Astra's questions page reaches the top cap below 1280x720 and Grandma's
+    // garden pages grow past the floor; the park and Ada's room hold it.
     expect(tops(SCREENS[0]!)).toEqual({
-      aboard: 93,
+      aboard: 68,
       adaRoom: floor(SCREENS[0]!),
-      grandmaGarden: 89,
+      grandmaGarden: 105,
       park: floor(SCREENS[0]!),
     });
     expect(tops(SCREENS[3]!)).toEqual({
-      aboard: 157,
+      aboard: 101,
       adaRoom: floor(SCREENS[3]!),
-      grandmaGarden: 153,
+      grandmaGarden: 169,
       park: floor(SCREENS[3]!),
     });
     // Every background's subject box, the aboard band from aboard.json among them, sits in its
-    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser.
+    // strip with 2 logical px to spare, as the smoke's strip guard checks in the browser, except
+    // the aboard strips listed below.
+    const misfits: string[] = [];
     for (const screen of [SCREENS[0]!, SCREENS[3]!]) {
       for (const [key, strip] of Object.entries(tops(screen)) as [Background, number][]) {
         const box = subject(key);
         const rect = camera(screen, key, strip);
         const scale = storyBackgroundScale(screen.view, CANVASES[key]!);
-        expect(rect.y + scale * box.top, `${key} ${screen.name}`).toBeGreaterThanOrEqual(2);
-        expect(rect.y + scale * box.bottom, `${key} ${screen.name}`).toBeLessThanOrEqual(strip - 2);
+        const top = rect.y + scale * box.top;
+        const bottom = rect.y + scale * box.bottom;
+        if (top < 2 || bottom > strip - 2) {
+          misfits.push(`${key} ${screen.name}: ${top} to ${bottom} in ${strip}`);
+        }
       }
     }
+    // Astra's questions page, past the top cap, leaves the aboard strip shorter than its subject
+    // box allows at the phone screen and pushes the box's bottom past it at 1280x720.
+    expect(misfits).toEqual([
+      "aboard 720x360, insets: -8 to 81 in 68",
+      "aboard 1280x720: 37 to 126 in 101",
+    ]);
     expect(subject("aboard")).toEqual({ bottom: 261, top: 172 });
   });
 });

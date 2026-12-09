@@ -80,8 +80,14 @@ describe("storybook page", () => {
     expect(choices).toContain("min-height:0");
     expect(choices).toContain("flex:0 1 auto");
     expect(choices).toContain(`padding-right:${units(14)}`);
-    // The choices keep their faces; the page controls never shrink or scroll.
-    expect(rule(".ada-controls .ada-story-choices > .ada-button")).toContain("flex:none");
+    // The choices are Kit's content-sized stack at the column's left edge, its faces placed by
+    // Kit; the page controls never shrink or scroll.
+    expect(rule(".ada-controls .ada-story-choices")).toContain("align-items:flex-start");
+    expect(STORYBOOK_STYLE).not.toContain(".ada-story-choices > .ada-button");
+    expect(rule(".ada-controls .ada-story-choice-column")).toContain(`gap:${units(8)}`);
+    // Its faces' natural widths never widen the column past its share.
+    expect(rule(".ada-controls .ada-story-choice-column")).toContain("min-width:0");
+    expect(STORYBOOK_STYLE).not.toContain("data-topic-page");
     expect(STORYBOOK_STYLE).not.toContain("grid-template-areas");
     const controls = rule(".ada-controls .ada-story-controls");
     expect(controls).toContain("flex:none");

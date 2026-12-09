@@ -6,6 +6,7 @@ import {
 } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import {
+  ACTION_CLASS,
   ACTION_MEASURING_ATTRIBUTE,
   createActionGroup,
 } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
@@ -61,6 +62,12 @@ export interface ActionFooterOptions {
   /** Whether a stack's faces take the room across rather than the widest face's width. */
   readonly stackFill?: boolean;
   /**
+   * Whether the faces always stack as a content-sized group: each the widest face's width, at most
+   * the room, STACK_BUTTON_GAP apart, and the group as wide as its faces. The room is read while
+   * the group holds its widest face's natural width, so a content-sized parent can take it.
+   */
+  readonly stack?: boolean;
+  /**
    * Whether a face wider than the room takes the room across, its label wrapping, at the height
    * it measures there; otherwise it overflows the room.
    */
@@ -75,6 +82,16 @@ export interface ActionFooter {
 }
 
 const HIDDEN_SIZE = { height: 1, width: 1 };
+
+/** An element's content width in whole logical px: its width less its padding. */
+export function innerRoom(element: HTMLElement): number {
+  const style = element.ownerDocument.defaultView!.getComputedStyle(element);
+  const inner =
+    element.clientWidth -
+    (parseFloat(style.paddingLeft) || 0) -
+    (parseFloat(style.paddingRight) || 0);
+  return Math.floor(inner / readViewUnit(element) + 1e-3);
+}
 
 /** A face for a native button that has no presentation wrapper of its own. */
 export function createFooterFace(button: HTMLElement): HTMLElement {
@@ -91,8 +108,9 @@ export function createFooterFace(button: HTMLElement): HTMLElement {
  * The footer is as wide as its row, so the card body centres it; with a middle slot, a pinned
  * edge or the fill option it fills its parent, the slot centred between the pinned edges. A row
  * wider than the footer's parent stacks the faces at one width. A footer with its own
- * arrangement sets its faces' sizes, gaps and axis from their measured sizes. Press areas are the
- * faces. The caller appends each button's face to
+ * arrangement sets its faces' sizes, gaps and axis from their measured sizes. A stack option
+ * makes it Kit's content-sized vertical stack instead, its faces wrapping at the room. Press areas
+ * are the faces. The caller appends each button's face to
  * element and Kit moves the faces into screen order, which focus follows; the footer follows view
  * resizes, and the caller fits it when it shows.
  */
@@ -137,6 +155,11 @@ export function createActionFooter(
     }
     const current = actions();
     const faces = current.map(({ button }) => button.parentElement!);
+    // A face added since the last arrangement measures at max-content as Kit's actions do, not
+    // at the group's last arranged width.
+    for (const face of faces) {
+      face.classList.add(ACTION_CLASS);
+    }
     const measured = group.measure(current.map(({ button }) => button));
     // Without a laid-out visible button there is nothing to arrange; the next fit places it.
     const shownSizes = measured.filter((_, index) => !faces[index]!.hidden);
@@ -147,14 +170,20 @@ export function createActionFooter(
       return;
     }
     const parent = element.parentElement;
+    if (options.stack) {
+      element.style.width = units(Math.max(...shownSizes.map((size) => size.width)));
+    }
     const room =
       options.room?.(shownSizes) ??
       (parent
         ? Math.floor(parent.clientWidth / readViewUnit(parent))
         : shownSizes.reduce((sum, size) => sum + size.width, 0) +
           ACTION_GAPS.standard.row * Math.max(0, shownSizes.length - 1));
+    if (options.stack) {
+      element.style.removeProperty("width");
+    }
     const wrapped = measured.map((size, index) =>
-      options.wrap && !faces[index]!.hidden && size.width > room
+      (options.wrap || options.stack) && !faces[index]!.hidden && size.width > room
         ? { height: heightAt(current[index]!.button, room), width: room }
         : size,
     );
@@ -176,18 +205,27 @@ export function createActionFooter(
       middle !== undefined ||
       current.some(({ edge }, index) => edge !== undefined && !faces[index]!.hidden);
     group.arrange(
-      {
-        axis: arrangement?.axis ?? "auto",
-        gap: arrangement?.gap ?? "standard",
-        ...(middle ? { middle } : {}),
-        press: { margin: 0 },
-        stackWidth: options.stackFill ? "fill" : "content",
-        variant: "footer",
-        // A face wider than the room overflows it rather than failing the layout.
-        width: fills
-          ? Math.max(widest, middle?.size.width ?? 0, room)
-          : clampFromMinimum(widest, room, row),
-      },
+      options.stack
+        ? {
+            axis: "stack",
+            gap: "standard",
+            press: { margin: 0 },
+            stackWidth: "content",
+            variant: "group",
+            width: widest,
+          }
+        : {
+            axis: arrangement?.axis ?? "auto",
+            gap: arrangement?.gap ?? "standard",
+            ...(middle ? { middle } : {}),
+            press: { margin: 0 },
+            stackWidth: options.stackFill ? "fill" : "content",
+            variant: "footer",
+            // A face wider than the room overflows it rather than failing the layout.
+            width: fills
+              ? Math.max(widest, middle?.size.width ?? 0, room)
+              : clampFromMinimum(widest, room, row),
+          },
       current.map(({ edge, role }, index) => ({
         ...(edge === undefined ? {} : { edge }),
         element: faces[index]!,

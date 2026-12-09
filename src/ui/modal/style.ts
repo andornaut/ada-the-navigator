@@ -20,7 +20,6 @@ import {
   slice,
   SPACING,
   STACK_BUTTON_GAP,
-  STORY_HIT,
   TEXT_BUTTON,
   TEXT_TOKENS,
   TYPE,
@@ -533,16 +532,6 @@ ${UI_SCOPE} .ada-rows{
   grid-auto-rows:max-content;
   gap:${units(CARD_CONTENT.rowGap)};
   align-self:stretch
-}
-
-/* Preserve the story action's press area beyond the drawn face. */
-${UI_SCOPE} .ada-button.ada-story-button{
-  position:relative
-}
-${UI_SCOPE} .ada-button.ada-story-button::after{
-  content:"";
-  position:absolute;
-  inset:${units(-STORY_HIT)}
 }
 
 /* Control rows: at least 48 high (their text plus a row gap above and below), icon, label and

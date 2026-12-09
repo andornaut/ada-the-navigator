@@ -1,6 +1,5 @@
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
-import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -19,12 +18,7 @@ import { ARCHIE_NAMED, SPEAKERS } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
-import {
-  createActionFooter,
-  createFooterFace,
-  type FooterAction,
-  type FooterArrangement,
-} from "../actionFooter.ts";
+import { createActionFooter, createFooterFace, innerRoom } from "../actionFooter.ts";
 import {
   assertAdaActionBindings,
   assertAdaActionMetadata,
@@ -60,16 +54,13 @@ import {
   safeEdge,
   SCROLL,
   slice,
-  SMALL_BUTTON_GAP,
   SPACING,
+  STACK_BUTTON_GAP,
   STORY_BACKGROUND,
-  STORY_CHOICE_GAP,
   STORY_PANEL,
   STORY_PANEL_TOP,
   STORY_ROOM_PANEL_TOP,
   STORY_SKIP,
-  STORY_TOPIC_PREVIOUS_MIN,
-  STORY_TOPIC_PREVIOUS_SHARE,
   storyCamera,
   TYPE,
   units,
@@ -533,16 +524,17 @@ export const STORYBOOK_STYLE = `
 }
 ${STORY_PORTRAIT_RULES}
 
-/* The choice column: the choices stacked from its top, a full-row named action, then the page
-   controls on its bottom, small buttons SMALL_BUTTON_GAP apart in every direction. A 1 rule in
-   the card rim runs the full inner height in the middle of the column gap. */
+/* The choice column: the choices stacked from its top, then the page controls on its bottom,
+   at least STACK_BUTTON_GAP below them, at its own width whatever their faces' natural widths.
+   A 1 rule in the card rim runs the full inner height in the middle of the column gap. */
 .ada-controls .ada-story-choice-column{
   flex:0 0 ${CHOICE_WIDTH};
+  min-width:0;
   min-height:0;
   position:relative;
   display:flex;
   flex-direction:column;
-  gap:${units(SMALL_BUTTON_GAP)}
+  gap:${units(STACK_BUTTON_GAP)}
 }
 .ada-controls .ada-story-choice-column::before{
   content:"";
@@ -554,14 +546,14 @@ ${STORY_PORTRAIT_RULES}
   background:${rule.colour}
 }
 
-/* The choices stack from the column's top. A page past Gameplay's limits, whose page controls
-   would fall below the panel at its top cap, scrolls its choices in their own region, reserving
-   the scroll track, with the page controls fixed below. Other pages never scroll them, so the
-   press areas past their faces stay unclipped. */
+/* The choices are Kit's content-sized stack from the column's top, at its left edge. A page
+   past Gameplay's limits, whose page controls would fall below the panel at its top cap, scrolls
+   its choices in their own region, reserving the scroll track, with the page controls fixed
+   below. */
 .ada-controls .ada-story-choices{
   display:flex;
   flex-direction:column;
-  gap:${units(SMALL_BUTTON_GAP)}
+  align-items:flex-start
 }
 .ada-controls .ada-story-choices.ada-story-scrolls{
   flex:0 1 auto;
@@ -571,27 +563,13 @@ ${STORY_PORTRAIT_RULES}
   scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace};
   padding-right:${units(SCROLL.gap + SCROLL.track)}
 }
-.ada-controls .ada-story-choices > .ada-button{
-  flex:none;
-  width:100%
-}
 
-/* The page controls are the shared action footer at the column's bottom, its faces placed by
-   storyControls. */
+/* The page controls are the shared action footer at the column's bottom: Previous pinned to
+   its left edge and the primary to its right, BUTTON_GAP or more apart, stacking when they do
+   not fit side by side. */
 .ada-controls .ada-story-controls{
   flex:none;
   margin-top:auto
-}
-.ada-controls .ada-story :is(.ada-story-choice-column,.ada-story-choices){
-  row-gap:${units(STORY_CHOICE_GAP)}
-}
-
-.ada-controls .ada-story-panel[data-topic-page] :is(.ada-story-choice-column,.ada-story-choices){
-  row-gap:${units(SPACING.gap)}
-}
-.ada-controls .ada-story-panel[data-topic-page] .ada-story-choices > .ada-button,
-.ada-controls .ada-story-panel[data-topic-page] .ada-story-controls > .ada-footer-face > .ada-button{
-  padding-inline:${units(SPACING.rowGap)}
 }
 
 /* Story navigation keeps its existing focus cue on the native button's painted face. */
@@ -633,94 +611,6 @@ ${PRESSED_STORY_BUTTON}{
 
 
 `;
-
-/** How a page's Previous and primary share the choice column's bottom. */
-export type StoryControlsLayout = "below" | "beside" | "halves";
-
-/** A page's page controls: whether they page plainly (Next, no named action) or end a topic list. */
-export interface StoryControlsPage {
-  readonly linear: boolean;
-  readonly topic: boolean;
-}
-
-// The paging row's gaps: Next STORY_CHOICE_GAP from Previous and below it when stacked.
-const LINEAR_GAP = { name: "story-linear", row: STORY_CHOICE_GAP, stack: STORY_CHOICE_GAP };
-// A named action's row, once storyControlsLayout has found that it fits beside Previous.
-const NAMED_GAP = { name: "story-named", row: 0, stack: STORY_CHOICE_GAP };
-// A topic list's tracks, SPACING.gap apart.
-const TOPIC_GAP = { name: "story-topic", row: SPACING.gap, stack: STORY_CHOICE_GAP };
-
-/**
- * The page controls' layout in a choice column `column` wide, from Previous's and the primary's
- * own widths, in logical px (art/layout.md "Named action"): halves while the primary fits its half,
- * beside Previous while both fit the column with SMALL_BUTTON_GAP between, else below Previous.
- */
-export function storyControlsLayout(
-  column: number,
-  previous: number,
-  primary: number,
-): StoryControlsLayout {
-  if (Math.max(previous, primary) <= (column - SMALL_BUTTON_GAP) / 2 + 0.5) {
-    return "halves";
-  }
-  return previous + SMALL_BUTTON_GAP + primary <= column + 0.5 ? "beside" : "below";
-}
-
-/**
- * The page controls' faces on the shared action footer in a choice column `room` wide, whole
- * logical px, from Previous's and the primary's measured sizes (the primary's already wrapped at
- * the column), each shown or not. A row's faces share its tallest height. Plain paging keeps
- * Previous at the left and Next at the right. A named action takes its half or sits beside
- * Previous at the right while they fit (storyControlsLayout), else fills the column below
- * Previous, which fills it too; a lone named action centres. On a topic list every shown face
- * fills its track: Previous STORY_TOPIC_PREVIOUS_SHARE of the column, at least
- * STORY_TOPIC_PREVIOUS_MIN, and the named action the rest past SPACING.gap.
- */
-export function storyControls(
-  page: StoryControlsPage,
-  room: number,
-  measured: readonly [ButtonSize, ButtonSize],
-  shown: readonly [boolean, boolean],
-  heightAt: (index: number, width: number) => number,
-): FooterArrangement & { readonly layout: StoryControlsLayout } {
-  const [previous, primary] = measured;
-  const both = shown[0] && shown[1];
-  const row = (sizes: readonly [ButtonSize, ButtonSize]): [ButtonSize, ButtonSize] => {
-    const height = both ? Math.max(sizes[0].height, sizes[1].height) : 0;
-    return both
-      ? [
-          { ...sizes[0], height },
-          { ...sizes[1], height },
-        ]
-      : [sizes[0], sizes[1]];
-  };
-  if (page.topic) {
-    const left = Math.round(Math.max(STORY_TOPIC_PREVIOUS_MIN, STORY_TOPIC_PREVIOUS_SHARE * room));
-    if (shown[0]) {
-      const right = Math.max(1, room - left - SPACING.gap);
-      return {
-        gap: TOPIC_GAP,
-        layout: "halves",
-        sizes: row([
-          { height: heightAt(0, left), width: left },
-          { height: heightAt(1, right), width: right },
-        ]),
-      };
-    }
-    return {
-      gap: TOPIC_GAP,
-      layout: "halves",
-      sizes: [previous, shown[1] ? { height: heightAt(1, room), width: room } : primary],
-    };
-  }
-  if (page.linear || !both) {
-    return { gap: LINEAR_GAP, layout: "halves", sizes: row([previous, primary]) };
-  }
-  const layout = storyControlsLayout(room, previous.width, primary.width);
-  return layout === "below"
-    ? { axis: "stack", gap: NAMED_GAP, layout }
-    : { gap: NAMED_GAP, layout, sizes: row([previous, primary]) };
-}
 
 /**
  * A storybook page: the full location background with its bottom spread of text and choices,
@@ -810,42 +700,41 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   next.classList.add("ada-story-button");
   const navigationActions = [skipAction, previousAction, nextAction];
   // The page controls, Previous then the primary, each on its own face of the shared action
-  // footer, which keeps them in screen order: Previous first in either layout.
+  // footer, which keeps them in screen order: Previous first in either layout. Previous keeps the
+  // column's left edge and the primary (Next or the page's named action) its right edge.
   const previousFace = createFooterFace(previous);
   const nextFace = createFooterFace(next);
-  let controlsPage: StoryControlsPage = { linear: true, topic: false };
+  const columnRoom = () => Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3);
   const controlsFooter = createActionFooter(
     document,
     {
-      arrange: ([previousSize, primarySize], room, heightAt) => {
-        const arranged = storyControls(
-          controlsPage,
-          room,
-          [previousSize!, primarySize!],
-          [!previous.hidden, !next.hidden],
-          heightAt,
-        );
-        controls.classList.toggle("ada-story-beside", arranged.layout === "beside");
-        controls.classList.toggle("ada-story-wide", arranged.layout === "below");
-        return arranged;
-      },
       className: "ada-story-controls",
       fill: true,
-      room: () => Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3),
+      room: columnRoom,
       shown: () => controls.isConnected && !layer.hidden && !panel.hidden && !controls.hidden,
       stackFill: true,
       wrap: true,
     },
     () => [
       { button: previous, edge: "start", role: "secondary" },
-      {
-        button: next,
-        ...(controlsPage.linear ? { edge: "end" as const } : {}),
-        role: "primary",
-      } satisfies FooterAction,
+      { button: next, edge: "end", role: "primary" },
     ],
   );
   const controls = controlsFooter.element;
+  // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
+  // choice on its own face; the room is the region's content width, less its scroll reserve.
+  let choiceButtons: HTMLButtonElement[] = [];
+  const choiceStack = createActionFooter(
+    document,
+    {
+      className: "ada-story-choice-stack",
+      room: () => innerRoom(choices),
+      shown: () => choices.isConnected && !layer.hidden && !panel.hidden && !choices.hidden,
+      stack: true,
+    },
+    () => choiceButtons.map((button) => ({ button, role: "secondary" as const })),
+  );
+  choices.append(choiceStack.element);
   const panelContainers: Readonly<Record<StoryPanelContainer, HTMLElement>> = {
     body: text,
     card: panel,
@@ -901,6 +790,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       action.dispose();
     }
     controlsFooter.dispose();
+    choiceStack.dispose();
     panelArrangement.dispose();
     layer.remove();
     throw error;
@@ -977,8 +867,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     }
   };
   // Lays a page's content into the panel: heading, tab and portrait on their side, paragraph,
-  // choices and page controls, the named action on its own row when it does not fit its half,
-  // and the text column's scroll reserve when it scrolls. Returns the choice buttons.
+  // choices and page controls, and the text column's scroll reserve when it scrolls. Returns the
+  // choice buttons.
   const fill = (page: StoryPageView): HTMLButtonElement[] => {
     panel.classList.toggle("ada-story-room", page.room === true);
     panel.toggleAttribute("data-topic-page", page.topicList === true);
@@ -1026,7 +916,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
         return button;
       });
       forgetChoices();
-      choices.replaceChildren(...buttons);
+      choiceButtons = buttons;
+      choiceStack.element.replaceChildren(...buttons.map(createFooterFace));
       if (buttons.length > 0) {
         assertAdaActionBindings(choices);
       }
@@ -1053,20 +944,21 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     next.hidden = !page.next;
     nextFace.hidden = next.hidden;
     nextAction.setLabel(page.action ?? labels.next);
-    // A named action too wide for its half sits beside Previous when both fit at their own widths,
-    // else on the column's full row below it (storyControls).
-    controlsPage = { linear, topic: page.topicList === true };
-    controls.classList.remove("ada-story-beside", "ada-story-wide");
     controlsFooter.fit();
     // A page past Gameplay's limits scrolls its choices, the page controls fixed below: one whose
-    // page controls fall below the choice column at the panel's top cap.
+    // page controls fall below the choice column at the panel's top cap. The stack refits in the
+    // room its scroll reserve leaves.
     choices.classList.remove("ada-story-scrolls");
+    choiceStack.fit();
     const bottom = (element: Element) => {
       const box = frameBoxIn(layer, element);
       return box.y + box.height;
     };
     const overflows = bottom(controls) > bottom(column) + 0.5;
-    choices.classList.toggle("ada-story-scrolls", overflows);
+    if (overflows) {
+      choices.classList.add("ada-story-scrolls");
+      choiceStack.fit();
+    }
     // Only the text column scrolls, focusable while it does, past the panel's top cap.
     copy.classList.remove("ada-story-scrolls");
     const scrolls = copy.scrollHeight > copy.clientHeight + 1;
@@ -1376,7 +1268,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     skip.hidden = true;
     forgetSleep();
     forgetChoices();
-    choices.replaceChildren();
+    choiceButtons = [];
+    choiceStack.element.replaceChildren();
     stop();
     stopNight();
     stopPortrait();
@@ -1609,6 +1502,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       window.removeEventListener("resize", relayout);
       window.removeEventListener(VIEW_SCALE_EVENT, relayout);
       controlsFooter.dispose();
+      choiceStack.dispose();
       panelArrangement.dispose();
       layer.remove();
     },

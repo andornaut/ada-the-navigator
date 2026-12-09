@@ -74,7 +74,6 @@ export {
   statusCargoInset,
   statusEndPadding,
   statusPillWidth,
-  STORY_HIT,
   STORY_PANEL_TOP,
   STORY_ROOM_PANEL_TOP,
   STORY_SKIP,
@@ -130,11 +129,8 @@ export { START_SCREEN, type StartAction } from "./startScreen.ts";
 export { fitStationFooterGap, KEEPER_BLOCK, STATION_FOOTER } from "./stationCard.ts";
 export {
   STORY_BACKGROUND,
-  STORY_CHOICE_GAP,
   STORY_CHOICE_QUEST_ICON_SIZE,
   STORY_PANEL,
-  STORY_TOPIC_PREVIOUS_MIN,
-  STORY_TOPIC_PREVIOUS_SHARE,
   storyBackdropRect,
   storyBackgroundScale,
   storyCamera,

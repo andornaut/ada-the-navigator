@@ -722,6 +722,7 @@ function constructedStation(
   const panels: {
     choices: InstanceType<typeof Node>;
     controls: InstanceType<typeof Node>;
+    setChoices: ReturnType<typeof vi.fn>;
     setControls: ReturnType<typeof vi.fn>;
     showLine: ReturnType<typeof vi.fn>;
   }[] = [];
@@ -738,6 +739,9 @@ function constructedStation(
       controls,
       dispose: vi.fn(),
       fit: vi.fn(),
+      setChoices: vi.fn((buttons: InstanceType<typeof Node>[]) =>
+        choices.replaceChildren(...buttons),
+      ),
       setControls: vi.fn((actions: { button: InstanceType<typeof Node> }[]) =>
         controls.replaceChildren(...actions.map(({ button }) => button)),
       ),
