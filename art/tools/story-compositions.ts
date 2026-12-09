@@ -1,3 +1,4 @@
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import assert from "node:assert/strict";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -132,26 +133,15 @@ const original = (id: string): RgbaImage => {
 function difference(base: RgbaImage, target: RgbaImage): { image: RgbaImage; rect: Rect } {
   assert.equal(base.width, target.width);
   assert.equal(base.height, target.height);
-  let left = base.width;
-  let top = base.height;
-  let right = 0;
-  let bottom = 0;
-  for (let y = 0; y < base.height; y++) {
-    for (let x = 0; x < base.width; x++) {
-      const at = (y * base.width + x) * 4;
-      if (target.data.subarray(at, at + 4).some((value, c) => value !== base.data[at + c])) {
-        left = Math.min(left, x);
-        top = Math.min(top, y);
-        right = Math.max(right, x + 1);
-        bottom = Math.max(bottom, y + 1);
-      }
-    }
-  }
-  assert(right > left && bottom > top, "Expected a visible authored state change");
-  left = Math.max(0, Math.floor((left - 6) / 2) * 2);
-  top = Math.max(0, Math.floor((top - 6) / 2) * 2);
-  right = Math.min(base.width, Math.ceil((right + 6) / 2) * 2);
-  bottom = Math.min(base.height, Math.ceil((bottom + 6) / 2) * 2);
+  const changed = opaqueBounds(base.width, base.height, (x, y) => {
+    const at = (y * base.width + x) * 4;
+    return target.data.subarray(at, at + 4).some((value, c) => value !== base.data[at + c]);
+  });
+  assert(changed, "Expected a visible authored state change");
+  const left = Math.max(0, Math.floor((changed.left - 6) / 2) * 2);
+  const top = Math.max(0, Math.floor((changed.top - 6) / 2) * 2);
+  const right = Math.min(base.width, Math.ceil((changed.right + 6) / 2) * 2);
+  const bottom = Math.min(base.height, Math.ceil((changed.bottom + 6) / 2) * 2);
   const rect = { x: left, y: top, width: right - left, height: bottom - top };
   const image = blankImage(rect.width, rect.height);
   for (let y = 0; y < rect.height; y++) {

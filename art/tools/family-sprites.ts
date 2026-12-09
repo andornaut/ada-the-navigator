@@ -6,6 +6,7 @@
 // flat shading. The walkers have no door gesture, thumbs-up or seated pose; those are drawn here.
 // Character sprites are separate assets; the composition producer layers story figures over
 // their scenes.
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -139,14 +140,11 @@ function toImage(g: Grid, colours: Readonly<Record<string, string>>): RgbaImage 
 
 // The grid's painted box: the grid inside it and its offset.
 function trim(g: Grid) {
-  let [x0, y0, x1, y1] = [Infinity, Infinity, -1, -1];
-  g.forEach((row, y) =>
-    row.forEach((k, x) => {
-      if (k === ".") return;
-      [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x), Math.min(y0, y), Math.max(y1, y)];
-    }),
-  );
-  return { g: g.slice(y0, y1 + 1).map((row) => row.slice(x0, x1 + 1)), dx: x0, dy: y0 };
+  const width = Math.max(0, ...g.map((row) => row.length));
+  const box = opaqueBounds(width, g.length, (x, y) => (g[y]![x] ?? ".") !== ".");
+  if (!box) throw new Error("Sprite grid has no painted cell");
+  const { bottom, left, right, top } = box;
+  return { g: g.slice(top, bottom).map((row) => row.slice(left, right)), dx: left, dy: top };
 }
 
 /** A sprite and its centre line in its own px. */
