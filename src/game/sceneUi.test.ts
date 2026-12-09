@@ -1262,9 +1262,20 @@ describe("universal pause caller", () => {
     expect(pauseView(model, "loading").place).toBeNull();
     expect(source.text).not.toMatch(/controls\.set(?:Settings|Achievements)Button/u);
     const exit = controlArgument("setExitButton");
-    expect(runInContext(exit, createContext({ exitShown: () => true, start: true }))).toBe(true);
-    expect(runInContext(exit, createContext({ exitShown: () => true, start: false }))).toBe(false);
-    expect(runInContext(exit, createContext({ exitShown: () => false, start: true }))).toBe(false);
+    const run = (exitOffered: boolean | undefined, start: boolean) =>
+      runInContext(
+        exit,
+        createContext({
+          currentPageBackNavigation: () =>
+            exitOffered === undefined ? undefined : { exitOffered },
+          start,
+          window: {},
+        }),
+      );
+    expect(run(true, true)).toBe(true);
+    expect(run(true, false)).toBe(false);
+    expect(run(false, true)).toBe(false);
+    expect(run(undefined, true)).toBe(false);
   });
 
   it("uses Menu during nonpausable flight dialogue and docking", () => {

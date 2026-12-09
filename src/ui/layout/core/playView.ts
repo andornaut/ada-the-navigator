@@ -184,7 +184,8 @@ export function hudButtonTarget(index: number): Rect {
 export type StartNavButton = "exit";
 
 // The start screen's HUD discs from the right (hudButtonTarget's index): Exit alone at the far top
-// right where it shows (exitShown), else none. The Menu takes the pause button's place instead.
+// right where it shows (the page Back owner's exitOffered), else none. The Menu takes the pause
+// button's place instead.
 export function startNavOrder(exit: boolean): readonly StartNavButton[] {
   return exit ? ["exit"] : [];
 }

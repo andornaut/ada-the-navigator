@@ -494,6 +494,13 @@ const EDGE_ANDROID =
 const EDGE_DESKTOP =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/142.0 Safari/537.36 Edg/142.0";
 
+// The page's Back owner, read from the Kit module instance the freshly imported game module uses.
+async function pageBack() {
+  const { currentPageBackNavigation } =
+    await import("@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation");
+  return currentPageBackNavigation(window);
+}
+
 describe("exit", () => {
   // Each platform the kit's appPlatform names, as a browser tab and as an installed app: Exit
   // shows only in the installed app windows a script can close, never in a browser tab.
@@ -525,7 +532,7 @@ describe("exit", () => {
     stubDevice(device);
     const pwa = await import("./index.ts");
     pwa.setupPhoneApp();
-    expect(pwa.exitShown()).toBe(shown);
+    expect((await pageBack())?.exitOffered).toBe(shown);
   });
 
   it("reads Exit once at load, before the back guard adds an entry", async () => {
@@ -535,40 +542,7 @@ describe("exit", () => {
     pwa.setupPhoneApp();
     page.dispatchEvent(new Event("pointerup"));
     history.length = 3;
-    expect(pwa.exitShown()).toBe(true);
-  });
-
-  it("closes an installed app's window and never navigates", async () => {
-    const app = stubDevice({ app: true, closeWatcher: true }) as unknown as {
-      close: () => void;
-      location: { assign: (url: string) => void };
-    };
-    let pwa = await import("./index.ts");
-    pwa.setupPhoneApp();
-    pwa.exitGame();
-    expect(app.close).toHaveBeenCalledOnce();
-    expect(app.location.assign).not.toHaveBeenCalled();
-    vi.resetModules();
-    const tab = stubDevice({}) as unknown as typeof app;
-    pwa = await import("./index.ts");
-    pwa.setupPhoneApp();
-    pwa.exitGame();
-    expect(tab.close).not.toHaveBeenCalled();
-    expect(tab.location.assign).not.toHaveBeenCalled();
-  });
-
-  it("closes, and never navigates, once the app window has moved into a tab", async () => {
-    const page = stubDevice({ app: true, closeWatcher: true }) as unknown as {
-      close: () => void;
-      location: { assign: (url: string) => void };
-      matchMedia: () => { matches: boolean };
-    };
-    const pwa = await import("./index.ts");
-    pwa.setupPhoneApp();
-    page.matchMedia = () => ({ matches: false });
-    pwa.exitGame();
-    expect(page.close).toHaveBeenCalledOnce();
-    expect(page.location.assign).not.toHaveBeenCalled();
+    expect((await pageBack())?.exitOffered).toBe(true);
   });
 });
 
@@ -587,26 +561,26 @@ describe("shared platform Back", () => {
     expect(backs).toHaveBeenCalledOnce();
     expect(watchers).toHaveLength(2);
     const current = watchers[1]!;
-    pwa.disposePlatformBack();
-    pwa.disposePlatformBack();
+    (await pageBack())!.dispose();
+    (await pageBack())?.dispose();
     expect(current.destroy).toHaveBeenCalledOnce();
     current.dispatchEvent(new Event("close"));
     expect(backs).toHaveBeenCalledOnce();
-    expect(pwa.canLeaveViaBack()).toBe(false);
-    expect(await pwa.leaveViaBack()).toBe(false);
+    expect((await pageBack())?.canLeave() ?? false).toBe(false);
+    expect(await ((await pageBack())?.leave() ?? false)).toBe(false);
   });
 
   it("lets the shared guard confirm a supported installed close once", async () => {
     const app = stubDevice({ app: true, closeWatcher: true }) as unknown as Window;
     const pwa = await import("./index.ts");
     pwa.setupPhoneApp();
-    expect(pwa.canLeaveViaBack()).toBe(true);
-    const departure = pwa.leaveViaBack();
-    expect(await pwa.leaveViaBack()).toBe(false);
+    expect((await pageBack())?.canLeave() ?? false).toBe(true);
+    const departure = (await pageBack())!.leave();
+    expect(await ((await pageBack())?.leave() ?? false)).toBe(false);
     expect(await departure).toBe(true);
     expect(app.close).toHaveBeenCalledOnce();
-    expect(pwa.canLeaveViaBack()).toBe(false);
-    expect(pwa.exitShown()).toBe(true);
+    expect((await pageBack())?.canLeave() ?? false).toBe(false);
+    expect((await pageBack())?.exitOffered).toBe(true);
   });
 
   it("owns Back again after a departure and a back-forward cache return", async () => {
@@ -617,17 +591,17 @@ describe("shared platform Back", () => {
     pwa.setupPhoneApp();
     const backs = vi.fn();
     app.addEventListener(PAGE_BACK_EVENT, backs);
-    expect(await pwa.leaveViaBack()).toBe(true);
+    expect(await ((await pageBack())?.leave() ?? false)).toBe(true);
     expect(watchers).toHaveLength(1);
     expect(watchers[0]!.destroy).toHaveBeenCalledOnce();
-    expect(pwa.canLeaveViaBack()).toBe(false);
+    expect((await pageBack())?.canLeave() ?? false).toBe(false);
     // The page returns from the back-forward cache instead of closing.
     app.closed = false;
     app.dispatchEvent(new Event("pageshow"));
     expect(watchers).toHaveLength(1);
     app.dispatchEvent(Object.assign(new Event("pageshow"), { persisted: true }));
     expect(watchers).toHaveLength(2);
-    expect(pwa.canLeaveViaBack()).toBe(true);
+    expect((await pageBack())?.canLeave() ?? false).toBe(true);
     watchers[1]!.dispatchEvent(new Event("close"));
     expect(backs).toHaveBeenCalledOnce();
   });
@@ -649,12 +623,12 @@ describe("shared platform Back", () => {
       page.dispatchEvent(new Event("pointerup"));
       page.dispatchEvent(new Event("popstate"));
       expect(backs).not.toHaveBeenCalled();
-      expect(pwa.canLeaveViaBack()).toBe(false);
-      expect(await pwa.leaveViaBack()).toBe(false);
+      expect((await pageBack())?.canLeave() ?? false).toBe(false);
+      expect(await ((await pageBack())?.leave() ?? false)).toBe(false);
       expect(history.pushState).not.toHaveBeenCalled();
       expect(history.back).not.toHaveBeenCalled();
       expect(page.close).not.toHaveBeenCalled();
-      expect(pwa.exitShown()).toBe(false);
+      expect((await pageBack())?.exitOffered).toBe(false);
       if (device.userAgent === FIREFOX_ANDROID) {
         expect(watchers).toHaveLength(0);
       }

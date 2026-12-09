@@ -12,6 +12,7 @@ import type {
   RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
+import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import {
   lockGameOrientation,
   watchFrameTurn,
@@ -29,12 +30,7 @@ import {
   requiredReady,
   startupFence,
 } from "../loading/index.ts";
-import {
-  disposePlatformBack,
-  launchPhoneApp,
-  requireNewerVersion,
-  setupPhoneApp,
-} from "../pwa/index.ts";
+import { launchPhoneApp, requireNewerVersion, setupPhoneApp } from "../pwa/index.ts";
 import { saves } from "../saving/index.ts";
 import { createAdaActionRoot } from "../ui/actions/index.ts";
 import { CRASH_SCREEN } from "../ui/crash/index.ts";
@@ -360,7 +356,7 @@ async function enterGame(attempt: LoadingAttempt): Promise<void> {
 
 if (import.meta.hot) {
   import.meta.hot.dispose(() => {
-    disposePlatformBack();
+    currentPageBackNavigation(window)?.dispose();
     disposeGame();
   });
 }

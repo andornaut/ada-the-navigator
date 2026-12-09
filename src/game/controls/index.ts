@@ -152,8 +152,8 @@ export interface ControlsOptions {
     readonly onOpenChange?: (open: boolean) => void;
     readonly rows: readonly CheatAction[];
   };
-  // The start screen's Exit where the game offers to leave (exitShown), or undefined where it
-  // does not, which makes no Exit at all.
+  // The start screen's Exit where the game offers to leave (the page Back owner's exitOffered),
+  // or undefined where it does not, which makes no Exit at all.
   readonly exit?: { readonly label: string; readonly onExit: () => void } | undefined;
   readonly onStartBack?: () => void;
   readonly fpsCounter: SettingsOptions["fpsCounter"];

@@ -2,6 +2,8 @@
 // Functions over the scene's UiContext.
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
+import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
+import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
@@ -81,13 +83,9 @@ import {
   weaponName,
 } from "../model/index.ts";
 import {
-  canLeaveViaBack,
-  exitGame,
-  exitShown,
   installApp,
   installState,
   keepScreenOn,
-  leaveViaBack,
   networkPlayNotice,
   offersInstall,
   onInstallStateChange,
@@ -837,7 +835,13 @@ export function buildScene(scene: UiContext): void {
       ],
     },
     contextQuestDetails: () => scene.model.contextQuestDetails,
-    exit: exitShown() ? { label: CONTENT.labels.exit ?? "", onExit: exitGame } : undefined,
+    // Exit shows only where the page's Back owner offers it, and closes the window.
+    exit: currentPageBackNavigation(window)?.exitOffered
+      ? {
+          label: CONTENT.labels.exit ?? "",
+          onExit: () => exitApp(browserExitPage(), { tab: "close" }),
+        }
+      : undefined,
     fpsCounter: scene.fpsCounter,
     frameTurn: scene.frameTurn,
     install: {
@@ -1472,7 +1476,7 @@ export function buildScene(scene: UiContext): void {
   });
   partial.push(() => scene.restartCard.dispose());
   const exitPrompt = createRestartCard(scene.controls.overlay, {
-    canExit: canLeaveViaBack,
+    canExit: () => currentPageBackNavigation(window)?.canLeave() ?? false,
     kind: "exit-prompt",
     labels: {
       cancel: label("confirmCancel"),
@@ -1480,7 +1484,7 @@ export function buildScene(scene: UiContext): void {
       restart: label("exit"),
       title: label("exit"),
     },
-    requestExit: leaveViaBack,
+    requestExit: () => currentPageBackNavigation(window)?.leave() ?? Promise.resolve(false),
   });
   partial.push(() => exitPrompt.dispose());
   const rewindCard = createRestartCard(scene.controls.overlay, {
@@ -2066,7 +2070,7 @@ export function refreshScene(scene: UiContext, covered = false): void {
     scene.screenOn = playing;
     keepScreenOn(playing);
   }
-  scene.controls.setExitButton(start && exitShown());
+  scene.controls.setExitButton(start && (currentPageBackNavigation(window)?.exitOffered ?? false));
   const entry = navigationEntry({
     background: document.hidden,
     dialogue: Boolean(state.dialogue),

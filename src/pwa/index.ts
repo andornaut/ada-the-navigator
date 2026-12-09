@@ -13,7 +13,6 @@ import {
   type LaunchResult,
   type NetworkPlayNotice,
 } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
-import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import {
   type InstallFlow,
   type InstallOutcome,
@@ -29,7 +28,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 import {
   createPageBackNavigation,
-  type PageBackNavigation,
+  currentPageBackNavigation,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import {
   createScreenWakeLock,
@@ -114,31 +113,19 @@ function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaun
 }
 
 // The page's one platform Back owner, which also reads the title Exit's app-window eligibility
-// at launch. Start and its confirmation own Back just as play does, so it stays enabled; a
-// back-forward cache return re-enables it after a departure.
-let backNavigation: PageBackNavigation | undefined;
-
+// at launch; the game reaches it through the Kit's currentPageBackNavigation(window). Start and
+// its confirmation own Back just as play does, so it stays enabled; a back-forward cache return
+// re-enables it after a departure.
 function guardBack(): void {
-  backNavigation ??= createPageBackNavigation(
-    {
-      firefoxAndroidApp: "guard",
-      stateKey: BACK_GUARD_KEY,
-    },
-    window,
-  );
-}
-
-export function canLeaveViaBack(): boolean {
-  return backNavigation?.canLeave() ?? false;
-}
-
-export function leaveViaBack(): Promise<boolean> {
-  return backNavigation?.leave() ?? Promise.resolve(false);
-}
-
-export function disposePlatformBack(): void {
-  backNavigation?.dispose();
-  backNavigation = undefined;
+  if (currentPageBackNavigation(window) === undefined) {
+    createPageBackNavigation(
+      {
+        firefoxAndroidApp: "guard",
+        stateKey: BACK_GUARD_KEY,
+      },
+      window,
+    );
+  }
 }
 
 // Sets up the install offer, the back gesture and persistent storage.
@@ -165,20 +152,6 @@ export function keepScreenOn(on: boolean): void {
     screenWakeLock?.start();
   } else {
     screenWakeLock?.stop();
-  }
-}
-
-// Whether the start screen offers Exit (its Exit and Q), as read at load: only in
-// an installed app window that can close it (the kit's canExitApp), never in a browser tab or in
-// an app whose platform never closes or whose history holds more than the game's entry.
-export function exitShown(): boolean {
-  return backNavigation?.exitOffered ?? false;
-}
-
-// Closes the window where Exit shows; elsewhere it does nothing. Exit never navigates.
-export function exitGame(): void {
-  if (exitShown()) {
-    exitApp(browserExitPage(), { tab: "close" });
   }
 }
 
