@@ -2112,7 +2112,8 @@ it.each(["paused", "ship"])(
   (failing) => {
     const published = vi.fn();
     let made: ReturnType<typeof watchButtons> = [];
-    // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes.
+    // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes,
+    // through the Kit card's listener and Ada's title settle after it.
     const view = PAGE.defaultView;
     const added = vi.spyOn(view, "addEventListener");
     const removed = vi.spyOn(view, "removeEventListener");
@@ -2146,8 +2147,8 @@ it.each(["paused", "ship"])(
     for (const { dispose } of made) {
       expect(dispose).toHaveBeenCalledOnce();
     }
-    expect(refits(added.mock.calls)).toHaveLength(4);
-    expect(refits(removed.mock.calls)).toHaveLength(4);
+    expect(refits(added.mock.calls)).toHaveLength(8);
+    expect(refits(removed.mock.calls)).toHaveLength(8);
     expect(refits(removed.mock.calls)).toEqual(expect.arrayContaining(refits(added.mock.calls)));
     expect(window.addEventListener).not.toHaveBeenCalled();
   },

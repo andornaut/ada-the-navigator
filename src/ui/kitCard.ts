@@ -9,7 +9,12 @@ import {
   modalFrameRooms,
   type ModalTitleSize,
 } from "@andornaut/game-kit/runtime/ui/modalFrame";
-import { createModalFrame } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
+import { mountModalCard } from "@andornaut/game-kit/runtime/web/ui/dom/modalCard";
+import {
+  createModalFrame,
+  type DomModalFrameContext,
+  type ModalFrameParts,
+} from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
 
 import type { FooterAction } from "./actionFooter.ts";
 import { cardBodyInkTop } from "./cardInk.ts";
@@ -110,11 +115,6 @@ export interface KitCard {
   dispose(): void;
 }
 
-// Logical px a computed length may read past a whole value: layout snaps to 1/64 CSS px and
-// computed styles keep four decimal places, so 38 units at 1.78 px each read 38.00006 and a 28
-// line box 28.002.
-const EDGE_SLACK = 0.05;
-
 // The content rect in base px: the modal's padding box less its padding, which holds the safe
 // insets, the game area's bands and the screen margin, each edge at its nearest whole px. Where a
 // device inset is not a whole base px, such as a 21 CSS px inset at 13/12 CSS px per base px, the
@@ -132,12 +132,14 @@ function contentRect(modal: HTMLElement, unit: number) {
 }
 
 /**
- * An Ada card on the Game Kit modal frame: the Kit header with its centred title between the
- * close X's mirrored clearances, the scroll body, and the footer pinned below it with secondary
- * actions at the left and the primary at the right; a sole action, or two without a middle slot
- * as one pair, centred unless footerAlign is edges. Width families are
+ * An Ada card on the Game Kit modal card (mountModalCard): the Kit header with its centred title
+ * between the close X's mirrored clearances, the scroll body, and the footer pinned below it with
+ * secondary actions at the left and the primary at the right; a sole action, or two without a
+ * middle slot as one pair, centred unless footerAlign is edges. Width families are
  * CARD_WIDTH_CAPS, inside the modal's padding. Ada's modal layer, focus and dismissal stay with
- * the caller; the card refits on view resizes.
+ * the caller; the card refits on view resizes, view scale changes and font loads. The Kit
+ * measures the title and body; the two-line title clamp and the title's ink offset from the first
+ * body ink are read after each layout and lay the card out again when they change.
  */
 export function createKitCard(
   document: Document,
@@ -158,131 +160,172 @@ export function createKitCard(
   // The close X is the card's last child, after the footer in focus order, from creation, so the
   // modal layer can focus it before the first layout places it.
   view.card.append(close);
-  let size = options.size;
   let disposed = false;
-  let bodyRoom: number | undefined;
-  const fit = () => {
-    // The frame fills its containing block: the card's `.ada-modal`, possibly through a host.
-    const modal = (view.element.offsetParent as HTMLElement | null) ?? view.element.parentElement;
-    if (disposed || !modal || view.card.getClientRects().length === 0) {
-      return;
-    }
-    const actions = footerActions();
-    const faces = actions.map(({ button }) => button.parentElement!);
-    const sizes = view.footer.measure(actions.map(({ button }) => button));
-    const visible = sizes.filter((_, index) => !faces[index]!.hidden);
-    if (visible.some(({ height, width }) => height === 0 || width === 0)) {
-      return;
-    }
-    let middle = options.middle?.();
-    const unit = readViewUnit(modal);
-    const content = contentRect(modal, unit);
-    // A modal without a laid-out room has nothing to place the card in yet.
-    if (content.width === 0 || content.height === 0) {
-      return;
-    }
-    const context = {
-      close: KIT_CARD_CLOSE,
-      content,
+  // The frame context and parts for this fit, read by the Kit card after content().
+  let current:
+    { readonly frame: DomModalFrameContext; readonly parts: ModalFrameParts } | undefined;
+  // The title's placement from the last layout, which the next one takes.
+  let titlePlacement: Pick<ModalTitleSize, "inkOffset" | "inset"> | undefined;
+  const frameContext = {
+    close: KIT_CARD_CLOSE,
+    gap: CARD_CONTENT.gap,
+    ...(options.insets === undefined ? {} : { insets: options.insets }),
+    // The modal's padding already holds the screen margin.
+    margin: 0,
+    padding: CARD_CONTENT.padding,
+  };
+  // The frame fills its containing block: the card's `.ada-modal`, possibly through a host.
+  const modalOf = () =>
+    (view.element.offsetParent as HTMLElement | null) ?? view.element.parentElement;
+  const window = document.defaultView;
+  // The Kit card refits on these; Ada's listeners, added after its own, then settle the title.
+  const refit = [
+    ...(window === null
+      ? []
+      : [
+          { target: window, type: "resize" },
+          { target: window, type: VIEW_SCALE_EVENT },
+        ]),
+    ...(document.fonts === undefined ? [] : [{ target: document.fonts, type: "loadingdone" }]),
+  ];
+  let size = options.size;
+  // The middle slot's size the last fit placed, which a footer laid out since can change.
+  let placedMiddle: string | undefined;
+  const card = mountModalCard(
+    {
+      content: () => {
+        current = undefined;
+        const modal = modalOf();
+        if (disposed || !modal || view.card.getClientRects().length === 0) {
+          return undefined;
+        }
+        const actions = footerActions();
+        const faces = actions.map(({ button }) => button.parentElement!);
+        const sizes = view.footer.measure(actions.map(({ button }) => button));
+        const visible = sizes.filter((_, index) => !faces[index]!.hidden);
+        if (visible.some(({ height, width }) => height === 0 || width === 0)) {
+          return undefined;
+        }
+        const content = contentRect(modal, readViewUnit(modal));
+        // A modal without a laid-out room has nothing to place the card in yet.
+        if (content.width === 0 || content.height === 0) {
+          return undefined;
+        }
+        const middle = options.middle?.();
+        placedMiddle = JSON.stringify(middle?.size);
+        const startContent = options.start?.();
+        const rowGap = options.footerRowGap?.(
+          {
+            width: modalFrameRooms({
+              ...frameContext,
+              content,
+              families: CARD_WIDTH_CAPS,
+              family: size,
+            }).footer,
+          },
+          visible,
+        );
+        current = {
+          frame: { ...frameContext, content, families: CARD_WIDTH_CAPS, family: size },
+          parts: {
+            close,
+            ...(startContent === undefined ? {} : { start: { content: startContent } }),
+            ...(visible.length === 0
+              ? {}
+              : {
+                  footer: {
+                    actions: actions.map(({ role }, index) => ({
+                      element: faces[index]!,
+                      role,
+                      size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
+                    })),
+                    context: {
+                      ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
+                      ...(rowGap === undefined
+                        ? { gap: "standard" as const }
+                        : { axis: "row" as const, gap: rowGap }),
+                      press: { margin: 0 },
+                      ...(middle === undefined ? {} : { middle }),
+                    },
+                  },
+                }),
+            // A filling body asks for the whole content height, which the Kit caps at its room.
+            ...(options.fill ? { body: content.height } : {}),
+            ...(titlePlacement === undefined ? {} : { title: titlePlacement }),
+          },
+        };
+        return content;
+      },
       families: CARD_WIDTH_CAPS,
-      family: size,
-      gap: CARD_CONTENT.gap,
-      ...(options.insets === undefined ? {} : { insets: options.insets }),
-      // The modal's padding already holds the screen margin.
-      margin: 0,
-      padding: CARD_CONTENT.padding,
-    };
-    const startContent = options.start?.();
-    const parts = (shown: typeof middle) => {
-      const rowGap = options.footerRowGap?.({ width: modalFrameRooms(context).footer }, visible);
-      return {
-        close,
-        ...(startContent === undefined ? {} : { start: { content: startContent } }),
-        ...(visible.length === 0
-          ? {}
-          : {
-              footer: {
-                actions: actions.map(({ role }, index) => ({
-                  element: faces[index]!,
-                  role,
-                  size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
-                })),
-                context: {
-                  ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
-                  ...(rowGap === undefined
-                    ? { gap: "standard" as const }
-                    : { axis: "row" as const, gap: rowGap }),
-                  press: { margin: 0 },
-                  ...(shown === undefined ? {} : { middle: shown }),
-                },
-              },
-            }),
-      };
-    };
-    // The first pass, with empty title and body, only sets the rooms the title wraps and the
-    // content flows at; before it they have no width. The second places them from their heights
-    // there, read in the frame's own axes, so a turned page measures the same.
-    const whole = (element: HTMLElement) =>
-      Math.max(
-        0,
-        Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - EDGE_SLACK),
-      );
-    const inset = visible.length > 0 ? 0 : CARD_CONTENT.padding;
-    // The title box takes the height the Kit placed it at, so its text's height is read with
-    // that released. The content box has no placed height.
-    const textHeight = (element: HTMLElement) => {
-      element.style.height = "auto";
-      try {
-        fitModalTitle(element);
-        return whole(element);
-      } finally {
-        element.style.height = "";
-      }
-    };
-    try {
-      view.layout(context, { ...parts(middle), body: 0, title: { height: 0 } });
+      family: options.size,
+      frame: frameContext,
+      parts: () => current?.parts ?? { close },
+      refit,
+    },
+    view,
+  );
+  // The whole base px an element's computed height takes, as the Kit measures it.
+  const whole = (element: HTMLElement, unit: number) =>
+    Math.max(0, Math.ceil((parseFloat(getComputedStyle(element).height) || 0) / unit - 1e-6));
+  // After a layout, the title clamp at the title's placed width and the title's ink offset from
+  // the first body ink: the placement the next layout takes. True when either changed, or the
+  // middle slot measures a size the layout did not place, so the card lays out again.
+  const settle = (): boolean => {
+    const modal = modalOf();
+    if (disposed || !modal || current === undefined) {
+      return false;
+    }
+    const overflow = view.title.dataset.titleOverflow;
+    fitModalTitle(view.title);
+    const unit = readViewUnit(modal);
+    const titleHeight = whole(view.title, unit);
+    const footer = current.parts.footer !== undefined;
+    const inset = footer ? 0 : CARD_CONTENT.padding;
+    const measuredBody = Math.max(0, whole(view.content, unit) - inset);
+    const firstInkTop = view.title.textContent?.trim()
+      ? (cardBodyInkTop(unit, view.content) ??
+        (footer && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
+      : undefined;
+    const next =
+      firstInkTop === undefined
+        ? undefined
+        : (options.titlePlacement?.({ firstInkTop, titleHeight }) ?? {
+            inkOffset: Math.round(cardTitleInkOffset(firstInkTop, titleHeight)),
+          });
+    const changed =
+      overflow !== view.title.dataset.titleOverflow ||
+      JSON.stringify(next) !== JSON.stringify(titlePlacement) ||
       // Until the card has laid out a footer, the Kit shows the footer slot only while it
       // measures the footer's own actions, so a middle slot measured before then reads empty.
-      // The first pass shows the slot, so the middle is measured again for the second.
-      middle ??= options.middle?.();
-      const measuredBody = Math.max(0, whole(view.content) - inset);
-      const titleHeight = textHeight(view.title);
-      const firstInkTop = view.title.textContent?.trim()
-        ? (cardBodyInkTop(unit, view.content) ??
-          (visible.length > 0 && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
-        : undefined;
-      const titlePlacement =
-        firstInkTop === undefined
-          ? undefined
-          : (options.titlePlacement?.({ firstInkTop, titleHeight }) ?? {
-              inkOffset: Math.round(cardTitleInkOffset(firstInkTop, titleHeight)),
-            });
-      const { units } = view.layout(context, {
-        ...parts(middle),
-        // A filling body asks for the whole content height, which the Kit caps at its room.
-        body: options.fill ? content.height : measuredBody,
-        title: { height: titleHeight, ...titlePlacement },
-      });
-      // The card's height less the body's is its header and footer, which the room keeps.
-      bodyRoom = content.height - units.card.height + units.body.height;
-    } catch (error) {
-      // A room too short for the header and footer keeps the last layout until the view grows.
-      if (!(error instanceof RangeError)) {
-        throw error;
-      }
+      (options.middle !== undefined && JSON.stringify(options.middle()?.size) !== placedMiddle);
+    titlePlacement = next;
+    return changed;
+  };
+  const relayout = () => {
+    if (settle()) {
+      card.fit();
+      settle();
     }
   };
-  const window = document.defaultView;
-  window?.addEventListener("resize", fit);
-  window?.addEventListener(VIEW_SCALE_EVENT, fit);
+  window?.addEventListener("resize", relayout);
+  window?.addEventListener(VIEW_SCALE_EVENT, relayout);
+  document.fonts?.addEventListener("loadingdone", relayout);
+  const fit = () => {
+    if (!disposed) {
+      card.fit();
+      relayout();
+    }
+  };
   return {
     body: view.content,
-    bodyRoom: () => bodyRoom,
+    bodyRoom: () => card.bodyRoom(),
     card: view.card,
     dispose() {
       disposed = true;
-      window?.removeEventListener("resize", fit);
-      window?.removeEventListener(VIEW_SCALE_EVENT, fit);
+      window?.removeEventListener("resize", relayout);
+      window?.removeEventListener(VIEW_SCALE_EVENT, relayout);
+      document.fonts?.removeEventListener("loadingdone", relayout);
+      card.dispose();
       view.dispose();
     },
     fit,
@@ -291,6 +334,8 @@ export function createKitCard(
     header: view.header,
     setSize(next) {
       size = next;
+      card.setFamily(next);
+      relayout();
     },
     setTitle: view.setTitle,
     title: view.title,

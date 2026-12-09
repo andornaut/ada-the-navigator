@@ -163,11 +163,13 @@ function setup(
     readonly insets?: { readonly bottom: number };
     readonly start?: boolean;
   } = {},
+  fonts?: EventTarget,
 ) {
   const document = {
     activeElement: null,
     createElement: (tag: string) => new Node(document, tag.toUpperCase()),
     defaultView: view,
+    ...(fonts === undefined ? {} : { fonts }),
   };
   // The modal: 720 by 360 with 16 of padding, so the content rect is 688 by 328 at (16, 16).
   const modal = new Node(document);
@@ -270,7 +272,6 @@ it("centres the small card in the modal's content rect with the Kit header and p
   // The header: the 28 title with the padding above and below, at least the close clearance.
   const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
   expect(f.prop(card, "--ui-modal-header-height")).toBe(String(header));
-  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
   // The title room leaves the close target and a gap on each side.
   const reserve = CARD_CLOSE.hit.x + CARD_CLOSE.hit.width + CARD_CONTENT.gap;
   expect(f.prop(card, "--ui-modal-title-width")).toBe(String(400 - 2 * reserve));
@@ -443,7 +444,8 @@ it("measures the title and body only once the Kit has set the rooms they wrap in
     get: () => ({ height: card.properties.has("--ui-modal-title-width") ? 28 : 2000, width: 1 }),
   });
   expect(() => f.card.fit()).not.toThrow();
-  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+  const header = Math.max(28 + 2 * CARD_CONTENT.padding, CARD_CLOSE.hit.y + 48 + CARD_CONTENT.gap);
+  expect(f.prop(card, "--ui-modal-header-height")).toBe(String(header));
   expect(f.prop(card, "--ui-modal-body-height")).toBe("40");
 });
 
@@ -504,25 +506,15 @@ it("uses the highest visible content in parallel columns", () => {
   expect(titleTop - CARD_CONTENT.frameBorder).toBe(bodyTop + right.top - titleTop - 28);
 });
 
-it("reads the title at its text's height rather than the height the Kit last placed", () => {
-  const f = setup([{ role: "primary", width: 96 }]);
-  const card = f.card.card as unknown as Node;
-  const title = f.title as unknown as Node & { style: { height?: string } };
-  // The placed title box reports the Kit's height unless its inline height is released.
-  Object.defineProperty(title, "size", {
-    get: () => ({
-      height:
-        title.style.height === "auto"
-          ? 28
-          : Number(card.properties.get("--ui-modal-title-height") ?? 0),
-      width: 300,
-    }),
-  });
+it("refits on font loads and lays the title out again at its new height", () => {
+  const fonts = new EventTarget();
+  const f = setup([{ role: "primary", width: 96 }], undefined, {}, fonts);
   f.card.fit();
-  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
-  expect(title.style.height).toBe("");
-  f.card.fit();
-  expect(f.prop(card, "--ui-modal-title-height")).toBe("28");
+  const header = f.prop(f.card.card, "--ui-modal-header-height");
+  f.title.size.height = 84;
+  fonts.dispatchEvent(new Event("loadingdone"));
+  expect(f.prop(f.card.card, "--ui-modal-header-height")).not.toBe(header);
+  expect(f.title.dataset.titleOverflow).toBe("3");
 });
 
 it("keeps its last layout when the modal is too short for its header and footer", () => {
