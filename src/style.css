@@ -3,10 +3,12 @@
   font-synthesis: none;
   color-scheme: dark;
 }
+/* Noneditable UI takes no selection, mobile long-press callout included; fields keep both. */
 * {
   box-sizing: border-box;
   -webkit-user-select: none;
   user-select: none;
+  -webkit-touch-callout: none;
 }
 input,
 textarea,
@@ -14,6 +16,7 @@ textarea,
 [contenteditable]:not([contenteditable="false"]) * {
   -webkit-user-select: text;
   user-select: text;
+  -webkit-touch-callout: default;
 }
 body,
 #app,
