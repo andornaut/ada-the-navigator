@@ -5836,11 +5836,15 @@ try {
       ].join("; "),
       state: JSON.parse(serialized),
     });
-    await seedOnce(serialized, `ada-browser.combat-fixture-${view.archetype}.v1`);
-    await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
-    // Hold the flight still at once, as proveBlast does: the scene steps the flight only while the
-    // document shows, so reporting it hidden keeps the intact capital at its sampled place and the
-    // missile in flight while the scene keeps drawing and loading frames.
+    await seedOnce(serialized, `ada-browser.combat-fixture-${view.archetype}.v1`, {
+      resume: false,
+    });
+    await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
+    // Hold the flight still from its first frame, as proveBlast does: the scene steps the flight
+    // only while the document shows, so reporting it hidden keeps the intact capital at its
+    // sampled place and the missile in flight while the scene keeps drawing and loading frames.
+    // The capital opens fire within a second of flight at this range, so the hold starts at the
+    // model switch on a paused clock, before any flight frame, and the clock resumes for the warp.
     await page.evaluate(() => {
       const shown = Object.getOwnPropertyDescriptor(Document.prototype, "hidden");
       Object.defineProperty(Document.prototype, "hidden", {
@@ -5849,8 +5853,13 @@ try {
           return window.adaSmokeFrozen === true || shown.get.call(this);
         },
       });
+    });
+    await stepContinueIntoFlight(page);
+    await page.evaluate(() => {
       window.adaSmokeFrozen = true;
     });
+    await page.clock.resume();
+    await waitForWarpEnd(page);
     await page.waitForFunction(
       ({ archetype, key, missile }) => {
         const current = JSON.parse(localStorage.getItem(key))?.flight;
