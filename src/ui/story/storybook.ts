@@ -1,5 +1,5 @@
 import { keysOf } from "@andornaut/game-kit/runtime/records";
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -1517,6 +1517,21 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     targets: focusOrder,
   });
   return {
+    /**
+     * The shown aboard page's title ship centre, the centre of its frame box on the aboard canvas,
+     * in logical px of the root's frame; null while no aboard ship shows or it has no layout.
+     */
+    aboardShipCentre(): Point | null {
+      if (layer.hidden || aboardShip.hidden) {
+        return null;
+      }
+      const box = frameBoxIn(readFrameAxes(document), root, aboardShip);
+      if (box.width <= 0 || box.height <= 0) {
+        return null;
+      }
+      const unit = readViewUnit(root);
+      return { x: (box.x + box.width / 2) / unit, y: (box.y + box.height / 2) / unit };
+    },
     dispose(): void {
       leaveForeground();
       disposed = true;

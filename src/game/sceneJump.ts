@@ -5,6 +5,7 @@ import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 
 import { SCREEN } from "../data/screen.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
+import { isAboard } from "../data/storybook.ts";
 import { shipHeading } from "../model/index.ts";
 import type { JumpScene } from "../ui/index.ts";
 import { playLayout, playView, START_SCREEN } from "../ui/layout/index.ts";
@@ -14,13 +15,17 @@ import { setWarpBend } from "./warpBend.ts";
 
 /** The scene state and methods this module's functions use. */
 export type JumpContext = Partial<Pick<GameScene, "forwardJetComposition">> &
-  Pick<GameScene, "galaxies" | "jumping" | "model" | "scale" | "ship" | "specks" | "warpCover">;
+  Pick<
+    GameScene,
+    "galaxies" | "jumping" | "model" | "scale" | "ship" | "specks" | "storybook" | "warpCover"
+  >;
 
 /**
  * The scene the quantum jump plays over now: the map with its centred cinematic ship, the
- * flight with Ada's current facing, or a page without her ship.
+ * flight with Ada's current facing, or a page without her ship. A page centres on the view,
+ * except an aboard page reached by Continue, which centres on its title ship.
  */
-export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
+export function jumpScene(scene: JumpContext, liveHull = false, continued = false): JumpScene {
   if (scene.model.screen === "start") {
     const area = playView(playLayout(scene.scale.displaySize).view);
     const { x, y } = START_SCREEN.ship.centre;
@@ -46,7 +51,12 @@ export function jumpScene(scene: JumpContext, liveHull = false): JumpScene {
       specks: [],
     };
   }
-  const center = { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 };
+  const page = scene.model.storyView?.page;
+  const aboardShip =
+    continued && !map && page && isAboard(page.background)
+      ? scene.storybook.aboardShipCentre()
+      : null;
+  const center = aboardShip ?? { x: offset.x + SCREEN.width / 2, y: offset.y + SCREEN.height / 2 };
   return {
     center,
     heading: map ? START_SHIP_HEADING : null,

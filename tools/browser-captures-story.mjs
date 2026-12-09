@@ -23,6 +23,12 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 // measures the main thread over two seconds on an ordinary aboard page and in flight in the same
 // galaxy, at both views, in aboard-field-cost.json.
 //
+// `aboard-warp-close` continues into Astra's questions page at 720x360 and on the notched phone,
+// on a paused clock stepped to the switch, and takes three frames of Continue's closing warp
+// disc, which converges on the aboard title ship's centre: aboard-warp-close-<1|2|3>-<view>.png,
+// with aboard-warp-close.json giving each view's ship frame box and centre, the story panel and
+// its text column in logical px of the warp's view, and each frame's time past the switch.
+//
 // `astra-questions` opens the first launch's questions page at 720x360 and on the notched phone and
 // fails unless Previous and the Sit down primary share one row (tops within 1 CSS px) with neither
 // face past the panel or the view nor its label cut off. It also opens the Outposts chapter's
@@ -168,6 +174,10 @@ const ABOARD_PAGES = {
 const ABOARD_GALAXIES = { phantom: 6, sunflower: 1 };
 // The holodisk sequence's length, aboard.json's durationMs, and a margin past it.
 const HOLODISK_SETTLE_MS = 1650 + 550;
+// The warp close's frame step, and its shots past the switch: its disc starts closing 260 ms
+// after it and closes over 833 ms (src/ui/cinematicWarp.ts).
+const WARP_FRAME_MS = 16;
+const WARP_CLOSE_MS = [600, 760, 930];
 // How long the cost set measures each page.
 const COST_MS = 2000;
 
@@ -240,8 +250,8 @@ export function storyCaptures(ctx) {
     });
     return page;
   }
-  // Waits for Continue's warp to end, its closing disc being drawn over the page at the view's
-  // centre, then for the scene to draw the galaxy's field (its plates) and for its art to load.
+  // Waits for Continue's warp to end, its closing disc being drawn over the page about the aboard
+  // ship's centre, then for the scene to draw the galaxy's field (its plates) and for its art to load.
   async function fieldDrawn(page) {
     await waitForWarpEnd(page);
     await page.waitForFunction(
@@ -513,6 +523,76 @@ export function storyCaptures(ctx) {
       assert.ok(!previous.clipped && !primary.clipped, `${view.name} faces unclipped`);
     });
   }
+  // The warp's geometry in logical px of its view (the jump canvas): the aboard ship's frame box
+  // and centre, the story panel and its text column.
+  function warpCloseGeometry() {
+    const unit =
+      Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) || 1;
+    const view = document.querySelector("canvas.ada-jump").getBoundingClientRect();
+    const round = (value) => Math.round(value * 100) / 100;
+    const logical = (selector) => {
+      const box = document.querySelector(selector).getBoundingClientRect();
+      return {
+        height: round(box.height / unit),
+        width: round(box.width / unit),
+        x: round((box.left - view.left) / unit),
+        y: round((box.top - view.top) / unit),
+      };
+    };
+    const ship = logical(".ada-story-ship:not([hidden])");
+    return {
+      centre: { x: round(ship.x + ship.width / 2), y: round(ship.y + ship.height / 2) },
+      panel: logical(".ada-story-panel:not(.ada-dialogue-panel):not([hidden])"),
+      ship,
+      text: logical(".ada-story-copy"),
+      unit: round(unit),
+      view: { height: round(view.height / unit), width: round(view.width / unit) },
+    };
+  }
+  // Continue into Astra's questions page on a paused clock, stepped a frame at a time to the
+  // switch, then to each WARP_CLOSE_MS past it while the closing disc shrinks onto the ship.
+  async function aboardWarpClose() {
+    const closeViews = [
+      { insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport },
+      views.phone,
+    ];
+    const report = [];
+    await inTurn(closeViews, async (view) => {
+      const page = await ctx.openHome(heldStorySave(QUESTIONS_PAGES.astra), {
+        viewport: view.viewport,
+      });
+      await pauseClock(page);
+      if (view.insets) {
+        await ctx.phoneInsets();
+      }
+      await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+      const ship = page.locator(".ada-story-ship:not([hidden])");
+      const stepToSwitch = async (elapsed) => {
+        if ((await ship.count()) > 0) {
+          return;
+        }
+        assert.ok(elapsed < 4000, `${view.name} Continue did not switch within 4000 ms`);
+        await page.clock.runFor(WARP_FRAME_MS);
+        await stepToSwitch(elapsed + WARP_FRAME_MS);
+      };
+      await stepToSwitch(0);
+      const measured = { frames: [], view: view.name, ...(await page.evaluate(warpCloseGeometry)) };
+      report.push(measured);
+      await WARP_CLOSE_MS.reduce(
+        (previous, ms, index) =>
+          previous.then(async () => {
+            await page.clock.runFor(ms - (WARP_CLOSE_MS[index - 1] ?? 0));
+            const file = `aboard-warp-close-${index + 1}-${view.name}.png`;
+            await ctx.pageShot(file);
+            measured.frames.push({ file, ms });
+          }),
+        Promise.resolve(),
+      );
+      save("aboard-warp-close.json", report);
+      const { centre, text } = measured;
+      assert.ok(centre.y < text.y, `${view.name} ship centre above the panel text`);
+    });
+  }
   async function scenes(view, part) {
     const report = [];
     const all = [...storyScenePages()];
@@ -660,6 +740,7 @@ export function storyCaptures(ctx) {
     ["aboard-field-phone", () => aboardField([views.phone])],
     ["aboard-field-desktop-1920", () => aboardField([views["desktop-1920"]])],
     ["aboard-field-cost", aboardFieldCost],
+    ["aboard-warp-close", aboardWarpClose],
     ["astra-questions", astraQuestions],
     ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],

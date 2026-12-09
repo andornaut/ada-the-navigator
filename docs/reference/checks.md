@@ -396,7 +396,13 @@ canvas rect and the ship's frame box on the aboard canvas in
 `aboard-field-<view>.json`; `aboard-field-phone` and `aboard-field-desktop-1920`
 take one view each. `aboard-field-cost` records the main thread's task and script
 time per frame on an ordinary aboard page and in flight in the same galaxy, at both
-views, in `aboard-field-cost.json`. `astra-questions` opens the first launch's
+views, in `aboard-field-cost.json`. `aboard-warp-close` continues into Astra's
+questions page at 720x360 and on the notched phone on a paused clock, stepped
+to the switch, and takes three frames of the closing warp disc converging on
+the aboard title ship (`aboard-warp-close-<1|2|3>-<view>.png`);
+`aboard-warp-close.json` gives each view's ship frame box and centre, the story
+panel and its text column in logical px of the warp's view, and each frame's
+time past the switch. `astra-questions` opens the first launch's
 questions page, reached from the page before it, at 720x360 and on the notched
 phone, and fails unless Previous and the Sit down primary share one row (tops
 within 1 CSS px) with neither face past the panel or the view nor its label cut

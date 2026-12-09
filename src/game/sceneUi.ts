@@ -616,7 +616,7 @@ export function buildScene(scene: UiContext): void {
         ? { onView: (zoom: number, distortion: number) => setJumpView(scene, zoom, distortion) }
         : {}),
       ...(prepare ? { arrivalReady } : {}),
-      destination: () => jumpScene(scene, cinematic),
+      destination: () => jumpScene(scene, cinematic, continuing),
       ...(routeWarp === "to-earth" ? { earthArrival: true } : {}),
       emergency: false,
       onCover: () => coverShip(scene),
