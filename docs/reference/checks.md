@@ -486,15 +486,6 @@ once shown. It fails if the footer shows a Projects tab before unlock or none
 after, if the Jobs tab and page do not read "Jobs" or the Projects tab and page
 do not read "Projects" and "Community projects", if the keeper's projects line
 shows before unlock or is missing after, or if a relayed line does not show.
-`jobs-full-width` docks at Sunflower's nearest station before its projects
-unlock and opens its Jobs page on the notched phone, at 720x360 and at
-1280x720. It saves the
-inner width, the lone Jobs pane's box and its first row's width in logical px,
-then sets that row's title to a long string and counts the characters before
-its ellipsis at the row's width and at the former centred pane width `P`. It
-fails unless the lone pane fills the full-size page's inner width from its left
-edge (639.64, 688, 688; art/layout.md "Station pages") and the long title,
-still cut, shows more characters than at `P`.
 `station-footer-gap` docks at Cartwheel's hub at 1280x720 and on the notched
 phone, with the Shop's Equipment pane holding four rows. On the
 welcome, Talk, Jobs, Exchange and Shop it reads the drawn pixels

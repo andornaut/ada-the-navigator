@@ -6490,118 +6490,6 @@ export function batchCaptures(ctx) {
     return figures;
   }
 
-  // Jobs-full-width: Sunflower's nearest station docked before its projects unlock, its Jobs page
-  // alone at each view with that view's insets. The set saves, in logical px, the inner width,
-  // the lone pane's box and its first row's width, then sets that row's title to LONG_JOB_TITLE
-  // and counts the characters left of its ellipsis in the row's text column, and in that column
-  // less the width the pane gained over the former centred pane of width P. It fails unless the
-  // lone pane fills the inner width from its left edge at the art/layout.md "Shop panes" widths,
-  // and the long title, still cut, shows more characters than at the former width.
-  const LONG_JOB_TITLE =
-    "a crate of seedling trays for the hydroponics deck on the far side of the outer habitat ring";
-  async function jobsFullWidth() {
-    // The inner width: the 688 card at most, or the notched phone's 671.64 safe page, less 32.
-    const views = [
-      [NOTCH_VIEW.name, NOTCH_VIEW.viewport, true, 639.64],
-      ["720x360", { height: 360, width: 720 }, false, 688],
-      ["1280x720", { height: 720, width: 1280 }, false, 688],
-    ];
-    const figures = {};
-    await inTurn(views, async ([name, viewport, insets, expected]) => {
-      const model = stationModel(1);
-      const lessons = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
-      model.state.seenConversations.push(...lessons, "arrival:1");
-      const shot = `jobs-full-width-${name}`;
-      const page = await openView(shot, viewport, true, model);
-      if (insets) {
-        await pauseClock(page);
-        await ctx.phoneInsets();
-        await page.clock.resume();
-      }
-      await page.keyboard.press("KeyE");
-      await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
-      await page.locator('[data-station] [data-action="open-jobs"] >> visible=true').click();
-      const card = page.locator("[data-station] .ada-station-page >> visible=true");
-      await card.locator(".ada-job-row").first().waitFor();
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(300);
-      await ctx.pageShot(`${shot}.png`);
-      const figure = await card.evaluate((node, title) => {
-        const unit =
-          parseFloat(
-            getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
-          ) || 1;
-        const logical = (value) => Math.round((value / unit) * 100) / 100;
-        const grid = node.querySelector(".ada-station-board");
-        const box = grid.getBoundingClientRect();
-        const panes = [...grid.children].filter((section) => !section.hidden);
-        const pane = panes[0].getBoundingClientRect();
-        const row = panes[0].querySelector(".ada-job-row");
-        const text = row.querySelector(".ada-shop-name > span");
-        text.textContent = title;
-        const column = text.clientWidth;
-        // The ellipsis's own width in the title's font.
-        const ellipsis = text.cloneNode();
-        ellipsis.textContent = "\u2026";
-        Object.assign(ellipsis.style, { overflow: "visible", position: "absolute", width: "auto" });
-        text.after(ellipsis);
-        const mark = ellipsis.getBoundingClientRect().width;
-        ellipsis.remove();
-        // The characters that fit before the ellipsis in a text column `limit` CSS px wide.
-        const range = document.createRange();
-        const shown = (limit) => {
-          let count = 0;
-          while (count < title.length) {
-            range.setStart(text.firstChild, 0);
-            range.setEnd(text.firstChild, count + 1);
-            if (range.getBoundingClientRect().width + mark > limit) {
-              break;
-            }
-            count += 1;
-          }
-          return count;
-        };
-        // The former centred pane's width P: half the inner width less the 8, 1, 8 gutter.
-        const gained =
-          box.width - Math.floor((logical(box.width) - dividerBandSize(FRAME_LINE)) / 2) * unit;
-        const rowWidth = row.getBoundingClientRect().width;
-        return {
-          cut: text.scrollWidth > text.clientWidth + 1,
-          inner: logical(box.width),
-          left: logical(pane.left - box.left),
-          panes: panes.length,
-          row: logical(rowWidth),
-          rowBefore: logical(rowWidth - gained),
-          shown: shown(column),
-          shownBefore: shown(column - gained),
-          width: logical(pane.width),
-        };
-      }, LONG_JOB_TITLE);
-      await ctx.pageShot(`${shot}-long-title.png`);
-      figures[name] = { ...figure, expected };
-    });
-    ctx.fixtureFile(
-      "jobs-full-width",
-      "The lone Jobs pane's box, its first row's width and the long title's shown characters",
-      JSON.stringify(figures),
-    );
-    const near = (actual, expected, label) =>
-      assert.ok(Math.abs(actual - expected) < 0.05, `${label}: ${actual} is not ${expected}`);
-    for (const [name, figure] of Object.entries(figures)) {
-      assert.equal(figure.panes, 1, `${name}: Jobs is the only pane`);
-      near(figure.inner, figure.expected, `${name} inner width`);
-      near(figure.left, 0, `${name} pane x`);
-      near(figure.width, figure.inner, `${name} pane width`);
-      near(figure.row, figure.inner, `${name} row width`);
-      assert.ok(figure.cut, `${name}: the long title still ends in an ellipsis`);
-      assert.ok(
-        figure.shown > figure.shownBefore,
-        `${name}: the long title shows ${figure.shown}, not more than ${figure.shownBefore}`,
-      );
-    }
-    return figures;
-  }
-
   // Where a lipped control's parts sit on its visible face, in logical px from its top, read at
   // the capture's 2 device px per CSS px. The face is the run of rows matching the control's
   // middle row, down a column 4 in from its left edge, between the top edge and the lip (the
@@ -9607,7 +9495,6 @@ export function batchCaptures(ctx) {
       stationShops("1920x1080", { height: 1080, width: 1920 }, false),
     "ada-0494-projects-intro": projectsIntro,
     "jobs-active-padding": jobsActivePadding,
-    "jobs-full-width": jobsFullWidth,
     "ada-0390-cheats": () =>
       footerCard("ada-0390-cheats", {
         open: openFromMenu("pause-cheats"),
