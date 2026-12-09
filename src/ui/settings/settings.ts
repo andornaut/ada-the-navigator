@@ -320,8 +320,13 @@ ${viewStyle(WHOLE_PX_EDGES)}
   flex-basis:100%
 }
 
+/* The diagnostics link draws no sprite, so the Kit ring starts on its box, not past slice edges. */
 ${DIAGNOSTICS_ACTION},
 ${DIAGNOSTICS_ACTION}:is(:active,[data-ui-pressed]){
+  --ui-focus-ring-edge-top:0px;
+  --ui-focus-ring-edge-right:0px;
+  --ui-focus-ring-edge-bottom:0px;
+  --ui-focus-ring-edge-left:0px;
   order:1;
   min-width:0;
   min-height:${units(TYPE.body.lineHeight + SPACING.rowGap)};
