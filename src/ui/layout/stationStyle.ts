@@ -532,13 +532,6 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
-/* In forced colors an unavailable row's every line takes GrayText, never another system colour. */
-@media (forced-colors:active){
-  .ada-controls .ada-shop-row[data-state=unaffordable],
-  .ada-controls .ada-shop-row[data-state=unaffordable] *{
-    color:GrayText
-  }
-}
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
   border-image-source:var(${buttonProperty("ui-button-tile", "pressed")})
 }
@@ -693,6 +686,14 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
 }
 .ada-controls [data-state=unaffordable] .ada-shop-level{
   color:${TEXT_TOKENS.rowDisabled}
+}
+/* In forced colors an unavailable row's every line takes GrayText, never another system colour.
+   It follows the rows' own line colours, which share its specificity. */
+@media (forced-colors:active){
+  .ada-controls .ada-shop-row[data-state=unaffordable],
+  .ada-controls .ada-shop-row[data-state=unaffordable] *{
+    color:GrayText
+  }
 }
 /* Repeatable sits beside the activity name, leaving the whole next line for its goal. */
 .ada-controls .ada-job-title{
