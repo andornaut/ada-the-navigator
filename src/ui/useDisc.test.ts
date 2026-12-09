@@ -8,7 +8,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(admits = true) {
+function setup(admits = true, reduced = { motion: false }) {
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
@@ -23,11 +23,12 @@ function setup(admits = true) {
     beforeClick: () => admits,
     current: () => true,
     name: "Use",
+    reducedMotion: () => reduced.motion,
     run,
   });
   const button = use.button as unknown as Element;
   const face = (name: string) => button.style.getPropertyValue(name);
-  const art = (file: string) => `url('/art/ui/hud-discs/${file}.svg')`;
+  const art = (file: string) => `url("/art/ui/hud-discs/${file}.svg")`;
   return { art, attachment, button, face, host, root, run, use };
 }
 
@@ -44,6 +45,18 @@ it("mounts the hidden Use disc in its host as a Kit disc with Art's faces at the
   expect(face("--ada-hud-disc-opacity")).toBe("0.85");
   use.dispose();
   expect(face("--ui-hud-disc-image")).toBe("");
+  expect(face("--ada-hud-disc-opacity")).toBe("");
+  attachment.dispose();
+});
+
+it("plays the pressed strip at once under Ada's reduced-motion setting", () => {
+  const reduced = { motion: true };
+  const { attachment, face, use } = setup(true, reduced);
+  expect(face("--ui-hud-disc-pressed-duration")).toBe("0ms");
+  reduced.motion = false;
+  use.refreshMotion();
+  expect(face("--ui-hud-disc-pressed-duration")).toBe("180ms");
+  use.dispose();
   attachment.dispose();
 });
 

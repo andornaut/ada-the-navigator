@@ -1,8 +1,10 @@
+import type { HudDiscView } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
+
 import { hudDiscFaces } from "../data/hudDiscs.ts";
 import { USE_DISC } from "../data/layout.ts";
 import type { UseAction } from "../model/index.ts";
 import { adaActions } from "./actions/index.ts";
-import { mountHudDiscFaces } from "./hudDiscFaces.ts";
+import { mountKitHudDiscFaces } from "./hudDiscFaces.ts";
 
 const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 
@@ -25,11 +27,16 @@ export function createUseDisc(
     readonly current: () => boolean;
     // The disc's name before an action names it.
     readonly name: string;
+    readonly reducedMotion: () => boolean;
     readonly run: () => void;
   },
 ) {
-  const mountFaces = (disc: HTMLButtonElement) =>
-    mountHudDiscFaces(hudDiscFaces(useDiscId("use")), disc);
+  const mountFaces = (disc: HudDiscView) =>
+    mountKitHudDiscFaces(
+      { reducedMotion: options.reducedMotion },
+      hudDiscFaces(useDiscId("use")),
+      disc,
+    );
   const actions = adaActions(root);
   let disposed = false;
   const kit = actions.hudDisc({
@@ -70,7 +77,7 @@ export function createUseDisc(
   try {
     host.append(button);
     actions.assertBound(button);
-    faces = mountFaces(button);
+    faces = mountFaces(kit);
   } catch (error) {
     dispose();
     button.remove();
@@ -79,6 +86,12 @@ export function createUseDisc(
   return {
     button,
     dispose,
+    /** Shows the faces again at the current reduced-motion setting. */
+    refreshMotion() {
+      if (!disposed) {
+        faces?.refresh();
+      }
+    },
     /**
      * Shows the action's faces and name, a quest's being the ring alone, or the plain Use disc
      * with no name.

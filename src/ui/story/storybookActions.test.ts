@@ -109,6 +109,9 @@ class Element extends EventTarget {
   setAttribute(name: string, value: string) {
     this.attributes.set(name, value);
   }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
   }
@@ -599,6 +602,7 @@ function useFixture() {
       options: { subscribeRequired: () => () => {} },
       parent,
       point: (event: PointerEvent) => ({ x: event.clientX, y: event.clientY }),
+      reducedMotion: false,
       release: (pointerId: number) => state.release(pointerId),
       requiredReady: () => true,
       scene: {},

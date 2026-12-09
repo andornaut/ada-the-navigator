@@ -227,6 +227,9 @@ class Element extends EventTarget {
       (node) => node !== this && this.contains(node) && node.matches(selector),
     );
   }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
   }
@@ -336,6 +339,7 @@ function fixture(
       options,
       pressBack,
       readViewUnit,
+      reducedMotion: false,
       settings: { root, useHost },
       state: { accepts: () => false },
       update,

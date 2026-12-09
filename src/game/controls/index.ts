@@ -317,6 +317,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let useShown = false;
   let visibility = { aim: true, move: true };
   let reducedMotion = false;
+  // Shows the Use disc's faces again when the reduced-motion setting changes; set once it mounts.
+  let refreshUseMotion = () => {};
   let returnToPause: "achievements" | "cheats" | "settings" | undefined;
   let menuContext: "start" | "nonplay" = "nonplay";
   let pressedStoryButton: HTMLElement | undefined;
@@ -365,7 +367,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     install: options.install,
     labels: options.labels,
     onFeedbackChange(value) {
-      reducedMotion = value.reducedMotion;
+      if (reducedMotion !== value.reducedMotion) {
+        reducedMotion = value.reducedMotion;
+        refreshUseMotion();
+      }
       options.onFeedbackChange?.(value);
     },
     onOpenChange(open) {
@@ -389,9 +394,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     beforeClick: (event, button) => event.detail === 0 || resolveUsePointer(event) === button,
     current: () => !disposed,
     name: CONTENT.labels.use ?? "Use",
+    reducedMotion: () => reducedMotion,
     run: () => state.requestUse(),
   });
   const useButton = use.button;
+  refreshUseMotion = () => use.refreshMotion();
   // The router gives a page-layer key to the visible surface registered last, so the app surface
   // registers before the views inside it (the local map) and they outrank it while shown.
   const foregroundRoot = settings.root;
