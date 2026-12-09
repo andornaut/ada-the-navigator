@@ -8866,9 +8866,9 @@ export function batchCaptures(ctx) {
       }
     };
     const home = await openView(`ada-0659-gk0124-platform-home-${size}`, viewport, false);
-    await home.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await home.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
     await withInsets(home);
-    await home.locator('[data-action="menu"]').click();
+    await home.locator('[data-ui-navigation="menu"]').click();
     await home
       .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
       .click();
@@ -8968,9 +8968,9 @@ export function batchCaptures(ctx) {
     };
     const settings = '[data-dialog="settings"]';
     const home = await openView(file("home"), viewport, false);
-    await home.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await home.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
     await withInsets(home);
-    await home.locator('[data-action="menu"]').click();
+    await home.locator('[data-ui-navigation="menu"]').click();
     await home
       .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
       .click();
