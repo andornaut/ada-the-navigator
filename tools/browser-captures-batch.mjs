@@ -8840,10 +8840,81 @@ export function batchCaptures(ctx) {
     await shot("galaxies-earth", `${galaxies} .ada-route-marker[data-earth]`);
   }
 
+  // The Game Kit 0.124.0 platform adoption's visible surfaces (ada-0659): the landing page and
+  // its install steps dialog, Settings with its build line and install steps card, the flight as
+  // it opens (the galaxy's loading bar) and settled, the status pill's and Ship card's counts, and
+  // the Local Map and Galaxies shells. One view per set keeps each run inside the capture limit.
+  async function platform0124(insets, viewport) {
+    const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+    const name = (part) => `ada-0659-gk0124-platform-${part}-${size}.png`;
+    const visible = (locator) => locator.isVisible().catch(() => false);
+    const withInsets = async (page) => {
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
+      }
+    };
+    const home = await openView(`ada-0659-gk0124-platform-home-${size}`, viewport, false);
+    await home.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await withInsets(home);
+    await home.locator('[data-action="menu"]').click();
+    await home
+      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+      .click();
+    await home.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
+    await home.waitForTimeout(400);
+    await ctx.pageShot(name("settings"));
+    const install = home.locator('[data-dialog="settings"] [data-action="install"]');
+    if (await visible(install)) {
+      await install.click();
+      await home.locator('[data-dialog="install-steps"]').waitFor({ state: "visible" });
+      await home.waitForTimeout(300);
+      await ctx.pageShot(name("settings-install-steps"));
+    }
+    await home.goto(new URL("/", home.url()).href);
+    await home.locator("#install").waitFor({ state: "attached" });
+    await home.waitForTimeout(400);
+    await ctx.pageShot(name("landing"));
+    if (await visible(home.locator("#install"))) {
+      await home.locator("#install").click();
+      await home.locator("#install-steps[open]").waitFor({ state: "visible" });
+      await home.waitForTimeout(300);
+      await ctx.pageShot(name("landing-install-steps"));
+    }
+    const model = flightModel(1);
+    model.state.economy.stardust = 1_234_567;
+    model.state.flight.cargo = 12_345;
+    const page = await openView(`ada-0659-gk0124-platform-flight-${size}`, viewport, true, model);
+    await ctx.pageShot(name("flight-open"));
+    await withInsets(page);
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(1500);
+    await ctx.pageShot(name("hud"));
+    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
+    await page.locator('[data-action="pause-ship"]').click();
+    await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(400);
+    await ctx.pageShot(name("ship"));
+    await page.locator('[data-action="close-ship"]').click();
+    await page.locator('[data-action="pause-map"]').click();
+    const map = '[data-dialog="map"]';
+    await page.locator(map).waitFor({ state: "visible" });
+    await page.waitForTimeout(600);
+    await ctx.pageShot(name("map"));
+    await page.locator(`${map} [data-action="map-galaxies"]`).click();
+    await page.locator('[data-dialog="galaxies"]').waitFor({ state: "visible" });
+    await page.waitForTimeout(800);
+    await ctx.pageShot(name("galaxies"));
+  }
+
   return {
     "ada-0602-galaxy-warp": () => galaxyWarp(),
     "ada-0659-ui-round2": () => uiRound2(true, { height: 320, width: 640 }),
     "ada-0659-ui-round2-720": () => uiRound2(false, { height: 360, width: 720 }),
+    "ada-0659-gk0124-platform": () => platform0124(true, { height: 320, width: 640 }),
+    "ada-0659-gk0124-platform-720": () => platform0124(false, { height: 360, width: 720 }),
     "ada-0603-warp-landmarks": () => galaxyWarp(true),
     "ada-0388-polish": polish0388,
     "focus-order": focusOrderHome,
