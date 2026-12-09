@@ -2215,9 +2215,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   all. A blocked group retries only inside its own lattice cell, redrawing its
   offset within the cell's anchor box, up to the table's anchor count, then is
   dropped. Group
-  sizes follow each galaxy's roster in [Ships](ships.md); only fighter and swarm
-  groups shrink to fit an admission budget, and a group is placed whole at its
-  admitted size.
+  sizes follow each galaxy's roster in [Ships](ships.md); only swarm, fighter
+  and interceptor groups shrink to fit an admission budget, never below their
+  range minimum, and a group is placed whole at its admitted size.
 - Ambient enemy group anchors sit on the encounter lattice, one cell per
   [encounter spacing](ships.md#ambient-admission). Each time a cell loads, it rolls an unseeded draw to hold a group at the
   galaxy's [cell occupancy](ships.md#ambient-admission); each
