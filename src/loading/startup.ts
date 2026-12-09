@@ -6,8 +6,9 @@ import {
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import type { ProgressHandle } from "@andornaut/game-kit/runtime/progressState";
 import type { CrashScreen } from "@andornaut/game-kit/runtime/web/crash/dom/crashScreen";
+import type { LaunchFailureSnapshot } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 
-import { type InstallationPresentation, observeInstallation } from "../pwa/installation/index.ts";
+import { installationFailure } from "../pwa/installation/index.ts";
 import { EntryReloadRequired } from "./entryRecovery.ts";
 import { loadingProgress } from "./progress.ts";
 
@@ -48,7 +49,7 @@ export async function startLoading<Host>(
 ): Promise<() => void> {
   const stop = presentation.mountLoading(root);
   let game: RequiredGame | undefined;
-  let installation: InstallationPresentation | undefined;
+  let installation: LaunchFailureSnapshot | undefined;
   let failure: ReturnType<MountStartupFailure<Host>>;
   try {
     failure = presentation.mountFailure(
@@ -161,7 +162,7 @@ export async function startLoading<Host>(
   });
   // A failed first install shows Loading failed while the game module waits for it; its Retry
   // resumes the install.
-  const stopInstallation = observeInstallation((view) => {
+  const stopInstallation = installationFailure.subscribe((view) => {
     installation = view;
     showFailure(view.state.kind === "failed" ? view.state : required.state);
   });

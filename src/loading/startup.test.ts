@@ -60,7 +60,7 @@ vi.mock("@andornaut/game-kit/runtime/web/progress/dom/loadingFailure", () => ({
     };
   },
 }));
-import { observeInstallation, presentInstallationFailure } from "../pwa/installation/index.ts";
+import { installationFailure } from "../pwa/installation/index.ts";
 import { mountStartupFailure } from "../ui/loading/loadingFailure.ts";
 import { type EntryRecoveryPhase, EntryReloadRequired } from "./entryRecovery.ts";
 import { type RequiredGame, startLoading, startupFence } from "./startup.ts";
@@ -83,7 +83,7 @@ const root = (size = { height: 360, width: 720 }) =>
 // Leaves the shared installation presenter out of the failed state for the next test.
 async function observedRetry() {
   let latest: { retry: () => Promise<void> } | undefined;
-  observeInstallation((view) => {
+  installationFailure.subscribe((view) => {
     latest = view;
   })();
   await latest?.retry();
@@ -292,7 +292,7 @@ it("shows a failed first install while the game waits and resumes it on Retry", 
   await settle();
   expect(required.state.kind).toBe("loading");
   const retry = vi.fn(() => release());
-  presentInstallationFailure({ reason: "network", retry });
+  installationFailure.reportFailure({ reason: "network", retry });
   expect(view.update).toHaveBeenLastCalledWith(
     expect.objectContaining({ error: "network", kind: "failed" }),
   );
@@ -311,7 +311,7 @@ it("shows a failed first install while the game waits and resumes it on Retry", 
   expect(retry).toHaveBeenCalledOnce();
   stop();
   const calls = view.update.mock.calls.length;
-  presentInstallationFailure({ reason: "verification", retry });
+  installationFailure.reportFailure({ reason: "verification", retry });
   expect(view.update).toHaveBeenCalledTimes(calls);
   await observedRetry();
 });
@@ -419,7 +419,7 @@ it("retries a failed first install and a failed required load from one Retry", a
   required.observe({ retry: requiredRetry, status: () => (pending ? "failed" : "ready") });
   expect(view.update.mock.calls.at(-1)![0].kind).toBe("failed");
   const installRetry = vi.fn();
-  presentInstallationFailure({ reason: "verification", retry: installRetry });
+  installationFailure.reportFailure({ reason: "verification", retry: installRetry });
   expect(view.update).toHaveBeenLastCalledWith(
     expect.objectContaining({ error: "verification", kind: "failed" }),
   );

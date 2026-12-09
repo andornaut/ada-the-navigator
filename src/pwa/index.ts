@@ -49,7 +49,7 @@ import {
 } from "../loading/index.ts";
 import { dispatchPhoneBack } from "./back/index.ts";
 import { CACHE_POLICY } from "./cache/index.ts";
-import { presentInstallationFailure } from "./installation/index.ts";
+import { installationFailure } from "./installation/index.ts";
 import { createUpdateOffer } from "./updateOffer.ts";
 
 export { PHONE_BACK_PRESSED } from "./back/index.ts";
@@ -110,7 +110,7 @@ function requiredUpdate(state: RequiredUpdateState): void {
 
 function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaunch> {
   const created = createLaunch(context, {
-    onFailure: presentInstallationFailure,
+    onFailure: installationFailure.reportFailure,
     onNetworkPlay(notice) {
       networkPlay = notice;
       onNetworkPlay?.(notice);
@@ -323,5 +323,8 @@ export function stepsKind(): InstallStepsKind {
 }
 
 if (import.meta.hot) {
-  import.meta.hot.dispose(() => launch?.dispose());
+  import.meta.hot.dispose(() => {
+    launch?.dispose();
+    installationFailure.dispose();
+  });
 }

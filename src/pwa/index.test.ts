@@ -44,8 +44,11 @@ const kit = vi.hoisted(() => {
     supported: true,
   };
 });
-vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/launch", () => ({
+vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/launch", async (importOriginal) => ({
   createLaunch: kit.create,
+  createLaunchFailureState: (
+    await importOriginal<typeof import("@andornaut/game-kit/runtime/web/pwa/dom/launch")>()
+  ).createLaunchFailureState,
   prepareBrowserLaunch: (
     { onUnsupported }: { readonly onUnsupported: () => void },
     policy: unknown,
@@ -296,11 +299,11 @@ describe("launch", () => {
   it("shows a failed first install's Loading failed and resumes it on Retry", async () => {
     stubDevice({});
     const pwa = await import("./index.ts");
-    const { observeInstallation } = await import("./installation/index.ts");
+    const { installationFailure } = await import("./installation/index.ts");
     void pwa.launchPhoneApp(loadingFailureChrome);
     const views: { kind: string }[] = [];
     let latest: { retry: () => Promise<void> } | undefined;
-    observeInstallation((view) => {
+    installationFailure.subscribe((view) => {
       views.push(view.state);
       latest = view;
     });
