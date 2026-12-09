@@ -10,6 +10,8 @@ import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView } from "../actions/pressScope.ts";
+import { STACK_BUTTON_GAP } from "../layout/index.ts";
+import { storyChoiceWidth } from "../layout/storyPage.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";
@@ -177,8 +179,18 @@ class Element extends EventTarget {
   get childNodes(): Element[] {
     return this.children;
   }
-  /** The laid-out size Kit's action group measures, in CSS px; 0 is not laid out. */
-  size = { height: 0, width: 0 };
+  /**
+   * The laid-out size Kit's action group measures, in CSS px; 0 is not laid out. An unsized face
+   * takes its one child's size, as a face shrink-wraps its button.
+   */
+  #size = { height: 0, width: 0 };
+  get size(): { height: number; width: number } {
+    const [child] = this.children;
+    return this.#size.width === 0 && this.children.length === 1 && child ? child.size : this.#size;
+  }
+  set size(value: { height: number; width: number }) {
+    this.#size = value;
+  }
   getClientRects() {
     return this.size.width > 0 && !this.hidden ? [this.size] : [];
   }
@@ -866,9 +878,11 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
     const next = f.button("story-next");
     previous.size = { height: 40, width: 100 };
     next.size = { height: 40, width: 67 };
-    // The controls' room is the copy column's laid-out width.
-    const column = f.host.all().find((node) => node.className === "ada-story-choice-column")!;
-    column.size = { height: 360, width: 720 };
+    // The controls' room is the dialogue panel's choice column: its share of the panel's laid-out
+    // width, rounded to a whole unit.
+    const kitPanel = f.host.all().find((node) => node.className.includes("ui-dialogue-panel"))!;
+    kitPanel.size = { height: 360, width: 720 };
+    const room = Math.round(storyChoiceWidth(720));
     previous.focus();
     window.dispatchEvent(new Event("resize"));
     const footer = previous.parentElement!.parentElement!;
@@ -882,22 +896,24 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
         button.parentElement!.style.getPropertyValue(`--ui-action-${field}`),
       );
     expect(box(previous)).toEqual(["0", "0", "100", "40"]);
-    expect(box(next)).toEqual(["653", "0", "67", "40"]);
+    expect(box(next)).toEqual([String(room - 67), "0", "67", "40"]);
     // The panel's keyboard order reads the DOM: Previous, then Next, focus kept on Previous.
     const panel = f.host.all().find((node) => node.className.includes("ada-story-panel"))!;
     expect(
       panel.querySelectorAll("button").filter((button) => button.dataset.action !== undefined),
     ).toEqual([previous, next]);
     expect(document.activeElement).toBe(previous);
-    // A named action too wide to sit beside Previous fills the column below it, still after it,
-    // STACK_BUTTON_GAP apart.
-    f.story.show({ ...page, action: "Continue the long walk home" });
-    next.size = { height: 40, width: 700 };
+    // A named action too wide to sit beside Previous stacks below it, still after it,
+    // STACK_BUTTON_GAP apart, both at its width centred in the column.
+    f.story.show({ ...page, action: "Let's find your holodisk." });
+    const wide = room - 20;
+    next.size = { height: 40, width: wide };
     window.dispatchEvent(new Event("resize"));
     expect(footer.getAttribute("data-ui-action-axis")).toBe("stack");
     expect(footer.children).toEqual([previous.parentElement, next.parentElement]);
-    expect(box(previous)).toEqual(["0", "0", "720", "40"]);
-    expect(box(next)).toEqual(["0", "48", "720", "40"]);
+    const left = String(Math.floor((room - wide) / 2));
+    expect(box(previous)).toEqual([left, "0", String(wide), "40"]);
+    expect(box(next)).toEqual([left, String(40 + STACK_BUTTON_GAP), String(wide), "40"]);
   } finally {
     f.story.dispose();
     f.unregister();

@@ -1,13 +1,4 @@
-export {
-  createStorybook,
-  STORY_CHOICE_WIDTH,
-  STORY_PORTRAITS,
-  STORYBOOK_STYLE,
-  storyPageView,
-  storyPortrait,
-  storyPortraitFrame,
-  storyTabColour,
-} from "./storybook.ts";
+export { createStorybook, STORYBOOK_STYLE, storyPageView } from "./storybook.ts";
 
 // Art loading and previews shared with Scene and the Galaxy Map.
 export { type ArtAsset, loadStoryArt } from "./storyArt.ts";

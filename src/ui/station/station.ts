@@ -19,7 +19,11 @@ import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { createDialoguePanel, type DialogueSpeaker } from "../conversation/index.ts";
+import {
+  createDialoguePaging,
+  createDialoguePanel,
+  type DialogueSpeaker,
+} from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
 import {
@@ -494,9 +498,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   );
   // The keeper's line and Talk's choices: the dialogue panel's content in the Station card's
   // body, which owns its close X.
+  const talkPaging = createDialoguePaging(
+    { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
+    parent,
+  );
   const panel = createDialoguePanel({
-    scrollChoices: true,
-    sizeChoiceColumnToActions: true,
+    column: "actions",
+    paging: talkPaging,
     title: labels.station,
   });
   panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
@@ -507,7 +515,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   };
   const readTalk = () => (options.talk && options.services() ? options.talk() : null);
   const talk =
-    options.talk && createStationTalk(parent, panel, readTalk, canUse, audit, showWelcome);
+    options.talk &&
+    createStationTalk(parent, panel, talkPaging, readTalk, canUse, audit, showWelcome);
   const balances = document.createElement("div");
   balances.className = "ada-station-balances";
   const balanceParts = {
@@ -1632,6 +1641,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       window.removeEventListener("resize", fitConfirmation);
       window.removeEventListener(VIEW_SCALE_EVENT, fitConfirmation);
       panel.dispose();
+      talkPaging.dispose();
       stationCard.dispose();
       shopCard.dispose();
       jobsCard.dispose();

@@ -2,8 +2,16 @@ import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 
 import { CAPITAL_CAPTAINS } from "../data/capitalCaptains.ts";
-import { CAST, castFrames, type CastPortraitSheet, SPEAKER_CAST } from "../data/cast.ts";
-import type { Mood } from "../data/conversations.ts";
+import {
+  CAST,
+  castFrames,
+  type CastKey,
+  castPortrait,
+  type CastPortraitSheet,
+  SPEAKER_CAST,
+  STORY_CAST,
+} from "../data/cast.ts";
+import { ARCHIE_NAMED, type Mood, SPEAKERS } from "../data/conversations.ts";
 import type { ConversationLineView } from "./conversation/index.ts";
 import { COLOURS, units } from "./layout/index.ts";
 
@@ -155,4 +163,102 @@ export function familyPortrait(name: string | undefined): keyof typeof FAMILY_PO
 export function storySpeakerName(name: string): string {
   const family = familyPortrait(name);
   return family ? FAMILY_PORTRAITS[family].name : name;
+}
+
+// The speakers with a portrait sheet: the conversation box's own and the cast's.
+export type StoryPortraitId =
+  keyof typeof COMPACT_PORTRAITS | keyof typeof FAMILY_PORTRAITS | CastKey;
+
+// The cast keys whose story pages speak (data/cast.ts STORY_CAST).
+const STORY_CAST_KEYS = keysOf(CAST);
+
+// Each speaker's 32 portrait sheet for the storybook panel (art/conversation.md "Sizes"): the same
+// frames as the compact sheet, drawn at 2x in the 68 frame.
+export const STORY_PORTRAITS: Readonly<Partial<Record<StoryPortraitId, CastPortraitSheet>>> = {
+  ada: { frames: 2, url: "/art/portraits/ada.png" },
+  archie: { frames: 10, url: "/art/portraits/archie.png" },
+  astra: { frames: 5, url: "/art/portraits/astra.png" },
+  penny: { frames: 3, url: "/art/portraits/penny.png" },
+  ...FAMILY_PORTRAITS,
+  ...Object.fromEntries(STORY_CAST_KEYS.map((key) => [key, castPortrait(key, false)])),
+};
+
+/** A story page speaker with a portrait, on its side, with whether Archie is named. */
+export interface StoryPortrait {
+  readonly named: boolean;
+  readonly side: "left" | "right";
+  readonly speaker: StoryPortraitId;
+}
+
+/** The portrait for a page's speaker name; null for narration or a speaker Art has not drawn. */
+export function storyPortrait(name: string | undefined): StoryPortrait | null {
+  const family = familyPortrait(name);
+  if (family) {
+    return { named: false, side: "right", speaker: family };
+  }
+  if (name === ARCHIE_NAMED.name) {
+    return { named: true, side: SPEAKERS.archie.side, speaker: "archie" };
+  }
+  const cast =
+    name === undefined
+      ? undefined
+      : (STORY_CAST[name] ??
+        (Object.entries(CAST).find(([, member]) => member.name === name)?.[0] as
+          CastKey | undefined));
+  if (cast) {
+    return { named: false, side: "right", speaker: cast };
+  }
+  const speaker = keysOf(COMPACT_PORTRAITS).find((id) => SPEAKERS[id].name === name);
+  return speaker ? { named: false, side: SPEAKERS[speaker].side, speaker } : null;
+}
+
+// The tab fills of speakers who appear only on story pages (art/controls.md).
+export const STORY_TAB_COLOURS: Readonly<Record<string, string>> = {
+  Dad: COLOURS.dadTab,
+  Mom: COLOURS.momTab,
+};
+
+/** The speaker's name tab fill: their story, cast or conversation tab, or the neutral one. */
+export function storyTabColour(name: string): string {
+  const family = familyPortrait(name);
+  const story = STORY_TAB_COLOURS[family ? FAMILY_PORTRAITS[family].address : name];
+  if (story) {
+    return story;
+  }
+  const cast =
+    STORY_CAST[name] ??
+    (Object.entries(CAST).find(([, member]) => member.name === name)?.[0] as CastKey | undefined);
+  if (cast) {
+    return CAST[cast].tab;
+  }
+  if (name === ARCHIE_NAMED.name) {
+    return TAB_COLOURS.archieNamed ?? AWAITING_TAB;
+  }
+  const speaker = keysOf(SPEAKERS).find((id) => SPEAKERS[id].name === name);
+  return (speaker && TAB_COLOURS[speaker]) ?? AWAITING_TAB;
+}
+
+/**
+ * The sheet frame a page's portrait shows elapsed seconds after the page appears: a cast
+ * member's one neutral frame, Ada's and Penny's neutral face, or Astra's or Archie's
+ * speaking loop at 120 ms a frame, held on its first frame under reduced motion.
+ */
+export function storyPortraitFrame(
+  reducedMotion: boolean,
+  portrait: StoryPortrait,
+  elapsed: number,
+): number {
+  const { speaker } = portrait;
+  if (speaker === "mom" || speaker === "dad") {
+    return FAMILY_PORTRAITS[speaker].neutral;
+  }
+  if (!Object.hasOwn(COMPACT_PORTRAITS, speaker)) {
+    return castFrames(speaker as CastKey).neutral;
+  }
+  return portraitFrame(reducedMotion, {
+    ...portrait,
+    elapsed,
+    mood: "neutral",
+    speaker: speaker as keyof typeof COMPACT_PORTRAITS,
+  });
 }

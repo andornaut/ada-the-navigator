@@ -6,4 +6,3 @@ export {
   createConversationBox,
   createInteractionCard,
 } from "./conversation.ts";
-export { createDialoguePanel, type DialogueSpeaker } from "./dialoguePanel.ts";

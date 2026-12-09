@@ -10,16 +10,17 @@ import type { DialogueState } from "../../model/index.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
-import * as refusal from "../refusal.ts";
-import { createStationTalk } from "../station/stationTalk.ts";
+import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
+import { createDialoguePaging, createDialoguePanel } from "../dialoguePanel.ts";
 import {
   STORY_PORTRAITS,
   storyPortrait,
   storyPortraitFrame,
   storyTabColour,
-} from "../story/index.ts";
+} from "../dialoguePortraits.ts";
+import * as refusal from "../refusal.ts";
+import { createStationTalk } from "../station/stationTalk.ts";
 import { createConversationBox, createInteractionCard } from "./conversation.ts";
-import { createDialoguePanel } from "./dialoguePanel.ts";
 
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
   actionRootOf(root)?.resolveHold(target) ?? null;
@@ -35,7 +36,13 @@ vi.mock("../actionFooter.ts", async (original) => ({
   createFooterGroup: (document: Document, className: string) => {
     const element = document.createElement("div");
     element.className = `ada-action-footer ${className}`;
-    return { append: (...faces: Node[]) => element.append(...faces), dispose() {}, element };
+    // Nothing is laid out here, so every face measures empty.
+    return {
+      append: (...faces: Node[]) => element.append(...faces),
+      dispose() {},
+      element,
+      measure: (faces: readonly Node[]) => faces.map(() => ({ height: 0, width: 0 })),
+    };
   },
   innerRoom: () => 0,
 }));
@@ -45,6 +52,10 @@ vi.mock("../actionFooter.ts", async (original) => ({
 class Element {
   getBoundingClientRect() {
     return { height: 0, width: 0 };
+  }
+  // Unlaid out: no layout box, so layout leaves its placement to the next fit.
+  getClientRects() {
+    return [];
   }
   get isConnected(): boolean {
     return this === (document.body as unknown as Element) || (this.parent?.isConnected ?? false);
@@ -376,6 +387,12 @@ function ambientFixture() {
   };
 }
 
+// A panel's Previous and Next, which the caller owns.
+const paging = () => ({
+  next: document.createElement("button"),
+  previous: document.createElement("button"),
+});
+
 function connectedParent(): Element {
   const parent = new Element("div");
   document.body.append(parent as unknown as HTMLElement);
@@ -383,18 +400,20 @@ function connectedParent(): Element {
 }
 
 describe("shared Earth and space dialogue presentation", () => {
-  it("uses Kit scroll bounds only for opted-in choices, with paging outside the scroller", () => {
+  it("skins the Kit hosted panel's text column, choices and paging row in its card", () => {
     setup();
-    const ordinary = createDialoguePanel({ title: "Dialogue" });
-    const station = createDialoguePanel({ scrollChoices: true, title: "Station" });
+    const panel = createDialoguePanel({ paging: paging(), title: "Dialogue" });
     try {
-      expect(ordinary.choices.getAttribute("data-ui-layout-bounds")).toBeNull();
-      expect(station.choices.getAttribute("data-ui-layout-bounds")).toBe("scroll");
-      expect(station.controls.getAttribute("data-ui-layout-bounds")).toBeNull();
-      expect(station.choices.nextSibling).toBe(station.controls);
+      expect(panel.panel.parentElement).toBe(panel.body);
+      expect(panel.body.parentElement).toBe(panel.card);
+      expect(panel.panel.children).toEqual([panel.copy, panel.choices, panel.controls]);
+      expect(panel.copy.className).toContain("ada-story-copy");
+      expect(panel.choices.className).toContain("ada-story-choices");
+      expect(panel.controls.className).toContain("ada-dialogue-controls");
+      // Without its own close X, the panel's title heads its text column.
+      expect(panel.copy.children[0]).toBe(panel.title);
     } finally {
-      station.dispose();
-      ordinary.dispose();
+      panel.dispose();
     }
   });
 
@@ -402,6 +421,7 @@ describe("shared Earth and space dialogue presentation", () => {
     setup();
     const panel = createDialoguePanel({
       close: document.createElement("button"),
+      paging: paging(),
       title: "Dialogue",
     });
     for (const [address, name, key, url] of [
@@ -409,8 +429,8 @@ describe("shared Earth and space dialogue presentation", () => {
       ["Dad", "Bini", "dad", "mr-b"],
     ] as const) {
       panel.showLine(address, `Hello, ${address}.`);
-      expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe(name);
-      expect(panel.body.querySelector(".ada-story-paragraph")?.textContent).toBe(
+      expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe(name);
+      expect(panel.copy.querySelector(".ada-story-paragraph")?.textContent).toBe(
         `Hello, ${address}.`,
       );
       const portrait = storyPortrait(address)!;
@@ -443,9 +463,10 @@ describe("shared Earth and space dialogue presentation", () => {
       setup();
       const panel = createDialoguePanel({
         close: document.createElement("button"),
+        paging: paging(),
         title: "Dialogue",
       });
-      const face = panel.body.querySelector<HTMLElement>(".ada-story-portrait")!;
+      const face = panel.copy.querySelector<HTMLElement>(".ada-story-portrait")!;
       const setProperty = vi.fn();
       Object.assign(face.style, { removeProperty: vi.fn(), setProperty });
       let finishPage = () => {};
@@ -481,7 +502,7 @@ describe("shared Earth and space dialogue presentation", () => {
       expect(face.dataset.speaker).toBe(first.key);
       panel.showLine(second.name, "Second line");
       expect(face.dataset.speaker).toBe(second.key);
-      expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe(second.name);
+      expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe(second.name);
       expect(decode).toHaveBeenCalledTimes(third ? 2 : 1);
       const imageIndex = create.mock.calls.findLastIndex(([tag]) => tag === "img");
       const image = create.mock.results[imageIndex]!.value as HTMLImageElement;
@@ -509,44 +530,46 @@ describe("shared Earth and space dialogue presentation", () => {
     setup();
     const panel = createDialoguePanel({
       close: document.createElement("button"),
+      paging: paging(),
       title: "Dialogue",
     });
     panel.showLine("Rivet", "A line");
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
       "rivet",
     );
-    expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe("Rivet");
+    expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe("Rivet");
     panel.showLine("Ada", "Her reply");
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
       "ada",
     );
-    expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe("Ada");
+    expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe("Ada");
     panel.showLine(undefined, "Narration");
-    expect((panel.body.querySelector(".ada-story-tab") as HTMLElement).hidden).toBe(true);
-    expect((panel.body.querySelector(".ada-story-frame") as HTMLElement).hidden).toBe(true);
+    expect((panel.copy.querySelector(".ada-story-tab") as HTMLElement).hidden).toBe(true);
+    expect((panel.copy.querySelector(".ada-story-frame") as HTMLElement).hidden).toBe(true);
   });
   it("shows a station-specific name while using only the canonical keeper portrait and tab", () => {
     setup();
     const panel = createDialoguePanel({
       close: document.createElement("button"),
+      paging: paging(),
       title: "Station",
     });
     panel.showLine(
       { displayName: "Station-specific keeper", portraitName: "Slate" },
       "Current greeting",
     );
-    expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe("Station-specific keeper");
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-tab")?.style.background).toBe(
+    expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe("Station-specific keeper");
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-tab")?.style.background).toBe(
       storyTabColour("Slate"),
     );
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
       "slate",
     );
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-frame")?.hidden).toBe(false);
-    expect(panel.body.querySelector(".ada-story-paragraph")?.textContent).toBe("Current greeting");
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-frame")?.hidden).toBe(false);
+    expect(panel.copy.querySelector(".ada-story-paragraph")?.textContent).toBe("Current greeting");
     panel.showLine("Ada", "Her reply");
-    expect(panel.body.querySelector(".ada-story-tab")?.textContent).toBe("Ada");
-    expect(panel.body.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
+    expect(panel.copy.querySelector(".ada-story-tab")?.textContent).toBe("Ada");
+    expect(panel.copy.querySelector<HTMLElement>(".ada-story-portrait")?.dataset.speaker).toBe(
       "ada",
     );
   });
@@ -568,12 +591,15 @@ describe("shared Earth and space dialogue presentation", () => {
       title: "Elder Loom",
     });
     const button = (label: string) =>
-      parent.all().find((node) => node.tag === "button" && node.textContent === label);
+      parent
+        .all()
+        .find((node) => node.tag === "button" && !node.hidden && node.textContent === label);
     const paragraph = () =>
-      parent.all().find((node) => node.className === "ada-story-paragraph")!.textContent;
+      parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
+        .textContent;
     expect(button("Ask more")).toBeUndefined();
     expect(button("Previous")).toBeUndefined();
-    const skip = button("Skip")!;
+    const skip = parent.all().find((node) => node.dataset.action === "dialogue-skip")!;
     expect(skip.hidden).toBe(true);
     const greeting = paragraph();
     expect(greeting).toContain("Welcome to Needle");
@@ -621,7 +647,9 @@ describe("shared Earth and space dialogue presentation", () => {
       title: "Elder Loom",
     });
     const button = (label: string) =>
-      parent.all().find((node) => node.tag === "button" && node.textContent === label)!;
+      parent
+        .all()
+        .find((node) => node.tag === "button" && !node.hidden && node.textContent === label)!;
     const quest = () =>
       parent.all().find((node) => node.className.split(" ").includes("ada-dialogue-panel"))!.dataset
         .quest;
@@ -664,7 +692,10 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(
       parent
         .all()
-        .filter((node) => node.tag === "button" && node.textContent === CONTENT.labels.next),
+        .filter(
+          (node) =>
+            node.tag === "button" && !node.hidden && node.textContent === CONTENT.labels.next,
+        ),
     ).toHaveLength(0);
     parent
       .all()
@@ -1056,7 +1087,9 @@ it("binds native Skip and Close once with current callbacks and disposes their r
   const skip = parent.all().find((node) => node.dataset.action === "dialogue-skip")!,
     close = parent.all().find((node) => node.dataset.action === "conversation-close")!;
   const button = (label: string) =>
-    parent.all().find((node) => node.tag === "button" && node.textContent === label)!;
+    parent
+      .all()
+      .find((node) => node.tag === "button" && !node.hidden && node.textContent === label)!;
   expect(skip.hidden).toBe(true);
   button("Next").click();
   button("Discuss the repairs").click();
@@ -1368,7 +1401,11 @@ describe("Station Talk dialogue tint", () => {
     setup();
     const parent = connectedParent();
     fixtureActionRoot(parent);
-    const card = createDialoguePanel({ scrollChoices: true, title: "Station" });
+    const talkPaging = createDialoguePaging(
+      { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
+      parent as unknown as HTMLElement,
+    );
+    const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
     parent.append(card.card as unknown as Element);
     let live: DialogueState | null = panel;
     const greet = () => card.showLine({ displayName: "Slate", portraitName: "Slate" }, "Greeting");
@@ -1381,6 +1418,7 @@ describe("Station Talk dialogue tint", () => {
     const talk = createStationTalk(
       parent as unknown as HTMLElement,
       card,
+      talkPaging,
       visit,
       () => true,
       () => {},
@@ -1393,7 +1431,9 @@ describe("Station Talk dialogue tint", () => {
     };
     render();
     const button = (label: string) =>
-      parent.all().find((node) => node.tag === "button" && node.textContent === label)!;
+      parent
+        .all()
+        .find((node) => node.tag === "button" && !node.hidden && node.textContent === label)!;
     return {
       button,
       end: () => {

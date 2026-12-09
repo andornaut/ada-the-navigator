@@ -9,11 +9,10 @@ import {
   InteractionConversation,
   interactionCopy,
 } from "../../model/index.ts";
-import type { FooterAction } from "../actionFooter.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
-import type { createDialoguePanel } from "../conversation/index.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import type { createDialoguePanel, DialoguePageAction, DialoguePaging } from "../dialoguePanel.ts";
 import { matchingDialogueText } from "../dialogueText.ts";
 
 /** The caller supplies the eligible conversation and accepts only the current panel's choice. */
@@ -24,13 +23,17 @@ export interface StationTalkVisit {
   readonly choose: (panel: DialogueState, id: string) => void;
 }
 
-/** A pane of the station card. It uses the enclosing station's modal, root and visit. */
+/**
+ * A pane of the station card. It uses the enclosing station's modal, root and visit, and the
+ * panel's stable Previous and Next.
+ */
 export function createStationTalk(
   actionRoot: HTMLElement,
   card: Pick<
     ReturnType<typeof createDialoguePanel>,
-    "choices" | "controls" | "fit" | "setChoices" | "setControls" | "showLine"
+    "choices" | "controls" | "fit" | "setChoices" | "showLine"
   >,
+  paging: Pick<DialoguePaging, "next" | "previous" | "show">,
   readVisit: () => StationTalkVisit | null,
   canUse: (button: HTMLButtonElement) => boolean,
   audit: (scope: HTMLElement) => void,
@@ -48,7 +51,7 @@ export function createStationTalk(
     actions = [];
     preferred = undefined;
     card.setChoices([]);
-    card.setControls([]);
+    paging.show({});
   };
   const reset = () => {
     state.setDocked(undefined);
@@ -78,9 +81,9 @@ export function createStationTalk(
   };
   const draw = (visit: StationTalkVisit) => {
     clearActions();
-    // The choices, on the panel's choice stack, and Previous and Next, on its paging footer.
+    // The choices, on the panel's choice stack, and the page's Previous and Next.
     const choices: HTMLButtonElement[] = [];
-    const navigation: FooterAction[] = [];
+    const navigation: { next?: DialoguePageAction; previous?: DialoguePageAction } = {};
     const add = (
       label: string,
       run: () => void,
@@ -111,6 +114,14 @@ export function createStationTalk(
           }
         }
       };
+      if (placement !== "choice") {
+        const edge = placement === "start" ? "previous" : "next";
+        navigation[edge] = { activate, current, label };
+        if (preferFocus || preferred === undefined) {
+          preferred = paging[edge];
+        }
+        return;
+      }
       const action = adaActions(actionRoot).button({
         appearance: ADA_FACED_TEXT_BUTTON,
         content: { kind: "text", label },
@@ -128,11 +139,7 @@ export function createStationTalk(
       if (enabled && (preferFocus || preferred === undefined)) {
         preferred = button;
       }
-      if (placement === "choice") {
-        choices.push(button);
-      } else {
-        navigation.push({ button, edge: placement, role: "secondary" });
-      }
+      choices.push(button);
     };
     const choose = (id: string) =>
       state.choose(id, () => {
@@ -176,7 +183,7 @@ export function createStationTalk(
       }
     }
     card.setChoices(choices);
-    card.setControls(navigation);
+    paging.show(navigation);
     invalidatePressScope(actionRoot);
     audit(card.choices);
     audit(card.controls);

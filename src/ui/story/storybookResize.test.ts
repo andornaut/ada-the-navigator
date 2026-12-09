@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARD_SLICE } from "../../data/layout.ts";
 import { slice } from "../layout/core/css.ts";
 import type { Size } from "../layout/core/playView.ts";
-import { STORY_PANEL } from "../layout/storyPage.ts";
+import { STORY_PANEL, storyChoiceWidth } from "../layout/storyPage.ts";
 import { createViewScaleBridge, VIEW_SCALE_EVENT } from "../layoutDom/viewScaleBridge.ts";
 import { STORYBOOK_STYLE } from "./storybook.ts";
 
@@ -139,7 +139,8 @@ function px(expression: string, properties: ReadonlyMap<string, string>, basis: 
 /**
  * The half spread's choice and text columns in CSS px across a view `width` CSS px wide, from the
  * storybook's rules at the host's view properties: the panel between its left and right, less its
- * padding and card frame; the choice column at its clamped basis, the text column the rest.
+ * padding and card frame; the dialogue panel's choice column at its share rounded to a whole
+ * unit (storyChoiceWidth), the text column the rest past the column gap.
  */
 function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
   // Game Kit ui.css's edge offsets on :root, without insets.
@@ -158,9 +159,9 @@ function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
   const leftPadding = length("padding-left");
   const rightPadding = length("padding-right");
   const inner = width - length("left") - length("right") - leftPadding - rightPadding - 2 * frame;
-  const gap = length("gap", declarations(".ada-controls .ada-story-panel"));
-  const basis = declarations(".ada-controls .ada-story-choice-column").get("flex")!;
-  const choice = px(basis.replace(/^0 0 /u, ""), scope, inner);
+  const unit = Number(properties.get("--ada-unit"));
+  const gap = STORY_PANEL.columnGap * unit;
+  const choice = Math.round(storyChoiceWidth(Math.floor(inner / unit + 1e-3))) * unit;
   return { choice, leftPadding, rightPadding, text: Math.max(0, inner - gap - choice) };
 }
 

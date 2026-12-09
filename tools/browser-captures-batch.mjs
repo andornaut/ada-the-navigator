@@ -1552,14 +1552,15 @@ export function batchCaptures(ctx) {
         .evaluate((node) => getComputedStyle(node).outlineStyle);
       assert.equal(outline, "solid", `The story copy keeps its authored ring (${view.name})`);
       // On the notched phone the insets narrow the choice column to its share of the panel's
-      // inner width, 239.01 logical px (STORY_PANEL.choiceColumn), at s CSS px each.
+      // inner width (STORY_PANEL.choiceColumn), at s CSS px each. The dialogue panel lays its
+      // columns out in whole units, so the column is within one unit of the share.
       if (notch) {
         const width = await story
-          .locator(`${panel} .ada-story-choice-column`)
+          .locator(`${panel} .ada-story-choices`)
           .evaluate((node) => node.getBoundingClientRect().width);
         const expected = storyPanelLayout(NOTCH.insets, NOTCH.view).choice.width * NOTCH.s;
         assert.ok(
-          Math.abs(width - expected) < 1,
+          Math.abs(width - expected) < NOTCH.s + 1,
           `The ${view.name} choice column is ${expected} CSS px wide: ${width}`,
         );
       }

@@ -3,11 +3,11 @@ import { compileFunction } from "node:vm";
 
 import { describe, expect, it } from "vitest";
 
-import { SPEAKING_FRAME_MS } from "../dialoguePortraits.ts";
+import { SPEAKING_FRAME_MS, storyPortrait, storyPortraitFrame } from "../dialoguePortraits.ts";
 import { COLOURS } from "../layout/core/colours.ts";
 import { fromHudEdge, units } from "../layout/core/css.ts";
 import { STORY_SKIP } from "../layout/core/playView.ts";
-import { STORYBOOK_STYLE, storyPageView, storyPortrait, storyPortraitFrame } from "./storybook.ts";
+import { STORYBOOK_STYLE, storyPageView } from "./storybook.ts";
 
 // One CSS rule's body from the storybook style.
 function rule(selector: string): string {
@@ -32,8 +32,9 @@ describe("storybook page", () => {
     expect(rule(".ada-controls .ada-story-copy.ada-story-scrolls")).toContain(
       `padding-right:${units(14)}`,
     );
-    expect(rule(".ada-controls .ada-story-choice-column")).not.toContain("overflow");
-    expect(rule(".ada-controls .ada-story-controls")).toContain("margin-top:auto");
+    // The Kit hosted dialogue panel places the choice column and the page controls.
+    expect(STORYBOOK_STYLE).not.toContain(".ada-story-choice-column");
+    expect(STORYBOOK_STYLE).not.toContain(".ada-story-controls");
   });
 
   it("hides Next while optional questions are offered without treating them as material decisions", () => {
@@ -64,27 +65,18 @@ describe("storybook page", () => {
     });
   });
 
-  it("scrolls the choices of a page past the limits, with the page controls fixed", () => {
-    expect(rule(".ada-controls .ada-story-choice-column")).toContain("min-height:0");
-    // Only an overflowing page's choices scroll; others keep their press areas unclipped.
+  it("reserves the scroll track of a page's choices past the limits", () => {
+    // The Kit panel scrolls the choices region; Ada leaves its overflow to the Kit.
     expect(rule(".ada-controls .ada-story-choices")).not.toContain("overflow");
     const choices = rule(".ada-controls .ada-story-choices.ada-story-scrolls");
-    expect(choices).toContain("overflow-y:auto");
-    expect(choices).toContain("min-height:0");
-    expect(choices).toContain("flex:0 1 auto");
+    expect(choices).not.toContain("overflow");
     expect(choices).toContain(`padding-right:${units(14)}`);
     // The choices are Kit's content-sized stack at the column's left edge, its faces placed by
-    // Kit; the page controls never shrink or scroll.
+    // Kit.
     expect(rule(".ada-controls .ada-story-choices")).toContain("align-items:flex-start");
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-choices > .ada-button");
-    expect(rule(".ada-controls .ada-story-choice-column")).toContain(`gap:${units(8)}`);
-    // Its faces' natural widths never widen the column past its share.
-    expect(rule(".ada-controls .ada-story-choice-column")).toContain("min-width:0");
     expect(STORYBOOK_STYLE).not.toContain("data-topic-page");
     expect(STORYBOOK_STYLE).not.toContain("grid-template-areas");
-    const controls = rule(".ada-controls .ada-story-controls");
-    expect(controls).toContain("flex:none");
-    expect(controls).not.toContain("overflow");
   });
 
   it("presses a story action to the shared pressed face inside its unchanged frame", () => {

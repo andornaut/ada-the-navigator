@@ -30,6 +30,7 @@ import {
 } from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
+import { createDialoguePaging } from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
   createItemLevelSubtitle,
@@ -753,16 +754,19 @@ function constructedStation(
   const panels: {
     choices: InstanceType<typeof Node>;
     controls: InstanceType<typeof Node>;
+    paging: { next: InstanceType<typeof Node>; previous: InstanceType<typeof Node> };
     setChoices: ReturnType<typeof vi.fn>;
-    setControls: ReturnType<typeof vi.fn>;
     showLine: ReturnType<typeof vi.fn>;
   }[] = [];
-  function dialoguePanel() {
+  function dialoguePanel(options: {
+    paging: { next: InstanceType<typeof Node>; previous: InstanceType<typeof Node> };
+  }) {
     const card = new Node("section", false),
       choices = new Node("div", false),
       controls = new Node("div", false),
       title = new Node("h2", false);
     card.append(choices, controls);
+    controls.append(options.paging.previous, options.paging.next);
     const panel = {
       body: card,
       card,
@@ -770,11 +774,9 @@ function constructedStation(
       controls,
       dispose: vi.fn(),
       fit: vi.fn(),
+      paging: options.paging,
       setChoices: vi.fn((buttons: InstanceType<typeof Node>[]) =>
         choices.replaceChildren(...buttons),
-      ),
-      setControls: vi.fn((actions: { button: InstanceType<typeof Node> }[]) =>
-        controls.replaceChildren(...actions.map(({ button }) => button)),
       ),
       showLine: vi.fn(),
       title,
@@ -937,6 +939,7 @@ function constructedStation(
     clampIndex,
     createButton,
     createCardNote,
+    createDialoguePaging,
     createDialoguePanel: dialoguePanel,
     createExchangeView: (
       actionRoot: InstanceType<typeof Node>,
@@ -1641,7 +1644,8 @@ function stationWithTalk(
   const press = (button: StationFixtureNode) => button.dispatchEvent(new Event("click"));
   const button = (label: string) =>
     [...panel.controls.children, ...panel.choices.children].find(
-      (control) => control.querySelector(".ui-control-label")?.textContent === label,
+      (control) =>
+        !control.hidden && control.querySelector(".ui-control-label")?.textContent === label,
     )!;
   return { ...f, button, panel, press };
 }
@@ -1686,9 +1690,8 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   );
   const next = f.button("Next");
   expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
-  expect(f.panel.setControls).toHaveBeenLastCalledWith([
-    { button: next, edge: "end", role: "secondary" },
-  ]);
+  expect(next).toBe(f.panel.paging.next);
+  expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([true, false]);
   f.press(next);
   expect(f.button("What do beacons do?").getAttribute("data-ui-button-role")).toBe("secondary");
   f.press(f.button("What do beacons do?"));
@@ -1697,10 +1700,11 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "They guide ships between the settlements.",
     undefined,
   );
-  expect(f.panel.setControls).toHaveBeenLastCalledWith([
-    { button: f.button("Previous"), edge: "start", role: "secondary" },
-    { button: f.button("Next"), edge: "end", role: "secondary" },
-  ]);
+  // The same Previous and Next show on the topic's page.
+  expect(f.button("Previous")).toBe(f.panel.paging.previous);
+  expect(f.button("Next")).toBe(next);
+  expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([false, false]);
+  expect(f.button("Previous").getAttribute("data-ui-button-role")).toBe("secondary");
   expect(f.doc.activeElement).toBe(f.button("Next"));
   f.press(f.button("Next"));
   const completed = f.button("What do beacons do?");
@@ -1745,10 +1749,11 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.station.setOpen(false);
   live = arrival;
   f.station.setOpen(true);
-  f.press(previousVisit);
-  expect(choose).toHaveBeenCalledOnce();
+  // One stable Next serves every visit: the reopened visit's first page now owns it.
+  expect(f.button("Next")).toBe(previousVisit);
   expect(f.button("Previous")).toBeUndefined();
   f.press(f.button("Next"));
+  expect(choose).toHaveBeenCalledOnce();
   expect(f.button("What do beacons do?").getAttribute("aria-label")).toBeNull();
 });
 

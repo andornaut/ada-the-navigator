@@ -3,7 +3,6 @@ import {
   dividerBandSize,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
-import { STORY_PANEL } from "../../data/layout.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
@@ -58,8 +57,6 @@ const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
 const TALK_INSET = FRAME_LINE + SPACING.gap;
 // Each Station page's pinned Kit footer slot.
 const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-footer";
-const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
-const TALK_FORK = `${TALK_PANEL}:has(> .ada-story-choice-column > .ada-story-choices:not([hidden]))`;
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
 // The Jobs and Projects pages' one full-width pane, and the Shop's two.
 const BOARD = `${PAGE_CONTENT} > .ada-station-board`;
@@ -91,7 +88,8 @@ ${PAGE_CONTENT}{
 ${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes,.ada-station-board){
   flex:1 1 0
 }
-/* Talk's actions are standard actions whose faces are their press areas. */
+/* Talk's dialogue panel fills the page's body, its content TALK_INSET inside the card. Its
+   actions are standard actions whose faces are their press areas. */
 ${TALK_PANEL}{
   position:static;
   transform:none;
@@ -101,52 +99,14 @@ ${TALK_PANEL}{
   min-height:0;
   max-height:none;
   padding:${units(TALK_INSET)};
-  flex-direction:column;
-  gap:${units(SPACING.gap)}
+  flex-direction:column
 }
-/* Keep linear navigation above the footer. Forks reserve a column for each scroll region. */
-${TALK_ACTIONS}{
-  flex:none;
-  min-width:0
-}
-${TALK_ACTIONS}:not(:has(> :not([hidden]))){
-  display:none
-}
-${TALK_ACTIONS}:not(:has(> .ada-story-choices:not([hidden])))::before{
-  content:none
-}
-${TALK_FORK}{
-  flex-direction:row;
-  column-gap:${units(STORY_PANEL.columnGap)}
-}
-${TALK_FORK} > .ada-story-copy{
-  min-inline-size:min-content
-}
-${TALK_FORK} > .ada-story-choice-column{
-  flex:0 1 max-content
-}
-${TALK_ACTIONS} > .ada-story-choices{
+${TALK_PANEL} .ada-story-choices{
   overflow-x:hidden;
   overscroll-behavior-inline:contain;
   padding-block:${units(SPACING.gap)}
 }
-/* The vertical stack shares its widest choice's width, independently of the pager. */
-${TALK_FORK} .ada-story-choices{
-  align-self:flex-start;
-  width:max-content;
-  max-width:100%
-}
-/* The absolutely placed pager contributes its measured natural row to the column. */
-${TALK_FORK} .ada-dialogue-controls{
-  width:auto;
-  contain:inline-size;
-  contain-intrinsic-inline-size:var(--ada-dialogue-pager-width,0px)
-}
-${TALK_FORK} .ada-dialogue-controls[data-ui-action-axis=row] > .ada-footer-face[data-dialogue-edge=end]{
-  left:auto;
-  right:0
-}
-${TALK_ACTIONS} .ui-control-label{
+${TALK_PANEL} .ada-story-choices .ui-control-label{
   overflow-wrap:anywhere;
   white-space:normal
 }

@@ -1,6 +1,4 @@
-import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
-import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -8,51 +6,25 @@ import {
   createDecodedImageCache,
   createImageCache,
 } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
-import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
-import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
-import {
-  CAST,
-  castFrames,
-  type CastKey,
-  castPortrait,
-  type CastPortraitSheet,
-  STORY_CAST,
-} from "../../data/cast.ts";
-import { ARCHIE_NAMED, SPEAKERS } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
-import {
-  CONTENT_STACK,
-  createFooterFace,
-  createFooterGroup,
-  fittedFooter,
-  FOOTER_ROW,
-  innerRoom,
-  stackRoom,
-} from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON, ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import { createDialoguePanel } from "../dialoguePanel.ts";
 import {
-  type StoryPanelContainer,
-  type StoryPanelNative,
-  type StoryPanelSchema,
-  storyPanelTree,
-} from "../dialoguePanelTree.ts";
-import {
-  AWAITING_TAB,
   COMPACT_PORTRAITS,
-  FAMILY_PORTRAITS,
-  familyPortrait,
   portraitBackground,
-  portraitFrame,
   selectPortraitCrop,
   SPEAKING_FRAME_MS,
+  STORY_PORTRAITS,
+  storyPortrait,
+  storyPortraitFrame,
   storySpeakerName,
-  TAB_COLOURS,
+  storyTabColour,
 } from "../dialoguePortraits.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { PRESS_CUE } from "../layout/core/index.ts";
@@ -66,7 +38,6 @@ import {
   SCROLL,
   slice,
   SPACING,
-  STACK_BUTTON_GAP,
   STORY_BACKGROUND,
   STORY_PANEL,
   STORY_PANEL_TOP,
@@ -177,104 +148,6 @@ function tallestView(page: StoryPage): StoryPageView {
 // The breath's alpha curve as linear keyframes, fine enough to follow the cosine.
 const BREATH_SAMPLES = 24;
 
-// The speakers with a portrait sheet: the conversation box's own and the cast's.
-export type StoryPortraitId =
-  keyof typeof COMPACT_PORTRAITS | keyof typeof FAMILY_PORTRAITS | CastKey;
-
-// The cast keys whose story pages speak (data/cast.ts STORY_CAST).
-const STORY_CAST_KEYS = keysOf(CAST);
-
-// Each speaker's 32 portrait sheet for the storybook panel (art/conversation.md "Sizes"): the same
-// frames as the compact sheet, drawn at 2x in the 68 frame.
-export const STORY_PORTRAITS: Readonly<Partial<Record<StoryPortraitId, CastPortraitSheet>>> = {
-  ada: { frames: 2, url: "/art/portraits/ada.png" },
-  archie: { frames: 10, url: "/art/portraits/archie.png" },
-  astra: { frames: 5, url: "/art/portraits/astra.png" },
-  penny: { frames: 3, url: "/art/portraits/penny.png" },
-  ...FAMILY_PORTRAITS,
-  ...Object.fromEntries(STORY_CAST_KEYS.map((key) => [key, castPortrait(key, false)])),
-};
-
-/** A story page speaker with a portrait, on its side, with whether Archie is named. */
-export interface StoryPortrait {
-  readonly named: boolean;
-  readonly side: "left" | "right";
-  readonly speaker: StoryPortraitId;
-}
-
-/** The portrait for a page's speaker name; null for narration or a speaker Art has not drawn. */
-export function storyPortrait(name: string | undefined): StoryPortrait | null {
-  const family = familyPortrait(name);
-  if (family) {
-    return { named: false, side: "right", speaker: family };
-  }
-  if (name === ARCHIE_NAMED.name) {
-    return { named: true, side: SPEAKERS.archie.side, speaker: "archie" };
-  }
-  const cast =
-    name === undefined
-      ? undefined
-      : (STORY_CAST[name] ??
-        (Object.entries(CAST).find(([, member]) => member.name === name)?.[0] as
-          CastKey | undefined));
-  if (cast) {
-    return { named: false, side: "right", speaker: cast };
-  }
-  const speaker = keysOf(COMPACT_PORTRAITS).find((id) => SPEAKERS[id].name === name);
-  return speaker ? { named: false, side: SPEAKERS[speaker].side, speaker } : null;
-}
-
-// The tab fills of speakers who appear only on story pages (art/controls.md).
-export const STORY_TAB_COLOURS: Readonly<Record<string, string>> = {
-  Dad: COLOURS.dadTab,
-  Mom: COLOURS.momTab,
-};
-
-/** The speaker's name tab fill: their story, cast or conversation tab, or the neutral one. */
-export function storyTabColour(name: string): string {
-  const family = familyPortrait(name);
-  const story = STORY_TAB_COLOURS[family ? FAMILY_PORTRAITS[family].address : name];
-  if (story) {
-    return story;
-  }
-  const cast =
-    STORY_CAST[name] ??
-    (Object.entries(CAST).find(([, member]) => member.name === name)?.[0] as CastKey | undefined);
-  if (cast) {
-    return CAST[cast].tab;
-  }
-  if (name === ARCHIE_NAMED.name) {
-    return TAB_COLOURS.archieNamed ?? AWAITING_TAB;
-  }
-  const speaker = keysOf(SPEAKERS).find((id) => SPEAKERS[id].name === name);
-  return (speaker && TAB_COLOURS[speaker]) ?? AWAITING_TAB;
-}
-
-/**
- * The sheet frame a page's portrait shows elapsed seconds after the page appears: a cast
- * member's one neutral frame, Ada's and Penny's neutral face, or Astra's or Archie's
- * speaking loop at 120 ms a frame, held on its first frame under reduced motion.
- */
-export function storyPortraitFrame(
-  reducedMotion: boolean,
-  portrait: StoryPortrait,
-  elapsed: number,
-): number {
-  const { speaker } = portrait;
-  if (speaker === "mom" || speaker === "dad") {
-    return FAMILY_PORTRAITS[speaker].neutral;
-  }
-  if (!Object.hasOwn(COMPACT_PORTRAITS, speaker)) {
-    return castFrames(speaker as CastKey).neutral;
-  }
-  return portraitFrame(reducedMotion, {
-    ...portrait,
-    elapsed,
-    mood: "neutral",
-    speaker: speaker as keyof typeof COMPACT_PORTRAITS,
-  });
-}
-
 const { image: PORTRAIT_IMAGE, inset: PORTRAIT_EDGE } = STORY_PANEL.portrait;
 
 // Each sheet sized so one frame fills the 64 portrait; storyPortraitFrame picks the frame.
@@ -326,11 +199,6 @@ const HALF_ACTION_RIGHT = "--ada-story-action-right";
 const halfActionRight = (skipOffset: number) =>
   `max(${fromHudEdge("right", skipOffset)}, calc(${HALF_PANEL_RIGHT} + ${slice(2)} + ${HALF_TEXT_PADDING}))`;
 
-const { choiceColumn, columnGap, rule } = STORY_PANEL;
-// The choice column: its share of the inner width less the column gap, within its min and max.
-export const STORY_CHOICE_WIDTH = `clamp(${units(choiceColumn.min)}, calc((100% - ${units(columnGap)}) * ${
-  choiceColumn.share
-}), ${units(choiceColumn.max)})`;
 const { tab } = CONVERSATION_BOX;
 
 const PRESSED_STORY_BUTTON = `.ada-controls .ada-story
@@ -418,8 +286,8 @@ export const STORYBOOK_STYLE = `
   pointer-events:none
 }
 
-/* The light spread: the text column and the choice column side by side, the panel only as tall as
-   its page needs up to its top cap, its width and bottom edge fixed. */
+/* The light spread: the dialogue panel's text column and choice column side by side, the panel
+   only as tall as its page needs up to its top cap, its width and bottom edge fixed. */
 .ada-controls .ada-story-panel{
   position:absolute;
   left:50%;
@@ -431,7 +299,6 @@ export const STORYBOOK_STYLE = `
   padding:${PANEL_PADDING};
   flex-direction:row;
   align-items:stretch;
-  gap:${units(columnGap)};
   pointer-events:auto
 }
 .ada-controls .ada-story .ada-story-panel{
@@ -505,7 +372,7 @@ export const STORYBOOK_STYLE = `
   border:${units(PORTRAIT_EDGE)} solid ${CONVERSATION_BOX.panel.ink};
   background:${CONVERSATION_BOX.portrait.face}
 }
-.ada-controls .ada-story-text[data-side="left"] .ada-story-frame{
+.ada-controls .ada-story-text[data-ui-dialogue-side="start"] .ada-story-frame{
   float:left;
   margin:0 ${units(SPACING.gap)} ${units(SPACING.rowGap)} 0
 }
@@ -518,52 +385,17 @@ export const STORYBOOK_STYLE = `
 }
 ${STORY_PORTRAIT_RULES}
 
-/* The choice column: the choices stacked from its top, then the page controls on its bottom,
-   at least STACK_BUTTON_GAP below them, at its own width whatever their faces' natural widths.
-   A 1 rule in the card rim runs the full inner height in the middle of the column gap. */
-.ada-controls .ada-story-choice-column{
-  flex:0 0 ${STORY_CHOICE_WIDTH};
-  min-width:0;
-  min-height:0;
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  gap:${units(STACK_BUTTON_GAP)}
-}
-.ada-controls .ada-story-choice-column::before{
-  content:"";
-  position:absolute;
-  top:0;
-  bottom:0;
-  left:${units(-(columnGap + rule.width) / 2)};
-  width:${units(rule.width)};
-  background:${rule.colour}
-}
-
-/* The choices are Kit's content-sized stack from the column's top, at its left edge. A page
-   past Gameplay's limits, whose page controls would fall below the panel at its top cap, scrolls
-   its choices in their own region, reserving the scroll track, with the page controls fixed
-   below. */
+/* The choices are Kit's content-sized stack from the choice column's top, at its left edge.
+   Choices past the column's height at the panel's top cap scroll in their own region, reserving
+   the scroll track, with the page controls fixed below. */
 .ada-controls .ada-story-choices{
   display:flex;
   flex-direction:column;
   align-items:flex-start
 }
 .ada-controls .ada-story-choices.ada-story-scrolls{
-  flex:0 1 auto;
-  min-height:0;
-  overflow-y:auto;
-  overscroll-behavior:contain;
   scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace};
   padding-right:${units(SCROLL.gap + SCROLL.track)}
-}
-
-/* The page controls are the shared action footer at the column's bottom: Previous pinned to
-   its left edge and the primary to its right, BUTTON_GAP or more apart, stacking when they do
-   not fit side by side. */
-.ada-controls .ada-story-controls{
-  flex:none;
-  margin-top:auto
 }
 
 /* Story navigation keeps its existing focus cue on the native button's painted face. */
@@ -642,29 +474,6 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   base.append(aboardShip);
   // Overlays draw over the base image, by id: a composite's at full, the overnight's as it plays.
   const overlays = new Map<string, HTMLDivElement>();
-  const panel = document.createElement("section");
-  panel.className = "ada-card ada-story-panel";
-  panel.setAttribute("role", "region");
-  // The text column scrolls on its own past the top cap.
-  const copy = document.createElement("div");
-  copy.className = "ada-story-copy";
-  const text = document.createElement("div");
-  text.className = "ada-story-text";
-  const heading = document.createElement("h2");
-  heading.className = "ada-story-heading";
-  const portraitFrameNode = document.createElement("div");
-  portraitFrameNode.className = "ada-story-frame";
-  portraitFrameNode.setAttribute("aria-hidden", "true");
-  const face = document.createElement("span");
-  face.className = "ada-story-portrait";
-  const speaker = document.createElement("p");
-  speaker.className = "ada-story-tab";
-  const paragraph = document.createElement("p");
-  paragraph.className = "ada-story-paragraph";
-  const column = document.createElement("div");
-  column.className = "ada-story-choice-column";
-  const choices = document.createElement("div");
-  choices.className = "ada-story-choices";
   let disposed = false;
   const navigationAction = (id: "skip" | "previous" | "next", label: string, run: () => void) => {
     const action = actionRoot.button({
@@ -696,96 +505,20 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   previous.classList.add("ada-story-button");
   next.classList.add("ada-story-button");
   const navigationActions = [skipAction, previousAction, nextAction];
-  // The page controls, Previous then the primary, each on its own face of the shared action
-  // footer, which keeps them in screen order: Previous first in either layout. Previous keeps the
-  // column's left edge and the primary (Next or the page's named action) its right edge.
-  const previousFace = createFooterFace(previous);
-  const nextFace = createFooterFace(next);
-  const columnRoom = () =>
-    Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3);
-  const controlsGroup = createFooterGroup(document, "ada-story-controls");
-  const controlsFooter = fittedFooter(
-    controlsGroup,
-    bindActionGroupFit(
-      {
-        context: () => ({ ...FOOTER_ROW, stackWidth: "fill" }),
-        events: [VIEW_SCALE_EVENT],
-        room: columnRoom,
-        shown: () => controls.isConnected && !layer.hidden && !panel.hidden && !controls.hidden,
-        width: "room",
-        wrap: true,
-      },
-      controlsGroup,
-      () => [
-        { edge: "start", element: previousFace, measure: previous, role: "secondary" },
-        { edge: "end", element: nextFace, measure: next, role: "primary" },
-      ],
-    ),
-  );
-  const controls = controlsFooter.element;
-  // The choices: Kit's content-sized stack inside the choices region, which alone scrolls, each
-  // choice on its own face; the room is the region's content width, less its scroll reserve.
-  let choiceButtons: HTMLButtonElement[] = [];
-  const choiceGroup = createFooterGroup(document, "ada-story-choice-stack");
-  const choiceStack = fittedFooter(
-    choiceGroup,
-    bindActionGroupFit(
-      {
-        context: () => CONTENT_STACK,
-        events: [VIEW_SCALE_EVENT],
-        room: stackRoom(choiceGroup.element, () => innerRoom(choices)),
-        shown: () => choices.isConnected && !layer.hidden && !panel.hidden && !choices.hidden,
-        width: "row",
-        wrap: true,
-      },
-      choiceGroup,
-      () =>
-        choiceButtons.map((button) => ({
-          element: button.parentElement!,
-          measure: button,
-          role: "secondary" as const,
-        })),
-    ),
-  );
-  choices.append(choiceStack.element);
-  const panelContainers: Readonly<Record<StoryPanelContainer, HTMLElement>> = {
-    body: text,
-    card: panel,
-    column,
-    controls,
-    copy,
-    portrait: portraitFrameNode,
-  };
-  const panelNative: Readonly<Record<StoryPanelNative, HTMLElement>> = {
-    choices,
-    face,
-    next: nextFace,
-    previous: previousFace,
-    speaker,
-    title: heading,
-    words: paragraph,
-  };
-  const panelArrangement = mountLayout<StoryPanelSchema>(
-    {
-      components: {
-        container: {
-          create: (id) => ({
-            dispose() {},
-            element: panelContainers[id],
-            slots: { children: panelContainers[id] },
-            update() {},
-          }),
-          slots: ["children"],
-        },
-        native: {
-          create: (id) => ({ dispose() {}, element: panelNative[id], slots: {}, update() {} }),
-          slots: [],
-        },
-      },
-      host: document.createElement("div"),
-    },
-    storyPanelTree(),
-  );
+  // The page's text, choices and controls: Ada's dialogue panel on the Kit hosted panel, Previous
+  // at the paging row's left edge and the primary (Next or the page's named action) at its right.
+  const dialogue = createDialoguePanel({
+    paging: { next, previous },
+    shown: () => !layer.hidden && !dialogue.card.hidden,
+    title: "",
+  });
+  const { card: panel, choices, controls, face, portrait: portraitFrameNode, speaker } = dialogue;
+  const { title: heading } = dialogue;
+  const paragraph = dialogue.words;
+  // The storybook's own panel, apart from the dialogs' and Station Talk's dialogue panels.
+  panel.className = "ada-card ada-story-panel";
+  panel.setAttribute("role", "region");
+  controls.classList.add("ada-story-controls");
   artWindow.append(background);
   layer.append(artWindow, panel, skip);
   // Decoded holodisk frames, held for the storybook's life so a frame swap paints at once.
@@ -804,9 +537,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     for (const action of navigationActions) {
       action.dispose();
     }
-    controlsFooter.dispose();
-    choiceStack.dispose();
-    panelArrangement.dispose();
+    dialogue.dispose();
     layer.remove();
     throw error;
   }
@@ -896,7 +627,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     paragraph.textContent = page.text;
     const portrait = storyPortrait(page.speaker);
     portraitFrameNode.hidden = portrait === null;
-    text.dataset.side = portrait?.side ?? "right";
+    dialogue.setSide(portrait?.side ?? "right");
     if (portrait) {
       face.dataset.speaker = portrait.speaker;
       selectPortraitCrop(face, STORY_PORTRAITS[portrait.speaker]);
@@ -933,8 +664,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
         return button;
       });
       forgetChoices();
-      choiceButtons = buttons;
-      choiceStack.element.replaceChildren(...buttons.map(createFooterFace));
+      dialogue.setChoices(buttons);
       if (buttons.length > 0) {
         actionRoot.assertBound(choices);
       }
@@ -949,43 +679,15 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     for (const button of buttons) {
       button.hidden = false;
     }
-    choices.hidden = buttons.length === 0;
     previous.hidden = !page.canGoBack;
-    previousFace.hidden = previous.hidden;
     previousAction.setContent({ kind: "text", label: page.previousAction ?? labels.previous });
-    controls.hidden = !page.canGoBack && !page.next;
     controls.classList.toggle("ada-story-no-previous", !page.canGoBack);
     controls.classList.toggle("ada-story-no-next", !page.next);
     const linear = page.next && !page.action;
     controls.classList.toggle("ada-story-linear", linear);
     next.hidden = !page.next;
-    nextFace.hidden = next.hidden;
     nextAction.setContent({ kind: "text", label: page.action ?? labels.next });
-    controlsFooter.fit();
-    // A page past Gameplay's limits scrolls its choices, the page controls fixed below: one whose
-    // page controls fall below the choice column at the panel's top cap. The stack refits in the
-    // room its scroll reserve leaves.
-    choices.classList.remove("ada-story-scrolls");
-    choiceStack.fit();
-    const axes = readFrameAxes(document);
-    const bottom = (element: Element) => {
-      const box = frameBoxIn(axes, layer, element);
-      return box.y + box.height;
-    };
-    const overflows = bottom(controls) > bottom(column) + 0.5;
-    if (overflows) {
-      choices.classList.add("ada-story-scrolls");
-      choiceStack.fit();
-    }
-    // Only the text column scrolls, focusable while it does, past the panel's top cap.
-    copy.classList.remove("ada-story-scrolls");
-    const scrolls = copy.scrollHeight > copy.clientHeight + 1;
-    copy.classList.toggle("ada-story-scrolls", scrolls);
-    if (scrolls) {
-      copy.tabIndex = 0;
-    } else {
-      copy.removeAttribute("tabindex");
-    }
+    dialogue.fit();
     return buttons;
   };
   // The logical view and the panel's top in it, as laid out now.
@@ -1286,8 +988,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     skip.hidden = true;
     forgetSleep();
     forgetChoices();
-    choiceButtons = [];
-    choiceStack.element.replaceChildren();
+    dialogue.setChoices([]);
     stop();
     stopNight();
     stopPortrait();
@@ -1528,12 +1229,9 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       stop();
       stopNight();
       stopPortrait();
-      selectPortraitCrop(face, undefined);
       window.removeEventListener("resize", relayout);
       window.removeEventListener(VIEW_SCALE_EVENT, relayout);
-      controlsFooter.dispose();
-      choiceStack.dispose();
-      panelArrangement.dispose();
+      dialogue.dispose();
       layer.remove();
     },
     show,

@@ -33,6 +33,13 @@ import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
 import {
+  createDialoguePaging,
+  createDialoguePanel,
+  DIALOGUE_PANEL_STYLE,
+  type DialoguePageAction,
+  type DialoguePaging,
+} from "../dialoguePanel.ts";
+import {
   COMPACT_PORTRAITS,
   portraitBackground,
   portraitFrame,
@@ -42,7 +49,6 @@ import {
 import { matchingDialogueText, setDialogueText } from "../dialogueText.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
-import { createDialoguePanel, DIALOGUE_PANEL_STYLE } from "./dialoguePanel.ts";
 export {
   AWAITING_TAB,
   COMPACT_PORTRAITS,
@@ -605,16 +611,26 @@ export function createInteractionCard(
       run: () => close(),
     },
   );
+  let paging: DialoguePaging;
+  try {
+    paging = createDialoguePaging({ appearance: ADA_TEXT_BUTTON, next: "primary" }, parent);
+  } catch (error) {
+    skipAction.dispose();
+    closeAction.dispose();
+    throw error;
+  }
   let card: ReturnType<typeof createDialoguePanel>;
   try {
     card = createDialoguePanel({
       close: closeAction.element,
+      paging,
       skip,
       title: "",
     });
   } catch (error) {
     skipAction.dispose();
     closeAction.dispose();
+    paging.dispose();
     throw error;
   }
   card.card.dataset.dialog = "conversation";
@@ -643,26 +659,30 @@ export function createInteractionCard(
     hide();
     disposePageActions();
     card.setChoices([]);
-    card.setControls([]);
+    paging.show({});
   };
-  const isPrimary = (button: Element) => button.className.split(" ").includes("ada-primary");
-  // The controls row's primary button, if it has one.
-  const controlsPrimary = (): HTMLButtonElement | null =>
-    [...card.controls.querySelectorAll("button")].find(isPrimary) ?? null;
-  // Focus starts on the first choice, else the controls' primary, else their first.
+  // Focus starts on the first choice, else Next, else Previous.
   const defaultFocus = (): HTMLButtonElement | null =>
     card.choices.querySelector<HTMLButtonElement>("button") ??
-    controlsPrimary() ??
-    card.controls.querySelector<HTMLButtonElement>("button");
+    [paging.next, paging.previous].find((button) => !button.hidden) ??
+    null;
   const draw = (reveal = false): void => {
     const nextActions: typeof actions = [];
     const choices: HTMLButtonElement[] = [];
-    const controls: HTMLButtonElement[] = [];
+    // The page's Previous and Next, on the panel's stable buttons.
+    const navigation: { next?: DialoguePageAction; previous?: DialoguePageAction } = {};
+    const page = (label: string, callback: () => void): DialoguePageAction => ({
+      activate: () => {
+        callback();
+        draw();
+      },
+      current: (element) => !disposed && element.isConnected,
+      label,
+    });
     // Refused outcomes keep the current page and the original button while the cue plays.
     const add = (
       label: string,
       callback: (() => void) | null,
-      choice = false,
       primary = false,
       status?: "completed" | "quest",
     ) => {
@@ -703,31 +723,27 @@ export function createInteractionCard(
         },
       });
       actionRoot.assertBound(button);
-      (choice ? choices : controls).push(button);
+      choices.push(button);
     };
     try {
       if (state.hasPrevious) {
-        add(CONTENT.labels.previous ?? "", () => state.previous());
+        navigation.previous = page(CONTENT.labels.previous ?? "", () => state.previous());
       }
       for (const topic of state.topics) {
         add(
           topic.label,
           state.topicAction(topic.id),
-          true,
           false,
           state.completedTopic(topic.id) ? "completed" : undefined,
         );
       }
       if (state.topicExitLabel) {
-        add(state.topicExitLabel, state.topicExitAction(), true, true);
+        add(state.topicExitLabel, state.topicExitAction(), true);
       } else if (state.nextAction === "page") {
-        add(CONTENT.labels.next ?? "", () => state.advance(), false, true);
+        navigation.next = page(CONTENT.labels.next ?? "", () => state.advance());
       } else if (state.nextAction === "continue") {
-        add(
-          CONTENT.labels.next ?? "",
-          () => state.choose("continue", () => options.choose("continue")),
-          false,
-          true,
+        navigation.next = page(CONTENT.labels.next ?? "", () =>
+          state.choose("continue", () => options.choose("continue")),
         );
       } else {
         for (const choice of state.choices) {
@@ -736,7 +752,6 @@ export function createInteractionCard(
             choice.refused || !state.canReplayChoice(choice.id)
               ? null
               : () => state.choose(choice.id, () => options.choose(choice.id)),
-            true,
             state.choices.length === 1,
             !choice.refused && state.questChoice(choice.id, context) ? "quest" : undefined,
           );
@@ -746,15 +761,9 @@ export function createInteractionCard(
       invalidatePressScope(parent);
       disposePageActions();
       card.setChoices(choices);
-      card.setControls(
-        controls.map((button) =>
-          isPrimary(button)
-            ? { button, edge: "end", role: "primary" }
-            : { button, edge: "start", role: "secondary" },
-        ),
-      );
+      paging.show(navigation);
       if (modal.isConnected) {
-        for (const button of [...choices, ...controls]) {
+        for (const button of [...choices, paging.previous, paging.next]) {
           actionRoot.assertBound(button);
         }
       } else {
@@ -768,7 +777,7 @@ export function createInteractionCard(
       throw error;
     }
     actions = nextActions;
-    for (const button of [...choices, ...controls]) {
+    for (const button of choices) {
       button.hidden = false;
     }
     card.card.toggleAttribute("data-topic-page", state.topicExitLabel !== undefined);
@@ -804,6 +813,7 @@ export function createInteractionCard(
   } catch (error) {
     skipAction.dispose();
     closeAction.dispose();
+    paging.dispose();
     card.dispose();
     modal.remove();
     throw error;
@@ -815,6 +825,7 @@ export function createInteractionCard(
       disposed = true;
       skipAction.dispose();
       closeAction.dispose();
+      paging.dispose();
       disposePageActions();
       returnFocus = null;
       layer.dispose();

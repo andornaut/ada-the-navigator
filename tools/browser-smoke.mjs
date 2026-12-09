@@ -1225,7 +1225,9 @@ try {
             .querySelector(".ada-story-choices")
             .classList.contains("ada-story-scrolls"),
           // The choice column never overflows its panel: every choice and page control shows.
-          clipped: [...node.querySelector(".ada-story-choice-column").querySelectorAll("button")]
+          clipped: [
+            ...node.querySelectorAll(".ada-story-choices button, .ada-story-controls button"),
+          ]
             .filter((button) => button.offsetParent !== null)
             .some(
               (button) =>
@@ -1251,7 +1253,10 @@ try {
           image: getComputedStyle(face).backgroundImage,
           left: round(box.left - card.left),
           right: round(card.right - box.right),
-          side: node.querySelector(".ada-story-text").dataset.side,
+          side:
+            node.querySelector(".ada-story-copy").dataset.uiDialogueSide === "start"
+              ? "left"
+              : "right",
           size: round(box.width),
           speaker: face.dataset.speaker,
         };

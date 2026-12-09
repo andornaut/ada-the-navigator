@@ -128,6 +128,7 @@ export {
   storyBackdropRect,
   storyBackgroundScale,
   storyCamera,
+  storyChoiceWidth,
   storyPanelLayout,
   type StoryScene,
   type SubjectBand,
