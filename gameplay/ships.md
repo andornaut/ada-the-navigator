@@ -24,8 +24,10 @@ target. A ship with no target comes to rest once it is below the rest threshold
 in the table below. The aim direction turns toward its target with
 `aimTurnSeconds`, and shots leave along the current aim direction at the
 weapon's normal cadence. Thrust jets scale with current speed as a fraction of
-the ship's maximum speed, except Ada's, which show her requested engine speed
-([Flight and combat](rules.md#flight-and-combat)).
+the ship's maximum speed, with two exceptions: Ada's show her requested engine
+speed ([Flight and combat](rules.md#flight-and-combat)), and Cartwheel's
+scripted story ships draw full jets while moving along their script and none
+otherwise.
 
 | Value                          | Setting                              |
 | ------------------------------ | ------------------------------------ |
