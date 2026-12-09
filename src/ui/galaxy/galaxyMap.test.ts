@@ -33,6 +33,8 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
 
 it("rings a focused marker's backing and keeps the forced-colour selection, press and ring", () => {
   // Focus changes no label colour: the ring around the backing is its cue (art/controls.md).
+  // The route actions are Kit buttons: the Kit draws their ring.
+  expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-action.ui-standard-button:focus-visible");
   expect(GALAXY_MAP_STYLE).not.toContain(":focus-visible) > [data-route-label=");
   expect(GALAXY_MAP_STYLE).toContain(
     `.ada-route-marker:focus-visible > .ada-route-backing{${FOCUS_STYLE}`,

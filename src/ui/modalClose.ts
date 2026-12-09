@@ -3,31 +3,23 @@ import { createCloseButton } from "@andornaut/game-kit/runtime/web/ui/dom/closeB
 
 import { HUD_BUTTON, SCROLL } from "../data/layout.ts";
 import { ADA_ACTION_HOLD_MS, adaActions } from "./actions/index.ts";
-import {
-  CARD_CLOSE,
-  COLOURS,
-  FOCUS_RING,
-  FOCUS_STYLE,
-  PRESS_CUE,
-  units,
-} from "./layout/core/index.ts";
+import { CARD_CLOSE, COLOURS, PRESS_CUE, units } from "./layout/core/index.ts";
 import { readViewUnit } from "./layoutDom/viewScaleBridge.ts";
 
 /**
  * Ada's skin on the Kit close button (createCloseButton, closeButton.css): ui-close.svg as the
  * glyph's mask in the face's ink, cream at rest. The Kit theme's slots colour the other states:
  * white pressed and the Disabled mark disabled. The pressed face is the art square with rounded
- * corners in the pressed slot, behind the glyph. Keyboard focus is the focus ring around the face
- * box, the X keeping its state's ink. A Kit card places the face at the close geometry's face rect
- * with its press target outset around it; elsewhere the caller places the button's press box and
- * the face is centred in it.
+ * corners in the pressed slot, behind the glyph. Keyboard focus is the Kit focus ring around the
+ * face box, which follows its rounded corners. A Kit card places the face at the close geometry's
+ * face rect with its press target outset around it; elsewhere the caller places the button's
+ * press box and the face is centred in it.
  */
 export function closeButtonStyle(selector: string): string {
   const pressed = `${selector}${PRESS_CUE}:not(:disabled)`;
   return `
 ${selector}{
-  --ui-close-ink:${COLOURS.cream};
-  isolation:isolate
+  --ui-close-ink:${COLOURS.cream}
 }
 ${selector}:where(:not(.ui-modal-close)){
   display:grid;
@@ -38,8 +30,7 @@ ${selector}:where(:not(.ui-modal-close)) > .ui-close-face{
   height:${units(CARD_CLOSE.art.height)}
 }
 ${selector} > .ui-close-face{
-  border-radius:${units(CARD_CLOSE.pressedRadius)};
-  background-color:var(--ada-close-rest,transparent)
+  border-radius:${units(CARD_CLOSE.pressedRadius)}
 }
 ${selector} > .ui-close-face > span{
   flex:none;
@@ -57,51 +48,25 @@ ${selector} .ada-close-glyph{
   )} no-repeat;
   pointer-events:none
 }
-${selector}:focus-visible > .ui-close-face{${FOCUS_STYLE}
-}
-${selector}:focus-visible:not(${PRESS_CUE}) > .ui-close-face{
-  color:inherit
-}
 ${pressed} > .ui-close-face > span{
   background:var(${colourProperty("buttonPressedFace")})
-}
-@media (forced-colors:active){
-  ${selector}:focus-visible > .ui-close-face{
-    outline-color:Highlight;
-    box-shadow:none
-  }
 }
 `;
 }
 
 /**
- * Each Map's close X on its Kit frame: the face's resting fill reaches past the face rect to the
- * HUD disc's size, under the card close's art, and the focus ring circles that disc.
+ * Each Map's close X on its Kit frame: the Kit's resting close disc, the HUD disc's size, under
+ * the card close's art (clear on Galaxies), and the focus ring circling that disc.
  */
 export function mapCloseStyle(selector: string, restFace = "transparent"): string {
-  const disc = (HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2;
   return `
 ${selector}{
-  --ada-close-rest:${restFace}
+  --ui-close-disc:${HUD_BUTTON.disc};
+  --ui-close-disc-colour:${restFace};
+  --ui-focus-ring-edge:${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)}
 }
 ${selector} > .ui-close-face{
-  border-radius:50%;
-  box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest)
-}
-${selector}:focus-visible > .ui-close-face{
-  outline-offset:${units(disc + FOCUS_RING.fringe)};
-  box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest),
-    0 0 0 ${units(disc + FOCUS_RING.fringe)} ${COLOURS.ink},
-    0 0 0 ${units(disc + FOCUS_RING.outset)} ${COLOURS.ink}
-}
-@media (forced-colors:active){
-  ${selector}{--ada-close-rest:ButtonFace}
-  ${selector}:focus-visible > .ui-close-face{
-    box-shadow:0 0 0 ${units(disc)} var(--ada-close-rest)
-  }
-  ${selector}:not(${PRESS_CUE}):not(:focus-visible):not(:disabled) > .ui-close-face{
-    color:ButtonText
-  }
+  border-radius:50%
 }
 `;
 }

@@ -6,7 +6,7 @@ import { foregroundDirection } from "@andornaut/game-kit/runtime/ui/focusKeys";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
@@ -49,9 +49,9 @@ import {
   UNLISTED_COLOURS,
   unlockFlightSeconds,
 } from "../layout/index.ts";
-import { BUTTON_SLICE, CARD_SLICE, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { CARD_SLICE, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapFrame } from "../mapFrame.ts";
-import { BUTTON_FACE, FOCUS_STYLE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
+import { FOCUS_STYLE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { refuse } from "../refusal.ts";
 import { drawShipJets } from "../shipJetCanvas.ts";
@@ -469,30 +469,6 @@ ${PRESSED_LABEL}{
   gap:${units(SPACING.panelPadding)};
   width:max-content;
   max-width:${units(GALAXY_MAP_PANEL.width)}
-}
-.ada-controls .ada-route-action.ui-standard-button:focus-visible{
-  outline:none;
-  box-shadow:none
-}
-.ada-controls .ada-route-action.ui-standard-button:focus-visible:not([aria-disabled]){
-  background-color:${BUTTON_FACE.primary};
-  background-image:linear-gradient(${TEXT_TOKENS.label},${TEXT_TOKENS.label});
-  background-clip:padding-box;
-  border-image-slice:${BUTTON_SLICE.top} ${BUTTON_SLICE.right} ${BUTTON_SLICE.bottom} ${BUTTON_SLICE.left};
-  color:${TEXT_TOKENS.buttonLabel}
-}
-.ada-controls .ada-route-action.ui-standard-button[aria-disabled=true]:focus-visible{
-  background-color:${BUTTON_FACE.disabled};
-  color:var(--ada-unavailable-focus-ink);
-  forced-color-adjust:auto
-}
-@media (forced-colors:active){
-  .ada-controls .ada-route-action.ui-standard-button:focus-visible:not([aria-disabled]){
-    forced-color-adjust:none;
-    background-color:ButtonFace;
-    background-image:linear-gradient(Highlight,Highlight);
-    color:HighlightText
-  }
 }
 /* A quantum jump from the map: the panel and the destination action go, then the warp ship covers
    Ada's. */
@@ -1075,7 +1051,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     drawChart();
     options.onFlightEnd();
     panel.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: GALAXY_MAP_MOVE.arrival.panel });
-    focusTarget(jump);
+    focusDefault(jump);
   }
 
   // During the unlock, a tap, key or button press jumps to the arrived state and does nothing
@@ -1312,7 +1288,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
           restShip(view.ship);
           drawChart();
         }
-        focusTarget(jump);
+        focusDefault(jump);
         return;
       }
       if (unlock) {

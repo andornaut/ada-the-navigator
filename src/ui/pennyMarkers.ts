@@ -16,7 +16,6 @@ import {
   clearWorldMarkerUse,
   COLOURS,
   font,
-  FRAME_LINE,
   layoutTargetMarkers,
   PENNY_MARKER,
   pixels,
@@ -51,7 +50,6 @@ height:${units(SIZE)};border:0;border-radius:50%;display:grid;place-items:center
 color:${MAP_COLORS.ink};background:none;forced-color-adjust:none}
 .ada-penny-marker[hidden]{display:none}
 button.ada-penny-marker{appearance:none;padding:0;overflow:visible;pointer-events:auto;cursor:pointer}
-button.ada-penny-marker:focus-visible{outline:none}
 .ada-penny-shape{position:absolute;left:${units(RADIUS - PENNY_MARKER.pointer.apex)};
 top:${units(RADIUS - PENNY_MARKER.pointer.apex)};width:${units(2 * PENNY_MARKER.pointer.apex)};
 height:${units(2 * PENNY_MARKER.pointer.apex)};overflow:visible;pointer-events:none}
@@ -65,8 +63,6 @@ ${chipBadgeStyle({
 mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)})}
 .ada-penny-edge{fill:${MAP_COLORS.ink}}
 .ada-penny-face{fill:var(--marker-face)}
-button.ada-penny-marker:focus-visible .ada-penny-face{
-fill:color-mix(in srgb,var(--marker-face) 65%,${MAP_COLORS.hull})}
 .ada-penny-glyph{position:relative;width:${units(MAP_SYMBOL.glyph)};height:${units(MAP_SYMBOL.glyph)};
 background:currentColor;mask:var(--glyph) center / contain no-repeat;
 -webkit-mask:var(--glyph) center / contain no-repeat}
@@ -94,13 +90,10 @@ white-space:nowrap;pointer-events:none}
 button.ada-penny-marker > .ada-penny-tracked{pointer-events:auto}
 .ada-penny-marker[data-use-callout]>:not(.ada-penny-tracked){visibility:hidden}
 .ada-penny-marker[data-use-callout]>.ada-penny-tracked{bottom:auto;translate:-50% -100%}
-button.ada-penny-marker[data-use-callout]:focus-visible{outline:${units(FRAME_LINE)} solid ${COLOURS.cream}}
 @media (forced-colors:active){
   .ada-penny-marker{color:ButtonText}
   .ada-penny-face{fill:ButtonFace}
   .ada-penny-edge{fill:ButtonText}
-  button.ada-penny-marker:focus-visible{color:HighlightText}
-  button.ada-penny-marker:focus-visible .ada-penny-face{fill:Highlight}
   .ada-penny-tracked{forced-color-adjust:none;background:ButtonFace;color:ButtonText}
 }
 
@@ -423,8 +416,9 @@ export function createPennyMarkerLayer(
             : { element: doc.createElement("div"), marker };
           const node = item.element;
           try {
-            // Penny markers paint their own face and focus cue.
-            node.className = "ada-penny-marker";
+            // Penny markers paint their own face; a Kit button keeps the Kit's classes for its
+            // focus ring.
+            node.classList.add("ada-penny-marker");
             const glyph = doc.createElement("span");
             glyph.className = "ada-penny-glyph";
             const shape = badgeShape(doc);

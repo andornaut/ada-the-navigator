@@ -2,8 +2,9 @@ import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { setFocusRingInset } from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme";
 import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
@@ -590,7 +591,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const openExchange = menuButtons.get("exchange")!;
   const openTalk = menuButtons.get("talk");
   const focusWelcome = () =>
-    focusTarget(
+    focusDefault(
       openTalk && !openTalk.hidden
         ? openTalk
         : !openShop.hidden
@@ -608,6 +609,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   shopStock.className = "ada-station-panes";
   shopStock.setAttribute("data-card-contents", "");
   shopCard.body.setAttribute("data-shop-stock", "");
+  // The stock clips its overflow, so the focus ring draws inside each row's edge.
+  setFocusRingInset(true, shopCard.body);
   shopCard.body.append(shopStock);
   const exchangeCard = pageCard(
     "ada-station-exchange",
@@ -919,7 +922,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           },
           row: {
             create(initial) {
-              node.className = "ada-shop-row";
+              node.classList.add("ada-shop-row");
               node.dataset.item = initial.id;
               node.dataset.state = initial.state;
               // Unavailable offers still open their details. Funded projects are status rows.
@@ -1064,7 +1067,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             },
             row: {
               create(initial) {
-                node.className = "ada-shop-row ada-job-row";
+                node.classList.add("ada-shop-row", "ada-job-row");
                 node.dataset.job = initial.id;
                 node.style.setProperty("--station-task-accent", TASK_COLORS.job);
                 node.dataset.state = initial.state;

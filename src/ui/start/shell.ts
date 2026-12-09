@@ -1,6 +1,6 @@
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import type { RequiredUpdateState } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { CONTENT } from "../../data/content.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
@@ -185,7 +185,7 @@ export class StoryShell {
       shown?.querySelector<HTMLButtonElement>("button.ada-primary:not([hidden])") ??
       shown?.querySelector<HTMLButtonElement>("button");
     if (first) {
-      focusTarget(first);
+      focusDefault(first);
     }
   }
 

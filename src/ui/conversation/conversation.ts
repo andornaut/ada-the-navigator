@@ -1,6 +1,7 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
+import { focusDefault } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
 
 import { isCapitalCaptain } from "../../data/capitalCaptains.ts";
@@ -295,20 +296,6 @@ export const CONVERSATION_STYLE = `
   padding-right:0
 }
 
-.ada-conversation:focus-visible{
-  outline:none;
-  box-shadow:none;
-  background:${TEXT_TOKENS.label};
-  color:${TEXT_TOKENS.buttonLabel}
-}
-@media (forced-colors:active){
-  .ada-conversation:focus-visible{
-    forced-color-adjust:none;
-    background:Highlight;
-    color:HighlightText
-  }
-}
-
 .ada-conversation-frame{
   flex:none;
   box-sizing:border-box;
@@ -374,10 +361,7 @@ ${PORTRAIT_RULES}
 ${TAB_RULES}
 
 .ada-conversation[data-achievement]{
-  box-shadow:inset 0 0 0 ${units(FRAME_LINE)} ${UNLISTED_COLOURS.achievementAccent}
-}
-
-.ada-conversation[data-achievement]:not(:focus-visible){
+  box-shadow:inset 0 0 0 ${units(FRAME_LINE)} ${UNLISTED_COLOURS.achievementAccent};
   background:${UNLISTED_COLOURS.achievementPanel}d9;
   color:${UNLISTED_COLOURS.achievementText}
 }
@@ -433,8 +417,8 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
     pressFeedback: "manual",
   });
   const root = kit.element;
-  // The notice supplies its own face and keyboard focus cue.
-  root.className = "ada-conversation";
+  // The notice supplies its own face; the Kit's classes stay for its focus ring.
+  root.classList.add("ada-conversation");
   root.dataset.action = "conversation";
   root.hidden = true;
   root.setAttribute("aria-live", "polite");
@@ -818,7 +802,10 @@ export function createInteractionCard(
       modal.hidden = false;
     }
     card.fit();
-    defaultFocus()?.focus({ preventScroll: true });
+    const target = defaultFocus();
+    if (target) {
+      focusDefault(target);
+    }
   };
   const close = (): void => {
     state.skip();

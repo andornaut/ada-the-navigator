@@ -418,7 +418,7 @@ width and span of the hub with its chapter resolved, the same footer with the Ta
 page, and the title room (card, header, title, balances and close X). `ui-policy` and `ui-policy-flight` take each surface at
 1280x720 and 720x360, in normal and forced colors. On every shown button they
 compare the computed paint unfocused and with keyboard focus, and fail on a focus
-outline or outer ring, or on a focus that changes nothing. `ui-policy` covers the
+that adds no ring or that changes any other paint, such as a fill or label colour. `ui-policy` covers the
 start screen, the Menu and Settings cards (Back focused, the Menu disc and close X
 disabled) and a storybook page (its copy focused, and on the notched phone the
 choice column at its share of the panel's inner width). `ui-policy-flight` covers the HUD (the weapon and pause

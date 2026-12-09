@@ -1,7 +1,7 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 
@@ -460,7 +460,7 @@ export function createAchievementsCard(
     if (open) {
       page = 0;
       render();
-      focusTarget(cardClose);
+      focusDefault(cardClose);
     }
     options.onOpenChange(open);
   };

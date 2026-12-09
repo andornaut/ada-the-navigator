@@ -88,8 +88,8 @@ ${UI_SCOPE} .ada-ship-row .ui-form-row-state{
   white-space:normal;
   overflow-wrap:anywhere
 }
-/* The value keeps a mark gap from the label inside its own cell, so the focus and press fill
-   runs unbroken from the label to the row's end. */
+/* The value keeps a mark gap from the label inside its own cell, so the press fill runs
+   unbroken from the label to the row's end. */
 ${UI_SCOPE} .ada-ship-row > .ui-form-row-value{
   padding-inline-start:${units(SPACING.markGap)}
 }
@@ -102,13 +102,8 @@ ${UI_SCOPE} .ada-ship-row:disabled{
     color:GrayText
   }
 }
-${UI_SCOPE} .ada-ship-row:focus-visible{
-  outline:none;
-  box-shadow:none;
-  background:transparent
-}
 /* Paint the text and value cells in place so the icon stays on its authored background. */
-${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) > :is(.ui-form-row-text,.ui-form-row-value){
+${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
   background-color:${TEXT_TOKENS.label};
   color:${TEXT_TOKENS.buttonLabel}
 }
@@ -116,7 +111,7 @@ ${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form
   background-color:${BUTTON_FACE.primary}
 }
 @media (forced-colors: active){
-  ${UI_SCOPE} .ada-ship-row:not(:disabled):is(:focus-visible,:active) > :is(.ui-form-row-text,.ui-form-row-value){
+  ${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText

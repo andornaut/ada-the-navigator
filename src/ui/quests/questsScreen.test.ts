@@ -930,7 +930,9 @@ it("locates the revealed story objective from the current map when the quest has
     y: 20,
   };
   const endpoint = () =>
-    root.querySelectorAll("button").find((node) => node.className === "ada-quest-endpoint");
+    root
+      .querySelectorAll("button")
+      .find((node) => node.className.split(" ").includes("ada-quest-endpoint"));
 
   screen.setState([story], [{ ...channel, objective: false }], 4);
   screen.open(story.id, "list");
@@ -969,7 +971,7 @@ it("focuses dismissal when the located endpoint is no longer on the map", () => 
   screen.openContext({ quests: [entry], targetId: "growers" });
   const target = root
     .querySelectorAll("button")
-    .find((node) => node.className === "ada-quest-endpoint")!;
+    .find((node) => node.className.split(" ").includes("ada-quest-endpoint"))!;
   target.dispatchEvent(new Event("click"));
   expect(screen.isSuspended()).toBe(true);
   screen.setState([entry], [place("workshop")], 1);
@@ -1010,7 +1012,9 @@ it("refuses an unavailable Locate endpoint without making the Ship route actiona
   const { onLocate, root, screen } = screenFixture();
   screen.setState([entry], [place("growers")], 1);
   const endpoints = () =>
-    root.querySelectorAll("button").filter((node) => node.className === "ada-quest-endpoint");
+    root
+      .querySelectorAll("button")
+      .filter((node) => node.className.split(" ").includes("ada-quest-endpoint"));
   const click = (node: QuestNode) => node.dispatchEvent(new Event("click", { cancelable: true }));
   const hold = (node: QuestNode) => adaActions(root as unknown as HTMLElement).resolveHold(node);
   screen.open(entry.id, "list");
@@ -1042,7 +1046,7 @@ it("returns to the caller when a suspended filtered context becomes empty", () =
   screen.openContext({ quests: [entry], targetId: "growers" });
   root
     .querySelectorAll("button")
-    .find((node) => node.className === "ada-quest-endpoint")!
+    .find((node) => node.className.split(" ").includes("ada-quest-endpoint"))!
     .dispatchEvent(new Event("click"));
   expect(screen.isSuspended()).toBe(true);
   screen.setState([{ ...entry, id: "unrelated" }], [place("growers")], 1);
@@ -1054,7 +1058,7 @@ it("returns to the caller when a suspended filtered context becomes empty", () =
   screen.dispose();
 });
 
-it("shows an unavailable endpoint in Disabled label and underlines it on focus, no outline", () => {
+it("shows an unavailable endpoint in Disabled label, focus left to the Kit ring", () => {
   // art/controls.md "Disabled states": a refusing quest route endpoint follows the faceless rule.
   const unavailable = ".ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true])";
   const rules = QUESTS_SCREEN_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")
@@ -1066,7 +1070,7 @@ it("shows an unavailable endpoint in Disabled label and underlines it on focus, 
     rules.filter(([name]) => name === selector).map(([, declarations]) => declarations);
   expect(of(unavailable)).toEqual(["color:#9a96ad;cursor:default", "color:GrayText"]);
   expect(of(`${unavailable} small`)).toEqual(["color:inherit"]);
-  expect(of(`${unavailable}:focus-visible`)).toEqual(["outline:none;text-decoration:underline"]);
+  expect(QUESTS_SCREEN_STYLE).not.toContain(":focus-visible");
 });
 
 it("edges the quest detail, its column rule and the route in the card rim at one game pixel", () => {

@@ -1,7 +1,7 @@
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
-import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
+import { FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
   COLOURS,
   NARROW_VIEWPORT,
@@ -47,7 +47,7 @@ const CHIP_EDGE = `box-shadow:inset 0 0 0 ${units(QUEST_CHIP_EDGE)} ${COLOURS.in
 const QUEST_ROUTE_TYPE = { lineHeight: 18, size: 14 } as const;
 // On smaller views, scale the endpoint with its route up to the shared 48px button minimum.
 const QUEST_ENDPOINT_MIN_HEIGHT = 48;
-// The endpoint's corner radius in CSS px, which rounds its focus and press face.
+// The endpoint's corner radius in CSS px, which rounds its press face and focus ring.
 const QUEST_ENDPOINT_RADIUS = 8;
 
 // The quest detail: two columns (objective, reward) split by a rule inset from the top and
@@ -140,8 +140,8 @@ export const QUESTS_SCREEN_STYLE = `
   margin-block-start:calc(${units(capTop(UI_FONT_FACE, QUEST_ROUTE_TYPE) - QUEST_DETAIL.iconPadding)} -
     var(--ada-chip-glyph-ink-top))
 }
-/* Unavailable: the faceless rule, every line in Disabled label at full opacity; keyboard focus
-   underlines the label, with no outline (art/controls.md "Disabled states"). */
+/* Unavailable: the faceless rule, every line in Disabled label at full opacity
+   (art/controls.md "Disabled states"). Keyboard focus is the Kit's focus ring in every state. */
 .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
   color:${TEXT_TOKENS.disabledLabel};
   cursor:default
@@ -149,27 +149,22 @@ export const QUESTS_SCREEN_STYLE = `
 .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]) small{
   color:inherit
 }
-.ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]):focus-visible{
-  outline:none;
-  text-decoration:underline
-}
 @media (forced-colors:active){
   .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
     color:GrayText
   }
 }
-.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}){
-  outline:none;
+.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true])${PRESS_CUE}{
   --ada-endpoint-cue-ink:${TEXT_TOKENS.buttonLabel};
   --ada-endpoint-cue-face:${TEXT_TOKENS.label};
   color:var(--ada-endpoint-cue-ink);
   background:var(--ada-endpoint-cue-face)
 }
-.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}) small{
+.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true])${PRESS_CUE} small{
   color:inherit
 }
 @media (forced-colors:active){
-  .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true]):is(:focus-visible,${PRESS_CUE}){
+  .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true])${PRESS_CUE}{
     forced-color-adjust:none;
     --ada-endpoint-cue-ink:HighlightText;
     --ada-endpoint-cue-face:Highlight
@@ -230,7 +225,7 @@ export const QUESTS_SCREEN_STYLE = `
   row-gap:${units(SPACING.rowGap)}
 }
 .ada-controls .ada-quests-screen .ada-quest-list .ada-button[data-quest-id]{
-  padding-inline:calc(${units(inset)} - ${slice(BUTTON_SLICE.left)})}
+  padding-inline:${units(inset)}}
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}

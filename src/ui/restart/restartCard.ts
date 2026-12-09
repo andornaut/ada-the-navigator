@@ -1,4 +1,4 @@
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { inCurrentView } from "../actions/index.ts";
 import { applyAdaControlTheme } from "../buttonPresentation.ts";
@@ -78,7 +78,7 @@ export function createRestartCard(
     layout.update(restartTree(labels, kind));
     if (open) {
       layout.fit();
-      focusTarget(cancel);
+      focusDefault(cancel);
     }
   };
   const cancelRestart = () => {

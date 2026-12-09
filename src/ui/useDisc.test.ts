@@ -40,12 +40,13 @@ it("mounts the hidden Use disc in its host as a Kit disc with Art's faces at the
   expect(button.hasAttribute("data-ui-hud-disc-pressed-strip")).toBe(true);
   expect(face("--ui-hud-disc-image")).toBe(art("use-use-rest"));
   expect(face("--ui-hud-disc-pressed-strip")).toBe(art("use-use-pressed-strip"));
-  expect(face("--ui-hud-disc-focus-image")).toBe(art("use-use-focus"));
+  // No focus face: focus is the Kit's focus ring.
+  expect(face("--ui-hud-disc-focus-image")).toBe("");
   expect(face("--ada-hud-disc-refused-image")).toBe(art("use-use-refused"));
-  expect(face("--ada-hud-disc-opacity")).toBe("0.85");
+  expect(face("--ui-hud-disc-opacity")).toBe("0.85");
   use.dispose();
   expect(face("--ui-hud-disc-image")).toBe("");
-  expect(face("--ada-hud-disc-opacity")).toBe("");
+  expect(face("--ui-hud-disc-opacity")).toBe("");
   attachment.dispose();
 });
 

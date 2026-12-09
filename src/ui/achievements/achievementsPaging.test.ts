@@ -191,6 +191,10 @@ class Element {
 
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
   ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+  focusDefault: (node: Element) => {
+    active = node;
+    return true;
+  },
   focusTarget: (node: Element) => {
     active = node;
   },

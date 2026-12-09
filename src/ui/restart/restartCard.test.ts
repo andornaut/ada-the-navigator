@@ -258,6 +258,10 @@ vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", async (original) =>
 const focusTarget = vi.hoisted(() => vi.fn((element: Element) => element.focus()));
 vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
   ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+  focusDefault: (element: Element) => {
+    focusTarget(element);
+    return true;
+  },
   focusTarget,
 }));
 

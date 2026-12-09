@@ -138,14 +138,14 @@ describe("Jobs pane rows", () => {
 });
 
 describe("shop style", () => {
-  it("keeps task and stock focus and current-state cues inside the shared tile", () => {
+  it("leaves focus to the Kit ring and keeps current-state cues inside the shared tile", () => {
     const tile = ".ada-controls .ada-shop-row";
-    expect(STATION_STYLE).toContain(`${tile}:focus-visible{`);
-    expect(STATION_STYLE).toContain("outline:none;\n  box-shadow:none");
-    expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:focus-visible`);
-    expect(STATION_STYLE).toContain(`${tile}[data-state=unaffordable]:focus-visible`);
-    expect(STATION_STYLE).toContain(`${tile}:is([data-state=inUse],:focus-visible):where(`);
-    expect(STATION_STYLE).toContain("background-clip:padding-box");
+    expect(STATION_STYLE).not.toContain(":focus-visible");
+    expect(STATION_STYLE).not.toContain("outline:none");
+    // The tile draws its nine-slice with no border, so the Kit ring starts at the art's edge.
+    expect(STATION_STYLE).toMatch(/\.ada-controls \.ada-shop-row\{[^}]*border:0 solid;/u);
+    // A held job fills the face inside the slices.
+    expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:not(:active){`);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*\{[^}]*outline-offset/u);
     // The current page takes the card face under a cream label and keeps the gold underline.
@@ -968,6 +968,7 @@ function constructedStation(
     document: doc,
     fill,
     fitStationFooterGap,
+    focusDefault: (node: InstanceType<typeof Node>) => node.focus(),
     focusTarget: (node: InstanceType<typeof Node>) => node.focus(),
     getComputedStyle,
     inCurrentView,
@@ -983,6 +984,7 @@ function constructedStation(
     renderItemDetailHeader,
     setButtonRole,
     setDialogueText,
+    setFocusRingInset: vi.fn(),
     setFooterAction: (intent: string, row: InstanceType<typeof Node>) => {
       row.dataset.footerAction = intent;
     },

@@ -6,11 +6,13 @@ import {
 
 import type { HudDiscFaces } from "../data/hudDiscs.ts";
 
-/** Art's faces as the Kit's: a disc without a disabled or focus face keeps the Kit's. */
+/**
+ * Art's faces as the Kit's: a disc without a disabled face keeps the Kit's. No disc has a focus
+ * face: focus is the Kit's focus ring.
+ */
 export function kitHudDiscFaces(faces: HudDiscFaces): KitHudDiscFaces {
   return {
     ...(faces.disabled === null ? {} : { disabled: faces.disabled }),
-    ...(faces.focus === null ? {} : { focus: faces.focus }),
     pressedStrip: { durationMs: faces.durationMs, frames: faces.frames, url: faces.pressedStrip },
     rest: faces.rest,
   };
@@ -36,7 +38,7 @@ export function mountKitHudDiscFaces(
       kitHudDiscFaces(current),
       disc,
     );
-    style.setProperty("--ada-hud-disc-opacity", String(current.opacity));
+    style.setProperty("--ui-hud-disc-opacity", String(current.opacity));
     if (current.refused === null) {
       style.removeProperty("--ada-hud-disc-refused-image");
     } else {
@@ -47,7 +49,7 @@ export function mountKitHudDiscFaces(
   return {
     dispose(): void {
       clear();
-      style.removeProperty("--ada-hud-disc-opacity");
+      style.removeProperty("--ui-hud-disc-opacity");
       style.removeProperty("--ada-hud-disc-refused-image");
     },
     refresh: show,

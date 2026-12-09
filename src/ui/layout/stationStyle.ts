@@ -33,20 +33,17 @@ const PANE_HINT_GLYPH_GAP = 2;
 const CONFIRM_DISABLED = ".ada-controls [data-station-confirm] .ada-button[aria-disabled=true]";
 const EXCHANGE_AMOUNT = ".ada-controls .ada-exchange .ada-button.ada-exchange-amount";
 const EXCHANGE_DISABLED = `${EXCHANGE_AMOUNT}[aria-disabled="true"]`;
-const EXCHANGE_ENABLED_FOCUS = `${EXCHANGE_AMOUNT}:focus-visible:where(
-  :not(:disabled,.ada-unavailable,[aria-disabled=true])
-)`;
 
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
-const ROW_SIDE = `calc(${units(SHOP_ROW.inset)} - ${slice(left)})`;
+const ROW_SIDE = units(SHOP_ROW.inset);
 // The row's content box centres on its frame's face (art/layout.md "Shop item row"): the rows
 // between the top edge and the lip, or the whole tile on the flat frame. The pressed face sinks
 // pressedSink and the content moves with it by translation, so the box keeps the well's height.
-const NORMAL_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.topEdge)} + ${slice(
-  top,
-)} - ${slice(bottom)})`;
-const FLAT_TOP = `calc(${slice(bottom)} - ${slice(top)})`;
+// The nine-slice draws over the padding with no border, so the row's box is the art's edge, where
+// the Kit's focus ring starts.
+const NORMAL_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.topEdge)} + ${slice(top)})`;
+const FLAT_EDGE = slice(bottom);
 // A Station page's Kit content box, outranking the shared Kit card content rules (modal/style.ts).
 const PAGE_CONTENT =
   ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
@@ -72,11 +69,9 @@ const STOCK_TILE = `${STOCK} .ada-stock-rows > .ada-shop-row`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
-const TILE_FACE = `${TILE_ROW}:is([data-state=inUse],:focus-visible):where(
-  :not(:active),[data-state=unaffordable]
-)`;
-// The station footer's current page stripe along its bottom edge, at rest and with keyboard focus.
-const CURRENT_PAGE_STRIPE = { focused: 8, rest: 6 } as const;
+const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
+// The station footer's current page stripe along its bottom edge.
+const CURRENT_PAGE_STRIPE = 6;
 // A trimmed text line's ink beyond its cap-to-baseline box: the font's ascent above the cap top
 // and its descent below the baseline.
 const ABOVE_CAP = `${UI_FONT_FACE.ascent - UI_FONT_FACE.capHeight}em`;
@@ -185,35 +180,12 @@ ${PAGE_FOOTER}::before{
   border-top:${units(FRAME_LINE)} solid ${COLOURS.cardRim};
   pointer-events:none
 }
-/* Station text actions already paint focus on the native button face. */
-.ada-controls :is(.ada-station-footer,[data-station-confirm])
-  :is([data-action=open-talk],[data-action=open-shop],[data-action=open-jobs],[data-action=open-exchange],
-    [data-action=undock],[data-action=confirm-cancel],[data-action=confirm-buy],
-    [data-action=drop-cancel],[data-action=drop-confirm]):focus-visible
-  > .ui-button-face{
-  background-color:transparent;
-  color:inherit;
-  forced-color-adjust:inherit
-}
-/* Keyboard focus tints the face while keeping the ordinary button slices. */
-.ada-controls .ada-station-footer .ada-button:focus-visible{
-  outline:none;
-  box-shadow:none
-}
-.ada-controls .ada-station-footer .ada-button:focus-visible:where(:not(:disabled,[aria-disabled=true])){
-  --ada-station-footer-face:${TEXT_TOKENS.label};
-  --ada-station-footer-ink:${TEXT_TOKENS.buttonLabel};
-  color:var(--ada-station-footer-ink);
-  background-image:linear-gradient(var(--ada-station-footer-face),var(--ada-station-footer-face));
-  background-clip:padding-box;
-  border-image-slice:${TILE_SLICE}
-}
 /* The current page has a flat card face and a single stripe along its bottom edge. */
 .ada-controls .ada-station-footer .ada-button[aria-current=page]:where(:not(:disabled,[aria-disabled=true])){
   --ada-station-footer-face:${COLOURS.cardFace};
   --ada-station-footer-ink:${TEXT_TOKENS.label};
   --ada-station-footer-underline:${BUTTON_FACE.primary};
-  --ada-station-footer-underline-height:${units(CURRENT_PAGE_STRIPE.rest)};
+  --ada-station-footer-underline-height:${units(CURRENT_PAGE_STRIPE)};
   color:var(--ada-station-footer-ink);
   border-color:transparent;
   border-image-source:none;
@@ -221,29 +193,12 @@ ${PAGE_FOOTER}::before{
     left bottom / 100% var(--ada-station-footer-underline-height) no-repeat var(--ada-station-footer-face);
   background-origin:border-box
 }
-.ada-controls .ada-station-footer .ada-button[aria-current=page]:focus-visible{
-  --ada-station-footer-underline:${TEXT_TOKENS.label};
-  --ada-station-footer-underline-height:${units(CURRENT_PAGE_STRIPE.focused)}
-}
 @media (forced-colors:active){
-  .ada-controls .ada-station-footer .ada-button:is(
-    [aria-current=page],:focus-visible
-  ):where(:not(:disabled,[aria-disabled=true])){
-    forced-color-adjust:none
-  }
-  .ada-controls .ada-station-footer .ada-button:focus-visible{
-    --ada-station-footer-face:Highlight;
-    --ada-station-footer-ink:HighlightText
-  }
-  .ada-controls .ada-station-footer .ada-button[aria-current=page]{
+  .ada-controls .ada-station-footer .ada-button[aria-current=page]:where(:not(:disabled,[aria-disabled=true])){
+    forced-color-adjust:none;
     --ada-station-footer-face:ButtonFace;
     --ada-station-footer-ink:ButtonText;
     --ada-station-footer-underline:Highlight
-  }
-  .ada-controls .ada-station-footer .ada-button[aria-current=page]:focus-visible{
-    --ada-station-footer-face:Highlight;
-    --ada-station-footer-ink:HighlightText;
-    --ada-station-footer-underline:HighlightText
   }
 }
 ${STOCK}{
@@ -500,33 +455,11 @@ ${EXCHANGE_DISABLED}{
   border-color:${UNLISTED_COLOURS.unavailableFace};
   border-image-source:none
 }
-${EXCHANGE_ENABLED_FOCUS}{
-  --ada-exchange-focus-face:${TEXT_TOKENS.label};
-  color:${TEXT_TOKENS.buttonLabel};
-  background-image:linear-gradient(var(--ada-exchange-focus-face),var(--ada-exchange-focus-face)),none;
-  background-clip:padding-box,border-box;
-  border-image-slice:${TILE_SLICE};
-  outline:none;
-  box-shadow:none
-}
-${EXCHANGE_DISABLED}:focus-visible{
-  color:${TEXT_TOKENS.title};
-  text-decoration:underline
-}
 @media (forced-colors:active){
   ${EXCHANGE_DISABLED}{
     color:GrayText;
     background:ButtonFace;
     border-color:ButtonFace
-  }
-  ${EXCHANGE_ENABLED_FOCUS}{
-    forced-color-adjust:none;
-    --ada-exchange-focus-face:Highlight;
-    color:HighlightText;
-    background-color:ButtonFace
-  }
-  ${EXCHANGE_DISABLED}:focus-visible{
-    color:ButtonText
   }
 }
 .ada-controls .ada-exchange-icon{
@@ -598,12 +531,9 @@ ${EXCHANGE_DISABLED}:focus-visible{
 .ada-controls .ada-card .ada-confirm-reason{
   color:${COLOURS.unavailableReason}
 }
-/* Keep the label gray between refusal flashes and mark keyboard focus on the label. */
+/* Keep the label gray between refusal flashes. */
 ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   color:${TEXT_TOKENS.disabledLabel}
-}
-${CONFIRM_DISABLED}:focus-visible .ui-control-label{
-  text-decoration:underline
 }
 @media (forced-colors:active){
   ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
@@ -621,7 +551,7 @@ ${CONFIRM_DISABLED}:focus-visible .ui-control-label{
   min-width:0;
   min-height:${units(SHOP_ROW.height)};
   margin:0;
-  padding:0 ${ROW_SIDE} ${NORMAL_BOTTOM};
+  padding:${slice(top)} ${ROW_SIDE} ${NORMAL_BOTTOM};
   display:flex;
   align-items:center;
   gap:${units(SHOP_ROW.nameGap)};
@@ -629,9 +559,7 @@ ${CONFIRM_DISABLED}:focus-visible .ui-control-label{
   text-align:left;
   color:${TEXT_TOKENS.label};
   background:${COLOURS.tileFace};
-  border-style:solid;
-  border-color:${COLOURS.tileFace} ${COLOURS.tileFace} ${COLOURS.disabledFace};
-  border-width:${TILE_WIDTHS};
+  border:0 solid;
   border-radius:0;
   border-image:var(${buttonProperty("ui-button-tile", "normal")}) ${TILE_SLICE} fill / ${TILE_WIDTHS};
   image-rendering:pixelated;
@@ -644,11 +572,10 @@ ${CONFIRM_DISABLED}:focus-visible .ui-control-label{
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
-/* In forced colors an unavailable row's every line takes GrayText at rest, never another system
-   colour; focus draws its own face below. */
+/* In forced colors an unavailable row's every line takes GrayText, never another system colour. */
 @media (forced-colors:active){
-  .ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible),
-  .ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible) *{
+  .ada-controls .ada-shop-row[data-state=unaffordable],
+  .ada-controls .ada-shop-row[data-state=unaffordable] *{
     color:GrayText
   }
 }
@@ -660,34 +587,24 @@ ${CONFIRM_DISABLED}:focus-visible .ui-control-label{
 }
 /* Unaffordable: the flat disabled frame over the full height, still focusable and pressable. */
 .ada-controls .ada-shop-row[data-state=unaffordable]{
-  padding:${FLAT_TOP} ${ROW_SIDE} 0;
+  padding:${FLAT_EDGE} ${ROW_SIDE};
   color:${TEXT_TOKENS.rowDisabled};
   background:${COLOURS.disabledFace};
   border-color:${COLOURS.disabledFace};
   border-image-source:var(${buttonProperty("ui-button-tile", "disabled")});
   cursor:default
 }
-/* Colour the face for focus, a held job or installed paint. Keep the tile's edges, lip and pressed art. */
+/* Colour the face for a held job or installed paint inside the slices. Keep the tile's edges, lip
+   and pressed art. */
 ${TILE_ROW}[data-state=inUse]{
   --ada-tile-state-face:${COLOURS.navy};
   --ada-tile-state-ink:${TEXT_TOKENS.label}
 }
-${TILE_ROW}:focus-visible{
-  --ada-tile-state-face:${TEXT_TOKENS.label};
-  --ada-tile-state-ink:${TEXT_TOKENS.buttonLabel};
-  outline:none;
-  box-shadow:none
-}
-${TILE_ROW}[data-state=inUse]:focus-visible{
-  --ada-tile-state-face:${TEXT_TOKENS.supporting}
-}
-${TILE_ROW}[data-state=unaffordable]:focus-visible{
-  --ada-tile-state-face:${UNLISTED_COLOURS.unavailableFace};
-  --ada-tile-state-ink:${TEXT_TOKENS.title}
-}
 ${TILE_FACE}{
-  background-color:var(--ada-tile-state-face);
-  background-clip:padding-box;
+  background:linear-gradient(var(--ada-tile-state-face),var(--ada-tile-state-face))
+    ${slice(left)} ${slice(top)} /
+    calc(100% - ${slice(left)} - ${slice(right)}) calc(100% - ${slice(top)} - ${slice(bottom)})
+    no-repeat;
   border-image-slice:${TILE_SLICE}
 }
 ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
@@ -696,9 +613,6 @@ ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
 ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
   color:inherit
 }
-${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
-  color:${TEXT_TOKENS.title}
-}
 @media (forced-colors:active){
   ${TILE_FACE}{
     forced-color-adjust:none
@@ -706,18 +620,6 @@ ${TILE_ROW}:focus-visible:active:not([data-state=unaffordable]) .ada-shop-name{
   ${TILE_ROW}[data-state=inUse]{
     --ada-tile-state-face:ButtonText;
     --ada-tile-state-ink:ButtonFace
-  }
-  ${TILE_ROW}:focus-visible{
-    --ada-tile-state-face:Highlight;
-    --ada-tile-state-ink:HighlightText
-  }
-  ${TILE_ROW}[data-state=inUse]:focus-visible{
-    --ada-tile-state-face:HighlightText;
-    --ada-tile-state-ink:Highlight
-  }
-  ${TILE_ROW}[data-state=unaffordable]:focus-visible{
-    --ada-tile-state-face:color-mix(in srgb,ButtonFace 75%,ButtonText);
-    --ada-tile-state-ink:ButtonText
   }
 }
 

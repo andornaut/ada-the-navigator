@@ -73,29 +73,27 @@ const RING = [
 ];
 
 describe("focus (art/controls.md Focus ring)", () => {
-  it("rings the story copy, the Settings rows, the close X and the text buttons", () => {
+  it("draws Ada's own ring only on the story copy and the route marker, not on Kit controls", () => {
     for (const part of RING) {
       expect(FOCUS_STYLE).toContain(part);
     }
     const ringed = RULES.filter(({ declarations }) =>
       RING.some((part) => declarations.includes(part)),
     ).map(({ selector }) => selector);
-    for (const selector of [
+    expect(ringed.sort()).toEqual([
       ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing",
       ".ada-controls .ada-story-copy:focus-visible",
-      ":is(.ada-controls,.ada-start) .ada-row:focus-visible",
-      ":is(.ada-controls,.ada-start) .ada-close:focus-visible > .ui-close-face",
-    ]) {
-      expect(ringed, selector).toContain(selector);
-    }
-    expect(
-      ringed.some((selector) => selector.startsWith(":is(.ada-controls,.ada-start) button:focus")),
-    ).toBe(true);
+    ]);
   });
 
-  it("fills no focused Ada text button, row or close X: the theme's focus face is clear", () => {
+  it("leaves Kit controls' focus to the Kit: no outline reset, fill or focus text", () => {
+    const reset = RULES.filter(({ declarations }) => /outline:none/u.test(declarations)).map(
+      ({ selector }) => selector,
+    );
+    expect(reset.filter((selector) => !/ada-route-marker|ada-story/u.test(selector))).toEqual([]);
     expect(UI_STYLESHEET).not.toContain("--ada-text-focus-face");
     expect(UI_STYLESHEET).not.toContain("--ada-close-disc");
+    expect(UI_STYLESHEET).not.toContain("--ada-hud-disc-opacity");
   });
 });
 
@@ -137,14 +135,14 @@ describe("disabled states (art/controls.md Disabled states)", () => {
     }
   });
 
-  it("draws every unavailable shop row at rest, swatch included, in GrayText in forced colors", () => {
+  it("draws every unavailable shop row, swatch included, in GrayText in forced colors", () => {
     const declarations = (selector: string) =>
       FORCED_RULES.filter((rule) =>
         rule.selector.split(",").some((part) => part.trim() === selector),
       )
         .map((rule) => rule.declarations)
         .join(";");
-    const row = ".ada-controls .ada-shop-row[data-state=unaffordable]:not(:focus-visible)";
+    const row = ".ada-controls .ada-shop-row[data-state=unaffordable]";
     for (const selector of [row, `${row} *`]) {
       expect(declarations(selector), selector).toMatch(/^\s*color:GrayText\s*$/u);
     }

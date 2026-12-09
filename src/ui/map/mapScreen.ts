@@ -17,7 +17,7 @@ import {
 import type { RootAction } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
@@ -559,10 +559,6 @@ ${chipBadgeStyle({
   background:${MAP_COLORS.ink};
   color:var(--face)
 }
-.ada-controls .ada-map-screen .ada-map-place:focus-visible{
-  outline:none;
-  background:color-mix(in srgb,var(--face) 65%,${MAP_COLORS.hull})
-}
 @media (forced-colors:active){
   .ada-controls .ada-map-screen button.ada-map-place{
     forced-color-adjust:none;
@@ -573,10 +569,6 @@ ${chipBadgeStyle({
   .ada-controls .ada-map-screen .ada-map-places button.ada-map-place[aria-pressed="true"]{
     background:SelectedItem;
     color:SelectedItemText
-  }
-  .ada-controls .ada-map-screen button.ada-map-place:focus-visible{
-    background:Highlight;
-    color:HighlightText
   }
 }
 .ada-controls .ada-map-screen .ada-map-objective{
@@ -712,8 +704,7 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
   box-shadow:inset 0 0 0 ${units(HUD_DISC_STATES.idle.edge)} ${MAP_COLORS.ink}
 }
 /* Kit centres on a whole unit. Retain the glyph's half-unit centring on the disc as a layout
-   offset, which paints on the pixel grid, and keep the glyph opaque over the focus fill, as the
-   disc's face is the cue. */
+   offset, which paints on the pixel grid. */
 .ada-controls .ada-map-tool-group > button.ada-map-tool > .ada-disc > .ui-hud-disc-icon{
   margin-top:${units(HUD_DISC_ICON_CENTER_OFFSET)};
   margin-left:${units(HUD_DISC_ICON_CENTER_OFFSET)};
@@ -724,16 +715,11 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
   -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
   mask:var(--glyph) center / 100% 100% no-repeat
 }
-.ada-controls .ada-map-tool-group > .ada-map-tool:focus-visible{
-  outline:none;
-  --map-tool-face:${TEXT_TOKENS.label};
-  color:${TEXT_TOKENS.buttonLabel}
-}
 .ada-controls .ada-map-tool-group > .ada-map-tool:active{
   --map-tool-face:${COLOURS.pressedFace};
   color:${TEXT_TOKENS.title}
 }
-.ada-controls .ada-map-tool-group > .ada-map-tool:is(:focus-visible,:active) > .ada-disc{
+.ada-controls .ada-map-tool-group > .ada-map-tool:active > .ada-disc{
   background:var(--map-tool-face);
   color:inherit
 }
@@ -744,13 +730,9 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
     color:ButtonText
   }
   .ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc,
-  .ada-controls .ada-map-tool-group > .ada-map-tool:is(:focus-visible,:active) > .ada-disc{
+  .ada-controls .ada-map-tool-group > .ada-map-tool:active > .ada-disc{
     forced-color-adjust:none;
     box-shadow:inset 0 0 0 ${units(HUD_BUTTON.edge)} currentColor
-  }
-  .ada-controls .ada-map-tool-group > .ada-map-tool:focus-visible{
-    --map-tool-face:Highlight;
-    color:HighlightText
   }
   .ada-controls .ada-map-tool-group > .ada-map-tool:active{
     --map-tool-face:ButtonText;
@@ -997,7 +979,7 @@ export function chipGlyph(
 }
 
 function dressChip(chip: HTMLElement, place: MapPlace): string | null {
-  chip.className = "ada-map-place";
+  chip.classList.add("ada-map-place");
   chip.dataset.place = place.id;
   chip.dataset.kind = place.kind;
   chip.dataset.symbol = place.symbol;
@@ -1692,8 +1674,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         }
         const { button: chip, dispose } = createMapChip(place);
         const binding = { dispose };
-        // Ada supplies the entire face. The glyph is a pseudo-element.
-        chip.className = "ada-map-place";
+        // Ada supplies the entire face. The glyph is a pseudo-element; the Kit's classes stay for
+        // its focus ring.
+        chip.classList.add("ada-map-place");
         chip.replaceChildren();
         actionBindings.add(binding);
         pending.set(id, { binding, chip });
@@ -2186,7 +2169,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       selected = null;
       view = null;
       render();
-      focusTarget(closeButton);
+      focusDefault(closeButton);
     },
     /** Return from a selected place's quest, including after browsing another Locate endpoint. */
     questReturn(): () => void {

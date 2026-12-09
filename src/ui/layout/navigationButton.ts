@@ -1,10 +1,10 @@
 import { HUD_BUTTON } from "../../data/layout.ts";
-import { COLOURS, PAUSE_BUTTON, TEXT_TOKENS, UI_SCOPE, units } from "./core/index.ts";
+import { PAUSE_BUTTON, UI_SCOPE, units } from "./core/index.ts";
 
 export const NAVIGATION_DISCS = ":is(.ada-pause,.ada-exit-open)";
-// The navigation art's inner face radius at rest (art/controls.md "Pause").
-const NAVIGATION_FACE_RADIUS = 13.5;
-const FOCUSED_NAVIGATION = `${UI_SCOPE} ${NAVIGATION_DISCS}:focus-visible`;
+// The rest pose's ink edge radius about the face's centre, the focus ring's edge (art/controls.md
+// "Focus ring").
+const NAVIGATION_INK_RADIUS = 16.5;
 
 // Pause, Menu and Exit are Game Kit HUD discs with Art's faces (hudDiscFaces.ts): the 35-unit
 // face centred in the disc's press area, drawn with smooth sampling at every scale.
@@ -33,19 +33,12 @@ ${UI_SCOPE} .ada-exit-open{
   pointer-events:auto;
   touch-action:manipulation
 }
-${FOCUSED_NAVIGATION}{
-  outline:none;
-  box-shadow:none
+/* The Kit's focus ring circles the rest pose's ink edge inside the press area. */
+${UI_SCOPE} .ada-pause{
+  --ui-focus-ring-edge:${units(NAVIGATION_INK_RADIUS - PAUSE_BUTTON.hit.width / 2)}
 }
-/* Focus tints only the rest face's inner face; a press shows the pressed strip. Lighten keeps
-   the lighter glyph intact. */
-${FOCUSED_NAVIGATION}:not([data-ui-pressed]) > .ui-hud-disc-face{
-  --ada-nav-focus-tone:${COLOURS.cardRim};
-  --ada-nav-focus-blend:lighten;
-  background-image:radial-gradient(circle,
-    var(--ada-nav-focus-tone) ${units(NAVIGATION_FACE_RADIUS)},
-    transparent ${units(NAVIGATION_FACE_RADIUS)}),var(--ui-hud-disc-image);
-  background-blend-mode:var(--ada-nav-focus-blend),normal
+${UI_SCOPE} .ada-exit-open{
+  --ui-focus-ring-edge:${units(NAVIGATION_INK_RADIUS - HUD_BUTTON.target / 2)}
 }
 @media (forced-colors: active){
   /* The Kit drops face images for its theme fill and icon; these discs are art alone, so they
@@ -61,12 +54,6 @@ ${FOCUSED_NAVIGATION}:not([data-ui-pressed]) > .ui-hud-disc-face{
     background-image:var(--ui-hud-disc-pressed-strip);
     background-position:100% center;
     background-size:calc(var(--ui-hud-disc-pressed-frames) * 100%) 100%
-  }
-  /* Invert the face and glyph for a clear contrast change while keeping the authored edge. */
-  ${FOCUSED_NAVIGATION}:not([data-ui-pressed]) > .ui-hud-disc-face{
-    forced-color-adjust:none;
-    --ada-nav-focus-tone:${TEXT_TOKENS.title};
-    --ada-nav-focus-blend:difference
   }
 }
 `;

@@ -169,9 +169,9 @@ const inTurn = (items, step) =>
 /**
  * In the page: focuses each shown, enabled button under `scope` in turn, after a key press so
  * focus is keyboard focus, and compares its computed paint (the button, its descendants and
- * their ::before and ::after) unfocused and focused (art/controls.md "Buttons"). A button whose
- * focus adds or reshapes an outline or an outer box shadow draws a ring; one whose paint does not
- * change shows no visible cue.
+ * their ::before and ::after) unfocused and focused (art/controls.md "Focus ring"). Focus must add
+ * a ring, an outline or a box shadow (the Kit's on its ::after, inset inside a clipping scroller),
+ * and must change no other paint: no fill and no label colour.
  */
 function focusAudit({ scope }) {
   const PAINT = [
@@ -188,12 +188,11 @@ function focusAudit({ scope }) {
     "-webkit-mask-image",
   ];
   const layers = (value) => (value === "none" ? [] : value.split(/,(?![^(]*\))/u));
-  // The ring geometry: the outline's width and offset, and each outer shadow without its colour.
+  // The ring geometry: the outline's width and offset, and each shadow without its colour.
   const ring = (style) =>
     [
       style.outlineStyle === "none" ? "" : `outline ${style.outlineWidth} ${style.outlineOffset}`,
       ...layers(style.boxShadow)
-        .filter((layer) => !layer.includes("inset"))
         .map((layer) => layer.replace(/(?:rgba?|color)\([^)]*\)/gu, "").trim())
         // A layer with no offset, blur or spread draws nothing.
         .filter((layer) => /[1-9]/u.test(layer)),
@@ -238,11 +237,12 @@ function focusAudit({ scope }) {
     const rings = after
       .map((part, index) => [before[index]?.ring ?? "", part.ring])
       .filter(([rest, focused]) => focused !== "" && focused !== rest);
-    if (rings.length > 0) {
-      problems.push({ name, problem: "focus ring", rings });
+    if (rings.length === 0) {
+      problems.push({ name, problem: "no focus ring" });
     }
-    if (after.every((part, index) => part.paint === before[index]?.paint)) {
-      problems.push({ name, problem: "no visible focus cue" });
+    const repainted = after.filter((part, index) => part.paint !== before[index]?.paint);
+    if (repainted.length > 0) {
+      problems.push({ name, problem: "focus changes paint", repainted });
     }
   }
   return { checked, problems, skipped };
@@ -1302,19 +1302,24 @@ export function batchCaptures(ctx) {
     await page.locator(`${selector}:focus-visible`).waitFor();
     await page.waitForTimeout(150);
   }
-  /** The focus cue on `selector` (art/controls.md "Buttons"): a filled face and no outline. */
-  async function faceFocus(page, selector) {
+  /**
+   * The focus cue on `selector` (art/controls.md "Focus ring"): the Kit ring on the button's or
+   * its face's ::after, and no outline or shadow of Ada's own on the button.
+   */
+  async function kitRingFocus(page, selector) {
     const cue = await page.locator(selector).evaluate((button) => {
       const style = getComputedStyle(button);
+      const host = button.querySelector(":scope > .ui-button-face") ?? button;
+      const ring = getComputedStyle(host, "::after");
       return {
-        backgroundImage: style.backgroundImage,
         boxShadow: style.boxShadow,
         outlineStyle: style.outlineStyle,
+        ring: ring.boxShadow !== "none" || ring.outlineStyle !== "none",
       };
     });
-    assert.equal(cue.outlineStyle, "none", `${selector} draws no focus outline`);
-    assert.equal(cue.boxShadow, "none", `${selector} draws no focus ring`);
-    assert.match(cue.backgroundImage, /linear-gradient/u, `${selector} fills its face on focus`);
+    assert.equal(cue.outlineStyle, "none", `${selector} draws no outline of its own`);
+    assert.equal(cue.boxShadow, "none", `${selector} draws no shadow of its own`);
+    assert.ok(cue.ring, `${selector} draws the Kit focus ring`);
   }
   // Card focus and the galaxy destination action: Resume focused on the Paused card and Back on
   // Settings, the galaxy map's destination action with a short and a long galaxy name (Needle,
@@ -1332,12 +1337,12 @@ export function batchCaptures(ctx) {
     await page.locator('[data-ui-navigation="pause"]').click();
     const resume = '[data-action="pause-resume"]';
     await keyboardFocus(page, resume);
-    await faceFocus(page, resume);
+    await kitRingFocus(page, resume);
     await ctx.pageShot("focus-and-galaxy-action-pause.png");
     await page.locator('[data-action="pause-settings"]').click();
     const back = '[data-action="settings-close"]';
     await keyboardFocus(page, back);
-    await faceFocus(page, back);
+    await kitRingFocus(page, back);
     await ctx.pageShot("focus-and-galaxy-action-settings.png");
     await page.locator(back).click();
     await page.locator('[data-action="pause-map"]').click();
@@ -1399,7 +1404,7 @@ export function batchCaptures(ctx) {
       });
     const talk = "[data-station] [data-capture-focus]";
     await keyboardFocus(station, talk);
-    await faceFocus(station, talk);
+    await kitRingFocus(station, talk);
     await ctx.pageShot("focus-and-galaxy-action-station-talk.png");
     await station.locator('[data-station] [data-action="open-shop"]').click();
     await station.locator(".ada-shop-row:has(.ada-price):not(:disabled)").first().click();
@@ -1407,7 +1412,7 @@ export function batchCaptures(ctx) {
     await inTurn(["confirm-cancel", "confirm-buy"], async (action) => {
       const button = `[data-station-confirm] [data-action="${action}"]`;
       await keyboardFocus(station, button);
-      await faceFocus(station, button);
+      await kitRingFocus(station, button);
       await ctx.pageShot(`focus-and-galaxy-action-station-${action}.png`);
     });
   }

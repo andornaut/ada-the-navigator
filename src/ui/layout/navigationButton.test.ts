@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { HUD_BUTTON } from "../../data/layout.ts";
 import { MODAL_STYLE } from "../modal.ts";
 import { units } from "./core/css.ts";
 import { PAUSE_BUTTON } from "./core/playView.ts";
@@ -18,17 +19,16 @@ it("centres each disc's 35-unit Kit face in its press area and leaves the press 
   expect(MODAL_STYLE).not.toMatch(/\.ada-pause(?:\[[^\]]*\])?::before|\.ada-pause:disabled/u);
 });
 
-it("uses a face cue for every navigation disc, only at rest", () => {
+it("leaves focus to the Kit ring, circling each disc's rest ink edge", () => {
   expect(MODAL_STYLE).not.toContain(".ada-pause:focus-visible");
-  expect(NAVIGATION_BUTTON_STYLE).toContain(`${nav}:focus-visible{
-  outline:none;
-  box-shadow:none`);
-  expect(NAVIGATION_BUTTON_STYLE).not.toMatch(/outline-offset|drop-shadow|box-shadow:0/u);
+  expect(NAVIGATION_BUTTON_STYLE).not.toMatch(/focus-visible|outline|box-shadow|drop-shadow/u);
+  // The rest pose's ink edge, r16.5 about the face's centre, inside each press area.
   expect(NAVIGATION_BUTTON_STYLE).toContain(
-    `${nav}:focus-visible:not([data-ui-pressed]) > .ui-hud-disc-face{`,
+    `.ada-pause{\n  --ui-focus-ring-edge:${units(16.5 - PAUSE_BUTTON.hit.width / 2)}`,
   );
-  expect(NAVIGATION_BUTTON_STYLE).toContain(`transparent ${units(13.5)}),var(--ui-hud-disc-image)`);
-  expect(NAVIGATION_BUTTON_STYLE).toContain("--ada-nav-focus-blend:difference");
+  expect(NAVIGATION_BUTTON_STYLE).toContain(
+    `.ada-exit-open{\n  --ui-focus-ring-edge:${units(16.5 - HUD_BUTTON.target / 2)}`,
+  );
 });
 
 it("keeps Art's faces in forced colours, where the Kit drops face images", () => {

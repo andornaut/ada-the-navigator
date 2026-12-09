@@ -15,10 +15,18 @@ const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
   actionRootOf(root)?.resolveHold(target) ?? null;
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
-  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
-  focusTarget: vi.fn(),
-}));
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => {
+  const focusTarget = vi.fn();
+  return {
+    ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+    // A screen's default focus on open, as on a fine pointer: the focus target.
+    focusDefault: (element: HTMLElement) => {
+      focusTarget(element);
+      return true;
+    },
+    focusTarget,
+  };
+});
 
 class Element extends EventTarget {
   children: Element[] = [];

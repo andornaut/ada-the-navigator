@@ -27,10 +27,8 @@ import {
   ammoCount,
   HUD_DISC_STATES,
   hudDiscStyle,
-  SELECTED_WEAPON_FOCUS,
   WEAPON_DISABLED_MARK,
   WEAPON_FILLS,
-  WEAPON_FOCUS_FACE,
   WEAPON_STYLE,
   weaponButtonLabel,
   weaponButtonState,
@@ -140,7 +138,7 @@ describe("HUD weapon buttons", () => {
       expect(rules(".ada-controls .ada-weapon:disabled .ada-disc::after")[0]).toContain(
         "border-color:#75748c",
       );
-      expect(rules(`${selected}:not(:focus-visible) .ada-disc`)).toEqual([
+      expect(rules(`${selected} .ada-disc`)).toEqual([
         `\n  background:${HUD_DISC_STATES.selected.face}\n`,
       ]);
     });
@@ -148,17 +146,9 @@ describe("HUD weapon buttons", () => {
     it("fills the selected disc SelectedItem under a SelectedItemText glyph in forced colours", () => {
       const face =
         ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
-        ":not(:focus-visible,:active,[data-weapon-pressed],:disabled) .ada-disc";
+        ":not(:active,[data-weapon-pressed],:disabled) .ada-disc";
       expect(rules(face)).toEqual([
-        "\n    forced-color-adjust:none;\n    background:SelectedItem;\n    --disc-focus-glyph:SelectedItemText\n  ",
-      ]);
-      // Focus keeps Highlight under HighlightText and a press its own face.
-      expect(
-        rules(
-          ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc",
-        ),
-      ).toEqual([
-        "\n    forced-color-adjust:none;\n    background:Highlight;\n    --disc-focus-glyph:HighlightText\n  ",
+        "\n    forced-color-adjust:none;\n    background:SelectedItem;\n    --disc-glyph:SelectedItemText\n  ",
       ]);
     });
 
@@ -168,70 +158,17 @@ describe("HUD weapon buttons", () => {
       const [face, forced] = rules(pressed);
       expect(face).toContain("background:#3a4466");
       expect(forced).toContain("background:ButtonText");
-      expect(forced).toContain("--disc-focus-glyph:ButtonFace");
+      expect(forced).toContain("--disc-glyph:ButtonFace");
     });
   });
 
-  describe("weapon group focus", () => {
-    it("fills a focused weapon disc grey under an ink glyph, under a press", () => {
-      expect(WEAPON_FOCUS_FACE).toBe("#b8b3c9");
-      const focus = ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc";
-      const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${focus}{`));
-      expect(rule).toContain("background:#b8b3c9");
-      expect(rule).toContain("--disc-focus-glyph:#181425");
-      // The selected face rule excludes focus; the pressed face follows, so a press fills over it.
-      expect(WEAPON_STYLE).toContain(
-        ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc{",
-      );
-      expect(WEAPON_STYLE.indexOf(`${focus}{`)).toBeLessThan(
-        WEAPON_STYLE.indexOf(".ada-controls .ada-weapon:is(:active,[data-weapon-pressed])"),
-      );
-    });
-
-    it("keeps a focused disc, its pips and its count opaque over Kit's focus fade", () => {
-      const opaque = WEAPON_STYLE.split("}").find((part) =>
-        part.includes(
-          '.ada-controls .ada-weapon-group > .ada-weapon:focus-visible > [aria-hidden="true"]{',
-        ),
-      );
-      expect(opaque).toContain("opacity:1");
-    });
-
-    it("fills the focused selected disc navy under a cream glyph, under a press and refusal", () => {
-      expect(SELECTED_WEAPON_FOCUS).toEqual({ face: "#262b44", glyph: "#ead4aa" });
-      expect(
-        contrast(SELECTED_WEAPON_FOCUS.glyph.slice(1), SELECTED_WEAPON_FOCUS.face.slice(1)),
-      ).toBeCloseTo(9.59, 2);
-      const focus =
-        ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:where([data-state=selected]) .ada-disc";
-      const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${focus}{`));
-      expect(rule).toContain("background:#262b44");
-      expect(rule).toContain("--disc-focus-glyph:#ead4aa");
-      // :where keeps it at the idle focus rule's specificity: after that rule, before the press
-      // and the focused refusal glyph.
-      const at = WEAPON_STYLE.indexOf(`${focus}{`);
-      expect(
-        WEAPON_STYLE.indexOf(
-          ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc{",
-        ),
-      ).toBeLessThan(at);
-      for (const later of [
-        ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc{",
-        ".ada-controls .ada-weapon-group > .ada-weapon[data-ui-refusal-red]:focus-visible .ada-disc{",
-      ]) {
-        expect(WEAPON_STYLE.indexOf(later)).toBeGreaterThan(at);
-      }
-    });
-
-    it("keeps Highlight and HighlightText on the focused face in forced colours", () => {
-      const forced = WEAPON_STYLE.split("}").find((part) =>
-        part.includes(
-          ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc{",
-        ),
-      );
-      expect(forced).toContain("background:Highlight");
-      expect(forced).toContain("--disc-focus-glyph:HighlightText");
-    });
+  it("leaves focus to the Kit ring and shows selection by its face alone", () => {
+    // gc-0062: focus never fills or recolours; the selected state's cream face is no ring.
+    expect(WEAPON_STYLE).not.toContain(":focus-visible");
+    expect(WEAPON_STYLE).not.toMatch(/outline(?:-[a-z]+)?:/u);
+    expect(WEAPON_STYLE).toContain(
+      `.ada-controls .ada-weapon[data-state=selected] .ada-disc{\n  background:${HUD_DISC_STATES.selected.face}`,
+    );
   });
 
   it("draws a disabled disc's band and glyph in Disc disabled at full opacity", () => {
@@ -246,7 +183,7 @@ describe("HUD weapon buttons", () => {
     expect(button).not.toContain("opacity");
     const [band, forcedBand] = disabled(".ada-controls .ada-weapon:disabled .ada-disc::after");
     expect(band).toContain("border-color:#75748c");
-    expect(forcedButton).toContain("--disc-focus-glyph:GrayText");
+    expect(forcedButton).toContain("--disc-glyph:GrayText");
     expect(forcedBand).toContain("border-color:GrayText");
     // After the empty rule, so the disabled band wins on every unselected disc.
     expect(WEAPON_STYLE.indexOf(".ada-weapon[data-state=empty] .ada-disc::after{")).toBeLessThan(
@@ -279,7 +216,7 @@ describe("HUD weapon buttons", () => {
     );
     expect(counts).toContain(`color:${AMMO_COUNT_TEXT.inactive}`);
     expect(WEAPON_STYLE).not.toContain(".ada-controls .ada-weapon[data-state=empty] .ada-ammo{");
-    const selected = ".ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc";
+    const selected = ".ada-controls .ada-weapon[data-state=selected] .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
     // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top.
     expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
@@ -332,15 +269,10 @@ describe("HUD weapon buttons", () => {
     },
   );
 
-  it("shows focus on the disc face without adding an outline or shadow", () => {
+  it("leaves a shared HUD disc's focus to the Kit ring: no face, outline or shadow", () => {
     const shared = hudDiscStyle(".shared-button", ".disc");
-    const focus = shared.split("}").filter((rule) => rule.includes(":focus-visible .disc{"));
-    expect(focus).toHaveLength(2);
-    expect(focus[0]).toContain("background:#ead4aa");
-    expect(focus[0]).toContain("--disc-focus-glyph:#181425");
-    expect(focus[1]).toContain("background:Highlight");
-    expect(focus[1]).toContain("--disc-focus-glyph:HighlightText");
-    expect(shared).toContain("background:var(--disc-focus-glyph,ButtonText)");
-    expect(focus.join("")).not.toMatch(/outline|box-shadow/u);
+    expect(shared).not.toContain(":focus-visible");
+    expect(shared).not.toMatch(/outline(?:-[a-z]+)?:/u);
+    expect(shared).toContain("background:var(--disc-glyph,ButtonText)");
   });
 });

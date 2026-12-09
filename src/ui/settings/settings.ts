@@ -2,6 +2,7 @@ import {
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
 } from "@andornaut/game-kit/runtime/ui/formRow";
+import { TOUCH_RING_OUTER_RADIUS } from "@andornaut/game-kit/runtime/ui/touchChrome";
 import type { InstallStepsText } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -12,6 +13,7 @@ import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/web/ui/dom/fpsRead
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
+import { setFocusRingInset } from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme";
 import {
   type GraphicsContext,
   mountGraphicsStatus,
@@ -38,7 +40,6 @@ import {
   font,
   fromHudEdge,
   hudButtonTarget,
-  NAVIGATION_DISCS,
   pixels,
   settingsColumns,
   SPACING,
@@ -51,17 +52,7 @@ import {
   viewStyle,
 } from "../layout/index.ts";
 import { CONTROL_ROW, readViewUnit, VIEW_SCALE_EVENT, WHOLE_PX_EDGES } from "../layoutDom/index.ts";
-import {
-  type ButtonRole,
-  FOCUS_STYLE,
-  LEGACY_TEXT_BUTTON,
-  MODAL_STYLE,
-  setFooterAction,
-  SETTINGS_INSTALL_BUTTON,
-  STANDARD_CARD_TEXT_BUTTON,
-  TEXT_TOKENS,
-  UI_SCOPE,
-} from "../modal.ts";
+import { type ButtonRole, MODAL_STYLE, setFooterAction, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
@@ -124,14 +115,6 @@ export interface SettingsOptions {
 const DIAGNOSTICS_ACTION =
   '.ada-controls [data-dialog=settings] .ada-build-info .ui-standard-button[data-action="copy-graphics-diagnostics"]';
 
-const DEFAULT_CONTROL_FOCUS = `${UI_SCOPE} button:focus-visible:not(:where(
-  .ada-close,.ada-route-marker,.ada-use,.ada-row[role=switch],.ada-quest-endpoint,
-  ${NAVIGATION_DISCS},${LEGACY_TEXT_BUTTON},${SETTINGS_INSTALL_BUTTON},${STANDARD_CARD_TEXT_BUTTON}
-))`;
-
-const DEFAULT_CONTROL_RING = `${DEFAULT_CONTROL_FOCUS}:is(.ui-control-button,.ui-standard-button),
-${DEFAULT_CONTROL_FOCUS}`;
-
 // The start screen while Exit shows: .ada-controls carries this attribute while it does.
 export const EXIT_SHOWN_ATTRIBUTE = "data-exit-shown";
 
@@ -157,17 +140,6 @@ ${viewStyle(WHOLE_PX_EDGES)}
 /* An open card covers the save status (z-index 21). */
 .ada-controls.ada-modal-open{
   z-index:30
-}
-
-/* Keyboard focus is the focus ring around the control (art/controls.md "Focus ring"); the
-   excluded controls draw it in their own rules, at their own specificity. A Kit button names its
-   class to outrank the outline reset in controls.css, which this sheet precedes. */
-${DEFAULT_CONTROL_RING}{${FOCUS_STYLE}
-}
-@media (forced-colors:active){
-  ${DEFAULT_CONTROL_RING}{
-    outline-color:Highlight
-  }
 }
 
 /* The start screen's Exit, where it shows (startNavOrder): the same HUD disc button alone at the
@@ -204,19 +176,17 @@ ${DEFAULT_CONTROL_RING}{${FOCUS_STYLE}
   font:inherit;
   color:inherit;
   background:transparent;
-  pointer-events:none
+  pointer-events:none;
+  /* The Kit's focus ring circles the Use ring's ink edge, r36.5 about the frame's centre. */
+  --ui-focus-ring-edge:${units(TOUCH_RING_OUTER_RADIUS - USE_DISC.frame / 2)}
 }
 
 .ada-controls .ada-use-host{
   display:contents
 }
-.ada-controls .ada-use:focus-visible{
-  outline:none
-}
-/* Art's faces at the disc's display opacity; the refusal cue's tinted beats show the refused
-   face over every other. */
+/* Art's faces at the disc's display opacity (--ui-hud-disc-opacity); the refusal cue's tinted
+   beats show the refused face over every other. */
 .ada-controls .ada-use > .ui-hud-disc-face{
-  opacity:var(--ada-hud-disc-opacity,1);
   image-rendering:auto
 }
 /* A single frame, so it drops a held press's strip geometry and animation. */
@@ -232,9 +202,6 @@ ${DEFAULT_CONTROL_RING}{${FOCUS_STYLE}
   .ada-controls .ada-use > .ui-hud-disc-face{
     forced-color-adjust:none;
     background-image:var(--ui-hud-disc-image)
-  }
-  .ada-controls .ada-use:focus-visible > .ui-hud-disc-face{
-    background-image:var(--ui-hud-disc-focus-image,var(--ui-hud-disc-image))
   }
   .ada-controls .ada-use[data-ui-pressed] > .ui-hud-disc-face{
     background-image:var(--ui-hud-disc-pressed-strip);
@@ -331,7 +298,7 @@ ${DEFAULT_CONTROL_RING}{${FOCUS_STYLE}
 }
 
 ${DIAGNOSTICS_ACTION},
-${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
+${DIAGNOSTICS_ACTION}:is(:active,[data-ui-pressed]){
   order:1;
   min-width:0;
   min-height:${units(TYPE.body.lineHeight + SPACING.rowGap)};
@@ -343,7 +310,7 @@ ${DIAGNOSTICS_ACTION}:is(:active,:focus-visible,[data-ui-pressed]){
   font:inherit;
   text-decoration:underline
 }
-${DIAGNOSTICS_ACTION}:is(:focus-visible,[data-ui-pressed]){
+${DIAGNOSTICS_ACTION}[data-ui-pressed]{
   color:${TEXT_TOKENS.title};
   text-decoration-thickness:${units(FOCUS_RING.band)}
 }
@@ -638,12 +605,15 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   );
   let rows = left.element.parentElement!;
   rows.classList.add("ada-settings-rows");
+  // The rows scroll and clip their overflow, so the focus ring draws inside each row's edge.
+  setFocusRingInset(true, rows);
   modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
     arrangement.update(settingsTree({ columns: arrangementColumns }));
     rows = left.element.parentElement!;
     rows.classList.add("ada-settings-rows");
+    setFocusRingInset(true, rows);
     if (focused && root.contains(focused) && focused !== document.activeElement) {
       focusTarget(focused);
     }

@@ -13,7 +13,7 @@ it("reads Pause, Menu and Exit with three 60 ms frames over 180 ms, each face sh
   for (const id of ["pause", "menu", "exit"]) {
     const faces = hudDiscFaces(id);
     expect(faces).toMatchObject({ durationMs: 180, frame: { height: 35, width: 35 }, frames: 3 });
-    for (const path of [faces.rest, faces.pressedStrip, faces.disabled, faces.focus]) {
+    for (const path of [faces.rest, faces.pressedStrip, faces.disabled]) {
       if (path !== null) {
         expect(readFileSync(new URL(`../../public${path}`, import.meta.url), "utf8")).toContain(
           "<svg",

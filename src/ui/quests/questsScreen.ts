@@ -721,7 +721,7 @@ export function createQuestsScreen(
                 });
                 const button = action.element;
                 // Keep the route's compound content and layout on the Kit-owned button.
-                button.className = "ada-quest-endpoint";
+                button.classList.add("ada-quest-endpoint");
                 button.replaceChildren();
                 renderedBindings.push({
                   dispose() {

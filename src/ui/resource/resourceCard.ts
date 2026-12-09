@@ -277,9 +277,6 @@ export function createResourceCard(
         },
         card.card,
       );
-      if (document.activeElement !== dismiss) {
-        focusTarget(dismiss);
-      }
       options.onOpenChange(true);
     },
     refreshUse,

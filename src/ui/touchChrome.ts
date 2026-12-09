@@ -78,18 +78,13 @@ export function touchChromeLayers(
 }
 
 /**
- * The Use disc's rest, focus, and held poses, with a 60 ms initial touch frame, and the refused
- * pose the refusal cue shows on its beats.
+ * The Use disc's rest and held poses, with a 60 ms initial touch frame, and the refused pose the
+ * refusal cue shows on its beats. Keyboard focus is the Kit HUD disc's focus ring, not a pose.
  */
-export type UseDiscPose = "focus" | "focus-held" | "held" | "press" | "refused" | "rest";
-export const USE_DISC_POSES: readonly UseDiscPose[] = [
-  "rest",
-  "focus",
-  "press",
-  "held",
-  "focus-held",
-  "refused",
-];
+export const USE_DISC_POSES = ["rest", "press", "held", "refused"] as const;
+// CLEANUP (added 2026-12-09): "focus" draws Art's retired focus faces for art/tools/hud-discs.ts
+// alone. Remove it once Art's tool and index no longer make or name use-*-focus.svg.
+export type UseDiscPose = (typeof USE_DISC_POSES)[number] | "focus";
 /** The press frame's length before the disc shows held. */
 export const USE_PRESS_MS = 60;
 
@@ -243,11 +238,11 @@ export function useDiscLayers(
   action: UseAction | "quest",
   pose: UseDiscPose,
 ): readonly ChromePixelLayer[] {
-  const pressed = pose === "press" || pose === "held" || pose === "focus-held";
+  const pressed = pose === "press" || pose === "held";
   const core = pose === "refused" ? colours.refusal : pressed ? colours.white : colours.cream;
   const grow = pose === "press" ? 1 : 0;
   const layers: ChromePixelLayer[] = [];
-  if (pose === "focus" || pose === "focus-held") {
+  if (pose === "focus") {
     const radius = TOUCH_RING_OUTER_RADIUS + grow - 4;
     layers.push({ centre: CENTRE, colour: USE_CALLOUT_FACE, kind: "disc", radius });
   }

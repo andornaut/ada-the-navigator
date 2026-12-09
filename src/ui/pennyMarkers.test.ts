@@ -314,7 +314,12 @@ class ElementFixture extends EventTarget {
   }
   children: ElementFixture[] = [];
   className = "";
-  readonly classList = { add() {}, remove() {} };
+  readonly classList = {
+    add: (...names: string[]) => {
+      this.className = [...this.className.split(" ").filter(Boolean), ...names].join(" ");
+    },
+    remove() {},
+  };
   dataset: Record<string, string> = {};
   parent: ElementFixture | null = null;
   style = {

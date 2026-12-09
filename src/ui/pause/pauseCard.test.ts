@@ -956,7 +956,7 @@ it.each(["open", "update"] as const)(
     let chips = 0;
     const audit = failAudit(
       root,
-      (subtree) => subtree.className === "ada-map-place" && ++chips === 2,
+      (subtree) => subtree.className.split(" ").includes("ada-map-place") && ++chips === 2,
     );
     const next = mapState([
       { ...STATION, id: "station:0,1" },
@@ -1997,7 +1997,9 @@ it("returns through a borrowed Locate Map to the contextual quest, then to unpau
   expect(pause.openContextQuests({ quests: [quest], targetId: known.id })).toBe(true);
   const dialog = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
   const endpoint = () =>
-    dialog.querySelectorAll().find((node) => node.className === "ada-quest-endpoint")!;
+    dialog
+      .querySelectorAll()
+      .find((node) => node.className.split(" ").includes("ada-quest-endpoint"))!;
   endpoint().click();
   expect(locate).toHaveBeenCalledExactlyOnceWith(known.id);
   expect(dialog.hidden).toBe(true);

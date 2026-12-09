@@ -127,18 +127,10 @@ export const WEAPON_FILLS: Readonly<Record<Weapon, string>> = {
 export const AMMO_COUNT_TEXT = { inactive: COLOURS.inactiveCount, normal: COLOURS.cream } as const;
 
 const INK = COLOURS.ink;
-// Keyboard focus in the weapon group: a grey face under an ink glyph, inside the state's ring;
-// the selected disc inverts its rest face to navy under a cream glyph. Local Map tools and
-// Weapon Details keep hudDiscStyle's cream focus face.
-export const WEAPON_FOCUS_FACE = COLOURS.supporting;
-export const SELECTED_WEAPON_FOCUS = {
-  face: HUD_DISC_STATES.selected.glyph,
-  glyph: HUD_DISC_STATES.selected.face,
-} as const;
 // A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
-// An enabled disc with neither keyboard focus nor a press.
-const ENABLED_AT_REST = ":not(:focus-visible,:active,[data-weapon-pressed],:disabled)";
+// An enabled disc without a press.
+const ENABLED_AT_REST = ":not(:active,[data-weapon-pressed],:disabled)";
 const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
@@ -151,7 +143,7 @@ const DISC_SHADOW = `${LEVEL_SHADOWS},inset 0 0 0 var(--disc-edge) ${INK},${LEVE
 
 // One HUD disc button's chrome: a target that is its press area, a smooth disc centred in it, and
 // a glyph centred on the disc, drawn in CSS at logical units. Local Map tools and the
-// decorative Weapon Details icon retain this style.
+// decorative Weapon Details icon retain this style; keyboard focus is the Kit's focus ring.
 export function hudDiscStyle(button: string, disc: string): string {
   return `
 ${button}{
@@ -185,31 +177,18 @@ ${button} ${disc}{
   box-shadow:${DISC_SHADOW};
   pointer-events:none
 }
-${button}:focus-visible{
-  outline:none;
-  box-shadow:none
-}
-${button}:focus-visible ${disc}{
-  background:${COLOURS.cream};
-  --disc-focus-glyph:${INK}
-}
 ${button} ${disc}::before{
   content:"";
   width:${units(HUD_BUTTON.glyph)};
   height:${units(HUD_BUTTON.glyph)};
-  background:var(--disc-focus-glyph,currentColor);
+  background:var(--disc-glyph,currentColor);
   -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
   mask:var(--glyph) center / 100% 100% no-repeat
 }
 @media (forced-colors:active){
-  ${button}:focus-visible ${disc}{
-    forced-color-adjust:none;
-    background:Highlight;
-    --disc-focus-glyph:HighlightText
-  }
   ${button} ${disc}::before{
     forced-color-adjust:none;
-    background:var(--disc-focus-glyph,ButtonText)
+    background:var(--disc-glyph,ButtonText)
   }
 }
 `;
@@ -267,27 +246,13 @@ ${hudDiscStyle(".ada-controls span.ada-weapon", ".ada-disc")}
 .ada-controls .ada-weapon-group > button.ada-weapon .ui-hud-disc-icon{
   /* Kit centres on a whole unit. Retain the original half-unit centring of the glyph. */
   translate:${weaponDiscIconCenterOffset} ${weaponDiscIconCenterOffset};
-  color:var(--disc-focus-glyph,currentColor);
+  color:var(--disc-glyph,currentColor);
   opacity:1
 }
 .ada-controls .ada-weapon-glyph{
   background:currentColor;
   -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
   mask:var(--glyph) center / 100% 100% no-repeat
-}
-.ada-controls .ada-weapon-group > .ada-weapon:focus-visible .ada-disc{
-  background:${WEAPON_FOCUS_FACE};
-  --disc-focus-glyph:${INK}
-}
-/* At the idle focus rule's specificity, so a later press and a refusal tint still apply. */
-.ada-controls .ada-weapon-group > .ada-weapon:focus-visible:where([data-state=selected]) .ada-disc{
-  background:${SELECTED_WEAPON_FOCUS.face};
-  --disc-focus-glyph:${SELECTED_WEAPON_FOCUS.glyph}
-}
-/* Kit fades a focused standard button's hidden artwork to show its focus fill. The weapon face
-   is the focus fill, so the disc, pips and count stay opaque. */
-.ada-controls .ada-weapon-group > .ada-weapon:focus-visible > [aria-hidden="true"]{
-  opacity:1
 }
 /* The scaled mask's asymmetric ink bearings leave the darts left of the disc centre. */
 @media ${EXPANDED_VIEWPORT}{
@@ -355,41 +320,27 @@ ${keysOf(WEAPON_FILLS)
 .ada-controls .ada-weapon[data-state=selected]{
   color:${HUD_DISC_STATES.selected.glyph}
 }
-.ada-controls .ada-weapon[data-state=selected]:not(:focus-visible) .ada-disc{
+.ada-controls .ada-weapon[data-state=selected] .ada-disc{
   background:${HUD_DISC_STATES.selected.face}
 }
 ${PRESSED_WEAPON}{
   background:${COLOURS.pressedFace};
-  --disc-focus-glyph:${COLOURS.white}
+  --disc-glyph:${COLOURS.white}
 }
 @media (forced-colors:active){
   ${PRESSED_WEAPON}{
     forced-color-adjust:none;
     background:ButtonText;
-    --disc-focus-glyph:ButtonFace
+    --disc-glyph:ButtonFace
   }
 }
-.ada-controls .ada-weapon[data-ui-refusal-red]:is(:focus-visible,:active,[data-weapon-pressed]) .ada-disc{
-  --disc-focus-glyph:currentColor
-}
-/* A focused refusal keeps the existing focus text colour on the filled disc. */
-.ada-controls .ada-weapon-group > .ada-weapon[data-ui-refusal-red]:focus-visible .ada-disc{
-  --disc-focus-glyph:var(--ui-button-focus-text,HighlightText)
+.ada-controls .ada-weapon[data-ui-refusal-red]:is(:active,[data-weapon-pressed]) .ada-disc{
+  --disc-glyph:currentColor
 }
 @media (forced-colors:active){
-  .ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc{
-    forced-color-adjust:none;
-    background:Highlight;
-    --disc-focus-glyph:HighlightText
-  }
-  .ada-controls .ada-weapon-group > .ada-weapon:focus-visible:not(:active,[data-weapon-pressed]) .ada-disc::after{
-    forced-color-adjust:none;
-    border-color:HighlightText;
-    box-shadow:none
-  }
   .ada-controls .ada-weapon-glyph{
     forced-color-adjust:none;
-    background:var(--disc-focus-glyph,ButtonText)
+    background:var(--disc-glyph,ButtonText)
   }
 }
 /* Every weapon, selected or not, uses one annulus inside the canonical disc, with ink on both
@@ -421,7 +372,7 @@ ${PRESSED_WEAPON}{
 }
 @media (forced-colors:active){
   .ada-controls .ada-weapon:disabled{
-    --disc-focus-glyph:GrayText
+    --disc-glyph:GrayText
   }
   .ada-controls .ada-weapon:disabled .ada-disc::after{
     forced-color-adjust:none;
@@ -429,12 +380,12 @@ ${PRESSED_WEAPON}{
   }
 }
 /* In forced colours the enabled selected disc's face is SelectedItem under a SelectedItemText
-   glyph; focus and a press keep their own faces, and a disabled disc its GrayText marks. */
+   glyph; a press keeps its own face, and a disabled disc its GrayText marks. */
 @media (forced-colors:active){
   .ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]${ENABLED_AT_REST} .ada-disc{
     forced-color-adjust:none;
     background:SelectedItem;
-    --disc-focus-glyph:SelectedItemText
+    --disc-glyph:SelectedItemText
   }
 }
 /* The dot row centres on the lower rim and stays above the ammo count. */

@@ -39,15 +39,9 @@ const squash = (value: string): string => value.replace(/\s+/gu, "");
 describe("conversation box style", () => {
   const css = rules(CONVERSATION_STYLE);
 
-  it("shows keyboard focus inside the dialogue face in normal and forced colors", () => {
-    const selector = ".ada-conversation:focus-visible";
-    const [normal, forced] = CONVERSATION_STYLE.split("@media (forced-colors:active){");
-    expect(rules(normal ?? "").get(selector)).toBe(
-      "outline:none;box-shadow:none;background:#ead4aa;color:#181425",
-    );
-    expect(rules(forced ?? "").get(selector)).toBe(
-      "forced-color-adjust:none;background:Highlight;color:HighlightText",
-    );
+  it("leaves keyboard focus to the Kit ring: no Ada fill or outline reset", () => {
+    expect(CONVERSATION_STYLE).not.toContain(":focus-visible");
+    expect(CONVERSATION_STYLE).not.toContain("outline:none");
   });
 
   it("draws the conversation, game notice and save status on one ink panel at 0.65", () => {

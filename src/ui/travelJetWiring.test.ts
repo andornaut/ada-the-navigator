@@ -27,10 +27,18 @@ vi.mock("./shipJetCanvas.ts", () => ({
   drawShipJets: vi.fn(() => events.push("jets")),
   drawShipTail: vi.fn(() => events.push("tail")),
 }));
-vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => ({
-  ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
-  focusTarget: vi.fn(),
-}));
+vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original) => {
+  const focusTarget = vi.fn();
+  return {
+    ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/focusModality")>()),
+    // A screen's default focus on open, as on a fine pointer: the focus target.
+    focusDefault: (element: HTMLElement) => {
+      focusTarget(element);
+      return true;
+    },
+    focusTarget,
+  };
+});
 
 const main = readEngineJets(mainData)!;
 // The galaxy map's Earth and destination strings as the scene reads them from content.

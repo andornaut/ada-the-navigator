@@ -11,8 +11,6 @@ export interface HudDiscFaces {
    * (the Kit's pressedStripTiming).
    */
   readonly durationMs: number;
-  /** The focus face, or null where the disc's own focus cue serves. */
-  readonly focus: string | null;
   /** One frame's size in logical px. */
   readonly frame: { readonly height: number; readonly width: number };
   readonly frames: number;
@@ -78,7 +76,6 @@ export function readHudDiscs(value: unknown): Readonly<Record<string, HudDiscFac
         {
           disabled: optional(disc.disabled, `${at}.disabled`),
           durationMs: timing.durationMs,
-          focus: optional(disc.focus, `${at}.focus`),
           frame: {
             height: whole(frame.height, `${at}.frame.height`),
             width: whole(frame.width, `${at}.frame.width`),

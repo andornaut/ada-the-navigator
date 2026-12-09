@@ -193,9 +193,6 @@ export function createWeaponDetailCard(
         },
         card.card,
       );
-      if (document.activeElement !== dismiss) {
-        focusTarget(dismiss);
-      }
       options.onOpenChange(true);
     },
   };

@@ -100,7 +100,8 @@ describe("Use disc chrome", () => {
     expect(TOUCH_CHROME_ALPHA).toBe(0.85);
   });
 
-  it("fills the existing ring only on focus and keeps the authored glyph and border", () => {
+  // CLEANUP (added 2026-12-09): remove with the "focus" pose once Art's hud-discs tool drops it.
+  it("keeps Art's retired focus pose drawable: the rest ring filled, glyph and border kept", () => {
     const rest = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "rest");
     const focus = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "focus");
     expect(focus.slice(1)).toEqual(rest);
@@ -122,18 +123,16 @@ describe("Use disc chrome", () => {
   });
 
   it("whitens band and symbol while pressed, the press frame's ring 1 larger for 60 ms", () => {
-    expect(USE_DISC_POSES).toEqual(["rest", "focus", "press", "held", "focus-held", "refused"]);
+    // Focus is the Kit's HUD disc ring, not a pose.
+    expect(USE_DISC_POSES).toEqual(["rest", "press", "held", "refused"]);
     expect(USE_PRESS_MS).toBe(60);
     const press = useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "press");
     const held = useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "held");
-    const focusHeld = useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "focus-held");
     expect(press.slice(0, 2).map((layer) => "outer" in layer && layer.outer)).toEqual([37.5, 36.5]);
     expect(held.slice(0, 2).map((layer) => "outer" in layer && layer.outer)).toEqual([36.5, 35.5]);
     for (const layers of [press, held]) {
       expect(chromePixel(4, layers, { x: 37.5, y: 37.5 })).toEqual(WHITE);
     }
-    expect(focusHeld.slice(1)).toEqual(held);
-    expect(chromePixel(4, focusHeld, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
     expect(
       chromePixel(4, useDiscLayers(TOUCH_CHROME_COLOURS, "talk", "rest"), {
         x: 37.5,
@@ -167,20 +166,17 @@ describe("Use disc chrome", () => {
     },
   );
 
-  it.each(["rest", "focus-held", "refused"] as const)(
-    "optically centres Dock in the %s pose",
-    (pose) => {
-      const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", pose);
-      const frame = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
-      expect(dock.slice(0, frame.length)).toEqual(frame);
-      expect(layerBounds(dock.slice(frame.length))).toEqual({
-        bottom: 53.5,
-        left: 21.5,
-        right: 53.5,
-        top: 18,
-      });
-    },
-  );
+  it.each(["rest", "held", "refused"] as const)("optically centres Dock in the %s pose", (pose) => {
+    const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", pose);
+    const frame = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
+    expect(dock.slice(0, frame.length)).toEqual(frame);
+    expect(layerBounds(dock.slice(frame.length))).toEqual({
+      bottom: 53.5,
+      left: 21.5,
+      right: 53.5,
+      top: 18,
+    });
+  });
 
   it("paints every symbol's ink before its cores, and Salvage's pole gaps in ink last", () => {
     for (const action of Object.keys(USE_SYMBOLS) as UseAction[]) {

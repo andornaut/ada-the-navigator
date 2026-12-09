@@ -14,17 +14,13 @@ import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
   buttonTag,
-  FOCUS_STYLE,
-  LEGACY_TEXT_BUTTON,
   MODAL_LAYER,
   MODAL_STYLE,
   setFooterAction,
-  STANDARD_CARD_TEXT_BUTTON,
   TEXT_TOKENS,
   UI_SCOPE,
 } from "./modal.ts";
 import { mapCloseStyle } from "./modalClose.ts";
-import { SETTINGS_STYLE } from "./settings/index.ts";
 import { buttonProperty } from "./uiSkin.ts";
 
 const json = (path: string): unknown =>
@@ -77,31 +73,13 @@ describe("Settings control rows", () => {
 });
 
 describe("modal buttons", () => {
-  it("rings the compact Settings Install action and the standard modal controls on focus", () => {
-    const install = ".ada-install-row > .ui-standard-button.ada-compact[data-action=install]";
-    const standard = `${UI_SCOPE} :is(
-  ${STANDARD_CARD_TEXT_BUTTON},
-  :is(.ada-map-navigation,.ada-map-place-actions,.ada-ship-back,[data-dialog=conversation])
-    .ada-button.ui-standard-button:not(:where(.ada-compact))
-):focus-visible`;
-    expect(SETTINGS_STYLE).toContain(
-      `${LEGACY_TEXT_BUTTON},${install},${STANDARD_CARD_TEXT_BUTTON}\n))`,
-    );
-    for (const focus of [`${UI_SCOPE} [data-dialog=settings] ${install}:focus-visible`, standard]) {
-      const start = MODAL_STYLE.indexOf(`${focus},`);
-      expect(start, focus).toBeGreaterThanOrEqual(0);
-      const cue = MODAL_STYLE.slice(
-        MODAL_STYLE.indexOf("{", start),
-        MODAL_STYLE.indexOf("}", start),
-      );
-      expect(cue).toContain(FOCUS_STYLE);
-    }
-    // No focus fill: the sprite face and its state's label show under the ring.
-    expect(MODAL_STYLE).not.toContain("linear-gradient");
+  it("leaves keyboard focus to the Kit ring: no Ada outline, fill or focus text", () => {
+    expect(MODAL_STYLE).not.toContain(":focus-visible");
+    expect(MODAL_STYLE).not.toContain("outline");
     expect(MODAL_STYLE).not.toContain("--ui-button-focus-fill");
-    expect(
-      rule(`${UI_SCOPE} button.ada-button.ui-standard-button:focus-visible > .ui-button-face`),
-    ).toContain("color:inherit");
+    // A face layer is static, so the Kit ring it holds starts at the button's art edge.
+    expect(rule(`${UI_SCOPE} :where(.ada-button)`)).toContain("position:relative");
+    expect(rule(`${UI_SCOPE} .ada-button > .ui-button-face`)).toContain("position:static");
   });
 
   it.each([
@@ -133,14 +111,16 @@ describe("modal buttons", () => {
   it("is an action high with its label centred on each frame's face, sinking when pressed", () => {
     const button = rule(`${UI_SCOPE} .ada-button`);
     expect(button).toContain(`min-height:${units(TEXT_BUTTON.height)}`);
-    expect(button).toContain(`border-width:${slice(4)} ${slice(2)} ${slice(4)} ${slice(2)}`);
-    // The face insets exclude the whole-pixel borders, the 2 top edge and the 2 lip.
+    // The nine-slice draws over the padding with no border, so the box is the art's edge.
+    expect(button).toContain("border:0 solid");
+    expect(button).toContain(`fill / ${slice(4)} ${slice(2)} ${slice(4)} ${slice(2)}`);
+    // The face insets exclude the 2 top edge and the 2 lip.
     expect(button).toContain(`--ada-button-inset-y:${units(11)}`);
     expect(button).toContain(`font:${font(TEXT_BUTTON.label)}`);
     const inset = "var(--ada-button-inset-y)";
-    const side = `calc(${units(16)} - ${slice(2)})`;
+    const side = units(16);
     const padding = (above: number, below: number) =>
-      `padding:calc(${inset} + ${units(above)} - ${slice(4)}) ${side} calc(${inset} + ${units(below)} - ${slice(4)})`;
+      `padding:calc(${inset} + ${units(above)}) ${side} calc(${inset} + ${units(below)})`;
     // Normal: the 44 face from 2 to 46, centred at 24 on the 48 action; the label sits 2 + 11
     // from the top and 2 + 11 from the bottom.
     expect(TEXT_BUTTON.height - TEXT_BUTTON.topEdge - TEXT_BUTTON.lipHeight).toBe(44);
@@ -209,28 +189,21 @@ describe("modal text", () => {
     expect(rule(`${UI_SCOPE} .ada-row`)).not.toMatch(/(^|;)\s*height:/);
   });
 
-  it("skins the Kit close button: focus rings the face, the glyph keeps its state's ink", () => {
+  it("skins the Kit close button: the Kit ring and resting disc, the glyph in its state's ink", () => {
     const close = `${UI_SCOPE} .ada-close`;
-    expect(rule(`${close}:focus-visible > .ui-close-face`)).toContain(FOCUS_STYLE);
-    expect(rule(`${close}:focus-visible:not(${PRESS_CUE}) > .ui-close-face`)).toContain(
-      "color:inherit",
-    );
-    expect(rule(`${close} > .ui-close-face`)).toContain(
-      "background-color:var(--ada-close-rest,transparent)",
-    );
     const face = rule(`${close}:where(:not(.ui-modal-close)) > .ui-close-face`);
     expect(face).toContain(`width:${units(CARD_CLOSE.art.width)}`);
     expect(face).toContain(`height:${units(CARD_CLOSE.art.height)}`);
-    expect(MODAL_STYLE).toContain("outline-color:Highlight");
-    const disc = units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2);
-    expect(mapCloseStyle(".map-close", "#262b44")).toContain("--ada-close-rest:#262b44");
-    expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:transparent");
-    expect(mapCloseStyle(".map-close")).toContain(`box-shadow:0 0 0 ${disc} var(--ada-close-rest)`);
-    expect(mapCloseStyle(".map-close")).toContain(
-      `0 0 0 ${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2 + 4)} ${COLOURS.ink}`,
+    expect(rule(`${close} > .ui-close-face`)).not.toContain("background");
+    // Each Map's close: the Kit's resting disc at the HUD disc's size, the ring circling it.
+    const map = mapCloseStyle(".map-close", "#262b44");
+    expect(map).toContain(`--ui-close-disc:${HUD_BUTTON.disc}`);
+    expect(map).toContain("--ui-close-disc-colour:#262b44");
+    expect(mapCloseStyle(".map-close")).toContain("--ui-close-disc-colour:transparent");
+    expect(map).toContain(
+      `--ui-focus-ring-edge:${units((HUD_BUTTON.disc - CARD_CLOSE.art.width) / 2)}`,
     );
-    expect(mapCloseStyle(".map-close")).toContain("--ada-close-rest:ButtonFace");
-    expect(mapCloseStyle(".map-close")).toContain("color:ButtonText");
+    expect(map).not.toMatch(/focus-visible|outline|box-shadow|forced-colors/);
   });
 
   it("masks ui-close.svg smoothly at the art size and colours the X per state", () => {

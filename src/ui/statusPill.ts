@@ -324,11 +324,6 @@ export const STATUS_PILL_STYLE = `
 }
 .ada-controls .ada-status button.ada-resource[hidden]{display:none}
 .ada-controls .ada-status .ada-resource-content{display:contents}
-.ada-controls .ada-status button.ada-resource:focus-visible,
-.ada-controls button.ada-shield:focus-visible{
-  outline:none;
-  box-shadow:none
-}
 /* With the pause button hidden the pill is the leftmost art, on the HUD rect's left edge. */
 .ada-controls .ada-pause[hidden] ~ .ada-status{
   left:${fromHudEdge("left", STATUS_PILL.xAlone)}
@@ -517,34 +512,26 @@ ${SHIELD_PILL.bars
 .ada-controls .ada-status-tick[data-kind=ore]{
   color:${STATUS_COLOURS.oreTick}
 }
-/* Focus tints the count; a press flashes the icon and the count's slot. */
-${RESOURCE_ACTION}:focus-visible .ada-status-count{
-  background-color:${STATUS_COLOURS.count};
-  color:${STATUS_COLOURS.rechargeEdge}
-}
+/* A press flashes the icon and the count's slot. */
 ${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
   background-color:${STATUS_COLOURS.flash};
   color:${STATUS_COLOURS.rechargeEdge}
 }
 /* Recolour only the shield icon. The bars, borders and recharge keep their own state. */
-${SHIELD_ACTION}:focus-visible .ada-status-shield{
-  background-color:${STATUS_COLOURS.count}
-}
 ${SHIELD_ACTION}:active .ada-status-shield{
   background-color:${STATUS_COLOURS.flash}
 }
 @media (forced-colors:active){
-  ${RESOURCE_ACTION}:focus-visible .ada-status-count,
   ${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText
   }
-  ${SHIELD_ACTION}:is(:focus-visible,:active) .ada-status-shield{
+  ${SHIELD_ACTION}:active .ada-status-shield{
     forced-color-adjust:none;
     background-color:HighlightText
   }
-  ${SHIELD_ACTION}:is(:focus-visible,:active) .ada-shield-drawing [data-part=pill]{
+  ${SHIELD_ACTION}:active .ada-shield-drawing [data-part=pill]{
     forced-color-adjust:none;
     fill:Highlight
   }
@@ -758,8 +745,8 @@ export function createStatusPill(
   };
   const shieldControl = options.onShield ? createShieldControl() : undefined;
   const shieldRoot = shieldControl?.button ?? document.createElement("div");
-  // The HUD paints its own face and focus cue.
-  shieldRoot.className = "ada-shield";
+  // The HUD paints its own face; a Kit control keeps the Kit's classes for its focus ring.
+  shieldRoot.classList.add("ada-shield");
   shieldRoot.hidden = true;
   // The icon's outline is a filter on a wrapper: the icon's own mask would clip it.
   const shieldMark = document.createElement("span");
@@ -824,8 +811,8 @@ export function createStatusPill(
       pressFeedback: "manual",
     });
     const button = kit.element;
-    // The pill paints the button's face and focus cue.
-    button.className = "ada-resource";
+    // The pill paints the button's face; the Kit's classes stay for its focus ring.
+    button.classList.add("ada-resource");
     button.dataset.action = `resource-${kind}`;
     button.setAttribute("aria-haspopup", "dialog");
     const pointerdown = (event: Event) => event.stopPropagation();
