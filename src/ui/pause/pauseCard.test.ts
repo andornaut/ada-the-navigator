@@ -596,8 +596,8 @@ it("uses standard Map and Resume actions with stable nodes and one native listen
 
 it("keeps a declared unavailable action focusable and refuses native and held dispatch", () => {
   const ordered = pauseActions.pauseActions;
-  vi.spyOn(pauseActions, "pauseActions").mockImplementation((labels) =>
-    ordered(labels).map((action) =>
+  vi.spyOn(pauseActions, "pauseActions").mockImplementation(() =>
+    ordered().map((action) =>
       action.id === "backToTitle" ? { ...action, available: false } : action,
     ),
   );
@@ -1111,7 +1111,7 @@ describe("Paused card", () => {
     expect(remove).toHaveBeenCalledWith("loadingdone", add.mock.calls[0]![1]);
   });
 
-  it("builds two equal Kit columns: the sorted destinations, then the fixed list ending in Resume", () => {
+  it("builds two equal Kit columns: the destinations, then the fixed list ending in Resume", () => {
     const { body, pause } = cards();
     pause.setState(state({ job: "Chart the Sleepy Tug" }));
     pause.open();

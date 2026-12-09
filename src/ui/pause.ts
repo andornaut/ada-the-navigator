@@ -32,60 +32,38 @@ export function galaxiesAvailable(inDanger: boolean): boolean {
   return !inDanger;
 }
 
-const LEFT_ACTIONS = ["cheats", "map", "quests", "ship"] as const;
 const IN_FLIGHT_ACTIONS: readonly PauseAction[] = ["map", "quests", "ship"];
 
-/**
- * The right column, top to bottom: Achievements, Settings, Back to title, then the primary Resume
- * and Close, of which each context shows one (pauseActionShown).
- */
-const PAUSE_RIGHT_ACTIONS: readonly PauseAction[] = [
-  "achievements",
-  "settings",
-  "backToTitle",
-  "resume",
-  "close",
+// Pause's two equal columns and the Menu's one column, each a fixed list from top to bottom
+// (art/layout.md "Cards"); each context shows its own actions (pauseActionShown).
+const PAUSE_COLUMNS: readonly (readonly PauseAction[])[] = [
+  ["cheats", "map", "quests", "ship"],
+  ["achievements", "settings", "backToTitle", "resume", "close"],
+];
+const MENU_COLUMNS: readonly (readonly PauseAction[])[] = [
+  ["achievements", "cheats", "settings", "backToTitle", "close"],
 ];
 
 /**
- * Every action, in Pause's order: down the left column, the game destinations sorted by label,
- * then down the fixed right column (PAUSE_RIGHT_ACTIONS). Back to title stays available in danger;
- * Map still opens, where Travel here and Galaxies are unavailable instead.
+ * Every action, in Pause's column order. Back to title stays available in danger; Map still
+ * opens, where Travel here and Galaxies are unavailable instead.
  */
-export function pauseActions(
-  labels: Readonly<Record<(typeof LEFT_ACTIONS)[number], string>>,
-): readonly PauseActionView[] {
-  const left = [...LEFT_ACTIONS].sort((a, b) => labels[a].localeCompare(labels[b]));
-  return [...left, ...PAUSE_RIGHT_ACTIONS].map((id) => ({
+export function pauseActions(): readonly PauseActionView[] {
+  return PAUSE_COLUMNS.flat().map((id) => ({
     available: true,
     id,
     role: id === "resume" || id === "close" ? "primary" : "secondary",
   }));
 }
 
-/** The Menu's one column, top to bottom; Back to title shows outside Start (pauseActionShown). */
-const MENU_ACTIONS: readonly PauseAction[] = [
-  "achievements",
-  "cheats",
-  "settings",
-  "backToTitle",
-  "close",
-];
-
 /**
  * The context's shown actions by column, each top to bottom, in DOM and keyboard order: Pause's
  * two equal columns, or the Menu's one column.
  */
-export function pauseColumns(
-  context: PauseContext,
-  labels: Readonly<Record<(typeof LEFT_ACTIONS)[number], string>>,
-): readonly (readonly PauseAction[])[] {
-  const shown = (ids: readonly PauseAction[]) => ids.filter((id) => pauseActionShown(context, id));
-  if (context !== "pause") {
-    return [shown(MENU_ACTIONS)];
-  }
-  const ids = pauseActions(labels).map(({ id }) => id);
-  return [shown(ids.filter((id) => !PAUSE_RIGHT_ACTIONS.includes(id))), shown(PAUSE_RIGHT_ACTIONS)];
+export function pauseColumns(context: PauseContext): readonly (readonly PauseAction[])[] {
+  return (context === "pause" ? PAUSE_COLUMNS : MENU_COLUMNS).map((column) =>
+    column.filter((id) => pauseActionShown(context, id)),
+  );
 }
 
 /** Map, Quests, Ship and Resume show in flight, Close outside it, Back to title outside Start. */

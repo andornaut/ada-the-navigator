@@ -159,7 +159,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     settings: labels.settings,
     ship: labels.ship,
   };
-  const ordered = pauseActions(text);
+  const ordered = pauseActions();
   let context: PauseContext = "pause";
   // The X, an outside tap, back and Escape take the bottom action: Resume in flight, else Close.
   const pausedClose = closeControl("close-pause", labels.close, dismiss);
@@ -220,7 +220,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     for (const refresh of refreshers) {
       refresh();
     }
-    actions.place(pauseColumns(next, text).map((column) => column.map((id) => buttons.get(id)!)));
+    actions.place(pauseColumns(next).map((column) => column.map((id) => buttons.get(id)!)));
     paused.setSize(next === "pause" ? "medium" : "small");
     paused.setTitle(next === "pause" ? labels.title : labels.menuTitle);
     paused.card.dataset.navigation = next === "pause" ? "pause" : "menu";

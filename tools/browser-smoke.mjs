@@ -2697,8 +2697,8 @@ try {
   ];
   await seedOnce(dangerInput.save(), "ada-browser.danger-context.v1");
   await openPause();
-  // Down the left column, the destinations sorted by label, then down the right column, ending in
-  // the primary Resume, all available in danger.
+  // Down the left column, then down the right column, ending in the primary Resume, all available
+  // in danger.
   const pauseOrder = [
     ["pause-cheats", CHEAT_COPY.title, null],
     ["pause-map", CONTENT.labels.map, null],

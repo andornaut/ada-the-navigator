@@ -31,18 +31,8 @@ describe("caller-owned Pause/Menu policy", () => {
     expect(navigationEntry({ ...active, ...facts })).toBe("menu");
   });
   it("keeps Start bounded and nonplay Back to title immediately before dismissal", () => {
-    const labels = {
-      achievements: "Achievements",
-      cheats: "Cheats",
-      map: "Map",
-      quests: "Quests",
-      settings: "Settings",
-      ship: "Ship",
-    };
-    expect(pauseColumns("start", labels)).toEqual([
-      ["achievements", "cheats", "settings", "close"],
-    ]);
-    expect(pauseColumns("nonplay", labels)).toEqual([
+    expect(pauseColumns("start")).toEqual([["achievements", "cheats", "settings", "close"]]);
+    expect(pauseColumns("nonplay")).toEqual([
       ["achievements", "cheats", "settings", "backToTitle", "close"],
     ]);
   });

@@ -10,17 +10,8 @@ import {
 } from "./pause.ts";
 
 describe("Paused card", () => {
-  const LABELS = {
-    achievements: "Achievements",
-    cheats: "Cheats",
-    map: "Map",
-    quests: "Quests",
-    settings: "Settings",
-    ship: "Ship",
-  };
-
-  it("orders the sorted left column ahead of the fixed right column", () => {
-    expect(pauseActions(LABELS)).toEqual([
+  it("lists every action in Pause's fixed column order, Resume and Close primary", () => {
+    expect(pauseActions()).toEqual([
       { available: true, id: "cheats", role: "secondary" },
       { available: true, id: "map", role: "secondary" },
       { available: true, id: "quests", role: "secondary" },
@@ -33,43 +24,18 @@ describe("Paused card", () => {
     ]);
   });
 
-  it("sorts translated labels in the left column while the right column keeps its order", () => {
-    const labels = {
-      ...LABELS,
-      achievements: "Succès",
-      cheats: "Triches",
-      map: "Carte",
-      quests: "Quêtes",
-      settings: "Options",
-      ship: "Vaisseau",
-    };
-    expect(pauseActions(labels).map(({ id }) => id)).toEqual([
-      "map",
-      "quests",
-      "cheats",
-      "ship",
-      "achievements",
-      "settings",
-      "backToTitle",
-      "resume",
-      "close",
-    ]);
-  });
-
   it("shows Pause in two columns and the Menu in one, Back to title off Start", () => {
-    expect(pauseColumns("pause", LABELS)).toEqual([
+    expect(pauseColumns("pause")).toEqual([
       ["cheats", "map", "quests", "ship"],
       ["achievements", "settings", "backToTitle", "resume"],
     ]);
-    expect(pauseColumns("nonplay", LABELS)).toEqual([
+    expect(pauseColumns("nonplay")).toEqual([
       ["achievements", "cheats", "settings", "backToTitle", "close"],
     ]);
-    expect(pauseColumns("start", LABELS)).toEqual([
-      ["achievements", "cheats", "settings", "close"],
-    ]);
-    const all = pauseActions(LABELS).map(({ id }) => id);
+    expect(pauseColumns("start")).toEqual([["achievements", "cheats", "settings", "close"]]);
+    const all = pauseActions().map(({ id }) => id);
     for (const context of ["pause", "nonplay", "start"] as const) {
-      expect(pauseColumns(context, LABELS).flat().sort()).toEqual(
+      expect(pauseColumns(context).flat().sort()).toEqual(
         all.filter((id) => pauseActionShown(context, id)).sort(),
       );
     }
