@@ -494,7 +494,6 @@ describe("Settings current-state labels", () => {
           visible ? (on ? "Shown" : "Hidden") : on ? "On" : "Off",
         );
         expect(row.attributes.get("aria-checked")).toBe(String(on));
-        expect(toggleStack(row).children[0]!.dataset.tag).toBe(on ? "on" : "off");
         expect(stored.get(DEVICE_STORAGE_KEYS[key])).toBe(on ? "on" : "off");
         expect(text.children[0]!.textContent).toBe(caption);
         expect(text.children[1]!.textContent).toBe(help);
@@ -910,23 +909,24 @@ it("keeps a disabled switch row's setting on its disabled frame and never toggle
   });
   parent.append(control.row);
   const row = control.row as unknown as Element;
-  const toggle = row.children.find((node) => node.className === "ada-switch")!;
+  // The Kit switch draws the frame the row's ARIA state selects, with no state of its own.
+  const toggle = row.children.find((node) => node.className === "ada-switch ui-switch")!;
+  expect(toggle.dataset.tag).toBeUndefined();
   control.show(true);
   expect(row.attributes.get("aria-checked")).toBe("true");
   expect(row.attributes.get("aria-disabled")).toBe("true");
   // Tab and the arrow keys step only controls with a tab index of 0 or more, so they skip it.
   expect(row.attributes.get("tabindex")).toBe("-1");
-  expect(toggle.dataset.tag).toBe("on-disabled");
   row.click();
   expect(run).not.toHaveBeenCalled();
   control.show(false);
-  expect(toggle.dataset.tag).toBe("off-disabled");
+  expect(row.attributes.get("aria-checked")).toBe("false");
 
   disabled = false;
   control.show(false);
   expect(row.attributes.get("aria-disabled")).toBe("false");
   expect(row.attributes.get("tabindex")).toBe("0");
-  expect(toggle.dataset.tag).toBe("off");
+  expect(toggle.dataset.tag).toBeUndefined();
   row.click();
   expect(run).toHaveBeenCalledOnce();
   control.dispose();

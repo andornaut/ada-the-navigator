@@ -1,10 +1,10 @@
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setControlPlacement } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
+import { SWITCH_CLASS } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom/viewUnits";
 
 import { ADA_ACTION_HOLD_MS, bindAdaAction } from "./actions/index.ts";
 import { type ButtonTag, SCROLL } from "./layout/core/index.ts";
-import type { SWITCH_FRAME } from "./modal/style.ts";
 
 // Ada's modal cards and their controls, as art/controls.md sets them (Chibi's control rules in
 // the dark lavender palette) and art/layout.md sizes them: Settings, the install steps, the update
@@ -37,17 +37,14 @@ export {
   MODAL_STYLE,
   SETTINGS_INSTALL_BUTTON,
   STANDARD_CARD_TEXT_BUTTON,
-  SWITCH_FRAME,
 } from "./modal/style.ts";
 
 // A control row's parts, left to right, as in Chibi: icon, label (with any note) and switch.
 export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;
 
-export type SwitchTag = keyof typeof SWITCH_FRAME;
-
-// The ui-switch tag, ARIA state and tab index a row shows for its setting: a disabled row keeps its
-// setting on its disabled frame (art/polish-handoff.md) and leaves keyboard focus (tab index -1),
-// so Tab and the arrow keys skip it.
+// The ARIA state and tab index a row shows for its setting: the switch draws the ui-switch frame
+// they select, and a disabled row keeps its setting on its disabled frame (art/polish-handoff.md)
+// and leaves keyboard focus (tab index -1), so Tab and the arrow keys skip it.
 export function switchState(
   on: boolean,
   disabled = false,
@@ -55,14 +52,11 @@ export function switchState(
   readonly ariaChecked: string;
   readonly ariaDisabled: string;
   readonly tabIndex: string;
-  readonly tag: SwitchTag;
 } {
-  const tag = on ? "on" : "off";
   return {
     ariaChecked: String(on),
     ariaDisabled: String(disabled),
     tabIndex: disabled ? "-1" : "0",
-    tag: disabled ? `${tag}-disabled` : tag,
   };
 }
 
@@ -119,7 +113,7 @@ export function createSwitchRow(options: {
     row.setAttribute("aria-describedby", note.id);
   }
   const toggle = document.createElement("span");
-  toggle.className = "ada-switch";
+  toggle.className = `ada-switch ${SWITCH_CLASS}`;
   toggle.setAttribute("aria-hidden", "true");
   const parts = { icon: options.icon, switch: toggle, text };
   row.replaceChildren(...SWITCH_ROW_PARTS.map((part) => parts[part]));
@@ -134,7 +128,6 @@ export function createSwitchRow(options: {
       row.setAttribute("aria-checked", state.ariaChecked);
       row.setAttribute("aria-disabled", state.ariaDisabled);
       row.setAttribute("tabindex", state.tabIndex);
-      toggle.dataset.tag = state.tag;
     },
   };
 }

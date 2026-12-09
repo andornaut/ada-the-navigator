@@ -19,7 +19,6 @@ import {
   MODAL_STYLE,
   setFooterAction,
   STANDARD_CARD_TEXT_BUTTON,
-  SWITCH_FRAME,
   SWITCH_ROW_PARTS,
   switchState,
   TEXT_TOKENS,
@@ -35,19 +34,6 @@ const manifest = json("manifest.json") as {
   sprites: { json: string; key: string; slice?: Record<string, number> }[];
 };
 const entry = (key: string) => manifest.sprites.find((sprite) => sprite.key === key)!;
-// An Aseprite sheet of one row of frames, with its tags.
-interface SpriteSheet {
-  frames: Record<string, { frame: { x: number } }>;
-  meta: { frameTags: { from: number; name: string }[]; size: { h: number; w: number } };
-}
-// Each tag's frame x in a sheet.
-const tagX = (sheet: SpriteSheet): Record<string, number> =>
-  Object.fromEntries(
-    sheet.meta.frameTags.map(({ from, name }) => [
-      name,
-      Object.values(sheet.frames)[from]!.frame.x,
-    ]),
-  );
 // The CSS rule for a selector in the modal styles.
 const rule = (selector: string) => {
   const start = MODAL_STYLE.indexOf(`${selector}{`);
@@ -63,47 +49,37 @@ describe("Settings control rows", () => {
   });
 
   it.each([
-    [true, "on", "true", "0 0"],
-    [false, "off", "false", `${units(-CONTROL_ROW.switch.width)} 0`],
-  ])("shows a setting %s with the switch's %s frame", (on, tag, ariaChecked, position) => {
-    expect(switchState(on)).toEqual({ ariaChecked, ariaDisabled: "false", tabIndex: "0", tag });
+    [true, "true"],
+    [false, "false"],
+  ])("shows a setting %s through its ARIA state alone", (on, ariaChecked) => {
+    expect(switchState(on)).toEqual({ ariaChecked, ariaDisabled: "false", tabIndex: "0" });
     // A disabled row leaves keyboard focus, so Tab and the arrow keys skip it.
-    expect(switchState(on, true)).toEqual({
-      ariaChecked,
-      ariaDisabled: "true",
-      tabIndex: "-1",
-      tag: `${tag}-disabled`,
-    });
-    const sheet = json("sprites/ui-switch.json") as {
-      frames: Record<string, { frame: { x: number } }>;
-      meta: { frameTags: { from: number; name: string }[] };
-    };
-    const from = sheet.meta.frameTags.find((frameTag) => frameTag.name === tag)!.from;
-    const x = Object.values(sheet.frames)[from]!.frame.x;
-    expect(position).toBe(x === 0 ? "0 0" : `${units(-x)} 0`);
-    if (tag === "off") {
-      expect(rule(`${UI_SCOPE} .ada-switch[data-tag=off]`)).toContain(position);
-    } else {
-      expect(rule(`${UI_SCOPE} .ada-switch`)).toContain(
-        `background:url('/art/ui/sprites/ui-switch.png') ${position}`,
-      );
-    }
+    expect(switchState(on, true)).toEqual({ ariaChecked, ariaDisabled: "true", tabIndex: "-1" });
   });
 
-  it("sizes the switch to the whole sheet and positions every tag, disabled ones included", () => {
-    const sheet = json("sprites/ui-switch.json") as SpriteSheet;
+  it("draws the Kit switch from the ui-switch SVG frames, smooth, the disabled pair when disabled", () => {
+    const images = (suffix: string) => [
+      `--ui-switch-on-image:url('/art/ui/icons/ui-switch-on${suffix}.svg')`,
+      `--ui-switch-off-image:url('/art/ui/icons/ui-switch-off${suffix}.svg')`,
+    ];
+    const toggle = rule(`${UI_SCOPE} .ada-switch`);
+    for (const image of images("")) {
+      expect(toggle).toContain(image);
+    }
+    expect(toggle).toContain(`width:${units(CONTROL_ROW.switch.width)}`);
+    expect(toggle).toContain(`height:${units(CONTROL_ROW.switch.height)}`);
+    expect(toggle).toContain("image-rendering:auto");
+    expect(toggle).not.toContain("background");
+    const disabled = rule(`${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-switch`);
+    for (const image of images("-disabled")) {
+      expect(disabled).toContain(image);
+    }
+    expect(MODAL_STYLE).not.toContain("data-tag");
+    // Each frame is drawn at the switch's size.
     const { height, width } = CONTROL_ROW.switch;
-    expect(sheet.meta.size).toEqual({ h: height, w: 4 * width });
-    expect(tagX(sheet)).toEqual(
-      Object.fromEntries(Object.entries(SWITCH_FRAME).map(([tag, frame]) => [tag, frame * width])),
-    );
-    expect(rule(`${UI_SCOPE} .ada-switch`)).toContain(
-      `0 0 / ${units(sheet.meta.size.w)} ${units(sheet.meta.size.h)}`,
-    );
-    for (const [tag, x] of Object.entries(tagX(sheet)).filter(([, left]) => left > 0)) {
-      expect(rule(`${UI_SCOPE} .ada-switch[data-tag=${tag}]`)).toContain(
-        `background-position:${units(-x)} 0`,
-      );
+    for (const frame of ["on", "off", "on-disabled", "off-disabled"]) {
+      const svg = new URL(`../../public/art/ui/icons/ui-switch-${frame}.svg`, import.meta.url);
+      expect(readFileSync(svg, "utf8")).toContain(`width="${width}" height="${height}"`);
     }
   });
 });

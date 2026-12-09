@@ -1,4 +1,5 @@
 import { SCREEN } from "../../data/screen.ts";
+import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
   BUTTON_GAP,
@@ -62,18 +63,11 @@ export const FOCUS_STYLE = `
 // The close X's press area relative to the card's top-right corner.
 const CLOSE_HIT = CARD_CLOSE.hit;
 
-// ui-switch.png's frames by tag, left to right in one row of switch-sized frames.
-export const SWITCH_FRAME = { off: 1, "off-disabled": 3, on: 0, "on-disabled": 2 } as const;
-
-// Each switch frame after the first, by the data-tag that selects it.
-const SWITCH_FRAME_STYLE = Object.entries(SWITCH_FRAME)
-  .filter(([, frame]) => frame > 0)
-  .map(
-    ([tag, frame]) => `${UI_SCOPE} .ada-switch[data-tag=${tag}]{
-  background-position:${units(-frame * CONTROL_ROW.switch.width)} 0
-}`,
-  )
-  .join("\n");
+// The Kit switch's on and off images (--ui-switch-on-image, --ui-switch-off-image), from the
+// ui-switch SVG frames: the enabled pair, or the disabled pair on a disabled row.
+const switchImages = (suffix: "" | "-disabled") => `
+  --ui-switch-on-image:url('${uiIconUrl(`ui-switch-on${suffix}`)}');
+  --ui-switch-off-image:url('${uiIconUrl(`ui-switch-off${suffix}`)}')`;
 
 // Settings switches use the action root's owned press. A touch opening Settings can give a
 // newly exposed row native :active even though that row did not receive the press.
@@ -571,16 +565,15 @@ ${UI_SCOPE} .ada-row[data-ui-placement="center"]{
   align-items:center
 }
 
-${UI_SCOPE} .ada-switch{
+/* The Kit switch draws its off image, or its on image in a checked row, smooth at its size. */
+${UI_SCOPE} .ada-switch{${switchImages("")};
   flex:none;
   width:${units(CONTROL_ROW.switch.width)};
   height:${units(CONTROL_ROW.switch.height)};
-  background:url('/art/ui/sprites/ui-switch.png') 0 0 / ${units(
-    Object.keys(SWITCH_FRAME).length * CONTROL_ROW.switch.width,
-  )} ${units(CONTROL_ROW.switch.height)};
-  image-rendering:pixelated
+  image-rendering:auto
 }
-${SWITCH_FRAME_STYLE}
+${UI_SCOPE} .ada-row[role=switch][aria-disabled=true] .ada-switch{${switchImages("-disabled")}
+}
 
 ${UI_SCOPE} .ada-icon{
   flex:none;

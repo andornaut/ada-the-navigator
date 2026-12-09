@@ -488,10 +488,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     const sprite = kit.switch!;
     sprite.classList.add("ada-switch");
     sprite.setAttribute("aria-hidden", "true");
-    const refresh = () => {
-      kit.refresh();
-      sprite.dataset.tag = settings[setting] ? "on" : "off";
-    };
+    const refresh = () => kit.refresh();
     refresh();
     return { icon, iconInset: SETTING_ICON_INK_TOP.get(SETTING_ICONS[setting]) ?? 0, kit, sprite };
   };

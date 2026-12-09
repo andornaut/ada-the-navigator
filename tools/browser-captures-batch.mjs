@@ -2442,8 +2442,8 @@ export function batchCaptures(ctx) {
     await page.mouse.up();
     await page.evaluate(() => {
       document.querySelector('[data-action="close-settings"]')?.setAttribute("disabled", "");
-      for (const toggle of document.querySelectorAll("[data-setting] .ada-switch")) {
-        toggle.dataset.tag = `${toggle.dataset.tag}-disabled`;
+      for (const row of document.querySelectorAll(".ada-row[role=switch][data-setting]")) {
+        row.setAttribute("aria-disabled", "true");
       }
     });
     await page.waitForTimeout(100);
@@ -8130,7 +8130,7 @@ export function batchCaptures(ctx) {
 
   // Disabled switch rows (art/controls.md "Disabled", art/polish-handoff.md): no Settings switch
   // is disabled in play, so the set marks Sound (on) and Reduced motion (off) as createSwitchRow's
-  // show does for a disabled row (aria-disabled, tab index -1 and the -disabled frame tag). At
+  // show does for a disabled row (aria-disabled and tab index -1). At
   // 1280x720 and 720x360 it saves Settings at rest and with Aim, an enabled neighbour, focused by
   // keyboard. It fails unless each disabled row shows its disabled frame, its title, note and
   // state in #9a96ad and its icon as a #9a96ad mask; Tab, ArrowDown and ArrowUp from Aim never
@@ -8148,11 +8148,9 @@ export function batchCaptures(ctx) {
       ({ dialog, rows }) => {
         for (const setting of rows) {
           const row = document.querySelector(`${dialog} [data-setting="${setting}"]`);
-          const toggle = row?.querySelector(".ada-switch");
-          if (row && toggle) {
+          if (row) {
             row.setAttribute("aria-disabled", "true");
             row.setAttribute("tabindex", "-1");
-            toggle.dataset.tag = `${row.getAttribute("aria-checked") === "true" ? "on" : "off"}-disabled`;
           }
         }
       },
@@ -8194,7 +8192,7 @@ export function batchCaptures(ctx) {
               note: colour(".ada-setting-note"),
               setting: row.dataset.setting,
               state: colour(".ada-setting-state"),
-              tag: toggle.dataset.tag,
+              frame: getComputedStyle(toggle).backgroundImage,
               title: colour(".ui-form-row-label"),
             };
           }),
@@ -8236,7 +8234,7 @@ export function batchCaptures(ctx) {
       for (const row of rest) {
         const where = `${row.setting} at ${view}`;
         if (row.disabled) {
-          assert.match(row.tag, /-disabled$/u, `${where} shows its disabled frame`);
+          assert.match(row.frame, /-disabled\.svg/u, `${where} shows its disabled frame`);
           for (const part of ["title", "note", "state"]) {
             if (row[part] !== null) {
               assert.equal(row[part], MARK, `${where} draws its ${part} in #9a96ad`);
@@ -8246,7 +8244,7 @@ export function batchCaptures(ctx) {
           assert.equal(row.image, "none", `${where} draws no icon image under the mask`);
           assert.match(row.mask, /^url\(/u, `${where} masks with its icon`);
         } else {
-          assert.doesNotMatch(row.tag, /-disabled$/u, `${where} keeps its own frame`);
+          assert.doesNotMatch(row.frame, /-disabled\.svg/u, `${where} keeps its own frame`);
           assert.notEqual(row.title, MARK, `${where} keeps its title colour`);
           assert.match(row.image, /^url\(/u, `${where} draws its icon image`);
         }
