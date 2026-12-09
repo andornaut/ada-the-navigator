@@ -1,5 +1,6 @@
 import { fillNames } from "@andornaut/game-kit/runtime/lines";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 
@@ -310,7 +311,7 @@ ${hudDiscStyle(".ada-controls span.ada-weapon", ".ada-disc")}
   position:relative
 }
 /* Dark faces keep the same readable state glyph colours on every field. */
-${(Object.keys(WEAPON_FILLS) as Weapon[])
+${keysOf(WEAPON_FILLS)
   .map(
     (weapon) => `.ada-controls .ada-weapon[data-weapon="${weapon}"]{
   --weapon-face:${WEAPON_FILLS[weapon]}

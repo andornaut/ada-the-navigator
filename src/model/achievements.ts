@@ -1,4 +1,5 @@
 import { judge, newlyEarned } from "@andornaut/game-kit/runtime/achievements";
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 
 import {
   type Achievement,
@@ -85,7 +86,7 @@ export interface AchievementTotals {
 }
 
 const WEAPONS = ["laser", ...UPGRADE_WEAPONS] as const;
-const TRACKS = Object.keys(ECONOMY.trackPrices) as UpgradeTrack[];
+const TRACKS = keysOf(ECONOMY.trackPrices);
 const PAINTS = new Set(Object.keys(ECONOMY.paints));
 const weaponFinalLevel = (weapon: Weapon): number => ECONOMY.weaponUpgradePrices[weapon].length + 1;
 const trackFinalLevel = (track: UpgradeTrack): number => ECONOMY.trackPrices[track].length + 1;

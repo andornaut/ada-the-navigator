@@ -1,4 +1,5 @@
 import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { ACTIVITIES } from "../../data/activities.ts";
@@ -6544,11 +6545,8 @@ export class GameModel {
     if (!authored) {
       return { name: SPEAKERS.astra.name, speaker: "astra" };
     }
-    const speaker =
-      (Object.keys(SPEAKERS) as (keyof typeof SPEAKERS)[]).find(
-        (key) => SPEAKERS[key].name === authored,
-      ) ?? "station";
-    const portrait = (Object.keys(CAST) as CastKey[]).find((key) => CAST[key].name === authored);
+    const speaker = keysOf(SPEAKERS).find((key) => SPEAKERS[key].name === authored) ?? "station";
+    const portrait = keysOf(CAST).find((key) => CAST[key].name === authored);
     return { name: authored, ...(portrait === undefined ? {} : { portrait }), speaker };
   }
 

@@ -4,12 +4,12 @@ import {
   sheetTags,
   tagRepeat,
 } from "@andornaut/game-kit/runtime/art/aseprite";
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { GameObjects, Scene, Textures } from "phaser";
 
 import { chromeAtlasGrid } from "../../art/index.ts";
 import { TOUCH_CHROME_SHEETS, type TouchChromeKind } from "../../data/layout.ts";
-import type { UseAction } from "../../model/index.ts";
 import {
   isTouchChromePose,
   layerBounds,
@@ -262,7 +262,7 @@ export function createUseCallout(scene: Scene, scale: number): GameObjects.Sprit
       USE_CALLOUT_KEY,
       USE_CALLOUT_FRAME,
       new Map(
-        (Object.keys(USE_SYMBOLS) as UseAction[]).map((action) => [
+        keysOf(USE_SYMBOLS).map((action) => [
           action,
           useCalloutLayers(TOUCH_CHROME_COLOURS, action),
         ]),

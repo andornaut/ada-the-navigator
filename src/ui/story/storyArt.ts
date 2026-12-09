@@ -1,3 +1,5 @@
+import { keysOf } from "@andornaut/game-kit/runtime/records";
+
 import {
   ABOARD_HOLODISK_FRAMES,
   type AboardArt,
@@ -169,7 +171,7 @@ export function storyBackgroundKey(
   if (current && backgrounds[current] === url) {
     return current;
   }
-  return (Object.keys(backgrounds) as Background[]).find((key) => backgrounds[key] === url) ?? null;
+  return keysOf(backgrounds).find((key) => backgrounds[key] === url) ?? null;
 }
 
 /**

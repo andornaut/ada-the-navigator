@@ -1,3 +1,4 @@
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 
 import { CAPITAL_CAPTAINS } from "../data/capitalCaptains.ts";
@@ -142,7 +143,7 @@ export const FAMILY_PORTRAITS = {
 
 export function familyPortrait(name: string | undefined): keyof typeof FAMILY_PORTRAITS | null {
   return (
-    (Object.keys(FAMILY_PORTRAITS) as (keyof typeof FAMILY_PORTRAITS)[]).find(
+    keysOf(FAMILY_PORTRAITS).find(
       (key) =>
         name === key ||
         name === FAMILY_PORTRAITS[key].address ||

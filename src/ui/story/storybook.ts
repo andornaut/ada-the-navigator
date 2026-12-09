@@ -1,3 +1,4 @@
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -13,7 +14,7 @@ import {
   type CastPortraitSheet,
   STORY_CAST,
 } from "../../data/cast.ts";
-import { ARCHIE_NAMED, type Speaker, SPEAKERS } from "../../data/conversations.ts";
+import { ARCHIE_NAMED, SPEAKERS } from "../../data/conversations.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { Background } from "../../data/storybook.ts";
 import { showsStoryNext, type StoryChoice, type StoryPage } from "../../model/index.ts";
@@ -185,7 +186,7 @@ export type StoryPortraitId =
   keyof typeof COMPACT_PORTRAITS | keyof typeof FAMILY_PORTRAITS | CastKey;
 
 // The cast keys whose story pages speak (data/cast.ts STORY_CAST).
-const STORY_CAST_KEYS = Object.keys(CAST) as CastKey[];
+const STORY_CAST_KEYS = keysOf(CAST);
 
 // Each speaker's 32 portrait sheet for the storybook panel (art/conversation.md "Sizes"): the same
 // frames as the compact sheet, drawn at 2x in the 68 frame.
@@ -223,9 +224,7 @@ export function storyPortrait(name: string | undefined): StoryPortrait | null {
   if (cast) {
     return { named: false, side: "right", speaker: cast };
   }
-  const speaker = (Object.keys(COMPACT_PORTRAITS) as (keyof typeof COMPACT_PORTRAITS)[]).find(
-    (id) => SPEAKERS[id].name === name,
-  );
+  const speaker = keysOf(COMPACT_PORTRAITS).find((id) => SPEAKERS[id].name === name);
   return speaker ? { named: false, side: SPEAKERS[speaker].side, speaker } : null;
 }
 
@@ -251,7 +250,7 @@ export function storyTabColour(name: string): string {
   if (name === ARCHIE_NAMED.name) {
     return TAB_COLOURS.archieNamed ?? AWAITING_TAB;
   }
-  const speaker = (Object.keys(SPEAKERS) as Speaker[]).find((id) => SPEAKERS[id].name === name);
+  const speaker = keysOf(SPEAKERS).find((id) => SPEAKERS[id].name === name);
   return (speaker && TAB_COLOURS[speaker]) ?? AWAITING_TAB;
 }
 

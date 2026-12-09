@@ -1,3 +1,5 @@
+import { keysOf } from "@andornaut/game-kit/runtime/records";
+
 import { ACTIVITIES } from "../data/activities.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
@@ -10,7 +12,7 @@ import {
 } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { deliveryDestination } from "../data/destinations.ts";
-import { ECONOMY, upgradeLevelCap, type UpgradeTrack } from "../data/economy.ts";
+import { ECONOMY, upgradeLevelCap } from "../data/economy.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { enemyActorAvailable, isEnemyActorKind } from "../data/enemyActors.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
@@ -1004,7 +1006,7 @@ function upgradeLevels(value: unknown): value is UpgradeLevels {
     Object.keys(WEAPON_CATALOG).every((weapon) =>
       boundedLevel((value.weapons as Record<string, unknown>)[weapon], WEAPON_LEVEL_COUNT),
     ) &&
-    (Object.keys(ECONOMY.trackPrices) as UpgradeTrack[]).every((track) =>
+    keysOf(ECONOMY.trackPrices).every((track) =>
       boundedLevel(value[track], ECONOMY.trackPrices[track].length + 1),
     )
   );

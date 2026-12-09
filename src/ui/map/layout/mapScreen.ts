@@ -1,5 +1,5 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
-import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { insetRect, type Rect } from "@andornaut/game-kit/runtime/rect";
 
 import type { MapSymbol } from "../../../data/destinations.ts";
 import {
@@ -284,10 +284,7 @@ export function mapHeaderWidth(nameWidth: number, percentWidth: number, noteWidt
 export function innerRegion(fit: MapRegion): MapRegion {
   const margin = MAP_SCREEN.fitMargin;
   return {
-    height: fit.height - 2 * margin,
-    width: fit.width - 2 * margin,
-    x: fit.x + margin,
-    y: fit.y + margin,
+    ...insetRect(margin, fit),
     ...(fit.zoomHeight === undefined ? {} : { zoomHeight: fit.zoomHeight - 2 * margin }),
   };
 }
