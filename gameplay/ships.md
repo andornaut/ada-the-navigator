@@ -1295,15 +1295,21 @@ Flee direction is away from the observed or last-seen player position. Movement
 into a station's or destination's exclusion zone or the Needle channel is still
 rejected. There is no pathfinder or reachability oracle.
 
+Every flight frame runs whole slices only. Time under one slice carries to
+the next frame. Time past the frame limit is dropped, so a long hitch slows
+flight rather than catching it up, and a frame that runs no slice adds
+nothing (pause, hidden tab).
+
 Observation values:
 
-| Value                    | Setting                                   |
-| ------------------------ | ----------------------------------------- |
-| Simulation slice         | Preferably 1/60 second                    |
-| Line-of-sight check rate | 10 Hz                                     |
-| Perception radius        | 1000 world units, for every enemy         |
-| Pack wake radius         | 600 world units                           |
-| Hit awareness time       | 10 seconds, restarted by each further hit |
+| Value                    | Setting                                    |
+| ------------------------ | ------------------------------------------ |
+| Simulation slice         | Exactly 1/60 second                        |
+| Frame time limit         | 200 ms (12 slices); longer time is dropped |
+| Line-of-sight check rate | 10 Hz                                      |
+| Perception radius        | 1000 world units, for every enemy          |
+| Pack wake radius         | 600 world units                            |
+| Hit awareness time       | 10 seconds, restarted by each further hit  |
 
 Fire intents contain world-space origin, normalized aim, projectile speed, weapon
 ID, equipped level, damage ratio, projectile kind and delay within the slice.
