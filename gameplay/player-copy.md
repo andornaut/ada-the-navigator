@@ -1318,13 +1318,13 @@ Use the shared timed dialogue. Actionable cues take priority over optional
 flavor. Keep the existing warning, quest receipt and next-step order. Drop a
 queued line when its job, weapon or shield condition no longer applies.
 
-| Cue | Trigger and repetition | Copy |
-| --- | --- | --- |
-| Hunt approach | An active Hunt remains uncollected, and Ada is approaching its marked search ring from within 360 world units of its boundary. Give the instruction once per accepted Hunt. If she enters before hearing it, use the same instruction on entry. Once it has shown, suppress that Hunt's generic entry line. | Astra: “That's our search area. Look for a glint inside the ring.” |
-| Hunt search | While Ada is searching inside the ring, Penny may sniff once for that Hunt when the approach or entry instruction has finished and the item is still lost. | Penny: “Sniff, sniff.” |
-| Low ammunition | A fired attack crosses down to ten seconds of sustained fire or less on the equipped finite-ammo weapon, using its current level's attack interval and ammo per attack. Ammo must remain above zero. Warn once per crossing. Re-arm for that weapon after a refill takes it above the threshold. Discard the warning if Ada switches, empties or refills the weapon above the threshold before it shows. | Astra: “{weapon} ammo's low. The Laser's ready.” |
-| Ammunition empty | The equipped finite-ammo weapon runs out and the existing fallback equips Laser. Report the actual depleted weapon in the existing game notice. | “{weapon} empty. Laser equipped.” |
-| Shield recharge needs ore | The recharge delay has elapsed, the shield is damaged, and zero ore plus exhausted recharge credit is the actual blocker. The free recharge floor has already been reached. Give the line once per uninterrupted ore shortage. Drop it if ore becomes available, another hit restarts the delay or the flight ends before it shows. | Astra: “We need ore to recharge the shield. Try breaking an asteroid.” |
+| Cue                       | Trigger and repetition                                                                                                                                                                                                                                                                                                                                                                                   | Copy                                                                   |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Hunt approach             | An active Hunt remains uncollected, and Ada is approaching its marked search ring from within 360 world units of its boundary. Give the instruction once per accepted Hunt. If she enters before hearing it, use the same instruction on entry. Once it has shown, suppress that Hunt's generic entry line.                                                                                              | Astra: “That's our search area. Look for a glint inside the ring.”     |
+| Hunt search               | While Ada is searching inside the ring, Penny may sniff once for that Hunt when the approach or entry instruction has finished and the item is still lost.                                                                                                                                                                                                                                               | Penny: “Sniff, sniff.”                                                 |
+| Low ammunition            | A fired attack crosses down to ten seconds of sustained fire or less on the equipped finite-ammo weapon, using its current level's attack interval and ammo per attack. Ammo must remain above zero. Warn once per crossing. Re-arm for that weapon after a refill takes it above the threshold. Discard the warning if Ada switches, empties or refills the weapon above the threshold before it shows. | Astra: “{weapon} ammo's low. The Laser's ready.”                       |
+| Ammunition empty          | The equipped finite-ammo weapon runs out and the existing fallback equips Laser. Report the actual depleted weapon in the existing game notice.                                                                                                                                                                                                                                                          | “{weapon} empty. Laser equipped.”                                      |
+| Shield recharge needs ore | The recharge delay has elapsed, the shield is damaged, and zero ore plus exhausted recharge credit is the actual blocker. The free recharge floor has already been reached. Give the line once per uninterrupted ore shortage. Drop it if ore becomes available, another hit restarts the delay or the flight ends before it shows.                                                                      | Astra: “We need ore to recharge the shield. Try breaking an asteroid.” |
 
 Search guidance uses the accepted Hunt's ring and existing search steps.
 Preserve Penny's two-bark sensing cue and never use it for another purpose.
@@ -1342,20 +1342,20 @@ checks as the contextual flight quips. Keep one optional exchange waiting at
 a time. Penny's dialogue is dog sound or a narrated reaction. Her sound
 varies with the moment.
 
-| Galaxy | Event | Exchange |
-| --- | --- | --- |
-| Sunflower | First story cargo delivery has been handed over | Penny: “Sniff, sniff.” Ada: “All delivered, Penny. You can stop checking the hold.” |
-| Sunflower | First paid chart sale, on returning to flight | Penny: “Ruff!” Ada: “If they paid for sniffing, you'd be rich.” |
-| Whirlpool | First safe exit after riding with a current | Penny: “Huff.” Ada: “I think you wanted another lap.” |
-| Whirlpool | Marlo has rejoined the family and the reunion conversation is over | Ada: “They found each other. I hope we see them again.” Astra: “We can visit whenever you're ready.” |
-| Needle | First clean completed repeatable course, after the finish notice | Penny: “Huff.” Ada: “I know. I held my breath through that last ring too.” |
-| Needle | Ada has cleared the required Eye course and its finish exchange has ended | Ada: “I looked at one ring at a time. Then there weren't any left.” Astra: “Well flown, Navigator.” |
-| Andromeda | First completed repeatable parcel run with Pip | Penny: “Ruff!” Ada: “Pip makes that look easy. I still had to check every turn.” |
-| Andromeda | First new chart after the guide beacon repair | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.” |
-| Cartwheel | First required ore deposit milestone, after the receipt | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.” |
-| Cartwheel | First completed single-load Mining contract | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.” |
-| Phantom | First safe departure after the first settlement's liberation exchange | Ada: “On the map that's one little dot. A whole settlement lives there.” Astra: “And now they can get home.” |
-| Phantom | First completed Dock repair run, after the delivery receipt | Penny: “Ruff!” Ada: “One crate down. I'd help again.” |
+| Galaxy    | Event                                                                     | Exchange                                                                                                     |
+| --------- | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Sunflower | First story cargo delivery has been handed over                           | Penny: “Sniff, sniff.” Ada: “All delivered, Penny. You can stop checking the hold.”                          |
+| Sunflower | First paid chart sale, on returning to flight                             | Penny: “Ruff!” Ada: “If they paid for sniffing, you'd be rich.”                                              |
+| Whirlpool | First safe exit after riding with a current                               | Penny: “Huff.” Ada: “I think you wanted another lap.”                                                        |
+| Whirlpool | Marlo has rejoined the family and the reunion conversation is over        | Ada: “They found each other. I hope we see them again.” Astra: “We can visit whenever you're ready.”         |
+| Needle    | First clean completed repeatable course, after the finish notice          | Penny: “Huff.” Ada: “I know. I held my breath through that last ring too.”                                   |
+| Needle    | Ada has cleared the required Eye course and its finish exchange has ended | Ada: “I looked at one ring at a time. Then there weren't any left.” Astra: “Well flown, Navigator.”          |
+| Andromeda | First completed repeatable parcel run with Pip                            | Penny: “Ruff!” Ada: “Pip makes that look easy. I still had to check every turn.”                             |
+| Andromeda | First new chart after the guide beacon repair                             | Astra: “Another point on the chart.” Ada: “Maybe it’ll help someone find their way home.”                    |
+| Cartwheel | First required ore deposit milestone, after the receipt                   | Penny: “Sniff, sniff.” Ada: “That's ore dust. Let me wipe your nose.”                                        |
+| Cartwheel | First completed single-load Mining contract                               | Ada: “That's a lot of ore to get in one trip.” Astra: “The dock crew can take it from here.”                 |
+| Phantom   | First safe departure after the first settlement's liberation exchange     | Ada: “On the map that's one little dot. A whole settlement lives there.” Astra: “And now they can get home.” |
+| Phantom   | First completed Dock repair run, after the delivery receipt               | Penny: “Ruff!” Ada: “One crate down. I'd help again.”                                                        |
 
 After the first successfully completed ordinary Rescue job, Penny can give
 a short relieved “Huff.” after the job receipt in safe flight. Ada replies,
