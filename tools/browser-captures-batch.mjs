@@ -1639,6 +1639,106 @@ export function batchCaptures(ctx) {
     noPolicyProblems(problems);
   }
 
+  // The cross-game policy views (ada-0659): 640x320 with the phone insets and 720x360.
+  const POLICY_VIEWS = [
+    { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
+    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
+  ];
+  const NAVIGATION_CARD = ':is([data-dialog="menu"],[data-dialog="pause"]):visible';
+  /** Opens `view` on the open page, with the phone insets where the view has them. */
+  async function policyView(page, view) {
+    await page.setViewportSize(view.viewport);
+    await page.waitForTimeout(300);
+    if (view.insets) {
+      await pauseClock(page);
+      await ctx.phoneInsets();
+      await page.clock.resume();
+    }
+  }
+  /** Opens the Pause or Menu card from its entry control and saves it as `file`. */
+  async function navigationCard(page, entry, file) {
+    await page.locator(`[data-action="${entry}"]`).click();
+    await page.locator(NAVIGATION_CARD).waitFor();
+    await page.waitForTimeout(400);
+    await ctx.pageShot(file);
+  }
+
+  // The start screen's Menu, Settings from it with the FPS counter off and on, and the website's
+  // Menus controls table, in each policy view.
+  async function policyHome() {
+    const serialized = canonical(flightModel(1), "ada-0659-policy-home");
+    await inTurn(POLICY_VIEWS, async (view) => {
+      const page = await ctx.openHome(serialized, { viewport: view.viewport });
+      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      await policyView(page, view);
+      await navigationCard(page, "menu", `ada-0659-policy-menu-start-${view.name}.png`);
+      await page.locator(`${NAVIGATION_CARD} [data-action$="-settings"]`).click();
+      await page.locator('[data-dialog="settings"]').waitFor({ state: "visible" });
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`ada-0659-policy-settings-${view.name}.png`);
+      await page.locator('[data-setting="fpsCounter"]').click();
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`ada-0659-policy-settings-fps-${view.name}.png`);
+      await page.locator('[data-setting="fpsCounter"]').click();
+      await page.setViewportSize(view.viewport);
+      await page.goto(new URL("/", page.url()).href);
+      const menus = page.locator("table", {
+        has: page.locator("caption", { hasText: "Menus" }),
+      });
+      await menus.scrollIntoViewIfNeeded();
+      await ctx.pageShot(
+        `ada-0659-policy-site-menus-${view.name}.png`,
+        undefined,
+        await menus.screenshot(),
+      );
+    });
+  }
+
+  // In flight, in each policy view: the Paused card, then the galaxy map from its Map with the
+  // Jump action focused, after each of D, L, H and A.
+  async function policyFlight() {
+    const model = flightModel(1);
+    model.state.prologueSeen = true;
+    model.state.progress[1].opened = true;
+    model.state.flight.objects = [];
+    const serialized = canonical(model, "ada-0659-policy-flight");
+    await inTurn(POLICY_VIEWS, async (view) => {
+      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      const page = ctx.page();
+      await page.clock.resume();
+      await page.locator('[data-action="pause"]').waitFor({ state: "visible" });
+      await policyView(page, view);
+      await navigationCard(page, "pause", `ada-0659-policy-pause-${view.name}.png`);
+      await page.locator('[data-action="pause-map"]').click();
+      await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
+      const jump = '.ada-route[data-dialog="galaxies"] [data-action="galaxy-jump"]';
+      await page.locator(jump).waitFor({ state: "visible" });
+      await page.locator(jump).focus();
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`ada-0659-policy-galaxies-${view.name}.png`);
+      await inTurn(["d", "l", "h", "a"], async (key) => {
+        await page.keyboard.press(key);
+        await page.waitForTimeout(400);
+        await ctx.pageShot(`ada-0659-policy-galaxies-${key}-${view.name}.png`);
+      });
+    });
+  }
+
+  // A first launch's storybook page, a nonplay view whose entry control is Menu: its card in each
+  // policy view.
+  async function policyStory() {
+    await inTurn(POLICY_VIEWS, async (view) => {
+      const page = await ctx.openHome(null, { viewport: view.viewport });
+      await page.locator('.ada-start [data-action="start"]').click();
+      await page
+        .locator('.ada-story-panel:not([hidden]) [data-action="story-next"]')
+        .waitFor({ state: "visible" });
+      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      await policyView(page, view);
+      await navigationCard(page, "menu", `ada-0659-policy-menu-story-${view.name}.png`);
+    });
+  }
+
   /** Moves the open Galaxies view's selection from galaxy one to Whirlpool. */
   async function selectWhirlpool(page) {
     await page.locator('[data-action="galaxy-jump"]').focus();
@@ -8760,6 +8860,9 @@ export function batchCaptures(ctx) {
         open: openShipPaint,
         press: "dismiss-ship-paint",
       }),
+    "ada-0659-policy": policyHome,
+    "ada-0659-policy-flight": policyFlight,
+    "ada-0659-policy-story": policyStory,
     "approach-ring": approachRing,
     "sense-range": senseRange,
     "chart-sales": chartSales,
