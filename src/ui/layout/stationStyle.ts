@@ -206,9 +206,9 @@ ${PAGE_FOOTER}::before{
   background-clip:padding-box;
   border-image-slice:${TILE_SLICE}
 }
-/* The current page has a flat face and a single stripe along its bottom edge. */
+/* The current page has a flat card face and a single stripe along its bottom edge. */
 .ada-controls .ada-station-footer .ada-button[aria-current=page]:where(:not(:disabled,[aria-disabled=true])){
-  --ada-station-footer-face:${BUTTON_FACE.disabled};
+  --ada-station-footer-face:${COLOURS.cardFace};
   --ada-station-footer-ink:${TEXT_TOKENS.label};
   --ada-station-footer-underline:${BUTTON_FACE.primary};
   --ada-station-footer-underline-height:${units(CURRENT_PAGE_STRIPE.rest)};
