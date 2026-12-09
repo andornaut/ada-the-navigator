@@ -1,4 +1,9 @@
-import { pageRules, renderPolicy } from "@andornaut/game-kit/build/securityHeaders";
+import {
+  pageRules,
+  pathMatches,
+  renderPolicy,
+  TRANSPORT_FILE_RULES,
+} from "@andornaut/game-kit/build/securityHeaders";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -56,7 +61,7 @@ describe("the security headers", () => {
     ]);
   });
 
-  it("keeps content-addressed files immutable, the build pointer unstored and game HTML byte-stable", () => {
+  it("keeps hashed build output immutable and game HTML byte-stable", () => {
     expect(FILE_RULES).toEqual([
       expect.objectContaining({
         headers: [["Cache-Control", "public, max-age=31536000, immutable"]],
@@ -66,23 +71,30 @@ describe("the security headers", () => {
         headers: [["Cache-Control", "public, max-age=0, must-revalidate, no-transform"]],
         path: "/play/*",
       }),
-      expect.objectContaining({
-        headers: [["Cache-Control", "no-store"]],
-        path: "/.game-kit/build.json",
-      }),
-      expect.objectContaining({
-        headers: [["Cache-Control", "public, max-age=31536000, immutable"]],
-        path: "/.game-kit/manifest-*",
-      }),
-      expect.objectContaining({
-        headers: [["Cache-Control", "public, max-age=31536000, immutable"]],
-        path: "/.game-kit/group-*",
-      }),
-      expect.objectContaining({
-        headers: [["Cache-Control", "public, max-age=31536000, immutable"]],
-        path: "/.game-kit/archive-*",
-      }),
     ]);
     expect(COMMON_RULE.headers.map(([name]) => name)).not.toContain("Cache-Control");
+  });
+
+  it("gives every served path at most one Cache-Control", () => {
+    const rules = [COMMON_RULE, ...FILE_RULES, ...TRANSPORT_FILE_RULES];
+    const cacheControls = (path: string) =>
+      rules.flatMap(({ headers, path: pattern }) =>
+        pathMatches(pattern, path)
+          ? headers.flatMap(([name, value]) => (name === "Cache-Control" ? [value] : []))
+          : [],
+      );
+    const digest = "0".repeat(64);
+    expect(cacheControls("/.game-kit/build.json")).toEqual(["no-store"]);
+    for (const path of [
+      `/.game-kit/manifest-${digest}.json`,
+      `/.game-kit/group-${digest}.bin`,
+      `/.game-kit/archive-${digest}-0.bin`,
+      `/.game-kit/pack-${digest}.bin`,
+      "/assets/play-abcdefgh.js",
+      "/play/",
+    ]) {
+      expect(cacheControls(path), path).toHaveLength(1);
+    }
+    expect(cacheControls("/sw.js")).toEqual([]);
   });
 });

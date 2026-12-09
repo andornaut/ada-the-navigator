@@ -23,7 +23,9 @@ export const COMMON_RULE = {
   path: "/*",
 } as const;
 
-// Cloudflare replaces its default with each explicitly configured cache policy.
+// Cloudflare replaces its default with each explicitly configured cache policy. Game Kit's
+// TRANSPORT_FILE_RULES cover the build pointer, manifests, packs, groups and archive parts under
+// /.game-kit/; these rules cover the paths outside it.
 export const FILE_RULES = [
   {
     comment:
@@ -38,30 +40,6 @@ export const FILE_RULES = [
       ["Cache-Control", "public, max-age=0, must-revalidate, no-transform"],
     ] satisfies HeaderList,
     path: "/play/*",
-  },
-  {
-    comment:
-      "The build pointer the page reads at every launch and resume to find the deployed build: " +
-      "never stored by the browser or the edge.",
-    headers: [["Cache-Control", "no-store"]] satisfies HeaderList,
-    path: "/.game-kit/build.json",
-  },
-  {
-    comment: "Each build's manifest, named by its version, so its content never changes.",
-    headers: [["Cache-Control", "public, max-age=31536000, immutable"]] satisfies HeaderList,
-    path: "/.game-kit/manifest-*",
-  },
-  {
-    comment: "Each update group's gzip archive, named by its decoded SHA-256.",
-    headers: [["Cache-Control", "public, max-age=31536000, immutable"]] satisfies HeaderList,
-    path: "/.game-kit/group-*",
-  },
-  {
-    comment:
-      "Each update group's decoded archive, named by its SHA-256, for builds on GameKit 0.72.0 " +
-      "or earlier.",
-    headers: [["Cache-Control", "public, max-age=31536000, immutable"]] satisfies HeaderList,
-    path: "/.game-kit/archive-*",
   },
 ] as const;
 
