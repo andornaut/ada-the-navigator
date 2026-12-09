@@ -1,3 +1,4 @@
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -165,8 +166,6 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
   return px;
 }
 
-const mod4 = (v: number) => ((v % 4) + 4) % 4;
-
 // Sparse dithered aura pixels one and two steps outside the rock; `strength` thins the dither.
 function aura(frame: Frame, strength: number): Frame {
   const n = frame.length;
@@ -186,7 +185,7 @@ function aura(frame: Frame, strength: number): Frame {
           d = Math.min(d, Math.abs(x - sx) + Math.abs(y - sy));
         }
       }
-      const b = BAYER[mod4(y)]![mod4(x)]!;
+      const b = BAYER[modulo(4, y)]![modulo(4, x)]!;
       if ((d === 1 && b < 8 * strength) || (d === 2 && b < 3 * strength)) {
         out[y + AURA_PAD]![x + AURA_PAD] = IN_BETWEEN[2];
       }

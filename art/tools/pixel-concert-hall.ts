@@ -6,6 +6,7 @@
 // Scale: Ada's shipped story sprite is 18 native rows, 1.25 m, so the proscenium plane is 14.4
 // native px per metre, seen from 16 m away with the eye 3 m above the floor. The room's shell is
 // ray-cast per pixel; furniture and trim are projected onto it.
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { PLAYING_FEET } from "./ada-sprites.ts";
 import {
   hex,
@@ -152,7 +153,7 @@ function shade({ d, h, lat, surface }: Hit): { colour: Rgb; cell: number; line: 
       const plank = Math.floor(lat / 0.5);
       return {
         colour: FLOOR,
-        cell: plank * 100 + Math.floor((d + (((plank % 3) + 3) % 3) * 0.8) / 2.4),
+        cell: plank * 100 + Math.floor((d + modulo(3, plank) * 0.8) / 2.4),
         line: FLOOR_D,
       };
     }
@@ -332,7 +333,7 @@ function curtains(c: PixelCanvas) {
   const top = row(OPENING.top);
   const lip = row(STAGE_H) - 1;
   const tie = row(1.6);
-  const stripe = (x: number) => [CURTAIN_L, CURTAIN, CURTAIN, CURTAIN_D][((x % 4) + 4) % 4]!;
+  const stripe = (x: number) => [CURTAIN_L, CURTAIN, CURTAIN, CURTAIN_D][modulo(4, x)]!;
   for (let y = top; y <= lip; y++) {
     const t = y <= tie ? (y - top) / (tie - top) : 1 - (y - tie) / (lip - tie);
     const width = Math.round(y <= tie ? 18 - 9 * t ** 1.6 : 9 + 5 * (1 - t));

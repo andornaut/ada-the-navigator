@@ -6,6 +6,7 @@
 // with it each armed mount the hull does not hide carries its top, aimed outward: a station's
 // mount its own weapon's, the platform's the first variant's. A dot marks each top's pivot,
 // hollow where the hull hides the mount.
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 import { DISPLAY_SCALE } from "./crafts.ts";
@@ -88,7 +89,7 @@ function main() {
           // An outward top: the aim that faces the way the mount stands from the hull's axis.
           const mount = design.mounts.find((m) => m.id === id)!.at;
           const outward = Math.round((Math.atan2(mount[1], mount[0]) / Math.PI) * 8);
-          const aim = (((yaw + outward) % ENEMY_HEADINGS) + ENEMY_HEADINGS) % ENEMY_HEADINGS;
+          const aim = modulo(ENEMY_HEADINGS, yaw + outward);
           const name = design.top(id) ?? design.tops[0]!;
           const carried =
             state(id) === "intact" && share >= 0.5

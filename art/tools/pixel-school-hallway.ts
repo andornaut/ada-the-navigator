@@ -12,6 +12,7 @@
 // fits rows 60 to 94, the strip above the tallest story panel of the hallway's run on a phone;
 // the exit sign, paintings, clock and windows sit wholly in rows 46 to 57, above the phone's view
 // top and below the desktop's (art/storybook.md "Subject boxes").
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import {
   hex,
   mix,
@@ -372,7 +373,7 @@ function floorTile(lateral: number, depth: number): Rgb {
   // A border course of teal tiles along the wall, then a field with a coloured tile every
   // fourth course.
   if (j === 2) return checker ? FLOOR_BAND : FLOOR_BAND_D;
-  if (j > 3 && (j - 4) % 4 === 0 && ((i % 4) + 4) % 4 === (j % 8 === 0 ? 0 : 2)) return FLOOR_BAND;
+  if (j > 3 && (j - 4) % 4 === 0 && modulo(4, i) === (j % 8 === 0 ? 0 : 2)) return FLOOR_BAND;
   return checker ? FLOOR : FLOOR_D;
 }
 

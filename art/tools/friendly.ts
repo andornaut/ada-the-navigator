@@ -2,6 +2,7 @@
 // the pickups, caches, landmarks, galaxy beacons, ring gates and friendly craft as sheets of
 // nested roots, the whales as sheets of their loop frames, their data files, their manifest rows,
 // data links and sidecars, and where the project sprites stand (art/tools/friendly-projects.ts).
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -567,13 +568,13 @@ function arc(from: V2, radius: number, delta: V2, width: number): Arc {
   const centre: V2 = [from[0] - hx + k * hy, from[1] - hy - k * hx];
   const angle = ([x, y]: V2) => Math.atan2(y - centre[1], x - centre[0]);
   const start = angle(from);
-  const turn = (a: number) => (((a - start) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const turn = (a: number) => modulo(2 * Math.PI, a - start);
   const span = turn(angle([from[0] + delta[0], from[1] + delta[1]]));
   return { centre, radius, start, span, half: width / 2 };
 }
 function onArc({ centre, radius, start, span, half }: Arc, [x, y]: V2): boolean {
   const [dx, dy] = [x - centre[0], y - centre[1]];
-  const turn = (((Math.atan2(dy, dx) - start) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  const turn = modulo(2 * Math.PI, Math.atan2(dy, dx) - start);
   if (turn <= span) return Math.abs(Math.hypot(dx, dy) - radius) <= half;
   // Round caps.
   const ends = [start, start + span].map((a): V2 => [

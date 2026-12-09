@@ -1,5 +1,6 @@
 // story-park: Archie's High Park backdrop with the zoo and castle cleared to one lawn, the bench
 // and the dig spot with its spade and the dug-up rock.
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import {
   hex,
   loadSource,
@@ -176,7 +177,7 @@ export function park(): PixelCanvas {
     for (let x = 0; x < a.width; x++) {
       if (!(inZone(x) || (y >= 76 && x >= 244 && x <= 250))) continue;
       if (y < 76 && x < 251) continue;
-      a.px(x, y, source.get(origin + ((((x - origin) % 20) + 20) % 20), y));
+      a.px(x, y, source.get(origin + modulo(20, x - origin), y));
     }
   }
   // Tiling repeats the distant dark crowns; flatten them, then add a hedge band with a bumpy top.

@@ -1,6 +1,7 @@
 // Seeded generation shared by the layered backdrop: the hash, the motif lattice, the checker and
 // chunk placement. The runtime follows the same rules, so the generator's contrast checks see the
 // sky the game draws. Contract: art/backdrop.md.
+import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 export type Xy = readonly [number, number];
 export type Rect = readonly [number, number, number, number];
@@ -52,8 +53,6 @@ export type MotifRules = {
 };
 export type MotifPlate = { rings: Xy[][]; even: boolean };
 
-const mod = (value: number, modulus: number) => ((value % modulus) + modulus) % modulus;
-
 /**
  * The motif plates whose nodes lie within `reach` of `rect` (layer px): one copy of `motif`,
  * given about its node, on every filled node. `even` is whether i + j is even, which picks the
@@ -82,7 +81,7 @@ export function motifPlates(
   for (let i = i0; i <= i1; i++) {
     for (let j = j0; j <= j1; j++) {
       const { empty } = rules;
-      if (mod(i * empty.i + j * empty.j, empty.modulus) === 0) continue;
+      if (modulo(empty.modulus, i * empty.i + j * empty.j) === 0) continue;
       const [x, y] = [i * e1x + j * e2x, i * e1y + j * e2y];
       if (
         x < rect[0] - reach ||
@@ -94,7 +93,7 @@ export function motifPlates(
       }
       out.push({
         rings: motif.map((ring) => ring.map(([u, v]): Xy => [x + u, y + v])),
-        even: mod(i + j, 2) === 0,
+        even: modulo(2, i + j) === 0,
       });
     }
   }
@@ -118,7 +117,7 @@ export function checkerItems(step: number, rect: Rect): ChunkItem[] {
   const out: ChunkItem[] = [];
   for (let i = Math.floor(rect[0] / step); i <= Math.floor(rect[2] / step); i++) {
     for (let j = Math.floor(rect[1] / step); j <= Math.floor(rect[3] / step); j++) {
-      if (mod(i + j, 2) !== 0) continue;
+      if (modulo(2, i + j) !== 0) continue;
       out.push({ i, j, id: `${i},${j}`, x: (i + 0.5) * step, y: (j + 0.5) * step });
     }
   }
