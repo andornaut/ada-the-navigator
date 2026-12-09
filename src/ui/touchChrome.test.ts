@@ -100,14 +100,6 @@ describe("Use disc chrome", () => {
     expect(TOUCH_CHROME_ALPHA).toBe(0.85);
   });
 
-  // CLEANUP (added 2026-12-09): remove with the "focus" pose once Art's hud-discs tool drops it.
-  it("keeps Art's retired focus pose drawable: the rest ring filled, glyph and border kept", () => {
-    const rest = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "rest");
-    const focus = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "focus");
-    expect(focus.slice(1)).toEqual(rest);
-    expect(chromePixel(4, focus, { x: 37.5, y: 17.5 })).toEqual([38, 43, 68, 255]);
-  });
-
   it("tints band and symbol the refusal red at the rest geometry while refused", () => {
     const rest = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "rest");
     const refused = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", "refused");

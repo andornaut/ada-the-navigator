@@ -82,9 +82,7 @@ export function touchChromeLayers(
  * refusal cue shows on its beats. Keyboard focus is the Kit HUD disc's focus ring, not a pose.
  */
 export const USE_DISC_POSES = ["rest", "press", "held", "refused"] as const;
-// CLEANUP (added 2026-12-09): "focus" draws Art's retired focus faces for art/tools/hud-discs.ts
-// alone. Remove it once Art's tool and index no longer make or name use-*-focus.svg.
-export type UseDiscPose = (typeof USE_DISC_POSES)[number] | "focus";
+export type UseDiscPose = (typeof USE_DISC_POSES)[number];
 /** The press frame's length before the disc shows held. */
 export const USE_PRESS_MS = 60;
 
@@ -242,10 +240,6 @@ export function useDiscLayers(
   const core = pose === "refused" ? colours.refusal : pressed ? colours.white : colours.cream;
   const grow = pose === "press" ? 1 : 0;
   const layers: ChromePixelLayer[] = [];
-  if (pose === "focus") {
-    const radius = TOUCH_RING_OUTER_RADIUS + grow - 4;
-    layers.push({ centre: CENTRE, colour: USE_CALLOUT_FACE, kind: "disc", radius });
-  }
   layers.push(...touchRingLayers(colours, { colour: core, grow }));
   const parts = action === "quest" ? [] : USE_SYMBOLS[action];
   // Lift the Dock arch and ship together for optical centering in the HUD.
