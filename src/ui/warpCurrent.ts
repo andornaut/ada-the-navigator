@@ -1,3 +1,5 @@
+import { chance } from "@andornaut/game-kit/runtime/random";
+
 import { WARP_COLOURS } from "../data/uiColours.ts";
 
 const TAU = 2 * Math.PI;
@@ -14,7 +16,7 @@ export function createWarpCurrent(seed: number) {
     state ^= state << 5;
     return (state >>> 0) / 0x100000000;
   };
-  const direction = next() < 0.5 ? -1 : 1;
+  const direction = chance(next, 0.5) ? -1 : 1;
   const bands = radii.map((radius, i) => {
     const size = radius * (0.95 + next() * 0.1);
     const phase = TAU * next();

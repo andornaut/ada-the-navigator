@@ -1,4 +1,4 @@
-import { randomPick } from "@andornaut/game-kit/runtime/random";
+import { chance, randomPick } from "@andornaut/game-kit/runtime/random";
 
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { NEEDLE } from "../../../data/needle.ts";
@@ -58,7 +58,7 @@ export function ensureNeedleActivityPatrols(content: GameContent, flight: Flight
     }
     const next = dropRandom(flight.seed, `needle:activity:patrol:${index}`);
     const archetype = randomPick(next, PATROL_SHIPS);
-    const side = next() < 0.5 ? -1 : 1;
+    const side = chance(next, 0.5) ? -1 : 1;
     const id = patrolPrefix(patrol.id) + index;
     // Check beyond the drifting eyelid rows as well as the inner shoulder.
     for (const lateral of [1, 1.5, 2, 2.5, 3, 3.5, 4]) {

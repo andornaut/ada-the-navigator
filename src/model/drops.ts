@@ -1,3 +1,5 @@
+import { chance } from "@andornaut/game-kit/runtime/random";
+
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EconomyCatalog } from "../data/economy.ts";
 import type { EnemyActorKind } from "../data/enemyActors.ts";
@@ -60,9 +62,9 @@ export function rollHeavyDefeatUpgrade(
   { id, seed }: EnemyPayoutIdentity,
   archetype: EnemyActorKind,
 ): boolean {
-  const chance =
+  const upgradeChance =
     archetype === "frigate" || archetype === "platform" ? 0.1 : catalog.upgradeDropChance.heavy;
-  return dropRandom(seed, `salvage:${wreckEnemyId(id)}`)() < chance;
+  return dropRandom(seed, `salvage:${wreckEnemyId(id)}`)() < upgradeChance;
 }
 
 /** A destroyed enemy's payout, with an exclusive upgrade outcome for heavies. */
@@ -77,7 +79,7 @@ export function rollEnemyDrop(
   }
   return {
     stardust: enemyStardust(identity, archetype),
-    upgrade: !HEAVIES.includes(archetype) && next() < catalog.upgradeDropChance.small,
+    upgrade: !HEAVIES.includes(archetype) && chance(next, catalog.upgradeDropChance.small),
   };
 }
 
@@ -101,7 +103,7 @@ export function rollAmmoDrop(
     archetype === "swarm" ||
     archetype === "interceptor" ||
     archetype === "retaliator";
-  return eligible && ownsAmmoWeapon(owned) && next() < catalog.ammo.dropChance;
+  return eligible && ownsAmmoWeapon(owned) && chance(next, catalog.ammo.dropChance);
 }
 
 /**
@@ -114,7 +116,7 @@ export function rollRockAmmoDrop(
   size: AsteroidSize,
   next: () => number,
 ): boolean {
-  return ownsAmmoWeapon(owned) && next() < catalog.ammo.rockDropChance[size];
+  return ownsAmmoWeapon(owned) && chance(next, catalog.ammo.rockDropChance[size]);
 }
 
 /**
@@ -129,7 +131,7 @@ export function rollSalvageDrop(
 ): Drop {
   return {
     stardust: Math.floor(enemyStardust(identity, archetype) / 2),
-    upgrade: next() < catalog.upgradeDropChance.heavy,
+    upgrade: chance(next, catalog.upgradeDropChance.heavy),
   };
 }
 

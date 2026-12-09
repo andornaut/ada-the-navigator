@@ -1,3 +1,5 @@
+import { chance } from "@andornaut/game-kit/runtime/random";
+
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import {
   ASTEROID_LOOT,
@@ -22,7 +24,7 @@ export function rockLoot(size: AsteroidSize, crystal: boolean, next: () => numbe
     stardust = Math.min(stardust, cap - ore);
   }
   for (let deficit = ASTEROID_RESOURCE_FLOOR[size] - ore - stardust; deficit > 0; deficit--) {
-    if (next() < ASTEROID_LOOT.oreChance) {
+    if (chance(next, ASTEROID_LOOT.oreChance)) {
       ore++;
     } else {
       stardust++;

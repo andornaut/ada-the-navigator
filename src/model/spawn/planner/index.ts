@@ -1,4 +1,5 @@
 import {
+  chance,
   chanceRound,
   type Random,
   randomInt,
@@ -952,10 +953,10 @@ function clumpRequests(
   count: number,
 ): { shape: SpawnShape; spawn: number }[] {
   const hugeChance = count * sizes.huge;
-  const huge = Number(next() < hugeChance);
+  const huge = Number(chance(next, hugeChance));
   // Only clumps without a huge rock draw large rocks. Condition the two draws on that outcome.
   const largeChance = (count * sizes.large) / (2 * (1 - hugeChance));
-  const large = huge ? 0 : Number(next() < largeChance) + Number(next() < largeChance);
+  const large = huge ? 0 : Number(chance(next, largeChance)) + Number(chance(next, largeChance));
   const rest = count - huge - large;
   const small = chanceRound(next, (rest * sizes.small) / (sizes.small + sizes.medium));
   const variantOf = slotVariant(target);
@@ -2071,7 +2072,7 @@ export function planRegion(
           const next = randomStream(seeds.world, `spawn:${kind}:${leader.id}:motion`);
           const cluster = target.cluster;
           const pulled: SpawnPlacement[] = [];
-          if (cluster && next() < cluster.share) {
+          if (cluster && chance(next, cluster.share)) {
             const roll = randomInt(next, cluster.size[0], cluster.size[1] + 1);
             const size = fromPlaced ? Math.min(roll, remaining - 1) : roll;
             const apart = (rock: SpawnPlacement) =>
@@ -2201,7 +2202,7 @@ export function planRegion(
           y: j * lattice.cell + inset + next() * span,
         });
         const seeded = within();
-        const occupied = next() < lattice.occupancy;
+        const occupied = chance(next, lattice.occupancy);
         const roll = next();
         const chunk = byCell.get(
           `${Math.floor((seeded.x - grid.phase) / size)},${Math.floor((seeded.y - grid.phase) / size)}`,
