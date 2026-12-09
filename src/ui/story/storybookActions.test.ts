@@ -201,6 +201,7 @@ function setup(
   createRoot?: (host: Element) => ActionRoot,
 ) {
   const win = Object.assign(new EventTarget(), {
+    Element,
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),

@@ -222,6 +222,7 @@ beforeEach(() => {
       body: host,
       createElement: (tag: string) => Object.assign(new Element(), { tagName: tag.toUpperCase() }),
       defaultView: Object.assign(new EventTarget(), {
+        Element,
         HTMLElement: Element,
         Node: Element,
         clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
