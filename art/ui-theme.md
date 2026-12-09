@@ -1,7 +1,7 @@
 # UI theme roles
 
 Ada's values for the Game Kit UI theme (`runtime/web/ui/dom/uiTheme`, Game Kit
-0.124.0): `setUiColours` fills 17 colour slots, `setTextRoles` four text roles
+0.125.0): `setUiColours` fills 18 colour slots, `setTextRoles` four text roles
 and `setGameTextRoles` Ada's own text roles. Every value below comes from an
 existing Ada token; this page adds no colour or type.
 
@@ -42,6 +42,7 @@ means no Ada surface reads the slot.
 | `buttonSelectedText` | Selected label                                             | `cream`         | `#ead4aa`   | [Station and shop](shop.md)                    | Partial  |
 | `buttonText`         | Normal label                                               | `ink`           | `#181425`   | [Controls](controls.md#colour-tokens)          | Exact    |
 | `cardFace`           | Card ground                                                | `cardFace`      | `#3b3850`   | [Controls](controls.md#colour-tokens)          | Exact    |
+| `focusRing`          | The focus ring's middle band; falls back to `textPrimary`  | `cream`         | `#ead4aa`   | [Focus ring](controls.md#focus-ring)           | Exact    |
 | `frame`              | Frame edge: HUD disc edge, pager dots                      | `cardRim`       | `#6b6685`   | [Controls](controls.md#colour-tokens)          | Partial  |
 | `textPrimary`        | Heading and body text, form row text, close X ink fallback | `cream`         | `#ead4aa`   | [Controls](controls.md#colour-tokens)          | Partial  |
 | `textSecondary`      | Supporting text, form row note                             | `supporting`    | `#b8b3c9`   | [Controls](controls.md#colour-tokens)          | Exact    |
