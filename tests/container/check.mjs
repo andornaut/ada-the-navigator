@@ -51,6 +51,12 @@ if (
 if (!process.env.WORKERS_CI_COMMIT_SHA && process.env.CHECK_REVISION) {
   process.env.WORKERS_CI_COMMIT_SHA = process.env.CHECK_REVISION;
 }
+// The container masks .git, so the checked revision and its cleanliness attest the build's source
+// to the kit's buildVersion (GAME_KIT_SOURCE_REVISION and GAME_KIT_SOURCE_CLEAN).
+if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
+  process.env.GAME_KIT_SOURCE_REVISION = process.env.CHECK_REVISION;
+  process.env.GAME_KIT_SOURCE_CLEAN = String(process.env.CHECK_SOURCE_DIRTY === "false");
+}
 
 const node = (script, ...rest) => ["node", script, ...rest];
 const RECIPES = {
