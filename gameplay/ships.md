@@ -640,7 +640,7 @@ Every heavy has one escort type:
 | Heavy                  | Escorts                                                                                                | Hulls counted                       |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
 | Ambient frigate        | Two `fighter` escorts                                                                                  | 3 per formation, 6 per frigate pair |
-| Ambient capital        | `interceptor` escorts per capital, by galaxy and region (table below)                                  | 1 per capital; escorts not counted  |
+| Ambient capital        | Small-craft escorts, all one kind, per capital by galaxy and region (table below)                      | 1 per capital; escorts not counted  |
 | Hostile station        | Two `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime)) | –                                   |
 | Platform               | One `retaliator` worker, or two `swarm` drones in Phantom ([Platforms](#platforms))                    | –                                   |
 | Required guard frigate | Support fighters, zero to two                                                                          | –                                   |
@@ -649,6 +649,11 @@ Every heavy has one escort type:
 | ------------------ | --------------------------------: | --------------------------------------------: |
 | Needle, Andromeda  |                                 2 |                                             3 |
 | Cartwheel, Phantom |                                 3 |                                             4 |
+
+Each ambient capital's escorts are all one small-craft kind (`swarm`, `fighter`,
+`interceptor` or `retaliator`) from its galaxy's roster, chosen by a stable
+per-ship draw with the roster weights, so Phantom's capitals never take
+retaliators. Escorts take their kind's hull HP and weapons and fly as escorts.
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
