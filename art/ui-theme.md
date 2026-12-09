@@ -70,8 +70,9 @@ their state's colours.
 | 2    | `cream`   | `#ead4aa` | 2     | `FOCUS_RING.band`                                         |
 | 3    | `ink`     | `#181425` | 1     | `FOCUS_RING.outset - FOCUS_RING.fringe - FOCUS_RING.band` |
 
-Controls that are not Kit controls (the galaxy and Earth markers' ink backing
-and the story text column) draw the same ring through Ada's `FOCUS_STYLE`.
+Controls that are not Kit controls (the galaxy and Earth markers' ink backing)
+draw the same ring through Ada's `FOCUS_STYLE`. The story text column and the
+Map's Place panel draw the Kit scroller ring while they scroll.
 
 ## Text roles
 

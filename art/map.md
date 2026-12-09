@@ -861,7 +861,7 @@ and take presses first; a chip under them takes no press there.
 - Keyboard order follows screen order, with the Close X last: Tab moves
   through the tools left to right (zoom out, zoom in, recentre), the places
   in reading order (drawn centre top to bottom, then left to right), the
-  Place panel if it scrolls, Travel here when shown, the footer left to
+  Place panel if it scrolls and holds no shown action, Travel here when shown, the footer left to
   right (Quests, Galaxies, Close), then the Close X, and wraps at either
   end. Enter or Space on a place selects it; focusing a place
   pans it clear by the keep-clear rule. Focus starts on Close.
