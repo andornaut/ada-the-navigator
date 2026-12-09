@@ -6,7 +6,7 @@ import { uiIconUrl } from "../../../data/uiIconUrl.ts";
 export { CARD_CONTENT, UI_FONT_FACE } from "../../../data/layout.ts";
 
 // The close X: ui-close.svg, a black mask glyph on the art square, and the pressed face's corner
-// radius, the raster face's clipped corner pixel drawn smooth.
+// radius (art/controls.md Close X).
 export const CARD_CLOSE = {
   art: CARD_CLOSE_ART,
   glyph: uiIconUrl("ui-close"),

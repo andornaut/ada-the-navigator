@@ -42,8 +42,8 @@ export {
 // A control row's parts, left to right, as in Chibi: icon, label (with any note) and switch.
 export const SWITCH_ROW_PARTS = ["icon", "text", "switch"] as const;
 
-// The ARIA state and tab index a row shows for its setting: the switch draws the ui-switch frame
-// they select, and a disabled row keeps its setting on its disabled frame (art/polish-handoff.md)
+// The ARIA state and tab index a row shows for its setting: the switch draws the ui-switch SVG
+// frame they select, and a disabled row keeps its setting on its disabled frame (art/polish-handoff.md)
 // and leaves keyboard focus (tab index -1), so Tab and the arrow keys skip it.
 export function switchState(
   on: boolean,
