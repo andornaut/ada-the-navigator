@@ -15,6 +15,7 @@ import {
   type DomModalFrameContext,
   type ModalFrameParts,
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
+import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { SCREEN } from "../data/screen.ts";
 import type { FooterAction } from "./actionFooter.ts";
@@ -295,7 +296,7 @@ export function createKitCard(
     const inset = footer ? 0 : CARD_CONTENT.padding;
     const measuredBody = Math.max(0, whole(view.content, unit) - inset);
     const firstInkTop = view.title.textContent?.trim()
-      ? (cardBodyInkTop(unit, view.content) ??
+      ? (cardBodyInkTop(readFrameAxes(view.content.ownerDocument), unit, view.content) ??
         (footer && measuredBody === 0 ? CARD_CONTENT.gap : undefined))
       : undefined;
     const next =

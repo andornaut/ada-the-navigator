@@ -3,6 +3,12 @@ import { describe, expect, it } from "vitest";
 import { createPhysicalLayoutInspector, measurePhysicalLayout } from "./layoutTreeMeasurements.ts";
 
 const viewport = { height: 360, width: 720, x: 0, y: 0 };
+// A page box with the DOMRect origin game-kit's pageRectToFrame reads.
+const pageBox = (box: { height: number; left: number; top: number; width: number }) => ({
+  ...box,
+  x: box.left,
+  y: box.top,
+});
 class PhysicalElement {
   children: PhysicalElement[] = [];
   clientHeight = 40;
@@ -19,7 +25,13 @@ class PhysicalElement {
   css = { display: "block", overflowX: "visible", overflowY: "visible", visibility: "visible" };
   rect = { height: 40, left: 30, top: 40, width: 100 };
   ownerDocument = {
-    createRange: () => ({ detach() {}, getClientRects: () => this.lines, selectNodeContents() {} }),
+    // An unturned <body> (game-kit readFrameTurn).
+    body: { css: { transform: "none" } },
+    createRange: () => ({
+      detach() {},
+      getClientRects: () => this.lines.map(pageBox),
+      selectNodeContents() {},
+    }),
     createTreeWalker: () => {
       let visited = false;
       return {
@@ -38,7 +50,7 @@ class PhysicalElement {
     return node === this || this.children.some((child) => child.contains(node));
   }
   getBoundingClientRect() {
-    return this.rect;
+    return pageBox(this.rect);
   }
   querySelector() {
     return null;

@@ -219,6 +219,8 @@ function setup(
   });
   const doc = Object.assign(new EventTarget(), {
     activeElement: null,
+    // An unturned page frame (game-kit readFrameAxes).
+    body: new Element("body"),
     createElement: (tag: string) => new Element(tag),
     createElementNS: (_namespace: string, tag: string) => new Element(tag),
     defaultView: win,

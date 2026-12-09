@@ -5,21 +5,22 @@ import { describe, expect, it } from "vitest";
 
 // A portrait touch screen turns the page frame a quarter turn (game-kit frameTurn), and
 // getBoundingClientRect measures on the page, so its width and height swap and its edges move to
-// other sides. Layout reads boxes through src/ui/layoutDom/frameBox.ts; only the uses below read
-// page boxes, each for the reason given.
+// other sides. Layout reads boxes through game-kit's frameBox (runtime/web/view/dom/frameAxes);
+// only the uses below read page boxes, each for the reason given.
 
 const SRC = new URL("../../", import.meta.url).pathname;
 
 const PAGE_BOX_USES: Readonly<Record<string, string>> = {
   "game/controls/index.ts":
     "Maps a pointer's client point into the game through pageToGame and the turn",
-  "ui/layoutDom/frameBox.ts": "The frame measurement helpers",
-  "ui/layoutTreeMeasurements.ts": "Turns every box into the host's frame axes with frameRect",
+  "ui/layoutDom/frameBox.ts": "Places the device pixel grid along the frame axes",
+  "ui/layoutTreeMeasurements.ts":
+    "Turns every box and text line into the host's frame axes with pageRectToFrame",
   "ui/map/mapRenderQueue.ts": "A change key for re-rendering, compared and never laid out",
-  "ui/map/mapScreen.ts": "Maps a pointer's client point into the map's frame with framePoint",
-  "ui/markerFootprints.ts": "Turns each footprint into the host's frame axes with frameRect",
+  "ui/map/mapScreen.ts": "Maps a pointer's client point into the map's frame with pageToGame",
+  "ui/markerFootprints.ts": "Turns each footprint into the host's frame axes with pageRectToFrame",
   "ui/pennyMarkers.ts":
-    "Turns each marker box into the frame axes with frameRect and frameDeviceOrigin",
+    "Turns each marker box into the frame axes with pageRectToFrame and frameDeviceOrigin",
 };
 
 function sources(directory: string): string[] {

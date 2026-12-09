@@ -1,10 +1,15 @@
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
+import type { FrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { TYPE, UI_FONT_FACE } from "./layout/index.ts";
 import { frameBoxIn } from "./layoutDom/frameBox.ts";
 
 /** The first visible group, including any inset from its layout container to its paint. */
-export function cardBodyInkTop(unit: number, body: HTMLElement): number | undefined {
+export function cardBodyInkTop(
+  axes: FrameAxes,
+  unit: number,
+  body: HTMLElement,
+): number | undefined {
   const parallel =
     body.dataset.cardContents === "row" ||
     body.classList.contains("ui-layout-row") ||
@@ -14,7 +19,7 @@ export function cardBodyInkTop(unit: number, body: HTMLElement): number | undefi
     if (child.hasAttribute("data-card-ink-skip") || child.getClientRects().length === 0) {
       continue;
     }
-    const top = (frameBoxIn(body, child).y + (body.scrollTop || 0)) / unit;
+    const top = (frameBoxIn(axes, body, child).y + (body.scrollTop || 0)) / unit;
     let inset = 0;
     if (child.dataset.inkTop !== undefined) {
       inset = Number(child.dataset.inkTop);
@@ -24,7 +29,7 @@ export function cardBodyInkTop(unit: number, body: HTMLElement): number | undefi
         child.classList.contains(name),
       )
     ) {
-      const inner = cardBodyInkTop(unit, child);
+      const inner = cardBodyInkTop(axes, unit, child);
       if (inner === undefined) {
         continue;
       }

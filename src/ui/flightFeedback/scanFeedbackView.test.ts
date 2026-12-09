@@ -56,7 +56,11 @@ class Node {
     return this.selectors.get(selector) ?? null;
   }
 }
-const doc = { createElement: () => new Node() };
+// An unturned page frame (game-kit readFrameAxes) at the page's origin.
+const doc = {
+  body: { getBoundingClientRect: () => ({ height: 360, left: 0, top: 0, width: 720 }) },
+  createElement: () => new Node(),
+};
 const quest = {
   icon: { jobType: "survey" as const, symbol: "job" as const },
   id: "survey",

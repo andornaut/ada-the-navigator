@@ -4,7 +4,7 @@ import { createContext, runInContext } from "node:vm";
 import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
-import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { pageRectToFrame, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
@@ -16,7 +16,6 @@ import { enterPressView, inCurrentView, invalidatePressScope } from "../actions/
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import { VIEW_SCALE_EVENT } from "../layout/core/viewScale.ts";
-import { framePoint, turnOf } from "../layoutDom/frameBox.ts";
 import {
   chipRect,
   clampView,
@@ -535,13 +534,13 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     fieldAction: null,
     // The Kit frame's card and root stand in as the field itself.
     frame: { card: f.screen, dispose: vi.fn(), fit: vi.fn() },
-    framePoint,
     hitAround,
     invalidatePressScope,
     labels: {},
     layout: () => ({ field: FIELD, fit: FIELD, inner: FIELD }),
     navigationFooter: { dispose: vi.fn() },
     options: { onClose },
+    pageRectToFrame,
     pageToGame,
     panView,
     panelLayout: { dispose: vi.fn() },
@@ -553,6 +552,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     presentation: { clear: vi.fn() },
     press: null,
     pressedArea,
+    readFrameTurn: () => 0,
     refit: vi.fn(),
     registerForegroundSurface,
     renderQueue: { cancel: vi.fn(), dispose: vi.fn(), schedule },
@@ -561,7 +561,6 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     shell: f.screen,
     shipMarker: { dispose: vi.fn() },
     toScreen,
-    turnOf,
     view: { centre: { x: 0, y: 0 }, scale: 0.1, worldSide: SIDE },
     window: f.document.defaultView,
     zoomView,
@@ -613,10 +612,10 @@ it.each([0, 90, -90] as const)(
     const f = spatialFixture();
     const unit = 1.375;
     const client = { x: 83.375, y: 401.25 };
-    f.context.turnOf = () => turn;
+    f.context.readFrameTurn = () => turn;
     f.context.client = { clientX: client.x, clientY: client.y };
     f.context.readViewUnit = () => unit;
-    const box = { height: 372.625, left: 17.25, top: 32.125, width: 323.75 };
+    const box = { height: 372.625, left: 17.25, top: 32.125, width: 323.75, x: 17.25, y: 32.125 };
     const bounds = vi.spyOn(f.screen, "getBoundingClientRect");
     for (const rect of [
       box,
@@ -626,7 +625,7 @@ it.each([0, 90, -90] as const)(
     ]) {
       bounds.mockReturnValue(rect);
       bounds.mockClear();
-      const expected = framePoint(turn, rect, client);
+      const expected = pageRectToFrame(turn, rect, { ...client, height: 0, width: 0 });
       expect(f.execute("local(client)")).toEqual({ x: expected.x / unit, y: expected.y / unit });
       expect(bounds).toHaveBeenCalledTimes(1);
     }

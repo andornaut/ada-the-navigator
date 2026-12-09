@@ -173,6 +173,8 @@ function setup(
     defaultView: view,
     ...(fonts === undefined ? {} : { fonts }),
   };
+  // An unturned page frame (game-kit readFrameAxes).
+  Object.assign(document, { body: new Node(document, "BODY") });
   // The modal: 720 by 360 with 16 of padding, so the content rect is 688 by 328 at (16, 16).
   const modal = new Node(document);
   modal.dataset.padding = "16";

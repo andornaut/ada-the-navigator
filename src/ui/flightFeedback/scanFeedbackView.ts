@@ -1,3 +1,5 @@
+import { frameBox, readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+
 import { CONTENT } from "../../data/content.ts";
 import { CONVERSATION_BOX, SHIELD_PILL } from "../../data/layout.ts";
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
@@ -18,7 +20,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
-import { measureFrame, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { ACHIEVEMENT_TROPHY_MASK } from "../notice.ts";
 import { STATUS_COLOURS } from "../statusPill.ts";
@@ -196,7 +198,9 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
     }
     const unit = readViewUnit(parent);
     const stackGap = SPACING.gap * unit;
-    const { box, size: host } = measureFrame(parent);
+    const axes = readFrameAxes(parent.ownerDocument);
+    const host = frameBox(axes, parent);
+    const box = (element: Element) => frameBoxIn(axes, parent, element);
     const style = getComputedStyle(parent);
     const inset = (property: string) => parseFloat(style.getPropertyValue(property)) || 0;
     const top =

@@ -10,6 +10,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import {
   CAST,
@@ -981,8 +982,9 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     // room its scroll reserve leaves.
     choices.classList.remove("ada-story-scrolls");
     choiceStack.fit();
+    const axes = readFrameAxes(document);
     const bottom = (element: Element) => {
-      const box = frameBoxIn(layer, element);
+      const box = frameBoxIn(axes, layer, element);
       return box.y + box.height;
     };
     const overflows = bottom(controls) > bottom(column) + 0.5;
@@ -1010,7 +1012,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       width: background.clientWidth / unit,
     };
   };
-  const panelTop = (unit: number) => frameBoxIn(layer, panel).y / unit;
+  const panelTop = (unit: number) => frameBoxIn(readFrameAxes(document), layer, panel).y / unit;
   // The background a key is placed as: a composite's base, else itself.
   const anchorOf = (key: Background): Background => art.bases[key] ?? key;
   // The background whose run strip a key uses: every variant of Ada's room shares one.

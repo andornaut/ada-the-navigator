@@ -9,7 +9,7 @@ import {
   type PressArea,
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
-import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { pageRectToFrame, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import {
   bindActionGroupFit,
   createActionGroup,
@@ -21,6 +21,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { readFrameAxes, readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { readMapArea } from "../../art/index.ts";
@@ -60,14 +61,7 @@ import {
   UNLISTED_COLOURS,
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
-import {
-  CARD_SLICE,
-  frameBoxIn,
-  framePoint,
-  readViewUnit,
-  turnOf,
-  VIEW_SCALE_EVENT,
-} from "../layoutDom/index.ts";
+import { CARD_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapFrame, MAP_CLOSE_REACH } from "../mapFrame.ts";
 import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
@@ -1627,7 +1621,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     }
     const bottom = size.height - Math.max(SAFE_MARGIN.page, insets.bottom);
     if (!panel.hidden) {
-      const measured = frameBoxIn(screen, panel);
+      const measured = frameBoxIn(readFrameAxes(screen.ownerDocument), screen, panel);
       if (measured.height > 0) {
         return measured.y / unit;
       }
@@ -1932,13 +1926,13 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   const local = (event: PointerEvent | WheelEvent): Point => {
     const unit = readViewUnit(screen);
-    const turn = turnOf(screen);
+    const turn = readFrameTurn(screen.ownerDocument);
     const box = screen.getBoundingClientRect();
     const client = { x: event.clientX, y: event.clientY };
     // Hidden or detached frames still use the unscaled offsets when a page span is zero.
     const at =
       box.width === 0 || box.height === 0
-        ? framePoint(turn, box, client)
+        ? pageRectToFrame(turn, box, { ...client, height: 0, width: 0 })
         : pageToGame(
             turn,
             { height: box.height, width: box.width, x: box.left, y: box.top },

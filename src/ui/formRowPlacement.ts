@@ -6,10 +6,16 @@ import {
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import type { FormRowsView, FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import {
+  type FormRowInkContext,
+  type FormRowPaint,
+  measureFormRowPaint,
+} from "@andornaut/game-kit/runtime/web/ui/dom/formRowInk";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
+import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { lineInkTop, UI_FONT_FACE } from "./layout/index.ts";
-import { frameGridOrigin, measureFrame } from "./layoutDom/index.ts";
+import { frameBoxIn, frameGridOrigin } from "./layoutDom/index.ts";
 
 /** A Kit form row to place. A switch row names its sprite strip and its icon's inset in units. */
 export interface PlacedFormRow {
@@ -24,111 +30,43 @@ export interface PlacedFormList {
   readonly rows: readonly PlacedFormRow[];
 }
 
-interface RowInk {
-  readonly top: number;
-  readonly bottom: number;
-}
-
-/** Only wrapped text needs ranges. Find the first and last rendered lines without reading each glyph. */
-function edgeLines(element: HTMLElement, lineHeight: number): readonly [string, string] {
-  const text = element.textContent ?? "";
-  const node = element.firstChild;
-  if (
-    !node ||
-    layoutBorderBoxSize(element).height <= lineHeight + 0.5 ||
-    node.nodeType !== Node.TEXT_NODE
-  ) {
-    return [text, text];
+/**
+ * Sets the row's ink spacing from the Kit's paint measure (measureFormRowPaint) and returns its
+ * paint measured again with that spacing. A switch row also puts its icon's ink top on the label's
+ * first ink line, snapped to a device pixel, which the Kit's measure leaves to the game.
+ */
+function measurePaint(
+  context: FormRowInkContext,
+  { kit, switch: control }: PlacedFormRow,
+): FormRowPaint {
+  const { ink } = measureFormRowPaint(context, kit);
+  if (!control) {
+    kit.setInkSpacing(ink);
+    return measureFormRowPaint(context, kit);
   }
-  const range = element.ownerDocument.createRange();
-  const oneLineEnd = (fromEnd: boolean): number => {
-    let low = 1;
-    let high = text.length;
-    while (low < high) {
-      const length = Math.ceil((low + high) / 2);
-      range.setStart(node, fromEnd ? text.length - length : 0);
-      range.setEnd(node, fromEnd ? text.length : length);
-      if (range.getClientRects().length === 1) {
-        low = length;
-      } else {
-        high = length - 1;
-      }
-    }
-    return low;
-  };
-  return [text.slice(0, oneLineEnd(false)).trimEnd(), text.slice(-oneLineEnd(true)).trimStart()];
-}
-
-function textInsets(measure: CanvasRenderingContext2D, element: HTMLElement) {
-  const style = getComputedStyle(element);
-  const lineHeight = parseFloat(style.lineHeight);
+  const { element, label } = kit;
+  const style = getComputedStyle(label);
   const size = parseFloat(style.fontSize);
-  const [first, last] = edgeLines(element, lineHeight);
-  measure.font = style.font;
-  const metrics = {
+  const baseline = lineInkTop({
     ascent: UI_FONT_FACE.ascent * size,
     descent: UI_FONT_FACE.descent * size,
-    lineHeight,
-  };
-  const baseline = lineInkTop({ ...metrics, inkAscent: 0 });
-  return {
-    after: lineHeight - baseline - measure.measureText(last).actualBoundingBoxDescent,
-    before: baseline - measure.measureText(first).actualBoundingBoxAscent,
-  };
-}
-
-/**
- * Sets the row's optical pair insets and returns its painted ink in CSS px from the row's top: the
- * label and note ink, the state word's ink, and the switch sprite or the icon.
- */
-function measureInk(
-  measure: CanvasRenderingContext2D,
-  unit: number,
-  { kit, switch: control }: PlacedFormRow,
-): RowInk {
-  const { element, label, note, state } = kit;
-  const labelInk = textInsets(measure, label);
-  const noteInk = note.hidden ? undefined : textInsets(measure, note);
-  const stateInk = state.hidden || !state.textContent ? undefined : textInsets(measure, state);
-  const pairSpacing = {
-    ...(control && stateInk && { controlStateInsetPx: stateInk.before }),
-    ...(noteInk && { labelNoteInsetPx: labelInk.after + noteInk.before }),
-  };
-  kit.setInkSpacing(pairSpacing);
-  const row = measureFrame(element);
-  const labelBox = row.box(label);
-  const labelTop = labelBox.y + labelInk.before;
-  const textEnd = noteInk ? row.box(note) : labelBox;
-  const bottoms = [textEnd.y + textEnd.height - (noteInk ?? labelInk).after];
-  const tops = [labelTop];
-  if (stateInk) {
-    const stateBox = row.box(state);
-    bottoms.push(stateBox.y + stateBox.height - stateInk.after);
-    if (!control) {
-      tops.push(stateBox.y + stateInk.before);
-    }
-  }
-  if (control) {
-    // The sprite strip fills the height of its switch box. The Kit takes signed optical insets in
-    // CSS px.
-    const origin = frameGridOrigin(element).y;
-    const ratio = renderScale(Infinity, window.devicePixelRatio);
-    const snappedTop = Math.floor((origin + labelTop) * ratio) / ratio - origin;
-    const paddingTop = parseFloat(getComputedStyle(element).paddingTop);
-    kit.setInkSpacing({
-      ...pairSpacing,
-      iconTopPx: snappedTop - paddingTop - control.iconInset * unit,
-    });
-    tops.push(snappedTop, row.box(control.sprite).y);
-  } else {
-    const icon = element.querySelector(".ui-form-row-icon > *");
-    if (icon) {
-      const iconBox = row.box(icon);
-      tops.push(iconBox.y);
-      bottoms.push(iconBox.y + iconBox.height);
-    }
-  }
-  return { bottom: Math.max(...bottoms), top: Math.min(...tops) };
+    inkAscent: 0,
+    lineHeight: parseFloat(style.lineHeight),
+  });
+  context.measure.font = style.font;
+  const above =
+    baseline - context.measure.measureText(label.textContent ?? "").actualBoundingBoxAscent;
+  const labelTop = frameBoxIn(readFrameAxes(element.ownerDocument), element, label).y + above;
+  // The Kit takes signed optical insets in CSS px.
+  const origin = frameGridOrigin(element).y;
+  const ratio = renderScale(Infinity, window.devicePixelRatio);
+  const snappedTop = Math.floor((origin + labelTop) * ratio) / ratio - origin;
+  const paddingTop = parseFloat(getComputedStyle(element).paddingTop);
+  kit.setInkSpacing({
+    ...ink,
+    iconTopPx: snappedTop - paddingTop - control.iconInset * context.unit,
+  });
+  return measureFormRowPaint(context, kit);
 }
 
 /** A row's natural height in whole units: its padding and tallest part, at least the target. */
@@ -167,6 +105,7 @@ export function placeFormRows(
   lists: readonly PlacedFormList[],
 ): number | undefined {
   const { measure, room, stacked, unit } = context;
+  const paintContext: FormRowInkContext = { fontFace: UI_FONT_FACE, measure, unit };
   const project = {
     x: (edge: number) => Math.round(edge * unit),
     y: (edge: number) => Math.round(edge * unit),
@@ -189,7 +128,7 @@ export function placeFormRows(
       rows.map(({ kit }) => ({ element: kit.element })),
     );
     for (const row of rows) {
-      measureInk(measure, unit, row);
+      measurePaint(paintContext, row);
     }
   });
   const sized = lists.map(({ layout, rows }) =>
@@ -202,11 +141,8 @@ export function placeFormRows(
   lists.forEach(({ list }, index) => list.place(contexts[index]!, sized[index]!));
   const placed = lists.map(({ rows }, column) =>
     rows.map((row, index) => {
-      const entry = sized[column]![index]!;
-      const ink = measureInk(measure, unit, row);
-      const top = Math.min(entry.height - 1, Math.max(0, Math.floor(ink.top / unit + 1e-6)));
-      const bottom = Math.min(entry.height, Math.max(top + 1, Math.ceil(ink.bottom / unit - 1e-6)));
-      return { ...entry, painted: { bottom, top } };
+      const { painted } = measurePaint(paintContext, row);
+      return { ...sized[column]![index]!, painted };
     }),
   );
   const gap = fitFormRowGap(

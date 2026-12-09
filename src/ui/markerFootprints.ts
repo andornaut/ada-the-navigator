@@ -1,7 +1,9 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
+import { pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { VIEW_PROPERTIES } from "./layout/index.ts";
-import { frameRect, readViewUnit, turnOf } from "./layoutDom/index.ts";
+import { readViewUnit } from "./layoutDom/index.ts";
 
 const MARKER_SELECTORS = [
   ".ada-status",
@@ -33,7 +35,7 @@ export function markerFootprints(
     return [];
   }
   const origin = host.getBoundingClientRect();
-  const turn = turnOf(host);
+  const turn = readFrameTurn(host.ownerDocument);
   const unit = readViewUnit(host);
   const hostStyle = getComputedStyle(host);
   const left = parseFloat(hostStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;
@@ -51,7 +53,7 @@ export function markerFootprints(
     if (bounds.width <= 0 || bounds.height <= 0) {
       continue;
     }
-    const box = frameRect(turn, origin, bounds);
+    const box = pageRectToFrame(turn, origin, bounds);
     rectangles.push({
       height: box.height / unit,
       width: box.width / unit,

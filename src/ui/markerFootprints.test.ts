@@ -6,7 +6,7 @@ import { markerFootprints } from "./markerFootprints.ts";
 function fixture() {
   const node = {
     closest: () => null,
-    getBoundingClientRect: () => ({ height: 20, left: 150, top: 70, width: 40 }),
+    getBoundingClientRect: () => ({ height: 20, left: 150, top: 70, width: 40, x: 150, y: 70 }),
     getClientRects: () => [{}],
   };
   const style = {
@@ -18,7 +18,7 @@ function fixture() {
   };
   vi.stubGlobal("getComputedStyle", () => style);
   const host = {
-    getBoundingClientRect: () => ({ left: 100, top: 50 }),
+    getBoundingClientRect: () => ({ left: 100, top: 50, x: 100, y: 50 }),
     ownerDocument: { defaultView: { getComputedStyle } },
   } as unknown as HTMLElement;
   const doc = { querySelectorAll: () => [node] } as unknown as Document;
@@ -35,11 +35,27 @@ describe("actual marker avoidance footprints", () => {
   });
   it("measures in the turned frame's axes, which the page's boxes swap", () => {
     const f = fixture();
-    f.node.getBoundingClientRect = () => ({ height: 40, left: 300, top: 200, width: 20 });
-    const root = { getAttribute: (name: string) => (name === "data-frame-turn" ? "90" : null) };
+    f.node.getBoundingClientRect = () => ({
+      height: 40,
+      left: 300,
+      top: 200,
+      width: 20,
+      x: 300,
+      y: 200,
+    });
+    // <body> drawn turned by 90 (game-kit readFrameTurn).
+    const body = {};
     const host = {
-      getBoundingClientRect: () => ({ height: 744, left: 0, top: 121, width: 396 }),
-      ownerDocument: { defaultView: { getComputedStyle }, documentElement: root },
+      getBoundingClientRect: () => ({ height: 744, left: 0, top: 121, width: 396, x: 0, y: 121 }),
+      ownerDocument: {
+        body,
+        defaultView: {
+          getComputedStyle: (element: unknown) =>
+            element === body
+              ? { transform: "matrix(6.12323e-17, 1, -1, 6.12323e-17, 396, 0)" }
+              : getComputedStyle(element as Element),
+        },
+      },
     } as unknown as HTMLElement;
     // Frame x runs down the page from the host's top, frame y leftward from its right edge.
     expect(markerFootprints(f.doc, host)).toEqual([{ height: 10, width: 20, x: 34.5, y: 36 }]);
@@ -70,7 +86,7 @@ describe("actual marker avoidance footprints", () => {
       f.node.getClientRects = () => [];
     }
     if (kind === "empty") {
-      f.node.getBoundingClientRect = () => ({ height: 0, left: 0, top: 0, width: 0 });
+      f.node.getBoundingClientRect = () => ({ height: 0, left: 0, top: 0, width: 0, x: 0, y: 0 });
     }
     expect(markerFootprints(f.doc, f.host)).toEqual([]);
   });

@@ -1,6 +1,8 @@
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
+import { pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
@@ -26,7 +28,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "./layout/index.ts";
-import { frameDeviceOrigin, frameRect, readViewUnit, turnOf } from "./layoutDom/index.ts";
+import { frameDeviceOrigin, readViewUnit } from "./layoutDom/index.ts";
 import { chipBadgeStyle, chipGlyph, MAP_COLORS, MAP_SYMBOL, UNKNOWN_SIGNAL } from "./map/index.ts";
 import { createTrackedBadge, TRACKED_BADGE } from "./trackedBadge.ts";
 const { size: SIZE } = PENNY_MARKER;
@@ -536,7 +538,7 @@ export function createPennyMarkerLayer(
       const layerStyle = getComputedStyle(layer);
       const areaLeft = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;
       const areaTop = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaTop)) || 0;
-      const turn = turnOf(layer);
+      const turn = readFrameTurn(layer.ownerDocument);
       const layerBounds = layer.getBoundingClientRect();
       const grid = frameDeviceOrigin(turn, layerBounds, dpr);
       const extents = new Map<string, TargetMarkerExtent>();
@@ -550,7 +552,7 @@ export function createPennyMarkerLayer(
       for (const marker of markers) {
         const { element: node } = nodes.get(marker.id)!;
         const page = node.getBoundingClientRect();
-        const body = frameRect(turn, page, page);
+        const body = pageRectToFrame(turn, page, page);
         // A badge is its 28 disc and pointer, drawn to known geometry; a threat disc is measured.
         if (!threatDisc(marker)) {
           paintSizes.set(marker.id, { height: SIZE, width: SIZE });
@@ -678,7 +680,7 @@ export function createPennyMarkerLayer(
         }
         delete pill.dataset.world;
         if (trackedAt.edge) {
-          const box = frameRect(turn, layerBounds, pill.getBoundingClientRect());
+          const box = pageRectToFrame(turn, layerBounds, pill.getBoundingClientRect());
           edgeLabels.push({
             at: trackedAt.at,
             edge: trackedAt.edge,
@@ -705,7 +707,9 @@ export function createPennyMarkerLayer(
             continue;
           }
           const pill = labelled.has(target.id) ? trackedLabels.get(target.id)?.pill : undefined;
-          const box = pill ? frameRect(turn, layerBounds, pill.getBoundingClientRect()) : undefined;
+          const box = pill
+            ? pageRectToFrame(turn, layerBounds, pill.getBoundingClientRect())
+            : undefined;
           const label = box
             ? {
                 height: box.height / unit,

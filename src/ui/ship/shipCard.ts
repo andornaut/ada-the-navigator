@@ -9,6 +9,7 @@ import {
   type LayoutComponentPorts,
   mountLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { ECONOMY } from "../../data/economy.ts";
 import { GALAXY_COUNT } from "../../data/galaxies.ts";
@@ -21,7 +22,7 @@ import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentatio
 import { compactLevelName } from "../compactLevelName.ts";
 import { placeFormRows } from "../formRowPlacement.ts";
 import { SHIP_CARD, SHIP_FORM_ROWS, shipFormLayout } from "../layout/index.ts";
-import { measureFrame, readViewUnit } from "../layoutDom/index.ts";
+import { frameBoxIn, readViewUnit } from "../layoutDom/index.ts";
 import { withIconLevel } from "../levelPips.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
@@ -346,8 +347,9 @@ export function fitShipRows(root: HTMLElement, room: number | undefined): void {
     return;
   }
   const unit = readViewUnit(root);
-  const frame = measureFrame(root.parentElement ?? root);
-  const listTop = Math.max(...lists.map(({ element }) => frame.box(element).y));
+  const axes = readFrameAxes(root.ownerDocument);
+  const host = root.parentElement ?? root;
+  const listTop = Math.max(...lists.map(({ element }) => frameBoxIn(axes, host, element).y));
   placeFormRows(
     {
       measure,

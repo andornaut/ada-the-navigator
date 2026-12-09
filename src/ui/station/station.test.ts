@@ -977,6 +977,7 @@ function constructedStation(
     mountLayout,
     options,
     parent,
+    readFrameTurn: () => 0,
     readViewUnit,
     refuse: vi.fn(),
     renderItemDetailHeader,
@@ -993,7 +994,6 @@ function constructedStation(
     stationJobTypeLabel,
     stationMenuTree,
     stationShopRowTree,
-    turnOf: () => 0,
     window: win,
   });
   const source = ts.createSourceFile(

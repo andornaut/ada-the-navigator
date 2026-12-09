@@ -4,6 +4,7 @@ import type { ButtonState } from "@andornaut/game-kit/runtime/web/ui/dom/button"
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import { CONTENT } from "../../data/content.ts";
@@ -38,7 +39,7 @@ import {
   STATION_FOOTER,
   units,
 } from "../layout/index.ts";
-import { readViewUnit, turnOf, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
+import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
@@ -697,7 +698,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     // its longest drawn line so that the visible glyph and title stay centred together.
     title.style.removeProperty("max-inline-size");
     confirmCard.fit();
-    const axis = turnOf(title) === 0 ? "width" : "height";
+    const axis = readFrameTurn(title.ownerDocument) === 0 ? "width" : "height";
     const range = document.createRange();
     range.selectNodeContents(title);
     const width = Math.max(0, ...Array.from(range.getClientRects(), (line) => line[axis]));

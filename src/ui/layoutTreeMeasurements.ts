@@ -6,12 +6,12 @@ import {
   layoutReport,
   type LayoutSchema,
 } from "@andornaut/game-kit/runtime/ui/layoutTree";
+import { pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import type {
   LayoutMeasureContext,
   MountedLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
-
-import { frameRect, type PageBox, turnOf } from "./layoutDom/index.ts";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 interface PhysicalNode {
   readonly element: HTMLElement;
@@ -49,11 +49,11 @@ export function measurePhysicalLayout(
   if (!win || !doc.createRange || !doc.createTreeWalker) {
     return null;
   }
-  const turn = turnOf(host);
+  const turn = readFrameTurn(doc);
   const origin = host.getBoundingClientRect();
   // Every box in the frame's own axes, CSS px from the host's top-left corner, so a quarter turn
   // of the page frame neither swaps sizes nor moves boxes.
-  const inFrame = (box: PageBox) => frameRect(turn, origin, box);
+  const inFrame = (box: Rect) => pageRectToFrame(turn, origin, box);
   const bounds = inFrame(element.getBoundingClientRect());
   const style = win.getComputedStyle(element);
   if (
