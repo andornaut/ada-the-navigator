@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { decodePng } from "@andornaut/art-kit/build/png";
 import { expect, it } from "vitest";
 
 import { HOME_COPY } from "../../data/homeCopy.ts";
@@ -39,11 +40,10 @@ function manifestJson() {
 const pageHtml = (page: string) =>
   homePageHtml(HOME_COPY, readFileSync(resolve(root, page), "utf8"));
 
-// A PNG's width x height from its IHDR chunk.
+// A PNG's width x height.
 function pngSize(file: Buffer): string {
-  expect(file.subarray(0, 8).toString("hex")).toBe("89504e470d0a1a0a");
-  expect(file.subarray(12, 16).toString()).toBe("IHDR");
-  return `${file.readUInt32BE(16)}x${file.readUInt32BE(20)}`;
+  const { height, width } = decodePng(file);
+  return `${width}x${height}`;
 }
 
 interface ManifestIcon {
