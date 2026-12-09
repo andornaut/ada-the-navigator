@@ -33,7 +33,7 @@ export function createUpdateDialog(
 ) {
   const appActions = adaActions(actionRoot);
   const modal = document.createElement("div");
-  modal.className = "ada-modal";
+  modal.className = "ada-modal ada-update-modal";
   modal.hidden = true;
   let open = false;
   let disposed = false;

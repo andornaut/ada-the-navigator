@@ -41,16 +41,16 @@ const lessSlice = (length: number, edge: number) => `calc(${units(length)} - ${s
 // Button content insets: the label's line box 11 below the face's top and above its bottom, 16 in
 // from each side, inside the nine-slice edges. The normal face lies between the top edge and the
 // lip, the pressed face sinks by pressedSink over the lip, and the flat disabled face shares the
-// normal face's centre. The nine-slice draws over the padding with no border, so the button's
-// box is the art's edge, where the Kit's focus ring starts.
+// normal face's centre.
 const { height, inset, lipHeight, pressedSink, topEdge, verticalInset } = TEXT_BUTTON;
-const BUTTON_SIDE = units(inset);
-const buttonY = (offset: number) => `calc(var(--ada-button-inset-y) + ${units(offset)})`;
-const NORMAL_PADDING = `${buttonY(topEdge)} ${BUTTON_SIDE} ${buttonY(lipHeight)}`;
-const SUNK_TOP = buttonY(topEdge + pressedSink);
+const BUTTON_SIDE = lessSlice(inset, left);
+const buttonY = (offset: number, edge: number) =>
+  `calc(var(--ada-button-inset-y) + ${units(offset)} - ${slice(edge)})`;
+const NORMAL_PADDING = `${buttonY(topEdge, top)} ${BUTTON_SIDE} ${buttonY(lipHeight, bottom)}`;
+const SUNK_TOP = buttonY(topEdge + pressedSink, top);
 // The Cheats card's two columns, the Kit columns node in its body.
 const CHEAT_COLUMNS = `${UI_SCOPE} .ada-cheats-card > .ui-modal-body > .ui-modal-content > .ui-layout-columns`;
-const SUNK_PADDING = `${SUNK_TOP} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink)}`;
+const SUNK_PADDING = `${SUNK_TOP} ${BUTTON_SIDE} ${buttonY(lipHeight - pressedSink, bottom)}`;
 
 // The close X's press area relative to the card's top-right corner.
 const CLOSE_HIT = CARD_CLOSE.hit;
@@ -111,6 +111,12 @@ ${UI_SCOPE} .ada-modal{
   pointer-events:auto;
   padding:${modalPadding(MODAL_SCREEN_MARGIN)};
   box-sizing:border-box
+}
+/* The update card dims through its Kit frame's backdrop, --ui-modal-backdrop, as the Kit's update
+   offer card does without a canvas dim; its modal paints no dim of its own. */
+${UI_SCOPE} .ada-modal.ada-update-modal{
+  --ui-modal-backdrop:${COLOURS.modalDim};
+  background:none
 }
 /* Full-size Station pages take the Station rect: the content rect without the screen margin
    (art/layout.md "Station pages"). */
@@ -234,9 +240,14 @@ ${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content > *{
 }
 
 /* Buttons: 48 high, a 44 face over a 4 lip; pressed sinks 2; disabled is flat. A wrapped label
-   grows the face by a line box per line. */
+   grows the face by a line box per line. The sprite is its own face, drawn as a nine-slice border,
+   so the Kit's focus ring starts outside each side's slice width: on the sprite's edge. */
 ${UI_SCOPE} .ada-button{
   --ada-button-inset-y:${units(verticalInset)};
+  --ui-focus-ring-edge-top:${slice(top)};
+  --ui-focus-ring-edge-right:${slice(right)};
+  --ui-focus-ring-edge-bottom:${slice(bottom)};
+  --ui-focus-ring-edge-left:${slice(left)};
   box-sizing:border-box;
   min-width:${units(TEXT_BUTTON.height)};
   height:auto;
@@ -251,7 +262,8 @@ ${UI_SCOPE} .ada-button{
   font:${font(TEXT_BUTTON.label)};
   color:${TEXT_TOKENS.buttonLabel};
   background:${BUTTON_FACE.secondary};
-  border:0 solid;
+  border:solid transparent;
+  border-width:${SLICE_WIDTHS};
   border-radius:0;
   border-image:var(--ui-button-normal) ${SLICE} fill / ${SLICE_WIDTHS};
   image-rendering:pixelated;
@@ -312,8 +324,9 @@ ${UI_SCOPE} .ada-button[aria-disabled="true"]:active{
 }
 
 /* A sprite button draws its face in every state, so its face layer stays clear and keeps the
-   button's text colour: the Kit theme's state fills never reach it. A face layer takes no position
-   of its own, so the Kit's focus ring it holds starts at the button's art edge. */
+   button's text colour: the Kit theme's state fills never reach it. The sprite stays on the
+   button, so a face layer takes no position of its own: the Kit's focus ring it holds is placed
+   from the button's box by the button's ring edges. */
 ${UI_SCOPE} :where(.ada-button){
   position:relative
 }

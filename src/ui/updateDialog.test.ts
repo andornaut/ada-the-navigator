@@ -397,6 +397,8 @@ it("puts Cancel and Update now in the Kit card's footer in focus order, its X la
   ]);
   expect(fixture.card.card.children.at(-1)).toBe(fixture.card.close);
   expect(fixture.card.card.dataset.dialog).toBe("update");
+  // The modal's dim is the Kit frame's backdrop (MODAL_STYLE .ada-update-modal).
+  expect(fixture.card.frame.parentElement?.className).toBe("ada-modal ada-update-modal");
   expect(f.button("cancel")).toBe(cancel);
   f.dialog.dispose();
 });

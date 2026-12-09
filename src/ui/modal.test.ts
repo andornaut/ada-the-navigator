@@ -77,7 +77,13 @@ describe("modal buttons", () => {
     expect(MODAL_STYLE).not.toContain(":focus-visible");
     expect(MODAL_STYLE).not.toContain("outline");
     expect(MODAL_STYLE).not.toContain("--ui-button-focus-fill");
-    // A face layer is static, so the Kit ring it holds starts at the button's art edge.
+    // The sprite is its own face: the Kit ring starts outside each side's slice width, from the
+    // button's box, which a face layer inherits by taking no position of its own.
+    const button = rule(`${UI_SCOPE} .ada-button`);
+    for (const [side, edge] of Object.entries(BUTTON_SLICE)) {
+      expect(button).toContain(`--ui-focus-ring-edge-${side}:${slice(edge)};`);
+    }
+    expect(button).toContain(`border-width:${slice(4)} ${slice(2)} ${slice(4)} ${slice(2)}`);
     expect(rule(`${UI_SCOPE} :where(.ada-button)`)).toContain("position:relative");
     expect(rule(`${UI_SCOPE} .ada-button > .ui-button-face`)).toContain("position:static");
   });
@@ -111,16 +117,17 @@ describe("modal buttons", () => {
   it("is an action high with its label centred on each frame's face, sinking when pressed", () => {
     const button = rule(`${UI_SCOPE} .ada-button`);
     expect(button).toContain(`min-height:${units(TEXT_BUTTON.height)}`);
-    // The nine-slice draws over the padding with no border, so the box is the art's edge.
-    expect(button).toContain("border:0 solid");
+    // The nine-slice draws as the border, transparent beneath, at whole-pixel widths.
+    expect(button).toContain("border:solid transparent");
+    expect(button).toContain(`border-width:${slice(4)} ${slice(2)} ${slice(4)} ${slice(2)}`);
     expect(button).toContain(`fill / ${slice(4)} ${slice(2)} ${slice(4)} ${slice(2)}`);
-    // The face insets exclude the 2 top edge and the 2 lip.
+    // The face insets exclude the whole-pixel borders, the 2 top edge and the 2 lip.
     expect(button).toContain(`--ada-button-inset-y:${units(11)}`);
     expect(button).toContain(`font:${font(TEXT_BUTTON.label)}`);
     const inset = "var(--ada-button-inset-y)";
-    const side = units(16);
+    const side = `calc(${units(16)} - ${slice(2)})`;
     const padding = (above: number, below: number) =>
-      `padding:calc(${inset} + ${units(above)}) ${side} calc(${inset} + ${units(below)})`;
+      `padding:calc(${inset} + ${units(above)} - ${slice(4)}) ${side} calc(${inset} + ${units(below)} - ${slice(4)})`;
     // Normal: the 44 face from 2 to 46, centred at 24 on the 48 action; the label sits 2 + 11
     // from the top and 2 + 11 from the bottom.
     expect(TEXT_BUTTON.height - TEXT_BUTTON.topEdge - TEXT_BUTTON.lipHeight).toBe(44);
@@ -254,6 +261,12 @@ describe("modal stacking", () => {
     // The retained parent paints no dim of its own, so only the child's dim covers the view.
     expect(underlay).toContain("background:transparent");
     expect(rule(`${UI_SCOPE} .ada-modal`)).toContain("background:#101926b3");
+  });
+
+  it("dims the update card through its Kit frame's backdrop in its modal's place", () => {
+    const update = rule(`${UI_SCOPE} .ada-modal.ada-update-modal`);
+    expect(update).toContain(`--ui-modal-backdrop:${COLOURS.modalDim}`);
+    expect(update).toContain("background:none");
   });
 
   it("draws an open modal above every other control in its layer", () => {

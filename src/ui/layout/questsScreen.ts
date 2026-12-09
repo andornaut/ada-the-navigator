@@ -1,7 +1,7 @@
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
-import { FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
+import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
   COLOURS,
   NARROW_VIEWPORT,
@@ -225,7 +225,7 @@ export const QUESTS_SCREEN_STYLE = `
   row-gap:${units(SPACING.rowGap)}
 }
 .ada-controls .ada-quests-screen .ada-quest-list .ada-button[data-quest-id]{
-  padding-inline:${units(inset)}}
+  padding-inline:calc(${units(inset)} - ${slice(BUTTON_SLICE.left)})}
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}

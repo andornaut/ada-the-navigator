@@ -398,13 +398,6 @@ ${STORY_PORTRAIT_RULES}
   padding-right:${units(SCROLL.gap + SCROLL.track)}
 }
 
-/* Story navigation keeps its existing focus cue on the native button's painted face. */
-.ada-controls .ada-story .ui-standard-button:focus-visible > .ui-button-face{
-  background-color:transparent;
-  color:inherit;
-  forced-color-adjust:inherit
-}
-
 /* A pressed story action keeps its sprite frame and shows the shared pressed face inside it under
    a white label, also while keyboard focus is visible. */
 ${PRESSED_STORY_BUTTON}{
