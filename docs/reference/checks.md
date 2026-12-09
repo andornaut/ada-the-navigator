@@ -434,6 +434,13 @@ topic list and its closing named action; and the Cheats card from the Paused
 card. Each saves every shown action row's buttons, and the Cheats columns'
 buttons, in focus order, with their faces, in a fixture file for a paired
 comparison before and after a migration.
+`ada-0659-art-policy-story`, `ada-0659-art-policy-dialogue` and
+`ada-0659-art-policy-weapons` take the same storybook pages, the supply run's
+Talk offer, and the weapon HUD on Sunflower and
+Phantom with Rapid Missile selected (at rest, the selected and an idle disc
+focused, every disc disabled, in normal and forced colours) at 640x320 with
+the phone insets and at 720x360, idle and with a button focused. The story and
+dialogue sets save their action rows and choice stacks in a fixture file.
 `ada-0493-station-shops` (720x360 with the phone insets) and its
 `-720`, `-844-insets` (a phone's 47, 47 and 21 CSS px safe-area insets),
 `-1280` and `-1920` variants dock at Sunflower's four nearest stations and

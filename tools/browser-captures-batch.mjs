@@ -4704,7 +4704,7 @@ export function batchCaptures(ctx) {
     // The Cheats card's body content: its two columns.
     ".ada-cheats-card > .ui-modal-body > .ui-modal-content > *",
   ];
-  function screenRows(page) {
+  function screenRows(page, rows = SCREEN_ROWS) {
     return page.evaluate((selectors) => {
       const app = document.querySelector("#app");
       const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
@@ -4728,11 +4728,11 @@ export function batchCaptures(ctx) {
           return [[selector, buttons]];
         }),
       );
-    }, SCREEN_ROWS);
+    }, rows);
   }
-  async function screenViews(set, steps) {
+  async function screenViews(set, steps, views = SCREEN_VIEWS, rows = SCREEN_ROWS) {
     const figures = {};
-    await inTurn(SCREEN_VIEWS, async ({ insets, viewport }) => {
+    await inTurn(views, async ({ insets, viewport }) => {
       const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
       const { home = false, model, steps: list } = steps();
       // A first launch opens on the start screen, with no save.
@@ -4753,7 +4753,7 @@ export function batchCaptures(ctx) {
         await page.waitForTimeout(400);
         const shot = `${set}-${name}-${size}`;
         await ctx.pageShot(`${shot}.png`);
-        figures[shot] = await screenRows(page);
+        figures[shot] = await screenRows(page, rows);
         if (focus) {
           await page.keyboard.press("Shift");
           await page.locator(`${focus} >> visible=true`).first().focus();
@@ -4771,41 +4771,41 @@ export function batchCaptures(ctx) {
   }
   // Docked at Cartwheel's hub with its introduction due in Talk: the welcome's greeting with its
   // lone Next, then Talk's first page and the page after it, Previous and Next.
-  const screensStation = () =>
-    screenViews("ada-0390-screens-station", () => {
-      const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
-      hub.state.progress[2].opened = true;
-      hub.startGalaxy(2);
-      visitCartwheelHubFixture(CONTENT, hub);
-      hub.state.economy.stardust = 2000;
-      hub.state.flight.dangerFor = 0;
-      hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
-      assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-      const next = "[data-station] .ada-dialogue-panel button.ada-primary";
-      return {
-        model: hub,
-        steps: [
-          {
-            focus: next,
-            name: "welcome",
-            open: (page) =>
-              page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor(),
-          },
-          {
-            focus: next,
-            name: "talk",
-            open: (page) =>
-              page.locator('[data-station] [data-action="open-talk"] >> visible=true').click(),
-          },
-          {
-            focus: "[data-station] .ada-dialogue-controls button:not(.ada-primary)",
-            name: "talk-second",
-            open: (page) => page.locator(`${next} >> visible=true`).first().click(),
-          },
-        ],
-      };
-    });
+  const stationSteps = () => {
+    const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(hub.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
+    hub.state.progress[2].opened = true;
+    hub.startGalaxy(2);
+    visitCartwheelHubFixture(CONTENT, hub);
+    hub.state.economy.stardust = 2000;
+    hub.state.flight.dangerFor = 0;
+    hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
+    const next = "[data-station] .ada-dialogue-panel button.ada-primary";
+    return {
+      model: hub,
+      steps: [
+        {
+          focus: next,
+          name: "welcome",
+          open: (page) =>
+            page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor(),
+        },
+        {
+          focus: next,
+          name: "talk",
+          open: (page) =>
+            page.locator('[data-station] [data-action="open-talk"] >> visible=true').click(),
+        },
+        {
+          focus: "[data-station] .ada-dialogue-controls button:not(.ada-primary)",
+          name: "talk-second",
+          open: (page) => page.locator(`${next} >> visible=true`).first().click(),
+        },
+      ],
+    };
+  };
+  const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
   // In a Sunflower flight: the Local Map with its navigation footer.
   const screensMap = () =>
     screenViews("ada-0390-screens-map", () => ({
@@ -4872,79 +4872,169 @@ export function batchCaptures(ctx) {
   // A first launch's storybook: the first page's lone Next, the next page's Previous and Next,
   // the opening's choice page with its lone Previous, then in the prologue the first named
   // action, the boarding questions' topic list with its named exit, and the closing named action.
-  const screensStory = () =>
-    screenViews("ada-0390-screens-story", () => {
-      const panel =
-        ".ada-story:not([hidden]) .ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
-      const next = `${panel} [data-action="story-next"]`;
-      const previous = `${panel} [data-action="story-previous"]`;
-      const choice = `${panel} [data-action="story-choice"]`;
-      // Waits for the shown page and returns its way on: its primary, or on a choice page, which
-      // has none, its first choice. A topic list shows both and goes on by its primary.
-      const onward = async (page) => {
-        await page.locator(`${next}, ${choice} >> visible=true`).first().waitFor();
-        const primary = page.locator(`${next} >> visible=true`);
-        return (await primary.count()) > 0
-          ? primary
-          : page.locator(`${choice} >> visible=true`).first();
+  const storySteps = () => {
+    const panel =
+      ".ada-story:not([hidden]) .ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+    const next = `${panel} [data-action="story-next"]`;
+    const previous = `${panel} [data-action="story-previous"]`;
+    const choice = `${panel} [data-action="story-choice"]`;
+    // Waits for the shown page and returns its way on: its primary, or on a choice page, which
+    // has none, its first choice. A topic list shows both and goes on by its primary.
+    const onward = async (page) => {
+      await page.locator(`${next}, ${choice} >> visible=true`).first().waitFor();
+      const primary = page.locator(`${next} >> visible=true`);
+      return (await primary.count()) > 0
+        ? primary
+        : page.locator(`${choice} >> visible=true`).first();
+    };
+    // Pages on until `reached` holds for the shown page, waiting out each transition, which
+    // hides the panel while it plays. Galaxy one's opening offers its choices before Grandma's
+    // farewell and the prologue.
+    const advance = (reached) => {
+      const step = async (page, left) => {
+        await onward(page);
+        await page.waitForTimeout(200);
+        if (await reached(page)) {
+          return;
+        }
+        assert.ok(left > 0, "The first launch reaches the captured page within 40 pages");
+        await (await onward(page)).click();
+        await step(page, left - 1);
       };
-      // Pages on until `reached` holds for the shown page, waiting out each transition, which
-      // hides the panel while it plays. Galaxy one's opening offers its choices before Grandma's
-      // farewell and the prologue.
-      const advance = (reached) => {
-        const step = async (page, left) => {
-          await onward(page);
-          await page.waitForTimeout(200);
-          if (await reached(page)) {
-            return;
-          }
-          assert.ok(left > 0, "The first launch reaches the captured page within 40 pages");
-          await (await onward(page)).click();
-          await step(page, left - 1);
-        };
-        return (page) => step(page, 40);
-      };
-      const named = (label) =>
-        advance(async (page) => (await page.locator(next).textContent())?.trim() === label);
-      return {
-        home: true,
-        steps: [
-          {
-            focus: next,
-            name: "first",
-            open: async (page) => {
-              await page.locator('[data-action="start"]').click();
-              await page.locator(`${next} >> visible=true`).waitFor();
-              await waitForWarpEnd(page);
-            },
+      return (page) => step(page, 40);
+    };
+    const named = (label) =>
+      advance(async (page) => (await page.locator(next).textContent())?.trim() === label);
+    return {
+      home: true,
+      steps: [
+        {
+          focus: next,
+          name: "first",
+          open: async (page) => {
+            await page.locator('[data-action="start"]').click();
+            await page.locator(`${next} >> visible=true`).waitFor();
+            await waitForWarpEnd(page);
           },
-          {
-            focus: previous,
-            name: "second",
-            open: async (page) => {
-              await page.locator(`${next} >> visible=true`).click();
-              await page.locator(`${previous} >> visible=true`).waitFor();
-            },
+        },
+        {
+          focus: previous,
+          name: "second",
+          open: async (page) => {
+            await page.locator(`${next} >> visible=true`).click();
+            await page.locator(`${previous} >> visible=true`).waitFor();
           },
-          {
-            focus: previous,
-            name: "choices",
-            open: advance(
-              async (page) => (await page.locator(`${choice} >> visible=true`).count()) > 0,
-            ),
-          },
-          { focus: previous, name: "named-glow", open: named("Pick up the rock.") },
-          {
-            focus: next,
-            name: "topic",
-            open: advance(
-              async (page) => (await page.locator(`${panel}[data-topic-page]`).count()) > 0,
-            ),
-          },
-          { focus: next, name: "named-holodisk", open: named("Let's find your holodisk.") },
-        ],
-      };
+        },
+        {
+          focus: previous,
+          name: "choices",
+          open: advance(
+            async (page) => (await page.locator(`${choice} >> visible=true`).count()) > 0,
+          ),
+        },
+        { focus: previous, name: "named-glow", open: named("Pick up the rock.") },
+        {
+          focus: next,
+          name: "topic",
+          open: advance(
+            async (page) => (await page.locator(`${panel}[data-topic-page]`).count()) > 0,
+          ),
+        },
+        { focus: next, name: "named-holodisk", open: named("Let's find your holodisk.") },
+      ],
+    };
+  };
+  const screensStory = () => screenViews("ada-0390-screens-story", storySteps);
+  // Ada-0659 Art policy: story and dialogue actions, the weapon discs' states and the dialogue
+  // heading, at 640x320 with the phone insets and at 720x360.
+  const ART_POLICY_VIEWS = [
+    { insets: true, viewport: { height: 320, width: 640 } },
+    { insets: false, viewport: { height: 360, width: 720 } },
+  ];
+  const ART_POLICY_ROWS = [...SCREEN_ROWS, ".ada-story-choices"];
+  // A first launch's storybook: its first page, the page after it, the opening's choice page,
+  // the prologue's named actions and the boarding topic list, idle and with a button focused.
+  const artPolicyStory = () =>
+    screenViews("ada-0659-art-policy-story", storySteps, ART_POLICY_VIEWS, ART_POLICY_ROWS);
+  // The supply run's Talk offer, headed by its name, with its two choices, idle and with a choice
+  // focused.
+  async function artPolicyDialogue() {
+    const figures = {};
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+      const { model: offer } = supplyModel({ x: -40, y: -10 });
+      offer.interact();
+      assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
+      const shot = `ada-0659-art-policy-dialogue-offer-${size}`;
+      await open(canonical(offer, shot), { frozen: false, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      const card = page.locator('[data-dialog="conversation"]');
+      await card.waitFor({ state: "visible" });
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`${shot}.png`);
+      figures[shot] = await screenRows(page, ART_POLICY_ROWS);
+      await page.keyboard.press("Shift");
+      await card.locator(".ada-story-choices button >> visible=true").first().focus();
+      await page.waitForTimeout(200);
+      await ctx.pageShot(`${shot}-focus.png`);
     });
+    ctx.fixtureFile(
+      "ada-0659-art-policy-dialogue",
+      "Shown action rows' buttons in focus order, in logical px from the view's corner",
+      JSON.stringify(figures),
+    );
+  }
+  // The weapon HUD on Sunflower and Phantom with Rapid Missile selected, at 2 device px per CSS
+  // px: idle and selected at rest, the selected and an idle disc focused, then every disc
+  // disabled, each in normal and forced colours.
+  async function artPolicyWeapons() {
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      await inTurn([1, 6], async (galaxy) => {
+        const size = `${viewport.width}x${viewport.height}${insets ? "-insets" : ""}`;
+        const name = `ada-0659-art-policy-weapons-${size}-${GALAXY_ID[galaxy]}`;
+        await open(canonical(fullRack(galaxy, "rapidMissile"), name), {
+          deviceScaleFactor: 2,
+          viewport,
+        });
+        const page = ctx.page();
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.release();
+        const selected = weaponButton(page, "rapidMissile");
+        assert.equal(await selected.getAttribute("data-state"), "selected");
+        await weaponHud(`${name}-rest`);
+        await inTurn(
+          [
+            ["selected-focused", "rapidMissile"],
+            ["idle-focused", "multiLaser"],
+          ],
+          async ([state, weapon]) => {
+            await page.keyboard.press("Shift");
+            await weaponButton(page, weapon).focus();
+            await page
+              .locator(
+                `.ada-weapon-group > button.ada-weapon[data-weapon="${weapon}"]:focus-visible`,
+              )
+              .waitFor();
+            await weaponHud(`${name}-${state}`);
+          },
+        );
+        await page.evaluate(() => document.activeElement?.blur?.());
+        await page.evaluate(() => {
+          for (const button of document.querySelectorAll(".ada-weapon-group > .ada-weapon")) {
+            button.disabled = true;
+          }
+        });
+        await weaponHud(`${name}-disabled`);
+      });
+    });
+  }
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
   // views. The welcome with Undock held down, then Talk, Shop, Jobs & Projects and Exchange, each
   // with the pinned footer, and a purchase confirmation's Cancel and Buy.
@@ -8767,6 +8857,9 @@ export function batchCaptures(ctx) {
     "ada-0390-screens-map": screensMap,
     "ada-0390-screens-station": screensStation,
     "ada-0390-screens-story": screensStory,
+    "ada-0659-art-policy-dialogue": artPolicyDialogue,
+    "ada-0659-art-policy-story": artPolicyStory,
+    "ada-0659-art-policy-weapons": artPolicyWeapons,
     "ada-0390-station-footer": stationFooter,
     "ada-0390-station-header": stationHeader,
     "ada-0493-station-shops": () =>
