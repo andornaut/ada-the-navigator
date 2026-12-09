@@ -1,4 +1,4 @@
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
@@ -40,13 +40,6 @@ function fly(path: readonly Vec[], step = 40): string {
   return explored;
 }
 
-function segmentDistance(point: Vec, a: Vec, b: Vec): number {
-  const dx = b.x - a.x;
-  const dy = b.y - a.y;
-  const t = clamp01(((point.x - a.x) * dx + (point.y - a.y) * dy) / (dx * dx + dy * dy));
-  return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy);
-}
-
 /** The exact explored share of the charting circle, in percent, sampled every 100 units. */
 function exactPercent(path: readonly Vec[]): number {
   const spacing = 100;
@@ -59,7 +52,7 @@ function exactPercent(path: readonly Vec[]): number {
       }
       inside++;
       for (let index = 1; index < path.length; index++) {
-        if (segmentDistance({ x, y }, path[index - 1]!, path[index]!) <= EXPLORED_RADIUS) {
+        if (segmentDistance(path[index - 1]!, path[index]!, { x, y }) <= EXPLORED_RADIUS) {
           covered++;
           break;
         }

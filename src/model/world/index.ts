@@ -11,13 +11,7 @@ export {
   type WorldGrid,
   worldGrid,
 } from "./cells.ts";
-export {
-  segmentDistance,
-  type WorldContext,
-  worldDelta,
-  worldDistance,
-  worldPoint,
-} from "./contacts.ts";
+export { type WorldContext, worldDelta, worldDistance, worldPoint } from "./contacts.ts";
 export {
   canonicalPosition,
   CURRENT_FLIGHT_TOPOLOGY,

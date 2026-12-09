@@ -1,4 +1,3 @@
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import {
   chance,
   chanceRound,
@@ -8,6 +7,7 @@ import {
   shuffled,
   weightedPick,
 } from "@andornaut/game-kit/runtime/random";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import type { AsteroidSize, CrystalFlag } from "../../../data/asteroidCatalog.ts";
 import type { Vec } from "../../../data/types.ts";
@@ -690,15 +690,6 @@ function distanceTo(rules: SpawnRules, a: Vec, b: Vec): Vec {
     : wrappedDelta(rules.worldSide, a, b);
 }
 
-/** Distance from a point to a segment. */
-function pointSegment(point: Vec, a: Vec, b: Vec): number {
-  const along = { x: b.x - a.x, y: b.y - a.y };
-  const length = along.x * along.x + along.y * along.y;
-  const t =
-    length > 0 ? clamp01(((point.x - a.x) * along.x + (point.y - a.y) * along.y) / length) : 0;
-  return Math.hypot(point.x - a.x - t * along.x, point.y - a.y - t * along.y);
-}
-
 interface Bounds {
   readonly maxX: number;
   readonly maxY: number;
@@ -762,7 +753,7 @@ function zoneGap(rules: SpawnRules, within: number, shape: ExclusionShape, from:
     ) {
       continue;
     }
-    nearest = Math.min(nearest, pointSegment(at, a, b));
+    nearest = Math.min(nearest, segmentDistance(a, b, at));
   }
   return nearest - shape.halfWidth;
 }
@@ -1164,7 +1155,7 @@ export function planRegion(
             at.x < Math.max(a.x, b.x) + limit &&
             at.y > Math.min(a.y, b.y) - limit &&
             at.y < Math.max(a.y, b.y) + limit &&
-            pointSegment(at, a, b) - shape.halfWidth < reach;
+            segmentDistance(a, b, at) - shape.halfWidth < reach;
           if (near) {
             if (!run) {
               run = [a];

@@ -1,5 +1,6 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import { randomStream } from "@andornaut/game-kit/runtime/random";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -21,7 +22,6 @@ import {
   canonicalPosition,
   flightWorldContext,
   periodicWorldGrid,
-  segmentDistance,
   type WorldContext,
   worldPoint,
 } from "../world/index.ts";
@@ -140,7 +140,7 @@ function debrisTouchesAda(
       !coveredContact(player, object)
     );
   }
-  if (segmentDistance(player, from, end) > silhouetteWorldReach(drawn) + SHIP_REACH) {
+  if (segmentDistance(from, end, player) > silhouetteWorldReach(drawn) + SHIP_REACH) {
     return false;
   }
   const frame = scenery.frameOf(flight, object);
@@ -206,7 +206,7 @@ export function moveDebris(
     }
     const reach = placementRadius(object);
     const crosses = ({ area, radius }: { area: Vec; radius: number }): boolean =>
-      segmentDistance(worldPoint(world, object, area), object, next.position) < radius + reach;
+      segmentDistance(object, next.position, worldPoint(world, object, area)) < radius + reach;
     if (!passableRock(object) && exclusionZones.some(crosses)) {
       object.hp = 0;
       continue;

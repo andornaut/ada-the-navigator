@@ -21,6 +21,7 @@
 import { pathToFileURL } from "node:url";
 
 import { randomStream, streamSeed } from "@andornaut/game-kit/runtime/random";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { ASTEROID_SIZES, type AsteroidSize } from "../src/data/asteroidCatalog.ts";
 import { ASTEROID_LOOT } from "../src/data/asteroidLoot.ts";
@@ -90,7 +91,6 @@ import {
   worldSpawnSites,
 } from "../src/model/spawn/targets/index.ts";
 import { stationById, type StationSite, stationsNear } from "../src/model/stations/index.ts";
-import { segmentDistance } from "../src/model/world/index.ts";
 
 export interface Behaviour {
   /** Cruise speed while exploring, as a fraction of Ada's base maximum speed (SHIP_PHYSICS.ada). */
@@ -1268,7 +1268,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
       for (const list of [chunk.caches, chunk.dust]) {
         for (let index = list.length - 1; index >= 0; index--) {
           const pickup = list[index]!;
-          if (segmentDistance(pickup, start, position) <= tractor) {
+          if (segmentDistance(start, position, pickup) <= tractor) {
             list.splice(index, 1);
             if (pickup.source === "caches") {
               result.cachesCollected++;
@@ -1645,7 +1645,7 @@ export function realLoop(
       (object) =>
         ["rock", "debris"].includes(object.kind) &&
         object.hp > 0 &&
-        segmentDistance(object, player, probe) < object.radius + tuning.flight.shipRadius + 4,
+        segmentDistance(player, probe, object) < object.radius + tuning.flight.shipRadius + 4,
     );
     stuck = Math.hypot(flight.velocity.x, flight.velocity.y) < 20 && time > 2 ? stuck + dt : 0;
     if (blocked || stuck > 0.5) {

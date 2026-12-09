@@ -3,6 +3,8 @@
  * Cadence, Andromeda's Redact and its relay, Cartwheel's claim platform and its ore field, and
  * exploration sites.
  */
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
+
 import { ANDROMEDA_PLACES } from "../../data/andromeda.ts";
 import {
   ANDROMEDA_REDACT,
@@ -41,7 +43,6 @@ import {
   canonicalPosition,
   flightWorldContext,
   periodicWorldGrid,
-  segmentDistance,
   worldCellAt,
   worldCellCenter,
   worldCellKey,
@@ -202,7 +203,7 @@ export function placeSunflowerCapitalBoss(
       if (
         legs.some(
           ([from, to]) =>
-            segmentDistance(worldPoint(world, from, point), from, worldPoint(world, from, to)) <
+            segmentDistance(from, worldPoint(world, from, to), worldPoint(world, from, point)) <
             distance,
         ) ||
         worldStationsNear(
@@ -338,9 +339,9 @@ export function planRedactEncounter(
         routes.some(
           (to) =>
             segmentDistance(
-              worldPoint(world, beacon, site),
               beacon,
               worldPoint(world, beacon, to),
+              worldPoint(world, beacon, site),
             ) <= clearance,
         ) ||
         !clearOfExclusionZones(content, actor, flight) ||

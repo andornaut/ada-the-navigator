@@ -1,9 +1,11 @@
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
+
 import type { Vec } from "../../data/types.ts";
 import { toScreen } from "../../lib/index.ts";
 import { scenerySilhouette } from "../asteroids.ts";
 import { inside } from "../convex.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext, segmentDistance, worldDelta } from "../world/index.ts";
+import { flightWorldContext, worldDelta } from "../world/index.ts";
 
 /** Circle-to-frame coverage, including exact edge contact after projection and wrapping. */
 export function blastCoversRock(
@@ -29,7 +31,7 @@ export function blastCoversRock(
       inside(part, offset) ||
       part.some(
         (corner, index) =>
-          segmentDistance(offset, corner, part[(index + 1) % part.length]!) <= reach,
+          segmentDistance(corner, part[(index + 1) % part.length]!, offset) <= reach,
       ),
   );
 }
