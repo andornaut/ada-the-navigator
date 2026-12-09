@@ -7211,7 +7211,7 @@ try {
     });
   });
   await page.locator(".crash").waitFor({ state: "visible" });
-  const { CRASH_COPY } = await import(new URL("../src/data/crashCopy.ts", import.meta.url));
+  const { CRASH_TEXT } = await import("@andornaut/game-kit/runtime/web/crash/crashModel");
   const crashScreen = await page.locator(".crash").evaluate((screen) => ({
     body: screen.querySelector(".crash-body")?.textContent,
     details: screen.querySelector(".crash-stack")?.textContent ?? "",
@@ -7227,11 +7227,11 @@ try {
       details: crashScreen.details.split("\n").slice(0, 2),
     },
     {
-      body: CRASH_COPY.body,
+      body: CRASH_TEXT.body,
       details: [`v${crashVersion} · ${crashCommit}`, "Error: Smoke crash"],
-      focused: CRASH_COPY.reload,
+      focused: CRASH_TEXT.reload,
       role: "alertdialog",
-      title: CRASH_COPY.title,
+      title: CRASH_TEXT.title,
     },
     "A crash shows the crash screen with the build label and the error",
   );

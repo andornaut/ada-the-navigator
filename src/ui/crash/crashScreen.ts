@@ -1,8 +1,8 @@
-// The page's crash screen (the kit's web/crash/dom/crashScreen), in the game's words and the
-// interface's colours, with the message, stack and build label under ?dev=1. It writes nothing to
-// the save, whose in-memory state may be corrupt, and a crash stops the game's own saving
-// (src/entry/main.ts), so the next launch resumes from the last save. src/entry/crash.ts imports this
-// module before any other.
+// The page's crash screen (the kit's web/crash/dom/crashScreen), in the Kit's words (CRASH_TEXT)
+// and the interface's colours, with the message, stack and build label under ?dev=1. It writes
+// nothing to the save, whose in-memory state may be corrupt, and a crash stops the game's own
+// saving (src/entry/main.ts), so the next launch resumes from the last save. src/entry/crash.ts
+// imports this module before any other.
 import "@andornaut/game-kit/runtime/web/crash/dom/crash.css";
 import "virtual:ada-crash.css";
 
@@ -21,7 +21,6 @@ import { watchPageTeardown } from "@andornaut/game-kit/runtime/web/pwa/dom/visib
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { BUILD_LABEL } from "../../buildLabel.ts";
-import { CRASH_COPY } from "../../data/crashCopy.ts";
 import { TEXT_BUTTON } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
@@ -193,7 +192,6 @@ const pageCrash = installCrashScreen(
     colours: CRASH_COLOURS,
     dev: new URLSearchParams(window.location.search).get("dev") === "1",
     foregroundInput: adaForegroundInput(window.document),
-    words: CRASH_COPY,
   },
   window,
 );
