@@ -175,8 +175,8 @@ the footer.
 
 Opened from Paused, measured in logical px (x is the left edge). Every
 face's bottom is on the page rect's bottom. The dismissal ends on the page
-rect's right at 720x360 (704); at 874x402 it ends at 727.47, 0.31 right of
-the page rect's 727.16.
+rect's right edge at both views (704 at 720x360, 727.16 at 874x402, where
+it measures 727.47 after device pixel snapping).
 
 | View    | Quests x, width | Galaxies x, width | Back x, width | Gaps         | Down             |
 | ------- | --------------- | ----------------- | ------------- | ------------ | ---------------- |

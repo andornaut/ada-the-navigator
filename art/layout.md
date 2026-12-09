@@ -1134,10 +1134,15 @@ its real safe-area insets; its logical view is about 782.69x360.
 | View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Station rect | Inner and footer width | Body room |
 | ------------------------------------ | ------- | ----------------------------------------------- | ------------ | ---------------------- | --------- |
 | 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 720x360      | 688                    | 218       |
-| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671x341      | 638.98                 | 199       |
+| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671x341      | 639                    | 199       |
 
 The Station rect rounds each edge to the nearest whole px, so at 874x402 it
-spans x 56 to 727 and y 0 to 341.
+spans x 56 to 727 and y 0 to 341. The inner width is the card less 32.
+
+The browser snaps layout boxes and text widths to device pixels: one device
+pixel is 0.2985 logical px at 874x402. Measured values in these sections can
+differ from the rule values by up to one device pixel (the inner width
+measures 638.98); the rule values are the specification.
 
 - Header: the shared Stardust and Ore balances are the Kit header's start
   content, 16 in from the card's left edge and centred down the header
@@ -1196,11 +1201,11 @@ the row is one line with Undock at its end:
 | Gaps, 5 x 16   |      80 |   79.99 |
 | Six-button row |     620 |  616.96 |
 
-| Footer set                                   | 720x360, room 688 | 874x402, room 638.98 |
+| Footer set                                   | 720x360, room 688 | 874x402, room 639    |
 | -------------------------------------------- | ----------------- | -------------------- |
-| Talk, Shop, Jobs, Projects, Exchange, Undock | 620: 68 spare     | 616.96: 22.02 spare  |
-| Shop, Jobs, Projects, Exchange, Undock       | 537: 151 spare    | 533.97: 105.01 spare |
-| Talk, Shop, Jobs, Exchange, Undock           | 500: 188 spare    | 497.96: 141.02 spare |
+| Talk, Shop, Jobs, Projects, Exchange, Undock | 620: 68 spare     | 616.96: 22.04 spare  |
+| Shop, Jobs, Projects, Exchange, Undock       | 537: 151 spare    | 533.97: 105.03 spare |
+| Talk, Shop, Jobs, Exchange, Undock           | 500: 188 spare    | 497.96: 141.04 spare |
 
 These are the only five-button sets. Each is the six-button row less one
 face and one gap, so it fits wherever the six-button row fits.
@@ -1301,7 +1306,7 @@ the body scrolls.
 | Outer padding       | `CARD_CONTENT.padding` (16)                                                    | The shared content-card padding on every edge                                                                                                                                                                                |
 | Divider             | `PAGE_DIVIDER_STYLE`, from `STORY_PANEL.rule`: 1 wide, `#6b6685`               | One vertical rule between neighbouring columns, spanning the body                                                                                                                                                            |
 | Divider clearance   | Game Kit's `DIVIDER_CLEARANCE` (12) on each side                               | Each 1 px stroke uses a 25 px divider band                                                                                                                                                                                   |
-| Column              | Three equal `minmax(0, 1fr)` tracks                                            | Measured 202 in the 688 card and 196.12 in the 671 card                                                                                                                                                                      |
+| Column              | `(inner width - 2 * 25) / 3`: three equal `minmax(0, 1fr)` tracks              | 202 in the 688 card and 196.33 in the 671 card (measured 196.12)                                                                                                                                                             |
 | Section heading     | `TYPE.label` on a 20 line, `TEXT_TOKENS.supporting`                            | Cargo, Equipment and Weapons only, the same role and top in every column                                                                                                                                                     |
 | Heading-to-list gap | `SPACING.gap` (8)                                                              | Between a heading and its first row                                                                                                                                                                                          |
 | Row gap             | Game Kit `FORM_ROW_SPACING.rowGap` (25), fitted by `fitFormRowGap`             | One uniform gap between neighbouring rows' painted bounds across all three lists: 25, or the largest whole gap that fits every list in the body room, never below the gap that keeps neighbouring rows' press boxes disjoint |
