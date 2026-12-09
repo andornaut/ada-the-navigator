@@ -1109,7 +1109,7 @@ The other activities keep their fixed payouts, calculated from their saved base 
 - **Mining contract**: after Cartwheel's chapter, accept at the hub and deliver
   one shipment of 100 ore using the contract's turn-in action. Each shipment
   consumes 100 ore, pays 100 Stardust once, and completes the task. Ada keeps
-  surplus ore and can accept the next contract from the hub. Ordinary Exchange
+  surplus ore and can accept the next contract from the hub. Ordinary Trade
   still costs 2 ore per Stardust. Legacy accepted contracts keep their quoted
   target, progress and payout.
 - **Dock repair run**: after Phantom's chapter, Talk at a freed settlement to

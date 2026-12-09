@@ -184,7 +184,7 @@ Aboard, standing:
 - Astra: "In space. I'll fly where you steer. You choose where we go, and tell me
   what you see."
 
-Optional questions, each returning to the list until the boarding action:
+Optional questions, each returning to the list until the boarding action "Sit down":
 
 - "What's a holodisk?" Astra: "A disk that holds part of my memory. Each one you
   find helps me remember, maybe even how I came to Earth, and shows me new
@@ -1712,7 +1712,7 @@ or replay rewards.
 - Project donation details at a balance of 0 Stardust: the contribution shows
   0, followed by the status note "You have 0 Stardust. Any amount helps when you
   return." Accept then refuses with the shared refusal feedback.
-- Exchange: Buy ore and Sell ore offer the immediate amounts in the exact
+- Trade: Buy ore and Sell ore offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that
   table.
 - Scan outcome copy follows [Scan feedback](#canonical-astra-outcome-copy).
@@ -1848,9 +1848,9 @@ Exact values for the list above:
 
 | Item                                       | Value              |
 | ------------------------------------------ | ------------------ |
-| Exchange immediate amounts (units bought)  | 1, 10 and 100      |
-| Exchange price to buy ore                  | 2 Stardust per ore |
-| Exchange price to buy Stardust             | 2 ore per Stardust |
+| Trade immediate amounts (units bought)     | 1, 10 and 100      |
+| Trade price to buy ore                     | 2 Stardust per ore |
+| Trade price to buy Stardust                | 2 ore per Stardust |
 | Shield `{delay}` (seconds)                 | 30                 |
 | Shield `{freePercent}` (percent)           | 10                 |
 | Map distance at half the galaxy width (km) | 1,000,000          |
