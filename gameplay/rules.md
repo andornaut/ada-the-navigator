@@ -1560,7 +1560,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   ("+ Rapid Missile ammo ×2"), and each waiting notice holds half as long while
   others wait. A notice may pass briefly over the conversation box's top edge
   and name tab in flight. Item notices add to, and never replace, the notices in
-  the conversation box's slot, such as "Job complete" and "Out of ammo.". Under
+  the conversation box's slot, such as "Job complete" and "Rapid Missile empty. Laser equipped.". Under
   reduced motion a notice fades in place.
 - Game and save notices, such as the save-failure notice, show briefly in the
   conversation box's slot and style, without a portrait. A notice shows at once,

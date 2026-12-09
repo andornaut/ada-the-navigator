@@ -554,7 +554,7 @@ shop pack of ammo.
 | Multi-Laser bolts per fan, levels 1 to 3 |     3, 4, 5 |
 
 When the selected weapon runs out, Ada switches to Laser at once and Astra's
-notice says "Out of ammo." An empty weapon's icon shows
+notice names it: "{weapon} empty. Laser equipped." An empty weapon's icon shows
 its empty state and refuses selection until ammunition is bought.
 
 Each weapon icon shows its remaining count below it in at most four characters:
@@ -796,7 +796,7 @@ The shield shop row reuses the existing `shield` label.
 | `projectFunded`         | Funded                                                                    |
 | `ammoPack`              | {weapon} ammo                                                             |
 | `ammoPackCount`         | ×{count}                                                                  |
-| `outOfAmmo`             | Out of ammo.                                                              |
+| `outOfAmmo`             | {weapon} empty. Laser equipped.                                           |
 | `weaponAmmoLabel`       | {weapon}, {count} left                                                    |
 | `projectProgress`       | {paid} of {price}                                                         |
 | `donateTitle`           | Donate to {name}?                                                         |
