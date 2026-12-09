@@ -21,7 +21,9 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 //   container: the game (tsconfig.json), then the art tools with Node types (tsconfig.node.json).
 // - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
 // - test: Vitest with at most four workers, once in the default launch-seed world, then the art
-//   tools' node:test suites (art/tools/**/*.test.ts) with at most four processes.
+//   tools' node:test suites (art/tools/**/*.test.ts, ship-check.ts and character-check.ts) with at
+//   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
+//   the ship geometry.
 // - build: bundle, then Wrangler's packaging dry run of dist/.
 // - bundle: the Vite build, naming the checked commit.
 const [category = "check", ...args] = process.argv.slice(2);
@@ -82,7 +84,14 @@ const RECIPES = {
   ],
   test: [
     node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
-    ["node", "--test", "--test-concurrency=4", "art/tools/**/*.test.ts"],
+    [
+      "node",
+      "--test",
+      "--test-concurrency=4",
+      "art/tools/**/*.test.ts",
+      "art/tools/ship-check.ts",
+      "art/tools/character-check.ts",
+    ],
   ],
   typecheck: [
     node("node_modules/typescript/bin/tsc", "--noEmit"),
