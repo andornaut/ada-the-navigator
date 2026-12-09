@@ -312,6 +312,7 @@ const LABELS: PauseLabels = {
   close: "Close",
   map: "Map",
   mapScreen: mapScreenLabels(CONTENT.labels),
+  menuTitle: "Menu",
   resume: "Resume",
   settings: "Settings",
   ship: "Ship",
@@ -1128,47 +1129,44 @@ describe("Paused card", () => {
     expect(remove).toHaveBeenCalledWith("loadingdone", add.mock.calls[0]![1]);
   });
 
-  it("builds the alphabetical and fixed columns in native focus order with Resume primary", () => {
+  it("builds one Kit stack in label order with Back to title above the primary Resume", () => {
     const { body, pause } = cards();
     pause.setState(state({ job: "Chart the Sleepy Tug" }));
+    pause.open();
     expect(body.children).toHaveLength(1);
     const actions = body.children[0]!;
-    expect(actions.className).toContain("ada-stack");
-    expect(actions.children[0]!.className).toBe("ui-layout-columns");
-    expect(actions.children).toHaveLength(1);
-    const [left, right] = actions.children[0]!.children;
-    expect(left?.className).toBe("ui-layout-stack");
-    expect(right?.className).toBe("ui-layout-stack");
-    expect(shownActions(left!)).toEqual([
+    expect(actions.className).toContain("ui-action-group");
+    expect(shownActions(actions)).toEqual([
+      "pause-achievements",
       "pause-cheats",
       "pause-map",
       "pause-quests",
-      "pause-ship",
-    ]);
-    expect(shownActions(right!)).toEqual([
-      "pause-achievements",
       "pause-settings",
+      "pause-ship",
       "pause-backToTitle",
       "pause-resume",
     ]);
-    expect(right?.children.at(-1)?.className).toContain("ada-primary");
+    expect(button(actions, "pause-resume").className).toContain("ada-primary");
+    expect(focused()).toBe(button(actions, "pause-resume"));
     expect(buttonsOf(actions).map((node) => node.textContent)).toEqual([
+      "Achievements",
       "Cheats",
       "Map",
       "Quests",
-      "Ship",
-      "Achievements",
       "Settings",
+      "Ship",
       "Back to title",
       "Resume",
+      "Close",
     ]);
+    pause.dispose();
   });
 
   it("keeps every action, Back to title included, available in danger", () => {
     const { body, options, pause } = cards();
     pause.setState(state({ inDanger: true }));
     pause.open();
-    const actions = buttonsOf(body.children[0]!);
+    const actions = buttonsOf(body.children[0]!).filter((node) => !node.hidden);
     expect(actions.map((node) => node.getAttribute("aria-disabled"))).toEqual([
       null,
       null,
@@ -1459,6 +1457,79 @@ it("opens Quests from the pause menu and keeps pause through both back layers un
   }
 });
 
+describe("Menu", () => {
+  const opener = () => {
+    const entry = new FakeElement();
+    PAGE.body!.append(entry);
+    return entry;
+  };
+
+  it("shows Start's actions in label order above the primary Close and returns to its opener", () => {
+    const { body, modal, options, pause } = cards();
+    const entry = opener();
+    pause.setState(state({ menuContext: "start", place: null }));
+    pause.openMenu(entry as unknown as HTMLElement);
+    const actions = body.children[0]!;
+    expect(shownActions(actions)).toEqual([
+      "pause-achievements",
+      "pause-cheats",
+      "pause-settings",
+      "pause-close",
+    ]);
+    expect(button(actions, "pause-close").className).toContain("ada-primary");
+    const card = dialogOf(modal.children[0]!);
+    expect(card.dataset.navigation).toBe("menu");
+    expect(texts(card)).toContain("Menu");
+    expect(texts(card)).not.toContain("Paused");
+    expect(pause.menuOpen()).toBe(true);
+    expect(focused()).toBe(button(actions, "pause-close"));
+    button(actions, "pause-close").click();
+    expect(pause.isOpen()).toBe(false);
+    expect(focused()).toBe(entry);
+    expect(options.onOpenChange.mock.calls).toEqual([[true], [false]]);
+    pause.dispose();
+  });
+
+  it("puts Back to title above Close outside Start and keeps Menu under its children", () => {
+    const { body, modal, options, pause } = cards();
+    const entry = opener();
+    pause.setState(state({ menuContext: "nonplay", place: null }));
+    pause.openMenu(entry as unknown as HTMLElement);
+    const actions = body.children[0]!;
+    expect(shownActions(actions)).toEqual([
+      "pause-achievements",
+      "pause-cheats",
+      "pause-settings",
+      "pause-backToTitle",
+      "pause-close",
+    ]);
+    const settings = button(actions, "pause-settings");
+    settings.click();
+    expect(options.onSettings).toHaveBeenCalledOnce();
+    expect(modal.hidden).toBe(true);
+    expect(pause.menuOpen()).toBe(true);
+    pause.restorePaused("settings");
+    expect(modal.hidden).toBe(false);
+    expect(pause.menuOpen()).toBe(true);
+    expect(focused()).toBe(settings);
+    expect(dispatchEscape().defaultPrevented).toBe(true);
+    expect(pause.isOpen()).toBe(false);
+    expect(focused()).toBe(entry);
+    pause.openMenu(entry as unknown as HTMLElement);
+    button(actions, "pause-backToTitle").click();
+    expect(options.onBackToTitle).toHaveBeenCalledOnce();
+    expect(pause.isOpen()).toBe(false);
+    // Pause in flight shows its own actions again.
+    pause.setState(state());
+    pause.open();
+    expect(pause.menuOpen()).toBe(false);
+    expect(dialogOf(modal.children[0]!).dataset.navigation).toBe("pause");
+    expect(shownActions(actions)).toContain("pause-resume");
+    expect(shownActions(actions)).not.toContain("pause-close");
+    pause.dispose();
+  });
+});
+
 describe("published modal layer routing", () => {
   it("closes Ship before Paused on separate Escape presses and releases its inert marks", () => {
     const { body, modal, pause } = cards();
@@ -1606,11 +1677,13 @@ it("opens Map from Pause when no destinations have been discovered", () => {
   const actions = body.children[0]!;
   pause.setState(state({ map: { ...MAP, mapped: 0 } }));
   pause.open();
-  const [left, right] = actions.children[0]!.children;
-  expect(shownActions(left!)).toEqual(["pause-cheats", "pause-map", "pause-quests", "pause-ship"]);
-  expect(shownActions(right!)).toEqual([
+  expect(shownActions(actions)).toEqual([
     "pause-achievements",
+    "pause-cheats",
+    "pause-map",
+    "pause-quests",
     "pause-settings",
+    "pause-ship",
     "pause-backToTitle",
     "pause-resume",
   ]);
@@ -2067,6 +2140,7 @@ it("publishes the hidden Pause and Ship controls already bound before Map and Qu
         "pause-achievements",
         "pause-backToTitle",
         "pause-cheats",
+        "pause-close",
         "pause-map",
         "pause-quests",
         "pause-resume",
@@ -2098,7 +2172,8 @@ it.each(["pause-resume", "close-ship"])(
       return original(options, element);
     });
     const published = vi.fn();
-    // The Paused and Ship Kit cards each refit on the document view's resizes and scale changes.
+    // The Paused and Ship Kit cards and the Paused card's action stack each refit on the document
+    // view's resizes and scale changes.
     const view = PAGE.defaultView;
     const added = vi.spyOn(view, "addEventListener");
     const removed = vi.spyOn(view, "removeEventListener");
@@ -2114,14 +2189,15 @@ it.each(["pause-resume", "close-ship"])(
       }),
     ).toThrow("no registered action binding");
     expect(published).not.toHaveBeenCalled();
-    expect(bound).toHaveLength(10);
+    expect(bound).toHaveLength(11);
     for (const element of bound) {
       expect(() => actionBinding.assertAdaActionMetadata(element)).toThrow(
         "no registered action binding",
       );
     }
-    expect(refits(added.mock.calls)).toHaveLength(4);
-    expect(refits(removed.mock.calls)).toEqual(refits(added.mock.calls));
+    expect(refits(added.mock.calls)).toHaveLength(6);
+    expect(refits(removed.mock.calls)).toHaveLength(6);
+    expect(refits(removed.mock.calls)).toEqual(expect.arrayContaining(refits(added.mock.calls)));
     expect(window.addEventListener).not.toHaveBeenCalled();
   },
 );

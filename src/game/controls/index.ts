@@ -105,7 +105,6 @@ import {
   usePressed,
   VIEW_HOST_ID,
 } from "../../ui/layout/index.ts";
-import { createMenuCard } from "../../ui/menu/index.ts";
 import {
   createPauseCards,
   type PauseLabels,
@@ -165,7 +164,7 @@ export interface ControlsOptions {
   readonly pause: {
     readonly buttonLabel: string;
     readonly menuLabel?: string;
-    readonly labels: Omit<PauseLabels, "achievements" | "cheats">;
+    readonly labels: Omit<PauseLabels, "achievements" | "cheats" | "menuTitle">;
     readonly paint?: PauseOptions["paint"];
     readonly shipFrame?: (heading: number) => string | undefined;
     readonly onBackToTitle: () => void;
@@ -318,21 +317,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let useShown = false;
   let visibility = { aim: true, move: true };
   let reducedMotion = false;
-  let returnToMenu: (() => void) | undefined;
   let returnToPause: "achievements" | "cheats" | "settings" | undefined;
-  let returningToParent = false;
-  function restoreParent(parent: () => void): void {
-    returningToParent = true;
-    queueMicrotask(() => {
-      if (disposed) {
-        returningToParent = false;
-        return;
-      }
-      parent();
-      returningToParent = false;
-      syncModal();
-    });
-  }
   let menuContext: "start" | "nonplay" = "nonplay";
   const settings = createSettings(parent, {
     build: BUILD_LABEL,
@@ -348,11 +333,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       options.onFeedbackChange?.(value);
     },
     onOpenChange(open) {
-      if (!open && returnToMenu) {
-        const reopen = returnToMenu;
-        returnToMenu = undefined;
-        restoreParent(reopen);
-      } else if (!open && returnToPause === "settings") {
+      if (!open && returnToPause === "settings") {
         returnToPause = undefined;
         pause.restorePaused("settings");
       }
@@ -444,11 +425,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     ...options.cheats,
     onOpenChange(open) {
       options.cheats.onOpenChange?.(open);
-      if (!open && returnToMenu) {
-        const reopen = returnToMenu;
-        returnToMenu = undefined;
-        restoreParent(reopen);
-      } else if (!open && returnToPause === "cheats") {
+      if (!open && returnToPause === "cheats") {
         returnToPause = undefined;
         pause.restorePaused("cheats");
       }
@@ -461,6 +438,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       ...options.pause.labels,
       achievements: options.achievements.title,
       cheats: options.cheats.labels.title,
+      menuTitle: options.pause.menuLabel ?? "Menu",
     },
     onAchievements: () => {
       returnToPause = "achievements";
@@ -491,11 +469,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const achievements = createAchievementsCard(settings.root, {
     labels: options.achievements,
     onOpenChange: (open) => {
-      if (!open && returnToMenu) {
-        const reopen = returnToMenu;
-        returnToMenu = undefined;
-        restoreParent(reopen);
-      } else if (!open && returnToPause === "achievements") {
+      if (!open && returnToPause === "achievements") {
         returnToPause = undefined;
         pause.restorePaused("achievements");
       }
@@ -503,40 +477,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
   });
   settings.root.classList.add("ada-no-settings-button");
-  const menu = createMenuCard(settings.root, {
-    closeLabel: options.pause.labels.close,
-    labels: {
-      achievements: options.achievements.title,
-      backToTitle: options.pause.labels.backToTitle,
-      cheats: options.cheats.labels.title,
-      settings: options.pause.labels.settings,
-    },
-    onAction: (action, reopen) => {
-      if (action === "backToTitle") {
-        returnToMenu = undefined;
-        options.pause.onBackToTitle();
-        return;
-      }
-      returnToMenu = reopen;
-      if (action === "cheats") {
-        cheats.open();
-      } else if (action === "settings") {
-        settings.open();
-      } else {
-        achievements.open({
-          intent: "back",
-          label: options.pause.labels.mapScreen.questBack ?? options.pause.labels.close,
-        });
-      }
-    },
-    onOpenChange: () => syncModal(),
-    title: options.pause.menuLabel ?? "Menu",
-  });
   const openNavigation = () =>
     activateNavigation(
       {
         mapOpen: pause.mapOpen(),
-        menu: menu.open,
+        menu: (origin) => pause.openMenu(origin),
         pausable,
         pause: () => pause.open(),
       },
@@ -569,9 +514,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     exit?.setPressed(element === exitButton);
   };
   const navigationCovered = (): boolean =>
-    returningToParent ||
-    Boolean(returnToMenu || returnToPause) ||
-    menu.isOpen() ||
+    Boolean(returnToPause) ||
+    pause.menuOpen() ||
     settings.isOpen() ||
     cheats.isOpen() ||
     achievements.isOpen() ||
@@ -913,7 +857,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     }),
     backStack.register({ back: () => pause.closeMap(), isOpen: () => pause.mapOpen() }),
     backStack.register({ back: () => pause.closeShip(), isOpen: () => pause.shipOpen() }),
-    backStack.register({ back: menu.close, isOpen: menu.isOpen }),
     backStack.register({ back: () => cheats.close(), isOpen: () => cheats.isOpen() }),
     backStack.register({ back: () => achievements.close(), isOpen: () => achievements.isOpen() }),
     backStack.register({
@@ -1067,9 +1010,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     closePause: () => pause.close(),
     closeSettings: () => {
       if (cheats.isOpen()) {
-        returnToMenu = undefined;
+        const menuOpen = pause.menuOpen();
         returnToPause = undefined;
-        menu.close();
+        if (menuOpen) {
+          pause.close();
+        }
         cheats.close();
       }
       settings.close();
@@ -1088,10 +1033,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       stopDesktopScope();
       desktopBinding.dispose();
       state.setEnabled(false);
-      returnToMenu = undefined;
       returnToPause = undefined;
-      returningToParent = false;
-      menu.dispose();
       resource.dispose();
       weaponDetail.dispose();
       status.dispose();
@@ -1232,7 +1174,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     setPause(view) {
       pausable = view.navigation === undefined ? view.place !== null : view.navigation === "pause";
       menuContext = view.menuContext ?? "nonplay";
-      menu.setContext(menuContext);
       pause.setState(view);
       resource.refreshUse();
       syncNavigationEntry();

@@ -9,7 +9,7 @@ import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { COLOURS } from "./layout/core/colours.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
-import { BUTTON_GAP, PRESS_CUE, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
+import { BUTTON_GAP, PRESS_CUE, SPACING, TYPE } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
@@ -164,7 +164,6 @@ describe("modal buttons", () => {
     expect(rule(`${UI_SCOPE} .ada-button[aria-disabled="true"]:active`)).toContain(padding(2, 2));
     expect(rule(`${UI_SCOPE} .ada-button:disabled`)).toContain(TEXT_TOKENS.disabledLabel);
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain(`gap:${units(BUTTON_GAP)}`);
-    expect(rule(`${UI_SCOPE} .ada-actions.ada-stack`)).toContain(`gap:${units(STACK_BUTTON_GAP)}`);
     expect(rule(`${UI_SCOPE} .ada-actions`)).toContain("grid-auto-columns:minmax(0,max-content)");
   });
 
@@ -359,9 +358,7 @@ it("marks a footer's intent and placement for one shared presentation", () => {
   expect(attributes.get("data-ui-placement")).toBe("footer");
   expect(ADA_CONTROL_PRESENTATION_STYLE).not.toContain(".ada-actions[data-footer-action]");
   expect(MODAL_STYLE).not.toContain(".ada-wrap");
-  expect(rule(`${UI_SCOPE} .ada-actions.ada-stack`)).toContain(
-    "grid-template-columns:minmax(0,1fr)",
-  );
+  expect(MODAL_STYLE).not.toContain(".ada-stack");
 });
 
 it("centers one visible native or presented button, leaving a Kit action group its width", () => {

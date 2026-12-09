@@ -39,7 +39,7 @@ export interface FocusGroup {
 
 /**
  * Groups for side-by-side columns, each read top to bottom and the columns left to right (Art's
- * Paused card, Ship card, Shop panes and Cheats): one per child of `container`, in DOM order.
+ * Ship card, Shop panes and Cheats): one per child of `container`, in DOM order.
  */
 export function columnGroups(container: string, count = 4): FocusGroup[] {
   return Array.from({ length: count }, (_, index) => ({

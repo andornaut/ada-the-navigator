@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { menuActions } from "./menu/index.ts";
 import { type NavigationActivity, navigationEntry } from "./navigationEntry.ts";
+import { pauseActions, pauseActionShown, type PauseContext } from "./pause.ts";
 
 const active: NavigationActivity = {
   background: false,
@@ -31,7 +31,25 @@ describe("caller-owned Pause/Menu policy", () => {
     expect(navigationEntry({ ...active, ...facts })).toBe("menu");
   });
   it("keeps Start bounded and nonplay Back to title immediately before dismissal", () => {
-    expect(menuActions("start")).toEqual(["achievements", "cheats", "settings"]);
-    expect(menuActions("nonplay")).toEqual(["achievements", "cheats", "settings", "backToTitle"]);
+    const labels = {
+      achievements: "Achievements",
+      cheats: "Cheats",
+      map: "Map",
+      quests: "Quests",
+      settings: "Settings",
+      ship: "Ship",
+    };
+    const shown = (context: PauseContext) =>
+      pauseActions(labels)
+        .map(({ id }) => id)
+        .filter((id) => pauseActionShown(context, id));
+    expect(shown("start")).toEqual(["achievements", "cheats", "settings", "close"]);
+    expect(shown("nonplay")).toEqual([
+      "achievements",
+      "cheats",
+      "settings",
+      "backToTitle",
+      "close",
+    ]);
   });
 });

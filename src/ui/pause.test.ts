@@ -1,34 +1,39 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { createBackStack, pressBack } from "./backStack.ts";
-import { escapeTarget, galaxiesAvailable, pauseActions } from "./pause.ts";
+import {
+  escapeTarget,
+  galaxiesAvailable,
+  pauseActions,
+  pauseActionShown,
+  type PauseContext,
+} from "./pause.ts";
 
 describe("Paused card", () => {
   const LABELS = {
     achievements: "Achievements",
-    backToTitle: "Back to title",
     cheats: "Cheats",
     map: "Map",
     quests: "Quests",
-    resume: "Resume",
     settings: "Settings",
     ship: "Ship",
   };
 
-  it("orders the alphabetical left column ahead of the fixed right column", () => {
+  it("orders the actions by label, then Back to title, then the primary Resume and Close", () => {
     expect(pauseActions(LABELS)).toEqual([
+      { available: true, id: "achievements", role: "secondary" },
       { available: true, id: "cheats", role: "secondary" },
       { available: true, id: "map", role: "secondary" },
       { available: true, id: "quests", role: "secondary" },
-      { available: true, id: "ship", role: "secondary" },
-      { available: true, id: "achievements", role: "secondary" },
       { available: true, id: "settings", role: "secondary" },
+      { available: true, id: "ship", role: "secondary" },
       { available: true, id: "backToTitle", role: "secondary" },
       { available: true, id: "resume", role: "primary" },
+      { available: true, id: "close", role: "primary" },
     ]);
   });
 
-  it("sorts translated labels in the left column while Settings stays first on the right", () => {
+  it("sorts translated labels while Back to title stays above the primary", () => {
     const labels = {
       ...LABELS,
       achievements: "Succès",
@@ -40,14 +45,40 @@ describe("Paused card", () => {
     };
     expect(pauseActions(labels).map(({ id }) => id)).toEqual([
       "map",
+      "settings",
       "quests",
+      "achievements",
       "cheats",
       "ship",
+      "backToTitle",
+      "resume",
+      "close",
+    ]);
+  });
+
+  it("shows each context's actions: Resume in flight, Close as Menu, Back to title off Start", () => {
+    const shown = (context: PauseContext) =>
+      pauseActions(LABELS)
+        .map(({ id }) => id)
+        .filter((id) => pauseActionShown(context, id));
+    expect(shown("pause")).toEqual([
       "achievements",
+      "cheats",
+      "map",
+      "quests",
       "settings",
+      "ship",
       "backToTitle",
       "resume",
     ]);
+    expect(shown("nonplay")).toEqual([
+      "achievements",
+      "cheats",
+      "settings",
+      "backToTitle",
+      "close",
+    ]);
+    expect(shown("start")).toEqual(["achievements", "cheats", "settings", "close"]);
   });
 
   it("refuses the local map's Galaxies only in danger, never for towing", () => {

@@ -314,18 +314,18 @@ try {
   // button (a touch control) or Escape opens; elsewhere from the Menu, the three-line disc at
   // the pause button's place.
   const menuDisc = () => page.locator('[data-action="menu"]');
-  const menuCard = () => page.locator('[data-dialog="menu"]');
+  const menuCard = () => page.locator('[data-dialog="pause"][data-navigation="menu"]');
   // The open Menu's actions in order.
   const menuActionIds = () =>
     menuCard()
-      .locator('button[data-action^="menu-"]:not([hidden])')
+      .locator('button[data-action^="pause-"]:not([hidden])')
       .evaluateAll((buttons) => buttons.map((button) => button.dataset.action));
   async function openMenu() {
     await menuDisc().click();
     await menuCard().waitFor({ state: "visible" });
   }
   async function closeMenu() {
-    await menuCard().locator('[data-action="menu-close"]').click();
+    await menuCard().locator('[data-action="pause-close"]').click();
     await menuCard().waitFor({ state: "hidden" });
   }
   async function openPause() {
@@ -348,7 +348,7 @@ try {
     settingsParent = (await menuDisc().isVisible()) ? "menu" : "pause";
     if (settingsParent === "menu") {
       await openMenu();
-      await menuCard().locator('[data-action="menu-settings"]').click();
+      await menuCard().locator('[data-action="pause-settings"]').click();
     } else {
       await openPause();
       await page.locator('[data-action="pause-settings"]').click();
@@ -1353,23 +1353,23 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["menu-achievements", "menu-cheats", "menu-settings", "menu-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
     "The start screen's Menu in a tab holds Achievements, Cheats, Settings, then Close, with no Exit",
   );
   assert.deepEqual(
     await menuCard()
-      .locator('button[data-action^="menu-"]:not([hidden])')
+      .locator('button[data-action^="pause-"]:not([hidden])')
       .evaluateAll((buttons) => buttons.map((button) => button.textContent?.trim())),
     [CONTENT.labels.achievements, CHEAT_COPY.title, CONTENT.labels.settings, CONTENT.labels.close],
     "The start screen's Menu actions read Gameplay's strings",
   );
-  const startCheats = menuCard().locator('[data-action="menu-cheats"]');
+  const startCheats = menuCard().locator('[data-action="pause-cheats"]');
   await startCheats.click();
   await page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true }).waitFor();
   await page.locator('[data-action="close-cheats"]').click();
   await startCheats.waitFor();
   assert.equal(await startCheats.evaluate((node) => node === document.activeElement), true);
-  await menuCard().locator('[data-action="menu-achievements"]').click();
+  await menuCard().locator('[data-action="pause-achievements"]').click();
   const firstAchievements = await achievementsPage();
   const pagesOfAchievements = Math.ceil(ACHIEVEMENTS.length / 4);
   assert.equal(
@@ -1414,7 +1414,7 @@ try {
   await page.locator('[data-action="close-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "hidden" });
   await menuCard().waitFor({ state: "visible" });
-  await menuCard().locator('[data-action="menu-settings"]').click();
+  await menuCard().locator('[data-action="pause-settings"]').click();
   await page.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
   assert.deepEqual(
     await modalCovers('[data-action="close-settings"]', [startMenuBox]),
@@ -1749,7 +1749,7 @@ try {
     [ACHIEVEMENTS[0].id],
     "Only New Navigator is unlocked after the prologue",
   );
-  // The Paused card's right column holds Achievements, as the start screen's Menu does.
+  // The Paused card holds Achievements, as the start screen's Menu does.
   await openPause();
   assert.equal(
     await page.locator('[data-dialog="pause"] [data-action="pause-achievements"]').count(),
@@ -2681,20 +2681,19 @@ try {
   ];
   await seedOnce(dangerInput.save(), "ada-browser.danger-context.v1");
   await openPause();
-  // The grid has an alphabetical left column and a fixed right column, including in danger.
-  const pauseLeft = [
+  // One stack in label order, then Back to title and the primary Resume, all available in danger.
+  const pauseOrder = [
+    ["pause-achievements", CONTENT.labels.achievements, null],
     ["pause-cheats", CHEAT_COPY.title, null],
     ["pause-map", CONTENT.labels.map, null],
     ["pause-quests", CONTENT.labels.quests, null],
-    ["pause-ship", CONTENT.labels.ship, null],
-  ];
-  const pauseRight = [
-    ["pause-achievements", CONTENT.labels.achievements, null],
     ["pause-settings", CONTENT.labels.settings, null],
+    ["pause-ship", CONTENT.labels.ship, null],
     ["pause-backToTitle", CONTENT.labels.backToTitle, null],
     ["pause-resume", CONTENT.labels.resume, null],
   ];
-  const pauseActions = () => page.locator('[data-dialog="pause"] .ada-stack button:not([hidden])');
+  const pauseStack = '[data-dialog="pause"] .ui-action-group';
+  const pauseActions = () => page.locator(`${pauseStack} button:not([hidden])`);
   assert.deepEqual(
     await pauseActions().evaluateAll((buttons) =>
       buttons.map((button) => [
@@ -2703,8 +2702,8 @@ try {
         button.getAttribute("aria-disabled"),
       ]),
     ),
-    [...pauseLeft, ...pauseRight],
-    "Pause keeps its column reading order and all actions available in danger",
+    pauseOrder,
+    "Pause keeps its stack reading order and all actions available in danger",
   );
   // Proofs at 1280x720 and at 720x360 with phone insets.
   const within = (a, b) => Math.abs(a - b) <= 0.5;
@@ -2727,49 +2726,31 @@ try {
     }, insets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/pause-flight-${name}.png` });
-    const pauseGrid = await page
-      .locator('[data-dialog="pause"] .ui-layout-columns')
-      .evaluate((grid) => {
-        const box = (node) => {
-          const rect = node.getBoundingClientRect();
-          return { bottom: rect.bottom, left: rect.left, right: rect.right, top: rect.top };
-        };
-        const buttons = Object.fromEntries(
-          [...grid.querySelectorAll("button:not([hidden])")].map((button) => [
-            button.dataset.action,
-            box(button),
-          ]),
-        );
-        const columns = [...grid.querySelectorAll(":scope > .ui-layout-stack")].map((column) => ({
-          box: box(column),
-          rowGap: parseFloat(getComputedStyle(column).rowGap),
-        }));
-        return { buttons, columns, grid: box(grid) };
-      });
-    const { buttons: boxes, columns, grid } = pauseGrid;
+    const pauseGrid = await page.locator(pauseStack).evaluate((stack) => {
+      const box = (node) => {
+        const rect = node.getBoundingClientRect();
+        return { bottom: rect.bottom, left: rect.left, right: rect.right, top: rect.top };
+      };
+      return {
+        buttons: [...stack.querySelectorAll("button:not([hidden])")].map((button) => [
+          button.dataset.action,
+          box(button),
+        ]),
+        stack: box(stack),
+      };
+    });
+    const { buttons } = pauseGrid;
     const detail = `${name}: ${JSON.stringify(pauseGrid)}`;
-    assert.equal(columns.length, 2);
-    const [left, right] = columns;
-    assert.ok(
-      within(left.box.left, grid.left) &&
-        within(right.box.right, grid.right) &&
-        within(left.box.top, right.box.top) &&
-        within(left.box.right - left.box.left, right.box.right - right.box.left),
-      `Pause columns are aligned and equally wide: ${detail}`,
-    );
-    for (const [index, entries] of [pauseLeft, pauseRight].entries()) {
-      const { box: column, rowGap } = columns[index];
-      let expectedTop = column.top;
-      for (const [action] of entries) {
-        const button = boxes[action];
-        assert.ok(
-          within(button.left, column.left) &&
-            within(button.right, column.right) &&
-            within(button.top, expectedTop),
-          `Paused: ${action} fills its column at the expected position: ${detail}`,
-        );
-        expectedTop = button.bottom + rowGap;
-      }
+    const [, first] = buttons[0];
+    const gap = buttons.length > 1 ? buttons[1][1].top - first.bottom : 0;
+    assert.ok(gap > 0, `Paused: the stack separates its actions: ${detail}`);
+    for (const [index, [action, button]] of buttons.entries()) {
+      assert.ok(
+        within(button.left, first.left) &&
+          within(button.right, first.right) &&
+          (index === 0 || within(button.top, buttons[index - 1][1].bottom + gap)),
+        `Paused: ${action} takes the stack's width at the expected position: ${detail}`,
+      );
     }
     return pauseGrid;
   };
@@ -3544,10 +3525,10 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["menu-achievements", "menu-cheats", "menu-settings", "menu-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
     "The title's Menu is the start Menu, with no Exit in a browser tab",
   );
-  await menuCard().locator('[data-action="menu-achievements"]').click();
+  await menuCard().locator('[data-action="pause-achievements"]').click();
   assert.equal(
     (await achievementsPage()).count,
     `1/${pagesOfAchievements}`,
@@ -3715,11 +3696,11 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["menu-achievements", "menu-cheats", "menu-settings", "menu-backToTitle", "menu-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-backToTitle", "pause-close"],
     "Ada's room page's Menu holds Achievements, Settings, Back to title, then Close",
   );
   await capturePage(page, { path: `${output}/menu-room.png` });
-  await menuCard().locator('[data-action="menu-settings"]').click();
+  await menuCard().locator('[data-action="pause-settings"]').click();
   await page.locator('[data-action="close-settings"]').waitFor({ state: "visible" });
   await dimProof("story-menu");
   await page.locator('[data-action="close-settings"]').click();
@@ -3728,10 +3709,10 @@ try {
   await menuCard().waitFor({ state: "hidden" });
   await openMenu();
   // The X sits in the card's frame, outside its section.
-  await page.locator('[data-action="close-menu"]').click();
+  await page.locator('[data-action="close-pause"]').click();
   await menuCard().waitFor({ state: "hidden" });
   await openMenu();
-  await menuCard().locator('[data-action="menu-backToTitle"]').click();
+  await menuCard().locator('[data-action="pause-backToTitle"]').click();
   await page.locator('[data-action="continue"]').waitFor({ state: "visible" });
   events.checks.push(
     "Back to title keeps a flight in danger with progress saved and no sleep scene, and " +
@@ -5066,7 +5047,7 @@ try {
   );
   // An open modal is the topmost layer: over the Menu disc, Achievements' card shows.
   await openMenu();
-  await menuCard().locator('[data-action="menu-achievements"]').click();
+  await menuCard().locator('[data-action="pause-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "visible" });
   const topmost = await page.evaluate(() => {
     const disc = document.querySelector('[data-action="menu"]').getBoundingClientRect();
@@ -7011,7 +6992,7 @@ try {
   await openMenu();
   assert.deepEqual(
     await menuActionIds(),
-    ["menu-achievements", "menu-cheats", "menu-settings", "menu-close"],
+    ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
     "A browser tab's start Menu has no Exit",
   );
   await closeMenu();
@@ -7165,7 +7146,7 @@ try {
     await openMenu();
     assert.deepEqual(
       await menuActionIds(),
-      ["menu-achievements", "menu-cheats", "menu-settings", "menu-close"],
+      ["pause-achievements", "pause-cheats", "pause-settings", "pause-close"],
       `${name}: the installed app's start Menu holds Achievements, Cheats, Settings, then Close`,
     );
     await capturePage(page, { path: `${output}/start-menu-app-${name}.png` });

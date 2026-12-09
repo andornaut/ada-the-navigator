@@ -1,10 +1,21 @@
-// Pause stays available during active flight, with fixed Settings and exit actions on the right.
+// Pause and Menu are one modal: Pause in active flight, Menu on Start and other nonplay screens.
 
 export type PauseAction =
-  "achievements" | "backToTitle" | "cheats" | "map" | "quests" | "resume" | "settings" | "ship";
+  | "achievements"
+  | "backToTitle"
+  | "cheats"
+  | "close"
+  | "map"
+  | "quests"
+  | "resume"
+  | "settings"
+  | "ship";
 
 /** Where the Paused card opens: only in flight. */
 export type PausePlace = "flight";
+
+/** The modal's context: Pause in flight, or Menu on Start or another nonplay screen. */
+export type PauseContext = "nonplay" | "pause" | "start";
 
 export interface PauseActionView {
   // Whether the action acts; an unavailable one shows the disabled face and refuses.
@@ -21,27 +32,35 @@ export function galaxiesAvailable(inDanger: boolean): boolean {
   return !inDanger;
 }
 
-export const PAUSE_RIGHT_ACTIONS: readonly PauseAction[] = [
-  "achievements",
-  "settings",
-  "backToTitle",
-  "resume",
-];
+const SORTED_ACTIONS = ["achievements", "cheats", "map", "quests", "settings", "ship"] as const;
+const IN_FLIGHT_ACTIONS: readonly PauseAction[] = ["map", "quests", "ship"];
 
-// DOM and keyboard order run down the alphabetical left column, then down the fixed right column.
-// Back to title stays available in danger; Map still opens, where Travel here and Galaxies are
-// unavailable instead.
+/**
+ * Every action in DOM, keyboard and stack order: the actions sorted by label, then Back to title,
+ * then the primary Resume and Close, of which each context shows one (pauseActionShown). Back to
+ * title stays available in danger; Map still opens, where Travel here and Galaxies are
+ * unavailable instead.
+ */
 export function pauseActions(
-  labels: Readonly<Record<PauseAction, string>>,
+  labels: Readonly<Record<(typeof SORTED_ACTIONS)[number], string>>,
 ): readonly PauseActionView[] {
-  const left = (["cheats", "map", "quests", "ship"] as const)
-    .slice()
-    .sort((a, b) => labels[a].localeCompare(labels[b]));
-  return [...left, ...PAUSE_RIGHT_ACTIONS].map((id) => ({
+  const sorted = [...SORTED_ACTIONS].sort((a, b) => labels[a].localeCompare(labels[b]));
+  return [...sorted, "backToTitle" as const, "resume" as const, "close" as const].map((id) => ({
     available: true,
     id,
-    role: id === "resume" ? "primary" : "secondary",
+    role: id === "resume" || id === "close" ? "primary" : "secondary",
   }));
+}
+
+/** Map, Quests, Ship and Resume show in flight, Close outside it, Back to title outside Start. */
+export function pauseActionShown(context: PauseContext, id: PauseAction): boolean {
+  if (id === "resume" || IN_FLIGHT_ACTIONS.includes(id)) {
+    return context === "pause";
+  }
+  if (id === "close") {
+    return context !== "pause";
+  }
+  return id !== "backToTitle" || context !== "start";
 }
 
 // The Map card says no destinations are mapped yet until a place is discovered.

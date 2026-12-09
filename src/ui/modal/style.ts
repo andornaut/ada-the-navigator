@@ -19,7 +19,6 @@ import {
   PRESS_CUE,
   slice,
   SPACING,
-  STACK_BUTTON_GAP,
   TEXT_BUTTON,
   TEXT_TOKENS,
   TYPE,
@@ -455,26 +454,6 @@ ${LEGACY_TEXT_FOCUS}:where(.ada-unavailable,[aria-disabled=true]){
     --ada-text-focus-ink:HighlightText;
     background-color:ButtonFace
   }
-}
-
-/* Equal-width vertical stacks fill their group. Horizontal rows keep each action's width. */
-${UI_SCOPE} .ada-actions.ada-stack{
-  grid-auto-flow:row;
-  grid-template-columns:minmax(0,1fr);
-  align-self:stretch;
-  width:auto;
-  gap:${units(STACK_BUTTON_GAP)}
-}
-${UI_SCOPE} .ada-actions.ada-stack .ada-button{
-  width:100%
-}
-
-${UI_SCOPE} [data-dialog="menu"] > .ui-modal-body > .ui-modal-content > .ui-layout-stack{
-  align-self:stretch;
-  grid-template-columns:minmax(0,1fr)
-}
-${UI_SCOPE} [data-dialog="menu"] > .ui-modal-body > .ui-modal-content > .ui-layout-stack .ada-button{
-  width:100%
 }
 
 ${UI_SCOPE} .ada-card .ada-card-note{

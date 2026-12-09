@@ -1,6 +1,5 @@
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
-import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
@@ -9,18 +8,24 @@ import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
-import { createFooterFace } from "../actionFooter.ts";
+import { createActionFooter, createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { assertAdaActionBindings, assertAdaActionMetadata } from "../actions/index.ts";
 import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
-import { SCROLL } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { SCROLL, SPACING, STACK_BUTTON_GAP } from "../layout/index.ts";
+import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { retainModalUnderlay } from "../modalUnderlay.ts";
-import { type PauseAction, pauseActions, type PausePlace } from "../pause.ts";
+import {
+  type PauseAction,
+  pauseActions,
+  pauseActionShown,
+  type PauseContext,
+  type PausePlace,
+} from "../pause.ts";
 import { createQuestsScreen, type QuestFlightLogEntry, type QuestOrigin } from "../quests/index.ts";
 import { refuse } from "../refusal.ts";
 import { createResourceCard } from "../resource/index.ts";
@@ -37,7 +42,6 @@ import {
 } from "../ship/index.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { createWeaponDetailCard } from "../weaponDetail/index.ts";
-import { type PauseLayoutSchema, pauseTree, type PauseTreeAction } from "./pauseTree.ts";
 
 export interface PauseLabels {
   readonly achievements: string;
@@ -45,6 +49,8 @@ export interface PauseLabels {
   readonly cheats: string;
   readonly close: string;
   readonly map: string;
+  /** The modal's title outside flight, where its entry control is Menu. */
+  readonly menuTitle: string;
   /** The full-screen map's own labels. */
   readonly mapScreen: MapScreenLabels;
   readonly resume: string;
@@ -121,18 +127,10 @@ const NO_MAP: LocalMap = {
   surveyed: 0,
 };
 
-// An action stack: full-width actions a gap apart, filling the card's inner width.
-function stack(): HTMLDivElement {
-  const group = document.createElement("div");
-  group.className = "ada-actions ada-stack";
-  group.dataset.inkTop = "0";
-  return group;
-}
-
-// The Paused card (art/layout.md), its Ship card and its full-screen map (art/map.md), as in
-// Chibi: one shows at a time, the cards over the dimmed game and the map in the dim's place. The
-// X, an outside tap, back and Escape resume from the Paused card; from the Ship card and the map
-// they return to the Paused card.
+// The Pause and Menu modal (art/layout.md), its Ship card and its full-screen map (art/map.md),
+// as in Chibi: one shows at a time, the cards over the dimmed game and the map in the dim's
+// place. The X, an outside tap, back and Escape take the modal's bottom action, Resume in flight
+// and Close as Menu; from the Ship card and the map they return to the Paused card.
 export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   const { labels } = options;
   let disposed = false;
@@ -154,6 +152,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     achievements: labels.achievements,
     backToTitle: labels.backToTitle,
     cheats: labels.cheats,
+    close: labels.close,
     map: labels.map,
     quests: labels.mapScreen.quests,
     resume: labels.resume,
@@ -161,79 +160,102 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     ship: labels.ship,
   };
   const ordered = pauseActions(text);
-  const initialActions: readonly PauseTreeAction[] = ordered.map((action) => ({
-    ...action,
-    hidden: false,
-    label: text[action.id],
-  }));
-  const initialTree = pauseTree({
-    actions: initialActions,
-    closeLabel: labels.close,
-    title: labels.title,
-  });
-  const pausedClose = closeControl(
-    initialTree.props.closeAction,
-    initialTree.props.closeLabel,
-    resume,
-  );
-  // The Paused card's actions fill its body; it has no footer.
+  let context: PauseContext = "pause";
+  // The X, an outside tap, back and Escape take the bottom action: Resume in flight, else Close.
+  const pausedClose = closeControl("close-pause", labels.close, dismiss);
+  // The Paused card's actions fill its body as one Kit stack; it has no footer.
   const paused = createKitCard(
     document,
     pausedClose,
-    { id: "ada-card-pause", size: initialTree.props.size, title: initialTree.props.title },
+    { id: "ada-card-pause", size: "small", title: labels.title },
     () => [],
   );
   paused.card.dataset.dialog = "pause";
-  const actions = stack();
   const buttons = new Map<PauseAction, HTMLButtonElement>();
-  paused.body.append(actions);
-  // Every action is built once in flight reading order.
-  const pauseLayout = mountLayout<PauseLayoutSchema>(
+  const refreshers: (() => void)[] = [];
+  // Every action is built once, in stack order; each context shows its own (pauseActionShown).
+  const footerActions: FooterAction[] = ordered.map((view) => {
+    const standard = createStandardTextAction(root, text[view.id], {
+      availability: (element) =>
+        element?.disabled
+          ? { kind: "disabled" }
+          : element?.hidden
+            ? { kind: "omitted" }
+            : view.available
+              ? { kind: "available" }
+              : { kind: "unavailable", reason: "Action unavailable." },
+      current: () => !disposed,
+      refuse: () => refuse(button, options.reducedMotion()),
+      run: () => act(view.id),
+      separateFace: true,
+    });
+    actionBindings.push(standard);
+    refreshers.push(standard.refresh);
+    const button = standard.element;
+    button.dataset.action = `pause-${view.id}`;
+    button.classList.toggle("ada-primary", view.role === "primary");
+    setButtonRole(view.role, button);
+    buttons.set(view.id, button);
+    createFooterFace(button);
+    return { button, role: view.role };
+  });
+  // The stack's gap: the standard one, compacted toward SPACING.rowGap where the card overflows.
+  let stackGap = STACK_BUTTON_GAP;
+  const actions = createActionFooter(
+    document,
     {
-      components: {
-        pause: {
-          create() {
-            return { dispose() {}, element: paused.frame, slots: { actions }, update() {} };
-          },
-          slots: ["actions"],
-        },
-        pauseButton: {
-          create(initial) {
-            let available = initial.available;
-            const standard = createStandardTextAction(root, initial.label, {
-              availability: (element) =>
-                element?.disabled
-                  ? { kind: "disabled" }
-                  : element?.hidden
-                    ? { kind: "omitted" }
-                    : available
-                      ? { kind: "available" }
-                      : { kind: "unavailable", reason: "Action unavailable." },
-              current: () => !disposed,
-              refuse: () => refuse(button, options.reducedMotion()),
-              run: () => act(initial.id),
-              separateFace: true,
-            });
-            const button = standard.element;
-            button.dataset.action = `pause-${initial.id}`;
-            button.classList.toggle("ada-primary", initial.role === "primary");
-            setButtonRole(initial.role, button);
-            buttons.set(initial.id, button);
-            const update = (data: PauseTreeAction) => {
-              available = data.available;
-              button.hidden = data.hidden;
-              standard.refresh();
-            };
-            update(initial);
-            return { dispose: standard.dispose, element: button, slots: {}, update };
-          },
-          slots: [],
-        },
-      },
-      host: modal,
+      arrange: () => ({
+        axis: "stack",
+        ...(stackGap < STACK_BUTTON_GAP && {
+          gap: { name: "pause-compact", row: STACK_BUTTON_GAP, stack: stackGap },
+        }),
+      }),
+      className: "ada-pause-actions",
+      // The stack is as wide as its widest face, so the card body centres it.
+      room: (shownSizes) => Math.max(0, ...shownSizes.map(({ width }) => width)),
+      shown: () => !modal.hidden && !paused.frame.hidden,
     },
-    initialTree,
+    () => footerActions,
   );
+  actions.element.append(...footerActions.map(({ button }) => button.parentElement!));
+  paused.body.append(actions.element);
+  // The card gives the stack its room, then takes its height. Where the card's scroll body still
+  // overflows, the gaps shrink toward SPACING.rowGap so more whole faces show.
+  const fitPaused = () => {
+    if (modal.hidden || paused.frame.hidden) {
+      return;
+    }
+    stackGap = STACK_BUTTON_GAP;
+    paused.fit();
+    actions.fit();
+    paused.fit();
+    const scroll = paused.body.parentElement!;
+    const overflow = scroll.scrollHeight - scroll.clientHeight;
+    const gaps = [...buttons.values()].filter((button) => !button.hidden).length - 1;
+    if (!(overflow > 0) || gaps <= 0) {
+      return;
+    }
+    const shortage = Math.ceil(overflow / readViewUnit(actions.element));
+    stackGap =
+      STACK_BUTTON_GAP - Math.min(STACK_BUTTON_GAP - SPACING.rowGap, Math.ceil(shortage / gaps));
+    actions.fit();
+    paused.fit();
+  };
+  const showContext = (next: PauseContext) => {
+    context = next;
+    for (const { id } of ordered) {
+      const button = buttons.get(id)!;
+      button.hidden = !pauseActionShown(next, id);
+      button.parentElement!.hidden = button.hidden;
+    }
+    for (const refresh of refreshers) {
+      refresh();
+    }
+    paused.setTitle(next === "pause" ? labels.title : labels.menuTitle);
+    paused.card.dataset.navigation = next === "pause" ? "pause" : "menu";
+    paused.card.dataset.menuContext = next;
+  };
+  showContext("pause");
   const backLabel = labels.mapScreen.questBack ?? CONTENT.labels.questBack!;
   const ship = createKitCard(
     document,
@@ -267,12 +289,16 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     for (const binding of actionBindings) {
       binding.dispose();
     }
-    pauseLayout.dispose();
+    actions.dispose();
     paused.dispose();
     ship.dispose();
     modal.remove();
     throw error;
   }
+  // A view resize refits the card around its stack once the stack has refit.
+  const pageView = root.ownerDocument.defaultView;
+  pageView?.addEventListener("resize", fitPaused);
+  pageView?.addEventListener(VIEW_SCALE_EVENT, fitPaused);
   const mapScreen = createMapScreen(root, {
     closeLabel: backLabel,
     labels: labels.mapScreen,
@@ -387,18 +413,17 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       return;
     }
     assertAdaActionBindings(paused.frame);
-    paused.fit();
+    fitPaused();
     if (retainPause) {
       hidePause(true);
       return;
     }
-    // Focus starts on the primary Resume, else the first action shown.
+    // Focus starts on the primary Resume or Close, else the first action shown.
+    const shown = ordered.map(({ id }) => buttons.get(id)!).filter((button) => !button.hidden);
     const focus =
-      actions.querySelector<HTMLButtonElement>(".ada-primary:not([hidden])") ??
-      actions.querySelector<HTMLButtonElement>("button:not([hidden])") ??
-      pausedClose;
+      shown.find((button) => button.classList.contains("ada-primary")) ?? shown[0] ?? pausedClose;
     layer = createModalLayer(modal);
-    leaveLayer = layer.open({ close: resume, focus }, paused.card);
+    leaveLayer = layer.open({ close: dismiss, focus }, paused.card);
   };
   const restoreShip = () => {
     if (open && shipOpen()) {
@@ -533,11 +558,15 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       openShipItem(row, origin);
     }
   };
-  const setOpen = (value: boolean) => {
+  // Opening shows the context's actions: Pause unless Menu opens the modal.
+  const setOpen = (value: boolean, next: PauseContext = "pause") => {
     if (value === open) {
       return;
     }
     open = value;
+    if (value) {
+      showContext(next);
+    }
     if (!value) {
       releaseUnderlay?.();
       releaseUnderlay = undefined;
@@ -565,6 +594,19 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   };
   function resume(): void {
     setOpen(false);
+  }
+  // The control that opened Menu, which takes focus again as Menu closes.
+  let origin: HTMLElement | undefined;
+  // The bottom action: Resume returns to play; Close leaves Menu for the view under it.
+  function dismiss(): void {
+    if (context === "pause") {
+      resume();
+      return;
+    }
+    setOpen(false);
+    if (origin?.isConnected) {
+      focusTarget(origin);
+    }
   }
   const render = () => {
     quests.setState(
@@ -656,8 +698,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       refuse(button, options.reducedMotion());
       return;
     }
-    if (id === "resume") {
-      resume();
+    if (id === "resume" || id === "close") {
+      dismiss();
     } else if (id === "map") {
       mapOpener = "map";
       show("map");
@@ -734,7 +776,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       if (quests.isOpen()) {
         quests.back();
       } else {
-        resume();
+        dismiss();
       }
     },
     closeMap,
@@ -750,7 +792,9 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         disposeShipSections(shipRows);
       }
       layer?.dispose();
-      pauseLayout.dispose();
+      pageView?.removeEventListener("resize", fitPaused);
+      pageView?.removeEventListener(VIEW_SCALE_EVENT, fitPaused);
+      actions.dispose();
       paused.dispose();
       shipResource.dispose();
       shipWeapon.dispose();
@@ -768,6 +812,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     },
     isOpen: () => open,
     mapOpen,
+    /** Whether the modal is open as Menu, outside flight. */
+    menuOpen: () => open && context !== "pause",
     open: () => setOpen(true),
     openContextQuests(context: ContextQuestDetails, use?: MarkerDetailUse): boolean {
       if (!context.quests.length) {
@@ -777,6 +823,13 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       setOpen(true);
       hidePause();
       return quests.openContext({ ...context, ...(use && { use }) });
+    },
+    /** Opens the modal as Menu in the state's context; Close returns focus to opener. */
+    openMenu(opener?: HTMLElement): void {
+      if (opener) {
+        origin = opener;
+      }
+      setOpen(true, state.menuContext ?? "nonplay");
     },
     openQuest,
     openQuests,

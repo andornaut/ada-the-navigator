@@ -97,7 +97,6 @@ const ENCAPSULATED_AREAS = [
   "src/ui/loading/",
   "src/ui/map/layout/",
   "src/ui/map/",
-  "src/ui/menu/",
   "src/ui/pause/",
   "src/ui/quests/",
   "src/ui/resource/",

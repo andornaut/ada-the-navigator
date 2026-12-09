@@ -1476,9 +1476,13 @@ export function batchCaptures(ctx) {
       );
     });
     await page.locator('[data-action="menu"]').click();
-    await page.locator('[data-dialog="menu"]').waitFor({ state: "visible" });
+    await page
+      .locator('[data-dialog="pause"][data-navigation="menu"]')
+      .waitFor({ state: "visible" });
     await inPolicyViews(page, (view) => auditFocus(page, problems, "menu", view));
-    await page.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+    await page
+      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+      .click();
     const close = '[data-action="close-settings"]';
     await page.locator(close).waitFor();
     const back = '[data-action="settings-close"]';
@@ -1644,7 +1648,7 @@ export function batchCaptures(ctx) {
     { insets: true, name: "640x320-insets", viewport: { height: 320, width: 640 } },
     { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
   ];
-  const NAVIGATION_CARD = ':is([data-dialog="menu"],[data-dialog="pause"]):visible';
+  const NAVIGATION_CARD = '[data-dialog="pause"]:visible';
   /** Opens `view` on the open page, with the phone insets where the view has them. */
   async function policyView(page, view) {
     await page.setViewportSize(view.viewport);
@@ -2382,7 +2386,9 @@ export function batchCaptures(ctx) {
     const serialized = canonical(flightModel(1), "controls-settings");
     const page = await ctx.openHome(serialized);
     await page.locator('[data-action="menu"]').click();
-    await page.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+    await page
+      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+      .click();
     const close = page.locator('[data-action="close-settings"]');
     await close.waitFor();
     await page.waitForTimeout(300);
@@ -3519,7 +3525,9 @@ export function batchCaptures(ctx) {
     await home.waitForTimeout(300);
     await shotBoth(home, '[data-action="menu"]', "menu");
     await home.locator('[data-action="menu"]').click();
-    await home.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+    await home
+      .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+      .click();
     await home.locator('[data-action="close-settings"]').waitFor();
     await home.waitForTimeout(300);
     await shotBoth(home, '[data-action="close-settings"]', "close");
@@ -4344,7 +4352,9 @@ export function batchCaptures(ctx) {
   }
   const openFromMenu = (entry) => async (page) => {
     await page.locator('[data-action="menu"]').click();
-    await page.locator(`[data-dialog="menu"] [data-action="${entry}"]`).click();
+    await page
+      .locator(`[data-dialog="pause"][data-navigation="menu"] [data-action="${entry}"]`)
+      .click();
   };
   // Paint opens from its row on the Ship card, which opens from Pause in flight.
   async function openShipPaint(page) {
@@ -4470,7 +4480,7 @@ export function batchCaptures(ctx) {
     // The Menu on the start screen: its action stack fills the body, with no footer.
     await footerCard("ada-0390-modal-frame-menu", {
       open: (page) => page.locator('[data-action="menu"]').click(),
-      press: "menu-close",
+      press: "pause-close",
     });
     // The Paused card has no footer; the Ship card pins Back alone.
     await footerCard("ada-0390-modal-frame-pause", {
@@ -4492,7 +4502,7 @@ export function batchCaptures(ctx) {
       press: "dismiss-ship-paint",
     });
     await footerCard("ada-0390-modal-frame-cheats", {
-      open: openFromMenu("menu-cheats"),
+      open: openFromMenu("pause-cheats"),
       press: "dismiss-cheats",
     });
     await footerCard("ada-0390-modal-frame-quests", {
@@ -4503,12 +4513,12 @@ export function batchCaptures(ctx) {
     });
     // Close pinned right with the pager in the footer's middle; ada-0390-pagers pages it.
     await footerCard("ada-0390-modal-frame-achievements", {
-      open: openFromMenu("menu-achievements"),
+      open: openFromMenu("pause-achievements"),
       press: "achievements-close-footer",
     });
     // Settings sizes its Kit card to the columns its rows fit.
     await footerCard("ada-0390-modal-frame-settings", {
-      open: openFromMenu("menu-settings"),
+      open: openFromMenu("pause-settings"),
       press: "settings-close",
     });
   }
@@ -4531,7 +4541,7 @@ export function batchCaptures(ctx) {
           await ctx.phoneInsets();
           await page.clock.resume();
         }
-        await openFromMenu("menu-achievements")(page);
+        await openFromMenu("pause-achievements")(page);
         const card = page.locator('[data-dialog="achievements"]');
         await card.waitFor({ state: "visible" });
         await page.waitForTimeout(300);
@@ -4592,7 +4602,7 @@ export function batchCaptures(ctx) {
   async function pagers() {
     await pagerCard("ada-0390-pagers-achievements", {
       next: '[data-action="achievements-next"]',
-      open: openFromMenu("menu-achievements"),
+      open: openFromMenu("pause-achievements"),
       previous: '[data-action="achievements-previous"]',
     });
     // Two delivery jobs from Sunflower's nearest station beside the story quest: the Quests list
@@ -5648,7 +5658,7 @@ export function batchCaptures(ctx) {
     const pagers = {};
     await pairFooter(pagers, "two-button-centre-pager-achievements", {
       counted: true,
-      open: openFromMenu("menu-achievements"),
+      open: openFromMenu("pause-achievements"),
       primary: "achievements-close-footer",
     });
     await pairFooter(pagers, "two-button-centre-pager-quests", {
@@ -7618,13 +7628,13 @@ export function batchCaptures(ctx) {
       await page.keyboard.press("Escape");
       await page.locator('[data-dialog="restart"]').waitFor({ state: "hidden" });
     });
-    const menu = '[data-dialog="menu"]';
+    const menu = '[data-dialog="pause"][data-navigation="menu"]';
     await run.step("menu", async () => {
       await openWith(page, "menu", menu);
       await run.check(page, "menu", { scope: menu });
     });
     await run.step("settings", async () => {
-      await openWith(page, "menu-settings", '[data-dialog="settings"]');
+      await openWith(page, "pause-settings", '[data-dialog="settings"]');
       // The switch rows read down each column, the left column first.
       await run.check(page, "settings", {
         groups: [
@@ -7637,7 +7647,7 @@ export function batchCaptures(ctx) {
       await page.locator(menu).waitFor({ state: "visible" });
     });
     await run.step("cheats", async () => {
-      await openWith(page, "menu-cheats", ".ada-cheats-card, [data-cheat]");
+      await openWith(page, "pause-cheats", ".ada-cheats-card, [data-cheat]");
       const cheats = page.getByRole("dialog", { name: CHEAT_COPY.title, exact: true });
       await cheats.evaluate((node) => node.setAttribute("data-focus-order-scope", ""));
       await run.check(page, "cheats", {
@@ -7656,7 +7666,7 @@ export function batchCaptures(ctx) {
       await page.locator(menu).waitFor({ state: "visible" });
     });
     await run.step("achievements", async () => {
-      await openWith(page, "menu-achievements", '[data-dialog="achievements"]');
+      await openWith(page, "pause-achievements", '[data-dialog="achievements"]');
       await run.check(page, "achievements", { scope: '[data-dialog="achievements"]' });
       await visibleAction(page, "achievements-next").click();
       await page.waitForTimeout(300);
@@ -7705,10 +7715,7 @@ export function batchCaptures(ctx) {
     const ship = '[data-dialog="ship"]';
     await run.step("paused", async () => {
       await openWith(page, "pause", pause);
-      await run.check(page, "paused", {
-        groups: columnGroups(`${pause} .ui-layout-columns`),
-        scope: pause,
-      });
+      await run.check(page, "paused", { scope: pause });
     });
     await run.step("ship", async () => {
       await openWith(page, "pause-ship", ship);
@@ -7961,7 +7968,7 @@ export function batchCaptures(ctx) {
     const ship = '[data-dialog="ship"]';
     const map = '[data-dialog="map"]';
     const settings = '[data-dialog="settings"]';
-    const menu = '[data-dialog="menu"]';
+    const menu = '[data-dialog="pause"][data-navigation="menu"]';
     const action = (id) => `[data-action="${id}"]`;
     await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
       await ctx.openFixture(serialized, { frozen: false, viewport });
@@ -7974,7 +7981,6 @@ export function batchCaptures(ctx) {
         await shows(page, pause);
       });
       await run.arrows(page, view, "paused", {
-        groups: columnGroups(`${pause} .ui-layout-columns`),
         keys: ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"],
         scope: pause,
       });
@@ -8089,9 +8095,9 @@ export function batchCaptures(ctx) {
         await shows(page, menu);
       });
       await run.arrows(page, view, "menu", { scope: menu });
-      await run.step(view, "menu-settings", async () => {
-        await keyOpen(page, action("menu-settings"), "Enter", settings);
-        await escapeTo(page, menu, action("menu-settings"));
+      await run.step(view, "pause-settings", async () => {
+        await keyOpen(page, action("pause-settings"), "Enter", settings);
+        await escapeTo(page, menu, action("pause-settings"));
         await page.keyboard.press("Escape");
         await page.locator(menu).waitFor({ state: "hidden" });
       });
@@ -8159,8 +8165,8 @@ export function batchCaptures(ctx) {
     const results = [];
     const page = await ctx.openHome(canonical(flightModel(1), "switch-disabled"));
     await page.locator('.ada-start [data-action="continue"]').waitFor({ state: "visible" });
-    await openWith(page, "menu", '[data-dialog="menu"]');
-    await openWith(page, "menu-settings", settings);
+    await openWith(page, "menu", '[data-dialog="pause"][data-navigation="menu"]');
+    await openWith(page, "pause-settings", settings);
     await page.evaluate(
       ({ dialog, rows }) => {
         for (const setting of rows) {
@@ -8297,7 +8303,9 @@ export function batchCaptures(ctx) {
         await page.clock.resume();
       }
       await page.locator('[data-action="menu"]').click();
-      await page.locator('[data-dialog="menu"] [data-action="menu-settings"]').click();
+      await page
+        .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
+        .click();
       const close = page.locator(`${settings} [data-action="close-settings"]`);
       await close.waitFor({ state: "visible" });
       await page.waitForTimeout(400);
@@ -8846,12 +8854,15 @@ export function batchCaptures(ctx) {
     "jobs-active-padding": jobsActivePadding,
     "jobs-full-width": jobsFullWidth,
     "ada-0390-cheats": () =>
-      footerCard("ada-0390-cheats", { open: openFromMenu("menu-cheats"), press: "dismiss-cheats" }),
+      footerCard("ada-0390-cheats", {
+        open: openFromMenu("pause-cheats"),
+        press: "dismiss-cheats",
+      }),
     "ada-0390-modal-frame": modalFrame,
     "ada-0390-pagers": pagers,
     "ada-0390-settings": () =>
       footerCard("ada-0390-settings", {
-        open: openFromMenu("menu-settings"),
+        open: openFromMenu("pause-settings"),
         press: "settings-close",
       }),
     "ada-0390-ship-paint": () =>
