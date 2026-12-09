@@ -4,7 +4,11 @@
 // The optional earlier ship-materials.json and ship-paint.json add a before-and-after sheet.
 import { mkdirSync, readFileSync } from "node:fs";
 
-import { filled, type RgbaImage, writePng } from "./paint.ts";
+import { fill, paste, resizeNearest } from "@andornaut/art-kit/build/raster";
+import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
+
+import { rgb } from "./oklab.ts";
+import { filled, rgba, type RgbaImage, writePng } from "./paint.ts";
 import { JET_PROFILE } from "./ship-jet-layers.ts";
 import {
   jetLength,
@@ -60,8 +64,6 @@ const hull = (source: { paths: string[] }, draws: Draw[], paint: Record<string, 
   draws.map(({ path, slot }) => ({ color: paint[slot]!, loops: loops(source.paths[path]!) }));
 const frame = (index: number, paint: Record<string, string>) =>
   hull(materials, materials.ship.headings[index].draws, paint);
-
-const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
 
 // A square sprite cell of `size` output px showing frame px scaled by `scale`, the pivot at
 // its centre, supersampled. Subsamples hold an opaque colour index or none.
@@ -152,8 +154,10 @@ class Cell {
   draw(sheet: RgbaImage, x0: number, y0: number, field: string, zoom = 1): void {
     const palette = this.colors.map(rgb);
     const ground = rgb(field);
-    for (let y = 0; y < this.size; y++) {
-      for (let x = 0; x < this.size; x++) {
+    const { size } = this;
+    const reduced = blankImage(size, size);
+    for (let y = 0; y < size; y++) {
+      for (let x = 0; x < size; x++) {
         const sum = [0, 0, 0];
         for (let sy = 0; sy < SS; sy++) {
           for (let sx = 0; sx < SS; sx++) {
@@ -162,14 +166,10 @@ class Cell {
             for (let i = 0; i < 3; i++) sum[i]! += c[i]!;
           }
         }
-        const pixel = [...sum.map((v) => Math.round(v / SS / SS)), 255];
-        for (let zy = 0; zy < zoom; zy++) {
-          for (let zx = 0; zx < zoom; zx++) {
-            sheet.data.set(pixel, ((y0 + y * zoom + zy) * sheet.width + x0 + x * zoom + zx) * 4);
-          }
-        }
+        reduced.data.set([...sum.map((v) => Math.round(v / SS / SS)), 255], (y * size + x) * 4);
       }
     }
+    paste({ at: { x: x0, y: y0 } }, resizeNearest(size * zoom, size * zoom, reduced), sheet);
   }
 }
 
@@ -230,10 +230,7 @@ function sheet(name: string, width: number, height: number, draw: (image: RgbaIm
   writePng(`${out}/${name}.png`, image, true);
 }
 function band(image: RgbaImage, y: number, height: number, color: string): void {
-  const pixel = [...rgb(color), 255];
-  for (let row = y; row < y + height; row++) {
-    for (let x = 0; x < image.width; x++) image.data.set(pixel, (row * image.width + x) * 4);
-  }
+  fill({ rect: { x: 0, y, width: image.width, height } }, rgba(color), image);
 }
 
 mkdirSync(out, { recursive: true });

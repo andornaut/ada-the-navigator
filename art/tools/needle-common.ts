@@ -3,6 +3,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { contrast } from "@andornaut/art-kit/build/colour";
+
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
 import { fillPolygon, type RgbaImage, rgba } from "./paint.ts";
 import { floorColour } from "./palette.ts";
@@ -147,9 +149,6 @@ const luminance = ([r, g, b]: readonly number[]) =>
 const ratio = (la: number, lb: number) => (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 const bytes = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
 
-// WCAG contrast of two sRGB colours.
-export const contrast = (a: string, b: string) => ratio(luminance(bytes(a)), luminance(bytes(b)));
-
 // The colour `alpha` of `top` over `base`, as six hex digits.
 export function over(top: string, alpha: number, base: string): string {
   const [t, b] = [bytes(top), bytes(base)];
@@ -239,7 +238,7 @@ export function edgeContrast(
 // and the fills stay as drawn; on a dark field the sprite's own edge median must.
 export function floorEdge(width: number, height: number, polygons: readonly Polygon[]): number {
   return LIGHT
-    ? contrast(floorColour(true, FIELD), FIELD)
+    ? contrast(floorColour(true, FIELD).slice(1), FIELD.slice(1))
     : edgeContrast(width, height, polygons).median;
 }
 

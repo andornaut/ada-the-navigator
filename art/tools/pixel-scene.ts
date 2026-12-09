@@ -33,10 +33,7 @@ export interface Subject {
   right: number;
 }
 
-export function hex(value: string): Rgb {
-  const digits = value.replace("#", "");
-  return [0, 2, 4].map((at) => Number.parseInt(digits.slice(at, at + 2), 16)) as unknown as Rgb;
-}
+export { rgb as hex } from "./oklab.ts";
 
 export const mix = (a: Rgb, b: Rgb, t: number): Rgb =>
   a.map((value, c) => Math.round(value + (b[c]! - value) * t)) as unknown as Rgb;

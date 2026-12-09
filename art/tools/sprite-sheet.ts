@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 
+import { compareRgba } from "@andornaut/art-kit/build/compareRgba";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import type { Tag } from "@andornaut/art-kit/build/raster";
 import { spriteSheet, type SpriteSheetOptions } from "@andornaut/art-kit/build/spriteSheet";
@@ -17,12 +18,8 @@ export async function prettify(path: string): Promise<void> {
 // bytes whichever encoder release wrote them.
 export function writePng(path: string, bytes: Uint8Array): void {
   if (existsSync(path)) {
-    const [was, now] = [decodePng(readFileSync(path)), decodePng(bytes)];
-    if (
-      was.width === now.width &&
-      was.height === now.height &&
-      Buffer.from(was.data).equals(Buffer.from(now.data))
-    ) {
+    const same = compareRgba({ backgrounds: [] }, decodePng(readFileSync(path)), decodePng(bytes));
+    if (same.kind === "compared" && same.raw.equal) {
       return;
     }
   }

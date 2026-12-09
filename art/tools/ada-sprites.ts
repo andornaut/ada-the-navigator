@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
+import { frameToRgba, paste } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { rgb, type Rgb } from "./oklab.ts";
@@ -262,14 +263,16 @@ function compose(face: Face, layer: readonly string[]): Grid {
   return grid;
 }
 
-function paint(image: RgbaImage, grid: Grid, dx: number, dy: number, colours = PALETTE) {
-  grid.forEach((row, y) => {
-    row.forEach((k, x) => {
-      if (k === ".") return;
-      const [r, g, b] = rgb(colours[k]!);
-      image.data.set([r, g, b, 255], ((dy + y) * image.width + dx + x) * 4);
-    });
-  });
+// Draws the grid's keys at (x, y) through `resolveRgb`, leaving "." cells untouched.
+function paint(
+  image: RgbaImage,
+  rows: readonly (readonly string[])[],
+  x: number,
+  y: number,
+  resolveRgb: (key: string) => Rgb = (k) => rgb(PALETTE[k]!),
+) {
+  const frame = rows.map((row) => row.map((k) => (k === "." ? null : k)));
+  paste({ at: { x, y }, mask: "alpha" }, frameToRgba({ resolveRgb }, frame), image);
 }
 
 const INK = rgb(PALETTE.H!);
@@ -292,13 +295,13 @@ export function waking(blanket: Rgb): RgbaImage {
   const image = blankImage(SPRITE_WIDTH + 4, WAKING.length + 2);
   paint(image, compose("yawn", WAKING), 2, 0);
   const shade = blanket.map((c) => Math.max(0, c - 24)) as unknown as Rgb;
-  DUVET.forEach((row, y) => {
-    [...row].forEach((k, x) => {
-      if (k === ".") return;
-      const c = k === "H" ? INK : k === "d" ? shade : blanket;
-      image.data.set([...c, 255], ((33 + y) * image.width + x) * 4);
-    });
-  });
+  paint(
+    image,
+    DUVET.map((row) => [...row]),
+    0,
+    33,
+    (k) => (k === "H" ? INK : k === "d" ? shade : blanket),
+  );
   return image;
 }
 

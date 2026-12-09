@@ -10,7 +10,8 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import sharp from "sharp";
+import { polygon } from "@andornaut/art-kit/build/draw";
+import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import {
   type Cluster,
@@ -285,28 +286,37 @@ function measuredShare(): number {
   return picked / 100000;
 }
 
-// One shipped frame alone at 4 px per frame px, as alpha.
-async function alpha(row: Row, k: number): Promise<Uint8Array> {
+// One shipped frame alone at 4 px per frame px, as alpha: each polygon filled and stroked.
+function alpha(row: Row, k: number): Uint8Array {
   const { width, height } = row.frame;
-  const source = `<svg xmlns="http://www.w3.org/2000/svg" width="${width * 4}" height="${height * 4}" viewBox="0 0 ${width} ${height}">${body(row.id, k)}</svg>`;
-  const { data } = await sharp(Buffer.from(source))
-    .ensureAlpha()
-    .extractChannel(3)
-    .raw()
-    .toBuffer({ resolveWithObject: true });
-  return data;
+  const image = blankImage(width * 4, height * 4);
+  const white = [255, 255, 255, 255] as const;
+  for (const [, stroke, points] of body(row.id, k).matchAll(
+    /<polygon [^>]*stroke-width="([^"]+)"[^>]*points="([^"]+)"/gu,
+  )) {
+    const vertices = points!.split(" ").map((p) => {
+      const [x, y] = p.split(",").map(Number);
+      return { x: x! * 4, y: y! * 4 };
+    });
+    polygon(
+      { fill: white, outline: white, width: Math.round(Number(stroke) * 4) },
+      vertices,
+      image,
+    );
+  }
+  return image.data.filter((_, i) => i % 4 === 3);
 }
 
 // Each variant's fitted crystal sizes, and per frame the pixels it draws (alpha 128 or more)
 // where its plain rock draws none.
-async function fits() {
+function fits() {
   crystalVariants(catalog.asteroids as never);
   const out: Record<string, { outside: number[]; sizes?: number[]; veinLifts?: number[] }> = {};
   for (const row of catalog.crystals.rocks) {
     const plain = look(CRYSTAL_VARIANTS.find(({ id }) => id === row.id)!.shape);
     const outside: number[] = [];
     for (let k = 0; k < row.frames.length; k++) {
-      const [mine, base] = [await alpha(row, k), await alpha(plain, k)];
+      const [mine, base] = [alpha(row, k), alpha(plain, k)];
       outside.push(mine.reduce((n, a, i) => n + (a >= 128 && base[i]! < 128 ? 1 : 0), 0));
     }
     out[row.id] = {
@@ -333,7 +343,7 @@ for (const { id, field, edge } of FIELDS) {
 writeFileSync(`${dir}/crystal-ore-fields-cartwheel.svg`, oreFieldSample());
 console.log(`share over 100000 ids: ${measuredShare()}`);
 writeFileSync(`${dir}/crystal-frames.svg`, frameSheet());
-const fitted = await fits();
+const fitted = fits();
 writeFileSync(`${dir}/crystal-fits.json`, `${JSON.stringify(fitted, null, 2)}\n`);
 for (const [id, { outside, sizes, veinLifts }] of Object.entries(fitted)) {
   const fit = veinLifts ? `vein lifts ${veinLifts.join(", ")}` : `sizes ${sizes!.join(", ")}`;

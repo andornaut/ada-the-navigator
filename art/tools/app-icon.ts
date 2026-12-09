@@ -1,5 +1,7 @@
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+
+import { encodeIco } from "@andornaut/art-kit/build/ico";
 
 import { filled, fillPolygon, over, resize, rgba, writePng, type Xy } from "./paint.ts";
 import { SPACE_BG } from "./palette.ts";
@@ -86,26 +88,8 @@ for (const [name, size] of [
 
 writePng(`${output}icon-maskable-512.png`, resize(raster(SAFE_ZONE), SIZE, SIZE), true);
 
-// ICO PNG payloads retain the exact exported 16 and 32 pixel favicon images.
-const payloads = [16, 32].map((size) => ({
-  size,
-  png: readFileSync(`${output}favicon-${size}.png`),
-}));
-const header = Buffer.alloc(6 + payloads.length * 16);
-header.writeUInt16LE(1, 2);
-header.writeUInt16LE(payloads.length, 4);
-let offset = header.length;
-for (const [i, { size, png }] of payloads.entries()) {
-  const at = 6 + i * 16;
-  header[at] = size;
-  header[at + 1] = size;
-  header.writeUInt16LE(1, at + 4);
-  header.writeUInt16LE(32, at + 6);
-  header.writeUInt32LE(png.length, at + 8);
-  header.writeUInt32LE(offset, at + 12);
-  offset += png.length;
-}
-writeFileSync(`${output}favicon.ico`, Buffer.concat([header, ...payloads.map(({ png }) => png)]));
+// The ICO holds the 16 and 32 px favicon images as PNG entries.
+writeFileSync(`${output}favicon.ico`, encodeIco([16, 32].map((size) => images.get(size)!)));
 const contact = filled(background, 576, 192);
 over(contact, images.get(192)!);
 for (const [column, size] of [

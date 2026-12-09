@@ -48,8 +48,9 @@ and core.
 
 The command writes every PNG, the two-size ICO and the contact sheet. Raster
 exports sample the projected geometry at 4× the 512 px master before
-reduction. The ICO embeds the exact 16 and 32 px PNG payloads. The maskable
-PNG is rendered from its own scaled master.
+reduction. The ICO holds the 16 and 32 px favicon images as 32-bit PNG
+entries, written by the Art Kit's `encodeIco`. The maskable PNG is rendered
+from its own scaled master.
 
 Tech owns manifest and HTML icon links. Asset delivery does not enable PWA,
 service worker or offline behaviour. Keep contact-sheet imagery out of icon links.

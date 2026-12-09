@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { composeSheet } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 import { encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 import { format, resolveConfig } from "prettier";
@@ -16,7 +17,6 @@ import {
   disc,
   filled,
   fillPolygon,
-  over,
   resize,
   rgba,
   type RgbaImage,
@@ -219,23 +219,13 @@ function star(): RgbaImage {
   return resize(image, STAR, STAR);
 }
 
-function sheet(frames: readonly RgbaImage[], columns: number): RgbaImage {
-  const { height, width } = frames[0]!;
-  const rows = Math.ceil(frames.length / columns);
-  const out = blankImage(width * Math.min(columns, frames.length), height * rows);
-  frames.forEach((frame, i) =>
-    over(out, frame, (i % columns) * width, Math.floor(i / columns) * height),
-  );
-  return out;
-}
-
-const fieldSheet = sheet(
+const fieldSheet = composeSheet(
+  { columns: 1, cellWidth: CANVAS.width, cellHeight: CANVAS.height },
   FIELDS.map(([, image]) => image),
-  1,
 );
-const glowSheet = sheet(
+const glowSheet = composeSheet(
+  { columns: LEVELS.length, cellWidth: GLOW_SIZE, cellHeight: GLOW_SIZE },
   LEVELS.map(([, level, colour]) => glow(level, colour)),
-  LEVELS.length,
 );
 const starImage = star();
 // The field and tunnel sheets are opaque lossy WebP at quality 90: every alpha byte maps to 255
@@ -253,9 +243,9 @@ if (!dataOnly && !paintOnly) {
 }
 if (!dataOnly && !paintOnly) writePng(`${art}quantum-jump-glow.png`, glowSheet);
 if (!dataOnly && !paintOnly) writePng(`${art}quantum-jump-star.png`, starImage);
-const tunnelSheet = sheet(
+const tunnelSheet = composeSheet(
+  { columns: 1, cellWidth: CANVAS.width, cellHeight: CANVAS.height },
   TUNNEL_SHEET.map(([, image]) => image),
-  1,
 );
 if (!dataOnly && !paintOnly) {
   writeFileSync(

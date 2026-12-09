@@ -4,8 +4,10 @@
 // Usage: node art/tools/needle-sky.ts
 import { writeFileSync } from "node:fs";
 
+import { contrast } from "@andornaut/art-kit/build/colour";
+
 import { linkData } from "./manifest.ts";
-import { contrast, FIELD, MARKER, OUT, over, PUBLIC } from "./needle-common.ts";
+import { FIELD, MARKER, OUT, over, PUBLIC } from "./needle-common.ts";
 import { json, round } from "./projection.ts";
 
 // The line stays within the backdrop rocks' 1.8:1 cap at its peak.
@@ -16,7 +18,7 @@ const PROFILE = [
   { name: "core", halfWidth: 5, alpha: 0.11 },
 ];
 const peak = PROFILE.reduce((sum, { alpha }) => sum + alpha, 0);
-const peakContrast = contrast(over(MARKER, peak, FIELD), FIELD);
+const peakContrast = contrast(over(MARKER, peak, FIELD).slice(1), FIELD.slice(1));
 if (peakContrast > CAP) {
   throw new Error(`band peak ${peakContrast.toFixed(2)}:1 is over the ${CAP}:1 cap`);
 }
