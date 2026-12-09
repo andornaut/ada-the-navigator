@@ -1246,7 +1246,15 @@ try {
           getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
         );
         const box = frame.getBoundingClientRect();
-        const card = node.querySelector(".ada-story-copy").getBoundingClientRect();
+        // The text column is the copy's content box: the Kit keeps the focus ring's depth as room
+        // inside the scroller's edges.
+        const copy = node.querySelector(".ada-story-copy");
+        const edges = getComputedStyle(copy);
+        const border = copy.getBoundingClientRect();
+        const card = {
+          left: border.left + parseFloat(edges.borderLeftWidth) + parseFloat(edges.paddingLeft),
+          right: border.right - parseFloat(edges.borderRightWidth) - parseFloat(edges.paddingRight),
+        };
         const round = (value) => Math.round((value / unit) * 10) / 10;
         const face = frame.querySelector(".ada-story-portrait");
         return {
