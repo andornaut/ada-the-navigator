@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { bindListDragGuard } from "@andornaut/game-kit/runtime/web/input/dom/listDragGuard";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -899,6 +900,7 @@ function constructedStation(
     authoredDialogue,
     bindAdaAction,
     bindListDragGuard,
+    clampIndex,
     createButton,
     createCardNote,
     createDialoguePanel: dialoguePanel,
