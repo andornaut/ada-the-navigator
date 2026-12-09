@@ -11,8 +11,7 @@ export { type MountStartupFailure, startLoading, startupFence } from "./startup.
 
 // Startup first imports progress after the required resource registry is initialized.
 export {
-  launchProgressReport,
-  reportBoot,
+  launchSink,
   requiredUpdateActivity,
   subscribeLoadingProgress,
   updateProgressActivity,

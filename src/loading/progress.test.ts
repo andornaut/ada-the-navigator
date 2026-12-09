@@ -3,10 +3,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   installProgress,
-  launchProgress,
-  launchProgressReport,
-  loadingProgress,
-  reportBoot,
   requiredUpdateActivity,
   subscribeLoadingProgress,
   updateProgressActivity,
@@ -21,8 +17,22 @@ const record = (source: {
   return { last: () => snapshots.at(-1)!, snapshots, stop };
 };
 
+// The launch's sink keeps its first install's state for the page, so each launch test imports a
+// fresh module.
+async function freshProgress() {
+  vi.resetModules();
+  return import("./progress.ts");
+}
+
 describe("the launch's progress", () => {
-  it("fills one determinate value over the first install and boot, then ends at ready", () => {
+  it("fills one determinate value over the first install and boot, then ends at ready", async () => {
+    const {
+      installProgress,
+      launchProgress,
+      launchSink,
+      subscribeLoadingProgress,
+      updateProgressActivity,
+    } = await freshProgress();
     const bar = record(launchProgress);
     const snapshots: ProgressSnapshot[] = [];
     const stop = subscribeLoadingProgress(
@@ -33,7 +43,7 @@ describe("the launch's progress", () => {
     updateProgressActivity({ phase: "booting", version: "b" });
     expect(snapshots.at(-1)).toEqual({ active: true, value: undefined });
     const report = (phase: "installing" | "booting" | "ready", value: number) =>
-      launchProgressReport({ phase, receivedBytes: 0, totalBytes: 100, value });
+      launchSink.report({ phase, value });
     report("installing", 0.25);
     expect(bar.last()).toEqual({ active: true, value: 0.25 });
     report("booting", 0.9);
@@ -52,20 +62,26 @@ describe("the launch's progress", () => {
     stop();
   });
 
-  it("tells the boot listener each settled share of the waited loads", () => {
+  it("counts the boot loads' settled shares into the launch until it is ready", async () => {
+    const { launchProgress, launchSink, waitedProgress } = await freshProgress();
     const boot = vi.fn();
-    reportBoot(boot);
-    const loads = record(loadingProgress);
+    launchSink.bind(boot);
+    const bar = record(launchProgress);
     const handle = waitedProgress.begin();
     handle.progress(undefined);
     handle.progress(0.5);
-    expect(loads.last()).toEqual({ active: true, value: 0.5 });
-    handle.progress(1);
-    handle.finish();
-    expect(boot.mock.calls).toEqual([[0.5], [1]]);
-    expect(loads.last().active).toBe(false);
-    reportBoot(undefined);
-    loads.stop();
+    expect(boot.mock.calls).toEqual([[0.5, 1]]);
+    launchSink.report({ phase: "booting", value: 0.75 });
+    expect(bar.last()).toEqual({ active: true, value: 0.75 });
+    launchSink.report({ phase: "ready", value: 1 });
+    expect(bar.last().active).toBe(false);
+    const galaxy = waitedProgress.begin();
+    galaxy.progress(0.5);
+    expect(boot).toHaveBeenCalledOnce();
+    expect(bar.last()).toEqual({ active: true, value: 0.5 });
+    galaxy.finish();
+    expect(bar.last().active).toBe(false);
+    bar.stop();
   });
 });
 
@@ -198,7 +214,7 @@ describe("the loading bar's background layer", () => {
       version: "b",
     });
     expect(snapshots.at(-1)).toEqual({ active: true, value: 0.5 });
-    const load = loadingProgress.begin();
+    const load = waitedProgress.begin();
     try {
       updateProgressActivity({
         phase: "transferring",

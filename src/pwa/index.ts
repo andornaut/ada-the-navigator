@@ -41,12 +41,7 @@ import type {
 } from "@andornaut/game-kit/runtime/web/pwa/installState";
 import { requestPersistentStorage } from "@andornaut/game-kit/runtime/web/pwa/storagePersistence";
 
-import {
-  launchProgressReport,
-  reportBoot,
-  requiredUpdateActivity,
-  updateProgressActivity,
-} from "../loading/index.ts";
+import { launchSink, requiredUpdateActivity, updateProgressActivity } from "../loading/index.ts";
 import { CACHE_POLICY } from "./cache/index.ts";
 import { installationFailure } from "./installation/index.ts";
 import { createUpdateOffer } from "./updateOffer.ts";
@@ -101,9 +96,9 @@ function requiredUpdate(state: RequiredUpdateState): void {
 
 function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaunch> {
   const created = createLaunch(context, {
-    onFailure: installationFailure.reportFailure,
+    onFailure: launchSink.onFailure(installationFailure.reportFailure),
     onNetworkPlay: networkPlays.report,
-    onProgress: launchProgressReport,
+    onProgress: launchSink.report,
     onRequireNewer: requiredUpdate,
     onUpdateProgress: updateProgressActivity,
     onUpdateReady: updateOffer.offer,
@@ -114,7 +109,7 @@ function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaun
     soundFormat: undefined,
   });
   // The boot preload's settled share completes the launch's one progress value.
-  reportBoot((value) => created.bootProgress(value, 1));
+  launchSink.bind((done, total) => created.bootProgress(done, total));
   return created;
 }
 

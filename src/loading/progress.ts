@@ -6,10 +6,10 @@ import {
   type ProgressHold,
   type ProgressSnapshot,
 } from "@andornaut/game-kit/runtime/progressState";
-import type { LaunchProgress } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
-import type {
-  RequiredUpdateState,
-  UpdateProgress,
+import {
+  launchProgressSink,
+  type RequiredUpdateState,
+  type UpdateProgress,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
 
 // The one loading bar along the top edge of the play area (src/ui/loading/loadingBar.ts): the launch's
@@ -24,50 +24,25 @@ import type {
  */
 export type WaitedLoad = "boot" | "galaxy";
 
-/** The launch: one determinate value over the first install's download and the boot reads. */
+/**
+ * The launch and the waited-for loads: one determinate value over the first install's download
+ * and the boot reads, then each load the player waits for.
+ */
 export const launchProgress = createProgressState();
-/** The waited-for loads, each measured by the kit's loader watch (src/game/scene.ts). */
+/** The required startup loads (src/loading/startup.ts), pending while any still loads. */
 export const loadingProgress = createProgressState();
 /** The background work: a staging update, Update now's switch and forced updates. */
 export const installProgress = createProgressState();
 
-// The boot reads' share, reported to the launch as the boot preload settles (reportBoot).
-let bootReport: ((value: number) => void) | undefined;
-
-/** Hears each settled share of the waited-for loads; the launch counts the first, the boot. */
-export function reportBoot(listener: ((value: number) => void) | undefined): void {
-  bootReport = listener;
-}
-
 /**
- * The loader watch's progress (src/game/scene.ts): the waited-for loads, each share also told to
- * reportBoot's listener, which the launch ignores once it has booted.
+ * The kit's launch progress sink: the launch reports its first install to report and onFailure,
+ * and its bootProgress is bound once created. Until the launch is ready, each boot load's settled
+ * share completes the launch's value; after it, boot begins each waited-for load as its own.
  */
-export const waitedProgress = {
-  begin(): ProgressHandle {
-    const handle = loadingProgress.begin();
-    return {
-      finish: () => handle.finish(),
-      progress(value) {
-        handle.progress(value);
-        if (value !== undefined) {
-          bootReport?.(value);
-        }
-      },
-    };
-  },
-};
+export const launchSink = launchProgressSink(launchProgress);
 
-let launch: ProgressHandle | undefined;
-
-/** The launch's progress (the kit's onProgress) fills the bar in front of every other load. */
-export function launchProgressReport(progress: LaunchProgress): void {
-  launch ??= launchProgress.begin();
-  launch.progress(progress.value);
-  if (progress.phase === "ready") {
-    launch.finish();
-  }
-}
+/** The loader watch's progress (src/game/scene.ts): the waited-for loads, each measured. */
+export const waitedProgress = launchSink.boot;
 
 // A staging update, Update now's switch and a forced update share the background bar while any
 // still runs.
@@ -134,24 +109,24 @@ export function requiredUpdateActivity(state: RequiredUpdateState): void {
   showBackground("required", state === "updating");
 }
 
-/** Subscribe to launch over waited loads and updates for one mounted bar. */
+/** Subscribe to the launch and waited loads over startup loads and updates for one mounted bar. */
 export function subscribeLoadingProgress(
   timer: Timer,
   hold: ProgressHold,
   report: (snapshot: ProgressSnapshot) => void,
 ): () => void {
-  const waited = createLayeredProgress(timer, hold, {
+  const startup = createLayeredProgress(timer, hold, {
     background: installProgress,
     foreground: loadingProgress,
   });
   const layered = createLayeredProgress(timer, hold, {
-    background: waited,
+    background: startup,
     foreground: launchProgress,
   });
   const unsubscribe = layered.subscribe(report);
   return () => {
     unsubscribe();
     layered.dispose();
-    waited.dispose();
+    startup.dispose();
   };
 }
