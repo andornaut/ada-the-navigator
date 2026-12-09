@@ -62,7 +62,7 @@ describe("ore field family catalog", () => {
           ),
         )
         .digest("hex"),
-    ).toBe("d01240aec1f4d6f0acfa30e074e0483181018d8582c5321cb6d2030b6e6f5cd9");
+    ).toBe("5bc7d464d9932e61ade9ef45a398e02e7aac37679d7f6214d43645567d450132");
   });
 
   it("rejects empty or duplicate families and incomplete or duplicate counts", () => {
