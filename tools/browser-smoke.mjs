@@ -2442,10 +2442,8 @@ try {
   // The FPS counter starts Off in Settings and paints above the game's layers.
   await openPause();
   await page.locator('[data-action="pause-settings"]').click();
-  const { FPS_COUNTER_LABEL } = await import(
-    new URL("../src/data/settingsCopy.ts", import.meta.url)
-  );
-  const fpsSwitch = page.getByRole("switch", { name: FPS_COUNTER_LABEL, exact: true });
+  const { FPS_COUNTER_TEXT } = await import("@andornaut/game-kit/runtime/web/ui/dom/fpsReadout");
+  const fpsSwitch = page.getByRole("switch", { name: FPS_COUNTER_TEXT.label, exact: true });
   assert.equal(await fpsSwitch.getAttribute("aria-checked"), "false", "The FPS counter starts Off");
   await fpsSwitch.click();
   assert.equal(await fpsSwitch.getAttribute("aria-checked"), "true");

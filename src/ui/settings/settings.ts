@@ -8,6 +8,7 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/web/ui/dom/fpsReadout";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
@@ -17,11 +18,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/view/graphicsStatus";
 
 import { CONTENT } from "../../data/content.ts";
-import {
-  FPS_COUNTER_LABEL,
-  FPS_COUNTER_NOTE,
-  SETTINGS_STATE_LABELS,
-} from "../../data/settingsCopy.ts";
+import { SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
@@ -480,7 +477,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   };
   const switches = {
     aim: switchRow("aim", options.labels.aimControls, options.labels.controlsNote),
-    fpsCounter: switchRow("fpsCounter", FPS_COUNTER_LABEL, FPS_COUNTER_NOTE),
+    fpsCounter: switchRow("fpsCounter", FPS_COUNTER_TEXT.label, FPS_COUNTER_TEXT.note),
     move: switchRow("move", options.labels.moveControls, options.labels.controlsNote),
     reducedMotion: switchRow(
       "reducedMotion",
