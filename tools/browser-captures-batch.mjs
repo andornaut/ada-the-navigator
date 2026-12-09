@@ -9631,7 +9631,11 @@ export function batchCaptures(ctx) {
       report[size] = measured;
       // Cartwheel's chapter resolved, so its projects open and Projects shows.
       const hub = shopStockHub(2000);
-      hub.state.progress[2].resolved = true;
+      Object.assign(hub.state.progress[2], {
+        holodisk: true,
+        questComplete: true,
+        resolved: true,
+      });
       const page = await gc0063Open(`gc0063-station-${size}`, view, hub);
       await page.locator('[data-station] [data-action="undock"] >> visible=true').waitFor();
       await page.mouse.move(0, 0);
