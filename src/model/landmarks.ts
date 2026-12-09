@@ -1,5 +1,6 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+import { shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { ECONOMY } from "../data/economy.ts";
 import { ORE_FIELDS } from "../data/galaxyFeatures.ts";
@@ -38,15 +39,13 @@ export function landmarkSites(galaxy: GalaxyNumber): readonly LandmarkSite[] {
   const { attempts, count, placeClearance, radius, spacing } = LANDMARK_TUNING;
   // New placements draw evenly among the galaxy's five kinds (gameplay/quests.md "Landmarks").
   const own = landmarkKinds(galaxy as LandmarkGalaxy);
-  const kinds = Array.from(
-    { length: Math.max(0, count - placed.length) },
-    (_, index) => own[index % own.length]!,
+  const kinds = shuffled(
+    dropRandom(seed, `expanded-landmark-kinds:${galaxy}`),
+    Array.from(
+      { length: Math.max(0, count - placed.length) },
+      (_, index) => own[index % own.length]!,
+    ),
   );
-  const kindRoll = dropRandom(seed, `expanded-landmark-kinds:${galaxy}`);
-  for (let index = kinds.length - 1; index > 0; index--) {
-    const swap = Math.floor(kindRoll() * (index + 1));
-    [kinds[index], kinds[swap]] = [kinds[swap]!, kinds[index]!];
-  }
   const next = dropRandom(seed, `expanded-landmarks:${galaxy}`);
   for (let attempt = 0; placed.length < count && attempt < attempts; attempt++) {
     const reach = Math.sqrt(next()) * radius;

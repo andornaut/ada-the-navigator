@@ -1,4 +1,4 @@
-import { randomInt } from "@andornaut/game-kit/runtime/random";
+import { randomInt, shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -276,12 +276,7 @@ function makeOffer(
 ): JobOffer | null {
   const made = book.jobs.made;
   const next = dropRandom(made, `job:${context.galaxy}:${station.id}`);
-  // A seeded Fisher-Yates shuffle of the types.
-  const order = [...JOB_TYPES];
-  for (let index = order.length - 1; index > 0; index--) {
-    const swap = Math.floor(next() * (index + 1));
-    [order[index], order[swap]] = [order[swap]!, order[index]!];
-  }
+  const order = shuffled(next, JOB_TYPES);
   const fresh = order.filter((type) => !board.some((offer) => offer.type === type));
   for (const type of [...fresh, ...order.filter((type) => !fresh.includes(type))]) {
     const target = jobTarget(context, book, next, station, type);

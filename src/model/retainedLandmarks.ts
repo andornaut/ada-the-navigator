@@ -1,3 +1,5 @@
+import { shuffled } from "@andornaut/game-kit/runtime/random";
+
 import { ECONOMY } from "../data/economy.ts";
 import {
   LANDMARK_KINDS,
@@ -43,14 +45,11 @@ const sites = new Map<GalaxyNumber, readonly LandmarkSite[]>();
  * the placement's positions unchanged.
  */
 function seededKinds(galaxy: LandmarkGalaxy & GalaxyNumber, seed: number): SharedLandmarkKind[] {
-  const next = dropRandom(seed, `landmark-kinds:${galaxy}`);
   const per = LANDMARK_TUNING.retained.count / LANDMARK_KINDS.length;
-  const kinds = LANDMARK_KINDS.flatMap((kind) => Array.from({ length: per }, () => kind));
-  for (let index = kinds.length - 1; index > 0; index--) {
-    const swap = Math.floor(next() * (index + 1));
-    [kinds[index], kinds[swap]] = [kinds[swap]!, kinds[index]!];
-  }
-  return kinds;
+  return shuffled(
+    dropRandom(seed, `landmark-kinds:${galaxy}`),
+    LANDMARK_KINDS.flatMap((kind) => Array.from({ length: per }, () => kind)),
+  );
 }
 
 /**
