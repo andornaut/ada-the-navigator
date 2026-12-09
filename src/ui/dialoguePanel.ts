@@ -3,6 +3,7 @@ import type { ButtonAppearance } from "@andornaut/game-kit/runtime/web/ui/dom/bu
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createHostedDialoguePanel } from "@andornaut/game-kit/runtime/web/ui/dom/dialoguePanel";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
+import { markScroller } from "@andornaut/game-kit/runtime/web/ui/dom/scroller";
 
 import { CONTENT } from "../data/content.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
@@ -302,6 +303,9 @@ export function createDialoguePanel(options: {
     body.append(pagingRow);
   }
   const { choices, lead: copy, portrait, speaker, words } = view;
+  // The text column keeps the focus ring's depth as room inside its edges, so its scroller ring
+  // sits clear of the text; the Kit's own marks at each layout keep it.
+  markScroller({ ringRoom: true }, copy);
   copy.classList.add("ada-story-copy", "ada-story-text");
   if (!close) {
     copy.insertBefore(title, portrait);
