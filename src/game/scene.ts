@@ -983,7 +983,8 @@ export class GameScene extends Scene {
         this.flightStepClock = clock;
         // A Use press waits for the next step when this frame banks less than one.
         this.flightUseHeld = steps === 0 && input.use;
-        for (let index = 0; index < steps; index++) {
+        // One flight step: false once flight stops.
+        const stepFlight = (): boolean => {
           const previousWeapon = flight.weapon;
           this.flightClock += FLIGHT_FRAME_STEPS.stepMs;
           this.model.step(
@@ -1003,7 +1004,10 @@ export class GameScene extends Scene {
           observeFeedback(this);
           startRockBreaks(this, time);
           startZips(this, time);
-          if (!this.canStepFlight(flight)) {
+          return this.canStepFlight(flight);
+        };
+        for (let index = 0; index < steps; index++) {
+          if (!stepFlight()) {
             // A stopped flight drops the rest of the frame's time.
             this.flightStepClock = holdStepClock(this.flightStepClock);
             break;

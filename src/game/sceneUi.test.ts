@@ -13,6 +13,7 @@ import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
+import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation } from "../model/flight/index.ts";
@@ -808,6 +809,8 @@ describe("in-flight weapon selection", () => {
     const scan = { state, view: { equip } };
     const context = createContext({
       CONTENT,
+      FLIGHT_FRAME_STEPS,
+      SIMULATION_STEP_SECONDS,
       desktopDialogue: true,
       observeFeedback: () => {},
       openDetails: () => {},
@@ -845,16 +848,16 @@ describe("in-flight weapon selection", () => {
       throw new Error("Missing production flight step");
     }
     const dispatch = runInContext(
-      `(function (flight, stepMs, input) ${step.getText(sceneSource)})`,
+      `(function (flight, input) ${step.getText(sceneSource)})`,
       context,
-    ) as (this: typeof scene, flight: typeof current, milliseconds: number, input: object) => void;
+    ) as (this: typeof scene, flight: typeof current, input: object) => void;
     const input = { aim: { x: 0, y: -1 }, fire: true, move: { x: 0, y: 0 }, use: false };
     expect(equip).not.toHaveBeenCalled();
-    dispatch.call(scene, current, 10, input);
+    dispatch.call(scene, current, input);
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
     expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");
-    dispatch.call(scene, current, 10, input);
+    dispatch.call(scene, current, input);
     expect(equip.mock.calls).toEqual([["laser", "Laser"]]);
 
     // A detached flight cannot announce a weapon on behalf of this scene.
