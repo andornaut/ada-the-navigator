@@ -203,6 +203,27 @@ class FakeElement {
   contains(node: unknown): boolean {
     return this === node || this.childNodes.some((child) => child.contains(node));
   }
+  readonly DOCUMENT_POSITION_PRECEDING = 2;
+  readonly DOCUMENT_POSITION_FOLLOWING = 4;
+  // Tree order between connected nodes, as Node.compareDocumentPosition gives it without the
+  // containment bits.
+  compareDocumentPosition(other: FakeElement): number {
+    const path = (node: FakeElement): FakeElement[] =>
+      node.parentElement ? [...path(node.parentElement), node] : [node];
+    const mine = path(this);
+    const theirs = path(other);
+    let depth = 0;
+    while (mine[depth] !== undefined && mine[depth] === theirs[depth]) {
+      depth += 1;
+    }
+    const parent = mine[depth - 1];
+    const follows =
+      mine[depth] === undefined ||
+      (theirs[depth] !== undefined &&
+        parent !== undefined &&
+        parent.childNodes.indexOf(theirs[depth]!) > parent.childNodes.indexOf(mine[depth]!));
+    return follows ? this.DOCUMENT_POSITION_FOLLOWING : this.DOCUMENT_POSITION_PRECEDING;
+  }
   getAttributeNames(): string[] {
     return [...this.attributes.keys()];
   }
