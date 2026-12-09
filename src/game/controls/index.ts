@@ -633,26 +633,19 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if (!state.accepts()) {
         return;
       }
-      const iconSource =
+      // The resource button holds its own icon.
+      const iconSource = origin.querySelector<HTMLElement>(
         kind === "aboard"
-          ? origin
-          : origin
-              .closest(".ada-status")
-              ?.querySelector<HTMLElement>(
-                kind === "ore" ? ".ada-status-ore" : ".ada-status-stardust",
-              );
+          ? ".ada-status-aboard"
+          : kind === "ore"
+            ? ".ada-status-ore"
+            : ".ada-status-stardust",
+      );
       const icon = iconSource?.cloneNode(true) as HTMLElement | undefined;
       if (icon) {
-        for (const attribute of [
-          "tabindex",
-          "role",
-          "aria-label",
-          "aria-haspopup",
-          "data-action",
-        ]) {
+        for (const attribute of ["role", "aria-label"]) {
           icon.removeAttribute(attribute);
         }
-        icon.classList.remove("ada-resource-target");
         icon.setAttribute("aria-hidden", "true");
         icon.hidden = false;
       }

@@ -34,14 +34,14 @@ function fixture(
   accepts = true,
 ) {
   const icon = {
-    classList: { remove: vi.fn() },
     dataset: {},
     hidden: true,
     removeAttribute: vi.fn(),
     setAttribute: vi.fn(),
   };
-  const origin = { cloneNode: vi.fn(() => icon), closest: vi.fn() };
-  origin.closest.mockReturnValue({ querySelector: () => origin });
+  // The resource button holds the icon its details reuse.
+  const iconSource = { cloneNode: vi.fn(() => icon) };
+  const origin = { querySelector: vi.fn(() => iconSource) };
   const resource = { open: vi.fn() };
   const pause = { openQuest: vi.fn(), openQuests: vi.fn() };
   const aboardResource = vi.fn(() => details);

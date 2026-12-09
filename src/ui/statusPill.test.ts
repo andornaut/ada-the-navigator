@@ -200,7 +200,7 @@ describe("status pill count", () => {
     readonly attributes = new Map<string, string>();
     children: FakeNode[] = [];
     className = "";
-    readonly classList = { add: vi.fn(), remove: vi.fn() };
+    readonly classList = { add: vi.fn(), remove: vi.fn(), toggle: vi.fn() };
     data = "";
     readonly dataset: Record<string, string> = {};
     hidden = false;
@@ -306,10 +306,13 @@ describe("status pill count", () => {
       shieldLevelLabel: "Level {level}",
     });
     const root = parent.children[0]!;
+    const within = (node: FakeNode): FakeNode[] => [node, ...node.children.flatMap(within)];
     const slot = (kind: string) =>
-      root.children.find((node) => node.className.includes(`ada-status-${kind}-slot`))!;
+      within(root).find((node) => node.className.includes(`ada-status-${kind}-slot`))!;
     const count = (kind: string) => slot(kind).children[0]!;
-    return { count, parent, root, shield: parent.children[1]!, slot, status };
+    const resource = (kind: string) =>
+      root.children.find((node) => node.dataset.action === `resource-${kind}`)!;
+    return { count, parent, resource, root, shield: parent.children[1]!, slot, status };
   };
 
   it.each(["shield-details", "resource-ore"])("audits detached metadata for %s", (id) => {
@@ -788,7 +791,7 @@ describe("status pill count", () => {
 
   it("registers every HUD hit alias with the same stable resource origin and disposes them", () => {
     const onResource = vi.fn();
-    const { count, parent, root, slot, status } = pill(true, onResource);
+    const { count, parent, resource, slot, status } = pill(true, onResource);
     status.setShown(true);
     status.setStatus(
       {
@@ -802,18 +805,15 @@ describe("status pill count", () => {
       },
       0,
     );
+    // Each resource is one Kit button: its icon, slot and count resolve to it.
     const aliases = [
-      ["stardust", root.children[0]!, count("stardust")],
-      ["stardust", slot("stardust"), count("stardust")],
-      ["stardust", count("stardust"), count("stardust")],
-      [
-        "ore",
-        root.children.find((node) => node.className.includes("ada-status-ore"))!,
-        count("ore"),
-      ],
-      ["ore", slot("ore"), count("ore")],
-      ["ore", count("ore"), count("ore")],
-      ["aboard", root.children.at(-1)!, root.children.at(-1)!],
+      ["stardust", resource("stardust"), resource("stardust")],
+      ["stardust", slot("stardust"), resource("stardust")],
+      ["stardust", count("stardust"), resource("stardust")],
+      ["ore", resource("ore").children[0]!, resource("ore")],
+      ["ore", slot("ore"), resource("ore")],
+      ["ore", count("ore"), resource("ore")],
+      ["aboard", resource("aboard"), resource("aboard")],
     ] as const;
     for (const [kind, target, origin] of aliases) {
       const action = resolveAdaHoldAction(parent as unknown as HTMLElement, target)!;
@@ -833,7 +833,7 @@ describe("status pill count", () => {
 
   it("activates each resource once from its HUD pointer target", () => {
     const onResource = vi.fn();
-    const { count, root, slot, status } = pill(true, onResource);
+    const { resource, status } = pill(true, onResource);
     status.setShown(true);
     status.setStatus(
       {
@@ -848,10 +848,10 @@ describe("status pill count", () => {
       0,
     );
     for (const kind of ["ore", "stardust", "aboard"] as const) {
-      const action = kind === "aboard" ? root.children.at(-1)! : count(kind);
-      const target = kind === "aboard" ? action : slot(kind);
-      expect(action.getAttribute("role")).toBe("button");
-      expect(action.getAttribute("tabindex")).toBe("0");
+      // A press anywhere on the resource lands on its button: the fake has no bubbling.
+      const action = resource(kind);
+      const target = action;
+      expect(action.getAttribute("aria-haspopup")).toBe("dialog");
       const pointer = new Event("pointerdown", { bubbles: true });
       target.dispatchEvent(pointer);
       const click = new Event("click", { bubbles: true });

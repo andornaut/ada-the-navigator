@@ -264,6 +264,39 @@
     }
   },
   {
+    "path": "src/ui/statusPill.ts",
+    "kind": "unbound-discrete",
+    "digest": "afc486c809cee3bf",
+    "verdict": "bound",
+    "reason": "Each resource is a Kit button whose getAction activates the bindAdaAction binding made for it in the same factory, with the Kit as its native click owner; the pill audits the bindings before publication.",
+    "probe": {
+      "file": "src/ui/statusPill.test.ts",
+      "title": "registers every HUD hit alias with the same stable resource origin and disposes them"
+    }
+  },
+  {
+    "path": "src/ui/statusPill.ts",
+    "kind": "unbound-discrete",
+    "digest": "ae177b00ebfddfdd",
+    "verdict": "bound",
+    "reason": "The resource's data-action id is stamped on the Kit button that bindAdaAction binds in the same factory before the pill is published.",
+    "probe": {
+      "file": "src/ui/statusPill.test.ts",
+      "title": "registers every HUD hit alias with the same stable resource origin and disposes them"
+    }
+  },
+  {
+    "path": "src/ui/statusPill.ts",
+    "kind": "raw-discrete",
+    "digest": "359914b83d22d113",
+    "verdict": "cancellation",
+    "reason": "The bubbling click stops propagation only after the Kit's capture click activated the resource, keeping an accepted press out of flight input; it runs no action.",
+    "probe": {
+      "file": "src/ui/statusPill.test.ts",
+      "title": "activates each resource once from its HUD pointer target"
+    }
+  },
+  {
     "path": "src/ui/useDisc.ts",
     "kind": "unbound-discrete",
     "digest": "9d685e44d6ba4998",

@@ -288,7 +288,7 @@ export function statusSegments(view: Pick<StatusView, "aboard" | "ore">): ("aboa
 }
 
 const HUD_ENABLED = ':where(:not(:disabled,[aria-disabled="true"]))';
-const RESOURCE_ACTION = `.ada-controls .ada-status .ada-resource-target${HUD_ENABLED}`;
+const RESOURCE_ACTION = `.ada-controls .ada-status button.ada-resource${HUD_ENABLED}`;
 const SHIELD_ACTION = `.ada-controls button.ada-shield${HUD_ENABLED}`;
 
 export const STATUS_PILL_STYLE = `
@@ -314,8 +314,27 @@ export const STATUS_PILL_STYLE = `
 .ada-controls .ada-status:has(.ada-status-aboard[data-kind=towing]:not([hidden])){
   padding-right:${units(statusEndPadding("towing"))}
 }
-.ada-controls .ada-status .ada-resource-target{pointer-events:auto;cursor:pointer}
-.ada-controls .ada-status .ada-resource-target:focus-visible,
+/* A resource button lays out its icon and count as the pill's own items. */
+.ada-controls .ada-status button.ada-resource{
+  appearance:none;
+  flex:none;
+  display:flex;
+  align-items:center;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:none;
+  font:inherit;
+  color:inherit;
+  pointer-events:auto;
+  cursor:pointer
+}
+.ada-controls .ada-status button.ada-resource[hidden]{display:none}
+.ada-controls .ada-status .ada-resource-content{display:contents}
+.ada-controls .ada-status button.ada-resource:focus-visible,
 .ada-controls button.ada-shield:focus-visible{
   outline:none;
   box-shadow:none
@@ -508,12 +527,14 @@ ${SHIELD_PILL.bars
 .ada-controls .ada-status-tick[data-kind=ore]{
   color:${STATUS_COLOURS.oreTick}
 }
-${RESOURCE_ACTION}:is(:focus-visible,:active){
+/* Focus tints the count; a press flashes the icon and the count's slot. */
+${RESOURCE_ACTION}:focus-visible .ada-status-count{
   background-color:${STATUS_COLOURS.count};
   color:${STATUS_COLOURS.rechargeEdge}
 }
-${RESOURCE_ACTION}:active{
-  background-color:${STATUS_COLOURS.flash}
+${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
+  background-color:${STATUS_COLOURS.flash};
+  color:${STATUS_COLOURS.rechargeEdge}
 }
 /* Recolour only the shield icon. The bars, borders and recharge keep their own state. */
 ${SHIELD_ACTION}:focus-visible .ada-status-shield{
@@ -523,7 +544,8 @@ ${SHIELD_ACTION}:active .ada-status-shield{
   background-color:${STATUS_COLOURS.flash}
 }
 @media (forced-colors:active){
-  ${RESOURCE_ACTION}:is(:focus-visible,:active){
+  ${RESOURCE_ACTION}:focus-visible .ada-status-count,
+  ${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText
@@ -821,47 +843,69 @@ export function createStatusPill(
   const aboardIcon = part("ada-status-cargo ada-status-aboard");
   aboardIcon.removeAttribute("aria-hidden");
   aboardIcon.setAttribute("role", "img");
-  root.append(sparkle, stardust.slot, oreDivider, oreIcon, ore.slot, aboardDivider, aboardIcon);
-  const addResource = (
-    kind: "ore" | "stardust" | "aboard",
-    aliases: readonly HTMLElement[],
-    action: HTMLElement,
-  ) => {
-    const bindResource = (node: HTMLElement) =>
-      bindAdaAction(
-        {
-          beforeClick: (event) => event.stopPropagation(),
-          click: {
-            availability: () => ({ kind: "available" }),
-            run: () => options.onResource?.(kind, action),
-          },
-          current: () => !disposed,
-          slopPx: () => SCROLL.dragThreshold * readViewUnit(node),
+  // A resource opens its details: a Kit button holding its icon and count, its face the pill's.
+  const resourceButton = (kind: "ore" | "stardust" | "aboard", parts: readonly HTMLElement[]) => {
+    let clickActivated = false;
+    const kit = createButton(document, {
+      appearance: { contentClassName: "ada-resource-content", layout: "caller" },
+      content: { children: [...parts], kind: "compound" },
+      getAction: () => ({
+        activate() {
+          clickActivated = binding.activate();
         },
-        node,
-      );
-    for (const node of [...aliases, action]) {
-      node.classList.add("ada-resource-target");
-      const pointerdown = (event: PointerEvent) => event.stopPropagation();
-      node.addEventListener("pointerdown", pointerdown);
-      leaveInputs.push(() => node.removeEventListener("pointerdown", pointerdown));
-      if (node !== action) {
-        const binding = bindResource(node);
-        disposeResources.push(() => binding.dispose());
+      }),
+      getState: (button) => ({
+        availability: button.hidden ? { kind: "omitted" } : { kind: "available" },
+      }),
+      rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+    });
+    const button = kit.element;
+    // The pill paints the button's face and focus cue.
+    button.className = "ada-resource";
+    button.dataset.action = `resource-${kind}`;
+    button.setAttribute("aria-haspopup", "dialog");
+    const binding = bindAdaAction(
+      {
+        click: {
+          availability: () => ({ kind: "available" }),
+          run: () => options.onResource?.(kind, button),
+        },
+        current: () => !disposed,
+        nativeClickOwner: "factory",
+        slopPx: () => SCROLL.dragThreshold * readViewUnit(button),
+      },
+      button,
+    );
+    const pointerdown = (event: Event) => event.stopPropagation();
+    // Kit activates in capture. Keep accepted clicks out of flight input during bubbling.
+    const click = (event: Event) => {
+      if (clickActivated) {
+        clickActivated = false;
+        event.stopPropagation();
       }
-    }
-    const keyboardBinding = bindResource(action);
-    action.setAttribute("role", "button");
-    action.setAttribute("tabindex", "0");
-    action.setAttribute("aria-haspopup", "dialog");
-    action.dataset.action = `resource-${kind}`;
-    disposeResources.push(() => keyboardBinding.dispose());
+    };
+    button.addEventListener("pointerdown", pointerdown);
+    button.addEventListener("click", click);
+    disposeResources.push(() => {
+      binding.dispose();
+      kit.dispose();
+      button.removeEventListener("pointerdown", pointerdown);
+      button.removeEventListener("click", click);
+    });
+    return button;
   };
-  if (options.onResource) {
-    addResource("stardust", [sparkle, stardust.slot], stardust.count);
-    addResource("ore", [oreIcon, ore.slot], ore.count);
-    addResource("aboard", [], aboardIcon);
-  }
+  const resources = options.onResource
+    ? {
+        aboard: resourceButton("aboard", [aboardIcon]),
+        ore: resourceButton("ore", [oreIcon, ore.slot]),
+        stardust: resourceButton("stardust", [sparkle, stardust.slot]),
+      }
+    : undefined;
+  root.append(
+    ...(resources
+      ? [resources.stardust, oreDivider, resources.ore, aboardDivider, resources.aboard]
+      : [sparkle, stardust.slot, oreDivider, oreIcon, ore.slot, aboardDivider, aboardIcon]),
+  );
 
   const disposeInputs = () => {
     disposed = true;
@@ -1006,12 +1050,18 @@ export function createStatusPill(
       oreDivider.hidden = !hasOre;
       oreIcon.hidden = !hasOre;
       ore.slot.hidden = !hasOre;
+      if (resources) {
+        resources.ore.hidden = !hasOre;
+      }
       if (oreIcon.getAttribute("aria-label") !== view.oreLabel) {
         oreIcon.setAttribute("aria-label", view.oreLabel);
       }
       const aboard = view.aboard;
       aboardDivider.hidden = !aboard;
       aboardIcon.hidden = !aboard;
+      if (resources) {
+        resources.aboard.hidden = !aboard;
+      }
       if (aboard) {
         if (aboardIcon.dataset.kind !== aboard.kind) {
           aboardIcon.dataset.kind = aboard.kind;
