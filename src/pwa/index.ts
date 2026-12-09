@@ -19,6 +19,7 @@ import {
   browserCloseWatcher,
   createBackNavigationGuard,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/backNavigation";
+import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import {
   type InstallFlow,
   type InstallOutcome,
@@ -201,11 +202,11 @@ export function exitShown(): boolean {
   return exitOffered;
 }
 
-// Closes the installed app's window where Exit shows; elsewhere it does nothing and never
-// navigates.
+// Closes the installed app's window where Exit shows (the kit's exitApp in an app window);
+// elsewhere it does nothing and never navigates.
 export function exitGame(): void {
   if (exitShown()) {
-    window.close();
+    exitApp(browserExitPage());
   }
 }
 
