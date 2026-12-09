@@ -56,7 +56,7 @@ import { crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
-import { movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
+import { engineThrust, movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
 import { hit } from "./hitResolution.ts";
 import {
   ensureHuntingPacks as ensureFlightHuntingPacks,
@@ -71,7 +71,7 @@ import {
 } from "./lifecycle.ts";
 import { stepMines } from "./mines.ts";
 import { stepPickup } from "./pickups.ts";
-import { flightChunkKey, type FreshTravel, movePilot } from "./pilotMovement.ts";
+import { flightChunkKey, type FreshTravel, movePilot, stopPilot } from "./pilotMovement.ts";
 import { stepRingEmissions } from "./ringEmissions.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult } from "./routeGuards.ts";
@@ -193,7 +193,7 @@ export { BUMP_DAMAGE } from "./shipContact.ts";
 export { routeBlocked, type RouteGuardPlanResult, routeGuardPlanResult };
 export { retireLegacyWhirlpoolDiskGuard, whirlpoolSounderActor } from "./whirlpoolSounder.ts";
 export { reserveWhirlpoolDiskSite };
-export { inBattle, inDanger, movementSpeedFraction, shipSpeedFraction, towing };
+export { engineThrust, inBattle, inDanger, movementSpeedFraction, shipSpeedFraction, towing };
 export {
   activeBeamFlashes,
   activeBlastFlashes,
@@ -735,7 +735,7 @@ export function teleport(content: GameContent, target: string | Vec, flight: Fli
   }
   generate(content, arrival, false, flight);
   flight.player = arrival;
-  flight.velocity = { x: 0, y: 0 };
+  stopPilot(flight);
   flight.freshChunk = null;
   beginArrivalGrace(content, flight);
   const key = flightChunkKey(content, flight, arrival);

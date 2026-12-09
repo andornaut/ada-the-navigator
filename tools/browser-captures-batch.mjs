@@ -427,6 +427,15 @@ export function assertWeaponsDestroyed(serialized, ids) {
  * and page.
  */
 export function batchCaptures(ctx) {
+  /**
+   * Ada's engine requesting her current velocity, so a still frame draws the jets of a ship under
+   * power (rules.md "Flight and combat").
+   */
+  function underPower(flight) {
+    const speed = Math.hypot(flight.velocity.x, flight.velocity.y);
+    const scale = shipSpeedFraction(CONTENT, flight) / speed;
+    flight.thrust = { x: flight.velocity.x * scale + 0, y: flight.velocity.y * scale + 0 };
+  }
   /** The model's canonical save, checked by restore and kept as fixture evidence. */
   function canonical(model, name) {
     const serialized = model.save();
@@ -926,6 +935,7 @@ export function batchCaptures(ctx) {
       };
       flight.facing = { ...gate.tangent };
       flight.velocity = { x: gate.tangent.x * 60, y: gate.tangent.y * 60 };
+      underPower(flight);
       ensureNeedleDebris(CONTENT, flight);
       withoutEnemies(flight);
       await still(`needle-gate-${course}-${index}`, model);
@@ -964,6 +974,7 @@ export function batchCaptures(ctx) {
       flight.player = { ...gate.point };
       flight.facing = { ...gate.tangent };
       flight.velocity = { x: gate.tangent.x * 60, y: gate.tangent.y * 60 };
+      underPower(flight);
       ensureNeedleDebris(CONTENT, flight);
       withoutEnemies(flight);
       const name = `ring-gate-axes-${axis}-${course}-${index}`;
@@ -1899,8 +1910,8 @@ export function batchCaptures(ctx) {
   // Plume sizes as fractions of her top speed.
   const PLUME_SIZES = { l: 1, m: 0.6, s: 0.25 };
   /**
-   * A flight in `galaxy` with nothing in view, Ada facing `heading` of 64 and moving at `fraction`
-   * of her top speed along it, or against it in `reverse`.
+   * A flight in `galaxy` with nothing in view, Ada facing `heading` of 64, moving at `fraction`
+   * of her top speed along it, or against it in `reverse`, with her engine requesting that speed.
    */
   function underWay(galaxy, fraction, reverse, heading) {
     const model = flightModel(galaxy);
@@ -1912,6 +1923,7 @@ export function batchCaptures(ctx) {
     const unit = { levels: flight.levels, velocity: { x: 1, y: 0 } };
     const speed = ((reverse ? -1 : 1) * fraction) / shipSpeedFraction(CONTENT, unit);
     flight.velocity = { x: speed * flight.facing.x + 0, y: speed * flight.facing.y + 0 };
+    underPower(flight);
     return model;
   }
   async function shipFixes() {

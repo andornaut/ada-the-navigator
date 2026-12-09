@@ -3,65 +3,31 @@ import { describe, expect, it } from "vitest";
 import { RETRO_JET } from "../../art/tools/ship-jet-layers.ts";
 import rearArt from "../../public/art/ship-jets.json";
 import retroArt from "../../public/art/ship-retro-jets.json";
-import {
-  engineJets,
-  jetsInFront,
-  jetTriangles,
-  readEngineJets,
-  shipJetDirection,
-} from "../art/index.ts";
-import { CONTENT } from "../data/content.ts";
-import { createFlight, stepFlight } from "../model/flight/index.ts";
+import { engineJets, jetsInFront, jetTriangles, readEngineJets } from "../art/index.ts";
+import { engineThrust } from "../model/flight/index.ts";
 import { SHIP_HEADINGS } from "../model/nose.ts";
 
 const rear = readEngineJets(rearArt)!;
 const retro = readEngineJets(retroArt)!;
 
-describe("velocity-directed ship jets", () => {
+describe("request-directed ship jets", () => {
   it.each([8, 16, 32, 48, 56])(
-    "selects front jets only for actual backward velocity at heading %s",
+    "selects front jets only for a movement request behind heading %s",
     (heading) => {
       const angle = (heading * 2 * Math.PI) / SHIP_HEADINGS;
       const facing = { x: Math.cos(angle), y: Math.sin(angle) };
-      expect(shipJetDirection(facing, { x: facing.x * 20, y: facing.y * 20 })).toBe("forward");
-      expect(shipJetDirection(facing, { x: -facing.x * 20, y: -facing.y * 20 })).toBe("reverse");
+      const ahead = { x: facing.x * 0.5, y: facing.y * 0.5 };
+      expect(engineThrust({ facing, thrust: ahead })?.direction).toBe("forward");
+      expect(engineThrust({ facing, thrust: { x: -ahead.x, y: -ahead.y } })?.direction).toBe(
+        "reverse",
+      );
     },
   );
 
-  it("keeps rear jets while real opposite-throttle braking still moves forward, then switches after reversal", () => {
-    const flight = createFlight(CONTENT, 1, 77, { known: [] });
-    flight.objects = [];
-    flight.shots = [];
-    flight.facing = { x: 1, y: 0 };
-    flight.velocity = { x: 80, y: 0 };
-    const input = {
-      aim: { x: 0, y: 0 },
-      fire: false,
-      move: { x: -1, y: 0 },
-      turn: 0 as const,
-      use: false,
-    };
-    stepFlight(CONTENT, 0.01, input, flight);
-    expect(flight.velocity.x).toBeGreaterThan(1);
-    expect(shipJetDirection(flight.facing, flight.velocity)).toBe("forward");
-    for (let step = 0; step < 60 && flight.velocity.x >= -1; step++) {
-      stepFlight(CONTENT, 1 / 60, input, flight);
-    }
-    expect(flight.facing).toEqual({ x: 1, y: 0 });
-    expect(flight.velocity.x).toBeLessThan(-1);
-    expect(shipJetDirection(flight.facing, flight.velocity)).toBe("reverse");
-  });
-
-  it("keeps rest and near-zero velocity noise below the existing one-unit thrust cutoff", () => {
-    for (const x of [-1, -0.999, -Number.EPSILON, 0, Number.EPSILON, 0.999, 1]) {
-      expect(shipJetDirection({ x: 1, y: 0 }, { x, y: 0 })).toBeUndefined();
-    }
-    expect(shipJetDirection({ x: 1, y: 0 }, { x: -1.001, y: 0 })).toBe("reverse");
-    expect(shipJetDirection({ x: 1, y: 0 }, { x: 1.001, y: 0 })).toBe("forward");
-  });
-
-  it("leaves sideways travel on rear jets", () => {
-    expect(shipJetDirection({ x: 1, y: 0 }, { x: 0, y: 80 })).toBe("forward");
+  it("leaves a sideways request on rear jets", () => {
+    expect(engineThrust({ facing: { x: 1, y: 0 }, thrust: { x: 0, y: 1 } })?.direction).toBe(
+      "forward",
+    );
   });
 });
 

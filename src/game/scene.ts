@@ -94,7 +94,6 @@ import {
   screenAngle,
   selectPaintedShipAsset,
   type ShardData,
-  shipJetDirection,
   type ShipJets,
   type Sidecars,
   Silhouettes,
@@ -133,7 +132,7 @@ import {
   activeBeamFlashes,
   activeWeaponImpacts,
   drawnBeamFlash,
-  shipSpeedFraction,
+  engineThrust,
 } from "../model/flight/index.ts";
 import { type Entropy, GameModel } from "../model/game/index.ts";
 import {
@@ -1556,10 +1555,12 @@ export class GameScene extends Scene {
     drawIndicators(this);
     drawFeedback(this);
     this.ship.setPosition(SCREEN.width / 2, SCREEN.height / 2);
-    const travel = shipJetDirection(flight.facing, flight.velocity);
+    // Her jets show the engine's request, not the velocity's inertia.
+    const thrust = engineThrust(flight);
+    const travel = thrust?.direction;
     // Ada's flight uses the same direction-specific engine colors in every galaxy.
     const activeJets = travelJets(this.shipJets, this.shipRetroJets, flight.levels.engine, travel);
-    const speed = travel ? shipSpeedFraction(CONTENT, flight) : 0;
+    const speed = thrust?.fraction ?? 0;
     const ship = selectPaintedShipAsset(this.shipAssets, paintInUse(this), flight.facing);
     this.ship.setTexture(ship?.id ?? "ship");
     this.ship.setDisplaySize(ship?.displayWidth ?? 42, ship?.displayHeight ?? 42);

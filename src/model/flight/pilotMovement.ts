@@ -33,7 +33,10 @@ export function reflectPilotHeading(flight: FlightState, normal: Vec): void {
     movementHeadings.set(flight, reflectDirection(normal, heading));
   }
 }
-export function clearPilotHeading(flight: FlightState): void {
+/** Ada at rest with no engine request, as after docking, undocking or a jump arrival. */
+export function stopPilot(flight: FlightState): void {
+  flight.velocity = { x: 0, y: 0 };
+  delete flight.thrust;
   movementHeadings.delete(flight);
 }
 
@@ -79,6 +82,14 @@ export function movePilot(
     input.throttle === undefined
       ? movementSpeedFraction(content.tuning, stick)
       : clamp01(input.throttle);
+  // The jets show this request, not the velocity: under tow it stays a fraction of the towed
+  // top speed, so full deflection shows a full engine.
+  if (stick > 0 && speedFraction > 0) {
+    const scale = speedFraction / magnitude(input.move);
+    flight.thrust = { x: input.move.x * scale + 0, y: input.move.y * scale + 0 };
+  } else {
+    delete flight.thrust;
+  }
   const motion = stepShipMotion(
     physics,
     dt,

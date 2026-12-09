@@ -311,7 +311,6 @@ export {
   readJetMouths,
   readLevelLayers,
   readShipJets,
-  shipJetDirection,
   type ShipJets,
   staticShipJets,
   travelJets,

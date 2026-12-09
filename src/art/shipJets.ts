@@ -12,14 +12,6 @@ import {
   validJetProfile,
 } from "./jetGeometry.ts";
 
-/** The existing thrust cutoff suppresses direction changes while the ship is effectively still. */
-export function shipJetDirection(facing: Vec, velocity: Vec): "forward" | "reverse" | undefined {
-  if (!(Math.hypot(velocity.x, velocity.y) > 1)) {
-    return undefined;
-  }
-  return facing.x * velocity.x + facing.y * velocity.y < 0 ? "reverse" : "forward";
-}
-
 /** One engine mouth in a heading frame, in frame pixels. */
 export interface JetMouth {
   /** Projected plume root. */

@@ -1652,6 +1652,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         (f.phantom !== undefined && (f.galaxy !== 6 || !validPhantomFlight(f.phantom))) ||
         f.galaxy !== value.selectedGalaxy ||
         !["player", "velocity", "facing"].every((k) => vector(f[k])) ||
+        (f.thrust !== undefined && !vector(f.thrust)) ||
         ![
           "seed",
           "time",

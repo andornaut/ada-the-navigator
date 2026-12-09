@@ -265,6 +265,12 @@ export interface FlightState {
   storyScene?: StorySceneState;
   player: Vec;
   velocity: Vec;
+  /**
+   * The engine's movement request at the last step, in world axes: the requested direction
+   * scaled by the requested fraction of Ada's top speed (rules.md "Flight and combat"). Absent
+   * with no movement request. It drives her thrust jets; velocity carries the inertia.
+   */
+  thrust?: Vec;
   facing: Vec;
   shield: number;
   sinceDamage: number;

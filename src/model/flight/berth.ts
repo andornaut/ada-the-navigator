@@ -3,7 +3,7 @@ import { HUB_STATION } from "../stations/index.ts";
 import type { FlightState } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
 import { beginArrivalGrace } from "./lifecycle.ts";
-import { clearPilotHeading } from "./pilotMovement.ts";
+import { stopPilot } from "./pilotMovement.ts";
 
 /** Whether the named, loaded friendly berth is within normal docking range. */
 export function inDockRange(content: GameContent, id: string, flight: FlightState): boolean {
@@ -23,8 +23,7 @@ export function dockFlight(content: GameContent, id: string, flight: FlightState
   if (!inDockRange(content, id, flight)) {
     return false;
   }
-  flight.velocity = { x: 0, y: 0 };
-  clearPilotHeading(flight);
+  stopPilot(flight);
   return true;
 }
 
@@ -33,7 +32,6 @@ export function dockFlight(content: GameContent, id: string, flight: FlightState
  * arrival grace.
  */
 export function undockFlight(content: GameContent, flight: FlightState): void {
-  flight.velocity = { x: 0, y: 0 };
-  clearPilotHeading(flight);
+  stopPilot(flight);
   beginArrivalGrace(content, flight);
 }

@@ -3,6 +3,7 @@ import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { ECONOMY } from "../../data/economy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import type { GameContent } from "../../data/types.ts";
+import { magnitude } from "../../lib/index.ts";
 import { speedFraction } from "../shipPhysics.ts";
 import type { FlightState } from "../types.ts";
 import { noLevels, shipTuning } from "../upgrades.ts";
@@ -23,7 +24,7 @@ export function movementSpeedFraction(
 }
 /**
  * Current ship speed as a fraction of Ada's maximum speed at her engine level, clamped to
- * [0, 1], for jets. Flights without levels use the base engine.
+ * [0, 1]. Flights without levels use the base engine.
  */
 export function shipSpeedFraction(
   content: GameContent,
@@ -55,5 +56,24 @@ export function towing<
     brakingSeconds: physics.brakingSeconds * responseScale,
     maxSpeed: physics.maxSpeed * topSpeedScale,
     turnSeconds: physics.turnSeconds * turnScale,
+  };
+}
+
+/**
+ * Ada's thrust jets (gameplay/rules.md "Flight and combat"): the engine's requested speed
+ * fraction this step and whether the request points ahead of her facing or behind it. Absent
+ * with no movement request, even while she coasts or brakes.
+ */
+export function engineThrust(
+  flight: Pick<FlightState, "facing" | "thrust">,
+): { direction: "forward" | "reverse"; fraction: number } | undefined {
+  const { facing, thrust } = flight;
+  const fraction = thrust ? clamp01(magnitude(thrust)) : 0;
+  if (!thrust || !(fraction > 0)) {
+    return undefined;
+  }
+  return {
+    direction: facing.x * thrust.x + facing.y * thrust.y < 0 ? "reverse" : "forward",
+    fraction,
   };
 }

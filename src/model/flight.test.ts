@@ -13,6 +13,7 @@ import {
   BUMP_DAMAGE,
   createFlight,
   dronesNear,
+  engineThrust,
   ensureDestination,
   inBattle,
   movementSpeedFraction,
@@ -790,6 +791,73 @@ describe("ship speed fraction", () => {
     );
     expect(shipSpeedFraction(CONTENT, { levels, velocity: { x: 225, y: 0 } })).toBeCloseTo(1, 12);
     expect(shipSpeedFraction(CONTENT, { levels: noLevels(), velocity: { x: 200, y: 0 } })).toBe(1);
+  });
+});
+
+describe("engine thrust", () => {
+  const ahead: FlightInput = { ...idle, move: { x: 1, y: 0 }, turn: 0 };
+  function heading(velocity: Vec): FlightState {
+    const flight = empty();
+    flight.facing = { x: 1, y: 0 };
+    flight.velocity = velocity;
+    return flight;
+  }
+
+  it("is the full request at the first step of full deflection, before velocity catches up", () => {
+    const flight = heading({ x: 0, y: 0 });
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, ahead, flight);
+    expect(shipSpeedFraction(CONTENT, flight)).toBeLessThan(0.5);
+    expect(engineThrust(flight)).toEqual({ direction: "forward", fraction: 1 });
+  });
+
+  it("is the stick's speed curve, or the throttle when one is given", () => {
+    const stick = heading({ x: 0, y: 0 });
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...idle, move: { x: 0, y: 0.5 } }, stick);
+    expect(engineThrust(stick)?.fraction).toBeCloseTo(
+      movementSpeedFraction(CONTENT.tuning, 0.5),
+      12,
+    );
+    const throttle = heading({ x: 0, y: 0 });
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...ahead, throttle: 0.45 }, throttle);
+    expect(engineThrust(throttle)?.fraction).toBeCloseTo(0.45, 12);
+  });
+
+  it("is off with no movement input while Ada coasts and brakes", () => {
+    const flight = heading({ x: 0, y: 0 });
+    for (let step = 0; step < 60; step++) {
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, ahead, flight);
+    }
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, flight);
+    expect(flight.velocity.x).toBeGreaterThan(50);
+    expect(engineThrust(flight)).toBeUndefined();
+    expect(flight).not.toHaveProperty("thrust");
+  });
+
+  it("picks retro jets as soon as the stick reverses while Ada still moves forward", () => {
+    const flight = heading({ x: 80, y: 0 });
+    stepFlight(CONTENT, 0.01, { ...ahead, move: { x: -1, y: 0 } }, flight);
+    expect(flight.facing).toEqual({ x: 1, y: 0 });
+    expect(flight.velocity.x).toBeGreaterThan(1);
+    expect(engineThrust(flight)).toEqual({ direction: "reverse", fraction: 1 });
+  });
+
+  it("keeps a full-deflection tow at the full request below the towed top speed", () => {
+    const flight = heading({ x: 0, y: 0 });
+    flight.tow = { x: flight.player.x - 40, y: flight.player.y };
+    for (let step = 0; step < 300; step++) {
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, ahead, flight);
+    }
+    // The tow lowers the top speed to 0.65 of Ada's (gameplay/quests.md "Tow handling").
+    expect(shipSpeedFraction(CONTENT, flight)).toBeCloseTo(0.65, 2);
+    expect(engineThrust(flight)?.fraction).toBe(1);
+  });
+
+  it("clears with a jump arrival", () => {
+    const flight = heading({ x: 0, y: 0 });
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, ahead, flight);
+    expect(teleport(CONTENT, { x: flight.player.x + 500, y: flight.player.y }, flight)).toBe(true);
+    expect(flight.velocity).toEqual({ x: 0, y: 0 });
+    expect(engineThrust(flight)).toBeUndefined();
   });
 });
 
