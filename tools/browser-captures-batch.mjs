@@ -171,22 +171,42 @@ const inTurn = (items, step) =>
  * focus is keyboard focus, and compares its computed paint (the button, its descendants and
  * their ::before and ::after) unfocused and focused (art/controls.md "Focus ring"). Focus must add
  * a ring, an outline or a box shadow (the Kit's on its ::after, inset inside a clipping scroller),
- * and must change no other paint: no fill and no label colour.
+ * and must change no other paint: no fill and no label colour. Paint counts only what draws: a
+ * pseudo-element without generated content draws nothing, its colour only with text, a border
+ * colour only on a drawn border without a border image, and a transparent fill none (the Kit's
+ * forced-colors ring recolours its own ::after through forced-color-adjust without drawing it).
  */
 function focusAudit({ scope }) {
   const PAINT = [
-    "color",
-    "background-color",
     "background-image",
     "background-position",
-    "border-top-color",
-    "border-bottom-color",
     "border-image-source",
     "filter",
     "text-decoration-line",
     "mask-image",
     "-webkit-mask-image",
   ];
+  const transparent = (colour) => /^rgba\(.*,\s*0\)$/u.test(colour) || colour === "transparent";
+  const border = (style, side) =>
+    parseFloat(style.getPropertyValue(`border-${side}-width`)) > 0 &&
+    style.getPropertyValue(`border-${side}-style`) !== "none" &&
+    style.borderImageSource === "none"
+      ? style.getPropertyValue(`border-${side}-color`)
+      : "";
+  // The paint a node or pseudo-element draws.
+  const drawn = (style, pseudo) => {
+    if (pseudo !== null && (style.content === "none" || style.content === "normal")) {
+      return "";
+    }
+    const text = pseudo === null || !/^(?:""|'')$/u.test(style.content);
+    return [
+      text ? style.color : "",
+      transparent(style.backgroundColor) ? "" : style.backgroundColor,
+      border(style, "top"),
+      border(style, "bottom"),
+      ...PAINT.map((name) => style.getPropertyValue(name)),
+    ].join("|");
+  };
   const layers = (value) => (value === "none" ? [] : value.split(/,(?![^(]*\))/u));
   // The ring geometry: the outline's width and offset, and each shadow without its colour.
   const ring = (style) =>
@@ -203,10 +223,7 @@ function focusAudit({ scope }) {
     [button, ...button.querySelectorAll("*")].flatMap((node) =>
       [null, "::before", "::after"].map((pseudo) => {
         const style = getComputedStyle(node, pseudo);
-        return {
-          paint: PAINT.map((name) => style.getPropertyValue(name)).join("|"),
-          ring: ring(style),
-        };
+        return { paint: drawn(style, pseudo), ring: ring(style) };
       }),
     );
   const shown = (button) =>
@@ -240,7 +257,9 @@ function focusAudit({ scope }) {
     if (rings.length === 0) {
       problems.push({ name, problem: "no focus ring" });
     }
-    const repainted = after.filter((part, index) => part.paint !== before[index]?.paint);
+    const repainted = after
+      .map((part, index) => ({ ...part, before: before[index]?.paint }))
+      .filter((part) => part.paint !== part.before);
     if (repainted.length > 0) {
       problems.push({ name, problem: "focus changes paint", repainted });
     }
