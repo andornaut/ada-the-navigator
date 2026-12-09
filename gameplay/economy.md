@@ -634,9 +634,15 @@ Sunflower, Whirlpool, Needle, Andromeda and Cartwheel offer community
 projects. Once the galaxy's space story and Earth resolution are complete,
 every station in that galaxy offers its projects, which Ada funds with
 Stardust. Phantom has no community projects. Show the project pane only when
-the galaxy has an unlocked, nonempty project catalog. The Station footer button
-and page title read "Jobs" until then and "Jobs & Projects" once the galaxy's
-projects unlock; Phantom's always read "Jobs".
+the galaxy has an unlocked, nonempty project catalog. Jobs and Community
+projects are separate Station tabs, each opening its own full-size page; the
+Projects tab appears once the galaxy's projects unlock, so Phantom never shows
+it.
+
+| Tab      | Footer label | Page title         |
+| -------- | ------------ | ------------------ |
+| Jobs     | Jobs         | Jobs               |
+| Projects | Projects     | Community projects |
 
 Two messages introduce a galaxy's projects, each once per save. On Ada's first
 flight in the galaxy after they unlock, Astra relays a message from the
@@ -676,9 +682,8 @@ with each galaxy that offers projects.
 | Second docking bay | Cartwheel |   850 | Miner        | "A second bay. Nobody has to wait alone anymore."                                      | A second docking bay on the mining hub                       | A miner ship using `chase` against turrets   |
 | Hub repairs        | Cartwheel |   650 | Station      | "The hub is good as new. There is room for everyone, and now it shows."                | The mining hub shown repaired, with its lights on            | A hub tug using `escort`                     |
 
-Jobs & Projects shows Jobs on the left and Community projects on the right.
-The Jobs heading pairs the “Rewards” hint with a plus sign and the Stardust
-icon. Community projects pairs “Donations” with a minus sign and the Stardust
+The Jobs page heading pairs the “Rewards” hint with a plus sign and the Stardust
+icon. The Community projects page heading pairs “Donations” with a minus sign and the Stardust
 icon. The spoken headings are “Jobs, earn Stardust” and “Community projects,
 spend Stardust.” Treat the signs and cue icons as decorative for assistive
 technology. Keep “Reward” on job detail amounts and use “Donation” on

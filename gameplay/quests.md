@@ -17,12 +17,13 @@ Lost-item [exploration leads](#posted-leads) use this as a preference.
 
 ### Job board
 
-The Station footer opens Jobs & Projects wherever the current station offers
-jobs, unlocked projects or an existing held-task action. Its left Jobs pane
-shows ordinary offers only where available. Community projects occupy its
-right pane, including at project-only stations. Preserve held-task details
-and Drop. Back and the permitted companion dismissals return one layer to
-the Station welcome.
+The Station footer shows a Jobs tab wherever the current station offers jobs
+or an existing held-task action, and a separate Projects tab wherever the
+galaxy's projects are unlocked, so a project-only station shows only
+Projects. The Jobs page shows ordinary offers only where available. Preserve
+held-task details and Drop. Back and the permitted companion dismissals
+return one layer to the Station welcome. Projects follow
+[Donations](economy.md#donations).
 
 | Setting                       |            Value |
 | ----------------------------- | ---------------: |
@@ -219,7 +220,7 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 ### Optional quest guidance
 
 - After a job lead is posted, mark the known issuing station on the local map
-  with its Jobs & Projects cue. Astra says “A job is waiting at {station}.
+  with its Jobs tab cue. Astra says “A job is waiting at {station}.
   Look for its marker on the map.” Keep the cue while that lead awaits acceptance.
 - Label each revealed detour boss “Optional encounter: {ship}” in its Map
   details. Keep the actual ship name on the marker. The chapter continues
