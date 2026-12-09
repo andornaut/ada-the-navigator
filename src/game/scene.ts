@@ -184,7 +184,6 @@ import {
 import { setRendering } from "./renderLoop.ts";
 import { drawAndromeda } from "./sceneAndromeda.ts";
 import {
-  filterLoadedSvg,
   filterTexture,
   flightShipMask,
   loadGalaxyArt,
@@ -587,11 +586,7 @@ export class GameScene extends Scene {
 
       const filter = fileFilter(type);
       if (filter && this.textures.exists(key)) {
-        if (type === "svg") {
-          filterLoadedSvg(this, key);
-        } else {
-          filterTexture(this, key, filter);
-        }
+        filterTexture(this, key, filter);
       }
       const stale = type === "svg" ? this.rasters.loaded(key) : undefined;
       if (stale) {
