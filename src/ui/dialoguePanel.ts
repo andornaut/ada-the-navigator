@@ -96,17 +96,7 @@ ${DIALOGUE_TEXT_STYLE}
 .ada-controls .ada-dialogue-body > .ui-dialogue-panel{
   flex:1 1 auto;
   min-width:0;
-  min-height:0;
-  row-gap:${units(STACK_BUTTON_GAP)}
-}
-/* Without Previous or Next the panel leaves no gap for its empty paging row. */
-.ada-controls .ada-dialogue-body > .ui-dialogue-panel:has(> .ada-dialogue-controls[hidden]){
-  row-gap:0
-}
-/* A paging label wider than its row wraps at the row's width, which the Kit reads as the face's
-   measured size, so the faces stack at the row's width. */
-.ada-controls .ada-dialogue-controls > .ui-action{
-  max-width:${kitUnits("--ada-dialogue-paging-room")}
+  min-height:0
 }
 /* Station Talk's paging row: across the panel on a linear page, under the choice column beside a
    fork's choices. */
@@ -392,14 +382,12 @@ export function createDialoguePanel(options: {
     const gap = linear ? 0 : STORY_PANEL.columnGap;
     const column = linear ? 0 : Math.min(columnWidth(width), width - gap - 1);
     const lead = width - gap - column;
-    // The Kit refuses a paging row narrower than a shown face, as on a panel not yet at its
-    // size; the panel lays out again once its body resizes.
     const row = pagingRow ? (linear ? width : column) : column;
-    controls.style.setProperty("--ada-dialogue-paging-room", String(Math.max(1, row)));
-    const faces = [previous, next].filter((element) => !element.hidden);
-    const widest = Math.max(0, ...view.paging.measure(faces).map((size) => size.width));
-    if (width >= 1 && (linear || column >= 1) && row >= widest) {
-      view.layout({ gap, lead, width, ...(pagingRow ? { paging: row } : {}) });
+    // STACK_BUTTON_GAP down to the paging row; without Previous or Next, no gap for its empty row.
+    const rowGap = controls.hidden ? 0 : STACK_BUTTON_GAP;
+    // The panel lays out again once its body resizes, so one not yet at its size waits.
+    if (width >= 1 && (linear || column >= 1)) {
+      view.layout({ gap, lead, width, ...(pagingRow ? { paging: row } : { rowGap }) });
     }
     body.style.setProperty(
       "--ada-dialogue-rule",
