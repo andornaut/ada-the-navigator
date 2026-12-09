@@ -9,9 +9,11 @@ import {
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { createHudDisc } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
@@ -50,6 +52,7 @@ import {
   COLOURS,
   COMPACT_VIEWPORT,
   font,
+  HUD_DISC_ICON_CENTER_OFFSET,
   SAFE_MARGIN,
   safeEdge,
   slice,
@@ -123,7 +126,7 @@ import {
   mapPresentationContext,
 } from "./mapRenderQueue.ts";
 import { drawMapSurveyOutline } from "./mapSurveyOutline.ts";
-import { HUD_DISC_STATES, hudDiscStyle } from "../weapons.ts";
+import { HUD_DISC_STATES } from "../weapons.ts";
 
 export { travelState } from "../../data/mapJump.ts";
 
@@ -447,6 +450,17 @@ ${selectors[key]}{
 }`;
 }
 
+// The map tools' press area reaches from each disc to its 48 target (HUD_BUTTON).
+const HUD_TOOL_REACH = (HUD_BUTTON.target - HUD_BUTTON.disc) / 2;
+// Kit's integer action-group ports use half units to keep the 7.5 reach whole.
+const MAP_TOOL_SCALE = 2;
+const MAP_TOOL_GROUP = {
+  face: HUD_BUTTON.disc * MAP_TOOL_SCALE,
+  gap: (HUD_BUTTON.gap + 2 * HUD_TOOL_REACH) * MAP_TOOL_SCALE,
+  reach: HUD_TOOL_REACH * MAP_TOOL_SCALE,
+} as const;
+const MAP_TOOL_SIZES = { tool: { face: HUD_BUTTON.disc, icon: HUD_BUTTON.glyph } };
+
 // With a detail line, the padded text fills the chip row. The name ends at the first
 // detail's line box. Balance it within that room while leaving the detail lines in place.
 const placeTitleShift =
@@ -691,12 +705,25 @@ ${chipBadgeStyle({
   pointer-events:none
 }
 .ada-controls .ada-map-survey-info[hidden]{display:none}
+/* The tool row's box is its press areas: the action group sits the reach inside it, at half units
+   so the 7.5 reach stays whole in the group's integer ports. */
 .ada-controls .ada-map-tools{
   position:absolute;
   right:calc(${safeEdge("right", SPACING.pageInset)} + ${units(CARD_CLOSE.hit.width)});
   top:${safeEdge("top", SPACING.pageInset)};
-  display:flex;
-  gap:${units(MAP_SCREEN.toolRow.gap)}
+  box-sizing:border-box;
+  width:${units(MAP_SCREEN.toolRow.width)};
+  height:${units(MAP_SCREEN.toolRow.height)};
+  padding:${units(HUD_TOOL_REACH)}
+}
+.ada-controls .ada-map-tool-group{
+  --ui-unit:calc(var(--ada-unit,1) / ${MAP_TOOL_SCALE})
+}
+.ada-controls .ada-map-tool-group > .ada-map-tool{
+  --ui-action-length:inherit;
+  --ui-unit:var(--ada-unit,1);
+  color:${HUD_DISC_STATES.idle.glyph};
+  touch-action:manipulation
 }
 .ada-controls .ada-map-screen > .ada-close{
   top:${safeEdge("top", SPACING.pageInset)};
@@ -704,39 +731,52 @@ ${chipBadgeStyle({
   z-index:2
 }
 ${mapCloseActionStyle(".ada-controls .ada-map-screen > .ada-close", HUD_DISC_STATES.idle.face)}
-${hudDiscStyle(".ada-controls .ada-map-tool", ".ada-disc")}
-.ada-controls .ada-map-tool:focus-visible{
+.ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc{
+  background:var(--map-tool-face,${HUD_DISC_STATES.idle.face});
+  box-shadow:inset 0 0 0 ${units(HUD_DISC_STATES.idle.edge)} ${MAP_COLORS.ink}
+}
+/* Kit centres on a whole unit. Retain the glyph's half-unit centring on the disc as a layout
+   offset, which paints on the pixel grid, and keep the glyph opaque over the focus fill, as the
+   disc's face is the cue. */
+.ada-controls .ada-map-tool-group > button.ada-map-tool > .ada-disc > .ui-hud-disc-icon{
+  margin-top:${units(HUD_DISC_ICON_CENTER_OFFSET)};
+  margin-left:${units(HUD_DISC_ICON_CENTER_OFFSET)};
+  opacity:1
+}
+.ada-controls .ada-map-tool-glyph{
+  background:currentColor;
+  -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
+  mask:var(--glyph) center / 100% 100% no-repeat
+}
+.ada-controls .ada-map-tool-group > .ada-map-tool:focus-visible{
+  outline:none;
   --map-tool-face:${TEXT_TOKENS.label};
   color:${TEXT_TOKENS.buttonLabel}
 }
-.ada-controls .ada-map-tool:active{
+.ada-controls .ada-map-tool-group > .ada-map-tool:active{
   --map-tool-face:${MAP_COLORS.ink};
   color:${TEXT_TOKENS.title}
 }
-.ada-controls .ada-map-tool .ada-disc{
-  background:var(--map-tool-face,${HUD_DISC_STATES.idle.face})
-}
-.ada-controls .ada-map-tool:focus-visible .ada-disc{
-  background:var(--map-tool-face,${HUD_DISC_STATES.idle.face});
-  --disc-focus-glyph:currentColor;
-  outline:none;
-  box-shadow:inset 0 0 0 var(--disc-edge) ${MAP_COLORS.ink}
+.ada-controls .ada-map-tool-group > .ada-map-tool:is(:focus-visible,:active) > .ada-disc{
+  background:var(--map-tool-face);
+  color:inherit
 }
 @media (forced-colors:active){
-  .ada-controls .ada-map-tool{
+  .ada-controls .ada-map-tool-group > .ada-map-tool{
     forced-color-adjust:none;
     --map-tool-face:ButtonFace;
     color:ButtonText
   }
-  .ada-controls .ada-map-tool .ada-disc,
-  .ada-controls .ada-map-tool:focus-visible .ada-disc{
+  .ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc,
+  .ada-controls .ada-map-tool-group > .ada-map-tool:is(:focus-visible,:active) > .ada-disc{
+    forced-color-adjust:none;
     box-shadow:inset 0 0 0 ${units(HUD_BUTTON.edge)} currentColor
   }
-  .ada-controls .ada-map-tool:focus-visible{
+  .ada-controls .ada-map-tool-group > .ada-map-tool:focus-visible{
     --map-tool-face:Highlight;
     color:HighlightText
   }
-  .ada-controls .ada-map-tool:active{
+  .ada-controls .ada-map-tool-group > .ada-map-tool:active{
     --map-tool-face:ButtonText;
     color:ButtonFace
   }
@@ -1208,10 +1248,15 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     zoomIn: (button) => zoom(MAP_SCREEN.zoomStep, fitCentre(), button),
     zoomOut: (button) => zoom(1 / MAP_SCREEN.zoomStep, fitCentre(), button),
   };
-  const createToolButton = (id: MapTool) => {
-    const kit = createButton(document, {
-      appearance: { layout: "caller" },
-      content: { kind: "icon", name: toolLabels[id] },
+  // The tools: Kit HUD discs on a Kit action group, their 48 press areas reaching past the discs.
+  const toolGroup = createActionGroup(document, { className: "ada-map-tool-group" });
+  tools.append(toolGroup.element);
+  const createToolDisc = (id: MapTool, glyph: string) => {
+    const icon = document.createElement("span");
+    icon.className = "ada-map-tool-glyph";
+    icon.style.setProperty("--glyph", `url('${uiIconUrl(glyph)}')`);
+    const kit = createHudDisc(document, {
+      className: "ada-map-tool",
       getAction: () => binding,
       getState: (button) => ({
         availability: button.hidden
@@ -1220,10 +1265,16 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
+      icon,
+      name: toolLabels[id],
       rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: MAP_SCREEN.dragThreshold },
+      size: "tool",
+      sizes: MAP_TOOL_SIZES,
     });
     const button = kit.element;
     button.dataset.action = `map-${id}`;
+    button.dataset.tool = id;
+    kit.face.classList.add("ada-disc");
     const binding = bindAdaAction(
       {
         click: {
@@ -1246,18 +1297,11 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   const toolButtons = new Map<MapTool, HTMLButtonElement>();
   for (const { glyph, id } of MAP_TOOLS) {
-    const control = createToolButton(id);
-    const { button } = control;
+    const control = createToolDisc(id, glyph);
     actionBindings.add(control);
-    // The toolbar supplies its own disc faces and focus cues.
-    button.className = "ada-map-tool";
-    button.dataset.tool = id;
-    const disc = document.createElement("span");
-    disc.className = "ada-disc";
-    disc.style.setProperty("--glyph", `url('${uiIconUrl(glyph)}')`);
-    button.replaceChildren(disc);
-    toolButtons.set(id, button);
+    toolButtons.set(id, control.button);
   }
+  actionBindings.add(toolGroup);
   // The place panel.
   const panel = document.createElement("div");
   panel.className = "ada-map-panel";
@@ -1480,6 +1524,11 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     navigation: hudRow,
     tools,
   };
+  // The tool discs are the Kit action group's direct children.
+  const chromeSlots: Readonly<Record<MapChromeGroup, HTMLElement>> = {
+    ...chromeGroups,
+    tools: toolGroup.element,
+  };
   const chromeLeaves: Readonly<Record<MapChromeLeaf, HTMLElement>> = {
     close: navigationFaces[2]!,
     galaxies: navigationFaces[1]!,
@@ -1497,7 +1546,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
             create: (name) => ({
               dispose() {},
               element: chromeGroups[name],
-              slots: { content: chromeGroups[name] },
+              slots: { content: chromeSlots[name] },
               update() {},
             }),
             slots: ["content"],
@@ -1518,6 +1567,19 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     ),
   );
   screen.append(fog, placesLayer, adaLayer, header.element, hudRow, tools, closeX, panel);
+  toolGroup.arrange(
+    {
+      axis: "row",
+      gap: { name: "map-tools", row: MAP_TOOL_GROUP.gap, stack: MAP_TOOL_GROUP.gap },
+      press: { margin: MAP_TOOL_GROUP.reach },
+      width: MAP_TOOLS.length * MAP_TOOL_GROUP.face + (MAP_TOOLS.length - 1) * MAP_TOOL_GROUP.gap,
+    },
+    [...toolButtons.values()].map((element) => ({
+      element,
+      role: "secondary",
+      size: { height: MAP_TOOL_GROUP.face, width: MAP_TOOL_GROUP.face },
+    })),
+  );
 
   let view: MapView | null = null;
   const chips = new Map<string, HTMLButtonElement>();

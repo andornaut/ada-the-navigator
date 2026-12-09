@@ -242,6 +242,28 @@
     }
   },
   {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "unbound-discrete",
+    "digest": "3bc88395d7122838",
+    "verdict": "bound",
+    "reason": "Each Local Map tool is a Kit HUD disc whose getAction is the bindAdaAction binding made for it in the same factory, with the Kit as its native click owner.",
+    "probe": {
+      "file": "src/ui/pause/pauseCard.test.ts",
+      "title": "keeps the Local Map tools named, registered once and revoked when the map closes"
+    }
+  },
+  {
+    "path": "src/ui/map/mapScreen.ts",
+    "kind": "unbound-discrete",
+    "digest": "0c3a52246f0a69e2",
+    "verdict": "bound",
+    "reason": "The tool's data-action id is stamped on the Kit HUD disc that bindAdaAction binds in the same factory before the tool group is published.",
+    "probe": {
+      "file": "src/ui/pause/pauseCard.test.ts",
+      "title": "keeps the Local Map tools named, registered once and revoked when the map closes"
+    }
+  },
+  {
     "path": "src/ui/pager.ts",
     "kind": "unbound-discrete",
     "digest": "408a3f3b537893cd",

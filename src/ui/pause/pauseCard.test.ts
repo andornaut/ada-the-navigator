@@ -700,7 +700,9 @@ it("keeps the Local Map tools named, registered once and revoked when the map cl
     const actions = tools.map(([id, label]) => {
       const tool = button(root, `map-${id}`);
       expect(tool.getAttribute("aria-label")).toBe(label);
-      expect(tool.children.map(({ className }) => className)).toEqual(["ada-disc"]);
+      expect(tool.children.map(({ className }) => className.split(" "))).toEqual([
+        expect.arrayContaining(["ui-hud-disc-face", "ada-disc"]),
+      ]);
       expect(tool.listeners.get("click")).toHaveLength(1);
       const action = actionBinding.resolveAdaHoldAction(
         root as unknown as HTMLElement,
