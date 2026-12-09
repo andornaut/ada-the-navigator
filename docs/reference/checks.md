@@ -279,10 +279,10 @@ only on the aspect ratio (`s = min(cssW / 720, cssH / 360)`), so the 2:1 view is
 the smallest logical view any screen gets. The notched phone is the narrowest
 usable notched iPhone in landscape, with that device's real safe-area insets.
 
-| View            | CSS viewport | CSS insets (left, right, top, bottom) | Logical view | Logical insets         |
-| --------------- | ------------ | ------------------------------------- | ------------ | ---------------------- |
-| `720x360`       | 720 × 360    | none                                  | 720 × 360    | none                   |
-| `874x402-notch` | 874 × 402    | 62, 62, 0, 21                         | 782.69 × 360 | 55.52, 55.52, 0, 18.81 |
+| View            | CSS viewport | Device pixel ratio | CSS insets (left, right, top, bottom) | Logical view | Logical insets         |
+| --------------- | ------------ | -----------------: | ------------------------------------- | ------------ | ---------------------- |
+| `720x360`       | 720 × 360    |                  1 | none                                  | 720 × 360    | none                   |
+| `874x402-notch` | 874 × 402    |                  3 | 62, 62, 0, 21                         | 782.69 × 360 | 55.52, 55.52, 0, 18.81 |
 
 The views are Game Kit's `layoutViews("landscape", SCREEN)`. The game reads
 safe-area insets only from the page frame's `--inset-*` (Game Kit
@@ -290,8 +290,12 @@ safe-area insets only from the page frame's `--inset-*` (Game Kit
 and right both the larger side inset). A check that needs the notched phone's
 insets opens its viewport and emulates them with `setFrameInsets`
 (`tools/browser-support.mjs`), which sets `--inset-*` on `<html>`. The checks
-open the notched phone at device pixel ratio 1. "The notched phone" below
-means that view with its insets.
+open the notched phone at its device pixel ratio 3: a capture set's context
+takes at least that ratio at its viewport, so a set that asks for 2 device px
+per CSS px gets 3 there, and the smoke's long-lived page switches to it with
+`setDeviceView` (`tools/browser-support.mjs`). Checks that read screenshot
+pixels convert by the crop's device px per CSS px. "The notched phone" below
+means that view with its insets and ratio.
 
 ### Art review captures
 
@@ -522,8 +526,8 @@ whole. `station-welcome-fit` (the notched phone) and
 `station-welcome-fit-1280` (1280x720) dock at each galaxy's nearest station
 and Cartwheel's hub, whose title wraps to two lines, take the welcome and Talk,
 and fail if anything in either body scrolls.
-`shop-row-centring` docks at Cartwheel's hub on the notched phone at 2 device
-px per CSS px, and crops each control: the Shop's Equipment rows
+`shop-row-centring` docks at Cartwheel's hub on the notched phone, and crops
+each control: the Shop's Equipment rows
 Owned, priced, held pressed, focused, In use and unaffordable, an ammo row, a
 job row, the footer's Talk and Undock, Undock pressed and disabled, the Paused
 card's Map, Resume and Resume disabled, and, at 720x360, a story page's compact
@@ -587,7 +591,7 @@ and each enabled row keeps its own frame, colours and icon.
 pressed, and with the close X disabled beside disabled Sound and Reduced
 motion rows, each with crops of the close X and the switch column.
 `ada-0659-svg-glyphs-2x` and `ada-0659-svg-glyphs-4x` take the crops alone at
-2 and 4 device px per CSS px.
+2 and 4 device px per CSS px (3 and 4 on the notched phone).
 `ada-0659-gk0124-platform` (the notched phone) and
 `ada-0659-gk0124-platform-720` (720x360) take Settings from the start screen's
 Menu and its install steps card where the browser offers one, the landing page and
@@ -624,8 +628,8 @@ footer's Shop page button and a Shop stock row. Art reviews the ring before
 and after a change to it.
 
 `map-ring` selects a charted landmark on the Local Map in Sunflower and
-Phantom at 2 device px per CSS px, on the notched phone and at 720x360, then
-Sunflower's two landmarks at three other offsets from Ada, which
+Phantom at 2 device px per CSS px (3 on the notched phone), on the notched
+phone and at 720x360, then Sunflower's two landmarks at three other offsets from Ada, which
 place the chip on other fractional pixels. It saves each page, a close-up of
 the selected chip, and the ring's styled box and the colour runs right, down,
 left and up from the chip's centre in `map-ring.json`, and fails unless each

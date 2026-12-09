@@ -27,6 +27,7 @@ import {
   reseedFlight,
   save,
   served,
+  setDeviceView,
   setFrameInsets,
   stepContinueIntoFlight,
   storageKey,
@@ -687,14 +688,14 @@ try {
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/${name}-1280x720.png` });
     await check(kitView.NO_INSETS, await currentView(), `${name}-1280x720`);
-    await page.setViewportSize(NOTCH_VIEW.viewport);
+    const leavePhone = await setDeviceView(page, NOTCH_VIEW);
     const phone = await setPhoneInsets();
     const notched = `${name}-${NOTCH_VIEW.name}`;
     await capturePage(page, { path: `${output}/${notched}.png` });
     await assertPhoneInsets(notched);
     await check(phone.insets, phone.view, notched);
     await phone.restore();
-    await page.setViewportSize(viewport);
+    await leavePhone(viewport);
     await page.waitForTimeout(250);
   }
   const near = (actual, expected, within) =>
@@ -1960,8 +1961,8 @@ try {
     await context.close();
     return { stored, url, viewport };
   }
-  async function openFixture({ stored, url, viewport }, value, marker) {
-    const opened = await browser.newContext({ viewport, hasTouch: true });
+  async function openFixture({ deviceScaleFactor = 1, stored, url, viewport }, value, marker) {
+    const opened = await browser.newContext({ deviceScaleFactor, viewport, hasTouch: true });
     await opened.addInitScript(reportViolations);
     await opened.route("**/*", previewOnly);
     // One-shot per tab, so a later reload in the fixture resumes the game's own save.
@@ -2004,8 +2005,10 @@ try {
   calm.flight.shield = CONTENT.tuning.shieldMax;
   calm.flight.dangerFor = 0;
   assert.ok(restoreCalm(calm), "The calm launched world must remain a canonical save");
-  // A launch from a mid-flight save opens on the start screen with Continue focused, the flight
-  // held as saved; Continue resumes it where the save left off.
+  // A launch from a mid-flight save opens on the start screen, the flight held as saved; Continue
+  // resumes it where the save left off. On this touch page no key has been pressed, so nothing is
+  // focused by default (Game Kit focusDefault); the fine pointer's app window below focuses the
+  // default.
   await seedOnce(JSON.stringify(calm), "ada-browser.calm-launch.v1", { resume: false });
   const midFlightContinue = page.locator('.ada-start > .ui-layout-row > [data-action="continue"]');
   await midFlightContinue.waitFor({ state: "visible" });
@@ -2017,8 +2020,8 @@ try {
   );
   assert.equal(
     await page.evaluate(() => document.activeElement?.dataset.action ?? null),
-    "continue",
-    "Continue is focused on a mid-flight launch",
+    null,
+    "A touch launch focuses no control before a key",
   );
   assert.equal(
     await page.locator("#game-status").textContent(),
@@ -2613,7 +2616,7 @@ try {
   await page.setViewportSize({ height: 390, width: 844 });
   await page.waitForTimeout(250);
   interactionRows["844x390"] = await interactionHudProof("interaction-hud-844x390");
-  await page.setViewportSize(NOTCH_VIEW.viewport);
+  const leaveInteractionPhone = await setDeviceView(page, NOTCH_VIEW);
   const interactionInsets = await setPhoneInsets();
   const notchedHud = `interaction-hud-${NOTCH_VIEW.name}`;
   interactionRows[NOTCH_VIEW.name] = await interactionHudProof(notchedHud);
@@ -2660,7 +2663,7 @@ try {
         `${rowShift} across and ${rowDrop} down: ${shown}`,
     );
   }
-  await page.setViewportSize(interactionViewport);
+  await leaveInteractionPhone(interactionViewport);
   await page.waitForTimeout(250);
   save("interaction-hud-proof.json", interactionRows);
   events.checks.push(
@@ -2783,7 +2786,11 @@ try {
   // The notched phone's proof opens its own fresh page fixture at that size, so the long-lived page
   // is not resized; the flow then resumes on a fresh 1280x720 fixture of the same flight.
   const pauseGridFixture = await openFixture(
-    { ...(await leaveFixture()), viewport: NOTCH_VIEW.viewport },
+    {
+      ...(await leaveFixture()),
+      deviceScaleFactor: NOTCH_VIEW.devicePixelRatio,
+      viewport: NOTCH_VIEW.viewport,
+    },
     dangerInput.save(),
     "ada-browser.pause-grid-720.v1",
   );
@@ -2809,13 +2816,20 @@ try {
   await continueFlight();
   await openPause();
   await capturePage(page, { path: `${output}/pause-flight-danger.png` });
-  // Ship opens its card in the Paused card's place, focus on its Back; Escape and the X return to
-  // the Paused card on its Ship button.
+  // Ship opens its card in the Paused card's place; Escape and the X return to the Paused card on
+  // its Ship button. Opened from the keyboard, focus starts on its Back; opened by touch before a
+  // key, the card itself takes focus and no control shows it (Game Kit focusDefault).
   const shipCard = page.locator('[data-dialog="ship"]');
   const focusedAction = () =>
     page.evaluate(() => document.activeElement?.getAttribute("data-action"));
   const openAndCloseShip = async (close) => {
-    await page.locator('[data-action="pause-ship"]').click();
+    const keyboard = close === "Escape";
+    if (keyboard) {
+      await page.locator('[data-action="pause-ship"]').focus();
+      await page.keyboard.press("Enter");
+    } else {
+      await page.locator('[data-action="pause-ship"]').click();
+    }
     await shipCard.waitFor({ state: "visible" });
     assert.equal(
       await page.locator('[data-dialog="pause"]').isVisible(),
@@ -2834,7 +2848,14 @@ try {
       [CONTENT.labels.cargo, CONTENT.labels.equipment, CONTENT.labels.shopWeapons],
       "The Ship card shows Cargo, Equipment, then Weapons",
     );
-    assert.equal(await focusedAction(), "back-ship", "Focus starts on the Ship card's Back");
+    if (keyboard) {
+      assert.equal(await focusedAction(), "back-ship", "Focus starts on the Ship card's Back");
+    } else {
+      assert.ok(
+        await shipCard.evaluate((card) => card === document.activeElement),
+        "A touch open focuses the Ship card itself",
+      );
+    }
     if (close === "Escape") {
       await capturePage(page, { path: `${output}/pause-ship.png` });
       await page.keyboard.press("Escape");
@@ -2876,11 +2897,19 @@ try {
     "Sunflower",
     "Map names the galaxy",
   );
+  // Opened by touch before a key, no control takes focus (Game Kit focusDefault); Escape returns
+  // to the Paused card on its Map, and Enter there opens the map again with focus on its Back.
   assert.equal(
-    await page.evaluate(() => document.activeElement?.getAttribute("data-action")),
-    "map-close",
-    "Focus starts on the map's close",
+    await page.evaluate(() => Boolean(document.activeElement?.closest('[data-dialog="map"]'))),
+    false,
+    "A touch open focuses no control on the map",
   );
+  await page.keyboard.press("Escape");
+  await mapScreen.waitFor({ state: "hidden" });
+  assert.equal(await focusedAction(), "pause-map", "Escape returns to the Map button");
+  await page.keyboard.press("Enter");
+  await mapScreen.waitFor({ state: "visible" });
+  assert.equal(await focusedAction(), "map-close", "A keyboard open focuses the map's Back");
   assert.deepEqual(
     await mapScreen
       .locator(".ada-map-tool")
@@ -3113,10 +3142,12 @@ try {
     tabOrder,
     `Tab moves through the tools, the places, Quests, Galaxies, Close and back to the X: ${tabbed}`,
   );
-  // Quests: the shared Quests list over the map (src/ui/quests/questsScreen.ts). Opened from the map, its
-  // footer's primary is Back to the map and takes focus; Escape returns to the map as Back does.
+  // Quests: the shared Quests list over the map (src/ui/quests/questsScreen.ts). Opened from the
+  // map by the keyboard, its footer's primary is Back to the map and takes focus; Escape returns
+  // to the map as Back does.
   const questsCard = page.locator(".ada-quests-screen");
-  await mapScreen.locator('[data-action="map-quests"]').click();
+  await mapScreen.locator('[data-action="map-quests"]').focus();
+  await page.keyboard.press("Enter");
   await questsCard.waitFor({ state: "visible" });
   assert.deepEqual(
     await page.evaluate(() => {
@@ -4847,11 +4878,12 @@ try {
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
         const desktop = await readStrips();
-        await page.setViewportSize(NOTCH_VIEW.viewport);
+        const leavePhone = await setDeviceView(page, NOTCH_VIEW);
         const { restore } = await setPhoneInsets();
         await page.waitForTimeout(300);
         const phone = await readStrips();
         await restore();
+        await leavePhone(desktopView);
         stripRuns.push({
           covers,
           desktop,
@@ -4882,8 +4914,18 @@ try {
   // safe-area insets in CSS px, first run and with a save.
   const { START_SCREEN } = await import(new URL("../src/data/layout.ts", import.meta.url));
   const startPlayView = await import(new URL("../src/ui/layout/core/playView.ts", import.meta.url));
-  const startScreenAt = async (name, size, cssInsets) => {
-    await page.setViewportSize(size);
+  // The notched phone opens at its device pixel ratio, left again before the next size.
+  let leaveStartDevice = null;
+  const startScreenAt = async (name, size, cssInsets, device = null) => {
+    if (leaveStartDevice) {
+      await leaveStartDevice(size);
+      leaveStartDevice = null;
+    } else {
+      await page.setViewportSize(size);
+    }
+    if (device) {
+      leaveStartDevice = await setDeviceView(page, device);
+    }
     await setFrameInsets(page, cssInsets);
     await page.waitForTimeout(250);
     await capturePage(page, { path: `${output}/start-screen-${name}.png` });
@@ -4935,7 +4977,7 @@ try {
   };
   const sizes = [
     ["720", { height: 360, width: 720 }, {}],
-    [NOTCH_VIEW.name, NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets],
+    [NOTCH_VIEW.name, NOTCH_VIEW.viewport, NOTCH_VIEW.cssInsets, NOTCH_VIEW],
     ["844", { height: 390, width: 844 }, {}],
   ];
   const fresh = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -4976,8 +5018,13 @@ try {
           () => false,
         );
       assert.ok(idle, `The ${kind} start screen hides its one loading bar once loading ends`);
-      await inTurn(sizes, async ([name, size, insets]) => {
-        startScreens[`${kind}-${name}`] = await startScreenAt(`${kind}-${name}`, size, insets);
+      await inTurn(sizes, async ([name, size, insets, device]) => {
+        startScreens[`${kind}-${name}`] = await startScreenAt(
+          `${kind}-${name}`,
+          size,
+          insets,
+          device,
+        );
       });
     },
   );
@@ -5047,19 +5094,19 @@ try {
     ["restart", "continue"],
     "A save offers Restart, then Continue, in tab order, as they read left to right",
   );
-  assert.equal(startScreens["new-720"].focused, "start", "Start is the default");
-  assert.equal(startScreens["saved-720"].focused, "continue", "Continue is the default");
+  // On touch before a key the start screen focuses nothing (Game Kit focusDefault).
+  assert.equal(startScreens["new-720"].focused, null, "A touch first run focuses no control");
+  assert.equal(startScreens["saved-720"].focused, null, "A touch save focuses no control");
   assert.equal(startScreens["new-844"].x0, 29, "The 844x390 phone's game area starts at 29");
-  // Tab order follows the DOM: Restart, Continue, then the Menu. Focus opens on Continue, so Tab
-  // reaches the Menu and Shift+Tab reaches Restart.
+  // Tab order follows the DOM: Restart, Continue, then the Menu. From Continue Tab reaches the
+  // Menu and Shift+Tab reaches Restart.
   const order = [];
   await page.setViewportSize({ height: 360, width: 720 });
   await seedOnce(saved.save(), "ada-browser.start-screen-tabs.v1");
   await page
     .locator('.ada-start > .ui-layout-row > [data-action="continue"]')
     .waitFor({ state: "visible" });
-  // The boot reveal focuses the default once the screen is ready, after it shows.
-  await page.waitForFunction(() => document.activeElement?.dataset.action === "continue");
+  await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').focus();
   await page.keyboard.press("Tab");
   order.push(
     await page.evaluate(() => {
@@ -7051,6 +7098,7 @@ try {
     [
       NOTCH_VIEW.name,
       {
+        deviceScaleFactor: NOTCH_VIEW.devicePixelRatio,
         hasTouch: true,
         isMobile: true,
         userAgent: ANDROID_CHROME,
@@ -7138,6 +7186,7 @@ try {
       };
       return {
         exit: box('[data-ui-navigation="exit"]'),
+        focused: document.activeElement?.dataset.action ?? null,
         history: history.length,
         menu: box('[data-ui-navigation="menu"]'),
         size: [origin.width, origin.height],
@@ -7150,6 +7199,13 @@ try {
       { height, width },
     );
     const hud = kitView.hudRect(startPlayView.HUD_AREA, appLayout.insets, appLayout.view);
+    // Game Kit focusDefault: the fine pointer's window focuses its default Start on launch, and
+    // the touch phone's none before a key.
+    assert.equal(
+      shot.focused,
+      contextOptions.hasTouch ? null : "start",
+      `${name}: the launch's default focus follows the pointer`,
+    );
     const target = startPlayView.hudButtonTarget(0);
     const exitPlace = [
       hud.x + hud.width + target.x - shot.x0,

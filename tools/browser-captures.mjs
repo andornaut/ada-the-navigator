@@ -102,11 +102,22 @@ async function servedJson(path) {
   return response.json();
 }
 /**
+ * The device pixels per CSS px a context opens at: `requested`, raised to the notched phone's
+ * device pixel ratio (NOTCH_VIEW, 3) when `viewport` is that phone's, so every check of the
+ * notched phone sees its real density.
+ */
+function deviceScale(viewport, requested) {
+  const notched =
+    viewport.width === NOTCH_VIEW.viewport.width && viewport.height === NOTCH_VIEW.viewport.height;
+  return notched ? Math.max(requested, NOTCH_VIEW.devicePixelRatio) : requested;
+}
+/**
  * Opens a canonical save in a fresh context, one renderer at a time, with the flight held still
  * (`frozen`) and the page clock under the run's control, then continues into the flight and
  * waits until every enemy and rock in view draws Art's frames. The clock is then paused, so
  * each frame is taken at a stepped time rather than whenever its screenshot lands.
- * `deviceScaleFactor` sets the device pixels per CSS px; the game renders at up to 2.
+ * `deviceScaleFactor` sets the device pixels per CSS px, at least the view's own (deviceScale);
+ * the game renders at up to 2.
  */
 async function closeFixture() {
   await context?.close();
@@ -121,7 +132,11 @@ async function openFixture(
   } = {},
 ) {
   await closeFixture();
-  const opened = await browser.newContext({ deviceScaleFactor, viewport, hasTouch: true });
+  const opened = await browser.newContext({
+    deviceScaleFactor: deviceScale(viewport, deviceScaleFactor),
+    viewport,
+    hasTouch: true,
+  });
   context = opened;
   await opened.addInitScript(reportViolations);
   await opened.addInitScript(freezable);
@@ -532,7 +547,11 @@ async function openHome(
   { deviceScaleFactor = 1, viewport = { width: 1280, height: 720 } } = {},
 ) {
   await closeFixture();
-  const opened = await browser.newContext({ deviceScaleFactor, viewport, hasTouch: true });
+  const opened = await browser.newContext({
+    deviceScaleFactor: deviceScale(viewport, deviceScaleFactor),
+    viewport,
+    hasTouch: true,
+  });
   context = opened;
   await opened.addInitScript(reportViolations);
   await opened.route("**/*", previewOnly);

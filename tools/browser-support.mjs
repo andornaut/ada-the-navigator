@@ -70,6 +70,28 @@ export async function setFrameInsets(target, cssInsets) {
   }, cssInsets);
 }
 
+// Opens a device view (src/testing/deviceViews.ts) on target's page: its CSS viewport, then its
+// device pixel ratio through Chromium's device metrics override, since Playwright sets the ratio
+// only for a whole context. The override lasts as long as the CDP session that set it, so the
+// session stays open until the returned leave, which ends it and sets `viewport` in CSS px at the
+// context's own ratio.
+export async function setDeviceView(target, { devicePixelRatio, viewport }) {
+  await target.setViewportSize(viewport);
+  const session = await target.context().newCDPSession(target);
+  await session.send("Emulation.setDeviceMetricsOverride", {
+    deviceScaleFactor: devicePixelRatio,
+    height: viewport.height,
+    mobile: false,
+    width: viewport.width,
+  });
+  await target.waitForFunction((ratio) => devicePixelRatio === ratio, devicePixelRatio);
+  return async (next) => {
+    await session.send("Emulation.clearDeviceMetricsOverride");
+    await session.detach();
+    await target.setViewportSize(next);
+  };
+}
+
 // A destination can be visible during pullback before it releases input and camera layout.
 export async function waitForWarpEnd(page) {
   await page.locator("canvas.ada-jump").waitFor({ state: "detached" });

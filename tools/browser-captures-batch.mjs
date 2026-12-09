@@ -5276,7 +5276,7 @@ export function batchCaptures(ctx) {
   // from the bottom. station-talk-tint.json records, per view, the face, the computed fill, those
   // runs, every box in the page body that scrolls and every clipped text box in the panel. The
   // set fails unless the panel carries the story tint and draws that fill, each run is
-  // SPACING.gap within a device pixel, and nothing scrolls or clips.
+  // SPACING.gap within a device pixel, and nothing scrolls or clips. Runs are in device px.
   const STATION_TALK_TINT_VIEWS = [
     { viewport: BASE_VIEW.viewport },
     { css: NOTCH_VIEW.cssInsets, viewport: NOTCH_VIEW.viewport },
@@ -5370,7 +5370,9 @@ export function batchCaptures(ctx) {
       x: x0,
       y: y0,
     };
-    const { data, width } = decodePng(await page.screenshot({ clip }));
+    const { data, height, width } = decodePng(await page.screenshot({ clip }));
+    // Device px per CSS px: the scans and runs below are in device px.
+    const scale = width / clip.width;
     const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
     const hex = (colour) =>
       `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
@@ -5387,7 +5389,7 @@ export function batchCaptures(ctx) {
     const run = (x, y, dx, dy) => {
       let step = 0;
       const at = () => colourAt(x + dx * step, y + dy * step);
-      while (step < 4 && !isFace(at())) {
+      while (step < 4 * scale && !isFace(at())) {
         step += 1;
       }
       let count = 0;
@@ -5397,14 +5399,15 @@ export function batchCaptures(ctx) {
       }
       return count;
     };
-    const mid = (a, b) => Math.round((a + b) / 2);
+    // A CSS px midpoint between a and b, as a device px offset from the crop's origin.
+    const mid = (a, b, origin) => Math.round(((a + b) / 2 - origin) * scale);
     const { next, portrait, tab, unit } = geometry;
-    const last = { x: clip.width - 1, y: clip.height - 1 };
+    const last = { x: width - 1, y: height - 1 };
     const insets = {
-      bottom: run(mid(next.left, next.right) - x0, last.y, 0, -1),
-      left: run(0, mid(tab.top, tab.bottom) - y0, 1, 0),
-      right: run(last.x, mid(portrait.top, portrait.bottom) - y0, -1, 0),
-      top: run(mid(tab.left, tab.right) - x0, 0, 0, 1),
+      bottom: run(mid(next.left, next.right, x0), last.y, 0, -1),
+      left: run(0, mid(tab.top, tab.bottom, y0), 1, 0),
+      right: run(last.x, mid(portrait.top, portrait.bottom, y0), -1, 0),
+      top: run(mid(tab.left, tab.right, x0), 0, 0, 1),
     };
     const fill = await panel.evaluate((node) => {
       // The computed colour-mix resolves through a 1x1 canvas to sRGB bytes.
@@ -5420,11 +5423,12 @@ export function batchCaptures(ctx) {
     );
     return {
       clipped: geometry.clipped,
-      expectedInset: SPACING.gap * unit,
+      expectedInset: SPACING.gap * unit * scale,
       face,
       fill,
       image: `${name}.png`,
       insets,
+      scale,
       scrolls,
       unit,
     };
@@ -5844,7 +5848,7 @@ export function batchCaptures(ctx) {
 
   /**
    * The drawn gaps around a shown Kit card's footer buttons, in logical px, read from the
-   * screenshot's pixels at 1 device px per CSS px. A column between the first two buttons, or
+   * screenshot's device pixels at the page's ratio. A column between the first two buttons, or
    * beside a sole button, gives the card face's colour, the first drawn row above the footer (a
    * separator, or the body's content) and the card frame's first row below it. Down each button's
    * centre column, `above` counts the face rows from that drawn row to the button's top and
@@ -5877,14 +5881,17 @@ export function batchCaptures(ctx) {
       y: top,
     };
     const { data, height, width } = decodePng(await page.screenshot({ clip }));
+    // Device px per CSS px: rows and columns below are device px of the crop.
+    const scale = width / clip.width;
     const at = (x, y) => data.slice((y * width + x) * 4, (y * width + x) * 4 + 3);
     const differs = (a, b) =>
       Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) > 24;
     const [first, second] = boxes.buttons;
-    const middle = Math.round((first.top + first.bottom) / 2 - clip.y);
+    const middle = Math.round(((first.top + first.bottom) / 2 - clip.y) * scale);
     const reference = Math.round(
-      (second === undefined ? first.left - 6 * boxes.unit : (first.right + second.left) / 2) -
-        clip.x,
+      ((second === undefined ? first.left - 6 * boxes.unit : (first.right + second.left) / 2) -
+        clip.x) *
+        scale,
     );
     const face = at(reference, middle);
     let drawn = middle;
@@ -5896,7 +5903,7 @@ export function batchCaptures(ctx) {
       edge += 1;
     }
     const rows = boxes.buttons.map((button) => {
-      const x = Math.round((button.left + button.right) / 2 - clip.x);
+      const x = Math.round(((button.left + button.right) / 2 - clip.x) * scale);
       let buttonTop = drawn + 1;
       while (buttonTop < edge && !differs(at(x, buttonTop), face)) {
         buttonTop += 1;
@@ -5911,7 +5918,7 @@ export function batchCaptures(ctx) {
         below: edge - buttonBottom - 1,
       };
     });
-    const logical = (value) => Math.round((value / boxes.unit) * 100) / 100;
+    const logical = (value) => Math.round((value / (boxes.unit * scale)) * 100) / 100;
     return {
       buttons: rows.map(({ above, action, below }) => ({
         above: logical(above),
@@ -6826,8 +6833,8 @@ export function batchCaptures(ctx) {
     return figures;
   }
 
-  // Where a lipped control's parts sit on its visible face, in logical px from its top, read at
-  // the capture's 2 device px per CSS px. The face is the run of rows matching the control's
+  // Where a lipped control's parts sit on its visible face, in logical px from its top, read from
+  // the capture's device px. The face is the run of rows matching the control's
   // middle row, down a column 4 in from its left edge, between the top edge and the lip (the
   // whole control when flat). Each part is its laid-out box; `text` spans the first line's cap
   // top to the last line's baseline by the UI font's metrics (UI_FONT_FACE), and `ink` the rows
@@ -7049,8 +7056,8 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub on the notched phone, at 2
-  // device px per CSS px. Each control is cropped and read (controlCentres): the
+  // Shop row centring (art/layout.md "Shop item row"): Cartwheel's hub on the notched phone, at its
+  // 3 device px per CSS px. Each control is cropped and read (controlCentres): the
   // Equipment rows Owned, with a price, held pressed, with keyboard focus, In use and, at 300
   // Stardust, unaffordable; an ammo row with its price; a job row; the footer's Talk and Undock,
   // Undock held pressed and disabled; the Paused card's Map and Resume; and, at 720x360, a story
@@ -9125,8 +9132,8 @@ export function batchCaptures(ctx) {
   }
 
   // The Local Map's selection ring for Art's pixel check (art/map.md): a charted landmark beside
-  // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px,
-  // on the notched phone and at 720x360, plus Sunflower's two landmarks at other
+  // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px
+  // (the notched phone's own 3 there), on the notched phone and at 720x360, plus Sunflower's two landmarks at other
   // offsets from Ada, which land the chip on other fractional pixel positions. Each view saves
   // the page and a close-up of the selected chip, and map-ring.json records the ring's box and
   // shadows as the page styles them and the colour runs out from the chip's centre (ringRays).
