@@ -1,5 +1,6 @@
 import { streamSeed } from "@andornaut/game-kit/runtime/random";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
+import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 
 import {
   canvasFit,
@@ -294,12 +295,9 @@ export function createJumpOverlay(
     bentLayers.ship.hidden = false;
     return { field, ship };
   };
-  const load = (url: string) => {
-    const image = new Image();
-    image.decoding = "async";
-    image.src = url;
-    return image;
-  };
+  // Each sheet and paint image, one element per URL, decoded off the frame.
+  const decoded = createDecodedImageCache(document);
+  const load = (url: string) => decoded.image(url);
   const jump = art.jump;
   const { warp } = jump;
   const currentFrames = art.current ? Object.keys(art.current.frames).length : 0;

@@ -280,9 +280,18 @@ function dom(hasActionRoot = true) {
     performance: { now: () => performance.now() },
     setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
   });
+  // The jump overlay's sheets, drawn as soon as they are asked for.
+  class FakeImage extends ElementFake {
+    complete = true;
+    naturalWidth = 256;
+    src = "";
+    decode() {
+      return Promise.resolve();
+    }
+  }
   const document = Object.assign(new EventTarget(), {
     activeElement: null as ElementFake | null,
-    createElement: (tag: string) => new ElementFake(tag),
+    createElement: (tag: string) => (tag === "img" ? new FakeImage(tag) : new ElementFake(tag)),
     createElementNS: (_namespace: string, tag: string) => new ElementFake(tag),
     defaultView: view,
     hidden: false,
@@ -291,15 +300,6 @@ function dom(hasActionRoot = true) {
   vi.stubGlobal("document", document);
   vi.stubGlobal("window", view);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
-  vi.stubGlobal(
-    "Image",
-    class {
-      complete = true;
-      decoding = "";
-      naturalWidth = 256;
-      src = "";
-    },
-  );
   vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
     callbacks.set(++request, callback);
     return request;

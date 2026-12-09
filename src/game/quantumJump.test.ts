@@ -320,7 +320,14 @@ it.each([
       width: 0,
     };
     const view = { devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }) };
-    const ownerDocument = { createElement: () => canvas, defaultView: view, hidden: false };
+    const ownerDocument = {
+      createElement: (tag: string) =>
+        tag === "img"
+          ? { complete: true, decode: () => Promise.resolve(), naturalWidth: 1, src: "" }
+          : canvas,
+      defaultView: view,
+      hidden: false,
+    };
     const host = {
       append: vi.fn(),
       clientHeight: 160,
@@ -329,13 +336,6 @@ it.each([
     } as unknown as HTMLElement;
     vi.stubGlobal("document", ownerDocument);
     vi.stubGlobal("window", view);
-    vi.stubGlobal(
-      "Image",
-      class {
-        complete = true;
-        naturalWidth = 1;
-      },
-    );
     vi.stubGlobal("cancelAnimationFrame", cancel);
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       render = callback;
@@ -462,7 +462,12 @@ describe("quantum jump iris", () => {
     };
     const canvas = { getContext: () => context, remove: vi.fn(), setAttribute: vi.fn(), style: {} };
     const view = { devicePixelRatio: 1, getComputedStyle: () => ({ getPropertyValue: () => "" }) };
-    const ownerDocument = { createElement: () => canvas, defaultView: view, hidden: false };
+    const ownerDocument = {
+      createElement: (tag: string) =>
+        tag === "img" ? { decode: () => Promise.resolve(), src: "" } : canvas,
+      defaultView: view,
+      hidden: false,
+    };
     const host = {
       append: vi.fn(),
       clientHeight: 160,
@@ -471,7 +476,6 @@ describe("quantum jump iris", () => {
     } as unknown as HTMLElement;
     vi.stubGlobal("document", ownerDocument);
     vi.stubGlobal("window", view);
-    vi.stubGlobal("Image", class {});
     vi.stubGlobal("cancelAnimationFrame", vi.fn());
     vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
       render = callback;

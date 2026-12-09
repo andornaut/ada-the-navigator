@@ -125,21 +125,21 @@ it.each([true, false])(
       ownerDocument: { defaultView: null },
     };
     let render: FrameRequestCallback = () => {};
+    class FakeImage {
+      src = "";
+      get complete() {
+        return this.src !== "tunnel" || tunnelReady;
+      }
+      naturalWidth = 96;
+      decode() {
+        return Promise.resolve();
+      }
+    }
     vi.stubGlobal("document", {
       createComment: () => titleSlot,
-      createElement: makeCanvas,
+      createElement: (tag: string) => (tag === "img" ? new FakeImage() : makeCanvas()),
       hidden: false,
     });
-    vi.stubGlobal(
-      "Image",
-      class {
-        src = "";
-        get complete() {
-          return this.src !== "tunnel" || tunnelReady;
-        }
-        naturalWidth = 96;
-      },
-    );
     vi.stubGlobal("window", { devicePixelRatio: 1 });
     vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
     vi.stubGlobal("cancelAnimationFrame", vi.fn());

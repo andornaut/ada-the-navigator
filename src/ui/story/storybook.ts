@@ -3,7 +3,10 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import type { ButtonView } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
-import { createImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
+import {
+  createDecodedImageCache,
+  createImageCache,
+} from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
@@ -777,6 +780,8 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
   layer.append(artWindow, panel, skip);
   // Decoded holodisk frames, held for the storybook's life so a frame swap paints at once.
   const preload = createImageCache(document);
+  // Every other page and transition image, fetched once per URL.
+  const fetched = createDecodedImageCache(document);
   // Bumped as each page shows, so a holodisk start that waited on its decodes plays only if its
   // page still shows.
   let showing = 0;
@@ -1457,7 +1462,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       ),
     ])) {
       if (!frames.includes(url)) {
-        new Image().src = url;
+        fetched.image(url);
       }
     }
     if (rendered) {
