@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   ANDROMEDA_REDACT,
   CARTWHEEL_CLAIM,
@@ -94,7 +96,7 @@ export function drawCompactHullHud(
   ) {
     return;
   }
-  const x = Math.max(0, Math.min(SCREEN.width - WIDTH, (hull.left + hull.right - WIDTH) / 2));
+  const x = clampFromMinimum(0, SCREEN.width - WIDTH, (hull.left + hull.right - WIDTH) / 2);
   const y = Math.max(0, hull.top - GAP - HEIGHT);
   ink.fillStyle(TRACK);
   ink.fillRect(x, y, WIDTH, HEIGHT);

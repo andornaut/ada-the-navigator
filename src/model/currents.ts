@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import { ECONOMY } from "../data/economy.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -284,7 +286,7 @@ type CurrentPath = Pick<Current, "length" | "points" | "stations">;
 
 /** The polyline segment holding an arc position: its end index and the arc clamped to the path. */
 function segmentAt(current: CurrentPath, arc: number): { at: number; index: number } {
-  const at = Math.max(0, Math.min(current.length, arc));
+  const at = clampFromMinimum(0, current.length, arc);
   let index = 1;
   while (index < current.stations.length - 1 && current.stations[index]! < at) {
     index++;

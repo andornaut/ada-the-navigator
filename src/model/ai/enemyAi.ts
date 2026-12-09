@@ -1,4 +1,4 @@
-import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
 import {
@@ -952,7 +952,7 @@ export function viewEdgeDistance(view: ViewExtent, away: Point): number {
  */
 export function heldRange(view: ViewExtent, aim: Point, range: PreferredRange): PreferredRange {
   const edge = viewEdgeDistance(view, { x: -aim.x, y: -aim.y });
-  return { max: Math.max(range.min, Math.min(range.max, edge)), min: range.min };
+  return { max: clampFromMinimum(range.min, range.max, edge), min: range.min };
 }
 
 /**

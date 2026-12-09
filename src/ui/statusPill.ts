@@ -1,5 +1,5 @@
 import { signedText } from "@andornaut/game-kit/runtime/lines";
-import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { LIGHT_FIELD } from "../art/index.ts";
@@ -124,9 +124,7 @@ export class ShieldBar {
 
   update(input: ShieldInput, nowMs: number, reducedMotion: boolean): ShieldBarView {
     const capacity = input.capacity > 0 && Number.isFinite(input.capacity) ? input.capacity : 1;
-    const shield = Number.isFinite(input.shield)
-      ? Math.max(0, Math.min(capacity, input.shield))
-      : 0;
+    const shield = Number.isFinite(input.shield) ? clampFromMinimum(0, capacity, input.shield) : 0;
     const previous = this.previous;
     if (previous !== undefined && shield < previous) {
       this.delayMark ??= previous;

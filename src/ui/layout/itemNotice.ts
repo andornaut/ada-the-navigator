@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import { ITEM_NOTICE } from "../../data/layout.ts";
 export { ITEM_NOTICE } from "../../data/layout.ts";
 
@@ -18,7 +20,7 @@ export function noticeIconLayout(
  * is at least the pill's and its right edge at most `right`.
  */
 export function chipLeft(centre: number, width: number, pillLeft: number, right: number): number {
-  return Math.max(pillLeft, Math.min(centre - width / 2, right - width));
+  return clampFromMinimum(pillLeft, right - width, centre - width / 2);
 }
 
 /** A point on the fly's quadratic curve from `from`, through (to.x, from.y + flyDip), to `to`. */

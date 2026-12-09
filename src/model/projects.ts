@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   CARTWHEEL_PREVIOUS_PROJECT_COSTS,
   type CommunityProject,
@@ -81,7 +83,7 @@ export function projectViews(
 
 /** What a donation pays: as much of the remaining cost as the balance covers. */
 export function donationAmount(view: ProjectView, balance: number): number {
-  return Math.max(0, Math.min(view.remaining, Math.floor(balance)));
+  return clampFromMinimum(0, view.remaining, Math.floor(balance));
 }
 
 /**

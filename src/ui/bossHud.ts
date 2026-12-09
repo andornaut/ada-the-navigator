@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import type { CapitalBossHud } from "../data/capitalBosses.ts";
 import { CONVERSATION_BOX, SHIELD_PILL } from "../data/layout.ts";
 import { TAB_COLOURS } from "./dialoguePortraits.ts";
@@ -185,7 +187,7 @@ export function createBossHud(parent: HTMLElement): {
       }
 
       const max = Number.isFinite(view.maxHull) && view.maxHull > 0 ? view.maxHull : 1;
-      const value = Number.isFinite(view.hull) ? Math.max(0, Math.min(max, view.hull)) : 0;
+      const value = Number.isFinite(view.hull) ? clampFromMinimum(0, max, view.hull) : 0;
       const ratio = value / max;
       setAttribute(root, "data-boss-id", view.id);
       const label = view.captain || view.ship;

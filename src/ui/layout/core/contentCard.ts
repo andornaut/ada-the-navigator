@@ -1,3 +1,5 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import { CONTROL_ROW, TEXT_BUTTON } from "../../../data/layout.ts";
 import { BUTTON_GAP } from "./tokens.ts";
 
@@ -17,7 +19,7 @@ export function cardWidth(context: {
   readonly availableWidth: number;
   readonly size: CardSize;
 }): number {
-  return Math.max(0, Math.min(context.availableWidth, CARD_WIDTH_CAPS[context.size]));
+  return clampFromMinimum(0, context.availableWidth, CARD_WIDTH_CAPS[context.size]);
 }
 
 // A group's left edge in the card's inner width: centred.
