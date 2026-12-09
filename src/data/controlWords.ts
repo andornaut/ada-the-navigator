@@ -1,3 +1,5 @@
+import { lineParts } from "@andornaut/game-kit/runtime/lines";
+
 // The on-screen controls' names in player copy (gameplay/player-copy.md): a {move}, {aim} or {use}
 // token in a line becomes this name followed by the control's icon (src/ui/controlHelp/controlHelp.ts).
 export const CONTROL_WORDS = {
@@ -24,26 +26,19 @@ export function controlHelpParts(
   text: string,
   allowLiteralTokens = false,
 ): readonly ControlHelpPart[] {
-  const parts: ControlHelpPart[] = [];
-  let start = 0;
-  for (const match of text.matchAll(/\{([^{}]+)\}/gu)) {
-    if (match.index > start) {
-      parts.push({ kind: "text", text: text.slice(start, match.index) });
+  return lineParts({}, text).map((part): ControlHelpPart => {
+    if (part.kind === "text") {
+      return part;
     }
-    const control = match[1]!;
-    if (control === "useIcon") {
-      parts.push({ control: "use", kind: "controlIcon" });
-    } else if (isControl(control)) {
-      parts.push({ control, kind: "control" });
-    } else if (allowLiteralTokens) {
-      parts.push({ kind: "text", text: match[0] });
-    } else {
-      throw new Error(`Unknown control help token ${control}`);
+    if (part.name === "useIcon") {
+      return { control: "use", kind: "controlIcon" };
     }
-    start = match.index + match[0].length;
-  }
-  if (start < text.length) {
-    parts.push({ kind: "text", text: text.slice(start) });
-  }
-  return parts;
+    if (isControl(part.name)) {
+      return { control: part.name, kind: "control" };
+    }
+    if (allowLiteralTokens) {
+      return { kind: "text", text: part.source };
+    }
+    throw new Error(`Unknown control help token ${part.name}`);
+  });
 }
