@@ -130,8 +130,8 @@ export interface ControlsOptions {
   readonly frameTurn: () => FrameTurn;
   /** The clock press, notice and feedback timing read, in milliseconds. */
   readonly now: () => number;
-  /** Where the device settings are read and written; undefined where site data is blocked. */
-  readonly storage: DeviceStorage | undefined;
+  /** Where the device settings are read and written. */
+  readonly storage: DeviceStorage;
   readonly requiredReady?: RequiredReady;
   readonly subscribeRequired?: (invalidate: () => void) => () => void;
   readonly contextQuestDetails?: () => ContextQuestDetails | null;

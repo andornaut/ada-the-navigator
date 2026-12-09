@@ -9,7 +9,7 @@ export {
   createConversationBox,
   createInteractionCard,
 } from "./conversation/index.ts";
-export { type DeviceStorage, pageStorage, screenShakes } from "./deviceSettings.ts";
+export { type DeviceStorage, screenShakes } from "./deviceSettings.ts";
 export { EmergencyReturn, returnedOnDepletion } from "./emergencyReturn.ts";
 export { createScanFeedbackView } from "./flightFeedback/index.ts";
 export {

@@ -1,3 +1,6 @@
+import type { SessionStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
+import { decodeSwitch, encodeSwitch } from "@andornaut/game-kit/runtime/web/save/switchSetting";
+
 // The settings a player keeps on this device, each under its own localStorage key:
 // - move and aim: whether each on-screen joystick is drawn (Chibi's Move controls). Each is shown
 //   unless the player hides it; hiding one hides only its drawing and its input still works.
@@ -28,64 +31,24 @@ export const DEVICE_STORAGE_KEYS: Readonly<Record<DeviceSetting, string>> = {
   reducedMotion: "ada-the-navigator.reduced-motion",
   sound: "ada-the-navigator.sound",
 };
-const OFF = "off";
-const ON = "on";
 
-/** Where the device settings live: the page's localStorage in play. */
-export type DeviceStorage = Pick<Storage, "getItem" | "setItem">;
+/** Where the device settings live: pageLocalStore(window) in play. */
+export type DeviceStorage = Pick<SessionStore, "read" | "write">;
 
-// A stored setting: on or off as stored, or undefined when nothing usable is stored.
-export function decodeSetting(stored: string | null): boolean | undefined {
-  return stored === ON ? true : stored === OFF ? false : undefined;
+// Anything other than a stored "on" or "off" reads as unset, so the setting's default applies.
+function read(storage: DeviceStorage, setting: DeviceSetting): boolean | undefined {
+  return decodeSwitch(storage.read(DEVICE_STORAGE_KEYS[setting]));
 }
 
-export function encodeSetting(on: boolean): string {
-  return on ? ON : OFF;
-}
-
-// The page's storage, or undefined where the browser blocks site data and the accessor throws.
-export function pageStorage(): Storage | undefined {
-  try {
-    return globalThis.localStorage;
-  } catch {
-    return undefined;
-  }
-}
-
-// Whether the device asks for reduced motion.
-export function prefersReducedMotion(host: Pick<Window, "matchMedia"> | undefined): boolean {
-  try {
-    return host?.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
-  } catch {
-    return false;
-  }
-}
-
-function read(storage: DeviceStorage | undefined, setting: DeviceSetting): boolean | undefined {
-  try {
-    return decodeSetting(storage?.getItem(DEVICE_STORAGE_KEYS[setting]) ?? null);
-  } catch {
-    return undefined;
-  }
-}
-
-// Writing throws where the browser blocks site data; the setting then lasts only for this page.
-export function writeSetting(
-  storage: DeviceStorage | undefined,
-  setting: DeviceSetting,
-  on: boolean,
-): void {
-  try {
-    storage?.setItem(DEVICE_STORAGE_KEYS[setting], encodeSetting(on));
-  } catch {
-    // Kept for this page only.
-  }
+// A write fails where the browser blocks site data; the setting then lasts only for this page.
+export function writeSetting(storage: DeviceStorage, setting: DeviceSetting, on: boolean): void {
+  storage.write(DEVICE_STORAGE_KEYS[setting], encodeSwitch(on));
 }
 
 // The device's settings: each stored value, or else its default. A first reduced-motion
 // setting is taken from reducedMotionDefault and stored, so it stays the player's from then on.
 export function readDeviceSettings(
-  storage: DeviceStorage | undefined,
+  storage: DeviceStorage,
   reducedMotionDefault: boolean,
 ): DeviceSettings {
   let reducedMotion = read(storage, "reducedMotion");

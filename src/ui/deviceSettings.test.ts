@@ -1,34 +1,31 @@
+import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
+import { failingLocalStorage } from "@andornaut/game-kit/test/dom/failingLocalStorage";
 import { describe, expect, it } from "vitest";
 
 import {
-  decodeSetting,
   DEVICE_SETTINGS,
   DEVICE_STORAGE_KEYS,
-  prefersReducedMotion,
   readDeviceSettings,
   screenShakes,
   writeSetting,
 } from "./deviceSettings.ts";
 
-function memory(): Pick<Storage, "getItem" | "setItem"> {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-  };
-}
-const blocked = {
-  getItem: () => {
-    throw new Error("blocked");
-  },
-  setItem: () => {
-    throw new Error("blocked");
-  },
-};
+const memory = () => pageLocalStore({ localStorage: failingLocalStorage() });
+const blocked = pageLocalStore({ localStorage: failingLocalStorage({ unavailable: true }) });
 
 describe("device settings", () => {
-  it.each([null, "unknown"])("reads %j as unset", (stored) => {
-    expect(decodeSetting(stored)).toBeUndefined();
+  it("reads anything but a stored on or off as unset, so each default applies", () => {
+    const storage = memory();
+    for (const setting of DEVICE_SETTINGS) {
+      storage.write(DEVICE_STORAGE_KEYS[setting], "unknown");
+    }
+    expect(readDeviceSettings(storage, true)).toEqual({
+      aim: true,
+      fpsCounter: false,
+      move: true,
+      reducedMotion: true,
+      sound: true,
+    });
   });
 
   it("shows both joysticks, plays sound and hides FPS by default", () => {
@@ -44,19 +41,10 @@ describe("device settings", () => {
   it("takes a first reduced-motion setting from the device and keeps it", () => {
     const storage = memory();
     expect(readDeviceSettings(storage, true).reducedMotion).toBe(true);
-    expect(storage.getItem(DEVICE_STORAGE_KEYS.reducedMotion)).toBe("on");
+    expect(storage.read(DEVICE_STORAGE_KEYS.reducedMotion)).toBe("on");
     expect(readDeviceSettings(storage, false).reducedMotion).toBe(true);
     writeSetting(storage, "reducedMotion", false);
     expect(readDeviceSettings(storage, true).reducedMotion).toBe(false);
-  });
-
-  it("reads the device's prefers-reduced-motion query", () => {
-    const host = (matches: boolean) => ({
-      matchMedia: (query: string) => ({ matches: matches && query.includes("reduce") }),
-    });
-    expect(prefersReducedMotion(host(true) as unknown as Window)).toBe(true);
-    expect(prefersReducedMotion(host(false) as unknown as Window)).toBe(false);
-    expect(prefersReducedMotion(undefined)).toBe(false);
   });
 
   it.each(DEVICE_SETTINGS)("persists %s on and off under its own key", (setting) => {
@@ -68,17 +56,15 @@ describe("device settings", () => {
     const others = DEVICE_SETTINGS.filter((other) => other !== setting);
     for (const other of others) {
       if (other !== "reducedMotion") {
-        expect(storage.getItem(DEVICE_STORAGE_KEYS[other])).toBeNull();
+        expect(storage.read(DEVICE_STORAGE_KEYS[other])).toBeNull();
       }
     }
   });
 
-  it("uses the defaults and keeps playing where storage is missing or throws", () => {
+  it("uses the defaults and keeps playing where storage is unavailable", () => {
     const defaults = { aim: true, fpsCounter: false, move: true, reducedMotion: true, sound: true };
-    expect(readDeviceSettings(undefined, true)).toEqual(defaults);
     expect(readDeviceSettings(blocked, true)).toEqual(defaults);
     expect(() => writeSetting(blocked, "sound", false)).not.toThrow();
-    expect(() => writeSetting(undefined, "sound", false)).not.toThrow();
     expect(() => writeSetting(blocked, "fpsCounter", true)).not.toThrow();
   });
 

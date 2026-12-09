@@ -3,6 +3,7 @@
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { AUDIO_UNLOCK_EVENTS } from "@andornaut/game-kit/runtime/web/pwa/dom/audioUnlock";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { Scale, type Scene, Scenes } from "phaser";
 
 import PROJECTS_FILE from "../../public/art/projects.json" with { type: "json" };
@@ -124,7 +125,6 @@ import {
   markerFootprints,
   markerName,
   navigationEntry,
-  pageStorage,
   questContextIcon,
   registerForegroundBlock,
   screenShakes,
@@ -1009,7 +1009,7 @@ export function buildScene(scene: UiContext): void {
     rasterScale: scene.rasters.scale,
     requiredReady,
     shieldLabel: CONTENT.labels.shield ?? "",
-    storage: pageStorage(),
+    storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
       labels: {

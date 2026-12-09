@@ -1,3 +1,4 @@
+import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -324,7 +325,7 @@ function setup(copy: SettingsLabels = labels, detached = false) {
       onFeedbackChange,
       onOpenChange: vi.fn(),
       onVisibilityChange,
-      storage: localStorage,
+      storage: pageLocalStore(globalThis),
     },
   );
   fixtureActionRoot(settings.root);
@@ -586,7 +587,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
     labels,
     onOpenChange: vi.fn(),
     onVisibilityChange: vi.fn(),
-    storage: localStorage,
+    storage: pageLocalStore(globalThis),
   });
   fixtureActionRoot(settings.root);
   settings.open();
@@ -653,7 +654,7 @@ it("retains the switches and restores the same footer Install action after a sta
     labels,
     onOpenChange: vi.fn(),
     onVisibilityChange: vi.fn(),
-    storage: localStorage,
+    storage: pageLocalStore(globalThis),
   });
   fixtureActionRoot(settings.root);
   const nodes = (node: Element): Element[] => [node, ...node.children.flatMap(nodes)];
@@ -760,7 +761,7 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
     labels,
     onOpenChange,
     onVisibilityChange: vi.fn(),
-    storage: localStorage,
+    storage: pageLocalStore(globalThis),
   });
   fixtureActionRoot(settings.root);
   const children = (settings.root as unknown as Element).children;
@@ -816,7 +817,7 @@ it.each(["move", "close-settings", "close-install-steps"])(
         labels,
         onOpenChange: vi.fn(),
         onVisibilityChange: vi.fn(),
-        storage: localStorage,
+        storage: pageLocalStore(globalThis),
       }),
     ).toThrow("no registered action binding");
     expect(append).not.toHaveBeenCalled();
@@ -854,7 +855,7 @@ it("audits Settings and Install Steps entry scopes while retaining external bind
     labels,
     onOpenChange: vi.fn(),
     onVisibilityChange: vi.fn(),
-    storage: localStorage,
+    storage: pageLocalStore(globalThis),
   });
   fixtureActionRoot(settings.root);
   const launcher = document.createElement("button");

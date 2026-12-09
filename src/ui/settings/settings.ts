@@ -4,6 +4,7 @@ import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/contro
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
 import {
   type GraphicsContext,
   mountGraphicsStatus,
@@ -29,7 +30,6 @@ import {
   type ControlVisibility,
   type DeviceSetting,
   type DeviceStorage,
-  prefersReducedMotion,
   readDeviceSettings,
   writeSetting,
 } from "../deviceSettings.ts";
@@ -127,8 +127,8 @@ export interface SettingsOptions {
   readonly onFeedbackChange?: (settings: FeedbackSettings) => void;
   readonly onOpenChange: (open: boolean) => void;
   readonly onVisibilityChange: (visibility: ControlVisibility) => void;
-  // Where the device settings are read and written; undefined where site data is blocked.
-  readonly storage: DeviceStorage | undefined;
+  // Where the device settings are read and written.
+  readonly storage: DeviceStorage;
 }
 
 const DIAGNOSTICS_ACTION =
