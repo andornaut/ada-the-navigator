@@ -1,3 +1,4 @@
+import { contrast } from "@andornaut/art-kit/build/colour";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -37,16 +38,6 @@ import {
   weaponButtonLabel,
   weaponButtonState,
 } from "./weapons.ts";
-
-// WCAG contrast between two #rrggbb colours.
-const luminance = (hex: string) => {
-  const rgb = [1, 3, 5]
-    .map((at) => Number.parseInt(hex.slice(at, at + 2), 16) / 255)
-    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return rgb[0]! * 0.2126 + rgb[1]! * 0.7152 + rgb[2]! * 0.0722;
-};
-const contrast = (a: string, b: string) =>
-  (Math.max(luminance(a), luminance(b)) + 0.05) / (Math.min(luminance(a), luminance(b)) + 0.05);
 
 describe("HUD weapon buttons", () => {
   it("shows the selected weapon as selected, an empty one as empty and the rest idle", () => {
@@ -109,9 +100,9 @@ describe("HUD weapon buttons", () => {
       selected: { edge: 4, face: "#ead4aa", glyph: "#262b44" },
     });
     const { face, glyph } = HUD_DISC_STATES.selected;
-    expect(contrast(glyph, face)).toBeCloseTo(9.59, 2);
+    expect(contrast(glyph.slice(1), face.slice(1))).toBeCloseTo(9.59, 2);
     // A disabled selected disc's glyph in Disc disabled on the cream face.
-    expect(contrast(WEAPON_DISABLED_MARK, face)).toBeCloseTo(3.13, 2);
+    expect(contrast(WEAPON_DISABLED_MARK.slice(1), face.slice(1))).toBeCloseTo(3.13, 2);
     // The cream face inside the selected ring's inner ink is 25 across, to r12.5.
     expect(
       HUD_BUTTON.disc +
@@ -162,8 +153,8 @@ describe("HUD weapon buttons", () => {
       );
       // Ink on both sides of the teal: the inner ring against the cream face, the outline against
       // the field.
-      expect(contrast("#65c9bf", "#181425")).toBeCloseTo(9.15, 2);
-      expect(contrast("#181425", HUD_DISC_STATES.selected.face)).toBeCloseTo(12.44, 2);
+      expect(contrast("65c9bf", "181425")).toBeCloseTo(9.15, 2);
+      expect(contrast("181425", HUD_DISC_STATES.selected.face.slice(1))).toBeCloseTo(12.44, 2);
       // After the disabled band, so a disabled selected disc keeps its teal ring.
       expect(WEAPON_STYLE.indexOf(`${selected} .ada-disc::after{`)).toBeGreaterThan(
         WEAPON_STYLE.lastIndexOf(".ada-controls .ada-weapon:disabled .ada-disc::after{"),
@@ -247,10 +238,9 @@ describe("HUD weapon buttons", () => {
 
     it("fills the focused selected disc navy under a cream glyph, under a press and refusal", () => {
       expect(SELECTED_WEAPON_FOCUS).toEqual({ face: "#262b44", glyph: "#ead4aa" });
-      expect(contrast(SELECTED_WEAPON_FOCUS.glyph, SELECTED_WEAPON_FOCUS.face)).toBeCloseTo(
-        9.59,
-        2,
-      );
+      expect(
+        contrast(SELECTED_WEAPON_FOCUS.glyph.slice(1), SELECTED_WEAPON_FOCUS.face.slice(1)),
+      ).toBeCloseTo(9.59, 2);
       const focus =
         ".ada-controls .ada-weapon-group > .ada-weapon:focus-visible:where([data-state=selected]) .ada-disc";
       const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${focus}{`));
@@ -386,7 +376,7 @@ describe("HUD weapon buttons", () => {
         LEVEL_PIPS[2],
         LEVEL_PIPS[3],
       ]) {
-        expect(contrast(colour, face)).toBeGreaterThanOrEqual(3);
+        expect(contrast(colour.slice(1), face.slice(1))).toBeGreaterThanOrEqual(3);
       }
       expect(WEAPON_STYLE).toContain(`--weapon-face:${face}`);
     },
