@@ -1,5 +1,10 @@
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
-import { createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import {
+  createFormRows,
+  type FormRowsView,
+  type FormRowView,
+} from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import {
   type LayoutComponentPorts,
   mountLayout,
@@ -14,7 +19,9 @@ import { weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { type Aboard, fill, type ShipItemFact, weaponName } from "../../model/index.ts";
 import { applyAdaControlTheme, createAdaPageDivider } from "../buttonPresentation.ts";
 import { compactLevelName } from "../compactLevelName.ts";
-import { SHIP_FORM_ROWS } from "../layout/index.ts";
+import { placeFormRows } from "../formRowPlacement.ts";
+import { SHIP_CARD, SHIP_FORM_ROWS, shipFormLayout } from "../layout/index.ts";
+import { measureFrame, readViewUnit } from "../layoutDom/index.ts";
 import { withIconLevel } from "../levelPips.ts";
 import { TEXT_TOKENS } from "../modal.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
@@ -234,6 +241,10 @@ export function shipIconNode(icon: ShipIcon): HTMLSpanElement {
   return node;
 }
 
+// Each inventory row's Kit view, by its element, and each rendered root's three lists in order.
+const rowKits = new WeakMap<HTMLElement, FormRowView>();
+const shipLists = new WeakMap<HTMLElement, readonly FormRowsView[]>();
+
 // A Kit form row: the icon, the label with any action hint as its note, and a count or a
 // weapon's ammunition in the list's shared value column.
 function rowPart(
@@ -259,6 +270,7 @@ function rowPart(
     pressFeedback: "manual",
   });
   const line = kit.element;
+  rowKits.set(line, kit);
   const iconCell = line.firstElementChild!;
   const update = (next: ShipRow) => {
     const iconChanged = next.icon !== row.icon || next.tier !== row.tier;
@@ -283,6 +295,7 @@ function rowPart(
   return {
     dispose() {
       disposed = true;
+      rowKits.delete(line);
       kit.dispose();
     },
     element: line,
@@ -297,6 +310,63 @@ const sectionLayouts = new WeakMap<HTMLElement, ReturnType<typeof mountLayout<Sh
 export function disposeShipSections(root: HTMLElement): void {
   sectionLayouts.get(root)?.dispose();
   sectionLayouts.delete(root);
+  shipLists.delete(root);
+}
+
+/** The value column in whole units: the widest value, leaving the icon and its gap their room. */
+function valueTrack(unit: number, list: FormRowsView, kits: readonly FormRowView[]): number {
+  const room = Math.floor(
+    layoutBorderBoxSize(list.element).width / unit -
+      SHIP_CARD.icon -
+      (SHIP_FORM_ROWS.iconTextGap ?? 0) -
+      SHIP_FORM_ROWS.columnGap,
+  );
+  const widest = Math.max(
+    0,
+    ...kits.map(({ value }) => {
+      const previous = value.style.width;
+      value.style.width = "max-content";
+      const width = layoutBorderBoxSize(value).width / unit;
+      value.style.width = previous;
+      return width;
+    }),
+  );
+  return Math.max(1, Math.min(room, Math.ceil(widest - 1e-6)));
+}
+
+/**
+ * Places the rendered inventory lists as the Settings lists are placed: one Kit-fitted row gap for
+ * all three, FORM_ROW_SPACING.rowGap between neighbouring rows' paint, or the largest whole gap
+ * with which every list fits `room` logical px of the card's body.
+ */
+export function fitShipRows(root: HTMLElement, room: number | undefined): void {
+  const lists = shipLists.get(root);
+  const measure = lists && root.ownerDocument.createElement("canvas").getContext?.("2d");
+  if (!lists || !measure) {
+    return;
+  }
+  const unit = readViewUnit(root);
+  const frame = measureFrame(root.parentElement ?? root);
+  const listTop = Math.max(...lists.map(({ element }) => frame.box(element).y));
+  placeFormRows(
+    {
+      measure,
+      room: room === undefined ? Infinity : room * unit - listTop,
+      stacked: false,
+      unit,
+    },
+    lists.map((list) => {
+      const kits = [...list.element.children].flatMap((element) => {
+        const kit = rowKits.get(element as HTMLElement);
+        return kit ? [kit] : [];
+      });
+      return {
+        layout: shipFormLayout(valueTrack(unit, list, kits)),
+        list,
+        rows: kits.map((kit) => ({ kit })),
+      };
+    }),
+  );
 }
 
 /** Three inventory columns composed by the published renderer from the shared Ship tree. */
@@ -307,6 +377,7 @@ export function renderShipSections(
   onItem: (row: ShipRow, origin: HTMLButtonElement) => void = () => undefined,
 ): HTMLDivElement {
   const host = document.createElement("div");
+  const lists: FormRowsView[] = [];
   const components: LayoutComponentPorts<ShipLayoutSchema> = {
     inventoryColumn: {
       create(initial) {
@@ -314,9 +385,9 @@ export function renderShipSections(
         section.className = "ada-ship-section";
         section.setAttribute("data-card-contents", "");
         const heading = document.createElement("h3");
-        const grid = createFormRows(document, SHIP_FORM_ROWS, {
-          className: "ada-ship-grid",
-        }).element;
+        const list = createFormRows(document, SHIP_FORM_ROWS, { className: "ada-ship-grid" });
+        lists.push(list);
+        const grid = list.element;
         section.append(heading, grid);
         const update = (next: ShipLayoutSchema["inventoryColumn"]["props"]) => {
           section.dataset.section = next.id;
@@ -342,5 +413,6 @@ export function renderShipSections(
   applyAdaControlTheme(root);
   actions.assertBound(root);
   sectionLayouts.set(root, layout);
+  shipLists.set(root, lists);
   return root;
 }

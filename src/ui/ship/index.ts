@@ -1,6 +1,7 @@
 export {
   aboardLabel,
   disposeShipSections,
+  fitShipRows,
   renderShipSections,
   shipIconNode,
   type ShipRow,

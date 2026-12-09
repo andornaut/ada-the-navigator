@@ -1,5 +1,5 @@
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
-import type { FormRowLayout } from "@andornaut/game-kit/runtime/ui/formRow";
+import { FORM_ROW_SPACING, type FormRowLayout } from "@andornaut/game-kit/runtime/ui/formRow";
 
 import {
   BUTTON_FACE,
@@ -17,24 +17,29 @@ import { SHOP_ROW } from "./shopCard.ts";
 export const SHIP_CARD = {
   icon: TYPE.body.lineHeight,
   row: TYPE.body.lineHeight,
-  rowGap: (SPACING.rowGap + SPACING.gap) / 2,
 } as const;
 
 /**
- * The Kit form rows for each inventory list: the icon slot, a mark gap, the label, then the shared
- * value column for counts and ammunition, end-aligned. Rows start-align so a wrapped label keeps its icon and
- * value on the first line.
+ * The Kit form rows for each inventory list, as on Settings: rows FORM_ROW_SPACING apart until a
+ * placement fits the gap (src/ui/formRowPlacement.ts). Each row is the icon slot, a mark gap, the
+ * label, then the shared value column for counts and ammunition, end-aligned. Rows start-align so
+ * a wrapped label keeps its icon and value on the first line.
  */
 export const SHIP_FORM_ROWS: FormRowLayout = {
   align: "start",
   columnGap: 0,
-  gap: SHIP_CARD.rowGap,
   height: SHIP_CARD.row,
   icon: { size: SHIP_CARD.icon, slot: SHIP_CARD.icon },
   iconTextGap: SPACING.markGap,
+  spacing: FORM_ROW_SPACING,
   // Counts and ammunition end on the list's right edge.
   value: { state: "end" },
 };
+
+/** A placed inventory list's layout: its value column `track` wide. */
+export function shipFormLayout(track: number): FormRowLayout {
+  return { ...SHIP_FORM_ROWS, value: { ...SHIP_FORM_ROWS.value, track } };
+}
 
 // The heading-48 paint has six clear rows in the Ship card's 20 px swatch.
 const PAINT_SWATCH_INK_TOP = 6;

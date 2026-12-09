@@ -33,6 +33,7 @@ import { shieldDetails } from "../shieldDetails.ts";
 import {
   createShipPaintCard,
   disposeShipSections,
+  fitShipRows,
   renderShipSections,
   shipIconNode,
   type ShipPaintOptions,
@@ -484,6 +485,22 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   // What the Ship card last showed, so its rows rebuild only on a change.
   let shipShown: string | undefined;
   let shipRows: HTMLElement | undefined;
+  // The card first, so the lists are placed in its body's room; then the card around them.
+  const fitShip = () => {
+    ship.fit();
+    if (shipRows && shipOpen()) {
+      fitShipRows(shipRows, ship.bodyRoom());
+      ship.fit();
+    }
+  };
+  const refitShip = () => {
+    if (shipOpen()) {
+      fitShip();
+    }
+  };
+  // A view resize places the lists again after the card has refit.
+  pageView?.addEventListener("resize", refitShip);
+  pageView?.addEventListener(VIEW_SCALE_EVENT, refitShip);
   const renderShip = () => {
     const sections = state.ship ? shipSections(labels.shipRows, state.ship) : null;
     const signature = JSON.stringify(sections);
@@ -500,7 +517,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         adaActions(root).assertBound(shipRows);
       }
     }
-    ship.fit();
+    fitShip();
   };
   const shipPaint = options.paint
     ? createShipPaintCard(root, {
@@ -764,6 +781,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       layer?.dispose();
       pageView?.removeEventListener("resize", fitPaused);
       pageView?.removeEventListener(VIEW_SCALE_EVENT, fitPaused);
+      pageView?.removeEventListener("resize", refitShip);
+      pageView?.removeEventListener(VIEW_SCALE_EVENT, refitShip);
       actions.dispose();
       paused.dispose();
       shipResource.dispose();

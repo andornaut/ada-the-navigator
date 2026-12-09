@@ -30,6 +30,7 @@ import {
   readDeviceSettings,
   writeSetting,
 } from "../deviceSettings.ts";
+import { placeFormRows } from "../formRowPlacement.ts";
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
@@ -63,7 +64,7 @@ import {
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { applyButtonSkin } from "../uiSkin.ts";
-import { placeSettingsRows, settingsFormLayout } from "./settingsForm.ts";
+import { settingsFormLayout } from "./settingsForm.ts";
 import {
   SETTING_ICON_INK_TOP,
   SETTING_ICONS,
@@ -689,9 +690,16 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
         ? Infinity
         : room * unit - metadataHeight - (graphics ? 0 : SPACING.rowGap * unit);
     const stackGap = textMeasure
-      ? placeSettingsRows(
-          { columns: arrangementColumns, layout, measure: textMeasure, room: rowRoom, unit },
-          formLists,
+      ? placeFormRows(
+          { measure: textMeasure, room: rowRoom, stacked: arrangementColumns === 1, unit },
+          formLists.map(({ list, rows }) => ({
+            layout,
+            list,
+            rows: rows.map(({ iconInset, kit, sprite }) => ({
+              kit,
+              switch: { iconInset, sprite },
+            })),
+          })),
         )
       : undefined;
     rows.style.setProperty(
