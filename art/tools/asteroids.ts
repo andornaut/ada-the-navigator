@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 import { contrast } from "@andornaut/art-kit/build/colour";
+import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { format, resolveConfig } from "prettier";
 
 import { linkData } from "./manifest.ts";
@@ -230,17 +231,6 @@ function oklch(L: number, C: number, h: number): string {
   return hex(fromOklab(L, C * Math.cos(r), C * Math.sin(r))).toUpperCase();
 }
 
-function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // ------------------------------------------------------------------ model
 
 type Face = Point[];
@@ -253,7 +243,7 @@ function rockModel(
   seed: number,
   aspect: number,
 ): { base: Point[]; faces: Face[] } {
-  const rnd = mulberry(seed);
+  const rnd = seededRandom(seed);
   const range = ([a, b]: [number, number]) => a + Math.floor(rnd() * (b - a + 1));
   const n = range(spec.vertices);
   const phase = [rnd() * 6.283, rnd() * 6.283, rnd() * 6.283];
@@ -385,7 +375,7 @@ function crystalParts(
     axis: (s: number) => { from: Point; to: Point; radius: number };
   }[];
 } {
-  const rnd = mulberry(seed * 13 + 5);
+  const rnd = seededRandom(seed * 13 + 5);
   const big = spec.vertices[0] >= 12;
   const seatRamp = seatOf(ore);
   const stone: Painted[] = faces.map((face) => ({ face, ramp: STONE }));
@@ -839,7 +829,7 @@ const VEIN_INSET = 0.22;
 // ramp's shadow tones, as the crown facets under standing crystals do, so a vein shows the same
 // darker purples as a large rock's standing crystals under the same light.
 function vein(faces: readonly Face[], seed: number, cluster: Cluster) {
-  const rnd = mulberry(seed * 29 + 11);
+  const rnd = seededRandom(seed * 29 + 11);
   const key = (p: Point) => p.map((v) => v.toFixed(6)).join(",");
   const area3 = (f: Face) => Math.hypot(...normal(f)) / 2;
   const info = faces.map((face, i) => {

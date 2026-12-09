@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import { rgbaToFrame } from "@andornaut/art-kit/build/raster";
+import { seededRandom } from "@andornaut/game-kit/runtime/random";
 // Admiral Archie and Grandma bust frames in the ten-frame reveal contract. The unknown officer is
 // the same dog bust without facial details.
 import type { Frame } from "@andornaut/art-kit/build/grid";
@@ -61,23 +62,12 @@ function dog(mouth: Mouth | null): Frame {
   return frame;
 }
 
-// Deterministic static (mulberry32).
-function random(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // The unnamed voice: static and a rolling scanline behind the faceless bust, two glitch bands
 // tearing it sideways, and the cap's outline intact on top. `step` 0 to 3 varies the static.
 function silhouette(step: number): Frame {
   const frame = blank();
-  const next = random(77 + step * 31);
+  // Deterministic static.
+  const next = seededRandom(77 + step * 31);
   for (const [y, row] of frame.entries()) {
     for (const x of row.keys()) {
       const v = next();

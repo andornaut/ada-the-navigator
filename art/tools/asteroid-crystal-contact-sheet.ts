@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { polygon } from "@andornaut/art-kit/build/draw";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
-import { streamSeed } from "@andornaut/game-kit/runtime/random";
+import { seededRandom, streamSeed } from "@andornaut/game-kit/runtime/random";
 
 import {
   type Cluster,
@@ -180,17 +180,6 @@ function unit(seed: number, id: string, salt: string): number {
   return streamSeed(seed, `${id}:${salt}`) / 2 ** 32;
 }
 
-function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // A 960 by 540 field of ordinary rocks, small and medium mostly, each drawing its small cluster
 // when the selection rule picks it, with sample flight seeds and placement ids.
 function fieldSample(galaxy: (typeof FIELDS)[number]): {
@@ -201,7 +190,7 @@ function fieldSample(galaxy: (typeof FIELDS)[number]): {
   const [W, H] = [960, 540];
   const { salt, share, except, sizes } = catalog.crystals.selection.ordinary;
   const seed = 0x5eed0000 + galaxy.id.length;
-  const rnd = mulberry(0x0ae5 + galaxy.id.length);
+  const rnd = seededRandom(0x0ae5 + galaxy.id.length);
   const pool = SHAPES.flatMap((shape) =>
     Array.from({ length: { small: 6, medium: 4, large: 1, huge: 0 }[shape.size] }, () => shape.id),
   );

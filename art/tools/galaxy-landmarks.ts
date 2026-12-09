@@ -3,6 +3,7 @@
 // projection's x, y and up z), drawn by the friendly object producer (art/tools/friendly.ts) in
 // its galaxy's field tones with lavender pointOfInterest accents, into its galaxy's manifest.
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { glow, mat, type FriendlyObject } from "./friendly-models.ts";
 import type { Point } from "./projection.ts";
 import {
@@ -171,18 +172,6 @@ function blockRing(
 
 // ------------------------------------------------------------------ Sunflower
 
-// A seeded mulberry32 stream in [0, 1), so scattered parts rerun byte-identical.
-function mulberry(seed: number): () => number {
-  let state = seed >>> 0;
-  return () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 // Seed cloud: a loose scatter of eighteen small teardrop seeds, thirteen golden and five
 // lavender, each turned its own way and a little larger or smaller than the next, with no tails,
 // over a few faint motes in a layer of their own (field paint, no keyline). Seeded, so reruns
@@ -192,7 +181,8 @@ const SEED_COUNT = 18;
 const BOUNDS = { x: 55.5, down: -20.5, up: 22.4 };
 function seedCloud(): { motes: Mesh; seeds: Mesh } {
   const [motes, seeds]: [Mesh, Mesh] = [[], []];
-  const rnd = mulberry(0x5eed);
+  // A seeded stream, so scattered parts rerun byte-identical.
+  const rnd = seededRandom(0x5eed);
   const at = (x: number, up: number, depth = 0) =>
     add(add(mul(RIGHT, x), mul(SCREEN_UP, up)), mul(VIEW, depth));
   // On screen a seed is a capsule `r` wide (its widest radius) from its point to its round end.

@@ -7,6 +7,7 @@ import { readFileSync } from "node:fs";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import { resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
+import { randomInt, seededRandom } from "@andornaut/game-kit/runtime/random";
 
 export type { RgbaImage };
 
@@ -51,18 +52,11 @@ export const subjectOf = ({ bottom, left, right, top }: Box): Subject => ({
   right: (right + 1) * LOGICAL,
 });
 
-/** Seeded mulberry32 stream, so textured scatter stays byte-identical across runs. */
+/** Seeded stream, so textured scatter stays byte-identical across runs. */
 export function seeded(seed: number) {
-  let state = seed >>> 0;
-  const next = () => {
-    state = (state + 0x6d2b79f5) >>> 0;
-    let t = state;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
+  const next = seededRandom(seed);
   /** An integer in [low, high). */
-  const int = (low: number, high: number) => low + Math.floor(next() * (high - low));
+  const int = (low: number, high: number) => randomInt(next, low, high);
   return { int, next };
 }
 
