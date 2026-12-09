@@ -23,6 +23,7 @@ import {
   type PauseAction,
   pauseActions,
   pauseActionShown,
+  pauseColumn,
   type PauseContext,
   type PausePlace,
 } from "../pause.ts";
@@ -162,17 +163,17 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   let context: PauseContext = "pause";
   // The X, an outside tap, back and Escape take the bottom action: Resume in flight, else Close.
   const pausedClose = closeControl("close-pause", labels.close, dismiss);
-  // The Paused card's actions fill its body as one Kit stack; it has no footer.
+  // The Paused card's actions fill its body in two columns; it has no footer.
   const paused = createKitCard(
     document,
     pausedClose,
-    { id: "ada-card-pause", size: "small", title: labels.title },
+    { id: "ada-card-pause", size: "medium", title: labels.title },
     () => [],
   );
   paused.card.dataset.dialog = "pause";
   const buttons = new Map<PauseAction, HTMLButtonElement>();
   const refreshers: (() => void)[] = [];
-  // Every action is built once, in stack order; each context shows its own (pauseActionShown).
+  // Every action is built once, in column order; each context shows its own (pauseActionShown).
   const layoutActions: PauseLayoutAction[] = ordered.map((view) => {
     const standard = adaActions(root).button({
       appearance: ADA_FACED_TEXT_BUTTON,
@@ -197,14 +198,9 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     setButtonRole(view.role, button);
     buttons.set(view.id, button);
     createFooterFace(button);
-    return {
-      bottom: view.id === "backToTitle" || view.role === "primary",
-      button,
-      role: view.role,
-    };
+    return { button, column: pauseColumn(view.id), role: view.role };
   });
-  // The actions fill the card's body: one stack where it fits, else the sorted actions in two
-  // columns above Back to title and the primary (pauseLayout.ts).
+  // The actions fill the card's body in two equal columns (pauseLayout.ts).
   const actions = createPauseLayout(document, paused.body, layoutActions);
   // The card gives the actions their room, then takes their height.
   const fitPaused = () => {
@@ -266,7 +262,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     modal.remove();
     throw error;
   }
-  // A view resize refits the card around its stack once the stack has refit.
+  // A view resize refits the card around its columns once they have refit.
   const pageView = root.ownerDocument.defaultView;
   pageView?.addEventListener("resize", fitPaused);
   pageView?.addEventListener(VIEW_SCALE_EVENT, fitPaused);

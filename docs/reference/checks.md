@@ -339,8 +339,8 @@ checklist item in its own text column. The set saves
 Jobs pane showing other than its board's first four rows, a box on the page
 that scrolls or a footer on more than one row. A set takes about a minute, so
 name one per run. `ada-0659-policy`, `ada-0659-policy-flight` and
-`ada-0659-policy-story` take each view on the notched phone and at 720x360: the
-start screen's Menu, Settings with the FPS counter off and on and the
+`ada-0659-policy-story` take each view on the notched phone, at its device pixel
+ratio 3, and at 720x360: the start screen's Menu, Settings with the FPS counter off and on and the
 website's Menus table; the Paused card and the galaxy map after D, L, H and A with
 Jump focused; and a first storybook page's Menu. `ada-0388-polish` takes the Menu disc, the Settings close X and the Pause disc
 enabled and disabled, the Ship card's disabled empty Carrying and Towing rows, and

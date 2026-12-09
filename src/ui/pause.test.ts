@@ -6,6 +6,7 @@ import {
   galaxiesAvailable,
   pauseActions,
   pauseActionShown,
+  pauseColumn,
   type PauseContext,
 } from "./pause.ts";
 
@@ -19,21 +20,32 @@ describe("Paused card", () => {
     ship: "Ship",
   };
 
-  it("orders the actions by label, then Back to title, then the primary Resume and Close", () => {
+  it("orders the sorted left column ahead of the fixed right column", () => {
     expect(pauseActions(LABELS)).toEqual([
-      { available: true, id: "achievements", role: "secondary" },
       { available: true, id: "cheats", role: "secondary" },
       { available: true, id: "map", role: "secondary" },
       { available: true, id: "quests", role: "secondary" },
-      { available: true, id: "settings", role: "secondary" },
       { available: true, id: "ship", role: "secondary" },
+      { available: true, id: "achievements", role: "secondary" },
+      { available: true, id: "settings", role: "secondary" },
       { available: true, id: "backToTitle", role: "secondary" },
       { available: true, id: "resume", role: "primary" },
       { available: true, id: "close", role: "primary" },
     ]);
+    expect(pauseActions(LABELS).map(({ id }) => pauseColumn(id))).toEqual([
+      "left",
+      "left",
+      "left",
+      "left",
+      "right",
+      "right",
+      "right",
+      "right",
+      "right",
+    ]);
   });
 
-  it("sorts translated labels while Back to title stays above the primary", () => {
+  it("sorts translated labels in the left column while the right column keeps its order", () => {
     const labels = {
       ...LABELS,
       achievements: "Succès",
@@ -45,11 +57,11 @@ describe("Paused card", () => {
     };
     expect(pauseActions(labels).map(({ id }) => id)).toEqual([
       "map",
-      "settings",
       "quests",
-      "achievements",
       "cheats",
       "ship",
+      "achievements",
+      "settings",
       "backToTitle",
       "resume",
       "close",
@@ -62,23 +74,23 @@ describe("Paused card", () => {
         .map(({ id }) => id)
         .filter((id) => pauseActionShown(context, id));
     expect(shown("pause")).toEqual([
-      "achievements",
       "cheats",
       "map",
       "quests",
-      "settings",
       "ship",
+      "achievements",
+      "settings",
       "backToTitle",
       "resume",
     ]);
     expect(shown("nonplay")).toEqual([
-      "achievements",
       "cheats",
+      "achievements",
       "settings",
       "backToTitle",
       "close",
     ]);
-    expect(shown("start")).toEqual(["achievements", "cheats", "settings", "close"]);
+    expect(shown("start")).toEqual(["cheats", "achievements", "settings", "close"]);
   });
 
   it("refuses the local map's Galaxies only in danger, never for towing", () => {

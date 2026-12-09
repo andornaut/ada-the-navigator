@@ -43,10 +43,10 @@ describe("caller-owned Pause/Menu policy", () => {
       pauseActions(labels)
         .map(({ id }) => id)
         .filter((id) => pauseActionShown(context, id));
-    expect(shown("start")).toEqual(["achievements", "cheats", "settings", "close"]);
+    expect(shown("start")).toEqual(["cheats", "achievements", "settings", "close"]);
     expect(shown("nonplay")).toEqual([
-      "achievements",
       "cheats",
+      "achievements",
       "settings",
       "backToTitle",
       "close",

@@ -1982,10 +1982,16 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // The cross-game policy views (ada-0659): the notched phone with its insets and 720x360.
+  // The cross-game policy views (ada-0659): the notched phone with its insets at its device pixel
+  // ratio, and 720x360.
   const POLICY_VIEWS = [
-    { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
-    { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
+    {
+      deviceScaleFactor: NOTCH_VIEW.devicePixelRatio,
+      insets: true,
+      name: NOTCH_VIEW.name,
+      viewport: NOTCH_VIEW.viewport,
+    },
+    { deviceScaleFactor: 1, insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
   ];
   const NAVIGATION_CARD = '[data-dialog="pause"]:visible';
   /** Opens `view` on the open page, with the notched phone's insets where the view has them. */
@@ -2011,7 +2017,10 @@ export function batchCaptures(ctx) {
   async function policyHome() {
     const serialized = canonical(flightModel(1), "ada-0659-policy-home");
     await inTurn(POLICY_VIEWS, async (view) => {
-      const page = await ctx.openHome(serialized, { viewport: view.viewport });
+      const page = await ctx.openHome(serialized, {
+        deviceScaleFactor: view.deviceScaleFactor,
+        viewport: view.viewport,
+      });
       await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
       await policyView(page, view);
       await navigationCard(page, "menu", `ada-0659-policy-menu-start-${view.name}.png`);
@@ -2046,7 +2055,11 @@ export function batchCaptures(ctx) {
     model.state.flight.objects = [];
     const serialized = canonical(model, "ada-0659-policy-flight");
     await inTurn(POLICY_VIEWS, async (view) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      await ctx.openFixture(serialized, {
+        deviceScaleFactor: view.deviceScaleFactor,
+        frozen: false,
+        viewport: view.viewport,
+      });
       const page = ctx.page();
       await page.clock.resume();
       await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
@@ -2071,7 +2084,10 @@ export function batchCaptures(ctx) {
   // policy view.
   async function policyStory() {
     await inTurn(POLICY_VIEWS, async (view) => {
-      const page = await ctx.openHome(null, { viewport: view.viewport });
+      const page = await ctx.openHome(null, {
+        deviceScaleFactor: view.deviceScaleFactor,
+        viewport: view.viewport,
+      });
       await page.locator('.ada-start [data-action="start"]').click();
       await page
         .locator('.ada-story-panel:not([hidden]) [data-action="story-next"]')
@@ -8308,7 +8324,10 @@ export function batchCaptures(ctx) {
     const menu = '[data-dialog="pause"][data-navigation="menu"]';
     await run.step("menu", async () => {
       await openWith(page, "menu", menu);
-      await run.check(page, "menu", { scope: menu });
+      await run.check(page, "menu", {
+        groups: columnGroups(`${menu} .ui-layout-columns`),
+        scope: menu,
+      });
     });
     await run.step("settings", async () => {
       await openWith(page, "pause-settings", '[data-dialog="settings"]');
@@ -8398,7 +8417,10 @@ export function batchCaptures(ctx) {
     const ship = '[data-dialog="ship"]';
     await run.step("paused", async () => {
       await openWith(page, "pause", pause);
-      await run.check(page, "paused", { scope: pause });
+      await run.check(page, "paused", {
+        groups: columnGroups(`${pause} .ui-layout-columns`),
+        scope: pause,
+      });
     });
     await run.step("ship", async () => {
       await openWith(page, "pause-ship", ship);
@@ -8664,6 +8686,7 @@ export function batchCaptures(ctx) {
         await shows(page, pause);
       });
       await run.arrows(page, view, "paused", {
+        groups: columnGroups(`${pause} .ui-layout-columns`),
         keys: ["ArrowDown", "ArrowUp", "ArrowRight", "ArrowLeft"],
         scope: pause,
       });
@@ -8777,7 +8800,10 @@ export function batchCaptures(ctx) {
         await page.keyboard.press("Escape");
         await shows(page, menu);
       });
-      await run.arrows(page, view, "menu", { scope: menu });
+      await run.arrows(page, view, "menu", {
+        groups: columnGroups(`${menu} .ui-layout-columns`),
+        scope: menu,
+      });
       await run.step(view, "pause-settings", async () => {
         await keyOpen(page, action("pause-settings"), "Enter", settings);
         await escapeTo(page, menu, action("pause-settings"));

@@ -32,20 +32,38 @@ export function galaxiesAvailable(inDanger: boolean): boolean {
   return !inDanger;
 }
 
-const SORTED_ACTIONS = ["achievements", "cheats", "map", "quests", "settings", "ship"] as const;
+const LEFT_ACTIONS = ["cheats", "map", "quests", "ship"] as const;
 const IN_FLIGHT_ACTIONS: readonly PauseAction[] = ["map", "quests", "ship"];
 
 /**
- * Every action in DOM, keyboard and stack order: the actions sorted by label, then Back to title,
- * then the primary Resume and Close, of which each context shows one (pauseActionShown). Back to
- * title stays available in danger; Map still opens, where Travel here and Galaxies are
- * unavailable instead.
+ * The right column, top to bottom: Achievements, Settings, Back to title, then the primary Resume
+ * and Close, of which each context shows one (pauseActionShown).
+ */
+const PAUSE_RIGHT_ACTIONS: readonly PauseAction[] = [
+  "achievements",
+  "settings",
+  "backToTitle",
+  "resume",
+  "close",
+];
+
+/** The card's two equal columns: the game destinations on the left, the fixed list on the right. */
+export type PauseColumn = "left" | "right";
+
+export function pauseColumn(id: PauseAction): PauseColumn {
+  return PAUSE_RIGHT_ACTIONS.includes(id) ? "right" : "left";
+}
+
+/**
+ * Every action in DOM and keyboard order: down the left column, the game destinations sorted by
+ * label, then down the fixed right column (PAUSE_RIGHT_ACTIONS). Back to title stays available in
+ * danger; Map still opens, where Travel here and Galaxies are unavailable instead.
  */
 export function pauseActions(
-  labels: Readonly<Record<(typeof SORTED_ACTIONS)[number], string>>,
+  labels: Readonly<Record<(typeof LEFT_ACTIONS)[number], string>>,
 ): readonly PauseActionView[] {
-  const sorted = [...SORTED_ACTIONS].sort((a, b) => labels[a].localeCompare(labels[b]));
-  return [...sorted, "backToTitle" as const, "resume" as const, "close" as const].map((id) => ({
+  const left = [...LEFT_ACTIONS].sort((a, b) => labels[a].localeCompare(labels[b]));
+  return [...left, ...PAUSE_RIGHT_ACTIONS].map((id) => ({
     available: true,
     id,
     role: id === "resume" || id === "close" ? "primary" : "secondary",

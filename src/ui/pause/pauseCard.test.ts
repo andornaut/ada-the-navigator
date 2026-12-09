@@ -550,7 +550,7 @@ const dialogOf = (frame: FakeElement) =>
 const part = (card: FakeElement, className: string) =>
   card.children.find((node) => node.className.split(" ").includes(className))!;
 
-// The grid's buttons in reading order, with Resume last.
+// The actions' buttons in DOM order: down the left column, then down the right.
 const buttonsOf = (actions: FakeElement) => actions.querySelectorAll("button");
 
 const shownActions = (actions: FakeElement) =>
@@ -1111,63 +1111,45 @@ describe("Paused card", () => {
     expect(remove).toHaveBeenCalledWith("loadingdone", add.mock.calls[0]![1]);
   });
 
-  it("builds one Kit stack in label order with Back to title above the primary Resume", () => {
+  it("builds two equal Kit columns: the sorted destinations, then the fixed list ending in Resume", () => {
     const { body, pause } = cards();
     pause.setState(state({ job: "Chart the Sleepy Tug" }));
     pause.open();
     expect(body.children).toHaveLength(1);
     const actions = body.children[0]!;
-    expect(actions.className).toBe("ui-layout-stack");
-    const [top, bottom] = actions.children;
-    expect([top, bottom].map((group) => group!.getAttribute("data-ui-action-axis"))).toEqual([
+    expect(actions.className).toBe("ui-layout-columns");
+    expect(actions.getAttribute("data-ui-layout-sizing")).toBe("equal");
+    const [left, right] = actions.children;
+    expect([left, right].map((group) => group!.getAttribute("data-ui-action-axis"))).toEqual([
       "stack",
       "stack",
     ]);
-    expect(shownActions(bottom!)).toEqual(["pause-backToTitle", "pause-resume"]);
-    expect(shownActions(actions)).toEqual([
-      "pause-achievements",
+    expect(shownActions(left!)).toEqual([
       "pause-cheats",
       "pause-map",
       "pause-quests",
-      "pause-settings",
       "pause-ship",
+    ]);
+    expect(shownActions(right!)).toEqual([
+      "pause-achievements",
+      "pause-settings",
       "pause-backToTitle",
       "pause-resume",
     ]);
     expect(button(actions, "pause-resume").className).toContain("ada-primary");
     expect(focused()).toBe(button(actions, "pause-resume"));
+    // DOM and keyboard order run down the left column, then down the right.
     expect(buttonsOf(actions).map((node) => node.textContent)).toEqual([
-      "Achievements",
       "Cheats",
       "Map",
       "Quests",
-      "Settings",
       "Ship",
+      "Achievements",
+      "Settings",
       "Back to title",
       "Resume",
       "Close",
     ]);
-    pause.dispose();
-  });
-
-  it("puts the sorted actions in two Kit grid columns where one stack overflows the card", () => {
-    const { body, pause } = cards();
-    // The card's scroll body overflows at every arrangement, so the stack gives way to the grid.
-    Object.assign(body.parentElement!, { scrollHeight: 1000 });
-    pause.setState(state());
-    pause.open();
-    const [top, bottom] = body.children[0]!.children;
-    expect(top!.getAttribute("data-ui-action-axis")).toBe("grid");
-    expect(bottom!.getAttribute("data-ui-action-axis")).toBe("stack");
-    expect(shownActions(top!)).toEqual([
-      "pause-achievements",
-      "pause-cheats",
-      "pause-map",
-      "pause-quests",
-      "pause-settings",
-      "pause-ship",
-    ]);
-    expect(shownActions(bottom!)).toEqual(["pause-backToTitle", "pause-resume"]);
     pause.dispose();
   });
 
@@ -1468,18 +1450,15 @@ describe("Menu", () => {
     return entry;
   };
 
-  it("shows Start's actions in label order above the primary Close and returns to its opener", () => {
+  it("shows Start's actions in Pause's columns with Close last on the right and returns to its opener", () => {
     const { body, modal, options, pause } = cards();
     const entry = opener();
     pause.setState(state({ menuContext: "start", place: null }));
     pause.openMenu(entry as unknown as HTMLElement);
     const actions = body.children[0]!;
-    expect(shownActions(actions)).toEqual([
-      "pause-achievements",
-      "pause-cheats",
-      "pause-settings",
-      "pause-close",
-    ]);
+    const [left, right] = actions.children;
+    expect(shownActions(left!)).toEqual(["pause-cheats"]);
+    expect(shownActions(right!)).toEqual(["pause-achievements", "pause-settings", "pause-close"]);
     expect(button(actions, "pause-close").className).toContain("ada-primary");
     const card = dialogOf(modal.children[0]!);
     expect(card.dataset.navigation).toBe("menu");
@@ -1501,8 +1480,8 @@ describe("Menu", () => {
     pause.openMenu(entry as unknown as HTMLElement);
     const actions = body.children[0]!;
     expect(shownActions(actions)).toEqual([
-      "pause-achievements",
       "pause-cheats",
+      "pause-achievements",
       "pause-settings",
       "pause-backToTitle",
       "pause-close",
@@ -1682,12 +1661,12 @@ it("opens Map from Pause when no destinations have been discovered", () => {
   pause.setState(state({ map: { ...MAP, mapped: 0 } }));
   pause.open();
   expect(shownActions(actions)).toEqual([
-    "pause-achievements",
     "pause-cheats",
     "pause-map",
     "pause-quests",
-    "pause-settings",
     "pause-ship",
+    "pause-achievements",
+    "pause-settings",
     "pause-backToTitle",
     "pause-resume",
   ]);
