@@ -191,11 +191,10 @@ export function exitShown(): boolean {
   return backNavigation?.exitOffered ?? false;
 }
 
-// Closes the installed app's window where Exit shows (the kit's exitApp in an app window);
-// elsewhere it does nothing and never navigates.
+// Closes the window where Exit shows; elsewhere it does nothing. Exit never navigates.
 export function exitGame(): void {
   if (exitShown()) {
-    exitApp(browserExitPage());
+    exitApp(browserExitPage(), { tab: "close" });
   }
 }
 

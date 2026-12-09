@@ -548,6 +548,20 @@ describe("exit", () => {
     expect(tab.close).not.toHaveBeenCalled();
     expect(tab.location.assign).not.toHaveBeenCalled();
   });
+
+  it("closes, and never navigates, once the app window has moved into a tab", async () => {
+    const page = stubDevice({ app: true, closeWatcher: true }) as unknown as {
+      close: () => void;
+      location: { assign: (url: string) => void };
+      matchMedia: () => { matches: boolean };
+    };
+    const pwa = await import("./index.ts");
+    pwa.setupPhoneApp();
+    page.matchMedia = () => ({ matches: false });
+    pwa.exitGame();
+    expect(page.close).toHaveBeenCalledOnce();
+    expect(page.location.assign).not.toHaveBeenCalled();
+  });
 });
 
 describe("shared platform Back", () => {
