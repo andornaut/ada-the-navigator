@@ -66,7 +66,7 @@ above the run's tallest panel.
   | View    | Questions panel top | Room above and below the band | Boarding, holodisk and jump-home panel top |
   | ------- | ------------------: | ----------------------------: | -----------------------------------------: |
   | 720x360 |                 112 |                          11.5 |                                        180 |
-  | 874x402 |               93.19 |                           2.1 |                                     161.19 |
+  | 874x402 |               93.23 |                           2.1 |                                     161.19 |
 
 ## Jump-home tint
 

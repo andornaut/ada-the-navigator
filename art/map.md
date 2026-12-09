@@ -173,14 +173,15 @@ and its whole box is the press area. Faces are `BUTTON_GAP` (16) apart
 the top X target's right edge. The fit region stops `SPACING.gap` above
 the footer.
 
-Opened from Paused, in logical px. The dismissal ends on the page rect's
-right and every face's bottom on its bottom; other 874x402 edges are to be
-measured:
+Opened from Paused, measured in logical px (x is the left edge). Every
+face's bottom is on the page rect's bottom. The dismissal ends on the page
+rect's right at 720x360 (704); at 874x402 it ends at 727.47, 0.31 right of
+the page rect's 727.16.
 
-| View    | Quests           | Galaxies         | Back              | Down             |
-| ------- | ---------------- | ---------------- | ----------------- | ---------------- |
-| 720x360 | 397.88 to 490.91 | 506.91 to 612.97 | 628.97 to 704     | 296 to 344       |
-| 874x402 | measure          | measure          | measure to 727.16 | 293.19 to 341.19 |
+| View    | Quests x, width | Galaxies x, width | Back x, width | Gaps         | Down             |
+| ------- | --------------- | ----------------- | ------------- | ------------ | ---------------- |
+| 720x360 | 395, 94         | 505, 107          | 628, 76       | 16, 16       | 296 to 344       |
+| 874x402 | 419.48, 92.99   | 528.47, 106.99    | 651.48, 75.99 | 15.99, 16.02 | 293.19 to 341.19 |
 
 - Quests opens [Shared Quests](#shared-quests) through the Pause controller.
   It stays available in danger and while towing. After Locate, it resumes the
