@@ -1,5 +1,6 @@
 // The space backdrop: sky, far items, plates, stars and streaks.
 // Functions over the scene's BackdropContext.
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
 import { BlendModes, Geom, TintModes } from "phaser";
 
@@ -14,7 +15,6 @@ import {
   backdropTint,
   clusterReach,
   type GalaxyBackdrop,
-  hexNumber,
   paintCluster,
   paintDisc,
   paintPlanet,
@@ -370,7 +370,7 @@ export function drawPlates(
     const grey = plate.multiply === undefined ? 0 : Math.round(plate.multiply * 255);
     const ink =
       plate.multiply === undefined
-        ? scene.plateInk.screen.fillStyle(hexNumber(plate.screen!), 1)
+        ? scene.plateInk.screen.fillStyle(hexColour(plate.screen!), 1)
         : scene.plateInk.multiply.fillStyle((grey << 16) | (grey << 8) | grey, 1);
     const points = plate.rings.flat();
     for (let k = 0; k < triangles.length; k += 3) {
@@ -392,7 +392,7 @@ export function drawStars(
   camera: readonly [number, number],
   view?: readonly [number, number],
 ): void {
-  const tint = hexNumber(backdrop.stars.color);
+  const tint = hexColour(backdrop.stars.color);
   const stars = viewStars(
     rules,
     backdrop,
@@ -434,7 +434,7 @@ export function drawStreaks(
     .setVertexRoundMode("off");
   scene.streakInk.lineStyle(
     rules.streaks.width,
-    hexNumber(backdrop.streaks.color),
+    hexColour(backdrop.streaks.color),
     backdrop.streaks.alpha,
   );
   for (const streak of viewStreaks(rules, backdrop, camera, view)) {
@@ -561,8 +561,8 @@ export function drawBackdrop(
   if (!catalog || !rules || !backdrop) {
     return;
   }
-  const tint = hexNumber(backdropTint(catalog, flight.galaxy).backdropLit);
-  const background = hexNumber(backdrop.background);
+  const tint = hexColour(backdropTint(catalog, flight.galaxy).backdropLit);
+  const background = hexColour(backdrop.background);
   const [viewWidth, viewHeight] = fieldView(scene, zoom);
   const [widest, tallest] = fieldView(scene, zoom === null ? null : 0.5);
   const extraX = Math.max(0, (viewWidth - SCREEN.width) / 2);

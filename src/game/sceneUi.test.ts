@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
@@ -966,6 +967,7 @@ describe("conversation exposure under covering cards", () => {
       coarsePointer: () => false,
       coveredScenePaint: new WeakMap(),
       createCoveredPaint,
+      cssHex,
       document,
       markerFootprints: footprints,
       pennyLayers,

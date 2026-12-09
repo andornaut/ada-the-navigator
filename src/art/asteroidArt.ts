@@ -276,11 +276,6 @@ export function asteroidFiles(catalog: AsteroidArtCatalog): string[] {
   ];
 }
 
-/** A `#rrggbb` colour as a number. */
-export function hexNumber(color: string): number {
-  return Number.parseInt(color.slice(1), 16);
-}
-
 /**
  * Phaser depth of a play object by its pivot's screen y (art/asteroids.md "Placement and draw
  * order"): ascending y draws later, within one band above the field.

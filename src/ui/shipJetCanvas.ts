@@ -1,3 +1,5 @@
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
+
 import { type JetDisplay, jetOccluderRegions, jetPlumes, type ShipJets } from "../art/index.ts";
 import type { Vec } from "../data/types.ts";
 import { COLOURS } from "./layout/index.ts";
@@ -26,7 +28,7 @@ export function drawShipJets(
     }
     context.closePath();
     context.globalAlpha = alpha * plume.alpha;
-    context.fillStyle = `#${plume.color.toString(16).padStart(6, "0")}`;
+    context.fillStyle = cssHex(plume.color);
     context.fill();
     if (white > 0) {
       context.globalAlpha = alpha * plume.alpha * white;

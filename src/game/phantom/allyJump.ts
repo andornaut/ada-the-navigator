@@ -1,3 +1,5 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
+
 import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import {
   type AllyJump,
@@ -97,11 +99,10 @@ export function paintAllyJump(
   if (step.iris) {
     const radius = step.iris * frame.displayWidth!;
     const { line, rim } = iris;
-    const colour = (value: string) => Number.parseInt(value.slice(1), 16);
     scene.overlay
-      .lineStyle(rim.to - rim.from, colour(rim.colour), 1)
+      .lineStyle(rim.to - rim.from, hexColour(rim.colour), 1)
       .strokeCircle(at.x, at.y, radius + (rim.from + rim.to) / 2)
-      .lineStyle(line.width, colour(line.colour), 1)
+      .lineStyle(line.width, hexColour(line.colour), 1)
       .strokeCircle(at.x, at.y, radius + line.at);
   }
 }

@@ -1,3 +1,5 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
+
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import type { SpaceObject } from "../model/index.ts";
@@ -49,7 +51,7 @@ export function readSpacePalette(value: unknown): SpacePalette | undefined {
     if (typeof color !== "string" || !/^#[0-9a-f]{6}$/i.test(color)) {
       return undefined;
     }
-    result[role] = Number.parseInt(color.slice(1), 16);
+    result[role] = hexColour(color);
   }
   return result;
 }
@@ -72,10 +74,6 @@ export function spaceObjectColor(palette: SpacePalette, object: SpaceObject): nu
   return palette.environmentDetail;
 }
 
-export function spaceColorCss(color: number): string {
-  return `#${color.toString(16).padStart(6, "0")}`;
-}
-
 // The field roles a galaxy retints (art/galaxies.md "Field hues"); signals never change.
 const FIELD_ROLES = ["background", "environment", "environmentDetail"] as const;
 export type FieldColors = Pick<SpacePalette, (typeof FIELD_ROLES)[number]>;
@@ -88,10 +86,7 @@ function readFieldColors(entry: unknown): FieldColors | undefined {
     return undefined;
   }
   return Object.fromEntries(
-    FIELD_ROLES.map((role, index) => [
-      role,
-      Number.parseInt((values[index] as string).slice(1), 16),
-    ]),
+    FIELD_ROLES.map((role, index) => [role, hexColour(values[index] as string)]),
   ) as FieldColors;
 }
 

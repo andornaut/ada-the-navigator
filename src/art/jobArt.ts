@@ -1,9 +1,10 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, hexColour, positive } from "../lib/index.ts";
+import { fields, finite, isHexColour, positive } from "../lib/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
 // The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the
@@ -238,7 +239,7 @@ function readGlint<T extends JobFrame>(assets: readonly T[], value: unknown): Jo
 export function readMapArea(value: unknown): MapArea | undefined {
   const area = fields(fields(value)?.mapArea);
   return area &&
-    hexColour(area.colour) &&
+    isHexColour(area.colour) &&
     positive(area.width) &&
     positive(area.ink) &&
     dashPair(area.dash) &&
@@ -270,10 +271,10 @@ export function readJobArt<T extends JobFrame>(
   const tints: Record<string, { nebulaCore: number; nebulaOuter: number }> = {};
   for (const [galaxy, entry] of Object.entries(tintTable)) {
     const tint = fields(entry);
-    if (hexColour(tint?.nebulaCore) && hexColour(tint?.nebulaOuter)) {
+    if (isHexColour(tint?.nebulaCore) && isHexColour(tint?.nebulaOuter)) {
       tints[galaxy] = {
-        nebulaCore: Number.parseInt(tint.nebulaCore.slice(1), 16),
-        nebulaOuter: Number.parseInt(tint.nebulaOuter.slice(1), 16),
+        nebulaCore: hexColour(tint.nebulaCore),
+        nebulaOuter: hexColour(tint.nebulaOuter),
       };
     }
   }

@@ -1,7 +1,7 @@
 import { clamp01, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite, fraction, hexColour, nonEmptyText } from "../lib/index.ts";
+import { fields, finite, fraction, isHexColour, nonEmptyText } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
@@ -274,21 +274,21 @@ export function readQuantumJump(value: unknown): QuantumJump | undefined {
     !Array.isArray(root.frames) ||
     !warp ||
     !rim ||
-    !hexColour(rim.colour) ||
+    !isHexColour(rim.colour) ||
     !finite(rim.from) ||
     !finite(rim.to) ||
     !line ||
-    !hexColour(line.colour) ||
+    !isHexColour(line.colour) ||
     !finite(line.at) ||
     !finite(line.width) ||
     !streak ||
-    !hexColour(streak.colour) ||
+    !isHexColour(streak.colour) ||
     !finite(streak.length) ||
     !finite(streak.width) ||
     !charge ||
     !nonEmptyText(charge.glow) ||
     !wash ||
-    !hexColour(wash.colour) ||
+    !isHexColour(wash.colour) ||
     !finite(wash.alpha) ||
     !nonEmptyText(emergency?.still) ||
     !reduced ||

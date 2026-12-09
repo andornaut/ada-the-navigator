@@ -1,16 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  drawnRockId,
-  footprintOutline,
-  hexNumber,
-  playDepth,
-  rockArt,
-} from "../art/asteroidArt.ts";
+import { drawnRockId, footprintOutline, playDepth, rockArt } from "../art/asteroidArt.ts";
 import { debrisFrame, debrisMarks, debrisPiece, readDebrisArt } from "../art/debrisArt.ts";
 import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
 import { rockFrame } from "../model/asteroids.ts";
@@ -149,7 +144,7 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     drawStardust,
     drawnRockId,
     footprintOutline,
-    hexNumber,
+    hexColour,
     keylineSprite: vi.fn(),
     objectSprite,
     orePickupFrameSize,
@@ -239,7 +234,7 @@ describe("traveling debris rendering", () => {
       y: 140 + at.y * scale,
     }));
     expect(f.ink.fillPoints.mock.calls[0]![0]).toEqual(expected);
-    expect(f.ink.lineStyle).toHaveBeenLastCalledWith(1.5, hexNumber(ASTEROID_ART.stone[1]!));
+    expect(f.ink.lineStyle).toHaveBeenLastCalledWith(1.5, hexColour(ASTEROID_ART.stone[1]!));
     expect(f.ink.strokeEllipse).not.toHaveBeenCalled();
   });
 

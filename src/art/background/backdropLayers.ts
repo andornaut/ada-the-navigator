@@ -1,7 +1,8 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 
 import { SCREEN } from "../../data/screen.ts";
-import { finite, fraction, hashUnit, hexColour, positive } from "../../lib/index.ts";
+import { finite, fraction, hashUnit, isHexColour, positive } from "../../lib/index.ts";
 import type { BackdropRockRule } from "../asteroidArt.ts";
 import {
   checkerItems,
@@ -325,9 +326,9 @@ function readPlanet(value: unknown): PlanetRecipe {
   const colors = fields(data.colors);
   return {
     colors: {
-      lit: must(hexColour, colors.lit),
-      night: must(hexColour, colors.night),
-      ring: must(hexColour, colors.ring),
+      lit: must(isHexColour, colors.lit),
+      night: must(isHexColour, colors.night),
+      ring: must(isHexColour, colors.ring),
     },
     look: must((look): look is PlanetLook => LOOKS.includes(look as PlanetLook), data.look),
     size: must(positive, data.size),
@@ -352,7 +353,7 @@ function readFar(value: unknown): FarRecipe {
   must((look) => look === "cluster", data.look);
   return {
     alpha: must(fraction, data.alpha),
-    colors: { glow: must(hexColour, colors.glow), star: must(hexColour, colors.star) },
+    colors: { glow: must(isHexColour, colors.glow), star: must(isHexColour, colors.star) },
     look: "cluster",
   };
 }
@@ -366,7 +367,7 @@ function readStep(value: unknown): PlateStep {
   if (step < 0) {
     return { multiply: must(fraction, data.multiply), step };
   }
-  return { screen: must(hexColour, data.screen), step };
+  return { screen: must(isHexColour, data.screen), step };
 }
 
 /** A closed ring of at least three layer px points. */
@@ -388,7 +389,7 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
     const list = (entry: unknown): entry is unknown[] => Array.isArray(entry);
     const decorations = readDecorations(data.decorations);
     return {
-      background: must(hexColour, data.background),
+      background: must(isHexColour, data.background),
       ...(decorations ? { decorations } : {}),
       far: must(list, data.far).map(readFar),
       fixed: must(list, data.fixed).map((link) =>
@@ -413,9 +414,9 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
       seed: must(finite, data.seed),
       sky: {
         flip: must(flag, sky.flip),
-        from: must(hexColour, sky.from),
+        from: must(isHexColour, sky.from),
         offset: must(finite, sky.offset),
-        to: must(hexColour, sky.to),
+        to: must(isHexColour, sky.to),
         weights: must(pair, sky.weights),
       },
       stars: {
@@ -423,12 +424,12 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
           far: must(fraction, fields(stars.alpha).far),
           near: must(fraction, fields(stars.alpha).near),
         },
-        color: must(hexColour, stars.color),
+        color: must(isHexColour, stars.color),
       },
       streaks: {
         alpha: must(fraction, streaks.alpha),
         angle: must(finite, streaks.angle),
-        color: must(hexColour, streaks.color),
+        color: must(isHexColour, streaks.color),
       },
     };
   } catch (error) {
@@ -441,7 +442,7 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
 
 /** A `#rrggbb` colour as 0 to 1 channels. */
 function rgb(color: string): Rgb {
-  const value = Number.parseInt(color.slice(1), 16);
+  const value = hexColour(color);
   return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
 }
 

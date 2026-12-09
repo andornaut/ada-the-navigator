@@ -1,3 +1,5 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
+
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { fields, fraction, positive } from "../lib/index.ts";
 import type { PhantomAllySpec } from "../model/phantom/allies/index.ts";
@@ -68,7 +70,7 @@ function readSong(value: unknown): Song | undefined {
     return undefined;
   }
   return {
-    colour: Number.parseInt(data.color.slice(1), 16),
+    colour: hexColour(data.color),
     droneRing: { ...droneRing, margin: ring.margin },
     fieldAlpha: field.alpha,
     rim,

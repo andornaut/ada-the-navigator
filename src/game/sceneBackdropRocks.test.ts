@@ -1,10 +1,11 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { backdropRock, backdropTint, hexNumber } from "../art/asteroidArt.ts";
+import { backdropRock, backdropTint } from "../art/asteroidArt.ts";
 import { BACKDROP_DEPTH, backdropRockDepth } from "../art/drawOrder.ts";
 import { readBackdropRules } from "../art/index.ts";
 import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
@@ -89,7 +90,7 @@ function fixture() {
     backdropRock,
     backdropRockDepth,
     backdropTint,
-    hexNumber,
+    hexColour,
     rockTexture: () => true,
   });
   runInContext(ts.transpile(code), context);
@@ -102,7 +103,7 @@ describe("backdrop rock drawing", () => {
   it("draws both depths as opaque muted pairs, each pair adjacent at one depth in its band", () => {
     const f = fixture();
     f.draw(f.scene, f.flight(500, -300));
-    const lit = hexNumber(backdropTint(ASTEROID_ART, 3).backdropLit);
+    const lit = hexColour(backdropTint(ASTEROID_ART, 3).backdropLit);
     const pairs = [...f.scene.backdropSprites.entries()].filter(([key]) => !key.endsWith(":fill"));
     expect(pairs.some(([key]) => key.startsWith("far:"))).toBe(true);
     expect(pairs.some(([key]) => key.startsWith("near:"))).toBe(true);

@@ -64,7 +64,7 @@ export const STATUS_COLOURS = {
 
 // The light-field outline around the shield icon and bar (`lightField.hudOutline`), in ink.
 const LIGHT_OUTLINE = {
-  ink: `#${LIGHT_FIELD.ink.toString(16).padStart(6, "0")}`,
+  ink: cssHex(LIGHT_FIELD.ink),
   width: LIGHT_FIELD.hudOutline,
 } as const;
 

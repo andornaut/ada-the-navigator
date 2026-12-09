@@ -1,4 +1,4 @@
-import { finite, finitePair, hexColour, isRecord } from "../lib/index.ts";
+import { finite, finitePair, isHexColour, isRecord } from "../lib/index.ts";
 import { readShards, type ShardData } from "./destructionArt.ts";
 
 const RECOLORS = ["garnet", "claim", "needle"] as const;
@@ -58,7 +58,7 @@ function readPolygonColors(
         return undefined;
       }
       for (const polygon of entry.polygons) {
-        if (!isRecord(polygon) || !hexColour(polygon.color) || !validPoints(polygon.points)) {
+        if (!isRecord(polygon) || !isHexColour(polygon.color) || !validPoints(polygon.points)) {
           return undefined;
         }
         colors.add(polygon.color);
@@ -75,7 +75,7 @@ function readPalette(value: unknown, colors: ReadonlySet<string>): Map<string, s
   const palette = new Map<string, string>();
   for (const source of colors) {
     const target = value[source];
-    if (!Object.hasOwn(value, source) || !hexColour(target)) {
+    if (!Object.hasOwn(value, source) || !isHexColour(target)) {
       return undefined;
     }
     palette.set(source, target);

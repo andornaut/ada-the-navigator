@@ -19,7 +19,6 @@ export {
   driftChips,
   driftChipsFromBounds,
   footprintOutline,
-  hexNumber,
   playDepth,
   rockArt,
 } from "./asteroidArt.ts";

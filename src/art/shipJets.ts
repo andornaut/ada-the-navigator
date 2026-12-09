@@ -1,4 +1,4 @@
-import { mixRgb } from "@andornaut/game-kit/runtime/colour";
+import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -90,9 +90,7 @@ export interface JetTriangle {
 }
 
 function readColor(value: unknown): number | undefined {
-  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value)
-    ? Number.parseInt(value.slice(1), 16)
-    : undefined;
+  return typeof value === "string" && /^#[0-9a-f]{6}$/i.test(value) ? hexColour(value) : undefined;
 }
 
 function readLayer(value: unknown): JetLayer | undefined {

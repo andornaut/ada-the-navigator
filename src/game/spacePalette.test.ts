@@ -1,10 +1,10 @@
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { describe, expect, it } from "vitest";
 
 import {
   galaxyPalettes,
   readGalaxyFields,
   readSpacePalette,
-  spaceColorCss,
   spaceObjectColor,
 } from "../art/spacePalette.ts";
 import { GALAXY_ID, GALAXY_NUMBERS } from "../data/galaxies.ts";
@@ -39,7 +39,6 @@ describe("space palette boundary", () => {
     expect(palette.background).toBe(0x292734);
     expect(palette.obstacle).toBe(0xd68b72);
     expect(palette.weapon).toBe(0xf0bd68);
-    expect(spaceColorCss(0x001122)).toBe("#001122");
     expect(Object.keys(palette)).toHaveLength(10);
   });
 
@@ -96,7 +95,7 @@ describe("galaxy fields", () => {
     expect(
       GALAXY_NUMBERS.map((galaxy) => {
         const { background, environment, environmentDetail } = palettes.get(galaxy)!;
-        return [background, environment, environmentDetail].map(spaceColorCss);
+        return [background, environment, environmentDetail].map(cssHex);
       }),
     ).toEqual(
       GALAXY_NUMBERS.map((galaxy) => {

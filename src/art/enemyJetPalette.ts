@@ -1,4 +1,4 @@
-import { fields, hexColour } from "../lib/index.ts";
+import { fields, isHexColour } from "../lib/index.ts";
 import { readShipJets, type ShipJets } from "./shipJets.ts";
 
 const regionalFamilies = ["claim", "garnet", "needle"] as const;
@@ -8,7 +8,10 @@ type ColorRamp = [string, string];
 type EnemyJetPalette = { core: ColorRamp; outer: ColorRamp };
 
 function colorRamp(value: unknown): ColorRamp | undefined {
-  return Array.isArray(value) && value.length === 2 && hexColour(value[0]) && hexColour(value[1])
+  return Array.isArray(value) &&
+    value.length === 2 &&
+    isHexColour(value[0]) &&
+    isHexColour(value[1])
     ? [value[0], value[1]]
     : undefined;
 }

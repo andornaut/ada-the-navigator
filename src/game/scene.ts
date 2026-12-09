@@ -4,6 +4,7 @@ import {
   startStepClock,
   type StepClock,
 } from "@andornaut/game-kit/runtime/clock/fixedStep";
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { type LoaderWatch, watchLoader } from "@andornaut/game-kit/runtime/load/phaser/watchLoader";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore";
@@ -56,7 +57,6 @@ import {
   type GalaxyStationArt,
   hasPlayerHeadingPackage,
   heldFade,
-  hexNumber,
   HIT_FLASH_FILL,
   hitFlashAlpha,
   hitFlashBands,
@@ -773,7 +773,7 @@ export class GameScene extends Scene {
     buildScene(this);
     const chipColor = () => {
       const color = this.asteroidArt?.stone[1];
-      return color ? hexNumber(color) : this.palette.obstacle;
+      return color ? hexColour(color) : this.palette.obstacle;
     };
     const renderer = createNeedleRenderer({
       add: this.add,
@@ -1442,7 +1442,7 @@ export class GameScene extends Scene {
         cameraWorldView(this.cameras.main, 2 * HIT_SHAKE.offset),
       );
       this.specks = field.inScreen;
-      const speckColor = hexNumber(backdropTint(this.asteroidArt, flight.galaxy).backdropSide);
+      const speckColor = hexColour(backdropTint(this.asteroidArt, flight.galaxy).backdropSide);
       this.ink.fillStyle(speckColor, specks.alpha);
       for (const speck of field.drawn) {
         this.ink.fillCircle(speck.x, speck.y, SPECK_RADIUS);

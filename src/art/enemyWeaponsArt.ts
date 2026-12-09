@@ -1,3 +1,4 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -208,7 +209,7 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
         if (typeof hex !== "string" || !HEX.test(hex)) {
           throw new Malformed(name);
         }
-        return [name, Number.parseInt(hex.slice(1), 16)];
+        return [name, hexColour(hex)];
       }),
     ) as unknown as Colours;
     const colour = (root: unknown, path: string): number => {

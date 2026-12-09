@@ -1,5 +1,5 @@
 import ART_FILE from "../../public/art/asteroids.json" with { type: "json" };
-import { fields, finite, hexColour, nonEmptyText, positive, readPoint } from "../lib/index.ts";
+import { fields, finite, isHexColour, nonEmptyText, positive, readPoint } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 export const ASTEROID_SIZES = ["small", "medium", "large", "huge"] as const;
@@ -235,7 +235,7 @@ function readTints(value: unknown): Record<string, BackdropTint> | undefined {
   const tints: Record<string, BackdropTint> = {};
   for (const [id, tint] of Object.entries(entries)) {
     const colors = fields(tint);
-    if (!colors || !hexColour(colors.backdropLit) || !hexColour(colors.backdropSide)) {
+    if (!colors || !isHexColour(colors.backdropLit) || !isHexColour(colors.backdropSide)) {
       return undefined;
     }
     tints[id] = { backdropLit: colors.backdropLit, backdropSide: colors.backdropSide };
@@ -262,7 +262,7 @@ function readCrystals(
     !root ||
     !Array.isArray(root.ramp) ||
     !root.ramp.length ||
-    !root.ramp.every(hexColour) ||
+    !root.ramp.every(isHexColour) ||
     !selection ||
     selection.flag !== "crystals" ||
     !flag(selection.oreField) ||
@@ -344,7 +344,7 @@ export function readAsteroidCatalog(value: unknown): AsteroidArtCatalog | undefi
     !positive(root.displayScale) ||
     !Array.isArray(root.stone) ||
     !root.stone.length ||
-    !root.stone.every(hexColour) ||
+    !root.stone.every(isHexColour) ||
     !Array.isArray(root.asteroids) ||
     !root.asteroids.length ||
     !backdrop ||

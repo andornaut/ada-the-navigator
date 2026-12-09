@@ -1,5 +1,6 @@
 // Drawing flight objects: rocks, stations, outposts, destinations, pickups and wrecks.
 // Functions over the scene's ObjectsContext.
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
 import { Math as PhaserMath, type Scene } from "phaser";
 
@@ -21,7 +22,6 @@ import {
   familyMembers,
   flashKey,
   footprintOutline,
-  hexNumber,
   holodiskFrame,
   holodiskWaypoint,
   hubBayKey,
@@ -270,7 +270,7 @@ export function drawTravelingDebris(
     x: object.velocity.x - object.velocity.y,
     y: (object.velocity.x + object.velocity.y) / 2,
   };
-  const mark = hexNumber(art.marks.color);
+  const mark = hexColour(art.marks.color);
   for (const dash of debrisMarks(art, piece, frame, velocity)) {
     scene.ink.lineStyle(art.marks.width, mark, dash.alpha);
     scene.ink.lineBetween(
@@ -907,7 +907,7 @@ function drawPullStreak(
   const wedges = pullStreakWedges(streak, toScreen(delta), at);
   const shapes = wedges.map(
     ({ color, points }) =>
-      ({ alpha: 1, colour: hexNumber(color), kind: "polygon", points }) as const,
+      ({ alpha: 1, colour: hexColour(color), kind: "polygon", points }) as const,
   );
   const edges =
     scene.light && LIGHT_FIELD.keylined.includes("stardust")
@@ -1218,7 +1218,7 @@ export function drawAsteroidSprite(
   // The reverse drift, projected to screen.
   const behind = { x: velocity.y - velocity.x, y: -(velocity.x + velocity.y) / 2 };
   for (const chip of driftChips(art, flight.seed, frame, object.id, behind)) {
-    scene.ink.fillStyle(hexNumber(scene.asteroidArt!.stone[1]!), chip.alpha);
+    scene.ink.fillStyle(hexColour(scene.asteroidArt!.stone[1]!), chip.alpha);
     scene.ink.fillRect(
       point.x + chip.x - chip.size / 2,
       point.y + chip.y - chip.size / 2,
@@ -1236,14 +1236,14 @@ export function drawAsteroid(
   scale = 1,
 ): void {
   const stone = scene.asteroidArt.stone;
-  scene.ink.fillStyle(hexNumber(stone.at(-1)!));
+  scene.ink.fillStyle(hexColour(stone.at(-1)!));
   for (const part of outline.parts) {
     scene.ink.fillPoints(
       part.map((at) => new PhaserMath.Vector2(point.x + at.x * scale, point.y + at.y * scale)),
       true,
     );
   }
-  scene.ink.lineStyle(1.5, hexNumber(stone[1]!));
+  scene.ink.lineStyle(1.5, hexColour(stone[1]!));
   for (const [start, end] of outline.edges) {
     scene.ink.lineBetween(
       point.x + start.x * scale,

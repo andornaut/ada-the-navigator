@@ -1,3 +1,5 @@
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
+
 import { LIGHT_FIELD } from "../../art/index.ts";
 import { fromAreaLeft, fromAreaTop, START_SCREEN, units } from "../layout/index.ts";
 import { createShipTailView } from "../shipTailView.ts";
@@ -54,7 +56,7 @@ function keylineView(
   grown.setAttribute("radius", String(art.keyline));
   grown.setAttribute("result", "grown");
   const ink = document.createElementNS(SVG, "feFlood");
-  ink.setAttribute("flood-color", `#${LIGHT_FIELD.ink.toString(16).padStart(6, "0")}`);
+  ink.setAttribute("flood-color", cssHex(LIGHT_FIELD.ink));
   const cut = document.createElementNS(SVG, "feComposite");
   cut.setAttribute("in2", "grown");
   cut.setAttribute("operator", "in");

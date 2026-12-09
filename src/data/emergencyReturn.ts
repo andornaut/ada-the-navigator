@@ -1,3 +1,5 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
+
 import jump from "../../public/art/quantum-jump.json" with { type: "json" };
 
 export const EMERGENCY_RETURN = {
@@ -6,7 +8,7 @@ export const EMERGENCY_RETURN = {
   line: "Shields are down. We need to jump to safety!",
   shield: {
     age: 0.2,
-    colour: Number.parseInt(jump.emergency.charge.wash.colour.slice(1), 16),
+    colour: hexColour(jump.emergency.charge.wash.colour),
     damagedColour: 0x300c14,
     sectorEnd: -Math.PI / 4,
     sectorStart: (-3 * Math.PI) / 4,

@@ -4,7 +4,7 @@ import {
   fields,
   finitePair,
   fraction,
-  hexColour,
+  isHexColour,
   isRecord,
   nonEmptyText,
   nonnegative,
@@ -31,8 +31,8 @@ describe("JSON guards", () => {
   it("read text, colours and points", () => {
     expect(nonEmptyText("a")).toBe(true);
     expect(nonEmptyText("")).toBe(false);
-    expect(["#a0B1c2", "#000000"].every(hexColour)).toBe(true);
-    expect(["#abc", "a0b1c2", 0xa0b1c2].some(hexColour)).toBe(false);
+    expect(["#a0B1c2", "#000000"].every(isHexColour)).toBe(true);
+    expect(["#abc", "a0b1c2", 0xa0b1c2].some(isHexColour)).toBe(false);
     expect(finitePair([1, 2])).toBe(true);
     expect([[1], [1, 2, 3], [1, NaN]].some(finitePair)).toBe(false);
     expect(readPoint([3, -4])).toEqual({ x: 3, y: -4 });

@@ -4,7 +4,7 @@ export {
   finite,
   finitePair,
   fraction,
-  hexColour,
+  isHexColour,
   isRecord,
   nonEmptyText,
   nonnegative,

@@ -1,3 +1,4 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
@@ -187,7 +188,7 @@ export function hitFlashAlpha(reducedMotion: boolean, sinceMs: number): number {
 }
 
 /** HIT_FLASH.colour as the number Phaser's fill style takes. */
-export const HIT_FLASH_FILL = Number.parseInt(HIT_FLASH.colour.slice(1), 16);
+export const HIT_FLASH_FILL = hexColour(HIT_FLASH.colour);
 
 /** Four non-overlapping bands two render pixels wide, in the camera's logical coordinates. */
 export function hitFlashBands(zoom: number, area: Rect): Rect[] {

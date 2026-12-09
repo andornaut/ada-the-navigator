@@ -1,9 +1,10 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, hexColour, positive } from "../lib/index.ts";
+import { fields, isHexColour, positive } from "../lib/index.ts";
 import { type JetLayer, readJetLayers } from "./shipJets.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 
@@ -37,7 +38,7 @@ export interface LightField {
 const names = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((entry) => typeof entry === "string");
 const colour = (value: unknown): number | undefined =>
-  hexColour(value) ? Number.parseInt(value.slice(1), 16) : undefined;
+  isHexColour(value) ? hexColour(value) : undefined;
 
 /** Validates galaxies.json's `lightField`; undefined if any part is missing or malformed. */
 export function readLightField(value: unknown): LightField | undefined {

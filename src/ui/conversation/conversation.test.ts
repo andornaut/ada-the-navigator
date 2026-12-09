@@ -51,7 +51,8 @@ describe("conversation box style", () => {
   });
 
   it("draws the conversation, game notice and save status on one ink panel at 0.65", () => {
-    const panel = "background:rgb(242037/0.65)";
+    // Ink at 0.65 alpha, as #rrggbbaa.
+    const panel = "background:#181425a6";
     expect(css.get(".ada-conversation")).toContain(panel);
     const notices = rules(NOTICE_STYLE);
     expect(notices.get("#game-status,\n#save-status")?.replace(/\s+/gu, "")).toContain(panel);

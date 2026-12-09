@@ -1,5 +1,6 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
@@ -1878,7 +1879,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         markers.filter((marker) => marker.identified && marker.onScreen).map(({ id }) => id),
       ),
       blocked,
-      color: `#${scene.palette.pointOfInterest.toString(16).padStart(6, "0")}`,
+      color: cssHex(scene.palette.pointOfInterest),
       light: scene.light,
       ...(!covered &&
       !refreshTracking &&
@@ -1890,7 +1891,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         ? { markerShown: (marker: PennyMarker) => scene.model.flightMarkerShown(marker) }
         : {}),
       reducedMotion: scene.reducedMotion,
-      threat: `#${scene.palette.threat.toString(16).padStart(6, "0")}`,
+      threat: cssHex(scene.palette.threat),
       useCallout,
     },
     markers,
@@ -2168,7 +2169,7 @@ export function mapField(scene: UiContext): MapField | null {
   }
   const palette = scene.galaxyPalettes.get(galaxy) ?? scene.basePalette;
   return {
-    background: `#${palette.background.toString(16).padStart(6, "0")}`,
+    background: cssHex(palette.background),
     fog: fogColor(palette.environment, palette.environmentDetail),
     name: galaxyCard(galaxy).name,
   };

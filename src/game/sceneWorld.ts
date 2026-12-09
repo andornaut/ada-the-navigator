@@ -1,5 +1,6 @@
 // Drawing story ships, currents, Whirlpool projects, landmarks, tows and jobs.
 // Functions over the scene's WorldContext.
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { Math as PhaserMath, type Scene } from "phaser";
 
 import {
@@ -14,7 +15,6 @@ import {
   frameBounds,
   glintFrame,
   glintPing,
-  hexNumber,
   hubBuoyKey,
   hubStoryKey,
   type JobFrame,
@@ -254,7 +254,7 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
     return;
   }
   const reach = Math.max(SCREEN.width, SCREEN.height) * 1.5;
-  const color = hexNumber(spec.color);
+  const color = hexColour(spec.color);
   const margin = 24;
   const near = (point: Vec) => {
     const at = scene.project(point);
@@ -354,7 +354,7 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
       });
     const alpha = alphaOf("nurseryBeacon", onScreen);
     if (alpha !== undefined) {
-      const color = hexNumber(beacon.pool.color);
+      const color = hexColour(beacon.pool.color);
       for (const ring of rings) {
         scene.ink.fillStyle(color, ring.alpha * alpha);
         // A world circle on the projected plane: sqrt 2 r across and r / sqrt 2 down.
@@ -827,7 +827,7 @@ export function drawTowLine(
   });
   const strokes = [
     ...(scene.light ? [{ color: LIGHT_FIELD.ink, width: line.lightInk }] : []),
-    ...line.layers.map(({ color, width }) => ({ color: hexNumber(color), width })),
+    ...line.layers.map(({ color, width }) => ({ color: hexColour(color), width })),
   ];
   for (const { color, width } of strokes) {
     scene.towInk.lineStyle(width, color, 1);
@@ -842,8 +842,8 @@ export function drawTowLine(
   }
   const { block, face } = towClamp(line.clamp, points);
   const shapes: EffectShape[] = [
-    { alpha: 1, colour: hexNumber(line.clamp.color), kind: "polygon", points: block },
-    { alpha: 1, colour: hexNumber(line.clamp.face.color), kind: "polygon", points: face },
+    { alpha: 1, colour: hexColour(line.clamp.color), kind: "polygon", points: block },
+    { alpha: 1, colour: hexColour(line.clamp.face.color), kind: "polygon", points: face },
   ];
   // The block's keyline: its ink silhouette and round ink strokes along its edges.
   for (const shape of [...keylineEdges(scene, ["towClamp"], shapes.slice(0, 1)), ...shapes]) {

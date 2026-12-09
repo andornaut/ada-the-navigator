@@ -1,3 +1,4 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import type { ProgressBarStyle } from "@andornaut/game-kit/runtime/progress";
 import type { DomProgressTiming } from "@andornaut/game-kit/runtime/web/progress/dom/progressBar";
 
@@ -29,14 +30,13 @@ export const LOADING_BAR = {
   trackAlpha: 0.6,
 } as const;
 
-const colour = (hex: string) => Number.parseInt(hex.slice(1), 16);
 /** The kit's bar style: the frame never shows; the track at its alpha under the cream fill. */
 export const BAR_STYLE: ProgressBarStyle = {
   border: 0,
-  fills: [colour(LOADING_BAR.fill)],
-  frame: colour(LOADING_BAR.track),
+  fills: [hexColour(LOADING_BAR.fill)],
+  frame: hexColour(LOADING_BAR.track),
   frameAlpha: 0,
-  track: colour(LOADING_BAR.track),
+  track: hexColour(LOADING_BAR.track),
   trackAlpha: LOADING_BAR.trackAlpha,
 };
 /** The kit's bar timing: the hold and fade it draws, and the pending segment crossing every

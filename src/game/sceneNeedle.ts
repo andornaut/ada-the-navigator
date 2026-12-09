@@ -1,3 +1,4 @@
+import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { driftChipsFromBounds, playDepth } from "../art/index.ts";
@@ -255,13 +256,12 @@ export function needleRenderFrame(
   };
 }
 
-const hex = (colour: string) => Number.parseInt(colour.slice(1), 16);
 const gateTint = {
-  green: hex(COLOURS.momTab),
-  red: hex(COLOURS.refusalRed),
-  yellow: hex(UNLISTED_COLOURS.mapWorkshop),
+  green: hexColour(COLOURS.momTab),
+  red: hexColour(COLOURS.refusalRed),
+  yellow: hexColour(UNLISTED_COLOURS.mapWorkshop),
 };
-const untinted = hex(COLOURS.white);
+const untinted = hexColour(COLOURS.white);
 
 /** Own only current visible sprites; the caller owns physics. */
 export function createNeedleRenderer(context: NeedleRenderContext) {
@@ -341,7 +341,7 @@ export function createNeedleRenderer(context: NeedleRenderContext) {
           [stitch.keyline.width, stitch.keyline.color, 1],
           [stitch.width, stitch.color, stitch.alpha],
         ] as const) {
-          context.ink.lineStyle(width, hex(colour), alpha);
+          context.ink.lineStyle(width, hexColour(colour), alpha);
           for (const { from, to } of dashes) {
             context.ink.lineBetween(from.x, from.y, to.x, to.y);
           }

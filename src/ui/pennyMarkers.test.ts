@@ -1,14 +1,10 @@
 import { existsSync } from "node:fs";
 
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { foregroundEdge, LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
-import {
-  galaxyPalettes,
-  readGalaxyFields,
-  readSpacePalette,
-  spaceColorCss,
-} from "../art/spacePalette.ts";
+import { galaxyPalettes, readGalaxyFields, readSpacePalette } from "../art/spacePalette.ts";
 import { EDGE_MARKERS } from "../data/edgeMarkers.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { SPACING } from "../data/layout.ts";
@@ -670,9 +666,9 @@ describe("enemy marker colour and outline in every galaxy", () => {
     return {
       galaxy,
       style: {
-        color: spaceColorCss(palette.pointOfInterest),
+        color: cssHex(palette.pointOfInterest),
         light: foregroundEdge(galaxy) !== undefined,
-        threat: spaceColorCss(palette.threat),
+        threat: cssHex(palette.threat),
       },
     };
   });
@@ -703,7 +699,7 @@ describe("enemy marker colour and outline in every galaxy", () => {
     }
     // Phantom keeps its dark field and still takes the ink edge.
     expect(lightGalaxy(light, 6)).toBe(false);
-    expect(MAP_COLORS.ink.toLowerCase()).toBe(spaceColorCss(LIGHT_FIELD.ink));
+    expect(MAP_COLORS.ink.toLowerCase()).toBe(cssHex(LIGHT_FIELD.ink));
     expect(LIGHT_FIELD.markerOutline).toBe(1);
     expect(MAP_SYMBOL.edge).toBe(1);
     // A badge's ink teardrop under its face teardrop, inset by the 1 edge; no light-field outline.

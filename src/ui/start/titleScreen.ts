@@ -1,3 +1,5 @@
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
+
 import {
   type JetPlume,
   jetPlumes,
@@ -167,7 +169,7 @@ export function jetPolygons(art: TitleScreenArt): {
   const onFrame = (points: readonly Vec[]) =>
     points.map(({ x, y }) => `${origin.x + x},${origin.y + y}`).join(" ");
   return art.jets.map(({ alpha, color, occluders, points }) => ({
-    fill: `#${color.toString(16).padStart(6, "0")}`,
+    fill: cssHex(color),
     ...(occluders === undefined ? {} : { occluders: occluders.map(onFrame) }),
     opacity: alpha,
     points: onFrame(points),
