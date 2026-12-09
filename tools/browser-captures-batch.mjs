@@ -8,7 +8,7 @@ import {
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
-import { CARD_CONTENT, FRAME_LINE } from "../src/data/layout.ts";
+import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { STATION_FOOTER } from "../src/ui/layout/index.ts";
 import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
@@ -4913,40 +4913,145 @@ export function batchCaptures(ctx) {
     };
   };
   const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
-  // Station Talk's story tint (gameplay/player-copy.md): docked at Cartwheel's hub with its
-  // introduction due, Talk's first line at 640x320 with the phone insets. The panel's most
-  // frequent drawn colour is its face; station-talk-tint.json records it beside the computed
-  // fill, and the set fails unless the panel carries the story tint and draws that fill.
+  // Station Talk's story tint (gameplay/player-copy.md) and content inset: docked at Cartwheel's
+  // hub with its introduction due, Talk's first line at plain 720x360 and at 874x402 with a
+  // notched phone's CSS safe-area insets. The panel's most frequent drawn colour is its face.
+  // From each panel edge a scan line crosses the outline and counts the face pixels before the
+  // first content: the tab from the left and top, the portrait from the right and the Next face
+  // from the bottom. station-talk-tint.json records, per view, the face, the computed fill, those
+  // runs, every box in the page body that scrolls and every clipped text box in the panel. The
+  // set fails unless the panel carries the story tint and draws that fill, each run is
+  // SPACING.gap within a device pixel, and nothing scrolls or clips.
+  const STATION_TALK_TINT_VIEWS = [
+    { viewport: { height: 360, width: 720 } },
+    // A 874x402 phone's safe-area insets in CSS px.
+    { css: { bottom: 21, left: 62, right: 62, top: 0 }, viewport: { height: 402, width: 874 } },
+  ];
   async function stationTalkTint() {
-    const name = "station-talk-tint-640x320-insets";
+    const figures = {};
+    await inTurn(STATION_TALK_TINT_VIEWS, async ({ css, viewport }) => {
+      const size = `${viewport.width}x${viewport.height}${css ? "-insets" : ""}`;
+      figures[size] = await stationTalkTintView(`station-talk-tint-${size}`, viewport, css);
+    });
+    save("station-talk-tint.json", figures);
+    const detail = JSON.stringify(figures);
+    for (const [size, view] of Object.entries(figures)) {
+      const [drawn, computed] = [view.face, view.fill].map((colour) => rgb(colour.slice(1)));
+      assert.ok(
+        Math.hypot(...drawn.map((value, index) => value - computed[index])) <= 2,
+        `${size}: the drawn face matches the story fill: ${detail}`,
+      );
+      for (const [side, pixels] of Object.entries(view.insets)) {
+        assert.ok(
+          Math.abs(pixels - view.expectedInset) <= 1,
+          `${size}: Talk's ${side} content sits SPACING.gap inside the outline: ${detail}`,
+        );
+      }
+      assert.deepEqual(view.scrolls, [], `${size}: nothing in the Talk page scrolls: ${detail}`);
+      assert.deepEqual(view.clipped, [], `${size}: no Talk line clips: ${detail}`);
+    }
+  }
+  async function stationTalkTintView(name, viewport, css) {
     const { model: hub } = stationSteps();
     assert.equal(hub.stationTalk?.panel?.presentation?.category, "story", "Talk is a story line");
-    const page = await openView(name, { height: 320, width: 640 }, true, hub);
-    await pauseClock(page);
-    await ctx.phoneInsets();
-    await page.clock.resume();
+    const page = await openView(name, viewport, true, hub);
+    if (css) {
+      await pauseClock(page);
+      await ctx.phoneInsets(css);
+      await page.clock.resume();
+    }
     await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
     const panel = page.locator("[data-station] .ada-station-talk >> visible=true");
     assert.equal(await panel.getAttribute("data-quest"), "story", "Talk's panel takes the tint");
     await page.mouse.move(0, 0);
     await page.waitForTimeout(400);
     await ctx.pageShot(`${name}.png`);
-    const box = await panel.boundingBox();
+    const geometry = await panel.evaluate((node) => {
+      const rect = (element) => {
+        const { bottom, left, right, top } = element.getBoundingClientRect();
+        return { bottom, left, right, top };
+      };
+      const shown = (selector) =>
+        [...node.querySelectorAll(selector)].find((element) => element.getClientRects().length);
+      const app = document.querySelector("#app");
+      // A text box clips when its content overflows it or it leaves the panel's content box.
+      const inner = node.getBoundingClientRect();
+      const style = getComputedStyle(node);
+      const content = {
+        bottom: inner.bottom - parseFloat(style.paddingBottom),
+        left: inner.left + parseFloat(style.paddingLeft),
+        right: inner.right - parseFloat(style.paddingRight),
+        top: inner.top + parseFloat(style.paddingTop),
+      };
+      const clipped = [
+        ...node.querySelectorAll(".ada-story-tab, .ada-story-paragraph, .ui-control-label"),
+      ]
+        .filter((element) => element.getClientRects().length)
+        .filter((element) => {
+          const box = element.getBoundingClientRect();
+          return (
+            element.scrollWidth > element.clientWidth + 1 ||
+            element.scrollHeight > element.clientHeight + 1 ||
+            box.left < content.left - 0.5 ||
+            box.right > content.right + 0.5 ||
+            box.top < content.top - 0.5 ||
+            box.bottom > content.bottom + 0.5
+          );
+        })
+        .map((element) => `${element.className}: ${element.textContent}`);
+      return {
+        clipped,
+        next: rect(shown(".ada-dialogue-controls .ada-footer-face")),
+        panel: rect(node),
+        portrait: rect(shown(".ada-story-frame")),
+        tab: rect(shown(".ada-story-tab")),
+        unit: parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1,
+      };
+    });
+    const x0 = Math.floor(geometry.panel.left);
+    const y0 = Math.floor(geometry.panel.top);
     const clip = {
-      height: Math.floor(box.height),
-      width: Math.floor(box.width),
-      x: Math.ceil(box.x),
-      y: Math.ceil(box.y),
+      height: Math.ceil(geometry.panel.bottom) - y0,
+      width: Math.ceil(geometry.panel.right) - x0,
+      x: x0,
+      y: y0,
     };
-    const { data } = decodePng(await page.screenshot({ clip }));
+    const { data, width } = decodePng(await page.screenshot({ clip }));
+    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
+    const hex = (colour) =>
+      `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
     const counts = new Map();
     for (let index = 0; index < data.length; index += 4) {
-      const hex = `#${[...data.slice(index, index + 3)]
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("")}`;
-      counts.set(hex, (counts.get(hex) ?? 0) + 1);
+      const key = hex([...data.slice(index, index + 3)]);
+      counts.set(key, (counts.get(key) ?? 0) + 1);
     }
     const [face] = [...counts].sort((a, b) => b[1] - a[1])[0];
+    const faceRgb = rgb(face.slice(1));
+    const isFace = (colour) =>
+      Math.hypot(...colour.map((value, index) => value - faceRgb[index])) <= 6;
+    // From an edge pixel inward: past the outline's pixels, then the face run before content.
+    const run = (x, y, dx, dy) => {
+      let step = 0;
+      const at = () => colourAt(x + dx * step, y + dy * step);
+      while (step < 4 && !isFace(at())) {
+        step += 1;
+      }
+      let count = 0;
+      while (isFace(at())) {
+        step += 1;
+        count += 1;
+      }
+      return count;
+    };
+    const mid = (a, b) => Math.round((a + b) / 2);
+    const { next, portrait, tab, unit } = geometry;
+    const last = { x: clip.width - 1, y: clip.height - 1 };
+    const insets = {
+      bottom: run(mid(next.left, next.right) - x0, last.y, 0, -1),
+      left: run(0, mid(tab.top, tab.bottom) - y0, 1, 0),
+      right: run(last.x, mid(portrait.top, portrait.bottom) - y0, -1, 0),
+      top: run(mid(tab.left, tab.right) - x0, 0, 0, 1),
+    };
     const fill = await panel.evaluate((node) => {
       // The computed colour-mix resolves through a 1x1 canvas to sRGB bytes.
       const context = document.createElement("canvas").getContext("2d");
@@ -4956,13 +5061,19 @@ export function batchCaptures(ctx) {
         .map((value) => value.toString(16).padStart(2, "0"))
         .join("")}`;
     });
-    const figures = { face, fill, image: `${name}.png` };
-    save("station-talk-tint.json", figures);
-    const [drawn, computed] = [face, fill].map((colour) => rgb(colour.slice(1)));
-    assert.ok(
-      Math.hypot(...drawn.map((value, index) => value - computed[index])) <= 2,
-      `The drawn face matches the story fill: ${JSON.stringify(figures)}`,
+    const scrolls = await overflowing(
+      page.locator("[data-station] .ada-station-page >> visible=true"),
     );
+    return {
+      clipped: geometry.clipped,
+      expectedInset: SPACING.gap * unit,
+      face,
+      fill,
+      image: `${name}.png`,
+      insets,
+      scrolls,
+      unit,
+    };
   }
   // In a Sunflower flight: the Local Map with its navigation footer.
   const screensMap = () =>

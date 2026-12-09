@@ -393,9 +393,13 @@ weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
 pressed, Multi-Laser focused and every disc disabled, in normal and forced
 colors.
 `station-talk-tint` docks at Cartwheel's hub with its introduction due and takes
-Talk's first line at 640x320 with the phone insets. It saves the panel's most
-frequent drawn colour and its computed fill in `station-talk-tint.json` and fails
-unless the panel carries the story tint and draws that fill.
+Talk's first line at plain 720x360 and at 874x402 with a notched phone's CSS
+insets (62 left and right, 21 bottom). For each view it saves the panel's most
+frequent drawn colour, its computed fill, the face run inside the outline on each
+side, every box in the page that scrolls and every clipped text box in
+`station-talk-tint.json`. It fails unless the panel carries the story tint and
+draws that fill, each side's run is `SPACING.gap` within a device pixel, and
+nothing scrolls or clips.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the

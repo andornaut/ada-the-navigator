@@ -38,6 +38,7 @@ import {
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
+import { FRAME_LINE, SPACING, units } from "../layout/core/index.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
@@ -157,6 +158,17 @@ describe("shop style", () => {
     expect(current).toContain("--ada-station-footer-underline:#bfa06f");
     // A held job keeps the tile frame and lip with the In use face, and draws no outline.
     expect(STATION_STYLE).not.toMatch(/[.]ada-job-row[^{}]*\{[^}]*outline:/u);
+  });
+});
+
+describe("Talk panel style", () => {
+  it("insets Talk's content a gap inside the task outline, tinted or not", () => {
+    const talk = /> \.ada-station-talk\{([^}]*)\}/u.exec(STATION_STYLE)![1]!;
+    expect(talk).toContain(`padding:${units(FRAME_LINE + SPACING.gap)};`);
+    expect(talk).toContain("box-sizing:border-box;");
+    expect(STATION_STYLE).not.toMatch(
+      /\.ada-station-talk[^{}]*\[data-quest\][^{}]*\{[^}]*padding/u,
+    );
   });
 });
 

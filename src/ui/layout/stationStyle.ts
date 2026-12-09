@@ -59,6 +59,9 @@ const JOB_ACTIVITY_PANE = 352;
 const PROJECT_PANE_MIN = 198;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
+// Talk's content sits SPACING.gap inside the task outline's inner edge, tinted or not, so a page
+// keeps its layout when the tint turns on or off.
+const TALK_INSET = FRAME_LINE + SPACING.gap;
 // Each Station page's pinned Kit footer slot.
 const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-footer";
 const TALK_ACTIONS = `${TALK_PANEL} > .ada-story-choice-column`;
@@ -100,10 +103,11 @@ ${TALK_PANEL}{
   position:static;
   transform:none;
   display:flex;
+  box-sizing:border-box;
   width:100%;
   min-height:0;
   max-height:none;
-  padding:0;
+  padding:${units(TALK_INSET)};
   flex-direction:column;
   gap:${units(SPACING.gap)}
 }
