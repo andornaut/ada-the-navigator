@@ -66,17 +66,6 @@ export function turnOf(element: Element): FrameTurn {
   return readFrameTurn(element.ownerDocument?.documentElement);
 }
 
-/**
- * element's laid-out size in its frame's axes, in CSS px: its page box, whose sides a quarter turn
- * swaps, turned back. Use it, not getBoundingClientRect's width and height, to measure layout.
- */
-export function frameSize(element: Element): { readonly height: number; readonly width: number } {
-  const box = element.getBoundingClientRect();
-  return turnOf(element) === 0
-    ? { height: box.height, width: box.width }
-    : { height: box.width, width: box.height };
-}
-
 /** element's box in host's frame axes, in CSS px from host's top-left corner (frameRect). */
 export function frameBoxIn(host: Element, element: Element): Rect {
   return frameRect(turnOf(host), host.getBoundingClientRect(), element.getBoundingClientRect());

@@ -4,6 +4,7 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createFormRow, createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
 import {
@@ -54,13 +55,7 @@ import {
   USE_DISC,
   viewStyle,
 } from "../layout/index.ts";
-import {
-  CONTROL_ROW,
-  frameSize,
-  readViewUnit,
-  VIEW_SCALE_EVENT,
-  WHOLE_PX_EDGES,
-} from "../layoutDom/index.ts";
+import { CONTROL_ROW, readViewUnit, VIEW_SCALE_EVENT, WHOLE_PX_EDGES } from "../layoutDom/index.ts";
 import {
   BUTTON_FACE,
   type ButtonRole,
@@ -685,7 +680,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     const intrinsicWidth = (element: HTMLElement): number => {
       const previous = element.style.width;
       element.style.width = "max-content";
-      const width = frameSize(element).width / unit;
+      const width = layoutBorderBoxSize(element).width / unit;
       element.style.width = previous;
       return width;
     };
@@ -716,7 +711,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     settingsCard.setSize(fitted.columns === 2 ? "large" : "medium");
     settingsCard.fit();
     const room = settingsCard.bodyRoom();
-    const metadataHeight = frameSize(buildInfo).height;
+    const metadataHeight = layoutBorderBoxSize(buildInfo).height;
     const rowRoom =
       room === undefined
         ? Infinity

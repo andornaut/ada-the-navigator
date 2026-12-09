@@ -6,7 +6,6 @@ import {
   frameDeviceOrigin,
   framePoint,
   frameRect,
-  frameSize,
   readFrameTurn,
   turnOf,
 } from "./frameBox.ts";
@@ -102,20 +101,7 @@ function element(
 }
 
 describe("frame measurements", () => {
-  it("turns a turned element's page size back into its frame's width and height", () => {
-    // A 180x28 notice, turned onto the page as a 28x180 box.
-    expect(frameSize(element("90", { height: 180, left: 20, top: 300, width: 28 }))).toEqual({
-      height: 28,
-      width: 180,
-    });
-    expect(frameSize(element("-90", { height: 180, left: 20, top: 300, width: 28 }))).toEqual({
-      height: 28,
-      width: 180,
-    });
-    expect(frameSize(element(null, { height: 28, left: 20, top: 300, width: 180 }))).toEqual({
-      height: 28,
-      width: 180,
-    });
+  it("reads the turn the page frame shows", () => {
     expect(turnOf(element("90", { height: 0, left: 0, top: 0, width: 0 }))).toBe(90);
   });
 

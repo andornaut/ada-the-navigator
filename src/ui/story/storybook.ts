@@ -4,6 +4,7 @@ import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import {
@@ -74,13 +75,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/index.ts";
-import {
-  BUTTON_SLICE,
-  frameBoxIn,
-  frameSize,
-  readViewUnit,
-  VIEW_SCALE_EVENT,
-} from "../layoutDom/index.ts";
+import { BUTTON_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { FOCUS_STYLE, TEXT_TOKENS } from "../modal.ts";
 import { createStandardTextAction } from "../standardTextAction.ts";
 import { type TitleScreenArt, titleShipView } from "../start/index.ts";
@@ -836,7 +831,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       },
       className: "ada-story-controls",
       fill: true,
-      room: () => Math.floor(frameSize(column).width / readViewUnit(column) + 1e-3),
+      room: () => Math.floor(layoutBorderBoxSize(column).width / readViewUnit(column) + 1e-3),
       shown: () => controls.isConnected && !layer.hidden && !panel.hidden && !controls.hidden,
       stackFill: true,
       wrap: true,

@@ -18,7 +18,6 @@ export {
   frameGridOrigin,
   framePoint,
   frameRect,
-  frameSize,
   measureFrame,
   type PageBox,
   turnOf,

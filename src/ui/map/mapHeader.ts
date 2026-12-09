@@ -1,7 +1,7 @@
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 
 import { type Insets, pixels, safeRect, type Size, SPACING, units } from "../layout/index.ts";
-import { frameSize } from "../layoutDom/index.ts";
 import {
   filledPips,
   MAP_SCREEN,
@@ -80,7 +80,7 @@ export function createMapHeader(
     const measureInk = (box: HTMLElement, ink: HTMLElement) => {
       const measure = (textMeasure ??= document.createElement("canvas").getContext("2d"));
       if (!measure) {
-        return frameSize(ink).width / unit;
+        return layoutBorderBoxSize(ink).width / unit;
       }
       const style = getComputedStyle(box);
       // Forced colors can leave the computed shorthand empty.

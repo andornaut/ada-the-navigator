@@ -858,6 +858,9 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
     const next = f.button("story-next");
     previous.size = { height: 40, width: 100 };
     next.size = { height: 40, width: 67 };
+    // The controls' room is the copy column's laid-out width.
+    const column = f.host.all().find((node) => node.className === "ada-story-choice-column")!;
+    column.size = { height: 360, width: 720 };
     previous.focus();
     window.dispatchEvent(new Event("resize"));
     const footer = previous.parentElement!.parentElement!;

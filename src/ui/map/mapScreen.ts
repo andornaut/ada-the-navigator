@@ -12,6 +12,7 @@ import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
@@ -63,7 +64,6 @@ import {
   CARD_SLICE,
   frameBoxIn,
   framePoint,
-  frameSize,
   readViewUnit,
   turnOf,
   VIEW_SCALE_EVENT,
@@ -1746,7 +1746,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   const dressPanel = () => {
     const { fit, insets, size } = layout();
     navigationFooter.fit();
-    const navigation = frameSize(hudRow).width / readViewUnit(hudRow);
+    const navigation = layoutBorderBoxSize(hudRow).width / readViewUnit(hudRow);
     const sideBySide = panelMaxWidth(insets, size, navigation || undefined);
     const place = selectedPlace();
     const travelling = travelNow();

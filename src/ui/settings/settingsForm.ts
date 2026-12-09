@@ -5,9 +5,10 @@ import {
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import type { FormRowView } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
+import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 
 import { lineInkTop, pixels, SPACING, UI_FONT_FACE } from "../layout/index.ts";
-import { CONTROL_ROW, frameGridOrigin, frameSize, measureFrame } from "../layoutDom/index.ts";
+import { CONTROL_ROW, frameGridOrigin, measureFrame } from "../layoutDom/index.ts";
 
 interface SettingsFormRow {
   readonly iconInset: number;
@@ -38,7 +39,11 @@ export function settingsFormLayout(valueWidth: number): FormRowLayout {
 function edgeLines(element: HTMLElement, lineHeight: number): readonly [string, string] {
   const text = element.textContent ?? "";
   const node = element.firstChild;
-  if (!node || frameSize(element).height <= lineHeight + 0.5 || node.nodeType !== Node.TEXT_NODE) {
+  if (
+    !node ||
+    layoutBorderBoxSize(element).height <= lineHeight + 0.5 ||
+    node.nodeType !== Node.TEXT_NODE
+  ) {
     return [text, text];
   }
   const range = element.ownerDocument.createRange();
