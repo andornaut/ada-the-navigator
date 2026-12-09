@@ -1,4 +1,4 @@
-import { randomPick } from "@andornaut/game-kit/runtime/random";
+import { randomPick, weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
@@ -66,16 +66,12 @@ function opportunity(
     return undefined;
   }
   // This independent stream never consumes or changes placement or visual-kind draws.
-  let roll = dropRandom(seed, `procedural-poi-opportunity:${galaxy}:${id}`)() * total;
-  let selected = eligible.at(-1);
-  for (const entry of eligible) {
-    if (roll < entry.weight) {
-      selected = entry;
-      break;
-    }
-    roll -= entry.weight;
-  }
-  switch (selected?.kind) {
+  const selected = weightedPick(
+    dropRandom(seed, `procedural-poi-opportunity:${galaxy}:${id}`),
+    eligible,
+    eligible.map((entry) => entry.weight),
+  );
+  switch (selected.kind) {
     case "none":
       return { kind: "none" };
     case "salvage":

@@ -1,3 +1,5 @@
+import { randomPick } from "@andornaut/game-kit/runtime/random";
+
 import type { EnemyActorKind } from "./enemyActors.ts";
 import { enemyRandom } from "./enemyRandom.ts";
 import { GALAXY_ID, ROUTE, type RoutePosition } from "./galaxies.ts";
@@ -116,7 +118,7 @@ export function ambientCapitalHull(
   if (!ambientCapital(identity) || !hulls.length) {
     return undefined;
   }
-  return hulls[Math.floor(enemyRandom(`ambient-capital-hull:${identity.id}`)() * hulls.length)];
+  return randomPick(enemyRandom(`ambient-capital-hull:${identity.id}`), hulls);
 }
 
 /**
@@ -205,9 +207,7 @@ export function retaliatorVariant(identity: EnemyIdentity): IndustrialBodyKey | 
   if (worker) {
     return worker;
   }
-  return RETALIATOR_BODIES[
-    Math.floor(enemyRandom(`retaliator-body:${identity.id}`)() * RETALIATOR_BODIES.length)
-  ];
+  return randomPick(enemyRandom(`retaliator-body:${identity.id}`), RETALIATOR_BODIES);
 }
 
 /**

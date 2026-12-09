@@ -1,3 +1,5 @@
+import { weightedPick } from "@andornaut/game-kit/runtime/random";
+
 import { SCREEN } from "../../data/screen.ts";
 import { finitePair, hashUnit, positive } from "../../lib/index.ts";
 import { chunkItems, layerOrigin, viewRect, type Xy } from "./backdropField.ts";
@@ -286,19 +288,14 @@ export function viewDecorations(
       layer.sprites[
         Math.floor(hashUnit(backdrop.seed, item.id, `${layer.salt}-sprite`) * layer.sprites.length)
       ]!;
-    let sizeScale = 1;
-    if (layer.sizes) {
-      let draw =
-        hashUnit(backdrop.seed, item.id, `${layer.salt}-size`) *
-        layer.sizes.reduce((sum, size) => sum + size.weight, 0);
-      for (const size of layer.sizes) {
-        sizeScale = size.scale;
-        if (draw < size.weight) {
-          break;
-        }
-        draw -= size.weight;
-      }
-    }
+    // weightedPick needs a size, so a layer without sizes keeps scale 1.
+    const sizeScale = layer.sizes?.length
+      ? weightedPick(
+          () => hashUnit(backdrop.seed, item.id, `${layer.salt}-size`),
+          layer.sizes,
+          layer.sizes.map((size) => size.weight),
+        ).scale
+      : 1;
     const scale = interpolate(layer.scale, item.id, "scale") * sizeScale;
     const rotation = interpolate(layer.rotation, item.id, "rotation");
     const width = sprite.width * scale;
