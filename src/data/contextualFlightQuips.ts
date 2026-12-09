@@ -120,6 +120,27 @@ const reactions = {
 
 export type FlightReaction = keyof typeof reactions;
 
+/**
+ * Whether a reaction's event happens once a save or recurs (gameplay/player-copy.md "More
+ * reactions to flight events"). A one-time event's exchange waits its turn for the optional slot;
+ * a repeatable event's exchange is skipped while the slot is taken and recurs with its next event.
+ */
+export const FLIGHT_REACTION_EVENTS: Readonly<Record<FlightReaction, "oneTime" | "repeatable">> = {
+  andromedaChart: "repeatable",
+  andromedaParcel: "repeatable",
+  cartwheelDeposit: "oneTime",
+  cartwheelMining: "repeatable",
+  needleCleanCourse: "repeatable",
+  needleEye: "oneTime",
+  phantomRepair: "repeatable",
+  phantomSettlement: "oneTime",
+  rescue: "repeatable",
+  sunflowerCharts: "repeatable",
+  sunflowerDelivery: "oneTime",
+  whirlpoolCurrent: "repeatable",
+  whirlpoolReunion: "oneTime",
+};
+
 export const flightReactionId = (event: FlightReaction): string => `flight:reaction:${event}`;
 
 export function contextualFlightReaction(

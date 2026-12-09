@@ -206,6 +206,89 @@ describe("contextual flight exchanges", () => {
     expect(heard).not.toContain(id);
   });
 
+  it("lets one-time reactions wait their turn in event order and skips repeatable ones", () => {
+    const reaction = (event: string) => `flight:reaction:${event}`;
+    const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard, ...quietHeard]);
+    let ready = false;
+    talk.contextualFlightQuip(() => true);
+    run(talk, 0.05);
+    expect(talk.showing?.instance).toBe(flightQuipId(1));
+    for (const event of ["needleEye", "sunflowerCharts", "whirlpoolReunion"] as const) {
+      talk.flightReaction(
+        event,
+        () => true,
+        () => ready,
+      );
+    }
+    talk.flightReaction(
+      "needleEye",
+      () => true,
+      () => true,
+    );
+    expect(talk.pending(reaction("needleEye"))).toBe(true);
+    expect(talk.pending(reaction("whirlpoolReunion"))).toBe(true);
+    expect(talk.pending(reaction("sunflowerCharts"))).toBe(false);
+
+    ready = true;
+    expect(tapThrough(talk)).toEqual([`${flightQuipId(1)}:0`, `${flightQuipId(1)}:1`]);
+    const shown: string[] = [];
+    for (let guard = 0; guard < 4; guard++) {
+      run(talk, cooldownSeconds + 0.05);
+      shown.push(...tapThrough(talk));
+    }
+    expect(shown).toEqual([
+      `${reaction("needleEye")}:0`,
+      `${reaction("needleEye")}:1`,
+      `${reaction("whirlpoolReunion")}:0`,
+      `${reaction("whirlpoolReunion")}:1`,
+    ]);
+    expect(heard).not.toContain(reaction("sunflowerCharts"));
+    expect(heard.filter((key) => key === reaction("needleEye"))).toHaveLength(1);
+
+    talk.flightReaction(
+      "needleEye",
+      () => true,
+      () => true,
+    );
+    talk.flightReaction(
+      "sunflowerCharts",
+      () => true,
+      () => true,
+    );
+    run(talk, 0.05);
+    expect(tapThrough(talk)).toEqual([
+      `${reaction("sunflowerCharts")}:0`,
+      `${reaction("sunflowerCharts")}:1`,
+    ]);
+  });
+
+  it("keeps a waiting one-time reaction unheard until shown and drops it with its flight", () => {
+    const id = "flight:reaction:phantomSettlement";
+    const { heard, talk } = director(1, ["arrival:1", ...lessonsHeard, ...quietHeard]);
+    let current = true;
+    talk.flightReaction(
+      "rescue",
+      () => true,
+      () => false,
+    );
+    talk.flightReaction(
+      "phantomSettlement",
+      () => current,
+      () => true,
+    );
+    run(talk, cooldownSeconds + 0.05);
+    expect(talk.pending(id)).toBe(true);
+    expect(heard).not.toContain(id);
+    const reloaded = director(1, [...heard]);
+    run(reloaded.talk, cooldownSeconds + 0.05);
+    expect(reloaded.talk.pending(id)).toBe(false);
+    expect(reloaded.heard).not.toContain(id);
+    current = false;
+    run(talk, 0.05);
+    expect(talk.pending(id)).toBe(false);
+    expect(heard).not.toContain(id);
+  });
+
   it("drops an interrupted second line if its subject expires", () => {
     const id = flightQuipId(2);
     const { heard, talk } = director(2, ["arrival:2", ...lessonsHeard]);

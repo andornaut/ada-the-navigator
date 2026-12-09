@@ -4,8 +4,10 @@ import { CAST, SPEAKER_CAST } from "../../../data/cast.ts";
 import {
   contextualFlightQuips,
   contextualFlightReaction,
+  FLIGHT_REACTION_EVENTS,
   flightQuipId,
   type FlightReaction,
+  flightReactionId,
 } from "../../../data/contextualFlightQuips.ts";
 import {
   ARCHIE_NAMED,
@@ -179,6 +181,13 @@ interface Request {
   readonly variants?: readonly Conversation[];
 }
 
+/** A one-time event's reaction waiting for the optional slot. */
+interface WaitingReaction {
+  readonly event: FlightReaction;
+  readonly ready: () => boolean;
+  readonly relevant: () => boolean;
+}
+
 interface Active extends Request {
   elapsed: number;
   exposed: boolean;
@@ -340,6 +349,8 @@ export class ConversationDirector {
   /** Mapped stations in range last step; null until the flight's first step. */
   private nearStations: ReadonlySet<string> | null = null;
   private queue: Request[] = [];
+  /** One-time reactions whose event occurred while the optional slot was taken, in event order. */
+  private waitingReactions: WaitingReaction[] = [];
   private quietFor = 0;
   private random: Random;
   private galaxy: GalaxyNumber | null = null;
@@ -401,6 +412,7 @@ export class ConversationDirector {
   }
 
   private revalidate(): void {
+    this.waitingReactions = this.waitingReactions.filter((waiting) => waiting.relevant());
     this.queue = this.queue.filter((request) =>
       this.latestFacts
         ? this.valid(this.latestFacts, request)
@@ -601,7 +613,8 @@ export class ConversationDirector {
     this.revalidate();
     return (
       this.active?.conversation.id === id ||
-      this.queue.some((request) => request.conversation.id === id)
+      this.queue.some((request) => request.conversation.id === id) ||
+      this.waitingReactions.some(({ event }) => flightReactionId(event) === id)
     );
   }
 
@@ -873,24 +886,40 @@ export class ConversationDirector {
     });
   }
 
+  /** Whether the optional slot is taken or a one-time reaction waits its turn for it. */
   private contextualSlotOccupied(): boolean {
+    return this.contextualSlotTaken() || this.waitingReactions.length > 0;
+  }
+
+  private contextualSlotTaken(): boolean {
     return (
       this.active?.optional === "contextual" ||
       this.queue.some((request) => request.optional === "contextual")
     );
   }
 
-  /** A committed flight event can wait for safe, uncovered flight. */
+  /**
+   * A committed flight event can wait for safe, uncovered flight in the optional slot. While the
+   * slot is taken, a one-time event's reaction waits its turn in event order; a repeatable one is
+   * skipped and recurs with its next event.
+   */
   flightReaction(event: FlightReaction, relevant: () => boolean, ready: () => boolean): void {
     const galaxy = this.galaxy;
-    if (galaxy === null || !relevant()) {
+    const id = flightReactionId(event);
+    if (galaxy === null || !relevant() || this.seen.includes(id) || this.pending(id)) {
       return;
     }
-    this.revalidate();
-    const conversation = contextualFlightReaction(galaxy, event);
     if (this.contextualSlotOccupied()) {
+      if (FLIGHT_REACTION_EVENTS[event] === "oneTime") {
+        this.waitingReactions.push({ event, ready, relevant });
+      }
       return;
     }
+    this.enqueueReaction(galaxy, { event, ready, relevant });
+  }
+
+  private enqueueReaction(galaxy: GalaxyNumber, { event, ready, relevant }: WaitingReaction): void {
+    const conversation = contextualFlightReaction(galaxy, event);
     this.enqueue({
       conversation,
       holds: always,
@@ -899,6 +928,20 @@ export class ConversationDirector {
       ready,
       relevant,
     });
+  }
+
+  /** The earliest waiting one-time reaction takes the optional slot once it is free. */
+  private admitWaitingReaction(): void {
+    const galaxy = this.galaxy;
+    if (galaxy === null) {
+      return;
+    }
+    while (this.waitingReactions.length > 0 && !this.contextualSlotTaken()) {
+      const next = this.waitingReactions.shift()!;
+      if (next.relevant()) {
+        this.enqueueReaction(galaxy, next);
+      }
+    }
   }
 
   /** Moves the active conversation to its next line early; after the last, the box closes. */
@@ -933,6 +976,7 @@ export class ConversationDirector {
     }
     this.latestFacts = facts;
     this.revalidate();
+    this.admitWaitingReaction();
     this.pennyWait = Math.max(0, this.pennyWait - dt);
     this.observe(galaxy, facts);
     if (
@@ -1448,6 +1492,7 @@ export class ConversationDirector {
     this.pennyWait = 0;
     this.playedThisFlight = new Set();
     this.queue = [];
+    this.waitingReactions = [];
     this.quietFor = 0;
     this.shieldWarned = false;
     this.scanLessonAfterPenny = false;
