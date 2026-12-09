@@ -13,7 +13,6 @@ import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/web/ui/dom/fpsRead
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
-import { setFocusRingInset } from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme";
 import {
   type GraphicsContext,
   mountGraphicsStatus,
@@ -125,6 +124,12 @@ const navPlace = (index: number): string => {
   return `right:${fromHudEdge("right", -(target.x + target.width))};top:${fromHudEdge("top", target.y)}`;
 };
 
+// The room each Settings row keeps for its outset focus ring: the ring's depth, plus a base px at
+// the sides, where the Kit list's whole-pixel row placement can overrun a column by under 1 px.
+const ROW_PLACEMENT_SLACK = 1;
+const RING_DEPTH = units(FOCUS_RING.outset);
+const SETTINGS_RING_SIDE = units(FOCUS_RING.outset + ROW_PLACEMENT_SLACK);
+
 export const SETTINGS_STYLE = `
 ${viewStyle(WHOLE_PX_EDGES)}
 
@@ -227,6 +232,13 @@ ${viewStyle(WHOLE_PX_EDGES)}
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
   font:${font(TYPE.body)}
 }
+/* The body scrolls, so it clips the first rows' rings at its top. Its top edge rises by the
+   ring's depth into the empty foot of the header, and an equal top pad keeps the content in place. */
+.ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body{
+  top:calc(var(--ui-modal-body-y) * var(--ui-modal-length) - ${RING_DEPTH});
+  height:calc(var(--ui-modal-body-height) * var(--ui-modal-length) + ${RING_DEPTH});
+  padding-top:${RING_DEPTH}
+}
 .ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content{
   gap:${units(SPACING.rowGap)}
 }
@@ -234,11 +246,22 @@ ${viewStyle(WHOLE_PX_EDGES)}
   .ui-modal-content:has(.ada-build-info [data-action="copy-graphics-diagnostics"]){
   gap:0
 }
+.ada-controls .ada-card.ui-modal-card[data-dialog=settings] > .ui-modal-body > .ui-modal-content >
+  .ada-settings-rows{
+  max-width:calc(100% + 2 * ${SETTINGS_RING_SIDE})
+}
+/* The rows scroll, so they clip. A pad of each row's ring room, cancelled by an equal negative
+   margin, keeps each row's outset ring inside the clip without moving or narrowing the rows: the
+   box stretches across the margins, an auto width in place of the Kit columns' 100%, and its cap
+   above is the card content's width plus both side pads. */
 .ada-controls [data-dialog=settings] .ada-settings-rows{
   box-sizing:border-box;
+  width:auto;
   grid-auto-rows:max-content;
   align-self:stretch;
   min-height:0;
+  margin:calc(-1 * ${RING_DEPTH}) calc(-1 * ${SETTINGS_RING_SIDE});
+  padding:${RING_DEPTH} ${SETTINGS_RING_SIDE};
   overflow-y:auto;
   overscroll-behavior:contain
 }
@@ -605,15 +628,12 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   );
   let rows = left.element.parentElement!;
   rows.classList.add("ada-settings-rows");
-  // The rows scroll and clip their overflow, so the focus ring draws inside each row's edge.
-  setFocusRingInset(true, rows);
   modal.append(cardFrame, stepsFrame);
   const updateArrangement = () => {
     const focused = document.activeElement as HTMLElement | null;
     arrangement.update(settingsTree({ columns: arrangementColumns }));
     rows = left.element.parentElement!;
     rows.classList.add("ada-settings-rows");
-    setFocusRingInset(true, rows);
     if (focused && root.contains(focused) && focused !== document.activeElement) {
       focusTarget(focused);
     }
@@ -683,7 +703,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     );
     if (room !== undefined) {
       // Reserve diagnostics and the footer. Scroll only the options when their content cannot fit.
-      rows.style.maxHeight = units(Math.max(FORM_ROW_MIN_TARGET_CSS_PX / unit, rowRoom / unit));
+      // The ring pad's negative margins return its two depths to the card.
+      rows.style.maxHeight = units(
+        Math.max(FORM_ROW_MIN_TARGET_CSS_PX / unit, rowRoom / unit) + 2 * FOCUS_RING.outset,
+      );
     }
     settingsCard.fit();
   }

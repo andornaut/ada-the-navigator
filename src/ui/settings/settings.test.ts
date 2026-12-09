@@ -7,6 +7,7 @@ import { fixtureActionRoot, fixtureAdaActions } from "../actions/actionRoot.fixt
 import { adaActions } from "../actions/index.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
+import { FOCUS_RING, units } from "../layout/core/index.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
 import { SETTING_ICONS } from "./settingsIcons.ts";
 
@@ -956,4 +957,29 @@ it("shows the Use disc's refused face as one frame over a held press's strip", (
   expect(rule).toContain("animation:none");
   // The Kit's --ui-hud-disc-opacity fades the face and leaves the focus ring whole.
   expect(SETTINGS_STYLE).not.toContain("ada-hud-disc-opacity");
+});
+
+it("keeps each row's outset focus ring inside the scrolling rows and body without moving them", () => {
+  const selector = ".ada-controls [data-dialog=settings] .ada-settings-rows{";
+  const rows = SETTINGS_STYLE.split(selector)[1]!;
+  const rule = rows.slice(0, rows.indexOf("}"));
+  // The ring's whole depth, FOCUS_RING.outset (4), as a pad its negative margin cancels; the sides
+  // add a base px for the Kit's whole-pixel row placement.
+  expect(FOCUS_RING.outset).toBe(4);
+  const depth = units(FOCUS_RING.outset);
+  const side = units(FOCUS_RING.outset + 1);
+  expect(rule).toContain(`margin:calc(-1 * ${depth}) calc(-1 * ${side})`);
+  expect(rule).toContain(`padding:${depth} ${side}`);
+  expect(rule).toContain("width:auto");
+  // Above the card content's 100% cap on its children.
+  expect(SETTINGS_STYLE).toContain(
+    `.ui-modal-content >\n  .ada-settings-rows{\n  max-width:calc(100% + 2 * ${side})\n}`,
+  );
+  expect(rule).toContain("overflow-y:auto");
+  // The card body clips too: its top rises by the ring's depth over an equal pad.
+  const body = SETTINGS_STYLE.split("[data-dialog=settings] > .ui-modal-body{")[1]!;
+  const bodyRule = body.slice(0, body.indexOf("}"));
+  expect(bodyRule).toContain(`- ${units(FOCUS_RING.outset)})`);
+  expect(bodyRule).toContain(`+ ${units(FOCUS_RING.outset)})`);
+  expect(bodyRule).toContain(`padding-top:${units(FOCUS_RING.outset)}`);
 });
