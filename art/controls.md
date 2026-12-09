@@ -23,7 +23,8 @@ shadow. Ordinary borders present in every state stay. Keep focus and press
 visible in forced-colors mode. Preserve native focus, tab order, keyboard
 activation, focus restoration and a distinct disabled state. A selected
 [Local Map place](map.md#symbols) chip inverts to an ink face, and a selected
-[galaxy marker](layout.md#galaxy-selector) fills its disc teal.
+[galaxy marker](layout.md#galaxy-selector) inverts to an ink disc with a
+cream route number.
 
 Padding and margins are measured to drawn pixels, counting icon side bearings
 ([Spacing tokens](layout.md#spacing-tokens)).

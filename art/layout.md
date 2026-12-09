@@ -1690,7 +1690,7 @@ Chart (`GALAXY_MAP`):
 | Rules          | 1 px `#6B6685` on the available rect, and 1 px `#4A4660` 3 inside it, as Chibi's paper's inset rules (`GALAXY_MAP.rules`), over the sky and under the ground                                                                                                                                                                                                                                  |
 | Marker centres | On one circular arc through route positions 1 (96, 122) and 6 (624, 122) whose top is (360, 46): radius `(264² + 76²) / 152` = 496.53 about (360, 542.53), the six centres at equal angles from -32.12° to 32.12° off vertical, 12.85° apart: 1 (96, 122), 2 (196.12, 73.82), 3 (304.45, 49.12), 4 (415.55, 49.12), 5 (523.88, 73.82), 6 (624, 122), left to right in route order (`centres`) |
 | Marker         | 36 frame: disc radius 12 with a 1.5 ink edge, the route number in `TYPE.label` ink centred on it, over an ink backing disc radius 15 at 0.85 (`marker`)                                                                                                                                                                                                                                       |
-| Selected disc  | The selected numbered marker fills its radius-12 disc teal `#65C9BF` inside the unchanged 1.5 ink edge, with the ink route number; the ink backing stays radius 15. Earth keeps its artwork and label selection cue                                                                                                                                                                           |
+| Selected disc  | The selected numbered marker inverts: its radius-12 disc fills ink `#181425` inside the unchanged 1.5 ink edge, with the route number in cream `#EAD4AA`; the ink backing stays radius 15 and no ring is added. Earth keeps its artwork and label selection cue                                                                                                                               |
 | Route line     | Antialiased circular SVG paths follow the arc between consecutive markers. Each full leg measures 111.34 logical px along the arc. The stroke stops 15 logical px from each marker centre (`path`).                                                                                                                                                                                           |
 | Line looks     | By the leg's destination: open 4 px solid cream; locked 2 px `#B8B3C9` dashes, 6 on and 4 off                                                                                                                                                                                                                                                                                                 |
 | Label          | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 19 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
@@ -1750,20 +1750,22 @@ cue. In forced colors, keep the unselected marker artwork, use
 and number and for a selected label pill, `ButtonText` and `ButtonFace` on a
 pressed label pill, and `Highlight` for the focus ring's band.
 
-| State    | Disc                                                | Backing                                   | Number                 | Label                   |
-| -------- | --------------------------------------------------- | ----------------------------------------- | ---------------------- | ----------------------- |
-| Unlocked | The galaxy's `marker`                               | Ink                                       | Ink                    | Name, cream on ink      |
-| Locked   | Shared grey `#8B8B8B`                               | Ink                                       | Ink, 5.29:1            | "...", `#B8B3C9` on ink |
-| Selected | Teal `#65C9BF` on numbered markers; Earth's artwork | Ink                                       | Ink on teal, 9.15:1    | Ink on cream            |
-| Focused  | The face it has                                     | The backing it has, inside the focus ring | As on the resting disc | The label it has        |
+| State    | Disc                                               | Backing                                   | Number                 | Label                   |
+| -------- | -------------------------------------------------- | ----------------------------------------- | ---------------------- | ----------------------- |
+| Unlocked | The galaxy's `marker`                              | Ink                                       | Ink                    | Name, cream on ink      |
+| Locked   | Shared grey `#8B8B8B`                              | Ink                                       | Ink, 5.29:1            | "...", `#B8B3C9` on ink |
+| Selected | Ink `#181425` on numbered markers; Earth's artwork | Ink                                       | Cream on ink, 12.43:1  | Ink on cream            |
+| Focused  | The face it has                                    | The backing it has, inside the focus ring | As on the resting disc | The label it has        |
 
 A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
 greyscale with "..." for its name and dashes on its leg, so the state reads by
 its label and line as well as its colour. Against the ink backing over the
 guarded sky, unselected numbered discs reach 5.11:1 or more (the locked grey;
-the hues 9.97:1 or more). The selected numbered disc fills teal with its ink
-route number at 9.15:1; the teal disc marks which destination the panel
-shows, whether that galaxy is open or locked.
+the hues 9.97:1 or more). The selected numbered disc fills ink with its cream
+route number at 12.43:1; the ink disc marks which destination the panel
+shows, whether that galaxy is open or locked. A cream disc would not read:
+every marker hue is within 1.19:1 of cream, while the ink disc is 10.37:1 or
+more from each hue and 5.29:1 from the locked grey.
 On the sky the cream line is 9.29:1 or more and the `#B8B3C9` dashes 6.62:1 or
 more ([route sky](route-sky.md#guard)).
 
@@ -1810,13 +1812,13 @@ Selection and unlock (`GALAXY_MAP_MOVE` for the earned unlock):
 
 | Move           | Rule                                                                                                                                                                                                                                                                |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Selection      | Normal selection updates the teal disc and panel immediately. When the ship changes marker, it snaps to its resting pose on the same update in both motion settings                                                                                                 |
+| Selection      | Normal selection updates the ink disc and panel immediately. When the ship changes marker, it snaps to its resting pose on the same update in both motion settings                                                                                                  |
 | Unlock         | The first boarding after an unlock opens with the ship on the galaxy it flew from and every newly unlocked galaxy still locked, plays the steps below, then waits for the player's choice                                                                           |
 | 0 to 300 ms    | Every newly unlocked marker crossfades from its locked face to its hue (ease-out quad). The solid stroke reveals by distance along the arc from the ship's marker, replacing the locked dashes.                                                                     |
 | 0 to 400 ms    | A 2 px ring in the farthest new marker's hue grows from radius 13 to 26, alpha 0.8 to 0                                                                                                                                                                             |
 | 400 ms         | The ship departs on its heading frame, selected each frame from the path tangent; it flies the legs to the farthest newly unlocked galaxy as one path at clamp(length / 180 px/s, 0.8, 2.0) s, easeInOutSine on arc length, so the whole unlock takes at most 2.4 s |
 | Timeline       | Sunflower to Whirlpool, one 111.34 leg: 800 ms of flight (the 0.8 s floor), arrival at 1200 ms. Whirlpool to Cartwheel, 334.02 over three legs: 1856 ms of flight, arrival at 2256 ms                                                                               |
-| Arrival        | The ship rests at the new galaxy and its disc turns teal immediately. The panel crossfades to the new galaxy over 160 ms and focus moves to the action                                                                                                              |
+| Arrival        | The ship rests at the new galaxy and its disc turns ink immediately. The panel crossfades to the new galaxy over 160 ms and focus moves to the action                                                                                                               |
 | Skip           | A tap, key or button press during the unlock jumps to the arrived state                                                                                                                                                                                             |
 | Reduced motion | The unlock fades the ship out over 150 ms, switches the markers and legs at 150 ms, then fades the ship in at the new galaxy over 150 ms: 300 ms in all. The ship stays off the flight path and the pulse is omitted                                                |
 

@@ -272,6 +272,18 @@ the standard 44 px button face as its reference.
 Quest labels wrap from the text column. Corresponding plain rows align to
 that same column.
 
+A tracked quest's row, its Quest Details title and its tracked label pill
+carry the tracked badge (`TRACKED_BADGE`, `src/ui/trackedBadge.ts`):
+
+| Part  | Value     | Rule                                                                         |
+| ----- | --------- | ---------------------------------------------------------------------------- |
+| Disc  | 16        | 1 ink `#181425` edge inside it                                               |
+| Glyph | 12        | `map-destination` in ink, centred                                            |
+| Face  | Task tint | The quest's `TASK_COLORS` tint, else `generic` cream `#EAD4AA` (ink 12.43:1) |
+
+The ink glyph keeps the [selected chip glyph](#symbols) figures on each
+tint: 9.71:1 on `job`, 9.14:1 on `story` and 7.01:1 on `project`.
+
 An activity's row (under “Station jobs”) adds the
 [Repeatable mark](shop.md#repeatable-mark) as its own line under the label,
 in the text column: `SPACING.rowGap` (4) below the label's last line, the 12

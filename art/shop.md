@@ -147,7 +147,10 @@ colours (`#feae34` and `#8f9cf0`) also tint the well edges.
 
 Each tile has one action. A job shows its type glyph, title, detail and
 reward pill. An activity uses `icon-job-activity`, its name and its goal. A
-held task shows Active in cream with the check. Project tiles show the
+held task shows Active in cream with the check, and its tile takes the In use
+face of [Item row](#item-row): navy `#262b44` inside the tile's ordinary
+frame and lip, with the name and Active in cream (9.59:1), as installed
+paint does. A held tile draws no outline. Project tiles show the
 project glyph, name, detail and contribution or Funded. Busy jobs use the
 flat disabled appearance and remain inspectable.
 
