@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 
 import { flipped, type Frame, Grid, opaqueCols, opaqueRows } from "@andornaut/art-kit/build/grid";
 import { decodePng } from "@andornaut/art-kit/build/png";
-import { crop, frameToRgba } from "@andornaut/art-kit/build/raster";
+import { crop, frameToRgba, rgbaToFrame } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { PALETTE as ADA } from "./ada-sprites.ts";
@@ -205,13 +205,13 @@ const KEYS = "0123456789";
 function head(g: Grid, who: Walker, oy: number, from: number): Record<string, string> {
   const image = decodePng(readFileSync(`${sources}face-walker-${who}.png`));
   const keys = new Map<string, string>();
-  for (let y = from; y <= 25; y++) {
-    for (let x = 0; x < 32; x++) {
-      const i = (y * image.width + 32 + x) * 4;
-      if (image.data[i + 3] === 0) continue;
-      const hex = `#${[0, 1, 2].map((c) => image.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
+  const rows = rgbaToFrame({ rect: { height: 26 - from, width: 32, x: 32, y: from } }, image);
+  for (const [dy, row] of rows.entries()) {
+    for (const [x, colour] of row.entries()) {
+      if (colour === null) continue;
+      const hex = `#${colour}`;
       if (hex !== INK && !keys.has(hex)) keys.set(hex, KEYS[keys.size]!);
-      g.p(x + 6, oy + y - 3, hex === INK ? "H" : keys.get(hex)!);
+      g.p(x + 6, oy + from + dy - 3, hex === INK ? "H" : keys.get(hex)!);
     }
   }
   return Object.fromEntries([...keys].map(([hex, k]) => [k, hex]));

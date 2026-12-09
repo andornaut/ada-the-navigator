@@ -8,6 +8,7 @@ import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { linearToSrgb, relativeLuminance, srgbToLinear } from "@andornaut/art-kit/build/colour";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
@@ -83,11 +84,6 @@ const add = (under: Colour, colour: Colour, alpha: number): Colour =>
 // `colour` laid over `under` at `alpha`.
 const mix = (under: Colour, colour: Colour, alpha: number): Colour =>
   [0, 1, 2].map((k) => under[k]! * (1 - alpha) + colour[k]! * alpha) as unknown as Colour;
-
-const linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
-const srgb = (v: number) => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055);
-const luminance = (r: number, g: number, b: number) =>
-  0.2126 * linear(r) + 0.7152 * linear(g) + 0.0722 * linear(b);
 
 // Float sRGB pixels with optional alpha, written out as bytes.
 class Pixels {
@@ -477,14 +473,22 @@ function guard(sky: Pixels, target: number) {
   const held = footprint(width, height, SKY.density, GUARD.pad);
   for (let i = 0; i < width * height; i++) {
     if (!held[i]) continue;
-    const [r, g, b] = sky.get(i);
-    const L = luminance(r, g, b);
+    const colour = sky.get(i);
+    const L = relativeLuminance({ range: "unit" }, colour);
     if (L <= target) continue;
-    sky.set(i, [r, g, b].map((v) => srgb(linear(v) * (target / L))) as unknown as Colour);
+    sky.set(
+      i,
+      colour.map((v) =>
+        linearToSrgb(
+          { gamut: "clip", range: "unit" },
+          srgbToLinear({ range: "unit" }, v) * (target / L),
+        ),
+      ) as unknown as Colour,
+    );
   }
   for (let i = 0; i < width * height; i++) {
     if (!mask[i]) continue;
-    const L = luminance(...sky.get(i));
+    const L = relativeLuminance({ range: "unit" }, sky.get(i));
     // The byte rounding of a capped pixel stays within 2% of the cap.
     if (L > GUARD.cap * 1.02) {
       throw new Error(
@@ -506,7 +510,7 @@ function guardedSky(unguarded: Pixels, target: number): RgbaImage {
 // boxes that touch the footprint (display size).
 function decodedGuardFailures({ data, width, height }: RgbaImage, mask: Uint8Array) {
   const at = (i: number) =>
-    luminance(data[i * 4]! / 255, data[i * 4 + 1]! / 255, data[i * 4 + 2]! / 255);
+    relativeLuminance({ range: "byte" }, [data[i * 4]!, data[i * 4 + 1]!, data[i * 4 + 2]!]);
   const limit = GUARD.cap * 1.02;
   let native = 0;
   let display = 0;

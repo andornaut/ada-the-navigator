@@ -12,7 +12,7 @@ import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { oklchToSrgb, srgbToOklch } from "@andornaut/art-kit/build/colour";
+import { oklchToSrgb, relativeLuminance, srgbToOklch } from "@andornaut/art-kit/build/colour";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
@@ -73,10 +73,9 @@ const VIEW: Xy = [720, 360];
 
 // ---------------------------------------------------------------- colour
 
-const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
 const float = (colour: string): Float3 => rgb(colour).map((v) => v / 255) as Float3;
 const luminance = ([r, g, b]: readonly number[]) =>
-  0.2126 * toLinear(r!) + 0.7152 * toLinear(g!) + 0.0722 * toLinear(b!);
+  relativeLuminance({ range: "unit" }, [r!, g!, b!]);
 const ratio = (a: number, b: number) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 // Bare-facet diagnostics follow the actual shared Classic paint, not a copied palette.
 const SHIP_WHITE = classic.paint.top.toUpperCase();

@@ -11,7 +11,6 @@ import {
   crop,
   filledImage,
   gaussianBlur,
-  grayscale,
   resizeLanczos3,
 } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
@@ -124,17 +123,6 @@ export function blend(a: RgbaImage, b: RgbaImage, t: number): RgbaImage {
       255,
       Math.max(0, Math.trunc(a.data[i]! + t * (b.data[i]! - a.data[i]!))),
     );
-  }
-  return out;
-}
-
-// ITU-R 601-2 luma, as Pillow's convert("L").
-export function grey(source: RgbaImage): RgbaImage {
-  const plane = grayscale(source);
-  const out = blankImage(source.width, source.height);
-  for (let i = 0; i < plane.data.length; i++) {
-    const l = plane.data[i]!;
-    out.data.set([l, l, l, 255], i * 4);
   }
   return out;
 }

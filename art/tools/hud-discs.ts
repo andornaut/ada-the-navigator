@@ -5,6 +5,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import type { ChromePixelLayer } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 
 import {
@@ -70,14 +71,13 @@ function face(svg: string): Face {
   return { content: match[2]!.trim(), height, width };
 }
 
-const hex = (colour: number) => `#${colour.toString(16).padStart(6, "0")}`;
 const points = (path: readonly { x: number; y: number }[]) =>
   path.map(({ x, y }) => `${x},${y}`).join(" ");
 
 // A touch chrome layer as SVG, matching chromePixel's coverage: strokes and grown polygons
 // take round caps and joins, rings are their band as a centred stroke.
 function layerSvg(layer: ChromePixelLayer): string {
-  const colour = hex(layer.colour);
+  const colour = cssHex(layer.colour);
   switch (layer.kind) {
     case "disc":
       return `<circle cx="${layer.centre.x}" cy="${layer.centre.y}" r="${layer.radius}" fill="${colour}"/>`;

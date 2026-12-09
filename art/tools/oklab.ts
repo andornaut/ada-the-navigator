@@ -1,4 +1,4 @@
-import { oklabToSrgb, rgb as parseRgb } from "@andornaut/art-kit/build/colour";
+import { hex as hexDigits, oklabToSrgb, rgb as parseRgb } from "@andornaut/art-kit/build/colour";
 
 // Oklab conversion on sRGB bytes: linear sRGB through the Oklab M1 and M2 matrices, clamped
 // and rounded half to even on the way back.
@@ -15,4 +15,4 @@ export function fromOklab(L: number, a: number, b: number): Rgb {
   return oklabToSrgb({ gamut: "clip", rounding: "half-even" }, [L, a, b]);
 }
 
-export const hex = (c: Rgb) => `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+export const hex = (c: Rgb) => `#${hexDigits(c)}`;

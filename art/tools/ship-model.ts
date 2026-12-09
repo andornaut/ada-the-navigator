@@ -2,7 +2,13 @@
 // has no side effects; ship.ts writes the sprite frames and contracts, and other generators
 // (the quantum jump, the app icon) import it rather than copying the geometry.
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
-import { oklchToSrgb } from "@andornaut/art-kit/build/colour";
+import { cssHex, hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
+import {
+  linearToSrgb,
+  oklchToSrgb,
+  relativeLuminance,
+  srgbToLinear,
+} from "@andornaut/art-kit/build/colour";
 
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
 import { facesViewer, type Point, projectAt, rotate, round, SHIP_HEADINGS } from "./projection.ts";
@@ -88,25 +94,15 @@ export function engineOpening(base: string): string {
   );
 }
 
-const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-const luminance = (hex: string) =>
-  channels(hex)
-    .map(linear)
-    .reduce((s, c, i) => s + c * [0.2126, 0.7152, 0.0722][i]!, 0);
 // The colour scaled in linear light by a factor.
 function scaled(top: string, factor: number): string {
-  return (
-    "#" +
-    channels(top)
-      .map(linear)
-      .map((c) => {
-        const v = c * factor;
-        return Math.round(255 * (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055))
-          .toString(16)
-          .padStart(2, "0");
-      })
-      .join("")
+  return hex(
+    rgb(top).map((c) =>
+      linearToSrgb(
+        { gamut: "clip", range: "byte", rounding: "half-up" },
+        srgbToLinear({ range: "byte" }, c) * factor,
+      ),
+    ) as [number, number, number],
   );
 }
 // Tone steps below a top colour, each the sRGB level of a neutral grey whose linear luminance
@@ -118,25 +114,15 @@ export const TONE_STEPS = {
   tailLeft: 0.48,
   tailRight: 0.33,
 } as const;
-const step = (top: string, level: number) => scaled(top, linear(level));
+const step = (top: string, level: number) => scaled(top, srgbToLinear({ range: "unit" }, level));
 // The skirt keeps its fixed linear-luminance reference under every top.
 const SKIRT_REFERENCE = "#abbfce";
 
-// A per-channel sRGB mix, t of the way from a to b.
-function mix(a: string, b: string, t: number): string {
-  const [p, q] = [a, b].map((c) => [1, 3, 5].map((i) => Number.parseInt(c.slice(i, i + 2), 16)));
-  return `#${p!
-    .map((c, i) =>
-      Math.round(c + (q![i]! - c) * t)
-        .toString(16)
-        .padStart(2, "0"),
-    )
-    .join("")}`;
-}
-// Canopy highlight: the roof colour mixed 45 percent toward white.
-export const highlight = (roof: string) => mix(roof, "#ffffff", 0.45);
-// Canopy shade: 45 percent of the way from the roof to the glazing reference.
-export const shade = (roof: string, sides: string) => mix(roof, sides, 0.45);
+// Canopy highlight: the roof colour mixed 45 percent toward white, per sRGB channel.
+export const highlight = (roof: string) => cssHex(mixRgb(hexColour(roof), 0xffffff, 0.45));
+// Canopy shade: 45 percent of the way from the roof to the glazing reference, per sRGB channel.
+export const shade = (roof: string, sides: string) =>
+  cssHex(mixRgb(hexColour(roof), hexColour(sides), 0.45));
 
 function accentTones(accent: string) {
   return {
@@ -190,7 +176,7 @@ function painted(
       wallRight: step(top, TONE_STEPS.wallRight),
       tailLeft: step(top, TONE_STEPS.tailLeft),
       tailRight: step(top, TONE_STEPS.tailRight),
-      skirt: scaled(top, luminance(SKIRT_REFERENCE)),
+      skirt: scaled(top, relativeLuminance({ range: "byte" }, rgb(SKIRT_REFERENCE))),
       ...accentTones(accent),
       ...glazing(canopyRoof, canopySides),
     },

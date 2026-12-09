@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { decodePng } from "@andornaut/art-kit/build/png";
+import { rgbaToFrame } from "@andornaut/art-kit/build/raster";
 // Admiral Archie and Grandma bust frames in the ten-frame reveal contract. The unknown officer is
 // the same dog bust without facial details.
 import type { Frame } from "@andornaut/art-kit/build/grid";
@@ -37,14 +38,7 @@ const STATIC_DARK = "1d2032";
 const source = decodePng(
   readFileSync(new URL("../sources/admiral-archie-neutral.png", import.meta.url)),
 );
-const neutral: Frame = Array.from({ length: 32 }, (_, y) =>
-  Array.from({ length: 32 }, (_, x) => {
-    const i = (y * source.width + x) * 4;
-    return source.data[i + 3]
-      ? [...source.data.subarray(i, i + 3)].map((c) => c.toString(16).padStart(2, "0")).join("")
-      : null;
-  }),
-);
+const neutral: Frame = rgbaToFrame({ rect: { height: 32, width: 32, x: 0, y: 0 } }, source);
 const BUST = neutral.map((row) => row.map((c) => c !== null));
 const CROWN = union(above(ellipse(15.5, 5.4, 8.2, 4.6), 9), rect(9, 7, 22, 9));
 const VISOR = ellipse(15.5, 10, 7.6, 1.6);

@@ -1,12 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { cssHex, hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { format, resolveConfig } from "prettier";
 
 import { galaxyLandmarks } from "./galaxy-landmarks.ts";
 import { editManifest, replaceEntries } from "./manifest.ts";
 import { SVG_DECIMALS, svgText } from "./svg-text.ts";
-import { hex, rgb } from "./oklab.ts";
 import { json } from "./projection.ts";
 
 // Job art in space (art/jobs.md): the nebula landmark's layers, with per-galaxy tints keyed by
@@ -38,10 +38,8 @@ async function prettify(file: string): Promise<void> {
 }
 
 // sRGB channel mix: `from` moved `t` of the way toward `to`, rounded half up.
-function mix(from: string, to: string, t: number): string {
-  const [a, b] = [rgb(from), rgb(to)];
-  return hex(a.map((v, i) => Math.floor(v + (b[i]! - v) * t + 0.5)) as [number, number, number]);
-}
+const mix = (from: string, to: string, t: number) =>
+  cssHex(mixRgb(hexColour(from), hexColour(to), t));
 
 // Nebula tints (`tintRule`): on a dark field the outer mass is the field's environmentDetail
 // moved 0.16 toward pointOfInterest and the core 0.34; on a light field the outer mass is the

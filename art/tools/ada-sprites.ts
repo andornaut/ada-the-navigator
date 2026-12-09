@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
-import { frameToRgba, paste } from "@andornaut/art-kit/build/raster";
+import { frameToRgba, paste, rgbaToFrame } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { rgb, type Rgb } from "./oklab.ts";
@@ -52,13 +52,11 @@ function portrait(): Grid {
   for (const k of ["H", "s", "k", "h", "y", "w", "O", "p", "P", "m"]) {
     key.set(PALETTE[k]!, k);
   }
-  return Array.from({ length: 32 }, (_, y) =>
-    Array.from({ length: 32 }, (_, x) => {
-      const i = (y * image.width + 32 + x) * 4;
-      if (image.data[i + 3] === 0) return ".";
-      const hex = `#${[0, 1, 2].map((c) => image.data[i + c]!.toString(16).padStart(2, "0")).join("")}`;
-      const k = key.get(hex);
-      if (!k) throw new Error(`face-walker-ada has an unknown colour ${hex}`);
+  return rgbaToFrame({ rect: { height: 32, width: 32, x: 32, y: 0 } }, image).map((row) =>
+    row.map((colour) => {
+      if (colour === null) return ".";
+      const k = key.get(`#${colour}`);
+      if (!k) throw new Error(`face-walker-ada has an unknown colour #${colour}`);
       return k;
     }),
   );

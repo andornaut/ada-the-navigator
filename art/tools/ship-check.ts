@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { relativeLuminance, srgbToLinear } from "@andornaut/art-kit/build/colour";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { rgb, toOklab } from "./oklab.ts";
@@ -59,13 +60,7 @@ test("a sampled canopy tangency retains closed vector material contours", () => 
   assert(paths.length > 0);
   assert(paths.every(({ path }) => path.endsWith("Z")));
 });
-const linear = (c: number) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
-const luminance = (hex: string) =>
-  [1, 3, 5].reduce(
-    (sum, at, i) =>
-      sum + linear(parseInt(hex.slice(at, at + 2), 16) / 255) * [0.2126, 0.7152, 0.0722][i]!,
-    0,
-  );
+const luminance = (hex: string) => relativeLuminance({ range: "byte" }, rgb(hex));
 
 test("exported paints match the schemes: authored Classic tones and derived steps", () => {
   const metadata = JSON.parse(readFileSync(new URL("ship-paint.json", assets), "utf8")) as {
@@ -119,7 +114,7 @@ test("exported paints match the schemes: authored Classic tones and derived step
     for (const [top, slot, level] of steps) {
       if (id === "classic" && top === "top") continue;
       const actual = luminance(paint[slot]) / luminance(paint[top]);
-      assert(Math.abs(actual - linear(level)) < 0.02, `${id} ${slot}`);
+      assert(Math.abs(actual - srgbToLinear({ range: "unit" }, level)) < 0.02, `${id} ${slot}`);
     }
     if (id !== "classic") {
       const skirt = luminance(paint.skirt) / luminance(paint.top);

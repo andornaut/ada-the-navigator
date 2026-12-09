@@ -5,10 +5,11 @@
 import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { grayscale, planeToRgba } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { GALAXIES } from "./manifest.ts";
-import { grey, rgba, type RgbaImage, writePng } from "./paint.ts";
+import { rgba, type RgbaImage, writePng } from "./paint.ts";
 import { classic, drawn } from "./ship-model.ts";
 
 type GalaxyId = (typeof GALAXIES)[number];
@@ -232,7 +233,7 @@ function card(galaxy: GalaxyId): RgbaImage {
 
 // The locked rule: each pixel offset + scale * Y, Y the ITU-R 601 luma, truncated.
 function locked(image: RgbaImage): RgbaImage {
-  const out = grey(image);
+  const out = planeToRgba(grayscale(image));
   const { offset, scale } = fields.preview.locked;
   for (let i = 0; i < out.width * out.height; i++) {
     const v = Math.trunc(offset + scale * out.data[i * 4]!);
