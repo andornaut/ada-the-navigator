@@ -1,3 +1,4 @@
+import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -278,18 +279,16 @@ const grandmaTags = (compact: boolean): Tag[] => [
   ["neutral", [compact ? crop(grandma(), GRANDMA_CROP) : grandma()], IDLE_MS],
 ];
 
-interface AsepriteData {
-  frames: Record<string, { duration: number; frame: { x: number; y: number } }>;
-  meta: { frameTags: { from: number; name: string; to: number }[] };
+interface AsepriteData extends AsepriteSheet {
+  readonly frames: Readonly<Record<string, { duration: number; frame: { x: number; y: number } }>>;
 }
 
 // Compact frames of a reused sheet: the 22 x 22 window at `origin` of every source frame,
-// keeping the source tags and durations. Pixels are copied exactly.
+// keeping the source tags in play order and their durations. Pixels are copied exactly.
 function cropTags(key: string, [ox, oy]: Point): Tag[] {
   const image = decodePng(readFileSync(`${output}${key}.png`));
   const data = JSON.parse(readFileSync(`${reused}${key}.json`, "utf8")) as AsepriteData;
-  const sources = Object.values(data.frames);
-  const frames = sources.map(({ frame: { x, y } }): Frame =>
+  const frames = Object.values(data.frames).map(({ frame: { x, y } }): Frame =>
     Array.from({ length: COMPACT }, (_, row) =>
       Array.from({ length: COMPACT }, (_, column): Colour => {
         const at = ((y + oy + row) * image.width + x + ox + column) * 4;
@@ -301,10 +300,11 @@ function cropTags(key: string, [ox, oy]: Point): Tag[] {
       }),
     ),
   );
-  return data.meta.frameTags.map(({ from, name, to }): Tag => [
+  const names = Object.keys(data.frames);
+  return [...sheetTags(data)].map(([name, played]): Tag => [
     name,
-    frames.slice(from, to + 1),
-    sources.slice(from, to + 1).map(({ duration }) => duration),
+    played.map(({ frame }) => frames[names.indexOf(frame)]!),
+    played.map(({ duration }) => duration),
   ]);
 }
 
