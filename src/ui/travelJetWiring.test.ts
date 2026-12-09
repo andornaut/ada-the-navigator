@@ -1,3 +1,7 @@
+import type {
+  ActionView,
+  RootViewOptions,
+} from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -533,11 +537,15 @@ it.each(["1", "galaxy-jump", "galaxy-close-x"])(
       views.push(view);
       return view;
     });
-    vi.spyOn(root, "bindView").mockImplementation((view) => {
-      const unbind = bindView(view);
-      views.push({ dispose: unbind, element: view.element });
-      return unbind;
-    });
+    vi.spyOn(root, "bindView").mockImplementation(
+      (first: ActionView | RootViewOptions, second?: ActionView) => {
+        const view = second ?? (first as ActionView);
+        const unbind =
+          second === undefined ? bindView(view) : bindView(first as RootViewOptions, second);
+        views.push({ dispose: unbind, element: view.element });
+        return unbind;
+      },
+    );
     const assertBound = root.assertBound.bind(root);
     // A marker receives its position after binding, so the control is found at the first audit.
     vi.spyOn(root, "assertBound").mockImplementation((subtree) => {

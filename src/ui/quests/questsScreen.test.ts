@@ -1,5 +1,9 @@
 import assert from "node:assert/strict";
 
+import type {
+  ActionView,
+  RootViewOptions,
+} from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
@@ -375,10 +379,14 @@ function unbindNextButton(root: QuestNode) {
 function unbindNextView(root: QuestNode) {
   const actions = adaActions(root as unknown as HTMLElement);
   const bindView = actions.bindView.bind(actions);
-  vi.spyOn(actions, "bindView").mockImplementationOnce((view) => {
-    bindView(view)();
-    return () => {};
-  });
+  vi.spyOn(actions, "bindView").mockImplementationOnce(
+    (first: ActionView | RootViewOptions, second?: ActionView) => {
+      (second === undefined
+        ? bindView(first as ActionView)
+        : bindView(first as RootViewOptions, second))();
+      return () => {};
+    },
+  );
 }
 
 it("rejects a missing permanent Quests binding before first attachment", () => {
