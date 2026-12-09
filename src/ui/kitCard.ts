@@ -9,6 +9,7 @@ import {
   modalFrameRooms,
   type ModalTitleSize,
 } from "@andornaut/game-kit/runtime/ui/modalFrame";
+import { watchRefits } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { mountModalCard } from "@andornaut/game-kit/runtime/web/ui/dom/modalCard";
 import {
   createModalFrame,
@@ -225,16 +226,15 @@ export function createKitCard(
   const modalOf = () =>
     (view.element.offsetParent as HTMLElement | null) ?? view.element.parentElement;
   const window = document.defaultView;
-  // The Kit card refits on these; Ada's listeners, added after its own, then settle the title.
-  const refit = [
-    ...(window === null
+  // The Kit card refits on these and on font loads; Ada's listeners, added after its own, then
+  // settle the title.
+  const refit =
+    window === null
       ? []
       : [
           { target: window, type: "resize" },
           { target: window, type: VIEW_SCALE_EVENT },
-        ]),
-    ...(document.fonts === undefined ? [] : [{ target: document.fonts, type: "loadingdone" }]),
-  ];
+        ];
   let size = options.size;
   // The middle slot's size the last fit placed, which a footer laid out since can change.
   let placedMiddle: string | undefined;
@@ -356,7 +356,8 @@ export function createKitCard(
   };
   window?.addEventListener("resize", relayout);
   window?.addEventListener(VIEW_SCALE_EVENT, relayout);
-  document.fonts?.addEventListener("loadingdone", relayout);
+  // After the Kit card's own watch on the same card, so the card fits first.
+  const stopFontRefits = watchRefits({ triggers: "fonts" }, relayout, view.card);
   const fit = () => {
     if (!disposed) {
       card.fit();
@@ -371,7 +372,7 @@ export function createKitCard(
       disposed = true;
       window?.removeEventListener("resize", relayout);
       window?.removeEventListener(VIEW_SCALE_EVENT, relayout);
-      document.fonts?.removeEventListener("loadingdone", relayout);
+      stopFontRefits();
       card.dispose();
       view.dispose();
     },

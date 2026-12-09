@@ -21,6 +21,8 @@ class Node extends EventTarget {
   readonly dataset: Record<string, string> = {};
   hidden = false;
   id = "";
+  // In its document, so the Kit's font refits (watchRefits) fit it.
+  readonly isConnected = true;
   offsetParent: Node | null = null;
   parentElement: Node | null = null;
   readonly properties = new Map<string, string>();

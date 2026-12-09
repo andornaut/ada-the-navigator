@@ -2108,9 +2108,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       render(true);
     }
   };
-  // Font loads and the map showing refit it. The watched subtree is the close X, which no render
-  // changes: each field render rewrites the rest of the map and must not refit it.
-  const stopRefits = watchRefits(refit, closeX);
+  // Font loads refit it; open() fits the map it shows. Each field render rewrites the map, so only
+  // font loads trigger the watch.
+  const stopRefits = watchRefits({ triggers: "fonts" }, refit, screen);
   let checkedAttached = false;
   const map = {
     close(): void {
