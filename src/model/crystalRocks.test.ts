@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_ART, type CrystalFlag } from "../data/asteroidCatalog.ts";
@@ -9,7 +10,7 @@ import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { ASTEROID_SHAPES, galaxyCrystals, placedRockCrystals } from "./asteroids.ts";
-import { dropRandom, rollRockAmmoDrop } from "./drops.ts";
+import { rollRockAmmoDrop } from "./drops.ts";
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -229,7 +230,7 @@ describe("crystal rock drops", () => {
         ECONOMY,
         flight.ownedWeapons,
         sizeOf(rock.shape!),
-        dropRandom(flight.seed, `ammo:${rock.id}`),
+        randomStream(flight.seed, `ammo:${rock.id}`),
       );
       flight.objects = [];
       dropFromRock(

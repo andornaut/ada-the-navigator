@@ -1,4 +1,4 @@
-import { randomPick } from "@andornaut/game-kit/runtime/random";
+import { randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { CONTENT } from "../../data/content.ts";
 import { NEEDLE } from "../../data/needle.ts";
@@ -6,7 +6,6 @@ import { NEEDLE_LEARNING } from "../../data/needleCopy.ts";
 import type { Vec } from "../../data/types.ts";
 import { add, dot, rotate, scale, subtract, toScreen } from "../../lib/index.ts";
 import { closestOnSegment, type Contact, partContact } from "../convex.ts";
-import { dropRandom } from "../drops.ts";
 import type { NeedleFlight, NeedleProgress } from "./state/index.ts";
 export { type NeedleProgress, unfinishedNeedleCourse } from "./state/index.ts";
 
@@ -96,7 +95,7 @@ export function createNeedleCourse(
 ): NeedleCourse {
   const practice = kind === "practice";
   const bent = kind === "eye" && context.eyeBend !== false;
-  const next = dropRandom(context.seed ?? 0, "needle:activity");
+  const next = randomStream(context.seed ?? 0, "needle:activity");
   const translation =
     kind === "activity"
       ? {
@@ -325,7 +324,7 @@ export function needleDebris(
   course: NeedleCourse,
   seed: number,
 ): readonly NeedleDebrisDescriptor[] {
-  const next = dropRandom(seed, `needle:${course.kind}:debris`);
+  const next = randomStream(seed, `needle:${course.kind}:debris`);
   const segments = course.path.slice(1).map((end, index) => ({
     end,
     length: Math.hypot(end.x - course.path[index]!.x, end.y - course.path[index]!.y),

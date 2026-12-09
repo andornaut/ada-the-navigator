@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
@@ -8,7 +9,6 @@ import type { GameContent, Vec } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
-import { dropRandom } from "./drops.ts";
 import {
   BUMP_DAMAGE,
   createFlight,
@@ -291,7 +291,7 @@ describe("flight boundaries", () => {
     expect(events).toContainEqual({ id: "debris", type: "debrisCleared" });
     expect(events).toContainEqual({ id: "enemy", type: "enemyDestroyed" });
     expect(flight.objects.filter((o) => o.role === "cargo")).toHaveLength(
-      rollAsteroidLoot(ASTEROID_LOOT, "small", dropRandom(flight.seed, "rock")).ore,
+      rollAsteroidLoot(ASTEROID_LOOT, "small", randomStream(flight.seed, "rock")).ore,
     );
     expect(flight.objects.some((o) => ["debris", "enemy", "rock"].includes(o.id))).toBe(false);
   });

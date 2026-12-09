@@ -1,4 +1,4 @@
-import { chance } from "@andornaut/game-kit/runtime/random";
+import { chance, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import type { EconomyCatalog } from "../data/economy.ts";
@@ -24,7 +24,7 @@ export interface Drop {
   upgrade: boolean;
 }
 
-/** A deterministic uniform [0, 1) sequence for one object in one flight. */
+/** Landmark and story-place placement keep this sequence so every required place still places. */
 export function dropRandom(seed: number, id: string): () => number {
   let n = seed >>> 0;
   for (let index = 0; index < id.length; index++) {
@@ -45,7 +45,7 @@ interface EnemyPayoutIdentity {
 export function enemyStardust(identity: EnemyPayoutIdentity, archetype: EnemyActorKind): number {
   const [low, high] = ENEMY_STARDUST_RANGES[archetype];
   const count = high - low + 1;
-  const next = dropRandom(identity.seed, `enemy-stardust:${wreckEnemyId(identity.id)}`);
+  const next = randomStream(identity.seed, `enemy-stardust:${wreckEnemyId(identity.id)}`);
   // Reject the short final bucket so each integer has exactly the same number of source draws.
   const range = 2 ** 32;
   const bucket = Math.floor(range / count);
@@ -64,7 +64,7 @@ export function rollHeavyDefeatUpgrade(
 ): boolean {
   const upgradeChance =
     archetype === "frigate" || archetype === "platform" ? 0.1 : catalog.upgradeDropChance.heavy;
-  return dropRandom(seed, `salvage:${wreckEnemyId(id)}`)() < upgradeChance;
+  return randomStream(seed, `salvage:${wreckEnemyId(id)}`)() < upgradeChance;
 }
 
 /** A destroyed enemy's payout, with an exclusive upgrade outcome for heavies. */

@@ -155,8 +155,8 @@ galaxy's file is fixed per galaxy in the tool (`SEEDS`), so a galaxy keeps its
 sky when its id changes.
 
 - **Hash.** `unit(seed, "i,j", salt)` is asteroid-art's backdrop rock hash:
-  FNV-1a over the text `i,j:salt` from the seed, then a final mix, divided by
-  2^32. The salts are named in the data or below.
+  Game Kit `streamSeed(seed, "i,j:salt")` divided by 2^32. The salts are named
+  in the data or below.
 - **Chunks.** A chunked layer holds at most one item per chunk: chunk `(i, j)`
   of size `chunk` has one when `unit(seed, "i,j", salt)` is below `chance`, at
   `((i + 0.2 + 0.6 u) w, (j + 0.2 + 0.6 v) h)` with `u`, `v` from the salts

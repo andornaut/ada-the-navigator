@@ -23,7 +23,6 @@ export {
 export { debrisFrameIndex, debrisPieceIndex } from "./debrisBody.ts";
 export {
   carriesStardust,
-  dropRandom,
   isDiscoveryCache,
   rollAmmoDrop,
   rollEnemyDrop,

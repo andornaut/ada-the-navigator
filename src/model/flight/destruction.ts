@@ -1,10 +1,11 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
 import { ECONOMY } from "../../data/economy.ts";
 import { WRECK_ID_PREFIX } from "../../data/enemyIdentity.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec, Weapon } from "../../data/types.ts";
 import { asteroidSize } from "../asteroids.ts";
 import {
-  dropRandom,
   rollAmmoDrop,
   rollEnemyDrop,
   rollRockAmmoDrop,
@@ -36,12 +37,12 @@ export function dropFromRock(content: GameContent, object: SpaceObject, flight: 
   const id = rockDropId(object.id);
   if (
     !crystal &&
-    rollRockAmmoDrop(ECONOMY, ammoOwned(flight), size, dropRandom(flight.seed, `ammo:${id}`))
+    rollRockAmmoDrop(ECONOMY, ammoOwned(flight), size, randomStream(flight.seed, `ammo:${id}`))
   ) {
     pushAmmoPack(content, object, flight);
     return;
   }
-  const next = dropRandom(flight.seed, id);
+  const next = randomStream(flight.seed, id);
   const loot = rockLoot(size, crystal, next);
   const amounts = splitResourcePickup(loot.ore);
   const orePieces = amounts.length;
@@ -264,7 +265,7 @@ function claimSalvage(
   enemy.salvaged = true;
   enemy.engaged = false;
   enemy.velocity = { x: 0, y: 0 };
-  const next = dropRandom(flight.seed, `salvage:${object.id}`);
+  const next = randomStream(flight.seed, `salvage:${object.id}`);
   const drop = rollSalvageDrop(
     ECONOMY,
     { id: object.id, seed: flight.seed },
@@ -316,7 +317,7 @@ export function stepWrecks(
       continue;
     }
     object.wreck.released = true;
-    const next = dropRandom(flight.seed, object.id);
+    const next = randomStream(flight.seed, object.id);
     const drop =
       object.id === PHANTOM_FLAGSHIP
         ? { stardust: PHANTOM_TUNING.legacyWreckStardust, upgrade: false }
@@ -348,7 +349,7 @@ export function stepWrecks(
       });
     }
     // The ammo roll has its own stream, so it never moves the Stardust's spread.
-    const ammo = dropRandom(flight.seed, `ammo:${object.id}`);
+    const ammo = randomStream(flight.seed, `ammo:${object.id}`);
     if (rollAmmoDrop(ECONOMY, ammoOwned(flight), object.wreck.archetype, ammo)) {
       pushAmmoPack(content, object, flight);
     }

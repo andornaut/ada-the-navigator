@@ -1,4 +1,5 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
@@ -36,19 +37,6 @@ interface DebrisMotion {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
-function hash(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return (n ^ (n >>> 16)) >>> 0;
-}
-function random(seed: number): () => number {
-  let n = seed;
-  return () => {
-    n = (Math.imul(n, 1664525) + 1013904223) >>> 0;
-    return n / 4294967296;
-  };
-}
-
 /**
  * A debris river's rocks for each current within the active region that carries one: evenly
  * spaced along the current, each at a seeded offset across it.
@@ -75,7 +63,7 @@ export function ensureDebrisRivers(
       continue;
     }
     const count = Math.max(1, Math.round((current.length / 1000) * CURRENTS.debrisPerThousand));
-    const next = random(hash(flight.seed ^ 0x51e7, current.points[0]!.x, current.points[0]!.y));
+    const next = randomStream(flight.seed, `debris-river:${current.id}`);
     for (let index = 0; index < count; index++) {
       const id = `river:${current.id}:${index}`;
       if (ids.has(id) || Object.hasOwn(flight.world.notables, id)) {

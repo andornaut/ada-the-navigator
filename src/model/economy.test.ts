@@ -2,6 +2,7 @@ import { strictEqual } from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it, vi } from "vitest";
 
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
@@ -35,14 +36,7 @@ import { oreQuantityScale, rollAsteroidLoot } from "./asteroidLoot.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { planChunkCaches } from "./chunkCaches.ts";
 import { type Parts, worldParts } from "./convex.ts";
-import * as dropRolls from "./drops.ts";
-import {
-  dropRandom,
-  enemyStardust,
-  rollEnemyDrop,
-  rollRockAmmoDrop,
-  splitResourcePickup,
-} from "./drops.ts";
+import { enemyStardust, rollEnemyDrop, rollRockAmmoDrop, splitResourcePickup } from "./drops.ts";
 import { dropFromRock } from "./flight/destruction.ts";
 import { createFlight, pickupTouched, stepFlight, wreckId } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -67,6 +61,12 @@ import type { EconomyState, FlightEvent, FlightInput, FlightState, SpaceObject }
 import { newEconomy, noLevels, shipTuning } from "./upgrades.ts";
 import { collectWeapon, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 import { CURRENT_FLIGHT_TOPOLOGY } from "./world/index.ts";
+
+// Drop streams delegate to the Kit unless a test replaces one with scripted draws.
+vi.mock("@andornaut/game-kit/runtime/random", async (importOriginal) => {
+  const kit = await importOriginal<typeof import("@andornaut/game-kit/runtime/random")>();
+  return { ...kit, randomStream: vi.fn(kit.randomStream) };
+});
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const length = (v: { x: number; y: number }) => Math.hypot(v.x, v.y);
@@ -170,7 +170,7 @@ describe("guaranteed destruction loot", () => {
         for (const draw of draws) {
           next.mockReturnValueOnce(draw);
         }
-        const roll = vi.spyOn(dropRolls, "dropRandom").mockReturnValue(next);
+        const roll = vi.mocked(randomStream).mockClear().mockReturnValue(next);
         try {
           expect(seededRockOre(value.seed, rock)).toBe(ore);
           expect(next).toHaveBeenCalledTimes(draws.length);
@@ -187,7 +187,7 @@ describe("guaranteed destruction loot", () => {
             draws.length + 2 * splitResourcePickup(stardust).length,
           );
         } finally {
-          roll.mockRestore();
+          roll.mockReset();
         }
       }
     },
@@ -221,7 +221,7 @@ describe("guaranteed destruction loot", () => {
       for (const draw of draws) {
         next.mockReturnValueOnce(draw);
       }
-      const roll = vi.spyOn(dropRolls, "dropRandom").mockReturnValue(next);
+      const roll = vi.mocked(randomStream).mockClear().mockReturnValue(next);
       try {
         dropFromRock(CONTENT, rock, value);
         expect(roll).toHaveBeenCalledExactlyOnceWith(value.seed, rock.id);
@@ -229,7 +229,7 @@ describe("guaranteed destruction loot", () => {
         expect(total(pickups(value))).toBe(stardust);
         expect(next).toHaveBeenCalledTimes(draws.length + 2 * splitResourcePickup(stardust).length);
       } finally {
-        roll.mockRestore();
+        roll.mockReset();
       }
     },
   );
@@ -240,7 +240,11 @@ describe("guaranteed destruction loot", () => {
     value.topology = CURRENT_FLIGHT_TOPOLOGY;
     const shape = [...ASTEROID_SHAPES.values()].find(({ size }) => size === "huge")!;
     const id = Array.from({ length: 100 }, (_, index) => `floor-save:${index}`).find((id) => {
-      const { ore, stardust } = rollAsteroidLoot(ASTEROID_LOOT, "huge", dropRandom(value.seed, id));
+      const { ore, stardust } = rollAsteroidLoot(
+        ASTEROID_LOOT,
+        "huge",
+        randomStream(value.seed, id),
+      );
       return ore + stardust === 1;
     })!;
     const rock: SpaceObject = {
@@ -295,7 +299,7 @@ describe("guaranteed destruction loot", () => {
         stepFlight(CONTENT, 1 / 60, idle, value);
         const ore = value.objects.filter((object) => object.role === "cargo");
         const amount = oreTotal(ore) + total(pickups(value));
-        const outcome = rollAsteroidLoot(ASTEROID_LOOT, size, dropRandom(value.seed, rock.id));
+        const outcome = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(value.seed, rock.id));
         expect(amount).toBe(
           Math.max(ASTEROID_RESOURCE_FLOOR[size], outcome.ore + outcome.stardust),
         );
@@ -352,7 +356,10 @@ describe("guaranteed destruction loot", () => {
         const value = flight();
         const candidates = Array.from({ length: 200 }, (_, index) => {
           const id = `composition:${index}`;
-          return { id, loot: rollAsteroidLoot(ASTEROID_LOOT, "small", dropRandom(value.seed, id)) };
+          return {
+            id,
+            loot: rollAsteroidLoot(ASTEROID_LOOT, "small", randomStream(value.seed, id)),
+          };
         });
         const chosen = candidates.find(({ loot }) =>
           composition === "ore"
@@ -395,7 +402,7 @@ describe("guaranteed destruction loot", () => {
     const margin = (blastRadius! + 2 * shape.silhouette.reach + 5) / 2;
     const outside = { ...target, hp: damage, id: "outside-rock", x: 600 - margin, y: margin };
     const outcome = (rock: SpaceObject) =>
-      rollAsteroidLoot(ASTEROID_LOOT, shape.size, dropRandom(value.seed, rock.id));
+      rollAsteroidLoot(ASTEROID_LOOT, shape.size, randomStream(value.seed, rock.id));
     const directLoot = outcome(target);
     const splashLoot = outcome(splash);
     const missile = {
@@ -453,7 +460,7 @@ describe("guaranteed destruction loot", () => {
       const candidates = new Map<number, { id: string; loot: asteroidLoot.AsteroidLoot }>();
       for (let index = 0; index < 2000 && candidates.size < support.size; index++) {
         const id = `ore-group:${index}`;
-        const loot = rollAsteroidLoot(ASTEROID_LOOT, "huge", dropRandom(seed, id));
+        const loot = rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(seed, id));
         if (loot.ore + loot.stardust >= ASTEROID_RESOURCE_FLOOR.huge && !candidates.has(loot.ore)) {
           candidates.set(loot.ore, { id, loot });
         }
@@ -592,7 +599,9 @@ describe("guaranteed destruction loot", () => {
           archetype,
           () => 1,
         );
-        expect(drop.stardust, `${galaxy}:${archetype}`).toBeGreaterThanOrEqual(1);
+        // A heavy's salvage roll may replace its Stardust with an upgrade pickup instead.
+        expect(drop.upgrade || drop.stardust >= 1, `${galaxy}:${archetype}`).toBe(true);
+        expect(drop.upgrade && drop.stardust > 0, `${galaxy}:${archetype}`).toBe(false);
         expect(splitResourcePickup(drop.stardust).reduce((sum, amount) => sum + amount, 0)).toBe(
           drop.stardust,
         );
@@ -710,7 +719,12 @@ describe("Stardust drops", () => {
       const identity = { id: `route-fixture:${galaxy}`, seed: 11 };
       const reward = enemyStardust(identity, archetype);
       for (let index = 0; index < draws; index++) {
-        const drop = rollEnemyDrop(ECONOMY, identity, archetype, dropRandom(11, `wreck:${index}`));
+        const drop = rollEnemyDrop(
+          ECONOMY,
+          identity,
+          archetype,
+          randomStream(11, `wreck:${index}`),
+        );
         strictEqual(drop.stardust, reward);
         dropped += drop.upgrade ? 1 : 0;
       }
@@ -767,7 +781,7 @@ describe("Stardust drops", () => {
       ECONOMY,
       { id: target.id, seed: value.seed },
       "retaliator",
-      dropRandom(value.seed, "wreck:retaliator"),
+      randomStream(value.seed, "wreck:retaliator"),
     );
     expect(drop.stardust).toBeGreaterThanOrEqual(4);
     expect(drop.stardust).toBeLessThanOrEqual(6);
@@ -779,7 +793,7 @@ describe("Stardust drops", () => {
   it("adds ammo on its own roll for a destroyed fighter escort without changing Stardust", () => {
     const seed = 77;
     const ids = Array.from({ length: 128 }, (_, index) => `escort:${index}`);
-    const ammoRoll = (id: string) => dropRandom(seed, `ammo:${wreckId(id)}`)();
+    const ammoRoll = (id: string) => randomStream(seed, `ammo:${wreckId(id)}`)();
     const destroy = (id: string, owned: UpgradeWeapon[]) => {
       const value = flight(seed);
       value.ownedWeapons = owned;
@@ -950,7 +964,7 @@ describe("Stardust drops", () => {
       asteroid: shape.id,
       hp: 1,
       id: Array.from({ length: 100 }, (_, index) => `visual:${index}`).find(
-        (id) => rollAsteroidLoot(ASTEROID_LOOT, "huge", dropRandom(value.seed, id)).stardust > 0,
+        (id) => rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(value.seed, id)).stardust > 0,
       )!,
       kind: "rock",
       radius: shape.radius,
@@ -990,7 +1004,7 @@ describe("Stardust drops", () => {
       for (const result of [true, false]) {
         // Raw seed witnesses straddle the new cutoff and exercise each increase.
         const id = Array.from({ length: 2000 }, (_, index) => `exclusive:${index}`).find((id) => {
-          const roll = dropRandom(seed, `ammo:${id}`)();
+          const roll = randomStream(seed, `ammo:${id}`)();
           return result
             ? roll >= previousChance && roll < chance
             : roll >= chance && roll < nextChance;
@@ -1018,7 +1032,7 @@ describe("Stardust drops", () => {
             expect(drops[0]!.upgrade).not.toBe(true);
           } else {
             expect(drops.some((object) => object.ammoPack)).toBe(false);
-            const expected = rollAsteroidLoot(ASTEROID_LOOT, size, dropRandom(seed, id));
+            const expected = rollAsteroidLoot(ASTEROID_LOOT, size, randomStream(seed, id));
             const ore = seededRockOre(seed, target);
             expect(oreTotal(drops)).toBe(ore);
             expect(ore + total(pickups(value))).toBe(
@@ -1041,7 +1055,7 @@ describe("Stardust drops", () => {
     const owned = ["phaser"] as const;
     const ids = Array.from({ length: 2000 }, (_, index) => `rock:${index}`);
     const dropsAmmo = (id: string) =>
-      rollRockAmmoDrop(ECONOMY, owned, "small", dropRandom(seed, `ammo:${id}`));
+      rollRockAmmoDrop(ECONOMY, owned, "small", randomStream(seed, `ammo:${id}`));
     const destroy = (weapons: UpgradeWeapon[], ...rockIds: string[]) => {
       const value = flight(seed);
       value.ownedWeapons = weapons;
@@ -1071,10 +1085,10 @@ describe("Stardust drops", () => {
     const ids = Array.from({ length: 4000 }, (_, index) => `ore:0,0:${index}`);
     // A rock whose ammo roll hits, and one whose ordinary roll gives no ore.
     const ammoId = ids.find((id) =>
-      rollRockAmmoDrop(ECONOMY, ["phaser"], "medium", dropRandom(seed, `ammo:${id}`)),
+      rollRockAmmoDrop(ECONOMY, ["phaser"], "medium", randomStream(seed, `ammo:${id}`)),
     )!;
     const orelessId = ids.find(
-      (id) => rollAsteroidLoot(ASTEROID_LOOT, "medium", dropRandom(seed, id)).ore === 0,
+      (id) => rollAsteroidLoot(ASTEROID_LOOT, "medium", randomStream(seed, id)).ore === 0,
     )!;
     expect(ammoId).toBeDefined();
     expect(orelessId).toBeDefined();
@@ -1099,7 +1113,7 @@ describe("Stardust drops", () => {
     };
     // Both flags, on a static rock and on a moving one, which rolls under its placed rock's id.
     for (const id of [ammoId, orelessId]) {
-      const rolled = rollAsteroidLoot(ASTEROID_LOOT, "medium", dropRandom(seed, id));
+      const rolled = rollAsteroidLoot(ASTEROID_LOOT, "medium", randomStream(seed, id));
       for (const crystals of CRYSTAL_FLAGS) {
         for (const moving of [false, true]) {
           const value = destroy(id, crystals, moving);
@@ -1109,9 +1123,9 @@ describe("Stardust drops", () => {
         }
       }
     }
-    expect(rollAsteroidLoot(ASTEROID_LOOT, "medium", dropRandom(seed, orelessId)).ore).toBeLessThan(
-      CRYSTAL_MINIMUM_ORE,
-    );
+    expect(
+      rollAsteroidLoot(ASTEROID_LOOT, "medium", randomStream(seed, orelessId)).ore,
+    ).toBeLessThan(CRYSTAL_MINIMUM_ORE);
     // The same plain rocks keep the ordinary roll, the exclusive ammo pack included.
     const ammo = destroy(ammoId);
     expect(ammo.objects.filter((object) => object.kind === "pickup")).toMatchObject([

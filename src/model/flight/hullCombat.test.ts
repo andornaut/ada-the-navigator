@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { expect, it } from "vitest";
 
 import { SHIP_IMPACT_DAMAGE } from "../../data/collisionDamage.ts";
@@ -11,7 +12,7 @@ import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { endArrivalGrace } from "../../testing/arrivalGrace.ts";
 import { relaunch, supportEntropy } from "../../testing/launch.ts";
 import { createEnemy, damageEnemy, enemyEffects } from "../ai/index.ts";
-import { dropRandom, enemyStardust, rollEnemyDrop, rollHeavyDefeatUpgrade } from "../drops.ts";
+import { enemyStardust, rollEnemyDrop, rollHeavyDefeatUpgrade } from "../drops.ts";
 import { GameModel } from "../game/gameModel.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { fireBeam } from "./beams/playerBeam.ts";
@@ -192,7 +193,7 @@ it.each([
   const seed = 77;
   for (let index = 0; index < 256; index++) {
     const id = `boundary:${index}`;
-    const upgraded = dropRandom(seed, `salvage:${id}`)() < chance;
+    const upgraded = randomStream(seed, `salvage:${id}`)() < chance;
     const identity = { id: wreckId(id), seed };
     expect(rollHeavyDefeatUpgrade(ECONOMY, identity, kind)).toBe(upgraded);
     if (kind !== "hostileStation") {

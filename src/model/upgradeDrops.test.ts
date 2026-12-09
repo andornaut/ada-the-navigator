@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -5,7 +6,7 @@ import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import type { Weapon } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
-import { dropRandom, rollAmmoDrop, rollRockAmmoDrop } from "./drops.ts";
+import { rollAmmoDrop, rollRockAmmoDrop } from "./drops.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { gainSnapshot, type ItemGain, itemGains } from "./itemGains.ts";
 import { onSale } from "./shop.ts";
@@ -33,7 +34,9 @@ const label = (drawn: UpgradeGift | null): string => {
 function shares(economy: EconomyState, draws = 60000): Map<string, number> {
   const counts = new Map<string, number>();
   for (let index = 0; index < draws; index++) {
-    const key = label(chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(7, `upgrade:${index}`)));
+    const key = label(
+      chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(7, `upgrade:${index}`)),
+    );
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return new Map([...counts].map(([key, count]) => [key, count / draws]));
@@ -97,7 +100,7 @@ describe("upgrade drop selection", () => {
     });
     // An unowned weapon comes itself with its packs; Laser, always owned, its next level.
     const gifts = Array.from({ length: 400 }, (_, index) =>
-      chooseUpgrade(ECONOMY, newEconomy(ECONOMY), PHANTOM, dropRandom(3, `w:${index}`)),
+      chooseUpgrade(ECONOMY, newEconomy(ECONOMY), PHANTOM, randomStream(3, `w:${index}`)),
     );
     expect(gifts.find((gift) => gift?.kind === "weaponLevel")).toMatchObject({
       level: 2,
@@ -114,7 +117,7 @@ describe("upgrade drop selection", () => {
     const weapons = (position: 1 | 3) =>
       new Set(
         Array.from({ length: 4000 }, (_, index) =>
-          chooseUpgrade(ECONOMY, economy, position, dropRandom(8, `g:${index}`)),
+          chooseUpgrade(ECONOMY, economy, position, randomStream(8, `g:${index}`)),
         ).flatMap((gift) =>
           gift?.kind === "weapon" || gift?.kind === "weaponLevel" ? [gift.weapon] : [],
         ),
@@ -154,7 +157,7 @@ describe("upgrade drop selection", () => {
     economy.levels.tractor = 4;
     economy.paints.push("cobalt");
     for (let index = 0; index < 4000; index++) {
-      const gift = chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(9, `u:${index}`));
+      const gift = chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(9, `u:${index}`));
       expect(gift).not.toMatchObject({ kind: "weapon", weapon: "rapidMissile" });
       expect(gift).not.toMatchObject({ kind: "weaponLevel", weapon: "rapidMissile" });
       expect(gift).not.toMatchObject({ kind: "track", track: "tractor" });
@@ -166,7 +169,7 @@ describe("upgrade drop selection", () => {
   it("falls back to ammo even while every paid paint is unowned", () => {
     const economy = maxed();
     for (let index = 0; index < 200; index++) {
-      expect(chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(2, `p:${index}`))?.kind).toBe(
+      expect(chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(2, `p:${index}`))?.kind).toBe(
         "ammo",
       );
     }
@@ -179,7 +182,7 @@ describe("upgrade drop selection", () => {
     const counts = new Map<string, number>();
     const draws = 49000;
     for (let index = 0; index < draws; index++) {
-      const gift = chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(4, `a:${index}`));
+      const gift = chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(4, `a:${index}`));
       expect(gift?.kind).toBe("ammo");
       const weapon = gift?.kind === "ammo" ? gift.weapon : "";
       counts.set(weapon, (counts.get(weapon) ?? 0) + 1);
@@ -197,7 +200,7 @@ describe("upgrade drop selection", () => {
     // With everything maxed, Sunflower also gives ammunition for weapons it does not unlock.
     const sunflower = new Set(
       Array.from({ length: 2000 }, (_, index) => {
-        const gift = chooseUpgrade(ECONOMY, economy, 1, dropRandom(4, `a:${index}`));
+        const gift = chooseUpgrade(ECONOMY, economy, 1, randomStream(4, `a:${index}`));
         return gift?.kind === "ammo" ? gift.weapon : "";
       }),
     );
@@ -209,8 +212,8 @@ describe("upgrade drop selection", () => {
 
   it("gives the same gift for the same seed", () => {
     const economy = newEconomy(ECONOMY);
-    expect(chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(5, "upgrade:drop:3"))).toEqual(
-      chooseUpgrade(ECONOMY, economy, PHANTOM, dropRandom(5, "upgrade:drop:3")),
+    expect(chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(5, "upgrade:drop:3"))).toEqual(
+      chooseUpgrade(ECONOMY, economy, PHANTOM, randomStream(5, "upgrade:drop:3")),
     );
   });
 
@@ -234,7 +237,7 @@ describe("ammo pack drops", () => {
   it("drops from a destroyed small craft at 15% while Ada owns a weapon other than Laser", () => {
     const rolls = (owned: readonly Weapon[], archetype: "fighter" | "frigate") =>
       Array.from({ length: 20000 }, (_, index) =>
-        rollAmmoDrop(ECONOMY, owned, archetype, dropRandom(9, `ammo:${index}`)),
+        rollAmmoDrop(ECONOMY, owned, archetype, randomStream(9, `ammo:${index}`)),
       ).filter(Boolean).length / 20000;
     expect(ECONOMY.ammo.dropChance).toBe(0.15);
     expect(rolls(["scattershot"], "fighter")).toBeCloseTo(0.15, 2);
@@ -246,7 +249,7 @@ describe("ammo pack drops", () => {
   it("uses the seeded 9% huge rock odds while Ada owns an upgrade weapon", () => {
     const rolls = (owned: readonly Weapon[]) =>
       Array.from({ length: 100000 }, (_, index) =>
-        rollRockAmmoDrop(ECONOMY, owned, "huge", dropRandom(9, `ammo:rock:${index}`)),
+        rollRockAmmoDrop(ECONOMY, owned, "huge", randomStream(9, `ammo:rock:${index}`)),
       ).filter(Boolean).length / 100000;
     expect(Math.abs(rolls(["phaser"]) - 0.09)).toBeLessThan(0.0015);
     expect(rolls([])).toBe(0);
@@ -255,7 +258,7 @@ describe("ammo pack drops", () => {
 
   it("holds a pack for any owned weapon other than Laser, by the weights among those", () => {
     const pick = (owned: readonly Weapon[], index: number) =>
-      chooseAmmoPack(ECONOMY, owned, dropRandom(3, `p:${index}`));
+      chooseAmmoPack(ECONOMY, owned, randomStream(3, `p:${index}`));
     expect(pick([], 0)).toBeNull();
     expect(pick(["laser"], 0)).toBeNull();
     // Rapid Missile 12 to Phaser 5 when only those two are owned.

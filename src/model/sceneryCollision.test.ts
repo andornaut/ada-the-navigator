@@ -1,9 +1,9 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import type { GameContent } from "../data/types.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
-import { dropRandom } from "./drops.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "./types.ts";
 
@@ -127,7 +127,7 @@ describe("scenery collision damage", () => {
       let id = "";
       for (let index = 0; index < 5000; index++) {
         const candidate = `ammo-rock:${index}`;
-        const roll = dropRandom(7, `ammo:${candidate}`)();
+        const roll = randomStream(7, `ammo:${candidate}`)();
         if (roll >= 0.005 && roll < 0.01) {
           id = candidate;
           break;

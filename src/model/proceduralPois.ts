@@ -1,10 +1,9 @@
-import { randomPick, weightedPick } from "@andornaut/game-kit/runtime/random";
+import { randomPick, randomStream, weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_TYPES, type JobType, type SharedLandmarkKind } from "../data/jobs.ts";
 import { PROCEDURAL_POI_NAMES, PROCEDURAL_POIS as T } from "../data/proceduralPois.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { dropRandom } from "./drops.ts";
 import { retainedLandmarkSites as landmarkSites } from "./retainedLandmarks.ts";
 import {
   periodicWorldGrid,
@@ -67,7 +66,7 @@ function opportunity(
   }
   // This independent stream never consumes or changes placement or visual-kind draws.
   const selected = weightedPick(
-    dropRandom(seed, `procedural-poi-opportunity:${galaxy}:${id}`),
+    randomStream(seed, `procedural-poi-opportunity:${galaxy}:${id}`),
     eligible,
     eligible.map((entry) => entry.weight),
   );
@@ -101,7 +100,7 @@ function candidate(
 ): ProceduralPoi | undefined {
   const cell = worldCell(grid, rawCell);
   const key = worldCellKey(grid, cell);
-  const next = dropRandom(seed, `procedural-poi:${galaxy}:${key}:0`);
+  const next = randomStream(seed, `procedural-poi:${galaxy}:${key}:0`);
   const chance = worldCellChance(grid, T.density * T.cellSize ** 2);
   if (next() >= chance) {
     return undefined;

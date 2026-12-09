@@ -20,6 +20,8 @@
  */
 import { pathToFileURL } from "node:url";
 
+import { randomStream, streamSeed } from "@andornaut/game-kit/runtime/random";
+
 import { ASTEROID_SIZES, type AsteroidSize } from "../src/data/asteroidCatalog.ts";
 import { ASTEROID_LOOT } from "../src/data/asteroidLoot.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../src/data/chunkCatalog.ts";
@@ -56,7 +58,6 @@ import {
   type ChunkCache,
   completeJob,
   discoveryCacheReach,
-  dropRandom,
   type FlightState,
   heldJob,
   type JobBook,
@@ -345,24 +346,6 @@ export interface RunResult {
   jobs: Partial<Record<JobType, number>>;
   /** Balance at the end of each minute. */
   balance: number[];
-}
-
-/** A seed hash for the simulation's own streams. */
-function cellHash(seed: number, x: number, y: number): number {
-  let n = seed ^ Math.imul(x, 374761393) ^ Math.imul(y, 668265263);
-  n = Math.imul(n ^ (n >>> 13), 1274126177);
-  return (n ^ (n >>> 16)) >>> 0;
-}
-/** The player's behaviour stream, independent of the world's seeded content. */
-function mulberry(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 export function scenarioEconomy(overrides: EconomyOverrides): EconomyCatalog {
@@ -658,7 +641,7 @@ const noSizes = () =>
 
 export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld): RunResult {
   const { behaviour, catalog, galaxy, prices } = input;
-  const rng = mulberry(cellHash(0x51ed, input.seed, galaxy));
+  const rng = randomStream(input.seed, `pacing-player:${galaxy}`);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
   const result: RunResult = {
     asteroidSeconds: 0,
@@ -793,7 +776,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
     });
   };
   const newFlight = () => {
-    flightSeed = cellHash(0x0f17, input.seed, result.jumps + galaxy * 1000) || 1;
+    flightSeed = streamSeed(input.seed, `pacing-flight:${result.jumps + galaxy * 1000}`) || 1;
     world = {
       catalog,
       galaxy,
@@ -837,7 +820,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
    * An upgrade drop's gift is chosen from what the player can use, as the game does.
    */
   const loot = (archetype: EnemyArchetype, id: string, source: Source, salvaged = false) => {
-    const next = dropRandom(flightSeed, wreckId(id));
+    const next = randomStream(flightSeed, wreckId(id));
     const identity = { id, seed: flightSeed };
     const drop = (salvaged ? rollSalvageDrop : rollEnemyDrop)(catalog, identity, archetype, next);
     const pieces = splitResourcePickup(drop.stardust);
@@ -855,7 +838,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
         catalog,
         gear,
         ROUTE_POSITION[input.galaxy],
-        dropRandom(flightSeed, `upgrade:${id}`),
+        randomStream(flightSeed, `upgrade:${id}`),
       );
       if (gift) {
         result.upgrades[gift.kind] = (result.upgrades[gift.kind] ?? 0) + 1;
@@ -873,13 +856,13 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
         applyUpgrade(catalog, gift, gear);
       }
     }
-    const ammoRoll = dropRandom(flightSeed, `ammo:${wreckId(id)}`);
+    const ammoRoll = randomStream(flightSeed, `ammo:${wreckId(id)}`);
     if (
       !salvaged &&
       rollAmmoDrop(catalog, owned, archetype, ammoRoll) &&
       rng() < behaviour.dropCollection
     ) {
-      const pack = chooseAmmoPack(catalog, owned, dropRandom(flightSeed, `ammo:${id}`));
+      const pack = chooseAmmoPack(catalog, owned, randomStream(flightSeed, `ammo:${id}`));
       if (pack) {
         addWorldAmmo(catalog, pack, ammo);
         result.ammoDrops++;
@@ -1224,7 +1207,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
         const amount = rollAsteroidLoot(
           ASTEROID_LOOT,
           best.rock.size,
-          dropRandom(flightSeed, best.rock.id),
+          randomStream(flightSeed, best.rock.id),
         ).stardust;
         if (amount > 0) {
           const dust: Pickup = {
@@ -1616,7 +1599,7 @@ export function realLoop(
   galaxy: GalaxyNumber,
   seed: number,
 ): RealLoopResult {
-  const rng = mulberry(cellHash(0x7ea1, seed, galaxy));
+  const rng = randomStream(seed, `real-loop-player:${galaxy}`);
   const gauss = () => Math.sqrt(-2 * Math.log(1 - rng())) * Math.cos(2 * Math.PI * rng());
   const result: RealLoopResult = {
     cachesCollected: 0,
@@ -1634,9 +1617,14 @@ export function realLoop(
     ((behaviour.speedFraction - tuning.minSpeedFraction) / (1 - tuning.minSpeedFraction)) **
     (1 / tuning.speedCurveExponent);
   const newFlight = (): FlightState =>
-    createFlight(CONTENT, galaxy, cellHash(0x0f17, seed, result.depleted + galaxy * 1000) || 1, {
-      known: [],
-    });
+    createFlight(
+      CONTENT,
+      galaxy,
+      streamSeed(seed, `pacing-flight:${result.depleted + galaxy * 1000}`) || 1,
+      {
+        known: [],
+      },
+    );
   let flight = newFlight();
   let heading = rng() * Math.PI * 2;
   let nextTurn = 0;

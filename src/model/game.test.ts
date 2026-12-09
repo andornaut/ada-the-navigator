@@ -20,7 +20,7 @@ import { createEnemy, damageEnemy } from "./ai/index.ts";
 import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
-import { enemyStardust } from "./drops.ts";
+import { enemyStardust, rollHeavyDefeatUpgrade } from "./drops.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { hit } from "./flight/hitResolution.ts";
 import {
@@ -562,8 +562,11 @@ describe("Captain Tally in Sunflower", () => {
     for (let frame = 0; frame < released; frame++) {
       model.step(1 / 60, idle);
     }
+    // A heavy pays its Stardust unless its salvage roll gives an upgrade pickup instead.
     expect(stardustDropped(flight) - oldStardust).toBe(
-      enemyStardust({ id, seed: flight.seed }, "capital"),
+      rollHeavyDefeatUpgrade(ECONOMY, { id, seed: flight.seed }, "capital")
+        ? 0
+        : enemyStardust({ id, seed: flight.seed }, "capital"),
     );
     expect(relaunch(CONTENT, model.save()).state.progress[1].capitalBoss).toEqual(
       model.state.progress[1].capitalBoss,

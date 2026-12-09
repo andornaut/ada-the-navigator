@@ -1,4 +1,5 @@
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { randomInt, streamSeed } from "@andornaut/game-kit/runtime/random";
 
 import cartwheel from "../../public/art/cartwheel/debris.json" with { type: "json" };
 import whirlpool from "../../public/art/whirlpool/debris.json" with { type: "json" };
@@ -11,18 +12,11 @@ import type { SpaceObject } from "./types.ts";
 // each piece's tumble frames carry their silhouettes as convex parts in the piece's frame px.
 
 /** A stable value in [0, 1) for an id and a salt. */
-function unit(id: string, salt: number): number {
-  let n = salt;
-  for (let i = 0; i < id.length; i++) {
-    n = Math.imul(n ^ id.charCodeAt(i), 2654435761);
-  }
-  n = Math.imul(n ^ (n >>> 15), 2246822519);
-  return ((n ^ (n >>> 13)) >>> 0) / 4294967296;
-}
+const unit = (id: string, salt: number): number => streamSeed(salt, id) / 2 ** 32;
 
 /** The piece of `count` a debris object draws, chosen from its id. */
 export function debrisPieceIndex(count: number, id: string): number {
-  return Math.floor(unit(id, 0x2d6e) * count);
+  return randomInt(() => unit(id, 0x2d6e), 0, count);
 }
 
 /**

@@ -1,9 +1,9 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_SIZES } from "../data/asteroidCatalog.ts";
 import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
-import { dropRandom } from "./drops.ts";
 
 const rawContext = { ...ASTEROID_LOOT, oreQuantityMultiplier: 1, yieldScale: 1 };
 
@@ -53,8 +53,8 @@ describe("asteroid destruction loot", () => {
       expect(rollAsteroidLoot(ASTEROID_LOOT, size, () => 0)).toEqual({ ore: 1, stardust: 0 });
     }
     const before = structuredClone(ASTEROID_LOOT);
-    const first = rollAsteroidLoot(ASTEROID_LOOT, "huge", dropRandom(77, "loot:asteroid-1"));
-    expect(rollAsteroidLoot(ASTEROID_LOOT, "huge", dropRandom(77, "loot:asteroid-1"))).toEqual(
+    const first = rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(77, "loot:asteroid-1"));
+    expect(rollAsteroidLoot(ASTEROID_LOOT, "huge", randomStream(77, "loot:asteroid-1"))).toEqual(
       first,
     );
     expect(ASTEROID_LOOT).toEqual(before);

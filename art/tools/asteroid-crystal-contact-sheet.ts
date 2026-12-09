@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 
 import { polygon } from "@andornaut/art-kit/build/draw";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
+import { streamSeed } from "@andornaut/game-kit/runtime/random";
 
 import {
   type Cluster,
@@ -174,15 +175,9 @@ function frameSheet(): string {
   return svg(width, y, edge, `<rect width="100%" height="100%" fill="${field}"/>${parts.join("")}`);
 }
 
-// The model's world-seeded [0, 1) hash (src/model/asteroids.ts `unit`).
+// The model's world-seeded [0, 1) hash (src/lib/hash.ts `hashUnit`).
 function unit(seed: number, id: string, salt: string): number {
-  let value = seed >>> 0 || 0x811c9dc5;
-  for (const character of `${id}:${salt}`) {
-    value = Math.imul(value ^ character.charCodeAt(0), 0x01000193) >>> 0;
-  }
-  value ^= value >>> 15;
-  value = Math.imul(value, 0x2c1b3c6d) >>> 0;
-  return ((value ^ (value >>> 12)) >>> 0) / 0x100000000;
+  return streamSeed(seed, `${id}:${salt}`) / 2 ** 32;
 }
 
 function mulberry(seed: number): () => number {

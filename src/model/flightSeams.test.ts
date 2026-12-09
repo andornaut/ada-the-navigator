@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
@@ -11,7 +12,6 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
-import { dropRandom } from "./drops.ts";
 import {
   activeEnemyBeams,
   carryPickup,
@@ -98,7 +98,7 @@ describe("explicit flight seam callers", () => {
     const rock: SpaceObject = {
       hp: 1,
       id: Array.from({ length: 100 }, (_, index) => `seam-rock:${index}`).find((id) => {
-        const loot = rollAsteroidLoot(ASTEROID_LOOT, "small", dropRandom(flight.seed, id));
+        const loot = rollAsteroidLoot(ASTEROID_LOOT, "small", randomStream(flight.seed, id));
         return loot.ore + loot.stardust > 0;
       })!,
       kind: "rock",
@@ -127,7 +127,7 @@ describe("explicit flight seam callers", () => {
       (sum, item) => sum + (item.role === "cargo" ? (item.amount ?? 1) : (item.amount ?? 0)),
       0,
     );
-    const expected = rollAsteroidLoot(ASTEROID_LOOT, "small", dropRandom(flight.seed, rock.id));
+    const expected = rollAsteroidLoot(ASTEROID_LOOT, "small", randomStream(flight.seed, rock.id));
     expect(units).toBeGreaterThanOrEqual(1);
     expect(units).toBe(expected.ore + expected.stardust);
     expect(loot.every(({ x, y }) => x >= -half && x < half && y >= -half && y < half)).toBe(true);

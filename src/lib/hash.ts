@@ -1,21 +1,13 @@
-import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
+import { streamSeed } from "@andornaut/game-kit/runtime/random";
 
 // Stable seeded values for procedural placement and art, from integer hashes.
 
-/** FNV-1a over `text`'s UTF-16 code units from `seed` (0 meaning the FNV basis), then a final mix. */
-function textHash(seed: number, text: string): number {
-  let value = fnv1a(seed >>> 0 || FNV_BASIS, text);
-  value ^= value >>> 15;
-  value = Math.imul(value, 0x2c1b3c6d) >>> 0;
-  return (value ^ (value >>> 12)) >>> 0;
-}
-
 /**
- * A stable value in [0, 1) for a seed, an id and a salt: the text hash of `id:salt`. The layered
- * backdrop seeds with it too (art/backdrop.md, Generation).
+ * A stable value in [0, 1) for a seed, an id and a salt: the Kit's stream seed for `id:salt`
+ * over 2^32. The layered backdrop seeds with it too (art/backdrop.md, Generation).
  */
 export function hashUnit(seed: number, id: string, salt: string): number {
-  return textHash(seed, `${id}:${salt}`) / 0x100000000;
+  return streamSeed(seed, `${id}:${salt}`) / 2 ** 32;
 }
 
 /** A stable value in [0, 1) for an integer cell `(x, y)` and a seed. */

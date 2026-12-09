@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -28,7 +29,6 @@ import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { chartPrice } from "./chartSales.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
-import { dropRandom } from "./drops.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import {
@@ -499,7 +499,7 @@ describe("job boards", () => {
   it("uses wrapped clearance and seeded order for hunt leads across the seam", () => {
     const seed = 125;
     const site = { id: "poi:1:0,-1:0", x: 0, y: 0 };
-    const next = dropRandom(seed, `lead:${site.id}`);
+    const next = randomStream(seed, `lead:${site.id}`);
     const { max, min } = JOB_TUNING.hunt;
     const offsets = Array.from({ length: 24 }, () => {
       const reach = min + next() * (max - min);

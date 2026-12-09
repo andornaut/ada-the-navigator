@@ -1,4 +1,4 @@
-import { chance } from "@andornaut/game-kit/runtime/random";
+import { chance, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
 import {
@@ -8,7 +8,6 @@ import {
 } from "../data/asteroidLoot.ts";
 import { type AsteroidLoot, rollAsteroidLoot } from "./asteroidLoot.ts";
 import { asteroidSize } from "./asteroids.ts";
-import { dropRandom } from "./drops.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -38,6 +37,6 @@ export function seededRockOre(seed: number, object: SpaceObject): number {
   return rockLoot(
     asteroidSize(object),
     object.crystals !== undefined,
-    dropRandom(seed, rockDropId(object.id)),
+    randomStream(seed, rockDropId(object.id)),
   ).ore;
 }

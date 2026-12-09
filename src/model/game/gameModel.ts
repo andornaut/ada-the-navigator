@@ -145,7 +145,7 @@ import {
   speakerName,
 } from "../conversations/flight/index.ts";
 import { inCurrent } from "../currents.ts";
-import { carriesStardust, dropRandom, isDiscoveryCache } from "../drops.ts";
+import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import {
@@ -3392,7 +3392,7 @@ export class GameModel {
       ECONOMY,
       this.state.economy,
       ROUTE_POSITION[flight.galaxy],
-      dropRandom(flight.seed, `upgrade:${id}`),
+      randomStream(flight.seed, `upgrade:${id}`),
     );
     if (!gift) {
       return;
@@ -3421,7 +3421,7 @@ export class GameModel {
     const weapon = chooseAmmoPack(
       ECONOMY,
       this.state.economy.ownedWeapons,
-      dropRandom(flight.seed, `ammo:${id}`),
+      randomStream(flight.seed, `ammo:${id}`),
     );
     if (weapon) {
       this.grantPickupAmmo(weapon);
@@ -5214,7 +5214,7 @@ export class GameModel {
       frigateInSight: heavyInSight(SCREEN, f, "frigate"),
       guardCues: events.flatMap((event) =>
         event.type === "guardCue"
-          ? [{ destination: event.id, pick: dropRandom(f.seed, `guard-line:${event.id}`)() }]
+          ? [{ destination: event.id, pick: randomStream(f.seed, `guard-line:${event.id}`)() }]
           : [],
       ),
       heavyDisabled: events.some(
@@ -7230,7 +7230,7 @@ export class GameModel {
     }
     if (!f.calf) {
       f.calf = placedCalf(family, activity.start);
-      const next = dropRandom(f.seed, `calf-pack:${this.current.guides ?? 0}`);
+      const next = randomStream(f.seed, `calf-pack:${this.current.guides ?? 0}`);
       const [fewest, most] = HUNTING_PACKS.count;
       placeHuntingPack(
         this.content,

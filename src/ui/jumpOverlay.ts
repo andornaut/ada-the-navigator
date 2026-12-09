@@ -1,3 +1,4 @@
+import { streamSeed } from "@andornaut/game-kit/runtime/random";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 
 import {
@@ -1103,7 +1104,7 @@ export function createJumpOverlay(
         ...play,
         covered: false,
         ...(play.cinematic && !play.reducedMotion
-          ? { ribbons: createWarpCurrent(Math.floor(start) ^ Math.imul(++sequence, 0x9e3779b1)) }
+          ? { ribbons: createWarpCurrent(streamSeed(Math.floor(start), `warp:${++sequence}`)) }
           : {}),
         start,
         switched: false,

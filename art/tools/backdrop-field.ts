@@ -3,23 +3,14 @@
 // sky the game draws. Contract: art/backdrop.md.
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
+import { streamSeed } from "@andornaut/game-kit/runtime/random";
+
 export type Xy = readonly [number, number];
 export type Rect = readonly [number, number, number, number];
 
-/** asteroid-art.ts's hash: FNV-1a over the text from the seed, then a final mix. */
-export function hash(seed: number, text: string): number {
-  let value = seed >>> 0 || 0x811c9dc5;
-  for (const character of text) {
-    value = Math.imul(value ^ character.charCodeAt(0), 0x01000193) >>> 0;
-  }
-  value ^= value >>> 15;
-  value = Math.imul(value, 0x2c1b3c6d) >>> 0;
-  return (value ^ (value >>> 12)) >>> 0;
-}
-
-/** A stable value in [0, 1) for a seed, a cell id `i,j` and a salt, as backdrop rocks use. */
+/** A stable value in [0, 1) for a seed, a cell id `i,j` and a salt: the runtime's hashUnit. */
 export function unit(seed: number, id: string, salt: string): number {
-  return hash(seed, `${id}:${salt}`) / 0x100000000;
+  return streamSeed(seed, `${id}:${salt}`) / 2 ** 32;
 }
 
 /** The scene's isometric projection without its centring: world (x, y) to screen offset. */

@@ -1,8 +1,9 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
 import { encounterTable, type EnemyArchetype } from "../../../data/enemyCatalog.ts";
 import { NEEDLE } from "../../../data/needle.ts";
 import type { Vec } from "../../../data/types.ts";
 import { closestOnSegment } from "../../convex.ts";
-import { dropRandom } from "../../drops.ts";
 import { rollEncounter } from "../../encounterRoll.ts";
 import { type WorldContext, worldDelta, worldDistance, worldPoint } from "../../world/index.ts";
 import { inNeedleChannel, type needleCourses } from "../geometry.ts";
@@ -18,7 +19,7 @@ export interface NeedleExitSpawn {
 
 /** The existing world-seed draw stream and authored exit formation are preserved exactly. */
 export function planNeedleExit(seed: number, center: Vec): readonly NeedleExitSpawn[] {
-  const next = dropRandom(seed, "needle:exit");
+  const next = randomStream(seed, "needle:exit");
   const pack = rollEncounter(
     encounterTable(4).filter((entry) => entry.archetype === "swarm"),
     next(),

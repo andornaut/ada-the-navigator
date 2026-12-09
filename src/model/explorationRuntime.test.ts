@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -13,7 +14,7 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import { chipFace } from "../ui/map/index.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
-import { dropRandom, enemyStardust } from "./drops.ts";
+import { enemyStardust } from "./drops.ts";
 import { ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -36,7 +37,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const pilot = { ...idle, move: { x: 1, y: 0 }, throttle: 0.25 };
 
 function fixture(kind: "salvage") {
-  const admitted = approach(kind, 31)!;
+  const admitted = approach(kind, 69)!;
   expect(admitted).toBeDefined();
   expect(admitted.progress.explorationSites?.[admitted.candidate.id]).toEqual({
     kind,
@@ -102,7 +103,7 @@ function approach(kind: "none" | "salvage", seed: number) {
 }
 
 it("places no site on a None draw and resets the site counter", () => {
-  const { candidate, flight, model, progress } = approach("none", 13)!;
+  const { candidate, flight, model, progress } = approach("none", 58)!;
   expect(candidate.opportunity).toEqual({ kind: "none" });
   expect(flight.exploration?.pacing).toEqual({ freshSeconds: 0, nextOpportunity: 1 });
   expect(progress.explorationSites).toBeUndefined();
@@ -176,7 +177,7 @@ it("drops saved sites of the retired Resources kind on restore", () => {
   const sites = proceduralPoisNear(
     { opportunityEligibility: { jobTemplates: [] }, worldSide: GALAXY_SIDE },
     5,
-    31,
+    69,
     25000,
     { x: 0, y: 0 },
   );
@@ -235,8 +236,8 @@ it("points a scan to a known live patrol and retires its cue when it leaves", ()
 
 it("admits salvage sites among Andromeda's planned enemy groups", () => {
   // Enemy groups keep out of each salvage wreck's local neighbourhood, so every site that
-  // seeds 12 to 171 place near the dark beacon route admits.
-  const seeds = Array.from({ length: 160 }, (_, index) => 12 + index);
+  // seeds 240 to 399 place near the dark beacon route admits.
+  const seeds = Array.from({ length: 160 }, (_, index) => 240 + index);
   const approached = seeds.flatMap((seed) => {
     const site = approach("salvage", seed);
     return site ? [site] : [];
@@ -409,7 +410,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     ).find(
       (candidate) =>
         candidate.opportunity.kind === "job" &&
-        dropRandom(seed, `exploration-lead-kind:${candidate.id}`)() >= 0.5,
+        randomStream(seed, `exploration-lead-kind:${candidate.id}`)() >= 0.5,
     );
     if (!site) {
       continue;
@@ -557,7 +558,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
 });
 
 it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fallback", async () => {
-  const seed = 3;
+  const seed = 14;
   const world = { worldSide: GALAXY_SIDE };
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   const progress = model.state.progress[1];
@@ -590,7 +591,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   expect(other).toBeDefined();
   progress.stations.push(issuer!.id, other!.id);
   const id = `lead:${site.id}`;
-  const next = dropRandom(seed, id);
+  const next = randomStream(seed, id);
   const { max, min } = JOB_TUNING.hunt;
   const centres = Array.from({ length: 24 }, () => {
     const reach = min + next() * (max - min);
@@ -814,7 +815,7 @@ it("posts a saved rescue at its admitted site after a heavy enters clearance ran
 });
 
 describe("a posted lead's issuer", () => {
-  const seed = 3;
+  const seed = 14;
   const world = { worldSide: GALAXY_SIDE };
   /** Scans an admitted rescue site with the chosen nearby stations discovered. */
   function scanned(discover: (nearby: readonly StationSite[]) => StationSite[]) {

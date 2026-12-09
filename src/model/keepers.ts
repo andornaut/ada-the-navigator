@@ -1,3 +1,5 @@
+import { randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
+
 import type { CastKey } from "../data/cast.ts";
 import type { EconomyCatalog } from "../data/economy.ts";
 import { type KeeperGreetings, KEEPERS, PHANTOM_KEEPER_GREETINGS } from "../data/keepers.ts";
@@ -76,13 +78,9 @@ export function stationKeeperPersonalName(galaxy: GalaxyNumber, id: string): str
     return "Quartz";
   }
   const [given, family] = KEEPER_NAME_PARTS[galaxy];
-  const nameSeed = Array.from(id).reduce<number>(
-    (seed, character) => (Math.imul(seed, 31) + character.charCodeAt(0)) >>> 0,
-    galaxy,
-  );
-  const givenName = given[nameSeed % given.length];
-  const familyName = family[Math.floor(nameSeed / given.length) % family.length];
-  return `${givenName} ${familyName}`;
+  const random = randomStream(galaxy, `keeper-name:${id}`);
+  const givenName = randomPick(random, given);
+  return `${givenName} ${randomPick(random, family)}`;
 }
 
 /** A keeper at a real station, with Phantom gated by explicit completed-aftermath context. */

@@ -1,11 +1,10 @@
-import { chance, randomPick } from "@andornaut/game-kit/runtime/random";
+import { chance, randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { NEEDLE } from "../../../data/needle.ts";
 import type { GameContent } from "../../../data/types.ts";
 import { toScreen } from "../../../lib/index.ts";
 import { partsReach, worldParts } from "../../convex.ts";
-import { dropRandom } from "../../drops.ts";
 import { enemyPhysicalBody } from "../../enemyBody.ts";
 import { questGuardPlacementContext, spawnChapterEnemy } from "../../flight/index.ts";
 import { worldRecordObjectRemoval } from "../../geography.ts";
@@ -56,7 +55,7 @@ export function ensureNeedleActivityPatrols(content: GameContent, flight: Flight
     ) {
       continue;
     }
-    const next = dropRandom(flight.seed, `needle:activity:patrol:${index}`);
+    const next = randomStream(flight.seed, `needle:activity:patrol:${index}`);
     const archetype = randomPick(next, PATROL_SHIPS);
     const side = chance(next, 0.5) ? -1 : 1;
     const id = patrolPrefix(patrol.id) + index;

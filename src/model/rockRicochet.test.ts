@@ -279,6 +279,8 @@ describe("rock ricochet in flight", () => {
     expect(still.velocity).toBeUndefined();
     expect(still.settle).toBeUndefined();
     const rest = { x: still.x, y: still.y };
+    // The mover's spin can bring its outline back into contact, so it leaves the field first.
+    flight.objects = [still];
     stepFlight(CONTENT, 1, idle, flight);
     expect({ x: still.x, y: still.y }).toEqual(rest);
   });

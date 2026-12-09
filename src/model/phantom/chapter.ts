@@ -1,3 +1,5 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
 import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
 import type { CapitalBossHud } from "../../data/capitalBosses.ts";
 import { ARCHIE_NAMED } from "../../data/conversations.ts";
@@ -15,7 +17,6 @@ import { distance } from "../../lib/index.ts";
 import { encounterBossHud } from "../capitalBossEncounter.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
 import { rayCircle } from "../convex.ts";
-import { dropRandom } from "../drops.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
   activateRouteEncounter,
@@ -168,7 +169,7 @@ export function phantomFlagshipPoint(seed: number, settlements: readonly Vec[]):
   );
   const reach =
     Math.max(0, ...settlements.map((point) => distance(center, point))) + T.flagshipDistance;
-  const angle = dropRandom(seed, PHANTOM_FLAGSHIP)() * Math.PI * 2;
+  const angle = randomStream(seed, PHANTOM_FLAGSHIP)() * Math.PI * 2;
   const at = (bearing: number, radius: number) => ({
     x: center.x + Math.cos(bearing) * radius,
     y: center.y + Math.sin(bearing) * radius,
@@ -276,7 +277,7 @@ export function initPhantom(context: PhantomContext): void {
       continue;
     }
     const ids: string[] = [];
-    const next = dropRandom(context.flight.seed, `phantom:blockade:${settlement.id}`);
+    const next = randomStream(context.flight.seed, `phantom:blockade:${settlement.id}`);
     for (let group = 0; group < 3; group++) {
       const angle = (group * Math.PI * 2) / 3;
       const center = {
@@ -508,7 +509,7 @@ export function prepareNextPhantomEncounter(context: PhantomContext): void {
   if (state.wave < T.waves) {
     const wave = state.wave + 1;
     const table = encounterTable(6).filter((entry) => entry.archetype !== "capital");
-    const next = dropRandom(context.flight.seed, `phantom:wave:${wave}`);
+    const next = randomStream(context.flight.seed, `phantom:wave:${wave}`);
     for (let group = 0; group < T.encountersPerWave; group++) {
       const entry = rollEncounter(table, next(), next());
       const angle = next() * Math.PI * 2;

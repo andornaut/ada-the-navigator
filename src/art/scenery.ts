@@ -1,3 +1,5 @@
+import { randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
+
 import type { Vec } from "../data/types.ts";
 
 interface SceneryDetail {
@@ -80,9 +82,5 @@ const DETAILS: readonly SceneryDetail[] = [
 
 /** Object identity alone selects decoration; movement and collection order cannot change it. */
 export function sceneryDetail(id: string): SceneryDetail {
-  let hash = 0;
-  for (const character of id) {
-    hash = (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0;
-  }
-  return DETAILS[hash % DETAILS.length]!;
+  return randomPick(randomStream(0, `scenery:${id}`), DETAILS);
 }

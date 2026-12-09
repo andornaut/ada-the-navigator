@@ -1,4 +1,4 @@
-import { randomInt, shuffled } from "@andornaut/game-kit/runtime/random";
+import { randomInt, randomStream, shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -14,7 +14,6 @@ import {
 import { taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
-import { dropRandom } from "./drops.ts";
 import { type LandmarkSite, landmarkSites } from "./landmarks.ts";
 import { stationById, type StationSite } from "./stations/index.ts";
 import type {
@@ -233,7 +232,7 @@ export function explorationLeadOffer(
     return null;
   }
   const id = `lead:${site.id}`;
-  const next = dropRandom(seed, id);
+  const next = randomStream(seed, id);
   let target: ReturnType<typeof huntTarget>;
   if (type === "rescue") {
     const item = pick(next, JOB_POOL[context.galaxy]!.craft);
@@ -275,7 +274,7 @@ function makeOffer(
   station: StationSite,
 ): JobOffer | null {
   const made = book.jobs.made;
-  const next = dropRandom(made, `job:${context.galaxy}:${station.id}`);
+  const next = randomStream(made, `job:${context.galaxy}:${station.id}`);
   const order = shuffled(next, JOB_TYPES);
   const fresh = order.filter((type) => !board.some((offer) => offer.type === type));
   for (const type of [...fresh, ...order.filter((type) => !fresh.includes(type))]) {

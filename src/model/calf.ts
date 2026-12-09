@@ -1,9 +1,10 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
 import { CALF } from "../data/activities.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { flowAt, inCurrent } from "./currents.ts";
-import { dropRandom } from "./drops.ts";
 import type { GuidedCalf } from "./types.ts";
 
 // Guide a calf (gameplay/quests.md "Repeatable activities"): a whale calf waits at a seeded spot
@@ -32,7 +33,7 @@ export function crossesCurrent(galaxy: GalaxyNumber, from: Vec, to: Vec): boolea
  * qualifies for the family where it is this flight.
  */
 export function calfStart(galaxy: GalaxyNumber, family: Vec, guides: number): Vec | null {
-  const next = dropRandom(guides, `calf:${galaxy}`);
+  const next = randomStream(guides, `calf:${galaxy}`);
   const [near, far] = CALF.distance;
   for (let attempt = 0; attempt < CALF.tries; attempt++) {
     const reach = near + next() * (far - near);

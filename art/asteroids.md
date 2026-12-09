@@ -366,7 +366,7 @@ Selection:
   (medium, large, huge), in a galaxy not in `ordinary.except` (Cartwheel), when
   `unit(flight.seed, placement id, "crystals") < 0.5`. `unit` is the
   world-seeded hash in `src/model/asteroids.ts` that rock spin already uses:
-  FNV-1a over `{id}:{salt}` from the seed, then a final mix, over 2^32. The
+  Game Kit `streamSeed(seed, "{id}:{salt}")` over 2^32. The
   placement id is the static rock's object id; a moving rock hashes its placed
   rock's id (its object id without the `moving:` prefix), so it keeps that
   rock's flag. The flight seed and placement ids are stable across Continue,

@@ -1,10 +1,11 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
-import { dropRandom, enemyStardust, rollEnemyDrop } from "./drops.ts";
+import { enemyStardust, rollEnemyDrop } from "./drops.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { type BoardContext, type JobBook, rerollBoards, stationBoard } from "./jobs.ts";
@@ -134,8 +135,8 @@ describe("job board review decisions", () => {
   it("pays the platform's full rolled Stardust or one replacement upgrade", () => {
     const seed = 1;
     const ids = Array.from({ length: 64 }, (_, index) => `field:platform:${index}`);
-    const normal = ids.find((id) => dropRandom(seed, `salvage:${id}`)() >= 0.1)!;
-    const upgraded = ids.find((id) => dropRandom(seed, `salvage:${id}`)() < 0.1)!;
+    const normal = ids.find((id) => randomStream(seed, `salvage:${id}`)() >= 0.1)!;
+    const upgraded = ids.find((id) => randomStream(seed, `salvage:${id}`)() < 0.1)!;
     const amount = enemyStardust({ id: normal, seed }, "platform");
     expect(amount).toBeGreaterThanOrEqual(15);
     expect(amount).toBeLessThanOrEqual(25);

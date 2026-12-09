@@ -12,7 +12,7 @@ import { hit } from "./hitResolution.ts";
 import { placeExplorationSite, recoverExplorationWreck, salvage, wreckId } from "./index.ts";
 
 function admittedWreck() {
-  const seed = 31;
+  const seed = 69;
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
   model.state.unlocked = [1, 5];
