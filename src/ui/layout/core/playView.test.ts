@@ -74,7 +74,6 @@ describe("view scale", () => {
     expect(layout.slices[2]).toBe(2);
     expect(layout.slices[4]).toBe(4);
     expect(Object.fromEntries(viewProperties(layout))).toMatchObject({
-      "--ada-safe-left": "0px",
       "--ada-slice-4": "4px",
       "--ada-unit": String(layout.s),
     });
@@ -90,19 +89,12 @@ describe("view scale", () => {
 
   it("lays out against the frame insets' edge offsets, both sides the larger side inset", () => {
     const phone = playLayout(NOTCH_VIEW.cssInsets, NOTCH_VIEW.viewport);
-    expect(phone.cssInsets).toEqual(NOTCH_VIEW.cssInsets);
     expect(phone.insets).toEqual(NOTCH.insets);
-    expect(Object.fromEntries(viewProperties(phone))).toMatchObject({
-      "--ada-safe-bottom": "21px",
-      "--ada-safe-left": "62px",
-      "--ada-safe-right": "62px",
-      "--ada-safe-top": "0px",
-    });
     const oneSided = playLayout(
       { bottom: 0, left: 0, right: 47, top: 0 },
       { height: 390, width: 844 },
     );
-    expect(oneSided.cssInsets).toEqual({ bottom: 0, left: 47, right: 47, top: 0 });
+    expect(oneSided.insets.left).toBeCloseTo(47 / oneSided.s, 10);
     expect(oneSided.insets.left).toBe(oneSided.insets.right);
   });
 });

@@ -33,9 +33,9 @@ try {
     const { UI_STYLESHEET } = await import("/src/ui/stylesheet.ts");
     const style = document.createElement("style");
     style.textContent = `${UI_STYLESHEET}
+      html{--inset-left:0px;--inset-right:0px;--inset-top:0px;--inset-bottom:0px}
       html,body{margin:0;width:100%;height:100%;overflow:hidden}
-      .ada-controls{position:absolute;inset:0;--ada-unit:1;--ui-unit:var(--ada-unit);
-        --ada-safe-left:0px;--ada-safe-right:0px;--ada-safe-top:0px;--ada-safe-bottom:0px}
+      .ada-controls{position:absolute;inset:0;--ada-unit:1;--ui-unit:var(--ada-unit)}
     `;
     document.head.append(style);
     const root = document.createElement("div");

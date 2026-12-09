@@ -11,6 +11,7 @@ import {
   CHEAT_GRANT_ICON,
   COLOURS,
   CONTROL_ROW,
+  edgeOffset,
   font,
   fromHudEdge,
   MODAL_SCREEN_MARGIN,
@@ -86,14 +87,14 @@ export const MODAL_LAYER = 10;
  * band.
  */
 function modalPadding(margin: number): string {
-  return `max(var(${VIEW_PROPERTIES.safe("top")}),
+  return `max(${edgeOffset("top")},
       calc(var(${VIEW_PROPERTIES.areaTop}) + ${units(margin)}))
-    max(var(${VIEW_PROPERTIES.safe("right")}),calc(
+    max(${edgeOffset("right")},calc(
       max(0px,calc(100% - var(${VIEW_PROPERTIES.areaLeft}) - ${units(SCREEN.width)})) + ${units(margin)}
     ))
-    max(var(${VIEW_PROPERTIES.safe("bottom")}),
+    max(${edgeOffset("bottom")},
       calc(var(${VIEW_PROPERTIES.areaBottom}) + ${units(margin)}))
-    max(var(${VIEW_PROPERTIES.safe("left")}),
+    max(${edgeOffset("left")},
       calc(max(0px,var(${VIEW_PROPERTIES.areaLeft})) + ${units(margin)}))`;
 }
 

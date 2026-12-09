@@ -629,21 +629,22 @@ try {
       `The bridge published the no-inset layout: ${JSON.stringify({ before, published })}`,
     );
     const phone = viewScale.playLayout(NOTCH_VIEW.cssInsets, before.size);
-    const publishedLeft = async (value) => {
+    // The bridge has applied a layout once #app's HUD left edge is that layout's.
+    const publishedLeft = async (layout) => {
       await page.waitForFunction(
         (expected) =>
-          document.querySelector("#app").style.getPropertyValue("--ada-safe-left") === expected,
-        `${value}px`,
+          document.querySelector("#app").style.getPropertyValue("--ada-hud-left") === expected,
+        Object.fromEntries(viewScale.viewProperties(layout))["--ada-hud-left"],
       );
       await page.waitForTimeout(250);
     };
     await setFrameInsets(page, NOTCH_VIEW.cssInsets);
-    await publishedLeft(phone.cssInsets.left);
+    await publishedLeft(phone);
     return {
       insets: phone.insets,
       restore: async () => {
         await setFrameInsets(page, null);
-        await publishedLeft(0);
+        await publishedLeft(plain);
       },
       view: phone.view,
     };
@@ -651,7 +652,7 @@ try {
   // The notched phone's insets are still in effect, as set: a proof taken now shows them.
   async function assertPhoneInsets(name) {
     const left = await page.evaluate(() =>
-      document.querySelector("#app").style.getPropertyValue("--ada-safe-left"),
+      getComputedStyle(document.documentElement).getPropertyValue("--inset-left"),
     );
     assert.ok(
       Math.abs(parseFloat(left) - NOTCH_VIEW.cssInsets.left) < 0.01,
@@ -985,7 +986,7 @@ try {
             side,
             [
               property(document.documentElement, `--inset-${side}`),
-              property(app, `--ada-safe-${side}`),
+              property(app, `--ui-edge-offset-${side}`),
             ],
           ]),
         ),

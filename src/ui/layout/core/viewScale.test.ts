@@ -46,11 +46,10 @@ describe("frame inset layout", () => {
     const bridge = createViewScaleBridge(host, size);
     const layout = bridge.update();
     expect(layout).toEqual(playLayout(insets, size));
-    expect(layout.cssInsets).toEqual({ bottom: 21, left: 62, right: 62, top: 0 });
     expect(layout.insets.left).toBeCloseTo(62 / layout.s, 10);
-    for (const [side, value] of Object.entries(layout.cssInsets)) {
-      expect(properties.get(VIEW_PROPERTIES.safe(side as keyof typeof insets))).toBe(`${value}px`);
-    }
+    expect(layout.insets.right).toBe(layout.insets.left);
+    expect(layout.insets.bottom).toBeCloseTo(21 / layout.s, 10);
+    expect(properties.get(VIEW_PROPERTIES.unit)).toBe(String(layout.s));
     expect(hudRect(HUD_AREA, layout.insets, layout.view)).toEqual(
       hudRect(HUD_AREA, { ...layout.insets, left: 0 }, layout.view),
     );
@@ -58,43 +57,25 @@ describe("frame inset layout", () => {
     // A later inset change applies on the next resize, and dispose stops following.
     insets.bottom = 0;
     window.dispatchEvent(new Event("resize"));
-    expect(bridge.update().cssInsets.bottom).toBe(0);
+    expect(bridge.update().insets.bottom).toBe(0);
     bridge.dispose();
     insets.bottom = 34;
     window.dispatchEvent(new Event("resize"));
-    expect(bridge.update().cssInsets.bottom).toBe(0);
+    expect(bridge.update().insets.bottom).toBe(0);
   });
 
-  it("lays out without insets on a page without the frame's inset properties", () => {
-    vi.stubGlobal("window", new EventTarget());
-    const properties = new Map<string, string>();
-    const host = {
-      style: {
-        getPropertyValue: (name: string) => properties.get(name) ?? "",
-        setProperty: (name: string, value: string) => properties.set(name, value),
-      },
-    } as unknown as HTMLElement;
-    const size = { height: 390, width: 844 };
-    const bridge = createViewScaleBridge(host, size);
-    expect(bridge.update()).toEqual(playLayout(NO_INSETS, size));
-    expect(properties.get(VIEW_PROPERTIES.safe("left"))).toBe("0px");
-    bridge.dispose();
+  it("refuses a page without the frame's inset lengths", () => {
+    const { host } = insetPage({});
+    expect(() => createViewScaleBridge(host, { height: 390, width: 844 })).toThrow(/--inset-/);
   });
 
   it("recalculates scale and orientation once per changed geometry and retains the last valid size", () => {
-    const window = new EventTarget();
-    vi.stubGlobal("window", window);
+    const { host, properties, window } = insetPage({ ...NO_INSETS });
     const changed = vi.fn();
     window.addEventListener(VIEW_SCALE_EVENT, changed);
-    const properties = new Map<string, string>();
-    const setProperty = vi.fn((name: string, value: string) => properties.set(name, value));
+    const setProperty = vi.spyOn(host.style, "setProperty");
     const size = { height: 0, width: 0 };
-    const bridge = createViewScaleBridge(
-      {
-        style: { getPropertyValue: (name: string) => properties.get(name) ?? "", setProperty },
-      } as unknown as HTMLElement,
-      size,
-    );
+    const bridge = createViewScaleBridge(host, size);
     expect(setProperty.mock.calls).toEqual([["--ui-unit", "var(--ada-unit, 1)"]]);
     bridge.update();
     expect(changed).not.toHaveBeenCalled();
@@ -142,6 +123,5 @@ describe("frame inset layout", () => {
   it("leaves the page frame's insets to the turned-frame stylesheet", () => {
     const css = viewStyle([1, 2, 4]);
     expect(css).not.toContain("--inset-");
-    expect(css).not.toContain("--ada-safe-");
   });
 });

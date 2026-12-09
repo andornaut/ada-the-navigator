@@ -5,6 +5,7 @@ import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CARD_SLICE } from "../../data/layout.ts";
+import { noFrameInset } from "../../testing/frameInsets.ts";
 import { slice } from "../layout/core/css.ts";
 import type { Size } from "../layout/core/playView.ts";
 import { STORY_PANEL, storyChoiceWidth } from "../layout/storyPage.ts";
@@ -61,6 +62,16 @@ function openAt(size: Size, customParent = false) {
   const scale = { ...emitter(), displaySize: { ...size } };
   const scene = { children: { list: [] }, events: emitter(), scale };
   const mount = {
+    ownerDocument: {
+      defaultView: Object.assign(new EventTarget(), {
+        MutationObserver: class {
+          disconnect() {}
+          observe() {}
+        },
+        getComputedStyle: () => ({ getPropertyValue: noFrameInset }),
+      }),
+      documentElement: {},
+    },
     style: {
       getPropertyValue: (name: string) => properties.get(name) ?? "",
       setProperty: (name: string, value: string) => properties.set(name, value),

@@ -5,9 +5,9 @@ import {
   font,
   fromHudEdge,
   SAFE_MARGIN,
+  safeEdge,
   translucentInk,
   units,
-  VIEW_PROPERTIES,
 } from "./layout/index.ts";
 
 // Notices: the game's status line (#game-status) and the save status (#save-status). Each shows in
@@ -40,9 +40,7 @@ const { noticeInset, panel } = CONVERSATION_BOX;
 const TOP = fromHudEdge("top", CONVERSATION_BOX.top);
 
 // The page rect's width, which a notice keeps within, as the box does.
-const PAGE_WIDTH = `calc(100% - 2 * max(var(${VIEW_PROPERTIES.safe("left")}),var(${VIEW_PROPERTIES.safe(
-  "right",
-)}),${units(SAFE_MARGIN.page)}))`;
+const PAGE_WIDTH = `calc(100% - 2 * ${safeEdge("left", SAFE_MARGIN.page)})`;
 
 // The in-flight speech, the game notice and the save status share one ink panel.
 export const PANEL_BACKGROUND = translucentInk(panel.alpha);

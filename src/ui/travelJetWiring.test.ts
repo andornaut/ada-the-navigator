@@ -16,6 +16,7 @@ import {
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import type { RoutePosition } from "../data/galaxies.ts";
+import { noFrameInset } from "../testing/frameInsets.ts";
 import { fixtureActionRoot } from "./actions/actionRoot.fixture.ts";
 import { adaActions } from "./actions/index.ts";
 import { createGalaxyMap, type GalaxyMapView } from "./galaxy/index.ts";
@@ -293,7 +294,7 @@ function dom(hasActionRoot = true) {
     devicePixelRatio: 2,
     getComputedStyle: () => ({
       display: "block",
-      getPropertyValue: () => "",
+      getPropertyValue: noFrameInset,
       visibility: "visible",
     }),
     performance: { now: () => performance.now() },

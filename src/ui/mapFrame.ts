@@ -1,11 +1,13 @@
 import type { ModalClose } from "@andornaut/game-kit/runtime/ui/modalFrame";
+import { edgeOffsets } from "@andornaut/game-kit/runtime/view/playView";
 import {
   createModalFrame,
   type ModalFrameView,
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalFrame";
+import { readFrameInsets } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { CARD_CONTENT, SPACING } from "../data/layout.ts";
-import { CARD_CLOSE, units, VIEW_PROPERTIES } from "./layout/core/index.ts";
+import { CARD_CLOSE, units } from "./layout/core/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
 
 /**
@@ -88,9 +90,8 @@ export function createMapFrame(
         return;
       }
       const unit = readViewUnit(frame);
-      const style = getComputedStyle(frame);
-      const inset = (side: "right" | "top") =>
-        (parseFloat(style.getPropertyValue(VIEW_PROPERTIES.safe(side))) || 0) / unit;
+      const offsets = edgeOffsets(readFrameInsets(frame.ownerDocument));
+      const inset = (side: "right" | "top") => offsets[side] / unit;
       // The card covers the overlay, up to a whole base px past its right and bottom edges.
       const width = Math.ceil(frame.clientWidth / unit - EDGE_SLACK);
       const height = Math.ceil(frame.clientHeight / unit - EDGE_SLACK);

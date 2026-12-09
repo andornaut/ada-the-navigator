@@ -27,9 +27,6 @@ export const VIEW_PROPERTIES = {
   areaTop: "--ada-area-top",
   // The HUD rect's edges in from the view's matching edges (playView.ts hudRect).
   hud: (side: HudSide) => `--ada-hud-${side}`,
-  // The edge offsets (Game Kit view/playView edgeOffsets) in CSS px, for script reads: Game Kit's
-  // --ui-edge-offset-* hold the same lengths as unresolved max() expressions.
-  safe: (side: keyof EdgeBox) => `--ada-safe-${side}`,
   slice: (edge: number) => `--ada-slice-${edge}`,
   unit: "--ada-unit",
 } as const;

@@ -10,6 +10,7 @@ import {
   pressedArea,
 } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageRectToFrame, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { edgeOffsets } from "@andornaut/game-kit/runtime/view/playView";
 import {
   bindActionGroupFit,
   createActionGroup,
@@ -21,7 +22,11 @@ import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/do
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
-import { readFrameAxes, readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import {
+  readFrameAxes,
+  readFrameInsets,
+  readFrameTurn,
+} from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { readMapArea } from "../../art/index.ts";
@@ -59,7 +64,6 @@ import {
   UI_FONT_FACE,
   units,
   UNLISTED_COLOURS,
-  VIEW_PROPERTIES,
 } from "../layout/index.ts";
 import { CARD_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapFrame, MAP_CLOSE_REACH } from "../mapFrame.ts";
@@ -1562,9 +1566,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   // The logical view and insets the screen lays out against.
   const layout = () => {
     const unit = readViewUnit(screen);
-    const style = getComputedStyle(screen);
-    const inset = (side: "bottom" | "left" | "right" | "top") =>
-      (parseFloat(style.getPropertyValue(VIEW_PROPERTIES.safe(side))) || 0) / unit;
+    const offsets = edgeOffsets(readFrameInsets(screen.ownerDocument));
+    const inset = (side: "bottom" | "left" | "right" | "top") => offsets[side] / unit;
     const insets = {
       bottom: inset("bottom"),
       left: inset("left"),

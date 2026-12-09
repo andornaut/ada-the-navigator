@@ -16,17 +16,6 @@ import {
 export { type PlayLayout, VIEW_SCALE_EVENT } from "../layout/core/index.ts";
 export { readUnit as readViewUnit } from "@andornaut/game-kit/runtime/web/ui/dom/viewUnits";
 
-// Follows the page frame's safe-area insets (Game Kit followFrameInsets) in CSS px. A document
-// without the turned-frame stylesheet's --inset-* lengths has no insets.
-function followInsets(document: Document, listener: (insets: EdgeBox) => void): () => void {
-  try {
-    return followFrameInsets(document, listener);
-  } catch {
-    listener(NO_INSETS);
-    return () => {};
-  }
-}
-
 // Keeps host's view properties current from the canvas's display size (Phaser's scale manager
 // displaySize, its CSS box) and the page frame's safe-area insets. update measures and applies,
 // writing only on a change (the kit's writeLayoutProperties, behind a per-frame comparison of the
@@ -38,7 +27,7 @@ export function createViewScaleBridge(
   host.style.setProperty("--ui-unit", `var(${VIEW_PROPERTIES.unit}, 1)`);
   let applied = "";
   let cssInsets: EdgeBox = NO_INSETS;
-  const stopInsets = followInsets(host.ownerDocument, (insets) => {
+  const stopInsets = followFrameInsets(host.ownerDocument, (insets) => {
     cssInsets = insets;
   });
   let current = playLayout(cssInsets, SCREEN);

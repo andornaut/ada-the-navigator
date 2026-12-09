@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { ControlState } from "../../input/state.ts";
 import type { LocalMap, MapPlace } from "../../model/map.ts";
+import { noFrameInset } from "../../testing/frameInsets.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { adaActions } from "../actions/index.ts";
 import { inCurrentView } from "../actions/pressScope.ts";
@@ -44,7 +45,7 @@ function createDocument() {
       // Kit action groups measure each button at 64 by 48 logical px.
       getComputedStyle: () => ({
         boxSizing: "border-box",
-        getPropertyValue: () => "",
+        getPropertyValue: noFrameInset,
         height: "48px",
         width: "64px",
       }),
