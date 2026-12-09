@@ -1,5 +1,13 @@
+import {
+  asRecord,
+  isFiniteNumber,
+  isHexColour,
+  isNonEmptyString,
+  isPositive,
+  readPoint,
+} from "@andornaut/game-kit/runtime/json";
+
 import ART_FILE from "../../public/art/asteroids.json" with { type: "json" };
-import { fields, finite, isHexColour, nonEmptyText, positive, readPoint } from "../lib/index.ts";
 import type { Vec } from "./types.ts";
 
 export const ASTEROID_SIZES = ["small", "medium", "large", "huge"] as const;
@@ -105,13 +113,13 @@ export interface AsteroidArtCatalog {
 const pair = (value: unknown): value is [number, number] =>
   Array.isArray(value) &&
   value.length === 2 &&
-  finite(value[0]) &&
-  finite(value[1]) &&
+  isFiniteNumber(value[0]) &&
+  isFiniteNumber(value[1]) &&
   value[0] >= 0 &&
   value[0] <= value[1];
 const size = (value: unknown): Size2 | undefined => {
-  const entry = fields(value);
-  return entry && positive(entry.width) && positive(entry.height)
+  const entry = asRecord(value);
+  return entry && isPositive(entry.width) && isPositive(entry.height)
     ? { height: entry.height, width: entry.width }
     : undefined;
 };
@@ -154,37 +162,41 @@ function readParts(value: unknown): Vec[][] | undefined {
 }
 
 function readFrame(value: unknown): AsteroidArtFrame | undefined {
-  const entry = fields(value);
+  const entry = asRecord(value);
   const collision = readParts(entry?.collision);
   const footprint = readParts(entry?.footprint);
-  return entry && nonEmptyText(entry.file) && entry.file.startsWith("/") && collision && footprint
+  return entry &&
+    isNonEmptyString(entry.file) &&
+    entry.file.startsWith("/") &&
+    collision &&
+    footprint
     ? { collision, file: entry.file, footprint }
     : undefined;
 }
 
 function readAsteroid(value: unknown): AsteroidArt | undefined {
-  const entry = fields(value);
+  const entry = asRecord(value);
   const frame = size(entry?.frame);
   const display = size(entry?.display);
   const pivot = readPoint(entry?.pivot);
-  const drift = fields(entry?.drift);
-  const spin = entry?.spin === false ? false : fields(entry?.spin);
+  const drift = asRecord(entry?.drift);
+  const spin = entry?.spin === false ? false : asRecord(entry?.spin);
   const frames = Array.isArray(entry?.frames) ? entry.frames.map(readFrame) : [];
   if (
     !entry ||
-    !nonEmptyText(entry.id) ||
+    !isNonEmptyString(entry.id) ||
     !ASTEROID_SIZES.includes(entry.size as AsteroidSize) ||
     !frame ||
     !display ||
     !pivot ||
-    !positive(entry.footprintRadius) ||
+    !isPositive(entry.footprintRadius) ||
     !drift ||
     typeof drift.eligible !== "boolean" ||
     !pair(drift.speed) ||
     spin === undefined ||
     (spin && !pair(spin.degPerSecond)) ||
     (entry.svgSheet !== undefined &&
-      (!nonEmptyText(entry.svgSheet) ||
+      (!isNonEmptyString(entry.svgSheet) ||
         !entry.svgSheet.startsWith("/art/") ||
         !entry.svgSheet.endsWith(".svg"))) ||
     !frames.length ||
@@ -211,13 +223,13 @@ function readAsteroid(value: unknown): AsteroidArt | undefined {
 }
 
 function readBackdropSprite(value: unknown): BackdropSprite | undefined {
-  const entry = fields(value);
+  const entry = asRecord(value);
   const frame = size(entry?.frame);
   const display = size(entry?.display);
   const pivot = readPoint(entry?.pivot);
   return entry &&
-    nonEmptyText(entry.id) &&
-    nonEmptyText(entry.file) &&
+    isNonEmptyString(entry.id) &&
+    isNonEmptyString(entry.file) &&
     entry.file.startsWith("/") &&
     frame &&
     display &&
@@ -228,13 +240,13 @@ function readBackdropSprite(value: unknown): BackdropSprite | undefined {
 }
 
 function readTints(value: unknown): Record<string, BackdropTint> | undefined {
-  const entries = fields(value);
-  if (!entries || !fields(entries.base)) {
+  const entries = asRecord(value);
+  if (!entries || !asRecord(entries.base)) {
     return undefined;
   }
   const tints: Record<string, BackdropTint> = {};
   for (const [id, tint] of Object.entries(entries)) {
-    const colors = fields(tint);
+    const colors = asRecord(tint);
     if (!colors || !isHexColour(colors.backdropLit) || !isHexColour(colors.backdropSide)) {
       return undefined;
     }
@@ -254,10 +266,10 @@ function readCrystals(
   asteroids: ReadonlyMap<string, AsteroidArt>,
   value: unknown,
 ): AsteroidCrystals | undefined {
-  const root = fields(value);
-  const selection = fields(root?.selection);
-  const ordinary = fields(selection?.ordinary);
-  const variants = fields(root?.variants);
+  const root = asRecord(value);
+  const selection = asRecord(root?.selection);
+  const ordinary = asRecord(selection?.ordinary);
+  const variants = asRecord(root?.variants);
   if (
     !root ||
     !Array.isArray(root.ramp) ||
@@ -270,12 +282,12 @@ function readCrystals(
     !flag(ordinary.value) ||
     !Array.isArray(ordinary.sizes) ||
     !ordinary.sizes.every((size) => ASTEROID_SIZES.includes(size as AsteroidSize)) ||
-    !finite(ordinary.share) ||
+    !isFiniteNumber(ordinary.share) ||
     ordinary.share < 0 ||
     ordinary.share > 1 ||
-    !nonEmptyText(ordinary.salt) ||
+    !isNonEmptyString(ordinary.salt) ||
     !Array.isArray(ordinary.except) ||
-    !ordinary.except.every(nonEmptyText) ||
+    !ordinary.except.every(isNonEmptyString) ||
     !variants ||
     !Array.isArray(root.rocks)
   ) {
@@ -292,7 +304,7 @@ function readCrystals(
   const read: Record<string, Partial<Record<CrystalFlag, string>>> = {};
   const named = new Set<string>();
   for (const [plain, entry] of Object.entries(variants)) {
-    const byFlag = fields(entry);
+    const byFlag = asRecord(entry);
     if (!byFlag) {
       return undefined;
     }
@@ -334,24 +346,24 @@ function readCrystals(
 
 /** Validate Art's asteroid catalog, version 1; any malformed part rejects the file. */
 export function readAsteroidCatalog(value: unknown): AsteroidArtCatalog | undefined {
-  const root = fields(value);
-  const backdrop = fields(root?.backdrop);
-  const rule = fields(backdrop?.rule);
+  const root = asRecord(value);
+  const backdrop = asRecord(root?.backdrop);
+  const rule = asRecord(backdrop?.rule);
   const tints = readTints(root?.tints);
   if (
     !root ||
     root.version !== 1 ||
-    !positive(root.displayScale) ||
+    !isPositive(root.displayScale) ||
     !Array.isArray(root.stone) ||
     !root.stone.length ||
     !root.stone.every(isHexColour) ||
     !Array.isArray(root.asteroids) ||
     !root.asteroids.length ||
     !backdrop ||
-    !positive(backdrop.sideScale) ||
+    !isPositive(backdrop.sideScale) ||
     !rule ||
-    !finite(rule.lift) ||
-    !positive(rule.chromaScale) ||
+    !isFiniteNumber(rule.lift) ||
+    !isPositive(rule.chromaScale) ||
     !Array.isArray(backdrop.sprites) ||
     !backdrop.sprites.length ||
     !tints

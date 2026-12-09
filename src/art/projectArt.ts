@@ -1,7 +1,7 @@
+import { asRecord, isFiniteNumber } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite } from "../lib/index.ts";
 import type { StationArt, StationFrame } from "./stationArt.ts";
 
 // Art's community-project world changes (art/projects.md "World changes"), placed by
@@ -89,17 +89,17 @@ export function readPlacedProject<
     readonly displayHeight?: number;
   },
 >(assets: readonly T[], value: unknown): PlacedProjectArt<T> | undefined {
-  const entry = fields(value);
+  const entry = asRecord(value);
   const frames = framePair(assets, entry?.frames);
   const offset = entry?.offset;
   if (
-    !frames?.every((frame) => finite(frame.displayHeight) && frame.displayHeight > 0) ||
-    !finite(entry?.frameMs) ||
+    !frames?.every((frame) => isFiniteNumber(frame.displayHeight) && frame.displayHeight > 0) ||
+    !isFiniteNumber(entry?.frameMs) ||
     entry.frameMs <= 0 ||
     !Array.isArray(offset) ||
     offset.length !== 2 ||
-    !finite(offset[0]) ||
-    !finite(offset[1])
+    !isFiniteNumber(offset[0]) ||
+    !isFiniteNumber(offset[1])
   ) {
     return undefined;
   }
@@ -107,11 +107,11 @@ export function readPlacedProject<
 }
 
 function readAnchor(value: unknown): OverlayAnchor | undefined {
-  const anchor = fields(value);
+  const anchor = asRecord(value);
   if (
     !anchor ||
-    !finite(anchor.x) ||
-    !finite(anchor.y) ||
+    !isFiniteNumber(anchor.x) ||
+    !isFiniteNumber(anchor.y) ||
     (anchor.layer !== "behind" && anchor.layer !== "front") ||
     (anchor.phase !== 0 && anchor.phase !== 1)
   ) {
@@ -125,7 +125,7 @@ function readProject<T extends StationFrame>(
   outposts: ReadonlyMap<string, StationArt<T>>,
   value: unknown,
 ): ProjectArt<T> | undefined {
-  const entry = fields(value);
+  const entry = asRecord(value);
   const outpost = typeof entry?.outpost === "string" ? outposts.get(entry.outpost) : undefined;
   const frames = framePair(assets, entry?.frames);
   if (!entry || !outpost || !frames) {
@@ -158,17 +158,17 @@ function readPathProject<T extends StationFrame>(
   frames: readonly [T, T],
   value: unknown,
 ): PathProjectArt<T> | undefined {
-  const anchors = fields(value);
+  const anchors = asRecord(value);
   const frameMs = frames[0].frameMs;
   if (
-    !finite(frameMs) ||
+    !isFiniteNumber(frameMs) ||
     frameMs <= 0 ||
     frames[1].frameMs !== frameMs ||
-    !finite(anchors?.start) ||
+    !isFiniteNumber(anchors?.start) ||
     anchors.start < 0 ||
-    !finite(anchors.spacing) ||
+    !isFiniteNumber(anchors.spacing) ||
     anchors.spacing <= 0 ||
-    !finite(anchors.inset) ||
+    !isFiniteNumber(anchors.inset) ||
     anchors.inset < 0 ||
     !Array.isArray(anchors.sides) ||
     anchors.sides.length !== 2 ||
@@ -200,12 +200,12 @@ export function readProjectArt<T extends StationFrame>(
   outposts: ReadonlyMap<string, StationArt<T>>,
   value: unknown,
 ): ProjectArtSet<T> | undefined {
-  const file = fields(value);
-  const reveal = fields(file?.reveal);
-  const projects = fields(file?.projects);
+  const file = asRecord(value);
+  const reveal = asRecord(file?.reveal);
+  const projects = asRecord(file?.projects);
   if (
     !projects ||
-    !finite(reveal?.durationMs) ||
+    !isFiniteNumber(reveal?.durationMs) ||
     !(reveal.durationMs > 0) ||
     reveal.easing !== "cubicOut"
   ) {
@@ -214,7 +214,7 @@ export function readProjectArt<T extends StationFrame>(
   const art = new Map<string, ProjectArt<T>>();
   const world = new Map<string, WorldProjectArt<T>>();
   for (const [id, entry] of Object.entries(projects)) {
-    const spec = fields(entry);
+    const spec = asRecord(entry);
     if (id === "practiceBerth" || id === "routeExchange") {
       const matches =
         spec?.kind === "overlay" &&

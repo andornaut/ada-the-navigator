@@ -1,4 +1,10 @@
-import { finite, finitePair, isHexColour, isRecord } from "../lib/index.ts";
+import {
+  isFiniteNumber,
+  isFinitePair,
+  isHexColour,
+  isRecord,
+} from "@andornaut/game-kit/runtime/json";
+
 import { readShards, type ShardData } from "./destructionArt.ts";
 
 const RECOLORS = ["garnet", "claim", "needle"] as const;
@@ -18,7 +24,7 @@ function validPoints(value: unknown): boolean {
     return false;
   }
   for (const point of value) {
-    if (!finite(point)) {
+    if (!isFiniteNumber(point)) {
       return false;
     }
   }
@@ -29,7 +35,7 @@ function validShard(value: unknown): boolean {
   return (
     isRecord(value) &&
     (value.kind === "fleck" || value.kind === "hull" || value.kind === "part") &&
-    [value.spin, value.jitter, value.distance, value.lift].every(finite)
+    [value.spin, value.jitter, value.distance, value.lift].every(isFiniteNumber)
   );
 }
 
@@ -49,10 +55,10 @@ function readPolygonColors(
         !Number.isInteger(entry.shard) ||
         entry.shard < 0 ||
         entry.shard >= shardCount ||
-        !finitePair(entry.centroid) ||
-        !finitePair(entry.drift) ||
-        !finite(entry.nearness) ||
-        !finite(entry.nearnessDrift) ||
+        !isFinitePair(entry.centroid) ||
+        !isFinitePair(entry.drift) ||
+        !isFiniteNumber(entry.nearness) ||
+        !isFiniteNumber(entry.nearnessDrift) ||
         !list(entry.polygons)
       ) {
         return undefined;
@@ -109,8 +115,8 @@ export function readShardPalettePack(
     value.version !== 2 ||
     !isRecord(value.core) ||
     value.core.archetype !== archetype ||
-    !finite(value.core.frame) ||
-    !finite(value.core.halfSpan) ||
+    !isFiniteNumber(value.core.frame) ||
+    !isFiniteNumber(value.core.halfSpan) ||
     !isRecord(value.palettes) ||
     Object.keys(value.palettes).length !== RECOLORS.length
   ) {

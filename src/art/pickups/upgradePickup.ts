@@ -1,7 +1,7 @@
 import { frameAtMs } from "@andornaut/game-kit/runtime/art/aseprite";
+import { isFiniteNumber } from "@andornaut/game-kit/runtime/json";
 
 import type { Vec } from "../../data/types.ts";
-import { finite } from "../../lib/index.ts";
 
 /** The core manifest's upgrade chevron strip (art/friendly-redesign.md "Pickup animations"). */
 export const UPGRADE_CHEVRON = "upgrade-chevron";
@@ -30,10 +30,10 @@ export function readUpgradePickup(assets: readonly unknown[]): UpgradePickupArt 
     !record(entry.frames) ||
     !Array.isArray(entry.climb) ||
     !record(entry.pivot) ||
-    !finite(entry.pivot.x) ||
-    !finite(entry.pivot.y) ||
-    !finite(entry.displayWidth) ||
-    !finite(entry.displayHeight) ||
+    !isFiniteNumber(entry.pivot.x) ||
+    !isFiniteNumber(entry.pivot.y) ||
+    !isFiniteNumber(entry.displayWidth) ||
+    !isFiniteNumber(entry.displayHeight) ||
     entry.displayWidth <= 0 ||
     entry.displayHeight <= 0
   ) {
@@ -44,7 +44,7 @@ export function readUpgradePickup(assets: readonly unknown[]): UpgradePickupArt 
     typeof name === "string" && Number.isInteger(frames[name]) ? (frames[name] as number) : null;
   const rest = frame("rest");
   const climb = (entry.climb as unknown[]).map((key) => {
-    if (!record(key) || !finite(key.ms) || key.ms <= 0) {
+    if (!record(key) || !isFiniteNumber(key.ms) || key.ms <= 0) {
       return null;
     }
     const shown = key.lit === undefined ? rest : frame(key.lit);

@@ -1,7 +1,8 @@
+import { isFinitePair, isPositive } from "@andornaut/game-kit/runtime/json";
 import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import { SCREEN } from "../../data/screen.ts";
-import { finitePair, hashUnit, positive } from "../../lib/index.ts";
+import { hashUnit } from "../../lib/index.ts";
 import { chunkItems, layerOrigin, viewRect, type Xy } from "./backdropField.ts";
 export interface DecorationPolygon {
   readonly outer: readonly Xy[];
@@ -40,7 +41,7 @@ function readRing(value: unknown): Xy[] | undefined {
   if (
     !Array.isArray(value) ||
     value.length < 3 ||
-    !value.every((point) => finitePair(point) && point.every((n) => n >= 0 && n <= 1))
+    !value.every((point) => isFinitePair(point) && point.every((n) => n >= 0 && n <= 1))
   ) {
     return undefined;
   }
@@ -95,18 +96,18 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
     !Number.isFinite(chance) ||
     chance < 0 ||
     chance > 1 ||
-    !finitePair(chunk) ||
-    !chunk.every(positive) ||
+    !isFinitePair(chunk) ||
+    !chunk.every(isPositive) ||
     typeof parallax !== "number" ||
     !Number.isFinite(parallax) ||
     parallax < 0 ||
     parallax > 1 ||
     typeof salt !== "string" ||
     !salt.length ||
-    !finitePair(scale) ||
-    !scale.every(positive) ||
+    !isFinitePair(scale) ||
+    !scale.every(isPositive) ||
     scale[0] > scale[1] ||
-    !finitePair(rotation) ||
+    !isFinitePair(rotation) ||
     rotation[0] > rotation[1] ||
     !Array.isArray(sprites) ||
     !sprites.length
@@ -121,7 +122,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
     parsedSizes = [];
     for (const entry of sizes) {
       const size = object(entry);
-      if (!positive(size.scale) || !positive(size.weight)) {
+      if (!isPositive(size.scale) || !isPositive(size.weight)) {
         return undefined;
       }
       parsedSizes.push({ scale: size.scale, weight: size.weight });
@@ -133,7 +134,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
   const parsed: DecorationSprite[] = [];
   for (const entry of sprites) {
     const { asset, bodies, height, width } = object(entry);
-    if (typeof asset !== "string" || !asset.length || !positive(width) || !positive(height)) {
+    if (typeof asset !== "string" || !asset.length || !isPositive(width) || !isPositive(height)) {
       return undefined;
     }
     const parsedBodies = bodies === undefined ? undefined : readBodies(bodies);
@@ -246,7 +247,7 @@ export function decorationRasterSize(
       height: number;
     }
   | undefined {
-  if (!positive(width) || !positive(height)) {
+  if (!isPositive(width) || !isPositive(height)) {
     return undefined;
   }
   const scale = Math.min(1, 1024 / Math.max(width, height));

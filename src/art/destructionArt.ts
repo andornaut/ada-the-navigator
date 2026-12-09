@@ -3,9 +3,9 @@
 // under reduced motion the idle frame tints, shrinks and fades instead.
 
 import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
+import { isRecord } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
-import { isRecord } from "../lib/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 
 export interface DestructionTiming {

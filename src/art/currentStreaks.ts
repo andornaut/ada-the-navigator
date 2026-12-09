@@ -1,7 +1,7 @@
+import { asRecord, isFiniteNumber, isFinitePair } from "@andornaut/game-kit/runtime/json";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite, finitePair } from "../lib/index.ts";
 import { type Current, streakFrame } from "../model/index.ts";
 
 // Art's Whirlpool current streaks (art/whirlpool.md "Current streaks", "Ordered darts"): filled
@@ -39,28 +39,28 @@ export interface StreakSpec {
 
 type Fields = Record<string, unknown>;
 const all = (entry: Fields | undefined, keys: readonly string[]): entry is Fields =>
-  entry !== undefined && keys.every((key) => finite(entry[key]));
+  entry !== undefined && keys.every((key) => isFiniteNumber(entry[key]));
 
 /** Art's streak spec (`currents.json`, version 1), or undefined to draw no streaks. */
 export function readStreakSpec(value: unknown): StreakSpec | undefined {
-  const root = fields(value);
-  const streaks = fields(root?.streaks);
-  const lanes = fields(streaks?.lanes);
-  const rows = fields(streaks?.rows);
-  const dart = fields(streaks?.dart);
-  const reduced = fields(streaks?.reducedMotion);
+  const root = asRecord(value);
+  const streaks = asRecord(root?.streaks);
+  const lanes = asRecord(streaks?.lanes);
+  const rows = asRecord(streaks?.rows);
+  const dart = asRecord(streaks?.dart);
+  const reduced = asRecord(streaks?.reducedMotion);
   const steps = streaks?.steps;
   if (
     root?.version !== 1 ||
     !streaks ||
     typeof streaks.color !== "string" ||
-    !finite(streaks.minFlow) ||
-    !finitePair(streaks.alpha) ||
+    !isFiniteNumber(streaks.minFlow) ||
+    !isFinitePair(streaks.alpha) ||
     !Array.isArray(steps) ||
     steps.length === 0 ||
     !steps.every(
       (step, index) =>
-        all(fields(step), ["flow", "q"]) &&
+        all(asRecord(step), ["flow", "q"]) &&
         (index === 0
           ? (step as Fields).flow === 0
           : ((step as Fields).flow as number) > ((steps[index - 1] as Fields).flow as number)),
@@ -70,7 +70,7 @@ export function readStreakSpec(value: unknown): StreakSpec | undefined {
     !all(rows, ["spacing", "stagger", "phase", "phaseStep"]) ||
     !((rows.spacing as number) > 0) ||
     !dart ||
-    !finitePair(dart.arm) ||
+    !isFinitePair(dart.arm) ||
     !all(dart, ["tip", "back", "notch"]) ||
     !all(reduced, ["time"])
   ) {

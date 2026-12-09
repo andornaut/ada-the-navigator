@@ -1,6 +1,7 @@
+import { asRecord } from "@andornaut/game-kit/runtime/json";
+
 import { SVG_DECIMALS, svgText } from "../../art/tools/svg-text.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { fields } from "../lib/index.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 
 /** Art's material slots in `ship-materials.json` order; each paint scheme colours every slot. */
@@ -52,7 +53,7 @@ function readDraws(paths: readonly string[], value: unknown): readonly DrawRef[]
   }
   const result: DrawRef[] = [];
   for (const candidate of value as unknown[]) {
-    const ref = fields(candidate);
+    const ref = asRecord(candidate);
     if (
       !ref ||
       !Number.isInteger(ref.path) ||
@@ -74,10 +75,10 @@ export function readShipMaterials(
   expected: { readonly poses: readonly string[]; readonly warpHeading: number },
   value: unknown,
 ): ShipMaterials | undefined {
-  const root = fields(value);
-  const contract = fields(root?.shipHeadings);
-  const ship = fields(root?.ship);
-  const warp = fields(root?.warp);
+  const root = asRecord(value);
+  const contract = asRecord(root?.shipHeadings);
+  const ship = asRecord(root?.ship);
+  const warp = asRecord(root?.warp);
   if (
     root?.version !== 2 ||
     contract?.count !== SHIP_HEADINGS ||
@@ -110,7 +111,7 @@ export function readShipMaterials(
   const paths = root.paths as string[];
   const headings = new Map<number, readonly DrawRef[]>();
   for (const value of ship.headings as unknown[]) {
-    const heading = fields(value);
+    const heading = asRecord(value);
     const draws = readDraws(paths, heading?.draws);
     if (
       !draws ||
@@ -126,7 +127,7 @@ export function readShipMaterials(
   }
   const poses = new Map<string, readonly DrawRef[]>();
   for (const value of warp.poses as unknown[]) {
-    const pose = fields(value);
+    const pose = asRecord(value);
     const draws = readDraws(paths, pose?.draws);
     if (
       !draws ||
@@ -146,13 +147,13 @@ export function readShipMaterialPalettes(
   expected: readonly string[],
   value: unknown,
 ): ReadonlyMap<string, ShipMaterialPalette> | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   if (root?.version !== 1 || !Array.isArray(root.schemes)) {
     return undefined;
   }
   const palettes = new Map<string, ShipMaterialPalette>();
   for (const value of root.schemes as unknown[]) {
-    const scheme = fields(value);
+    const scheme = asRecord(value);
     if (
       typeof scheme?.id !== "string" ||
       !expected.includes(scheme.id) ||

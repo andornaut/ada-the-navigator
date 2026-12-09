@@ -1,7 +1,9 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { APPROACH_RADIUS, TALK_RANGE } from "../../../data/ranges.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
 import type { Vec } from "../../../data/types.ts";
-import { dot, isRecord } from "../../../lib/index.ts";
+import { dot } from "../../../lib/index.ts";
 import type { StorySceneState } from "../../storyShips.ts";
 import type { FlightState } from "../../types.ts";
 import { flightWorldContext, worldDelta, worldDistance, worldPoint } from "../../world/index.ts";

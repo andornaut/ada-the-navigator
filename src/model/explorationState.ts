@@ -1,5 +1,6 @@
+import { isNonnegative } from "@andornaut/game-kit/runtime/json";
+
 import type { GalaxyNumber } from "../data/types.ts";
-import { nonnegative } from "../lib/index.ts";
 import { type ExplorationPacing, ROUTE_OPPORTUNITY_SECONDS } from "./explorationPacing.ts";
 import type { ExplorationRenewal } from "./explorationRenewal.ts";
 import { type ProceduralPoi, proceduralPoiById } from "./proceduralPois.ts";
@@ -45,9 +46,9 @@ function validPacing(period: number, value: unknown): value is ExplorationPacing
         ? ["freshSeconds", "nextOpportunity", "pending"]
         : ["freshSeconds", "nextOpportunity"],
     ) &&
-    nonnegative(value.freshSeconds) &&
+    isNonnegative(value.freshSeconds) &&
     value.freshSeconds <= ROUTE_OPPORTUNITY_SECONDS &&
-    nonnegative(value.nextOpportunity) &&
+    isNonnegative(value.nextOpportunity) &&
     Number.isSafeInteger(value.nextOpportunity) &&
     (!Object.hasOwn(value, "pending") ||
       (value.freshSeconds === ROUTE_OPPORTUNITY_SECONDS && validPending(period, value.pending)))
@@ -110,8 +111,8 @@ export function validExplorationState(
       !record(renewal.footprint) ||
       !exact(renewal.footprint, ["x", "y"]) ||
       typeof renewal.departed !== "boolean" ||
-      !nonnegative(renewal.seconds) ||
-      !nonnegative(renewal.distance) ||
+      !isNonnegative(renewal.seconds) ||
+      !isNonnegative(renewal.distance) ||
       (!renewal.departed && (renewal.seconds !== 0 || renewal.distance !== 0))
     ) {
       return false;

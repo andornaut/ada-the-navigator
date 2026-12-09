@@ -1,7 +1,7 @@
+import { asRecord, isPositive } from "@andornaut/game-kit/runtime/json";
 import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
 
 import type { Vec } from "../data/types.ts";
-import { fields, positive } from "../lib/index.ts";
 
 // Art's Whirlpool lantern whales (art/friendly-redesign.md "Whale motion and placement"): four kinds
 // in 16 headings with an 8-frame swim loop, placed by their ground-centre pivot.
@@ -73,27 +73,27 @@ function readWhaleKinds<T extends WhaleFrame>(
   data: unknown,
   assets: readonly T[],
 ): WhaleArt<T> | undefined {
-  const root = fields(data);
+  const root = asRecord(data);
   if (root?.version !== 1 || !Array.isArray(root.kinds) || !Array.isArray(root.family)) {
     return undefined;
   }
   const kinds = new Map<WhaleKind, WhaleKindArt<T>>();
   for (const entry of root.kinds as unknown[]) {
-    const kind = fields(entry);
+    const kind = asRecord(entry);
     if (!isKind(kind?.kind)) {
       return undefined;
     }
     if (!required.includes(kind.kind)) {
       continue;
     }
-    const loop = fields(kind?.loop);
+    const loop = asRecord(kind?.loop);
     const headings = Array.isArray(kind?.headings) ? (kind.headings as unknown[]) : [];
     if (
       !loop ||
       !Number.isInteger(loop.frames) ||
-      !positive(loop.frames) ||
-      !positive(loop.idleMs) ||
-      !positive(loop.swimMs) ||
+      !isPositive(loop.frames) ||
+      !isPositive(loop.idleMs) ||
+      !isPositive(loop.swimMs) ||
       !Number.isInteger(kind.stationaryHeading) ||
       headings.length !== HEADINGS
     ) {
@@ -103,15 +103,15 @@ function readWhaleKinds<T extends WhaleFrame>(
     const footprints: number[] = [];
     const viewBoxes: WhaleKindArt["viewBoxes"][number][] = [];
     for (const heading of headings) {
-      const value = fields(heading);
-      if (!Number.isInteger(value?.index) || !positive(value?.footprintRadius)) {
+      const value = asRecord(heading);
+      if (!Number.isInteger(value?.index) || !isPositive(value?.footprintRadius)) {
         return undefined;
       }
       const index = value.index as number;
       footprints[index] = value.footprintRadius as number;
-      const frame = fields(value.frame);
+      const frame = asRecord(value.frame);
       viewBoxes[index] =
-        positive(frame?.height) && positive(frame.width)
+        isPositive(frame?.height) && isPositive(frame.width)
           ? { height: frame.height, width: frame.width }
           : undefined;
     }
@@ -127,8 +127,8 @@ function readWhaleKinds<T extends WhaleFrame>(
           asset.kind !== name ||
           asset.directionIndex !== heading ||
           asset.loopFrame !== frame ||
-          !positive(asset.displayWidth) ||
-          !positive(asset.displayHeight)
+          !isPositive(asset.displayWidth) ||
+          !isPositive(asset.displayHeight)
         ) {
           return undefined;
         }
@@ -150,7 +150,7 @@ function readWhaleKinds<T extends WhaleFrame>(
   }
   const family: WhaleArt["family"][number][] = [];
   for (const entry of root.family as unknown[]) {
-    const member = fields(entry);
+    const member = asRecord(entry);
     const offset = member?.offset;
     if (
       !isKind(member?.kind) ||
@@ -167,7 +167,7 @@ function readWhaleKinds<T extends WhaleFrame>(
       });
     }
   }
-  const reduced = fields(root.reducedMotion)?.frame;
+  const reduced = asRecord(root.reducedMotion)?.frame;
   if (required.some((kind) => !kinds.has(kind)) || !Number.isInteger(reduced)) {
     return undefined;
   }

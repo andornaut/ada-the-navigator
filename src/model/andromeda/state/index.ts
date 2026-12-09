@@ -1,6 +1,7 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
-import { isRecord } from "../../../lib/index.ts";
 import { namesSavedStation, settlementById } from "../../stations/index.ts";
 
 export const PATH_HALF_WIDTH = 100;

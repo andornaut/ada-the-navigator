@@ -1,3 +1,4 @@
+import { asRecord, readPoint } from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 
 import {
@@ -7,7 +8,7 @@ import {
   INDUSTRIAL_BODY_KEYS,
 } from "../data/enemyIdentity.ts";
 import type { Vec } from "../data/types.ts";
-import { fields, headingIndex, readPoint } from "../lib/index.ts";
+import { headingIndex } from "../lib/index.ts";
 import { type EnemyJetFamily, readEnemyJets } from "./enemyJetPalette.ts";
 import { type JetTriangle, jetTriangles, type ShipJets } from "./shipJets.ts";
 
@@ -339,13 +340,13 @@ export function readSidecars(value: unknown): Sidecars | undefined {
   if (value === undefined) {
     return new Map();
   }
-  const crafts = fields(value);
+  const crafts = asRecord(value);
   if (!crafts) {
     return undefined;
   }
   const sidecars = new Map<string, Partial<Record<SidecarKind, string>>>();
   for (const [craft, entry] of Object.entries(crafts)) {
-    const kinds = fields(entry);
+    const kinds = asRecord(entry);
     if (!kinds || Object.keys(kinds).length === 0) {
       return undefined;
     }
@@ -388,7 +389,7 @@ function readIndexed<R>(value: unknown, read: (entry: Fields) => R | undefined):
   }
   const result: R[] = [];
   for (const entry of value as unknown[]) {
-    const item = fields(entry);
+    const item = asRecord(entry);
     const index = item?.index;
     const parsed = item && read(item);
     if (!Number.isInteger(index) || (index as number) in result || parsed === undefined) {
@@ -407,7 +408,7 @@ export function readHardpointLayout(
   archetype: string,
   value: unknown,
 ): HardpointLayout | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   const layoutClass = hullDesignClass(archetype) ?? archetype;
   if (
     root?.version !== 1 ||
@@ -420,7 +421,7 @@ export function readHardpointLayout(
   }
   const hardpoints: HardpointLayout["hardpoints"][number][] = [];
   for (const entry of root.hardpoints as unknown[]) {
-    const part = fields(entry);
+    const part = asRecord(entry);
     const states = part?.states;
     if (
       typeof part?.id !== "string" ||
@@ -463,7 +464,7 @@ export function readHardpointLayout(
     }
     const parts = new Map<string, HeadingPart>();
     for (const entry of heading.hardpoints as unknown[]) {
-      const placed = fields(entry);
+      const placed = asRecord(entry);
       const definition = hardpoints.find((part) => part.id === placed?.id);
       const anchor = readPoint(placed?.anchor);
       const pivot = readPoint(placed?.pivot);
@@ -484,7 +485,7 @@ export function readHardpointLayout(
     }
     return parts.size === hardpoints.length ? { order: order as string[], parts } : undefined;
   });
-  const topsRoot = fields(root.tops);
+  const topsRoot = asRecord(root.tops);
   const tops = new Map<string, Vec[][]>();
   const designs = [
     ...hardpoints.flatMap((part) => part.top ?? []),
@@ -519,10 +520,10 @@ function readMounts(
   if (fillValue === undefined && tiersValue === undefined && weaponTopsValue === undefined) {
     return { fill: [], tiers: [], weaponTops: new Map() };
   }
-  const listedTops = fields(weaponTopsValue);
+  const listedTops = asRecord(weaponTopsValue);
   const weaponTops = new Map<string, WeaponTop>();
   for (const [weapon, value] of Object.entries(listedTops ?? {})) {
-    const drawn = fields(value);
+    const drawn = asRecord(value);
     if (typeof drawn?.top !== "string" || (drawn.aim !== "target" && drawn.aim !== "aft")) {
       return undefined;
     }
@@ -540,9 +541,9 @@ function readMounts(
   const fill = fillValue as string[];
   const tiers: LayoutTier[] = [];
   for (const entry of tiersValue as unknown[]) {
-    const tier = fields(entry);
+    const tier = asRecord(entry);
     const positions = tier?.positions;
-    const listed = fields(tier?.mounts);
+    const listed = asRecord(tier?.mounts);
     if (
       !Array.isArray(positions) ||
       positions.length !== 2 ||
@@ -563,7 +564,7 @@ function readMounts(
         mounts.set(id, false);
         continue;
       }
-      if (fields(mount)?.armed !== true) {
+      if (asRecord(mount)?.armed !== true) {
         return undefined;
       }
       mounts.set(id, true);

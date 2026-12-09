@@ -1,4 +1,5 @@
-import { fields, isHexColour } from "../lib/index.ts";
+import { asRecord, isHexColour } from "@andornaut/game-kit/runtime/json";
+
 import { readShipJets, type ShipJets } from "./shipJets.ts";
 
 const regionalFamilies = ["claim", "garnet", "needle"] as const;
@@ -18,7 +19,7 @@ function colorRamp(value: unknown): ColorRamp | undefined {
 
 /** Selects the named outer/core ramps used by the enemy renderer and Art's profile exporter. */
 export function selectEnemyJetPalette(family: string, value: unknown): EnemyJetPalette | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   if (
     !root ||
     root.version !== 1 ||
@@ -27,7 +28,7 @@ export function selectEnemyJetPalette(family: string, value: unknown): EnemyJetP
   ) {
     return undefined;
   }
-  const layers = (root.layers as unknown[]).map(fields);
+  const layers = (root.layers as unknown[]).map(asRecord);
   const base = (name: keyof EnemyJetPalette) =>
     colorRamp(layers.find((layer) => layer?.name === name)?.colors);
   const outer = base("outer");
@@ -39,7 +40,7 @@ export function selectEnemyJetPalette(family: string, value: unknown): EnemyJetP
     return { core, outer };
   }
 
-  const palettes = fields(root.familyColors);
+  const palettes = asRecord(root.familyColors);
   if (
     !palettes ||
     layers.length !== 2 ||
@@ -63,7 +64,7 @@ export function selectEnemyJetPalette(family: string, value: unknown): EnemyJetP
 }
 
 export function readEnemyJets(family: EnemyJetFamily, value: unknown): ShipJets | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   if (!root || !Object.hasOwn(root, "familyColors")) {
     return readShipJets(value);
   }

@@ -1,8 +1,10 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
+import { isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../data/types.ts";
-import { finite, headingIndex } from "../lib/index.ts";
+import { headingIndex } from "../lib/index.ts";
 
 /**
  * Art's ship-nose.json, version 1 (art/ship.md): the hull top's forward tip in frame px for
@@ -21,7 +23,7 @@ function readPoint(frame: number, value: unknown): Vec | undefined {
     return undefined;
   }
   const [x, y] = value as unknown[];
-  return finite(x) && finite(y) && x >= 0 && y >= 0 && x <= frame && y <= frame
+  return isFiniteNumber(x) && isFiniteNumber(y) && x >= 0 && y >= 0 && x <= frame && y <= frame
     ? { x, y }
     : undefined;
 }
@@ -57,9 +59,9 @@ export function readShipNose(value: unknown): ShipNose | undefined {
   if (
     version !== 1 ||
     !readShipHeadingContract(shipHeadings) ||
-    !finite(frame) ||
+    !isFiniteNumber(frame) ||
     !(frame > 0) ||
-    !finite(displayScale) ||
+    !isFiniteNumber(displayScale) ||
     !(displayScale > 0) ||
     !Array.isArray(noses) ||
     noses.length !== SHIP_HEADINGS ||

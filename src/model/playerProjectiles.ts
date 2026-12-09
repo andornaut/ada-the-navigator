@@ -1,8 +1,9 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
 import type { WeaponDefinition } from "../data/weaponCatalog.ts";
-import { fromScreen, positive, rotate, toScreen } from "../lib/index.ts";
+import { fromScreen, rotate, toScreen } from "../lib/index.ts";
 
 export interface VolleyContext {
   readonly aim: Vec;
@@ -73,19 +74,19 @@ export function planPlayerVolley(
       definition.damageRatio,
       definition.intervalSeconds,
       definition.speedRatio,
-    ].every(positive) ||
+    ].every(isPositive) ||
     ![context.origin.x, context.origin.y].every(Number.isFinite) ||
     definition.projectileKind === "beam" ||
     (context.inheritedVelocity !== undefined &&
       ![context.inheritedVelocity.x, context.inheritedVelocity.y].every(Number.isFinite)) ||
-    (definition.blastRadius !== null && !positive(definition.blastRadius)) ||
+    (definition.blastRadius !== null && !isPositive(definition.blastRadius)) ||
     !definition.anglesDegrees.length ||
     !definition.anglesDegrees.every(Number.isFinite) ||
     (definition.pelletDelays !== undefined &&
       (definition.projectileKind !== "dot" ||
         definition.pelletDelays.length !== definition.anglesDegrees.length ||
         !definition.pelletDelays.every((delay) => Number.isFinite(delay) && delay >= 0))) ||
-    (definition.rangeWorld !== null && !positive(definition.rangeWorld)) ||
+    (definition.rangeWorld !== null && !isPositive(definition.rangeWorld)) ||
     (definition.fadeStartFraction !== null &&
       (!Number.isFinite(definition.fadeStartFraction) ||
         definition.fadeStartFraction < 0 ||
@@ -155,7 +156,7 @@ export function projectileReach(
 
 /** Remaining lifetime tracks weapon-relative range independently of inherited launch velocity. */
 export function projectileOpacity(fade: ProjectileFade, remainingLife: number): number {
-  if (!positive(fade.initialLife) || !Number.isFinite(remainingLife)) {
+  if (!isPositive(fade.initialLife) || !Number.isFinite(remainingLife)) {
     return 0;
   }
   const traveled = 1 - clamp01(remainingLife / fade.initialLife);

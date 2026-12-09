@@ -1,5 +1,6 @@
+import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../data/types.ts";
-import { fields, finite, positive } from "../lib/index.ts";
 import { readShipHeadingContract } from "../model/index.ts";
 
 // Art's aboard pages (art/aboard.md), from aboard.json, which the core manifest links as aboard:
@@ -25,13 +26,13 @@ export interface AboardArt {
  * (`titleFrame`, title-screen.json `ship.frame`).
  */
 export function readAboardArt(titleFrame: unknown, data: unknown): AboardArt | null {
-  const root = fields(data);
-  const canvas = fields(root?.canvas);
-  const emergency = fields(root?.emergency);
-  const ship = fields(root?.ship);
-  const centre = fields(ship?.centre);
-  const subject = fields(root?.subject);
-  const zoom = fields(root?.field)?.zoom;
+  const root = asRecord(data);
+  const canvas = asRecord(root?.canvas);
+  const emergency = asRecord(root?.emergency);
+  const ship = asRecord(root?.ship);
+  const centre = asRecord(ship?.centre);
+  const subject = asRecord(root?.subject);
+  const zoom = asRecord(root?.field)?.zoom;
   const [width, height] = [canvas?.width, canvas?.height];
   const engineLevel = emergency?.engineLevel;
   const [x, y, size] = [centre?.x, centre?.y, ship?.size];
@@ -41,16 +42,16 @@ export function readAboardArt(titleFrame: unknown, data: unknown): AboardArt | n
     !readShipHeadingContract(root.shipHeadings) ||
     !Number.isInteger(root.frame) ||
     root.frame !== titleFrame ||
-    !positive(zoom) ||
-    !positive(width) ||
-    !positive(height) ||
-    !positive(engineLevel) ||
+    !isPositive(zoom) ||
+    !isPositive(width) ||
+    !isPositive(height) ||
+    !isPositive(engineLevel) ||
     !Number.isInteger(engineLevel) ||
-    !finite(x) ||
-    !finite(y) ||
-    !positive(size) ||
-    !finite(top) ||
-    !finite(bottom) ||
+    !isFiniteNumber(x) ||
+    !isFiniteNumber(y) ||
+    !isPositive(size) ||
+    !isFiniteNumber(top) ||
+    !isFiniteNumber(bottom) ||
     top > bottom
   ) {
     return null;

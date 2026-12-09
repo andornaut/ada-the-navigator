@@ -1,10 +1,11 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { encounterTable, FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FLAGSHIP,
   PHANTOM_TUNING as T,
 } from "../../../data/phantom.ts";
-import { isRecord } from "../../../lib/index.ts";
 import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "../../frigateEscorts.ts";
 import { escortPackId } from "../../geography.ts";
 import { requiredPlanObjects } from "../../requiredEncounterPlans.ts";

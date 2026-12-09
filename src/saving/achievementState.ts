@@ -1,3 +1,5 @@
+import { isFiniteNumber, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { DEFERRED_FLIGHT_ACHIEVEMENTS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
 import { OPTIONAL_CAPTAINS } from "../data/capitalCaptains.ts";
@@ -5,7 +7,6 @@ import { ECONOMY, type UpgradeTrack } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import type { Weapon } from "../data/types.ts";
-import { finite, isRecord, nonnegative } from "../lib/index.ts";
 import { isHostileStationSiteId } from "../model/hostileStations/index.ts";
 import { namesSavedStation } from "../model/stations/index.ts";
 
@@ -25,7 +26,7 @@ function achievementQuantities(
         const max = maximum(id);
         return (
           max !== undefined &&
-          finite(count) &&
+          isFiniteNumber(count) &&
           Number.isInteger(count) &&
           count >= 1 &&
           count <= max
@@ -47,14 +48,14 @@ export function achievementState(value: unknown): boolean {
           (scheme) => typeof scheme === "string" && Object.hasOwn(ECONOMY.paints, scheme),
         ))) &&
     ["jobs", "activities", "finds"].every(
-      (key) => Number.isInteger(value[key]) && nonnegative(value[key]),
+      (key) => Number.isInteger(value[key]) && isNonnegative(value[key]),
     ) &&
     (value.mapped === undefined ||
       (isRecord(value.mapped) &&
         Object.entries(value.mapped).every(
           ([galaxy, percent]) =>
             GALAXY_NUMBERS.some((id) => String(id) === galaxy) &&
-            nonnegative(percent) &&
+            isNonnegative(percent) &&
             Number.isInteger(percent) &&
             Number(percent) <= 100,
         ))) &&
@@ -74,9 +75,9 @@ export function achievementState(value: unknown): boolean {
         new Set(value.hostileStationsDefeated).size === value.hostileStationsDefeated.length &&
         value.hostileStationsDefeated.every(isHostileStationSiteId))) &&
     (value.oreCollected === undefined ||
-      (nonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
+      (isNonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
     (value.emergencyReturns === undefined ||
-      (nonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
+      (isNonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
     (value.pendingFlightCelebrations === undefined ||
       (Array.isArray(value.pendingFlightCelebrations) &&
         new Set(value.pendingFlightCelebrations).size === value.pendingFlightCelebrations.length &&
@@ -87,7 +88,7 @@ export function achievementState(value: unknown): boolean {
             value.unlocked.includes(id),
         ))) &&
     (value.defeats === undefined ||
-      (nonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
+      (isNonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
     achievementQuantities(value.earnedTrackLevels, (id) =>
       Object.hasOwn(ECONOMY.trackPrices, id)
         ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1

@@ -1,5 +1,6 @@
+import { asRecord, isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+
 import ORE_FIELD from "../../public/art/cartwheel/ore-field.json" with { type: "json" };
-import { fields, finite } from "../lib/index.ts";
 import { ASTEROID_ART } from "./asteroidCatalog.ts";
 
 /** One rock of an ore field layout: Art's rock, its rest position and its start spin frame. */
@@ -33,13 +34,13 @@ const shapes = new Map(
 
 /** Art's version 2 families, each with a complete set of supported count realizations. */
 export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
-  const root = fields(value);
+  const root = asRecord(value);
   const counts = root?.count;
   if (
     root?.version !== 2 ||
-    !finite(root.radius) ||
+    !isFiniteNumber(root.radius) ||
     root.radius <= 0 ||
-    !finite(root.gap) ||
+    !isFiniteNumber(root.gap) ||
     root.gap < 0 ||
     !Array.isArray(counts) ||
     counts.length !== 2 ||
@@ -56,7 +57,7 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
   const variants: OreFieldVariant[] = [];
   const ids = new Set<string>();
   for (const entry of root.variants as unknown[]) {
-    const variant = fields(entry);
+    const variant = asRecord(entry);
     if (
       typeof variant?.id !== "string" ||
       !variant.id.trim() ||
@@ -68,10 +69,10 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
     ids.add(variant.id);
     const layouts = new Map<number, readonly OreFieldRock[]>();
     for (const entry of variant.layouts as unknown[]) {
-      const layout = fields(entry);
-      const rocks = Array.isArray(layout?.rocks) ? (layout.rocks as unknown[]).map(fields) : [];
+      const layout = asRecord(entry);
+      const rocks = Array.isArray(layout?.rocks) ? (layout.rocks as unknown[]).map(asRecord) : [];
       if (
-        !finite(layout?.count) ||
+        !isFiniteNumber(layout?.count) ||
         !Number.isSafeInteger(layout.count) ||
         layout.count < count[0] ||
         layout.count > count[1] ||
@@ -88,7 +89,7 @@ export function readOreFieldLayouts(value: unknown): OreFieldLayouts {
           !shape ||
           !Array.isArray(position) ||
           position.length !== 2 ||
-          !position.every(finite) ||
+          !position.every(isFiniteNumber) ||
           !Number.isSafeInteger(rock!.frame) ||
           (rock!.frame as number) < 0 ||
           (rock!.frame as number) >= shape.frames.length

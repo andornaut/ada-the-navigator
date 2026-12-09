@@ -1,4 +1,5 @@
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
+import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
 
 import {
   type JetPlume,
@@ -10,7 +11,6 @@ import {
   type ShipJets,
 } from "../../art/index.ts";
 import type { Vec } from "../../data/types.ts";
-import { fields, finite, positive } from "../../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../../model/index.ts";
 import { START_SCREEN } from "../layout/index.ts";
 
@@ -67,10 +67,10 @@ export function readTitleScreen(
   jets: ShipJets | undefined,
   data: unknown,
 ): TitleScreenArt | null {
-  const root = fields(data);
-  const field = fields(root?.field);
-  const ship = fields(root?.ship);
-  const wordmark = fields(root?.wordmark);
+  const root = asRecord(data);
+  const field = asRecord(root?.field);
+  const ship = asRecord(root?.ship);
+  const wordmark = asRecord(root?.wordmark);
   const at = field?.at;
   const byId = (id: unknown) =>
     typeof id === "string" ? assets.find((asset) => asset.id === id) : undefined;
@@ -85,19 +85,19 @@ export function readTitleScreen(
     typeof root.background !== "string" ||
     !Array.isArray(at) ||
     at.length !== 2 ||
-    !at.every(finite) ||
+    !at.every(isFiniteNumber) ||
     !Number.isInteger(frame) ||
     (frame as number) < 0 ||
     (frame as number) >= SHIP_HEADINGS ||
-    !finite(ship?.jetSpeed) ||
-    !positive(lengthScale) ||
+    !isFiniteNumber(ship?.jetSpeed) ||
+    !isPositive(lengthScale) ||
     !mouths ||
     !fieldAsset ||
-    !positive(fieldAsset.displayWidth) ||
-    !positive(fieldAsset.displayHeight) ||
+    !isPositive(fieldAsset.displayWidth) ||
+    !isPositive(fieldAsset.displayHeight) ||
     !wordmarkAsset ||
-    !positive(wordmarkAsset.displayWidth) ||
-    !positive(wordmarkAsset.displayHeight)
+    !isPositive(wordmarkAsset.displayWidth) ||
+    !isPositive(wordmarkAsset.displayHeight)
   ) {
     return null;
   }
@@ -108,7 +108,7 @@ export function readTitleScreen(
       !asset.id.startsWith("ship-thrust"),
   );
   const classic = frames.find((asset) => asset.paint === undefined);
-  if (!classic || !positive(classic.displayWidth)) {
+  if (!classic || !isPositive(classic.displayWidth)) {
     return null;
   }
   const pivot = classic.pivot ?? { x: 0.5, y: 0.5 };

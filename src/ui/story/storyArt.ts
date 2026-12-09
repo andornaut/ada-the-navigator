@@ -1,3 +1,4 @@
+import { asRecord, isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
 import {
@@ -17,7 +18,6 @@ import {
   BACKGROUND_ART,
   backgroundId,
 } from "../../data/storybook.ts";
-import { fields, nonnegative } from "../../lib/index.ts";
 import { type Size, START_SCREEN, STORY_BACKGROUND, type SubjectBand } from "../layout/index.ts";
 import { readStoryCompositionAssets, validStorySourceRect } from "./storyCompositions.ts";
 
@@ -473,11 +473,11 @@ function readOvernightSteps(
     const step = (entry ?? {}) as Record<string, unknown>;
     if (typeof step.breath === "string") {
       const overlay = overlays.get(step.breath);
-      return overlay && nonnegative(step.ms) && step.ms > 0
+      return overlay && isNonnegative(step.ms) && step.ms > 0
         ? { kind: "breath", ms: step.ms, overlay }
         : null;
     }
-    if (!nonnegative(step.fadeMs) || !nonnegative(step.holdMs)) {
+    if (!isNonnegative(step.fadeMs) || !isNonnegative(step.holdMs)) {
       return null;
     }
     if (typeof step.overlay === "string") {
@@ -612,7 +612,7 @@ export function readHolodisk(
   aboard: Pick<AboardArt, "canvas" | "ship"> | null,
   data: unknown,
 ): Holodisk | null {
-  const record = fields(fields(data)?.holodisk);
+  const record = asRecord(asRecord(data)?.holodisk);
   if (
     !aboard ||
     !record ||
@@ -620,8 +620,8 @@ export function readHolodisk(
   ) {
     return null;
   }
-  const placed = Object.entries(fields(record.overlays) ?? {}).map(([id, entry]) => {
-    const at = fields(fields(entry)?.at);
+  const placed = Object.entries(asRecord(record.overlays) ?? {}).map(([id, entry]) => {
+    const at = asRecord(asRecord(entry)?.at);
     const frame = assets.find((asset) => asset.id === id);
     const { displayHeight: height, displayWidth: width } = frame ?? {};
     return frame?.at &&
@@ -637,7 +637,7 @@ export function readHolodisk(
   if (
     placed.length === 0 ||
     !placed.every((overlay) => overlay !== null) ||
-    !nonnegative(record.exitFadeMs)
+    !isNonnegative(record.exitFadeMs)
   ) {
     return null;
   }
@@ -807,7 +807,7 @@ export async function loadStoryArt(supplied?: StoryArtManifest): Promise<StoryAr
     linked(manifest.titleScreen),
     linked(manifest.storyCompositions),
   ]);
-  const aboard = readAboardArt(fields(fields(title)?.ship)?.frame, aboardData);
+  const aboard = readAboardArt(asRecord(asRecord(title)?.ship)?.frame, aboardData);
   const assets = manifest.storyCompositions
     ? (readStoryCompositionAssets(originalAssets, compositions) ?? [])
     : originalAssets;

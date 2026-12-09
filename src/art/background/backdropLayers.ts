@@ -1,8 +1,14 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import {
+  isFiniteNumber,
+  isFraction,
+  isHexColour,
+  isPositive,
+} from "@andornaut/game-kit/runtime/json";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 
 import { SCREEN } from "../../data/screen.ts";
-import { finite, fraction, hashUnit, isHexColour, positive } from "../../lib/index.ts";
+import { hashUnit } from "../../lib/index.ts";
 import type { BackdropRockRule } from "../asteroidArt.ts";
 import {
   checkerItems,
@@ -161,7 +167,7 @@ export interface GalaxyBackdrop {
 type Fields = Record<string, unknown>;
 const fields = (value: unknown): Fields =>
   value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : {};
-const pair = (value: unknown, each = finite): value is Xy =>
+const pair = (value: unknown, each = isFiniteNumber): value is Xy =>
   Array.isArray(value) && value.length === 2 && value.every((entry) => each(entry));
 
 class Malformed extends Error {}
@@ -180,22 +186,22 @@ const integer = (value: unknown): value is number => Number.isInteger(value);
 function readRockRule(value: unknown): BackdropRockRule {
   const data = fields(value);
   return {
-    cell: must(positive, data.cell),
-    chance: must(fraction, data.chance),
+    cell: must(isPositive, data.cell),
+    chance: must(isFraction, data.chance),
     checker: must(flag, data.checker),
-    parallax: must(fraction, data.parallax),
+    parallax: must(isFraction, data.parallax),
     salt: must((entry) => typeof entry === "string", data.salt),
-    scale: must((entry) => pair(entry, positive), data.scale),
-    value: must(fraction, data.value),
+    scale: must((entry) => pair(entry, isPositive), data.scale),
+    value: must(isFraction, data.value),
   };
 }
 
 function readChunkLayer(value: unknown): ChunkLayer {
   const data = fields(value);
   return {
-    chance: must(fraction, data.chance),
-    chunk: must((entry) => pair(entry, positive), data.chunk),
-    parallax: must(fraction, data.parallax),
+    chance: must(isFraction, data.chance),
+    chunk: must((entry) => pair(entry, isPositive), data.chunk),
+    parallax: must(isFraction, data.parallax),
     salt: must((entry) => typeof entry === "string", data.salt),
   };
 }
@@ -227,47 +233,49 @@ export function readBackdropRules(value: unknown): BackdropRules | undefined {
             (name): name is "far" | "near" => name === "far" || name === "near",
             layer.name,
           ),
-          parallax: must(fraction, layer.parallax),
-          perChunk: must(positive, layer.perChunk),
-          radius: must(positive, layer.radius),
+          parallax: must(isFraction, layer.parallax),
+          perChunk: must(isPositive, layer.perChunk),
+          radius: must(isPositive, layer.radius),
         };
       },
     );
     return {
       cluster: {
         glow: {
-          alpha: must(fraction, fields(cluster.glow).alpha),
-          sigma: must((entry) => pair(entry, positive), fields(cluster.glow).sigma),
+          alpha: must(isFraction, fields(cluster.glow).alpha),
+          sigma: must((entry) => pair(entry, isPositive), fields(cluster.glow).sigma),
         },
         stars: {
-          count: must(positive, fields(cluster.stars).count),
-          largeShare: must(fraction, fields(cluster.stars).largeShare),
-          radius: must((entry) => pair(entry, positive), fields(cluster.stars).radius),
-          spread: must((entry) => pair(entry, positive), fields(cluster.stars).spread),
+          count: must(isPositive, fields(cluster.stars).count),
+          largeShare: must(isFraction, fields(cluster.stars).largeShare),
+          radius: must((entry) => pair(entry, isPositive), fields(cluster.stars).radius),
+          spread: must((entry) => pair(entry, isPositive), fields(cluster.stars).spread),
         },
       },
       far: readChunkLayer(phenomena.far),
       farRocks: readRockRule(debris.farRocks),
-      nebula: { display: must((entry) => pair(entry, positive), fields(phenomena.nebula).display) },
+      nebula: {
+        display: must((entry) => pair(entry, isPositive), fields(phenomena.nebula).display),
+      },
       planets: {
         ...readChunkLayer(planets),
         checker: must(flag, planets.checker),
         light: must(pair, planets.light),
         lit: {
           push: {
-            crescent: must(finite, fields(lit.push).crescent),
-            gibbous: must(finite, fields(lit.push).gibbous),
+            crescent: must(isFiniteNumber, fields(lit.push).crescent),
+            gibbous: must(isFiniteNumber, fields(lit.push).gibbous),
           },
-          radius: must(positive, lit.radius),
+          radius: must(isPositive, lit.radius),
         },
-        radius: must((entry) => pair(entry, positive), planets.radius),
+        radius: must((entry) => pair(entry, isPositive), planets.radius),
         ring: {
           band: {
-            from: must(positive, fields(ring.band).from),
-            to: must(positive, fields(ring.band).to),
+            from: must(isPositive, fields(ring.band).from),
+            to: must(isPositive, fields(ring.band).to),
           },
-          radii: must((entry) => pair(entry, positive), ring.radii),
-          tilt: must(finite, ring.tilt),
+          radii: must((entry) => pair(entry, isPositive), ring.radii),
+          tilt: must(isFiniteNumber, ring.tilt),
         },
       },
       plates: {
@@ -281,34 +289,34 @@ export function readBackdropRules(value: unknown): BackdropRules | undefined {
             Array.isArray(entry) && entry.length === 2 && entry.every((node) => pair(node)),
           plateData.lattice,
         ),
-        parallax: must(fraction, plateData.parallax),
+        parallax: must(isFraction, plateData.parallax),
       },
       rocks: readRockRule(debris.rocks),
       specks: {
-        alpha: must(fraction, specks.alpha),
-        cell: must(positive, specks.cell),
-        parallax: must(fraction, specks.parallax),
+        alpha: must(isFraction, specks.alpha),
+        cell: must(isPositive, specks.cell),
+        parallax: must(isFraction, specks.parallax),
       },
       stars: {
         brightness: must(pair, starData.brightness),
-        chunk: must(positive, starData.chunk),
+        chunk: must(isPositive, starData.chunk),
         large: {
-          scale: must(positive, fields(starData.large).scale),
-          share: must(fraction, fields(starData.large).share),
+          scale: must(isPositive, fields(starData.large).scale),
+          share: must(isFraction, fields(starData.large).share),
         },
         layers,
         salt: must((entry) => typeof entry === "string", starData.salt),
         twinkle: {
-          period: must((entry) => pair(entry, positive), twinkle.period),
-          range: must((entry) => pair(entry, fraction), twinkle.range),
-          reducedMotion: must(fraction, twinkle.reducedMotion),
+          period: must((entry) => pair(entry, isPositive), twinkle.period),
+          range: must((entry) => pair(entry, isFraction), twinkle.range),
+          reducedMotion: must(isFraction, twinkle.reducedMotion),
         },
       },
       streaks: {
-        cell: must(positive, streaks.cell),
-        length: must(positive, streaks.length),
-        parallax: must(fraction, streaks.parallax),
-        width: must(positive, streaks.width),
+        cell: must(isPositive, streaks.cell),
+        length: must(isPositive, streaks.length),
+        parallax: must(isFraction, streaks.parallax),
+        width: must(isPositive, streaks.width),
       },
     };
   } catch (error) {
@@ -331,7 +339,7 @@ function readPlanet(value: unknown): PlanetRecipe {
       ring: must(isHexColour, colors.ring),
     },
     look: must((look): look is PlanetLook => LOOKS.includes(look as PlanetLook), data.look),
-    size: must(positive, data.size),
+    size: must(isPositive, data.size),
   };
 }
 
@@ -352,7 +360,7 @@ function readFar(value: unknown): FarRecipe {
   const colors = fields(data.colors);
   must((look) => look === "cluster", data.look);
   return {
-    alpha: must(fraction, data.alpha),
+    alpha: must(isFraction, data.alpha),
     colors: { glow: must(isHexColour, colors.glow), star: must(isHexColour, colors.star) },
     look: "cluster",
   };
@@ -365,7 +373,7 @@ function readStep(value: unknown): PlateStep {
     data.step,
   );
   if (step < 0) {
-    return { multiply: must(fraction, data.multiply), step };
+    return { multiply: must(isFraction, data.multiply), step };
   }
   return { screen: must(isHexColour, data.screen), step };
 }
@@ -411,24 +419,24 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
           plateData.steps,
         ).map(readStep) as unknown as readonly [PlateStep, PlateStep],
       },
-      seed: must(finite, data.seed),
+      seed: must(isFiniteNumber, data.seed),
       sky: {
         flip: must(flag, sky.flip),
         from: must(isHexColour, sky.from),
-        offset: must(finite, sky.offset),
+        offset: must(isFiniteNumber, sky.offset),
         to: must(isHexColour, sky.to),
         weights: must(pair, sky.weights),
       },
       stars: {
         alpha: {
-          far: must(fraction, fields(stars.alpha).far),
-          near: must(fraction, fields(stars.alpha).near),
+          far: must(isFraction, fields(stars.alpha).far),
+          near: must(isFraction, fields(stars.alpha).near),
         },
         color: must(isHexColour, stars.color),
       },
       streaks: {
-        alpha: must(fraction, streaks.alpha),
-        angle: must(finite, streaks.angle),
+        alpha: must(isFraction, streaks.alpha),
+        angle: must(isFiniteNumber, streaks.angle),
         color: must(isHexColour, streaks.color),
       },
     };

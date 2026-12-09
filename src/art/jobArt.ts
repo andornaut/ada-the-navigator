@@ -1,10 +1,15 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import {
+  asRecord,
+  isFiniteNumber,
+  isHexColour,
+  isPositive,
+} from "@andornaut/game-kit/runtime/json";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, isHexColour, positive } from "../lib/index.ts";
 import { loopFrame } from "./worldArt.ts";
 
 // The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the
@@ -97,23 +102,25 @@ export interface MapArea {
 type Fields = Record<string, unknown>;
 
 const dashPair = (value: unknown): value is [number, number] =>
-  Array.isArray(value) && value.length === 2 && value.every(positive);
+  Array.isArray(value) && value.length === 2 && value.every(isPositive);
 
 function frameOf<T extends JobFrame>(assets: readonly T[], id: unknown): T | undefined {
   const asset = assets.find((entry) => entry.id === id);
-  return asset && positive(asset.displayWidth) && positive(asset.displayHeight) ? asset : undefined;
+  return asset && isPositive(asset.displayWidth) && isPositive(asset.displayHeight)
+    ? asset
+    : undefined;
 }
 
 function readLayers<T extends JobFrame>(
   assets: readonly T[],
   value: unknown,
 ): LandmarkLayer<T>[] | undefined {
-  const layers = fields(value)?.layers;
+  const layers = asRecord(value)?.layers;
   if (!Array.isArray(layers) || layers.length === 0) {
     return undefined;
   }
   const read = layers.map((entry) => {
-    const layer = fields(entry);
+    const layer = asRecord(entry);
     const frame = frameOf(assets, layer?.id);
     const tint = layer?.tint;
     if (!frame || (tint !== undefined && tint !== "nebulaCore" && tint !== "nebulaOuter")) {
@@ -133,9 +140,9 @@ function readMotion<T extends JobFrame>(
   assets: readonly T[],
   value: unknown,
 ): LandmarkMotion<T> | undefined {
-  const motion = fields(value);
+  const motion = asRecord(value);
   const ids = motion?.frames;
-  if (!Array.isArray(ids) || ids.length < 2 || !positive(motion!.frameMs)) {
+  if (!Array.isArray(ids) || ids.length < 2 || !isPositive(motion!.frameMs)) {
     return undefined;
   }
   const frames = ids.map((id) => frameOf(assets, id));
@@ -162,7 +169,7 @@ function readGalaxyKinds<T extends JobFrame>(
 ): JobArt<T>["kinds"] {
   const kinds: Partial<Record<GalaxyLandmarkKind, GalaxyLandmarkArt<T>>> = {};
   for (const [kind, value] of Object.entries(landmarks)) {
-    const galaxy = fields(value)?.galaxy;
+    const galaxy = asRecord(value)?.galaxy;
     if (typeof galaxy !== "string" || !GALAXY_LANDMARK_KIND_SET.has(kind)) {
       continue;
     }
@@ -178,36 +185,36 @@ function readGalaxyKinds<T extends JobFrame>(
 }
 
 function readGlint<T extends JobFrame>(assets: readonly T[], value: unknown): JobArt<T>["glint"] {
-  const glint = fields(value);
-  const ping = fields(glint?.ping);
+  const glint = asRecord(value);
+  const ping = asRecord(glint?.ping);
   const asset = frameOf(assets, glint?.id);
   const loop = asset?.loop ?? [];
   const loopMs = loop.reduce((sum, step) => sum + step.ms, 0);
   const rest = asset?.frames?.[String(glint?.reducedMotion)];
   const width = ping?.width;
-  const steps = fields(ping?.fade)?.steps;
+  const steps = asRecord(ping?.fade)?.steps;
   if (
     !asset ||
     !(loopMs > 0) ||
-    !finite(rest) ||
+    !isFiniteNumber(rest) ||
     !ping ||
-    !positive(ping.from) ||
-    !positive(ping.to) ||
-    !positive(ping.ms) ||
+    !isPositive(ping.from) ||
+    !isPositive(ping.to) ||
+    !isPositive(ping.ms) ||
     !Array.isArray(width) ||
     width.length !== 2 ||
-    !width.every(positive) ||
-    !positive(ping.lightInk) ||
-    !positive(ping.aspect) ||
+    !width.every(isPositive) ||
+    !isPositive(ping.lightInk) ||
+    !isPositive(ping.aspect) ||
     !Array.isArray(steps) ||
     steps.length === 0 ||
     !steps.every(
       (step, index) =>
-        finite(fields(step)?.alpha) &&
-        finite(fields(step)?.from) &&
+        isFiniteNumber(asRecord(step)?.alpha) &&
+        isFiniteNumber(asRecord(step)?.from) &&
         (index === 0
-          ? fields(step)!.from === 0
-          : (fields(step)!.from as number) > (fields(steps[index - 1])!.from as number)),
+          ? asRecord(step)!.from === 0
+          : (asRecord(step)!.from as number) > (asRecord(steps[index - 1])!.from as number)),
     )
   ) {
     return undefined;
@@ -237,13 +244,13 @@ function readGlint<T extends JobFrame>(assets: readonly T[], value: unknown): Jo
 
 /** The Map's search area tokens from jobs.json, or undefined if malformed. */
 export function readMapArea(value: unknown): MapArea | undefined {
-  const area = fields(fields(value)?.mapArea);
+  const area = asRecord(asRecord(value)?.mapArea);
   return area &&
     isHexColour(area.colour) &&
-    positive(area.width) &&
-    positive(area.ink) &&
+    isPositive(area.width) &&
+    isPositive(area.ink) &&
     dashPair(area.dash) &&
-    positive(area.minRadius)
+    isPositive(area.minRadius)
     ? {
         colour: area.colour,
         dash: [area.dash[0], area.dash[1]],
@@ -262,15 +269,15 @@ export function readJobArt<T extends JobFrame>(
   assets: readonly T[],
   value: unknown,
 ): JobArt<T> | undefined {
-  const file = fields(value);
-  const landmarks = fields(file?.landmarks);
-  const tintTable = fields(file?.tints);
+  const file = asRecord(value);
+  const landmarks = asRecord(file?.landmarks);
+  const tintTable = asRecord(file?.tints);
   if (file?.version !== 1 || !landmarks || !tintTable) {
     return undefined;
   }
   const tints: Record<string, { nebulaCore: number; nebulaOuter: number }> = {};
   for (const [galaxy, entry] of Object.entries(tintTable)) {
-    const tint = fields(entry);
+    const tint = asRecord(entry);
     if (isHexColour(tint?.nebulaCore) && isHexColour(tint?.nebulaOuter)) {
       tints[galaxy] = {
         nebulaCore: hexColour(tint.nebulaCore),
@@ -281,15 +288,15 @@ export function readJobArt<T extends JobFrame>(
   if (!tints.base) {
     return undefined;
   }
-  const area = fields(file.searchArea);
-  const ink = fields(area?.lightInk);
+  const area = asRecord(file.searchArea);
+  const ink = asRecord(area?.lightInk);
   const searchArea =
     area &&
-    positive(area.width) &&
-    finite(area.alpha) &&
+    isPositive(area.width) &&
+    isFiniteNumber(area.alpha) &&
     dashPair(area.dash) &&
-    positive(ink?.width) &&
-    finite(ink.alpha)
+    isPositive(ink?.width) &&
+    isFiniteNumber(ink.alpha)
       ? {
           alpha: area.alpha,
           dash: [area.dash[0], area.dash[1]] as const,

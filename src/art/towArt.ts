@@ -1,5 +1,7 @@
+import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
+
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, headingIndex, positive } from "../lib/index.ts";
+import { headingIndex } from "../lib/index.ts";
 import { ENEMY_HEADINGS } from "./enemyArt.ts";
 import type { StationFrame } from "./stationArt.ts";
 
@@ -67,26 +69,26 @@ export interface TowArt<T extends TowFrame = TowFrame> {
 
 /** The tow line from `tow.json` (version 1), or undefined to keep the placeholder line. */
 export function readTowLine(value: unknown): TowLine | undefined {
-  const root = fields(value);
-  const line = fields(root?.line);
-  const clamp = fields(line?.clamp);
-  const face = fields(clamp?.face);
+  const root = asRecord(value);
+  const line = asRecord(root?.line);
+  const clamp = asRecord(line?.clamp);
+  const face = asRecord(clamp?.face);
   const layers = line?.layers;
   if (
     root?.version !== 1 ||
     !Array.isArray(layers) ||
     layers.length === 0 ||
     !layers.every(
-      (layer) => typeof fields(layer)?.color === "string" && positive(fields(layer)?.width),
+      (layer) => typeof asRecord(layer)?.color === "string" && isPositive(asRecord(layer)?.width),
     ) ||
-    !positive(line?.lightInk) ||
+    !isPositive(line?.lightInk) ||
     typeof clamp?.color !== "string" ||
-    !finite(clamp.before) ||
-    !finite(clamp.after) ||
+    !isFiniteNumber(clamp.before) ||
+    !isFiniteNumber(clamp.after) ||
     !(clamp.before + clamp.after > 0) ||
-    !positive(clamp.across) ||
+    !isPositive(clamp.across) ||
     typeof face?.color !== "string" ||
-    !positive(face.depth) ||
+    !isPositive(face.depth) ||
     face.depth > clamp.across
   ) {
     return undefined;
@@ -116,9 +118,9 @@ export function readStrandedCraft<T extends TowFrame>(
   assets: readonly T[],
 ): Map<string, StrandedCraftArt<T>> {
   const craft = new Map<string, StrandedCraftArt<T>>();
-  const entries = fields(value)?.craft;
+  const entries = asRecord(value)?.craft;
   for (const entry of Array.isArray(entries) ? entries : []) {
-    const spec = fields(entry);
+    const spec = asRecord(entry);
     if (!spec) {
       continue;
     }
@@ -131,15 +133,15 @@ export function readStrandedCraft<T extends TowFrame>(
     const tow: Vec[] = [];
     const frames: T[][] = [];
     for (let k = 0; k < ENEMY_HEADINGS; k++) {
-      const point = fields(headings.find((heading) => fields(heading)?.index === k))?.tow;
+      const point = asRecord(headings.find((heading) => asRecord(heading)?.index === k))?.tow;
       const own = assets.filter((asset) => asset.craft === id && asset.directionIndex === k);
       const set = blink
         ? blink.map((name) => own.find((asset) => asset.blink === name))
         : own.slice(0, 1);
       if (
         !Array.isArray(point) ||
-        !finite(point[0]) ||
-        !finite(point[1]) ||
+        !isFiniteNumber(point[0]) ||
+        !isFiniteNumber(point[1]) ||
         set.length === 0 ||
         !set.every((frame): frame is T => frame !== undefined && frame.width > 0)
       ) {
@@ -148,7 +150,7 @@ export function readStrandedCraft<T extends TowFrame>(
       tow.push({ x: point[0], y: point[1] });
       frames.push(set);
     }
-    const frameMs = finite(spec.frameMs) && spec.frameMs > 0 ? spec.frameMs : 0;
+    const frameMs = isFiniteNumber(spec.frameMs) && spec.frameMs > 0 ? spec.frameMs : 0;
     if (frames.length === ENEMY_HEADINGS && (!blink || frameMs > 0)) {
       craft.set(id, { frameMs, frames, tow });
     }

@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { enemyActorAvailable } from "../../data/enemyActors.ts";
 import {
   hasHostileStationSites,
@@ -6,7 +8,6 @@ import {
 import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
-import { isRecord } from "../../lib/index.ts";
 import { enemyStardust } from "../drops.ts";
 import { escortPackId } from "../geography.ts";
 import type {

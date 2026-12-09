@@ -1,6 +1,6 @@
+import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
 import { rectContains } from "@andornaut/game-kit/runtime/rect";
 
-import { fields, finite, positive } from "../../lib/index.ts";
 import { STORY_BACKGROUND } from "../layout/index.ts";
 import type { ArtAsset, StoryOverlay, StorySourceRect } from "./storyArt.ts";
 
@@ -28,21 +28,25 @@ function readColumns(
   if (left === undefined && right === undefined) {
     return {};
   }
-  return finite(left) && finite(right) && left >= 0 && left < right && right <= width
+  return isFiniteNumber(left) &&
+    isFiniteNumber(right) &&
+    left >= 0 &&
+    left < right &&
+    right <= width
     ? { left, right }
     : null;
 }
 
 function readAsset(value: unknown): CompositionAsset | undefined {
-  const asset = fields(value);
+  const asset = asRecord(value);
   if (
     !asset ||
     typeof asset.id !== "string" ||
     !asset.id ||
     typeof asset.path !== "string" ||
     !asset.path.startsWith("/art/") ||
-    !positive(asset.width) ||
-    !positive(asset.height) ||
+    !isPositive(asset.width) ||
+    !isPositive(asset.height) ||
     !Number.isInteger(asset.width) ||
     !Number.isInteger(asset.height) ||
     asset.pixelRatio !== 2 ||
@@ -72,9 +76,9 @@ export function readStoryCompositionAssets(
   assets: readonly ArtAsset[],
   value: unknown,
 ): readonly ArtAsset[] | undefined {
-  const root = fields(value);
-  const canvas = fields(root?.canvas);
-  const scenes = fields(root?.scenes);
+  const root = asRecord(value);
+  const canvas = asRecord(root?.canvas);
+  const scenes = asRecord(root?.scenes);
   if (
     root?.version !== 1 ||
     !wideCanvas(canvas?.width, canvas?.height) ||
@@ -96,8 +100,8 @@ export function readStoryCompositionAssets(
     resolved.set(source.id, source);
   }
   for (const [id, value] of Object.entries(scenes)) {
-    const scene = fields(value);
-    const subject = fields(scene?.subject);
+    const scene = asRecord(value);
+    const subject = asRecord(scene?.subject);
     const original = assets.find((asset) => asset.id === id);
     const base = typeof scene?.base === "string" ? declared.get(scene.base) : undefined;
     const columns = subject && readColumns(subject, base?.displayWidth ?? 0);
@@ -106,8 +110,8 @@ export function readStoryCompositionAssets(
       !base ||
       !wideCanvas(base.displayWidth, base.displayHeight) ||
       !Array.isArray(scene?.layers) ||
-      !finite(subject?.top) ||
-      !finite(subject.bottom) ||
+      !isFiniteNumber(subject?.top) ||
+      !isFiniteNumber(subject.bottom) ||
       subject.top < 0 ||
       subject.bottom <= subject.top ||
       subject.bottom > base.displayHeight ||
@@ -117,16 +121,16 @@ export function readStoryCompositionAssets(
     }
     const overlays: string[] = [];
     for (const [index, value] of scene.layers.entries()) {
-      const layer = fields(value);
+      const layer = asRecord(value);
       const source = typeof layer?.asset === "string" ? declared.get(layer.asset) : undefined;
-      const at = fields(layer?.atLogical);
-      const rect = fields(layer?.sourceRect);
+      const at = asRecord(layer?.atLogical);
+      const rect = asRecord(layer?.sourceRect);
       if (
         !source ||
-        !finite(at?.x) ||
-        !finite(at.y) ||
-        !positive(layer?.displayWidth) ||
-        !positive(layer.displayHeight)
+        !isFiniteNumber(at?.x) ||
+        !isFiniteNumber(at.y) ||
+        !isPositive(layer?.displayWidth) ||
+        !isPositive(layer.displayHeight)
       ) {
         return undefined;
       }

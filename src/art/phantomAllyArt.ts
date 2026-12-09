@@ -1,7 +1,7 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { asRecord, isFraction, isPositive } from "@andornaut/game-kit/runtime/json";
 
 import { GALAXY_ID } from "../data/galaxies.ts";
-import { fields, fraction, positive } from "../lib/index.ts";
 import type { PhantomAllySpec } from "../model/phantom/allies/index.ts";
 
 export const PHANTOM_ALLIES_ART = "phantom-allies";
@@ -40,32 +40,32 @@ export interface PhantomAllyArt {
 }
 
 function stroke(value: unknown): Stroke | undefined {
-  const data = fields(value);
-  return fraction(data?.alpha) && positive(data?.width)
+  const data = asRecord(value);
+  return isFraction(data?.alpha) && isPositive(data?.width)
     ? { alpha: data.alpha, width: data.width }
     : undefined;
 }
 
 function readSong(value: unknown): Song | undefined {
-  const data = fields(value);
-  const field = fields(data?.field);
+  const data = asRecord(value);
+  const field = asRecord(data?.field);
   const rim = stroke(data?.rim);
-  const ring = fields(data?.droneRing);
+  const ring = asRecord(data?.droneRing);
   const droneRing = stroke(ring);
-  const ripple = fields(data?.ripples);
+  const ripple = asRecord(data?.ripples);
   const ripples = stroke(ripple);
   if (
     typeof data?.color !== "string" ||
     !/^#[a-f0-9]{6}$/iu.test(data.color) ||
     (data.quest !== undefined && data.quest !== "whirlpool") ||
-    !fraction(field?.alpha) ||
+    !isFraction(field?.alpha) ||
     !rim ||
     !droneRing ||
-    !positive(ring?.margin) ||
+    !isPositive(ring?.margin) ||
     !ripples ||
-    !positive(ripple?.count) ||
+    !isPositive(ripple?.count) ||
     !Number.isInteger(ripple.count) ||
-    !positive(ripple.periodMs)
+    !isPositive(ripple.periodMs)
   ) {
     return undefined;
   }
@@ -84,18 +84,18 @@ function readJumpSteps(value: unknown): AllyJumpStep[] | undefined {
   }
   const steps: AllyJumpStep[] = [];
   for (const item of value as unknown[]) {
-    const data = fields(item);
-    if (!positive(data?.ms)) {
+    const data = asRecord(item);
+    if (!isPositive(data?.ms)) {
       return undefined;
     }
     const { glow, iris, ms, scale, star, stretch, white } = data;
     if (
       (glow !== undefined && glow !== "full" && glow !== "mid" && glow !== "low") ||
-      (iris !== undefined && !positive(iris)) ||
-      (scale !== undefined && !positive(scale)) ||
+      (iris !== undefined && !isPositive(iris)) ||
+      (scale !== undefined && !isPositive(scale)) ||
       (star !== undefined && typeof star !== "boolean") ||
-      (stretch !== undefined && !positive(stretch)) ||
-      (white !== undefined && !fraction(white))
+      (stretch !== undefined && !isPositive(stretch)) ||
+      (white !== undefined && !isFraction(white))
     ) {
       return undefined;
     }
@@ -105,11 +105,11 @@ function readJumpSteps(value: unknown): AllyJumpStep[] | undefined {
 }
 
 function readJump(value: unknown): AllyJump | undefined {
-  const data = fields(value);
-  const reduced = fields(data?.reducedMotion);
+  const data = asRecord(value);
+  const reduced = asRecord(data?.reducedMotion);
   const arrival = readJumpSteps(data?.in);
   const departure = readJumpSteps(data?.out);
-  if (!arrival || !departure || !positive(data?.glowReference) || !positive(reduced?.fadeMs)) {
+  if (!arrival || !departure || !isPositive(data?.glowReference) || !isPositive(reduced?.fadeMs)) {
     return undefined;
   }
   return { fadeMs: reduced.fadeMs, glowReference: data.glowReference, in: arrival, out: departure };
@@ -117,8 +117,8 @@ function readJump(value: unknown): AllyJump | undefined {
 
 function craftMap(value: unknown): ReadonlyMap<string, string> {
   const rows = new Map<string, string>();
-  for (const [key, entry] of Object.entries(fields(value) ?? {})) {
-    const craft = fields(entry)?.craft;
+  for (const [key, entry] of Object.entries(asRecord(value) ?? {})) {
+    const craft = asRecord(entry)?.craft;
     if (typeof craft === "string" && /^[a-z][a-z0-9-]*$/u.test(craft)) {
       rows.set(key, craft);
     }
@@ -128,8 +128,8 @@ function craftMap(value: unknown): ReadonlyMap<string, string> {
 
 /** Art supplies display data only. Eligibility, position and song reach come from the flight. */
 export function readPhantomAllyArt(value: unknown): PhantomAllyArt | undefined {
-  const data = fields(value);
-  const roster = fields(data?.roster);
+  const data = asRecord(value);
+  const roster = asRecord(data?.roster);
   if (data?.version !== 1 || !roster) {
     return undefined;
   }

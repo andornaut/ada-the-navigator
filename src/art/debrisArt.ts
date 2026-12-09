@@ -1,5 +1,6 @@
+import { asRecord, isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../data/types.ts";
-import { fields, finite, positive } from "../lib/index.ts";
 import { debrisFrameIndex, debrisPieceIndex } from "../model/index.ts";
 
 // Art's traveling debris (art/cartwheel-props.md, art/whirlpool.md "River debris"): one
@@ -31,27 +32,27 @@ export interface DebrisArt {
 }
 
 function readPiece(value: unknown): DebrisPiece | undefined {
-  const entry = fields(value);
-  const frame = fields(entry?.frame);
-  const display = fields(entry?.display);
+  const entry = asRecord(value);
+  const frame = asRecord(entry?.frame);
+  const display = asRecord(entry?.display);
   const pivot = entry?.pivot;
-  const frames = Array.isArray(entry?.frames) ? (entry.frames as unknown[]).map(fields) : [];
+  const frames = Array.isArray(entry?.frames) ? (entry.frames as unknown[]).map(asRecord) : [];
   if (
     typeof entry?.id !== "string" ||
-    !positive(frame?.width) ||
-    !positive(frame.height) ||
-    !positive(display?.width) ||
-    !positive(display.height) ||
+    !isPositive(frame?.width) ||
+    !isPositive(frame.height) ||
+    !isPositive(display?.width) ||
+    !isPositive(display.height) ||
     !Array.isArray(pivot) ||
     pivot.length !== 2 ||
-    !pivot.every(finite) ||
+    !pivot.every(isFiniteNumber) ||
     !frames.length ||
     frames.some(
       (item) =>
         typeof item?.file !== "string" ||
         !Array.isArray(item.bounds) ||
         item.bounds.length !== 4 ||
-        !item.bounds.every(finite),
+        !item.bounds.every(isFiniteNumber),
     )
   ) {
     return undefined;
@@ -65,38 +66,38 @@ function readPiece(value: unknown): DebrisPiece | undefined {
     })),
     id: entry.id,
     pivot: { x: pivot[0] as number, y: pivot[1] as number },
-    ...(positive(entry.radius) ? { radius: entry.radius } : {}),
+    ...(isPositive(entry.radius) ? { radius: entry.radius } : {}),
   };
 }
 
 /** A galaxy's traveling debris (`debris.json`, version 1), or undefined for the placeholder. */
 export function readDebrisArt(value: unknown): DebrisArt | undefined {
-  const root = fields(value);
-  const marks = fields(root?.marks);
-  const contour = fields(root?.contour);
-  const rate = fields(root?.tumble)?.degPerSecond;
+  const root = asRecord(value);
+  const marks = asRecord(root?.marks);
+  const contour = asRecord(root?.contour);
+  const rate = asRecord(root?.tumble)?.degPerSecond;
   const pieces = Array.isArray(root?.debris) ? (root.debris as unknown[]).map(readPiece) : [];
-  const dashes = Array.isArray(marks?.dashes) ? (marks.dashes as unknown[]).map(fields) : [];
+  const dashes = Array.isArray(marks?.dashes) ? (marks.dashes as unknown[]).map(asRecord) : [];
   if (
     root?.version !== 1 ||
-    !positive(root.displayScale) ||
+    !isPositive(root.displayScale) ||
     typeof marks?.color !== "string" ||
-    !positive(marks.width) ||
+    !isPositive(marks.width) ||
     !dashes.length ||
     dashes.some(
-      (dash) => !dash || ![dash.alpha, dash.behind, dash.length, dash.side].every(finite),
+      (dash) => !dash || ![dash.alpha, dash.behind, dash.length, dash.side].every(isFiniteNumber),
     ) ||
     typeof contour?.color !== "string" ||
     !Array.isArray(rate) ||
     rate.length !== 2 ||
-    !rate.every(positive) ||
+    !rate.every(isPositive) ||
     !pieces.length ||
     pieces.some((piece) => !piece)
   ) {
     return undefined;
   }
   return {
-    contour: { color: contour.color, width: finite(contour.width) ? contour.width : 0 },
+    contour: { color: contour.color, width: isFiniteNumber(contour.width) ? contour.width : 0 },
     displayScale: root.displayScale,
     marks: {
       color: marks.color,

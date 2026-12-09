@@ -1,6 +1,7 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
-import { isRecord } from "../lib/index.ts";
 import { stationShop } from "../model/stations/commerce/index.ts";
 
 const RETIRED_STATION_ID = /^station:infill:-?\d+,-?\d+$/u;

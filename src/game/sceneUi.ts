@@ -1,6 +1,7 @@
 // The scene's DOM interface: building the controls, cards and screens, and refreshing them.
 // Functions over the scene's UiContext.
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
+import { asRecord } from "@andornaut/game-kit/runtime/json";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import { currentPageBackNavigation } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
@@ -64,7 +65,6 @@ import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "j
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { coarsePointer } from "../input/index.ts";
-import { fields } from "../lib/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
@@ -754,7 +754,7 @@ export function buildScene(scene: UiContext): void {
   // The aboard pages' field and ship (art/aboard.md); without Art's data the field is unzoomed
   // and the jump home keeps Engine 1's jets.
   scene.aboardArt = readAboardArt(
-    fields(fields(titleData)?.ship)?.frame,
+    asRecord(asRecord(titleData)?.ship)?.frame,
     scene.cache.json.get(ABOARD_KEY),
   );
   aboardShips.set(scene, {

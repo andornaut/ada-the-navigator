@@ -1,8 +1,8 @@
 import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
+import { asRecord, isFiniteNumber, readPoint } from "@andornaut/game-kit/runtime/json";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite, readPoint } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import {
   AUTHORED_JET_LENGTH,
@@ -86,11 +86,11 @@ function readColor(value: unknown): number | undefined {
 }
 
 function readLayer(value: unknown): JetLayer | undefined {
-  const layer = fields(value);
+  const layer = asRecord(value);
   if (
     !layer ||
-    !finite(layer.width) ||
-    !finite(layer.length) ||
+    !isFiniteNumber(layer.width) ||
+    !isFiniteNumber(layer.length) ||
     (layer.name !== undefined && typeof layer.name !== "string")
   ) {
     return undefined;
@@ -109,8 +109,13 @@ function readLayer(value: unknown): JetLayer | undefined {
     ...(typeof layer.name === "string" ? { name: layer.name } : {}),
   };
   if (layer.alpha !== undefined) {
-    const alpha = fields(layer.alpha);
-    if (!alpha || !finite(alpha.from) || !finite(alpha.to) || !finite(alpha.max)) {
+    const alpha = asRecord(layer.alpha);
+    if (
+      !alpha ||
+      !isFiniteNumber(alpha.from) ||
+      !isFiniteNumber(alpha.to) ||
+      !isFiniteNumber(alpha.max)
+    ) {
       return undefined;
     }
     if (alpha.to <= alpha.from) {
@@ -147,8 +152,8 @@ export function readLevelLayers(value: unknown): JetLayer[][] | undefined {
   }
   const levels: JetLayer[][] = [];
   for (const entry of value as unknown[]) {
-    const level = fields(entry)?.level;
-    const layers = readJetLayers(fields(entry)?.layers);
+    const level = asRecord(entry)?.level;
+    const layers = readJetLayers(asRecord(entry)?.layers);
     if (
       !Number.isInteger(level) ||
       (level as number) < 1 ||
@@ -229,7 +234,7 @@ export function readJetMouths(value: unknown): JetMouth[] | undefined {
   }
   const mouths: JetMouth[] = [];
   for (const entry of value as unknown[]) {
-    const mouth = fields(entry);
+    const mouth = asRecord(entry);
     const anchor = readPoint(mouth?.anchor);
     const axis = readPoint(mouth?.axis);
     const half = readPoint(mouth?.half);
@@ -260,7 +265,12 @@ function readProfile(value: unknown): JetProfile | undefined {
   }
   const samples: (readonly [number, number])[] = [];
   for (const sample of value as unknown[]) {
-    if (!Array.isArray(sample) || sample.length !== 2 || !finite(sample[0]) || !finite(sample[1])) {
+    if (
+      !Array.isArray(sample) ||
+      sample.length !== 2 ||
+      !isFiniteNumber(sample[0]) ||
+      !isFiniteNumber(sample[1])
+    ) {
       return undefined;
     }
     samples.push([sample[0], sample[1]]);
@@ -270,19 +280,19 @@ function readProfile(value: unknown): JetProfile | undefined {
 
 /** Validates a jet file's version, frame, length rule, optional profile and headings. */
 export function readJetGeometry(value: unknown): JetGeometry | undefined {
-  const root = fields(value);
-  const length = fields(root?.length);
+  const root = asRecord(value);
+  const length = asRecord(root?.length);
   const profile = root?.profile === undefined ? undefined : readProfile(root.profile);
   if (
     !root ||
     (root.profile !== undefined && !profile) ||
     root.version !== 1 ||
-    !finite(root.frame) ||
+    !isFiniteNumber(root.frame) ||
     root.frame <= 0 ||
     !length ||
-    !finite(length.base) ||
-    !finite(length.scale) ||
-    !finite(length.exponent) ||
+    !isFiniteNumber(length.base) ||
+    !isFiniteNumber(length.scale) ||
+    !isFiniteNumber(length.exponent) ||
     !Array.isArray(root.headings) ||
     root.headings.length === 0
   ) {
@@ -290,7 +300,7 @@ export function readJetGeometry(value: unknown): JetGeometry | undefined {
   }
   const headings: JetMouth[][] = [];
   for (const entry of root.headings as unknown[]) {
-    const heading = fields(entry);
+    const heading = asRecord(entry);
     const index = heading?.index;
     const mouths = readJetMouths(heading?.mouths);
     if (
@@ -323,7 +333,7 @@ export function readJetGeometry(value: unknown): JetGeometry | undefined {
 
 /** Validates a craft's jet file with one set of `layers`; any malformed entry disables its jets. */
 export function readShipJets(value: unknown): ShipJets | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   const geometry = readJetGeometry(root);
   const layers = readJetLayers(root?.layers);
   return geometry && layers ? { ...geometry, layers } : undefined;
@@ -331,7 +341,7 @@ export function readShipJets(value: unknown): ShipJets | undefined {
 
 /** Validates Art's Ada jet files, `engineLevels` and `profile`; any malformed entry disables them. */
 export function readEngineJets(value: unknown): EngineJets | undefined {
-  const root = fields(value);
+  const root = asRecord(value);
   const geometry = readJetGeometry(root);
   const engineLevels = readLevelLayers(root?.engineLevels);
   return geometry?.profile &&

@@ -1,3 +1,4 @@
+import { isFiniteNumber, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
 import { ACTIVITIES } from "../data/activities.ts";
@@ -37,7 +38,6 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec, WeaponLevel } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
-import { finite, isRecord, nonnegative } from "../lib/index.ts";
 import { enemyDefeated } from "../model/ai/index.ts";
 import { settlementById } from "../model/andromeda/places/index.ts";
 import { validAndromedaProgress } from "../model/andromeda/state/index.ts";
@@ -145,8 +145,8 @@ function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: un
 function vector(value: unknown): boolean {
   return (
     isRecord(value) &&
-    finite(value.x) &&
-    finite(value.y) &&
+    isFiniteNumber(value.x) &&
+    isFiniteNumber(value.y) &&
     Math.abs(value.x) <= Number.MAX_SAFE_INTEGER / 2 &&
     Math.abs(value.y) <= Number.MAX_SAFE_INTEGER / 2
   );
@@ -155,11 +155,11 @@ function pendingEnemyBeam(value: unknown): boolean {
   if (
     !isRecord(value) ||
     (value.kind !== "phaser" && value.kind !== "lance") ||
-    !finite(value.age) ||
+    !isFiniteNumber(value.age) ||
     value.age >= BEAM_TIMING[value.kind].fires ||
-    !finite(value.damage) ||
+    !isFiniteNumber(value.damage) ||
     value.damage <= 0 ||
-    !finite(value.range) ||
+    !isFiniteNumber(value.range) ||
     value.range < 0 ||
     (value.kind === "phaser" && value.range === 0) ||
     !vector(value.direction) ||
@@ -169,7 +169,7 @@ function pendingEnemyBeam(value: unknown): boolean {
     (typeof value.hardpointId !== "string" &&
       !(value.kind === "phaser" && value.hardpointId === null)) ||
     typeof value.ownerId !== "string" ||
-    !finite(value.volley) ||
+    !isFiniteNumber(value.volley) ||
     !Number.isSafeInteger(value.volley) ||
     value.volley < 0 ||
     typeof value.stopped !== "boolean" ||
@@ -221,22 +221,22 @@ function validCartwheelPatrol(value: unknown, time: unknown): boolean {
       (path) => Array.isArray(path) && path.length === 2 && path.every(vector),
     ) &&
     (warnedAt === undefined ||
-      (finite(warnedAt) && warnedAt >= 0 && finite(time) && warnedAt <= time))
+      (isFiniteNumber(warnedAt) && warnedAt >= 0 && isFiniteNumber(time) && warnedAt <= time))
   );
 }
 
 function pendingEarlyLance(value: unknown): boolean {
   return (
     isRecord(value) &&
-    finite(value.age) &&
+    isFiniteNumber(value.age) &&
     value.age >= 0 &&
     value.age < EARLY_LANCE_SECONDS &&
-    nonnegative(value.damage) &&
+    isNonnegative(value.damage) &&
     Number.isSafeInteger(value.volley) &&
-    nonnegative(value.volley) &&
+    isNonnegative(value.volley) &&
     isRecord(value.direction) &&
-    finite(value.direction.x) &&
-    finite(value.direction.y) &&
+    isFiniteNumber(value.direction.x) &&
+    isFiniteNumber(value.direction.y) &&
     Math.abs(Math.hypot(value.direction.x, value.direction.y) - 1) < 1e-6 &&
     vector(value.muzzle) &&
     vector(value.offset)
@@ -256,7 +256,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
         : (value.phase === "ready" || value.phase === "complete") && value.tell === undefined;
     case "manta":
       return (
-        nonnegative(value.elapsed) &&
+        isNonnegative(value.elapsed) &&
         Array.isArray(value.courses) &&
         value.courses.length === 2 &&
         Array.from(value.courses).every(
@@ -266,7 +266,7 @@ function earlyEncounter(galaxy: GalaxyNumber, id: string, value: unknown): boole
       );
     case "crossbow":
       return (
-        nonnegative(value.elapsed) &&
+        isNonnegative(value.elapsed) &&
         (value.pendingLance === undefined || pendingEarlyLance(value.pendingLance))
       );
     default:
@@ -288,7 +288,7 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       value.weaponLevel !== 3) ||
     (value.platformWeapon !== undefined &&
       !(value.archetype === "platform" && isPlatformWeapon(value.platformWeapon))) ||
-    !(value.secondCooldown === undefined || nonnegative(value.secondCooldown)) ||
+    !(value.secondCooldown === undefined || isNonnegative(value.secondCooldown)) ||
     !(value.packId === null || typeof value.packId === "string") ||
     !["disabled", "engaged", "fleeing", "returning", "salvaged"].every(
       (key) => typeof value[key] === "boolean",
@@ -296,14 +296,14 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     !["home", "position", "velocity"].every((key) => vector(value[key])) ||
     !(value.lastSeen === null || vector(value.lastSeen)) ||
     !["age", "hp", "lastSeenAge", "primaryCooldown", "pursuitSeconds"].every((key) =>
-      nonnegative(value[key]),
+      isNonnegative(value[key]),
     ) ||
-    !(value.returnSeconds === undefined || nonnegative(value.returnSeconds)) ||
+    !(value.returnSeconds === undefined || isNonnegative(value.returnSeconds)) ||
     !(
       value.lineOfSight === undefined ||
       (isRecord(value.lineOfSight) &&
         Object.keys(value.lineOfSight).length === 2 &&
-        nonnegative(value.lineOfSight.age) &&
+        isNonnegative(value.lineOfSight.age) &&
         (value.lineOfSight.age as number) <= (value.age as number) &&
         typeof value.lineOfSight.clear === "boolean")
     ) ||
@@ -323,14 +323,14 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     !(value.avoidSide === undefined || patrolFlip(value.age as number, value.avoidSide)) ||
     !(
       value.foughtAt === undefined ||
-      (nonnegative(value.foughtAt) && (value.foughtAt as number) <= (value.age as number))
+      (isNonnegative(value.foughtAt) && (value.foughtAt as number) <= (value.age as number))
     ) ||
     !(
       value.hitAt === undefined ||
-      (nonnegative(value.hitAt) && (value.hitAt as number) <= (value.age as number))
+      (isNonnegative(value.hitAt) && (value.hitAt as number) <= (value.age as number))
     ) ||
     !(value.miner === undefined || minerState(value.age as number, value.miner)) ||
-    !finite(value.phase) ||
+    !isFiniteNumber(value.phase) ||
     !vector(value.facing) ||
     !nullableVector(value.heading) ||
     !nullableVector(value.aim) ||
@@ -357,8 +357,8 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     hardpoints.every(
       (part) =>
         isRecord(part) &&
-        nonnegative(part.hp) &&
-        nonnegative(part.cooldown) &&
+        isNonnegative(part.hp) &&
+        isNonnegative(part.cooldown) &&
         (part.burst === undefined ||
           (Number.isInteger(part.burst) && (part.burst as number) >= 0)) &&
         nullableVector(part.aim),
@@ -373,7 +373,7 @@ function patrolFlip(age: number, value: unknown): boolean {
   return (
     isRecord(value) &&
     (value.side === 1 || value.side === -1) &&
-    nonnegative(value.at) &&
+    isNonnegative(value.at) &&
     (value.at as number) <= age
   );
 }
@@ -382,10 +382,10 @@ function minerState(age: number, value: unknown): boolean {
   return (
     isRecord(value) &&
     (value.rock === null || typeof value.rock === "string") &&
-    nonnegative(value.arrived) &&
+    isNonnegative(value.arrived) &&
     (value.arrived as number) <= age &&
     Number.isInteger(value.count) &&
-    nonnegative(value.count) &&
+    isNonnegative(value.count) &&
     strings(value.picks) &&
     (value.picks as string[]).length <= ENEMY_KEEP_MOVING.recentPicks
   );
@@ -397,21 +397,21 @@ function retreatState(age: number, value: unknown): boolean {
     vector(value.origin) &&
     isRecord(value.away) &&
     vector(value.away) &&
-    finite(value.away.x) &&
-    finite(value.away.y) &&
+    isFiniteNumber(value.away.x) &&
+    isFiniteNumber(value.away.y) &&
     Math.abs(Math.hypot(value.away.x, value.away.y) - 1) < 1e-6 &&
-    finite(value.startedAt) &&
+    isFiniteNumber(value.startedAt) &&
     value.startedAt >= 0 &&
     value.startedAt <= age &&
     (value.endedAt === undefined ||
-      (finite(value.endedAt) && value.endedAt >= value.startedAt && value.endedAt <= age))
+      (isFiniteNumber(value.endedAt) && value.endedAt >= value.startedAt && value.endedAt <= age))
   );
 }
 function tacticState(value: unknown): boolean {
   return (
     isRecord(value) &&
     ["attack", "retreat", "pass", "loop"].includes(String(value.phase)) &&
-    ["integrity", "seconds", "volleys"].every((key) => nonnegative(value[key]))
+    ["integrity", "seconds", "volleys"].every((key) => isNonnegative(value[key]))
   );
 }
 /** An unset orientation is null. */
@@ -460,7 +460,7 @@ function combatState(
         id.length > 0 &&
         !["__proto__", "prototype", "constructor"].includes(id) &&
         Number.isSafeInteger(size) &&
-        nonnegative(size),
+        isNonnegative(size),
     ) &&
     (value.profiledPacks === undefined ||
       validProfiledPacks(flight, content, value.initialPackSizes, value.profiledPacks)) &&
@@ -471,7 +471,7 @@ function combatState(
             id.length > 0 &&
             !["__proto__", "prototype", "constructor"].includes(id) &&
             Number.isSafeInteger(count) &&
-            nonnegative(count),
+            isNonnegative(count),
         ))) &&
     strings(value.routeEncounters) &&
     (value.routeEncounters as string[]).every((id) => routes.includes(id)) &&
@@ -492,7 +492,7 @@ function wreckState(id: string, value: unknown): boolean {
         { archetype: value.archetype, id: wreckEnemyId(id) },
         value.hullProfile,
       )) &&
-    nonnegative(value.age) &&
+    isNonnegative(value.age) &&
     vector(value.facing) &&
     (value.released === undefined || typeof value.released === "boolean") &&
     (value.blasted === undefined || typeof value.blasted === "boolean")
@@ -526,19 +526,19 @@ function spaceObject(
     (value.release === undefined ||
       (value.kind === "pickup" &&
         isRecord(value.release) &&
-        nonnegative(value.release.at) &&
+        isNonnegative(value.release.at) &&
         (value.release.from === undefined || vector(value.release.from)))) &&
     (value.amount === undefined ||
       (value.kind === "pickup" &&
         Number.isSafeInteger(value.amount) &&
-        nonnegative(value.amount))) &&
+        isNonnegative(value.amount))) &&
     (value.routeId === undefined ||
       (typeof value.routeId === "string" && routes.includes(value.routeId))) &&
     (value.velocity === undefined || vector(value.velocity)) &&
     (value.settle === undefined ||
       (value.kind === "rock" &&
         vector(value.velocity) &&
-        finite(value.settle) &&
+        isFiniteNumber(value.settle) &&
         (value.settle as number) > 0)) &&
     (value.asteroid === undefined ||
       ((value.kind === "rock" || value.kind === "debris") &&
@@ -551,30 +551,30 @@ function spaceObject(
       (value.kind === "rock" &&
         isRecord(value.orbit) &&
         vector(value.orbit) &&
-        nonnegative(value.orbit.radius) &&
-        finite(value.orbit.rate) &&
-        finite(value.orbit.phase))) &&
+        isNonnegative(value.orbit.radius) &&
+        isFiniteNumber(value.orbit.rate) &&
+        isFiniteNumber(value.orbit.phase))) &&
     (value.spinStart === undefined ||
       (typeof value.asteroid === "string" &&
         Number.isInteger(value.spinStart) &&
-        nonnegative(value.spinStart) &&
+        isNonnegative(value.spinStart) &&
         (value.spinStart as number) < (ASTEROID_SHAPES.get(value.asteroid)?.frames.length ?? 0))) &&
     (value.river === undefined ||
       (value.kind === "debris" &&
         isRecord(value.river) &&
         typeof value.river.current === "string" &&
-        finite(value.river.arc))) &&
+        isFiniteNumber(value.river.arc))) &&
     (value.enemy === undefined ||
       (value.kind === "enemy" &&
         enemyState(galaxy, value.enemy) &&
         isRecord(value.enemy) &&
         (value.routeId === undefined || value.enemy.hullProfile === undefined) &&
         value.enemy.id === value.id)) &&
-    nonnegative(value.radius) &&
-    finite(value.hp) &&
+    isNonnegative(value.radius) &&
+    isFiniteNumber(value.hp) &&
     (value.role === undefined || typeof value.role === "string") &&
     (value.persistent === undefined || typeof value.persistent === "boolean") &&
-    (value.cooldown === undefined || nonnegative(value.cooldown)) &&
+    (value.cooldown === undefined || isNonnegative(value.cooldown)) &&
     (value.behavior === undefined ||
       ["pursue", "shoot", "guard"].includes(String(value.behavior))) &&
     (value.upgrade === undefined || (value.upgrade === true && value.kind === "pickup")) &&
@@ -994,7 +994,7 @@ function ammoCounts(value: unknown): value is AmmoCounts {
     isRecord(value) &&
     Object.keys(value).length === UPGRADE_WEAPONS.length &&
     UPGRADE_WEAPONS.every(
-      (weapon) => Number.isSafeInteger(value[weapon]) && nonnegative(value[weapon]),
+      (weapon) => Number.isSafeInteger(value[weapon]) && isNonnegative(value[weapon]),
     )
   );
 }
@@ -1036,10 +1036,10 @@ function validTaskGuidance(value: unknown): boolean {
 function rechargeState(value: Record<string, unknown>): boolean {
   return (
     (value.shieldRechargeCredit === undefined ||
-      (nonnegative(value.shieldRechargeCredit) &&
+      (isNonnegative(value.shieldRechargeCredit) &&
         (value.shieldRechargeCredit as number) <= ECONOMY.shieldRecharge.capacityPerOre)) &&
     (value.shieldOreSpent === undefined ||
-      (Number.isSafeInteger(value.shieldOreSpent) && nonnegative(value.shieldOreSpent)))
+      (Number.isSafeInteger(value.shieldOreSpent) && isNonnegative(value.shieldOreSpent)))
   );
 }
 
@@ -1048,7 +1048,7 @@ function economyState(value: unknown): value is EconomyState {
     isRecord(value) &&
     rechargeState(value) &&
     Number.isSafeInteger(value.stardust) &&
-    nonnegative(value.stardust) &&
+    isNonnegative(value.stardust) &&
     Object.hasOwn(WEAPON_CATALOG, String(value.weapon)) &&
     weaponOwnership(value.ownedWeapons, value.weapon) &&
     upgradeLevels(value.levels) &&
@@ -1059,7 +1059,7 @@ function economyState(value: unknown): value is EconomyState {
     value.paints.includes(ECONOMY.defaultPaint) &&
     value.paints.every((scheme) => Object.hasOwn(ECONOMY.paints, scheme)) &&
     value.paints.includes(value.paint) &&
-    (value.cargo === undefined || (Number.isSafeInteger(value.cargo) && nonnegative(value.cargo)))
+    (value.cargo === undefined || (Number.isSafeInteger(value.cargo) && isNonnegative(value.cargo)))
   );
 }
 /** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
@@ -1083,7 +1083,7 @@ function donations(galaxy: GalaxyNumber, value: unknown): value is Record<string
       return (
         project !== undefined &&
         Number.isInteger(paid) &&
-        nonnegative(paid) &&
+        isNonnegative(paid) &&
         Number(paid) <= project.cost
       );
     })
@@ -1181,7 +1181,7 @@ function purchasedStock(
   if (
     !isRecord(value) ||
     Object.keys(value).length !== 2 ||
-    !finite(value.availableAfter) ||
+    !isFiniteNumber(value.availableAfter) ||
     value.availableAfter < STATION_RESTOCK_SECONDS ||
     value.availableAfter > flightSeconds + STATION_RESTOCK_SECONDS
   ) {
@@ -1203,7 +1203,7 @@ function purchasedStock(
     isRecord(level) &&
     Object.keys(level).length === 2 &&
     (level.max === 3 || level.max === localMax) &&
-    finite(level.current) &&
+    isFiniteNumber(level.current) &&
     Number.isInteger(level.current) &&
     level.current >= 2 &&
     level.current <= level.max &&
@@ -1222,7 +1222,7 @@ function validStationRestock(
   }
   if (
     !isRecord(value) ||
-    !finite(value.flightSeconds) ||
+    !isFiniteNumber(value.flightSeconds) ||
     value.flightSeconds < 0 ||
     value.flightSeconds > Number.MAX_SAFE_INTEGER - STATION_RESTOCK_SECONDS ||
     !isRecord(value.stations)
@@ -1324,7 +1324,7 @@ function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
     !JOB_TYPES.includes(value.type as (typeof JOB_TYPES)[number]) ||
     typeof value.station !== "string" ||
     !namesSavedStation(ECONOMY, galaxy, value.station) ||
-    !nonnegative(value.reward) ||
+    !isNonnegative(value.reward) ||
     (value.rewardIsFinal !== undefined && value.rewardIsFinal !== true) ||
     typeof value.item !== "string" ||
     !isRecord(value.target) ||
@@ -1363,7 +1363,7 @@ function jobsState(value: unknown): boolean {
     !isRecord(value) ||
     !isRecord(value.boards) ||
     !Number.isSafeInteger(value.made) ||
-    !nonnegative(value.made)
+    !isNonnegative(value.made)
   ) {
     return false;
   }
@@ -1526,7 +1526,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             !validPhantomProgress(p.phantom) ||
             (p.phantom.aftermathComplete === true && (!p.questComplete || !p.holodisk)))) ||
         !Number.isInteger(p.stage) ||
-        !nonnegative(p.stage) ||
+        !isNonnegative(p.stage) ||
         Number(p.stage) > (id === 1 ? 4 : id === 5 ? 6 : 5) ||
         !strings(p.known) ||
         ![null, "food", "toolkit", "parts", ...(id === 5 ? ["beaconParts"] : [])].includes(
@@ -1548,7 +1548,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       }
       if (
         !["introduced", "questComplete", "resolved"].every((k) => typeof p[k] === "boolean") ||
-        !["deposited", "destroyedEnemies", "discoveries"].every((k) => nonnegative(p[k])) ||
+        !["deposited", "destroyedEnemies", "discoveries"].every((k) => isNonnegative(p[k])) ||
         !["holodisk", "opened"].every((k) => typeof p[k] === "boolean") ||
         !stationIds(id as GalaxyNumber, p.stations) ||
         !donations(id as GalaxyNumber, p.donated) ||
@@ -1570,7 +1570,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         ) ||
         !validExploredRecord(p.explored) ||
         (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
-        (p.guides !== undefined && !(Number.isSafeInteger(p.guides) && nonnegative(p.guides))) ||
+        (p.guides !== undefined && !(Number.isSafeInteger(p.guides) && isNonnegative(p.guides))) ||
         (p.replayScene !== undefined &&
           !(
             typeof p.replayScene === "string" &&
@@ -1664,7 +1664,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           "freshDistance",
           "nextId",
           "weaponSwitchFor",
-        ].every((k) => nonnegative(f[k])) ||
+        ].every((k) => isNonnegative(f[k])) ||
         !rechargeState(f) ||
         (f.secondWindPending !== undefined &&
           (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
@@ -1757,7 +1757,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         f.storyScene !== undefined &&
         !(
           isRecord(f.storyScene) &&
-          nonnegative(f.storyScene.at) &&
+          isNonnegative(f.storyScene.at) &&
           typeof f.storyScene.lineDue === "boolean" &&
           typeof f.storyScene.id === "string" &&
           Object.hasOwn(CARTWHEEL_STORY_SHIPS.scenes, f.storyScene.id) &&
@@ -1961,12 +1961,12 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             vector(mine) &&
             typeof mine.id === "string" &&
             typeof mine.ownerId === "string" &&
-            finite(mine.age) &&
-            finite(mine.damage) &&
+            isFiniteNumber(mine.age) &&
+            isFiniteNumber(mine.damage) &&
             mine.damage > 0 &&
             (mine.end === undefined ||
               (isRecord(mine.end) &&
-                nonnegative(mine.end.age) &&
+                isNonnegative(mine.end.age) &&
                 ["fizzle", "pop"].includes(String(mine.end.kind)))),
         )
       ) {
@@ -1985,11 +1985,11 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           !Array.from(pendingPellets).every(
             (entry) =>
               isRecord(entry) &&
-              finite(entry.delay) &&
+              isFiniteNumber(entry.delay) &&
               entry.delay > 0 &&
               isRecord(entry.shot) &&
               entry.shot.projectile === "dot" &&
-              finite(entry.shot.life) &&
+              isFiniteNumber(entry.shot.life) &&
               entry.shot.life > 0 &&
               entry.shot.fade !== undefined,
           ))
@@ -2008,10 +2008,10 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             typeof s.piercing === "boolean" &&
             (s.projectile === undefined ||
               ["bolt", "missile", "dot"].includes(String(s.projectile))) &&
-            finite(s.damage) &&
+            isFiniteNumber(s.damage) &&
             s.damage > 0 &&
             (s.blast === undefined ||
-              (s.projectile === "missile" && finite(s.blast) && s.blast > 0)) &&
+              (s.projectile === "missile" && isFiniteNumber(s.blast) && s.blast > 0)) &&
             (s.enemyWeapon === undefined ||
               (s.enemy && s.enemyWeapon === "ringBurst" && s.projectile === "bolt")) &&
             (s.fan === undefined ||
@@ -2023,16 +2023,16 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             (s.fade === undefined ||
               (s.projectile === "dot" &&
                 isRecord(s.fade) &&
-                finite(s.fade.initialLife) &&
+                isFiniteNumber(s.fade.initialLife) &&
                 s.fade.initialLife > 0 &&
-                finite(s.fade.projectedRange) &&
+                isFiniteNumber(s.fade.projectedRange) &&
                 s.fade.projectedRange > 0 &&
-                finite(s.fade.fadeStartFraction) &&
+                isFiniteNumber(s.fade.fadeStartFraction) &&
                 s.fade.fadeStartFraction >= 0 &&
                 s.fade.fadeStartFraction < 1 &&
-                finite(s.life) &&
+                isFiniteNumber(s.life) &&
                 s.life <= s.fade.initialLife)) &&
-            finite(s.life) &&
+            isFiniteNumber(s.life) &&
             strings(s.hitIds),
         )
       ) {
@@ -2055,7 +2055,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           const descriptor = Object.getOwnPropertyDescriptor(pending, key);
           return descriptor && "value" in descriptor && descriptor.enumerable;
         }) ||
-        !finite(pending.slept) ||
+        !isFiniteNumber(pending.slept) ||
         pending.slept < 0 ||
         pending.slept > OVERNIGHT_SLEEP.seconds
       ) {

@@ -1,5 +1,6 @@
+import { isFiniteNumber, isFraction, isPositive } from "@andornaut/game-kit/runtime/json";
+
 import { SCREEN } from "../../data/screen.ts";
-import { finite, fraction, positive } from "../../lib/index.ts";
 
 // Needle's edge-on band (art/needle.md "Flat band"): one thin line across the sky at a fixed
 // angle through a fixed point of the play view, drawn from data rather than a texture: two flat
@@ -48,14 +49,14 @@ function readStars(value: unknown, color: string): BandStars | undefined {
   const starColor = data.color ?? color;
   const offsets = data.offsets;
   if (
-    !positive(data.pitch) ||
-    !finite(data.extent) ||
+    !isPositive(data.pitch) ||
+    !isFiniteNumber(data.extent) ||
     data.extent < 0 ||
     !Array.isArray(offsets) ||
     offsets.length === 0 ||
-    !offsets.every(finite) ||
-    !positive(data.size) ||
-    !fraction(alpha) ||
+    !offsets.every(isFiniteNumber) ||
+    !isPositive(data.size) ||
+    !isFraction(alpha) ||
     typeof starColor !== "string" ||
     !HEX.test(starColor)
   ) {
@@ -86,17 +87,17 @@ export function readBackdropBand(value: unknown): BackdropBand | undefined {
     data.parallax !== 0 ||
     typeof data.color !== "string" ||
     !HEX.test(data.color) ||
-    !finite(data.angle) ||
+    !isFiniteNumber(data.angle) ||
     !Array.isArray(through) ||
     through.length !== 2 ||
-    !through.every(fraction) ||
+    !through.every(isFraction) ||
     !Array.isArray(profile) ||
     profile.length === 0
   ) {
     return undefined;
   }
   const strips = profile.map((strip) => fields(strip));
-  if (!strips.every((strip) => fraction(strip.alpha) && positive(strip.halfWidth))) {
+  if (!strips.every((strip) => isFraction(strip.alpha) && isPositive(strip.halfWidth))) {
     return undefined;
   }
   const specks = readStars(data.specks, data.color);

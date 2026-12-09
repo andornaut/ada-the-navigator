@@ -1,8 +1,8 @@
+import { asRecord, isFiniteNumber, isPositive, readPoint } from "@andornaut/game-kit/runtime/json";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, finite, positive, readPoint } from "../lib/index.ts";
 import { type Current, currentsNear, nearestOnCurrent, pointOnCurrent } from "../model/index.ts";
 import { type PlacedProjectArt, readPlacedProject } from "./projectArt.ts";
 
@@ -62,15 +62,15 @@ function framePair<T extends ProjectFrame>(
     return undefined;
   }
   const [a, b] = ids.map((id) => assets.find((asset) => asset.id === id));
-  return a && b && positive(a.displayWidth) && positive(b.displayWidth) ? [a, b] : undefined;
+  return a && b && isPositive(a.displayWidth) && isPositive(b.displayWidth) ? [a, b] : undefined;
 }
 
 function readBeacon<T extends ProjectFrame>(
   assets: readonly T[],
   value: unknown,
 ): NurseryBeacon<T> | undefined {
-  const entry = fields(value);
-  const pool = fields(entry?.pool);
+  const entry = asRecord(value);
+  const pool = asRecord(entry?.pool);
   const frames = framePair(assets, entry?.frames);
   const offset = readPoint(entry?.offset);
   const centre = readPoint(pool?.centre);
@@ -80,16 +80,16 @@ function readBeacon<T extends ProjectFrame>(
     entry?.site !== "family" ||
     !frames ||
     !offset ||
-    !positive(entry.frameMs) ||
+    !isPositive(entry.frameMs) ||
     !centre ||
     typeof pool?.color !== "string" ||
     !/^#[0-9a-f]{6}$/i.test(pool.color) ||
     !Array.isArray(alpha) ||
     alpha.length !== 2 ||
-    !alpha.every((a) => finite(a) && a >= 0 && a <= 1) ||
+    !alpha.every((a) => isFiniteNumber(a) && a >= 0 && a <= 1) ||
     !Array.isArray(radii) ||
     radii.length === 0 ||
-    !radii.every(positive)
+    !radii.every(isPositive)
   ) {
     return undefined;
   }
@@ -110,22 +110,22 @@ function readBuoys<T extends ProjectFrame>(
   assets: readonly T[],
   value: unknown,
 ): CurrentBuoys<T> | undefined {
-  const entry = fields(value);
-  const chase = fields(entry?.chase);
+  const entry = asRecord(value);
+  const chase = asRecord(entry?.chase);
   const frames = framePair(assets, entry?.frames);
   const sides = entry?.sides;
   if (
     entry?.site !== "whalesCurrent" ||
     !frames ||
-    !positive(entry.spacing) ||
-    !finite(entry.start) ||
+    !isPositive(entry.spacing) ||
+    !isFiniteNumber(entry.start) ||
     entry.start < 0 ||
-    !finite(entry.edge) ||
+    !isFiniteNumber(entry.edge) ||
     entry.edge < 0 ||
     !Array.isArray(sides) ||
     sides.length === 0 ||
     !sides.every((side) => side === 1 || side === -1) ||
-    !positive(chase?.stepMs) ||
+    !isPositive(chase?.stepMs) ||
     !Number.isInteger(chase.steps) ||
     !((chase.steps as number) > 0)
   ) {
@@ -149,15 +149,15 @@ export function readWhirlpoolProjects<T extends ProjectFrame>(
   assets: readonly T[],
   value: unknown,
 ): WhirlpoolProjects<T> | undefined {
-  const file = fields(value);
-  const projects = fields(file?.projects);
-  const frame = fields(file?.reducedMotion)?.frame;
+  const file = asRecord(value);
+  const projects = asRecord(file?.projects);
+  const frame = asRecord(file?.reducedMotion)?.frame;
   if (file?.version !== 1 || !projects || (frame !== 0 && frame !== 1)) {
     return undefined;
   }
   const nurseryBeacon = readBeacon(assets, projects.nurseryBeacon);
   const currentBuoys = readBuoys(assets, projects.currentBuoys);
-  const quiet = fields(projects.quietCrossing);
+  const quiet = asRecord(projects.quietCrossing);
   const quietCrossing = quiet?.site === "family" ? readPlacedProject(assets, quiet) : undefined;
   return {
     reducedFrame: frame,

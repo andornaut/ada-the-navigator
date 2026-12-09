@@ -1,10 +1,10 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { asRecord, isHexColour, isPositive } from "@andornaut/game-kit/runtime/json";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 
 import GALAXIES_FILE from "../../public/art/galaxies.json" with { type: "json" };
 import { byGalaxy } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { fields, isHexColour, positive } from "../lib/index.ts";
 import { type JetLayer, readJetLayers } from "./shipJets.ts";
 import type { EffectShape } from "./weaponEffects.ts";
 
@@ -42,30 +42,30 @@ const colour = (value: unknown): number | undefined =>
 
 /** Validates galaxies.json's `lightField`; undefined if any part is missing or malformed. */
 export function readLightField(value: unknown): LightField | undefined {
-  const rule = fields(fields(value)?.lightField);
-  const phaser = fields(rule?.phaser);
-  const jets = fields(rule?.jets);
-  const outline = fields(rule?.hudOutline);
-  const destination = fields(rule?.destinationKeyline);
-  const jetKeyline = fields(rule?.jetKeyline);
+  const rule = asRecord(asRecord(value)?.lightField);
+  const phaser = asRecord(rule?.phaser);
+  const jets = asRecord(rule?.jets);
+  const outline = asRecord(rule?.hudOutline);
+  const destination = asRecord(rule?.destinationKeyline);
+  const jetKeyline = asRecord(rule?.jetKeyline);
   const ink = colour(rule?.ink);
   const enemy = readJetLayers(jets?.enemy);
   if (
     !rule ||
     ink === undefined ||
     !enemy ||
-    !positive(rule.keyline) ||
-    !positive(rule.shotEdge) ||
-    !positive(rule.markerOutline) ||
-    !positive(outline?.width) ||
-    !positive(destination?.width) ||
+    !isPositive(rule.keyline) ||
+    !isPositive(rule.shotEdge) ||
+    !isPositive(rule.markerOutline) ||
+    !isPositive(outline?.width) ||
+    !isPositive(destination?.width) ||
     !names(destination?.kinds) ||
     typeof jetKeyline?.join !== "boolean" ||
     !names(jetKeyline.exempt) ||
     !names(rule.keylined) ||
     !names(rule.effects) ||
     typeof rule.holodiskBeacon !== "string" ||
-    !positive(phaser?.edge)
+    !isPositive(phaser?.edge)
   ) {
     return undefined;
   }
@@ -122,8 +122,8 @@ export function keylineWidth(rule: LightField, kind: string): number {
 /** The galaxies whose tint is light, from galaxies.json's map by stable galaxy id. */
 export function readLightGalaxies(value: unknown): ReadonlySet<GalaxyNumber> {
   const light = byGalaxy(
-    (entry) => fields(fields(entry)?.tint)?.light === true,
-    fields(value)?.galaxies,
+    (entry) => asRecord(asRecord(entry)?.tint)?.light === true,
+    asRecord(value)?.galaxies,
   );
   return new Set([...(light ?? [])].filter(([, isLight]) => isLight).map(([galaxy]) => galaxy));
 }

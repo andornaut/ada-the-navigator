@@ -1,6 +1,7 @@
+import { asRecord, isFinitePair } from "@andornaut/game-kit/runtime/json";
+
 import STARDUST from "../../public/art/stardust.json" with { type: "json" };
 import type { Vec } from "../data/types.ts";
-import { fields, finitePair } from "../lib/index.ts";
 import { loopFrame, loopPhase } from "./worldArt.ts";
 
 // Art's Stardust pickup (art/stardust.md): a 9x9 gem whose glint loops from a per-pickup phase,
@@ -94,7 +95,7 @@ type Fields = Record<string, unknown>;
 
 /** Art's pull streak (`stardust.json` `pullStreak`), or undefined to draw none. */
 export function readPullStreak(value: unknown): PullStreak | undefined {
-  const streak = fields(fields(value)?.pullStreak);
+  const streak = asRecord(asRecord(value)?.pullStreak);
   const wedges = streak?.wedges;
   if (
     !streak ||
@@ -102,13 +103,13 @@ export function readPullStreak(value: unknown): PullStreak | undefined {
     !Array.isArray(wedges) ||
     wedges.length === 0 ||
     !wedges.every((wedge) => {
-      const entry = fields(wedge);
+      const entry = asRecord(wedge);
       return (
         typeof entry?.color === "string" &&
         (entry.keyline === undefined || typeof entry.keyline === "boolean") &&
         Array.isArray(entry.points) &&
         entry.points.length >= 3 &&
-        entry.points.every(finitePair)
+        entry.points.every(isFinitePair)
       );
     })
   ) {

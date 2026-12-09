@@ -1,7 +1,13 @@
+import {
+  asRecord,
+  isFiniteNumber,
+  isFraction,
+  isHexColour,
+  isNonEmptyString,
+} from "@andornaut/game-kit/runtime/json";
 import { clamp01, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
-import { fields, finite, fraction, isHexColour, nonEmptyText } from "../lib/index.ts";
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 import { type JetGeometry, readJetGeometry } from "./shipJets.ts";
 
@@ -97,39 +103,42 @@ function readIris(value: unknown): JumpIris | null | undefined {
   if (value === undefined) {
     return undefined;
   }
-  const iris = fields(value);
-  if (!iris || (finite(iris.radius) ? iris.reach !== undefined : !finite(iris.reach))) {
+  const iris = asRecord(value);
+  if (
+    !iris ||
+    (isFiniteNumber(iris.radius) ? iris.reach !== undefined : !isFiniteNumber(iris.reach))
+  ) {
     return null;
   }
-  return finite(iris.radius) ? { radius: iris.radius } : { reach: iris.reach as number };
+  return isFiniteNumber(iris.radius) ? { radius: iris.radius } : { reach: iris.reach as number };
 }
 
 function readShip(value: unknown): WarpShip | null | undefined {
   if (value === undefined) {
     return undefined;
   }
-  const ship = fields(value);
+  const ship = asRecord(value);
   if (
     !ship ||
-    !nonEmptyText(ship.pose) ||
-    !finite(ship.scale) ||
+    !isNonEmptyString(ship.pose) ||
+    !isFiniteNumber(ship.scale) ||
     ship.scale <= 0 ||
-    (ship.turn !== undefined && !fraction(ship.turn)) ||
-    (ship.white !== undefined && !fraction(ship.white))
+    (ship.turn !== undefined && !isFraction(ship.turn)) ||
+    (ship.white !== undefined && !isFraction(ship.white))
   ) {
     return null;
   }
   return {
     pose: ship.pose,
     scale: ship.scale,
-    ...(finite(ship.turn) ? { turn: ship.turn } : {}),
-    ...(finite(ship.white) ? { white: ship.white } : {}),
+    ...(isFiniteNumber(ship.turn) ? { turn: ship.turn } : {}),
+    ...(isFiniteNumber(ship.white) ? { white: ship.white } : {}),
   };
 }
 
 function readStep(value: unknown): JumpStep | undefined {
-  const step = fields(value);
-  if (!step || !finite(step.ms) || step.ms <= 0) {
+  const step = asRecord(value);
+  if (!step || !isFiniteNumber(step.ms) || step.ms <= 0) {
     return undefined;
   }
   const iris = readIris(step.iris);
@@ -137,32 +146,32 @@ function readStep(value: unknown): JumpStep | undefined {
   if (
     iris === null ||
     ship === null ||
-    (step.glow !== undefined && !nonEmptyText(step.glow)) ||
-    (step.tunnel !== undefined && !nonEmptyText(step.tunnel)) ||
-    (step.streak !== undefined && !finite(step.streak))
+    (step.glow !== undefined && !isNonEmptyString(step.glow)) ||
+    (step.tunnel !== undefined && !isNonEmptyString(step.tunnel)) ||
+    (step.streak !== undefined && !isFiniteNumber(step.streak))
   ) {
     return undefined;
   }
   return {
-    ...(nonEmptyText(step.glow) ? { glow: step.glow } : {}),
+    ...(isNonEmptyString(step.glow) ? { glow: step.glow } : {}),
     ...(iris ? { iris } : {}),
     ms: step.ms,
     ...(ship ? { ship } : {}),
     ...(step.star === true ? { star: true } : {}),
-    ...(finite(step.streak) ? { streak: step.streak } : {}),
-    ...(nonEmptyText(step.tunnel) ? { tunnel: step.tunnel } : {}),
+    ...(isFiniteNumber(step.streak) ? { streak: step.streak } : {}),
+    ...(isNonEmptyString(step.tunnel) ? { tunnel: step.tunnel } : {}),
   };
 }
 
 // A phase whose steps fill its ms exactly; the per-phase fields Art keeps for the older renderer
 // are not read.
 function readFrame(value: unknown): JumpFrame | undefined {
-  const frame = fields(value);
+  const frame = asRecord(value);
   if (
     !frame ||
-    !nonEmptyText(frame.name) ||
-    !finite(frame.startMs) ||
-    !finite(frame.ms) ||
+    !isNonEmptyString(frame.name) ||
+    !isFiniteNumber(frame.startMs) ||
+    !isFiniteNumber(frame.ms) ||
     frame.ms <= 0 ||
     !Array.isArray(frame.steps)
   ) {
@@ -188,15 +197,15 @@ function readFrame(value: unknown): JumpFrame | undefined {
 
 // The warp: every pose names a path for the same paint schemes.
 function readWarp(value: unknown): Warp | undefined {
-  const warp = fields(value);
+  const warp = asRecord(value);
   if (
     !warp ||
     !Number.isInteger(warp.heading) ||
     (warp.heading as number) < 0 ||
     (warp.heading as number) >= SHIP_HEADINGS ||
-    !finite(warp.frame) ||
-    !finite(warp.displayScale) ||
-    !nonEmptyText(warp.tunnel) ||
+    !isFiniteNumber(warp.frame) ||
+    !isFiniteNumber(warp.displayScale) ||
+    !isNonEmptyString(warp.tunnel) ||
     !Array.isArray(warp.poses) ||
     warp.poses.length === 0
   ) {
@@ -205,9 +214,14 @@ function readWarp(value: unknown): Warp | undefined {
   const poses: WarpPose[] = [];
   let schemes: string | undefined;
   for (const entry of warp.poses as unknown[]) {
-    const pose = fields(entry);
-    const paths = fields(pose?.paths);
-    if (!pose || !nonEmptyText(pose.id) || !paths || !Object.values(paths).every(nonEmptyText)) {
+    const pose = asRecord(entry);
+    const paths = asRecord(pose?.paths);
+    if (
+      !pose ||
+      !isNonEmptyString(pose.id) ||
+      !paths ||
+      !Object.values(paths).every(isNonEmptyString)
+    ) {
       return undefined;
     }
     const keys = Object.keys(paths).sort().join(",");
@@ -234,8 +248,13 @@ function readWarp(value: unknown): Warp | undefined {
 }
 
 function readReducedStep(value: unknown): ReducedStep | undefined {
-  const step = fields(value);
-  if (!step || !finite(step.fromMs) || !finite(step.toMs) || step.toMs <= step.fromMs) {
+  const step = asRecord(value);
+  if (
+    !step ||
+    !isFiniteNumber(step.fromMs) ||
+    !isFiniteNumber(step.toMs) ||
+    step.toMs <= step.fromMs
+  ) {
     return undefined;
   }
   if (SCENES.includes(step.show as ReducedScene)) {
@@ -255,49 +274,49 @@ function readReducedStep(value: unknown): ReducedStep | undefined {
 
 /** Validate Art's quantum-jump.json version 1; anything malformed disables the effect. */
 export function readQuantumJump(value: unknown): QuantumJump | undefined {
-  const root = fields(value);
-  const iris = fields(root?.iris);
-  const rim = fields(iris?.rim);
-  const line = fields(iris?.line);
-  const streak = fields(root?.streak);
-  const emergency = fields(root?.emergency);
-  const charge = fields(emergency?.charge);
-  const wash = fields(charge?.wash);
-  const reduced = fields(root?.reducedMotion);
-  const reducedShip = fields(reduced?.ship);
+  const root = asRecord(value);
+  const iris = asRecord(root?.iris);
+  const rim = asRecord(iris?.rim);
+  const line = asRecord(iris?.line);
+  const streak = asRecord(root?.streak);
+  const emergency = asRecord(root?.emergency);
+  const charge = asRecord(emergency?.charge);
+  const wash = asRecord(charge?.wash);
+  const reduced = asRecord(root?.reducedMotion);
+  const reducedShip = asRecord(reduced?.ship);
   const warp = readWarp(root?.warp);
   if (
     !root ||
     root.version !== 1 ||
     !readShipHeadingContract(root.shipHeadings) ||
-    !finite(root.durationMs) ||
+    !isFiniteNumber(root.durationMs) ||
     !Array.isArray(root.frames) ||
     !warp ||
     !rim ||
     !isHexColour(rim.colour) ||
-    !finite(rim.from) ||
-    !finite(rim.to) ||
+    !isFiniteNumber(rim.from) ||
+    !isFiniteNumber(rim.to) ||
     !line ||
     !isHexColour(line.colour) ||
-    !finite(line.at) ||
-    !finite(line.width) ||
+    !isFiniteNumber(line.at) ||
+    !isFiniteNumber(line.width) ||
     !streak ||
     !isHexColour(streak.colour) ||
-    !finite(streak.length) ||
-    !finite(streak.width) ||
+    !isFiniteNumber(streak.length) ||
+    !isFiniteNumber(streak.width) ||
     !charge ||
-    !nonEmptyText(charge.glow) ||
+    !isNonEmptyString(charge.glow) ||
     !wash ||
     !isHexColour(wash.colour) ||
-    !finite(wash.alpha) ||
-    !nonEmptyText(emergency?.still) ||
+    !isFiniteNumber(wash.alpha) ||
+    !isNonEmptyString(emergency?.still) ||
     !reduced ||
-    !finite(reduced.durationMs) ||
-    !nonEmptyText(reduced.still) ||
+    !isFiniteNumber(reduced.durationMs) ||
+    !isNonEmptyString(reduced.still) ||
     !Array.isArray(reduced.steps) ||
     !reducedShip ||
-    !finite(reducedShip.holdToMs) ||
-    !finite(reducedShip.crossFadeToMs) ||
+    !isFiniteNumber(reducedShip.holdToMs) ||
+    !isFiniteNumber(reducedShip.crossFadeToMs) ||
     reducedShip.crossFadeToMs < reducedShip.holdToMs
   ) {
     return undefined;

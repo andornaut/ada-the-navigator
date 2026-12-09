@@ -1,4 +1,4 @@
-import { positive } from "../../lib/index.ts";
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 
 // A galaxy's backdrop haze (art/galaxies.md "Backdrop haze"): soft field-coloured shapes fixed to
 // the screen, drawn over the field fill and under the dust specks, backdrop rocks and every play
@@ -40,7 +40,7 @@ export function readBackdropHaze(
     return undefined;
   }
   const entry = assets.find(({ id }) => id === data.asset);
-  if (!entry || !positive(entry.displayWidth) || !positive(entry.displayHeight)) {
+  if (!entry || !isPositive(entry.displayWidth) || !isPositive(entry.displayHeight)) {
     return undefined;
   }
   return {
