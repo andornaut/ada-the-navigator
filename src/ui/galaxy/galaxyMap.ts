@@ -554,18 +554,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const current = () =>
     !disposed && view !== null && unlock === null && !("jumping" in screen.dataset);
   const leaveFocus: (() => void)[] = [];
-  const register = (element: HTMLElement, run: () => void) => {
-    bindings.push(
-      bindAdaAction(
-        {
-          click: { availability: () => ({ kind: "available" }), run },
-          current,
-          slopPx: () => SCROLL.dragThreshold * readViewUnit(element),
-        },
-        element,
-      ),
-    );
-  };
   const screen = document.createElement("div");
   screen.className = "ada-route";
   screen.dataset.dialog = "galaxies";
@@ -707,14 +695,51 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   const development = document.createElement("p");
   development.className = "ada-route-development";
   development.textContent = labels.development;
-  const earth = markers[0]!.button.cloneNode(true) as HTMLButtonElement;
+  // Earth is a Kit button like the galaxy markers, named by its title, with an empty disc.
+  const earthKit = createButton(root.ownerDocument, {
+    appearance: { layout: "caller" },
+    content: { kind: "icon", name: labels.earthTitle },
+    getAction: () => earthBinding,
+    getState: (button) => ({
+      availability: button.hidden
+        ? { kind: "omitted" }
+        : button.disabled
+          ? { kind: "disabled" }
+          : { kind: "available" },
+    }),
+    rule: { holdMs: ADA_ACTION_HOLD_MS, slopPx: SCROLL.dragThreshold },
+  });
+  const earth = earthKit.element;
+  const earthBinding = bindAdaAction(
+    {
+      click: { availability: () => ({ kind: "available" }), run: () => selectEarth() },
+      current: () => current(),
+      nativeClickOwner: "factory",
+      slopPx: () => SCROLL.dragThreshold * readViewUnit(earth),
+    },
+    earth,
+  );
+  bindings.push({
+    dispose() {
+      earthBinding.dispose();
+      earthKit.dispose();
+    },
+  });
+  earth.className = "ada-route-marker";
+  const earthBacking = document.createElement("span");
+  earthBacking.className = "ada-route-backing";
+  const earthDisc = document.createElement("span");
+  earthDisc.className = "ada-route-disc";
+  earth.replaceChildren(earthBacking, earthDisc);
+  const focusEarth = () => selectEarth();
+  earth.addEventListener("focus", focusEarth);
+  leaveFocus.push(() => earth.removeEventListener("focus", focusEarth));
   earth.dataset.position = "earth";
   earth.dataset.earth = "";
-  earth.setAttribute("aria-label", labels.earthTitle);
   earth.style.left = units(
     (GALAXY_MAP.centres[0]!.x + GALAXY_MAP.centres.at(-1)!.x) / 2 - GALAXY_MAP.press / 2,
   );
-  earth.querySelector(".ada-route-disc")!.textContent = "";
+  earth.style.top = units(GALAXY_MAP.centres[0]!.y - GALAXY_MAP.press / 2);
   const earthName = markers[0]!.name.cloneNode(true) as HTMLElement;
   earthName.dataset.routeLabel = "earth";
   earthName.textContent = labels.earthTitle;
@@ -1125,9 +1150,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     drawPanel();
     drawChart();
   };
-  register(earth, selectEarth);
-  earth.addEventListener("focus", selectEarth);
-  leaveFocus.push(() => earth.removeEventListener("focus", selectEarth));
   // The chart owns horizontal route steps and the unlock cutscene's input.
   const ownsChartKey = (event: KeyboardEvent) =>
     event.target instanceof Node &&

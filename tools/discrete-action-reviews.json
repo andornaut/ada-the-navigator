@@ -165,6 +165,17 @@
     }
   },
   {
+    "path": "src/ui/galaxy/galaxyMap.ts",
+    "kind": "unbound-discrete",
+    "digest": "409c3bda3388d07b",
+    "verdict": "bound",
+    "reason": "Earth is a Kit button whose getAction is the bindAdaAction binding made for it in the same construction, with the Kit as its native click owner; the chart audits every marker binding before mounting.",
+    "probe": {
+      "file": "src/ui/travelJetWiring.test.ts",
+      "title": "dispatches Galaxy Map selection once for %s and preserves navigation"
+    }
+  },
+  {
     "path": "src/ui/map/mapScreen.ts",
     "kind": "gesture-review",
     "digest": "4a4fa460c145270e",
