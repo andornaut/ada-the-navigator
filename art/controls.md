@@ -16,12 +16,15 @@ leaves the ring. Focus changes no face, label or icon colour; a focused
 control keeps the colours of its current state (normal, selected, pressed,
 disabled or unavailable).
 
-A press shows with the press dip (the face sinking straight down) or a change
-in face fill, label or icon colour; a selection with a change in face fill,
-label or icon colour. Neither uses an outline, border ring or ring-shaped
-shadow. Ordinary borders present in every state stay. Keep focus and press
-visible in forced-colors mode. Preserve native focus, tab order, keyboard
-activation, focus restoration and a distinct disabled state. A selected
+Sprite buttons and tile rows press with the press dip (the face sinking 2
+straight down). Every flat control presses to the pressed face `#3a4466` with
+a white `#ffffff` label or glyph (9.55:1): the HUD and Map discs, the close X,
+story choices and page controls, and galaxy label pills. A selection shows
+with a change in face fill, label or icon colour. Neither uses an outline,
+border ring or ring-shaped shadow. Ordinary borders present in every state
+stay. Keep focus and press visible in forced-colors mode. Preserve native
+focus, tab order, keyboard activation, focus restoration and a distinct
+disabled state. A selected
 [Local Map place](map.md#symbols) chip inverts to an ink face, and a selected
 [galaxy marker](layout.md#galaxy-selector) inverts to an ink disc with a
 cream route number.
@@ -191,7 +194,7 @@ pressed face is drawn behind it, not in the file.
 | State    | Mask fill               | Face behind the X | Face size | Face corner radius |
 | -------- | ----------------------- | ----------------- | --------- | ------------------ |
 | Normal   | Close X `#ead4aa`       | None              | None      | None               |
-| Pressed  | `#ffffff`               | `#403d55`         | 24x24     | 2 logical px       |
+| Pressed  | `#ffffff`               | `#3a4466`         | 24x24     | 2 logical px       |
 | Disabled | Disabled mark `#9a96ad` | None              | None      | None               |
 
 ## Pause
@@ -297,29 +300,33 @@ A repeat activation during the cue restarts it.
 
 ## Colour tokens
 
-| Token                | Colour    | Use                                                                      |
-| -------------------- | --------- | ------------------------------------------------------------------------ |
-| Card face            | `#3b3850` | Settings card and modal ground                                           |
-| Card shade           | `#2f2d3d` | Card lower-right edge                                                    |
-| Card rim             | `#6b6685` | Card upper-left edge                                                     |
-| Ink                  | `#181425` | Outlines, fringes and button labels                                      |
-| Primary face         | `#bfa06f` | Muted gold main action                                                   |
-| Primary lip          | `#8a7148` | Primary lower lip                                                        |
-| Primary rim          | `#d2b886` | Primary top highlight                                                    |
-| Secondary face       | `#9690b4` | Other actions                                                            |
-| Secondary lip        | `#5f5980` | Secondary lower lip                                                      |
-| Secondary rim        | `#aaa4c6` | Secondary top highlight                                                  |
-| Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                     |
-| Disabled mark        | `#9a96ad` | Icons, glyphs and marks of a disabled control, the Disabled label colour |
-| Disc disabled        | `#75748c` | Ring, bars and glyph of a disabled or empty HUD disc                     |
-| Quantity unavailable | `#514b68` | Flat face of an unavailable Exchange quantity                            |
-| Focus ring           | `#ead4aa` | Cream band with ink fringes                                              |
-| Close X              | `#ead4aa` | Normal close mark; white on `#403d55` pressed                            |
-| Switch on            | `#2f7d76` | Track, with `#1f5a55` edge                                               |
-| Switch off           | `#57536e` | Track, with `#403d55` edge                                               |
-| Switch knob          | `#ffffff` | Knob, shaded `#c9c4d8`                                                   |
-| Card icons           | `#ead4aa` | Settings row and install step icons                                      |
-| Modal dim            | `#101926` | At alpha 0.70 over the whole view, under every modal card (`.ada-modal`) |
+| Token                | Colour    | Use                                                                              |
+| -------------------- | --------- | -------------------------------------------------------------------------------- |
+| Card face            | `#3b3850` | Settings card and modal ground                                                   |
+| Card shade           | `#2f2d3d` | Card lower-right edge                                                            |
+| Card rim             | `#6b6685` | Card upper-left edge                                                             |
+| Ink                  | `#181425` | Outlines, fringes and button labels                                              |
+| Primary face         | `#bfa06f` | Muted gold main action                                                           |
+| Primary lip          | `#8a7148` | Primary lower lip                                                                |
+| Primary rim          | `#d2b886` | Primary top highlight                                                            |
+| Secondary face       | `#9690b4` | Other actions                                                                    |
+| Secondary lip        | `#5f5980` | Secondary lower lip                                                              |
+| Secondary rim        | `#aaa4c6` | Secondary top highlight                                                          |
+| Tile face            | `#46425e` | Shop, ammunition, job and project rows                                           |
+| Tile rim             | `#58546e` | Tile top highlight, the secondary rim's step above its face                      |
+| Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                             |
+| Disabled mark        | `#9a96ad` | Icons, glyphs and marks of a disabled control, the Disabled label colour         |
+| Disc disabled        | `#75748c` | Ring, bars and glyph of a disabled or empty HUD disc                             |
+| Quantity unavailable | `#514b68` | Flat face of an unavailable Exchange quantity                                    |
+| Focus ring           | `#ead4aa` | Cream band with ink fringes                                                      |
+| Close X              | `#ead4aa` | Normal close mark; white on the pressed face when pressed                        |
+| Pressed face         | `#3a4466` | Face of every pressed flat control, under a white label or glyph                 |
+| Nested panel edge    | `#6b6685` | Card rim, 1 game pixel: quest detail, its column rule, quest route, Exchange row |
+| Switch on            | `#2f7d76` | Track, with `#1f5a55` edge                                                       |
+| Switch off           | `#57536e` | Track, with `#403d55` edge                                                       |
+| Switch knob          | `#ffffff` | Knob, shaded `#c9c4d8`                                                           |
+| Card icons           | `#ead4aa` | Settings row and install step icons                                              |
+| Modal dim            | `#101926` | At alpha 0.70 over the whole view, under every modal card (`.ada-modal`)         |
 
 Runtime text is drawn by the game, never baked into sprites.
 
@@ -343,7 +350,7 @@ on that face).
 Enabled labels meet 4.5:1 and essential marks 3:1; disabled labels and marks
 meet 3:1 ([Disabled states](#disabled-states)). Card icons, the close X and the focus
 ring are 7.76:1 on the card; the focus ring is 10.11:1 on the page background
-`#292734`. The pressed close X is 10.41:1 on `#403d55`. The switch tick is
+`#292734`. The pressed close X is 9.55:1 on `#3a4466`. The switch tick is
 4.87:1 on the on track. Primary and secondary faces are 4.54:1 and 3.72:1
 against the card, and 5.91:1 and 4.84:1 against the page background.
 
@@ -390,8 +397,9 @@ disabled colours.
 | Weapon disc                                                           | The weapon's solid face, cream `#ead4aa` when selected           | The annulus with both ink fringes, band in Disc disabled `#75748c`, selected or not                                             | Count pill unchanged                                                    | Disc disabled `#75748c`, the glyph                                    | 3.07:1 or more on every weapon face                     | Idle 6.83:1, selected 9.59:1 |
 
 - The current Station page button is a selection, not a disabled state: it
-  shares the flat `#2f2d3d` face but keeps a cream label (9.27:1) and the
-  primary underline ([Station pages](shop.md#station-pages)).
+  takes the card face `#3b3850` with a cream label (7.76:1) and the primary
+  underline `#bfa06f` (4.54:1 on the card face)
+  ([Station pages](shop.md#station-pages)).
 - The Exchange quantity is the one exception to the Disabled face: its row
   ground `#302e42` is 1.02:1 against `#2f2d3d`, so the flat face would not
   show there.
@@ -442,7 +450,7 @@ HUD visible and live. Geometry is `CONVERSATION_BOX` in
 
 | Token              | Colour    | Use                                          |
 | ------------------ | --------- | -------------------------------------------- |
-| Conversation panel | `#181425` | Ink panel at alpha 0.55 in every galaxy      |
+| Conversation panel | `#181425` | Ink panel at alpha 0.65 in every galaxy      |
 | Portrait edge      | `#181425` | 2 px frame edge, opaque                      |
 | Portrait face      | `#262b44` | Slot face behind the portrait's clear pixels |
 | Tab edge           | `#181425` | 1 px name tab edge, opaque                   |
@@ -491,19 +499,19 @@ cream. The name tab overhangs the panel's top edge by 10, so its upper half
 sits on open space.
 
 The contrast below is calculated from the named flat colours. Blend the ink
-panel with the backdrop in sRGB using the encoded alpha byte (`0x8c` for
-0.55), round to 8-bit channels, then compare relative luminance.
+panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
+0.65), round to 8-bit channels, then compare relative luminance.
 
 | Text           | Colour    | Ground                                     | Contrast |
 | -------------- | --------- | ------------------------------------------ | -------- |
-| Line           | `#ead4aa` | Panel over the base field `#292734`        | 11.38:1  |
-| Line           | `#ead4aa` | Panel over Sunflower `#D8C994`             | 3.90:1   |
-| Line           | `#ead4aa` | Panel over Cartwheel `#BC9D90`             | 5.07:1   |
-| Line           | `#ead4aa` | Panel over Whirlpool `#B8CEC4`             | 3.92:1   |
-| Line           | `#ead4aa` | Panel over Needle `#C6BBA6`                | 4.31:1   |
-| Line           | `#ead4aa` | Panel over Andromeda `#9298B5`             | 5.43:1   |
-| Line           | `#ead4aa` | Panel over Phantom `#514955`               | 9.30:1   |
-| Line           | `#ead4aa` | Panel over `#ffffff`, a solid white sample | 2.76:1   |
+| Line           | `#ead4aa` | Panel over the base field `#292734`        | 11.64:1  |
+| Line           | `#ead4aa` | Panel over Sunflower `#D8C994`             | 5.20:1   |
+| Line           | `#ead4aa` | Panel over Cartwheel `#BC9D90`             | 6.37:1   |
+| Line           | `#ead4aa` | Panel over Whirlpool `#B8CEC4`             | 5.19:1   |
+| Line           | `#ead4aa` | Panel over Needle `#C6BBA6`                | 5.58:1   |
+| Line           | `#ead4aa` | Panel over Andromeda `#9298B5`             | 6.73:1   |
+| Line           | `#ead4aa` | Panel over Phantom `#514955`               | 10.08:1  |
+| Line           | `#ead4aa` | Panel over `#ffffff`, a solid white sample | 3.88:1   |
 | Ada label      | `#181425` | `#70ace8`                                  | 7.51:1   |
 | Astra label    | `#181425` | `#8fe0f2`                                  | 12.11:1  |
 | Penny label    | `#181425` | `#feae34`                                  | 9.71:1   |
@@ -541,20 +549,20 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0x8c` for
 | Dollop         | `#181425` | `#f2a6e6`                                  | 9.76:1   |
 | Blurb settler  | `#181425` | `#b0c4ff`                                  | 10.45:1  |
 
-The calculated panel composites are `#201d2c` over the base field, `#6f6657`
-over Sunflower, `#625255` over Cartwheel, `#60686d` over Whirlpool, `#665f5f`
-over Needle, `#4f5066` over Andromeda, `#322c3b` over Phantom and `#807e87`
-over white. Top notices use the same panel and line colours. The
-flat-field estimates for Sunflower, Whirlpool and Needle fall below 4.5:1.
-Rendered contrast varies with the painted field and passing objects.
+The calculated panel composites are `#1e1b2a` over the base field, `#5b534c`
+over Sunflower, `#51444a` over Cartwheel, `#50555c` over Whirlpool, `#554e52`
+over Needle, `#434257` over Andromeda, `#2c2636` over Phantom and `#696671`
+over white. Top notices use the same panel and line colours. Every flat-field
+estimate meets 4.5:1, Whirlpool lowest; over a white object the line is
+3.88:1. Rendered contrast varies with the painted field and passing objects.
 
 | Tab            | Fill      | On the field `#292734` | On dark-gold `#332712` | On the panel over `#332712` |
 | -------------- | --------- | ---------------------- | ---------------------- | --------------------------- |
-| Ada            | `#70ace8` | 6.11:1                 | 6.08:1                 | 6.91:1                      |
-| Astra          | `#8fe0f2` | 9.84:1                 | 9.80:1                 | 11.13:1                     |
-| Penny          | `#feae34` | 7.89:1                 | 7.86:1                 | 8.93:1                      |
-| Unknown voice  | `#b8b3c9` | 7.20:1                 | 7.17:1                 | 8.15:1                      |
-| Admiral Archie | `#d68b72` | 5.44:1                 | 5.41:1                 | 6.15:1                      |
+| Ada            | `#70ace8` | 6.11:1                 | 6.08:1                 | 7.06:1                      |
+| Astra          | `#8fe0f2` | 9.84:1                 | 9.80:1                 | 11.38:1                     |
+| Penny          | `#feae34` | 7.89:1                 | 7.86:1                 | 9.13:1                      |
+| Unknown voice  | `#b8b3c9` | 7.20:1                 | 7.17:1                 | 8.33:1                      |
+| Admiral Archie | `#d68b72` | 5.44:1                 | 5.41:1                 | 6.29:1                      |
 
 Over white the fills alone fall to 1.49:1 (Astra) to 2.69:1 (Admiral Archie);
 the 1 ink edge holds 18.02:1 there, so the tab's outline reads over every

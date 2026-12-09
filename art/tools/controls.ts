@@ -22,19 +22,25 @@ const RECOLOURS: Readonly<Record<string, Colours>> = {
     "5a6988": "d2b886",
     c0cbdc: "2f2d3d",
   },
-  // Shop item rows: a darker face over the card, with the lip and highlight in the card shade.
-  "ui-button-tile": { "5a6988": "2f2d3d", "8b9bb4": "46425e", c0cbdc: "2f2d3d" },
+  // Shop item rows: a darker face over the card, with the lip in the card shade.
+  "ui-button-tile": { "5a6988": "2f2d3d", "8b9bb4": "46425e" },
   "ui-focus": { fee761: "ead4aa" },
   "ui-settings-card": { "8b9bb4": "2f2d3d", c0cbdc: "3b3850", ffffff: "6b6685" },
 };
 
 // Per-tag colours, applied over RECOLOURS. Chibi's secondary button uses one colour for the
-// enabled top highlight and the disabled face.
+// enabled top highlight and the disabled face. The tile's highlight takes the secondary
+// button's Oklab step from its face (L +0.064, a -0.001, b +0.004).
 const TAG_RECOLOURS: Readonly<Record<string, Readonly<Record<string, Colours>>>> = {
   "ui-button": {
     disabled: { c0cbdc: "2f2d3d" },
     normal: { c0cbdc: "aaa4c6" },
     pressed: { c0cbdc: "aaa4c6" },
+  },
+  "ui-button-tile": {
+    disabled: { c0cbdc: "2f2d3d" },
+    normal: { c0cbdc: "58546e" },
+    pressed: { c0cbdc: "58546e" },
   },
 };
 

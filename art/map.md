@@ -132,7 +132,8 @@ target, so target `i` (0 to 2) is at
   and share the [button state rules](controls.md#buttons) with the footer and
   Travel here. Keyboard focus draws the circular
   [focus ring](controls.md#focus-ring) around the tool disc, r16.5 to 20.5,
-  and changes no colour. Press uses an ink face with a light glyph. In forced
+  and changes no colour. Press fills the disc with the pressed face `#3a4466` under a white glyph
+  (9.55:1), as the HUD discs do. In forced
   colors the ring's band is `Highlight`, and a pressed disc uses `ButtonText`
   with a `ButtonFace` glyph. Footer and Travel here actions show focus with
   the rectangular ring 4 outside their frame; a focusable unavailable action

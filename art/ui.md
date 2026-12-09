@@ -144,23 +144,23 @@ Their JSON data differs from Chibi's only in that slice centre. Rebuild with
 `node art/tools/controls.ts <chibis-way-home>/public/art/sprites`, then run
 Prettier on the written JSON.
 
-| Sheet               | Source colour | Ada colour | Role                     |
-| ------------------- | ------------- | ---------- | ------------------------ |
-| `ui-settings-card`  | `#c0cbdc`     | `#3b3850`  | Face                     |
-| `ui-settings-card`  | `#8b9bb4`     | `#2f2d3d`  | Lower-right shade        |
-| `ui-settings-card`  | `#ffffff`     | `#6b6685`  | Upper-left rim           |
-| `ui-button`         | `#8b9bb4`     | `#9690b4`  | Face                     |
-| `ui-button`         | `#5a6988`     | `#5f5980`  | Lip and edge             |
-| `ui-button`         | `#c0cbdc`     | per frame  | See the per-frame table  |
-| `ui-button-primary` | `#3a4466`     | `#bfa06f`  | Face                     |
-| `ui-button-primary` | `#262b44`     | `#8a7148`  | Lip                      |
-| `ui-button-primary` | `#5a6988`     | `#d2b886`  | Top highlight            |
-| `ui-button-primary` | `#c0cbdc`     | `#2f2d3d`  | Disabled face            |
-| `ui-button-tile`    | `#8b9bb4`     | `#46425e`  | Shop row face            |
-| `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge             |
-| `ui-button-tile`    | `#c0cbdc`     | `#2f2d3d`  | Highlight, disabled face |
-| `ui-focus`          | `#fee761`     | `#ead4aa`  | Ring band                |
-| Card icons (seven)  | `#3a4466`     | `#ead4aa`  | Icon ink                 |
+| Sheet               | Source colour | Ada colour | Role                    |
+| ------------------- | ------------- | ---------- | ----------------------- |
+| `ui-settings-card`  | `#c0cbdc`     | `#3b3850`  | Face                    |
+| `ui-settings-card`  | `#8b9bb4`     | `#2f2d3d`  | Lower-right shade       |
+| `ui-settings-card`  | `#ffffff`     | `#6b6685`  | Upper-left rim          |
+| `ui-button`         | `#8b9bb4`     | `#9690b4`  | Face                    |
+| `ui-button`         | `#5a6988`     | `#5f5980`  | Lip and edge            |
+| `ui-button`         | `#c0cbdc`     | per frame  | See the per-frame table |
+| `ui-button-primary` | `#3a4466`     | `#bfa06f`  | Face                    |
+| `ui-button-primary` | `#262b44`     | `#8a7148`  | Lip                     |
+| `ui-button-primary` | `#5a6988`     | `#d2b886`  | Top highlight           |
+| `ui-button-primary` | `#c0cbdc`     | `#2f2d3d`  | Disabled face           |
+| `ui-button-tile`    | `#8b9bb4`     | `#46425e`  | Shop row face           |
+| `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge            |
+| `ui-button-tile`    | `#c0cbdc`     | per frame  | See the per-frame table |
+| `ui-focus`          | `#fee761`     | `#ead4aa`  | Ring band               |
+| Card icons (seven)  | `#3a4466`     | `#ead4aa`  | Icon ink                |
 
 The close X and the switch are SVGs in `public/art/ui/icons/`, written by
 `art/tools/control-glyphs-svg.ts` ([Close X](controls.md#close-x),
@@ -168,24 +168,27 @@ The close X and the switch are SVGs in `public/art/ui/icons/`, written by
 safe top-right. It and the footer button invoke the same dismissal action.
 
 Chibi's `ui-button` uses `#c0cbdc` for both the enabled top highlight and the
-disabled face, so that colour maps per frame:
+disabled face, so that colour maps per frame in both sheets drawn from it. The
+tile's highlight is one step above its face, the secondary button's Oklab step
+from `#9690b4` to `#aaa4c6` applied to `#46425e`:
 
-| Sheet       | Frames (tags)         | Source colour | Ada colour | Role          |
-| ----------- | --------------------- | ------------- | ---------- | ------------- |
-| `ui-button` | 0-1 (normal, pressed) | `#c0cbdc`     | `#aaa4c6`  | Top highlight |
-| `ui-button` | 2 (disabled)          | `#c0cbdc`     | `#2f2d3d`  | Disabled face |
+| Sheet            | Frames (tags)         | Source colour | Ada colour | Role          |
+| ---------------- | --------------------- | ------------- | ---------- | ------------- |
+| `ui-button`      | 0-1 (normal, pressed) | `#c0cbdc`     | `#aaa4c6`  | Top highlight |
+| `ui-button`      | 2 (disabled)          | `#c0cbdc`     | `#2f2d3d`  | Disabled face |
+| `ui-button-tile` | 0-1 (normal, pressed) | `#c0cbdc`     | `#58546e`  | Top highlight |
+| `ui-button-tile` | 2 (disabled)          | `#c0cbdc`     | `#2f2d3d`  | Disabled face |
 
 `ui-button-primary` has a separate highlight colour; its `#c0cbdc` appears only
-in the disabled frame. `ui-button-tile` is drawn from Chibi's `ui-button` with
-one map for every frame, so its highlight and disabled face share the card
-shade. It is the [shop](shop.md) item row. Ink `#181425` and white `#ffffff` stay unchanged except
+in the disabled frame. `ui-button-tile` is drawn from Chibi's `ui-button`. It
+is the [shop](shop.md) item row. Ink `#181425` and white `#ffffff` stay unchanged except
 where listed. The card icons are in [Settings row icons](settings-icons.md).
 
 | PNG                   | Source SHA-256                                                     | Destination SHA-256                                                |
 | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | ui-button.png         | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `e8f2d5ec58049fed85031111ae9c10d30e3afb8148226696760f1de2d3dd65c6` |
 | ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0` |
-| ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `3f886ebb18bd28be48efac40766f2c009e4f57b046743c1e8b710af35fd9b184` |
+| ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `53f8fd1418e4f6a98a870c1d41f252e466d9b9dc6d6b757a600f9a3b34aaf110` |
 | ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
 | ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
 

@@ -39,7 +39,7 @@ The footer follows the [footer pattern](layout.md#groups). It places
 available Shop and Jobs & Projects actions, then Exchange, on the left,
 `BUTTON_GAP` (16) apart. Primary Undock sits on the right. The current
 service button
-uses the flat disabled face colour, yellow text and a thick underline in the
+takes the card face `#3b3850`, a cream label and a thick underline in the
 primary colour. Keyboard focus draws the
 [focus ring](controls.md#focus-ring) around the button and leaves the face,
 label and underline unchanged.

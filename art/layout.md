@@ -1745,9 +1745,10 @@ from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 Galaxy and Earth markers use native buttons with accessible names. Keyboard
 focus draws the circular [focus ring](controls.md#focus-ring) around the
 ink backing, r15 to 19, in every state. The label pill provides the press
-cue. In forced colors, keep the unselected marker artwork, use
-`SelectedItem` and `SelectedItemText` for a selected numbered marker's disc
-and number and for a selected label pill, `ButtonText` and `ButtonFace` on a
+cue: it fills with the pressed face `#3a4466` under a white label (9.55:1).
+In forced colors, keep the unselected marker artwork, use `SelectedItem` and
+`SelectedItemText` for a selected numbered marker's disc and number and for a
+selected label pill, `ButtonText` and `ButtonFace` on a
 pressed label pill, and `Highlight` for the focus ring's band.
 
 | State    | Disc                                               | Backing                                   | Number                 | Label                   |
