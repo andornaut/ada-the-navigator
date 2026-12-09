@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 
 import { webManifestPlugin as kitWebManifestPlugin } from "@andornaut/game-kit/build/webManifestPlugin";
+import { installStepsDialogHtml } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { Plugin } from "vite";
 
 import {
@@ -9,6 +10,7 @@ import {
   readShipMaterials,
   ShipMaterialSources,
 } from "../../art/index.ts";
+import { CONTENT } from "../../data/content.ts";
 import { CONTROL_WORDS } from "../../data/controlWords.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { HOME_COPY } from "../../data/homeCopy.ts";
@@ -20,12 +22,22 @@ interface HomeCopy {
   readonly mobile: string;
 }
 
+// The landing page's install steps dialog, which the kit's landing page setup opens: the kit's
+// steps for each browser kind, styled by public/site.css.
+const INSTALL_STEPS_DIALOG = installStepsDialogHtml({
+  classes: { body: "site-steps-body", close: "site-steps-close", dialog: "site-steps" },
+  closeLabel: CONTENT.labels.close!,
+  id: "install-steps",
+});
+
 // pages/index.html with each %HOME_<KEY>% token replaced by its escaped string, so the visible
 // subline and its meta description come from one string. The Mobile controls line follows each
-// named control with its icon, as the game's lessons do.
+// named control with its icon, as the game's lessons do, and %HOME_INSTALL_STEPS% is the install
+// steps dialog.
 export function homePageHtml(copy: HomeCopy, html: string): string {
   const values: Readonly<Record<string, string>> = {
     DESCRIPTION: escaped(copy.description),
+    INSTALL_STEPS: INSTALL_STEPS_DIALOG,
     MOBILE: controlHelpMarkup(CONTROL_WORDS, copy.mobile),
   };
   return html.replace(/%HOME_([A-Z_]+)%/gu, (_, key: string) => {

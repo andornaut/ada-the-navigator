@@ -8,9 +8,10 @@
 // construction or save access; during a session the staged version is offered through Update now
 // on any screen. A newer save is the automatic exception (requireNewerVersion).
 import type { LoadingFailurePresentation } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
-import type {
-  LaunchResult,
-  NetworkPlayNotice,
+import {
+  DEFAULT_SERVICE_WORKER_URL,
+  type LaunchResult,
+  type NetworkPlayNotice,
 } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { browserExitPage, exitApp } from "@andornaut/game-kit/runtime/web/pwa/dom/exitApp";
 import {
@@ -58,8 +59,6 @@ export {
   offersInstall,
 } from "@andornaut/game-kit/runtime/web/pwa/installState";
 
-// The router service worker, which the build writes (precachePlugin).
-export const SERVICE_WORKER_URL = "/sw.js";
 // The history state key of the extra entry that back pops instead of leaving the game.
 const BACK_GUARD_KEY = "adaBackGuard";
 let flow: InstallFlow | undefined;
@@ -109,7 +108,7 @@ function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaun
     onUpdateProgress: updateProgressActivity,
     onUpdateReady: updateOffer.offer,
     onUpdateState: () => {},
-    serviceWorkerUrl: SERVICE_WORKER_URL,
+    serviceWorkerUrl: DEFAULT_SERVICE_WORKER_URL,
     // Ada makes its sounds at runtime and ships no sound files, so the build's sounds map is
     // empty; undefined is the kit's value for a game without sounds.
     soundFormat: undefined,

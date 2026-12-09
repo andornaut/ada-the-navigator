@@ -1,10 +1,15 @@
 import { readFileSync } from "node:fs";
 
+import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { homePageHtml } from "../build/pages/homePage.ts";
 import { CONTENT } from "../data/content.ts";
+import { HOME_COPY } from "../data/homeCopy.ts";
 
 const LANDING = readFileSync(new URL("../../pages/index.html", import.meta.url), "utf8");
+// The page as the build writes it, with the kit's install steps dialog.
+const BUILT = homePageHtml(HOME_COPY, LANDING);
 
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) Chrome/142.0 Safari/537.36";
 const IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1";
@@ -12,20 +17,16 @@ const FIREFOX_ANDROID = "Mozilla/5.0 (Android 15; Mobile; rv:149.0) Gecko/149.0 
 const FIREFOX_DESKTOP = "Mozilla/5.0 (X11; Linux x86_64; rv:149.0) Gecko/20100101 Firefox/149.0";
 const SAFARI_MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 15_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Safari/605.1.15";
-const KINDS = Object.keys(CONTENT.installSteps);
+const KINDS = Object.keys(INSTALL_STEPS_TEXT);
 
-// The landing page is static HTML, so its install copy is checked against the data here.
 describe("the landing page's install markup", () => {
-  it("gives every browser kind its install steps as the data has them", () => {
-    const words = (text: string) => text.replace(/\s+/gu, " ").trim();
-    const shown = Object.fromEntries(
-      [
-        ...LANDING.matchAll(
-          /<div data-steps="(\w+)" hidden>\s*<h2 id="install-steps-\1">([^<]*)<\/h2>\s*<p>([^<]*)<\/p>/gu,
-        ),
-      ].map(([, kind, title, steps]) => [kind, { steps: words(steps!), title: words(title!) }]),
-    );
-    expect(shown).toEqual(CONTENT.installSteps);
+  it("gives every browser kind a titled steps section in the site's dialog", () => {
+    expect(BUILT).toMatch(/<dialog class="[^"]*\bsite-steps\b[^"]*" id="install-steps"/u);
+    expect(
+      [...BUILT.matchAll(/<div data-steps="(\w+)" hidden><h2 id="install-steps-\1">/gu)].map(
+        ([, kind]) => kind,
+      ),
+    ).toEqual(KINDS.toSorted());
   });
 
   it("starts with Install hidden, labelled as the data has it", () => {
@@ -35,9 +36,9 @@ describe("the landing page's install markup", () => {
   });
 
   it("gives the steps dialog Close as its only button", () => {
-    const dialog = /<dialog[^>]*id="install-steps"[^>]*>([\s\S]*?)<\/dialog>/u.exec(LANDING)?.[1];
+    const dialog = /<dialog[^>]*id="install-steps"[^>]*>([\s\S]*?)<\/dialog>/u.exec(BUILT)?.[1];
     expect(dialog?.match(/<button\b[^>]*>([^<]*)</gu)).toEqual([
-      `<button class="site-steps-close" type="button">${CONTENT.labels.close}<`,
+      `<button class="game-kit-install-steps-close site-steps-close" type="button">${CONTENT.labels.close}<`,
     ]);
   });
 
@@ -86,14 +87,14 @@ describe("the landing page's Install button", () => {
   async function load(userAgent: string, maxTouchPoints = 0): Promise<void> {
     const navigator = { maxTouchPoints, userAgent };
     page = Object.assign(new EventTarget(), {
+      HTMLDialogElement: FakeDialog,
+      document: {
+        getElementById: (id: string) => ({ install: button, "install-steps": dialog })[id] ?? null,
+      },
       matchMedia: () => ({ addEventListener: () => undefined, matches: false }),
       navigator,
     });
     vi.stubGlobal("window", page);
-    vi.stubGlobal("HTMLDialogElement", FakeDialog);
-    vi.stubGlobal("document", {
-      getElementById: (id: string) => ({ install: button, "install-steps": dialog })[id] ?? null,
-    });
     await import("./landing.ts");
   }
   // Lets the click's install promise settle.
