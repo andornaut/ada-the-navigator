@@ -328,7 +328,7 @@ linked details and checklist visible in their existing views.
 | `surveyAbout`         | Scan nearby.                                   |
 | `deliveryTitle`       | Deliver {item} to {place}                      |
 | `deliveryAbout`       | They're waiting for it.                        |
-| `questDeliveryDetail` | Take {item} to {place}, where it is needed.    |
+| `questDeliveryDetail` | Take {item} to {place}.                        |
 | `rescueTitle`         | Tow {craft} to safety                          |
 | `rescueAbout`         | Tow to safety.                                 |
 | `huntTitle`           | Find a lost {item}                             |
