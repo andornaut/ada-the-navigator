@@ -22,17 +22,17 @@ const recovery = vi.hoisted(() => ({
   invalidate: vi.fn(),
   options: undefined as unknown,
 }));
-vi.mock("../ui/actions/actionBinding.ts", () => ({
-  createAdaFactoryHoldBinding: (_options: unknown, host: HTMLElement) => {
-    recovery.host = host;
-    return recovery.bind;
-  },
-}));
-vi.mock("../ui/actions/holdActionsAdapter.ts", () => ({
-  bindAdaRecoveryActionRoot: (options: unknown, host: HTMLElement) => {
+vi.mock("../ui/actions/index.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../ui/actions/index.ts")>()),
+  createAdaActionRoot: (options: unknown, host: HTMLElement) => {
     recovery.options = options;
     recovery.host = host;
-    return recovery;
+    return {
+      assertBound: recovery.assertBindings,
+      bindHoldAction: recovery.bind,
+      cancel: recovery.invalidate,
+      dispose: recovery.dispose,
+    };
   },
 }));
 vi.mock("../ui/actions/pressScope.ts", () => ({ rootPressGuard: () => ({ gate: {} }) }));
@@ -541,7 +541,7 @@ it("owns a narrow recovery root and cancels on the same registry without fencing
   expect(recovery.host).not.toBe(host);
   expect(recovery.host).not.toBe(host.ownerDocument.body);
   expect(view.bindHoldAction).toBe(recovery.bind);
-  expect(recovery.options).not.toHaveProperty("requiredReady");
+  expect(recovery.options).not.toHaveProperty("required");
   expect(recovery.assertBindings).toHaveBeenCalledOnce();
   await view.retry!();
   await settle();
