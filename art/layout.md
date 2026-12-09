@@ -954,7 +954,7 @@ token above; strings are Gameplay's.
 | Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                     | None         |
 | Jobs          | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                            | None         |
 | Projects      | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                          | None         |
-| Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
+| Trade         | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
 | Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                           | None         |
 | Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred | Body         |
 
@@ -1134,7 +1134,7 @@ confirmation and detail cards use their own layouts. The ambient in-flight
 
 ### Station pages
 
-The welcome and Talk, Shop, Jobs, Projects and Exchange are full-size pages:
+The welcome and Talk, Shop, Jobs, Projects and Trade are full-size pages:
 each is a Kit card that takes the whole Station rect, unlike the width-family
 modal cards, which take a family width inside the content rect and its 16
 screen margin. The body fills the room between the header and the footer
@@ -1167,7 +1167,7 @@ page lays out; the balances and the footer's faces move to it.
   its `TYPE.label` amount, and the two balances are `SPACING.gap` (8) apart.
 - Title: each page shows its own title, centred on the card: the station
   title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
-  Projects and Exchange. Each side clears `max(50, 16 + balances + 8)`, so
+  Projects and Trade. Each side clears `max(50, 16 + balances + 8)`, so
   with balances 149 wide the title room is 374 in the 720 card and 288 in
   the 634 card. The title wraps between words (`overflow-wrap: anywhere`
   breaks inside a word only when one word is wider than the room); each
@@ -1178,17 +1178,17 @@ page lays out; the balances and the footer's faces move to it.
   `BUTTON_GAP` (16) apart, and primary Undock on the right edge. See
   [Station and shop](shop.md#station-pages) for service order, the current
   tab's face and dismissal.
-- Welcome and Talk: the dialogue panel reserves `STORY_HIT` (9 logical px)
-  below its bottom-anchored Next for the press area. Station layout accounts
-  for that inset when reserving the remaining clearance above the separator,
-  keeping Next's face 12 logical px from the stroke.
+- Welcome and Talk: Talk's choices and pager are standard 48 text actions
+  whose faces are their press areas, so the dialogue panel reserves no press
+  margin below its last action. That face ends at the body's bottom, the top
+  of the separator band, 12 above the stroke.
 
 #### Footer fit
 
 Faces are the label's advance in `TEXT_BUTTON.label` (18 bold) plus 2 x 16
-insets. Talk, Shop, Exchange and Undock are measured at 640x320 with the
-phone insets (CSS px / 0.889); Jobs and Projects are computed from the AdaUI
-Bold advances of Gameplay's labels.
+insets. Talk, Shop and Undock are measured at 640x320 with the phone insets
+(CSS px / 0.889); Jobs, Projects and Trade are computed from the AdaUI Bold
+advances of Gameplay's labels, with its kerning (Trade's "Tr" pair is -0.99).
 
 | Button         | Face, logical | Face at 640x320, CSS px |
 | -------------- | ------------- | ----------------------- |
@@ -1196,19 +1196,20 @@ Bold advances of Gameplay's labels.
 | Shop           | 76.5          | 68                      |
 | Jobs           | 74            | 66                      |
 | Projects       | 103           | 92                      |
-| Exchange       | 118           | 105                     |
+| Trade          | 80            | 71                      |
 | Undock         | 99            | 88                      |
 | Gaps, 5 x 16   | 80            | 71                      |
-| Six-button row | 618           | 550                     |
+| Six-button row | 580           | 516                     |
 
-| Footer set                                   | Width | Phone insets, room 602 | 720x360 no insets, room 688 |
-| -------------------------------------------- | ----- | ---------------------- | --------------------------- |
-| Talk, Shop, Jobs, Projects, Exchange, Undock | 618   | Over by 16             | Fits, 70 spare              |
-| Shop, Jobs, Projects, Exchange, Undock       | 535   | Fits, 67 spare         | Fits, 153 spare             |
-| Talk, Shop, Jobs, Exchange, Undock           | 499   | Fits, 103 spare        | Fits, 189 spare             |
+| Footer set                                | Width | Phone insets, room 602 | 720x360 no insets, room 688 |
+| ----------------------------------------- | ----- | ---------------------- | --------------------------- |
+| Talk, Shop, Jobs, Projects, Trade, Undock | 580   | Fits, 22 spare         | Fits, 108 spare             |
+| Shop, Jobs, Projects, Trade, Undock       | 497   | Fits, 105 spare        | Fits, 191 spare             |
+| Talk, Shop, Jobs, Trade, Undock           | 461   | Fits, 141 spare        | Fits, 227 spare             |
 
-The six-button footer, at a station with a keeper and unlocked projects, is
-wider than the footer room at the phone-inset views.
+The six-button footer, at a station with a keeper and unlocked projects,
+fits the footer room at every view, with 22 to spare at the phone-inset
+views.
 
 ### Achievements card
 
