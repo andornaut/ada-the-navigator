@@ -3,6 +3,7 @@ import {
   createLoadingAttempts,
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
+import { decodeImage } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
 
 import type { RequiredUi } from "../../loading/index.ts";
 
@@ -93,29 +94,17 @@ export function requireBootUi(required: RequiredLoading, page: UiPage) {
     const attempts = createLoadingAttempts({
       async load(attempt) {
         const image = element ?? page.document.createElement("img");
-        if (image.src !== url || attempt.id > 1) {
-          image.src = url;
-        }
         images.add(image);
-        let timer: number | undefined;
         attempt.onCancel(() => {
-          page.window.clearTimeout(timer);
           image.removeAttribute("src");
           images.delete(image);
         });
-        const deadline = new Promise<never>((_, reject) => {
-          timer = page.window.setTimeout(
-            () => reject(new Error(`Required UI image timed out: ${url}`)),
-            LOADER_CONFIG.timeout,
-          );
-        });
-        try {
-          await Promise.race([image.decode(), deadline]);
-          if (attempt.isCurrent() && (!image.naturalWidth || !image.naturalHeight)) {
-            throw new Error(`Required UI image has no pixels: ${url}`);
-          }
-        } finally {
-          page.window.clearTimeout(timer);
+        await decodeImage(
+          { deadline: { ms: LOADER_CONFIG.timeout, timers: page.window }, image },
+          url,
+        );
+        if (attempt.isCurrent() && (!image.naturalWidth || !image.naturalHeight)) {
+          throw new Error(`Required UI image has no pixels: ${url}`);
         }
       },
       onState() {

@@ -51,6 +51,8 @@ function fixture() {
   };
   const visible = createImage();
   visible.src = "https://game.test/ship.svg";
+  // The page's own load; the required decode sets the URL again and waits for that one.
+  images.length = 0;
   const ui = {
     closest: () => null,
     inert: false,
@@ -284,6 +286,7 @@ it("retains an earlier required UI provider through reveal without fetching its 
   f.required.wait(() => boot.commit());
   expect(f.window.fetch).toHaveBeenCalledOnce();
   expect(boot.uiManifest).toBe(uiAssets.manifest);
+  await settle();
   f.images.forEach((image) => image.resolve());
   await settle();
   expect(f.required.state.kind).toBe("ready");
