@@ -485,7 +485,9 @@ export function storyCaptures(ctx) {
           await fieldDrawn(page);
         } else {
           await waitForWarpEnd(page);
-          await page.locator(".ada-story-art").waitFor({ state: "attached" });
+          await page
+            .locator(".ada-story-background[data-background]")
+            .waitFor({ state: "attached" });
           await page.waitForFunction(
             () => document.querySelector(".ada-story-art")?.style.backgroundImage,
           );
