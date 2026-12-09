@@ -1,3 +1,8 @@
+import {
+  type InstallStepsGlyph,
+  installStepsGlyph,
+} from "@andornaut/game-kit/runtime/web/pwa/installSteps";
+
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import type { InstallStepsKind } from "../../pwa/index.ts";
 import { units } from "../layout/index.ts";
@@ -25,19 +30,20 @@ export const SETTING_ICON_INK_TOP: ReadonlyMap<string, number> = new Map([
   [SETTING_ICONS.fpsCounter, 1.64],
 ]);
 
-// The glyph of the button each browser's install steps start from, as in Chibi: Share on Apple
-// devices, the browser's menu elsewhere, and none for Firefox on a computer, whose steps send the
-// player to another browser. The second step shows SETTING_ICONS.install.
-export const STEPS_GLYPHS: Readonly<Record<InstallStepsKind, string | undefined>> = {
-  chromiumAndroid: "icon-browser-menu",
-  chromiumDesktop: "icon-browser-menu",
-  firefoxAndroid: "icon-browser-menu",
-  firefoxDesktop: undefined,
-  ios: "icon-ios-share",
-  other: "icon-browser-menu",
-  safariMac: "icon-ios-share",
-  samsungInternet: "icon-browser-menu",
+// Ada's icon for each glyph the kit starts a browser's install steps from (installStepsGlyph).
+// The second step shows SETTING_ICONS.install.
+const STEPS_GLYPH_ICONS: Readonly<Record<InstallStepsGlyph, string>> = {
+  install: SETTING_ICONS.install,
+  menu: "icon-browser-menu",
+  share: "icon-ios-share",
 };
+
+// The icon of the button kind's install steps start from, or undefined for Firefox on a
+// computer, whose steps send the player to another browser.
+export function stepsGlyphIcon(kind: InstallStepsKind): string | undefined {
+  const glyph = installStepsGlyph(kind);
+  return glyph === undefined ? undefined : STEPS_GLYPH_ICONS[glyph];
+}
 
 // Shows the approved vector in the existing decorative icon element as `--setting-icon`, which
 // the row style draws as the icon's image, or as its mask on a disabled switch row.

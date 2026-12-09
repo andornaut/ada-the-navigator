@@ -1,5 +1,3 @@
-import type { InstallStepsKind } from "@andornaut/game-kit/runtime/web/pwa/installState";
-
 import type { ShipPhysics } from "./shipPhysics.ts";
 
 export interface Vec {
@@ -147,8 +145,6 @@ export interface GameContent {
   chapters: Readonly<Partial<Record<GalaxyNumber, ChapterContent>>>;
   premise: PremiseContent;
   labels: Readonly<Record<string, string>>;
-  /** Each browser kind's own install steps, shown where the browser holds no install prompt. */
-  installSteps: Readonly<Record<InstallStepsKind, { title: string; steps: string }>>;
   /** The start screen's update offer. */
   update: { accept: string; cancel: string; title: string };
   tuning: {

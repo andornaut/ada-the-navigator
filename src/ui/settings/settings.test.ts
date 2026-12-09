@@ -1,13 +1,14 @@
+import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { failingLocalStorage } from "@andornaut/game-kit/test/dom/failingLocalStorage";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CONTENT } from "../../data/content.ts";
 import { fixtureActionRoot, fixtureAdaActions } from "../actions/actionRoot.fixture.ts";
 import { adaActions } from "../actions/index.ts";
 import { currentView, rootPressGuard } from "../actions/pressScope.ts";
 import { DEVICE_STORAGE_KEYS } from "../deviceSettings.ts";
 import { createSettings, SETTINGS_STYLE, type SettingsLabels } from "./settings.ts";
+import { SETTING_ICONS } from "./settingsIcons.ts";
 
 vi.mock("../uiSkin.ts", () => ({ applyButtonSkin: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("../kitCard.ts", async (original) => {
@@ -578,7 +579,7 @@ it("offers one Install button and cancels a deferred guide after closing Setting
         state: () => "prompt",
         stepsKind: () => "other",
       },
-      steps: CONTENT.installSteps,
+      steps: INSTALL_STEPS_TEXT,
     },
     labels,
     onOpenChange: vi.fn(),
@@ -649,7 +650,7 @@ it("retains the switches and restores the same footer Install action after a sta
         state: () => "prompt",
         stepsKind: () => "other",
       },
-      steps: CONTENT.installSteps,
+      steps: INSTALL_STEPS_TEXT,
     },
     labels,
     onOpenChange: vi.fn(),
@@ -762,7 +763,7 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
         state: () => "prompt",
         stepsKind: () => "other",
       },
-      steps: CONTENT.installSteps,
+      steps: INSTALL_STEPS_TEXT,
     },
     labels,
     onOpenChange,
@@ -798,6 +799,51 @@ it("publishes bound Settings and Install Steps, then returns to the same native 
   expect(captured()).toBe(false);
   expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
 });
+
+it.each([
+  ["ios", ["icon-ios-share", SETTING_ICONS.install]],
+  ["other", ["icon-browser-menu", SETTING_ICONS.install]],
+  ["chromiumDesktop", [SETTING_ICONS.install]],
+  ["firefoxDesktop", []],
+] as const)(
+  "starts %s's install steps from the kit's glyph, the install icon once",
+  async (kind, icons) => {
+    const settings = createSettings(fixtureParent(), {
+      actions: fixtureAdaActions,
+      build: "test-build",
+      fpsCounter: fpsReadout(),
+      install: {
+        port: {
+          install: async () => "steps",
+          offers: () => true,
+          onChange: () => () => {},
+          state: () => "prompt",
+          stepsKind: () => kind,
+        },
+        steps: INSTALL_STEPS_TEXT,
+      },
+      labels,
+      onOpenChange: vi.fn(),
+      onVisibilityChange: vi.fn(),
+      storage: pageLocalStore(globalThis),
+    });
+    settings.open();
+    const modal = (settings.root as unknown as Element).children.find(
+      (node) => node.className === "ada-modal",
+    )!;
+    const [frame, steps] = modal.children;
+    all(frame!)
+      .find((node) => node.dataset.action === "install")!
+      .click();
+    await Promise.resolve();
+    expect(
+      all(steps!)
+        .filter((node) => node.dataset.icon !== undefined && !node.hidden)
+        .map((node) => node.dataset.icon),
+    ).toEqual(icons);
+    settings.dispose();
+  },
+);
 
 it.each(["card", "steps"] as const)(
   "rolls back Settings before publication when the %s frame's audit fails and releases its bindings",
@@ -869,7 +915,7 @@ it("audits Settings and Install Steps entry scopes while retaining external bind
         state: () => "prompt",
         stepsKind: () => "other",
       },
-      steps: CONTENT.installSteps,
+      steps: INSTALL_STEPS_TEXT,
     },
     labels,
     onOpenChange: vi.fn(),

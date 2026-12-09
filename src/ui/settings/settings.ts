@@ -2,6 +2,7 @@ import {
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
 } from "@andornaut/game-kit/runtime/ui/formRow";
+import type { InstallStepsText } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
@@ -71,7 +72,7 @@ import {
   SETTING_ICONS,
   settingsIcon,
   showIcon,
-  STEPS_GLYPHS,
+  stepsGlyphIcon,
 } from "./settingsIcons.ts";
 import { type SettingsLayoutSchema, type SettingsNative, settingsTree } from "./settingsTree.ts";
 
@@ -102,10 +103,6 @@ export interface FeedbackSettings {
   readonly sound: boolean;
 }
 
-export type InstallSteps = Readonly<
-  Record<InstallStepsKind, { readonly steps: string; readonly title: string }>
->;
-
 export interface SettingsOptions {
   /** Creates the action root on the controls root, before any control on it binds. */
   readonly actions: (root: HTMLElement) => ActionRoot;
@@ -115,7 +112,7 @@ export interface SettingsOptions {
   /** Read the active context on demand so restoration replaces a lost context. */
   readonly graphicsContext?: () => GraphicsContext | undefined;
   // The Install row's install functions and each menu browser's steps; without them no row.
-  readonly install?: { readonly port: InstallPort; readonly steps: InstallSteps } | undefined;
+  readonly install?: { readonly port: InstallPort; readonly steps: InstallStepsText } | undefined;
   readonly labels: SettingsLabels;
   readonly onFeedbackChange?: (settings: FeedbackSettings) => void;
   readonly onOpenChange: (open: boolean) => void;
@@ -744,9 +741,10 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     }
     stepsParts.setTitle(words.title);
     stepsText.textContent = words.steps;
-    const glyph = STEPS_GLYPHS[kind];
+    const glyph = stepsGlyphIcon(kind);
     stepsGlyph.hidden = glyph === undefined;
-    stepsInstallGlyph.hidden = glyph === undefined;
+    // Steps that start from the install button itself show it once.
+    stepsInstallGlyph.hidden = glyph === undefined || glyph === SETTING_ICONS.install;
     if (glyph !== undefined) {
       showIcon(stepsGlyph, glyph);
     }

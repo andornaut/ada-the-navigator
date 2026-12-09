@@ -3,6 +3,7 @@
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import type { NetworkPlayNotice } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import { INSTALL_STEPS_TEXT } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import { pageLocalStore } from "@andornaut/game-kit/runtime/web/save/dom/pageLocalStore";
 import { Scale, type Scene, Scenes } from "phaser";
 
@@ -847,7 +848,7 @@ export function buildScene(scene: UiContext): void {
         state: installState,
         stepsKind,
       },
-      steps: CONTENT.installSteps,
+      steps: INSTALL_STEPS_TEXT,
     },
     labels: {
       aimControls: CONTENT.labels.aimControls ?? "",
