@@ -105,6 +105,9 @@ class Element extends EventTarget {
   getAttribute(name: string) {
     return this.attributes.get(name) ?? null;
   }
+  hasAttribute(name: string) {
+    return this.attributes.has(name);
+  }
   setAttribute(name: string, value: string) {
     this.attributes.set(name, value);
   }
@@ -150,6 +153,7 @@ describe("top navigation controls adapter", () => {
             exit: eligible ? { label: "Exit", onExit() {} } : undefined,
             pause: { buttonLabel: "Pause", menuLabel: "Menu" },
           },
+          reducedMotion: false,
           settings: { root },
         },
       ) as {

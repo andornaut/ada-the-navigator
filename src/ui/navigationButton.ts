@@ -3,10 +3,19 @@ import { createHudNavigationButton } from "./pauseButton.ts";
 /** The same Pause hit target carries the three-line Menu glyph outside pausable play. */
 export function createNavigationButton(
   root: HTMLElement,
-  labels: { readonly menu: string; readonly pause: string },
+  options: {
+    readonly labels: { readonly menu: string; readonly pause: string };
+    readonly reducedMotion: () => boolean;
+  },
   activate: () => void,
 ) {
-  const entry = createHudNavigationButton(root, { action: "pause" }, labels.pause, activate);
+  const { labels } = options;
+  const entry = createHudNavigationButton(
+    root,
+    { action: "pause", reducedMotion: options.reducedMotion },
+    labels.pause,
+    activate,
+  );
   entry.button.setAttribute("aria-haspopup", "dialog");
   return {
     ...entry,

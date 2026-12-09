@@ -1,7 +1,9 @@
+import type { HudDiscView } from "@andornaut/game-kit/runtime/web/ui/dom/hudDisc";
+
 import { hudDiscFaces } from "../data/hudDiscs.ts";
 import { HUD_BUTTON } from "../data/layout.ts";
 import { adaActions } from "./actions/index.ts";
-import { mountHudDiscFaces } from "./hudDiscFaces.ts";
+import { mountKitHudDiscFaces } from "./hudDiscFaces.ts";
 
 // The press area's square; the 35 px face sits centred in it (navigationButton.ts).
 const NAVIGATION_SIZES = { navigation: { face: HUD_BUTTON.target, icon: HUD_BUTTON.target } };
@@ -15,12 +17,17 @@ export function createHudNavigationButton(
   options: {
     readonly action: "pause" | "exit";
     readonly current?: (button: HTMLButtonElement) => boolean;
+    readonly reducedMotion: () => boolean;
   },
   label: string,
   activate: () => void,
 ) {
-  const mountFaces = (disc: HTMLButtonElement) =>
-    mountHudDiscFaces(hudDiscFaces(options.action === "exit" ? "exit" : "pause"), disc);
+  const mountFaces = (disc: HudDiscView) =>
+    mountKitHudDiscFaces(
+      { reducedMotion: options.reducedMotion },
+      hudDiscFaces(options.action === "exit" ? "exit" : "pause"),
+      disc,
+    );
   const actions = adaActions(root);
   let disposed = false;
   const kit = actions.hudDisc({
@@ -57,7 +64,7 @@ export function createHudNavigationButton(
   try {
     root.append(button);
     actions.assertBound(button);
-    faces = mountFaces(button);
+    faces = mountFaces(kit);
   } catch (error) {
     dispose();
     button.remove();
@@ -75,6 +82,12 @@ export function createHudNavigationButton(
     },
     button,
     dispose,
+    /** Shows the faces again at the current reduced-motion setting. */
+    refreshMotion() {
+      if (!disposed) {
+        faces?.refresh();
+      }
+    },
     setMode(mode: "pause" | "menu", label: string) {
       if (disposed || !button.isConnected || !root.contains(button)) {
         return;

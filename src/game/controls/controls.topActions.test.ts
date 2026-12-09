@@ -418,7 +418,7 @@ it("routes actual Exit through one hold and the current native callback", () => 
   // The Kit HUD disc's face shows Art's Exit faces.
   expect(node.querySelectorAll(".ui-button-face").map((face) => face.hidden)).toEqual([false]);
   expect(node.style.getPropertyValue("--ui-hud-disc-image")).toBe(
-    "url('/art/ui/hud-discs/exit-rest.svg')",
+    'url("/art/ui/hud-discs/exit-rest.svg")',
   );
   node.hidden = false;
   const initial = f.options.exit!.onExit;

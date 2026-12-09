@@ -318,7 +318,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   let visibility = { aim: true, move: true };
   let reducedMotion = false;
   // Shows the Use disc's faces again when the reduced-motion setting changes; set once it mounts.
-  let refreshUseMotion = () => {};
+  let refreshDiscMotion = () => {};
   let returnToPause: "achievements" | "cheats" | "settings" | undefined;
   let menuContext: "start" | "nonplay" = "nonplay";
   let pressedStoryButton: HTMLElement | undefined;
@@ -369,7 +369,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     onFeedbackChange(value) {
       if (reducedMotion !== value.reducedMotion) {
         reducedMotion = value.reducedMotion;
-        refreshUseMotion();
+        refreshDiscMotion();
       }
       options.onFeedbackChange?.(value);
     },
@@ -398,7 +398,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     run: () => state.requestUse(),
   });
   const useButton = use.button;
-  refreshUseMotion = () => use.refreshMotion();
   // The router gives a page-layer key to the visible surface registered last, so the app surface
   // registers before the views inside it (the local map) and they outrank it while shown.
   const foregroundRoot = settings.root;
@@ -504,8 +503,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   const navigation = createNavigationButton(
     settings.root,
     {
-      menu: options.pause.menuLabel ?? "Menu",
-      pause: options.pause.buttonLabel,
+      labels: {
+        menu: options.pause.menuLabel ?? "Menu",
+        pause: options.pause.buttonLabel,
+      },
+      reducedMotion: () => reducedMotion,
     },
     openNavigation,
   );
@@ -517,12 +519,18 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         {
           action: "exit",
           current: (button) => !disposed && inCurrentView(settings.root, button),
+          reducedMotion: () => reducedMotion,
         },
         options.exit.label,
         () => options.exit?.onExit(),
       )
     : undefined;
   const exitButton = exit?.button;
+  refreshDiscMotion = () => {
+    use.refreshMotion();
+    navigation.refreshMotion();
+    exit?.refreshMotion();
+  };
   navigationPresentation.showPress = (element) => {
     navigation.setPressed(element === pauseButton);
     exit?.setPressed(element === exitButton);

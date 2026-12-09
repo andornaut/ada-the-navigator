@@ -36,7 +36,7 @@ it("holds the actual navigation button once and suppresses release click using t
   );
   const navigation = createNavigationButton(
     root as unknown as HTMLElement,
-    { menu: "Menu", pause: "Pause" },
+    { labels: { menu: "Menu", pause: "Pause" }, reducedMotion: () => false },
     () => activateNavigation({ mapOpen: false, menu, pausable, pause }, navigation.button),
   );
   const button = navigation.button as unknown as Element;
@@ -126,12 +126,12 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   const attachment = createAdaActionRoot({}, root as unknown as HTMLElement);
   const navigation = createNavigationButton(
     root as unknown as HTMLElement,
-    { menu: "Menu", pause: "Pause" },
+    { labels: { menu: "Menu", pause: "Pause" }, reducedMotion: () => false },
     vi.fn(),
   );
   const button = navigation.button as unknown as Element;
   const face = (name: string) => button.style.getPropertyValue(name);
-  const art = (file: string) => `url('/art/ui/hud-discs/${file}.svg')`;
+  const art = (file: string) => `url("/art/ui/hud-discs/${file}.svg")`;
   expect(button.hasAttribute("data-ui-hud-disc-pressed-strip")).toBe(true);
   expect(face("--ui-hud-disc-image")).toBe(art("pause-rest"));
   expect(face("--ui-hud-disc-pressed-strip")).toBe(art("pause-pressed-strip"));
@@ -151,7 +151,7 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   // Exit has no disabled face, so the Kit's serves.
   const exit = createHudNavigationButton(
     root as unknown as HTMLElement,
-    { action: "exit" },
+    { action: "exit", reducedMotion: () => false },
     "Exit",
     vi.fn(),
   );
@@ -172,7 +172,7 @@ it("mounts no Pause button outside a live action root", () => {
   expect(() =>
     createHudNavigationButton(
       parent as unknown as HTMLElement,
-      { action: "pause" },
+      { action: "pause", reducedMotion: () => false },
       "Pause",
       () => {},
     ),
@@ -196,7 +196,7 @@ it("rolls back a connected Pause button and its binding when the live root audit
     expect(() =>
       createHudNavigationButton(
         parent as unknown as HTMLElement,
-        { action: "pause" },
+        { action: "pause", reducedMotion: () => false },
         "Pause",
         () => {},
       ),

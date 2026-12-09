@@ -74,6 +74,9 @@ class Node extends EventTarget {
   getAttribute(key: string) {
     return this.attributes.get(key) ?? null;
   }
+  hasAttribute(key: string) {
+    return this.attributes.has(key);
+  }
   removeAttribute(key: string) {
     this.attributes.delete(key);
   }
@@ -126,7 +129,7 @@ describe("actual Pause/Menu entry", () => {
     document.body.append(root as unknown as HTMLElement);
     const entry = createNavigationButton(
       root as unknown as HTMLElement,
-      { menu: "Menu", pause: "Pause" },
+      { labels: { menu: "Menu", pause: "Pause" }, reducedMotion: () => false },
       () =>
         activateNavigation(
           { mapOpen: facts.mapOpen, menu, pausable: mode === "pause", pause },
@@ -145,7 +148,7 @@ describe("actual Pause/Menu entry", () => {
     // The Kit HUD disc's face shows the current mode's faces.
     expect(button.children.map((face) => face.hidden)).toEqual([false]);
     expect(button.style.getPropertyValue("--ui-hud-disc-image")).toBe(
-      `url('/art/ui/hud-discs/${expected}-rest.svg')`,
+      `url("/art/ui/hud-discs/${expected}-rest.svg")`,
     );
     expect(button.dataset.navigation).toBe(expected);
     const other = expected === "pause" ? "menu" : "pause";
