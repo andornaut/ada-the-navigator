@@ -151,8 +151,7 @@ it("draws Art's Pause, then Menu, faces and pressed strip on the Kit HUD disc", 
   // Exit has no disabled face, so the Kit's serves.
   const exit = createHudNavigationButton(
     root as unknown as HTMLElement,
-    { action: "exit", reducedMotion: () => false },
-    "Exit",
+    { labels: { exit: "Exit" }, mode: "exit", reducedMotion: () => false },
     vi.fn(),
   );
   const exitButton = exit.button as unknown as Element;
@@ -172,8 +171,7 @@ it("mounts no Pause button outside a live action root", () => {
   expect(() =>
     createHudNavigationButton(
       parent as unknown as HTMLElement,
-      { action: "pause", reducedMotion: () => false },
-      "Pause",
+      { labels: { pause: "Pause" }, mode: "pause", reducedMotion: () => false },
       () => {},
     ),
   ).toThrow("No live action root");
@@ -196,8 +194,7 @@ it("rolls back a connected Pause button and its binding when the live root audit
     expect(() =>
       createHudNavigationButton(
         parent as unknown as HTMLElement,
-        { action: "pause", reducedMotion: () => false },
-        "Pause",
+        { labels: { pause: "Pause" }, mode: "pause", reducedMotion: () => false },
         () => {},
       ),
     ).toThrow("no action binding");

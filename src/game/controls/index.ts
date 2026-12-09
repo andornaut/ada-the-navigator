@@ -517,11 +517,11 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     ? createHudNavigationButton(
         settings.root,
         {
-          action: "exit",
           current: (button) => !disposed && inCurrentView(settings.root, button),
+          labels: { exit: options.exit.label },
+          mode: "exit",
           reducedMotion: () => reducedMotion,
         },
-        options.exit.label,
         () => options.exit?.onExit(),
       )
     : undefined;

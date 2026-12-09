@@ -800,7 +800,7 @@ export function batchCaptures(ctx) {
     await open(canonical(ship, "resources-ship"), { frozen: false });
     const shipPage = ctx.page();
     await shipPage.clock.resume();
-    await shipPage.locator('[data-action="pause"]').click();
+    await shipPage.locator('[data-ui-navigation="pause"]').click();
     await shipPage.locator('[data-action="pause-ship"]').click();
     await shipPage.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
     await shipPage.waitForTimeout(300);
@@ -850,7 +850,7 @@ export function batchCaptures(ctx) {
     await open(canonical(quest, "resources-quest"), { frozen: false });
     const questPage = ctx.page();
     await questPage.clock.resume();
-    await questPage.locator('[data-action="pause"]').click();
+    await questPage.locator('[data-ui-navigation="pause"]').click();
     await questPage.locator('[data-action="pause-quests"]').click();
     const quests = questPage.locator(".ada-quests-screen");
     await quests.waitFor({ state: "visible" });
@@ -1040,7 +1040,7 @@ export function batchCaptures(ctx) {
     await ctx.openFixture(canonical(model, name), { ...options, frozen: false });
     const page = ctx.page();
     await page.clock.resume();
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
     await page.locator('.ada-route[data-dialog="galaxies"]').waitFor();
@@ -1091,7 +1091,7 @@ export function batchCaptures(ctx) {
     if (withLandmarks) {
       await ctx.pageShot(`${prefix}-flight-source.png`);
     }
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
     assert.ok(await route.isVisible(), "Galaxies opens immediately from the local map");
@@ -1208,7 +1208,7 @@ export function batchCaptures(ctx) {
     await waitForWarpEnd(page);
     await page.locator("#game-canvas > canvas").waitFor({ state: "visible" });
     await ctx.pageShot(`${prefix}-map-to-flight-arrived.png`);
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
     if (withLandmarks) {
       save("ada-0603-source-observations.json", {
@@ -1245,7 +1245,7 @@ export function batchCaptures(ctx) {
       });
       const page = ctx.page();
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor();
       await page.waitForTimeout(400);
@@ -1311,7 +1311,7 @@ export function batchCaptures(ctx) {
     await ctx.openFixture(canonical(model, "focus-and-galaxy-action"), { frozen: false });
     const page = ctx.page();
     await page.clock.resume();
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     const resume = '[data-action="pause-resume"]';
     await keyboardFocus(page, resume);
     await faceFocus(page, resume);
@@ -1466,16 +1466,16 @@ export function batchCaptures(ctx) {
   async function uiPolicy() {
     const problems = [];
     const page = await ctx.openHome(canonical(flightModel(1), "ui-policy-home"));
-    await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+    await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
     await inPolicyViews(page, async (view) => {
       await auditFocus(page, problems, "start", view);
       await disabledShot(
         page,
-        '[data-action="menu"]',
+        '[data-ui-navigation="menu"]',
         `ui-policy-start-menu-disabled-${view.name}.png`,
       );
     });
-    await page.locator('[data-action="menu"]').click();
+    await page.locator('[data-ui-navigation="menu"]').click();
     await page
       .locator('[data-dialog="pause"][data-navigation="menu"]')
       .waitFor({ state: "visible" });
@@ -1560,12 +1560,12 @@ export function batchCaptures(ctx) {
       await auditFocus(page, problems, "hud", view);
       await disabledShot(
         page,
-        '.ada-weapon-group > .ada-weapon,[data-action="pause"]',
+        '.ada-weapon-group > .ada-weapon,[data-ui-navigation="pause"]',
         `ui-policy-hud-disabled-${view.name}.png`,
       );
     });
     await page.clock.resume();
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-resume"]').waitFor({ state: "visible" });
     await inPolicyViews(page, (view) => auditFocus(page, problems, "paused", view));
     await page.locator('[data-action="pause-ship"]').click();
@@ -1661,7 +1661,7 @@ export function batchCaptures(ctx) {
   }
   /** Opens the Pause or Menu card from its entry control and saves it as `file`. */
   async function navigationCard(page, entry, file) {
-    await page.locator(`[data-action="${entry}"]`).click();
+    await page.locator(`[data-ui-navigation="${entry}"]`).click();
     await page.locator(NAVIGATION_CARD).waitFor();
     await page.waitForTimeout(400);
     await ctx.pageShot(file);
@@ -1673,7 +1673,7 @@ export function batchCaptures(ctx) {
     const serialized = canonical(flightModel(1), "ada-0659-policy-home");
     await inTurn(POLICY_VIEWS, async (view) => {
       const page = await ctx.openHome(serialized, { viewport: view.viewport });
-      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
       await policyView(page, view);
       await navigationCard(page, "menu", `ada-0659-policy-menu-start-${view.name}.png`);
       await page.locator(`${NAVIGATION_CARD} [data-action$="-settings"]`).click();
@@ -1710,7 +1710,7 @@ export function batchCaptures(ctx) {
       await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
       const page = ctx.page();
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').waitFor({ state: "visible" });
+      await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
       await policyView(page, view);
       await navigationCard(page, "pause", `ada-0659-policy-pause-${view.name}.png`);
       await page.locator('[data-action="pause-map"]').click();
@@ -1737,7 +1737,7 @@ export function batchCaptures(ctx) {
       await page
         .locator('.ada-story-panel:not([hidden]) [data-action="story-next"]')
         .waitFor({ state: "visible" });
-      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
       await policyView(page, view);
       await navigationCard(page, "menu", `ada-0659-policy-menu-story-${view.name}.png`);
     });
@@ -2385,7 +2385,7 @@ export function batchCaptures(ctx) {
   async function controls() {
     const serialized = canonical(flightModel(1), "controls-settings");
     const page = await ctx.openHome(serialized);
-    await page.locator('[data-action="menu"]').click();
+    await page.locator('[data-ui-navigation="menu"]').click();
     await page
       .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
       .click();
@@ -2420,7 +2420,7 @@ export function batchCaptures(ctx) {
     await ctx.openFixture(canonical(model, "controls-paint-notice"), { frozen: false });
     const flightPage = ctx.page();
     await flightPage.clock.resume();
-    await flightPage.locator('[data-action="pause"]').click();
+    await flightPage.locator('[data-ui-navigation="pause"]').click();
     await flightPage.locator('[data-action="pause-cheats"]').click();
     await flightPage.locator('[data-cheat="unlockAllEquipment"]').click();
     await flightPage.locator('[data-action="dismiss-cheats"]').click();
@@ -3521,10 +3521,10 @@ export function batchCaptures(ctx) {
       await disable(page, selector, false);
     };
     const home = await ctx.openHome(canonical(flightModel(1), "ada-0388-polish-home"));
-    await home.locator('[data-action="menu"]').waitFor();
+    await home.locator('[data-ui-navigation="menu"]').waitFor();
     await home.waitForTimeout(300);
-    await shotBoth(home, '[data-action="menu"]', "menu");
-    await home.locator('[data-action="menu"]').click();
+    await shotBoth(home, '[data-ui-navigation="menu"]', "menu");
+    await home.locator('[data-ui-navigation="menu"]').click();
     await home
       .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
       .click();
@@ -3538,10 +3538,10 @@ export function batchCaptures(ctx) {
     await open(canonical(model, "ada-0388-polish-ship"), { frozen: false });
     const page = ctx.page();
     await page.clock.resume();
-    const pause = page.locator('[data-action="pause"]');
+    const pause = page.locator('[data-ui-navigation="pause"]');
     await pause.waitFor({ state: "visible" });
     await page.waitForTimeout(300);
-    await shotBoth(page, '[data-action="pause"]', "pause");
+    await shotBoth(page, '[data-ui-navigation="pause"]', "pause");
     await pause.click();
     await page.locator('[data-action="pause-ship"]').click();
     await page.locator('[data-dialog="ship"]').waitFor({ state: "visible" });
@@ -3710,7 +3710,7 @@ export function batchCaptures(ctx) {
       // (src/ui/navigationEntry.ts); released, the flight is pausable again.
       await ctx.release();
       await page.clock.resume();
-      const pause = page.locator('[data-action="pause"]');
+      const pause = page.locator('[data-ui-navigation="pause"]');
       await pause.waitFor({ state: "visible" });
       await pause.click();
       await page.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
@@ -3890,7 +3890,7 @@ export function batchCaptures(ctx) {
     const map = page.locator('[data-dialog="map"]');
     const yardChip = map.locator('button[data-place="salvagers"]');
     const openMap = async () => {
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await map.waitFor({ state: "visible" });
       await page.waitForTimeout(300);
@@ -4351,14 +4351,14 @@ export function batchCaptures(ctx) {
     });
   }
   const openFromMenu = (entry) => async (page) => {
-    await page.locator('[data-action="menu"]').click();
+    await page.locator('[data-ui-navigation="menu"]').click();
     await page
       .locator(`[data-dialog="pause"][data-navigation="menu"] [data-action="${entry}"]`)
       .click();
   };
   // Paint opens from its row on the Ship card, which opens from Pause in flight.
   async function openShipPaint(page) {
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-ship"]').click();
     await page.locator('[data-dialog="ship"] [data-item="equipment:paint"]').click();
   }
@@ -4445,7 +4445,7 @@ export function batchCaptures(ctx) {
   }
   // A job's detail from the Quests list: Track and Back.
   async function openQuestDetail(page) {
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-quests"]').click();
     await page.locator('[data-quest-id]:not([data-quest-id^="story"])').first().click();
   }
@@ -4463,7 +4463,7 @@ export function batchCaptures(ctx) {
     });
     // The Stardust and first weapon detail cards, from their rows on the Ship card.
     const fromShip = (item) => async (page) => {
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-ship"]').click();
       await page.locator(`[data-dialog="ship"] [data-item${item}]`).first().click();
     };
@@ -4479,19 +4479,19 @@ export function batchCaptures(ctx) {
     });
     // The Menu on the start screen: its action stack fills the body, with no footer.
     await footerCard("ada-0390-modal-frame-menu", {
-      open: (page) => page.locator('[data-action="menu"]').click(),
+      open: (page) => page.locator('[data-ui-navigation="menu"]').click(),
       press: "pause-close",
     });
     // The Paused card has no footer; the Ship card pins Back alone.
     await footerCard("ada-0390-modal-frame-pause", {
       flight: true,
-      open: (page) => page.locator('[data-action="pause"]').click(),
+      open: (page) => page.locator('[data-ui-navigation="pause"]').click(),
       press: "pause-resume",
     });
     await footerCard("ada-0390-modal-frame-ship", {
       flight: true,
       open: async (page) => {
-        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-ship"]').click();
       },
       press: "back-ship",
@@ -4612,7 +4612,7 @@ export function batchCaptures(ctx) {
       model: twoJobs,
       next: '[data-action="quest-next"]',
       open: async (page) => {
-        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-quests"]').click();
       },
       previous: '[data-action="quest-previous"]',
@@ -4803,7 +4803,7 @@ export function batchCaptures(ctx) {
           focus: '[data-action="map-close"]',
           name: "map",
           open: async (page) => {
-            await page.locator('[data-action="pause"]').click();
+            await page.locator('[data-ui-navigation="pause"]').click();
             await page.locator('[data-action="pause-map"]').click();
             await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
           },
@@ -4829,7 +4829,7 @@ export function batchCaptures(ctx) {
             focus: jump,
             name: "galaxies",
             open: async (page) => {
-              await page.locator('[data-action="pause"]').click();
+              await page.locator('[data-ui-navigation="pause"]').click();
               await page.locator('[data-action="pause-map"]').click();
               await page.locator('[data-dialog="map"] [data-action="map-galaxies"]').click();
               await page.locator(dialog).waitFor();
@@ -4850,7 +4850,7 @@ export function batchCaptures(ctx) {
           focus: '[data-cheat="unlockAllEquipment"]',
           name: "cheats",
           open: async (page) => {
-            await page.locator('[data-action="pause"]').click();
+            await page.locator('[data-ui-navigation="pause"]').click();
             await page.locator('[data-action="pause-cheats"]').click();
             await page.locator(".ada-cheats-card").waitFor({ state: "visible" });
           },
@@ -5373,7 +5373,7 @@ export function batchCaptures(ctx) {
         await measure("shop");
         const equipment = await equipmentRows(page);
         await page.locator('[data-station] [data-action="undock"] >> visible=true').click();
-        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-ship"]').click();
         const ship = page.locator('[data-dialog="ship"]');
         await ship.waitFor({ state: "visible" });
@@ -5697,7 +5697,7 @@ export function batchCaptures(ctx) {
       flight: true,
       model: twoJobs,
       open: async (page) => {
-        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-quests"]').click();
         await page.locator('[data-action="quest-next"]').waitFor();
       },
@@ -6509,7 +6509,7 @@ export function batchCaptures(ctx) {
       outside.jobs = await textOutside(rich);
       // The Paused card's capped Map and Resume labels (pauseCard.ts) in flight.
       await footer("undock").click();
-      await rich.locator('[data-action="pause"]').click();
+      await rich.locator('[data-ui-navigation="pause"]').click();
       await rich.locator('[data-dialog="pause"]').waitFor({ state: "visible" });
       await rich.mouse.move(0, 0);
       await rich.waitForTimeout(300);
@@ -6884,12 +6884,12 @@ export function batchCaptures(ctx) {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const size = `${viewport.width}x${viewport.height}`;
       const flight = await openView(`ada-0390-hud-discs-pause-${size}`, viewport, true);
-      await discStates(flight, `ada-0390-hud-discs-pause-${size}`, '[data-action="pause"]');
+      await discStates(flight, `ada-0390-hud-discs-pause-${size}`, '[data-ui-navigation="pause"]');
       const start = await openView(`ada-0390-hud-discs-menu-${size}`, viewport, false);
-      await discStates(start, `ada-0390-hud-discs-menu-${size}`, '[data-action="menu"]');
+      await discStates(start, `ada-0390-hud-discs-menu-${size}`, '[data-ui-navigation="menu"]');
       // Exit shows only in the installed app.
-      if (await start.locator('[data-action="exit"]').isVisible()) {
-        await discStates(start, `ada-0390-hud-discs-exit-${size}`, '[data-action="exit"]');
+      if (await start.locator('[data-ui-navigation="exit"]').isVisible()) {
+        await discStates(start, `ada-0390-hud-discs-exit-${size}`, '[data-ui-navigation="exit"]');
       }
       // Use, inside Talk range of Sunflower's nearest station, where it offers Dock: the disc and
       // then the whole view, its place beside the aim stick.
@@ -6976,7 +6976,7 @@ export function batchCaptures(ctx) {
       const page = ctx.page();
       await page.clock.resume();
       await page.waitForTimeout(400);
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor();
       await page.waitForTimeout(400);
@@ -7028,7 +7028,7 @@ export function batchCaptures(ctx) {
         await page.clock.resume();
         await page.waitForTimeout(400);
         await ctx.pageShot(`${name}-${level}-flight.png`);
-        await page.locator('[data-action="pause"]').click();
+        await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-map"]').click();
         await page.locator('[data-dialog="map"]').waitFor();
         await page.waitForTimeout(400);
@@ -7132,7 +7132,7 @@ export function batchCaptures(ctx) {
       const page = ctx.page();
       await page.clock.resume();
       await page.waitForTimeout(400);
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor();
       await page.waitForTimeout(400);
@@ -7186,7 +7186,7 @@ export function batchCaptures(ctx) {
       await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
     };
     const openMap = async () => {
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await map.waitFor({ state: "visible" });
       await page.waitForTimeout(400);
@@ -7249,7 +7249,7 @@ export function batchCaptures(ctx) {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const viewport = { height: 360, width: 800 };
     const openMap = async (page) => {
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
       await page.waitForTimeout(400);
@@ -7305,7 +7305,7 @@ export function batchCaptures(ctx) {
     await page.clock.resume();
     await page.waitForTimeout(600);
     await ctx.pageShot("quest-tracking-1-flight.png");
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-quests"]').click();
     const quests = page.locator('[data-dialog="quests"]');
     await quests.waitFor({ state: "visible" });
@@ -7468,7 +7468,7 @@ export function batchCaptures(ctx) {
       await open(serialized, { frozen: false, viewport });
       let page = ctx.page();
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-quests"]').click();
       const quests = page.locator('[data-dialog="quests"]');
       await quests.waitFor({ state: "visible" });
@@ -7517,7 +7517,7 @@ export function batchCaptures(ctx) {
     await ctx.phoneInsets();
     const page = ctx.page();
     await page.clock.resume();
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-quests"]').click();
     const quests = page.locator('[data-dialog="quests"]');
     await quests.waitFor({ state: "visible" });
@@ -7559,7 +7559,7 @@ export function batchCaptures(ctx) {
     }
     await page.waitForTimeout(600);
     await ctx.pageShot("chart-track-3-flight.png");
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-map"]').click();
     await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
     await page.waitForTimeout(400);
@@ -7617,7 +7617,11 @@ export function batchCaptures(ctx) {
       },
     };
   }
-  const visibleAction = (page, action) => page.locator(`[data-action="${action}"] >> visible=true`);
+  // An action button, or the navigation disc in that mode.
+  const visibleAction = (page, action) =>
+    page.locator(
+      `:is([data-action="${action}"], [data-ui-navigation="${action}"]) >> visible=true`,
+    );
   /** Clicks `action`, then waits for `selector` to show. */
   async function openWith(page, action, selector) {
     await visibleAction(page, action).first().click();
@@ -7732,13 +7736,19 @@ export function batchCaptures(ctx) {
       await pauseClock(page);
       await run.check(page, "hud", {
         groups: [
-          { selector: '[data-action="pause"], .ada-status *, .ada-weapon-group *' },
+          { selector: '[data-ui-navigation="pause"], .ada-status *, .ada-weapon-group *' },
           { selector: ".ada-conversation, .ada-conversation *" },
           { selector: ".ada-shield, .ada-shield *" },
           { selector: ".ada-penny-markers *" },
         ],
-        scope:
-          '[data-action="pause"], .ada-status, .ada-weapon-group, .ada-conversation, .ada-shield, .ada-penny-markers',
+        scope: [
+          '[data-ui-navigation="pause"]',
+          ".ada-status",
+          ".ada-weapon-group",
+          ".ada-conversation",
+          ".ada-shield",
+          ".ada-penny-markers",
+        ].join(", "),
       });
       await page.clock.resume();
     });
@@ -8000,7 +8010,7 @@ export function batchCaptures(ctx) {
     const map = '[data-dialog="map"]';
     const settings = '[data-dialog="settings"]';
     const menu = '[data-dialog="pause"][data-navigation="menu"]';
-    const action = (id) => `[data-action="${id}"]`;
+    const action = (id) => `:is([data-action="${id}"], [data-ui-navigation="${id}"])`;
     await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
       await ctx.openFixture(serialized, { frozen: false, viewport });
       const page = ctx.page();
@@ -8327,13 +8337,13 @@ export function batchCaptures(ctx) {
     });
     await inTurn(GLYPH_VIEWS, async (view) => {
       const page = await ctx.openHome(serialized, { deviceScaleFactor, viewport: view.viewport });
-      await page.locator('[data-action="menu"]').waitFor({ state: "visible" });
+      await page.locator('[data-ui-navigation="menu"]').waitFor({ state: "visible" });
       if (view.insets) {
         await pauseClock(page);
         await ctx.phoneInsets();
         await page.clock.resume();
       }
-      await page.locator('[data-action="menu"]').click();
+      await page.locator('[data-ui-navigation="menu"]').click();
       await page
         .locator('[data-dialog="pause"][data-navigation="menu"] [data-action="pause-settings"]')
         .click();
@@ -8438,7 +8448,7 @@ export function batchCaptures(ctx) {
       });
       const page = ctx.page();
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       const map = page.locator('[data-dialog="map"]');
       await map.waitFor({ state: "visible" });
@@ -8495,7 +8505,7 @@ export function batchCaptures(ctx) {
         await ctx.phoneInsets();
       }
       await page.clock.resume();
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       const map = page.locator('[data-dialog="map"]');
       await map.waitFor({ state: "visible" });
@@ -8698,7 +8708,7 @@ export function batchCaptures(ctx) {
   async function mapRepeat() {
     const viewport = { height: 360, width: 800 };
     const openMap = async (page) => {
-      await page.locator('[data-action="pause"]').click();
+      await page.locator('[data-ui-navigation="pause"]').click();
       await page.locator('[data-action="pause-map"]').click();
       await page.locator('[data-dialog="map"]').waitFor({ state: "visible" });
       await page.waitForTimeout(400);
@@ -8781,7 +8791,7 @@ export function batchCaptures(ctx) {
     await open(canonical(offer, "repeatable-labels-3-quests"), { frozen: false, viewport });
     const quests = ctx.page();
     await quests.clock.resume();
-    await quests.locator('[data-action="pause"]').click();
+    await quests.locator('[data-ui-navigation="pause"]').click();
     await quests.locator('[data-action="pause-map"]').click();
     await quests.locator('[data-dialog="map"]').waitFor({ state: "visible" });
     await quests.locator('[data-action="map-quests"]').click();
@@ -8817,7 +8827,7 @@ export function batchCaptures(ctx) {
       }
     };
     await shot("hud", '[data-action="resource-stardust"]');
-    await page.locator('[data-action="pause"]').click();
+    await page.locator('[data-ui-navigation="pause"]').click();
     await page.locator('[data-action="pause-ship"]').waitFor({ state: "visible" });
     await page.locator('[data-action="pause-ship"]').click();
     await page.locator('[data-action="close-ship"]').waitFor({ state: "visible" });

@@ -150,16 +150,15 @@ describe("actual Pause/Menu entry", () => {
     expect(button.style.getPropertyValue("--ui-hud-disc-image")).toBe(
       `url("/art/ui/hud-discs/${expected}-rest.svg")`,
     );
-    expect(button.dataset.navigation).toBe(expected);
+    expect(button.attributes.get("data-ui-navigation")).toBe(expected);
     const other = expected === "pause" ? "menu" : "pause";
     button.remove();
     entry.setMode(other);
-    expect(button.dataset.action).toBe(expected);
+    expect(button.attributes.get("data-ui-navigation")).toBe(expected);
     root.append(button);
     entry.dispose();
     entry.setMode(other);
-    expect(button.dataset.action).toBe(expected);
-    expect(button.dataset.navigation).toBe(expected);
+    expect(button.attributes.get("data-ui-navigation")).toBe(expected);
     expect(entry.button.title).toBe(expected === "pause" ? "Pause" : "Menu");
     entry.button.dispatchEvent(new Event("click"));
     expect(pause).toHaveBeenCalledTimes(expected === "pause" ? 1 : 0);

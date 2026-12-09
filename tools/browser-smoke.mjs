@@ -313,7 +313,7 @@ try {
   // Settings has no standalone button: in play it opens from the Paused card, which the pause
   // button (a touch control) or Escape opens; elsewhere from the Menu, the three-line disc at
   // the pause button's place.
-  const menuDisc = () => page.locator('[data-action="menu"]');
+  const menuDisc = () => page.locator('[data-ui-navigation="menu"]');
   const menuCard = () => page.locator('[data-dialog="pause"][data-navigation="menu"]');
   // The open Menu's actions in order.
   const menuActionIds = () =>
@@ -329,7 +329,7 @@ try {
     await menuCard().waitFor({ state: "hidden" });
   }
   async function openPause() {
-    const button = page.locator('[data-action="pause"]');
+    const button = page.locator('[data-ui-navigation="pause"]');
     // A reloaded game shows the pause button once its controls exist; a fine pointer never does.
     const shown = await button.waitFor({ state: "visible", timeout: 5000 }).then(
       () => true,
@@ -1315,7 +1315,7 @@ try {
     "The start screen holds only Start before the first flight",
   );
   await assertNoTapFlash(
-    ['[data-action="menu"]', '.ada-start > .ui-layout-row > [data-action="start"]'],
+    ['[data-ui-navigation="menu"]', '.ada-start > .ui-layout-row > [data-action="start"]'],
     "The start screen",
   );
   // The start screen's one navigation entry is the three-line Menu at the pause button's place
@@ -1324,7 +1324,7 @@ try {
   assert.deepEqual(
     await Promise.all(
       ["achievements", "settings", "exit"].map((action) =>
-        page.locator(`[data-action="${action}"]`).isVisible(),
+        page.locator(`[data-action="${action}"], [data-ui-navigation="${action}"]`).isVisible(),
       ),
     ),
     [false, false, false],
@@ -1333,7 +1333,7 @@ try {
   assert.deepEqual(
     [
       await menuDisc().getAttribute("aria-label"),
-      await menuDisc().getAttribute("data-navigation"),
+      await menuDisc().getAttribute("data-ui-navigation"),
       await menuDisc().evaluate(
         (button, source) =>
           getComputedStyle(button.querySelector(".ui-hud-disc-face")).backgroundImage.includes(
@@ -4286,7 +4286,7 @@ try {
   const meter = page.getByRole("meter", { name: CONTENT.labels.shield, exact: true });
   assert.equal(Number(await meter.getAttribute("aria-valuenow")), CONTENT.tuning.shieldMax);
   const pill = await settledBox(".ada-status");
-  const pauseBox = await settledBox('[data-action="pause"]');
+  const pauseBox = await settledBox('[data-ui-navigation="pause"]');
   const bar = await meter.boundingBox();
   // The DOM UI is sized in logical px: --ada-unit CSS px each.
   const unit = await page
@@ -4327,13 +4327,13 @@ try {
       unit,
     })}`,
   );
-  if (pauseBox && (await page.locator('[data-action="pause"]').isVisible())) {
+  if (pauseBox && (await page.locator('[data-ui-navigation="pause"]').isVisible())) {
     assert.ok(
       Math.abs(pill.x - (pauseBox.x + pauseBox.width + SPACING.gap * unit)) <= 1,
       "The status pill must sit a gap right of the pause press area",
     );
   }
-  const pauseButton = page.locator('[data-action="pause"]');
+  const pauseButton = page.locator('[data-ui-navigation="pause"]');
   assert.equal(await pauseButton.getAttribute("aria-label"), CONTENT.labels.pause);
   const pauseImage = await pauseButton.evaluate(
     (node) => getComputedStyle(node.querySelector(".ui-hud-disc-face")).backgroundImage,
@@ -4897,11 +4897,13 @@ try {
         ),
         // The top-right discs that draw in a browser tab: none.
         discs: ["achievements", "settings", "exit"].filter((action) => {
-          const button = document.querySelector(`[data-action="${action}"]`);
+          const button = document.querySelector(
+            `[data-action="${action}"], [data-ui-navigation="${action}"]`,
+          );
           return Boolean(button && !button.hidden && button.getClientRects().length > 0);
         }),
         focused: document.activeElement?.dataset.action ?? null,
-        menu: box('[data-action="menu"]'),
+        menu: box('[data-ui-navigation="menu"]'),
         note: document.querySelectorAll(".ada-start-note").length,
         // The play area's CSS size, which the canvas fills.
         size: [origin.width, origin.height],
@@ -5045,10 +5047,20 @@ try {
   // The boot reveal focuses the default once the screen is ready, after it shows.
   await page.waitForFunction(() => document.activeElement?.dataset.action === "continue");
   await page.keyboard.press("Tab");
-  order.push(await page.evaluate(() => document.activeElement?.dataset.action ?? null));
+  order.push(
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      return active?.dataset.action ?? active?.getAttribute("data-ui-navigation") ?? null;
+    }),
+  );
   await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').focus();
   await page.keyboard.press("Shift+Tab");
-  order.push(await page.evaluate(() => document.activeElement?.dataset.action ?? null));
+  order.push(
+    await page.evaluate(() => {
+      const active = document.activeElement;
+      return active?.dataset.action ?? active?.getAttribute("data-ui-navigation") ?? null;
+    }),
+  );
   await page.setViewportSize({ height: 720, width: 1280 });
   assert.deepEqual(order, ["menu", "restart"], "Tab follows Continue's lead");
   const restart = page.locator('.ada-start > .ui-layout-row > [data-action="restart"]');
@@ -5067,10 +5079,10 @@ try {
   await menuCard().locator('[data-action="pause-achievements"]').click();
   await page.locator('[data-dialog="achievements"]').waitFor({ state: "visible" });
   const topmost = await page.evaluate(() => {
-    const disc = document.querySelector('[data-action="menu"]').getBoundingClientRect();
+    const disc = document.querySelector('[data-ui-navigation="menu"]').getBoundingClientRect();
     const hit = document.elementFromPoint(disc.x + disc.width / 2, disc.y + disc.height / 2);
     return {
-      button: Boolean(hit?.closest('[data-action="menu"]')),
+      button: Boolean(hit?.closest('[data-ui-navigation="menu"]')),
       modal: Boolean(hit?.closest(".ada-modal")),
       start: Boolean(hit?.closest(".ada-start")),
     };
@@ -6743,7 +6755,7 @@ try {
   await portraitWeapon.waitFor({ state: "visible" });
   const turnedControls = await page.evaluate(() => {
     const weapon = document.querySelector('button[data-weapon="laser"]').getBoundingClientRect();
-    const pause = document.querySelector('[data-action="pause"]').getBoundingClientRect();
+    const pause = document.querySelector('[data-ui-navigation="pause"]').getBoundingClientRect();
     const canvas = document.querySelector("#game-canvas > canvas").getBoundingClientRect();
     const inverse = new DOMMatrixReadOnly(getComputedStyle(document.body).transform).inverse();
     const relative = new DOMPoint(
@@ -6950,7 +6962,7 @@ try {
   };
   const pausedCard = page.locator('[data-dialog="pause"]');
   const openPausedByTouch = async () => {
-    await tapCentre('[data-action="pause"]');
+    await tapCentre('[data-ui-navigation="pause"]');
     await pausedCard.waitFor({ state: "visible" });
   };
   const pauseTouchClosers = [
@@ -7002,7 +7014,7 @@ try {
   await page.goto("http://ada-preview:4173/play/");
   await menuDisc().waitFor({ state: "visible" });
   assert.equal(
-    await page.locator('[data-action="exit"]').isVisible(),
+    await page.locator('[data-ui-navigation="exit"]').isVisible(),
     false,
     "A browser tab shows no Exit disc",
   );
@@ -7078,7 +7090,7 @@ try {
     page.setDefaultNavigationTimeout(15000);
     observe(page);
     assert.equal((await page.goto("http://ada-preview:4173/play/")).status(), 200);
-    const exitDisc = page.locator('[data-action="exit"]');
+    const exitDisc = page.locator('[data-ui-navigation="exit"]');
     await menuDisc().waitFor({ state: "visible" });
     const exitShown = await exitDisc.waitFor({ state: "visible" }).then(
       () => true,
@@ -7086,7 +7098,7 @@ try {
     );
     const emulation = await page.evaluate(() => ({
       closeWatcher: typeof window.CloseWatcher,
-      exitMade: Boolean(document.querySelector('[data-action="exit"]')),
+      exitMade: Boolean(document.querySelector('[data-ui-navigation="exit"]')),
       history: history.length,
       installed: window.matchMedia(
         "(display-mode: fullscreen), (display-mode: standalone), (display-mode: minimal-ui)",
@@ -7122,9 +7134,9 @@ try {
         ].map((value) => Math.round(value * 100) / 100);
       };
       return {
-        exit: box('[data-action="exit"]'),
+        exit: box('[data-ui-navigation="exit"]'),
         history: history.length,
-        menu: box('[data-action="menu"]'),
+        menu: box('[data-ui-navigation="menu"]'),
         size: [origin.width, origin.height],
         x0,
       };
@@ -7155,7 +7167,10 @@ try {
     await page.locator('.ada-start > .ui-layout-row > [data-action="start"]').focus();
     const tab = async () => {
       await page.keyboard.press("Tab");
-      return page.evaluate(() => document.activeElement?.dataset.action ?? null);
+      return page.evaluate(() => {
+        const active = document.activeElement;
+        return active?.dataset.action ?? active?.getAttribute("data-ui-navigation") ?? null;
+      });
     };
     const order = [await tab()];
     order.push(await tab());
@@ -7413,7 +7428,7 @@ try {
     await tab.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
     await waitForWarpEnd(tab);
     const paused = tab.locator('[data-dialog="pause"]');
-    await tab.locator('[data-action="pause"]').click();
+    await tab.locator('[data-ui-navigation="pause"]').click();
     await paused.waitFor({ state: "visible" });
     async function settledRaster(target, resize, timeout = 15000) {
       const initial = await target.evaluate(() => ({

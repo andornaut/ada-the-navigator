@@ -1933,6 +1933,46 @@ function scanSource(context: ScanContext, path: string, text: string) {
       (item.propertyName?.text ?? item.name.text) === name
     );
   };
+  /**
+   * A Kit control held in a const that the same function binds with its action root's bindView,
+   * which owns the view's element as a root factory's would.
+   */
+  const boundView = (call: ts.CallExpression): boolean => {
+    const holder = call.parent;
+    if (
+      !ts.isVariableDeclaration(holder) ||
+      holder.initializer !== call ||
+      !ts.isIdentifier(holder.name) ||
+      !(holder.parent.flags & ts.NodeFlags.Const)
+    ) {
+      return false;
+    }
+    let body: ts.Node = source;
+    for (let parent: ts.Node | undefined = holder.parent; parent; parent = parent.parent) {
+      if (ts.isFunctionLike(parent)) {
+        body = parent;
+        break;
+      }
+    }
+    let found = false;
+    const search = (node: ts.Node): void => {
+      if (
+        !found &&
+        ts.isCallExpression(node) &&
+        node.arguments.length === 1 &&
+        ts.isIdentifier(node.arguments[0]!) &&
+        rootMethod(node, ["bindView"]) !== undefined &&
+        lexicalDeclaration(node.arguments[0]) === holder
+      ) {
+        found = true;
+      }
+      if (!found) {
+        ts.forEachChild(node, search);
+      }
+    };
+    search(body);
+    return found;
+  };
   const dot = (
     node: ts.Expression | undefined,
     name: string,
@@ -3333,13 +3373,16 @@ function scanSource(context: ScanContext, path: string, text: string) {
       if (dot(callee, "setAttribute") && literal(node.arguments[0], "class") && node.arguments[1]) {
         checkStandardButtonClass(node, callee.expression, [node.arguments[1]]);
       }
-      // A Kit control outside a root has no binding: the root's factories construct controls.
+      // A Kit control outside a root has no binding: the root's factories construct controls, or
+      // the root's bindView binds a constructed view.
       const kitControl =
         kitDomImport("createButton", "button", callee) ||
         kitDomImport("createHudDisc", "hudDisc", callee) ||
         kitDomImport("createFormRow", "formRow", callee) ||
-        kitDomImport("createPager", "pager", callee);
-      if (kitControl) {
+        kitDomImport("createPager", "pager", callee) ||
+        kitDomImport("createNavigationButton", "navigationControl", callee) ||
+        kitDomImport("createNavigationDisc", "navigationControl", callee);
+      if (kitControl && !boundView(node)) {
         record(
           "unbound-discrete",
           node,

@@ -817,23 +817,56 @@ it("associates the root factory element a close constructor returns, and only th
   ]);
 });
 
-const discPath = "src/ui/pauseButton.ts";
-const discSource = realSource(discPath).text;
+// A HUD disc from the root factory, whose element carries action metadata.
+const factoryDisc = `
+  export function mountDisc(options) {
+    const kit = adaRoot.hudDisc({ getAction });
+    const button = kit.element;
+    button.dataset.action = options.action;
+    return button;
+  }
+`;
 
 it.each([
   ["", ""],
   ["const button = kit.element;", 'const button = document.createElement("button");'],
-  ["const kit = actions.hudDisc({", "const kit = options.disc({"],
+  ["const kit = adaRoot.hudDisc({", "const kit = options.disc({"],
 ] as const)(
   "proves a HUD disc's metadata only on the root factory element (%s)",
   (original, replacement) => {
-    const source = original ? discSource.replace(original, replacement) : discSource;
-    expect(source === discSource).toBe(original === "");
-    const metadata = scanDiscreteActionProject([
-      ...canonicalBindings,
-      { path: discPath, text: source },
-    ]).findings.filter(({ source: text }) => text === "button.dataset.action = options.action");
+    const text = original ? factoryDisc.replace(original, replacement) : factoryDisc;
+    expect(text === factoryDisc).toBe(original === "");
+    const metadata = scanWithRegistry("src/ui/discFixture.ts", text).filter(
+      ({ source: found }) => found === "button.dataset.action = options.action",
+    );
     expect(metadata).toHaveLength(original ? 1 : 0);
+  },
+);
+
+const navigationPath = "src/ui/pauseButton.ts";
+const navigationSource = realSource(navigationPath).text;
+
+it.each([
+  ["", "", 0],
+  ["unbind = actions.bindView(kit);", "unbind = () => {};", 1],
+  ["unbind = actions.bindView(kit);", "unbind = options.bindView(kit);", 1],
+] as const)(
+  "binds the Kit navigation disc only through its action root's bindView (%s)",
+  (original, replacement, findings) => {
+    const text = original ? navigationSource.replace(original, replacement) : navigationSource;
+    expect(text === navigationSource).toBe(original === "");
+    const found = scanDiscreteActionProject([
+      ...canonicalBindings,
+      { path: navigationPath, text },
+    ]).findings;
+    expect(found).toEqual(
+      Array.from({ length: findings }, () =>
+        expect.objectContaining({
+          evidence: "Kit control constructed outside an action root factory",
+          kind: "unbound-discrete",
+        }),
+      ),
+    );
   },
 );
 
@@ -886,6 +919,8 @@ it.each([
   ["createHudDisc", "hudDisc"],
   ["createFormRow", "formRow"],
   ["createPager", "pager"],
+  ["createNavigationButton", "navigationControl"],
+  ["createNavigationDisc", "navigationControl"],
 ] as const)("reports a Kit %s constructed outside an action root", (name, module) => {
   const text = `import { ${name} } from "@andornaut/game-kit/runtime/web/ui/dom/${module}";
     const control = ${name}(document, { getAction });`;

@@ -183,8 +183,8 @@ describe("top navigation controls adapter", () => {
         const menu = eligible.navigation.button;
         const exit = eligible.exitButton!;
         expect(eligible.root.children).toEqual([menu, exit]);
-        expect(menu.dataset.action).toBe("menu");
-        expect(exit.dataset.action).toBe("exit");
+        expect(menu.getAttribute("data-ui-navigation")).toBe("menu");
+        expect(exit.getAttribute("data-ui-navigation")).toBe("exit");
         expect(exit.hidden).toBe(true);
         eligible.setExitButton(true);
         expect(exit.hidden).toBe(false);

@@ -26,6 +26,14 @@ export const ADA_ACTION_HOLD_MS = 500;
  */
 export const ADA_LEGACY_CLICK_MS = 500;
 
+/** A control's hold slop: the drag threshold in CSS px at its view unit. */
+export function adaSlopPx(
+  options: Pick<AdaActionRootOptions, "unit">,
+  element: HTMLElement,
+): number {
+  return SCROLL.dragThreshold * (options.unit ?? readViewUnit)(element);
+}
+
 /**
  * The Kit's discrete controls, less Ada's read-only completion indicator: it takes the checkbox
  * role for its checked state but is not a control, so assertBound must not require a binding.
@@ -79,7 +87,7 @@ export function createAdaActionRoot(options: AdaActionRootOptions, root: HTMLEle
       guard,
       holdMs: ADA_ACTION_HOLD_MS,
       ...(options.pointerRelease === undefined ? {} : { pointerRelease: options.pointerRelease }),
-      slopPx: (element) => SCROLL.dragThreshold * (options.unit ?? readViewUnit)(element),
+      slopPx: (element) => adaSlopPx(options, element),
       // Every press scope listener, such as the desktop controls, hears a resource or page change.
       subscribe: (cancel) => {
         const invalidate = () => invalidatePressScope(root);

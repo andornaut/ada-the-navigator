@@ -4,6 +4,7 @@ export {
   ADA_LEGACY_CLICK_MS,
   type AdaActionRootOptions,
   adaActions,
+  adaSlopPx,
   createAdaActionRoot,
 } from "./actionRoot.ts";
 export {

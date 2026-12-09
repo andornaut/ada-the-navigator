@@ -9,20 +9,13 @@ export function createNavigationButton(
   },
   activate: () => void,
 ) {
-  const { labels } = options;
   const entry = createHudNavigationButton(
     root,
-    { action: "pause", reducedMotion: options.reducedMotion },
-    labels.pause,
+    { labels: options.labels, mode: "pause", reducedMotion: options.reducedMotion },
     activate,
   );
   entry.button.setAttribute("aria-haspopup", "dialog");
-  return {
-    ...entry,
-    setMode(mode: "pause" | "menu") {
-      entry.setMode(mode, labels[mode]);
-    },
-  };
+  return entry;
 }
 
 /** The production dispatcher is also used by the actual-component caller fixture. */

@@ -361,7 +361,7 @@ export function jobCopyCaptures(ctx) {
   }
   /** Opens Quests from Pause in flight and measures the quest's detail page. */
   async function questDetail(page, record, questId, file) {
-    await visible(page, '[data-action="pause"]').click();
+    await visible(page, '[data-ui-navigation="pause"]').click();
     await visible(page, '[data-action="pause-quests"]').click();
     const entry = page.locator(`.ada-quests-screen [data-quest-id="${questId}"]`);
     const next = page
