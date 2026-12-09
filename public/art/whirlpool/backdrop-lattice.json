@@ -1004,49 +1004,49 @@
     "cameras": 9,
     "today": "#889A92",
     "todayContrast": 1.788,
-    "extreme": "#A6BFBE",
-    "extremeContrast": 1.173,
+    "extreme": "#ABC2C2",
+    "extremeContrast": 1.131,
     "signals": {
       "ink": {
         "color": "#181425",
         "today": 6.078,
-        "after": 9.264,
+        "after": 9.606,
         "location": {
-          "camera": 6,
-          "x": 436,
-          "y": 144,
-          "luminance": 0.4898893938071317,
-          "sourceColor": "#A6BFBE",
-          "sourceX": 436,
-          "sourceY": 144
+          "camera": 0,
+          "x": 656,
+          "y": 17,
+          "luminance": 0.5098185065507412,
+          "sourceColor": "#ABC2C2",
+          "sourceX": 656,
+          "sourceY": 17
         }
       }
     },
     "shipContrast": {
       "white": {
         "color": "#FFFFFF",
-        "minimum": 1.559,
+        "minimum": 1.52,
         "location": {
           "camera": 7,
           "x": 354,
-          "y": 157,
-          "luminance": 0.6236322343310692,
-          "sourceColor": "#C6D2CA",
+          "y": 174,
+          "luminance": 0.6408947529360804,
+          "sourceColor": "#CAD4CA",
           "sourceX": 354,
-          "sourceY": 157
+          "sourceY": 174
         }
       },
       "hullDark": {
         "color": "#445A76",
-        "minimum": 3.636,
+        "minimum": 3.77,
         "location": {
-          "camera": 6,
-          "x": 436,
-          "y": 144,
-          "luminance": 0.4898893938071317,
-          "sourceColor": "#A6BFBE",
-          "sourceX": 436,
-          "sourceY": 144
+          "camera": 0,
+          "x": 656,
+          "y": 17,
+          "luminance": 0.5098185065507412,
+          "sourceColor": "#ABC2C2",
+          "sourceX": 656,
+          "sourceY": 17
         }
       }
     }

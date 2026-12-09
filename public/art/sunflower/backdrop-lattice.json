@@ -1644,13 +1644,13 @@
         "today": 6.083,
         "after": 9.761,
         "location": {
-          "camera": 4,
-          "x": 703,
-          "y": 350,
+          "camera": 5,
+          "x": 29,
+          "y": 160,
           "luminance": 0.5188731987680473,
           "sourceColor": "#DABA8B",
-          "sourceX": 692,
-          "sourceY": 350
+          "sourceX": 16,
+          "sourceY": 159
         }
       }
     },
@@ -1659,26 +1659,26 @@
         "color": "#FFFFFF",
         "minimum": 1.515,
         "location": {
-          "camera": 1,
-          "x": 354,
-          "y": 122,
+          "camera": 0,
+          "x": 403,
+          "y": 58,
           "luminance": 0.6431092879518155,
           "sourceColor": "#E2D0B0",
-          "sourceX": 354,
-          "sourceY": 122
+          "sourceX": 403,
+          "sourceY": 58
         }
       },
       "hullDark": {
         "color": "#445A76",
         "minimum": 3.831,
         "location": {
-          "camera": 4,
-          "x": 703,
-          "y": 350,
+          "camera": 5,
+          "x": 29,
+          "y": 160,
           "luminance": 0.5188731987680473,
           "sourceColor": "#DABA8B",
-          "sourceX": 692,
-          "sourceY": 350
+          "sourceX": 16,
+          "sourceY": 159
         }
       }
     }

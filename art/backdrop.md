@@ -350,11 +350,11 @@ Measured over the sampled cameras, from each galaxy's `check`:
 | Galaxy    | Cameras | Ink keyline: reference / sampled minimum | Bare white `#FFFFFF` / darkest hull `#445A76` minimum |
 | --------- | ------: | ---------------------------------------- | ----------------------------------------------------- |
 | Sunflower |       8 | 6.083 / 9.761                            | 1.515 / 3.831                                         |
-| Whirlpool |       9 | 6.078 / 9.264                            | 1.559 / 3.636                                         |
-| Needle    |       7 | 5.282 / 8.542                            | 1.785 / 3.353                                         |
+| Whirlpool |       9 | 6.078 / 9.606                            | 1.520 / 3.770                                         |
+| Needle    |       7 | 5.282 / 8.542                            | 1.737 / 3.353                                         |
 | Andromeda |       8 | 3.592 / 4.202                            | 2.675 / 1.649                                         |
 | Cartwheel |       9 | 4.036 / 6.078                            | 2.362 / 2.385                                         |
-| Phantom   |       8 | None: the same ink, no floor             | 6.550 / 1.027                                         |
+| Phantom   |       8 | None: the same ink, no floor             | 6.886 / 1.027                                         |
 
 ## Placeholder galaxies
 

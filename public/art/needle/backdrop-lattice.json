@@ -541,41 +541,41 @@
         "today": 5.282,
         "after": 8.542,
         "location": {
-          "camera": 3,
-          "x": 711,
-          "y": 337,
+          "camera": 0,
+          "x": 716,
+          "y": 313,
           "luminance": 0.4478299387431972,
           "sourceColor": "#BCB29B",
-          "sourceX": 711,
-          "sourceY": 337
+          "sourceX": 719,
+          "sourceY": 312
         }
       }
     },
     "shipContrast": {
       "white": {
         "color": "#FFFFFF",
-        "minimum": 1.785,
+        "minimum": 1.737,
         "location": {
-          "camera": 4,
-          "x": 378,
-          "y": 168,
-          "luminance": 0.538121111946582,
-          "sourceColor": "#C9C1B3",
-          "sourceX": 378,
-          "sourceY": 168
+          "camera": 6,
+          "x": 375,
+          "y": 167,
+          "luminance": 0.5545642409129643,
+          "sourceColor": "#C9C4B6",
+          "sourceX": 375,
+          "sourceY": 167
         }
       },
       "hullDark": {
         "color": "#445A76",
         "minimum": 3.353,
         "location": {
-          "camera": 3,
-          "x": 711,
-          "y": 337,
+          "camera": 0,
+          "x": 716,
+          "y": 313,
           "luminance": 0.4478299387431972,
           "sourceColor": "#BCB29B",
-          "sourceX": 711,
-          "sourceY": 337
+          "sourceX": 719,
+          "sourceY": 312
         }
       }
     }
