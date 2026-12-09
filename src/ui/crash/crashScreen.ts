@@ -17,6 +17,7 @@ import {
   listenPagePresses,
   type PagePress,
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
+import { watchPageTeardown } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { BUILD_LABEL } from "../../buildLabel.ts";
@@ -50,6 +51,7 @@ let recovery:
     }
   | undefined;
 const metadata = new Set<() => void>();
+let stopTeardown: (() => void) | undefined;
 const disposeRecovery = () => {
   const retiring = recovery;
   if (retiring) {
@@ -61,12 +63,8 @@ const disposeRecovery = () => {
   }
   retiring?.root.dispose();
   recovery = undefined;
-  window.removeEventListener("pagehide", onPageHide);
-};
-const onPageHide = (event: PageTransitionEvent) => {
-  if (!event.persisted) {
-    disposeRecovery();
-  }
+  stopTeardown?.();
+  stopTeardown = undefined;
 };
 // Fit the landscape game to either viewport orientation before the play area exists.
 const recoveryLength = (value: number) => {
@@ -167,7 +165,7 @@ const bindHoldAction: HoldActionBinding = (action) => {
       live: true,
       root: bindAdaRecoveryActionRoot({ guard: rootPressGuard(host) }, host),
     };
-    window.addEventListener("pagehide", onPageHide);
+    stopTeardown = watchPageTeardown(window, disposeRecovery);
   }
   const completed = recovery;
   const bind = completed.bind;
