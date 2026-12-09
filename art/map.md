@@ -24,8 +24,8 @@ and covers the flight HUD.
 
 The shared Close X (`map-close-x`) sits at the safe top-right and invokes
 the footer's contextual Back or Close action. Both use the same one-layer
-return and focus restoration. The 48 x 48 target centres the 24 px frame
-from `ui-close.png` over the Map's 33 px resting disc.
+return and focus restoration. The 48 x 48 target centres the 24 px
+`ui-close.svg` frame over the Map's 33 px resting disc.
 
 The existing page-relative parts use `safeRect(insets, SPACING.pageInset, view)`:
 16 in from each view edge, or the safe inset where that is larger. At the 720

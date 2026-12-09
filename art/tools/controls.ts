@@ -9,10 +9,10 @@ import { writeSprites } from "./sprite-sheet.ts";
 
 type Colours = Readonly<Record<string, string>>;
 
-// Recolours Chibi's control sheets to Ada's dark lavender palette (ui-close is drawn by
-// art/tools/card-close.ts), squares the bottom corners of the text button skins and shortens
-// their lip to 2. Frame and tag metadata comes from the source sheet; the button slices keep
-// the source's left, top and right margins and lose LIP_TRIM rows from the bottom.
+// Recolours Chibi's control sheets to Ada's dark lavender palette, squares the bottom corners
+// of the text button skins and shortens their lip to 2. Frame and tag metadata comes from the
+// source sheet; the button slices keep the source's left, top and right margins and lose
+// LIP_TRIM rows from the bottom.
 // Usage: node art/tools/controls.ts <chibis-way-home checkout>/public/art/sprites
 const RECOLOURS: Readonly<Record<string, Colours>> = {
   "ui-button": { "5a6988": "5f5980", "8b9bb4": "9690b4" },
@@ -26,13 +26,6 @@ const RECOLOURS: Readonly<Record<string, Colours>> = {
   "ui-button-tile": { "5a6988": "2f2d3d", "8b9bb4": "46425e", c0cbdc: "2f2d3d" },
   "ui-focus": { fee761: "ead4aa" },
   "ui-settings-card": { "8b9bb4": "2f2d3d", c0cbdc: "3b3850", ffffff: "6b6685" },
-  "ui-switch": {
-    "265c42": "1f5a55",
-    "3a4466": "403d55",
-    "3e8948": "2f7d76",
-    "5a6988": "57536e",
-    c0cbdc: "c9c4d8",
-  },
 };
 
 // Per-tag colours, applied over RECOLOURS. Chibi's secondary button uses one colour for the

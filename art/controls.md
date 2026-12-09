@@ -105,8 +105,7 @@ underneath.
 
 - The close X follows the footer in focus order. Its source is
   `public/art/ui/icons/ui-close.svg`, a black X used as a mask and filled
-  with each state's colour ([Close X](#close-x)). The raster `ui-close` sheet
-  carries the same states as frames: normal, pressed and disabled.
+  with each state's colour ([Close X](#close-x)).
 - Footer actions are standard text buttons whose faces are their press areas;
   their arrangement is the [footer rule](layout.md#modals).
 - Pager: Achievements and the Quests list, including the Map's Quests, page
@@ -134,11 +133,11 @@ pressed face is drawn behind it, not in the file.
 | Stroke width          | 2.2                                       |
 | Extent                | 6 to 18 on both axes                      |
 
-| State    | Mask fill               | Face behind the X                                  |
-| -------- | ----------------------- | -------------------------------------------------- |
-| Normal   | Close X `#ead4aa`       | None                                               |
-| Pressed  | `#ffffff`               | `#403d55`, the full 24 square with rounded corners |
-| Disabled | Disabled mark `#9a96ad` | None                                               |
+| State    | Mask fill               | Face behind the X | Face size | Face corner radius |
+| -------- | ----------------------- | ----------------- | --------- | ------------------ |
+| Normal   | Close X `#ead4aa`       | None              | None      | None               |
+| Pressed  | `#ffffff`               | `#403d55`         | 24x24     | 2 logical px       |
+| Disabled | Disabled mark `#9a96ad` | None              | None      | None               |
 
 ## Pause
 
@@ -207,8 +206,7 @@ colour and keeps the existing swell and held geometry.
 The switch is one full-colour 32x16 SVG frame per state, written by
 `art/tools/control-glyphs-svg.ts`. On places the knob right with a tick; off
 places it left with a cross. Off is an available value and never looks
-disabled. The raster `ui-switch` sheet carries the same frames under the same
-tags. Settings exposes the row as a switch (`role="switch"`) on a native
+disabled. Settings exposes the row as a switch (`role="switch"`) on a native
 button. Keyboard focus and press give the enabled row a cream face
 (`#ead4aa`) with dark text and a dark leading icon. The switch track and knob
 keep their on or off art. In forced colors, the row uses `Highlight` with
@@ -333,7 +331,7 @@ disabled colours.
 | Ship card row                                                         | None: the card `#3b3850`                                         | None                                                                                                                            | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`: mask ink, or the icon's disabled counterpart | 3.93:1                                                  | Cream, 7.76:1                |
 | Station page buttons (tabs)                                           | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`)                                                                                                | Disabled label `#9a96ad`, no underline                                  | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
 | Switch row                                                            | None: the card `#3b3850`                                         | The switch's `on-disabled` or `off-disabled` frame: Disabled face track, Disabled mark knob with its tick or cross in `#2f2d3d` | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`, the leading icon                             | Label and icon 3.93:1; knob 4.69:1 on its track         | Cream, 7.76:1                |
-| Close X                                                               | None: the card `#3b3850`                                         | `ui-close.svg` in Disabled mark, or the `ui-close` `disabled` frame: the X alone, no face                                       | None                                                                    | Disabled mark `#9a96ad`                                               | 3.93:1                                                  | Cream, 7.76:1                |
+| Close X                                                               | None: the card `#3b3850`                                         | `ui-close.svg` in Disabled mark: the X alone, no face                                                                           | None                                                                    | Disabled mark `#9a96ad`                                               | 3.93:1                                                  | Cream, 7.76:1                |
 | Pause and Menu discs                                                  | Navy `#262b44`, as at rest                                       | The rest pose's ink edge; ring in Disc disabled `#75748c`                                                                       | None                                                                    | Disc disabled `#75748c`, the bars                                     | 3.07:1; ring 3.23:1 on the page background              | Cream, 9.59:1                |
 | Weapon disc                                                           | The weapon's solid face, cream `#ead4aa` when selected           | Idle: the annulus with both ink fringes, band in Disc disabled `#75748c`; selected: the teal `#65c9bf` ring, unchanged          | Count pill unchanged                                                    | Disc disabled `#75748c`, the glyph                                    | 3.07:1 or more on every weapon face                     | Idle 6.83:1, selected 9.59:1 |
 
@@ -377,8 +375,8 @@ Sprite coverage:
 | `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                    |
 | Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                                                                                                                       |
 | Weapon discs                                       | Drawn from colour tokens; no sprite                                                                                                                                                               |
-| `ui-close`                                         | A `disabled` frame, the X in `#9a96ad`; `ui-close.svg` is a mask filled in that colour                                                                                                            |
-| `ui-switch`                                        | `on-disabled` and `off-disabled` frames, and `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                         |
+| `ui-close.svg`                                     | A mask filled in `#9a96ad`                                                                                                                                                                        |
+| `ui-switch-on.svg`, `ui-switch-off.svg`            | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                      |
 | Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the HUD disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
 | Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                  |
 

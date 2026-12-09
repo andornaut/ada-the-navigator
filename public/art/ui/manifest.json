@@ -93,12 +93,6 @@
       }
     },
     {
-      "key": "ui-close",
-      "png": "sprites/ui-close.png",
-      "json": "sprites/ui-close.json",
-      "once": []
-    },
-    {
       "key": "ui-focus",
       "png": "sprites/ui-focus.png",
       "json": "sprites/ui-focus.json",
@@ -139,12 +133,6 @@
         "right": 2,
         "bottom": 2
       }
-    },
-    {
-      "key": "ui-switch",
-      "png": "sprites/ui-switch.png",
-      "json": "sprites/ui-switch.json",
-      "once": []
     }
   ]
 }

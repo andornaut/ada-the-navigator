@@ -239,48 +239,44 @@ function decorations(): string {
 
 const CARD = "#3b3850";
 
-// One frame of a PNG sprite sheet, pixel for pixel, `scale` times its size.
-function spriteFrame(
-  sheet: string,
-  index: number,
+// One view of a UI icon's source, `scale` times its size, with `recolour` applied to its markup.
+function iconFrame(
+  id: string,
   [w, h]: readonly [number, number],
   scale: number,
+  recolour = (svg: string) => svg,
 ) {
-  const data = readFileSync(`${art}ui/sprites/${sheet}.png`).toString("base64");
-  const count =
-    Number(
-      /"w": (\d+)/u.exec(
-        readFileSync(`${art}ui/sprites/${sheet}.json`, "utf8").split('"size"')[1]!,
-      )![1],
-    ) / w;
   return {
     width: w * scale,
     height: h * scale,
     ink: (x: number) =>
-      `<svg x="${x}" y="0" width="${w * scale}" height="${h * scale}" viewBox="${index * w} 0 ${w} ${h}"><image width="${count * w}" height="${h}" href="data:image/png;base64,${data}" style="image-rendering:pixelated"/></svg>`,
+      `<svg x="${x}" y="0" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">${recolour(inner(readUiIcon(id)))}</svg>`,
   };
 }
 
-// One view of a UI icon sheet's source, `scale` times its size.
-function iconFrame(id: string, size: number, scale: number) {
-  return {
-    width: size * scale,
-    height: size * scale,
-    ink: (x: number) =>
-      `<svg x="${x}" y="0" width="${size * scale}" height="${size * scale}" viewBox="0 0 ${size} ${size}">${inner(readUiIcon(id))}</svg>`,
-  };
-}
+// The close X mask filled with a state's colour.
+const closeFrame = (fill: string, scale: number) =>
+  iconFrame("ui-close", [24, 24], scale, (svg) => svg.replaceAll('"#000"', `"${fill}"`));
 
 // Each new disabled frame beside its enabled state, at 1x and 4x.
 function disabled(): string {
   const pairs = (scale: number) => [
-    [spriteFrame("ui-close", 0, [24, 24], scale), spriteFrame("ui-close", 2, [24, 24], scale)],
-    [spriteFrame("ui-switch", 0, [32, 16], scale), spriteFrame("ui-switch", 2, [32, 16], scale)],
-    [spriteFrame("ui-switch", 1, [32, 16], scale), spriteFrame("ui-switch", 3, [32, 16], scale)],
-    [iconFrame("pause", 35, scale), iconFrame("pause-disabled", 35, scale)],
-    [iconFrame("menu", 35, scale), iconFrame("menu-disabled", 35, scale)],
-    [iconFrame("icon-cargo-20", 20, scale), iconFrame("icon-cargo-20-disabled", 20, scale)],
-    [iconFrame("icon-tow-20", 20, scale), iconFrame("icon-tow-20-disabled", 20, scale)],
+    [closeFrame("#ead4aa", scale), closeFrame("#9a96ad", scale)],
+    [
+      iconFrame("ui-switch-on", [32, 16], scale),
+      iconFrame("ui-switch-on-disabled", [32, 16], scale),
+    ],
+    [
+      iconFrame("ui-switch-off", [32, 16], scale),
+      iconFrame("ui-switch-off-disabled", [32, 16], scale),
+    ],
+    [iconFrame("pause", [35, 35], scale), iconFrame("pause-disabled", [35, 35], scale)],
+    [iconFrame("menu", [35, 35], scale), iconFrame("menu-disabled", [35, 35], scale)],
+    [
+      iconFrame("icon-cargo-20", [20, 20], scale),
+      iconFrame("icon-cargo-20-disabled", [20, 20], scale),
+    ],
+    [iconFrame("icon-tow-20", [20, 20], scale), iconFrame("icon-tow-20-disabled", [20, 20], scale)],
   ];
   const rows = [];
   for (const [field, name, light] of [

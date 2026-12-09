@@ -9,8 +9,8 @@ match their commit's tracked bytes. Source files remain unchanged.
 ## Consumer contract
 
 Serve these outputs under `/art/ui/`. The nested `manifest.json` retains only
-`font-body`, `ui-button`, `ui-button-primary`, `ui-button-tile`, `ui-settings-card`,
-`ui-close`, `ui-switch` and `ui-focus`, preserving their exact entries, slices and
+`font-body`, `ui-button`, `ui-button-primary`, `ui-button-tile`, `ui-settings-card` and
+`ui-focus`, preserving their exact entries, slices and
 relative paths, sorted by key.
 The [settings navigation icon](settings-icon.md) supplies `icon-settings-nav`
 from its separately pinned source. Its entry uses the same sprite schema.
@@ -38,15 +38,13 @@ The root manifest is owned by integration. Sprite JSON data and palette schema a
 except the three button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
 to the 2 px lip. JSON whitespace is normalized.
 
-| Sprite            | Sheet  | Frame | Tags (inclusive indices)                   | Nine-slice margins |
-| ----------------- | ------ | ----- | ------------------------------------------ | ------------------ |
-| ui-button         | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
-| ui-button-primary | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
-| ui-button-tile    | 48x28  | 16x28 | normal 0, pressed 1, disabled 2            | 2/4/2/4 (l/t/r/b)  |
-| ui-settings-card  | 16x16  | 16x16 | rest 0                                     | 2 on each side     |
-| ui-close          | 72x24  | 24x24 | normal 0, pressed 1, disabled 2            | none               |
-| ui-switch         | 128x16 | 32x16 | on 0, off 1, on-disabled 2, off-disabled 3 | none               |
-| ui-focus          | 16x16  | 16x16 | rest 0                                     | 4 on each side     |
+| Sprite            | Sheet | Frame | Tags (inclusive indices)        | Nine-slice margins |
+| ----------------- | ----- | ----- | ------------------------------- | ------------------ |
+| ui-button         | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
+| ui-button-primary | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
+| ui-button-tile    | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
+| ui-settings-card  | 16x16 | 16x16 | rest 0                          | 2 on each side     |
+| ui-focus          | 16x16 | 16x16 | rest 0                          | 4 on each side     |
 
 All frames last 100 ms, are unrotated and untrimmed, and retain Aseprite
 json-hash frame names and forward tags. Card slice centre is (2,2,12,12);
@@ -155,32 +153,13 @@ Prettier on the written JSON.
 | `ui-button-tile`    | `#8b9bb4`     | `#46425e`  | Shop row face            |
 | `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge             |
 | `ui-button-tile`    | `#c0cbdc`     | `#2f2d3d`  | Highlight, disabled face |
-| `ui-switch`         | `#3e8948`     | `#2f7d76`  | On track                 |
-| `ui-switch`         | `#265c42`     | `#1f5a55`  | On track edge            |
-| `ui-switch`         | `#5a6988`     | `#57536e`  | Off track                |
-| `ui-switch`         | `#3a4466`     | `#403d55`  | Off track edge           |
-| `ui-switch`         | `#c0cbdc`     | `#c9c4d8`  | Knob shade               |
 | `ui-focus`          | `#fee761`     | `#ead4aa`  | Ring band                |
 | Card icons (seven)  | `#3a4466`     | `#ead4aa`  | Icon ink                 |
 
-The disabled frames are Ada's own ([Controls](controls.md)).
-`ui-close` frame 2 is the X in the disabled mark `#9a96ad` with no face.
-`art/tools/switch-disabled.ts` appends `on-disabled` and `off-disabled` to
-the recoloured `ui-switch` sheet, so its destination hash is of the
-four-frame sheet: the track and its edge in the disabled face `#2f2d3d`, the
-knob in `#9a96ad` without its shade inside its ink ring, and the tick or
-cross on the knob in `#2f2d3d`. Frames 0 and 1 of both sheets are unchanged
-pixel for pixel. Run it after `art/tools/controls.ts`.
-
-`ui-close` is not recoloured: `art/tools/card-close.ts` draws its PNG from the
-map's close glyph (`art/tools/close-glyph.ts`, the grid of `map-close.svg`) at
-(2, 2) in each 24 frame, so every card's close X is the same X on whole pixels.
-The Local Map uses the shared Close X at the safe top-right. It and the footer
-button invoke the same dismissal action.
-Normal: the X in cream `#ead4aa`, no face.
-Pressed: the X in white on `#403d55`, a 24 square without its corner pixels.
-Its JSON stays Chibi's; the PNG's SHA-256 is
-`b9f916e64acb30350a480936169c025682f4d371c138108cd08c21b21912def1`.
+The close X and the switch are SVGs in `public/art/ui/icons/`, written by
+`art/tools/control-glyphs-svg.ts` ([Close X](controls.md#close-x),
+[Switch](controls.md#switch)). The Local Map uses the shared Close X at the
+safe top-right. It and the footer button invoke the same dismissal action.
 
 Chibi's `ui-button` uses `#c0cbdc` for both the enabled top highlight and the
 disabled face, so that colour maps per frame:
@@ -202,7 +181,6 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0` |
 | ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `3f886ebb18bd28be48efac40766f2c009e4f57b046743c1e8b710af35fd9b184` |
 | ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
-| ui-switch.png         | `b12161896816f9c7f62d0526bb224a4850253db7cfd6d4bb1e41cf93a69316c7` | `8576ba5d28d40aec9673e45946fc06022b2c790a2566fd0658ba374e8c747ba1` |
 | ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
 
 | JSON                   | Source SHA-256                                                     | Formatted destination SHA-256                                      |
@@ -242,21 +220,15 @@ control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 | fonts/liberation/OFL.txt                    | `6a7cb0ddb78fd8ab7d6991261b9686d649556ac4c74a50ebed14837ed0943fdd` |
 | sprites/ui-settings-card.png                | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` |
 | sprites/ui-settings-card.json               | `ef21eecc9941e48665b7bbb7a3c0c612e61b52b44e8238e7685eda0a49ff9576` |
-| sprites/ui-close.png                        | `a975b987ab52cd43f987e4dffa84c94b2efe8b4406694dac70a935202aafb463` |
-| sprites/ui-close.json                       | `5bd076cbc7e97afd69ab64de12fbcf6b45f65709e75e60aa4fedf1d74dc47494` |
-| sprites/ui-switch.png                       | `b12161896816f9c7f62d0526bb224a4850253db7cfd6d4bb1e41cf93a69316c7` |
-| sprites/ui-switch.json                      | `aee970b95df9f4096353d3ae5908e9bb62267845ac0be78d95279f6708ed9770` |
 | sprites/ui-focus.png                        | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` |
 | sprites/ui-focus.json                       | `1ab8a4c81c35ab038530df74ae6be1f696a5dd766f4688f22dc6411ae521390c` |
 | palette.json                                | `083925bef07449205f067a6826adab748fa8e3d33658d111d6259f77292c9928` |
 | manifest.json (source full)                 | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
-| manifest.json (destination subset)          | `02bbb3125dd282a709168eccad3767730cd3a9843c800282b89711884c5ae48f` |
+| manifest.json (destination subset)          | `16f73deb34e35a7c6c8788a4c810459cd9dfe0323cd418f3e504d6dbe222754f` |
 
 ## Formatted destination metadata SHA-256
 
 | Path                          | SHA-256                                                            |
 | ----------------------------- | ------------------------------------------------------------------ |
-| sprites/ui-close.json         | `d2c185230c625e9a5a1dfd4e94ef543a3bdff139b591c940037b4674f94fe0d2` |
 | sprites/ui-focus.json         | `7834056c978e42e737ff6949ca6a694e0e9d76c56852bcac84c75a8b24547f89` |
 | sprites/ui-settings-card.json | `b69c50ac204b47a975ba378ddce7aa803e33f92ca86698d20fe12a6ac0b2cd01` |
-| sprites/ui-switch.json        | `3a39b4a9221beb5c9132fcd4c176698f42eb9ad0313b2a43bdb259fa9e118e61` |

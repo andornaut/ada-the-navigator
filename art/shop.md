@@ -8,7 +8,7 @@ owns the strings, prices, stock order, eligibility and transaction rules.
 
 | Part                | Asset or token                                                                                        |
 | ------------------- | ----------------------------------------------------------------------------------------------------- |
-| Card and close      | `ui-settings-card`, `ui-close`                                                                        |
+| Card and close      | `ui-settings-card`, `ui-close.svg`                                                                    |
 | Footer controls     | `ui-button` for service pages and `ui-button-primary` for Undock                                      |
 | Item row            | `ui-button-tile` normal, pressed and disabled frames, nine-slice 2/4/2/4                              |
 | Resources           | `icon-stardust-20` at 16 px in pills. `icon-stardust-20` and `icon-ore-20` for balances and Exchange. |

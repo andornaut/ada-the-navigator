@@ -1,6 +1,5 @@
-// The close X and the switch as smooth vectors (art/controls.md, Cards and modals and Switch):
-// the silhouettes, state cues and colours of the ui-close and ui-switch sheets, drawn as round-cap
-// strokes, a stadium and circles instead of whole pixels.
+// The close X and the switch as smooth vectors (art/controls.md, Close X and Switch): round-cap
+// strokes, a stadium and circles.
 // ui-close.svg is the X alone in black, a mask the runtime fills with each state's colour.
 // ui-switch-{on,off}[-disabled].svg are full-colour 32 x 16 frames.
 // Usage: node art/tools/control-glyphs-svg.ts
@@ -14,8 +13,7 @@ const svg = (width: number, height: number, body: string) =>
     2,
   );
 
-// The close X spans 6 to 18 on its 24 frame, a 2.2 stroke with round caps, as the raster X's
-// three-pixel diagonal runs.
+// The close X spans 6 to 18 on its 24 frame, a 2.2 stroke with round caps.
 const CLOSE = { from: 7.1, to: 16.9, stroke: 2.2 } as const;
 writeUiIcon(
   "ui-close",
@@ -46,7 +44,7 @@ const [left, right] = [TRACK.x + TRACK.rx, WIDTH - TRACK.x - TRACK.rx];
 const edge = `M${left - edgeRun} ${TRACK.y + 1}A${TRACK.rx} ${TRACK.rx} 0 0 1 ${left} ${TRACK.y}H${right}A${TRACK.rx} ${TRACK.rx} 0 0 1 ${right + edgeRun} ${TRACK.y + 1}Z`;
 
 // The knob: a 1 px ink ring of outer radius 5.75, 8.5 from the track's near end. Its lower-right
-// segment beyond the diagonal 2.6 from the centre takes the shade: 12 px², as on the raster knob.
+// segment beyond the diagonal 2.6 from the centre takes the shade: 12 px².
 const KNOB = { inset: 8.5, radius: 5.25, ring: 1, shadeAt: 2.6 } as const;
 function shade(cx: number, cy: number): string {
   const r = KNOB.radius;
