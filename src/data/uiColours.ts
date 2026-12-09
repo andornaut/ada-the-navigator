@@ -47,6 +47,8 @@ export const COLOURS = {
   cardFace: "#3b3850",
   /** The card's upper-left edge. */
   cardRim: "#6b6685",
+  /** The pressed close X's face, also the switch's off edge. */
+  closePressedFace: "#403d55",
   /** Body text and row labels, the focus ring, the close X, card icons and HUD counts. */
   cream: "#ead4aa",
   /** Dad's name tab. */

@@ -2,13 +2,14 @@ import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 
 import { HUD_BUTTON } from "../data/layout.ts";
 import { ADA_ACTION_HOLD_MS, bindAdaAction, resolveAdaHoldAction } from "./actions/index.ts";
-import { CARD_CLOSE, PRESS_CUE, units } from "./layout/core/index.ts";
+import { CARD_CLOSE, COLOURS, PRESS_CUE, units } from "./layout/core/index.ts";
 
-// Mask only the idle atlas frame. The active sprite keeps its own face and ink.
-const CLOSE_GLYPH_MASK = `mask:url('/art/ui/sprites/ui-close.png') 0 0 /
-  ${units(CARD_CLOSE.sheetWidth)} ${units(CARD_CLOSE.art.height)} no-repeat`;
+/** ui-close.svg as the close X's mask, smooth at the art square's size. */
+export const CLOSE_GLYPH_MASK = `mask:url('${CARD_CLOSE.glyph}') center / ${units(
+  CARD_CLOSE.art.width,
+)} ${units(CARD_CLOSE.art.height)} no-repeat`;
 
-/** Give close buttons a filled focus cue, using the idle art as the glyph. */
+/** Give close buttons a filled focus cue, the glyph in the focus ink. */
 export function modalCloseStyle(
   selector: string,
   paint: { readonly face: string; readonly ink: string },
@@ -34,8 +35,7 @@ ${focus}{
   --ada-close-ink:${paint.ink}
 }
 ${focus}:not(${PRESS_CUE})::before{
-  background:var(--ada-close-ink);
-  ${CLOSE_GLYPH_MASK}
+  background:var(--ada-close-ink)
 }
 @media (forced-colors:active){
   ${selector}{forced-color-adjust:none}
@@ -45,8 +45,7 @@ ${focus}:not(${PRESS_CUE})::before{
   }
   /* A disabled close draws its X in GrayText (art/controls.md "Disabled states"). */
   ${selector}:disabled::before{
-    background:GrayText;
-    ${CLOSE_GLYPH_MASK}
+    background:GrayText
   }
 }
 `;
@@ -62,8 +61,7 @@ ${selector}{
 @media (forced-colors:active){
   ${selector}{--ada-close-rest:ButtonFace}
   ${selector}:not(${PRESS_CUE})::before{
-    background:var(--ada-close-ink,ButtonText);
-    ${CLOSE_GLYPH_MASK}
+    background:var(--ada-close-ink,ButtonText)
   }
   /* A disabled Map close draws its X in GrayText (art/controls.md "Disabled states"). */
   ${selector}:disabled::before{
@@ -73,10 +71,20 @@ ${selector}{
 `;
 }
 
-/** Preserve the sprite face under Kit defaults at each caller's existing specificity. */
+/** Keep the close's own faces under Kit defaults at each caller's existing specificity. The
+ * Kit's icon slot is the pressed face, under the X and over the focus face, at full opacity. */
 export function standardCloseActionStyle(selector: string): string {
   return `
-${selector} > .ada-close-content{display:none}
+${selector} > .ada-close-content{
+  grid-area:1/1;
+  width:${units(CARD_CLOSE.art.width)};
+  height:${units(CARD_CLOSE.art.height)};
+  border-radius:${units(CARD_CLOSE.pressedRadius)};
+  background:var(--ada-close-backing,transparent);
+  pointer-events:none
+}
+${selector}${PRESS_CUE}:not(:disabled){--ada-close-backing:${COLOURS.closePressedFace}}
+${selector}:focus-visible > .ada-close-content{opacity:1}
 ${selector}.ui-standard-button:focus-visible{background-color:transparent}
 `;
 }

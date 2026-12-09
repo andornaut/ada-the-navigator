@@ -1,17 +1,17 @@
 import { HIT_RULE, hitAround } from "@andornaut/game-kit/runtime/ui/hitAreas";
 
 import { CARD_CLOSE_ART, CARD_CONTENT, TYPE, UI_FONT_FACE } from "../../../data/layout.ts";
+import { uiIconUrl } from "../../../data/uiIconUrl.ts";
 
 export { CARD_CONTENT, UI_FONT_FACE } from "../../../data/layout.ts";
 
-// ui-close.png's frames by tag, left to right in one row of art-sized frames.
-const CLOSE_FRAME = { disabled: 2, normal: 0, pressed: 1 } as const;
-
+// The close X: ui-close.svg, a black mask glyph on the art square, and the pressed face's corner
+// radius, the raster face's clipped corner pixel drawn smooth.
 export const CARD_CLOSE = {
   art: CARD_CLOSE_ART,
-  frame: CLOSE_FRAME,
+  glyph: uiIconUrl("ui-close"),
   hit: hitAround(HIT_RULE, CARD_CLOSE_ART),
-  sheetWidth: Object.keys(CLOSE_FRAME).length * CARD_CLOSE_ART.width,
+  pressedRadius: 2,
 } as const;
 
 // The title's clearance on each side: the full positioned close target plus a gap, mirrored, or

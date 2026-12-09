@@ -27,7 +27,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/core/index.ts";
-import { modalCloseStyle, standardCloseActionStyle } from "../modalClose.ts";
+import { CLOSE_GLYPH_MASK, modalCloseStyle, standardCloseActionStyle } from "../modalClose.ts";
 
 const { bottom, left, right, top } = BUTTON_SLICE;
 const SLICE = `${top} ${right} ${bottom} ${left}`;
@@ -228,7 +228,7 @@ ${UI_SCOPE} .ada-card p{
   color:${TEXT_TOKENS.supporting}
 }
 
-/* Center the 24 px sprite in its 48 px target. Its 6 px ink bearings put the visible
+/* Center the 24 px glyph in its 48 px target. Its 6 px ink bearings put the visible
    X 12 logical px from the framed card's edges. */
 ${UI_SCOPE} .ada-close{
   position:absolute;
@@ -251,14 +251,15 @@ ${UI_SCOPE} .ada-close{
   pointer-events:auto
 }
 ${standardCloseActionStyle(`${UI_SCOPE} .ada-close`)}
+/* The X: ui-close.svg as a mask over the state's colour, above the pressed face. */
 ${UI_SCOPE} .ada-close::before{
   content:"";
+  grid-area:1/1;
+  z-index:1;
   width:${units(CARD_CLOSE.art.width)};
   height:${units(CARD_CLOSE.art.height)};
-  background:url('/art/ui/sprites/ui-close.png') 0 0 / ${units(CARD_CLOSE.sheetWidth)} ${units(
-    CARD_CLOSE.art.height,
-  )};
-  image-rendering:pixelated;
+  background:${COLOURS.cream};
+  ${CLOSE_GLYPH_MASK};
   pointer-events:none
 }
 /* On a Kit card the close keeps its own box as its press area, at the same corner rect the Kit
@@ -298,11 +299,11 @@ ${UI_SCOPE} .ada-card.ui-modal-card > .ui-modal-body > .ui-modal-content > *{
 }
 
 ${UI_SCOPE} .ada-close${PRESS_CUE}::before{
-  background-position:${units(-CARD_CLOSE.frame.pressed * CARD_CLOSE.art.width)} 0
+  background:${COLOURS.white}
 }
-/* A disabled close shows ui-close's disabled frame, the X alone in the Disabled mark. */
+/* A disabled close draws the X alone in the Disabled mark. */
 ${UI_SCOPE} .ada-close:disabled::before{
-  background-position:${units(-CARD_CLOSE.frame.disabled * CARD_CLOSE.art.width)} 0
+  background:${COLOURS.disabledLabel}
 }
 ${modalCloseStyle(`${UI_SCOPE} .ada-close`, {
   face: TEXT_TOKENS.label,

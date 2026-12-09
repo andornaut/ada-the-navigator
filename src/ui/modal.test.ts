@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
 import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
+import { COLOURS } from "./layout/core/colours.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
 import { BUTTON_GAP, PRESS_CUE, SPACING, STACK_BUTTON_GAP, TYPE } from "./layout/core/tokens.ts";
@@ -249,7 +250,7 @@ describe("modal text", () => {
     expect(rule(`${UI_SCOPE} .ada-row`)).not.toMatch(/(^|;)\s*height:/);
   });
 
-  it("paints the shared close focus face and glyph without changing the pressed frame", () => {
+  it("paints the shared close focus face and glyph without changing the pressed face", () => {
     const close = `${UI_SCOPE} .ada-close`;
     const focus = rule(`${close}:focus-visible`);
     expect(focus).toContain("outline:none");
@@ -261,10 +262,7 @@ describe("modal text", () => {
     expect(face).toContain(`height:var(--ada-close-face-size,${units(CARD_CLOSE.art.height)})`);
     expect(face).toContain("background:var(--ada-close-face,var(--ada-close-rest,transparent))");
     expect(rule(`${close}:focus-visible:not(${PRESS_CUE})::before`)).toContain(
-      "mask:url('/art/ui/sprites/ui-close.png')",
-    );
-    expect(rule(`${close}${PRESS_CUE}::before`)).toContain(
-      `background-position:${units(-CARD_CLOSE.art.width)} 0`,
+      "background:var(--ada-close-ink)",
     );
     expect(MODAL_STYLE).toContain("--ada-close-face:Highlight");
     expect(MODAL_STYLE).toContain("--ada-close-ink:HighlightText");
@@ -277,40 +275,40 @@ describe("modal text", () => {
     expect(mapCloseStyle(".map-close")).toContain("var(--ada-close-ink,ButtonText)");
   });
 
-  it("sizes the close art and its glyph mask to the whole sheet, disabled frame included", () => {
-    const sheet = json("sprites/ui-close.json") as SpriteSheet;
+  it("masks ui-close.svg smoothly at the art size and colours the X per state", () => {
+    const close = `${UI_SCOPE} .ada-close`;
     const { height, width } = CARD_CLOSE.art;
-    expect(sheet.meta.size).toEqual({ h: height, w: CARD_CLOSE.sheetWidth });
-    expect(CARD_CLOSE.sheetWidth).toBe(3 * width);
-    expect(tagX(sheet)).toEqual(
-      Object.fromEntries(
-        Object.entries(CARD_CLOSE.frame).map(([tag, frame]) => [tag, frame * width]),
-      ),
+    const glyph = rule(`${close}::before`);
+    expect(glyph).toContain(
+      `mask:url('/art/ui/icons/ui-close.svg') center / ${units(width)} ${units(height)} no-repeat`,
     );
-    const size = `${units(CARD_CLOSE.sheetWidth)} ${units(height)}`;
-    expect(rule(`${UI_SCOPE} .ada-close::before`)).toContain(`0 0 / ${size}`);
-    expect(rule(`${UI_SCOPE} .ada-close:focus-visible:not(${PRESS_CUE})::before`)).toContain(
-      `${size} no-repeat`,
-    );
+    expect(glyph).not.toContain("pixelated");
+    expect(glyph).toContain(`background:${COLOURS.cream}`);
+    expect(rule(`${close}${PRESS_CUE}::before`)).toContain(`background:${COLOURS.white}`);
+    expect(rule(`${close}:disabled::before`)).toContain(`background:${COLOURS.disabledLabel}`);
   });
 
-  it("shows ui-close's disabled frame for a disabled close alone, never by opacity", () => {
-    const sheet = json("sprites/ui-close.json") as SpriteSheet;
-    const x = tagX(sheet).disabled!;
-    expect(x).toBe(2 * CARD_CLOSE.art.width);
+  it("draws the pressed face under the X, never on a disabled close, never by opacity", () => {
     const close = `${UI_SCOPE} .ada-close`;
-    expect(rule(`${close}:disabled::before`)).toContain(`background-position:${units(-x)} 0`);
-    // Enabled closes rest on the normal frame and press to the pressed frame.
-    expect(rule(`${close}::before`)).toContain("url('/art/ui/sprites/ui-close.png') 0 0 /");
-    expect(rule(`${close}${PRESS_CUE}::before`)).not.toContain(units(-x));
+    const pressedFace = rule(`${close} > .ada-close-content`);
+    expect(pressedFace).toContain("grid-area:1/1");
+    expect(pressedFace).toContain(`width:${units(CARD_CLOSE.art.width)}`);
+    expect(pressedFace).toContain(`border-radius:${units(CARD_CLOSE.pressedRadius)}`);
+    expect(pressedFace).toContain("background:var(--ada-close-backing,transparent)");
+    expect(rule(`${close}${PRESS_CUE}:not(:disabled)`)).toContain(
+      `--ada-close-backing:${COLOURS.closePressedFace}`,
+    );
+    expect(rule(`${close}::before`)).toContain("z-index:1");
+    // The Kit fades a focused icon slot; the pressed face keeps its full colour.
+    expect(rule(`${close}:focus-visible > .ada-close-content`)).toContain("opacity:1");
     expect(MODAL_STYLE).not.toContain(`${close}:disabled{`);
-    // The disabled frame follows the pressed rule, so it wins at equal specificity.
+    // The disabled colour follows the pressed rule, so it wins at equal specificity.
     expect(MODAL_STYLE.indexOf(`${close}:disabled::before{`)).toBeGreaterThan(
       MODAL_STYLE.indexOf(`${close}${PRESS_CUE}::before{`),
     );
   });
 
-  it("centres the close sprite in the original 48 px press target", () => {
+  it("centres the close glyph in the original 48 px press target", () => {
     const close = rule(`${UI_SCOPE} .ada-close`);
     expect(close).toContain(`top:${units(CARD_CLOSE.hit.y)}`);
     expect(close).toContain(`right:${units(-6)}`);
