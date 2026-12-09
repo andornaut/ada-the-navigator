@@ -954,7 +954,7 @@ token above; strings are Gameplay's.
 | Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                     | None         |
 | Jobs          | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                            | None         |
 | Projects      | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                          | None         |
-| Trade         | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
+| Exchange      | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                      | None         |
 | Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                           | None         |
 | Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred | Body         |
 
@@ -1134,7 +1134,7 @@ confirmation and detail cards use their own layouts. The ambient in-flight
 
 ### Station pages
 
-The welcome and Talk, Shop, Jobs, Projects and Trade are full-size pages:
+The welcome and Talk, Shop, Jobs, Projects and Exchange are full-size pages:
 each is a Kit card that takes the whole Station rect, unlike the width-family
 modal cards, which take a family width inside the content rect and its 16
 screen margin. The body fills the room between the header and the footer
@@ -1155,11 +1155,13 @@ page lays out; the balances and the footer's faces move to it.
 | Footer         | 48 high, the inner width (card - 32), its bottom 9 above the card's bottom              | One row; type and faces never shrink                                                                                        |
 | Body room      | Card height - 142 (header 60, separator band 25, footer 48, bottom inset 9)             | For a one-line title                                                                                                        |
 
-| View, CSS px                     | `s`   | Safe insets, logical (left, right, bottom, top) | Station rect | Inner and footer width | Body room |
-| -------------------------------- | ----- | ----------------------------------------------- | ------------ | ---------------------- | --------- |
-| 640x320, insets 38.2/38.2/16.9/0 | 0.889 | 43, 43, 19, 0                                   | 634x341      | 602                    | 199       |
-| 720x360, insets 43/43/19/0       | 1     | 43, 43, 19, 0                                   | 634x341      | 602                    | 199       |
-| 720x360, no insets               | 1     | 0, 0, 0, 0                                      | 720x360      | 688                    | 218       |
+Fit is checked at two views. The second is a notched phone in landscape with
+its real safe-area insets; its logical view is about 782.69x360.
+
+| View, CSS px                         | `s`     | Safe insets, logical (left, right, bottom, top) | Station rect  | Inner and footer width | Body room |
+| ------------------------------------ | ------- | ----------------------------------------------- | ------------- | ---------------------- | --------- |
+| 720x360, no insets                   | 1       | 0, 0, 0, 0                                      | 720x360       | 688                    | 218       |
+| 874x402, insets 62/62/21/0 (L/R/B/T) | 1.11667 | 55.52, 55.52, 18.81, 0                          | 671.64x341.19 | 639.64                 | 199.19    |
 
 - Header: the shared Stardust and Ore balances are the Kit header's start
   content, 16 in from the card's left edge and centred down the header
@@ -1167,9 +1169,9 @@ page lays out; the balances and the footer's faces move to it.
   its `TYPE.label` amount, and the two balances are `SPACING.gap` (8) apart.
 - Title: each page shows its own title, centred on the card: the station
   title on the welcome and Talk, and Gameplay's page title on Shop, Jobs,
-  Projects and Trade. Each side clears `max(50, 16 + balances + 8)`, so
-  with balances 149 wide the title room is 374 in the 720 card and 288 in
-  the 634 card. The title wraps between words (`overflow-wrap: anywhere`
+  Projects and Exchange. Each side clears `max(50, 16 + balances + 8)`, so
+  with balances 149 wide the title room is 374 in the 720 card and 325.64
+  in the 671.64 card. The title wraps between words (`overflow-wrap: anywhere`
   breaks inside a word only when one word is wider than the room); each
   wrapped line adds 28 to the header.
 - Footer: the services and primary Undock are in the shown page's pinned
@@ -1182,34 +1184,41 @@ page lays out; the balances and the footer's faces move to it.
   whose faces are their press areas, so the dialogue panel reserves no press
   margin below its last action. That face ends at the body's bottom, the top
   of the separator band, 12 above the stroke.
+- Talk inset: the dialogue panel insets its content (speaker tab, text,
+  portrait and pager faces) by `SPACING.gap` (8 logical px) on all four sides
+  from the inner edge of the 1 game px task outline. The inset is the same
+  whether or not the panel is tinted, so a page never shifts when the tint
+  turns on or off.
+
+| View    | Talk inset, logical | Measured, CSS px |
+| ------- | ------------------- | ---------------- |
+| 720x360 | 8                   | 8                |
+| 874x402 | 8                   | 8.93, drawn 9    |
 
 #### Footer fit
 
-Faces are the label's advance in `TEXT_BUTTON.label` (18 bold) plus 2 x 16
-insets. Talk, Shop and Undock are measured at 640x320 with the phone insets
-(CSS px / 0.889); Jobs, Projects and Trade are computed from the AdaUI Bold
-advances of Gameplay's labels, with its kerning (Trade's "Tr" pair is -0.99).
+Faces are the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold)
+plus 2 x 16 insets, in logical px, so they are the same at both views.
 
-| Button         | Face, logical | Face at 640x320, CSS px |
-| -------------- | ------------- | ----------------------- |
-| Talk           | 67.5          | 60                      |
-| Shop           | 76.5          | 68                      |
-| Jobs           | 74            | 66                      |
-| Projects       | 103           | 92                      |
-| Trade          | 80            | 71                      |
-| Undock         | 99            | 88                      |
-| Gaps, 5 x 16   | 80            | 71                      |
-| Six-button row | 580           | 516                     |
+| Button         | Face, logical |
+| -------------- | ------------- |
+| Talk           | 67.5          |
+| Shop           | 76.5          |
+| Jobs           | 74            |
+| Projects       | 103           |
+| Exchange       | 118           |
+| Undock         | 99            |
+| Gaps, 5 x 16   | 80            |
+| Six-button row | 618           |
 
-| Footer set                                | Width | Phone insets, room 602 | 720x360 no insets, room 688 |
-| ----------------------------------------- | ----- | ---------------------- | --------------------------- |
-| Talk, Shop, Jobs, Projects, Trade, Undock | 580   | Fits, 22 spare         | Fits, 108 spare             |
-| Shop, Jobs, Projects, Trade, Undock       | 497   | Fits, 105 spare        | Fits, 191 spare             |
-| Talk, Shop, Jobs, Trade, Undock           | 461   | Fits, 141 spare        | Fits, 227 spare             |
+| Footer set                                   | Width | 720x360, room 688 | 874x402, room 639.64 |
+| -------------------------------------------- | ----- | ----------------- | -------------------- |
+| Talk, Shop, Jobs, Projects, Exchange, Undock | 618   | Fits, 70 spare    | Fits, 21.64 spare    |
+| Shop, Jobs, Projects, Exchange, Undock       | 534.5 | Fits, 153.5 spare | Fits, 105.14 spare   |
+| Talk, Shop, Jobs, Exchange, Undock           | 499   | Fits, 189 spare   | Fits, 140.64 spare   |
 
-The six-button footer, at a station with a keeper and unlocked projects,
-fits the footer room at every view, with 22 to spare at the phone-inset
-views.
+The six-button footer, at a station with a keeper and unlocked projects, fits
+the footer room at both views, with the least spare at 874x402.
 
 ### Achievements card
 
@@ -1468,6 +1477,11 @@ have one pane at the full inner width ([Job board row](#job-board-row)).
   in each axis. Jobs and Projects keep their 40 logical px rows and
   tighten heading and row spacing as needed.
 
+| View    | Inner width | Shop left pane `P` | Shop right pane | Jobs or Projects pane |
+| ------- | ----------- | ------------------ | --------------- | --------------------- |
+| 720x360 | 688         | 331                | 332             | 688                   |
+| 874x402 | 639.64      | 307                | 307.64          | 639.64                |
+
 ### Shop item row
 
 Each `ui-button-tile` is one control. Geometry uses `SHOP_ROW` and the
@@ -1527,10 +1541,10 @@ The text column is the pane less the 8 side insets, the 32 well, the 8 gaps
 on each side of the text and the trailing slot. The widest trailing slot is
 66: a three-digit price pill or the Active status.
 
-| View                              | Pane | Text column |
-| --------------------------------- | ---- | ----------- |
-| 640x320 and 720x360, phone insets | 602  | 472         |
-| 720x360, no insets                | 688  | 558         |
+| View    | Pane   | Text column |
+| ------- | ------ | ----------- |
+| 720x360 | 688    | 558         |
+| 874x402 | 639.64 | 509.64      |
 
 Longest current strings, as AdaUI 16 advances, with job titles and the job
 category counted bold:
@@ -1545,12 +1559,12 @@ category counted bold:
 | Project effect  | A place to watch and try again                             | 214   |
 
 The activity detail is the 12 icon, 6, "Repeatable" (85), 8 and the goal
-(262). The widest string leaves 98 spare at the phone insets.
+(262). The widest string leaves 135.64 spare at 874x402.
 
-| View               | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4` | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
-| ------------------ | --------- | ------------------------------- | ----------------------------------- |
-| Phone insets       | 199       | 200: row gaps tighten by 1      | 156: 43 spare                       |
-| 720x360, no insets | 218       | 200: 18 spare                   | 156: 62 spare                       |
+| View    | Body room | Jobs, `20 + 8 + 4 x 40 + 3 x 4` | Projects, `20 + 8 + 3 x 40 + 2 x 4` |
+| ------- | --------- | ------------------------------- | ----------------------------------- |
+| 720x360 | 218       | 200: 18 spare                   | 156: 62 spare                       |
+| 874x402 | 199.19    | 200: spacing tightens by 0.81   | 156: 43.19 spare                    |
 
 Gameplay's galaxies offer two or three projects, so the Projects page never
 scrolls at these views.

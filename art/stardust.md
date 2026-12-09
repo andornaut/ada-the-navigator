@@ -88,11 +88,11 @@ outline. It is a vector, never the pickup upscaled. It is full colour, so the
 discovery cache's Map chip and edge marker draw its ink silhouette,
 [`map-stardust`](map.md#glyphs), instead.
 
-| Drawn at | Use                                                                   |
-| -------- | --------------------------------------------------------------------- |
-| 20 px    | HUD status pill, station balances, confirm price, Trade and ship card |
-| 16 px    | Shop price pills                                                      |
-| 12 px    | Station pane count hint                                               |
+| Drawn at | Use                                                                      |
+| -------- | ------------------------------------------------------------------------ |
+| 20 px    | HUD status pill, station balances, confirm price, Exchange and ship card |
+| 16 px    | Shop price pills                                                         |
+| 12 px    | Station pane count hint                                                  |
 
 ## HUD count
 
