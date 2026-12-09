@@ -9,7 +9,7 @@ import { decodePng } from "@andornaut/art-kit/build/png";
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
 import { uiIconUrl } from "../src/data/uiIconUrl.ts";
-import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { BASE_VIEW, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
   asteroidFixture,
@@ -4838,7 +4838,8 @@ try {
           ? [`${name}, ${key}: subject rows ${top}..${bottom} in the ${strip} strip`]
           : [];
       });
-  const desktopView = { height: 720, width: 1280 };
+  // The gc-0063 views: 720x360, and the notched phone at its pixel ratio with its insets.
+  const baseView = BASE_VIEW.viewport;
   const viewBeforeStrips = page.viewportSize();
   // Each run as the panel and the camera see it: its pages with each background as its strip,
   // subject box and canvas. Runs alike in that measure alike, so one is measured for all (the
@@ -4873,24 +4874,24 @@ try {
   await [...heldRuns.values()].reduce(
     (prior, { covers, held, name, pages }, index) =>
       prior.then(async () => {
-        await page.setViewportSize(desktopView);
+        await page.setViewportSize(baseView);
         await seedOnce(held, `ada-browser.story-strips-${index}.v1`);
         await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
         await page.locator(".ada-story-background[data-strips]").waitFor({ state: "attached" });
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(300);
-        const desktop = await readStrips();
+        const base = await readStrips();
         const leavePhone = await setDeviceView(page, NOTCH_VIEW);
         const { restore } = await setPhoneInsets();
         await page.waitForTimeout(300);
         const phone = await readStrips();
         await restore();
-        await leavePhone(desktopView);
+        await leavePhone(baseView);
         stripRuns.push({
+          base,
           covers,
-          desktop,
           misfits: [
-            ...stripMisfits(`${name} at 1280x720`, pages, desktop),
+            ...stripMisfits(`${name} at ${BASE_VIEW.name}`, pages, base),
             ...stripMisfits(`${name} at ${NOTCH_VIEW.name}`, pages, phone),
           ],
           name,
@@ -4908,7 +4909,7 @@ try {
   );
   events.checks.push(
     "Every story run's measured strip holds each page's subject box with 2 logical px to spare " +
-      "at 1280x720 and on the notched phone",
+      "at 720x360 and on the notched phone",
   );
 
   // The start screen (art/layout.md "Start screen"): every part in play-view px from the game
