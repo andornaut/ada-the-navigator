@@ -1,6 +1,7 @@
 import type { RequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import {
   createImageCache,
+  cssImageUrls,
   PENDING_ATTRIBUTE,
   revealWhenDecoded,
 } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -24,35 +25,13 @@ interface BootPage {
   >;
 }
 
-/** Discover only the first screen's active UI images; hidden/optional world art keeps its fallback. */
-function screenImages(
-  page: BootPage,
-  root: HTMLElement,
-): { readonly url: string; readonly image?: HTMLImageElement }[] {
-  const urls: { url: string; image?: HTMLImageElement }[] = [];
-  const css = new Set<string>();
-  for (const node of [root, ...root.querySelectorAll<HTMLElement>("*")]) {
-    if (node.closest("[hidden], #boot-splash, .ada-loading, #boot-progress")) {
-      continue;
-    }
-    const style = page.window.getComputedStyle(node);
-    if (style.display === "none" || style.visibility === "hidden") {
-      continue;
-    }
-    if (node.tagName === "IMG") {
-      const image = node as HTMLImageElement;
-      if (image.currentSrc || image.src) {
-        urls.push({ image, url: image.currentSrc || image.src });
-      }
-    }
-    for (const value of [style.backgroundImage, style.borderImageSource]) {
-      for (const match of value.matchAll(/url\(["']?([^"')]+)["']?\)/g)) {
-        css.add(new URL(match[1]!, page.document.baseURI).href);
-      }
-    }
-  }
-  return [...urls, ...[...css].map((url) => ({ url }))];
-}
+/** The first screen's active UI images; hidden/optional world art keeps its fallback. */
+const SCREEN_IMAGES = {
+  exclude: "#boot-splash, .ada-loading, #boot-progress",
+  hidden: "skip",
+  images: true,
+  properties: ["backgroundImage", "borderImageSource"],
+} as const;
 
 /** Page-owned required resources survive a failed game attempt and its Retry. */
 export function prepareBootReveal(page: BootPage, root: HTMLElement, onRevealed: () => void) {
@@ -95,7 +74,10 @@ export function prepareBootReveal(page: BootPage, root: HTMLElement, onRevealed:
       // Inspect the active screen without its temporary boot visibility rule in the same task.
       root.removeAttribute(PENDING_ATTRIBUTE);
       try {
-        screenImages(page, page.ui).forEach(({ image, url }) => ui.requireImage(url, image));
+        cssImageUrls(
+          { ...SCREEN_IMAGES, baseURI: page.document.baseURI, view: page.window },
+          page.ui,
+        ).forEach(({ image, url }) => ui.requireImage(url, image));
       } finally {
         root.setAttribute(PENDING_ATTRIBUTE, "");
       }
