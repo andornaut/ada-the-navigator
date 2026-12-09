@@ -1,3 +1,4 @@
+import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { ACTION_GAPS } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
@@ -1975,11 +1976,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       pinch = next;
       return;
     }
-    if (
-      press &&
-      !press.moved &&
-      Math.hypot(at.x - press.at.x, at.y - press.at.y) > MAP_SCREEN.dragThreshold
-    ) {
+    if (press && !press.moved && exceedsSlop(MAP_SCREEN.dragThreshold, press.at, at)) {
       press.moved = true;
       cancelFieldAction();
     }

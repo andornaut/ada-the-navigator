@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
@@ -550,6 +551,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     chromeLayouts: [],
     createButton,
     document: f.document,
+    exceedsSlop,
     fieldAction: null,
     framePoint,
     hitAround,
