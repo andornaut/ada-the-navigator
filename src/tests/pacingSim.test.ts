@@ -285,7 +285,11 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
       scenario: {
         behaviour: { salvageShare: 1 },
         description: "",
-        economy: { upgradeDropChance: { heavy: 1, small: 1 } },
+        economy: {
+          upgradeDropChance: Object.fromEntries(
+            Object.keys(ECONOMY.upgradeDropChance).map((kind) => [kind, 1]),
+          ),
+        },
         name: "upgrades",
         prices: {},
       },

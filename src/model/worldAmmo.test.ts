@@ -200,6 +200,15 @@ describe("world ammunition odds", () => {
       rapidMissile: 12,
       scattershot: 7,
     });
-    expect(ECONOMY.upgradeDropChance).toEqual({ heavy: 0.2, small: 0.0025 });
+    expect(ECONOMY.upgradeDropChance).toEqual({
+      capital: 0.05,
+      fighter: 0.0025,
+      frigate: 0.02,
+      hostileStation: 0.05,
+      interceptor: 0.0025,
+      platform: 0.05,
+      retaliator: 0.01,
+      swarm: 0.0025,
+    });
   });
 });

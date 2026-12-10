@@ -62,9 +62,7 @@ export function rollHeavyDefeatUpgrade(
   { id, seed }: EnemyPayoutIdentity,
   archetype: EnemyActorKind,
 ): boolean {
-  const upgradeChance =
-    archetype === "frigate" || archetype === "platform" ? 0.1 : catalog.upgradeDropChance.heavy;
-  return randomStream(seed, `salvage:${wreckEnemyId(id)}`)() < upgradeChance;
+  return randomStream(seed, `salvage:${wreckEnemyId(id)}`)() < catalog.upgradeDropChance[archetype];
 }
 
 /** A destroyed enemy's payout, with an exclusive upgrade outcome for heavies. */
@@ -79,7 +77,7 @@ export function rollEnemyDrop(
   }
   return {
     stardust: enemyStardust(identity, archetype),
-    upgrade: !HEAVIES.includes(archetype) && chance(next, catalog.upgradeDropChance.small),
+    upgrade: !HEAVIES.includes(archetype) && chance(next, catalog.upgradeDropChance[archetype]),
   };
 }
 
@@ -121,7 +119,7 @@ export function rollRockAmmoDrop(
 
 /**
  * A salvaged heavy's drop: its Stardust, half what destroying it gives, and an upgrade pickup
- * at the heavy chance.
+ * at its kind's chance.
  */
 export function rollSalvageDrop(
   catalog: EconomyCatalog,
@@ -131,7 +129,7 @@ export function rollSalvageDrop(
 ): Drop {
   return {
     stardust: Math.floor(enemyStardust(identity, archetype) / 2),
-    upgrade: chance(next, catalog.upgradeDropChance.heavy),
+    upgrade: chance(next, catalog.upgradeDropChance[archetype]),
   };
 }
 

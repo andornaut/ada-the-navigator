@@ -1,4 +1,5 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
+import type { EnemyActorKind } from "./enemyActors.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import {
@@ -86,10 +87,12 @@ export interface StationDensity {
 
 export interface EconomyCatalog {
   /**
-   * Chance, the same in every galaxy, that a destroyed small craft or a salvaged heavy drops an
-   * upgrade pickup; a destroyed heavy drops none.
+   * Chance by enemy kind, the same in every galaxy, of a free upgrade pickup
+   * (gameplay/economy.md "Earning Stardust"). A destroyed small craft rolls it besides its
+   * Stardust; a destroyed heavy's success replaces its Stardust, and a salvaged heavy rolls it
+   * besides half its Stardust. Named bosses are capitals.
    */
-  upgradeDropChance: { readonly heavy: number; readonly small: number };
+  upgradeDropChance: Readonly<Record<EnemyActorKind, number>>;
   /**
    * An upgrade drop's weights (gameplay/economy.md "Earning Stardust"): each category's, then
    * each weapon's within Weapons. A category or weapon with nothing left leaves the pool.
@@ -388,7 +391,16 @@ export const ECONOMY: EconomyCatalog = {
   // The tractor beam's pull radius and speed by level, alike for every pickup.
   tractorRadius: { base: 60, levels: [90, 120, 150] },
   tractorSpeed: { base: 150, levels: [175, 200, 225] },
-  upgradeDropChance: { heavy: 0.2, small: 0.0025 },
+  upgradeDropChance: {
+    capital: 0.05,
+    fighter: 0.0025,
+    frigate: 0.02,
+    hostileStation: 0.05,
+    interceptor: 0.0025,
+    platform: 0.05,
+    retaliator: 0.01,
+    swarm: 0.0025,
+  },
   upgradeDropWeights: {
     categories: { engine: 1, shield: 1, tractor: 1, weapons: 1 },
     // Each weapon half as likely as the one before it in weapon order.

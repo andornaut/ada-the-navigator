@@ -185,10 +185,10 @@ it("keeps Ada's ram damage and collision motion while suppressing the surrendere
 });
 
 it.each([
-  ["frigate", 0.1],
-  ["platform", 0.1],
-  ["capital", 0.2],
-  ["hostileStation", 0.2],
+  ["frigate", 0.02],
+  ["platform", 0.05],
+  ["capital", 0.05],
+  ["hostileStation", 0.05],
 ] as const)("rolls %s's exclusive upgrade at %f using the existing actor seed", (kind, chance) => {
   const seed = 77;
   for (let index = 0; index < 256; index++) {

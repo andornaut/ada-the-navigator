@@ -134,9 +134,10 @@ describe("job board review decisions", () => {
 
   it("pays the platform's full rolled Stardust or one replacement upgrade", () => {
     const seed = 1;
-    const ids = Array.from({ length: 64 }, (_, index) => `field:platform:${index}`);
-    const normal = ids.find((id) => randomStream(seed, `salvage:${id}`)() >= 0.1)!;
-    const upgraded = ids.find((id) => randomStream(seed, `salvage:${id}`)() < 0.1)!;
+    const chance = ECONOMY.upgradeDropChance.platform;
+    const ids = Array.from({ length: 256 }, (_, index) => `field:platform:${index}`);
+    const normal = ids.find((id) => randomStream(seed, `salvage:${id}`)() >= chance)!;
+    const upgraded = ids.find((id) => randomStream(seed, `salvage:${id}`)() < chance)!;
     const amount = enemyStardust({ id: normal, seed }, "platform");
     expect(amount).toBeGreaterThanOrEqual(15);
     expect(amount).toBeLessThanOrEqual(25);

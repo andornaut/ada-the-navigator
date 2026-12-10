@@ -709,11 +709,11 @@ describe("Stardust drops", () => {
   });
 
   it.each([
-    [1, "swarm"],
-    [3, "retaliator"],
+    [1, "swarm", 0.0025],
+    [3, "retaliator", 0.01],
   ] as const)(
-    "in galaxy %i drops an upgrade pickup from a destroyed %s 0.25% of the time, never extra Stardust",
-    (galaxy, archetype) => {
+    "in galaxy %i drops an upgrade pickup from a destroyed %s at probability %f, never extra Stardust",
+    (galaxy, archetype, chance) => {
       const draws = 200000;
       let dropped = 0;
       const identity = { id: `route-fixture:${galaxy}`, seed: 11 };
@@ -728,26 +728,26 @@ describe("Stardust drops", () => {
         strictEqual(drop.stardust, reward);
         dropped += drop.upgrade ? 1 : 0;
       }
-      expect(Math.abs(dropped / draws - 0.0025)).toBeLessThan(0.0025 * 0.15);
+      expect(Math.abs(dropped / draws - chance)).toBeLessThan(chance * 0.15);
     },
   );
 
   it.each([
-    ["frigate", 0.1],
-    ["platform", 0.1],
-    ["capital", 0.2],
+    ["frigate", 0.02],
+    ["platform", 0.05],
+    ["capital", 0.05],
   ] as const)(
     "replaces the full %s payout with an upgrade at probability %f",
     (archetype, chance) => {
       let upgrades = 0;
-      const count = 3000;
+      const count = 20000;
       for (let index = 0; index < count; index++) {
         const identity = { id: `route-fixture:${index}`, seed: 5 };
         const drop = rollEnemyDrop(ECONOMY, identity, archetype, () => 0);
         expect(drop.stardust).toBe(drop.upgrade ? 0 : enemyStardust(identity, archetype));
         upgrades += Number(drop.upgrade);
       }
-      expect(Math.abs(upgrades / count - chance)).toBeLessThan(0.025);
+      expect(Math.abs(upgrades / count - chance)).toBeLessThan(chance * 0.2);
     },
   );
 
