@@ -5979,17 +5979,18 @@ export function batchCaptures(ctx) {
   // A held supply run's Talk at Sunflower's workshop: Rivet's objective with Drop and Keep
   // activity, on the notched phone and at 720x360 (`activity-keep-<view>.png`).
   async function activityKeep() {
+    // One held run, serialized for each view.
+    const { model } = supplyModel({ x: -40, y: -10 }, "workshop");
+    model.interact();
+    model.choose("take");
+    model.state.dialogue = null;
+    model.interact();
+    assert.equal(
+      model.state.dialogue?.context,
+      "activityActive:workshop",
+      "Talk at the workshop shows the held supply run",
+    );
     await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
-      const { model } = supplyModel({ x: -40, y: -10 }, "workshop");
-      model.interact();
-      model.choose("take");
-      model.state.dialogue = null;
-      model.interact();
-      assert.equal(
-        model.state.dialogue?.context,
-        "activityActive:workshop",
-        "Talk at the workshop shows the held supply run",
-      );
       const shot = `activity-keep-${sizeName(insets, viewport)}`;
       await open(canonical(model, shot), { frozen: false, viewport });
       const page = ctx.page();
