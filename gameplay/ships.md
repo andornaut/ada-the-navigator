@@ -670,7 +670,10 @@ complete formation within existing population, archetype and footprint caps or
 wait. Required story/quest guard frigates are always present; only their support
 fighters may number as listed above. Reserve actual required sites, hulls and
 exclusion zones before optional rocks/ambient encounters, then fit support
-under existing caps. Never turn failed placement into an empty route plan,
+under existing caps. At activation, ambient enemies that block a required
+guard's spot or budget are moved or removed; the guard and its required site
+enter the world together, never one without the other
+([Rules](rules.md#space-encounters-and-feedback)). Never turn failed placement into an empty route plan,
 raise caps, remotely summon a guard toward Ada or reveal hidden targets. The
 local Talk-range cue in [Rules](rules.md#space-encounters-and-feedback) is not a remote summons.
 Guards patrol near their station/objective outside its exclusion zone and block

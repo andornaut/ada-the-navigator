@@ -2218,6 +2218,11 @@ Enemy speeds are fixed in world units and the same in every galaxy (see
 [Ships](ships.md#values)); pursuit range is finite. Frigates and capital ships can
 block required quest routes in the first five galaxies. A required story or quest
 guard frigate must always be present and blocks its route until destroyed.
+Required sites and their guards outrank ambient encounters at activation as
+well as in planning: when ambient enemies crowd a guard's formation or exhaust
+the local budget, those ambient enemies are moved or removed so the guard and
+its required site always enter the world together. A tracked required site is
+never marked over empty space once its area has loaded.
 Only its support fighters may number zero to two, within existing
 caps. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
