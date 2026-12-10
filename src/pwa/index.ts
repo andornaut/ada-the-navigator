@@ -46,6 +46,7 @@ import { installationFailure } from "./installation/index.ts";
 import { createUpdateOffer } from "./updateOffer.ts";
 
 export type { UpdateOffer } from "./updateOffer.ts";
+export { holdUpdateOffer } from "./updateOffer.ts";
 export type { InstallOutcome } from "@andornaut/game-kit/runtime/web/pwa/dom/installFlow";
 export {
   type InstallState,

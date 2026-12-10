@@ -172,8 +172,9 @@ launch and on resume; an update fetches only the changed files and stages them
 apart from the active build. A complete staged build activates silently at the
 next launch, before game construction or save access. When staging completes
 during a session, the Update now card shows on any screen and pauses play:
-Update now saves, then switches with no download; Cancel continues play on the
-active build. The landing page at `/` registers the router without installing,
+Update now closes the card, saves, then switches with no download; Back, Escape,
+the close X and Cancel continue play on the active build. An update staged while
+required loading runs holds its card until that loading finishes. The landing page at `/` registers the router without installing,
 so an app installed from it opens offline once the game has installed a build.
 The page and router share one clean, full Git build identity; missing or dirty
 identity rejects a production build.

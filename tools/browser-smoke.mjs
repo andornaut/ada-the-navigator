@@ -2482,9 +2482,17 @@ try {
   await page.locator('[data-action="settings-close"]').click();
   await page.locator('[data-action="pause-settings"]:focus').waitFor();
   await resumeIfPaused();
-  const fpsCounter = page.locator("#app > .ada-fps");
+  // The Kit readout, a child of <html>, sits 8 CSS px in from the window's bottom and right edges.
+  const fpsCounter = page.locator("html > .ui-fps-readout");
   await fpsCounter.waitFor({ state: "visible" });
   assert.match((await fpsCounter.textContent()) ?? "", /^\d+ FPS$/u);
+  const fpsBox = await fpsCounter.boundingBox();
+  const fpsView = page.viewportSize();
+  assert.deepEqual(
+    [fpsView.width - fpsBox.x - fpsBox.width, fpsView.height - fpsBox.y - fpsBox.height],
+    [8, 8],
+    "The FPS readout sits 8 px in from the bottom right",
+  );
   await seedOnce(safeSerialized, "ada-browser.before-installed-cheats.v1");
   // Exercise the iOS installed-window signal in this fixture without installing a PWA.
   await page.evaluate(() => {
@@ -2519,8 +2527,8 @@ try {
   await seedOnce(safeSerialized, "ada-browser.after-cheats.v1");
   events.checks.push(
     "Direct Cheats actions pause input, retain focus in browser and installed-window fixtures, " +
-      "and save their grants to the real save. The FPS counter sits in the safe corner above " +
-      "every layer.",
+      "and save their grants to the real save. The FPS counter sits 8 px in from the bottom right " +
+      "above every layer.",
   );
   await page.locator(".ada-use").waitFor({ state: "visible" });
   await contextControlProof(1, "friendly flight");

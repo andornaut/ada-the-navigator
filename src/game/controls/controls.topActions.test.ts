@@ -6,6 +6,7 @@ import {
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
+import { routePageBack } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { followUpdateOffer } from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
@@ -13,7 +14,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { DESKTOP_SHORTCUT_KEYS, isMenuExitKey } from "../../input/desktop.ts";
-import { createUpdateOffer } from "../../pwa/updateOffer.ts";
+import { createUpdateOffer, holdUpdateOffer } from "../../pwa/updateOffer.ts";
 import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
 import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
@@ -237,64 +238,10 @@ class Element extends EventTarget {
     }
   }
 }
-// A window where, as at a browser event's target, Back's capture listeners run before the others,
-// each in registration order.
-class FixtureWindow extends EventTarget {
-  readonly #back: { capture: boolean; listener: (event: Event) => void }[] = [];
-  override addEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | AddEventListenerOptions,
-  ): void {
-    if (type !== PAGE_BACK_EVENT || typeof listener !== "function") {
-      super.addEventListener(type, listener, options);
-      return;
-    }
-    const capture = typeof options === "boolean" ? options : options?.capture === true;
-    this.#back.push({ capture, listener });
-  }
-  override removeEventListener(
-    type: string,
-    listener: EventListenerOrEventListenerObject | null,
-    options?: boolean | EventListenerOptions,
-  ): void {
-    if (type !== PAGE_BACK_EVENT || typeof listener !== "function") {
-      super.removeEventListener(type, listener, options);
-      return;
-    }
-    const capture = typeof options === "boolean" ? options : options?.capture === true;
-    const index = this.#back.findIndex(
-      (entry) => entry.listener === listener && entry.capture === capture,
-    );
-    if (index >= 0) {
-      this.#back.splice(index, 1);
-    }
-  }
-  override dispatchEvent(event: Event): boolean {
-    if (event.type !== PAGE_BACK_EVENT) {
-      return super.dispatchEvent(event);
-    }
-    let stopped = false;
-    event.stopImmediatePropagation = () => {
-      stopped = true;
-    };
-    const ordered = [
-      ...this.#back.filter(({ capture }) => capture),
-      ...this.#back.filter(({ capture }) => !capture),
-    ];
-    for (const { listener } of ordered) {
-      if (stopped) {
-        break;
-      }
-      listener(event);
-    }
-    return !event.defaultPrevented;
-  }
-}
 class FixtureDocument extends EventTarget {
   readonly nodes: Element[] = [];
   hidden = false;
-  defaultView = Object.assign(new FixtureWindow(), {
+  defaultView = Object.assign(new EventTarget(), {
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
@@ -442,7 +389,8 @@ function fixture(exit = true, audit?: (actions: ActionRoot) => void, onStartBack
     key,
     openNavigation,
     options,
-    phoneBack: () => document.defaultView.dispatchEvent(new Event(PAGE_BACK_EVENT)),
+    // A platform Back as the page's Back owner routes it: the Kit's interceptors, then the event.
+    phoneBack: () => routePageBack(document.defaultView),
     root,
     setReady(value: boolean) {
       ready = value;
@@ -618,47 +566,79 @@ it("fences phone Back on an open stack, then restores focus one layer at a time"
   expect(f.openNavigation).not.toHaveBeenCalled();
 });
 
-it("cancels the update offer on phone Back while loading and once ready, before Controls' Back", () => {
+it("holds the update offer until loading finishes, then gives it every Back before the game", () => {
   const f = fixture();
-  // The Kit's update offer follower over a card that takes input: while the card shows, its
-  // capture listener on window cancels the offer on Back, as mountUpdateOfferCard registers it.
-  const offer = createUpdateOffer();
+  // The game's update offer as the Kit follows it: held while required loading runs.
+  const readiness = new Set<() => void>();
+  const offer = holdUpdateOffer(
+    {
+      ready: () => f.options.requiredReady(),
+      subscribe(listener) {
+        readiness.add(listener);
+        return () => readiness.delete(listener);
+      },
+    },
+    createUpdateOffer(),
+  );
   const save = vi.fn();
   const release = vi.fn();
   const follower = followUpdateOffer(
     {
       back: f.document.defaultView,
-      card: () => ({
-        accepts: () => true,
-        close: vi.fn(),
-        open: vi.fn(),
-        setEnabled: vi.fn(),
-        setTitle: vi.fn(),
-      }),
+      card: () => ({ accepts: () => true, close: vi.fn(), open: vi.fn(), setTitle: vi.fn() }),
       pause: () => release,
       save,
     },
     offer,
   );
   stops.push(follower.dispose);
-  for (const ready of [false, true]) {
+  // An open card under the offer, such as Pause or the Station, which Back would close.
+  const layerBack = vi.fn();
+  stops.push(f.backStack.register({ back: layerBack, isOpen: () => true }));
+  const setReady = (ready: boolean) => {
     f.setReady(ready);
-    const next = { dismiss: vi.fn(), updateNow: vi.fn(async () => {}), version: `next-${ready}` };
-    offer.offer(next);
-    expect(follower.isOpen()).toBe(true);
-    f.phoneBack();
-    // Cancelled like Cancel: the staged build stays for the next launch, and play continues.
-    expect(next.dismiss).toHaveBeenCalledOnce();
-    expect(next.updateNow).not.toHaveBeenCalled();
-    expect(offer.current().visible).toBe(false);
-    expect(follower.isOpen()).toBe(false);
-  }
-  expect(release).toHaveBeenCalledTimes(2);
-  expect(save).not.toHaveBeenCalled();
-  // The offer took each Back: nothing reached Controls' Back.
-  expect(f.openNavigation).not.toHaveBeenCalled();
+    readiness.forEach((listener) => listener());
+  };
+  setReady(false);
+  const next = {
+    dismiss: vi.fn(),
+    updateNow: vi.fn(() => new Promise<void>(() => {})),
+    version: "next",
+  };
+  offer.offer(next);
+  // Staged during loading: no card yet, and Back during loading does nothing.
+  expect(follower.isOpen()).toBe(false);
+  expect(release).not.toHaveBeenCalled();
   f.phoneBack();
-  expect(f.openNavigation).toHaveBeenCalledOnce();
+  expect(next.dismiss).not.toHaveBeenCalled();
+  expect(layerBack).not.toHaveBeenCalled();
+
+  setReady(true);
+  expect(follower.isOpen()).toBe(true);
+  f.phoneBack();
+  // Cancelled like Cancel: the staged build stays for the next launch, and play continues.
+  expect(next.dismiss).toHaveBeenCalledOnce();
+  expect(next.updateNow).not.toHaveBeenCalled();
+  expect(follower.isOpen()).toBe(false);
+  expect(release).toHaveBeenCalledOnce();
+  expect(save).not.toHaveBeenCalled();
+  expect(layerBack).not.toHaveBeenCalled();
+
+  // While Update now switches, with the card closed, Back is swallowed.
+  const switching = {
+    dismiss: vi.fn(),
+    updateNow: vi.fn(() => new Promise<void>(() => {})),
+    version: "switching",
+  };
+  offer.offer(switching);
+  expect(follower.isOpen()).toBe(true);
+  follower.accept();
+  expect(switching.updateNow).toHaveBeenCalledExactlyOnceWith(save);
+  expect(follower.isOpen()).toBe(false);
+  f.phoneBack();
+  expect(switching.dismiss).not.toHaveBeenCalled();
+  expect(layerBack).not.toHaveBeenCalled();
+  expect(f.openNavigation).not.toHaveBeenCalled();
 });
 
 it("offers Exit confirmation only for a ready bare Start platform Back", () => {

@@ -88,7 +88,7 @@ it("mounts the Kit update card in its own hidden modal with Ada's words, skins a
   expect(f.modal.hidden).toBe(true);
   expect(f.context.host).toBe(f.modal);
   expect(f.context.layer).toBe(kit.layer);
-  // The Kit opens the card pinned on top of the modal stack, and a page back on window cancels it.
+  // The Kit opens the card pinned on top of the modal stack, and routes the window's Back to it.
   expect(f.context.pinned).toBeUndefined();
   expect(f.context.back).toBe(kit.window);
   expect(f.context.text).toBe(f.text);

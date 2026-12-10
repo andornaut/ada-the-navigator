@@ -5,7 +5,6 @@
 export { ACTION_FOOTER_STYLE } from "../actionFooter.ts";
 export { ADA_CONTROL_PRESENTATION_STYLE } from "../controlPresentation.ts";
 export { DETAIL_CARD_STYLE } from "../detailCard.ts";
-export { FPS_STYLE } from "../fpsCounter.ts";
 export { NAVIGATION_BUTTON_STYLE } from "../navigationButton.ts";
 export { ADA_PAGER_STYLE } from "../pager.ts";
 export { QUESTS_SCREEN_STYLE } from "../questsScreen.ts";

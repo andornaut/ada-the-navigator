@@ -50,6 +50,12 @@ export const TYPE = {
   story: { lineHeight: 26, size: 18, weight: 400 },
 } as const;
 
+// The FPS readout's type, in device CSS px: the Game Kit readout's label role and font.
+export const FPS_READOUT = {
+  fontFamily: "ui-monospace, monospace",
+  label: { lineHeight: 16, size: 12, weight: 400 },
+} as const;
+
 // controls (src/ui/layout/core/controls.ts)
 
 // Standard actions: 48 high, a 44 face between a 2 top edge and a 2 lip; pressed, the face sinks

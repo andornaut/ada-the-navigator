@@ -97,12 +97,12 @@ function harness(cached: boolean) {
       bridge: UpdateOffer,
     ) {
       // As the Kit card does: the pause hook runs before the card opens on the stack, and its
-      // release after the card closes.
+      // release after the card closes. Update now closes the card while the build switches.
       let open = false;
       const view = {};
-      const dispose = bridge.subscribe(({ visible }) => {
-        if (open !== visible) {
-          open = visible;
+      const dispose = bridge.subscribe(({ accepting, visible }) => {
+        if (open !== (visible && !accepting)) {
+          open = visible && !accepting;
           if (open) {
             card.onOpenChange(true);
             stack.open(view);
@@ -161,10 +161,11 @@ it("pauses active controls synchronously when the verified offer arrives", async
   expect(f.onPauseChange.mock.calls).toEqual([[true]]);
   expect(f.state.accepts()).toBe(false);
   expect(f.next.updateNow).not.toHaveBeenCalled();
+  // Update now closes the card at once, releasing the pause, and the switch runs with no card.
   f.offer.accept(f.save);
-  expect(f.next.updateNow).toHaveBeenCalledExactlyOnceWith(f.save);
-  await Promise.resolve();
   expect(f.onPauseChange.mock.calls).toEqual([[true], [false]]);
+  expect(f.pauseButton.inert).toBe(false);
+  expect(f.next.updateNow).toHaveBeenCalledExactlyOnceWith(f.save);
 });
 
 it("ignores a queued cached replay after its controls have been disposed", async () => {

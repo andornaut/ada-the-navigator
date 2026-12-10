@@ -84,6 +84,7 @@ import {
   weaponName,
 } from "../model/index.ts";
 import {
+  holdUpdateOffer,
   installApp,
   installState,
   keepScreenOn,
@@ -549,10 +550,7 @@ export function buildScene(scene: UiContext): void {
       : { refusalReason: () => "Action unavailable." }),
     run: () => apply(() => scene.model.cheat(id)),
   });
-  scene.fpsCounter = createFpsCounter(
-    document.getElementById(VIEW_HOST_ID) ?? document.body,
-    () => scene.game.loop.actualFps,
-  );
+  scene.fpsCounter = createFpsCounter(() => scene.game.loop.actualFps, document);
   partial.push(() => scene.fpsCounter.dispose());
   const jumpAvailable = () =>
     !scene.jumping &&
@@ -1017,7 +1015,11 @@ export function buildScene(scene: UiContext): void {
     storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
-      offer: updateOffer,
+      // An update staged during required loading waits for it (gameplay/rules.md).
+      offer: holdUpdateOffer(
+        { ready: requiredReady, subscribe: (listener) => requiredLoading.subscribe(listener) },
+        updateOffer,
+      ),
       restore: () => scene.shell.defaultControl(),
       // Update now saves the game before it switches builds.
       save: () => flushScene(scene),

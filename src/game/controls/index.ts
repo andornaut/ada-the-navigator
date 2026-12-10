@@ -856,7 +856,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     window,
   );
   // Back and Escape close the innermost open card, innermost registered last; other cards join
-  // through registerBack. The update offer, pinned on top of the modal stack, takes back itself.
+  // through registerBack. The Kit's Back routing asks the update offer first (interceptPageBack):
+  // while it shows or switches, no Back reaches this stack.
   const backStack = createBackStack();
   const leaveBack = [
     backStack.register({ back: resource.close, isOpen: resource.isOpen }),
@@ -876,8 +877,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     backStack.register({ back: () => settings.closeSteps(), isOpen: () => settings.stepsOpen() }),
   ];
   // Platform Back closes one layer before offering the current screen's action, once required
-  // resources are ready. The update offer card cancels the offer on Back first, through its
-  // capture listener on window (mountUpdateOfferCard back), during loading too.
+  // resources are ready. A Back the update offer takes (interceptPageBack) never arrives here.
   const onBack = () => {
     if (!requiredReady()) {
       return;

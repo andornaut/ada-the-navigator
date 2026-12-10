@@ -12,8 +12,9 @@ Menu or Pause and restore focus to **Cheats**.
 
 The **FPS counter** switch is at the top of the right column in Settings. The
 choice persists on this device with the other Settings preferences. Its readout
-stays at the bottom right of the device viewport, inside the safe area and
-above the game and letterbox bands.
+is the Game Kit's, 8 px in from the screen's bottom and right safe-area edges,
+above every layer; it follows the window, not a turned game frame, and may sit
+over the letterbox bands.
 
 ## Save
 
