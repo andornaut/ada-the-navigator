@@ -109,19 +109,21 @@ function dock(model: GameModel): string {
 
 /**
  * Holds Ada still for a while and returns every line heard. A projects relay plays out line by
- * line; a tap dismisses any other conversation.
+ * line; a tap dismisses any other conversation. Each line shows for at least
+ * `CONVERSATION_TUNING.lineSeconds`, so one-second steps hear every line.
  */
 function listen(model: GameModel, seconds: number, until?: string) {
   const flight = model.state.flight!;
   const point = { ...flight.player };
   const heard: { key: string; mood: string; speaker: string; text: string }[] = [];
-  for (let step = 0; step < seconds / 0.05; step++) {
+  const step = 1;
+  for (let waited = 0; waited < seconds; waited += step) {
     flight.objects = flight.objects.filter(
       (object) => object.kind !== "enemy" && object.kind !== "hazard" && object.kind !== "debris",
     );
     flight.shots = [];
     at(model, point);
-    model.step(0.05, idle);
+    model.step(step, idle);
     model.dismissNotice();
     const line = model.conversation;
     if (line) {

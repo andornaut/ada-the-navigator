@@ -261,7 +261,7 @@ describe("ordinary slot density and moving-rock demand", () => {
     }
   });
 
-  it("targets 35% clumped requests with three to eight members in every galaxy", () => {
+  it("draws clumps of three to eight members, mostly four to six", () => {
     const { counts, gap, radius, scattered: scatteredShare, sizes } = SLOT_ROCK_CLUMPS;
     expect({ gap, radius, scatteredShare, sizes }).toEqual({
       gap: 30,
@@ -273,33 +273,36 @@ describe("ordinary slot density and moving-rock demand", () => {
     expect(counts.filter((count) => count >= 4 && count <= 6).length).toBeGreaterThan(
       counts.length / 2,
     );
+  });
+
+  // About 35% of requests are clumped. Each galaxy plans 144 cells, so each is its own test.
+  it.each(GALAXY_NUMBERS)("plans the clumped share of requests in galaxy %i", (galaxy) => {
+    const { counts } = SLOT_ROCK_CLUMPS;
     const average = counts.reduce((sum, count) => sum + count, 0) / counts.length;
-    for (const galaxy of GALAXY_NUMBERS) {
-      const local = spawnRules(galaxy, GALAXY_SIDE);
-      const density = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
-      const chance = local.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.clump!.chance;
-      expect(chance * average).toBeCloseTo(density * 0.35, 12);
-      let clumped = 0;
-      let scattered = 0;
-      for (let i = 0; i < 12; i++) {
-        for (let j = 0; j < 12; j++) {
-          const point = { x: half - i * rules.chunkSize, y: half / 3 - j * rules.chunkSize };
-          const key = worldCellKey(grid, worldCellAt(grid, point));
-          const report = cellPlan(point, [], local).report.kinds;
-          const holds = randomStream(seed, `spawn:${CLUMP_KIND}:${key}:clump`)() < chance;
-          const count = randomInt(
-            randomStream(seed, `spawn:${CLUMP_KIND}:${key}:count`),
-            0,
-            counts.length,
-          );
-          expect(report[CLUMP_KIND]?.requested ?? 0).toBe(holds ? counts[count] : 0);
-          clumped += report[CLUMP_KIND]?.requested ?? 0;
-          scattered += report.rock!.requested;
-        }
+    const local = spawnRules(galaxy, GALAXY_SIDE);
+    const density = SLOT_ROCKS_PER_AREA[galaxy] / SPAWN_AREA_CHUNKS;
+    const chance = local.bands[0]!.rocks.find(({ kind }) => kind === "rock")!.clump!.chance;
+    expect(chance * average).toBeCloseTo(density * 0.35, 12);
+    let clumped = 0;
+    let scattered = 0;
+    for (let i = 0; i < 12; i++) {
+      for (let j = 0; j < 12; j++) {
+        const point = { x: half - i * rules.chunkSize, y: half / 3 - j * rules.chunkSize };
+        const key = worldCellKey(grid, worldCellAt(grid, point));
+        const report = cellPlan(point, [], local).report.kinds;
+        const holds = randomStream(seed, `spawn:${CLUMP_KIND}:${key}:clump`)() < chance;
+        const count = randomInt(
+          randomStream(seed, `spawn:${CLUMP_KIND}:${key}:count`),
+          0,
+          counts.length,
+        );
+        expect(report[CLUMP_KIND]?.requested ?? 0).toBe(holds ? counts[count] : 0);
+        clumped += report[CLUMP_KIND]?.requested ?? 0;
+        scattered += report.rock!.requested;
       }
-      expect(clumped / (clumped + scattered), `${galaxy}`).toBeGreaterThan(0.29);
-      expect(clumped / (clumped + scattered), `${galaxy}`).toBeLessThan(0.41);
     }
+    expect(clumped / (clumped + scattered)).toBeGreaterThan(0.29);
+    expect(clumped / (clumped + scattered)).toBeLessThan(0.41);
   });
 
   it.each(GALAXY_NUMBERS)(

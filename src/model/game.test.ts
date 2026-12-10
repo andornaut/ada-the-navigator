@@ -795,85 +795,102 @@ describe("story and persistence", () => {
   });
 });
 
-it("finishes the mounted chapters in route order and resumes each terminal state", () => {
-  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-  launch(model);
-  introduce(model, "growers");
-  talk(model, "workshop");
-  talk(model, "salvagers");
-  talk(model, "workshop");
-  recoverHolodisk(model);
-  finishHome(model);
-  // Sunflower unlocks Whirlpool, next on the route.
-  expect(model.state.unlocked).toEqual([1, 3]);
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  launch(model, 3);
-  introduce(model, "whale");
-  const f = model.state.flight!;
-  const stones = f.objects.filter((o) => o.id.startsWith("whale-debris:"));
-  expect(stones).toHaveLength(CONTENT.tuning.whaleDebris.count);
-  expect(stones.map((o) => [o.asteroid, o.radius])).toEqual(
-    CONTENT.tuning.whaleDebris.asteroids.map((id) => [id, ASTEROID_SHAPES.get(id)!.radius]),
-  );
-  // Exercise the actual projectile/event path at each obstruction, without ambient enemies.
-  f.objects = f.objects.filter((o) => o.kind === "destination" || o.id.startsWith("whale-debris:"));
-  for (const debris of [...f.objects.filter((o) => o.id.startsWith("whale-debris:"))]) {
-    f.player = { x: debris.x - 100, y: debris.y };
-    f.velocity = { x: 0, y: 0 };
-    for (let i = 0; i < 400 && f.objects.some((o) => o.id === debris.id); i++) {
-      model.step(0.05, { ...idle, aim: { x: 1, y: 0 } });
-    }
-    expect(f.objects.some((o) => o.id === debris.id)).toBe(false);
-    expect(model.flightEvents).toContainEqual(
-      expect.objectContaining({ asteroid: debris.asteroid, type: "asteroidDestroyed" }),
-    );
-  }
-  expect(model.state.progress[3].stage).toBe(2);
-  model.returnHome();
-  launch(model, 3);
-  expect(model.state.flight!.objects.some((o) => o.id.startsWith("whale-debris:"))).toBe(false);
-  talk(model, "whale");
-  talk(model, "family");
-  talk(model, "whale");
-  expect(model.state.progress[3].questComplete).toBe(true);
-  expect(model.state.mode).toBe("space");
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  // Whirlpool's guarded pickup is played through in holodisk.test.ts.
-  model.state.progress[3].sounder = { outcome: "defeated", phase: "resolved" };
-  model.state.progress[3].holodisk = true;
-  finishHome(model);
-  // Each mounted chapter must finish before the next route position unlocks.
-  expect(model.state.unlocked).toEqual([1, 3, 4]);
-  expect(model.state.progress[3].resolved).toBe(true);
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  finishNeedle(model);
-  expect(model.state.unlocked).toEqual([1, 3, 4, 5]);
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  finishAndromeda(model);
-  expect(model.state.unlocked).toEqual([1, 3, 4, 5, 2]);
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
-  launch(model, 2);
-  introduce(model, "hub");
-  model.state.flight!.cargo = CONTENT.tuning.miningMilestones[1];
-  talk(model, "hub");
-  expect(model.state.flight!.storyScene?.id).toBe("blocked");
-  talk(model, "miner");
-  talk(model, "visitors");
-  model.state.flight!.cargo =
-    CONTENT.tuning.miningMilestones[2] - model.state.progress[2].deposited;
-  talk(model, "hub");
-  expect(model.state.flight!.storyScene).toEqual({
-    approach: { fraction: 0, phase: "meet" },
-    at: model.state.flight!.time,
-    id: "docking",
-    lineDue: true,
+describe("finishes the mounted chapters in route order and resumes each terminal state", () => {
+  const stage = scenarioStages();
+  let model: GameModel;
+
+  stage("finishes Sunflower, which unlocks Whirlpool", () => {
+    model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    launch(model);
+    introduce(model, "growers");
+    talk(model, "workshop");
+    talk(model, "salvagers");
+    talk(model, "workshop");
+    recoverHolodisk(model);
+    finishHome(model);
+    // Sunflower unlocks Whirlpool, next on the route.
+    expect(model.state.unlocked).toEqual([1, 3]);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
   });
-  recoverHolodisk(model);
-  finishHome(model);
-  // Cartwheel unlocks Phantom, last on the route.
-  expect(model.state.unlocked).toEqual([1, 3, 4, 5, 2, 6]);
-  expect(model.state.progress[2].resolved).toBe(true);
-  expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  stage("clears the Whirlpool whale debris through actual shots", () => {
+    launch(model, 3);
+    introduce(model, "whale");
+    const f = model.state.flight!;
+    const stones = f.objects.filter((o) => o.id.startsWith("whale-debris:"));
+    expect(stones).toHaveLength(CONTENT.tuning.whaleDebris.count);
+    expect(stones.map((o) => [o.asteroid, o.radius])).toEqual(
+      CONTENT.tuning.whaleDebris.asteroids.map((id) => [id, ASTEROID_SHAPES.get(id)!.radius]),
+    );
+    // Exercise the actual projectile/event path at each obstruction, without ambient enemies.
+    f.objects = f.objects.filter(
+      (o) => o.kind === "destination" || o.id.startsWith("whale-debris:"),
+    );
+    for (const debris of [...f.objects.filter((o) => o.id.startsWith("whale-debris:"))]) {
+      f.player = { x: debris.x - 100, y: debris.y };
+      f.velocity = { x: 0, y: 0 };
+      for (let i = 0; i < 400 && f.objects.some((o) => o.id === debris.id); i++) {
+        model.step(0.05, { ...idle, aim: { x: 1, y: 0 } });
+      }
+      expect(f.objects.some((o) => o.id === debris.id)).toBe(false);
+      expect(model.flightEvents).toContainEqual(
+        expect.objectContaining({ asteroid: debris.asteroid, type: "asteroidDestroyed" }),
+      );
+    }
+    expect(model.state.progress[3].stage).toBe(2);
+  });
+  stage("finishes Whirlpool, which unlocks the Needle", () => {
+    model.returnHome();
+    launch(model, 3);
+    expect(model.state.flight!.objects.some((o) => o.id.startsWith("whale-debris:"))).toBe(false);
+    talk(model, "whale");
+    talk(model, "family");
+    talk(model, "whale");
+    expect(model.state.progress[3].questComplete).toBe(true);
+    expect(model.state.mode).toBe("space");
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+    // Whirlpool's guarded pickup is played through in holodisk.test.ts.
+    model.state.progress[3].sounder = { outcome: "defeated", phase: "resolved" };
+    model.state.progress[3].holodisk = true;
+    finishHome(model);
+    // Each mounted chapter must finish before the next route position unlocks.
+    expect(model.state.unlocked).toEqual([1, 3, 4]);
+    expect(model.state.progress[3].resolved).toBe(true);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  });
+  stage("finishes the Needle, which unlocks Andromeda", () => {
+    finishNeedle(model);
+    expect(model.state.unlocked).toEqual([1, 3, 4, 5]);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  });
+  stage("finishes Andromeda, which unlocks Cartwheel", () => {
+    finishAndromeda(model);
+    expect(model.state.unlocked).toEqual([1, 3, 4, 5, 2]);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  });
+  stage("finishes Cartwheel, which unlocks Phantom", () => {
+    launch(model, 2);
+    introduce(model, "hub");
+    model.state.flight!.cargo = CONTENT.tuning.miningMilestones[1];
+    talk(model, "hub");
+    expect(model.state.flight!.storyScene?.id).toBe("blocked");
+    talk(model, "miner");
+    talk(model, "visitors");
+    model.state.flight!.cargo =
+      CONTENT.tuning.miningMilestones[2] - model.state.progress[2].deposited;
+    talk(model, "hub");
+    expect(model.state.flight!.storyScene).toEqual({
+      approach: { fraction: 0, phase: "meet" },
+      at: model.state.flight!.time,
+      id: "docking",
+      lineDue: true,
+    });
+    recoverHolodisk(model);
+    finishHome(model);
+    // Cartwheel unlocks Phantom, last on the route.
+    expect(model.state.unlocked).toEqual([1, 3, 4, 5, 2, 6]);
+    expect(model.state.progress[2].resolved).toBe(true);
+    expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
+  });
 });
 
 describe("plays each Cartwheel story scene first, then its line, at the held story destinations", () => {
