@@ -1002,8 +1002,12 @@ ring with an open centre at rest and one symbol per action. It is a Game Kit
 HUD disc (`createUseDisc`, `src/ui/useDisc.ts`) off the canvas, its box the
 75x75 frame, drawing Art's opaque SVG faces for the current action
 (`use-<action>` in `public/art/ui/hud-discs.json`) at the index's 0.85
-opacity, the sticks' 85%, in every state. A quest action shows the ring alone
-(`use-quest`). Placement and press shape are `USE_DISC` in
+opacity, the sticks' 85%, in every state. The disc never shows a quest icon:
+it and the [Use callout](destinations.md#use-callout) over the target always
+show the same action symbol and run the same action, Tow attach on `use-tow`
+and Quest details on `use-use` included (see
+[Use callout symbols](destinations.md#use-callout-symbols)). Placement and
+press shape are `USE_DISC` in
 [Layout](layout.md#hud-and-overlays). It shows only while an interaction is
 available, on a touch screen, outside modals; desktop hides it with no hint,
 and Space activates the action. Its accessible name is the action's Gameplay
@@ -1072,7 +1076,7 @@ same sources as today: the Pause and Menu pose SVGs, the Exit disc from each
 Pause pose (`art/tools/exit-disc.ts`), and the Use disc's own layers
 (`useDiscLayers` in `src/ui/touchChrome.ts`) drawn as vector circles,
 round-capped strokes and polygons. Each Use action has its own disc,
-`use-<action>`, and `use-quest` is the ring alone.
+`use-<action>`, and every Use disc carries its action's symbol.
 
 - A strip holds the `ui-pause` sheet's frames 1 to 3 left to right with no
   gaps, each frame in its own clipped cell at the pose's size: the press pose

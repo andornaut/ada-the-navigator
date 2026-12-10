@@ -31,13 +31,16 @@ leaf green `#9ccc5a`, 1.13:1.
 
 ## Use callout
 
-While Use is available at a destination, a callout above it shows the action
-Use performs there, with the [Use disc](controls.md#use-disc)'s symbol. Tech
-draws it in code at runtime, at screen resolution, like the Use disc.
+While Use is available at a target, a callout above it shows the action Use
+performs there. The callout and the touch [Use disc](controls.md#use-disc)
+always show the same action symbol and run the same action. Targets are
+destinations, a stranded craft for Tow attach and a quest-linked object for
+Quest details. Tech draws the callout in code at runtime, at screen
+resolution, like the Use disc.
 
-- **Shown** only while Ada is in that destination's Use range (Gameplay's 160
+- **Shown** only while Ada is in that target's Use range (Gameplay's 160
   world units from its centre, `talkRange`) and Use acts on it; hidden
-  otherwise. With two destinations in range, only the one Use acts on shows a
+  otherwise. With two targets in range, only the one Use acts on shows a
   callout.
 - **Show and hide**: alpha from 0 to 1 over 150 ms with `cubicOut` on
   entering the range, and from 1 to 0 over 150 ms on leaving it. A change of
@@ -59,13 +62,13 @@ The callout shares the world pin's 28 × 34 logical px frame. The disc centre
 | Symbol | The action's Use disc symbol cores, its ring centre (37.5, 37.5) on `O`, scaled by 0.42 (stroke 3 draws 1.26), no ink | Cream `#ead4aa` |
 
 - **Placement**: `O` is on the pivot's vertical, and the tail tip (0, 20)
-  sits 4 px above the destination's silhouette top, using the world pin's gap.
+  sits 4 px above the target's silhouette top, using the world pin's gap.
   Use and the world pin share the top of the rendered target artwork when
-  available. The callout falls back to the destination's placeholder or
-  sprite top.
-- **Symbols**: the Use disc's symbol for the action Use performs there: Dock
-  at every station, Talk at outposts, settlements and story places, and
-  Deliver, Deposit, Tow or Salvage wherever Gameplay's Use acts so.
+  available. The callout falls back to the target's placeholder or sprite
+  top.
+- **Symbols**: the callout symbol equals the Use disc symbol for every action,
+  as listed in [Use callout symbols](#use-callout-symbols). The Use disc never
+  shows a quest icon, so neither does the callout.
 - **Contrast**: the cream symbol is 9.59:1 on the navy face; the face is
   8.40:1 on Sunflower's sand and the ink edge 10.90:1 there; the cream rim is
   10.17:1 on Andromeda's field and above 10:1 on every dark field. The callout
@@ -74,6 +77,24 @@ The callout shares the world pin's 28 × 34 logical px frame. The disc centre
   the game area's border, the hunt glint's lavender rays and its ping ring, the
   weapon pickup's amber square, and the Use disc, a 75 px open ring with no
   face in the HUD.
+
+### Use callout symbols
+
+Each action draws its `USE_SYMBOLS` entry (`src/ui/touchChrome.ts`) on the
+disc and in the callout. The disc faces are in
+[`public/art/ui/hud-discs/`](../public/art/ui/hud-discs/).
+
+| Action        | Where Use acts so                                                     | Use disc face          | Symbol on disc and callout |
+| ------------- | --------------------------------------------------------------------- | ---------------------- | -------------------------- |
+| Dock          | A station or the mining hub with nothing due                          | `use-dock-rest.svg`    | Dock: arch over a ship     |
+| Talk          | Outposts, settlements and story places                                | `use-talk-rest.svg`    | Talk: three dots           |
+| Deliver       | The destination a carried item is bound for                           | `use-deliver-rest.svg` | Deliver: parcel and arrow  |
+| Deposit       | A station or the mining hub while Ada carries ore                     | `use-deposit-rest.svg` | Deposit: arrow into hopper |
+| Tow attach    | A stranded craft in range, the callout above the craft                | `use-tow-rest.svg`     | Tow: hook and eye          |
+| Salvage       | A salvage site                                                        | `use-salvage-rest.svg` | Salvage: magnet            |
+| Scan          | A landmark                                                            | `use-scan-rest.svg`    | Use: ring and dot          |
+| Use           | Reopen, repeat guidance and Astra's hint at a point of interest       | `use-use-rest.svg`     | Use: ring and dot          |
+| Quest details | The quest-linked object Use opens details for, when no action applies | `use-use-rest.svg`     | Use: ring and dot          |
 
 ## Collision, silhouette, dock and clearance
 
