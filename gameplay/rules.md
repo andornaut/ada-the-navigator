@@ -155,8 +155,13 @@ On Earth and in space, Next advances a linear page with a single forward choice.
 Show Previous only when a preceding page exists, including at topic lists and
 internal forks reached from that page. A topic list on a conversation's opening page
 never shows Previous, also when Ada returns to it from a topic, so it keeps
-room for up to three choices in Station Talk. Previous retraces the actual path and
-leaves applied outcomes intact. The navigation row sits at the bottom. Next is
+room for up to three choices in Station Talk. Previous goes to the current
+page's parent in the conversation, the page that leads to it, never simply to
+the last page shown. A topic answer's parent is its topic list; a topic list's
+parent is the page before the line that introduces it, so a list on the opening
+page has none. Where branches rejoin, the parent is the branch page Ada came
+through. After Ada returns to a topic list, Previous from it never reaches the
+topic answer she left. Previous leaves applied outcomes intact. The navigation row sits at the bottom. Next is
 primary and Previous is secondary. Previous sits at the row's left edge and Next
 at its right edge, alone or together.
 
@@ -183,8 +188,9 @@ text or dialogue in a readable panel at the bottom.
 A story run is every Earth and aboard page shown in a row between two points of
 play: it starts when Ada leaves the start screen, a flight or the galaxy map,
 or with Ada's room page's named action, and ends at the galaxy map or on Ada's
-room page with its named action. Previous follows the run across scene
-boundaries. The run that starts with Ada's room page's named action counts that
+room page with its named action. Previous follows the parent rule in
+[Dialogue navigation](#dialogue-navigation) across scene boundaries within the
+run. The run that starts with Ada's room page's named action counts that
 room page as its first, so Previous on the boarding page that follows returns
 to it. The "Welcome aboard, Navigator." page always follows the rock, so its
 Previous always returns to Ada's room page. A page that ends in a named action,
@@ -341,8 +347,9 @@ immediate exit from space.
 Story and quest interactions in space (Talk, Deliver, Tow and Deposit)
 open the conversation card: the storybook's story panel over the
 paused, dimmed space view. Each line shows its actual speaker's name tab and
-portrait. An interaction with no person to address uses Astra. Previous retraces
-the path within the open conversation without applying outcomes. In active
+portrait. An interaction with no person to address uses Astra. Previous follows
+the parent rule in [Dialogue navigation](#dialogue-navigation) within the open
+conversation without applying outcomes. In active
 activity dialogue, "Keep activity" closes the dialogue and retains the activity.
 
 A quest icon identifies a choice that advances the quest. A checkmark identifies
