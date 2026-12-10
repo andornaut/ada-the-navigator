@@ -52,12 +52,27 @@ export async function pauseClock(target, lead = 100, attempt = 0) {
   }
 }
 
+// Each page's CDP session that holds its safe-area override, which lasts as long as the session.
+const safeAreaSessions = new WeakMap();
+
 // Emulates a device's safe-area insets on target's page, cssInsets in CSS px (a side it lacks, or
-// null, has none): sets the page frame's --inset-* on <html>, which the turned-frame stylesheet
-// otherwise computes from env(safe-area-inset-*), and fires resize, on which the game's view-scale
-// bridge reads them again (Game Kit followFrameInsets). CSS reads them through Game Kit's
-// --ui-edge-offset-* at once; the bridge publishes the layout they give on its next frame.
+// null, has none): overrides env(safe-area-inset-*) through Chromium's
+// Emulation.setSafeAreaInsetsOverride, which the Kit FPS readout reads; sets the page frame's
+// --inset-* on <html>, which the turned-frame stylesheet otherwise computes from env(); and fires
+// resize, on which the game's view-scale bridge reads them again (Game Kit followFrameInsets). CSS
+// reads them through Game Kit's --ui-edge-offset-* at once; the bridge publishes the layout they
+// give on its next frame.
 export async function setFrameInsets(target, cssInsets) {
+  let session = safeAreaSessions.get(target);
+  if (session === undefined) {
+    session = await target.context().newCDPSession(target);
+    safeAreaSessions.set(target, session);
+  }
+  await session.send("Emulation.setSafeAreaInsetsOverride", {
+    insets: Object.fromEntries(
+      ["bottom", "left", "right", "top"].map((side) => [side, cssInsets?.[side] ?? 0]),
+    ),
+  });
   await target.evaluate((css) => {
     for (const side of ["bottom", "left", "right", "top"]) {
       if (css && side in css) {

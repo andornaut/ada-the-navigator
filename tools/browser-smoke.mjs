@@ -2486,12 +2486,18 @@ try {
   const fpsCounter = page.locator("html > .ui-fps-readout");
   await fpsCounter.waitFor({ state: "visible" });
   assert.match((await fpsCounter.textContent()) ?? "", /^\d+ FPS$/u);
+  // The readout follows the screen's safe-area insets (env()), which setFrameInsets emulates.
+  const fpsInsets = await page.evaluate(() => {
+    const inset = (side) =>
+      parseFloat(document.documentElement.style.getPropertyValue(`--inset-${side}`)) || 0;
+    return { bottom: inset("bottom"), right: inset("right") };
+  });
   const fpsBox = await fpsCounter.boundingBox();
   const fpsView = page.viewportSize();
   assert.deepEqual(
     [fpsView.width - fpsBox.x - fpsBox.width, fpsView.height - fpsBox.y - fpsBox.height],
-    [8, 8],
-    "The FPS readout sits 8 px in from the bottom right",
+    [fpsInsets.right + 8, fpsInsets.bottom + 8],
+    "The FPS readout sits 8 px in from the bottom right safe-area edges",
   );
   await seedOnce(safeSerialized, "ada-browser.before-installed-cheats.v1");
   // Exercise the iOS installed-window signal in this fixture without installing a PWA.
@@ -3992,8 +3998,27 @@ try {
         );
         await page.waitForTimeout(300);
         await capturePage(page, { path: `${output}/shop-update-${view.name}-offer.png` });
-        await updateCard.getByRole("button", { name: CONTENT.update.cancel, exact: true }).click();
-        await updateCard.waitFor({ state: "hidden" });
+        if (view === BASE_VIEW) {
+          // Escape on the card cancels the offer and goes no further: the Station and its Shop
+          // stay, and no Pause card opens. Chromium's Back guard is a close watcher, which a
+          // script cannot trigger; the unit tests route Back through the Kit (routePageBack).
+          await page.keyboard.press("Escape");
+          await updateCard.waitFor({ state: "hidden" });
+          await page.waitForTimeout(300);
+          assert.deepEqual(
+            await page.evaluate(() => ({
+              pause: Boolean(document.querySelector('[data-dialog="pause"]')?.checkVisibility()),
+              shop: Boolean(document.querySelector("[data-shop-stock]")?.checkVisibility()),
+            })),
+            { pause: false, shop: true },
+            "Escape cancels the update offer over the Shop and never reaches the game",
+          );
+        } else {
+          await updateCard
+            .getByRole("button", { name: CONTENT.update.cancel, exact: true })
+            .click();
+          await updateCard.waitFor({ state: "hidden" });
+        }
         await tapPurchase(`after an update offer over the Shop (${view.name})`, shieldItem);
         await page.waitForTimeout(300);
         await capturePage(page, { path: `${output}/shop-update-${view.name}-confirm.png` });
@@ -4006,7 +4031,8 @@ try {
   events.checks.push(
     "A tapped Shop row opens its purchase card as the topmost dialog over the locked Station, " +
       "also after an update offer, which opens over the Shop as the last open modal with one dim, " +
-      "at 720x360 and on the notched phone",
+      "at 720x360 and on the notched phone. Escape cancels the offer without closing the Shop or " +
+      "pausing",
   );
 
   // Towing never refuses the local map's Galaxies; leaving the galaxy from the galaxy map ends the

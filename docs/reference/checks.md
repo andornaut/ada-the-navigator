@@ -287,9 +287,11 @@ usable notched iPhone in landscape, with that device's real safe-area insets.
 The views are Game Kit's `layoutViews("landscape", SCREEN)`. The game reads
 safe-area insets only from the page frame's `--inset-*` (Game Kit
 `followFrameInsets`), and HUD and edge controls clear their edge offsets (left
-and right both the larger side inset). A check that needs the notched phone's
+and right both the larger side inset). The Kit FPS readout reads
+`env(safe-area-inset-*)` directly. A check that needs the notched phone's
 insets opens its viewport and emulates them with `setFrameInsets`
-(`tools/browser-support.mjs`), which sets `--inset-*` on `<html>`. The checks
+(`tools/browser-support.mjs`), which sets `--inset-*` on `<html>` and overrides
+`env()` through Chromium's `Emulation.setSafeAreaInsetsOverride`. The checks
 open the notched phone at its device pixel ratio 3: a capture set's context
 takes at least that ratio at its viewport, so a set that asks for 2 device px
 per CSS px gets 3 there, and the smoke's long-lived page switches to it with
@@ -616,7 +618,7 @@ so staging copies every entry by digest. Continue leaves the start screen, which
 asks for an update check, the page clock runs past the check cooldown and the
 card opens over the flight. It saves `update-card-<view>.png` with the card as
 it opens and `update-card-<view>-focus.png` after Tab, and fails unless Tab
-keeps the focus on the card.
+keeps the focus on the card and Update now closes it.
 `switch-disabled` opens Settings from the start screen's Menu, marks
 Sound (on) and Reduced motion (off) disabled as a disabled switch row does, and
 saves Settings at 1280x720 and 720x360 at rest and with Aim, an enabled

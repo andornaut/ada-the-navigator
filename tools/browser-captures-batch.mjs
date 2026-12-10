@@ -9199,7 +9199,8 @@ export function batchCaptures(ctx) {
   // digest. Continue leaves the start screen, which asks for an update check; the clock runs past
   // the shared check cooldown, the build stages and the card opens over the flight. Saves
   // update-card-<view>.png open, with the card focused as it opens, and
-  // update-card-<view>-focus.png after Tab gives a control keyboard focus.
+  // update-card-<view>-focus.png after Tab gives a control keyboard focus, then fails unless Update
+  // now closes the card.
   const UPDATE_CARD_VIEWS = [
     { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
     { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
@@ -9271,6 +9272,9 @@ export function batchCaptures(ctx) {
         `Tab keeps the focus on the update card: ${JSON.stringify(focused)}`,
       );
       await ctx.pageShot(`update-card-${name}-focus.png`);
+      // Update now closes the card at once; the switch saves and reloads with no card.
+      await card.getByRole("button", { name: CONTENT.update.accept, exact: true }).click();
+      await page.locator(".ada-update-modal .ada-card").waitFor({ state: "hidden", timeout: 5000 });
     });
   }
 
