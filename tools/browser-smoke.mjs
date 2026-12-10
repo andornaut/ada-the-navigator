@@ -3936,6 +3936,9 @@ try {
         page = fixture.page;
         await page.clock.install();
         await page.goto(fixture.url);
+        // The first install completes before the routes: it installs the deployed version, so the
+        // routed one is new to the device.
+        await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
         if (view.cssInsets) {
           await setFrameInsets(page, view.cssInsets);
         }
