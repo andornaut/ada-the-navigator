@@ -332,14 +332,14 @@ in route order. Fighter hull HP also applies to escorts.
 
 Small craft:
 
-| Position | `swarm` | `fighter` | `interceptor` | `retaliator` | Lead |
-| -------: | ------: | --------: | ------------: | -----------: | ---: |
-|        1 |       2 |         4 |             4 |           20 |  20% |
-|        2 |       2 |         4 |             4 |           20 |  40% |
-|        3 |       4 |         7 |             7 |           25 |  60% |
-|        4 |       4 |         7 |             7 |           25 |  80% |
-|        5 |       6 |        10 |            10 |           30 |  90% |
-|        6 |       6 |        10 |            10 |           30 | 100% |
+| Position | `swarm` | `fighter` | `interceptor` | `retaliator` |  Aim | Volley error |
+| -------: | ------: | --------: | ------------: | -----------: | ---: | -----------: |
+|        1 |       2 |         4 |             4 |           20 |  20% |           5° |
+|        2 |       2 |         4 |             4 |           20 |  40% |           4° |
+|        3 |       4 |         7 |             7 |           25 |  60% |           3° |
+|        4 |       4 |         7 |             7 |           25 |  80% |           2° |
+|        5 |       6 |        10 |            10 |           30 |  90% |         1.5° |
+|        6 |       6 |        10 |            10 |           30 | 100% |           1° |
 
 Heavies:
 
@@ -353,8 +353,8 @@ Heavies:
 |        6 |             85 |               4 |            200 |               8 |                  140 |                  250 |
 
 - Small-craft columns are hull HP. Group sizes are each roster's exact
-  ranges, with no route-position bonus. Lead is how much of Ada's movement enemy aim allows for (see
-  [Enemy aim](#enemy-aim)). Perception is the same at every position
+  ranges, with no route-position bonus. Aim is the galaxy's enemy aiming skill and Volley error the
+  per-volley error it gives (see [Enemy aim](#enemy-aim)). Perception is the same at every position
   ([Observation and intents](#observation-and-intents),
   [Ranges](rules.md#ranges)). Enemy-only weapons use the fixed intervals in
   [Enemy weapons](#enemy-weapons); shared weapons use the equipped-level rate
@@ -370,33 +370,44 @@ Heavies:
 
 ### Enemy aim
 
-Enemy aim is natural rather than perfect. Every turret and every forward-gun
-ship's nose follow it:
+Enemy aim mixes strategies like a human gunner, so no single dodge beats it.
+Every turret and every forward-gun ship's nose follow it:
 
-- **Lead skill:** each enemy keeps one lead skill for its life: its position's
-  Lead, varied per ship by the amount in the table below.
-- **Prediction:** it aims at where Ada will be when the shot arrives, from her
-  velocity averaged over the window below, scaled by its lead skill; 50% aims
-  halfway between where she is and where she will be. A sudden jink makes its
-  shots trail briefly before they catch up.
-- **Drift:** a slow sideways drift, up to the limit below either side of the
-  line of fire, changing smoothly over the time below, never random per shot.
+- **Aim:** each galaxy has one Aim value ([Difficulty](#difficulty)), the only
+  aiming difficulty setting. It scales how far Lead and Trend shots lead and
+  sets the volley error, 5° × (1 − Aim) + 1° either side. Each enemy keeps its
+  own Aim for its life: the galaxy's value varied per ship by the amount below.
+- **Modes:** each volley draws one mode by the shares below. Direct aims at
+  Ada's current position. Lead aims at where she will be when the shot arrives,
+  from her velocity over the short window, scaled by Aim. Trend does the same
+  from her velocity over the long window, so back-and-forth jinking averages
+  out and the shot lands near the middle of her weave.
+- **Bracketing:** an enemy with several weapons gives them different modes in
+  rotation within each volley, so one volley covers both where Ada is and where
+  she is heading.
+- **Missiles:** Heavy and Rapid Missiles never use Direct; they draw Lead or
+  Trend in proportion to those shares.
+- **Error and drift:** each volley adds a random error up to the volley error
+  either side of its line, on top of a slow sideways drift up to the drift limit,
+  changing smoothly over the drift change time.
 - **Limits:** a shot never aims behind Ada's current position, and the lead
   never exceeds the lead limit below.
-- **Direct aim:** hitscan beams and the lance's tracking line aim at Ada directly,
-  so an interceptor's nose points at Ada herself.
-- **Forward-gun ships:** the resulting aim point is where a forward-gun ship
-  turns its hull while its nose is on Ada, so lead and drift steer the nose. Its shots follow the
-  facing, and it fires only while the aim point is inside its
+- **Direct beams:** hitscan beams and the lance's tracking line aim at Ada
+  directly, so an interceptor's nose points at Ada herself.
+- **Forward-gun ships:** a forward-gun ship turns its hull toward the aim point
+  of its next volley, so mode, lead and error steer the nose. Its shots follow
+  the facing, and it fires only while the aim point is inside its
   [nose arc](#nose-fire).
 
-| Value                     | Setting                                         |
-| ------------------------- | ----------------------------------------------- |
-| Lead skill variation      | About 10% either way per ship                   |
-| Velocity averaging window | About the last 0.3 seconds                      |
-| Drift limit               | About 4 degrees either side of the line of fire |
-| Drift change time         | About a second or two                           |
-| Lead limit                | About 1 second of Ada's movement                |
+| Value               | Setting                                         |
+| ------------------- | ----------------------------------------------- |
+| Mode shares         | Direct 40%, Lead 40%, Trend 20%                 |
+| Short window (Lead) | Ada's velocity over about the last 0.3 seconds  |
+| Long window (Trend) | Ada's velocity over about the last 1 second     |
+| Aim variation       | About 10% either way per ship                   |
+| Drift limit         | About 4 degrees either side of the line of fire |
+| Drift change time   | About a second or two                           |
+| Lead limit          | About 1 second of Ada's movement                |
 
 ### Enemy weapons
 
@@ -576,11 +587,13 @@ below) and the `weapon-0` through `weapon-7` fill order are unchanged.
 
 ## Hostile station defenders and encounter lifetime
 
-The approved hostile station formation is one body and two `swarm` defenders.
-All three actors count toward existing population, archetype and footprint caps,
-using only the existing single nonstacking local allowance
-([Ambient admission](#ambient-admission)). Admit the complete formation
-atomically or defer it; never trim defenders or raise a cap.
+A hostile station's formation is its body and `swarm` defenders, numbering a
+draw within the galaxy's swarm group range at the station
+([Escort counts](#escort-counts)). The body counts toward existing population,
+archetype and footprint caps, using only the existing single nonstacking local
+allowance ([Ambient admission](#ambient-admission)); defenders do not count.
+Admit the complete formation atomically or defer it; never trim defenders or
+raise a cap.
 
 Do not replenish defenders within a flight. Continue retains existing actors,
 HP, weapon rolls, clocks and defender casualties. Fresh galaxy entry resets
@@ -619,7 +632,9 @@ lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). Th
 whole group must fit the local budget (the group size limit) and archetype
 limit. Swarm, fighter and interceptor groups draw a size within their roster
 range and shrink to the largest size that fits the budget, never below the
-range minimum. Frigate escorts consume budget slots; capital escorts do not.
+range minimum. Escorts and defenders of heavies, platforms and hostile
+stations consume no budget slots and count toward no archetype limit; the heavy,
+platform or station body counts as one hull.
 
 First-sight admission uses the local radius in the table below. It
 conservatively counts live neighbouring hulls whose footprints could share that
@@ -644,18 +659,36 @@ excluded rather than trimmed, and admission never raises the cap.
 
 Every heavy has one escort type:
 
-| Heavy                  | Escorts                                                                                                | Hulls counted                       |
-| ---------------------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------- |
-| Ambient frigate        | Two `fighter` escorts                                                                                  | 3 per formation, 6 per frigate pair |
-| Ambient capital        | Small-craft escorts, all one kind, per capital by galaxy and region (table below)                      | 1 per capital; escorts not counted  |
-| Hostile station        | Two `swarm` defenders ([Hostile station defenders](#hostile-station-defenders-and-encounter-lifetime)) | –                                   |
-| Platform               | One `retaliator` worker, or two `swarm` drones in Phantom ([Platforms](#platforms))                    | –                                   |
-| Required guard frigate | Support fighters, zero to two                                                                          | –                                   |
+| Heavy                  | Escorts                                                                                                         | Hulls counted                        |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
+| Ambient frigate        | `fighter` escorts, the galaxy's fighter group range                                                             | 1 per frigate; escorts not counted   |
+| Ambient capital        | Small-craft escorts, all one kind, per capital by galaxy and region (table below)                               | 1 per capital; escorts not counted   |
+| Hostile station        | `swarm` defenders, the galaxy's swarm group range                                                               | 1 per station; defenders not counted |
+| Platform               | One `retaliator` worker, or `swarm` drones in Phantom, the galaxy's swarm group range ([Platforms](#platforms)) | 1 per platform; escorts not counted  |
+| Required guard frigate | `fighter` support, the galaxy's fighter group range                                                             | 1 per frigate; support not counted   |
 
 | Galaxies           | Escorts per capital, inner region | Escorts per capital, middle and outer regions |
 | ------------------ | --------------------------------: | --------------------------------------------: |
 | Needle, Andromeda  |                                 2 |                                             3 |
 | Cartwheel, Phantom |                                 3 |                                             4 |
+
+#### Escort counts
+
+A frigate's escorts, a guard frigate's support, a hostile station's defenders
+and a Phantom platform's drones each number a stable per-formation draw within
+the galaxy roster's group range for that kind at the formation's location
+(Sunflower's range varies by region). Every heavy, platform and hostile station
+has at least one escort. Named bosses and story blockades keep their authored
+escorts.
+
+| Galaxy    | Swarm range (station defenders, Phantom drones) | Fighter range (frigate escorts, guard support) |
+| --------- | ----------------------------------------------- | ---------------------------------------------- |
+| Sunflower | 1–2 inner, 1–3 middle, 2–3 outer                | 1–2 inner, 1–3 middle, 2–3 outer               |
+| Whirlpool | 2–3                                             | 2–3                                            |
+| Needle    | 2–4                                             | 2–4                                            |
+| Andromeda | 3–4                                             | 2–4                                            |
+| Cartwheel | 3–5                                             | 2–4                                            |
+| Phantom   | 3–5                                             | 2–4                                            |
 
 Each ambient capital's escorts are all one kind, `swarm`, `fighter` or
 `interceptor`, never `retaliator`, chosen by a stable per-ship draw with its
@@ -671,8 +704,8 @@ is weaker: a Hammer takes position 1's values and a Broad wing position 4's
 ([Difficulty](#difficulty)). Its weapons fire at the current galaxy's equipped
 level and fire rate. Ambient capitals appear in every region. Admit the
 complete formation within existing population, archetype and footprint caps or
-wait. Required story/quest guard frigates are always present; only their support
-fighters may number as listed above. Reserve actual required sites, hulls and
+wait. Required story/quest guard frigates are always present with their support
+fighters as listed above. Reserve actual required sites, hulls and
 exclusion zones before optional rocks/ambient encounters, then fit support
 under existing caps. At activation, ambient enemies that block a required
 guard's spot or budget are moved or removed; the guard and its required site
@@ -872,8 +905,9 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
 - **Escort:** in Needle and Cartwheel, each platform has one `retaliator`
   worker of the site's body: a Mining Freighter tracing the ore field's rocks,
   or a Cargo Hauler patrolling the wreck. The worker ignores Ada until she hits
-  it. In Phantom, which has no retaliators, each platform has two `swarm`
-  drones instead. A platform and its escort are placed and despawn together,
+  it. In Phantom, which has no retaliators, each platform has `swarm`
+  drones instead, numbering the galaxy's swarm range
+  ([Escort counts](#escort-counts)). A platform and its escort are placed and despawn together,
   and a destroyed escort is not replaced within a flight, even when the site
   loads again.
 - **Hull and mounts:** one drawn frame that never rotates and has no thrust
@@ -908,11 +942,11 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 | `interceptor` | Pair to four |   2–4 |   0.15 | `strafe`                                                                                   |
 | `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                                                                 |
 | `capital`     | Solo or pair |   1–2 |  0.038 | `siege`; escorts per [capital escort table](#required-guard-frigates-and-support-fighters) |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; two swarm drones; placed, not weighted                                       |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–5; placed, not weighted                                      |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its
-edge with the platform draw chance, with three turrets and two `swarm` drones.
+edge with the platform draw chance, with three turrets and its `swarm` drones.
 
 Blockades and the finale's waves draw from this roster (see
 [the version one rules](rules.md#galaxy-six-phantom-the-finale)). Once the

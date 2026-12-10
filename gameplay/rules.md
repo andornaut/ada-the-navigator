@@ -1681,7 +1681,7 @@ does not latch. Enemy shots and collisions with enemies deal her no damage.
   never enter Needle's channels, but they fire into them, and channel debris
   bumps deal damage like all scenery.
 - Friendly stations and destinations do not shoot and have no defenders; they
-  change nothing in combat. A hostile station and its two `swarm` defenders
+  change nothing in combat. A hostile station and its `swarm` defenders
   fight under normal combat
   ([Ships](ships.md#hostile-station-defenders-and-encounter-lifetime)).
 - Exclusion zones remain placement and movement rules and grant no protection.
@@ -2237,11 +2237,11 @@ area. When no spot clears everything, clearing Ada comes first, then the spared
 ships, then arrival calm; if nothing in the patrol area clears Ada, the search
 widens until a spot does and the guard patrols back. The site itself keeps its
 saved position and always enters with its guard.
-Only its support fighters may number zero to two, within existing
-caps. When Ada comes within Talk range of a blocked destination, its guard is
+Its support fighters number within the galaxy's fighter group range and do
+not count toward the encounter budget. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
 Ada is the summons release distance ([Ranges](#ranges)) from the cue point; the guard then returns home and can be
-cued again. General ambient frigates retain two mandatory escorts; see
+cued again. Ambient frigates carry fighter escorts in the galaxy's fighter group range; see
 [Ships](ships.md#required-guard-frigates-and-support-fighters).
 
 | Value      | Setting                         | Used by              |
