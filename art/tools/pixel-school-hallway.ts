@@ -8,9 +8,9 @@
 // wainscot below.
 //
 // Scale: Ada's shipped story sprite is 18 native rows, 1.25 m, so the back wall is 14.4 native px
-// per metre: lockers 24 rows, doors 26 rows, a 49-row wall. The subject box runs from the door
+// per metre: lockers 24 rows, doors 26 rows, a 53-row wall. The subject box runs from the door
 // frames at row 60 to the floor at row 99, and the story camera puts every view top of the
-// hallway's run on the plain wall between the decor band, rows 43 to 54, and the door frames
+// hallway's run on the plain wall between the decor band, rows 39 to 50, and the door frames
 // (art/storybook.md "Subject boxes").
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 import {
@@ -70,11 +70,11 @@ const PAPERS = [hex("f5a3b5"), hex("f2d36b"), hex("a7c6f2"), hex("a9d98b"), hex(
 
 const WIDTH = NATIVE.width;
 /** The back wall's top and foot rows. */
-const CEILING = 39;
+const CEILING = 35;
 const FOOT = 88;
 /**
  * The top row of the band the picture rail, exit sign, paintings, clock and borrowed-light
- * windows hang in: rows 43 to 54, wholly above every view top of the hallway's run.
+ * windows hang in: rows 39 to 50, wholly above every view top of the hallway's run.
  */
 const DECOR = CEILING + 4;
 /** The vanishing point: eye height 1.45 m above the floor at the back wall. */

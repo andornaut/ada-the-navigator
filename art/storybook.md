@@ -231,10 +231,11 @@ in its frame with its room plate, the cork notice board over a blue bench with
 a backpack, a drinking fountain, a second classroom door, eleven lockers under
 borrowed-light windows into the classroom and a lit trophy case on its cabinet.
 Glazed-tile wainscot with a teal band runs below; a clock and a speaker sit
-above. Lockers are 24 rows, doors 26 and the wall 49 (rows 39 to 88). The door
+above. Lockers are 24 rows, doors 26 and the wall 53 (rows 35 to 88). The door
 frames, lockers, board and trophy case start at row 60; the picture rail, exit
-sign, paintings, clock, speaker and windows sit wholly in rows 43 to 54. A
-basketball lies in front of the bench.
+sign, paintings, clock, speaker and windows sit wholly in rows 39 to 50
+(canvas rows 117 to 152), above the run's view tops at canvas rows 156
+(720x360) and 176.4 (874x402). A basketball lies in front of the bench.
 
 ### Concert hall
 
