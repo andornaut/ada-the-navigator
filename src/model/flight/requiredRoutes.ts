@@ -5,7 +5,7 @@
  */
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import { type EnemyArchetype, enemyCatalog } from "../../data/enemyCatalog.ts";
+import { type EnemyArchetype, enemyCatalog, LEAST_HEAVY_ESCORTS } from "../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
@@ -241,7 +241,10 @@ export interface RequiredFrigatePlan {
   readonly support: readonly SpaceObject[];
 }
 
-/** Required leaders are never optional; only their support uses the remaining local budget. */
+/**
+ * Required leaders are never optional. Support takes `maxSupport` where the geometry allows and
+ * shrinks to what fits, never below the least escorts a heavy keeps.
+ */
 export function planRequiredFrigate(
   content: GameContent,
   flight: FlightState,
@@ -249,7 +252,7 @@ export function planRequiredFrigate(
   siteId: string,
   maxSupport = requiredGuardSupport(content, flight, id, siteId),
 ): RequiredFrigatePlan | null {
-  for (let count = maxSupport; count >= 0; count--) {
+  for (let count = maxSupport; count >= Math.min(LEAST_HEAVY_ESCORTS, maxSupport); count--) {
     const home = questFrigateHome(content, flight, id, siteId, count);
     if (!home) {
       continue;
@@ -277,7 +280,10 @@ export type RequiredRoutePlanningResult =
       readonly sites: readonly SpaceObject[];
     };
 
-/** Reserve every required leader before allocating support; planning changes no knowledge or world state. */
+/**
+ * Reserve every required leader with its least support before growing it; planning changes no
+ * knowledge or world state.
+ */
 export function planRequiredRouteReservations(
   content: GameContent,
   flight: FlightState,
@@ -291,7 +297,15 @@ export function planRequiredRouteReservations(
   }
   const plans: RequiredFrigatePlan[] = [];
   for (const site of sites) {
-    const plan = planRequiredFrigate(content, projection, `route:${site.id}`, site.id, 0);
+    // Each leader reserves its least support first; the second pass grows it to the drawn count.
+    const id = `route:${site.id}`;
+    const plan = planRequiredFrigate(
+      content,
+      projection,
+      id,
+      site.id,
+      Math.min(LEAST_HEAVY_ESCORTS, requiredGuardSupport(content, projection, id, site.id)),
+    );
     if (!plan) {
       return { siteId: site.id, status: "blocked" };
     }

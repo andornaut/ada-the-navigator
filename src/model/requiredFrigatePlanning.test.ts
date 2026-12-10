@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { LEAST_HEAVY_ESCORTS } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import {
   escortCount,
@@ -21,7 +22,7 @@ import {
   spawnQuestFrigateAt,
   stepFlight,
 } from "./flight/index.ts";
-import { createFrigateEscorts } from "./frigateEscorts.ts";
+import { createFrigateEscorts, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { newGameState } from "./game/gameModel.ts";
 import {
   readRequiredPlan,
@@ -115,6 +116,23 @@ it("retains the drawn support formation and stable identities outside the inner 
   expect(flight).toEqual(before);
 });
 
+it("shrinks support to what it can place, never below one fighter", () => {
+  const { flight, site } = siteFlight(40000);
+  const id = "route:growers";
+  const drawn = requiredGuardSupport(CONTENT, flight, id, site.id);
+  expect(drawn).toBeGreaterThan(LEAST_HEAVY_ESCORTS);
+  // Every place past the first is taken, so only one fighter can join the leader.
+  for (let index = LEAST_HEAVY_ESCORTS; index < drawn; index++) {
+    flight.world.notables[requiredFrigateEscortId(id, index)] = null;
+  }
+  expect(planRequiredFrigate(CONTENT, flight, id, site.id)?.support).toHaveLength(
+    LEAST_HEAVY_ESCORTS,
+  );
+  // With no place for even one, the leader is not planned bare.
+  flight.world.notables[requiredFrigateEscortId(id, 0)] = null;
+  expect(planRequiredFrigate(CONTENT, flight, id, site.id)).toBeNull();
+});
+
 it("keeps the drawn support beside an occupied budget, and reports a full one without omitting the leader", () => {
   const { flight, site } = siteFlight(0);
   const anchor = { ...site, x: site.x, y: site.y - 1500 };
@@ -158,14 +176,14 @@ it("reserves all three real Sunflower leaders before their drawn support without
   }
   expect(result.plans.map((plan) => plan.leader.routeId)).toEqual(sites.map((item) => item.id));
   // Support takes no budget slot, so the full inner budget still admits it; geometry alone may
-  // trim a draw.
+  // trim a draw, never below one fighter.
   const drawn = sites.map(({ id, x, y }) =>
     escortCount(1, "frigate", Math.hypot(x, y), `route:${id}`),
   );
   result.plans.forEach((plan, index) => {
     expect(plan.support.length).toBeLessThanOrEqual(drawn[index]!);
+    expect(plan.support.length).toBeGreaterThanOrEqual(LEAST_HEAVY_ESCORTS);
   });
-  expect(result.plans.some((plan) => plan.support.length > 0)).toBe(true);
   expect(result.plans.every((plan) => plan.leader.enemy!.archetype === "frigate")).toBe(true);
   expect(flight).toEqual(before);
 });
