@@ -702,7 +702,7 @@ describe("mounted Needle interactions", () => {
         flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
         model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
       };
-      expect(model.trackedQuestIds).toContain("activity:4:threadNeedle");
+      expect(model.trackedQuest).toBe("activity:4:threadNeedle");
       expect(marker()).toMatchObject({ ...race.gates[0]!.point, trackedLabel: "Ring 1" });
       if (run !== "clean") {
         expect(model.conversation?.speaker).toBe("elderLoom");
@@ -807,6 +807,7 @@ describe("mounted Needle interactions", () => {
       place: "elderLoom",
       reward: ACTIVITIES[4]!.reward!,
     };
+    expect(model.trackQuest("activity:4:threadNeedle")).toBe(true);
     const first = needleCourses(flight)!.activity.gates[0]!;
     flight.player = wrapPoint(side, {
       x: first.point.x - first.tangent.x * 0.4,

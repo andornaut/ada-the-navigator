@@ -210,6 +210,16 @@ export interface FlightTaskGuidance {
   pending: TaskGuidanceReceipt[];
 }
 
+/**
+ * The one track (gameplay/quests.md "Tracked quest objective"): the galaxy's story quest at its
+ * current step; another quest by id, with the station a chart sale holds or a station project
+ * guides to; or a point by identity, `waypoint` when it is a Map waypoint with no world object.
+ */
+export type FlightTrack =
+  | { readonly kind: "story" }
+  | { readonly kind: "quest"; readonly id: string; readonly station?: string }
+  | { readonly kind: "point"; readonly id: string; readonly waypoint?: true };
+
 export interface FlightState {
   taskGuidance?: FlightTaskGuidance;
   /** The selected welcome for the current docking, kept across Continue. */
@@ -245,21 +255,10 @@ export interface FlightState {
   encounterSeed?: number;
   markerActors?: { encounterSeed: number; knowledge: TargetKnowledgeRecord };
   /**
-   * The job track this visit (gameplay/quests.md "Tracked quest objective"): the quest id of the
-   * job, project, activity or posted lead Ada tracks, or null once she stopped tracking.
+   * Ada's one track this visit (gameplay/quests.md "Tracked quest objective"); absent, nothing is
+   * tracked.
    */
-  trackedJob?: string | null;
-  /** The known station selected for a project offered at multiple stations. */
-  projectTrackStation?: string;
-  /** A map selection for this visit, stored by identity without disclosing it. */
-  trackedOther?: { id: string; waypoint?: true };
-  /**
-   * The station the job track's chart sale row guides to (gameplay/quests.md "Chart sales"),
-   * chosen when tracking starts and held until the charts sell.
-   */
-  chartStation?: string;
-  /** Ada stopped the story track this visit; absent, it follows the active story step. */
-  storyUntracked?: true;
+  track?: FlightTrack;
   time: number;
   /** Cartwheel's story ship scene started this flight, if any. */
   storyScene?: StorySceneState;

@@ -55,6 +55,9 @@ export function createUnpopulatedFlight(
     shots: [],
     sinceDamage: content.tuning.shieldRechargeDelay,
     time: 0,
+    // Arriving tracks the next step of the galaxy's story quest (gameplay/quests.md "Tracked
+    // quest objective"); with no story step to follow, it tracks nothing.
+    track: { kind: "story" },
     velocity: { x: 0, y: 0 },
     visited: {},
     // An empty saved selection starts the flight on Laser.

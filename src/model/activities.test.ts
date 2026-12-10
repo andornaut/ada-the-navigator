@@ -433,6 +433,17 @@ describe("repeatable activities", () => {
     });
   });
 
+  it("tracks an activity accepted in Talk, replacing the track", () => {
+    const model = atPlace(1, "growers");
+    const flight = model.state.flight!;
+    flight.track = { id: "growers", kind: "point" };
+    model.interact();
+    model.choose("take");
+    expect(model.state.tasks[1]).toMatchObject({ id: "supplyRun", kind: "activity" });
+    expect(model.trackedQuest).toBe("activity:1:supplyRun");
+    expect(flight.track).toEqual({ id: "activity:1:supplyRun", kind: "quest" });
+  });
+
   it("badges the offering place's map chip and edge marker while offered or active", () => {
     const model = atPlace(1, "growers");
     exploreAround(model.state.progress[1], [

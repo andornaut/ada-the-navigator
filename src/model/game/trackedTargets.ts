@@ -1,6 +1,6 @@
 /**
- * Tracked quest targets (gameplay/quests.md "Tracked quest objective"): where the story and job
- * tracks send Ada, as places, revealed places or waypoints, read from GameModel through a context.
+ * The tracked target (gameplay/quests.md "Tracked quest objective"): where the one track sends
+ * Ada, as a place, a revealed place or a waypoint, read from GameModel through a context.
  */
 import { CAST } from "../../data/cast.ts";
 import type { JobType } from "../../data/jobs.ts";
@@ -23,7 +23,7 @@ import { leadIssuer, taskQuestId } from "../questDetails.ts";
 import { HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { flightWorldContext } from "../world/index.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { WHIRLPOOL_SONG_TARGET, whirlpoolSongWaypoint } from "./whirlpoolReturn.ts";
 
@@ -35,7 +35,7 @@ type ProjectedTrackedTarget = TrackedTarget & {
   readonly waypoint?: PennyPoint;
 };
 
-/** The winning quest for each highlighted object after shared targets have been deduplicated. */
+/** The tracked quest of the highlighted object, by its id. */
 export function questTrackOwners(
   targets: readonly ProjectedTrackedTarget[],
 ): ReadonlyMap<string, string> {
@@ -48,7 +48,6 @@ export interface TrackedTargetContext {
   /** The selected galaxy's progress. */
   readonly current: () => GalaxyProgress;
   readonly destinationLabel: (id: string) => string;
-  readonly jobTrack: (flight: FlightState) => string | null;
   readonly label: (key: string) => string;
   readonly manualTrack: (
     flight: FlightState,
@@ -57,7 +56,10 @@ export interface TrackedTargetContext {
   readonly projectSite: (flight: FlightState, id: string) => string | null;
   readonly markerPoint: (flight: FlightState, id: string) => PennyPoint | null;
   readonly state: () => GameState;
-  readonly storyTrack: (flight: FlightState) => string | null;
+  /** The tracked quest while it is active, and whether it is the story; null otherwise. */
+  readonly trackedQuest: (
+    flight: FlightState,
+  ) => { readonly id: string; readonly story: boolean } | null;
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
 
@@ -66,8 +68,8 @@ export const trackedStationName = (id: string): string =>
   id.startsWith("station:") || id === HUB_STATION ? stationDisplayName(id) : "Station";
 
 /**
- * Each track's tracked target in the current galaxy (gameplay/quests.md "Tracked quest
- * objective"), in priority order. A shared physical target draws one highlight.
+ * The tracked target in the current galaxy (gameplay/quests.md "Tracked quest objective"): the
+ * tracked quest's, tinted by its kind, or the tracked point's; none with nothing tracked.
  */
 export function trackedMarkers(
   model: TrackedTargetContext,
@@ -78,45 +80,20 @@ export function trackedMarkers(
   needle: NeedleTrackedObjective | null,
   revealed: readonly RevealedMapPlace[],
 ): ProjectedTrackedTarget[] {
-  const story = model.storyTrack(f);
-  const jobQuest = model.jobTrack(f);
-  const targets: ProjectedTrackedTarget[] = [];
-  const storyTarget =
-    story === null
-      ? undefined
-      : storyTrackTarget(model, f, known, storyTargets, needle, () => revealed);
-  if (storyTarget && story !== null) {
-    targets.push({ ...storyTarget, category: "story", questId: story });
+  const quest = model.trackedQuest(f);
+  if (quest === null) {
+    const manual = model.manualTrack(f, revealed);
+    return manual ? [manual] : [];
   }
-  const project = jobQuest === null ? null : model.projectSite(f, jobQuest);
-  const jobTarget =
-    jobQuest === null
-      ? undefined
-      : project
-        ? trackedPlace(model, f, known, () => revealed, project)
-        : jobTrackTarget(model, f, jobQuest, known, job, revealed);
-  const add = (target: ProjectedTrackedTarget) => {
-    const position = target.waypoint ?? model.markerPoint(f, target.id);
-    if (
-      !targets.some((prior) => {
-        if (prior.id === target.id) {
-          return true;
-        }
-        const other = prior.waypoint ?? model.markerPoint(f, prior.id);
-        return position && other && worldDistance(flightWorldContext(f), position, other) === 0;
-      })
-    ) {
-      targets.push(target);
-    }
-  };
-  if (jobTarget && jobQuest !== null) {
-    add({ ...jobTarget, category: project ? "project" : "job", questId: jobQuest });
+  if (quest.story) {
+    const target = storyTrackTarget(model, f, known, storyTargets, needle, () => revealed);
+    return target ? [{ ...target, category: "story", questId: quest.id }] : [];
   }
-  const manual = model.manualTrack(f, revealed);
-  if (manual) {
-    add(manual);
-  }
-  return targets;
+  const project = model.projectSite(f, quest.id);
+  const target = project
+    ? trackedPlace(model, f, known, () => revealed, project)
+    : taskTrackTarget(model, f, quest.id, known, job, revealed);
+  return target ? [{ ...target, category: project ? "project" : "job", questId: quest.id }] : [];
 }
 
 /** A tracked target set at a waypoint rather than a world object. */
@@ -171,8 +148,8 @@ function trackedPlace(
   return undefined;
 }
 
-/** Where the job track's quest sends Ada: a lead's issuer, an activity's step or the job's. */
-function jobTrackTarget(
+/** Where a tracked task sends Ada: a lead's issuer, a chart sale's station, an activity's step or the job's. */
+function taskTrackTarget(
   model: TrackedTargetContext,
   f: FlightState,
   quest: string,
@@ -186,7 +163,7 @@ function jobTrackTarget(
     return { id: issuer, label: trackedStationName(issuer) };
   }
   // A tracked chart sale marks its held station, revealed until Ada discovers it.
-  const chartStation = chartTrackStation(quest, f);
+  const chartStation = chartTrackStation(f);
   if (chartStation !== null) {
     return trackedPlace(model, f, known, () => revealed, chartStation);
   }
@@ -216,7 +193,7 @@ function jobTrackTarget(
   return job ? trackedPlace(model, f, known, () => revealed, job.id) : undefined;
 }
 
-/** Where the story track's step sends Ada, the Needle's course guidance included. */
+/** Where the tracked story quest's step sends Ada, the Needle's course guidance included. */
 export function storyTrackTarget(
   model: TrackedTargetContext,
   f: FlightState,

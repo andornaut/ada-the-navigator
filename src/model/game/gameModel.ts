@@ -385,7 +385,6 @@ import type {
   HeldJob,
   JobOffer,
   JobTarget,
-  OptionalTask,
   ShipState,
   SpaceObject,
   UseAction,
@@ -772,13 +771,18 @@ export class GameModel {
         readonly identified: boolean;
         readonly questId?: string;
       };
-      /** Quest slots whose targets supplied the displayed highlights. */
+      /** The tracked quest whose target supplied the displayed highlight, by target id. */
       questTracks: ReadonlyMap<string, string>;
       /** Each tracked waypoint's quest, by the waypoint's id. */
       waypoints: ReadonlyMap<string, string>;
     }
   >();
   private readonly seenCaches = new Set<string>();
+  /** Each flight's story and held task steps at the last look, to notice a completed objective. */
+  private readonly questSteps = new WeakMap<
+    FlightState,
+    ReadonlyMap<string, { readonly id: string; readonly step: string }>
+  >();
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
   private rescueHandoffs: RescueHandoff[] = [];
@@ -893,13 +897,12 @@ export class GameModel {
       chapterContext: () => this.chapterContext(),
       current: () => this.current,
       destinationLabel: (id) => this.destinationLabel(id),
-      jobTrack: (flight) => this.jobTrack(flight),
       label: (key) => this.label(key),
       manualTrack: (flight, revealed) => this.manualTrack(flight, revealed),
       markerPoint: (flight, id) => this.markerPoint(flight, id),
       projectSite: (flight, id) => this.projectTrackSite(flight, id),
       state: () => this.state,
-      storyTrack: (flight) => this.storyTrack(flight),
+      trackedQuest: (flight) => this.trackedQuestTrack(flight),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
     };
     this.localMap = {
@@ -911,7 +914,6 @@ export class GameModel {
       jobMapTarget: (flight) => this.jobMapTarget(flight),
       jobObjective: () => this.jobObjective,
       jobText: (job) => this.jobText(job),
-      jobTrack: (flight) => this.jobTrack(flight),
       keeperStationName: (galaxy, id) => this.keeperStationName(galaxy, id),
       label: (key) => this.label(key),
       locatedProgress: (galaxy) => this.locatedProgress(galaxy),
@@ -928,7 +930,7 @@ export class GameModel {
       scannableSites: (flight) => this.scannableSites(flight),
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
-      storyTrack: (flight) => this.storyTrack(flight),
+      trackedQuest: (flight) => this.trackedQuestTrack(flight),
       trackingLinks: (flight, place) => this.mapTrackingLinks(flight, place),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
     };
@@ -1865,7 +1867,7 @@ export class GameModel {
         : [];
     const job = this.held?.type === "hunt" ? undefined : this.jobMapTarget(f)?.id;
     // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
-    const chartStation = chartTrackStation(this.jobTrack(f), f);
+    const chartStation = chartTrackStation(f);
     const chart =
       chartStation !== null && !progress.stations.includes(chartStation) ? chartStation : undefined;
     const places: RevealedMapPlace[] = [];
@@ -2186,11 +2188,7 @@ export class GameModel {
     if (questId !== liveQuest) {
       const sameStoppedQuest =
         questId !== undefined && liveQuest === undefined && view.stoppedPoint?.questId === questId;
-      const stoppedSlot =
-        questId === this.storyQuest(flight.galaxy)
-          ? flight.storyUntracked
-          : flight.trackedJob === null;
-      if (!sameStoppedQuest || !stoppedSlot || !this.canTrackQuest(questId)) {
+      if (!sameStoppedQuest || this.tracking(flight) || !this.canTrackQuest(questId)) {
         return null;
       }
     }
@@ -2228,7 +2226,7 @@ export class GameModel {
       options.allowTrackedLabelChange &&
       marker.identified &&
       view.stoppedPoint?.questId === chartsQuestId(flight.galaxy) &&
-      flight.trackedJob === null &&
+      !this.tracking(flight) &&
       questId === undefined &&
       this.canTrackQuest(view.stoppedPoint.questId) &&
       stationSite(flight, marker.id) !== null;
@@ -2902,9 +2900,9 @@ export class GameModel {
     return nearest;
   }
 
-  private chartSaleGuidance(flight: FlightState, track: string | null): TaskGuidance {
+  private chartSaleGuidance(flight: FlightState): TaskGuidance {
     const task = chartsQuestId(flight.galaxy);
-    const station = chartTrackStation(track, flight);
+    const station = chartTrackStation(flight);
     return taskGuidance(task, "chart", station ?? task, {
       destination: station ? this.keeperStationName(flight.galaxy, station) : "a station",
     });
@@ -2920,7 +2918,7 @@ export class GameModel {
       : [];
     // The unsold chart itself records the completed scan, including on older saves.
     if (this.current.unsoldCharts?.includes(id)) {
-      const chart = this.chartSaleGuidance(flight, this.jobTrack(flight));
+      const chart = this.chartSaleGuidance(flight);
       current.push(chart);
       completed = [...completed, { object: id, task: chart.task }];
     }
@@ -3012,10 +3010,11 @@ export class GameModel {
   }
 
   private useHintStep(flight: FlightState): string {
-    const track = this.jobTrack(flight);
+    const quest = this.trackedQuestTrack(flight);
+    const track = quest && !quest.story ? quest.id : null;
     if (track) {
       if (track === chartsQuestId(flight.galaxy)) {
-        return this.chartSaleGuidance(flight, track).text;
+        return this.chartSaleGuidance(flight).text;
       }
       const issuer = leadIssuer(flight.galaxy, track);
       if (issuer) {
@@ -3612,9 +3611,8 @@ export class GameModel {
       economy.stardust -= result.amount;
       if (result.funded) {
         const flight = this.state.flight;
-        if (flight?.trackedJob === id) {
-          delete flight.trackedJob;
-          delete flight.projectTrackStation;
+        if (flight) {
+          this.endQuestTrack(flight, id);
         }
         this.undock();
         this.talk.thank(id);
@@ -3733,6 +3731,10 @@ export class GameModel {
   }
 
   chooseStationTalk(panel: DialogueState, id: string): void {
+    this.followingQuestSteps(() => this.chooseStationTalkChoice(panel, id));
+  }
+
+  private chooseStationTalkChoice(panel: DialogueState, id: string): void {
     if (
       this.stationTalk?.panel !== panel ||
       !panel.choices.some((choice) => choice.id === id && !choice.refused)
@@ -3856,16 +3858,12 @@ export class GameModel {
       this.endChartTrack(galaxy);
     }
   }
-  /** Ends a galaxy's chart sale track once it has no unsold charts; a stop holds. */
+  /** Ends a galaxy's chart sale track once it has no unsold charts. */
   private endChartTrack(galaxy: GalaxyNumber): void {
     const f = this.state.flight;
-    if (f?.galaxy !== galaxy) {
-      return;
+    if (f?.galaxy === galaxy) {
+      this.endQuestTrack(f, chartsQuestId(galaxy));
     }
-    if (f.trackedJob === chartsQuestId(galaxy)) {
-      delete f.trackedJob;
-    }
-    delete f.chartStation;
   }
   /** The docked station keeper's line on show; null where the generic welcome shows. */
   get stationGreeting(): StationGreeting | null {
@@ -4862,6 +4860,7 @@ export class GameModel {
       pacingActive ? explorationPacer(this.state, f, travel, cellOf) : undefined,
     );
     this.clearRemovedTracking(f);
+    this.followQuestSteps();
     if (this.state.stationRestock) {
       advanceStationRestock(this.state.stationRestock, f.time - flightTimeBeforeStep);
     }
@@ -5487,11 +5486,11 @@ export class GameModel {
       point.identified && (point.symbol === "station" || point.symbol === "hostileStation");
     return {
       kind: station ? ("station" as const) : ("other" as const),
-      tracked: quest ? this.isTrackedQuest(quest) : flight.trackedOther?.id === point.id,
+      tracked: quest ? this.isTrackedQuest(quest) : this.pointTracked(flight, point.id),
     };
   }
 
-  /** Apply an admitted point action to its owning slot. A coincident manual highlight stops with it. */
+  /** Apply an admitted point action: track its quest or the point itself, or stop that track. */
   private togglePointTrack(
     flight: FlightState,
     point: Pick<PennyMarker, "id" | "identified" | "symbol">,
@@ -5501,20 +5500,21 @@ export class GameModel {
     const { id } = point;
     const action = this.pointTrackingAction(flight, point, quest);
     if (quest) {
-      if (!action.tracked) {
-        return this.startQuestTrack(flight, quest, action.kind === "station" ? id : undefined);
-      }
-      if (!this.stopTrackingQuest(quest)) {
-        return false;
-      }
-    } else if (flight.trackedOther?.id !== id) {
-      flight.trackedOther = { id, ...(waypoint ? { waypoint: true } : {}) };
-      return true;
+      return action.tracked
+        ? this.stopTrackingQuest(quest)
+        : this.startQuestTrack(flight, quest, action.kind === "station" ? id : undefined);
     }
-    if (flight.trackedOther?.id === id) {
-      delete flight.trackedOther;
+    if (action.tracked) {
+      delete flight.track;
+    } else {
+      flight.track = { id, kind: "point", ...(waypoint ? { waypoint: true } : {}) };
     }
     return true;
+  }
+
+  /** Whether the track is the point `id` itself, whatever task it turns out to serve. */
+  private pointTracked(f: FlightState, id: string): boolean {
+    return f.track?.kind === "point" && f.track.id === id;
   }
 
   private mapTrackingAction(f: FlightState, place: MapPlace): MapTracking | null {
@@ -5566,7 +5566,7 @@ export class GameModel {
         label: this.label("questLeadPosted").replace("{station}", place.label),
       });
     }
-    if (place.id === chartTrackStation(this.jobTrack(f), f)) {
+    if (place.id === chartTrackStation(f)) {
       const id = chartsQuestId(f.galaxy);
       const charts = chartsQuestEntry(
         (key) => this.label(key),
@@ -5595,7 +5595,8 @@ export class GameModel {
     f: FlightState,
     revealed: readonly RevealedMapPlace[],
   ): (TrackedTarget & { waypoint?: PennyPoint }) | undefined {
-    const id = f.trackedOther?.id;
+    const track = f.track?.kind === "point" ? f.track : undefined;
+    const id = track?.id;
     if (!id || this.targetObject(f, id).state === "removed") {
       return undefined;
     }
@@ -5603,8 +5604,7 @@ export class GameModel {
     const named = revealed.find((place) => place.id === id);
     const known = point?.known || this.markerStore(f).get(id) === "identified";
     const mapped =
-      f.trackedOther?.waypoint &&
-      (!point || point.symbol === "hostileStation" || (!known && !named))
+      track.waypoint && (!point || point.symbol === "hostileStation" || (!known && !named))
         ? mapTrackingWaypoint(this.localMap, f, id)
         : undefined;
     if (!point && !mapped && !named) {
@@ -5647,8 +5647,49 @@ export class GameModel {
     };
   }
 
+  /**
+   * Follows the quests' steps (gameplay/quests.md "Tracked quest objective"): the story quest Ada
+   * takes on in dialogue replaces the track, and with nothing tracked, a completed objective of
+   * the story or the held task makes that quest the track. A tracked quest follows its own steps,
+   * and a quest that ends changes nothing here.
+   */
+  private followQuestSteps(): void {
+    const f = this.state.flight;
+    if (!f || f.galaxy !== this.state.selectedGalaxy) {
+      return;
+    }
+    const story = this.storyQuest(f.galaxy);
+    const task = this.state.tasks[f.galaxy];
+    const held = task ? taskQuestId(f.galaxy, task) : null;
+    const steps = new Map<string, { readonly id: string; readonly step: string }>();
+    for (const { id, line } of this.questLines(f.galaxy)) {
+      if (id === story || id === held) {
+        const checked = line.objectives?.filter((objective) => objective.checked).length ?? 0;
+        const index = id === story ? this.objectiveIndex(f.galaxy) : 0;
+        steps.set(id === story ? "story" : id, { id, step: `${id}#${index}#${checked}` });
+      }
+    }
+    const previous = this.questSteps.get(f);
+    this.questSteps.set(f, steps);
+    for (const [key, { id, step }] of previous ? steps : []) {
+      const before = previous!.get(key)?.step;
+      const takenOn = before === undefined && key === "story";
+      const completed = before !== undefined && before !== step && !this.tracking(f);
+      if ((takenOn || completed) && this.trackedQuestTrack(f)?.id !== id) {
+        this.setQuestTrack(f, id);
+      }
+    }
+  }
+
+  /** Runs a player action between two looks at the quests' steps. */
+  private followingQuestSteps(action: () => void): void {
+    this.followQuestSteps();
+    action();
+    this.followQuestSteps();
+  }
+
   private clearRemovedTracking(f: FlightState): void {
-    const other = f.trackedOther;
+    const other = f.track?.kind === "point" ? f.track : undefined;
     if (
       other &&
       (this.targetObject(f, other.id).state === "removed" ||
@@ -5657,7 +5698,7 @@ export class GameModel {
           !mapTrackingWaypoint(this.localMap, f, other.id) &&
           !this.revealedPlaces(f).some(({ id }) => id === other.id)))
     ) {
-      delete f.trackedOther;
+      delete f.track;
     }
   }
 
@@ -5768,6 +5809,10 @@ export class GameModel {
     return true;
   }
   interact(openQuestDetails?: (details: ContextQuestDetails) => void): void {
+    this.followingQuestSteps(() => this.interactNearest(openQuestDetails));
+  }
+
+  private interactNearest(openQuestDetails?: (details: ContextQuestDetails) => void): void {
     if (
       this.state.mode !== "space" ||
       !this.state.flight ||
@@ -5897,18 +5942,6 @@ export class GameModel {
       // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
       const charts = (this.current.unsoldCharts ??= []);
       charts.push(scan.id);
-      // The first unsold chart takes a job track that Ada has not stopped and that tracks no
-      // quest: a held activity's default guidance gives way, as to an accepted job.
-      const tracked = flight.trackedJob;
-      if (
-        charts.length === 1 &&
-        tracked !== null &&
-        (tracked === undefined ||
-          (!this.jobTrackQuests(flight.galaxy).includes(tracked) &&
-            !this.projectTrackSite(flight, tracked)))
-      ) {
-        this.setJobTrack(flight, chartsQuestId(flight.galaxy));
-      }
       this.chartedForSale = true;
       this.emitScanOutcome(flight, scan.id, "scan", []);
     }
@@ -6237,38 +6270,33 @@ export class GameModel {
     }
     return accepted;
   }
-  /** Accepting a job or activity tracks it on the job track (quests.md "Tracked quest objective"). */
+  /** Accepting a job or activity tracks it (quests.md "Tracked quest objective"). */
   private trackAccepted(f: FlightState): void {
     const task = this.state.tasks[f.galaxy];
     if (task) {
-      this.setJobTrack(f, taskQuestId(f.galaxy, task));
+      this.setQuestTrack(f, taskQuestId(f.galaxy, task));
     }
   }
   /**
-   * Puts a quest on the job track. The chart sale row takes the station it guides to now and holds
-   * it until the charts sell (quests.md "Chart sales").
+   * Makes a quest the track, replacing whatever was tracked. The story quest is tracked by its
+   * galaxy so the track follows its steps. A chart sale takes the station it guides to now and
+   * holds it until the charts sell (quests.md "Chart sales"); a station project, its station.
    */
-  private setJobTrack(f: FlightState, id: string, station?: string): void {
-    f.trackedJob = id;
-    const charts = id === chartsQuestId(f.galaxy);
-    if (station && !charts) {
-      f.projectTrackStation = station;
-    } else {
-      delete f.projectTrackStation;
+  private setQuestTrack(f: FlightState, id: string, station?: string): void {
+    if (id === this.storyQuest(f.galaxy)) {
+      f.track = { kind: "story" };
+      return;
     }
-    const chartStation = charts
-      ? (station ?? nearestChartStation(this.state.progress[f.galaxy].stations, f))
-      : null;
-    if (chartStation === null) {
-      delete f.chartStation;
-    } else {
-      f.chartStation = chartStation;
-    }
+    const held =
+      id === chartsQuestId(f.galaxy)
+        ? (station ?? nearestChartStation(this.state.progress[f.galaxy].stations, f))
+        : station;
+    f.track = { id, kind: "quest", ...(held ? { station: held } : {}) };
   }
-  /** Ends the job track with its quest; a stop holds. */
-  private endJobTrack(f: FlightState, task: OptionalTask): void {
-    if (f.trackedJob === taskQuestId(f.galaxy, task)) {
-      delete f.trackedJob;
+  /** A tracked quest that ends leaves nothing tracked; an untracked one leaves the track alone. */
+  private endQuestTrack(f: FlightState, id: string): void {
+    if (f.track?.kind === "quest" && f.track.id === id) {
+      delete f.track;
     }
   }
   /**
@@ -6292,7 +6320,7 @@ export class GameModel {
     const dropped = dropJob(this.state.selectedGalaxy, this.state);
     if (dropped && this.state.flight) {
       if (held && this.state.flight.galaxy === this.state.selectedGalaxy) {
-        this.endJobTrack(this.state.flight, held);
+        this.endQuestTrack(this.state.flight, taskQuestId(this.state.flight.galaxy, held));
         this.markerRegistry.forget(
           { store: this.markerStore(this.state.flight) },
           `job:${held.id}`,
@@ -6313,7 +6341,7 @@ export class GameModel {
       ? flight
       : null;
   }
-  /** The galaxy's active story quest, which the story track follows, or null. */
+  /** The galaxy's active story quest, which a story track follows, or null. */
   private storyQuest(galaxy: GalaxyNumber): string | null {
     const progress = this.state.progress[galaxy];
     return BUILT.has(galaxy) && progress.introduced && !progress.resolved
@@ -6347,7 +6375,8 @@ export class GameModel {
     if (project.site !== "station") {
       return known(project.site) ? project.site : null;
     }
-    const preferred = station ?? (f.trackedJob === id ? f.projectTrackStation : undefined);
+    const preferred =
+      station ?? (f.track?.kind === "quest" && f.track.id === id ? f.track.station : undefined);
     if (preferred) {
       return known(preferred) ? preferred : null;
     }
@@ -6362,8 +6391,8 @@ export class GameModel {
     return stations.length ? nearestChartStation(stations, f) : null;
   }
 
-  /** Jobs, activities, leads and chart sales on the job side of the shared slot. */
-  private jobTrackQuests(galaxy: GalaxyNumber): string[] {
+  /** The galaxy's jobs, activities, posted leads and chart sales Ada can track. */
+  private taskTrackQuests(galaxy: GalaxyNumber): string[] {
     const task = this.state.tasks[galaxy];
     return [
       ...(task ? [taskQuestId(galaxy, task)] : []),
@@ -6372,51 +6401,48 @@ export class GameModel {
     ];
   }
   /**
-   * The job track's quest: the one Ada tracks while it is active, else a held activity, which
-   * guides on an empty job track; none once she stopped tracking.
+   * The tracked quest while it is active (gameplay/quests.md "Tracked quest objective"): the
+   * story quest at its current step, or another quest Ada can still track. Null while a point or
+   * nothing is tracked, or once the tracked quest ended.
    */
-  private jobTrack(f: FlightState): string | null {
-    const tracked = f.trackedJob;
-    if (tracked === null) {
-      return null;
+  private trackedQuestTrack(
+    f: FlightState,
+  ): { readonly id: string; readonly story: boolean } | null {
+    const { track } = f;
+    if (track?.kind === "story") {
+      const story = this.storyQuest(f.galaxy);
+      return story === null ? null : { id: story, story: true };
     }
-    if (
-      tracked !== undefined &&
-      (this.jobTrackQuests(f.galaxy).includes(tracked) || this.projectTrackSite(f, tracked))
-    ) {
-      return tracked;
-    }
-    const activity = heldActivity(f.galaxy, this.state);
-    return activity ? taskQuestId(f.galaxy, activity) : null;
+    return track?.kind === "quest" &&
+      (this.taskTrackQuests(f.galaxy).includes(track.id) || this.projectTrackSite(f, track.id))
+      ? { id: track.id, story: false }
+      : null;
   }
-  /** The story track's quest: the active story step unless Ada stopped tracking it. */
-  private storyTrack(f: FlightState): string | null {
-    return f.storyUntracked ? null : this.storyQuest(f.galaxy);
+  /** Whether something is tracked: an active tracked quest or a point. */
+  private tracking(f: FlightState): boolean {
+    return f.track?.kind === "point" || this.trackedQuestTrack(f) !== null;
   }
-  /**
-   * The tracked quests in the current galaxy (gameplay/quests.md "Tracked quest objective"), at
-   * most one story quest and then one job.
-   */
-  get trackedQuestIds(): readonly string[] {
+  /** The tracked quest in the current galaxy, or null while a point or nothing is tracked. */
+  get trackedQuest(): string | null {
     const f = this.trackingFlight;
-    return f ? [this.storyTrack(f), this.jobTrack(f)].filter((id) => id !== null) : [];
+    return (f && this.trackedQuestTrack(f)?.id) ?? null;
   }
   /** Whether a quest is tracked: its Quests row and Quest Details show the tracked badge. */
   isTrackedQuest(id: string): boolean {
-    return this.trackedQuestIds.includes(id);
+    return this.trackedQuest === id;
   }
-  /** An untracked active quest in the current galaxy, on either track, that Ada can track. */
+  /** An untracked active quest in the current galaxy that Ada can track. */
   canTrackQuest(id: string): boolean {
     const f = this.trackingFlight;
     return Boolean(
       f &&
       !this.isTrackedQuest(id) &&
       (id === this.storyQuest(f.galaxy) ||
-        this.jobTrackQuests(f.galaxy).includes(id) ||
+        this.taskTrackQuests(f.galaxy).includes(id) ||
         this.projectTrackSite(f, id)),
     );
   }
-  /** Tracks a quest on its track, replacing that track's quest; an already tracked one stays. */
+  /** Tracks a quest, replacing whatever was tracked; an already tracked one stays. */
   trackQuest(id: string): boolean {
     const f = this.trackingFlight;
     return f ? this.startQuestTrack(f, id) : false;
@@ -6427,11 +6453,9 @@ export class GameModel {
     if (!projectSite && !this.canTrackQuest(id) && !this.isTrackedQuest(id)) {
       return false;
     }
-    if (id === this.storyQuest(f.galaxy)) {
-      delete f.storyUntracked;
-    } else if (f.trackedJob !== id) {
+    if (this.trackedQuestTrack(f)?.id !== id) {
       const project = this.trackableProject(f.galaxy, id);
-      this.setJobTrack(
+      this.setQuestTrack(
         f,
         id,
         id === chartsQuestId(f.galaxy)
@@ -6443,19 +6467,13 @@ export class GameModel {
     }
     return true;
   }
-  /** Stops tracking a tracked quest; the stop holds until Ada tracks a quest on that track. */
+  /** Untracks a tracked quest, leaving nothing tracked until Ada tracks or accepts something. */
   stopTrackingQuest(id: string): boolean {
     const f = this.trackingFlight;
     if (!f || !this.isTrackedQuest(id)) {
       return false;
     }
-    if (id === this.storyTrack(f)) {
-      f.storyUntracked = true;
-    } else {
-      f.trackedJob = null;
-      delete f.chartStation;
-      delete f.projectTrackStation;
-    }
+    delete f.track;
     return true;
   }
   private questText(galaxy: GalaxyNumber): QuestTextContext {
@@ -7121,7 +7139,7 @@ export class GameModel {
     const completed = this.held?.id !== held.id;
     if (completed) {
       this.state.progress[flight.galaxy].lastCompletedStationJob = held.type;
-      this.endJobTrack(flight, held);
+      this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
       this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
     }
     delete flight.tow;
@@ -7340,6 +7358,10 @@ export class GameModel {
     return projectJobScenery(this.jobNavigation, this.state);
   }
   choose(id: string): void {
+    this.followingQuestSteps(() => this.chooseDialogue(id));
+  }
+
+  private chooseDialogue(id: string): void {
     const dialogue = this.state.dialogue;
     const flight = this.state.flight;
     if (flight && dialogue?.choices.some((choice) => choice.id === id && !choice.refused)) {

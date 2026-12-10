@@ -199,8 +199,7 @@ describe("contextual Use quest fallback", () => {
     expect(model.state.progress[1].charted).toEqual([site.id]);
     // A sold chart remains charted and has no follow-up instruction.
     delete model.state.progress[1].unsoldCharts;
-    delete model.state.flight!.trackedJob;
-    delete model.state.flight!.chartStation;
+    delete model.state.flight!.track;
     expect(model.useTarget).toEqual({ action: "scan", id: site.id });
 
     const progress = structuredClone(model.state.progress[1]);

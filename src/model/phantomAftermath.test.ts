@@ -161,7 +161,7 @@ describe("Phantom dock repair runs", () => {
       rewardIsFinal: true,
       target: { id: nearer },
     });
-    expect(model.trackedQuestIds).toContain(questId);
+    expect(model.trackedQuest).toBe(questId);
     expect(model.targetMarkers(GAME_AREA)).toContainEqual(
       expect.objectContaining({ id: nearer, taskCategory: "job" }),
     );
@@ -200,7 +200,7 @@ describe("Phantom dock repair runs", () => {
     const accepted = structuredClone(model.state.tasks[6]!);
     const resumed = relaunch(CONTENT, model.save());
     expect(resumed.state.tasks[6]).toEqual(accepted);
-    expect(resumed.trackedQuestIds).toContain(questId);
+    expect(resumed.trackedQuest).toBe(questId);
     expect(resumed.carrying).toBe(true);
 
     const task = resumed.state.tasks[6]!;
@@ -225,7 +225,7 @@ describe("Phantom dock repair runs", () => {
     expect(resumed.state.economy.stardust).toBe(before + 150);
     expect(resumed.state.tasks[6]).toBeUndefined();
     expect(resumed.state.notice).toBe("Job complete: +150 Stardust");
-    expect(resumed.trackedQuestIds).not.toContain(questId);
+    expect(resumed.trackedQuest).not.toBe(questId);
     expect(resumed.carrying).toBe(false);
     expect(resumed.state.progress[6].phantom).toEqual(finale);
     resumed.choose("continue");

@@ -100,8 +100,8 @@ export function placeType(place: Pick<MapPlace, "symbol">): MapPlaceType | null 
 export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unresolved";
 
 /**
- * The track whose tracked indicator a Local Map point carries (art/map.md "Symbols"): a task
- * tint's track, or the Other slot's manual point.
+ * The tracked item's kind, whose face fills the tracked indicator on the tracked Local Map point
+ * (art/map.md "Symbols"): a task tint's kind, or a manual point with no known task.
  */
 export type MapTrackFace = "job" | "manual" | "project" | "story";
 
@@ -143,7 +143,7 @@ export interface MapPlace {
   readonly repeatable?: true;
   readonly symbol: MapSymbol;
   readonly taskCategory?: TaskCategory;
-  /** The track marking it, whose face fills its tracked indicator; absent when untracked. */
+  /** The tracked item's kind when it is the tracked point, filling its indicator; else absent. */
   readonly tracked?: MapTrackFace;
   /** Known choices for Track, independent of the place's Quest action. */
   readonly trackingLinks?: readonly { readonly id: string; readonly label: string }[];

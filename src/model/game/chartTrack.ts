@@ -1,5 +1,5 @@
 /**
- * The chart sale track (gameplay/quests.md "Chart sales"): the job track can follow a galaxy's
+ * The chart sale track (gameplay/quests.md "Chart sales"): the track can follow a galaxy's
  * unsold charts row to one station, chosen when tracking starts and held until the charts sell.
  */
 import { ECONOMY } from "../../data/economy.ts";
@@ -50,10 +50,10 @@ export function nearestChartStation(discovered: readonly string[], f: FlightStat
   }
 }
 
-/** The station the chart sale track holds while the job track follows the galaxy's charts row. */
-export function chartTrackStation(
-  jobQuest: string | null,
-  f: Pick<FlightState, "chartStation" | "galaxy">,
-): string | null {
-  return jobQuest === chartsQuestId(f.galaxy) ? (f.chartStation ?? null) : null;
+/** The station the chart sale track holds while Ada tracks the galaxy's charts row. */
+export function chartTrackStation(f: Pick<FlightState, "galaxy" | "track">): string | null {
+  const { track } = f;
+  return track?.kind === "quest" && track.id === chartsQuestId(f.galaxy)
+    ? (track.station ?? null)
+    : null;
 }

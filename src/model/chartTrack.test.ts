@@ -10,6 +10,7 @@ import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureStation, syncFlightRegion } from "./flight/index.ts";
+import { chartTrackStation } from "./game/chartTrack.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
@@ -44,7 +45,7 @@ function at(model: GameModel, point: Vec): void {
   model.state.dialogue = null;
 }
 
-/** Charts Sunflower's first landmark, unsold, without the Scan that would track the row. */
+/** Charts Sunflower's first landmark, unsold, without a Scan. */
 function unsold(model: GameModel): void {
   const id = landmarkSites(1)[0]!.id;
   const progress = model.state.progress[1];
@@ -93,7 +94,7 @@ const mapPlace = (model: GameModel, id: string) =>
   model.map?.places.find((entry) => entry.id === id);
 
 describe("chart sale tracking", () => {
-  it("offers tracking and untracking on the charts row, on the job track", () => {
+  it("offers tracking and untracking on the charts row, replacing the track", () => {
     const model = flying();
     const [near] = twoStations(model);
     model.state.progress[1].stations.push(near.id);
@@ -102,17 +103,16 @@ describe("chart sale tracking", () => {
     expect(model.trackQuest(CHARTS)).toBe(true);
     expect(model.isTrackedQuest(CHARTS)).toBe(true);
     expect(model.canTrackQuest(CHARTS)).toBe(false);
-    expect(model.trackedQuestIds.at(-1)).toBe(CHARTS);
+    expect(model.trackedQuest).toBe(CHARTS);
     expect(model.stopTrackingQuest(CHARTS)).toBe(true);
     expect(model.isTrackedQuest(CHARTS)).toBe(false);
-    expect(model.state.flight!.trackedJob).toBeNull();
-    expect(model.state.flight!.chartStation).toBeUndefined();
-    // A job taken from a board replaces the row on the job track.
+    expect(model.state.flight!.track).toBeUndefined();
+    // Tracking a job replaces the row.
     model.state.tasks[1] = delivery(near.id, near);
     expect(model.trackQuest(CHARTS)).toBe(true);
     expect(model.trackQuest("job:1:delivery")).toBe(true);
-    expect(model.trackedQuestIds).not.toContain(CHARTS);
-    expect(model.state.flight!.chartStation).toBeUndefined();
+    expect(model.trackedQuest).toBe("job:1:delivery");
+    expect(chartTrackStation(model.state.flight!)).toBeNull();
   });
 
   it("guides to the nearest discovered station and holds it while Ada flies", () => {
@@ -123,31 +123,40 @@ describe("chart sale tracking", () => {
     unsold(model);
     at(model, { x: a.x + 2000, y: a.y });
     expect(model.trackQuest(CHARTS)).toBe(true);
-    expect(flight.chartStation).toBe(a.id);
+    expect(chartTrackStation(flight)).toBe(a.id);
     expect(marker(model, a.id)).toMatchObject({ taskCategory: "job" });
     expect(marker(model, a.id)?.trackedLabel).toBeDefined();
     // Flown beside the other station, the track keeps the one it chose.
     at(model, { x: b.x + 2000, y: b.y });
     model.step(0.01, idle);
-    expect(flight.chartStation).toBe(a.id);
+    expect(chartTrackStation(flight)).toBe(a.id);
     expect(marker(model, a.id)?.trackedLabel).toBeDefined();
     expect(marker(model, b.id)?.trackedLabel).toBeUndefined();
     // The held station survives a save.
-    expect(restoreSave(model.save())?.flight).toMatchObject({
-      chartStation: a.id,
-      trackedJob: CHARTS,
+    expect(restoreSave(model.save())?.flight?.track).toEqual({
+      id: CHARTS,
+      kind: "quest",
+      station: a.id,
     });
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     resumed.continueGame();
     expect(resumed.isTrackedQuest(CHARTS)).toBe(true);
-    expect(resumed.state.flight!.chartStation).toBe(a.id);
-    const bad = JSON.parse(model.save()) as { flight: Record<string, unknown> };
-    bad.flight.chartStation = 3;
-    expect(restoreSave(bad)).toBeNull();
+    expect(chartTrackStation(resumed.state.flight!)).toBe(a.id);
+    for (const track of [
+      { id: CHARTS, kind: "quest", station: 3 },
+      { id: "", kind: "quest" },
+      { id: CHARTS, kind: "story" },
+      { id: "growers", kind: "point", waypoint: false },
+      { id: CHARTS, kind: "job" },
+    ]) {
+      const bad = JSON.parse(model.save()) as { flight: Record<string, unknown> };
+      bad.flight.track = track;
+      expect(restoreSave(bad), JSON.stringify(track)).toBeNull();
+    }
     // Tracking again chooses afresh, from where Ada is now.
     expect(model.stopTrackingQuest(CHARTS)).toBe(true);
     expect(model.trackQuest(CHARTS)).toBe(true);
-    expect(flight.chartStation).toBe(b.id);
+    expect(chartTrackStation(flight)).toBe(b.id);
   });
 
   it("reveals the nearest station with none discovered, its marker matching its chip", () => {
@@ -163,7 +172,7 @@ describe("chart sale tracking", () => {
     ).sort((a, b) => distance(a, flight.player) - distance(b, flight.player));
     expect(mapPlace(model, nearest!.id)).toBeUndefined();
     expect(model.trackQuest(CHARTS)).toBe(true);
-    expect(flight.chartStation).toBe(nearest!.id);
+    expect(chartTrackStation(flight)).toBe(nearest!.id);
     expect(model.state.progress[1].stations).not.toContain(nearest!.id);
     // Far from it, the station shows on the fog and by its edge marker, both job-tinted.
     flight.player = { x: nearest!.x + 30_000, y: nearest!.y };
@@ -185,32 +194,21 @@ describe("chart sale tracking", () => {
     expect(model.state.progress[1].stations).not.toContain(nearest!.id);
   });
 
-  it("tracks the row on the first chart with an empty job track", () => {
+  it("leaves the track as it is when charting adds the row", () => {
     const model = flying();
-    expect(model.isTrackedQuest(CHARTS)).toBe(false);
+    const before = model.state.flight!.track;
     scan(model, 0);
-    expect(model.isTrackedQuest(CHARTS)).toBe(true);
-    expect(model.state.flight!.chartStation).toBeDefined();
-  });
+    expect(model.isTrackedQuest(CHARTS)).toBe(false);
+    expect(model.canTrackQuest(CHARTS)).toBe(true);
+    expect(model.state.flight!.track).toEqual(before);
+    expect(chartTrackStation(model.state.flight!)).toBeNull();
 
-  it("takes the job track from a held activity's default guidance, not from a tracked one", () => {
-    const supply = "activity:1:supplyRun";
-    const activity = () =>
-      ({ id: "supplyRun", kind: "activity", place: "growers", reward: 30 }) as const;
-    const guided = flying();
-    guided.state.tasks[1] = activity();
-    expect(guided.trackedQuestIds).toContain(supply);
-    scan(guided, 0);
-    expect(guided.trackedQuestIds).toContain(CHARTS);
-    expect(guided.trackedQuestIds).not.toContain(supply);
-
-    const tracked = flying();
-    tracked.state.tasks[1] = activity();
-    expect(tracked.stopTrackingQuest(supply)).toBe(true);
-    expect(tracked.trackQuest(supply)).toBe(true);
-    scan(tracked, 0);
-    expect(tracked.trackedQuestIds).toContain(supply);
-    expect(tracked.trackedQuestIds).not.toContain(CHARTS);
+    const tracking = flying();
+    const [a, b] = twoStations(tracking);
+    tracking.state.tasks[1] = delivery(a.id, b);
+    expect(tracking.trackQuest("job:1:delivery")).toBe(true);
+    scan(tracking, 0);
+    expect(tracking.trackedQuest).toBe("job:1:delivery");
   });
 
   it("highlights a revealed station that is already loaded near Ada", () => {
@@ -218,7 +216,7 @@ describe("chart sale tracking", () => {
     const flight = model.state.flight!;
     unsold(model);
     expect(model.trackQuest(CHARTS)).toBe(true);
-    const id = flight.chartStation!;
+    const id = chartTrackStation(flight)!;
     const station = ensureStation(CONTENT, id, flight)!;
     at(model, { x: station.x + 600, y: station.y });
     expect(model.state.progress[1].stations).not.toContain(id);
@@ -231,32 +229,6 @@ describe("chart sale tracking", () => {
     });
   });
 
-  it("leaves another tracked job, a stopped track and a later chart alone", () => {
-    const tracking = flying();
-    const [a, b] = twoStations(tracking);
-    tracking.state.tasks[1] = delivery(a.id, b);
-    expect(tracking.trackQuest("job:1:delivery")).toBe(true);
-    scan(tracking, 0);
-    expect(tracking.trackedQuestIds).toContain("job:1:delivery");
-    expect(tracking.trackedQuestIds).not.toContain(CHARTS);
-    expect(tracking.canTrackQuest(CHARTS)).toBe(true);
-    // Only the first unsold chart tracks the row: a later one leaves the emptied track.
-    expect(tracking.dropJob()).toBe(true);
-    expect(tracking.state.flight!.trackedJob).toBeUndefined();
-    scan(tracking, 1);
-    expect(tracking.trackedQuestIds).not.toContain(CHARTS);
-
-    const stopped = flying();
-    stopped.state.tasks[1] = delivery(a.id, b);
-    expect(stopped.trackQuest("job:1:delivery")).toBe(true);
-    expect(stopped.stopTrackingQuest("job:1:delivery")).toBe(true);
-    delete stopped.state.tasks[1];
-    expect(stopped.state.flight!.trackedJob).toBeNull();
-    scan(stopped, 0);
-    expect(stopped.trackedQuestIds).not.toContain(CHARTS);
-    expect(stopped.canTrackQuest(CHARTS)).toBe(true);
-  });
-
   it("sells at any station, which ends the track", () => {
     const model = flying();
     const flight = model.state.flight!;
@@ -266,7 +238,7 @@ describe("chart sale tracking", () => {
     unsold(model);
     at(model, { x: a.x + 2000, y: a.y });
     expect(model.trackQuest(CHARTS)).toBe(true);
-    expect(flight.chartStation).toBe(a.id);
+    expect(chartTrackStation(flight)).toBe(a.id);
     const stardust = model.state.economy.stardust;
     ensureStation(CONTENT, b.id, flight);
     at(model, b);
@@ -274,8 +246,8 @@ describe("chart sale tracking", () => {
     expect(model.state.docked).toBe(b.id);
     expect(progress.unsoldCharts).toBeUndefined();
     expect(model.state.economy.stardust).toBeGreaterThan(stardust);
-    expect(flight.trackedJob).toBeUndefined();
-    expect(flight.chartStation).toBeUndefined();
-    expect(model.isTrackedQuest(CHARTS)).toBe(false);
+    // The tracked sale ended with no next objective: nothing is tracked.
+    expect(flight.track).toBeUndefined();
+    expect(model.trackedQuest).toBeNull();
   });
 });

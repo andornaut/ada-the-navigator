@@ -43,7 +43,11 @@ it("offers two independently trackable real fields and drops a depleted choice",
     );
   }
   const resumed = relaunch(CONTENT, model.save());
-  expect(resumed.state.flight?.trackedOther?.id).toBe(fields[1]!.id);
+  expect(resumed.state.flight?.track).toEqual({
+    id: fields[1]!.id,
+    kind: "point",
+    waypoint: true,
+  });
   const restored = resumed.state.flight!;
   for (const index of seeded[1]!.rocks.keys()) {
     restored.world.notables[`${seeded[1]!.id}:${index}`] = null;

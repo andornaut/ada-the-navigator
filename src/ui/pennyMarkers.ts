@@ -340,8 +340,7 @@ export function createPennyMarkerLayer(
   parent.append(layer);
   type Entry = { element: HTMLElement; marker: PennyMarker; dispose?: () => void };
   const nodes = new Map<string, Entry>();
-  // Each tracked highlight's last label, pulse and label pill, by target id: a story track and a
-  // job track can each highlight a target at once.
+  // The tracked highlight's last label, pulse and label pill, by target id.
   const previousObjectives = new Map<string, string>();
   const pulses = new Map<string, Animation>();
   const trackedLabels = new Map<

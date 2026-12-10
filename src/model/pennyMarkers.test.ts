@@ -114,7 +114,7 @@ describe("production unified marker facade", () => {
       expect(indicator()).toEqual([]);
       const [flagMarker] = markers();
       expect(model.markerDetails(flagMarker!)).toMatchObject({
-        details: { quests: [{ id: model.trackedQuestIds[0] }], targetId: id },
+        details: { quests: [{ id: model.trackedQuest }], targetId: id },
         kind: "quest",
       });
       // The step names its flag, which counts as explicitly revealed.
@@ -135,7 +135,7 @@ describe("production unified marker facade", () => {
       expect(model.markerDetails(flagMarker!)).toBeNull();
       const [ringMarker] = markers();
       expect(model.markerDetails(ringMarker!)).toMatchObject({
-        details: { quests: [{ id: model.trackedQuestIds[0] }], targetId: id },
+        details: { quests: [{ id: model.trackedQuest }], targetId: id },
         kind: "quest",
       });
 
@@ -167,8 +167,8 @@ describe("production unified marker facade", () => {
         type: "hunt",
       };
       expect(model.trackQuest("job:4:needle-hunt")).toBe(true);
-      // The story track keeps its ring beside the job track's search area, each in its tint.
-      expect(markers()).toMatchObject([{ id, taskCategory: "story", trackedLabel: "Ring 2" }]);
+      // The hunt replaces the story as the one track: its search area alone is highlighted.
+      expect(markers().some(({ trackedLabel }) => trackedLabel === "Ring 2")).toBe(false);
       const huntMarker = current().find((marker) => marker.id === "job:needle-hunt:search");
       expect(huntMarker).toMatchObject({ taskCategory: "job", trackedLabel: "Search area" });
       expect(model.markerDetails(huntMarker!)).toMatchObject({
@@ -177,6 +177,8 @@ describe("production unified marker facade", () => {
       });
       expect(model.dropJob()).toBe(true);
       expect(model.markerDetails(huntMarker!)).toBeNull();
+      expect(model.trackedQuest).toBeNull();
+      expect(model.trackQuest(`story:4:${progress.stage}`)).toBe(true);
       expect(current()).toMatchObject([{ ...second!.point, id, trackedLabel: "Ring 2" }]);
     },
   );
@@ -199,7 +201,7 @@ describe("production unified marker facade", () => {
     );
     flight.player = { x: GALAXY_SIDE / 2 - 100, y: 0 };
     progress.known.push(growers.id);
-    expect(model.trackedQuestIds).toEqual(["story:1:1"]);
+    expect(model.trackedQuest).toBe("story:1:1");
     // The step names the workshop, so it is tracked before and after its discovery.
     for (const known of [false, true]) {
       if (known) {
@@ -240,7 +242,7 @@ describe("production unified marker facade", () => {
     ]);
   });
 
-  it("updates a tracked delivery from its known destination to its issuer and falls back on drop", () => {
+  it("updates a tracked delivery from its known destination to its issuer and ends on drop", () => {
     const { flight, model, progress } = fixture();
     Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
     const workshop = ensureDestinationAt(CONTENT, "workshop", { x: 8000, y: 0 }, flight);
@@ -258,26 +260,21 @@ describe("production unified marker facade", () => {
       type: "delivery",
     };
     expect(model.trackQuest("job:1:delivery")).toBe(true);
-    // The story track's workshop stays highlighted beside the job's place, each in its tint.
+    // The job replaces the story as the one track: only its place is highlighted.
     const tracked = () =>
       model
         .targetMarkers(GAME_AREA)
         .filter(({ trackedLabel }) => trackedLabel !== undefined)
         .map(({ id, taskCategory, trackedLabel }) => ({ id, taskCategory, trackedLabel }))
         .sort((a, b) => a.id.localeCompare(b.id));
-    const story = { id: workshop.id, taskCategory: "story", trackedLabel: "Workshop" };
     expect(tracked()).toEqual([
       { id: salvagers.id, taskCategory: "job", trackedLabel: "Salvager" },
-      story,
     ]);
     model.state.tasks[1].carrying = false;
-    expect(tracked()).toEqual([
-      { id: growers.id, taskCategory: "job", trackedLabel: "Grower" },
-      story,
-    ]);
+    expect(tracked()).toEqual([{ id: growers.id, taskCategory: "job", trackedLabel: "Grower" }]);
     expect(model.dropJob()).toBe(true);
-    expect(model.trackedQuestIds).toEqual(["story:1:1"]);
-    expect(tracked()).toEqual([story]);
+    expect(model.trackedQuest).toBeNull();
+    expect(tracked()).toEqual([]);
   });
 
   it("guides to a tracked hunt's disclosed area and never to its hidden pickup", () => {

@@ -58,7 +58,7 @@ export interface MapTrackingLink {
 
 /** What the Local Map reads from GameModel. */
 export interface LocalMapContext
-  extends MarkerTaskContext, Pick<TrackedTargetContext, "jobTrack" | "projectSite" | "storyTrack"> {
+  extends MarkerTaskContext, Pick<TrackedTargetContext, "projectSite" | "trackedQuest"> {
   readonly chapterContext: () => PhantomContext | undefined;
   readonly content: GameContent;
   /** The selected galaxy's progress. */
@@ -289,43 +289,31 @@ export function mapTrackingWaypoint(
 }
 
 /**
- * The tracked Local Map points and their tracked indicator's face (art/map.md "Symbols"), as the
- * tracked highlight marks them in flight: the story objective while the story track runs; the
- * job track's held job target, lead issuer or chart sale station in the job face, or its
- * project's site; then the Other slot's point.
- *
- * CLEANUP (added 2026-12-09): this reads the story, job and Other slots and picks one face per
- * point by story, job, project, then manual. Replace it with the single tracked point's kind once
- * the single-track model lands in gameplay/quests.md and GameModel.
+ * The tracked indicator's face on the tracked Local Map point (art/map.md "Symbols"), where the
+ * tracked highlight marks it in flight: the story objective; a project's site; a held job's
+ * target, a lead's issuer or a chart sale's station in the job face; or the tracked point.
  */
 function mapTrackFace(
   context: LocalMapContext,
   f: FlightState,
-): (place: MapPlace) => { readonly tracked?: MapTrackFace } {
-  const story = context.storyTrack(f) !== null;
-  const jobQuest = context.jobTrack(f);
-  const task = context.state().tasks[f.galaxy];
-  const project = jobQuest === null ? null : context.projectSite(f, jobQuest);
-  const jobPoint =
-    jobQuest === null || project !== null
-      ? null
-      : (leadIssuer(f.galaxy, jobQuest) ?? chartTrackStation(jobQuest, f));
-  const heldJob = Boolean(task && jobQuest !== null && taskQuestId(f.galaxy, task) === jobQuest);
-  const manual = f.trackedOther?.id;
-  const face = (place: MapPlace): MapTrackFace | null =>
-    story && place.objective
-      ? "story"
-      : place.id === jobPoint || (heldJob && place.job)
-        ? "job"
-        : place.id === project
-          ? "project"
-          : place.id === manual && place.hostileStationStatus !== "removed"
-            ? "manual"
-            : null;
-  return (place) => {
-    const tracked = face(place);
-    return tracked ? { tracked } : {};
-  };
+): (place: MapPlace) => MapTrackFace | null {
+  const quest = context.trackedQuest(f);
+  if (quest?.story) {
+    return (place) => (place.objective ? "story" : null);
+  }
+  if (quest) {
+    const project = context.projectSite(f, quest.id);
+    if (project) {
+      return (place) => (place.id === project ? "project" : null);
+    }
+    const task = context.state().tasks[f.galaxy];
+    const held = task !== undefined && taskQuestId(f.galaxy, task) === quest.id;
+    const point = leadIssuer(f.galaxy, quest.id) ?? chartTrackStation(f);
+    return (place) => (place.id === point || (held && place.job) ? "job" : null);
+  }
+  const point = f.track?.kind === "point" ? f.track.id : null;
+  return (place) =>
+    place.id === point && place.hostileStationStatus !== "removed" ? "manual" : null;
 }
 
 /** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
@@ -406,9 +394,8 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
     ),
   );
   const task = context.state().tasks[f.galaxy];
-  const jobQuest = context.jobTrack(f);
   // A tracked chart sale's held station takes the job tint.
-  const chartStation = chartTrackStation(jobQuest, f);
+  const chartStation = chartTrackStation(f);
   const trackFace = mapTrackFace(context, f);
   const repeatable = context.repeatablePlaces(f);
   const projectedMap: LocalMap = {
@@ -432,12 +419,13 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         place.objective || place.kind === "holodisk",
         place.job,
       );
+      const tracked = trackFace(place);
       const projected = {
         ...place,
         ...(pendingJobLead ? { pendingJobLead: true as const } : {}),
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
-        ...trackFace(place),
+        ...(tracked ? { tracked } : {}),
         taskCategory: storyBoss(f.galaxy, place.id)
           ? "story"
           : (pendingJobLead || place.id === chartStation) && category === "generic"

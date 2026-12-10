@@ -728,7 +728,7 @@ describe("jobs in play", () => {
     expect(model.dropJob()).toBe(true);
     expect(model.state.tasks[1]?.id).toBe(held.id);
     expect(store.get(id)).toBe("identified");
-    expect(flight.trackedJob).toBe(tracked);
+    expect(flight.track).toEqual({ id: tracked, kind: "quest" });
   });
 
   it("shows the held job first on other stations' boards and drops it back to its issuer", () => {
@@ -779,8 +779,9 @@ describe("jobs in play", () => {
     expect(model.state.progress[1].lastCompletedStationJob).toBe("survey");
     expect(model.state.achievements.unlocked).toContain("helpingHand");
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.trackedQuestIds).toEqual(["story:1:1"]);
-    expect(model.state.flight!.trackedJob).toBeUndefined();
+    // The tracked survey ended with no next objective: nothing is tracked.
+    expect(model.trackedQuest).toBeNull();
+    expect(model.state.flight!.track).toBeUndefined();
     expect(model.state.economy.stardust).toBe(stardust + taskReward(held));
     expect(model.state.notice).toBe(`Job complete: +${taskReward(held)} Stardust`);
     const portrait = worldStationKeeper(
@@ -972,7 +973,7 @@ describe("jobs in play", () => {
     expect(resumed.conversation).toBeNull();
     expect(flight.taskGuidance?.pending).toHaveLength(1);
     const task = structuredClone(resumed.state.tasks[1]);
-    const tracked = flight.trackedJob;
+    const tracked = flight.track;
     const stardust = resumed.state.economy.stardust;
     calm(flight);
 
@@ -1002,7 +1003,7 @@ describe("jobs in play", () => {
     after.interact();
     after.step(0.05, idle);
     expect(after.conversation?.text).toBe(`The tow line’s already attached. ${instruction}`);
-    expect(afterFlight.trackedJob).toBe(tracked);
+    expect(afterFlight.track).toEqual(tracked);
     expect(after.state.tasks[1]).toEqual(task);
     expect(after.state.economy.stardust).toBe(stardust);
     expect(after.drainRescueHandoffs()).toEqual([]);

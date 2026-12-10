@@ -184,6 +184,33 @@ function pendingEnemyBeam(value: unknown): boolean {
   return Math.abs(Math.hypot(direction.x, direction.y) - 1) < 1e-9;
 }
 
+/** A saved FlightTrack, with no key its kind does not carry. */
+function validTrack(value: unknown): boolean {
+  if (!isRecord(value)) {
+    return false;
+  }
+  const id = typeof value.id === "string" && value.id.length > 0;
+  const keys = Object.keys(value);
+  switch (value.kind) {
+    case "story":
+      return keys.length === 1;
+    case "quest":
+      return (
+        id &&
+        (value.station === undefined || typeof value.station === "string") &&
+        keys.every((key) => key === "kind" || key === "id" || key === "station")
+      );
+    case "point":
+      return (
+        id &&
+        (value.waypoint === undefined || value.waypoint === true) &&
+        keys.every((key) => key === "kind" || key === "id" || key === "waypoint")
+      );
+    default:
+      return false;
+  }
+}
+
 function strings(value: unknown): boolean {
   return Array.isArray(value) && Array.from(value).every((v) => typeof v === "string");
 }
@@ -1668,17 +1695,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         !rechargeState(f) ||
         (f.secondWindPending !== undefined &&
           (f.secondWindPending !== true || Number(f.shield) <= 0)) ||
-        (f.trackedJob !== undefined && f.trackedJob !== null && typeof f.trackedJob !== "string") ||
-        (f.projectTrackStation !== undefined && typeof f.projectTrackStation !== "string") ||
-        (f.trackedOther !== undefined &&
-          !(
-            isRecord(f.trackedOther) &&
-            typeof f.trackedOther.id === "string" &&
-            f.trackedOther.id.length > 0 &&
-            (f.trackedOther.waypoint === undefined || f.trackedOther.waypoint === true)
-          )) ||
-        (f.chartStation !== undefined && typeof f.chartStation !== "string") ||
-        (f.storyUntracked !== undefined && f.storyUntracked !== true) ||
+        (f.track !== undefined && !validTrack(f.track)) ||
         (f.stationWelcome !== undefined &&
           !(
             isRecord(f.stationWelcome) &&

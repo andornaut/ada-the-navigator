@@ -288,10 +288,11 @@ describe("chart sales", () => {
       reward: "100 Stardust",
       text: "Sell 2 charts in Sunflower",
     });
-    // One row per galaxy, which takes no task slot; the first chart put it on the job track.
+    // One row per galaxy, which takes no task slot; charting leaves the track alone.
     expect(model.quests.filter(({ id }) => id.startsWith("charts:"))).toHaveLength(1);
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.isTrackedQuest(chartsQuestId(1))).toBe(true);
+    expect(model.isTrackedQuest(chartsQuestId(1))).toBe(false);
+    expect(model.trackQuest(chartsQuestId(1))).toBe(true);
 
     const restored = restoreSave(model.save())!;
     expect(restored.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
@@ -315,7 +316,8 @@ describe("chart sales", () => {
         exploreAround(progress, [iris]);
       }
       scan(model, chartSite.id);
-      expect(model.isTrackedQuest(chart)).toBe(true);
+      expect(model.isTrackedQuest(chart)).toBe(false);
+      expect(model.trackQuest(chart)).toBe(true);
       if (visibility === "chart-only") {
         // Choose the chart station from beside Iris with the actual Quest track action.
         expect(model.stopTrackingQuest(chart)).toBe(true);
@@ -323,7 +325,7 @@ describe("chart sales", () => {
         expect(model.trackQuest(chart)).toBe(true);
         expect(progress.stations).not.toContain(iris.id);
       }
-      expect(flight.chartStation).toBe(iris.id);
+      expect(flight.track).toEqual({ id: chart, kind: "quest", station: iris.id });
       at(model, { x: iris.x + 8600, y: iris.y });
       const markerAtIris = () =>
         model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === iris.id);
@@ -335,22 +337,13 @@ describe("chart sales", () => {
       });
       expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: true });
       const stale = markerAtIris()!;
-      const other = "growers";
-      if (visibility === "discovered") {
-        flight.trackedOther = { id: iris.id };
-      } else {
-        flight.trackedOther = { id: other };
-      }
       const place = model.map!.places.find(({ id }) => id === iris.id)!;
       expect(place.label).toBe(marker.trackedLabel);
       expect(model.mapTracking(place)).toEqual({ kind: "job", questIds: [chart], tracked: true });
-      const tracks = model.trackedQuestIds.filter((id) => id !== chart);
       const knowledge = structuredClone(progress.markerKnowledge);
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
-      expect(flight.trackedJob).toBeNull();
-      expect(flight.chartStation).toBeUndefined();
-      expect(flight.trackedOther).toEqual(visibility === "chart-only" ? { id: other } : undefined);
-      expect(model.trackedQuestIds).toEqual(tracks);
+      expect(flight.track).toBeUndefined();
+      expect(model.trackedQuest).toBeNull();
       expect(markerAtIris()?.trackedLabel).toBeUndefined();
       expect(model.markerPointTracking(stale)).toBeNull();
       expect(model.toggleMarkerPointTracking(stale)).toBe(false);
@@ -375,8 +368,8 @@ describe("chart sales", () => {
       expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: false });
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
       expect(model.isTrackedQuest(chart)).toBe(true);
-      expect(flight.chartStation).toBe(iris.id);
-      expect(restoreSave(model.save())?.flight?.chartStation).toBe(iris.id);
+      expect(flight.track).toEqual({ id: chart, kind: "quest", station: iris.id });
+      expect(restoreSave(model.save())?.flight?.track).toEqual(flight.track);
       expect(markerAtIris()?.trackedLabel).toBe("Iris Station");
       expect(progress.stations.includes(iris.id)).toBe(visibility === "discovered");
       expect(progress.markerKnowledge).toEqual(knowledge);
@@ -391,7 +384,12 @@ describe("chart sales", () => {
       (site) => landmarkLabel(label, site) === "Petal Seed Trail Acorn",
     )!;
     scan(model, acorn.id);
-    expect(model.state.flight!.chartStation).toBe(station.id);
+    expect(model.trackQuest(chartsQuestId(1))).toBe(true);
+    expect(model.state.flight!.track).toEqual({
+      id: chartsQuestId(1),
+      kind: "quest",
+      station: station.id,
+    });
     expect(model.state.flight!.taskGuidance?.completed ?? []).toEqual([]);
 
     const resumed = relaunch(CONTENT, model.save());
@@ -451,6 +449,7 @@ describe("chart sales", () => {
     model.undock();
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
     scan(model, unsold.id);
+    expect(model.trackQuest(chartsQuestId(1))).toBe(true);
     const resumed = relaunch(CONTENT, model.save());
     const flight = resumed.state.flight!;
     const progress = resumed.state.progress[1];
@@ -508,11 +507,11 @@ describe("chart sales", () => {
     const unsold = landmarkSites(1)[1]!;
     model.state.progress[1].charted.push(sold.id);
     scan(model, unsold.id);
-    delete model.state.flight!.chartStation;
+    model.state.flight!.track = { id: chartsQuestId(1), kind: "quest" };
     const resumed = relaunch(CONTENT, model.save());
     expect(resumed.state.progress[1].stations).toEqual([]);
     expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);
-    expect(resumed.state.flight!.chartStation).toBeUndefined();
+    expect(resumed.state.flight!.track).toEqual({ id: chartsQuestId(1), kind: "quest" });
     at(resumed, sold);
     const before = resumed.save();
     resumed.interact();
