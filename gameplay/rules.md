@@ -2222,7 +2222,11 @@ Required sites and their guards outrank ambient encounters at activation as
 well as in planning: when ambient enemies crowd a guard's formation or exhaust
 the local budget, those ambient enemies are moved or removed so the guard and
 its required site always enter the world together. A tracked required site is
-never marked over empty space once its area has loaded.
+never marked over empty space once its area has loaded. Ambient ships Ada can
+see are never removed; the guard enters beside them, over budget if needed,
+never on top of them. Engaged and retained ships are never removed either. The
+guard formation enters at a spot within its patrol area that clears Ada and any
+arrival calm zone; the site itself keeps its saved position.
 Only its support fighters may number zero to two, within existing
 caps. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
