@@ -22,6 +22,8 @@ const setup = factory.body!.statements.filter((statement) => {
     return statement.declarationList.declarations.some((declaration) =>
       [
         "creatingUpdate",
+        "followModals",
+        "leaveModals",
         "modalOpen",
         "navigationCovered",
         "syncNavigationEntry",
@@ -35,49 +37,46 @@ const setup = factory.body!.statements.filter((statement) => {
   return (
     ts.isExpressionStatement(statement) &&
     ts.isBinaryExpression(statement.expression) &&
-    statement.expression.left.getText(source) === "creatingUpdate"
+    ["creatingUpdate", "followModals"].includes(statement.expression.left.getText(source))
   );
 });
 const adapter = ts.transpileModule(
   [
     "let disposed = false;",
     ...setup.map((statement) => statement.getText(source)),
-    "({ dispose() { disposed = true; update?.dispose(); } })",
+    "({ dispose() { disposed = true; leaveModals(); update?.dispose(); } })",
   ].join("\n"),
   { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
 ).outputText;
 
-// The overlay: a Station layer that holds the focus, its confirm layer after it, and the update
-// layer that the offer opens.
-class FakeElement {
-  hidden = false;
-  parentElement: unknown = null;
-  closest(): FakeElement {
-    return this;
-  }
-}
-
-function overlay() {
-  const children: FakeElement[] = [];
-  const root = {
-    append: vi.fn(),
-    children,
-    classList: { toggle: vi.fn() },
-    insertBefore: vi.fn(),
-    get lastElementChild() {
-      return children.at(-1);
+// The Kit modal stack over the overlay, as holdModalStack shares it: open cards pause play, and
+// every change notifies its subscribers.
+function modalStack() {
+  const open = new Set<unknown>();
+  const listeners = new Set<() => void>();
+  const notify = () => listeners.forEach((listener) => listener());
+  return {
+    close(card: unknown) {
+      open.delete(card);
+      notify();
+    },
+    isOpen: () => open.size > 0,
+    open(card: unknown) {
+      open.add(card);
+      notify();
+    },
+    pauses: () => open.size > 0,
+    subscribe(listener: () => void) {
+      listeners.add(listener);
+      listener();
+      return () => listeners.delete(listener);
     },
   };
-  for (let index = 0; index < 3; index++) {
-    const layer = new FakeElement();
-    layer.parentElement = root;
-    children.push(layer);
-  }
-  return { focused: children[1]!, root };
 }
 
-function harness(cached: boolean, root = overlay().root, activeElement: unknown = null) {
+function harness(cached: boolean) {
   const state = new ControlState();
+  const stack = modalStack();
   const save = vi.fn();
   const offer = createUpdateOffer();
   const next = { dismiss: vi.fn(), updateNow: vi.fn(async () => {}), version: "next" };
@@ -89,7 +88,6 @@ function harness(cached: boolean, root = overlay().root, activeElement: unknown 
   const pauseButton = { hidden: true, inert: false };
   const closed = { isOpen: () => false };
   const owner = runInNewContext(adapter, {
-    HTMLElement: FakeElement,
     achievements: closed,
     cheats: closed,
     createUpdateCard(
@@ -98,21 +96,30 @@ function harness(cached: boolean, root = overlay().root, activeElement: unknown 
       card: { onOpenChange(open: boolean): void },
       bridge: UpdateOffer,
     ) {
+      // As the Kit card does: the pause hook runs before the card opens on the stack, and its
+      // release after the card closes.
       let open = false;
+      const view = {};
       const dispose = bridge.subscribe(({ visible }) => {
         if (open !== visible) {
           open = visible;
-          card.onOpenChange(open);
+          if (open) {
+            card.onOpenChange(true);
+            stack.open(view);
+          } else {
+            stack.close(view);
+            card.onOpenChange(false);
+          }
         }
       });
       return { dispose, isOpen: () => open };
     },
     desktop: { reset: vi.fn() },
-    document: { activeElement },
     enabled: true,
     exitButton: undefined,
     host: undefined,
     inCurrentView: () => true,
+    modals: { stack },
     navigation: { setMode: vi.fn() },
     options: { onPauseChange, update: { offer } },
     pausable: true,
@@ -121,7 +128,7 @@ function harness(cached: boolean, root = overlay().root, activeElement: unknown 
     queueMicrotask,
     resource: closed,
     returnToPause: undefined,
-    settings: { ...closed, root },
+    settings: { ...closed, root: { classList: { toggle: vi.fn() } } },
     state,
     status: { setShown: vi.fn() },
     weaponDetail: closed,
@@ -165,15 +172,4 @@ it("ignores a queued cached replay after its controls have been disposed", async
   f.owner.dispose();
   await Promise.resolve();
   expect(f.onPauseChange).not.toHaveBeenCalled();
-});
-
-it("leaves the focused layer in place as the offer opens", () => {
-  const { focused, root } = overlay();
-  const order = [...root.children];
-  const f = harness(false, root, focused);
-  f.offer.offer(f.next);
-  expect(f.onPauseChange.mock.calls).toEqual([[true]]);
-  expect(root.append).not.toHaveBeenCalled();
-  expect(root.insertBefore).not.toHaveBeenCalled();
-  expect(root.children).toEqual(order);
 });

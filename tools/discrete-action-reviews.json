@@ -77,6 +77,17 @@
     }
   },
   {
+    "path": "src/game/controls/index.ts",
+    "kind": "unresolved-event",
+    "digest": "33433dacf58f38f2",
+    "verdict": "refusal",
+    "reason": "The kit's platform Back event stops before every Back listener, the update offer card's included, until required resources are ready.",
+    "probe": {
+      "file": "src/game/controls/controls.topActions.test.ts",
+      "title": "fences phone Back on an optional update and still cancels it like Cancel once ready"
+    }
+  },
+  {
     "path": "src/game/sceneUi.ts",
     "kind": "raw-discrete",
     "digest": "cefe5fab0837916c",

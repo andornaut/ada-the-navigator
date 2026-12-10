@@ -1,16 +1,14 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
 import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
-import { focusTargets } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 
 import { SCREEN } from "../../data/screen.ts";
 import { createFooterFace } from "../actionFooter.ts";
-import { adaActions, enterPressView } from "../actions/index.ts";
+import { adaActions } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { COMPLETION_INDICATOR, createCompletionIndicator } from "../completionIndicator.ts";
-import { registerForegroundSurface } from "../foregroundInput.ts";
 import { createKitCard } from "../kitCard.ts";
 import {
   CARD_CONTENT,
@@ -24,6 +22,7 @@ import {
 import { readViewUnit, TEXT_BUTTON, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { setFooterAction, TEXT_TOKENS, UI_SCOPE } from "../modal.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
+import { createModalLayer } from "../modalLayer.ts";
 import { fitPager } from "../pager.ts";
 import {
   ACHIEVEMENT_COLUMNS,
@@ -232,7 +231,7 @@ export function createAchievementsCard(
 ) {
   const { labels } = options;
   let disposed = false;
-  let leavePressView: (() => void) | undefined;
+  let leaveLayer: (() => void) | undefined;
   const bindings: { dispose(): void }[] = [];
   const textAction = (id: "achievements-close-footer", label: string, run: () => void) => {
     const action = adaActions(root).button({
@@ -406,8 +405,8 @@ export function createAchievementsCard(
       audit();
     } catch (error) {
       modal.hidden = true;
-      leavePressView?.();
-      leavePressView = undefined;
+      leaveLayer?.();
+      leaveLayer = undefined;
       throw error;
     }
     pager.refresh();
@@ -437,37 +436,28 @@ export function createAchievementsCard(
     if (open === !modal.hidden) {
       return;
     }
-    leavePressView?.();
-    leavePressView = undefined;
+    leaveLayer?.();
+    leaveLayer = undefined;
     modal.hidden = !open;
-    if (open) {
-      const close = () => setOpen(false);
-      const releasePress = enterPressView(root, card.card, [], { backdrop: modal, close });
-      const releaseForeground = registerForegroundSurface({
-        dismiss: () => ({ activate: close, available: () => !modal.hidden, element: card.card }),
-        layer: "modal",
-        root: card.card,
-        // Tab and the arrow keys both step the card's controls in screen order.
-        tabTargets: () => focusTargets(card.card),
-        targets: () => focusTargets(card.card),
-      });
-      leavePressView = () => {
-        releaseForeground();
-        releasePress();
-      };
-    }
     if (open) {
       page = 0;
       render();
-      focusDefault(cardClose);
+      // The card opens on the controls overlay's modal stack, which owns its keys, focus and
+      // press view; Tab and the arrow keys step the card's controls in screen order.
+      const layer = createModalLayer(modal);
+      const leave = layer.open({ close: () => setOpen(false), focus: cardClose }, card.card);
+      leaveLayer = () => {
+        leave();
+        layer.dispose();
+      };
     }
     options.onOpenChange(open);
   };
   const close = () => setOpen(false);
   const dispose = () => {
     disposed = true;
-    leavePressView?.();
-    leavePressView = undefined;
+    leaveLayer?.();
+    leaveLayer = undefined;
     for (const binding of bindings) {
       binding.dispose();
     }

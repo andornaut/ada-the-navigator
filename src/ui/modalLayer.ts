@@ -1,181 +1,118 @@
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import {
   createModalLayer as createPublishedModalLayer,
   type ModalLayer,
+  type ModalStack,
 } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 
 import { enterPressView } from "./actions/index.ts";
 import { adaForegroundInput } from "./foregroundInput.ts";
 
-/** One card open on the published layer, in its stack order. */
-interface StackEntry {
-  readonly dialog: HTMLElement;
-  /** Enters the card's press view and opens it on the published layer. */
-  readonly enter: () => void;
-  /** Leaves the card's press view. */
-  release: () => void;
-  /** Closes the card on the published layer. */
-  close: () => void;
-  readonly pinned: boolean;
-  readonly root: HTMLElement;
-}
-
 interface SharedLayer {
-  readonly entries: StackEntry[];
-  readonly layer: ModalLayer;
-  readonly parent: HTMLElement;
+  readonly stack: ModalStack;
   users: number;
 }
 const parents = new WeakMap<HTMLElement, SharedLayer>();
 
-export interface ModalLayerOptions {
-  /** The card stays at the top of the stack: a card opened while it shows goes beneath it. */
-  readonly pinned?: boolean;
-}
-
-/**
- * Moves root to its draw place in the stack: the overlay's last child, or directly beneath the
- * lowest pinned card. Draw order follows the stack alone; a moved root keeps its focused element.
- */
-function place(shared: SharedLayer, root: HTMLElement, pinned: boolean): void {
-  const { parent } = shared;
-  if (root === parent) {
-    return;
-  }
-  const below = pinned
-    ? null
-    : (shared.entries.find((entry) => entry.pinned && entry.root !== root)?.root ?? null);
-  const placed =
-    root.parentElement === parent &&
-    (below ? root.nextElementSibling === below : parent.lastElementChild === root);
-  if (placed) {
-    return;
-  }
-  const document = root.ownerDocument;
-  const active = document.activeElement;
-  parent.insertBefore(root, below);
-  if (active && root.contains(active) && document.activeElement !== active) {
-    focusTarget(active as HTMLElement);
-  }
-}
-
-function leave(entry: StackEntry): void {
-  entry.release();
-  entry.close();
-}
-
-/**
- * Opens entry on top of the stack, or beneath the pinned cards: they close on the published layer
- * and in the press scope, and open again over entry, so a pinned card stays the top of both.
- */
-function push(shared: SharedLayer, entry: StackEntry): void {
-  const pins = entry.pinned ? [] : shared.entries.filter((other) => other.pinned);
-  for (const pin of pins.slice().reverse()) {
-    leave(pin);
-  }
-  try {
-    place(shared, entry.root, entry.pinned);
-    entry.enter();
-    shared.entries.splice(shared.entries.length - pins.length, 0, entry);
-  } finally {
-    for (const pin of pins) {
-      pin.enter();
-    }
-  }
-}
-
-/**
- * Shares published focus/inert ownership across modal siblings of one controls overlay, and adds
- * what the published layer lacks: each opening card draws on top of the stack, and a pinned card
- * (the update offer) stays on top of both the draw order and the published layer's stack.
- */
-export function createModalLayer(root: HTMLElement, options: ModalLayerOptions = {}): ModalLayer {
-  const parent = root.parentElement ?? root;
+/** Takes a use of the Kit modal stack over parent, creating it on first use. */
+function acquire(parent: HTMLElement): SharedLayer {
   let shared = parents.get(parent);
   if (!shared) {
     shared = {
-      entries: [],
-      layer: createPublishedModalLayer(parent, adaForegroundInput(root.ownerDocument)),
-      parent,
+      stack: createPublishedModalLayer(parent, adaForegroundInput(parent.ownerDocument), {
+        drawOrder: "stack",
+      }),
       users: 0,
     };
     parents.set(parent, shared);
   }
-  const owned = shared;
-  owned.users++;
-  const scopes = new Set<StackEntry>();
-  let disposed = false;
-  const drop = (entry: StackEntry) => {
-    scopes.delete(entry);
-    const index = owned.entries.indexOf(entry);
-    if (index >= 0) {
-      owned.entries.splice(index, 1);
-    }
-  };
+  shared.users++;
+  return shared;
+}
+
+/** Gives back a use, and disposes the Kit stack once no card layer or holder uses it. */
+function release(parent: HTMLElement, shared: SharedLayer): void {
+  if (--shared.users === 0) {
+    shared.stack.dispose();
+    parents.delete(parent);
+  }
+}
+
+/**
+ * The Kit modal stack over parent, the overlay holding the game's `.ada-modal` layers, held until
+ * the returned release: the card layers over parent share it, and its holder reads and follows
+ * the open cards (ModalStack isOpen, pauses and subscribe).
+ */
+export function holdModalStack(parent: HTMLElement): {
+  readonly release: () => void;
+  readonly stack: ModalStack;
+} {
+  const shared = acquire(parent);
+  let held = true;
   return {
-    back: () => !disposed && owned.layer.back(),
+    release() {
+      if (held) {
+        held = false;
+        release(parent, shared);
+      }
+    },
+    stack: shared.stack,
+  };
+}
+
+/**
+ * A card layer on the Kit modal stack shared by root's modal siblings: the stack sets their draw
+ * order, focus, pinning and covered dim. Each open card also enters Ada's press view, pinned as
+ * the card is, so press gating follows the same stack.
+ */
+export function createModalLayer(root: HTMLElement): ModalLayer {
+  const parent = root.parentElement ?? root;
+  const shared = acquire(parent);
+  const opened = new Set<{ close: () => void; release: () => void }>();
+  let disposed = false;
+  return {
+    back: () => !disposed && shared.stack.back(),
     dispose() {
       if (disposed) {
         return;
       }
       disposed = true;
-      owned.users--;
-      for (const entry of [...scopes]) {
-        drop(entry);
+      // The last use's Kit dispose clears the stack without restoring the focus.
+      const last = shared.users === 1;
+      for (const entry of [...opened]) {
+        opened.delete(entry);
         entry.release();
-        if (owned.users > 0) {
+        if (!last) {
           entry.close();
         }
       }
-      if (owned.users === 0) {
-        owned.layer.dispose();
-        owned.entries.length = 0;
-        parents.delete(parent);
-      }
+      release(parent, shared);
     },
     open(modalOptions, dialog) {
       if (disposed) {
         return () => {};
       }
-      const entry: StackEntry = {
-        close: () => {},
+      const releasePress = enterPressView(
+        parent,
         dialog,
-        enter() {
-          const release = enterPressView(
-            parent,
-            dialog,
-            modalOptions.live,
-            modalOptions.close ? { backdrop: root, close: modalOptions.close } : undefined,
-          );
-          try {
-            entry.close = owned.layer.open(modalOptions, dialog);
-          } catch (error) {
-            release();
-            throw error;
-          }
-          entry.release = release;
-        },
-        pinned: options.pinned === true,
-        release: () => {},
-        root,
-      };
-      push(owned, entry);
-      scopes.add(entry);
+        modalOptions.live,
+        modalOptions.close ? { backdrop: root, close: modalOptions.close } : undefined,
+        { pinned: modalOptions.pinned === true },
+      );
+      let close: () => void;
+      try {
+        close = shared.stack.open(modalOptions, dialog);
+      } catch (error) {
+        releasePress();
+        throw error;
+      }
+      const entry = { close, release: releasePress };
+      opened.add(entry);
       return () => {
-        if (scopes.has(entry)) {
-          drop(entry);
-          leave(entry);
+        if (opened.delete(entry)) {
+          releasePress();
+          close();
         }
       };
     },
   };
-}
-
-/** Closes the top card over parent when it is pinned, and says whether it did. */
-export function backPinnedModal(parent: HTMLElement): boolean {
-  const shared = parents.get(parent);
-  if (!shared?.entries.at(-1)?.pinned) {
-    return false;
-  }
-  return shared.layer.back();
 }

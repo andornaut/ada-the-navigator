@@ -199,6 +199,17 @@ vi.mock("@andornaut/game-kit/runtime/web/ui/dom/focusModality", async (original)
     active = node;
   },
 }));
+// The controls overlay's modal stack: the open card takes its focus control.
+vi.mock("../modalLayer.ts", () => ({
+  createModalLayer: () => ({
+    back: () => false,
+    dispose() {},
+    open(options: { readonly focus?: Element }) {
+      active = options.focus ?? null;
+      return () => {};
+    },
+  }),
+}));
 vi.mock("../layoutDom/viewScaleBridge.ts", () => ({
   VIEW_SCALE_EVENT: "scale",
   readViewUnit: () => 1,

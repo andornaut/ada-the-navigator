@@ -845,7 +845,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       leavePress?.();
       pressDialog = next;
       leavePress = next
-        ? stationLayer.open({ backdrop: modal, close: () => back(), isolation: "dialog" }, next)
+        ? stationLayer.open(
+            { backdrop: modal, close: () => back(), isolation: "dialog", pausesPlay: false },
+            next,
+          )
         : undefined;
     }
     if (nextConfirmation !== confirmationDialog) {
@@ -856,7 +859,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmationDialog = nextConfirmation;
       leaveConfirmation = nextConfirmation
         ? confirmationLayer.open(
-            { backdrop: confirmModal, close: () => back(), isolation: "dialog" },
+            {
+              backdrop: confirmModal,
+              close: () => back(),
+              isolation: "dialog",
+              pausesPlay: false,
+            },
             nextConfirmation,
           )
         : undefined;

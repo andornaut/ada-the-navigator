@@ -883,6 +883,7 @@ export function createInteractionCard(
           focus: defaultFocus() ?? closeAction.element,
           foreground: { skip: () => actionRoot.resolveForeground(skip) },
           isolation: "dialog",
+          pausesPlay: false,
           restore: () => returnFocus,
         },
         card.frame,

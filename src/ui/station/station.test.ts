@@ -7,6 +7,7 @@ import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot"
 import { createButton } from "@andornaut/game-kit/runtime/web/ui/dom/button";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
+import { MODAL_COVERED_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -371,6 +372,19 @@ function strictStation() {
     }
     contains(node: unknown): boolean {
       return node === this || this.children.some((child) => child.contains(node));
+    }
+    readonly DOCUMENT_POSITION_FOLLOWING = 4;
+    // Document order under the topmost ancestor: other follows this when it comes later.
+    compareDocumentPosition(other: Node): number {
+      const topOf = (node: Node): Node => (node.parentElement ? topOf(node.parentElement) : node);
+      const top = topOf(this);
+      const order: Node[] = [];
+      const walk = (node: Node) => {
+        order.push(node);
+        node.children.forEach(walk);
+      };
+      walk(top);
+      return order.indexOf(other) > order.indexOf(this) ? this.DOCUMENT_POSITION_FOLLOWING : 2;
     }
     hasAttribute(name: string) {
       return name === "hidden" ? this.hidden : this.attributes.has(name);
@@ -1258,8 +1272,10 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("item-0");
 });
 
-// The overlay order the update offer used to leave: the Station layer moved past its confirm.
-it("opens a Shop purchase card and a job offer over the Station after an update offer", () => {
+// The update offer, pinned on the Kit modal stack over a Shop purchase card: the cards beneath it
+// paint no dim, and once it closes the purchase card takes back. A later card draws over the
+// Station wherever the Station layer sits.
+it("keeps a pinned update offer over a Shop purchase card, then draws a job offer over the Station", () => {
   const f = constructedStation();
   f.station.setOpen(true);
   f.activate(f.action("open-shop"));
@@ -1269,13 +1285,10 @@ it("opens a Shop purchase card and a job offer over the Station after an update 
   const updateDialog = new f.Node();
   update.append(updateDialog);
   f.parent.insertBefore(update, station);
-  const updateLayer = createModalLayer(update as unknown as HTMLElement, { pinned: true });
+  const updateLayer = createModalLayer(update as unknown as HTMLElement);
+  const covered = () =>
+    f.parent.children.filter((node) => node.hasAttribute(MODAL_COVERED_ATTRIBUTE));
   try {
-    const leaveUpdate = updateLayer.open({}, updateDialog as unknown as HTMLElement);
-    expect(f.parent.children.at(-1)).toBe(update);
-    expect(f.parent.children.indexOf(station)).toBeLessThan(f.parent.children.indexOf(update));
-    leaveUpdate();
-    f.parent.append(station);
     f.request.mockReturnValue({
       action: f.labels.confirmBuy,
       item: { description: "", level: 3, levelSubtitle: "Level 3 of 4", name: "Shield" },
@@ -1286,7 +1299,13 @@ it("opens a Shop purchase card and a job offer over the Station after an update 
     f.activate(f.parent.querySelector('[data-item="item-0"]')!);
     expect(confirm.hidden).toBe(false);
     expect(f.parent.children.slice(-2)).toEqual([station, confirm]);
+    const leaveUpdate = updateLayer.open({ pinned: true }, updateDialog as unknown as HTMLElement);
+    expect(f.parent.children.slice(-3)).toEqual([station, confirm, update]);
+    expect(covered()).toEqual([station, confirm]);
+    leaveUpdate();
+    expect(covered()).toEqual([station]);
     f.activate(f.action("confirm-cancel"));
+    expect(confirm.hidden).toBe(true);
     f.parent.append(station);
     f.activate(f.action("open-jobs"));
     f.activate(f.parent.querySelector('[data-job="job-1"]')!);

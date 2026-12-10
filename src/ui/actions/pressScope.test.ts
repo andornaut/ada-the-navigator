@@ -349,6 +349,21 @@ it("notifies modal enter, leave and explicit revisions synchronously without ret
   expect(notify).toHaveBeenCalledTimes(3);
 });
 
+it("keeps a pinned view on top: a view entered while it shows goes beneath it", () => {
+  const root = node(),
+    update = node(root),
+    station = node(root);
+  const guard = rootPressGuard(root);
+  const leaveUpdate = enterPressView(root, update, [], undefined, { pinned: true });
+  const leaveStation = enterPressView(root, station);
+  expect(currentView(root)).toBe(update);
+  expect(guard.gate.accepts()).toBe(true);
+  leaveUpdate();
+  expect(currentView(root)).toBe(station);
+  leaveStation();
+  expect(currentView(root)).toBe(root);
+});
+
 it("shares the published sibling root and preserves the remaining top modal on owner disposal", () => {
   published.create.mockClear();
   published.dispose.mockClear();

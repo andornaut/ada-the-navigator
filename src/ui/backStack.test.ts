@@ -21,7 +21,6 @@ function game() {
     cheats: card(),
     settings: card(),
     steps: card(),
-    update: card(),
   };
   for (const layer of Object.values(cards)) {
     stack.register(layer);
@@ -48,13 +47,6 @@ describe("back", () => {
     cards.cheats.open = true;
     expect(pressBack(stack, true, vi.fn())).toBe("closed");
     expect(cards.cheats.back).toHaveBeenCalledOnce();
-  });
-
-  it("defers the update offer", () => {
-    const { cards, stack } = game();
-    cards.update.open = true;
-    expect(pressBack(stack, false, vi.fn())).toBe("closed");
-    expect(cards.update.back).toHaveBeenCalledOnce();
   });
 
   it("pauses flight with nothing open, and resumes once Settings shows", () => {
@@ -87,23 +79,6 @@ describe("back", () => {
     stack.back();
     expect(station.back).toHaveBeenCalledOnce();
     expect(cards.settings.open).toBe(false);
-  });
-
-  it("closes the pinned top card before a later card", () => {
-    let pinned = true;
-    const pinnedBack = vi.fn(() => {
-      const shown = pinned;
-      pinned = false;
-      return shown;
-    });
-    const stack = createBackStack(pinnedBack);
-    const station = card(true);
-    stack.register(station);
-    expect(pressBack(stack, true, vi.fn())).toBe("closed");
-    expect(station.back).not.toHaveBeenCalled();
-    expect(pressBack(stack, true, vi.fn())).toBe("closed");
-    expect(station.back).toHaveBeenCalledOnce();
-    expect(pinnedBack).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -63,14 +63,10 @@ export function createRestartCard(
     if (disposed || (!open && modal.hidden)) {
       return;
     }
-    if (open && kind !== "restart") {
-      // Cheats may have moved to the front on open. Put its child above it in paint order.
-      root.append(modal);
-    }
     modal.hidden = !open;
     root.classList.toggle(`ada-${kind}-open`, open);
     if (open) {
-      leaveView ??= layer.open({ close: cancelRestart, focus: cancel }, frame);
+      leaveView ??= layer.open({ close: cancelRestart, focus: cancel, pausesPlay: false }, frame);
     } else {
       leaveView?.();
       leaveView = undefined;

@@ -63,7 +63,6 @@ import {
 import {
   activateNavigation,
   type BackLayer,
-  backPinnedModal,
   type CheatAction,
   consumeContextQuestUse,
   createBackStack,
@@ -75,6 +74,7 @@ import {
   createViewScaleBridge,
   createWeaponSelector,
   type DeviceStorage,
+  holdModalStack,
   type MarkerDetailUse,
   pillCount,
   type PlayLayout,
@@ -377,6 +377,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   if (!actions) {
     throw new Error("Settings did not create the controls action root");
   }
+  // The Kit modal stack every card over the overlay opens on: pause and dim follow it.
+  const modals = holdModalStack(settings.root);
   const use = createUseDisc(settings.root, settings.useHost, {
     available: () => state.accepts() && context !== undefined && useShown,
     beforeClick: (event, button) => event.detail === 0 || resolveUsePointer(event) === button,
@@ -532,7 +534,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     resource.isOpen() ||
     weaponDetail.isOpen() ||
     (update?.isOpen() ?? false);
-  const modalOpen = (): boolean => navigationCovered() || pause.isOpen();
+  // A card that pauses play is open on the modal stack, or the Paused card's views show, its map
+  // page included.
+  const modalOpen = (): boolean => modals.stack.pauses() || pause.isOpen();
   const syncNavigationEntry = () => {
     navigation.setMode(pausable && !pause.mapOpen() ? "pause" : "menu");
     pauseButton.hidden = false;
@@ -676,6 +680,15 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   });
   let weaponIds: readonly Weapon[] = [];
   let statusView: StatusView | undefined;
+  // Platform Back waits for required resources. The update offer card takes Back itself while it
+  // shows, through a capture listener on window (mountUpdateOfferCard back), so this fence
+  // registers before the card can open.
+  const fenceBack = (event: Event) => {
+    if (!requiredReady()) {
+      event.stopImmediatePropagation();
+    }
+  };
+  window.addEventListener(PAGE_BACK_EVENT, fenceBack, true);
   let creatingUpdate = true;
   const update = options.update
     ? createUpdateCard(
@@ -683,10 +696,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         host ?? settings.root,
         {
           onOpenChange() {
-            if (!creatingUpdate) {
-              syncModal();
-            } else {
-              // An already-visible offer opens during construction, before the scene owns Controls.
+            // An already-visible offer opens during construction, before the scene owns Controls;
+            // the modal stack's subscription follows every later change.
+            if (creatingUpdate) {
               queueMicrotask(() => {
                 if (!disposed && update?.isOpen()) {
                   syncModal();
@@ -702,6 +714,13 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       )
     : undefined;
   creatingUpdate = false;
+  let followModals = false;
+  const leaveModals = modals.stack.subscribe(() => {
+    if (followModals) {
+      syncModal();
+    }
+  });
+  followModals = true;
   const stick = (kind: "aim" | "move") => ({
     knob: createTouchChrome(scene, options.rasterScale, "knob")?.setDepth(STICK_DEPTHS.knob),
     line: createSpeedLine(scene, options.rasterScale).setDepth(STICK_DEPTHS.line),
@@ -846,8 +865,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     window,
   );
   // Back and Escape close the innermost open card, innermost registered last; other cards join
-  // through registerBack. The update offer, pinned on top of the modal stack, closes first.
-  const backStack = createBackStack(() => backPinnedModal(settings.root));
+  // through registerBack. The update offer, pinned on top of the modal stack, takes back itself.
+  const backStack = createBackStack();
   const leaveBack = [
     backStack.register({ back: resource.close, isOpen: resource.isOpen }),
     backStack.register({ back: weaponDetail.close, isOpen: weaponDetail.isOpen }),
@@ -865,9 +884,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     }),
     backStack.register({ back: () => settings.closeSteps(), isOpen: () => settings.stepsOpen() }),
   ];
-  if (update) {
-    leaveBack.push(backStack.register({ back: update.defer, isOpen: update.isOpen }));
-  }
   // Platform Back closes one layer before offering the current screen's action.
   const onBack = () => {
     if (!requiredReady()) {
@@ -1013,6 +1029,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         return;
       }
       disposed = true;
+      leaveModals();
       stopKeys();
       leaveForeground();
       leaveEscape();
@@ -1037,6 +1054,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       canvas.removeEventListener("webglcontextlost", settings.refreshGraphics);
       canvas.removeEventListener("webglcontextrestored", settings.refreshGraphics);
       settings.dispose();
+      modals.release();
       scene.events.off("prerender", fitControls);
       scene.scale.off("resize", fitControls);
       scene.events.off(RASTER_SCALE_EVENT, raster);
@@ -1046,6 +1064,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         part.destroy();
       }
       window.removeEventListener(PAGE_BACK_EVENT, onBack);
+      window.removeEventListener(PAGE_BACK_EVENT, fenceBack, true);
       for (const leave of leaveBack) {
         leave();
       }

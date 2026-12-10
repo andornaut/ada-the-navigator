@@ -60,23 +60,20 @@ function actualLeaves(): string {
   );
   const use = statements.find((node) => variable(node, "use"));
   const useButton = statements.find((node) => variable(node, "useButton"));
-  const updateBack = statements.find(
-    (node) =>
-      ts.isIfStatement(node) &&
-      node.expression.getText(source) === "update" &&
-      node.thenStatement.getText(source).includes("backStack.register("),
-  );
   const audit = statements.find(
     (node) => node.getText(source) === "actions.assertBound(useButton);",
   );
-  const keys = ["requiredReady", "menuContext", "onBack", "keyDown", "gameEscape"].map((name) => {
-    const statement = statements.find((node) => variable(node, name));
-    if (!statement) {
-      throw Error(`Missing actual Controls declaration ${name}`);
-    }
-    return statement.getText(source);
-  });
+  const keys = ["requiredReady", "fenceBack", "menuContext", "onBack", "keyDown", "gameEscape"].map(
+    (name) => {
+      const statement = statements.find((node) => variable(node, name));
+      if (!statement) {
+        throw Error(`Missing actual Controls declaration ${name}`);
+      }
+      return statement.getText(source);
+    },
+  );
   const listen = [
+    "window.addEventListener(PAGE_BACK_EVENT, fenceBack, true);",
     'window.addEventListener("keydown", keyDown);',
     "window.addEventListener(PAGE_BACK_EVENT, onBack);",
   ];
@@ -95,9 +92,8 @@ function actualLeaves(): string {
     !use ||
     !useButton ||
     !audit ||
-    !updateBack ||
-    cleanup.length !== 5 ||
-    listeners.length !== 2 ||
+    cleanup.length !== 6 ||
+    listeners.length !== 3 ||
     !updateExit ||
     !updateContext
   ) {
@@ -109,7 +105,6 @@ function actualLeaves(): string {
     use.getText(source),
     useButton.getText(source),
     audit.getText(source),
-    updateBack.getText(source),
     ...keys,
     ...listeners.map((n) => n.getText(source)),
     `({exitButton, gameEscape, useButton, ${updateExit.getText(source)}, updateContext(view) {
@@ -243,10 +238,64 @@ class Element extends EventTarget {
     }
   }
 }
+// A window where, as at a browser event's target, Back's capture listeners run before the others,
+// each in registration order.
+class FixtureWindow extends EventTarget {
+  readonly #back: { capture: boolean; listener: (event: Event) => void }[] = [];
+  override addEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | AddEventListenerOptions,
+  ): void {
+    if (type !== PAGE_BACK_EVENT || typeof listener !== "function") {
+      super.addEventListener(type, listener, options);
+      return;
+    }
+    const capture = typeof options === "boolean" ? options : options?.capture === true;
+    this.#back.push({ capture, listener });
+  }
+  override removeEventListener(
+    type: string,
+    listener: EventListenerOrEventListenerObject | null,
+    options?: boolean | EventListenerOptions,
+  ): void {
+    if (type !== PAGE_BACK_EVENT || typeof listener !== "function") {
+      super.removeEventListener(type, listener, options);
+      return;
+    }
+    const capture = typeof options === "boolean" ? options : options?.capture === true;
+    const index = this.#back.findIndex(
+      (entry) => entry.listener === listener && entry.capture === capture,
+    );
+    if (index >= 0) {
+      this.#back.splice(index, 1);
+    }
+  }
+  override dispatchEvent(event: Event): boolean {
+    if (event.type !== PAGE_BACK_EVENT) {
+      return super.dispatchEvent(event);
+    }
+    let stopped = false;
+    event.stopImmediatePropagation = () => {
+      stopped = true;
+    };
+    const ordered = [
+      ...this.#back.filter(({ capture }) => capture),
+      ...this.#back.filter(({ capture }) => !capture),
+    ];
+    for (const { listener } of ordered) {
+      if (stopped) {
+        break;
+      }
+      listener(event);
+    }
+    return !event.defaultPrevented;
+  }
+}
 class FixtureDocument extends EventTarget {
   readonly nodes: Element[] = [];
   hidden = false;
-  defaultView = Object.assign(new EventTarget(), {
+  defaultView = Object.assign(new FixtureWindow(), {
     HTMLElement: Element,
     Node: Element,
     clearTimeout: (id: ReturnType<typeof setTimeout>) => clearTimeout(id),
@@ -272,7 +321,7 @@ afterEach(() => {
 function fixture(
   exit = true,
   audit?: (actions: ActionRoot) => void,
-  update?: { defer(): void; isOpen(): boolean },
+  offer?: { dismiss(): void; isOpen(): boolean },
   onStartBack?: () => void,
 ) {
   vi.useFakeTimers();
@@ -337,7 +386,6 @@ function fixture(
       reducedMotion: false,
       settings: { root, useHost },
       state: { accepts: () => false },
-      update,
       useShown: false,
       window: document.defaultView,
     }),
@@ -350,6 +398,18 @@ function fixture(
     updateContext(view: { menuContext: "start" | "nonplay" }): void;
   };
   stops.push(value.dispose);
+  if (offer) {
+    // The update offer card as the Kit opens it: a capture listener on window, after Controls',
+    // takes Back while the card shows.
+    const back = (event: Event) => {
+      if (offer.isOpen()) {
+        event.stopImmediatePropagation();
+        offer.dismiss();
+      }
+    };
+    document.defaultView.addEventListener(PAGE_BACK_EVENT, back, true);
+    stops.push(() => document.defaultView.removeEventListener(PAGE_BACK_EVENT, back, true));
+  }
   const event = (type: string, target: Element, detail = 1) => {
     const e = new Event(type, { cancelable: true });
     Object.defineProperties(
@@ -576,20 +636,20 @@ it("fences phone Back on an open stack, then restores focus one layer at a time"
   expect(f.openNavigation).not.toHaveBeenCalled();
 });
 
-it("fences phone Back on an optional update and still defers it like Cancel once ready", () => {
+it("fences phone Back on an optional update and still cancels it like Cancel once ready", () => {
   let open = true;
-  const defer = vi.fn(() => {
+  const dismiss = vi.fn(() => {
     open = false;
   });
-  const f = fixture(true, undefined, { defer, isOpen: () => open });
+  const f = fixture(true, undefined, { dismiss, isOpen: () => open });
   f.setReady(false);
   f.phoneBack();
-  expect(defer).not.toHaveBeenCalled();
+  expect(dismiss).not.toHaveBeenCalled();
   expect(open).toBe(true);
 
   f.setReady(true);
   f.phoneBack();
-  expect(defer).toHaveBeenCalledOnce();
+  expect(dismiss).toHaveBeenCalledOnce();
   expect(open).toBe(false);
   expect(f.openNavigation).not.toHaveBeenCalled();
 });

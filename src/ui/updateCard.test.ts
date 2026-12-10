@@ -19,9 +19,9 @@ const kit = vi.hoisted(() => ({
   context: undefined as unknown,
   frame: undefined as unknown,
   layer: { dispose: vi.fn() },
-  layerOptions: undefined as unknown,
   release: vi.fn(),
   share: vi.fn(),
+  window: {},
 }));
 
 vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard", () => ({
@@ -39,10 +39,7 @@ vi.mock("./actions/index.ts", () => ({
   adaActions: () => ({ share: kit.share }),
 }));
 vi.mock("./modalLayer.ts", () => ({
-  createModalLayer: (_root: unknown, options: unknown) => {
-    kit.layerOptions = options;
-    return kit.layer;
-  },
+  createModalLayer: () => kit.layer,
 }));
 
 class Element {
@@ -50,7 +47,7 @@ class Element {
   hidden = false;
   parent: Element | undefined;
   readonly children: Element[] = [];
-  readonly ownerDocument = { createElement: () => new Element(), defaultView: null };
+  readonly ownerDocument = { createElement: () => new Element(), defaultView: kit.window };
   append(child: Element) {
     child.parent = this;
     this.children.push(child);
@@ -91,8 +88,9 @@ it("mounts the Kit update card in its own hidden modal with Ada's words, skins a
   expect(f.modal.hidden).toBe(true);
   expect(f.context.host).toBe(f.modal);
   expect(f.context.layer).toBe(kit.layer);
-  // The update card stays on top of the modal stack.
-  expect(kit.layerOptions).toEqual({ pinned: true });
+  // The Kit opens the card pinned on top of the modal stack, and a page back on window cancels it.
+  expect(f.context.pinned).toBeUndefined();
+  expect(f.context.back).toBe(kit.window);
   expect(f.context.text).toBe(f.text);
   expect(f.context.restore).toBe(f.restore);
   expect(f.context.save).toBe(f.save);
@@ -131,11 +129,8 @@ it("shows the modal and pauses play while the Kit holds the card open", () => {
   expect(f.onOpenChange.mock.calls).toEqual([[true], [false]]);
 });
 
-it("defers through the offer and disposes the Kit card, layer and action scope", () => {
+it("disposes the Kit card, layer and action scope", () => {
   const f = fixture();
-  const dismiss = vi.spyOn(f.offer, "dismiss");
-  f.card.defer();
-  expect(dismiss).toHaveBeenCalledOnce();
   f.card.dispose();
   expect(kit.card.dispose).toHaveBeenCalledOnce();
   expect(kit.layer.dispose).toHaveBeenCalledOnce();

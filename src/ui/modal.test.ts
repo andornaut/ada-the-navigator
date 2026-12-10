@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
+import { MODAL_COVERED_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 import { describe, expect, it } from "vitest";
 
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
@@ -261,6 +262,13 @@ describe("modal stacking", () => {
     // The retained parent paints no dim of its own, so only the child's dim covers the view.
     expect(underlay).toContain("background:transparent");
     expect(rule(`${UI_SCOPE} .ada-modal`)).toContain("background:#101926b3");
+  });
+
+  it("paints one dim, under the top card: a covered modal drops its own", () => {
+    expect(rule(`${UI_SCOPE} .ada-modal[${MODAL_COVERED_ATTRIBUTE}]`)).toContain(
+      "background:transparent",
+    );
+    expect(MODAL_STYLE).not.toContain(":has(~ .ada-modal");
   });
 
   it("dims the update card through its Kit frame's backdrop in its modal's place", () => {

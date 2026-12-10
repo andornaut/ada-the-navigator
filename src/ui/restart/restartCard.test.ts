@@ -538,10 +538,9 @@ it("keeps rewind confirmation open on failed commit and accepts a successful ret
       }),
   );
   const f = fixture(commit);
-  const cheats = new Element();
-  f.root.append(cheats);
   f.card.open();
-  expect(f.root.children.at(-1)).toBe(f.modal);
+  // The confirm opens on the Kit modal stack, which draws it over Cheats; it does not pause play.
+  expect(published.open.mock.calls.at(-1)![0]).toMatchObject({ pausesPlay: false });
   const reset = f.action("rewind-quests-confirm");
   reset.dispatchEvent(new Event("click"));
   reset.dispatchEvent(new Event("click"));

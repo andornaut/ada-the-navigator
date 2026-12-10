@@ -23,10 +23,10 @@ export interface UpdateCardOptions {
  * The in-session update offer on the Game Kit update offer card (mountUpdateOfferCard), in its own
  * `.ada-modal` over any screen, with Ada's card skin, text buttons and close X. The Kit builds the
  * card and its controls, follows the offer, focuses the card as it opens and restores the focus
- * as it closes; the open card pauses play through onOpenChange. Its layer is pinned: the card
- * stays on top of the modal stack, and a card opened while it shows goes beneath it. The modal
- * dims through the Kit frame's backdrop (MODAL_STYLE `.ada-update-modal`). Styled by Settings'
- * sheet in the same root.
+ * as it closes; the open card pauses play through onOpenChange. The Kit opens it pinned: the card
+ * stays on top of the modal stack, a card opened while it shows goes beneath it, and a page back
+ * on window cancels the offer. The modal dims through the Kit frame's backdrop (MODAL_STYLE
+ * `.ada-update-modal`). Styled by Settings' sheet in the same root.
  */
 export function createUpdateCard(
   root: HTMLElement,
@@ -41,7 +41,7 @@ export function createUpdateCard(
   root.append(modal);
   const actions = adaActions(actionRoot);
   const releaseActionScope = root === actionRoot ? undefined : actions.share(modal);
-  const layer = createModalLayer(modal, { pinned: true });
+  const layer = createModalLayer(modal);
   let open = false;
   const glyph = document.createElement("span");
   glyph.className = "ada-close-glyph";
@@ -53,6 +53,7 @@ export function createUpdateCard(
         close: { className: "ada-close", glyph },
         frame: { cardClassName: "ada-card", skinClassName: "ada-card-skin" },
       },
+      ...(document.defaultView ? { back: document.defaultView } : {}),
       card: kitCardPlacement(modal, "small"),
       host: modal,
       id: "ada-card-update",
@@ -79,7 +80,6 @@ export function createUpdateCard(
   frame.footer.element.classList.add("ada-action-footer");
   card.fit();
   return {
-    defer: () => offer.dismiss(),
     dispose(): void {
       card.dispose();
       layer.dispose();

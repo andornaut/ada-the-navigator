@@ -21,7 +21,13 @@ interface View {
   // Where an outside press lands: the dismissal backdrop, and the Kit modal frame's own backdrop
   // over it when the dialog sits on one.
   readonly outside: readonly HTMLElement[];
+  readonly pinned: boolean;
   readonly scope: ModalInputScope;
+}
+
+export interface PressViewOptions {
+  /** The view stays on top, as its pinned card does on the modal layer (ModalOptions pinned). */
+  readonly pinned?: boolean;
 }
 
 // The Kit modal frame (createModalFrame) lays its backdrop over the whole frame, under the card,
@@ -119,17 +125,31 @@ export function inCurrentView(root: HTMLElement, element: HTMLElement): boolean 
     : root.contains(element);
 }
 
-/** Registers top-only dismissal metadata; the published layer retains focus and navigation. */
+/**
+ * Registers top-only dismissal metadata; the published layer retains focus and navigation. A view
+ * opened while a pinned view is entered goes directly beneath the lowest pinned one, as the gate
+ * places its scope.
+ */
 export function enterPressView(
   root: HTMLElement,
   dialog: HTMLElement,
   live: readonly HTMLElement[] = [],
   dismissal?: ViewDismissal,
+  options: PressViewOptions = {},
 ): () => void {
   const shared = state(owner(root));
   const outside = outsideTargets(dialog, dismissal);
-  const view: View = { dialog, dismissal, live, outside, scope: shared.gate.open() };
-  shared.views.push(view);
+  const pinned = options.pinned === true;
+  const view: View = {
+    dialog,
+    dismissal,
+    live,
+    outside,
+    pinned,
+    scope: shared.gate.open({ pinned }),
+  };
+  const lowestPin = pinned ? -1 : shared.views.findIndex((other) => other.pinned);
+  shared.views.splice(lowestPin < 0 ? shared.views.length : lowestPin, 0, view);
   notify(shared);
   for (const target of outside) {
     let metadata = shared.dismissals.get(target);

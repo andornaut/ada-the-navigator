@@ -1,3 +1,5 @@
+import { MODAL_COVERED_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
+
 import { SCREEN } from "../../data/screen.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
@@ -120,9 +122,8 @@ ${UI_SCOPE} .ada-modal.ada-update-modal{
   --ui-modal-backdrop:${COLOURS.modalDim};
   background:none
 }
-/* The update card stays on top of the stack, the last modal, over any card: the cards beneath it
-   paint no dim of their own while it shows, so its backdrop is the one dim over the view. */
-${UI_SCOPE} .ada-modal:has(~ .ada-modal.ada-update-modal:not([hidden])){
+/* A modal holding a card beneath the top card paints no dim: one dim shows, under the top card. */
+${UI_SCOPE} .ada-modal[${MODAL_COVERED_ATTRIBUTE}]{
   background:transparent
 }
 
