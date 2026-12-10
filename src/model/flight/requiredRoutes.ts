@@ -243,7 +243,8 @@ export interface RequiredFrigatePlan {
 
 /**
  * Required leaders are never optional. Support takes `maxSupport` where the geometry allows and
- * shrinks to what fits, never below the least escorts a heavy keeps.
+ * shrinks to what fits, keeping the least escorts a heavy keeps while they fit; when not even one
+ * fits, the leader is planned alone.
  */
 export function planRequiredFrigate(
   content: GameContent,
@@ -252,7 +253,7 @@ export function planRequiredFrigate(
   siteId: string,
   maxSupport = requiredGuardSupport(content, flight, id, siteId),
 ): RequiredFrigatePlan | null {
-  for (let count = maxSupport; count >= Math.min(LEAST_HEAVY_ESCORTS, maxSupport); count--) {
+  for (let count = maxSupport; count >= 0; count--) {
     const home = questFrigateHome(content, flight, id, siteId, count);
     if (!home) {
       continue;

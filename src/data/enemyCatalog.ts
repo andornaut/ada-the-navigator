@@ -991,7 +991,7 @@ export function volleyErrorRadians(aim: number): number {
   return ENEMY_AIM.volleyError.floorRadians + ENEMY_AIM.volleyError.scaleRadians * (1 - aim);
 }
 
-/** Every heavy keeps at least this many escorts; a guard's support shrinks to fit no further. */
+/** Every heavy keeps at least this many escorts while they fit; a guard reserves them first. */
 export const LEAST_HEAVY_ESCORTS = 1;
 /** A story frigate's authored fighter escorts: chapter blockades and finale waves. */
 export const STORY_FRIGATE_ESCORT_COUNT = 2;
