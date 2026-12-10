@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -196,7 +197,7 @@ describe("Phantom dock repair runs", () => {
     expect(model.ship.carrying).toMatchObject([{ name: "Crate of repair parts", questId }]);
     expect(model.canTeleport(station.id)).toBe(false);
     expect(model.teleport(station.id)).toBe(false);
-    expect(model.state.notice).toBe(CONTENT.labels.carryTravel);
+    expect(REFUSAL_LINES.carrying).toContain(model.state.notice);
     const accepted = structuredClone(model.state.tasks[6]!);
     const resumed = relaunch(CONTENT, model.save());
     expect(resumed.state.tasks[6]).toEqual(accepted);

@@ -99,6 +99,8 @@ export interface ConversationLineView {
   readonly desktop?: string;
   readonly opacity?: number;
   readonly portrait?: CastKey;
+  /** Astra's answer to a refused press, which shows over the maps and cards. */
+  readonly refusal?: true;
   readonly quest?: {
     readonly category: DialogueCategory;
     readonly icon?: string;
@@ -220,6 +222,9 @@ export const INTERACTION_STYLE = `${DIALOGUE_PANEL_STYLE}
 }
 `;
 
+// Astra's press refusal shows over the controls layer, which an open card raises to 30.
+const REFUSAL_LAYER = 31;
+
 export const CONVERSATION_STYLE = `
 .ada-conversation{${CONVERSATION_SLOT};
   background:${PANEL_BACKGROUND};
@@ -236,6 +241,10 @@ export const CONVERSATION_STYLE = `
   cursor:pointer;
   pointer-events:auto;
   touch-action:manipulation
+}
+
+.ada-conversation[data-refusal]{
+  z-index:${REFUSAL_LAYER}
 }
 
 .ada-conversation[data-emergency]{
@@ -468,6 +477,7 @@ export function createConversationBox(onDismiss: () => void): ConversationBox {
         root.hidden = line === null;
         root.toggleAttribute("data-achievement", line?.achievement === true);
         root.toggleAttribute("data-emergency", line?.key === EMERGENCY_RETURN.key);
+        root.toggleAttribute("data-refusal", line?.refusal === true);
         if (line?.quest) {
           root.dataset.quest = line.quest.category;
         } else {

@@ -170,7 +170,9 @@ export interface ControlsOptions {
     readonly onBackToTitle: () => void;
     /** Return to Earth, which the Map offers. */
     readonly onGalaxies: () => void;
+    readonly onGalaxiesRefused?: () => void;
     readonly onTravel: (destination: string) => void;
+    readonly onTravelRefused?: (destination: string) => void;
     readonly questTracking?: PauseOptions["questTracking"];
     readonly mapTracking?: PauseOptions["mapTracking"];
   };
@@ -456,12 +458,14 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       cheats.open();
     },
     onGalaxies: () => options.pause.onGalaxies(),
+    onGalaxiesRefused: () => options.pause.onGalaxiesRefused?.(),
     onOpenChange: () => syncModal(),
     onSettings: () => {
       returnToPause = "settings";
       settings.open();
     },
     onTravel: (destination) => options.pause.onTravel(destination),
+    onTravelRefused: (destination) => options.pause.onTravelRefused?.(destination),
     ...(options.pause.paint ? { paint: options.pause.paint } : {}),
     ...(options.pause.questTracking ? { questTracking: options.pause.questTracking } : {}),
     ...(options.pause.mapTracking ? { mapTracking: options.pause.mapTracking } : {}),

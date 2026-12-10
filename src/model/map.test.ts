@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { DESTINATIONS } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { LANDMARK_TUNING } from "../data/jobs.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -193,7 +194,7 @@ describe("priced local Map teleport", () => {
     flight.dangerFor = 1;
     expect(model.canTeleport(target.id)).toBe(false);
     expect(model.teleport(target.id)).toBe(false);
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
     flight.dangerFor = 0;
     expect(model.teleport(elsewhere.id)).toBe(false);
     expect(model.teleport("not-a-station")).toBe(false);

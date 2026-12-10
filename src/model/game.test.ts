@@ -6,6 +6,7 @@ import { CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -791,7 +792,7 @@ describe("story and persistence", () => {
     model.returnHome();
     expect(model.state.mode).toBe("space");
     expect(model.state.flight).toBe(flight);
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
   });
 });
 
@@ -1124,6 +1125,8 @@ it("discovers a cleared required approach at its fixed canonical site", () => {
   expect(model.contextAction).toBe("talk");
   expect(model.state.progress[1]).toMatchObject({ introduced: false, questItem: null, stage: 0 });
   expect(model.state.dialogue).toBeNull();
+  // Ada has broken contact, so Talk opens the card (rules.md "Flight and combat").
+  flight.dangerFor = 0;
   model.interact();
   expect(model.state.progress[1]).toMatchObject({ introduced: true, questItem: "food", stage: 1 });
   expect(model.state.dialogue).not.toBeNull();

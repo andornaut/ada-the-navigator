@@ -539,9 +539,11 @@ function cards(
     onBackToTitle: vi.fn(),
     onCheats: vi.fn(),
     onGalaxies: vi.fn(),
+    onGalaxiesRefused: vi.fn(),
     onOpenChange: vi.fn(),
     onSettings: vi.fn(),
     onTravel: vi.fn(),
+    onTravelRefused: vi.fn(),
     reducedMotion: () => true,
   };
   const pause = createPauseCards(root as unknown as HTMLElement, options);
@@ -729,6 +731,34 @@ it("shows the nearby Travel reason without a press and restores the same button 
   expect(reason.hasAttribute("data-shown")).toBe(false);
   travel.click();
   expect(options.onTravel).toHaveBeenCalledExactlyOnceWith(STATION.id);
+  pause.dispose();
+});
+
+it("labels Travel here and Galaxies in danger and passes each refused press on", () => {
+  mapMeasurement();
+  const cue = vi.spyOn(refusal, "refuse");
+  const { modal, options, pause, root } = cards();
+  pause.setState(state({ inDanger: true, map: { ...MAP, places: [STATION] }, stardust: 100 }));
+  pause.open();
+  button(modal, "pause-map").click();
+  const map = root.querySelector('[data-dialog="map"]')!;
+  buttonsOf(map)
+    .find((node) => node.dataset.place === STATION.id)!
+    .click();
+  const travel = button(map, "map-travel");
+  expect(travel.getAttribute("aria-disabled")).toBe("true");
+  const reason = map
+    .querySelector(".ada-map-reason")!
+    .children.find((leaf) => leaf.hasAttribute("data-shown"));
+  expect(reason?.textContent).toBe("Get clear of the fight first");
+  travel.click();
+  expect(cue).toHaveBeenCalledTimes(1);
+  expect(options.onTravel).not.toHaveBeenCalled();
+  expect(options.onTravelRefused).toHaveBeenCalledExactlyOnceWith(STATION.id);
+  button(map, "map-galaxies").click();
+  expect(cue).toHaveBeenCalledTimes(2);
+  expect(options.onGalaxies).not.toHaveBeenCalled();
+  expect(options.onGalaxiesRefused).toHaveBeenCalledTimes(1);
   pause.dispose();
 });
 

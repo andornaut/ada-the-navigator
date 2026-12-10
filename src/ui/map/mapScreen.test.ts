@@ -104,6 +104,14 @@ describe("explored places and posted leads on the map", () => {
   });
 });
 
+it("labels refused map rows with what to do", () => {
+  const labels = mapScreenLabels(CONTENT.labels);
+  expect(labels.travelUnavailable).toBe("Get clear of the fight first");
+  expect(labels.towTravel).toBe("Tow the craft to safety first");
+  expect(labels.carryTravel).toBe("Deliver your cargo first");
+  expect(CONTENT.labels.galaxyLockedAction).toBe("Progress the story to unlock");
+});
+
 describe("map distances", () => {
   it("uses the active side and the nearest wrapped image in the Local Map type line", () => {
     expect(mapDistance(LABELS, 90_000)).toBe("1,000K km");

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
@@ -349,7 +350,7 @@ describe("shield recharge ore guidance", () => {
       flight.sinceDamage = CONTENT.tuning.shieldRechargeDelay;
       flight.dangerFor = 1;
       model.returnHome();
-      expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+      expect(REFUSAL_LINES.danger).toContain(model.state.notice);
       model.step(0.01, idle);
       expect(model.conversation?.text).not.toBe(guidance);
       if (change === "ore") {

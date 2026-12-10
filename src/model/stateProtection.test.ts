@@ -5,6 +5,7 @@ import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -279,7 +280,7 @@ describe("paused protection", () => {
     expect(model.useRefusals).toBe(0);
     model.interact();
     expect(model.state.docked).toBeNull();
-    expect(model.state.notice).toBe("Unavailable while you are in danger.");
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
     // The scene plays each new refusal as the Use disc's refusal cue.
     expect(model.useRefusals).toBe(1);
     flight.objects = flight.objects.filter((object) => object.kind !== "enemy");
@@ -334,14 +335,24 @@ describe("paused protection", () => {
     const warning = model.conversation!;
     model.interact();
     expect(model.state.docked).toBeNull();
-    expect(model.state.notice).toBe("Unavailable while you are in danger.");
-    expect(model.conversation).toBeNull();
+    const refusal = model.state.notice;
+    expect(REFUSAL_LINES.danger).toContain(refusal);
+    // Astra answers the press in the box, over the warning.
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
     expect(model.warningShowing).toBe(false);
     // The warning waits under the refusal with its time held, drones still pressing.
     for (let step = 0; step < 10; step++) {
       model.step(SIMULATION_STEP_SECONDS, idle);
-      expect(model.state.notice).toBe("Unavailable while you are in danger.");
-      expect(model.conversation).toBeNull();
+      expect(model.state.notice).toBe(refusal);
+      expect(model.conversation).toMatchObject({
+        refusal: true,
+        speaker: "astra",
+        text: model.state.notice,
+      });
     }
     model.dismissNotice();
     expect(model.warningShowing).toBe(true);
@@ -355,7 +366,11 @@ describe("paused protection", () => {
     const model = dronesWarning();
     const flight = model.state.flight!;
     model.interact();
-    expect(model.conversation).toBeNull();
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
     flight.objects = flight.objects.filter((object) => object.kind !== "enemy");
     flight.shots = [];
     model.step(SIMULATION_STEP_SECONDS, idle);

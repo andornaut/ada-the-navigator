@@ -297,7 +297,11 @@ export interface MapScreenOptions {
   readonly onClose: () => void;
   /** Galaxies: the galaxy map; refused in danger, never while towing (pause.ts galaxiesAvailable). */
   readonly onGalaxies: () => void;
+  /** A refused Galaxies press, after the shared refusal feedback. */
+  readonly onGalaxiesRefused?: () => void;
   readonly onTravel: (destination: string) => void;
+  /** A refused Travel here press, after the shared refusal feedback. */
+  readonly onTravelRefused?: (destination: string) => void;
   readonly reducedMotion: () => boolean;
 }
 
@@ -1299,7 +1303,13 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
           }
         : null,
     getState: () => ({ availability: travelAvailability() }),
-    onUnavailable: () => refuse(travelAction.element, options.reducedMotion()),
+    onUnavailable: () => {
+      refuse(travelAction.element, options.reducedMotion());
+      const place = selectedPlace();
+      if (place) {
+        options.onTravelRefused?.(place.id);
+      }
+    },
   });
   const travel = travelAction.element;
   travel.dataset.action = "map-travel";
@@ -1472,7 +1482,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         ? { kind: "available" }
         : { kind: "unavailable", reason: labels.travelUnavailable },
     }),
-    onUnavailable: () => refuse(galaxiesAction.element, options.reducedMotion()),
+    onUnavailable: () => {
+      refuse(galaxiesAction.element, options.reducedMotion());
+      options.onGalaxiesRefused?.();
+    },
   });
   const galaxies = galaxiesAction.element;
   setButtonRole("secondary", galaxies);

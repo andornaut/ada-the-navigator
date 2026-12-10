@@ -154,6 +154,8 @@ describe("Sunflower spare-parts approaches", () => {
       flyApproach(model, workshop, CONTENT.tuning.talkRange);
       expect(model.state.flight!.world.notables["route:workshop"]).toBeNull();
       expect(model.useTarget).toEqual({ action: "deliver", id: "workshop" });
+      // Ada has broken contact, so Deliver opens the card (rules.md "Flight and combat").
+      model.state.flight!.dangerFor = 0;
       model.interact();
       expect(model.state.dialogue?.context).toBe("deliveryComplete");
       expect(model.state.progress[1]).toMatchObject({

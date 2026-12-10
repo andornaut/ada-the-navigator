@@ -790,6 +790,8 @@ describe("repeatable activities", () => {
 
     advance(lineDuration(notice) - 0.25);
     expect(model.noticeOpacity).toBeCloseTo(0.5, 9);
+    // Ada has broken contact, so Talk opens the card (rules.md "Flight and combat").
+    model.state.flight!.dangerFor = 0;
     model.interact();
     expect(model.state.dialogue?.context).toBe("activity:workshop");
     advance(1);

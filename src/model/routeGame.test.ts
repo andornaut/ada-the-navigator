@@ -69,6 +69,8 @@ describe("required route approach encounters", () => {
         expect(continued.state.dialogue).toBeNull();
         expect(continued.state.progress[1]).toMatchObject(beforeTalk);
         expect(continued.contextAction).toBe("talk");
+        // Ada has broken contact, so Talk opens the card (rules.md "Flight and combat").
+        continued.state.flight!.dangerFor = 0;
         continued.interact();
         expect(continued.state.dialogue?.context).toBe("grower");
         expect(continued.state.progress[1]).toMatchObject({

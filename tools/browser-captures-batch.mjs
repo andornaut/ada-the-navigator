@@ -81,6 +81,7 @@ const [
   { STATION_KEEPER_COPY },
   { stationShop },
   { stationStock },
+  { REFUSAL_LINES },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -123,6 +124,7 @@ const [
   import(new URL("../src/data/stationCopy.ts", import.meta.url)),
   import(new URL("../src/model/stations/commerce/index.ts", import.meta.url)),
   import(new URL("../src/model/shop.ts", import.meta.url)),
+  import(new URL("../src/data/refusalLines.ts", import.meta.url)),
 ]);
 
 const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", import.meta.url));
@@ -2977,10 +2979,10 @@ export function batchCaptures(ctx) {
     await flightPage.waitForTimeout(500);
     await ctx.pageShot("controls-paint-notice.png");
     // The use-refusal views (art/controls.md "Use disc", Refused): Ada in danger beside the
-    // station, where a tap on Dock plays the Use disc's refusal cue and shows its notice in the
+    // station, where a tap on Dock plays the Use disc's refusal cue and Astra answers in the
     // conversation slot at once. On the held clock the cue is taken 40 ms in, inside its first
-    // tinted beat (0 to 80 ms), and 400 ms in, after it ends; each frame must show the notice.
-    const refusedText = CONTENT.labels.travelUnavailable;
+    // tinted beat (0 to 80 ms), and 400 ms in, after it ends; each frame must show her line.
+    const refusedLine = (text) => REFUSAL_LINES.danger.includes(text);
     async function refuseDock(page) {
       const use = page.locator(".ada-use");
       await use.waitFor({ state: "visible" });
@@ -2989,21 +2991,21 @@ export function batchCaptures(ctx) {
       const notice = page.locator("#game-status");
       assert.equal(await notice.textContent(), "", "No notice shows before the tap");
       await page.touchscreen.tap(useBox.x + useBox.width / 2, useBox.y + useBox.height / 2);
-      // The frame that refuses the tap starts the cue and writes the notice, so the cue's time
-      // counts from the first frame showing the notice's text.
+      // The frame that refuses the tap starts the cue and writes Astra's line, so the cue's time
+      // counts from the first frame showing it.
       async function refused(frames) {
         assert.ok(frames < 10, "Dock refuses within 10 frames of the tap");
         await page.clock.runFor(16);
-        if ((await notice.textContent()) !== refusedText) {
+        if (!refusedLine(await notice.textContent())) {
           await refused(frames + 1);
         }
       }
       await refused(0);
     }
     async function refusalShot(page, file) {
-      const notice = page.locator("#game-status");
-      assert.equal(await notice.textContent(), refusedText, `${file} shows the refusal notice`);
-      assert.ok(await notice.isVisible(), `${file} shows the refusal notice in the slot`);
+      const spoken = page.locator(".ada-conversation-line");
+      assert.ok(refusedLine(await spoken.textContent()), `${file} shows Astra's refusal`);
+      assert.ok(await spoken.isVisible(), `${file} shows Astra's refusal in the slot`);
       await ctx.pageShot(file);
     }
     // An enemy bolt held still in the battle square puts Ada in danger with no enemy pressing her.
@@ -3052,12 +3054,16 @@ export function batchCaptures(ctx) {
     const warning = await line.textContent();
     assert.ok(warning, "The drone warning shows a line");
     await refuseDock(dronesPage);
-    assert.equal(await slot.getAttribute("data-box"), "notice", "The refusal takes the slot");
-    assert.ok(!(await line.isVisible()), "The drone warning waits under the refusal");
+    await dronesPage.clock.runFor(16);
+    assert.equal(await slot.getAttribute("data-box"), "line", "The refusal takes the slot");
+    assert.ok(
+      refusedLine(await line.textContent()),
+      "Astra's refusal shows over the drone warning",
+    );
     await dronesPage.clock.runFor(40);
     await refusalShot(dronesPage, "controls-use-refusal-drones.png");
-    const noticeBox = await dronesPage.locator("#game-status").boundingBox();
-    assert.ok(noticeBox, "The refusal notice has a frame");
+    const noticeBox = await dronesPage.locator(".ada-conversation").boundingBox();
+    assert.ok(noticeBox, "Astra's refusal has a frame");
     await dronesPage.touchscreen.tap(
       noticeBox.x + noticeBox.width / 2,
       noticeBox.y + noticeBox.height / 2,

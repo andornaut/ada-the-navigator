@@ -6,6 +6,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { CHART_PRICE_RANGE } from "../data/jobs.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -149,12 +150,13 @@ describe("in-world Use marker details", () => {
     expect(dock?.label()).toBe("Dock");
     const balance = model.state.economy.stardust;
     model.state.flight!.dangerFor = 2;
+    // A refused Dock stays offered, and Astra answers its press.
     expect(dock?.label()).toBe("Dock");
-    expect(dock?.reason?.()).toBe("Cannot dock during combat");
     dock!.run();
     expect(model.state.docked).toBeNull();
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
     model.state.flight!.dangerFor = 0;
-    expect(dock?.reason?.()).toBeNull();
+    model.dismissNotice();
     const details = model.markerDetails(marker!);
     expect(details).toMatchObject({ kind: "point", point: { label: expect.any(String) } });
     expect(model.markerPointTracking(marker!)).toEqual({ kind: "station", tracked: false });
@@ -167,13 +169,14 @@ describe("in-world Use marker details", () => {
     expect(edge?.trackedLabel).toBeDefined();
     const distant = model.markerUse(edge!);
     expect(distant?.label()).toBe("Dock");
-    expect(distant?.reason?.()).toBe("Move closer to dock");
     expect(dock?.label()).toBe("Dock");
-    expect(dock?.reason?.()).toBe("Move closer to dock");
     distant!.run();
+    expect(REFUSAL_LINES.range).toContain(model.state.notice);
     expect(model.state.economy.stardust).toBe(balance);
     dock!.run();
     expect(model.state.docked).toBeNull();
+    expect(REFUSAL_LINES.range).toContain(model.state.notice);
+    model.dismissNotice();
     expect(model.markerDetails(edge!)).toMatchObject({
       kind: "point",
       point: { label: details?.kind === "point" && details.point.label },
@@ -184,7 +187,6 @@ describe("in-world Use marker details", () => {
     expect(model.toggleMarkerPointTracking(projected()[0]!)).toBe(true);
     const tracker = model.targetMarkers(GAME_AREA).find(({ id }) => id === station.id)!;
     expect(tracker).toMatchObject({ identified: true, onScreen: true });
-    expect(distant?.reason?.()).toBeNull();
     const trackerDock = model.markerUse(tracker)!;
     expect(trackerDock.label()).toBe("Dock");
     trackerDock.run();
@@ -402,7 +404,6 @@ describe("chart sales", () => {
         .find(({ id }) => id === acorn.id)!;
       const offer = resumed.markerUse(marker)!;
       expect(offer.label()).toBe("Scan");
-      expect(offer.reason).toBeUndefined();
       return offer;
     };
     const unsold = scanOffer();
