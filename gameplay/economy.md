@@ -308,7 +308,7 @@ shield already above that threshold.
 
 | Shield recharge value              |                            Amount |
 | ---------------------------------- | --------------------------------: |
-| Recharge starts after the last hit |                        20 seconds |
+| Recharge starts after the last hit |                        15 seconds |
 | Recharge rate                      | 5% of maximum capacity per second |
 | Shield capacity funded by each ore |            2% of maximum capacity |
 | Five ore fund                      |                               10% |

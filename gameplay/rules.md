@@ -1518,7 +1518,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ---------------------- | ------------------------------------------------------------------- | ------------------------------------- |
   | 10, 15, 20, 25         | Shield capacity (HP) at levels 1, 2, 3 and 4                        | Shield                                |
   | 120, 180, 240, 300     | Shield bar length (logical pixels) at levels 1, 2, 3 and 4          | Shield bar                            |
-  | 20 seconds             | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
+  | 15 seconds             | Recharge delay after Ada last took damage                           | Every level; `shieldRechargeDelay`    |
   | 5%                     | Maximum shield capacity restored per second once recharge begins    | Every level                           |
   | about 20 seconds       | Full refill time with enough ore                                    | Every level                           |
   | 2%                     | Maximum shield capacity funded by each Ore                          | Recharge with ore                     |

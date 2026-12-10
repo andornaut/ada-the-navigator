@@ -405,11 +405,12 @@ its galaxy's enemy fire rate share (table below) of Ada's rate for the same
 weapon at the same level. Divide Ada's interval by that fraction to get the
 enemy mount's interval.
 
-| Galaxies             | Equipped weapon level | Enemy fire rate share |
-| -------------------- | --------------------- | --------------------- |
-| Sunflower, Whirlpool | 1                     | 40%                   |
-| Needle, Andromeda    | 2                     | 50%                   |
-| Cartwheel, Phantom   | 3                     | 60%                   |
+| Galaxies           | Equipped weapon level | Enemy fire rate share |
+| ------------------ | --------------------- | --------------------- |
+| Sunflower          | 1                     | 30%                   |
+| Whirlpool          | 1                     | 40%                   |
+| Needle, Andromeda  | 2                     | 50%                   |
+| Cartwheel, Phantom | 3                     | 60%                   |
 
 A platform is a Multi-Laser or Rapid Missile variant, drawn with equal weight
 when it is placed; every active mount uses that weapon. Warning times are unchanged.
