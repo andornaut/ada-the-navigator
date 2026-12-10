@@ -1,7 +1,6 @@
 import { expect, it } from "vitest";
 
 import {
-  enemyCatalog,
   enemyDefinition,
   enemyFire,
   enemyOnly,
@@ -61,9 +60,7 @@ it("isolates equipped levels while preserving active mounts and hulls", () => {
     expect(upgraded.hp).toBe(base.hp);
     // The weapon level leaves the galaxy's engine level alone.
     expect(upgraded.physics).toEqual(base.physics);
-    expect(upgraded.physics).toEqual(
-      enemyEnginePhysics(ROUTE_POSITION[6], enemyCatalog[archetype].physics),
-    );
+    expect(upgraded.physics).toEqual(enemyEnginePhysics(ROUTE_POSITION[6], archetype));
     const scaled = (fire: FireProfile, original: FireProfile) => {
       const ratio = (value: (level: 1 | 3) => number) =>
         enemyOnly(fire.weapon) ? 1 : value(3) / value(1);

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { ASTEROID_LOOT } from "../data/asteroidLoot.ts";
 import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { GameContent, Vec } from "../data/types.ts";
@@ -25,8 +26,9 @@ import {
 } from "./flight/index.ts";
 import { fanHeading } from "./playerProjectiles.ts";
 import { shipCircleContact } from "./shipBody.ts";
+import { type ShipMotion, stepShipMotion } from "./shipPhysics.ts";
 import type { FlightInput, FlightState, GalaxyProgress } from "./types.ts";
-import { noLevels } from "./upgrades.ts";
+import { noLevels, shipTuning } from "./upgrades.ts";
 
 const progress: GalaxyProgress = {
   charted: [],
@@ -75,7 +77,7 @@ describe("flight boundaries", () => {
     flight.player = { x: 100, y: 100 };
     const right = { ...idle, move: { x: 1, y: 0 } };
     stepFlight(CONTENT, 1, right, flight);
-    expect(flight.freshDistance).toBeGreaterThan(CONTENT.tuning.physics.maxSpeed * 0.6);
+    expect(flight.freshDistance).toBeGreaterThan(CONTENT.tuning.physics.maxSpeed * 0.5);
     const target = ensureDestination(CONTENT, "hub", flight);
     target.x = 100;
     target.y = 100;
@@ -325,7 +327,7 @@ it("stops movement and fresh exploration after released controls finish braking"
   const flight = empty();
   flight.player = { x: 100, y: 100 };
   stepFlight(CONTENT, 0.2, { ...idle, move: { x: 1, y: 0 } }, flight);
-  stepFlight(CONTENT, 3, idle, flight);
+  stepFlight(CONTENT, 5, idle, flight);
   const position = { ...flight.player };
   const explored = flight.freshDistance;
   stepFlight(CONTENT, 1, idle, flight);
@@ -339,7 +341,7 @@ it("retains nonzero movement-facing through released coasting and rest before pl
   stepFlight(CONTENT, 0.1, idle, flight);
   expect(flight.velocity.x).toBeGreaterThan(0);
   expect(flight.facing).toEqual({ x: 1, y: 0 });
-  stepFlight(CONTENT, 3, idle, flight);
+  stepFlight(CONTENT, 5, idle, flight);
   expect(flight.velocity).toEqual({ x: 0, y: 0 });
   expect(flight.facing).toEqual({ x: 1, y: 0 });
   const before = { ...flight.player };
@@ -455,11 +457,11 @@ describe("directional handling", () => {
     const remaining = Math.exp(-0.1 / physics.accelerationSeconds);
     expect(referenceTurned).toBeCloseTo(degrees({ x: remaining, y: remaining - 1 }, east), 8);
     expect(turned).toBeLessThanOrEqual(referenceTurned);
-    expect(turned).toBeGreaterThan(4);
+    expect(turned).toBeGreaterThan(3);
     expect(turned).toBeLessThan(9);
     stepFlight(CONTENT, 0.1, request, damped);
     expect(speed(damped)).toBeLessThan(0.95 * maxSpeed);
-    stepFlight(CONTENT, 2, request, damped);
+    stepFlight(CONTENT, 3, request, damped);
     expect(degrees(damped.velocity, request.move)).toBeLessThan(1);
     expect(degrees(damped.facing, request.move)).toBeLessThan(1);
     expect(speed(damped)).toBeGreaterThan(0.95 * maxSpeed);
@@ -655,8 +657,8 @@ describe("directional handling", () => {
     stepFlight(vectorOnly, 0.05, input, reference);
     expect(Object.keys(flight).sort()).toEqual(Object.keys(reference).sort());
     const restored = JSON.parse(JSON.stringify(flight)) as FlightState;
-    stepFlight(CONTENT, 1.5, input, flight);
-    stepFlight(CONTENT, 1.5, input, restored);
+    stepFlight(CONTENT, 2.5, input, flight);
+    stepFlight(CONTENT, 2.5, input, restored);
     expect(degrees(restored.velocity, flight.velocity)).toBeLessThan(0.5);
     expect(restored.facing).toEqual(flight.facing);
   });
@@ -669,7 +671,7 @@ describe("analog movement speed", () => {
     const flight = empty();
     flight.player = { x: 256, y: 256 };
     // Let the level 1 acceleration curve settle to the speed assertions’ precision.
-    for (let frame = 0; frame < 210; frame++) {
+    for (let frame = 0; frame < 270; frame++) {
       stepFlight(CONTENT, 1 / 60, { ...idle, move }, flight);
     }
     return flight;
@@ -712,11 +714,12 @@ describe("analog movement speed", () => {
   });
 
   it.each([
-    [1, 175, 0.95, 3.19],
-    [2, 200, 0.8, 2.79],
-    [3, 225, 0.65, 2.48],
+    [1, 175, 1.2, 4.78],
+    [2, 200, 1.1, 4.19],
+    [3, 225, 1, 3.72],
+    [4, 250, 0.9, 3.35],
   ])(
-    "reaches 90%% speed on schedule and coasts about 120 units at engine level %i",
+    "reaches 90%% speed on schedule and coasts about 180 units at engine level %i",
     (level, top, t90, stop) => {
       const dt = SIMULATION_STEP_SECONDS;
       const flight = empty();
@@ -736,15 +739,16 @@ describe("analog movement speed", () => {
       const start = { ...flight.player };
       let ticks = 0;
       let lastSpeed = top;
-      while (speed(flight) > 0 && ticks * dt < 4) {
+      while (speed(flight) > 0 && ticks * dt < 6) {
         lastSpeed = speed(flight);
         stepFlight(CONTENT, dt, idle, flight);
         ticks++;
       }
       const distance = flight.player.x - start.x;
       expect(ticks * dt).toBeCloseTo(stop, 1);
-      expect(distance).toBeGreaterThan(117.5);
-      expect(distance).toBeLessThanOrEqual(120);
+      // The 60 Hz step lands up to 1.2% short of the continuous 180 at the shortest braking time.
+      expect(distance).toBeGreaterThanOrEqual(180 * 0.985);
+      expect(distance).toBeLessThanOrEqual(180);
       expect(flight.player.y).toBe(start.y);
       expect(lastSpeed).toBeGreaterThanOrEqual(0.01 * top);
       expect(lastSpeed).toBeLessThan(0.011 * top);
@@ -754,6 +758,44 @@ describe("analog movement speed", () => {
       expect(flight.player).toEqual(position);
     },
   );
+
+  it.each([
+    [1, 0.2, 0.08],
+    [2, 0.18, 0.07],
+    [3, 0.16, 0.06],
+    [4, 0.14, 0.05],
+  ])("turns the heading and the aim on schedule at engine level %i", (level, turn, aim) => {
+    const dt = SIMULATION_STEP_SECONDS;
+    const ticks = 3;
+    // Each turn removes the fraction 1 - exp(-t / seconds) of a quarter turn toward +y.
+    const seconds = (from: Vec) => {
+      const remaining = Math.PI / 2 - Math.atan2(from.y, from.x);
+      return (-ticks * dt) / Math.log(remaining / (Math.PI / 2));
+    };
+    const physics = shipTuning(ECONOMY, CONTENT, { ...noLevels(), engine: level }).physics;
+    let motion: ShipMotion = {
+      heading: { x: 1, y: 0 },
+      velocity: { x: physics.maxSpeed, y: 0 },
+    };
+    for (let tick = 0; tick < ticks; tick++) {
+      motion = stepShipMotion(
+        physics,
+        dt,
+        { maxSpeed: physics.maxSpeed },
+        { direction: { x: 0, y: 1 }, speed: physics.maxSpeed },
+        motion,
+      );
+    }
+    expect(seconds(motion.heading!)).toBeCloseTo(turn, 9);
+
+    const flight = empty();
+    flight.levels.engine = level;
+    flight.facing = { x: 1, y: 0 };
+    for (let tick = 0; tick < ticks; tick++) {
+      stepFlight(CONTENT, dt, { ...idle, aim: { x: 0, y: 1 }, fire: false }, flight);
+    }
+    expect(seconds(flight.facing)).toBeCloseTo(aim, 9);
+  });
 
   it("keeps keyboard movement, including bounded diagonals, at maxSpeed", () => {
     expect(speed(cruise({ x: 1, y: 0 })) / maxSpeed).toBeCloseTo(1, 3);
@@ -845,7 +887,7 @@ describe("engine thrust", () => {
   it("keeps a full-deflection tow at the full request below the towed top speed", () => {
     const flight = heading({ x: 0, y: 0 });
     flight.tow = { x: flight.player.x - 40, y: flight.player.y };
-    for (let step = 0; step < 300; step++) {
+    for (let step = 0; step < 420; step++) {
       stepFlight(CONTENT, SIMULATION_STEP_SECONDS, ahead, flight);
     }
     // The tow lowers the top speed to 0.65 of Ada's (gameplay/quests.md "Tow handling").

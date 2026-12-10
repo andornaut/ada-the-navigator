@@ -753,11 +753,11 @@ function packCourse(
  */
 function leaderPace(position: RoutePosition, leader: EnemyState): number {
   const definition = shipCatalogEntry(leader.archetype);
-  if (!definition?.navigation) {
+  if (!definition?.navigation || leader.archetype === "hostileStation") {
     return 0;
   }
   const top =
-    enemyEnginePhysics(position, definition.physics).maxSpeed *
+    enemyEnginePhysics(position, leader.archetype).maxSpeed *
     enemyEffects(definition, leader).thrust;
   const siege = definition.behaviour.kind === "siege" ? definition.behaviour.speedFraction : 1;
   const sieging = definition.behaviour.kind === "siege" && leader.engaged && !leader.returning;

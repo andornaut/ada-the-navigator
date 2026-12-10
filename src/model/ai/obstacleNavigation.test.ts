@@ -180,7 +180,7 @@ it.each([
 it("keeps Cartwheel's Outrigger capital outside its berth at its galaxy's engine level", () => {
   const { closest, x } = passRock(
     "capitalOutrigger",
-    enemyEnginePhysics(ROUTE_POSITION[2], enemyCatalog.capital.physics),
+    enemyEnginePhysics(ROUTE_POSITION[2], "capital"),
   );
   expect(x).toBeGreaterThan(500);
   expect(closest).toBeGreaterThanOrEqual(ENEMY_AVOIDANCE.clearance);

@@ -1145,7 +1145,7 @@ export function mountedEnemyDefinition(
             : POSITION_DIFFICULTY[hullRoute].hulls.capital) * DIFFICULTY_SCALE,
       perception: catalog.perception,
       // Every mobile ship flies at the galaxy's engine level; a stationary one keeps its own.
-      physics: enemyEnginePhysics(route, catalog.physics),
+      physics: enemyEnginePhysics(route, archetype),
       // A heavy design such as the Twin hull frigate keeps its own approved span.
       sizeRatio: ordinaryHeavy(archetype) ? hullSizeRatio(archetype, assetKey) : catalog.sizeRatio,
       ...(second

@@ -35,13 +35,50 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     ]);
   });
 
-  it("derives the level-two multipliers from Ada's engine levels 1 and 2", () => {
+  it("fixes the level-two multipliers", () => {
     for (const key of KEYS) {
       expect(ENEMY_ENGINE_LEVEL_TWO_SCALE[key], key).toBeCloseTo(LEVEL_TWO[key], 12);
-      expect(ECONOMY.engineLevels[key][0] / SHIP_PHYSICS.ada[key], key).toBeCloseTo(
-        LEVEL_TWO[key],
-        12,
-      );
+    }
+  });
+
+  it.each([
+    // Galaxy, archetype, then maxSpeed, acceleration, braking, turn and aim turn seconds.
+    [1, "capital", 80, 2.5, 3, 1.2, 0.5],
+    [1, "fighter", 150, 0.521153, 1.038961, 0.2, 0.15],
+    [1, "frigate", 100, 1.5, 2, 0.8, 0.4],
+    [1, "interceptor", 200, 0.7, 1.2, 0.5, 0.2],
+    [1, "retaliator", 120, 1.2, 1.5, 0.6, 0.3],
+    [1, "swarm", 175, 0.2, 0.25, 0.1, 0.1],
+    [4, "capital", 91.428571, 2.105263, 2.625, 1.05, 0.4375],
+    [4, "fighter", 171.428571, 0.477724, 0.909091, 0.175, 0.13125],
+    [4, "frigate", 114.285714, 1.263158, 1.75, 0.7, 0.35],
+    [4, "interceptor", 228.571429, 0.589474, 1.05, 0.4375, 0.175],
+    [4, "retaliator", 137.142857, 1.010526, 1.3125, 0.525, 0.2625],
+    [4, "swarm", 200, 0.168421, 0.21875, 0.0875, 0.0875],
+  ] as const)("pins galaxy %i's %s physics", (galaxy, kind, speed, accel, brake, turn, aim) => {
+    const physics = physicsOf(galaxy, kind);
+    expect(physics.maxSpeed).toBeCloseTo(speed, 6);
+    expect(physics.accelerationSeconds).toBeCloseTo(accel, 6);
+    expect(physics.brakingSeconds).toBeCloseTo(brake, 6);
+    expect(physics.turnSeconds).toBeCloseTo(turn, 6);
+    expect(physics.aimTurnSeconds).toBeCloseTo(aim, 6);
+  });
+
+  it("gives fighters Ada's acceleration and braking at the same engine level", () => {
+    // Galaxy 1 flies engine level 1 and galaxy 4 engine level 2.
+    for (const [galaxy, ada] of [
+      [1, SHIP_PHYSICS.ada],
+      [
+        4,
+        {
+          accelerationSeconds: ECONOMY.engineLevels.accelerationSeconds[0],
+          brakingSeconds: ECONOMY.engineLevels.brakingSeconds[0],
+        },
+      ],
+    ] as const) {
+      const fighter = physicsOf(galaxy, "fighter");
+      expect(fighter.accelerationSeconds).toBe(ada.accelerationSeconds);
+      expect(fighter.brakingSeconds).toBe(ada.brakingSeconds);
     }
   });
 
@@ -93,6 +130,6 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     for (const galaxy of stations) {
       expect(enemyDefinition(galaxy, "hostileStation").physics).toBe(SHIP_PHYSICS.platform);
     }
-    expect(enemyEnginePhysics(6, SHIP_PHYSICS.platform)).toBe(SHIP_PHYSICS.platform);
+    expect(enemyEnginePhysics(6, "platform")).toBe(SHIP_PHYSICS.platform);
   });
 });

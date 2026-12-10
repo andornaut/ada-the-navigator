@@ -82,7 +82,13 @@ const catalogFleet: Fleet = {
 const needleEngineFleet: Fleet = {
   definition: (archetype) => {
     const entry = shipCatalogEntry(archetype)!;
-    return { ...entry, physics: enemyEnginePhysics(ROUTE_POSITION[4], entry.physics) };
+    return {
+      ...entry,
+      physics:
+        archetype === "hostileStation"
+          ? entry.physics
+          : enemyEnginePhysics(ROUTE_POSITION[4], archetype),
+    };
   },
   routePosition: ROUTE_POSITION[4],
 };
@@ -151,7 +157,9 @@ describe("hitAndRun", () => {
     run(ships, Math.round(enemyCatalog.fighter.retreats.hitAndRun.seconds / dt) - 1);
     expect(ships[0]!.tactic.phase).toBe("retreat");
     const farthest = range(ships[0]!);
-    expect(farthest).toBeGreaterThan(start + 60);
+    // It pulls out past the far edge of its range.
+    expect(farthest).toBeGreaterThan(start);
+    expect(farthest).toBeGreaterThan(enemyCatalog.fighter.preferredRange.max);
     run(ships, 2);
     expect(ships[0]!.tactic.phase).toBe("attack");
     let closest = farthest;

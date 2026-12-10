@@ -254,18 +254,18 @@ describe("Needle contextual Use and automatic guidance", () => {
       practiceLit: NEEDLE.practiceGates,
     });
     const gate = needleCourses(model.state.flight!)!.eye.gates[4]!;
-    const approach = () => {
+    const approach = (distance: number) => {
       const flight = model.state.flight!;
       flight.player = {
-        x: gate.point.x - gate.tangent.x * 85,
-        y: gate.point.y - gate.tangent.y * 85,
+        x: gate.point.x - gate.tangent.x * distance,
+        y: gate.point.y - gate.tangent.y * distance,
       };
       flight.velocity = { x: gate.tangent.x * 175, y: gate.tangent.y * 175 };
       worldSyncFlightRegion(flightWorldContext(flight), CONTENT, flight);
       model.dismissNotice();
     };
     const lit = () => model.state.progress[4].needle!.eyeLit;
-    approach();
+    approach(85);
     for (let frame = 0; frame < 48; frame++) {
       model.step(SIMULATION_STEP_SECONDS, { ...idle, move: gate.tangent, throttle: 1 });
     }
@@ -279,7 +279,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     expect(lit()).toBe(4);
     expect(model.state.flight!.needle?.eyeBend).toBe(true);
     expect(needleCourses(model.state.flight!)!.eye.gates[4]).toEqual(gate);
-    approach();
+    // A coast from top speed falls below the gate's half speed after about 91 units.
+    approach(130);
     for (let frame = 0; frame < 120 && lit() === 4; frame++) {
       model.step(SIMULATION_STEP_SECONDS, idle);
     }

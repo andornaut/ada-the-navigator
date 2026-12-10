@@ -40,18 +40,22 @@ export const SHARED_SHIP_PHYSICS: SharedShipPhysics = {
   restSpeedFraction: 0.01,
 };
 
+/** Ada's base engine: 1.2 s to 90% speed and a 180-unit coast (gameplay/ships.md "Values"). */
+const ada = physics(175, 1.2 / Math.log(10), 180 / (0.99 * 175), 0.2, 0.08);
+
 /**
  * Provisional tuning for Ada's ship and every enemy archetype (gameplay/ships.md "Values"). Ada's
  * row describes her base engine. The upgrades supply higher levels.
  */
 export const SHIP_PHYSICS = {
-  ada: physics(175, 0.95 / Math.log(10), 120 / (0.99 * 175), 0.16, 0.08),
-  capital: physics(80, 2.5, 3, 2, 0.5),
-  fighter: physics(150, 0.4, 0.5, 0.3, 0.15),
-  frigate: physics(100, 1.5, 2, 1.2, 0.4),
-  interceptor: physics(200, 0.7, 1.2, 0.6, 0.12),
+  ada,
+  capital: physics(80, 2.5, 3, 1.2, 0.5),
+  // Accelerates and brakes like Ada at the same engine level; its speed, turn and aim are its own.
+  fighter: physics(150, ada.accelerationSeconds, ada.brakingSeconds, 0.2, 0.15),
+  frigate: physics(100, 1.5, 2, 0.8, 0.4),
+  interceptor: physics(200, 0.7, 1.2, 0.5, 0.2),
   // Fixed in place: only its turrets turn. The movement constants never act at speed 0.
   platform: physics(0, 1, 1, 1, 0.3),
-  retaliator: physics(120, 1.2, 1.5, 0.9, 0.35),
-  swarm: physics(175, 0.2, 0.25, 0.12, 0.1),
+  retaliator: physics(120, 1.2, 1.5, 0.6, 0.3),
+  swarm: physics(175, 0.2, 0.25, 0.1, 0.1),
 } satisfies Record<string, ShipPhysics>;

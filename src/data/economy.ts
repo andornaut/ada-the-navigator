@@ -332,14 +332,14 @@ export const ECONOMY: EconomyCatalog = {
     },
   },
   discoveryStardust: 4,
-  // Time to 90% is 0.80 / 0.65 / 0.50 s. Coasting from top speed to the 1% rest threshold
-  // travels 120 world units at every level (gameplay/ships.md).
+  // Time to 90% is 1.10 / 1.00 / 0.90 s. Coasting from top speed to the 1% rest threshold
+  // travels 180 world units at every level (gameplay/ships.md).
   engineLevels: {
-    accelerationSeconds: [0.8 / Math.log(10), 0.65 / Math.log(10), 0.5 / Math.log(10)],
-    aimTurnSeconds: [0.07, 0.06, 0.06],
-    brakingSeconds: [120 / (0.99 * 200), 120 / (0.99 * 225), 120 / (0.99 * 250)],
+    accelerationSeconds: [1.1 / Math.log(10), 1 / Math.log(10), 0.9 / Math.log(10)],
+    aimTurnSeconds: [0.07, 0.06, 0.05],
+    brakingSeconds: [180 / (0.99 * 200), 180 / (0.99 * 225), 180 / (0.99 * 250)],
     maxSpeed: [200, 225, 250],
-    turnSeconds: [0.14, 0.12, 0.12],
+    turnSeconds: [0.18, 0.16, 0.14],
   },
   paintOrder: ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"],
   paintPrices: [1500, 2000, 2500, 3000, 3500],

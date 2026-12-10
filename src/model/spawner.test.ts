@@ -79,7 +79,7 @@ describe("spawner admission", () => {
       for (const archetype of ["swarm", "fighter", "interceptor", "capital"] as const) {
         // Only the galaxy's engine level sets physics, never the region.
         expect(enemyDefinition(galaxy, archetype).physics).toEqual(
-          enemyEnginePhysics(ROUTE_POSITION[galaxy], enemyCatalog[archetype].physics),
+          enemyEnginePhysics(ROUTE_POSITION[galaxy], archetype),
         );
       }
     }
