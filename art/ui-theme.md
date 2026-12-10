@@ -97,8 +97,9 @@ from the slots: heading and body take `textPrimary`, supporting takes
   [Layout](layout.md#spacing-tokens).
 - Kit form rows set their labels and headings in the label role. Ada's Settings
   row labels, notes and states are `TYPE.body` and keep that local rule.
-- The quest detail route labels (14 on 18, [Layout](layout.md#spacing-tokens))
-  have no Kit or `TYPE` role and stay local.
+- The quest detail route endpoint text (14 on 18,
+  [Layout](layout.md#spacing-tokens)) has no Kit or `TYPE` role and stays
+  local.
 
 ## Ada tokens with no Kit role
 

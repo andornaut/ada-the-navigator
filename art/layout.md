@@ -109,7 +109,7 @@ Type roles: `TYPE.heading` 24 bold on 28; `TYPE.body` 16 regular on 20;
 `TYPE.label` 16 bold on 20; `TEXT_BUTTON.label` 18 bold on 22, for the label
 of every 48 text action and every 28 compact action; `TYPE.story` 18 regular on 26, for the storybook
 text column only; `TYPE.count` 12 bold on 14, for the HUD weapon
-counts only. The [Quest detail](#quest-detail) route labels use 14 on 18.
+counts only. The [Quest detail](#quest-detail) route endpoint text uses 14 on 18.
 Text never shrinks to fit. Wrap, grow the region, reflow or scroll. Colours
 per role are in [Controls](controls.md#colour-tokens).
 
@@ -237,9 +237,10 @@ below.
   visible body content, allowing for close-X clearance. Use the measured title
   height and first body ink for compound titles. Keep the confirmation actions
   in the pinned footer so they stay visible when the body scrolls.
-- Centre each detail title and its leading glyph as a group with a 10 px gap.
-  Keep 8 px between the title and a tracked badge, and between a quantity glyph
-  and its value (`src/ui/layout/detailCard.ts`).
+- Centre each detail title and its leading glyph as a group with a 10 px gap,
+  and keep 8 px between a quantity glyph and its value
+  (`src/ui/layout/detailCard.ts`). The [Quest detail](#quest-detail) title
+  sets its chip and tracked badge `SPACING.markGap` from the text.
 - [Game Kit action groups][game-kit-action-groups] define footer sizing,
   spacing, centring, edge placement and stacking. Station pages pin service
   buttons to the left and Undock to the right so the footer stays in place
@@ -1312,9 +1313,9 @@ three rows and four at two.
 
 ### Quest detail
 
-Inside the Quest detail card, the route panel's From and To labels and endpoint
-text use 14 px type on an 18 px line (`QUEST_ROUTE_TYPE`, logical px). Quest
-body copy keeps `TYPE.body` at 16 px on a 20 px line.
+Inside the Quest detail card, route endpoint text uses 14 px type on an 18 px
+line (`QUEST_ROUTE_TYPE`, logical px). Quest body copy keeps `TYPE.body` at
+16 px on a 20 px line.
 
 Quest symbols draw as the [Map chip](map.md): a disc in the symbol's face
 colour with a 1 ink (`#181425`) edge inside it and the ink glyph centred,
@@ -1332,6 +1333,74 @@ one page has no pager. The paged list
 keeps its tallest page's height since the card opened, so a shorter last page
 leaves the card's size and the footer's place unchanged. The Map's Quests
 opens the same card.
+
+Title:
+
+- Every Quest detail title fits one line at 874x402. Gameplay holds each
+  title to the title cap below, and a check measures every authored and
+  generated title against it.
+- The quest chip, the title and the tracked badge centre as one group, the
+  chip and the badge `SPACING.markGap` from the text.
+- A title that still wraps keeps the chip leading its first line and the badge
+  ending its last line; the group is not centred on the wrapped block.
+
+| Title part                           | 720x360 | 874x402 | Source                                     |
+| ------------------------------------ | ------- | ------- | ------------------------------------------ |
+| Title box inside the close clearance | 588     | 571.34  | Kit card title inset                       |
+| Quest chip                           | 24      | 24      | `QUEST_ICON`                               |
+| Tracked badge                        | 16      | 16      | `TRACKED_BADGE.size`                       |
+| Chip to text, text to badge          | 6       | 6       | `SPACING.markGap`                          |
+| Text room with chip and badge        | 536     | 519.35  | Title box less chip, badge and both gaps   |
+| Title cap                            | 512     | 512     | `TYPE.heading` 24 bold; room less rounding |
+
+Columns: the left column takes 3/5 and the right column 2/5 of the two-column
+width. The column gap and the centred rule stay as they are.
+
+| Column            | 720x360 | 874x402 |
+| ----------------- | ------- | ------- |
+| Two-column width  | 597     | 596.35  |
+| Left column, 3/5  | 358.2   | 357.81  |
+| Right column, 2/5 | 238.8   | 238.54  |
+
+Route:
+
+- The route box shows no From or To label. Each endpoint's accessible name
+  keeps its direction and place.
+- Each endpoint is its chip and place on one line, its face sized to that
+  content. Its press area keeps `QUEST_ENDPOINT_MIN_HEIGHT`, centred on the
+  face and extending invisibly beyond the drawn row into the box padding and
+  frame. Press areas of two endpoints never overlap.
+- From sits flush left and To flush right. On one row the arrow sits midway,
+  with equal gaps to From and To, each at least `BUTTON_GAP`.
+- When From, `BUTTON_GAP`, the arrow, `BUTTON_GAP` and To do not fit the inner
+  width, From and the arrow stay on the first row, `BUTTON_GAP` apart, and To
+  moves to a second row, flush right, `STACK_BUTTON_GAP` below.
+- A route with only a destination leads with the arrow, then `BUTTON_GAP`, then
+  the destination, flush left.
+
+| Route part                         | 720x360 | 874x402 | Source                                  |
+| ---------------------------------- | ------- | ------- | --------------------------------------- |
+| Box padding                        | 8       | 8       | `SPACING.gap`                           |
+| Endpoint face height               | 24      | 24      | The chip; the text line is 18           |
+| Endpoint press area height         | 48      | 42.99   | `QUEST_ENDPOINT_MIN_HEIGHT`, 48 CSS px  |
+| Press area past the box edge       | 3       | 0.61    | Press area less face, padding and frame |
+| Arrow                              | 18x12   | 18x12   | `QUEST_ROUTE_ARROW`                     |
+| Arrow gap, minimum                 | 16      | 16      | `BUTTON_GAP`                            |
+| Dropped To row below the first row | 8       | 8       | `STACK_BUTTON_GAP`                      |
+| Route box, one row                 | 42      | 41.77   | Measured                                |
+| Route box, To on a second row      | 74      | 73.75   | Measured                                |
+
+Reward: the Reward heading and its value share one row, `SPACING.gap` apart.
+The value moves under the heading only when the row cannot hold both.
+
+No Quest detail body scrolls at either view. Measured over every story stage,
+project, chart sale and lead and a job board sample, with one-line titles:
+
+| Body                             | 720x360 | 874x402 |
+| -------------------------------- | ------- | ------- |
+| Body room under a one-line title | 196     | 193.43  |
+| Spare under the tallest body     | 18      | 16.12   |
+| Bodies that scroll               | 0       | 0       |
 
 ### Ship card
 
@@ -2161,7 +2230,8 @@ Tests:
   [Start screen](#start-screen) sizing rule and measure Start on its own.
 - Each card, filled with Gameplay's longest strings at 720x360, fits the
   available rect or scrolls only its scroll group. Card text stays at 16 px
-  or above except for the 14 px route labels in [Quest detail](#quest-detail).
+  or above except for the 14 px route endpoint text in
+  [Quest detail](#quest-detail).
   Check that the full route can scroll into view above the fixed footer.
 - The route panel keeps one size for every galaxy and state. At both views,
   every route map rect lies in the available rect,

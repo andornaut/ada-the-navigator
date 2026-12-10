@@ -433,8 +433,8 @@ disabled colours.
   the glyph in Disc disabled (3.13:1 on cream); in forced colors its face
   fills `GrayText` with a `ButtonFace` glyph.
 - Map place chips and quest markers are never disabled. A quest route endpoint
-  that refuses follows the faceless rule: both lines, the From or To label and
-  the place, in Disabled label `#9a96ad` on the card, 3.93:1.
+  that refuses follows the faceless rule: its place text in Disabled label
+  `#9a96ad` on the card, 3.93:1.
 - The crash screen's buttons (`src/ui/layout/crashRecovery.ts`) follow the
   standard text button rows above, with no element opacity.
 - A pager's Previous on the first page and Next on the last page are
