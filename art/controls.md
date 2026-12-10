@@ -127,7 +127,7 @@ is its full width.
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | Weapon disc     | The level pips and count pill draw over the ring; its lower arc reaches target y 44.5, under the pill from 43 |
 | Use disc        | The ring reaches 3 past the 75 frame and draws at full opacity, outside the faces' 0.85                       |
-| Map place chip  | The chip's badges and the objective indicator draw over the ring                                              |
+| Map place chip  | The chip's badges and the tracked indicator draw over the ring                                                |
 | Galaxy marker   | The ring's outer edge meets the label pill's top at centre + 19                                               |
 | Rows and stacks | The ring draws over the 4 to 8 gap to a neighbour and never shifts it                                         |
 

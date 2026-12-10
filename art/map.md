@@ -217,7 +217,7 @@ rect's bottom-left corner.
 The first row, left to right, with both parts vertically centred:
 
 1. The place's chip, 28, drawn with the field's resting face and glyph and
-   without the objective indicator.
+   without the tracked indicator.
 2. The text block, one 20 line each (`TYPE.label` and `TYPE.body` line
    height): the place's name (`TYPE.label`, cream `#ead4aa`), then
    "{type} · {distance}" (`TYPE.body`, supporting `#b8b3c9`), then, when the
@@ -319,7 +319,7 @@ centred on the text column as on other rows.
 Every place carries a symbol key (`MapPlace.symbol`, the table below), the
 holodisk waypoint included; `src/model/map.test.ts` covers every key and its
 type line. Each place is a round chip: a `chip` disc in the symbol's face
-colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. The objective carries the objective indicator.
+colour with a 1 ink edge inside it, and the symbol's 20 glyph in ink, centred. Ada is her arrow. Every tracked point carries the tracked indicator.
 
 Edge markers and Map chips share this one glyph set: a target's
 [edge marker](space-palette.md#target-badges) is its Map chip, with the same
@@ -333,7 +333,7 @@ assistive activation. Apply the [button state rules](controls.md#buttons) to
 the chip's face or glyph for press, and draw the circular
 [focus ring](controls.md#focus-ring) around it for focus, r14 to 18 in
 every state. Use the face for press when a chip has no glyph. Keep its permanent ink edge, place or job identity,
-target, selected stacking and current keep-clear reservations. Decorative chips, Ada's keyline, objective marks
+target, selected stacking and current keep-clear reservations. Decorative chips, Ada's keyline, tracked indicators
 and search dashes keep their authored geometry.
 
 A chip keeps clear 20 logical px from its centre, 2 beyond the focus ring's
@@ -349,7 +349,7 @@ outer ink at 18.
 | `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                            |
 | `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                          |
 | `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                         |
-| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; ink fill                       |
+| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; fill in the track's face       |
 | `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                              |
 | `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                      |
 | `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                         |
@@ -444,18 +444,42 @@ outer ink at 18.
   [Contrast per field](#contrast-per-field), 7.17:1 or more on the light
   fields. On Phantom the ink face is 2.08:1 and the coloured glyph carries
   the chip.
-- Objective indicator: one ink-filled triangle pointing down at the chip,
-  with a lavender rim and no circle. Above the chip at `(x, y)`: tip
-  `(x, y - 23)` (`objective.tip`), base corners `(x ± 6, y - 41)`
-  (`objective.half`, `objective.length`). Bottom to top on that path: the
-  4 px ink stroke, the 2 px lavender stroke, both with round joins, then the
-  ink fill. The fill covers the stroke's inner half, so the triangle shows an
-  ink face, a 1 px lavender rim and a 1 px ink edge on every field.
-- The ink face is 10.89:1 on Sunflower and 7.17:1 on Cartwheel, and the
-  lavender rim carries it on Phantom (4.25:1); see
-  [Contrast per field](#contrast-per-field). The ink edge's round tip
-  reaches `y - 21`, 3 clear of the focus ring's 18 outer radius and 9
-  clear of the lead badge.
+- Tracked indicator: the Map's counterpart of the in-flight tracked highlight
+  ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
+  Every point a track marks carries it, and an untracked point carries none,
+  a story objective whose track is stopped included. A point is tracked when
+  the story, job or Other track marks it, as its tracked highlight does in
+  flight. The job track also carries a tracked project, which marks its site,
+  a tracked lead, which marks its issuer, and a tracked chart sale, which
+  marks its held station. One point marked by several tracks draws one
+  indicator, its face from the first of story, job, project, then manual.
+- One filled triangle pointing down at the chip, with a lavender rim and no
+  circle. Above the chip at `(x, y)`: tip `(x, y - 23)` (`objective.tip`),
+  base corners `(x ± 6, y - 41)` (`objective.half`, `objective.length`).
+  Bottom to top on that path: the 4 px ink stroke, the 2 px lavender stroke,
+  both with round joins, then the fill in the track's face. The fill covers
+  the stroke's inner half, so the triangle shows its face, a 1 px lavender
+  rim and a 1 px ink edge on every field.
+
+  | Track                    | Face      | Token                 |
+  | ------------------------ | --------- | --------------------- |
+  | Story                    | `#65C9BF` | `TASK_COLORS.story`   |
+  | Job, lead and chart sale | `#FEAE34` | `TASK_COLORS.job`     |
+  | Project                  | `#8F9CF0` | `TASK_COLORS.project` |
+  | Manual (the Other slot)  | `#181425` | `MAP_COLORS.ink`      |
+
+- The ink edge carries every face on the light fields (10.89:1 on Sunflower,
+  7.17:1 on Cartwheel). On Phantom a task face carries it at 3.36:1 or more
+  and the manual ink face's lavender rim at 4.25:1; see
+  [Contrast per field](#contrast-per-field). Against the lavender rim the
+  task faces are 1.02:1 (story) to 1.26:1 (project), so the rim parts only the
+  ink face; against the ink edge they are 7.01:1 (project) to 9.71:1 (job).
+  The ink edge's round tip reaches `y - 21`, 3 clear of the focus ring's 18
+  outer radius and 9 clear of the lead badge.
+- The indicator draws at its chip's place whatever lies there: chips stay at
+  their world positions, and an indicator may overlap a neighbouring chip.
+  It follows the [draw order](#symbols) below, so the selected chip and its
+  indicator draw on top.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
   existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
   on her map position at the frame's centre pivot, independent of map zoom.
@@ -468,8 +492,8 @@ outer ink at 18.
 - Lead badge: while a posted lead is untaken, its issuer's chip carries the
   lead badge ([Posted leads](../gameplay/quests.md#posted-leads)). Taking or
   replacing the lead removes it. The lead adds no edge marker until it is
-  tracked; tracking the issuer adds the objective indicator, which sits clear of
-  the badge.
+  tracked; tracking the issuer adds the tracked indicator in the job face, which
+  sits clear of the badge.
 - The badge is `map-lead-badge.svg`, a two-colour SVG drawn in its own
   colours, not a mask: an ink `#181425` disc inside a 1 px job-orange
   `#FEAE34` rim, carrying a job-orange "!" of whole-pixel runs (a 2 x 3 bar, a
@@ -502,7 +526,7 @@ outer ink at 18.
   also carries a lead badge, so the corner itself marks a repeatable place:
   upper left is repeat, upper right is lead. It reaches 18.73 inside the 20 px
   keep-clear reservation and draws in the same layer, directly above its chip.
-- The objective indicator's ink edge (`y - 21`) stays 6 clear of the badge
+- The tracked indicator's ink edge (`y - 21`) stays 6 clear of the badge
   top (`y - 15`), and beside a lead badge the two are 6 apart. Of the
   offering places' glyphs the upper-left badge covers part of the growers,
   salvagers and destination glyphs; the station keeps 1.81 and the workshop
@@ -515,7 +539,7 @@ outer ink at 18.
 
 Draw order, bottom to top: field, fog, the search area, landmark chips, other chips (an
 issuer's lead badge and an offering place's repeat badge directly above its chip), the
-objective indicator, the selected chip and its badges, Ada, then the header,
+tracked indicators, the selected chip and its badges and indicator, Ada, then the header,
 footer, tools and panel. Within a layer, later places in the map's order draw on top.
 
 ### Glyphs
@@ -648,22 +672,22 @@ WCAG ratios of each mark against each galaxy's `background`
 ([Galaxies](galaxies.md)), truncated to two decimals. Sunflower, Cartwheel and
 Whirlpool are light fields (`tint.light`); Phantom is dark.
 
-| Mark                                      | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
-| ----------------------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Project tint face                         | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
-| Story tint face                           | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Generic tint face                         | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
-| Job tint face                             | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face                               | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
-| Search area dash                          | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge rim                            | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge disc                           | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Repeat badge rim                          | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
-| Repeat badge disc                         | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Ada hull                                  | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
-| Objective stroke                          | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Ink edge, keyline, fringe, objective face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Tool disc face                            | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
+| Mark                                             | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
+| ------------------------------------------------ | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
+| Project face, chip and indicator                 | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
+| Story face, chip and indicator                   | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
+| Generic tint face                                | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
+| Job face, chip and indicator                     | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Threat face                                      | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
+| Search area dash                                 | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge rim                                   | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge disc                                  | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Repeat badge rim                                 | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
+| Repeat badge disc                                | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Ada hull                                         | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
+| Tracked indicator rim                            | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
+| Ink edge, keyline, fringe, manual indicator face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Tool disc face                                   | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
 
 - Light-field keyline rule: on a light field (`tint.light`) every face and the
   stroke fall below 2:1, and Ada's hull is 2.51:1 or less, so the
@@ -873,19 +897,19 @@ and take presses first; a chip under them takes no press there.
 
 The selected Local Map chip uses the inverted ink face described under [Symbols](#symbols).
 
-| State                 | Field and symbols                            | Panel                                                                           |
-| --------------------- | -------------------------------------------- | ------------------------------------------------------------------------------- |
-| Nothing mapped        | Ada only, fog except around her path         | Empty note, "No destinations mapped yet."                                       |
-| Places, none selected | Chips; the objective's indicator once mapped | None; in danger, the reason-only panel                                          |
-| Travel place selected | Selected chip                                | Chip, name, type line, Travel here (secondary)                                  |
-| Other place selected  | Selected landmark or holodisk chip           | Chip, name, type line; no action                                                |
-| Job target selected   | Selected chip, orange glyph on ink           | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
-| Job spot selected     | Selected job chip, orange glyph on ink       | Job chip and the job's name; no action                                          |
-| In danger             | Galaxies unavailable                         | Travel here unavailable, "Unavailable while you are in danger."                 |
-| Towing                | Galaxies available                           | Travel here unavailable, "Unavailable while towing."                            |
-| Quests open           | Under the modal dim                          | Under the modal dim                                                             |
-| Light field           | Ink parts carry every mark (keyline rule)    | Unchanged                                                                       |
-| No explored record    | Plain field, no fog                          | Unchanged                                                                       |
+| State                 | Field and symbols                         | Panel                                                                           |
+| --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
+| Nothing mapped        | Ada only, fog except around her path      | Empty note, "No destinations mapped yet."                                       |
+| Places, none selected | Chips; each tracked point's indicator     | None; in danger, the reason-only panel                                          |
+| Travel place selected | Selected chip                             | Chip, name, type line, Travel here (secondary)                                  |
+| Other place selected  | Selected landmark or holodisk chip        | Chip, name, type line; no action                                                |
+| Job target selected   | Selected chip, orange glyph on ink        | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
+| Job spot selected     | Selected job chip, orange glyph on ink    | Job chip and the job's name; no action                                          |
+| In danger             | Galaxies unavailable                      | Travel here unavailable, "Unavailable while you are in danger."                 |
+| Towing                | Galaxies available                        | Travel here unavailable, "Unavailable while towing."                            |
+| Quests open           | Under the modal dim                       | Under the modal dim                                                             |
+| Light field           | Ink parts carry every mark (keyline rule) | Unchanged                                                                       |
+| No explored record    | Plain field, no fog                       | Unchanged                                                                       |
 
 ## Pause card
 
