@@ -223,8 +223,9 @@ pages show no name tab; dialogue pages show the speaker's. Back on a storybook
 page acts as Previous where available. A named boarding action leaves the topic
 list and resumes Astra's boarding lines before the galaxy map. Back to title
 and Continue, or closing and reopening the game, retain the exact story page,
-unanswered choice, questions already asked, cross-scene Previous trail and
-elapsed sleep time. Resume does not select an answer, repeat completed scene
+unanswered choice, questions already asked, the branch page taken at each
+rejoin in every scene of the run (from which Previous rebuilds the parent
+chain) and elapsed sleep time. Resume does not select an answer, repeat completed scene
 effects or restart the sleep scene. Saves keep
 canonical scene, page and question references and navigation state, not embedded
 authored text; the runtime resolves those references against its current story
@@ -1808,7 +1809,7 @@ selected weapons and shield, including enemy clocks, burst progress and phases.
 Continue neither initializes a new encounter identity nor resets the flight.
 Disposed ordinary history is not part of that
 exact-resume guarantee. Held story pages retain their page, question history,
-Previous trail and elapsed sleep time as specified in [Earth scenes](#earth-scenes).
+branches taken and elapsed sleep time as specified in [Earth scenes](#earth-scenes).
 Save durable milestones as they occur.
 
 ### What each event keeps
