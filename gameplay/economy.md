@@ -19,17 +19,17 @@ without jobs as the pacing simulation measures it:
 
 Without jobs, a price divided by that income gives its pacing estimate, and a
 galaxy's projects take the time their total takes at its income after its story
-ends. With jobs taken back to back at the approved completion rewards, jobs
-supply about three quarters of income or more; this job-assisted pacing is
-approved. The table gives the estimates, in minutes of play in that galaxy.
+ends. With jobs taken back to back at the approved completion rewards, which
+pay about 12 to 15 Stardust per minute, jobs supply about three fifths of
+income; this job-assisted pacing is approved. The table gives the estimates, in minutes of play in that galaxy.
 Pacing, kill-time and ore-income simulations remain deferred.
 
 | Target               | Galaxy    |         Price | Without jobs | With jobs |
 | -------------------- | --------- | ------------: | -----------: | --------: |
-| First weapon         | Sunflower |           400 |     about 50 |  about 14 |
+| First weapon         | Sunflower |           400 |     about 50 |  about 19 |
 | First weapon         | Cartwheel |           400 |            - |  about 14 |
-| Cartwheel's holodisk | Cartwheel |           500 |     about 30 |  about 16 |
-| All three projects   | Sunflower | project total |            - |  about 22 |
+| Cartwheel's holodisk | Cartwheel |           500 |     about 30 |  about 18 |
+| All three projects   | Sunflower | project total |            - |  about 33 |
 
 Exploring finds a station every few minutes.
 

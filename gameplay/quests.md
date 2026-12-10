@@ -232,17 +232,18 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 
 A job pays Stardust and a lore line, on top of ordinary earnings from asteroids
 and drones met on the way. Each job type pays the same in every galaxy where
-it is offered. These are final amounts, shown at offer and paid on completion.
+it is offered. Each offer draws its amount from the job's range in steps of 5,
+equally likely; the amount is final, shown at offer and paid on completion.
 Saved accepted tasks keep their quoted payout; unaccepted offers use the
 current table. Preserve paid balances and once-only completion guards.
 
 | Job             | Typical minutes | Stardust |
 | --------------- | --------------: | -------: |
-| Survey          |               2 |       75 |
-| Lost-item hunt  |               3 |      100 |
-| Delivery, short |               3 |      100 |
-| Delivery, long  |               4 |      150 |
-| Rescue and tow  |               4 |      150 |
+| Survey          |               2 |    20–30 |
+| Lost-item hunt  |               3 |    35–45 |
+| Delivery, short |               3 |    35–45 |
+| Delivery, long  |               4 |    50–60 |
+| Rescue and tow  |               4 |    50–60 |
 
 Short and long deliveries split at the distances in the
 [Job types](#job-types) table. Phantom boards offer only surveys and rescue and
@@ -592,15 +593,13 @@ replay the line. A chart sells once; unsold and sold charts persist
 like charted landmarks, and Restart clears them. Landmarks a save charted before
 chart sales existed count as sold.
 
-A chart's price follows its galaxy's route position, about a third of a survey,
-as in the table below. Chart prices are final amounts and do not use
-`questReward`. They are provisional until the pacing simulation runs.
+Each chart's price is drawn from the range below in steps of 5, equally likely,
+in every galaxy. Chart prices are final amounts and do not use `questReward`.
+They are provisional until the pacing simulation runs.
 
-| Route position | Chart price (Stardust) |
-| -------------- | ---------------------: |
-| 1              |                     50 |
-| 2              |                     65 |
-| 3 to 6         |                     85 |
+| Chart price (Stardust) |
+| ---------------------: |
+|                  20–30 |
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
 "Station jobs", with the Survey job icon. The row takes no task slot and has no
@@ -1059,9 +1058,8 @@ activity in a galaxy, never both. An accepted activity, its galaxy and its progr
 flights like a job; a supply run's carried item uses the job carried-item slot.
 It pays at completion with the job completion notice alone, with no lore line,
 and is offered again when Ada returns. The supply run uses the delivery payouts
-above. The Mining contract and Dock repair run pay their listed amounts directly.
-The other activities keep their fixed payouts, calculated from their saved base as
-`2 * ceil(2 * base / 25) * 25`.
+above. Every other activity pays its fixed amount in the table below. An
+accepted activity keeps the amount it was offered at.
 
 - While an activity is active, the galaxy's boards show their jobs, and Accept
   refuses with "Finish your activity first." The activity shows at the top of
@@ -1097,14 +1095,14 @@ The other activities keep their fixed payouts, calculated from their saved base 
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
 
-| Galaxy    | Activity          | Offered by          | Goal                                                              |     Reward |
-| --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ---------: |
-| Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | 100 or 150 |
-| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |        450 |
-| Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |        200 |
-| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |        700 |
-| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |        100 |
-| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |        150 |
+| Galaxy    | Activity          | Offered by          | Goal                                                              |      Reward |
+| --------- | ----------------- | ------------------- | ----------------------------------------------------------------- | ----------: |
+| Sunflower | Supply run        | Any of the outposts | Carry supplies to a station 3000 or more away.                    | As delivery |
+| Whirlpool | Guide a calf      | The whale family    | Lead a whale calf 5000 to 8000 world units home to them.          |         150 |
+| Needle    | Thread the needle | Elder Loom          | Clear the 10 rings of the long course.                            |         110 |
+| Andromeda | Courier run       | Pip                 | Fly a parcel with Pip to a settlement, keeping within 600 of him. |         180 |
+| Cartwheel | Mining contract   | The hub             | Deliver 100 ore in one load.                                      |         100 |
+| Phantom   | Dock repair run   | Freed settlements   | Bring repair parts to another freed settlement.                   |         125 |
 
 - **Supply run**: uses the delivery job rules and payouts in the table above.
   The outpost's item goes to the nearest known station at least the delivery
@@ -1123,7 +1121,7 @@ The other activities keep their fixed payouts, calculated from their saved base 
   Can you take it over?” Choose the nearest other eligible settlement and keep that
   destination for the accepted run. Use the carried-item slot, job tracking,
   and delivery rules for travel and replacement. Use (Deliver) at the
-  destination to hand over the parts and pay 150 Stardust once. It can be
+  destination to hand over the parts and pay its reward once. It can be
   offered again on a later visit. The run leaves the finale's outcome intact.
 - **Guide a calf**: the calf waits at a spot chosen by the galaxy seed and a
   count of guides, saved relative to the family, at the calf distance
@@ -1175,10 +1173,6 @@ The other activities keep their fixed payouts, calculated from their saved base 
 
 | Parameter                                | Value                                                |
 | ---------------------------------------- | ---------------------------------------------------- |
-| Reward at route position 2               | 450                                                  |
-| Reward at route position 3               | 200                                                  |
-| Reward at route position 4               | 700                                                  |
-| Reward at route position 5               | 750                                                  |
 | Supply run minimum distance to a station | 3000 world units                                     |
 | Calf distance from the family            | 5000 to 8000 world units                             |
 | Calf follow range                        | 160 world units                                      |
