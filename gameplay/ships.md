@@ -710,7 +710,9 @@ wait. Required story/quest guard frigates are always present with their support
 fighters as listed above. Reserve actual required sites, hulls and
 exclusion zones before optional rocks/ambient encounters, then place support.
 Support takes its drawn count where the geometry allows; when it cannot fit,
-it shrinks to what fits, never below one fighter. Whirlpool's Sounder keeps
+it shrinks to what fits, never below one fighter while one fits. If not
+even one fits after precedence has made room, the guard enters alone: a
+required guard and its site are never left out. Whirlpool's Sounder keeps
 its authored escorts. At activation, ambient enemies that block a required
 guard's spot or budget are moved or removed; the guard and its required site
 enter the world together, never one without the other
