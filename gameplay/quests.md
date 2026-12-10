@@ -1011,10 +1011,13 @@ task with actionable guidance, offer “Repeat next step” through Use. A
 scanned point uses the Scan glyph and action for its
 [repeat guidance](#repeat-scan-and-use-guidance). Otherwise offer Quest details
 for an eligible quest-linked object or a dialogue response at another
-eligible point. Center the actual
-quest icon in the Use button when the selected action directly advances a quest
-or opens its details. Use the ordinary action glyph for other actions, including
-Dock at a station that offers quests. The accessible name describes the action.
+eligible point. The Use disc
+and the in-world Use icon over the target always show the same action glyph
+(Deliver, Scan, Dock, Talk, Tow, Deposit, Quest details or Use) and run the same
+action; a quest icon never replaces the action glyph. Every Use target has an
+in-world Use icon, Tow attach included. When Use falls back to Quest details,
+the object's in-world icon shows the Quest details glyph and runs Use. The
+accessible name describes the action.
 
 For one active linked quest, open its existing details; Close and X return
 directly to gameplay. For multiple active linked quests, open a list filtered to

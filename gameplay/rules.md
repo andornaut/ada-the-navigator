@@ -1711,9 +1711,9 @@ repeatable Dock on every visit outside danger, precede Quest details. Details is
 when no real action or repeat Scan applies on a nearby quest-linked object.
 If an eligible point has no action or details to open, Use gives its authored
 answer or Astra's current guidance in flight. Use retains its existing
-proximity, safety and input guards. Center the actual quest icon when Use
-directly advances a quest or opens its details. Other actions show their own
-symbol. World objects are not click/tap inspection targets; station quests and All quests stay
+proximity, safety and input guards. The disc and the in-world Use icon over the
+target always show the same action symbol and run the same action, whatever
+quest it advances; a quest icon never replaces the action symbol. World objects are not click/tap inspection targets; station quests and All quests stay
 unchanged. Return paths follow
 [Scan feedback](quests.md#quest-details-through-contextual-use). It shows the action's symbol with no text;
 the action's name is its accessible name. On desktop the disc is hidden, as in
