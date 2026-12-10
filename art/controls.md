@@ -984,8 +984,8 @@ and outside modals, as in Chibi; desktop hides them.
 Only the move stick draws a speed line, from the stick's origin toward the
 thumb: 2px cream `#ead4aa` with a 1px ink `#181425` fringe on each side, at the
 rings' 85% opacity, under the knob. It stops at the move input reach,
-`TOUCH_STICK.moveReach` 40 logical, so a line that stops growing shows full
-speed; the drawn knob stays inside the ring. The line is absent
+`TOUCH_STICK.moveReach` 65 logical, past the ring's edge, so a line that stops
+growing shows full speed; the drawn knob stays inside the ring. The line is absent
 at rest. The aim stick draws no line. See
 [touch joystick sheets](touch-joystick.md).
 
