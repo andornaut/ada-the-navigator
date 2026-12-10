@@ -212,7 +212,9 @@ An unsold chart links its scanned landmark to the chart-sale step, including
 after Continue. Repeating it leaves tracking as set and ends when that chart
 is sold or paid through a Survey.
 
-If the task is complete, show its thanks, reward and completion notice.
+If the task is complete, show its thanks, reward and completion notice. Quest
+details never list an objective row whose text repeats the title, whatever its
+icon; the title already states it.
 Only give a next instruction if the progression actually starts a new
 objective. For a search, refer to the known search area and keep hidden
 targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-step-lines).
@@ -437,8 +439,9 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
   for the same repeat guidance as other scanned landmarks.
 - While a posted lead is untaken, its issuer carries a lead badge on the local
   map, and the Quests list shows a row under "Station jobs": "Lead posted at
-  {station}" `{station}` is the issuer's map name. The row offers "Track
-  quest", which tracks the issuer as the objective. A lead adds no edge marker
+  {station}", where `{station}` is the issuer's map name. Its details show
+  Reward with the posted job's Stardust amount. The row offers "Track", which
+  tracks the issuer as the objective. A lead adds no edge marker
   until it is tracked. Taking or replacing the lead removes its badge and row.
   Runtime key `questLeadPosted`.
 
