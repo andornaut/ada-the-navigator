@@ -2152,10 +2152,19 @@ try {
   assert.deepEqual(safeInput.state.flight.player, { x: friendly.x, y: friendly.y });
   // Chapter one's stage places a quest guard on the Growers route; salvaged, it is powered down and
   // no longer blocks the way in (routeBlocked via src/model/flight/routeGuards.ts), so Talk is
-  // offered there. Enemy AI derives its disabled effect from `salvaged`, so the stored `disabled`
-  // flag alone does not stop its weapons.
+  // offered there. Its support fighter is already defeated, so nothing engages Ada. Enemy AI
+  // derives its disabled effect from `salvaged`, so the stored `disabled` flag alone does not stop
+  // its weapons.
+  const growersGuards = new Set(
+    safeInput.state.flight.objects
+      .filter((guard) => guard.kind === "enemy" && guard.routeId === "growers")
+      .map(({ id }) => id),
+  );
+  safeInput.state.flight.objects = safeInput.state.flight.objects.filter(
+    (actor) => !growersGuards.has(actor.enemy?.escortOf),
+  );
   for (const guard of safeInput.state.flight.objects) {
-    if (guard.kind === "enemy" && guard.routeId === "growers") {
+    if (growersGuards.has(guard.id)) {
       guard.enemy.salvaged = true;
     }
   }
