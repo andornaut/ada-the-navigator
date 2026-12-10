@@ -9,12 +9,12 @@ export const NEEDLE_CHAPTER: ChapterContent = {
   earthTitle: "One Note at a Time",
   name: "Threading the Needle",
   objectives: [
-    "Explore the galaxy.",
-    "Meet Elder Loom.",
-    "Start at the Practice Channel’s green flag and clear its four rings.",
-    "Start at the Eye’s green flag and clear its ten rings.",
-    "Collect the holodisk.",
-    "Go home to Earth when ready.",
+    "Explore the galaxy",
+    "Meet Elder Loom",
+    "Start at the Practice Channel’s green flag and clear its four rings",
+    "Start at the Eye’s green flag and clear its ten rings",
+    "Collect the holodisk",
+    "Go home to Earth when ready",
   ],
   opening:
     "Ada is practicing her recorder for the school concert. The same bit squeaks every " +

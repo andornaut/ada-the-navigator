@@ -190,7 +190,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
   it("keeps a search step's destination undisclosed", () => {
     const model = flying(3);
     Object.assign(model.state.progress[3], { introduced: true, known: ["whale"], stage: 3 });
-    expect(model.objective).toBe("Explore to find the whale's family.");
+    expect(model.objective).toBe("Explore to find the whale's family");
     const flight = model.state.flight!;
     const family = ensureDestination(CONTENT, "family", flight);
     flight.player = { x: family.x + 20000, y: family.y };

@@ -518,7 +518,7 @@ describe("mounted Andromeda chapter", () => {
     expect(progress.known).toContain(settlement.id);
     expect(model.useTarget).toEqual({ action: "use", id: settlement.id });
     expect(model.contextQuestDetails).toBeNull();
-    expect(model.state.notice).not.toBe("Explore the galaxy.");
+    expect(model.state.notice).not.toBe("Explore the galaxy");
     const before = structuredClone(progress);
     model.interact();
     expect(model.state.notice).toBe("");

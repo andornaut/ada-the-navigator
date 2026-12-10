@@ -720,7 +720,7 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   showMarker(model, pip.id);
   moveTo(model, near);
   const eligible = model.objective;
-  expect(eligible).toBe("Talk with Pip.");
+  expect(eligible).toBe("Talk with Pip");
   expect(hear(model).filter((line) => line === eligible)).toEqual([eligible]);
   expect(model.state.progress[5].stage).toBe(2);
   model.interact();

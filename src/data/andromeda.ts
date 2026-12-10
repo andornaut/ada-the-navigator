@@ -5,11 +5,12 @@ import { carriedItemName } from "./itemNames.ts";
 import type { ChapterContent } from "./types.ts";
 
 /** Andromeda's approved chapter, keyed by stable galaxy id 5. */
-const BEACON_PARTS_DELIVERY = authoredDialogue(
+const BEACON_PARTS_STEP = [
   "Bring ",
   { icon: "cargo", text: "beacon parts" },
-  " to the dark beacon.",
-);
+  " to the dark beacon",
+] as const;
+const BEACON_PARTS_DELIVERY = authoredDialogue(...BEACON_PARTS_STEP, ".");
 
 export const ANDROMEDA_CHAPTER: ChapterContent = {
   closing:
@@ -19,14 +20,14 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
   earthTitle: "Grandma's Seedlings",
   name: "The Dark Beacon",
   objectives: [
-    "Explore the galaxy.",
-    "Find out why ships are getting lost.",
-    "Talk with Pip.",
-    "Follow Pip to the settlers’ station.",
-    "Follow Pip to the outpost to pick up the beacon parts.",
-    BEACON_PARTS_DELIVERY.text,
-    "Take the holodisk from Pip.",
-    "Go home to Earth when ready.",
+    "Explore the galaxy",
+    "Find out why ships are getting lost",
+    "Talk with Pip",
+    "Follow Pip to the settlers’ station",
+    "Follow Pip to the outpost to pick up the beacon parts",
+    authoredDialogue(...BEACON_PARTS_STEP).text,
+    "Take the holodisk from Pip",
+    "Go home to Earth when ready",
   ],
   opening:
     "At Grandma's house, Ada catches the seedling tray with her elbow. Soil spills " +

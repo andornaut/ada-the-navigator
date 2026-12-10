@@ -176,7 +176,7 @@ describe("Needle contextual Use and automatic guidance", () => {
     expect(model.state.notice).toBe("");
     expect(model.conversation).toMatchObject({
       speaker: "astra",
-      text: "Start at the Eye’s green flag and clear its ten rings.",
+      text: "Start at the Eye’s green flag and clear its ten rings",
     });
     expect(model.state.dialogue).toBeNull();
     expect(progress).toMatchObject({

@@ -683,7 +683,7 @@ it.each([
       kind: "job",
       objectives: [{ checked: false, label: description }],
       target: null,
-      text: "Deliver ore to the hub: 5 of 100 aboard.",
+      text: "Deliver ore to the hub: 5 of 100 aboard",
     },
     locations: [],
   };
@@ -952,7 +952,7 @@ it("shows the Explore the galaxy description alone, with no route or repeated ti
   const story: QuestEntry = {
     galaxy: 1,
     id: "story:1:0",
-    line: { description, kind: "story", target: null, text: "Explore the galaxy." },
+    line: { description, kind: "story", target: null, text: "Explore the galaxy" },
     locations: [],
   };
   screen.setState([story], [place("growers")], 1);

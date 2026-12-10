@@ -43,7 +43,7 @@ describe("task dialogue decoration", () => {
       spans(
         taskPanelInlineText(1, {
           context: "activityActive:workshop",
-          text: "Carry repaired tools to the station.",
+          text: "Carry repaired tools to the station",
         }),
       ),
     ).toEqual([["repaired tools", "cargo"]]);

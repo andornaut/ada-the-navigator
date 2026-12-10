@@ -147,12 +147,12 @@ describe("story quest facts", () => {
 
   it("describes every galaxy's Explore the galaxy step with no route", () => {
     const model = flight();
-    expect(model.objective).toBe("Explore the galaxy.");
+    expect(model.objective).toBe("Explore the galaxy");
     expect(questDetails(context(), snapshot(model)).storyDetails).toEqual({
       description: CONTENT.labels.questExploreDetail,
     });
     for (const galaxy of GALAXY_NUMBERS) {
-      expect(CONTENT.chapters[galaxy]!.objectives[0]).toBe("Explore the galaxy.");
+      expect(CONTENT.chapters[galaxy]!.objectives[0]).toBe("Explore the galaxy");
       const details = questDetails(context(galaxy), {
         flight: { cargo: 0 },
         objectiveIndex: 0,

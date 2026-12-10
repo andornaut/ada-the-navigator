@@ -159,13 +159,13 @@ function resolveAtHome(model: GameModel) {
 describe("holodisk objectives", () => {
   it("come after each space quest and before the return home", () => {
     for (const [id, objective] of [
-      [1, "Collect the holodisk from the outposts."],
-      [2, "Buy the holodisk in the Mining Hub’s Shop."],
-      [3, "Defeat the guard, then collect the holodisk."],
+      [1, "Collect the holodisk from the outposts"],
+      [2, "Buy the holodisk in the Mining Hub’s Shop"],
+      [3, "Defeat the guard, then collect the holodisk"],
     ] as const) {
       expect(CONTENT.chapters[id]!.objectives.slice(-2)).toEqual([
         objective,
-        "Go home to Earth when ready.",
+        "Go home to Earth when ready",
       ]);
     }
   });
@@ -174,7 +174,7 @@ describe("holodisk objectives", () => {
 describe("galaxy one's holodisk", () => {
   it("is handed over by the outpost Ada talks with once the exchange runs, then inserted", () => {
     const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    expect(model.objective).toBe("Collect the holodisk from the outposts.");
+    expect(model.objective).toBe("Collect the holodisk from the outposts");
     arrive(model, "salvagers");
     model.interact();
     expect(insertion(model)).toEqual([
@@ -185,7 +185,7 @@ describe("galaxy one's holodisk", () => {
     ]);
     expect(model.state.dialogue).toBeNull();
     expect(model.state.progress[1].holodisk).toBe(true);
-    expect(model.objective).toBe("Go home to Earth when ready.");
+    expect(model.objective).toBe("Go home to Earth when ready");
     expect(model.state.notice).toBe(CONTENT.labels.chapterComplete);
     // The chapter is complete, so the outpost replays none of its story cards.
     model.interact();
@@ -331,7 +331,7 @@ describe("unlocking the next galaxy", () => {
     model.startGalaxy(1);
     playOpening(model);
     expect(model.state.mode).toBe("space");
-    expect(model.objective).toBe("Collect the holodisk from the outposts.");
+    expect(model.objective).toBe("Collect the holodisk from the outposts");
     arrive(model, "growers");
     model.interact();
     insertion(model);
@@ -355,7 +355,7 @@ describe("galaxy two's holodisk", () => {
   it("reserves an Equipment slot at the hub once the space quest is complete", () => {
     expect(HOLODISKS.hubPrice).toBe(500);
     const model = questDone(2, ["hub", "miner", "visitors"]);
-    expect(model.objective).toBe("Buy the holodisk in the Mining Hub’s Shop.");
+    expect(model.objective).toBe("Buy the holodisk in the Mining Hub’s Shop");
     arrive(model, "hub");
     // Acknowledge the deposit card before Dock opens the station shop.
     model.state.flight!.cargo = 5;
@@ -421,7 +421,7 @@ describe("galaxy two's holodisk", () => {
       ["Astra", memories[2]],
     ]);
     expect(model.state.progress[2].holodisk).toBe(true);
-    expect(model.objective).toBe("Go home to Earth when ready.");
+    expect(model.objective).toBe("Go home to Earth when ready");
     model.interact();
     expect(ship(model)[0]).toMatchObject({ item: { kind: "holodisk" }, owned: true, price: null });
     expect(model.buy({ kind: "holodisk" })).toEqual({ kind: "refused", reason: "notForSale" });
@@ -436,7 +436,7 @@ describe("galaxy three's holodisk", () => {
   it("waits behind Sounder and the formation after the family reveals the waypoint", () => {
     // Whirlpool's holodisk is the second on the route, after Sunflower's.
     const model = questDone(3, ["whale", "family"], [1]);
-    expect(model.objective).toBe("Defeat the guard, then collect the holodisk.");
+    expect(model.objective).toBe("Defeat the guard, then collect the holodisk");
     model.step(0.01, idle);
     const f = model.state.flight!;
     const site = model.state.progress[3].requiredSites!.holodisk!;
@@ -487,7 +487,7 @@ describe("galaxy three's holodisk", () => {
     expect(model.state.progress[3].holodisk).toBe(true);
     expect(model.state.progress[3].known).not.toContain("holodisk");
     expect(f.objects.some((o) => o.id === "holodisk")).toBe(false);
-    expect(model.objective).toBe("Go home to Earth when ready.");
+    expect(model.objective).toBe("Go home to Earth when ready");
     const collected = model.save();
     const continued = relaunch(CONTENT, collected);
     const time = continued.state.flight!.time;

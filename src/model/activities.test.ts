@@ -584,7 +584,7 @@ describe("repeatable activities", () => {
         ...CONTENT,
         labels: {
           ...CONTENT.labels,
-          contractObjective: "Deposit ore at the hub: {have} of {need}.",
+          contractObjective: "Deposit ore at the hub: {have} of {need}",
         },
       },
       supportEntropy,
@@ -598,14 +598,14 @@ describe("repeatable activities", () => {
       place: "hub",
       reward: 180,
     };
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 9 of 30.");
+    expect(model.jobObjective).toBe("Deposit ore at the hub: 9 of 30");
   });
 
   it("drops the mining contract from the hub's board without spending cargo", () => {
     const model = atPlace(2, "hub");
     takeContract(model);
     model.state.flight!.cargo = 9;
-    expect(model.jobObjective).toBe("Deliver ore to the hub: 9 of 100 aboard.");
+    expect(model.jobObjective).toBe("Deliver ore to the hub: 9 of 100 aboard");
     model.interact();
     expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", state: "held" });
     expect(model.dropJob()).toBe(true);
@@ -629,7 +629,7 @@ describe("repeatable activities", () => {
       rewardIsFinal: true,
       shipmentOre: 100,
     });
-    expect(model.jobObjective).toBe("Deliver ore to the hub: 99 of 100 aboard.");
+    expect(model.jobObjective).toBe("Deliver ore to the hub: 99 of 100 aboard");
     expect(model.contextAction).toBe("dock");
     model.interact();
     expect(model.jobBoard()[0]).toMatchObject({ id: "miningContract", reward: 100, state: "held" });
@@ -678,7 +678,7 @@ describe("repeatable activities", () => {
     const model = relaunch(CONTENT, game.save());
     const flight = model.state.flight!;
     expect(heldActivity(2, model.state)).toEqual(legacy);
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 12 of 30.");
+    expect(model.jobObjective).toBe("Deposit ore at the hub: 12 of 30");
     const before = model.state.economy.stardust;
     const story = model.state.progress[2].deposited;
     flight.cargo = 12;
@@ -730,7 +730,7 @@ describe("repeatable activities", () => {
       rewardIsFinal: true,
       target: { id: site.id, x: site.x, y: site.y },
     });
-    expect(model.jobObjective).toBe("Carry fresh food to the station.");
+    expect(model.jobObjective).toBe("Carry fresh food to the station");
     // The delivery sentence uses its generic noun. The identified Map point names the station.
     const delivery = {
       id: "job:x",
@@ -978,7 +978,7 @@ describe("Guide a calf", () => {
     // Placed at its start; a current there may already have drifted it a little.
     expect(flight.calf).toMatchObject({ following: false });
     expect(Math.hypot(flight.calf!.x - start.x, flight.calf!.y - start.y)).toBeLessThan(5);
-    expect(model.jobObjective).toBe("Find the whale calf.");
+    expect(model.jobObjective).toBe("Find the whale calf");
     expectJobIndicatorRange(model, { id: "activity:calf", x: flight.calf!.x, y: flight.calf!.y });
     // One pack of 3 to 4 fighters waits at the midpoint of the straight line home.
     const pack = flight.objects.filter((o) => o.enemy?.packId === "hunt:calf");
@@ -996,7 +996,7 @@ describe("Guide a calf", () => {
     model.state.dialogue = null;
     model.step(0.05, idle);
     expect(flight.calf!.following).toBe(true);
-    expect(model.jobObjective).toBe("Guide the calf home.");
+    expect(model.jobObjective).toBe("Guide the calf home");
     expectJobIndicatorRange(model, family);
     // It keeps following out to 340, then waits.
     flight.player = { x: flight.calf!.x + CALF.release - 10, y: flight.calf!.y };

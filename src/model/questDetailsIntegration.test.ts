@@ -122,7 +122,7 @@ describe("GameModel map quest detail integration", () => {
     model.state.progress[1].known = [];
     model.state.progress[1].stations = [];
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
-    expect(entry.line.text).toBe(`Carry ${SUPPLY_ITEMS.workshop} to the station.`);
+    expect(entry.line.text).toBe(`Carry ${SUPPLY_ITEMS.workshop} to the station`);
     expect(entry.line.description).toBe(
       `Carry ${SUPPLY_ITEMS.workshop} from the workshop to the station.`,
     );
