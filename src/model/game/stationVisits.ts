@@ -70,9 +70,6 @@ export function storyCardDue(state: GameState, place: string): boolean {
   if (state.flight?.galaxy !== 1 || !SUNFLOWER_OUTPOSTS.has(place)) {
     return true;
   }
-  if (p.questComplete) {
-    return !p.holodisk;
-  }
   switch (place) {
     case "growers":
       return !p.introduced || p.stage === 1;

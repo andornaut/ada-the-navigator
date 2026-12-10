@@ -394,9 +394,9 @@ describe("repeatable activities", () => {
 
     it("works the offers out again when the chapter completes", () => {
       const model = atPlace(1, "growers", false);
-      model.state.progress[1].holodisk = false;
+      Object.assign(model.state.progress[1], { holodisk: false, questComplete: false, stage: 3 });
       expect(badged(model)).toBe(false);
-      model.state.progress[1].holodisk = true;
+      Object.assign(model.state.progress[1], { holodisk: true, questComplete: true, stage: 4 });
       expect(badged(model)).toBe(true);
     });
 
@@ -504,8 +504,9 @@ describe("repeatable activities", () => {
 
   it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {
     const early = atPlace(1, "growers", false);
+    Object.assign(early.state.progress[1], { questComplete: false, stage: 1 });
     early.interact();
-    expect(early.state.dialogue?.context).toBe("holodiskHandover");
+    expect(early.state.dialogue?.context).toBe("grower");
     const model = atPlace(1, "growers");
     model.interact();
     expect(model.state.dialogue).not.toBeNull();

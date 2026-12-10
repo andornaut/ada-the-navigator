@@ -84,7 +84,7 @@ const memories = [
  * `recovered` galaxies' holodisks already held.
  */
 function questDone(
-  galaxy: GalaxyNumber,
+  galaxy: 2 | 3,
   known: string[],
   recovered: readonly GalaxyNumber[] = [],
 ): GameModel {
@@ -94,7 +94,7 @@ function questDone(
   for (const held of recovered) {
     model.state.progress[held].holodisk = true;
   }
-  if (galaxy !== 2) {
+  if (galaxy === 3) {
     model.startGalaxy(galaxy);
     playOpening(model);
   }
@@ -103,12 +103,28 @@ function questDone(
     introduced: true,
     known,
     questComplete: true,
-    stage: galaxy === 1 ? 4 : 5,
+    stage: 5,
   } satisfies Partial<GalaxyProgress>);
   if (galaxy === 2) {
     model.startGalaxy(galaxy);
     playOpening(model);
   }
+  model.state.dialogue = null;
+  return model;
+}
+/** A Sunflower flight with the spare parts aboard, every outpost known, before the delivery. */
+function partsAboard(): GameModel {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.prologueSeen = true;
+  model.startGalaxy(1);
+  playOpening(model);
+  Object.assign(model.state.progress[1], {
+    discoveries: 3,
+    introduced: true,
+    known: ["growers", "workshop", "salvagers"],
+    questItem: "parts",
+    stage: 3,
+  } satisfies Partial<GalaxyProgress>);
   model.state.dialogue = null;
   return model;
 }
@@ -124,16 +140,24 @@ function arrive(model: GameModel, id: string) {
   }
   f.dangerFor = 0;
 }
+/** Delivers the spare parts at the workshop, which completes Sunflower's quest. */
+function deliverParts(model: GameModel) {
+  arrive(model, "workshop");
+  model.interact();
+  expect(model.state.dialogue?.context).toBe("deliveryComplete");
+}
 const handover = "We found this drifting near our outposts. Take it. And thank you.";
 /**
- * Reads the handover panel, then the holodisk moment's story pages aboard, and continues past
- * them back to the flight; each as [speaker or title, text].
+ * Reads the delivery and handover panels, then the holodisk moment's story pages aboard, and
+ * continues past them back to the flight; each as [speaker or title, text].
  */
 function insertion(model: GameModel): [string, string][] {
   const panels: [string, string][] = [];
-  if (model.state.dialogue?.context === "holodiskHandover") {
-    panels.push([model.state.dialogue.title, model.state.dialogue.text]);
-    model.choose("continue");
+  for (const context of ["deliveryComplete", "holodiskHandover"]) {
+    if (model.state.dialogue?.context === context) {
+      panels.push([model.state.dialogue.title, model.state.dialogue.text]);
+      model.choose("continue");
+    }
   }
   // The moment's pages, bounded so a page that never moves on fails rather than hangs.
   for (let page = 0; model.screen === "story" && page < 8; page++) {
@@ -159,9 +183,20 @@ function resolveAtHome(model: GameModel) {
 describe("holodisk objectives", () => {
   it("come after each space quest and before the return home", () => {
     for (const [id, objective] of [
-      [1, "Collect the holodisk from the outposts"],
       [2, "Buy the holodisk in the Mining Hub’s Shop"],
       [3, "Defeat the guard, then collect the holodisk"],
+    ] as const) {
+      expect(CONTENT.chapters[id]!.objectives.slice(-2)).toEqual([
+        objective,
+        "Go home to Earth when ready",
+      ]);
+    }
+  });
+
+  it("are handed over within the delivery that completes Sunflower's and Andromeda's quests", () => {
+    for (const [id, objective] of [
+      [1, "Bring spare parts to the workshop"],
+      [5, "Bring beacon parts to the dark beacon"],
     ] as const) {
       expect(CONTENT.chapters[id]!.objectives.slice(-2)).toEqual([
         objective,
@@ -172,29 +207,48 @@ describe("holodisk objectives", () => {
 });
 
 describe("galaxy one's holodisk", () => {
-  it("is handed over by the outpost Ada talks with once the exchange runs, then inserted", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    expect(model.objective).toBe("Collect the holodisk from the outposts");
-    arrive(model, "salvagers");
-    model.interact();
+  it("is handed over in the spare-parts delivery's conversation, then inserted", () => {
+    const model = partsAboard();
+    expect(model.objective).toBe("Bring spare parts to the workshop");
+    deliverParts(model);
+    // The delivery completes the quest and hands over the holodisk at once.
+    expect(model.state.progress[1]).toMatchObject({ holodisk: true, questComplete: true });
+    expect(model.state.dialogue?.choices).toEqual([
+      { id: "continue", label: "Is there anything else?" },
+    ]);
+    expect(model.objective).toBe("Go home to Earth when ready");
+    expect(model.state.notice).toBe(CONTENT.labels.chapterComplete);
     expect(insertion(model)).toEqual([
-      ["Salvager", handover],
+      ["Workshop", CONTENT.chapters[1]!.dialogue.deliveryComplete!.text],
+      ["Workshop", handover],
       ["", inserted[0]],
       ["Astra", inserted[1]],
       ["Astra", memories[0]],
     ]);
     expect(model.state.dialogue).toBeNull();
-    expect(model.state.progress[1].holodisk).toBe(true);
-    expect(model.objective).toBe("Go home to Earth when ready");
-    expect(model.state.notice).toBe(CONTENT.labels.chapterComplete);
-    // The chapter is complete, so the outpost replays none of its story cards.
-    model.interact();
-    expect(["holodiskHandover", "salvager"]).not.toContain(model.state.dialogue?.context);
+    // The chapter is complete, so no outpost replays a story card.
+    const cards = ["deliveryComplete", "holodiskHandover", "grower", "salvager", "workshop"];
+    for (const id of ["growers", "workshop", "salvagers"]) {
+      arrive(model, id);
+      model.interact();
+      expect(cards).not.toContain(model.state.dialogue?.context);
+      model.state.dialogue = null;
+    }
+  });
+
+  it("is Ada's when she closes the delivery's conversation before the handover", () => {
+    const model = partsAboard();
+    deliverParts(model);
+    model.closeInteraction();
+    expect(model.state.dialogue).toBeNull();
+    expect(model.state.progress[1]).toMatchObject({ holodisk: true, questComplete: true });
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.progress[1].holodisk).toBe(true);
   });
 
   it("is not given before the exchange runs", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    Object.assign(model.state.progress[1], { questComplete: false, stage: 1 });
+    const model = partsAboard();
+    Object.assign(model.state.progress[1], { questItem: null, stage: 1 });
     arrive(model, "growers");
     model.interact();
     expect(model.state.dialogue?.context).toBe("grower");
@@ -203,20 +257,15 @@ describe("galaxy one's holodisk", () => {
 });
 
 describe("galaxy one's handover", () => {
-  it.each([
-    ["growers", "Grower"],
-    ["workshop", "Workshop"],
-    ["salvagers", "Salvager"],
-  ])("is spoken by the %s", (id, speaker) => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    arrive(model, id);
-    model.interact();
+  it("is spoken by the workshop and resumes from a reload", () => {
+    const model = partsAboard();
+    deliverParts(model);
+    model.choose("continue");
     expect(model.state.dialogue).toMatchObject({
       context: "holodiskHandover",
       text: handover,
-      title: speaker,
+      title: "Workshop",
     });
-    expect(model.state.progress[1].holodisk).toBe(true);
     // A reload during the handover resumes it and continues to the insertion's first page aboard.
     const resumed = relaunch(CONTENT, model.save());
     resumed.continueGame();
@@ -257,9 +306,8 @@ describe("new galaxy announcement", () => {
   };
 
   it("replaces the welcome once, at the first boarding after a galaxy unlocks", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    arrive(model, "workshop");
-    model.interact();
+    const model = partsAboard();
+    deliverParts(model);
     insertion(model);
     expect(model.state.announceGalaxy).toBe(false);
     resolveAtHome(model);
@@ -273,20 +321,6 @@ describe("new galaxy announcement", () => {
     expect(welcome(saved)).toBe("Welcome aboard, Navigator. A new galaxy is ready.");
     expect(saved.state.announceGalaxy).toBe(false);
     expect(welcome(saved)).toBe("Welcome aboard, Navigator.");
-  });
-
-  it("is not announced when the holodisk unlocks the galaxy in flight, until boarding", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    resolveAtHome(model);
-    expect(model.state.announceGalaxy).toBe(false);
-    model.startGalaxy(1);
-    playOpening(model);
-    arrive(model, "growers");
-    model.interact();
-    expect(insertion(model).map(([, text]) => text)).not.toContain(
-      "Welcome aboard, Navigator. A new galaxy is ready.",
-    );
-    expect(model.state.announceGalaxy).toBe(true);
   });
 
   it.each([true, false])("announces Whirlpool's next chapter only when mounted=%s", (mounted) => {
@@ -323,25 +357,28 @@ describe("new galaxy announcement", () => {
 
 describe("unlocking the next galaxy", () => {
   it("needs the holodisk as well as the space quest and home resolution", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
+    const model = questDone(3, ["whale", "family"], [1]);
     resolveAtHome(model);
-    expect(model.state.progress[1].resolved).toBe(true);
-    expect(model.state.unlocked).toEqual([1]);
+    expect(model.state.progress[3].resolved).toBe(true);
+    expect(model.state.unlocked).toEqual([1, 2, 3]);
     // A resolved galaxy relaunches straight into flight, where the holodisk unlocks the next.
-    model.startGalaxy(1);
+    model.startGalaxy(3);
     playOpening(model);
     expect(model.state.mode).toBe("space");
-    expect(model.objective).toBe("Collect the holodisk from the outposts");
-    arrive(model, "growers");
-    model.interact();
-    insertion(model);
-    expect(model.state.unlocked).toEqual([1, 3]);
+    expect(model.objective).toBe("Defeat the guard, then collect the holodisk");
+    model.step(0.01, idle);
+    const f = model.state.flight!;
+    defeatHolodiskGuard(model);
+    const disk = f.objects.find((o) => o.id === "holodisk")!;
+    f.player = { x: disk.x, y: disk.y };
+    model.step(0.01, idle);
+    expect(model.state.progress[3].holodisk).toBe(true);
+    expect(model.state.unlocked).toEqual([1, 2, 3, 4]);
   });
 
   it("unlocks at the home resolution when the holodisk came first", () => {
-    const model = questDone(1, ["growers", "workshop", "salvagers"]);
-    arrive(model, "workshop");
-    model.interact();
+    const model = partsAboard();
+    deliverParts(model);
     insertion(model);
     expect(model.state.unlocked).toEqual([1]);
     resolveAtHome(model);
@@ -605,6 +642,17 @@ describe("holodisk save", () => {
       true,
       false,
     ]);
+  });
+
+  it.each([
+    [1, 4],
+    [5, 6],
+  ] as const)("resets galaxy %i's story on the removed holodisk step", (galaxy, stage) => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state.progress[galaxy], { introduced: true, questComplete: true, stage });
+    expect(restoreSave(model.save())).toBeNull();
+    model.state.progress[galaxy].holodisk = true;
+    expect(restoreSave(model.save())).not.toBeNull();
   });
 
   it("rejects a malformed flag", () => {

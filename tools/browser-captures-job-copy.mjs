@@ -86,6 +86,7 @@ function dockedModel(galaxy) {
   // A resolved chapter offers its activity and community projects, so the Jobs pane shares the
   // page with Projects at its narrowest.
   Object.assign(model.state.progress[galaxy], {
+    holodisk: true,
     introduced: true,
     questComplete: true,
     resolved: true,

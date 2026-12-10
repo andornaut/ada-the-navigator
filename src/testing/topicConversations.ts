@@ -9,16 +9,15 @@ export interface TopicConversationVisit {
 
 /**
  * Test support: every production conversation with a topic list, each on a single Continue panel
- * resolved through `interactionCopy`. Covers each scoped Use copy, the holodisk handover's three
- * givers, Andromeda's question exchanges at each stage that shows them, and each Phantom
- * settlement in every rescue order.
+ * resolved through `interactionCopy`. Covers each scoped Use copy, Andromeda's question exchanges
+ * at each stage that shows them, and each Phantom settlement in every rescue order.
  */
 export function topicConversationVisits(): TopicConversationVisit[] {
   const panel: DialogueState = {
     choices: [{ id: "continue", label: "Continue" }],
-    context: "holodiskHandover",
+    context: "",
     text: "",
-    title: "Salvager",
+    title: "",
   };
   const visits: TopicConversationVisit[] = Object.entries(INTERACTION_COPY)
     .filter(([key, copy]) => copy.topics.length && key !== "3.holodiskLead")
@@ -29,9 +28,6 @@ export function topicConversationVisits(): TopicConversationVisit[] {
         panel: { ...panel, context: scoped?.[2] ?? key },
       };
     });
-  for (const title of ["Grower", "Salvager", "Workshop"]) {
-    visits.push({ context: 1, panel: { ...panel, title } });
-  }
   for (const [key, copy] of Object.entries(ANDROMEDA_CONVERSATIONS)) {
     if (!("questions" in copy)) {
       continue;

@@ -2124,9 +2124,7 @@ describe("Use conversation paging", () => {
         ),
     );
     contexts.push(
-      ...["salvage", "deposit", "tow", "deliver", "holodiskHandover"].map(
-        (context) => [1, context] as const,
-      ),
+      ...["salvage", "deposit", "tow", "deliver"].map((context) => [1, context] as const),
     );
     for (const [galaxy, context] of contexts) {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -2285,10 +2283,10 @@ describe("Use copy resolution", () => {
     expect(run.completedTopic("beacon-purpose")).toBe(true);
   });
 
-  it("keeps the addressed outpost as party while Ada and Astra speak as themselves", () => {
+  it("gives Sunflower's handover to Rivet while Ada and Astra speak as themselves", () => {
     const copy = interactionCopy(1, panel);
-    expect(copy.party).toBe("Patch");
-    expect(copy.lines.map(({ speaker }) => speaker)).toEqual(["Patch", "Ada", "Astra", "Patch"]);
+    expect(copy.party).toBe("Rivet");
+    expect(copy.lines.map(({ speaker }) => speaker)).toEqual(["Rivet", "Ada", "Astra", "Rivet"]);
   });
   it("resolves Phantom party, lines and topics by liberation order without changing the actual target", () => {
     const context = {

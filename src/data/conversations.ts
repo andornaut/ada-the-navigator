@@ -851,38 +851,6 @@ export interface InteractionCopy {
   readonly topicExit?: { readonly label: string; readonly target: string };
   readonly topics: readonly InteractionTopic[];
 }
-/** The explicitly offered disk exchange uses the resolved outpost giver. */
-export function holodiskHandoverCopy(party: string): InteractionCopy {
-  return {
-    lines: [
-      { speaker: party, text: "We found this drifting near our outposts." },
-      {
-        id: "ask-astra",
-        speaker: "Ada",
-        ...authoredDialogue("Astra, is that your ", { icon: "holodisk", text: "holodisk" }, "?"),
-      },
-      { speaker: "Astra", text: "Yes. A piece of my memory." },
-      { speaker: party, text: "Take it. And thank you." },
-    ],
-    party,
-    topicExit: { label: "Ask Astra about the holodisk", target: "ask-astra" },
-    topics: [
-      {
-        id: "disk-origin",
-        label: "Where was it?",
-        lines: [{ speaker: party, text: "Drifting near our outposts." }],
-        returnTo: "topics",
-      },
-      {
-        id: "disk-memory",
-        label: "What does it hold?",
-        lines: [{ speaker: "Astra", text: "Part of my memory." }],
-        returnTo: "topics",
-      },
-    ],
-  };
-}
-
 export const SUNFLOWER_APPROACH_COPY = {
   direct: "Go straight to the workshop",
   directGuidance: "Straight to the workshop with the parts.",
@@ -981,17 +949,6 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
         ],
         returnTo: "topics",
       },
-      {
-        id: "disk-holder",
-        label: "Who has the holodisk?",
-        lines: [
-          {
-            speaker: "Rivet",
-            text: "Ask at any of our outposts. We have something for you.",
-          },
-        ],
-        returnTo: "topics",
-      },
     ],
   },
   "1.grower": {
@@ -1041,6 +998,35 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
             text: "We haven't spoken much with the other outposts.",
           },
         ],
+        returnTo: "topics",
+      },
+    ],
+  },
+  /** Follows 1.deliveryComplete's named action in the same conversation. */
+  "1.holodiskHandover": {
+    lines: [
+      { speaker: "Rivet", text: "We found this drifting near our outposts." },
+      {
+        id: "ask-astra",
+        speaker: "Ada",
+        ...authoredDialogue("Astra, is that your ", { icon: "holodisk", text: "holodisk" }, "?"),
+      },
+      { speaker: "Astra", text: "Yes. A piece of my memory." },
+      { speaker: "Rivet", text: "Take it. And thank you." },
+    ],
+    party: "Rivet",
+    topicExit: { label: "Ask Astra about the holodisk", target: "ask-astra" },
+    topics: [
+      {
+        id: "disk-origin",
+        label: "Where was it?",
+        lines: [{ speaker: "Rivet", text: "Drifting near our outposts." }],
+        returnTo: "topics",
+      },
+      {
+        id: "disk-memory",
+        label: "What does it hold?",
+        lines: [{ speaker: "Astra", text: "Part of my memory." }],
         returnTo: "topics",
       },
     ],

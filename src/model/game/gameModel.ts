@@ -2503,8 +2503,13 @@ export class GameModel {
     if (result.dialogue) {
       this.state.dialogue = chapterDialogue(result.dialogue);
     }
-    if (result.holodisk && !this.current.holodisk) {
+    if (result.holodisk?.handover) {
+      this.takeHolodisk();
+    } else if (result.holodisk && !this.current.holodisk) {
       this.recoverHolodisk();
+    }
+    if (result.holodiskMemory) {
+      this.holodiskMoment();
     }
   }
   private get current(): GalaxyProgress {
@@ -4277,6 +4282,9 @@ export class GameModel {
       return;
     }
     this.panel(key, entry.text, entry.speaker, { category: "story" });
+    if (entry.action) {
+      this.state.dialogue!.choices = [{ id: "continue", label: entry.action }];
+    }
     const flight = this.state.flight;
     if (
       flight?.galaxy === 3 &&
@@ -4723,15 +4731,8 @@ export class GameModel {
     }
     return true;
   }
-  private recoverHolodisk(giver?: string): void {
-    if (!this.takeHolodisk()) {
-      return;
-    }
-    if (giver) {
-      this.panel("holodiskHandover", this.content.premise.holodisk.handover, giver, {
-        category: "story",
-      });
-    } else {
+  private recoverHolodisk(): void {
+    if (this.takeHolodisk()) {
       this.holodiskMoment();
     }
   }
@@ -5983,10 +5984,7 @@ export class GameModel {
     }
     const p = this.current;
     if (f.galaxy === 1) {
-      // Once their exchange is running, any outpost gives Ada the holodisk.
-      if (p.questComplete && !p.holodisk) {
-        this.recoverHolodisk(this.chapter.dialogue[dialogueKeys[id] ?? id]?.speaker);
-      } else if (id === "growers" && (!p.introduced || p.stage === 1)) {
+      if (id === "growers" && (!p.introduced || p.stage === 1)) {
         if (!p.introduced) {
           this.coverPoiArrival(f, id);
           p.introduced = true;
@@ -6014,6 +6012,9 @@ export class GameModel {
         p.stage = 4;
         p.questItem = null;
         this.complete();
+        // The workshop hands over the holodisk in the same conversation, so Close and Skip still
+        // reach it.
+        this.takeHolodisk();
         this.exchange("deliveryComplete");
       } else {
         this.talkAt(id, dialogueKeys[id] ?? id);

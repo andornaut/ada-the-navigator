@@ -1568,7 +1568,9 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
                 (v === ANDROMEDA_REDACT.relayId || settlementById(ECONOMY, v))
               ),
           )) ||
-        (p.resolved === true && p.questComplete !== true)
+        (p.resolved === true && p.questComplete !== true) ||
+        // Sunflower's and Andromeda's completing conversations hand over the holodisk.
+        ((id === 1 || id === 5) && p.questComplete === true && p.holodisk !== true)
       ) {
         return null;
       }

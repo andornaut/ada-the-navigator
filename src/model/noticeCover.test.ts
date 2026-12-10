@@ -15,13 +15,15 @@ describe("game notices under cards and story moments", () => {
     model.startGalaxy(1);
     playOpening(model);
     model.state.dialogue = null;
-    for (const id of ["growers", "workshop", "salvagers", "workshop"]) {
+    for (const id of ["growers", "workshop", "salvagers"]) {
       useAtSunflowerPlace(model, id);
       readCards(model);
     }
-    expect(model.state.progress[1].questComplete).toBe(true);
     useAtSunflowerPlace(model, "workshop");
+    expect(model.state.progress[1]).toMatchObject({ holodisk: true, questComplete: true });
     const card = (): GameModel["state"]["dialogue"] => model.state.dialogue;
+    expect(card()?.context).toBe("deliveryComplete");
+    model.choose("continue");
     expect(card()?.context).toBe("holodiskHandover");
     readCards(model);
     expect(model.state.notice).toBe(CONTENT.labels.chapterComplete);

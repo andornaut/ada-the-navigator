@@ -50,7 +50,7 @@ export function readCards(model: GameModel): void {
  * its chapter is complete with Ada beside the workshop in flight.
  */
 export function completeSunflowerChapter(model: GameModel): void {
-  for (const id of ["growers", "workshop", "salvagers", "workshop", "workshop"]) {
+  for (const id of ["growers", "workshop", "salvagers", "workshop"]) {
     useAtSunflowerPlace(model, id);
     readCards(model);
   }

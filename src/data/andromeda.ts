@@ -26,7 +26,6 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Follow Pip to the settlers’ station",
     "Follow Pip to collect beacon parts",
     authoredDialogue(...BEACON_PARTS_STEP).text,
-    "Take the holodisk from Pip",
     "Go home to Earth when ready",
   ],
   opening:
@@ -60,6 +59,8 @@ export interface AndromedaLine {
 }
 
 export interface AndromedaConversation {
+  /** The named action that replaces Next at the outcome and continues the conversation. */
+  readonly action?: string;
   readonly party: string;
   readonly lines: readonly AndromedaLine[];
   readonly questions?: readonly {
@@ -215,6 +216,8 @@ export const ANDROMEDA_CONVERSATIONS = {
     party: "Astra",
   },
   repaired: {
+    // Continues into Pip's holodisk handover in the same conversation.
+    action: "Pip, what are you holding?",
     lines: [
       {
         speaker: "Ada",
@@ -283,8 +286,8 @@ export function andromedaConversation(
   id: AndromedaConversationId,
 ): AndromedaConversation {
   if (id === "repaired" && progress.stage === 6) {
-    const { lines, party, questions } = ANDROMEDA_CONVERSATIONS.repaired;
-    return { lines: lines.slice(2), party, questions };
+    const { action, lines, party, questions } = ANDROMEDA_CONVERSATIONS.repaired;
+    return { action, lines: lines.slice(2), party, questions };
   }
   const entry = ANDROMEDA_CONVERSATIONS[id];
   return id === "confession" && progress.stage === 1

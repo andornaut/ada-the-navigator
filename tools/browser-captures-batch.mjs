@@ -3080,7 +3080,7 @@ export function batchCaptures(ctx) {
         projects: ["spareBeacon"],
         screen: { x: -90, y: -30 },
       });
-      model.state.progress[5].questComplete = true;
+      Object.assign(model.state.progress[5], { holodisk: true, questComplete: true });
       return model;
     };
     const cases = [
@@ -4762,6 +4762,86 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("job-completion-dialogue.png");
     await completion.click();
     await completion.waitFor({ state: "hidden" });
+  }
+
+  // The deliveries that complete a quest and hand over its holodisk in the same conversation,
+  // Sunflower's spare parts at the workshop and Andromeda's beacon parts at the dark beacon, on
+  // the notched phone and at 720x360: each conversation's opening page, the named action at its
+  // outcome, and the handover that action continues into.
+  async function questHandover() {
+    const sunflower = () => {
+      const { flight, model, reach } = sunflowerOutposts();
+      Object.assign(model.state.progress[1], {
+        introduced: true,
+        known: ["growers", "workshop", "salvagers"],
+        questItem: "parts",
+        stage: 3,
+      });
+      reach("workshop");
+      withoutEnemies(flight);
+      flight.shots = [];
+      model.state.dialogue = null;
+      assert.deepEqual(model.useTarget, { action: "deliver", id: "workshop" });
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "deliveryComplete");
+      return model;
+    };
+    const andromeda = () => {
+      const model = destinationModel(5, "darkBeacon", { screen: { x: -90, y: -30 } });
+      Object.assign(model.state.progress[5], {
+        introduced: true,
+        questItem: "beaconParts",
+        stage: 5,
+      });
+      assert.deepEqual(model.useTarget, { action: "deliver", id: "darkBeacon" });
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "andromeda:repaired");
+      return model;
+    };
+    const chapters = [
+      ["sunflower", sunflower, "Is there anything else?"],
+      ["andromeda", andromeda, "Pip, what are you holding?"],
+    ];
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      await inTurn(chapters, async ([chapter, build, action]) => {
+        const name = `quest-handover-${chapter}-${sizeName(insets, viewport)}`;
+        const model = build();
+        assert.equal(model.state.progress[model.state.flight.galaxy].holodisk, true);
+        await open(canonical(model, name), { frozen: false, viewport });
+        const page = ctx.page();
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await page.clock.resume();
+        const card = page.locator('[data-dialog="conversation"]');
+        await card.waitFor({ state: "visible" });
+        const settle = async () => {
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(400);
+        };
+        await settle();
+        await ctx.pageShot(`${name}-1-opening.png`);
+        // Each page's primary button reads on to the outcome, where the named action shows.
+        const named = card.locator("button:visible", { hasText: action });
+        const primary = card.locator('button[data-ui-button-role="primary"]:visible');
+        const readOn = async (pages) => {
+          if ((await named.count()) > 0) {
+            return;
+          }
+          assert.ok(pages > 0, `${chapter}'s named action shows within twelve pages`);
+          await primary.first().click();
+          await page.waitForTimeout(250);
+          await readOn(pages - 1);
+        };
+        await readOn(12);
+        await settle();
+        await ctx.pageShot(`${name}-2-action.png`);
+        await named.click();
+        await card.locator("button:visible", { hasText: action }).waitFor({ state: "detached" });
+        await settle();
+        await ctx.pageShot(`${name}-3-handover.png`);
+      });
+    });
   }
 
   async function rescueDelivery() {
@@ -10914,6 +10994,7 @@ export function batchCaptures(ctx) {
     "salvagers-yard": salvagersYard,
     "rescue-delivery": rescueDelivery,
     "job-completion-dialogue": jobCompletionDialogue,
+    "quest-handover": questHandover,
     "asteroid-clumps": () => asteroidClumps(),
     "asteroid-density": asteroidDensity,
     backdrops,

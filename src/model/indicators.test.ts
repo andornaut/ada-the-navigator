@@ -222,13 +222,12 @@ describe("objective destinations", () => {
     ...extra,
   });
 
-  it("follow galaxy one's delivery chain and its holodisk handover", () => {
+  it("follow galaxy one's delivery chain", () => {
     expect(objectiveDestination(1, progress(0, { introduced: false }), false)).toBe("growers");
     expect(objectiveDestination(1, progress(1), false)).toBe("growers");
     expect(objectiveDestination(1, progress(1, { questItem: "food" }), false)).toBe("workshop");
     expect(objectiveDestination(1, progress(2, { questItem: "toolkit" }), false)).toBe("salvagers");
     expect(objectiveDestination(1, progress(3, { questItem: "parts" }), false)).toBe("workshop");
-    expect(objectiveDestination(1, progress(4, { questComplete: true }), false)).toBe("workshop");
     expect(
       objectiveDestination(1, progress(4, { holodisk: true, questComplete: true }), false),
     ).toBeNull();

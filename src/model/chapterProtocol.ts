@@ -28,7 +28,13 @@ export interface ChapterArrivalCue {
 export interface ChapterResult {
   readonly complete?: boolean;
   readonly dialogue?: DialogueState;
-  readonly holodisk?: { readonly giver?: string };
+  /**
+   * Ada takes the chapter's holodisk. Its memory pages show at once, or with `handover` after the
+   * conversation's handover panel, which returns `holodiskMemory`.
+   */
+  readonly holodisk?: { readonly handover?: true };
+  /** The handover panel ended: the held holodisk's memory pages show. */
+  readonly holodiskMemory?: true;
   /** The contextual Use press was handled by showing the current chapter objective. */
   readonly useRefused?: true;
 }

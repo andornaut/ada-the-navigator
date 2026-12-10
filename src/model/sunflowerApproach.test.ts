@@ -157,15 +157,13 @@ describe("Sunflower spare-parts approaches", () => {
       model.interact();
       expect(model.state.dialogue?.context).toBe("deliveryComplete");
       expect(model.state.progress[1]).toMatchObject({
+        holodisk: true,
         questComplete: true,
         questItem: null,
         stage: 4,
       });
-      readCards(model);
-      model.interact();
+      model.choose("continue");
       expect(model.state.dialogue?.context).toBe("holodiskHandover");
-      readCards(model);
-      expect(model.state.progress[1].holodisk).toBe(true);
     }
   });
 

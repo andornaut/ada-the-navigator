@@ -153,10 +153,10 @@ describe("Andromeda chapter runtime", () => {
     finish(context, useAndromeda(context, settlement));
     expect(andromedaAction(context, "darkBeacon")).toBe("deliver");
     finish(context, useAndromeda(context, "darkBeacon"));
-    context.progress.questComplete = true;
-    expect(andromedaAction(context, "pip")).toBe("talk");
-    context.progress.holodisk = true;
+    Object.assign(context.progress, { holodisk: true, questComplete: true });
+    // Pip hands over the holodisk in the repair's conversation, so neither place calls for Talk.
     expect(andromedaAction(context, "pip")).toBeUndefined();
+    expect(andromedaAction(context, "darkBeacon")).toBeUndefined();
   });
 
   it("captures a separate settlement from the accepted station and preserves the parts until repair", () => {
@@ -177,24 +177,25 @@ describe("Andromeda chapter runtime", () => {
     expect(context.progress.stage).toBe(5);
     expect(context.progress.questItem).toBe(ANDROMEDA_PARTS);
     const initial = useAndromeda(context, "darkBeacon")!;
-    expect(initial.complete).toBe(true);
+    expect(initial).toMatchObject({ complete: true, holodisk: { handover: true } });
     expect(initial.dialogue?.text).toContain(ANDROMEDA_CONVERSATIONS.repaired.lines[2].text);
-    expect(finish(context, initial)).toEqual({});
+    expect(initial.dialogue?.choices).toEqual([
+      { id: "continue", label: "Pip, what are you holding?" },
+    ]);
     expect(context.progress.questItem).toBeNull();
     expect(context.progress.stage).toBe(6);
-    expect(context.progress.questComplete).toBe(false);
-    expect(useAndromeda(context, "pip")).toBeUndefined();
     // Only the central model commits shared completion and holodisk effects.
-    context.progress.questComplete = true;
-    expect(andromedaObjectiveIndex(context.progress)).toBe(6);
-    const handover = useAndromeda(context, "pip")!;
-    expect(context.progress.holodisk).toBe(false);
-    expect(finish(context, handover)).toEqual({ holodisk: { giver: "Pip" } });
-    expect(context.progress.holodisk).toBe(false);
-    context.progress.holodisk = true;
-    expect(useAndromeda(context, "pip")).toBeUndefined();
+    expect(context.progress).toMatchObject({ holodisk: false, questComplete: false });
+    expect(chooseAndromeda(context, initial.dialogue!, "continue")).toBeUndefined();
+    Object.assign(context.progress, { holodisk: true, questComplete: true });
     expect(andromedaObjective(context)).toBeNull();
-    expect(andromedaObjectiveIndex(context.progress)).toBe(7);
+    expect(andromedaObjectiveIndex(context.progress)).toBe(6);
+    // The repair's named action continues into Pip's handover, whose Continue shows the memory.
+    const handover = finish(context, initial);
+    expect(handover.dialogue).toMatchObject({ context: "andromeda:holodisk", title: "Pip" });
+    expect(finish(context, handover)).toEqual({ holodiskMemory: true });
+    expect(useAndromeda(context, "pip")).toBeUndefined();
+    expect(useAndromeda(context, "darkBeacon")).toBeUndefined();
   });
 
   it("shows the mechanical parts card before granting once on Continue, with no NPC speech", () => {

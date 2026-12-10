@@ -6,7 +6,6 @@ import {
 import { CAST } from "../../../data/cast.ts";
 import {
   CONVERSATIONS,
-  holodiskHandoverCopy,
   INTERACTION_COPY,
   type InteractionCopy,
   type InteractionLine,
@@ -499,10 +498,6 @@ export function interactionCopy(
     Workshop: "Rivet",
   };
   const name = roles[panel.title] ?? panel.title;
-  if (panel.context === "holodiskHandover") {
-    const party = ["Clover", "Rivet", "Patch"].includes(name) ? name : "Clover";
-    return holodiskHandoverCopy(party);
-  }
   if (panel.context === "tow") {
     const tow = CONVERSATIONS.find(
       ({ trigger }) => trigger.kind === "job" && trigger.moment === "towAttached",
