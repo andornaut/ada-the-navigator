@@ -77,10 +77,10 @@ Stardust (see [Ammunition](#ammunition)).
 | Fighter         |               2–5 |     3.5 |          0.25% |              15% |
 | Interceptor     |               3–5 |       4 |          0.25% |              15% |
 | Retaliator      |               4–6 |       5 |          0.25% |              15% |
-| Frigate         |             10–20 |      15 |            10% |             None |
-| Capital ship    |             20–30 |      25 |            20% |             None |
-| Turret platform |             15–25 |      20 |            10% |             None |
-| Hostile station |             20–30 |      25 |            20% |             None |
+| Frigate         |             10–20 |      15 |             2% |             None |
+| Capital ship    |             20–30 |      25 |             5% |             None |
+| Turret platform |             15–25 |      20 |             5% |             None |
+| Hostile station |             20–30 |      25 |             5% |             None |
 
 An ordinary heavy's first hull destruction yields the full class Stardust roll
 unless the upgrade roll succeeds. One upgrade pickup then replaces the entire
