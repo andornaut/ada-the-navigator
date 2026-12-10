@@ -3512,7 +3512,10 @@ try {
       const button = (node) => ({ text: node.textContent.trim(), unavailable: unavailable(node) });
       return {
         endpoints: [...card.querySelectorAll(".ada-quest-endpoint")].map((node) => ({
-          kind: node.querySelector("small")?.textContent ?? "",
+          // From and To are the accessible name's only; no visible direction text.
+          kind: node.querySelector("small")
+            ? "visible direction"
+            : (node.getAttribute("aria-label") ?? "").replace(/^.*: /u, "").split(" ")[0],
           unavailable: unavailable(node),
         })),
         footer: [...card.querySelectorAll(".ada-quest-footer .ada-button")].map(button),

@@ -1,10 +1,10 @@
 import { capTop } from "@andornaut/game-kit/runtime/text/fontFace";
 import { DIVIDER_CLEARANCE } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+import { BUTTON_GAP, STACK_BUTTON_GAP } from "@andornaut/game-kit/runtime/ui/spacing";
 
 import { BUTTON_SLICE, FRAME_LINE, MAP_SCREEN_LAYOUT, TYPE } from "../../data/layout.ts";
 import {
   COLOURS,
-  NARROW_VIEWPORT,
   pixels,
   PRESS_CUE,
   slice,
@@ -45,18 +45,17 @@ export const QUEST_OBJECTIVE_CHIP = { glyphInset: 2, size: 20 } as const;
 const CHIP_EDGE = `box-shadow:inset 0 0 0 ${units(QUEST_CHIP_EDGE)} ${COLOURS.ink}`;
 
 const QUEST_ROUTE_TYPE = { lineHeight: 18, size: 14 } as const;
-// On smaller views, scale the endpoint with its route up to the shared 48px button minimum.
+// An endpoint press area's height: the shared 48 CSS px button minimum, at most 48 logical px.
 const QUEST_ENDPOINT_MIN_HEIGHT = 48;
+const ENDPOINT_PRESS = `min(${pixels(QUEST_ENDPOINT_MIN_HEIGHT)}, ${units(QUEST_ENDPOINT_MIN_HEIGHT)})`;
 // The endpoint's corner radius in CSS px, which rounds its press face and focus ring.
 const QUEST_ENDPOINT_RADIUS = 8;
 
 // The quest detail: the objective and reward columns in 3:2 shares of the two-column width,
-// split by a rule inset from the top and bottom, the route row's arrow column and its padding on
-// a NARROW_VIEWPORT, and the quest disc's padding (art/layout.md "Quest detail").
+// split by a rule inset from the top and bottom, and the quest disc's padding (art/layout.md
+// "Quest detail").
 const QUEST_DETAIL = {
-  arrowColumn: 46,
   columns: [3, 2],
-  compactRoutePadding: 7,
   iconPadding: 2,
   ruleInset: 6,
   width: 640,
@@ -107,24 +106,40 @@ export const QUESTS_SCREEN_STYLE = `
    sentence. */
 .ada-controls .ada-quest-description .ada-dialogue-inline{
   white-space:normal}
+/* The route: From flush left and To flush right with the arrow midway, each gap at least
+   BUTTON_GAP. When that row does not fit (data-stacked), From and the arrow stay BUTTON_GAP
+   apart and To drops to a second row, flush right, STACK_BUTTON_GAP below. A destination alone
+   follows the arrow, flush left (art/layout.md "Quest detail"). */
 .ada-controls .ada-quest-route{display:grid;
   font-size:${units(QUEST_ROUTE_TYPE.size)};
   line-height:${units(QUEST_ROUTE_TYPE.lineHeight)};
-  grid-template-columns:minmax(0,1fr) ${units(QUEST_DETAIL.arrowColumn)} minmax(0,1fr);
-  gap:${units(SPACING.rowGap)};
+  grid-template-columns:auto minmax(0,1fr) auto;
+  column-gap:${units(BUTTON_GAP)};
+  row-gap:${units(STACK_BUTTON_GAP)};
   align-items:center;
   margin-top:${units(SPACING.gap)};
   padding:${units(SPACING.gap)};
   background:${COLOURS.navy};
   border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}}
-@media ${NARROW_VIEWPORT}{
-  .ada-controls .ada-quest-route{padding-block:${units(QUEST_DETAIL.compactRoutePadding)}}
-}
+.ada-controls .ada-quest-route>.ada-quest-endpoint:first-child{justify-self:start}
+.ada-controls .ada-quest-route>.ada-quest-endpoint:last-child{justify-self:end}
+.ada-controls .ada-quest-route[data-stacked],
+.ada-controls .ada-quest-route:has(>.ada-quest-arrow:first-child){
+  grid-template-columns:auto auto minmax(0,1fr)}
+.ada-controls .ada-quest-route[data-stacked]>.ada-quest-endpoint:last-child{
+  grid-column:1 / -1}
+.ada-controls .ada-quest-route>.ada-quest-arrow:first-child+.ada-quest-endpoint{
+  justify-self:start}
+/* An endpoint's face is its chip and place on one line. Its press area, the ::before, keeps the
+   48 CSS px minimum centred on the face, reaching invisibly into the box padding and frame; a
+   stacked pair's press areas meet midway between the rows. */
 .ada-controls .ada-quest-endpoint{display:flex;
+  position:relative;
   align-items:center;
   gap:${units(SPACING.rowGap)};
   min-width:0;
-  min-height:min(${pixels(QUEST_ENDPOINT_MIN_HEIGHT)}, ${units(QUEST_ENDPOINT_MIN_HEIGHT)});
+  min-height:0;
+  white-space:nowrap;
   color:inherit;
   font:inherit;
   text-align:left;
@@ -134,24 +149,21 @@ export const QUESTS_SCREEN_STYLE = `
   padding:0;
   cursor:pointer;
   pointer-events:auto}
-.ada-controls .ada-quest-endpoint:has(> .ada-quest-icon):has(> span > small:not(:empty)){
-  display:grid;
-  grid-template-columns:${units(QUEST_ICON)} minmax(0,1fr);
-  align-content:center;
-  align-items:start
-}
-.ada-controls .ada-quest-endpoint:has(> span > small:not(:empty)) > .ada-quest-icon{
-  margin-block-start:calc(${units(capTop(UI_FONT_FACE, QUEST_ROUTE_TYPE) - QUEST_DETAIL.iconPadding)} -
-    var(--ada-chip-glyph-ink-top))
-}
 /* Unavailable: the faceless rule, every line in Disabled label at full opacity
    (art/controls.md "Disabled states"). Keyboard focus is the Kit's focus ring in every state. */
 .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
   color:${TEXT_TOKENS.disabledLabel};
   cursor:default
 }
-.ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]) small{
-  color:inherit
+/* The endpoint also carries the text button class: it takes none of that button's padding or
+   frame in any state, and refused it is faceless (art/controls.md "Disabled states"). The
+   selectors outrank the shared disabled, unavailable and pressed text button rules. */
+.ada-controls .ada-quest-content .ada-quest-route>.ada-quest-endpoint:is(*,:active,[aria-disabled=true]){
+  padding:0;
+  border-image-source:none
+}
+.ada-controls .ada-quest-content .ada-quest-route>.ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
+  background:none
 }
 @media (forced-colors:active){
   .ada-controls .ada-quest-endpoint:is(:disabled,[aria-disabled=true]){
@@ -164,9 +176,6 @@ export const QUESTS_SCREEN_STYLE = `
   color:var(--ada-endpoint-cue-ink);
   background:var(--ada-endpoint-cue-face)
 }
-.ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true])${PRESS_CUE} small{
-  color:inherit
-}
 @media (forced-colors:active){
   .ada-controls .ada-quest-endpoint:not(:disabled,[aria-disabled=true])${PRESS_CUE}{
     forced-color-adjust:none;
@@ -174,11 +183,16 @@ export const QUESTS_SCREEN_STYLE = `
     --ada-endpoint-cue-face:Highlight
   }
 }
-.ada-controls .ada-quest-endpoint>span{min-width:0;
-  overflow-wrap:anywhere}
-.ada-controls .ada-quest-endpoint small{display:block;
-  font:inherit;
-  color:${COLOURS.supporting}}
+.ada-controls .ada-quest-endpoint::before{content:"";
+  position:absolute;
+  inset-inline:0;
+  --ada-endpoint-reach:calc((${ENDPOINT_PRESS} - 100%) / 2);
+  top:calc(-1 * var(--ada-endpoint-reach));
+  bottom:calc(-1 * var(--ada-endpoint-reach))}
+.ada-controls .ada-quest-route[data-stacked]>.ada-quest-endpoint:first-child::before{
+  bottom:${units(-STACK_BUTTON_GAP / 2)}}
+.ada-controls .ada-quest-route[data-stacked]>.ada-quest-endpoint:last-child::before{
+  top:${units(-STACK_BUTTON_GAP / 2)}}
 .ada-controls .ada-quest-icon{display:block;
   flex-shrink:0;
   width:${units(QUEST_ICON)};

@@ -655,11 +655,11 @@ export function createQuestsScreen(
             create(initial) {
               const route = document.createElement("div");
               route.className = "ada-quest-route";
-              if (initial.endpoints.length === 1) {
-                route.style.gridTemplateColumns = "1fr";
-              }
+              let arrow: Element | undefined;
+              const faces: HTMLElement[] = [];
               for (const { endpoint, entry } of initial.endpoints) {
-                if (route.childElementCount) {
+                // The arrow leads the destination, after From when the route has one.
+                if (endpoint.kind === "target") {
                   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
                   svg.setAttribute("viewBox", QUEST_ROUTE_ARROW.viewBox);
                   svg.setAttribute("class", "ada-quest-arrow");
@@ -671,6 +671,7 @@ export function createQuestsScreen(
                     svg.append(path);
                   }
                   route.append(svg);
+                  arrow = svg;
                 }
                 const placeId = endpoint.place?.id;
                 const disabled =
@@ -735,17 +736,16 @@ export function createQuestsScreen(
                     button.append(image);
                   }
                 }
+                // The arrow shows the direction; From and To are in the accessible name only.
                 const text = document.createElement("span");
-                const small = document.createElement("small");
-                small.textContent = direction;
-                text.append(small, document.createTextNode(location));
+                text.textContent = location;
                 button.append(text);
-                if (origin !== "ship" && endpoint.location && endpoint.place) {
-                  button.setAttribute(
-                    "aria-label",
-                    `${labels.questLocate ?? ""}: ${endpoint.location.label}`,
-                  );
-                }
+                button.setAttribute(
+                  "aria-label",
+                  origin !== "ship" && endpoint.location && endpoint.place
+                    ? `${labels.questLocate ?? ""}: ${name}`
+                    : name,
+                );
                 if (
                   !disabled &&
                   focus.endpoint?.kind === endpoint.kind &&
@@ -754,9 +754,40 @@ export function createQuestsScreen(
                   questFocus = button;
                 }
                 route.append(button);
+                faces.push(button);
               }
+              // From, the arrow and To share one row when they fit with BUTTON_GAP each side of
+              // the arrow; otherwise To drops to a second row (data-stacked).
+              const view = document.defaultView;
+              const fit = () => {
+                const [from, to] = faces;
+                if (!view || !from || !to || !arrow) {
+                  return;
+                }
+                // Layout widths, untransformed by the play frame's scale or turn.
+                const width = (element: Element) =>
+                  parseFloat(view.getComputedStyle(element).width);
+                const style = view.getComputedStyle(route);
+                const needed =
+                  width(from) + width(arrow) + width(to) + 2 * parseFloat(style.columnGap);
+                const room =
+                  route.clientWidth -
+                  parseFloat(style.paddingLeft) -
+                  parseFloat(style.paddingRight);
+                route.toggleAttribute("data-stacked", needed > room + 0.5);
+              };
+              const resized =
+                faces.length > 1 && view?.ResizeObserver ? new view.ResizeObserver(fit) : undefined;
+              resized?.observe(route);
 
-              return { dispose() {}, element: route, slots: {}, update() {} };
+              return {
+                dispose() {
+                  resized?.disconnect();
+                },
+                element: route,
+                slots: {},
+                update() {},
+              };
             },
             slots: [],
           },

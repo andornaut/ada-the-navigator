@@ -838,7 +838,7 @@ it("resumes the selected endpoint and original filtered list page after locating
   click(buttons().find(({ textContent }) => textContent === CONTENT.labels.next)!);
   click(buttons().find(({ dataset }) => dataset.questId === "last")!);
   const original = buttons().find(
-    (node) => node.getAttribute("aria-label") === "Show on map: Workshop",
+    (node) => node.getAttribute("aria-label") === `Show on map: ${CONTENT.labels.questTo} Workshop`,
   )!;
   click(original);
   expect(onLocate).toHaveBeenCalledExactlyOnceWith("workshop");
@@ -851,7 +851,9 @@ it("resumes the selected endpoint and original filtered list page after locating
   expect(screen.isSuspended()).toBe(false);
   const restored = producer.reveal.mock.lastCall?.[0].focus;
   expect(restored).not.toBe(original);
-  expect(restored.getAttribute("aria-label")).toBe("Show on map: Workshop");
+  expect(restored.getAttribute("aria-label")).toBe(
+    `Show on map: ${CONTENT.labels.questTo} Workshop`,
+  );
   screen.back();
   expect(
     buttons()
@@ -941,6 +943,11 @@ it("locates the revealed story objective from the current map when the quest has
   expect(endpoint()).toBeUndefined();
   screen.setState([story], [channel], 4);
   expect(endpoint()?.textContent).toContain("Practice Channel");
+  // A destination alone follows the arrow.
+  expect(root.querySelector(".ada-quest-route")!.children.map(({ tag }) => tag)).toEqual([
+    "svg",
+    "button",
+  ]);
   endpoint()!.dispatchEvent(new Event("click", { cancelable: true }));
   expect(onLocate).toHaveBeenCalledExactlyOnceWith("needlePractice");
   screen.dispose();
@@ -990,7 +997,10 @@ it("uses the registered Locate action once and drops the old binding after resum
   const endpoint = () =>
     root
       .querySelectorAll("button")
-      .find((node) => node.getAttribute("aria-label") === "Show on map: Workshop")!;
+      .find(
+        (node) =>
+          node.getAttribute("aria-label") === `Show on map: ${CONTENT.labels.questTo} Workshop`,
+      )!;
   const original = endpoint();
   const hold = adaActions(root as unknown as HTMLElement).resolveHold(original);
   expect(hold?.available()).toBe(true);
@@ -1019,6 +1029,19 @@ it("refuses an unavailable Locate endpoint without making the Ship route actiona
   const hold = (node: QuestNode) => adaActions(root as unknown as HTMLElement).resolveHold(node);
   screen.open(entry.id, "list");
   const [from, to] = endpoints();
+  expect(root.querySelector(".ada-quest-route")!.children.map(({ tag }) => tag)).toEqual([
+    "button",
+    "svg",
+    "button",
+  ]);
+  // The arrow shows the direction: From and To are in each accessible name, never shown.
+  for (const [endpoint, direction] of [
+    [from!, CONTENT.labels.questFrom!],
+    [to!, CONTENT.labels.questTo!],
+  ] as const) {
+    expect(endpoint.getAttribute("aria-label")).toContain(`${direction} `);
+    expect(endpoint.textContent).not.toContain(direction);
+  }
   expect(to!.getAttribute("aria-disabled")).toBe("true");
   expect(to!.tabIndex).toBe(-1);
   expect(to!.children.map((child) => child.tag)).toEqual(["img", "span"]);
@@ -1069,7 +1092,6 @@ it("shows an unavailable endpoint in Disabled label, focus left to the Kit ring"
   const of = (selector: string) =>
     rules.filter(([name]) => name === selector).map(([, declarations]) => declarations);
   expect(of(unavailable)).toEqual(["color:#9a96ad;cursor:default", "color:GrayText"]);
-  expect(of(`${unavailable} small`)).toEqual(["color:inherit"]);
   expect(QUESTS_SCREEN_STYLE).not.toContain(":focus-visible");
 });
 
