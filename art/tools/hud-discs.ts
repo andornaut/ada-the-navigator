@@ -95,7 +95,7 @@ function layerSvg(layer: ChromePixelLayer): string {
   }
 }
 
-function useFace(action: UseAction | "quest", pose: UseDiscPose): Face {
+function useFace(action: UseAction, pose: UseDiscPose): Face {
   const layers = useDiscLayers(TOUCH_CHROME_COLOURS, action, pose);
   const size = TOUCH_CHROME_FRAME;
   return { content: layers.map(layerSvg).join(""), height: size, width: size };
@@ -135,9 +135,9 @@ const discs = new Map<string, Disc>([
   ["menu", withDisabled(chrome("menu"), "menu")],
   ["pause", withDisabled(chrome("pause"), "pause")],
 ]);
-// Every Use action and the symbol-free Quest ring, drawn by the Use disc's own layers. The canvas
-// shows them at TOUCH_CHROME_ALPHA, so the faces stay opaque and the index carries the opacity.
-const actions = [...Object.keys(USE_SYMBOLS), "quest"].sort() as (UseAction | "quest")[];
+// Every Use action, drawn by the Use disc's own layers. The canvas shows them at
+// TOUCH_CHROME_ALPHA, so the faces stay opaque and the index carries the opacity.
+const actions = Object.keys(USE_SYMBOLS).sort() as UseAction[];
 for (const action of actions) {
   const pose = (name: UseDiscPose) => useFace(action, name);
   discs.set(`use-${action}`, {
