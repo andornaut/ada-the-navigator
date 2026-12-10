@@ -26,10 +26,13 @@ import { createFlight } from "../model/flight/index.ts";
 import { MOVING_ROCK_PREFIX } from "../model/rockRicochet.ts";
 
 const spawnWeights = CONTENT.tuning.flight.spawnWeights;
+/** A flight seed whose launch window holds a discovery cache; caches are rare. */
+const CACHE_SEED = 5;
 
 function expectWorldParity(seeds: readonly number[]) {
   let cachePickups = 0;
   let movingRockWorlds = 0;
+  const cacheSeeds = new Set<number>();
   for (const galaxy of [1, 2] as const satisfies readonly GalaxyNumber[]) {
     for (const seed of seeds) {
       const flight = createFlight(CONTENT, galaxy, seed, { known: [] });
@@ -59,6 +62,9 @@ function expectWorldParity(seeds: readonly number[]) {
       expect(rocks.sort()).toEqual(expected.rocks.sort());
       expect(caches.sort()).toEqual(expected.caches.sort());
       cachePickups += caches.length;
+      if (caches.length) {
+        cacheSeeds.add(seed);
+      }
       if (flight.objects.some(({ id }) => id.startsWith(MOVING_ROCK_PREFIX))) {
         movingRockWorlds++;
       }
@@ -68,24 +74,13 @@ function expectWorldParity(seeds: readonly number[]) {
       }
     }
   }
-  return { cachePickups, movingRockWorlds };
+  return { cachePickups, cacheSeeds, movingRockWorlds };
 }
 
 describe("pacing simulation contracts", () => {
   it("matches real flight generation in pinned launch worlds with caches and moving rocks", () => {
-    // Caches are rare, so the first seed whose launch window holds one joins the pinned seeds.
-    const cacheSeed = Array.from({ length: 200 }, (_, index) => index + 3).find((seed) =>
-      ([1, 2] as const).some((galaxy) =>
-        [-2, -1, 0, 1, 2].some((x) =>
-          [-2, -1, 0, 1, 2].some(
-            (y) =>
-              generateChunk({ catalog: ECONOMY, galaxy, seed, spawnWeights }, { x: 0, y: 0 }, x, y)
-                .caches.length > 0,
-          ),
-        ),
-      ),
-    )!;
-    const { cachePickups, movingRockWorlds } = expectWorldParity([1, 2, cacheSeed]);
+    const { cachePickups, cacheSeeds, movingRockWorlds } = expectWorldParity([1, 2, CACHE_SEED]);
+    expect(cacheSeeds.has(CACHE_SEED), "CACHE_SEED's launch window holds a cache").toBe(true);
     expect(cachePickups).toBeGreaterThan(0);
     expect(movingRockWorlds).toBeGreaterThan(0);
   });
