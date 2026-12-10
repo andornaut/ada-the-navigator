@@ -1225,11 +1225,13 @@ other places "the mining hub", "the whale family" or "the settlement". So:
 
 Quest details use the same sentence names for `{source}` and `{destination}`.
 The Dock repair run uses `questDockRepairDetail`, because every settlement has
-the same sentence name. Each Quest details description fits two lines in both
-layout views.
+the same sentence name. Quest details never scroll in either layout view: its
+title fits one line and each description fits two lines. The route's From and
+To labels (`questFrom`, `questTo`) are accessible names only; the arrow between
+the endpoint lines shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
-story objective is its first, "Explore the galaxy.", Quest details and the map's
+story objective is its first, "Explore the galaxy", Quest details and the map's
 objective line use `questExploreDetail` with no route.
 
 | Key                     | Text                                                                                                   |

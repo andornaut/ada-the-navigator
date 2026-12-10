@@ -15,7 +15,8 @@ column; a label that wraps appears only on pages with two choices or fewer.
 | Essential lines per quest step              | 4 to 8             |
 | Optional topics per quest step              | 2 or 3             |
 
-Every title is one sentence with no trailing period: quest objectives shown as
+Every title is one sentence with no trailing period and fits one line of Quest
+details in both layout views: quest objectives shown as
 Quests rows and Details titles, job, project and activity names, panel and
 chapter titles. A question title keeps its question mark (“Buy {name}?”).
 Body text, dialogue and detail lines keep their punctuation.
@@ -375,9 +376,9 @@ sleeves. The garden is finally taking root."
 Objectives, in order:
 
 1. Explore the galaxy
-2. Take food from the growers to the workshop
-3. Take the workshop's tool kit to the salvagers
-4. Bring spare parts from the salvagers to the workshop
+2. Take the growers' food to the workshop
+3. Take the tool kit to the salvagers
+4. Bring spare parts to the workshop
 5. Collect the holodisk from the outposts
 6. Go home to Earth when ready
 
@@ -502,7 +503,7 @@ Objectives, in order:
 2. Shoot the three rocks trapping Marlo
 3. Talk with the freed whale
 4. Explore to find the whale's family
-5. Return to the whale and share the coordinates
+5. Share the coordinates with the whale
 6. Defeat the guard, then collect the holodisk
 7. Go home to Earth when ready
 
@@ -602,8 +603,8 @@ Objectives, in order:
 
 1. Explore the galaxy
 2. Meet Elder Loom
-3. Start at the Practice Channel’s green flag and clear its four rings
-4. Start at the Eye’s green flag and clear its ten rings
+3. Clear the Practice Channel’s four rings
+4. Clear the Eye’s ten rings
 5. Collect the holodisk
 6. Go home to Earth when ready
 
@@ -731,7 +732,7 @@ Objectives, in order:
 2. Find out why ships are getting lost
 3. Talk with Pip
 4. Follow Pip to the settlers’ station
-5. Follow Pip to the outpost to pick up the beacon parts
+5. Follow Pip to collect beacon parts
 6. Bring beacon parts to the dark beacon
 7. Take the holodisk from Pip
 8. Go home to Earth when ready
@@ -873,9 +874,9 @@ and her friends stay right beside Sam."
 Objectives, in order:
 
 1. Explore the galaxy
-2. Mine asteroids and deposit the ore at the hub
+2. Mine ore and deposit it at the hub
 3. Keep depositing ore and talk with the miner
-4. Speak with regular visitors about approaching together
+4. Ask the regulars to approach together
 5. Join the miner's approach at the hub
 6. Buy the holodisk in the Mining Hub’s Shop
 7. Go home to Earth when ready
