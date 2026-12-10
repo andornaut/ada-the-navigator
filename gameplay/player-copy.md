@@ -677,7 +677,6 @@ Optional topics:
 
 Optional topics:
 
-- "Where are the parts?" Pip: "At the settlement. Come with me."
 - "What needs fixing?" Wick: "The dark guide beacon. Ships need its light."
 
 ### Andromeda copy anchor: beacon repaired: PARTY Wick
@@ -804,7 +803,6 @@ Deposit uses Astra's short brief below.
 
 Optional topics:
 
-- "Who uses the hub?" Quartz: "Independent miners. There's docking space for everyone."
 - "Should I keep some ore?" Astra: "Yes. Above ten percent shield, recharge needs ore."
 
 Ada, first deposit milestone: "That pilot cut right in front of the miner!
@@ -1687,7 +1685,8 @@ or replay rewards.
   write descriptive questions, responses or actions. Reserve Next, Previous
   and Skip for navigation and use a descriptive label in place of Continue.
   A topic list's exit names the next beat, such as taking the pilot's seat or
-  asking how to reach the Eye. Questions never gate the exit. A quest icon
+  asking how to reach the Eye. In Station Talk, a page with Previous or Next offers
+  at most two choices, its exit included; a page with neither offers at most three. Questions never gate the exit. A quest icon
   identifies a choice that advances the quest. A checkmark identifies a fully
   read thread during this visit. Keep the question text and communicate both
   meanings accessibly.
