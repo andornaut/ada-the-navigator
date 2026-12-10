@@ -601,13 +601,11 @@ as in the table below. Chart prices are final amounts and do not use
 
 While a galaxy has unsold charts, the Quests list shows one row for it under
 "Station jobs", with the Survey job icon. The row takes no task slot and has no
-Drop. “Track” uses the job track. Its target is the
+Drop. “Track” makes the chart sale the track. Its target is the
 nearest station Ada has discovered, chosen when tracking starts and held until
 the charts sell; with no discovered station, tracking reveals the nearest
 station as a quest-revealed destination, shown on the map's fog with its edge
-marker. Charting a landmark that makes the galaxy's first unsold chart tracks
-the row when no job is tracked and the job track is not stopped, as accepting a
-job does; a held activity's default guidance does not count as tracked. The
+marker. The
 tracked station keeps its station icon, and the row links no place in Quest
 Details. A survey payout that removes the last unsold chart ends the track. Any station there still buys: docking at any station sells the charts
 and ends the track.
@@ -799,45 +797,35 @@ tracked objective below has its own range.
 
 ### Tracked quest objective
 
-The current galaxy has three independent tracking slots:
+Ada has one track. Tracking anything, whether a quest, job, project, activity,
+chart sale, station or other point, replaces whatever was tracked. Accepting a
+job, project or activity, or a quest in dialogue, tracks it and replaces the
+current track. Arriving in a galaxy, for the first time or returning, tracks the
+next step of that galaxy's story quest; with that story complete, nothing is
+tracked. Leaving a galaxy clears the track.
 
-| Slot           | Assigned when tracking                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------- |
-| Quest          | Identified story quests                                                                  |
-| Job or project | Identified jobs, community projects, repeatable activities, posted leads and chart sales |
-| Other          | Stations, unidentified signals and other points without a known task association         |
-
-Tracking a new target immediately replaces the old target in that slot. It
-leaves the other two slots alone and never drops an accepted task. Tracking a
-project guides to its known project site. The quest slot defaults to the active
-story step. Accepting a job
-or activity tracks it, even after Ada stopped the job track. With no job
-tracked and the job track not stopped, a held activity guides on the job track.
-Each track follows its quest's current step as it updates and ends when that
-quest ends or Ada leaves its galaxy; the story track then moves to the next
-active story step. Each visit to a galaxy starts with no job tracked, the story
-track on the active story step and neither track stopped.
+A tracked quest follows its current step: completing a tracked objective moves
+the track to that quest's next objective. A tracked quest that ends with no
+next objective leaves nothing tracked. Tracking a project guides to its known
+project site. “Untrack” leaves nothing tracked, and nothing else takes over
+until Ada tracks or accepts something.
 
 Details and the Local Map use “Track” to start tracking and “Untrack” to stop.
 Places with multiple linked tracking tasks show “Track” and open the filtered
 chooser. Labels preserve undisclosed identities and types. Details retains
 its existing tracking return path.
-Stopping a quest track holds until Ada tracks or accepts a quest on that track,
-or leaves the galaxy.
 
 The tracked badge uses the destination flag glyph on a disc. It marks a
 tracked task at the right end of its Quests row and beside its Details title,
-with the accessible name “Tracked”. The row shows no “Tracked” text. Tracked
-highlights use their [task tint](#task-category-colours) or a neutral badge for
-a manual map point. Multiple tracks targeting the same point draw one highlight.
-Use the existing story, job, project priority, with a manual track last.
+with the accessible name “Tracked”. The row shows no “Tracked” text. The tracked
+highlight uses the tracked task's [task tint](#task-category-colours), or a
+neutral badge for a point with no known task.
 
-On the Local Map, every tracked point carries the down-pointing tracked
-indicator, its face in the track's task tint: story; job, lead or chart sale;
-project; or the Other slot's ink for a manual track. An untracked point carries
-none, including a story objective whose track Ada stopped. Several tracks on
-one point draw one indicator by the same priority. Indicators may overlap
-neighbouring chips; chips stay at their world positions.
+On the Local Map, the tracked point carries the down-pointing tracked
+indicator, its face in the tracked item's tint: story; job, lead or chart sale;
+project; or neutral ink for a point with no known task. Untracked points carry
+none. The indicator may overlap neighbouring chips; chips stay at their world
+positions.
 
 A tracked, explicitly revealed destination remains marked at any distance in
 the current galaxy, and gets its tracked highlight whether or not it is already
@@ -867,19 +855,17 @@ that task's details. When several tasks are linked, offer the existing filtered
 task chooser and use the same track action on the chosen task. Travel here and
 Quest remain separate actions.
 
-A visible point without a known task association uses the Other slot for this
-visit. Slot assignment is set when tracking starts. Identifying a tracked
-signal updates its icon and label in place, even if it turns out to be linked
-to a quest, job or project. It stays in Other and leaves active task tracks
-alone. The map's “Untrack” for that point clears its Other entry. A new
-tracking selection after stopping uses the point's then-known type. Continue
-preserves the slot and target within the current flight. Leaving the galaxy
-ends that selection. Clear it if its target is removed and can no longer be
-represented.
+Tracking a visible point without a known task association makes that point
+the track, with neutral highlights. Identifying a tracked signal updates its
+icon and label in place and keeps it tracked as a point, even if it turns out
+to be linked to a quest, job or project; its tint stays neutral until Ada tracks
+that task. The map's “Untrack” for that point clears the track. Continue
+preserves the track within the current flight. Clear it if its target is
+removed and can no longer be represented.
 
 Manual guidance uses the shared marker registry, wrapped bearing and existing
 tracked highlight at any distance in the current galaxy. On the Local Map the
-point carries the tracked indicator in the Other slot's ink
+point carries the tracked indicator in neutral ink
 ([Tracked quest objective](#tracked-quest-objective)). Off screen it keeps
 the point's ordinary icon and adds the existing flag badge beside the label.
 On screen apply the existing above-target highlight. A signal keeps its question
@@ -887,7 +873,7 @@ mark and “Unknown signal” label until ordinary discovery identifies it. Trac
 a signal neither identifies it nor advances its quest or map progress.
 
 A flight marker's own details also offer tracking. A marker with linked quest
-details uses the existing task action. Point details use the Other slot and
+details uses the existing task action. Point details track the point itself and
 show “Track” or “Untrack” according to their tracking state. The
 card stays open and updates the action in place. An unknown signal keeps its
 name, icon and disclosure state when tracking changes.
