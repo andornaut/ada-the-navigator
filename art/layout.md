@@ -1085,11 +1085,12 @@ accessible cue "Advances the quest".
 
 Choices, named actions, Previous and Next are standard 48 text actions, as on
 the [storybook page](#storybook-page). The panel is the Game Kit hosted
-dialogue panel (`createHostedDialoguePanel`) in Ada's card, laid out as on
-the storybook page: the text column beside the choice column, the paging row
-under the choices. The choices, the named topic exit among them, form the
-Game Kit content-sized stack, `STACK_BUTTON_GAP` (8) apart, with at least
-`STACK_BUTTON_GAP` (8) between the stack and the paging row. Each dialogue
+dialogue panel (`createHostedDialoguePanel`) in Ada's card: the text column
+beside the choice column, the paging row under the choices, each column sized
+by the [dialogue choice column](#dialogue-choice-column) rule. The choices,
+the named topic exit among them, form the Game Kit content-sized stack,
+`STACK_BUTTON_GAP` (8) apart, with at least `STACK_BUTTON_GAP` (8) between the
+stack and the paging row. Each dialogue
 keeps one Previous (secondary) and one Next (primary); each page sets their
 labels. The paging row pins Previous to the choice column's left edge and
 Next to its right edge, at least `BUTTON_GAP` (16) apart, whether one or both
@@ -1220,26 +1221,23 @@ measures 638.98); the rule values are the specification.
   least `BUTTON_GAP` (16) apart. A linear page (no choices) gives the text
   column the panel's full width and shows no column rule; the paging row runs
   across that width, so Next sits on its own row below the text.
-- Talk columns: on a page with choices the choice column is as wide as its
-  widest choice face or as Previous and Next side by side, whichever is wider,
-  in whole units, so no choice wraps. The text column takes the rest: the
-  body width less 25 (12, the 1 px column rule, 12) and the choice column. The
-  column rule runs the body's full height.
+- Talk columns: the text and choice columns follow the
+  [dialogue choice column](#dialogue-choice-column) rule, with the body width
+  as the inner width. The column rule runs the body's full height.
 - Talk rows: the choice column holds at most three 48 rows. The paging row is
   one row when Previous or Next shows, with both side by side, so a page with
   paging has at most two choices and a page without it at most three. Three
   rows need 176 either way: the choices' 8 top and bottom padding, 8 between
   faces, and 8 from the choices to the paging row.
 
-| View    | Choice column height | Three rows | Spare | Choice column at the widest current choice | Text column width |
-| ------- | -------------------- | ---------- | ----- | ------------------------------------------ | ----------------- |
-| 720x360 | 186                  | 176        | 10    | 304: “What's happening to the ships?”      | 327               |
-| 874x402 | 183                  | 176        | 7     | 304: “What's happening to the ships?”      | 310               |
+| View    | Choice column height | Three rows | Spare |
+| ------- | -------------------- | ---------- | ----- |
+| 720x360 | 186                  | 176        | 10    |
+| 874x402 | 183                  | 176        | 7     |
 
-The widest current choice face measures 303.27 at 720x360 and 303.19 at
-874x402. At 874x402 the choices measure 182.69 high when they fill the column.
-Previous (109) and Next (71) side by side need 196, narrower than the widest
-choice.
+At 874x402 the choices measure 182.69 high when they fill the column. Talk's
+column widths at the widest current choice are in the
+[dialogue choice column](#dialogue-choice-column) table.
 
 #### Footer fit
 
@@ -1731,10 +1729,10 @@ Constants: `STORY_PANEL` and `STORY_BACKGROUND`, `storyPage.ts`;
 | Panel height   | At least half the view height, growing to fit the taller column and vertical padding                                                                                                                                                                                                                                                | The bottom edge stays put. The top moves up as the content grows, subject to the top cap.                                                                                                                                                                                                                                          |
 | Panel top cap  | `STORY_PANEL_TOP` clears the HUD controls. Ada's room uses `STORY_ROOM_PANEL_TOP`.                                                                                                                                                                                                                                                  | The maximum height runs from that top edge, or the top safe inset where that is lower, to the panel's bottom edge.                                                                                                                                                                                                                 |
 | Padding        | `STORY_PANEL.padding` = `SPACING.panelPadding` 16 at the top, bottom and left, including the 2 frame                                                                                                                                                                                                                                | The text column starts at panel x + 16 + (game area x - centred gutter): 16 inside the game area's left edge on a gutter, and 16 inside an inset panel edge less the game area's whole-px snap. The choice column ends as far inside the panel's right edge as the text column starts inside its left.                             |
-| Columns        | The Game Kit hosted dialogue panel's grid: text column, `STORY_PANEL.columnGap` 25, choice column over the paging row, `STACK_BUTTON_GAP` (8) between the choices and the paging row                                                                                                                                                | The gap holds a 1 rule in card rim `#6b6685`, 12 from each column, over the full inner height                                                                                                                                                                                                                                      |
-| Choice column  | `clamp(232, 0.38 * (inner width - 25), 300)` (`STORY_PANEL.choiceColumn` share, min, max) rounded to a whole unit, inner width from the text column's left edge to the choice column's right edge, floored to a whole unit                                                                                                          | The text column takes the remaining width after the 25 px column gap.                                                                                                                                                                                                                                                              |
+| Columns        | The Game Kit hosted dialogue panel's grid: text column, `STORY_PANEL.columnGap` 25, choice column over the paging row, `STACK_BUTTON_GAP` (8) between the choices and the paging row                                                                                                                                                | The gap holds a 1 rule in card rim `#6b6685`, 12 from each column, over the full inner height. A linear page shows no rule.                                                                                                                                                                                                        |
+| Choice column  | The [dialogue choice column](#dialogue-choice-column) rule, inner width from the text column's left edge to the choice column's right edge, floored to a whole unit                                                                                                                                                                 | The text column takes the remaining width after the 25 px column gap; a linear page's text column takes the whole inner width.                                                                                                                                                                                                     |
 | Text content   | The heading if present, the name tab and portrait if present, then the paragraph                                                                                                                                                                                                                                                    | Its height includes the portrait frame where the frame is taller                                                                                                                                                                                                                                                                   |
-| Choice content | Choices stack from the top with at least `STACK_BUTTON_GAP` (8) before the page controls                                                                                                                                                                                                                                            | Free space can widen the gap. A page without choices holds the page controls alone at the bottom.                                                                                                                                                                                                                                  |
+| Choice content | Choices stack from the top with at least `STACK_BUTTON_GAP` (8) before the page controls                                                                                                                                                                                                                                            | Free space can widen the gap. A linear page has no choice column: its paging row runs across the inner width under the text.                                                                                                                                                                                                       |
 | Story text     | `TYPE.story` 18 regular on 26, cream `#ead4aa` on the card `#3b3850` (7.76:1), left-aligned, top of the column                                                                                                                                                                                                                      | Liberation Sans averages 8.02 per character at 18; never shrinks                                                                                                                                                                                                                                                                   |
 | Heading        | The chapter's panel title (Gameplay's copy) on opening, resolution and closing pages: `TYPE.heading` 24 bold on 28, white `#ffffff` on the card (11.25:1), left-aligned, the column's first line                                                                                                                                    | `SPACING.gap` above the paragraph, so it adds 36 to the text column; the widest title ("The Glowing Rock.", 216) fits every measure on one line                                                                                                                                                                                    |
 | Name tab       | `CONVERSATION_BOX.tab`: 20 high, label width + `2 * SPACING.markGap`, 1 ink edge, radius 2, `TYPE.label` in ink                                                                                                                                                                                                                     | The speaker's tab colour ([Controls](controls.md#conversation-box)); the column's first line, `SPACING.gap` above the paragraph                                                                                                                                                                                                    |
@@ -1747,31 +1745,27 @@ Constants: `STORY_PANEL` and `STORY_BACKGROUND`, `storyPage.ts`;
 | Settings       | No disc on story pages; Settings opens from the Menu card                                                                                                                                                                                                                                                                           | Menu lists Achievements, Cheats and Settings ([Gameplay](../gameplay/rules.md))                                                                                                                                                                                                                                                    |
 | Menu           | Every Earth story page: the three-line Menu disc at Pause's place, `PAUSE_BUTTON`, its disc's drawn edges on the top-left corner of the edge rect (frame 1 outside), press `hitAround(frame)` 52.5; it opens the Menu card without advancing or answering the page                                                                  | The top-left of the HUD row; Skip keeps the top-right                                                                                                                                                                                                                                                                              |
 
-Columns in logical px (x is the left edge), as the browser lays them out:
-
-| View    | Panel x, width | Text x, width | Rule x | Choice x, width |
-| ------- | -------------: | ------------: | -----: | --------------: |
-| 720x360 |         0, 720 |       16, 411 |    439 |        452, 252 |
-| 874x402 |  55.52, 671.64 |    71.17, 381 | 464.17 |     477.17, 234 |
-
 The content sits 16 inside each panel edge at 720x360 and 15.65 inside at
-874x402, so the inner width is 688 and 640.35. The panel lays out in whole
-units:
+874x402, so the inner width is 688 and 640.35, floored to 640. Columns in
+logical px (x is the left edge), as the browser lays them out, at the widest
+current choice (wrapped at the cap), at Astra's questions page (Previous and
+Sit down side by side) and on a linear page:
 
-| View    | Inner width | Floored | Choice share | Rounded column | Text column |
-| ------- | ----------: | ------: | -----------: | -------------: | ----------: |
-| 720x360 |         688 |     688 |       251.94 |            252 |         411 |
-| 874x402 |      640.35 |     640 |       233.70 |            234 |         381 |
+| Page            | View    | Panel x, width | Text x, width | Rule x | Choice x, width |
+| --------------- | ------- | -------------: | ------------: | -----: | --------------: |
+| Widest choice   | 720x360 |         0, 720 |       16, 332 |    360 |        373, 331 |
+| Widest choice   | 874x402 |  55.52, 671.64 |    71.17, 308 | 391.17 |     404.17, 307 |
+| Astra questions | 720x360 |         0, 720 |       16, 431 |    459 |        472, 232 |
+| Astra questions | 874x402 |  55.52, 671.64 |    71.17, 383 | 466.17 |     479.17, 232 |
+| Linear          | 720x360 |         0, 720 |       16, 688 |   None |            None |
+| Linear          | 874x402 |  55.52, 671.64 |    71.17, 640 |   None |            None |
 
-The choice column is above the 232 floor at both views. At 720x360 Next's
-right edge is the content edge (x 704, last pixel column 703), level with
-Skip's. At 874x402 the choice column's grid track is the 234.35 left after
-the text column and gap; its choices and paging row lay out in 234. The
-browser snaps each edge to a device pixel (0.2985 logical px at 874x402), so
-drawn edges can differ from these values by up to one device pixel.
-Previous and Next sit side by side when their two face widths plus 16 are at
-most the choice column's width: Previous plus Sit down needs 231.97 and fits
-in 234 at 874x402.
+At 720x360 the choice column's right edge is the content edge (x 704, last
+pixel column 703), level with Skip's. At 874x402 the choice column's grid
+track is 0.35 wider than its whole-unit width; its choices and paging row lay
+out in the whole units. The browser snaps each edge to a device pixel
+(0.2985 logical px at 874x402), so drawn edges can differ from these values by
+up to one device pixel.
 
 The edge rect for Pause, Settings and Skip is the shared `hudRect`.
 The top-corner controls use the common side clearance from the play-area
@@ -1782,9 +1776,9 @@ Measured panels in CSS px:
 
 | Capture                 | Panel x range | Panel y range |
 | ----------------------- | ------------: | ------------: |
-| 720x360 Outposts        |        0..720 |      180..360 |
+| 720x360 Outposts        |        0..720 |      162..360 |
 | 720x360 Astra questions |        0..720 |      112..360 |
-| 874x402 Outposts        |       62..812 |      180..381 |
+| 874x402 Outposts        |       62..812 |   159.94..381 |
 | 874x402 Astra questions |       62..812 |   104.11..381 |
 
 The 720x360 Astra panel is a topic page: three questions and the Take the
@@ -1795,7 +1789,7 @@ four faces are visible with no choice scrollbar.
 At 874x402 the safe insets exceed the 31.34 centred gutter, so the panel
 edges move to the insets (CSS x 62 and 812) and its bottom to CSS y 381; the
 story camera centres the subject box in the strip above the panel.
-In logical px the Outposts panel top is 161.19 and the Astra questions panel
+In logical px the Outposts panel top is 143.23 and the Astra questions panel
 top 93.23.
 
 Gameplay's copy, by group:
@@ -1857,6 +1851,52 @@ Behaviour:
   dimmed space view, without a background, as the [conversation card](#conversation-card)
   does. In-flight lines use the
   [conversation box](#conversation-box), which neither pauses nor dims.
+
+#### Dialogue choice column
+
+Station Talk, the conversation card and the storybook page size their two
+columns by one rule. The inner width is the width both columns and the 25 gap
+share (12, the 1 column rule, 12), floored to a whole unit.
+
+| Term          | Rule                                                                                                                                                        |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Choice column | The wider of the widest choice face and the paging row (Previous, `BUTTON_GAP` (16), Next, counting the buttons that show), in whole units, at most the cap |
+| Cap           | `floor((inner width - 25) / 2)`, so the text column is never narrower than the choice column                                                                |
+| Text column   | The inner width less 25 and the choice column                                                                                                               |
+| Wrap          | A choice wider than the cap wraps at the cap and adds height                                                                                                |
+| Linear page   | No choices: the text column takes the whole inner width, no column rule shows, and the paging row runs across that width under the text                     |
+
+Columns in logical px at the widest current choice on each surface. Faces are
+the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold) plus 2 x 16
+insets, measured at 720x360; the paging row counts Previous (108.03) and the
+page's Next where both show.
+
+| Surface           | View    | Inner width | Cap | Widest choice face                           | Paging row | Choice column | Text column |
+| ----------------- | ------- | ----------: | --: | -------------------------------------------- | ---------: | ------------: | ----------: |
+| Station Talk      | 720x360 |         656 | 315 | 303.27: “What's happening to the ships?”     |        196 |           304 |         327 |
+| Station Talk      | 874x402 |         639 | 307 | 303.27: “What's happening to the ships?”     |        196 |           304 |         310 |
+| Conversation card | 720x360 |         656 | 315 | 143.05: “Keep activity”                      |       None |           144 |         487 |
+| Conversation card | 874x402 |         639 | 307 | 143.05: “Keep activity”                      |       None |           144 |         470 |
+| Storybook page    | 720x360 |         688 | 331 | 348.05: “Think about what Penny can choose.” |        109 |           331 |         332 |
+| Storybook page    | 874x402 |         640 | 307 | 348.05: “Think about what Penny can choose.” |        109 |           307 |         308 |
+
+The conversation card rows are Clover's active supply run (Drop and Keep
+activity, no paging). No current Station Talk or conversation card choice is
+wider than the 307 cap, so none wraps. On the storybook page the choices
+wider than the cap wrap to two lines:
+
+| Choice                             |   Face | Wraps at 720x360 | Wraps at 874x402 |
+| ---------------------------------- | -----: | ---------------- | ---------------- |
+| Think about what Penny can choose. | 348.05 | Yes              | Yes              |
+| Wonder how anyone gets good at it. | 340.67 | Yes              | Yes              |
+| Wonder why walks matter so much.   | 336.74 | Yes              | Yes              |
+| Think about what would help Sam.   |    327 | No               | Yes              |
+| Ask everyone to bring something.   | 322.06 | No               | Yes              |
+| Divide the work into smaller jobs. | 318.07 | No               | Yes              |
+| What kind of help do they need?    |    309 | No               | Yes              |
+
+Previous and Next stack only when the paging row is wider than the cap; no
+current page does.
 
 ### Conversation box
 
