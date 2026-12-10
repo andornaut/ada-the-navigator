@@ -18,7 +18,10 @@ column; a label that wraps appears only on pages with two choices or fewer.
 Every title is one sentence with no trailing period and fits one line of Quest
 details in both layout views: quest objectives shown as
 Quests rows and Details titles, job, project and activity names, panel and
-chapter titles. A question title keeps its question mark (“Buy {name}?”).
+chapter titles. A question title keeps its question mark (“Buy {name}?”). Where a title is
+spoken or used as body text (an objective in Astra's next-step line, a board
+description), it takes a closing period. A title never wraps, so it needs no
+wrapped layout.
 Body text, dialogue and detail lines keep their punctuation.
 
 Choices converge. The choice column scrolls if needed. Top-right Skip appears

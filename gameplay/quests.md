@@ -1085,10 +1085,11 @@ The other activities keep their fixed payouts, calculated from their saved base 
 - On a board, put the Repeatable mark beside the activity name above the
   description. The description uses the full text column and fits its goal
   in at most two lines. An active activity keeps its activity icon and
-  Active status. Its goal is "Carry supplies to a station.", "Guide a whale
-  calf home.", "Light the gates of a practice channel.", "Fly a parcel with
-  Pip.", "Deliver {need} ore in one load." or "Deliver repair parts to
-  {destination}." Older saved Mining contracts keep their quoted target
+  Active status. Its goal title is "Carry supplies to a station", "Guide a whale
+  calf home", "Light the gates of a practice channel", "Fly a parcel with
+  Pip", "Deliver {need} ore in one load" or "Deliver repair parts to
+  {destination}"; the board description shows it as a sentence with a closing
+  period. Older saved Mining contracts keep their quoted target
   and deposit condition.
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
@@ -1232,7 +1233,8 @@ the endpoint lines shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
-objective line use `questExploreDetail` with no route.
+objective line use `questExploreDetail` with no route. Cartwheel's step "Ask
+the regulars to approach together" uses `questRegularsDetail`.
 
 | Key                     | Text                                                                                 |
 | ----------------------- | ------------------------------------------------------------------------------------ |
@@ -1240,6 +1242,7 @@ objective line use `questExploreDetail` with no route.
 | `questFoodDetail`       | The growers need repairs. Take their food to the workshop and ask for help.          |
 | `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help. |
 | `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop for the repairs.       |
+| `questRegularsDetail`   | A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.        |
 
 ## Achievements
 
