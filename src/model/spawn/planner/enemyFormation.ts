@@ -29,6 +29,11 @@ export interface GatherTarget {
 export interface EnemyTarget {
   readonly density: number;
   readonly escorts?: EscortTarget;
+  /**
+   * Neighbouring members sit far enough apart that each one's escort ring keeps the gap from the
+   * other and its escort ring. Absent, members keep the line spacing.
+   */
+  readonly escortsClear?: boolean;
   readonly gather?: GatherTarget;
   /** Inclusive member count range of one group. */
   readonly groupSize: readonly [number, number];
@@ -57,7 +62,21 @@ export interface EnemyTarget {
 
 /** Line spacing between neighbouring members: their spacing, or wider for hulls plus the gap. */
 function lineSpacing(gap: number, target: EnemyTarget): number {
-  return Math.max(target.spacing, 2 * target.radius + gap);
+  return memberStep(gap, target, target.radius, target.radius);
+}
+
+/**
+ * Distance between neighbouring members of footprints `a` and `b`: the target's spacing, or
+ * wider for both hulls plus the gap, or, where escorts keep clear, for both escort rings plus the
+ * gap.
+ */
+function memberStep(gap: number, target: EnemyTarget, a: number, b: number): number {
+  const escort = target.escorts;
+  const rings =
+    target.escortsClear && escort
+      ? escortRing(gap, a, escort) + escortRing(gap, b, escort) + 2 * escort.radius + gap
+      : 0;
+  return Math.max(target.spacing, a + b + gap, rings);
 }
 
 /**
@@ -111,7 +130,7 @@ export function groupFormation(
   );
   const steps = radii
     .slice(1)
-    .map((radius, index) => Math.max(target.spacing, radii[index]! + radius + gap));
+    .map((radius, index) => memberStep(gap, target, radii[index]!, radius));
   let offset = -steps.reduce((sum, step) => sum + step, 0) / 2;
   for (let member = 0; member < members; member++) {
     const radius = radii[member]!;

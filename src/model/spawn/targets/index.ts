@@ -104,7 +104,8 @@ export const CAPITAL_ESCORT_ARCHETYPE = "capital-escort";
  * uniformly over their sizes that fit empty space and stay whole. Each ambient capital takes the
  * region's escorts, which the budget does not count. Cartwheel's fighters gather beside ore fields
  * at the jumper share. Footprints, member spacing and escort rings follow each design's spacing
- * radius; a capital's escort ring fits the largest kind that may escort it.
+ * radius; a capital's escort ring fits the largest kind that may escort it, and a capital pair sits
+ * far enough apart that the two escort rings keep the placement gap.
  */
 function enemyTargets(
   galaxy: GalaxyNumber,
@@ -160,6 +161,9 @@ function enemyTargets(
               radius: escorts.radius,
               ring: hull + escortTuning.stationGap,
             },
+            // A capital pair's escort rings keep clear of each other; other pairs, frigates
+            // included, keep the member spacing.
+            ...(entry.archetype === "capital" ? { escortsClear: true } : {}),
           }
         : {}),
       ...(gathers

@@ -331,6 +331,53 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       }
     }
   });
+
+  it("spaces a capital pair so each escort ring keeps the gap from the other capital and its ring", () => {
+    const { gap } = spawnRules(PHANTOM);
+    const distance = (a: SpawnPlacement, b: SpawnPlacement) => Math.hypot(a.x - b.x, a.y - b.y);
+    let pairs = 0;
+    for (const region of [0, 1, 2]) {
+      for (let seed = 0; seed < 6; seed++) {
+        for (const group of plannedGroups(PHANTOM, region, seed, "capital")) {
+          const [first, second] = leadersOf(group);
+          if (!second) {
+            continue;
+          }
+          const side = (leader: SpawnPlacement) =>
+            group.filter(({ id, leader: own }) => id === leader.id || own === leader.id);
+          for (const a of side(first!)) {
+            for (const b of side(second)) {
+              expect(distance(a, b), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
+                a.radius + b.radius + gap - 1e-9,
+              );
+            }
+          }
+          pairs++;
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(0);
+  });
+
+  it("keeps a frigate pair at the member spacing or two footprints plus the gap", () => {
+    const { gap } = spawnRules(PHANTOM);
+    const spacing = SPAWNER_POLICIES[PHANTOM].memberSpacing;
+    let pairs = 0;
+    for (let seed = 0; seed < 6; seed++) {
+      for (const group of plannedGroups(PHANTOM, 2, seed, "frigate")) {
+        const [first, second] = leadersOf(group);
+        if (!second) {
+          continue;
+        }
+        expect(Math.hypot(first!.x - second.x, first!.y - second.y)).toBeCloseTo(
+          Math.max(spacing, first!.radius + second.radius + gap),
+          9,
+        );
+        pairs++;
+      }
+    }
+    expect(pairs).toBeGreaterThan(0);
+  });
 });
 
 describe("ambient capital escort kinds (gameplay/ships.md Ambient admission)", () => {
