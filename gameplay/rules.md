@@ -2232,7 +2232,11 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   pair in Andromeda sits about 135 world units apart and a Shoulder frigate pair in
   Phantom about 147. Escorts sit on a ring the largest of the leader's r plus the escort station
   offset in the table, the leader's r + the escort's r plus the placement gap,
-  and the radius that keeps neighbouring escorts the placement gap apart.
+  and the radius that keeps neighbouring escorts the placement gap apart. The two
+  capitals of a capital pair sit far enough apart that each capital's escort
+  ring, with room for its largest possible escort kind, keeps the placement gap
+  from the other capital and its escort ring. Other pairs keep the member
+  spacing above.
 - Stations and points of interest other than wreck sites never block a
   spawn. The existing exclusion zones still apply, including the arrival calm
   radius, station and destination exclusion zones, the Needle channel, currents
