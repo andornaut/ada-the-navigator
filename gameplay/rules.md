@@ -166,6 +166,9 @@ On pages with multiple options, show descriptive authored questions, responses
 or actions in place of Next. Reserve Next, Previous and Skip for navigation.
 Use descriptive option labels in place of Continue and the generic Ask more.
 When topics are optional, offer a named action to resume the main conversation.
+A topic list appears on the page of the line that introduces it, in place of
+Next, never on a following page. No new page repeats the line shown on the page
+before it; only returning to a topic list shows its line again.
 A completed optional thread returns to its original topic list with every topic
 still selectable. Players reach internal forks by following their thread.
 
