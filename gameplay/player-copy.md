@@ -1828,7 +1828,8 @@ or replay rewards.
   kilometers so that half the galaxy's width equals 1,000,000 km. This is the
   distance from the center to the wrap boundary along one axis. Use the same
   format for identified places and unknown signals.
-- Unavailable in danger: Unavailable while you are in danger.
+- Danger map label (Travel here and Galaxies in danger): "Get clear of the fight
+  first."
 - Shield depletion: "Astra jumped you back to Earth to recharge. Your story
   progress is saved."
 - Shield depletion that loses ore, after that line on the same page: Astra:
@@ -1906,6 +1907,26 @@ item's sentence form, never its display name:
 | Delivery jobs, supply, Dock repair | The job's item as offered             | Collect a crate of repair parts |
 | Lost-item hunts                    | "the" and the lowercase name          | Collect the watering can        |
 | Mining contract ore                | "ore", with the count when it has one | Collect ore, Deliver 7 ore      |
+
+## Danger refusals
+
+Shown when Ada presses Use for a gated action in danger
+([Rules](rules.md#flight-and-combat)). Each line says what to do, not what is
+refused.
+
+The place's Talk speaker, when it has one:
+
+- "Shake off those drones first. Then come in."
+- "Not with drones on your tail! Clear them and come back."
+- "Deal with your attackers, then we'll talk."
+- "Lose those drones and we'll be right here."
+
+Astra, otherwise:
+
+- "They're still on us. Let's deal with them first."
+- "Drones on our tail. Lose them or take them out, then we'll stop."
+- "Let's clear these attackers before we stop."
+- "Break away from the fight first. Then we can stop."
 
 ## Install steps
 
