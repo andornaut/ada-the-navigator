@@ -434,7 +434,7 @@ describe("chart sales", () => {
     scanOffer().run();
     expect(resumed.conversation).toMatchObject({
       speaker: "astra",
-      text: "We’ve already scanned this spot. Take the growers' food to the workshop",
+      text: "We’ve already scanned this spot. Take the growers' food to the workshop.",
     });
     expect(resumed.drainScanOutcomes()).toEqual([]);
   });

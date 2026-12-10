@@ -3,6 +3,7 @@ import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { type TaskReward, taskReward } from "../../data/questRewards.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { isPostedLead } from "../jobs.ts";
+import { sentence } from "../sentence.ts";
 import { fill } from "../shop.ts";
 import type { JobOffer } from "../types.ts";
 
@@ -53,7 +54,7 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
               ? activity.shipmentOre === undefined
                 ? label("contractGoal")
                 : fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
-              : label(ACTIVITIES[galaxy]?.goal ?? "")),
+              : sentence(label(ACTIVITIES[galaxy]?.goal ?? ""))),
           id: activity.id,
           kind: "activity",
           reward: taskReward(activity),

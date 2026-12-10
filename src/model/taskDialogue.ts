@@ -2,6 +2,7 @@ import { ACTIVITIES, SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import type { DialogueIcon, DialogueInlineIcon, DialogueText } from "../data/dialogueText.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { sentence } from "./sentence.ts";
 import { fill } from "./shop.ts";
 import type { DialogueState } from "./types.ts";
 
@@ -108,8 +109,10 @@ function deliveryActivityText(
     return undefined;
   }
   const line = active ? text : text.slice(0, divider);
-  const current =
-    CONTENT.labels[active ? (repair ? "dockRepairGoal" : "supplyObjective") : label] ?? "";
+  // The active panel speaks the activity's title as a sentence.
+  const current = active
+    ? sentence(CONTENT.labels[repair ? "dockRepairGoal" : "supplyObjective"] ?? "")
+    : (CONTENT.labels[label] ?? "");
   // Pending offers persist their original prose. Keep their cargo and payout spans on Continue.
   const template =
     repair && !active && slot(current, line, "destination") === undefined

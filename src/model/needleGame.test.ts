@@ -176,7 +176,7 @@ describe("Needle contextual Use and automatic guidance", () => {
     expect(model.state.notice).toBe("");
     expect(model.conversation).toMatchObject({
       speaker: "astra",
-      text: "Clear the Eye’s ten rings",
+      text: "Clear the Eye’s ten rings.",
     });
     expect(model.state.dialogue).toBeNull();
     expect(progress).toMatchObject({
@@ -967,6 +967,8 @@ describe("mounted Needle interactions", () => {
     const progress = structuredClone(model.state.progress[4].needle);
     model.interact();
     expect(model.state.dialogue?.context).toBe("activityActive:elderLoom");
+    // The active panel body speaks the activity's title as a sentence.
+    expect(model.state.dialogue?.text).toBe(`${model.jobObjective!}.`);
     expect(model.state.dialogue?.choices).toContainEqual({
       id: "continue",
       label: "Keep activity",

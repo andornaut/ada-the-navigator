@@ -719,8 +719,9 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   moveTo(model, { x: pip.x - 1200, y: pip.y });
   showMarker(model, pip.id);
   moveTo(model, near);
-  const eligible = model.objective;
-  expect(eligible).toBe("Talk with Pip");
+  // Astra speaks the objective title as a sentence.
+  const eligible = `${model.objective}.`;
+  expect(eligible).toBe("Talk with Pip.");
   expect(hear(model).filter((line) => line === eligible)).toEqual([eligible]);
   expect(model.state.progress[5].stage).toBe(2);
   model.interact();
@@ -734,7 +735,7 @@ it("guides a sensed Pip arrival before introduction and inspection without takin
   moveTo(continued, { x: pip.x - 1200, y: pip.y });
   showMarker(continued, pip.id);
   moveTo(continued, near);
-  const currentObjective = continued.objective;
+  const currentObjective = `${continued.objective}.`;
   const arrival = hear(continued);
   expect(arrival.filter((line) => line === currentObjective)).toEqual([currentObjective]);
   expect(arrival).not.toContain(beforeIntro);

@@ -1,0 +1,49 @@
+import { describe, expect, it } from "vitest";
+
+import { ACTIVITIES } from "../data/activities.ts";
+import { CONTENT } from "../data/content.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { dockedJobRows } from "./game/jobBoard.ts";
+import { sentence } from "./sentence.ts";
+
+const SENTENCE_END = /[.?!]$/u;
+const label = (key: string) => CONTENT.labels[key] ?? key;
+
+describe("sentence", () => {
+  it.each([
+    ["Explore the galaxy", "Explore the galaxy."],
+    ["Deliver 100 ore in one load.", "Deliver 100 ore in one load."],
+    ["Buy the holodisk?", "Buy the holodisk?"],
+    ["Clear the rings!", "Clear the rings!"],
+    ["", ""],
+  ])("%j becomes %j", (title, expected) => {
+    expect(sentence(title)).toBe(expected);
+  });
+
+  it("ends every story objective spoken as a line with sentence punctuation", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      for (const objective of CONTENT.chapters[galaxy]?.objectives ?? []) {
+        expect(sentence(objective)).toMatch(SENTENCE_END);
+      }
+    }
+  });
+
+  it.each(GALAXY_NUMBERS.filter((galaxy) => ACTIVITIES[galaxy]))(
+    "ends galaxy %i's activity board description with sentence punctuation",
+    (galaxy) => {
+      const [row] = dockedJobRows(
+        {
+          activity: { held: false, id: ACTIVITIES[galaxy]!.id, reward: 1 },
+          busy: false,
+          galaxy,
+          held: undefined,
+          jobText: () => ({ detail: "", title: "" }),
+          label,
+        },
+        [],
+      );
+      expect(row!.kind).toBe("activity");
+      expect(row!.detail).toMatch(SENTENCE_END);
+    },
+  );
+});

@@ -171,7 +171,7 @@ export function questDetails(
   ];
   let storyDetails: RoutedQuestDetails | undefined;
   if (!progress.resolved && !progress.questComplete && snapshot.objectiveIndex === 0) {
-    // Every galaxy's first objective, "Explore the galaxy.", names no place, so it has no route.
+    // Every galaxy's first objective, "Explore the galaxy", names no place, so it has no route.
     storyDetails = { description: context.label("questExploreDetail") };
   } else if (!progress.resolved && !progress.questComplete && progress.introduced) {
     if (context.galaxy === 1) {

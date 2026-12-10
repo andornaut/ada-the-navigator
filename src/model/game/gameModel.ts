@@ -289,6 +289,7 @@ import {
   type ScanCompletion,
   type ScanOutcome,
 } from "../scanOutcomes.ts";
+import { sentence } from "../sentence.ts";
 import { canRechargeShield, shieldRechargeNeedsOre } from "../shieldRecharge.ts";
 import { SHIP_REACH } from "../shipBody.ts";
 import { SHIP_HEADINGS } from "../shipHeadingContract.ts";
@@ -1504,7 +1505,7 @@ export class GameModel {
       ? ANDROMEDA_STATION_HINT
       : progress.stage === 1
         ? "Check the dark guide beacon first."
-        : this.objectiveFor(5) || undefined;
+        : sentence(this.objectiveFor(5)) || undefined;
   }
 
   /**
@@ -3031,7 +3032,7 @@ export class GameModel {
     }
     const storyStep =
       this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
-    return this.taskObjective(flight.galaxy) || storyStep || TASK_GUIDANCE_COPY.explore;
+    return sentence(this.taskObjective(flight.galaxy) || storyStep) || TASK_GUIDANCE_COPY.explore;
   }
 
   /** Use at Pip with no conversation due: his own line on a follow leg, else Astra's guidance. */
@@ -4033,7 +4034,7 @@ export class GameModel {
         ],
         context: `activityActive:${place}`,
         presentation: { category: "job" },
-        text: this.jobObjective ?? "",
+        text: sentence(this.jobObjective ?? ""),
         title: speaker,
       };
       return;
@@ -6115,7 +6116,7 @@ export class GameModel {
       return false;
     }
     if (result.useRefused) {
-      this.sayUseAnswer({ speaker: "astra", text: this.objective });
+      this.sayUseAnswer({ speaker: "astra", text: sentence(this.objective) });
       this.useRefusalCount++;
     } else {
       this.applyChapterResult(result);
@@ -6224,7 +6225,9 @@ export class GameModel {
           ? {
               ...featured,
               ...(activity?.id === "dockRepairRun"
-                ? { detail: this.taskObjective(f.galaxy) ?? this.label("dockRepairGoal") }
+                ? {
+                    detail: sentence(this.taskObjective(f.galaxy) ?? this.label("dockRepairGoal")),
+                  }
                 : {}),
               held: Boolean(activity),
             }
