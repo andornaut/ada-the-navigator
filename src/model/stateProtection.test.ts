@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATIONS } from "../data/conversations.ts";
+import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
@@ -307,7 +307,14 @@ describe("paused protection", () => {
     const enemy = frigate(1, "drones-frigate", { x: site.x + 400, y: site.y });
     enemy.enemy!.engaged = true;
     flight.objects.push(enemy);
-    for (let step = 0; step < 200 && !model.warningShowing; step++) {
+    // The warning waits out the conversation gap after any line before it.
+    const steps = (3 * CONVERSATION_TUNING.gapSeconds) / SIMULATION_STEP_SECONDS;
+    for (let step = 0; step < steps && !model.warningShowing; step++) {
+      if (model.conversation && !model.warningShowing) {
+        model.dismissConversation();
+      }
+      flight.shield = model.shieldMax;
+      flight.player = { x: site.x + 150, y: site.y };
       model.step(SIMULATION_STEP_SECONDS, idle);
     }
     expect(model.warningShowing).toBe(true);

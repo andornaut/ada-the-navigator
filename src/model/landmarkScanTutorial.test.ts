@@ -27,10 +27,12 @@ const calm: ConversationFacts = {
   newStation: false,
   newlyMapped: [],
   pennyPoints: [],
+  position: { x: 0, y: 0 },
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
+  world: {},
 };
 function fixture(heard: string[] = [], penny = false) {
   const talk = new ConversationDirector(
@@ -88,7 +90,7 @@ describe("visible landmark Scan tutorial", () => {
     for (let i = 0; i < 8 && talk.showing?.instance.startsWith("penny:"); i++) {
       talk.advance();
     }
-    talk.step(CONVERSATION_TUNING.cooldownSeconds + 0.01, null, calm);
+    talk.step(CONVERSATION_TUNING.gapSeconds + 0.01, null, calm);
     expect(talk.showing?.line.text).toBe(LANDMARK_SCAN_COPY.instruction);
     expect(heard.filter((id) => id === "lesson:scan" || id === scanExposure)).toEqual([
       "lesson:scan",
@@ -123,7 +125,7 @@ describe("visible landmark Scan tutorial", () => {
     for (let i = 0; i < 8 && talk.showing?.instance.startsWith("penny:"); i++) {
       talk.advance();
     }
-    talk.step(CONVERSATION_TUNING.cooldownSeconds + 0.01, null, calm);
+    talk.step(CONVERSATION_TUNING.gapSeconds + 0.01, null, calm);
     expect(talk.showing).toBeNull();
     expect(heard.filter((id) => id === "lesson:scan" || id === scanExposure)).toEqual([
       "lesson:scan",
@@ -160,7 +162,7 @@ describe("visible landmark Scan tutorial", () => {
     expect(talk.pending("lesson:scan")).toBe(false);
     expect(talk.showing?.line.text).toBe("Existing warning");
     talk.advance();
-    talk.step(CONVERSATION_TUNING.cooldownSeconds + 0.01, null, calm);
+    talk.step(CONVERSATION_TUNING.gapSeconds + 0.01, null, calm);
     expect(talk.showing).toBeNull();
   });
 });

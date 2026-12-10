@@ -42,10 +42,10 @@ export const CONVERSATION_PRIORITIES = ["warning", "lesson", "penny", "lore"] as
 export type ConversationPriority = (typeof CONVERSATION_PRIORITIES)[number];
 
 /**
- * What the box shows, highest first; a higher one interrupts a lower one, which resumes after if
- * still relevant. A refusal is the notice that answers Ada's own refused press (Dock, Travel
- * here, Galaxies or any other refused action): it takes the box above warnings. Every other
- * notice, a scan receipt included, ranks as a notice.
+ * What the box shows, highest first: the order in which waiting conversations start. A refusal
+ * is the notice that answers Ada's own refused press (Dock, Travel here, Galaxies or any other
+ * refused action): it takes the box at once, above warnings. Every other notice, a scan receipt
+ * included, ranks as a notice.
  */
 export const BOX_PRIORITIES = ["refusal", "warning", "notice", "lesson", "penny", "lore"] as const;
 export type BoxPriority = (typeof BOX_PRIORITIES)[number];
@@ -132,7 +132,8 @@ export interface Conversation {
   /**
    * How often it may play: once ever (saved as seen), once per fight, once per flight, or each
    * time its trigger fires. Penny's plays once per point of interest, a station return once per
-   * station each flight.
+   * station each flight. A repeatable one also plays again only past the repeat distance and
+   * time from where its key, its pool's when it has one, last played.
    */
   readonly repeat: "always" | "fight" | "flight" | "never";
   readonly trigger: ConversationTrigger;
@@ -199,8 +200,11 @@ export function conversationLineDuration(line: ConversationLine, desktop: boolea
 }
 
 export const CONVERSATION_TUNING = {
-  /** Seconds between ordinary conversations; warnings bypass it. */
-  cooldownSeconds: 20,
+  /**
+   * Seconds of running flight time from the end of one in-flight conversation to the start of the
+   * next; story and quest dialogue that Ada's action or arrival triggers is exempt.
+   */
+  gapSeconds: 20,
   /** Seconds each line shows, plus the reading time for its characters. */
   lineSeconds: 3,
   lineSecondsPerCharacter: 0.05,
@@ -210,6 +214,10 @@ export const CONVERSATION_TUNING = {
   pennyRange: TARGET_MARKER_RANGE,
   /** Seconds without danger that make a quiet stretch. */
   quietSeconds: 60,
+  /** World units, in a straight line, Ada must be from where a repeatable key last played. */
+  repeatDistance: 3000,
+  /** Seconds of running flight time that must pass before a repeatable key plays again. */
+  repeatSeconds: 120,
   /** The shield fraction at or below which, in a fight, Astra warns once. */
   shieldLowFraction: 0.25,
   /** A Stardust pickup within this many world units starts the Stardust lesson. */

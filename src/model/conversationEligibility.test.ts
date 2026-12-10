@@ -27,10 +27,12 @@ const calm: ConversationFacts = {
   newStation: false,
   newlyMapped: [],
   pennyPoints: [],
+  position: { x: 0, y: 0 },
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
+  world: {},
 };
 function fixture(galaxy: GalaxyNumber, ids: readonly string[]) {
   const heard: string[] = [];
@@ -157,14 +159,15 @@ describe("live eligibility at every director boundary", () => {
     expect(f.heard).toEqual(["quiet:2:whole"]);
   });
 
-  it("drops a stale interrupted prelude instead of resuming it after a warning", () => {
-    const f = fixture(6, ["arrival:6", "warning:drones"]);
+  it("drops a stale set-aside prelude instead of resuming it after a story beat", () => {
+    const f = fixture(6, ["arrival:6"]);
     f.step();
-    f.step(0.01, { dronesNear: true, inDanger: true });
-    expect(f.talk.showing?.instance).toBe("warning:drones");
+    f.talk.chapterCue({ speaker: "astra", text: "A story beat." });
+    f.step();
+    expect(f.talk.showing?.line.text).toBe("A story beat.");
     f.live.questComplete = true;
     expect(f.talk.beforeInteraction(["arrival:6"])).toBe(false);
-    expect(f.talk.showing?.instance).toBe("warning:drones");
+    expect(f.talk.showing?.line.text).toBe("A story beat.");
     while (f.talk.showing) {
       f.talk.advance();
     }
@@ -190,12 +193,16 @@ describe("live eligibility at every director boundary", () => {
     expect(f.heard).toEqual(["arrival:4", "meeting:4:avi"]);
   });
 
-  it("will not let an explicit Talk prelude replace a higher-priority warning", () => {
+  it("shows an explicit Talk prelude at once, setting aside a warning that resumes after it", () => {
     const f = fixture(4, ["arrival:4", "warning:drones"]);
-    f.step(0.01, { dronesNear: true, inDanger: true });
-    expect(f.talk.beforeInteraction(["arrival:4"])).toBe(true);
+    const drones = { dronesNear: true, inDanger: true };
+    f.step(0.01, drones);
     expect(f.talk.showing?.instance).toBe("warning:drones");
-    expect(f.heard).not.toContain("arrival:4");
+    expect(f.talk.beforeInteraction(["arrival:4"])).toBe(true);
+    expect(f.talk.showing?.instance).toBe("arrival:4");
+    f.talk.skip();
+    f.step(0.01, drones);
+    expect(f.talk.showing?.instance).toBe("warning:drones");
   });
 
   it.each(["held", "galaxy"] as const)(

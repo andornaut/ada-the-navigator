@@ -4,7 +4,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
+import { CONVERSATION_TUNING, CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import { ROUTE } from "../data/galaxies.ts";
@@ -172,6 +172,8 @@ function calm(flight: FlightState): void {
  * world never takes the box's slot from the line listened for. Its rocks are cleared too, since no
  * line depends on them and each step would otherwise resolve Ada against every one.
  */
+const { gapSeconds } = CONVERSATION_TUNING;
+
 function listen(
   model: GameModel,
   point: Vec,
@@ -1298,8 +1300,11 @@ describe("jobs in play", () => {
     expect(sensed.filter((instance) => instance.startsWith("penny:1:"))).toHaveLength(1);
     const instance = `penny:1:job:${held.id}`;
     expect(listen(model, { x: spot.x + 1501, y: spot.y }, 0.05)).not.toContain(instance);
-    // Listening stops at the sensed line, so the next 30 s follow it directly.
-    expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30, instance)).toContain(instance);
+    // Listening stops at the sensed line, so the next 30 s follow it directly. The approach
+    // instruction near the ring plays first, the conversation gap before Penny.
+    expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30 + gapSeconds, instance)).toContain(
+      instance,
+    );
     expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30)).not.toContain(instance);
   });
 });
@@ -1323,9 +1328,12 @@ describe("hunt guidance", () => {
     const search = `guidance:huntSearch:1:${held.id}`;
     const outside = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
     expect(listen(model, ringPoint(held, outside + 1), 3)).not.toContain(approach);
-    expect(listen(model, ringPoint(held, outside - 1), 3, approach)).toContain(approach);
+    // Each line waits out the conversation gap after the one before it.
+    expect(listen(model, ringPoint(held, outside - 1), 3 + gapSeconds, approach)).toContain(
+      approach,
+    );
     expect(model.state.seenConversations).toContain(approach);
-    const inside = listen(model, ringPoint(held, radius - 1), 5);
+    const inside = listen(model, ringPoint(held, radius - 1), 5 + gapSeconds);
     expect(inside).toContain(search);
     expect(inside).not.toContain(approach);
     expect(inside).not.toContain("job:searchEntered");
@@ -1336,7 +1344,7 @@ describe("hunt guidance", () => {
   it("gives the same instruction on direct entry before the sniff, in place of the entry line", () => {
     const { model } = docked();
     const held = take(model, "hunt");
-    const heard = listen(model, ringPoint(held, radius - 1), 8).filter(
+    const heard = listen(model, ringPoint(held, radius - 1), 8 + gapSeconds).filter(
       (instance) => !instance.startsWith("penny:") && !instance.startsWith("task:"),
     );
     expect(heard).toEqual(

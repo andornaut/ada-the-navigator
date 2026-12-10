@@ -5257,6 +5257,7 @@ export class GameModel {
       newStation: stationsDiscovered.some((id) => id !== HUB_STATION),
       newlyMapped: mapped,
       pennyPoints: unknownPoi,
+      position: f.player,
       ...(approach ? { poiApproach: approach } : {}),
       poiAmbient: () => {
         if (
@@ -5297,6 +5298,7 @@ export class GameModel {
       stationsNear: stationsInRange(f)
         .filter(({ id }) => this.current.stations.includes(id))
         .map(({ id }) => id),
+      world: flightWorldContext(f),
     });
     this.flushNeedleTalk();
     if (

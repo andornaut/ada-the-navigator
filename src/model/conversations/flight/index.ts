@@ -38,15 +38,21 @@ import type { ScanOutcome } from "../../scanOutcomes.ts";
 import { scanOutcomeLines } from "../../scanOutcomeSpeech.ts";
 import type { FlightState, GalaxyProgress } from "../../types.ts";
 import { onScreen } from "../../viewport.ts";
-import { nearestImage } from "../../world/index.ts";
+import { nearestImage, type WorldContext, worldDistance } from "../../world/index.ts";
 
 // The in-flight conversation box's schedule (gameplay/rules.md "Astra and Penny in flight"):
-// one conversation at a time, chosen by priority (BOX_PRIORITIES). A higher one interrupts a lower
-// one showing, which resumes after it if still relevant. Each request carries its trigger, which
-// it re-checks against the current facts whenever it could show, and a request whose trigger no
-// longer holds is dropped. Ordinary ones wait out a cooldown after the last one ends; warnings
-// skip it. Each line shows for its time or until tapped. The director only advances while the
-// flight runs, so pausing, a story panel or a station card freezes it. A repeating trigger's pool
+// one conversation at a time. A conversation starts only once the conversation gap
+// (CONVERSATION_TUNING.gapSeconds) of running flight time has passed since the previous one
+// ended; when several wait, the highest priority (BOX_PRIORITIES) starts first, and none
+// interrupts another. Story and quest dialogue that Ada's own action or arrival triggers is
+// immediate: it shows at once, setting aside a gap-paced line or lower-priority immediate one,
+// which resumes after it, and its end leaves the gap alone. A repeatable line plays again only
+// once Ada is the repeat distance from where its key last played and the repeat time has passed.
+// Each request carries its trigger, which it re-checks against the current facts whenever it
+// could show, and a request whose trigger no longer holds is dropped. Each line shows for its
+// time or until tapped. The director only advances while the flight runs, so pausing, a story
+// panel or a station card freezes it, and a flight's start or end (a launch, a quantum jump
+// arrival or an emergency jump) clears the gap and the repeat memory. A repeating trigger's pool
 // waits as one request and shows one variant, drawn as it starts: the pool plays in a shuffled
 // order, never one variant twice in a row, and reshuffles once all have played.
 
@@ -111,6 +117,8 @@ export interface ConversationFacts {
   readonly newStation: boolean;
   /** Undiscovered points of interest within Penny's range, nearest first. */
   readonly pennyPoints: readonly string[];
+  /** Ada's world position, which the repeat memory measures from. */
+  readonly position: Vec;
   readonly poiAmbient?: () => Conversation | undefined;
   readonly poiApproach?: PoiApproach;
   readonly poiConfirmations?: readonly PoiConfirmation[];
@@ -124,6 +132,8 @@ export interface ConversationFacts {
   readonly friendlyStationsMapped?: readonly string[];
   /** Mapped stations, the hub included, within station discovery range of Ada, by id. */
   readonly stationsNear: readonly string[];
+  /** The flight's topology, for the straight-line distance the repeat memory measures. */
+  readonly world: WorldContext;
 }
 
 export interface ConversationEligibilityFacts {
@@ -162,6 +172,11 @@ interface Request {
   readonly conversation: Conversation;
   /** Its trigger, re-checked whenever it could show; a request whose trigger lapsed is dropped. */
   readonly holds: Holds;
+  /**
+   * Story or quest dialogue that Ada's own action or arrival triggers: it shows at once, without
+   * waiting for the conversation gap, and its end does not restart the gap.
+   */
+  readonly immediate?: true;
   readonly instance: string;
   readonly onFinished?: () => void;
   readonly onFirstShowing?: () => void;
@@ -172,11 +187,16 @@ interface Request {
   /** Transient presentation guard for a committed event that remains relevant. */
   readonly ready?: () => boolean;
   readonly relevant?: () => boolean;
-  /** Where an interrupted conversation resumes. */
+  /** Where a conversation set aside for an immediate one resumes. */
   readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
-  /** A scan receipt, which ranks as a notice: below warnings, above every other line. */
+  /**
+   * An answer to Ada's own press (a scan receipt or a Use answer), which ranks as a notice: below
+   * warnings, above every other line. Each press gets its answer, so the repeat memory skips it.
+   */
   readonly notice?: true;
-  /** A live encounter instruction precedes ordinary battle chatter. */
+  /** The repeat memory's key for a pool the data does not declare as one. */
+  readonly repeatKey?: string;
+  /** A live encounter instruction precedes other warnings. */
   readonly timedWarning?: true;
   readonly variants?: readonly Conversation[];
 }
@@ -221,6 +241,16 @@ const rank = (
           : 0;
   return base + optional - (request.timedWarning ? 0.25 : 0);
 };
+
+/**
+ * Whether a data trigger is story or quest dialogue that Ada's own action or arrival brings: a
+ * chapter event, or her tow attaching to a held job's craft. A hunt's search entry line waits for
+ * the gap, so the approach instruction on direct entry shows first and replaces it. Arrival and
+ * meeting lines rank as lore and wait for the gap.
+ */
+function immediateTrigger(trigger: Conversation["trigger"]): boolean {
+  return trigger.kind === "chapter" || (trigger.kind === "job" && trigger.moment === "towAttached");
+}
 
 /** An event's trigger, such as an arrival or a newly mapped place, which keeps holding. */
 const always: Holds = () => true;
@@ -326,7 +356,12 @@ export function pennyPoints(
 
 export class ConversationDirector {
   private active: Active | null = null;
-  private cooldown = 0;
+  /** Running flight seconds since the last gap-paced conversation ended. */
+  private sinceEnded = Number.POSITIVE_INFINITY;
+  /** Running flight seconds since the last reset, the repeat memory's clock. */
+  private flightTime = 0;
+  /** Where and when each repeatable key last played since the last reset. */
+  private memory = new Map<string, { readonly at: Vec; readonly time: number }>();
   private readonly conversations: readonly Conversation[];
   /** Each pool's variants still to play in this shuffle, by index, and the last one drawn. */
   private readonly decks = new Map<string, { order: number[]; last: number | null }>();
@@ -413,7 +448,7 @@ export class ConversationDirector {
 
   private revalidate(): void {
     this.waitingReactions = this.waitingReactions.filter((waiting) => waiting.relevant());
-    this.queue = this.queue.filter((request) =>
+    this.prune((request) =>
       this.latestFacts
         ? this.valid(this.latestFacts, request)
         : this.eligible(request.conversation) && request.relevant?.() !== false,
@@ -424,11 +459,40 @@ export class ConversationDirector {
         this.active.relevant?.() === false ||
         (this.active.optional === "ambient" && this.latestFacts?.inDanger))
     ) {
-      if (this.active.optional && this.active.exposed) {
-        this.cooldown = CONVERSATION_TUNING.cooldownSeconds;
-        this.quietFor = 0;
+      this.close();
+    }
+  }
+
+  /** Keeps the waiting requests that pass; a dropped set-aside line has ended. */
+  private prune(keep: (request: Request) => boolean): void {
+    this.queue = this.queue.filter((request) => {
+      if (keep(request)) {
+        return true;
       }
+      if (request.resume) {
+        this.ended(request, request.resume.exposed);
+      }
+      return false;
+    });
+  }
+
+  /** The line showing ends or is dropped. */
+  private close(): void {
+    const active = this.active;
+    if (active) {
       this.active = null;
+      this.ended(active, active.exposed);
+    }
+  }
+
+  /** A conversation that showed has ended: a gap-paced one starts the gap again. */
+  private ended(request: Request, exposed: boolean): void {
+    if (!exposed) {
+      return;
+    }
+    this.quietFor = 0;
+    if (!request.immediate) {
+      this.sinceEnded = 0;
     }
   }
 
@@ -445,6 +509,7 @@ export class ConversationDirector {
     if (active && line && !active.exposed) {
       active.exposed = true;
       this.markSeen(active);
+      this.remember(active);
       active.onFirstShowing?.();
       if (
         active.conversation.trigger.kind === "lesson" &&
@@ -591,7 +656,7 @@ export class ConversationDirector {
     );
   }
 
-  /** An explicit Talk command waits for its authored preludes without a background cooldown. */
+  /** An explicit Talk command shows its waiting authored preludes at once, without the gap. */
   beforeInteraction(ids: readonly string[]): boolean {
     this.revalidate();
     for (const id of ids) {
@@ -600,9 +665,10 @@ export class ConversationDirector {
       }
       const request = this.queue.find((entry) => entry.conversation.id === id);
       if (request) {
-        if (!this.active || rank(this.active) >= rank(request)) {
-          this.start(request);
-        }
+        // Ada's Talk makes its prelude immediate, so it neither waits for nor restarts the gap.
+        const prelude: Request = { ...request, immediate: true };
+        this.queue = this.queue.map((entry) => (entry === request ? prelude : entry));
+        this.startImmediate(prelude);
         return true;
       }
     }
@@ -636,6 +702,7 @@ export class ConversationDirector {
         this.enqueue({
           conversation,
           holds: always,
+          immediate: true,
           instance: conversation.id,
           onFirstShowing: () => {
             const remaining = chatter.filter((pending) => pending !== key);
@@ -665,7 +732,7 @@ export class ConversationDirector {
     this.eventCue([line], id, false, "never", presentation);
   }
 
-  /** Task guidance waits behind warnings and acknowledgement receipts. */
+  /** Quest guidance on Ada's progress is immediate; it waits behind warnings and receipts. */
   taskGuidanceCue(
     presentation: Pick<Request, "onFinished" | "onFirstShowing" | "relevant"> & {
       readonly category: DialogueCategory;
@@ -685,6 +752,7 @@ export class ConversationDirector {
           trigger: { galaxy, id, kind: "chapter" },
         },
         holds: always,
+        immediate: true,
         instance: id,
         optional: "chapterArrival",
         taskCategory: category,
@@ -693,7 +761,10 @@ export class ConversationDirector {
     }
   }
 
-  /** Live flight instructions wait behind receipts and explicit next steps. */
+  /**
+   * Actionable guidance (ore, ammunition and search cues) waits for the gap, ahead of lessons,
+   * Penny and lore.
+   */
   flightGuidance(
     cue: { readonly id: string; readonly relevant: () => boolean; readonly once?: boolean },
     line: ConversationLine,
@@ -718,15 +789,15 @@ export class ConversationDirector {
     });
   }
 
-  /** A one-time live combat instruction can interrupt ordinary battle chatter. */
+  /** A one-time live combat instruction on Ada's approach, immediate ahead of other warnings. */
   encounterCue(id: string, line: ConversationLine, relevant: () => boolean): void {
     this.eventCue([line], id, false, "never", { relevant, timedWarning: true });
   }
 
   /**
    * One receipt per actual immutable outcome; distinct same-worded events remain distinct. The
-   * receipt ranks as a notice and is scheduled at once, so it shows on the step its outcome is
-   * committed unless a warning shows; then it waits, never dropped, and follows the warning.
+   * receipt is immediate and ranks as a notice, so it shows on the step its outcome is committed
+   * unless other immediate dialogue shows; then it waits, never dropped, and follows it.
    */
   scanOutcome(outcome: ScanOutcome): void {
     if (outcome.galaxy !== this.galaxy || this.handledScanOutcomes.has(outcome)) {
@@ -741,14 +812,14 @@ export class ConversationDirector {
     );
     this.revalidate();
     const receipt = this.queue.find((request) => request.notice && !request.resume);
-    if (receipt && (!this.active || rank(receipt) < rank(this.active))) {
-      this.start(receipt);
+    if (receipt) {
+      this.startImmediate(receipt);
     }
   }
 
   /**
-   * A line answering Ada's own Use press, in its speaker's voice. It ranks as a notice and shows
-   * at once unless a warning shows; then it waits and follows the warning.
+   * A line answering Ada's own Use press, in its speaker's voice. It is immediate and ranks as a
+   * notice: it shows at once unless other immediate dialogue shows; then it waits and follows it.
    */
   useAnswer(line: ConversationLine, relevant?: () => boolean): void {
     const galaxy = this.galaxy;
@@ -759,8 +830,8 @@ export class ConversationDirector {
     this.eventCue([line], id, true, "always", relevant ? { relevant } : undefined);
     this.revalidate();
     const answer = this.queue.find((request) => request.instance === id);
-    if (answer && (!this.active || rank(answer) < rank(this.active))) {
-      this.start(answer);
+    if (answer) {
+      this.startImmediate(answer);
     }
   }
 
@@ -784,13 +855,14 @@ export class ConversationDirector {
         trigger: { galaxy, id, kind: "chapter" },
       },
       holds: always,
+      immediate: true,
       instance: id,
       ...(notice ? { notice: true as const } : {}),
       ...presentation,
     });
   }
 
-  /** A confirmed discovery can supply an authored pool without changing the timing or rank. */
+  /** A confirmed discovery can supply an authored lore pool, which waits for the gap. */
   poiDiscovered(
     cue: PoiLoreCue,
     relevant?: () => boolean,
@@ -831,8 +903,9 @@ export class ConversationDirector {
   }
 
   /**
-   * A supplied onceId is saved only when the line first shows. Explicit chapter guidance
-   * waits for notices and warnings, then speaks ahead of other chatter without a cooldown.
+   * A supplied onceId is saved only when the line first shows. Explicit chapter guidance on
+   * Ada's arrival is immediate: it waits only for warnings and notices. Other arrival lore waits
+   * for the gap.
    */
   poiArrival(
     instance: string,
@@ -860,13 +933,14 @@ export class ConversationDirector {
         trigger: { galaxy: this.galaxy, id, kind: "chapter" },
       },
       holds: always,
+      ...(chapterArrival ? { immediate: true as const } : {}),
       instance: id,
       optional: chapterArrival ? "chapterArrival" : "approach",
       ...presentation,
     });
   }
 
-  /** A contextual exchange occupies one optional slot and uses the ordinary timed cooldown. */
+  /** A contextual exchange occupies one optional slot and waits for the gap. */
   contextualFlightQuip(relevant: () => boolean): void {
     const galaxy = this.galaxy;
     if (galaxy === null || this.seen.includes(flightQuipId(galaxy)) || !relevant()) {
@@ -967,7 +1041,8 @@ export class ConversationDirector {
    * still queue and a warning or scan receipt may start or keep showing, but any other line waits
    * where it was and resumes once the notice clears. A press refusal outranks every line: the
    * line showing waits where it was, warnings included, and resumes with its own remaining time
-   * once the refusal clears, unless its trigger lapses meanwhile; no line starts under it.
+   * once the refusal clears, unless its trigger lapses meanwhile; no line starts under it. A
+   * notice is not a conversation: the gap keeps counting under it.
    */
   step(dt: number, notice: NoticeRank | null, facts: ConversationFacts): void {
     const galaxy = this.galaxy;
@@ -975,6 +1050,8 @@ export class ConversationDirector {
       return;
     }
     this.latestFacts = facts;
+    this.flightTime += dt;
+    this.sinceEnded += dt;
     this.revalidate();
     this.admitWaitingReaction();
     this.pennyWait = Math.max(0, this.pennyWait - dt);
@@ -990,15 +1067,9 @@ export class ConversationDirector {
     if (notice && !this.showsOver(notice)) {
       // Under a press refusal, a line whose trigger lapses is dropped rather than resumed.
       if (notice === "refusal" && this.active && !this.valid(facts, this.active)) {
-        this.active = null;
+        this.close();
       }
-      this.queue = this.queue.filter((request) => this.valid(facts, request));
-      const [over] = this.queue
-        .filter((request) => rank(request) <= BOX_PRIORITIES.indexOf(notice))
-        .sort((a, b) => rank(a) - rank(b));
-      if (over) {
-        this.start(over);
-      }
+      this.schedule(facts, BOX_PRIORITIES.indexOf(notice));
       return;
     }
     if (
@@ -1022,7 +1093,6 @@ export class ConversationDirector {
         this.nextLine();
       }
     } else if (!this.active) {
-      this.cooldown = Math.max(0, this.cooldown - dt);
       this.quietFor = facts.inDanger ? 0 : this.quietFor + dt;
     }
     if (this.quietFor >= CONVERSATION_TUNING.quietSeconds - EPSILON) {
@@ -1131,7 +1201,12 @@ export class ConversationDirector {
       const conversation =
         guardLines[Math.min(guardLines.length - 1, Math.floor(pick * guardLines.length))];
       if (conversation) {
-        this.enqueue({ conversation, holds: always, instance: `guard:${galaxy}:${destination}` });
+        this.enqueue({
+          conversation,
+          holds: always,
+          instance: `guard:${galaxy}:${destination}`,
+          repeatKey: "warning:guard",
+        });
       }
     }
     if (facts.newStation && !facts.poiConfirmations?.some(({ cue }) => cue.kind === "station")) {
@@ -1308,6 +1383,7 @@ export class ConversationDirector {
       this.enqueue({
         conversation,
         holds,
+        ...(immediateTrigger(conversation.trigger) ? { immediate: true as const } : {}),
         instance: conversation.pool ?? conversation.id,
         ...presentation,
       });
@@ -1364,16 +1440,63 @@ export class ConversationDirector {
   }
 
   /**
-   * The highest waiting request interrupts a lower one showing, which waits to resume. With
-   * nothing showing, an interrupted line, a warning, a notice or chapter arrival guidance can
-   * start without waiting for ordinary chatter's cooldown.
+   * The repeat memory's key: its pool's, shared by every variant, or else its own instance and
+   * wording, so different lines for one subject keep their own keys. None for a once-per-save
+   * line or an answer to Ada's press.
    */
-  private schedule(facts: ConversationFacts): void {
-    this.queue = this.queue.filter((request) => this.valid(facts, request));
-    // By rank, interrupted ones first within a rank, then in request order (a stable sort).
-    const [next] = this.queue
+  private repeatKey(request: Request): string | undefined {
+    const { conversation, instance, notice, repeatKey } = request;
+    if (conversation.repeat === "never" || notice) {
+      return undefined;
+    }
+    return (
+      repeatKey ??
+      conversation.pool ??
+      [instance, ...conversation.lines.map(({ text }) => text)].join("\n")
+    );
+  }
+
+  /**
+   * Whether a repeatable key played too recently to play again: Ada is not yet the repeat
+   * distance in a straight line from where it last played (facts, this step's), or the repeat time
+   * has not passed. A line set aside after it showed is the same playing, not a repeat.
+   */
+  private repeatsTooSoon(facts: ConversationFacts, request: Request): boolean {
+    const key = this.repeatKey(request);
+    const last = key === undefined ? undefined : this.memory.get(key);
+    if (!last || request.resume?.exposed) {
+      return false;
+    }
+    const far =
+      worldDistance(facts.world, last.at, facts.position) >=
+      CONVERSATION_TUNING.repeatDistance - EPSILON;
+    return !far || this.flightTime - last.time < CONVERSATION_TUNING.repeatSeconds - EPSILON;
+  }
+
+  /** A repeatable line first shows: its key remembers where and when. */
+  private remember(request: Request): void {
+    const key = this.repeatKey(request);
+    const at = this.latestFacts?.position;
+    if (key !== undefined && at) {
+      this.memory.set(key, { at: { x: at.x, y: at.y }, time: this.flightTime });
+    }
+  }
+
+  /**
+   * Starts the next waiting request, if any may start now, ranked at most `limit` (under a game
+   * notice). Immediate dialogue shows at once: it sets aside a gap-paced line showing, or an
+   * immediate one of lower priority, which resumes after it. With nothing showing, immediate
+   * dialogue starts first, then a set-aside line resumes, and otherwise the highest gap-paced one
+   * starts once the gap has passed. A gap-paced line interrupts nothing.
+   */
+  private schedule(facts: ConversationFacts, limit = Number.POSITIVE_INFINITY): void {
+    // The repeat memory reads this step's position, so it drops a repeat only here.
+    this.prune((request) => this.valid(facts, request) && !this.repeatsTooSoon(facts, request));
+    // By rank, set-aside ones first within a rank, then in request order (a stable sort).
+    const waiting = this.queue
       .filter(
         (request) =>
+          rank(request) <= limit &&
           request.ready?.() !== false &&
           (!facts.achievementCovered || !fundingOrAchievement(request)),
       )
@@ -1381,25 +1504,30 @@ export class ConversationDirector {
         (a, b) =>
           rank(a) - rank(b) || Number(b.resume !== undefined) - Number(a.resume !== undefined),
       );
-    if (!next) {
-      return;
-    }
+    const immediate = waiting.find((request) => request.immediate);
     if (this.active) {
-      if (rank(next) < rank(this.active)) {
-        this.start(next);
+      if (immediate) {
+        this.startImmediate(immediate);
       }
       return;
     }
-    if (
-      next.resume !== undefined ||
-      next.achievement ||
-      next.optional === "reaction" ||
-      next.optional === "guidance" ||
-      next.optional === "chapterArrival" ||
-      rank(next) <= BOX_PRIORITIES.indexOf("notice") ||
-      this.cooldown <= EPSILON
-    ) {
+    const next =
+      immediate ??
+      waiting.find((request) => request.resume) ??
+      (this.sinceEnded >= CONVERSATION_TUNING.gapSeconds - EPSILON ? waiting[0] : undefined);
+    if (next) {
       this.start(next);
+    }
+  }
+
+  /**
+   * Ada's press, action or arrival shows its dialogue at once, unless immediate dialogue of the
+   * same or higher priority shows.
+   */
+  private startImmediate(request: Request): void {
+    const active = this.active;
+    if (!active?.immediate || rank(request) < rank(active)) {
+      this.start(request);
     }
   }
 
@@ -1475,17 +1603,18 @@ export class ConversationDirector {
       active.elapsed = 0;
       return;
     }
-    this.active = null;
+    this.close();
     active.achievement?.finished();
     active.onFinished?.();
-    this.cooldown = CONVERSATION_TUNING.cooldownSeconds;
-    this.quietFor = 0;
   }
 
+  /** A launch, a quantum jump arrival or an emergency jump clears the gap and repeat memory. */
   private reset(): void {
     this.latestFacts = undefined;
     this.active = null;
-    this.cooldown = 0;
+    this.sinceEnded = Number.POSITIVE_INFINITY;
+    this.flightTime = 0;
+    this.memory = new Map();
     this.dronesCalled = false;
     this.inFight = false;
     this.nearStations = null;

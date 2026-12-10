@@ -468,7 +468,7 @@ describe("donating at a station", () => {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const thanks = sunflower.find(({ id }) => id === "salvageBeacons")!.thanks;
     let acknowledgement: GameModel["conversation"] = null;
-    for (let t = 0; t < CONVERSATION_TUNING.cooldownSeconds * 4; t += 0.5) {
+    for (let t = 0; t < CONVERSATION_TUNING.gapSeconds * 4; t += 0.5) {
       model.step(0.5, idle);
       const line = model.conversation;
       expect(model.achievementNotice).toBeUndefined();
@@ -547,7 +547,13 @@ describe("donating at a station", () => {
     expect(model.achievementNotice).toBeUndefined();
     model.dismissConversation();
     for (const name of ["Sunflower Builder", "Friends Everywhere"]) {
-      model.step(0.05, idle);
+      // Each award waits out the conversation gap after the line before it.
+      let waited = 0;
+      while (!model.achievementNotice && waited < 2 * CONVERSATION_TUNING.gapSeconds) {
+        model.step(0.05, idle);
+        waited += 0.05;
+      }
+      expect(waited).toBeGreaterThan(CONVERSATION_TUNING.gapSeconds - 0.1);
       expect(model.achievementNotice).toEqual({ name });
       expect(model.conversation).toMatchObject({ achievement: true, speaker: "astra" });
       if (name === "Sunflower Builder") {
@@ -557,8 +563,10 @@ describe("donating at a station", () => {
       }
       model.dismissConversation();
     }
-    model.step(0.05, idle);
-    expect(model.achievementNotice).toBeUndefined();
+    for (let waited = 0; waited < 2 * CONVERSATION_TUNING.gapSeconds; waited += 0.05) {
+      model.step(0.05, idle);
+      expect(model.achievementNotice).toBeUndefined();
+    }
     expect(model.worldChanges(1)).toContainEqual({
       project: last.id,
       revealed: false,

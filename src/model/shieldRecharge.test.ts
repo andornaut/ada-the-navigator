@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -297,8 +298,14 @@ describe("shield recharge ore guidance", () => {
   });
 
   it("tells Ada once when credit runs out, and re-arms after ore is spent in the same step", () => {
-    const model = guidanceFlight();
+    // The opening lessons and arrival line already heard, so the guidance meets an empty box.
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.seenConversations.push("lesson:move", "lesson:aim", "arrival:1");
+    model.startGalaxy(1);
+    playOpening(model);
     const flight = model.state.flight!;
+    calm(flight);
+    endArrivalGrace(flight);
     flight.shield = model.shieldMax * 0.5;
     flight.cargo = 0;
     flight.shieldRechargeCredit = 0.01;
@@ -312,6 +319,15 @@ describe("shield recharge ore guidance", () => {
     model.step(0.1, idle);
     expect(model.conversation?.text).not.toBe(guidance);
 
+    // The guidance plays again once Ada is the repeat distance away and the repeat time has
+    // passed, the shield full meanwhile.
+    flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
+    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 0.05) {
+      flight.shield = model.shieldMax;
+      model.step(0.05, idle);
+      model.dismissConversation();
+    }
+    flight.shield = model.shieldMax * 0.5;
     flight.cargo = 1;
     model.step(0.5, idle);
     expect(model.flightEvents).toContainEqual({ amount: 1, total: 1, type: "shieldOreSpent" });

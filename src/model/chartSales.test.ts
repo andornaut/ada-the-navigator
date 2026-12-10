@@ -666,7 +666,8 @@ describe("chart sales", () => {
     const model = flying();
     const [first, second] = landmarkSites(1);
     scan(model, first!.id);
-    const heard = listen(model, 60, "hint:chart");
+    // The scan's lines play the conversation gap apart, the hint after the mapped line.
+    const heard = listen(model, 120, "hint:chart");
     expect(heard).toContain("hint:chart");
     const mapped = heard.findIndex((instance) =>
       /^(?:poi:1:(?:namedLandmark|generatedLandmark):|reaction:mapped)/u.test(instance),

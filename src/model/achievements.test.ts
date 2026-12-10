@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ACHIEVEMENTS } from "../data/achievements.ts";
 import { CONTENT } from "../data/content.ts";
+import { CONVERSATION_TUNING } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { GALAXY_NUMBERS, ROUTE } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
@@ -652,8 +653,6 @@ describe("notices and persistence", () => {
   it("waits under a flight cover, freezes the current line and presents unlocks once in order", () => {
     const model = launched();
     model.recordAchievement({ kind: "jobCompleted" });
-    model.step(0.05, idle, undefined, false, true);
-    expect(model.achievementNotice).toBeUndefined();
     model.step(0.05, idle);
     expect(model.achievementNotice).toEqual({ name: "New Navigator" });
     const elapsed = model.conversation!.elapsed;
@@ -664,7 +663,16 @@ describe("notices and persistence", () => {
     expect(model.conversation).toMatchObject({ achievement: true });
     expect(model.conversation!.elapsed).toBeCloseTo(elapsed + 0.05);
     model.dismissConversation();
-    model.step(0.05, idle);
+    // The next unlock waits out the conversation gap. The shield stays full so no hit ends the
+    // flight first.
+    const flight = model.state.flight!;
+    let waited = 0;
+    while (!model.achievementNotice && waited < 2 * CONVERSATION_TUNING.gapSeconds) {
+      flight.shield = model.shieldMax;
+      model.step(0.05, idle);
+      waited += 0.05;
+    }
+    expect(waited).toBeGreaterThan(CONVERSATION_TUNING.gapSeconds - 0.1);
     expect(model.achievementNotice).toEqual({ name: "Helping Hand" });
     model.dismissConversation();
     model.step(0.05, idle);

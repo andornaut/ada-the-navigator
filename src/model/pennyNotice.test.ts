@@ -36,10 +36,12 @@ const facts: ConversationFacts = {
   newStation: false,
   newlyMapped: [],
   pennyPoints: [],
+  position: { x: 0, y: 0 },
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
+  world: {},
 };
 
 /** A flight with an undiscovered station 1450 east of Ada, and Penny's director. */

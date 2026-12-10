@@ -1676,10 +1676,10 @@ try {
   // the right, its speaking loop running, and her teal tab.
   const astraBox = page.locator('.ada-conversation[data-speaker="astra"]:not([hidden])');
   const lessonLine = astraBox.locator(".ada-conversation-line");
-  // Allow the New Navigator celebration and the ordinary conversation cooldown.
+  // Allow galaxy one's arrival lines, the New Navigator celebration and the conversation gap.
   await lessonLine
     .filter({ hasText: /^Fly with the left stick\.$/u })
-    .waitFor({ state: "visible", timeout: 2000 * CONVERSATION_TUNING.cooldownSeconds });
+    .waitFor({ state: "visible", timeout: 3000 * CONVERSATION_TUNING.gapSeconds });
   const astraFace = astraBox.locator(".ada-conversation-portrait");
   const firstFrame = await astraFace.getAttribute("data-frame");
   await page.waitForFunction(

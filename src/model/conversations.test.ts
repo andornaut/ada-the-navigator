@@ -33,7 +33,7 @@ import type { PhantomChatter } from "./phantom/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { collectWeapon } from "./weapons.ts";
 
-const { cooldownSeconds, pennyIntervalSeconds, pennyRange, quietSeconds } = CONVERSATION_TUNING;
+const { gapSeconds, pennyIntervalSeconds, pennyRange, quietSeconds } = CONVERSATION_TUNING;
 
 const calm: ConversationFacts = {
   aimed: false,
@@ -54,10 +54,12 @@ const calm: ConversationFacts = {
   newStation: false,
   newlyMapped: [],
   pennyPoints: [],
+  position: { x: 0, y: 0 },
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
+  world: {},
 };
 
 // A shuffle that keeps each pool in the copy's order, so the first draw is the first variant.
@@ -137,7 +139,7 @@ describe("contextual flight exchanges", () => {
     expect(talk.showing?.instance).toBe("test:guidance");
     carrying = false;
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing).toBeNull();
     expect(heard).not.toContain(id);
   });
@@ -166,7 +168,8 @@ describe("contextual flight exchanges", () => {
     expect(talk.showing?.instance).toBe("test:post-sale");
     ready = true;
     expect(tapThrough(talk)).toEqual(["test:post-sale:0"]);
-    run(talk, cooldownSeconds + 0.05);
+    // Immediate guidance leaves the gap alone, so the reaction follows at once.
+    run(talk, 0.05);
     expect(talk.showing).toMatchObject({
       instance: id,
       line: { speaker: "penny", text: "Ruff!" },
@@ -233,7 +236,7 @@ describe("contextual flight exchanges", () => {
     expect(tapThrough(talk)).toEqual([`${flightQuipId(1)}:0`, `${flightQuipId(1)}:1`]);
     const shown: string[] = [];
     for (let guard = 0; guard < 4; guard++) {
-      run(talk, cooldownSeconds + 0.05);
+      run(talk, gapSeconds + 0.05);
       shown.push(...tapThrough(talk));
     }
     expect(shown).toEqual([
@@ -276,11 +279,11 @@ describe("contextual flight exchanges", () => {
       () => current,
       () => true,
     );
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.pending(id)).toBe(true);
     expect(heard).not.toContain(id);
     const reloaded = director(1, [...heard]);
-    run(reloaded.talk, cooldownSeconds + 0.05);
+    run(reloaded.talk, gapSeconds + 0.05);
     expect(reloaded.talk.pending(id)).toBe(false);
     expect(reloaded.heard).not.toContain(id);
     current = false;
@@ -302,7 +305,7 @@ describe("contextual flight exchanges", () => {
     expect(talk.showing?.instance).toBe("test:warning");
     held = false;
     talk.advance();
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing).toBeNull();
     expect(heard.filter((key) => key === id)).toHaveLength(1);
   });
@@ -514,12 +517,12 @@ describe("conversation schedule", () => {
     expect(talk.showing).toBeNull();
   });
 
-  it("shows one at a time and waits out the cooldown before the next ordinary one", () => {
+  it("shows one at a time and waits out the gap before the next one", () => {
     const { talk } = director(1, lessonsHeard);
     run(talk, 0.05, { capitalInSight: true });
     expect(tapThrough(talk)).toEqual(["arrival:1:0", "arrival:1:1"]);
-    // The capital stays in sight, so its reaction still holds when the cooldown ends.
-    run(talk, cooldownSeconds - 0.1, { capitalInSight: true });
+    // The capital stays in sight, so its reaction still holds when the gap ends.
+    run(talk, gapSeconds - 0.1, { capitalInSight: true });
     expect(talk.showing).toBeNull();
     run(talk, 0.15, { capitalInSight: true });
     expect(showing(talk)).toBe("reaction:capital:0");
@@ -529,11 +532,11 @@ describe("conversation schedule", () => {
     const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
     run(talk, 0.05, { heavyDisabled: true });
     expect(talk.showing).toBeNull();
-    run(talk, cooldownSeconds + 1, { heavyDisabled: true });
+    run(talk, gapSeconds + 1, { heavyDisabled: true });
     expect(talk.showing).toBeNull();
   });
 
-  it("warns of a blocking guard with one line of its pool, once per destination each flight", () => {
+  it("warns of a blocking guard with one line of its pool, under one repeat key", () => {
     const pool = CONVERSATIONS.filter(({ trigger }) => trigger.kind === "guard");
     expect(pool.map(({ id }) => id)).toEqual([
       "warning:guard:1",
@@ -546,20 +549,27 @@ describe("conversation schedule", () => {
       "A guard is blocking the way in. We’ll have to take it out first.",
     ]);
     pool.forEach(({ id }, index) => {
-      const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+      const { talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
       run(talk, 0.05, { guardCues: [{ destination: "quest", pick: (index + 0.5) / 3 }] });
       expect(talk.showing?.conversation.id).toBe(id);
       expect(talk.showing?.instance).toBe("guard:1:quest");
       tapThrough(talk);
-      // The same destination's cue does not play again this flight; another destination's does.
-      run(talk, 1, { guardCues: [{ destination: "quest", pick: 0 }] });
+      // The same destination's cue does not play again this flight; another destination's waits
+      // for the repeat distance and time that the guard lines share.
+      run(talk, CONVERSATION_TUNING.gapSeconds, { guardCues: [{ destination: "quest", pick: 0 }] });
       expect(talk.showing).toBeNull();
       run(talk, 0.05, { guardCues: [{ destination: "growers", pick: 0 }] });
+      expect(talk.showing).toBeNull();
+      run(talk, CONVERSATION_TUNING.repeatSeconds);
+      run(talk, 0.05, {
+        guardCues: [{ destination: "growers", pick: 0 }],
+        position: { x: CONVERSATION_TUNING.repeatDistance, y: 0 },
+      });
       expect(talk.showing?.instance).toBe("guard:1:growers");
     });
   });
 
-  it("orders waiting conversations warning, lesson, Penny, lore", () => {
+  it("orders waiting conversations lesson, Penny, lore", () => {
     const { talk } = director(1, ["lesson:move", "lesson:aim", "lesson:dock", "arrival:1"]);
     run(talk, 0.05, {
       newlyMapped: ["growers"],
@@ -568,52 +578,54 @@ describe("conversation schedule", () => {
     });
     expect(showing(talk)).toBe("lesson:stardust:0");
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05, { pennyPoints: ["cache"] });
+    run(talk, gapSeconds + 0.05, { pennyPoints: ["cache"] });
     expect(showing(talk)).toBe(`${pennyInstance(1, "cache")}:0`);
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing?.conversation.priority).toBe("lore");
   });
 
-  it("lets a higher conversation interrupt a lower one, which resumes after it", () => {
+  it("lets no gap-paced conversation interrupt another, whatever its priority", () => {
     const { talk } = director(1, ["lesson:move", "lesson:aim", "lesson:dock", "arrival:1"]);
     run(talk, 0.05, { pennyPoints: ["cache"] });
-    talk.advance();
-    run(talk, 2, { pennyPoints: ["cache"] });
-    expect(showing(talk)).toBe("penny:1:cache:1");
+    expect(showing(talk)).toBe("penny:1:cache:0");
     run(talk, 0.05, { pennyPoints: ["cache"], stardustInSight: true });
-    expect(showing(talk)).toBe("lesson:stardust:0");
+    expect(showing(talk)).toBe("penny:1:cache:0");
     tapThrough(talk);
-    // Penny resumes at once, on the line she was on, ahead of the cooldown.
-    run(talk, 0.05, { pennyPoints: ["cache"] });
-    expect(showing(talk)).toBe("penny:1:cache:1");
-    run(talk, lineTime(talk) - 2.1, { pennyPoints: ["cache"] });
-    expect(showing(talk)).toBe("penny:1:cache:1");
-    run(talk, 0.1, { pennyPoints: ["cache"] });
+    run(talk, gapSeconds - 0.1, { stardustInSight: true });
     expect(talk.showing).toBeNull();
+    run(talk, 0.15, { stardustInSight: true });
+    expect(showing(talk)).toBe("lesson:stardust:0");
   });
 
-  it("drops an interrupted conversation that is no longer relevant", () => {
+  it("drops a set-aside conversation that is no longer relevant", () => {
     const { talk } = director(1, ["lesson:move", "lesson:aim", "lesson:dock", "arrival:1"]);
     run(talk, 0.05, { pennyPoints: ["cache"] });
-    run(talk, 0.05, { pennyPoints: ["cache"], stardustInSight: true });
-    expect(showing(talk)).toBe("lesson:stardust:0");
+    talk.chapterCue({ speaker: "astra", text: "A story beat." });
+    run(talk, 0.05, { pennyPoints: ["cache"] });
+    expect(talk.showing?.line.text).toBe("A story beat.");
     tapThrough(talk);
     // The cache was found meanwhile, so Penny's sense has nothing left to point at.
-    run(talk, cooldownSeconds - 1);
+    run(talk, gapSeconds - 1);
     expect(talk.showing).toBeNull();
   });
 
-  it("lets a warning skip the cooldown and interrupt an ordinary conversation", () => {
-    const { talk } = director(1, lessonsHeard);
-    run(talk, 0.05);
-    expect(showing(talk)).toBe("arrival:1:0");
+  it("holds warnings to the gap like every gap-paced line", () => {
+    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+    run(talk, 0.05, { capitalInSight: true });
+    expect(showing(talk)).toBe("reaction:capital:0");
     run(talk, 0.05, drones);
+    expect(showing(talk)).toBe("reaction:capital:0");
+    tapThrough(talk);
+    run(talk, gapSeconds - 0.1, drones);
+    expect(talk.showing).toBeNull();
+    run(talk, 0.15, drones);
     expect(showing(talk)).toBe("warning:drones:0");
     tapThrough(talk);
-    run(talk, 0.05, drones);
-    expect(showing(talk)).toBe("arrival:1:0");
-    run(talk, 1, { inDanger: true, shieldFraction: 0.2 });
+    const lowShield = { inDanger: true, shieldFraction: 0.2 };
+    run(talk, gapSeconds - 0.1, lowShield);
+    expect(talk.showing).toBeNull();
+    run(talk, 0.15, lowShield);
     expect(showing(talk)).toBe("warning:shieldLow:0");
   });
 
@@ -663,7 +675,7 @@ describe("conversation triggers", () => {
       text: "Fly with the {move}.",
     });
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(showing(talk)).toBe("lesson:aim:0");
   });
 
@@ -711,14 +723,14 @@ describe("conversation triggers", () => {
     const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
     run(talk, 0.05, { newlyMapped: ["workshop"] });
     const lines = [tapThrough(talk)];
-    run(talk, 0.05);
+    run(talk, gapSeconds + 0.05);
     lines.push(tapThrough(talk));
     expect(lines.flat().map((line) => line.replace(/:\d+$/u, ""))).toEqual([
       "meeting:1:workshop",
       "meeting:1:workshop",
       "poi:1:storyPlace:workshop",
     ]);
-    run(talk, cooldownSeconds + 0.05, { newStation: true, newlyMapped: ["growers"] });
+    run(talk, gapSeconds + 0.05, { newStation: true, newlyMapped: ["growers"] });
     expect(showing(talk)).toBe("meeting:1:growers:0");
   });
 
@@ -727,9 +739,9 @@ describe("conversation triggers", () => {
     talk.beginFlight(1);
     run(talk, 0.05, { newlyMapped: ["growers", "salvagers", "growers"] });
     expect(tapThrough(talk)).toEqual(["poi:1:storyPlace:growers:0"]);
-    run(talk, 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(tapThrough(talk)).toEqual(["poi:1:storyPlace:salvagers:0"]);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing).toBeNull();
   });
 
@@ -744,9 +756,9 @@ describe("conversation triggers", () => {
     ]);
     run(talk, 0.05, { mappedStoryRoles, newlyMapped: [first, second, first] });
     expect(tapThrough(talk)).toEqual([`poi:5:storyPlace:settlement:${first}:0`]);
-    run(talk, 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(tapThrough(talk)).toEqual([`poi:5:storyPlace:settlement:${second}:0`]);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing).toBeNull();
   });
 
@@ -754,9 +766,9 @@ describe("conversation triggers", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1"]);
     run(talk, 0.05, { capitalInSight: true, frigateInSight: true });
     expect(tapThrough(talk)).toEqual(["reaction:frigate:0", "reaction:frigate:1"]);
-    run(talk, cooldownSeconds + 0.05, { capitalInSight: true, frigateInSight: true });
+    run(talk, gapSeconds + 0.05, { capitalInSight: true, frigateInSight: true });
     expect(tapThrough(talk)).toEqual(["reaction:capital:0", "reaction:capital:1"]);
-    run(talk, cooldownSeconds + 1, { capitalInSight: true, frigateInSight: true });
+    run(talk, gapSeconds + 1, { capitalInSight: true, frigateInSight: true });
     expect(talk.showing).toBeNull();
     expect(heard).not.toContain("reaction:capital");
     talk.beginFlight(1);
@@ -764,8 +776,8 @@ describe("conversation triggers", () => {
     expect(showing(talk)).toBe("reaction:capital:0");
   });
 
-  it("warn of a low shield once per fight, at a quarter or less", () => {
-    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+  it("warn of a low shield once per fight, at a quarter or less, past the repeat memory", () => {
+    const { talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     run(talk, 0.05, { inDanger: true });
     tapThrough(talk);
     run(talk, 0.5, { inDanger: true, shieldFraction: 0.26 });
@@ -779,10 +791,16 @@ describe("conversation triggers", () => {
     expect(talk.showing?.line).toEqual({ mood: "upset", speaker: "penny", text: "Whimper..." });
     expect(talk.warningShowing).toBe(true);
     tapThrough(talk);
-    run(talk, 1, { inDanger: true, shieldFraction: 0.1 });
+    const low = { inDanger: true, shieldFraction: 0.1 };
+    run(talk, 1, low);
     expect(talk.showing).toBeNull();
+    // A new fight in the same place soon after stays quiet; one far away and later warns.
     run(talk, 0.05);
-    run(talk, 0.05, { inDanger: true, shieldFraction: 0.1 });
+    run(talk, gapSeconds, low);
+    expect(talk.showing).toBeNull();
+    run(talk, CONVERSATION_TUNING.repeatSeconds);
+    const far = { x: CONVERSATION_TUNING.repeatDistance, y: 0 };
+    run(talk, 0.05, { ...low, position: far });
     expect(showing(talk)).toBe("warning:shieldLow:0");
   });
 
@@ -819,13 +837,13 @@ describe("conversation triggers", () => {
       [4, 2, "archie:held:2"],
       [5, 3, "archie:held:3"],
     ] as const) {
-      const { heard, talk } = director(galaxy, lessonsHeard);
+      const { heard, talk } = director(galaxy, [...lessonsHeard, `arrival:${galaxy}`]);
       run(talk, 0.05, { ...drones, holodisks });
       expect(talk.showing?.conversation.id).toBe(line);
       expect(tapThrough(talk)).toEqual([`archie:${galaxy}:0`, `archie:${galaxy}:1`]);
       expect(heard).toContain(`archie:${galaxy}`);
-      // Once per galaxy: later engagements there call out the drones.
-      run(talk, 0.05);
+      // Once per galaxy: later engagements there call out the drones, after the gap.
+      run(talk, gapSeconds);
       run(talk, 0.05, { ...drones, holodisks: holodisks + 1 });
       expect(showing(talk)).toBe("warning:drones:0");
     }
@@ -854,7 +872,7 @@ describe("conversation triggers", () => {
       expect(talk.showing?.instance).toBe("lesson:move");
       tapThrough(talk);
       // Ada has left the item's range, or stays in it, when the cooldown ends.
-      run(talk, cooldownSeconds + 0.1, { lostItemNear: after });
+      run(talk, gapSeconds + 0.1, { lostItemNear: after });
       expect(showing(talk)).toBe(shown);
       expect(heard.includes("penny:1:job:lost")).toBe(after !== null);
     },
@@ -893,7 +911,7 @@ describe("conversation triggers", () => {
 
   it("keep each galaxy's quiet lines to its own pool", () => {
     const { talk } = director(2, [...lessonsHeard, "arrival:2", "quiet:2:notice", "quiet:2:whole"]);
-    run(talk, 3 * (quietSeconds + cooldownSeconds));
+    run(talk, 3 * (quietSeconds + gapSeconds));
     expect(talk.showing).toBeNull();
   });
 
@@ -910,10 +928,10 @@ describe("conversation triggers", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     run(talk, 0.05, { pennyPoints: ["a"] });
     tapThrough(talk);
-    run(talk, cooldownSeconds + 1, { pennyPoints: ["b"] });
+    run(talk, gapSeconds + 1, { pennyPoints: ["b"] });
     expect(talk.showing).toBeNull();
     expect(heard).not.toContain("penny:1:b");
-    run(talk, pennyIntervalSeconds - cooldownSeconds - 1.2);
+    run(talk, pennyIntervalSeconds - gapSeconds - 1.2);
     run(talk, 0.05, { pennyPoints: ["c"] });
     expect(talk.showing).toBeNull();
     run(talk, 0.3);
@@ -1044,6 +1062,10 @@ describe("drone engagements in flight", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.prologueSeen = true;
     model.state.unlocked = [1, 2, 3];
+    // Past the lessons, arrival and first celebration, which would otherwise hold the drones' line
+    // for the gap.
+    model.state.achievements.unlocked.push("newNavigator");
+    model.state.seenConversations.push(...lessonsHeard, `arrival:${galaxy}`);
     for (const held of recovered) {
       model.state.progress[held].holodisk = true;
     }
@@ -1220,7 +1242,7 @@ describe("conversations in the game", () => {
       kind === "station" ? model.state.progress[1].stations : model.state.progress[1].known,
     ).toContain(id);
     // Penny can sense other nearby points before the lower-priority discovery chatter.
-    for (let i = 0; i <= lineSteps(cooldownSeconds + 0.1); i++) {
+    for (let i = 0; i <= lineSteps(gapSeconds + 0.1); i++) {
       const current = model.conversation;
       if (current?.key.startsWith(prefix)) {
         break;
@@ -1368,9 +1390,10 @@ describe("conversations in the game", () => {
   });
 
   it("show a warning over a notice, which waits with its time and resumes after", () => {
-    const model = flying();
+    // Past the lessons, so nothing holds the warning for the gap.
+    const model = flying([...lessonsHeard, "arrival:1"]);
     model.step(0.05, idle);
-    expect(model.conversation?.key).toBe("lesson:move:0");
+    expect(model.conversation).toBeNull();
     const flight = model.state.flight!;
     // Far from any friendly place with danger running and the shield low, as in a fight.
     flight.player.x += CONTENT.tuning.exclusionRadius * 3;
@@ -1416,14 +1439,12 @@ describe("conversations in the game", () => {
     }
     expect(model.state.notice).toBe("");
     expect(model.noticeOpacity).toBe(0);
-    model.step(0.05, idle);
-    expect(model.conversation?.key).toBe("lesson:move:0");
   });
 
   it("show a press refusal over a warning, which starts once the refusal clears", () => {
-    const model = flying();
+    const model = flying([...lessonsHeard, "arrival:1"]);
     model.step(0.05, idle);
-    expect(model.conversation?.key).toBe("lesson:move:0");
+    expect(model.conversation).toBeNull();
     const flight = model.state.flight!;
     flight.player.x += CONTENT.tuning.exclusionRadius * 3;
     clearRocks(flight, { x: flight.player.x, y: flight.player.y + 300 });
@@ -1526,11 +1547,13 @@ describe("conversations in the game", () => {
 
 describe("line pools", () => {
   /** The variant ids a pool shows over plays, each tapped through and its cooldown waited out. */
+  /** Each play at a new place the repeat distance on, so only the repeat time holds it back. */
   function plays(talk: ConversationDirector, count: number, facts: Partial<ConversationFacts>) {
     const ids: string[] = [];
     for (let play = 0; play < count; play++) {
-      for (let guard = 0; guard < 1000 && !talk.showing; guard++) {
-        run(talk, 0.05, facts);
+      const position = { x: play * CONVERSATION_TUNING.repeatDistance, y: 0 };
+      for (let guard = 0; guard < 4000 && !talk.showing; guard++) {
+        run(talk, 0.05, { ...facts, position });
       }
       ids.push(talk.showing?.conversation.id ?? "");
       tapThrough(talk);
@@ -1579,7 +1602,11 @@ describe("line pools", () => {
     // last one drawn, so it moves to the shuffle's end.
     const values = [0.99, 0.99, 0.99, 0, 0.99, 0.99];
     const random = () => values.shift() ?? 0.99;
-    const talk = new ConversationDirector(CONVERSATIONS, [...lessonsHeard, "arrival:1"], random);
+    const talk = new ConversationDirector(
+      CONVERSATIONS,
+      [...lessonsHeard, "arrival:1", ...quietHeard],
+      random,
+    );
     talk.beginFlight(1);
     expect(plays(talk, 8, { newlyMapped: ["landmark"] }).map((id) => id.split(":")[2])).toEqual([
       "1",
@@ -1594,7 +1621,7 @@ describe("line pools", () => {
   });
 
   it("react to each newly mapped place and station, with their own pools", () => {
-    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+    const { talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     expect(plays(talk, 2, { newlyMapped: ["landmark"] })).toEqual([
       "reaction:mapped:1",
       "reaction:mapped:2",
@@ -1605,34 +1632,39 @@ describe("line pools", () => {
     ]);
   });
 
-  it("greet a return to a mapped station once per station each flight", () => {
-    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+  it("greet a return to a mapped station once per station each flight, past the repeat memory", () => {
+    const { talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     // In range as the flight starts: no return.
     run(talk, 0.05, { stationsNear: ["a"] });
-    run(talk, cooldownSeconds);
+    run(talk, gapSeconds);
     expect(talk.showing).toBeNull();
     // Mapped as Ada arrives: the station's own reaction, no return.
     run(talk, 0.05, { newStation: true, stationsDiscovered: ["b"], stationsNear: ["b"] });
     expect(showing(talk)).toBe("reaction:station:0");
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     run(talk, 0.05, { stationsNear: ["a"] });
     expect(showing(talk)).toBe("return:1:a:0");
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
+    // Every return shares the pool's repeat key: another station's waits for the repeat memory.
     run(talk, 0.05, { stationsNear: ["a"] });
     run(talk, 0.05, { stationsNear: ["b"] });
+    expect(talk.showing).toBeNull();
+    const far = { x: CONVERSATION_TUNING.repeatDistance, y: 0 };
+    run(talk, CONVERSATION_TUNING.repeatSeconds, { position: far });
+    run(talk, 0.05, { position: far, stationsNear: ["b"] });
     expect(showing(talk)).toBe("return:1:b:0");
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
-    run(talk, cooldownSeconds, { stationsNear: ["a"] });
+    run(talk, gapSeconds + 0.05);
+    run(talk, gapSeconds, { stationsNear: ["a"] });
     expect(talk.showing).toBeNull();
     // A return left before it plays is dropped.
     talk.beginFlight(1);
     run(talk, 0.05);
     run(talk, 0.05, { dronesNear: true, inDanger: true, stationsNear: ["a"] });
     tapThrough(talk);
-    run(talk, cooldownSeconds + 0.05);
+    run(talk, gapSeconds + 0.05);
     expect(talk.showing).toBeNull();
   });
 
@@ -1644,10 +1676,10 @@ describe("line pools", () => {
       "meeting:3:family:1",
       "meeting:3:family:2",
     ]);
-    run(talk, cooldownSeconds + 0.05, { encounters: ["stationNear"] });
+    run(talk, gapSeconds + 0.05, { encounters: ["stationNear"] });
     expect(tapThrough(talk)).toEqual(["meeting:3:voron:0", "meeting:3:voron:1"]);
     talk.beginFlight(3);
-    run(talk, cooldownSeconds + 0.05, { encounters: ["familyInSight", "stationNear"] });
+    run(talk, gapSeconds + 0.05, { encounters: ["familyInSight", "stationNear"] });
     expect(talk.showing).toBeNull();
     const cartwheel = director(2, [...lessonsHeard, "arrival:2"]);
     run(cartwheel.talk, 0.05, { encounters: ["hubNear"] });
@@ -1655,7 +1687,7 @@ describe("line pools", () => {
     // Each galaxy's cue names its own people.
     expect(heard).toEqual(expect.arrayContaining(["meeting:3:family", "meeting:3:voron"]));
     const sunflower = director(1, [...lessonsHeard, "arrival:1"]);
-    run(sunflower.talk, cooldownSeconds, { encounters: ["hubNear", "stationNear"] });
+    run(sunflower.talk, gapSeconds, { encounters: ["hubNear", "stationNear"] });
     expect(sunflower.talk.showing).toBeNull();
   });
 });

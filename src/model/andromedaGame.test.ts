@@ -367,7 +367,7 @@ describe("mounted Andromeda chapter", () => {
       if (continued.conversation?.speaker === "penny") {
         // An actual nearby marker hint can play ahead of lore at the station.
         continued.dismissConversation();
-        continued.step(CONVERSATION_TUNING.cooldownSeconds + 0.001, idle);
+        continued.step(CONVERSATION_TUNING.gapSeconds + 0.001, idle);
       }
       expect(continued.conversation?.text).toBe(line);
       expect(continued.warningShowing).toBe(false);
@@ -729,7 +729,7 @@ describe("mounted Andromeda chapter", () => {
         (object.kind !== "rock" && !(object.kind === "debris" && object.asteroid)),
     );
     // Isolate the quiet window from passing patrols as well.
-    const quietLimit = CONVERSATION_TUNING.cooldownSeconds * 2 + 5;
+    const quietLimit = CONVERSATION_TUNING.gapSeconds * 2 + 5;
     for (let elapsed = 0; elapsed < quietLimit; elapsed += 0.5) {
       flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
       flight.shots = flight.shots.filter(({ enemy }) => !enemy);

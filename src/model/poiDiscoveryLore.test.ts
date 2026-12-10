@@ -84,10 +84,12 @@ const facts: ConversationFacts = {
   newStation: false,
   newlyMapped: [],
   pennyPoints: [],
+  position: { x: 0, y: 0 },
   shieldFraction: 1,
   stardustInSight: false,
   stationsDiscovered: [],
   stationsNear: [],
+  world: {},
 };
 
 it("binds all authored pools to the exact established identities and their two distinct lines", () => {
@@ -192,7 +194,7 @@ function clearFixtureThreats(model: GameModel) {
  * the rocks and debris the previous step generated: no line depends on scenery, and each step
  * would otherwise resolve Ada and every moving piece against all of it.
  */
-function hear(model: GameModel, seconds = CONVERSATION_TUNING.cooldownSeconds + 1) {
+function hear(model: GameModel, seconds = CONVERSATION_TUNING.gapSeconds + 1) {
   settleUnrelatedCues(model);
   const played = [];
   const steps = Math.ceil(seconds / 0.05);
@@ -321,7 +323,7 @@ it("announces each drawn cache once, with no marker, reward or survey write", ()
   }
   // An id with no drawn cache announces nothing.
   model.discoveryCacheDisplayed("chunk:1,0:99");
-  const received = hear(model, CONVERSATION_TUNING.cooldownSeconds + 1);
+  const received = hear(model, CONVERSATION_TUNING.gapSeconds + 1);
   expect(received.filter((line) => words.includes(line))).toHaveLength(2);
   expect(new Set(received.filter((line) => words.includes(line))).size).toBe(2);
   // The caches write no marker; Penny's range sensing of other places is not theirs.
@@ -432,7 +434,7 @@ it("allows a closing, already sensed target without revealing its identity and e
   flight.player = point;
   flight.velocity = { x: 0, y: 0 };
   // Page this actual neighbourhood and finish any first warnings before the controlled approach.
-  hear(model, CONVERSATION_TUNING.cooldownSeconds + 2);
+  hear(model, CONVERSATION_TUNING.gapSeconds + 2);
   // Only the target is under test: nearby stations Penny has heard have had their approach lines.
   for (const station of flight.objects.filter(({ kind }) => kind === "station")) {
     model.state.seenConversations.push(
@@ -506,7 +508,7 @@ it("prioritizes a receipt over an interrupted approach and discards a context th
   expect(talk.showing).toBeNull();
 });
 
-it("delivers distinct mixed confirmation events in order without starting a new cooldown between them", () => {
+it("delivers distinct mixed confirmation events in order, the conversation gap apart", () => {
   const talk = new ConversationDirector([], []);
   talk.beginFlight(1);
   talk.step(0.05, null, {
@@ -521,6 +523,8 @@ it("delivers distinct mixed confirmation events in order without starting a new 
   for (let i = 0; i < 3; i++) {
     instances.push(talk.showing?.instance);
     talk.advance();
+    talk.step(CONVERSATION_TUNING.gapSeconds - 0.05, null, facts);
+    expect(talk.showing).toBeNull();
     talk.step(0.05, null, facts);
   }
   expect(instances).toEqual([
