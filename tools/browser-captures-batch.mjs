@@ -4838,20 +4838,21 @@ export function batchCaptures(ctx) {
         await settle();
         assert.equal(await named.evaluate((button) => button.matches(".ada-story-route")), true);
         await ctx.pageShot(`${name}-2-action.png`);
+        // A key press first, so the focus is keyboard focus and draws the ring.
+        await page.keyboard.press("Shift");
         await named.focus();
-        await page.waitForTimeout(100);
+        assert.equal(await named.evaluate((button) => button.matches(":focus-visible")), true);
+        await page.waitForTimeout(150);
         await ctx.pageShot(`${name}-2-action-focused.png`);
         await named.blur();
+        // Held down for the pressed face, then released on the action, which activates it.
         const box = await named.boundingBox();
         assert.ok(box, `${chapter}'s named action has a box`);
         await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
         await page.mouse.down();
         await page.waitForTimeout(100);
         await ctx.pageShot(`${name}-2-action-pressed.png`);
-        await page.mouse.move(0, 0);
         await page.mouse.up();
-        await settle();
-        await named.click();
         await card.locator("button:visible", { hasText: action }).waitFor({ state: "detached" });
         await settle();
         await ctx.pageShot(`${name}-3-handover.png`);
