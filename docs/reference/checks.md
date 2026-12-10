@@ -341,7 +341,12 @@ checklist item in its own text column. The set saves
 `job-copy-<view>-<galaxy>.json` and fails on text over two lines or clipped, a
 Jobs pane showing other than its board's first four rows, a box on the page
 that scrolls or a footer on more than one row. A set takes about a minute, so
-name one per run. `ada-0659-policy`, `ada-0659-policy-flight` and
+name one per run. `quest-titles` opens Quest details at 720x360 and on the
+notched phone for the widest story titles (Cartwheel's regulars and Needle's
+Practice Channel steps), Sunflower's tool kit and spare parts steps and a
+posted lead. It saves `quest-title-<view>-<fixture>.png` and
+`quest-titles.json`, with each route's box, endpoint press areas and arrow, and
+fails on a title over one line, a description over two or a box that scrolls. `ada-0659-policy`, `ada-0659-policy-flight` and
 `ada-0659-policy-story` take each view on the notched phone, at its device pixel
 ratio 3, and at 720x360: the start screen's Menu, Settings with the FPS counter off and on and the
 website's Menus table; the Paused card and the galaxy map after D, L, H and A with

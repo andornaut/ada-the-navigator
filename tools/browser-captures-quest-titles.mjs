@@ -1,0 +1,272 @@
+import assert from "node:assert/strict";
+
+import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
+import { measureJobCopy } from "./browser-job-copy.mjs";
+import { output, pauseClock, save } from "./browser-support.mjs";
+
+// The Quest details review set for tools/browser-captures.mjs (art/layout.md "Quest detail"):
+// `quest-titles` opens Quest details for the fixtures below (the widest story titles, Sunflower's
+// tool kit and spare parts steps with their two-endpoint routes, and a posted lead) at 720x360
+// and on the notched phone, saves quest-title-<view>-<fixture>.png and quest-titles.json, and
+// fails when a title takes more than one line, a description more than two, or a box in the card
+// scrolls. The JSON records each route's box, endpoint faces and press areas, and arrow in CSS px.
+
+const [
+  { GameModel },
+  { CONTENT },
+  { playOpening, supportEntropy },
+  { SAVE_RESTORE, restoreSave },
+  { ECONOMY },
+  { ensureStation },
+  { stationsNear },
+] = await Promise.all([
+  import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
+  import(new URL("../src/data/content.ts", import.meta.url)),
+  import(new URL("../src/testing/launch.ts", import.meta.url)),
+  import(new URL("../src/saving/index.ts", import.meta.url)),
+  import(new URL("../src/data/economy.ts", import.meta.url)),
+  import(new URL("../src/model/flight/index.ts", import.meta.url)),
+  import(new URL("../src/model/stations/index.ts", import.meta.url)),
+]);
+
+/** Each view's viewport and whether it takes the notched phone's insets. */
+const VIEWS = {
+  [NOTCH_VIEW.name]: [NOTCH_VIEW.viewport, true],
+  "720x360": [{ height: 360, width: 720 }, false],
+};
+/** The most lines a description may take. */
+const LINE_BUDGET = 2;
+const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
+
+const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
+/** Story fixtures: each chapter progress and the objective it makes current. */
+const STORIES = [
+  {
+    galaxy: 1,
+    index: 2,
+    name: "toolkit",
+    progress: { introduced: true, known: SUNFLOWER_KNOWN, stage: 2 },
+  },
+  {
+    galaxy: 1,
+    index: 3,
+    name: "spare-parts",
+    progress: { introduced: true, known: SUNFLOWER_KNOWN, stage: 3 },
+  },
+  {
+    galaxy: 2,
+    index: 3,
+    name: "regulars",
+    progress: { introduced: true, stage: 3 },
+  },
+  {
+    galaxy: 4,
+    index: 2,
+    name: "practice-channel",
+    progress: {
+      introduced: true,
+      known: ["elderLoom", "needlePractice"],
+      needle: { approach: "independent", briefed: true, eyeLit: 0, met: true, practiceLit: 0 },
+    },
+  },
+];
+
+const inTurn = (items, step) =>
+  items.reduce(
+    (previous, item, index) => previous.then(() => step(item, index)),
+    Promise.resolve(),
+  );
+
+/** Galaxy `galaxy`'s opened flight, cleared of enemies and lessons. */
+function flightModel(galaxy) {
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  model.state.unlocked = [1, 2, 3, 4, 5, 6];
+  model.startGalaxy(galaxy);
+  playOpening(model);
+  const flight = model.state.flight;
+  assert.ok(flight, `The fixture requires galaxy ${galaxy}'s flight`);
+  model.state.dialogue = null;
+  model.state.seenConversations.push(...LESSONS, `arrival:${galaxy}`);
+  flight.shots = [];
+  flight.mines = [];
+  flight.velocity = { x: 0, y: 0 };
+  flight.objects = flight.objects.filter(({ kind }) => kind !== "enemy");
+  return model;
+}
+
+/** Galaxy `galaxy`'s flight with `progress` applied and the objective at `index` current. */
+function storyModel({ galaxy, index, progress }) {
+  const model = flightModel(galaxy);
+  const current = model.state.progress[galaxy];
+  const { needle, ...rest } = progress;
+  Object.assign(current, rest);
+  if (needle) {
+    current.needle = { ...current.needle, ...needle };
+  }
+  const title = CONTENT.chapters[galaxy].objectives[index];
+  assert.equal(model.objective, title, `Galaxy ${galaxy}'s fixture shows "${title}"`);
+  return { model, questId: `story:${galaxy}:${current.stage}`, title };
+}
+
+/**
+ * Sunflower's flight with a posted, untaken lead: a seeded station's hunt or rescue offer under a
+ * point-of-interest lead id, as an exploration discovery posts it.
+ */
+function leadModel() {
+  const galaxy = 1;
+  const model = flightModel(galaxy);
+  const flight = model.state.flight;
+  const sites = stationsNear(ECONOMY, galaxy, 40000, { x: 0, y: 0 });
+  for (const site of sites) {
+    ensureStation(CONTENT, site.id, flight);
+    model.state.docked = site.id;
+    model.jobBoard();
+  }
+  model.state.docked = null;
+  const offer = Object.values(model.state.jobs.boards[galaxy] ?? {})
+    .flat()
+    .find(({ type }) => type === "hunt" || type === "rescue");
+  assert.ok(offer, "A Sunflower board offers a hunt or rescue to post as a lead");
+  model.state.progress[galaxy].stations = sites.map(({ id }) => id);
+  model.state.jobs.boards[galaxy] = {
+    [offer.station]: [{ ...structuredClone(offer), id: `lead:poi:${galaxy}:0,0:0` }],
+  };
+  const questId = `lead:${galaxy}:${offer.station}`;
+  const entry = model.quests.find(({ id }) => id === questId);
+  assert.ok(entry, "The posted lead lists in Quests");
+  return { model, questId, title: entry.line.text };
+}
+
+/** Every fixture by name. */
+const FIXTURES = [
+  ...STORIES.map((story) => [story.name, () => storyModel(story)]),
+  ["lead", leadModel],
+];
+
+/**
+ * Builds the quest title set over the runner's fixture helpers: `ctx` supplies openFixture,
+ * phoneInsets, fixtureFile and page.
+ */
+export function questTitleCaptures(ctx) {
+  const visible = (page, selector) => page.locator(`${selector} >> visible=true`);
+  async function settle(page) {
+    await page.mouse.move(0, 0);
+    await page.evaluate(
+      () =>
+        new Promise((done) => {
+          requestAnimationFrame(() => requestAnimationFrame(done));
+        }),
+    );
+  }
+  async function open(model, name, [viewport, insets]) {
+    const serialized = model.save();
+    assert.deepEqual(restoreSave(serialized), model.state, `Canonical restore accepts ${name}`);
+    ctx.fixtureFile(name, "Quest title fixture", serialized);
+    await ctx.openFixture(serialized, { frozen: false, viewport });
+    const page = ctx.page();
+    if (insets) {
+      await pauseClock(page);
+      await ctx.phoneInsets();
+    }
+    await page.clock.resume();
+    return page;
+  }
+  /** The detail card's title lines and every box in it that scrolls. */
+  function geometry(card) {
+    const dialog = card.closest('[role="dialog"]') ?? card;
+    const labelledBy = dialog.getAttribute("aria-labelledby");
+    const heading =
+      (labelledBy && document.getElementById(labelledBy)) ||
+      dialog.querySelector('h1, h2, [role="heading"]');
+    // Each line's top from the title's text alone: an icon or badge beside it sits at another top.
+    const tops = new Set();
+    const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const rect of range.getClientRects()) {
+        if (rect.width > 0 && rect.height > 0) {
+          tops.add(Math.round(rect.top));
+        }
+      }
+    }
+    const scrolling = [card, ...card.querySelectorAll("*")]
+      .filter(
+        (node) =>
+          ["auto", "scroll"].includes(getComputedStyle(node).overflowY) &&
+          node.scrollHeight > node.clientHeight,
+      )
+      .map((node) => ({
+        className: String(node.className),
+        client: node.clientHeight,
+        scroll: node.scrollHeight,
+      }));
+    const box = (element) => {
+      const rect = element.getBoundingClientRect();
+      return { height: rect.height, width: rect.width, x: rect.x, y: rect.y };
+    };
+    const route = card.querySelector(".ada-quest-route");
+    const press = (endpoint) => {
+      const style = getComputedStyle(endpoint, "::before");
+      const face = box(endpoint);
+      // The press area's top and bottom offsets from the face, in CSS px.
+      return { bottom: -parseFloat(style.bottom), top: -parseFloat(style.top), face };
+    };
+    return {
+      overflow: heading.dataset.titleOverflow ?? null,
+      route: route && {
+        arrow: box(route.querySelector(".ada-quest-arrow")),
+        box: box(route),
+        endpoints: [...route.querySelectorAll(".ada-quest-endpoint")].map(press),
+        stacked: route.hasAttribute("data-stacked"),
+      },
+      text: heading.textContent.trim(),
+      titleLines: tops.size,
+      scrolling,
+    };
+  }
+
+  async function questTitles() {
+    const report = [];
+    try {
+      await inTurn(Object.keys(VIEWS), (view) =>
+        inTurn(FIXTURES, async ([fixture, build]) => {
+          const { model, questId, title } = build();
+          const name = `quest-title-${view}-${fixture}`;
+          const page = await open(model, name, VIEWS[view]);
+          await visible(page, '[data-ui-navigation="pause"]').click();
+          await visible(page, '[data-action="pause-quests"]').click();
+          await visible(page, `.ada-quests-screen [data-quest-id="${questId}"]`).click();
+          await visible(page, ".ada-quests-screen .ada-quest-objective").waitFor();
+          await settle(page);
+          const shown = await visible(page, ".ada-quests-screen").evaluate(geometry);
+          const copy = (await measureJobCopy(page)).filter(
+            ({ clipped, lines }) => clipped || lines > LINE_BUDGET,
+          );
+          await page.screenshot({ path: `${output}/${name}.png` });
+          report.push({ copy, fixture, title, view, ...shown });
+        }),
+      );
+    } finally {
+      save("quest-titles.json", report);
+    }
+    assert.deepEqual(
+      report.filter(
+        ({ copy, overflow, route, scrolling, text, title, titleLines }) =>
+          !text.startsWith(title) ||
+          // Every endpoint face is its chip and place on one line, enabled or refused.
+          (route?.endpoints ?? []).some(
+            ({ face }) => Math.abs(face.height - route.endpoints[0].face.height) > 0.5,
+          ) ||
+          titleLines !== 1 ||
+          overflow !== null ||
+          copy.length > 0 ||
+          scrolling.length > 0,
+      ),
+      [],
+      "Each Quest details title fits one line, its route faces match and no box scrolls",
+    );
+  }
+
+  return { "quest-titles": questTitles };
+}
