@@ -11,7 +11,6 @@ import { ControlState } from "../../input/state.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView } from "../actions/pressScope.ts";
 import { STACK_BUTTON_GAP } from "../layout/index.ts";
-import { storyChoiceWidth } from "../layout/storyPage.ts";
 import { useDiscLayout, usePressed } from "../layout/touchControls.ts";
 import { createUseDisc } from "../useDisc.ts";
 import { createStorybook, type StoryPageView } from "./storybook.ts";
@@ -878,11 +877,10 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
     const next = f.button("story-next");
     previous.size = { height: 40, width: 100 };
     next.size = { height: 40, width: 67 };
-    // The controls' room is the dialogue panel's choice column: its share of the panel's laid-out
-    // width, rounded to a whole unit.
+    // A linear page's controls take the paging row under the panel, across its laid-out width.
     const kitPanel = f.host.all().find((node) => node.className.includes("ui-dialogue-panel"))!;
     kitPanel.size = { height: 360, width: 720 };
-    const room = Math.round(storyChoiceWidth(720));
+    const room = 720;
     previous.focus();
     window.dispatchEvent(new Event("resize"));
     const footer = previous.parentElement!.parentElement!;
@@ -890,7 +888,7 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
       expect.arrayContaining(["ada-action-footer", "ada-story-controls", "ada-story-linear"]),
     );
     expect(footer.children).toEqual([previous.parentElement, next.parentElement]);
-    // Plain paging pins Previous to the column's left edge and Next to its right.
+    // Plain paging pins Previous to the row's left edge and Next to its right.
     const box = (button: Element) =>
       ["x", "y", "width", "height"].map((field) =>
         button.parentElement!.style.getPropertyValue(`--ui-action-${field}`),
@@ -904,7 +902,7 @@ it("keeps the page controls on the shared footer in focus order, Previous then N
     ).toEqual([previous, next]);
     expect(document.activeElement).toBe(previous);
     // A named action too wide to sit beside Previous stacks below it, still after it,
-    // STACK_BUTTON_GAP apart, both at its width centred in the column.
+    // STACK_BUTTON_GAP apart, both at its width centred in the row.
     f.story.show({ ...page, action: "Let's find your holodisk." });
     const wide = room - 20;
     next.size = { height: 40, width: wide };

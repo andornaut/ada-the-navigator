@@ -401,7 +401,9 @@ describe("shared Earth and space dialogue presentation", () => {
     try {
       expect(panel.panel.parentElement).toBe(panel.body);
       expect(panel.body.parentElement).toBe(panel.card);
-      expect(panel.panel.children).toEqual([panel.copy, panel.choices, panel.controls]);
+      // The paging row is the body's own, under the panel until a fork puts it in the choices.
+      expect(panel.panel.children).toEqual([panel.copy, panel.choices]);
+      expect(panel.controls.parentElement?.className).toBe("ada-dialogue-paging-row");
       expect(panel.copy.className).toContain("ada-story-copy");
       expect(panel.choices.className).toContain("ada-story-choices");
       expect(panel.controls.className).toContain("ada-dialogue-controls");
@@ -1398,7 +1400,7 @@ describe("Station Talk task glyph", () => {
       { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
       parent as unknown as HTMLElement,
     );
-    const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
+    const card = createDialoguePanel({ paging: talkPaging, title: "Station" });
     parent.append(card.card as unknown as Element);
     let live: DialogueState | null = panel;
     const greet = () => card.showLine({ displayName: "Slate", portraitName: "Slate" }, "Greeting");
@@ -1555,7 +1557,7 @@ const mountStationTalk = (visit: TalkVisit): TalkSurface => {
     { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
     parent as unknown as HTMLElement,
   );
-  const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
+  const card = createDialoguePanel({ paging: talkPaging, title: "Station" });
   parent.append(card.card as unknown as Element);
   const choose = vi.fn();
   const read = () => ({

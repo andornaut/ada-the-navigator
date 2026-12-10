@@ -121,13 +121,13 @@ export { CONFIRM_ITEM } from "./shopCard.ts";
 export { START_SCREEN, type StartAction } from "./startScreen.ts";
 export { fitStationFooterGap, KEEPER_BLOCK, STATION_FOOTER } from "./stationCard.ts";
 export {
+  dialogueChoiceWidth,
   STORY_BACKGROUND,
   STORY_CHOICE_QUEST_ICON_SIZE,
   STORY_PANEL,
   storyBackdropRect,
   storyBackgroundScale,
   storyCamera,
-  storyChoiceWidth,
   storyPanelLayout,
   type StoryScene,
   type SubjectBand,

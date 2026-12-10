@@ -391,6 +391,9 @@ offers Dock.
 Interaction card on the notched phone and at 720x360, then its topic list again
 after the first topic's answer (`growers-greeting-<view>-return.png`), and fails
 unless each list offers its topics in place of Next and shows no Previous.
+`activity-keep` takes a held supply run's Talk at Sunflower's workshop, Rivet's
+objective with Drop and Keep activity, on the notched phone and at 720x360
+(`activity-keep-<view>.png`).
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
@@ -437,7 +440,9 @@ Previous at 720x360 and on the notched phone from the prologue's first page over
 the scene boundary to Grandma's farewell and the opening branch Ada came
 through, and from Astra's questions page, returned to after an answer, to the
 page before it, saving `earth-previous-<run>-<page>-<view>.png`, and fails on
-any other page. `gc0063-flight` and
+any other page. `story-room` takes Ada's room on its scene's first page with
+text at 720x360 and on the notched phone (`story-room-<view>.png`).
+`gc0063-flight` and
 `gc0063-station` take 720x360 and the notched phone in logical px:
 `gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the
 Ship card's rows with any box that scrolls or clips, for the ordinary and a
@@ -449,7 +454,7 @@ compare the computed paint unfocused and with keyboard focus, and fail on a focu
 that adds no ring or that changes any other paint, such as a fill or label colour. `ui-policy` covers the
 start screen, the Menu and Settings cards (Back focused, the Menu disc and close X
 disabled) and a storybook page (its copy focused, and on the notched phone the
-choice column at its share of the panel's inner width). `ui-policy-flight` covers the HUD (the weapon and pause
+columns' room at the panel's inner width, the choice column no wider than the text). `ui-policy-flight` covers the HUD (the weapon and pause
 discs disabled), the Paused card, the Ship card's disabled empty rows, the map
 (its close X disabled) and Cartwheel hub's station pages, with the docking bay
 funded and no Stardust; in forced colors every line of the shop's locked packs
@@ -467,7 +472,8 @@ words from the body's content box, every choice and paging face, each choice
 label's line count, the choice column and every box that scrolls in
 `station-talk-<view>.json`, in logical px. It fails if the panel draws a fill or outline
 or leaves the body's content box, a choice wraps, the choice column is not its
-widest choice or paging row rounded up to a whole unit, the paging faces sit other
+widest choice or paging row rounded up to a whole unit, capped at half the columns'
+room past the column gap, the paging faces sit other
 than two `SPACING.gap` below the last choice face or outside the column, a page
 offers more than two choices beside Previous or Next or three without, or
 anything scrolls.

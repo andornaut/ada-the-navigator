@@ -452,11 +452,10 @@ export const CONVERSATION_BOX = {
 // text column and a choice column side by side, the available rect's width up to maxWidth,
 // centred, its bottom on the available rect's bottom, panel padding inside, no dim. It is only as
 // tall as its page needs, up to its top cap; past that only the text column scrolls. The column
-// gap holds a 1 rule in the card rim, 12 from each column. The choice column takes its share of
-// the inner width less the gap, within its min and max; the text column takes the rest. A
-// portrait is the 32 storybook frame at 2x in a 68 frame.
+// gap holds a 1 rule in the card rim, 12 from each column. The choice column is as wide as its
+// actions, at most half the inner width less the gap (dialogueChoiceWidth); the text column takes
+// the rest. A portrait is the 32 storybook frame at 2x in a 68 frame.
 export const STORY_PANEL = {
-  choiceColumn: { max: 300, min: 232, share: 0.38 },
   columnGap: dividerBandSize(FRAME_LINE),
   maxWidth: 760,
   padding: SPACING.panelPadding,

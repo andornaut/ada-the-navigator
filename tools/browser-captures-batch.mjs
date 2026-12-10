@@ -10,7 +10,7 @@ import {
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
-import { STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
+import { dialogueChoiceWidth, STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { MAP_COLORS } from "../src/ui/map/layout/index.ts";
 import {
   assertStationConfirmOnTop,
@@ -1614,18 +1614,25 @@ export function batchCaptures(ctx) {
       } else {
         assert.ok(scrolls.tab < 0, `A story copy that fits takes no Tab stop (${view.name})`);
       }
-      // On the notched phone the insets narrow the choice column to its share of the panel's
-      // inner width (STORY_PANEL.choiceColumn), at s CSS px each. The dialogue panel lays its
-      // columns out in whole units, so the column is within one unit of the share. The column is
-      // the panel grid's second track, there on a page without choices too.
+      // On the notched phone the insets narrow the panel's columns' room (storyPanelLayout), at s
+      // CSS px each; the dialogue panel lays its columns out in whole units, so the room is within
+      // one unit of it. The choice column, the panel grid's second track, is never wider than the
+      // text column, its first.
       if (notch) {
-        const width = await story
+        const { room, tracks } = await story
           .locator(`${panel} .ui-dialogue-panel`)
-          .evaluate((node) => parseFloat(getComputedStyle(node).gridTemplateColumns.split(" ")[1]));
-        const expected = storyPanelLayout(NOTCH.insets, NOTCH.view).choice.width * NOTCH.s;
+          .evaluate((node) => ({
+            room: node.getBoundingClientRect().width,
+            tracks: getComputedStyle(node).gridTemplateColumns.split(" ").map(parseFloat),
+          }));
+        const expected = storyPanelLayout(NOTCH.insets, NOTCH.view).columns.width * NOTCH.s;
         assert.ok(
-          Math.abs(width - expected) < NOTCH.s + 1,
-          `The ${view.name} choice column is ${expected} CSS px wide: ${width}`,
+          Math.abs(room - expected) < NOTCH.s + 1,
+          `The ${view.name} columns' room is ${expected} CSS px wide: ${room}`,
+        );
+        assert.ok(
+          (tracks[1] ?? 0) <= tracks[0] + 1,
+          `The ${view.name} choice column is no wider than the text: ${tracks.join(" ")}`,
         );
       }
       await ctx.pageShot(`ui-policy-story-copy-focus-${view.name}.png`);
@@ -5481,7 +5488,8 @@ export function batchCaptures(ctx) {
   // each choice label's line count, the choice column and its widest face, and every box in the
   // page that scrolls. The set fails if the panel draws a fill or outline or leaves the body's
   // content box, a choice wraps, the choice column is not its widest face or the paging row,
-  // whichever is wider, rounded up to a whole unit, the paging faces sit other than 2 x
+  // whichever is wider, rounded up to a whole unit and capped at half the columns' room past the
+  // column gap (dialogueChoiceWidth), the paging faces sit other than 2 x
   // SPACING.gap below the last choice face and inside the column, a page offers more than two
   // choices beside Previous or Next or three without, or anything in the page scrolls.
   const STATION_TALK_VIEWS = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
@@ -5615,10 +5623,13 @@ export function batchCaptures(ctx) {
         const pagingWidth = view.paging.length
           ? view.paging.reduce((sum, face) => sum + face.width, 0) + 16 * (view.paging.length - 1)
           : 0;
-        const expected = Math.ceil(Math.max(view.widestChoice, pagingWidth) - 1e-3);
+        const expected = dialogueChoiceWidth(
+          Math.floor(view.room + 1e-3),
+          Math.ceil(Math.max(view.widestChoice, pagingWidth) - 1e-3),
+        );
         assert.ok(
           Math.abs(view.column.width - expected) <= 0.5,
-          `The choice column is its widest action in whole units: ${detail}`,
+          `The choice column is its widest action in whole units, within its cap: ${detail}`,
         );
         const last = view.choices.at(-1);
         for (const face of view.paging) {
@@ -5701,6 +5712,7 @@ export function batchCaptures(ctx) {
         paging,
         panelFromContent: fromContent(node),
         portraitFromContent: fromContent(node.querySelector(".ada-story-frame")),
+        room: box(node.querySelector(".ui-dialogue-panel")).width,
         tabFromContent: fromContent(node.querySelector(".ada-story-tab")),
         title: node.closest(".ada-station-page")?.querySelector("h2")?.textContent.trim() ?? null,
         unit,
@@ -5963,6 +5975,35 @@ export function batchCaptures(ctx) {
       "Shown action rows' buttons in focus order, in logical px from the view's corner",
       JSON.stringify(figures),
     );
+  }
+  // A held supply run's Talk at Sunflower's workshop: Rivet's objective with Drop and Keep
+  // activity, on the notched phone and at 720x360 (`activity-keep-<view>.png`).
+  async function activityKeep() {
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      const { model } = supplyModel({ x: -40, y: -10 }, "workshop");
+      model.interact();
+      model.choose("take");
+      model.state.dialogue = null;
+      model.interact();
+      assert.equal(
+        model.state.dialogue?.context,
+        "activityActive:workshop",
+        "Talk at the workshop shows the held supply run",
+      );
+      const shot = `activity-keep-${sizeName(insets, viewport)}`;
+      await open(canonical(model, shot), { frozen: false, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      const card = page.locator('[data-dialog="conversation"]');
+      await card.waitFor({ state: "visible" });
+      await card.getByRole("button", { exact: true, name: CONTENT.labels.activityKeep }).waitFor();
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`${shot}.png`);
+    });
   }
   // The weapon HUD on Sunflower and Phantom with Rapid Missile selected, at 2 device px per CSS
   // px: idle and selected at rest, the selected and an idle disc focused, then every disc
@@ -9920,8 +9961,11 @@ export function batchCaptures(ctx) {
     );
   }
 
-  /** Sunflower with its chapter complete, Ada `screen` from the growers' outpost. */
-  function supplyModel(screen) {
+  /**
+   * Sunflower with its chapter complete, Ada `screen` from a supply run's offering outpost, the
+   * growers' unless `place` names another.
+   */
+  function supplyModel(screen, place = "growers") {
     const model = flightModel(1);
     Object.assign(model.state.progress[1], {
       holodisk: true,
@@ -9931,9 +9975,9 @@ export function batchCaptures(ctx) {
       stage: 4,
     });
     const flight = model.state.flight;
-    const growers = located(model, "growers");
+    const growers = located(model, place);
     const progress = model.state.progress[1];
-    progress.known = [...new Set([...progress.known, "growers"])];
+    progress.known = [...new Set([...progress.known, place])];
     const [station] = stationsNear(ECONOMY, 1, 40000, growers)
       .filter((site) => Math.hypot(site.x - growers.x, site.y - growers.y) >= 3000)
       .sort(
@@ -10814,6 +10858,7 @@ export function batchCaptures(ctx) {
     ),
     "ada-0390-screens-story": screensStory,
     "ada-0659-art-policy-dialogue": artPolicyDialogue,
+    "activity-keep": activityKeep,
     "growers-greeting": growersGreeting,
     "ada-0659-art-policy-story": artPolicyStory,
     "ada-0659-story-press": artPolicyStoryPress,

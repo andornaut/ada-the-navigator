@@ -449,8 +449,8 @@ export function storyCaptures(ctx) {
       ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])",
     );
     const panel = panelNode.getBoundingClientRect();
-    // The choice column is the dialogue panel grid's second track, there on a page without
-    // choices too, and the rule is the panel body's ::before.
+    // The choice column is the dialogue panel grid's second track, none wide on a page without
+    // choices, and the rule is the panel body's ::before.
     const grid = panelNode.querySelector(".ui-dialogue-panel");
     const gridBox = grid.getBoundingClientRect();
     const gridStyle = getComputedStyle(grid);
@@ -705,6 +705,24 @@ export function storyCaptures(ctx) {
     );
     save(`story-scenes-${view.name}${part ? `-${part}` : ""}.json`, report);
   }
+  // Ada's room on its scene's first page with text, at 720x360 and on the notched phone
+  // (`story-room-<view>.png`).
+  async function storyRoom() {
+    const reference = { id: "room" };
+    const first = resolveStoryScene(STORY_CONTEXT, reference).pages.find(
+      ({ sleep, text }) => !sleep && text,
+    );
+    const roomViews = [
+      { insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport },
+      views.phone,
+    ];
+    await inTurn(roomViews, async (view) => {
+      const page = await openStory(view, { page: first.id, reference });
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(400);
+      await ctx.pageShot(`story-room-${view.name}.png`);
+    });
+  }
   // Each boarding glow's steps at the end of their fades, then the sleep page's peak glow, on a
   // paused clock.
   async function glows(view) {
@@ -830,6 +848,7 @@ export function storyCaptures(ctx) {
     ["aboard-warp-close", aboardWarpClose],
     ["astra-questions", astraQuestions],
     ["earth-previous", earthPrevious],
+    ["story-room", storyRoom],
     ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],
       [`story-strips-${key}-1`, () => strips(view, 1)],

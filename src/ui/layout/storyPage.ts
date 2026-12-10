@@ -32,34 +32,33 @@ export interface StoryColumn {
   readonly x: number;
 }
 
-/** The panel's rect across and its bottom, its columns and its rule, in the logical view. */
+/** The panel's rect across and its bottom, and its columns' room, in the logical view. */
 export interface StoryPanelLayout {
   readonly bottom: number;
-  readonly choice: StoryColumn;
+  /** The columns' room: from the text column's left edge to the choice column's right edge. */
+  readonly columns: StoryColumn;
   readonly panel: StoryColumn;
-  readonly rule: number;
-  readonly text: StoryColumn;
-}
-
-/** The choice column's width for an inner width: its share of the rest past the gap, clamped. */
-export function storyChoiceWidth(inner: number): number {
-  const { choiceColumn, columnGap } = STORY_PANEL;
-  return Math.min(
-    choiceColumn.max,
-    Math.max(choiceColumn.min, choiceColumn.share * (inner - columnGap)),
-  );
 }
 
 /**
- * The bottom spread's panel and its columns for a logical view and its logical safe insets, as the
- * storybook draws it (art/layout.md "Storybook page"): each side at the greater of its centred
- * gutter round the 720 game width and its safe inset, the bottom on the bottom inset. The copy
- * starts the padding inside the game area's left edge; the choice column ends at Skip's right
+ * A dialogue's choice column width in whole units for its columns' room `inner` units wide and its
+ * actions' natural width: as wide as its actions, at most half the room past the column gap and
+ * rule, so the text column is never narrower. A wider choice wraps at that cap.
+ */
+export function dialogueChoiceWidth(inner: number, actions: number): number {
+  return Math.min(actions, Math.floor((inner - STORY_PANEL.columnGap) / 2));
+}
+
+/**
+ * The bottom spread's panel and its columns' room for a logical view and its logical safe insets,
+ * as the storybook draws it (art/layout.md "Storybook page"): each side at the greater of its
+ * centred gutter round the 720 game width and its safe inset, the bottom on the bottom inset. The
+ * copy starts the padding inside the game area's left edge; the choice column ends at Skip's right
  * edge, on the HUD rect's right edge (a story page shows the Menu disc, not Settings), or as far
  * inside the panel's right edge as the copy starts inside its left, where that is further in.
  */
 export function storyPanelLayout(insets: EdgeBox, view: Size): StoryPanelLayout {
-  const { columnGap, padding, rule } = STORY_PANEL;
+  const { padding } = STORY_PANEL;
   const gutter = (view.width - SCREEN.width) / 2;
   const left = Math.max(gutter, insets.left);
   const right = Math.max(gutter, insets.right);
@@ -70,15 +69,10 @@ export function storyPanelLayout(insets: EdgeBox, view: Size): StoryPanelLayout 
     right + textInset,
   );
   const x = left + textInset;
-  const inner = view.width - action - x;
-  const choiceWidth = storyChoiceWidth(inner);
-  const text = { width: inner - columnGap - choiceWidth, x };
   return {
     bottom: view.height - insets.bottom,
-    choice: { width: choiceWidth, x: text.x + text.width + columnGap },
+    columns: { width: view.width - action - x, x },
     panel: { width: view.width - left - right, x: left },
-    rule: text.x + text.width + (columnGap - rule.width) / 2,
-    text,
   };
 }
 

@@ -247,8 +247,10 @@ function stateCases(call: ReturnType<typeof recorder>): void {
       }
     }
   }
-  for (const inner of [400, 602, 661.08, 715.08, 1000]) {
-    call("storyPage.ts", "storyChoiceWidth", storyPage.storyChoiceWidth, inner);
+  for (const inner of [400, 640, 688, 1000]) {
+    for (const actions of [180, 500]) {
+      call("storyPage.ts", "dialogueChoiceWidth", storyPage.dialogueChoiceWidth, inner, actions);
+    }
   }
   for (const count of COUNTS) {
     call("playView.ts", "hudButtonTarget", playView.hudButtonTarget, count);

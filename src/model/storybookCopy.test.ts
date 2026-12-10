@@ -3,9 +3,11 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { STORY_PANEL, TEXT_BUTTON } from "../data/layout.ts";
+import { TEXT_BUTTON } from "../data/layout.ts";
+import { NOTCH } from "../testing/deviceViews.ts";
 import { gameplayDoc, namedRow } from "../testing/markdownTable.ts";
 import { lineCount } from "../testing/textMetrics.ts";
+import { dialogueChoiceWidth, storyPanelLayout } from "../ui/layout/storyPage.ts";
 import {
   boardingScene,
   openingScene,
@@ -183,14 +185,12 @@ describe("storybook text", () => {
     const wrappedLines = limit("Label lines, page with two choices or fewer", "");
     const fullPageLines = Number(namedRow(markdown, "Label lines, page with three choices").Value);
     expect([textLimit, choiceLimit, fullPageLines, wrappedLines]).toEqual([220, 3, 1, 2]);
-    // A label's lines in the narrowest choice column, inside the text button's side insets.
+    // A label's lines at the narrowest choice column cap, the notched phone's, inside the text
+    // button's side insets.
+    const { columns } = storyPanelLayout(NOTCH.insets, NOTCH.view);
+    const narrowest = dialogueChoiceWidth(Math.floor(columns.width + 1e-3), Infinity);
     const labelLines = (label: string) =>
-      lineCount(
-        label,
-        TEXT_BUTTON.label.size,
-        "bold",
-        () => STORY_PANEL.choiceColumn.min - 2 * TEXT_BUTTON.inset,
-      );
+      lineCount(label, TEXT_BUTTON.label.size, "bold", () => narrowest - 2 * TEXT_BUTTON.inset);
     for (const { pages } of scenes) {
       for (const { choices, questions, text } of pages) {
         const offered = choices ?? questions ?? [];

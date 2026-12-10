@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { CARD_SLICE } from "../../data/layout.ts";
 import { noFrameInset } from "../../testing/frameInsets.ts";
 import { slice } from "../layout/core/css.ts";
-import { STORY_PANEL, storyChoiceWidth } from "../layout/storyPage.ts";
+import { dialogueChoiceWidth, STORY_PANEL } from "../layout/storyPage.ts";
 import { createViewScaleBridge, VIEW_SCALE_EVENT } from "../layoutDom/viewScaleBridge.ts";
 import { STORYBOOK_STYLE } from "./storybook.ts";
 
@@ -148,10 +148,10 @@ function px(expression: string, properties: ReadonlyMap<string, string>, basis: 
 }
 
 /**
- * The half spread's choice and text columns in CSS px across a view `width` CSS px wide, from the
- * storybook's rules at the host's view properties: the panel between its left and right, less its
- * padding and card frame; the dialogue panel's choice column at its share rounded to a whole
- * unit (storyChoiceWidth), the text column the rest past the column gap.
+ * The half spread's columns in CSS px across a view `width` CSS px wide, from the storybook's rules
+ * at the host's view properties: the panel between its left and right, less its padding and card
+ * frame; the widest the dialogue panel's choice column may be (dialogueChoiceWidth), and the text
+ * column the rest past the column gap.
  */
 function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
   // Game Kit ui.css's edge offsets on :root, without insets.
@@ -172,7 +172,7 @@ function storyColumns(properties: ReadonlyMap<string, string>, width: number) {
   const inner = width - length("left") - length("right") - leftPadding - rightPadding - 2 * frame;
   const unit = Number(properties.get("--ada-unit"));
   const gap = STORY_PANEL.columnGap * unit;
-  const choice = Math.round(storyChoiceWidth(Math.floor(inner / unit + 1e-3))) * unit;
+  const choice = dialogueChoiceWidth(Math.floor(inner / unit + 1e-3), Infinity) * unit;
   return { choice, leftPadding, rightPadding, text: Math.max(0, inner - gap - choice) };
 }
 
@@ -211,7 +211,7 @@ describe("the story page across a resize", () => {
     ["phone", "narrow"],
   ] as const;
   it.each(pairs)(
-    "lays out a page resized from %s to %s as a fresh open there, with its choice floor",
+    "lays out a page resized from %s to %s as a fresh open there, with its columns",
     (from, to) => {
       stubWindow();
       const size = SIZES[to]!;
@@ -224,10 +224,10 @@ describe("the story page across a resize", () => {
       expect(Object.fromEntries(opened.properties)).toEqual(Object.fromEntries(fresh));
       const columns = storyColumns(opened.properties, size.width);
       expect(columns).toEqual(storyColumns(fresh, size.width));
-      const unit = Number(fresh.get("--ada-unit"));
-      expect(columns.choice).toBeGreaterThanOrEqual(STORY_PANEL.choiceColumn.min * unit - 1e-9);
+      // The choice column's cap leaves the text column at least as wide.
+      expect(columns.choice).toBeGreaterThan(0);
+      expect(columns.text).toBeGreaterThanOrEqual(columns.choice);
       expect(columns.rightPadding).toBeGreaterThanOrEqual(columns.leftPadding - 1e-9);
-      expect(columns.text).toBeGreaterThan(0);
     },
   );
 });

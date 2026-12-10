@@ -385,8 +385,8 @@ export const STORYBOOK_STYLE = `
 ${STORY_PORTRAIT_RULES}
 
 /* The choices are Kit's content-sized stack from the choice column's top, at its left edge.
-   Choices past the column's height at the panel's top cap scroll in their own region, reserving
-   the scroll track, with the page controls fixed below. */
+   Choices past the column's height at the panel's top cap scroll in their own region with the page
+   controls under them, reserving the scroll track. */
 .ada-controls .ada-story-choices{
   display:flex;
   flex-direction:column;
@@ -432,9 +432,10 @@ ${PRESSED_STORY_BUTTON}{
  * A storybook page: the full location background with its bottom spread of text and choices,
  * with Skip apart at the top right on every page but the story run's end and the sleep scene.
  * The text column holds the chapter heading, the speaker's tab and portrait, then the paragraph;
- * the choice column holds the choices and the page controls: Previous (left), disabled on the
- * run's first page, and Next (right), absent on a choice page, showing a page's named action in
- * its slot or on its own row when the action is too wide. A topic list keeps all questions and
+ * the choice column, as wide as its actions, holds the choices and the page controls: Previous
+ * (left), disabled on the run's first page, and Next (right), absent on a choice page, showing a
+ * page's named action in its slot or on its own row when the action is too wide. A page without
+ * choices gives the text the panel's width, its page controls on a row under it. A topic list keeps all questions and
  * offers a named exit. Each background keeps one placement for the story run,
  * anchored on the run's tallest page on it. Between two pages whose images Art's story
  * transition joins (Ada's room to aboard), the panel hides while its frames play.

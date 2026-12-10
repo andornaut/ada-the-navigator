@@ -501,11 +501,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
     parent,
   );
-  const panel = createDialoguePanel({
-    column: "actions",
-    paging: talkPaging,
-    title: labels.station,
-  });
+  const panel = createDialoguePanel({ paging: talkPaging, title: labels.station });
   panel.card.className = "ada-story-panel ada-dialogue-panel ada-station-talk";
   stationCard.body.append(panel.card);
   const showWelcome = () => {

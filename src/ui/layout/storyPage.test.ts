@@ -40,11 +40,11 @@ import { TEXT_BUTTON } from "./core/controls.ts";
 import { HUD_AREA, STORY_PANEL_TOP, STORY_ROOM_PANEL_TOP } from "./core/playView.ts";
 import { BUTTON_GAP, SPACING, STACK_BUTTON_GAP, TYPE } from "./core/tokens.ts";
 import {
+  dialogueChoiceWidth,
   STORY_BACKGROUND,
   STORY_PANEL,
   storyBackgroundScale,
   storyCamera,
-  storyChoiceWidth,
   storyPanelLayout,
   storyPanelTop,
   type SubjectBand,
@@ -94,30 +94,55 @@ function buttonWidth(label: string): number {
   );
 }
 
+/** A page's choice labels. */
+const choiceLabels = (page: StoryPage): string[] =>
+  (page.choices ?? page.questions ?? []).map(({ label }) => label);
+
+/** A page's primary paging action beside Previous: Next or its named action, if shown. */
+const primaryAction = (page: StoryPage): string | undefined =>
+  choiceLabels(page).length === 0 || page.showActionWithChoices
+    ? (page.action ?? labels.next)
+    : undefined;
+
+/**
+ * The paging row's height in a row `width` wide: Previous and the primary side by side BUTTON_GAP
+ * or more apart, or stacked STACK_BUTTON_GAP apart when they do not fit.
+ */
+function pagingHeight(primary: string | undefined, width: number): number {
+  if (
+    primary === undefined ||
+    buttonWidth(labels.previous) + BUTTON_GAP + buttonWidth(primary) <= width
+  ) {
+    return TEXT_BUTTON.height;
+  }
+  return (
+    TEXT_BUTTON.height +
+    STACK_BUTTON_GAP +
+    buttonHeight(primary, Math.min(width, buttonWidth(primary)))
+  );
+}
+
+/**
+ * A fork's choice column width for its columns' room (dialogueChoiceWidth): its widest choice, or
+ * Previous and the primary side by side, whichever is wider, within the cap.
+ */
+function choiceWidth(page: StoryPage, inner: number): number {
+  const primary = primaryAction(page);
+  const paging =
+    buttonWidth(labels.previous) + (primary === undefined ? 0 : BUTTON_GAP + buttonWidth(primary));
+  return dialogueChoiceWidth(inner, Math.max(paging, ...choiceLabels(page).map(buttonWidth)));
+}
+
 /**
  * The choice column's height: the choices as Kit's content-sized stack, each the widest choice's
- * width within the column, STACK_BUTTON_GAP apart; then, STACK_BUTTON_GAP below, Previous and the
- * primary side by side BUTTON_GAP or more apart, or stacked when they do not fit.
+ * width within the column, STACK_BUTTON_GAP apart; then, STACK_BUTTON_GAP below, the paging row.
  */
 function choiceHeight(page: StoryPage, width: number): number {
-  const choices = (page.choices ?? page.questions ?? []).map(({ label }) => label);
+  const choices = choiceLabels(page);
   expect(choices.length).toBeLessThanOrEqual(3);
   const stack = Math.min(width, Math.max(0, ...choices.map(buttonWidth)));
   const parts = choices.map((label) => buttonHeight(label, stack));
-  const previous = labels.previous;
-  const primary =
-    choices.length === 0 || page.showActionWithChoices ? (page.action ?? labels.next) : undefined;
-  if (primary === undefined) {
-    parts.push(TEXT_BUTTON.height);
-  } else if (buttonWidth(previous) + BUTTON_GAP + buttonWidth(primary) <= width) {
-    parts.push(TEXT_BUTTON.height);
-  } else {
-    parts.push(
-      TEXT_BUTTON.height +
-        STACK_BUTTON_GAP +
-        buttonHeight(primary, Math.min(width, buttonWidth(primary))),
-    );
-  }
+  parts.push(pagingHeight(primaryAction(page), width));
   return parts.reduce((sum, part) => sum + part, 0) + (parts.length - 1) * STACK_BUTTON_GAP;
 }
 
@@ -136,15 +161,28 @@ const SCREENS: readonly Screen[] = [
   { insets: NONE, name: "1280x720", view: { height: 405, width: 720 } },
 ];
 
+/** The columns' room on a screen in whole units, as the dialogue panel floors it. */
+const innerWidth = (screen: Screen): number =>
+  Math.floor(storyPanelLayout(screen.insets, screen.view).columns.width + 1e-3);
+
 /**
  * A page's panel on a screen: its content height with the padding, the top that height alone
- * reaches, its top cap, and its drawn top, at least half the view tall and within the cap.
+ * reaches, its top cap, and its drawn top, at least half the view tall and within the cap. A fork
+ * sets its text column beside its choice column; a linear page gives the text the columns' room,
+ * the paging row SPACING.gap under it.
  */
 function panelFor(page: StoryPage, screen: Screen) {
   const layout = storyPanelLayout(screen.insets, screen.view);
-  const height =
-    2 * STORY_PANEL.padding +
-    Math.max(textHeight(page, layout.text.width), choiceHeight(page, layout.choice.width));
+  const inner = innerWidth(screen);
+  const choice = choiceLabels(page).length === 0 ? 0 : choiceWidth(page, inner);
+  const content =
+    choice === 0
+      ? textHeight(page, inner) + SPACING.gap + pagingHeight(primaryAction(page), inner)
+      : Math.max(
+          textHeight(page, inner - STORY_PANEL.columnGap - choice),
+          choiceHeight(page, choice),
+        );
+  const height = 2 * STORY_PANEL.padding + content;
   const capTop = page.id === "room" ? STORY_ROOM_PANEL_TOP : STORY_PANEL_TOP;
   return {
     cap: hudRect(HUD_AREA, screen.insets, screen.view).y + capTop,
@@ -186,17 +224,17 @@ const PAGES: readonly StoryPage[] = [
 describe("story panel layout", () => {
   it("places the bottom spread's panel and its columns as the storybook draws them", () => {
     const rows = SCREENS.map((screen) => {
-      const { bottom, choice, panel, rule, text } = storyPanelLayout(screen.insets, screen.view);
-      return [panel.x, panel.width, bottom, text.x, text.width, rule, choice.x, choice.width];
+      const { bottom, columns, panel } = storyPanelLayout(screen.insets, screen.view);
+      return [panel.x, panel.width, bottom, columns.x, columns.width];
     });
     // The panel's sides on the gutter or the inset, the copy 16 inside the game area, and the
     // choice column ending as far inside the panel's right edge as the copy starts inside its left
     // (art/layout.md "Storybook page" columns, as the browser lays them out).
     const expected = [
-      [55.52, 671.64, 341.19, 71.18, 381.5, 464.68, 477.68, 233.82],
-      [0, 720, 360, 16, 411.06, 439.06, 452.06, 251.94],
-      [29.54, 720, 360, 45, 411.73, 468.73, 481.73, 252.35],
-      [0, 720, 405, 16, 411.06, 439.06, 452.06, 251.94],
+      [55.52, 671.64, 341.19, 71.18, 640.32],
+      [0, 720, 360, 16, 688],
+      [29.54, 720, 360, 45, 689.08],
+      [0, 720, 405, 16, 688],
     ];
     rows.forEach((row, index) => {
       row.forEach((value, column) => {
@@ -208,10 +246,12 @@ describe("story panel layout", () => {
     });
   });
 
-  it("clamps the choice column between 232 and 300", () => {
-    expect(storyChoiceWidth(400)).toBe(232);
-    expect(storyChoiceWidth(1000)).toBe(300);
-    expect(storyChoiceWidth(661.08)).toBeCloseTo(241.71, 2);
+  it("sizes the choice column to its actions, at most half the room past the gap", () => {
+    expect(STORY_PANEL.columnGap).toBe(25);
+    expect(dialogueChoiceWidth(688, 180)).toBe(180);
+    expect(dialogueChoiceWidth(688, 500)).toBe(331);
+    expect(dialogueChoiceWidth(640, 500)).toBe(307);
+    expect(dialogueChoiceWidth(641, 500)).toBe(308);
   });
 });
 
@@ -237,7 +277,8 @@ describe("story text fit", () => {
     expect(longest.text.length).toBeLessThanOrEqual(220);
     const questions = PAGES.find(({ questions }) => questions)!;
     const heights = (page: StoryPage) => SCREENS.map((screen) => panelFor(page, screen).height);
-    expect(heights(opening)).toEqual([236, 236, 236, 236]);
+    // The garden opening's two choices hug their column, so its text takes the room beside them.
+    expect(heights(opening)).toEqual([214, 198, 198, 198]);
     // Astra's questions: Previous beside Sit down at every screen.
     expect(heights(questions)).toEqual([248, 248, 248, 248]);
     expect(SCREENS.map((screen) => panelFor(questions, screen).top)).toEqual([
@@ -249,9 +290,14 @@ describe("story text fit", () => {
   });
 });
 
+// The narrowest choice column cap across the screens, where a long label wraps.
+const NARROWEST = Math.min(
+  ...SCREENS.map((screen) => dialogueChoiceWidth(innerWidth(screen), Infinity)),
+);
+
 describe("Gameplay's limits", () => {
   it("keep every label of a three-choice page on one line at the narrowest choice column", () => {
-    const narrowest = STORY_PANEL.choiceColumn.min;
+    const narrowest = NARROWEST;
     const three = PAGES.filter((page) => (page.choices ?? page.questions ?? []).length === 3);
     expect(three.length).toBeGreaterThan(0);
     for (const page of three) {
@@ -272,7 +318,7 @@ describe("Gameplay's limits", () => {
       background: "grandmaGarden",
       choices: ["Ask what each needs", "Help plant the seeds", "Meet the organizer"].map(
         (label) => {
-          expect(buttonHeight(label, STORY_PANEL.choiceColumn.min), label).toBe(TEXT_BUTTON.height);
+          expect(buttonHeight(label, NARROWEST), label).toBe(TEXT_BUTTON.height);
           return { label, next: "x" };
         },
       ),
@@ -297,7 +343,7 @@ describe("Gameplay's limits", () => {
       background: "grandmaGarden",
       choices: [0, 1].map((index) => {
         const label = `Ask Grandma about the seed packet ${index}`;
-        expect(buttonHeight(label, STORY_PANEL.choiceColumn.min), label).toBe(
+        expect(buttonHeight(label, NARROWEST), label).toBe(
           TEXT_BUTTON.height + TEXT_BUTTON.label.lineHeight,
         );
         return { label, next: "x" };
@@ -443,18 +489,19 @@ describe("story background placement", () => {
     // The panel is at least half the view tall: a run's shorter pages hold that floor.
     const floor = (screen: Screen) =>
       storyPanelLayout(screen.insets, screen.view).bottom - screen.view.height / 2;
-    // The run tops: Astra's questions page and Grandma's garden pages grow past the floor, 248
-    // and the garden opening's 236 up from the panel's bottom; the park and Ada's room hold it.
+    // The run tops: Astra's questions page grows past the floor, 248 up from the panel's bottom,
+    // and on the notched phone Grandma's garden pages, the garden opening's 214; the park and Ada's
+    // room hold it.
     expect(tops(SCREENS[0]!)).toEqual({
       aboard: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 248,
       adaRoom: floor(SCREENS[0]!),
-      grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 236,
+      grandmaGarden: storyPanelLayout(NOTCH.insets, NOTCH.view).bottom - 214,
       park: floor(SCREENS[0]!),
     });
     expect(tops(SCREENS[3]!)).toEqual({
       aboard: 157,
       adaRoom: floor(SCREENS[3]!),
-      grandmaGarden: 169,
+      grandmaGarden: floor(SCREENS[3]!),
       park: floor(SCREENS[3]!),
     });
     // Every background's subject box, the aboard band from aboard.json among them, sits in its

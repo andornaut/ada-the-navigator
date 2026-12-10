@@ -26,12 +26,11 @@ import { kitUnits } from "./layout/core/index.ts";
 import {
   CARD_CONTENT,
   CARD_SLICE,
+  dialogueChoiceWidth,
   font,
   FRAME_LINE,
   SPACING,
-  STACK_BUTTON_GAP,
   STORY_PANEL,
-  storyChoiceWidth,
   TEXT_TOKENS,
   TYPE,
   units,
@@ -84,8 +83,7 @@ ${DIALOGUE_TEXT_STYLE}
 }
 /* The panel's body fills the card under any title: the Kit hosted dialogue panel, its text column
    beside the choices over the paging row, STORY_PANEL.columnGap across and STACK_BUTTON_GAP down,
-   or, on Station Talk's linear page, its paging row on its own under the panel, SPACING.gap below
-   it. */
+   or, on a linear page, its paging row on its own under the panel, SPACING.gap below it. */
 .ada-controls .ada-dialogue-body{
   flex:1 1 auto;
   min-width:0;
@@ -100,8 +98,8 @@ ${DIALOGUE_TEXT_STYLE}
   min-width:0;
   min-height:0
 }
-/* Station Talk's paging row: across the panel on a linear page, and in a fork's choice column the
-   column's gap below the choices' padding. */
+/* The paging row: across the panel on a linear page, and in a fork's choice column the column's
+   gap below the choices. */
 .ada-controls .ada-dialogue-paging-row{
   flex:none
 }
@@ -165,14 +163,6 @@ export type DialogueSpeaker =
       readonly displayName: string;
       readonly portraitName: string;
     };
-
-/**
- * How wide the choice column is: its share of the panel (storyChoiceWidth), in whole units, or as
- * wide as its actions. A column sized to its actions is Station Talk's: Previous and Next on a row
- * under the panel across it on a linear page (Next under the text), and in the choice column under
- * a fork's choices.
- */
-export type DialogueColumn = "share" | "actions";
 
 /** A page's Previous or Next: its label and what it does on this page. */
 export interface DialoguePageAction {
@@ -252,15 +242,15 @@ export type DialoguePaging = ReturnType<typeof createDialoguePaging>;
 /**
  * Earth and space dialogues share Ada's skin on the Kit hosted dialogue panel
  * (createHostedDialoguePanel): the speaker's frame, name tab and words in the text column beside
- * the choices over the paging row, the story panel's rule between them. Without a close X the
- * panel is hosted in another card, which owns it: append `card` there, and the title heads the
+ * the choice column, the story panel's rule between them. The choice column is as wide as its
+ * actions (dialogueChoiceWidth): a fork's choices over Previous and Next. A linear page gives the
+ * text the panel's width, Previous and Next on a row under the panel across it. Without a close X
+ * the panel is hosted in another card, which owns it: append `card` there, and the title heads the
  * text column. The caller's stable Previous and Next each keep one face; their hidden state hides
  * the face.
  */
 export function createDialoguePanel(options: {
   readonly close?: HTMLButtonElement;
-  /** The choice column's width. Default "share". */
-  readonly column?: DialogueColumn;
   readonly paging: { readonly next: HTMLButtonElement; readonly previous: HTMLButtonElement };
   /** Whether the panel shows now, besides being connected. Default always. */
   readonly shown?: () => boolean;
@@ -284,25 +274,22 @@ export function createDialoguePanel(options: {
   previous.dataset.dialogueEdge = "start";
   next.dataset.dialogueEdge = "end";
   const { close, skip } = options;
-  const actionsColumn = options.column === "actions";
   const shown = () => card.isConnected && (options.shown?.() ?? true);
   card.append(...(close ? [title] : []), body);
-  const pagingRow = actionsColumn ? document.createElement("div") : undefined;
+  const pagingRow = document.createElement("div");
+  pagingRow.className = "ada-dialogue-paging-row";
   // The choices: the Kit's content-sized choice stack (setChoices), each choice on its own face,
   // STACK_BUTTON_GAP apart, its press area the face.
   const view = createHostedDialoguePanel(
     {
       choiceStack: { gap: "standard", press: { margin: 0 } },
       next,
+      pagingHost: pagingRow,
       previous,
-      ...(pagingRow ? { pagingHost: pagingRow } : {}),
     },
     body,
   );
-  if (pagingRow) {
-    pagingRow.className = "ada-dialogue-paging-row";
-    body.append(pagingRow);
-  }
+  body.append(pagingRow);
   const { choices, lead: copy, portrait, speaker, words } = view;
   // The text column keeps the focus ring's depth as room inside its edges, so its scroller ring
   // sits clear of the text; the Kit's own marks at each layout keep it.
@@ -327,13 +314,9 @@ export function createDialoguePanel(options: {
   let choiceButtons: readonly HTMLButtonElement[] = [];
   // The choice stack from the start, so it holds its place in the choices before the first page.
   view.setChoices([]);
-  // The column's width in whole units: its share, or as wide as its widest choice and its paging
-  // row side by side.
-  const columnWidth = (width: number): number => {
-    if (!actionsColumn) {
-      // Rounded, as the browser rounds the fractional share the column is drawn at.
-      return Math.round(storyChoiceWidth(width));
-    }
+  // The column's natural width in whole units: its widest choice, or its paging row's faces side
+  // by side, whichever is wider.
+  const actionsWidth = (): number => {
     const paging = view.paging
       .measure([previous, next].filter((element) => !element.hidden))
       .map((size) => size.width);
@@ -353,45 +336,38 @@ export function createDialoguePanel(options: {
     previous.hidden = options.paging.previous.hidden;
     next.hidden = options.paging.next.hidden;
     controls.hidden = previous.hidden && next.hidden;
-    if (pagingRow) {
-      pagingRow.hidden = controls.hidden;
-    }
+    pagingRow.hidden = controls.hidden;
     choices.hidden = !choiceButtons.some((button) => !button.hidden);
     if (close) {
       fitModalTitle(title);
     }
     const unit = readViewUnit(card);
     const width = Math.floor(layoutBorderBoxSize(view.element).width / unit + 1e-3);
-    // Station Talk's linear page gives the text the panel's width, its paging row under it.
-    const linear = actionsColumn && choices.hidden;
+    // A linear page gives the text the panel's width, its paging row under it.
+    const linear = choices.hidden;
     const gap = linear ? 0 : STORY_PANEL.columnGap;
-    const column = linear ? 0 : Math.min(columnWidth(width), width - gap - 1);
+    const column = linear ? 0 : dialogueChoiceWidth(width, actionsWidth());
     const lead = width - gap - column;
-    const row = pagingRow ? (linear ? width : column) : column;
-    if (pagingRow) {
-      // A fork's paging row sits in its choice column under the choices, a linear page's under the
-      // panel; the page's draw then focuses its preferred action.
-      const host = linear ? body : choices;
-      if (pagingRow.parentElement !== host) {
-        host.append(pagingRow);
-      }
-      if (linear || pagingRow.hidden) {
-        delete choices.dataset.adaPaging;
-      } else {
-        choices.dataset.adaPaging = "";
-      }
+    // A fork's paging row sits in its choice column under the choices, a linear page's under the
+    // panel; the page's draw then focuses its preferred action.
+    const host = linear ? body : choices;
+    if (pagingRow.parentElement !== host) {
+      host.append(pagingRow);
     }
-    // STACK_BUTTON_GAP down to the paging row; without Previous or Next, no gap for its empty row.
-    const rowGap = controls.hidden ? 0 : STACK_BUTTON_GAP;
+    if (linear || pagingRow.hidden) {
+      delete choices.dataset.adaPaging;
+    } else {
+      choices.dataset.adaPaging = "";
+    }
     // The panel lays out again once its body resizes, so one not yet at its size waits.
     if (width >= 1 && (linear || column >= 1)) {
-      view.layout({ gap, lead, width, ...(pagingRow ? { paging: row } : { rowGap }) });
+      view.layout({ gap, lead, paging: linear ? width : column, width });
     }
     body.style.setProperty(
       "--ada-dialogue-rule",
       String(lead + (gap - STORY_PANEL.rule.width) / 2),
     );
-    // A column sized to its actions draws the rule only beside choices.
+    // The rule runs only beside choices.
     if (linear) {
       body.dataset.adaRule = "none";
     } else {
