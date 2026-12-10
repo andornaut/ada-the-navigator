@@ -1962,11 +1962,11 @@ another:
   nothing repeats. The memory resets with each flight. Lines that play once per
   save keep that rule.
 
-| Value      | Setting                                              | Used by                      |
-| ---------- | ---------------------------------------------------- | ---------------------------- |
-| 20 seconds | Conversation gap, running flight time                | Every in-flight conversation |
-| 3000       | Repeat distance, world units from where a key played | Every repeatable key         |
-| 60 seconds | Repeat time, running flight time since a key played  | Every repeatable key         |
+| Value       | Setting                                              | Used by                      |
+| ----------- | ---------------------------------------------------- | ---------------------------- |
+| 20 seconds  | Conversation gap, running flight time                | Every in-flight conversation |
+| 3000        | Repeat distance, world units from where a key played | Every repeatable key         |
+| 120 seconds | Repeat time, running flight time since a key played  | Every repeatable key         |
 
 Quiet lines and broadcasts must also pass data-defined chronology eligibility
 using the current recovered-disk count and chapter completion state. Recheck
