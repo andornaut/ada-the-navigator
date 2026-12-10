@@ -42,12 +42,19 @@ function createDocument() {
       get Node() {
         return FakeElement;
       },
-      // Kit action groups measure each button at 64 by 48 logical px.
-      getComputedStyle: () => ({
+      // Kit action groups measure each button at 64 by 48 logical px, and take a group's room
+      // from its parent's layout width, the parent's clientWidth.
+      getComputedStyle: (element: FakeElement | undefined) => ({
+        borderLeftWidth: "0px",
+        borderRightWidth: "0px",
         boxSizing: "border-box",
         getPropertyValue: noFrameInset,
         height: "48px",
-        width: "64px",
+        paddingLeft: "0px",
+        paddingRight: "0px",
+        width: element?.children.some((child) => child.classList.contains("ui-action-group"))
+          ? `${element.clientWidth}px`
+          : "64px",
       }),
     }),
     fonts: Object.assign(new EventTarget(), { status: "loaded" }),
