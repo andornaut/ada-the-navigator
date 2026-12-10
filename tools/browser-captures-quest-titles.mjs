@@ -39,6 +39,8 @@ const LINE_BUDGET = 2;
 const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 
 const SUNFLOWER_KNOWN = ["growers", "workshop", "salvagers"];
+/** Story fixtures whose step has an authored description (gameplay/quests.md). */
+const DESCRIBED = ["toolkit", "spare-parts", "regulars"];
 /** Story fixtures: each chapter progress and the objective it makes current. */
 const STORIES = [
   {
@@ -213,6 +215,7 @@ export function questTitleCaptures(ctx) {
       return { bottom: -parseFloat(style.bottom), top: -parseFloat(style.top), face };
     };
     return {
+      description: card.querySelector(".ada-quest-description")?.textContent.trim() ?? null,
       overflow: heading.dataset.titleOverflow ?? null,
       route: route && {
         arrow: box(route.querySelector(".ada-quest-arrow")),
@@ -252,8 +255,10 @@ export function questTitleCaptures(ctx) {
     }
     assert.deepEqual(
       report.filter(
-        ({ copy, overflow, route, scrolling, text, title, titleLines }) =>
+        ({ copy, description, fixture, overflow, route, scrolling, text, title, titleLines }) =>
           !text.startsWith(title) ||
+          // A described story step fills the left column.
+          (DESCRIBED.includes(fixture) && !description) ||
           // Every endpoint face is its chip and place on one line, enabled or refused.
           (route?.endpoints ?? []).some(
             ({ face }) => Math.abs(face.height - route.endpoints[0].face.height) > 0.5,
