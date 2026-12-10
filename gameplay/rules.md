@@ -153,7 +153,9 @@ length or activity before adding more mandatory steps.
 
 On Earth and in space, Next advances a linear page with a single forward choice.
 Show Previous only when a preceding page exists, including at topic lists and
-internal forks reached from that page. Previous retraces the actual path and
+internal forks reached from that page. A topic list on a conversation's opening page
+never shows Previous, also when Ada returns to it from a topic, so it keeps
+room for up to three choices in Station Talk. Previous retraces the actual path and
 leaves applied outcomes intact. The navigation row sits at the bottom. Next is
 primary and Previous is secondary. Previous sits at the row's left edge and Next
 at its right edge, alone or together.
