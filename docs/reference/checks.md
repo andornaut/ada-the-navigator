@@ -438,7 +438,7 @@ weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
 pressed, Multi-Laser focused and every disc disabled, in normal and forced
 colors.
 `station-talk-720x360` and `station-talk-874x402-notch` (the notched phone) each
-dock with an exchange due in Talk: Cartwheel hub's introduction and Wick's arrival and owning-up exchanges
+dock with an exchange due in Talk: Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up exchanges
 at an Andromeda settlers' station. It takes each exchange's first line and its
 topic list, and saves the panel's fill, outline and edges, its tab, portrait and
 words from the body's content box, every choice and paging face, each choice

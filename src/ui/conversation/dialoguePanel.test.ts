@@ -1388,7 +1388,8 @@ it("keeps a refused Interaction Close under the caller's policy without choosing
   }
 });
 
-describe("Station Talk dialogue tint", () => {
+describe("Station Talk task glyph", () => {
+  // Talk marks a task line with data-quest for its speaker tab's glyph; it draws no task colour.
   /** The Station card's dialogue panel driven by Talk, as station.ts mounts it. */
   const stationTalk = (panel: DialogueState, progress: { stage: number } = { stage: 0 }) => {
     setup();
@@ -1449,7 +1450,7 @@ describe("Station Talk dialogue tint", () => {
     title,
   });
 
-  it("tints an unheard story Talk and keeps its topic answers and the greeting plain", () => {
+  it("marks an unheard story Talk and keeps its topic answers and the greeting plain", () => {
     const f = stationTalk({
       choices: [{ id: "continue", label: CONTENT.labels.continue! }],
       context: "andromeda:arrival",
@@ -1468,22 +1469,22 @@ describe("Station Talk dialogue tint", () => {
     expect(f.quest()).toBeUndefined();
   });
 
-  it("tints a story delivery's Deliver handoff as story", () => {
+  it("marks a story delivery's Deliver handoff as story", () => {
     const f = stationTalk(continuePanel("andromeda:repaired", "story", "Pip", "Parts"), {
       stage: 5,
     });
     expect(f.quest()).toBe("story");
   });
 
-  it("tints a job delivery's Deliver handoff as job", () => {
+  it("marks a job delivery's Deliver handoff as job", () => {
     expect(stationTalk(continuePanel("deliver", "job", "Slate", "Delivered")).quest()).toBe("job");
   });
 
-  it("tints a job completion acknowledgement as job", () => {
+  it("marks a job completion acknowledgement as job", () => {
     expect(stationTalk(continuePanel("deliver", "job", "Rivet", "Job done")).quest()).toBe("job");
   });
 
-  it("tints a project completion acknowledgement as project", () => {
+  it("marks a project completion acknowledgement as project", () => {
     expect(stationTalk(continuePanel("funded", "project", "Slate", "Funded")).quest()).toBe(
       "project",
     );
@@ -1615,8 +1616,6 @@ describe("Station Talk choice rows", () => {
       explore([]);
     }
     expect(pages).toBeGreaterThan(visits().length);
-    // CLEANUP (added 2026-12-09): remove this entry once Gameplay trims the Cartwheel docking
-    // scene's approach topic list (gameplay/player-copy.md "2.approach") to one optional topic.
-    expect([...over]).toEqual(["approach: 3 choices with paging"]);
+    expect([...over]).toEqual([]);
   });
 });

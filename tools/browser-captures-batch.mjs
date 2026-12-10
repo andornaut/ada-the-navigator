@@ -118,6 +118,9 @@ const { BUTTON_GAP } = await import(new URL("../src/ui/layout/core/tokens.ts", i
 
 const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta.url));
 const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
+const { CARTWHEEL_STORY_SHIPS } = await import(
+  new URL("../src/data/storyShips.ts", import.meta.url)
+);
 
 const ALL = [1, 2, 3, 4, 5, 6];
 /** A selected ring's teal band and the ink inside it: the Map chip's. */
@@ -5305,8 +5308,8 @@ export function batchCaptures(ctx) {
   };
   const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
   // Station Talk's columns and rows (art/layout.md "Talk content", "Talk columns" and "Talk
-  // rows"): Cartwheel hub's introduction and Wick's arrival and owning-up exchanges at an
-  // Andromeda settlers' station, each docked with the exchange due, at 720x360
+  // rows"): Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up
+  // exchanges at an Andromeda settlers' station, each docked with the exchange due, at 720x360
   // (station-talk-720x360) or on the notched phone (station-talk-874x402-notch). Each exchange is
   // taken on its first line and on its topic list. station-talk-<view>.json records, per shot in
   // logical px, the panel's computed fill and outline, its edges and its
@@ -5360,8 +5363,25 @@ export function batchCaptures(ctx) {
     assert.equal(model.stationTalk?.panel?.context, `andromeda:${topic}`, `${topic} is due`);
     return model;
   }
+  /** Cartwheel's hub, its introduction heard, docked with the docking scene's approach due. */
+  function approachTalkModel() {
+    const { model } = stationSteps();
+    const intro = model.stationTalk?.panel;
+    assert.equal(intro?.context, "hub", "The hub introduction is due first");
+    model.chooseStationTalk(intro, "continue");
+    model.undock();
+    const flight = model.state.flight;
+    flight.storyScene = { at: flight.time, id: "docking", lineDue: true };
+    flight.time += CARTWHEEL_STORY_SHIPS.scenes.docking.duration;
+    flight.dangerFor = 0;
+    model.step(0.001, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
+    assert.equal(model.state.docked, "hub", "Ada docks at the hub for the docking scene");
+    assert.equal(model.stationTalk?.panel?.context, "approach", "The approach exchange is due");
+    return model;
+  }
   const STATION_TALK_EXCHANGES = [
     { model: () => stationSteps().model, name: "hub" },
+    { model: approachTalkModel, name: "approach" },
     { model: () => andromedaTalkModel("arrival"), name: "arrival" },
     { model: () => andromedaTalkModel("ownsUp"), name: "ownsUp" },
   ];

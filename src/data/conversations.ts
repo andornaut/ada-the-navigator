@@ -1176,17 +1176,6 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topicExit: { label: "Reassure Mica", target: "reassure-mica" },
     topics: [
       {
-        id: "stay-nearby",
-        label: "Should we move away?",
-        lines: [
-          {
-            speaker: "Jasper",
-            text: "Stay nearby. There's room for everyone.",
-          },
-        ],
-        returnTo: "topics",
-      },
-      {
         id: "mica-needs",
         label: "What does Mica need?",
         lines: [

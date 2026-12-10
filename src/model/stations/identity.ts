@@ -38,7 +38,8 @@ export function stationWords(id: string): string {
   if (column === undefined || row === undefined) {
     throw new RangeError(`No station words reach ${JSON.stringify(id)}`);
   }
-  return column === "Iris" && row === "Iris" ? column : `${column} ${row}`;
+  // A cell whose column and row words match uses the word once.
+  return column === row ? column : `${column} ${row}`;
 }
 
 /** A station's display name: its label words and "Station", one title row at 24 px. */
