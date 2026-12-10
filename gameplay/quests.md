@@ -594,7 +594,7 @@ like charted landmarks, and Restart clears them. Landmarks a save charted before
 chart sales existed count as sold.
 
 Each chart's price is drawn from the range below in steps of 5, equally likely,
-in every galaxy. Chart prices are final amounts and do not use `questReward`.
+in every galaxy. Chart prices are final amounts.
 They are provisional until the pacing simulation runs.
 
 | Chart price (Stardust) |
@@ -1090,8 +1090,7 @@ accepted activity keeps the amount it was offered at.
   calf home", "Light the gates of a practice channel", "Fly a parcel with
   Pip", "Deliver {need} ore in one load" or "Deliver repair parts to
   {destination}"; the board description shows it as a sentence with a closing
-  period. Older saved Mining contracts keep their quoted target
-  and deposit condition.
+  period.
 - Holding one outpost's supply run, Talk at another outpost refuses Accept with
   "Finish your activity first."
 

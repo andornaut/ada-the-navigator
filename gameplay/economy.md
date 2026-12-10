@@ -85,7 +85,8 @@ Stardust (see [Ammunition](#ammunition)).
 An ordinary heavy's first hull destruction yields the full class Stardust roll
 unless the upgrade roll succeeds. One upgrade pickup then replaces the entire
 Stardust payout. The upgrade chance applies to an ordinary capital or hostile
-station, a frigate or a turret platform, as the table lists. Fleeing,
+station, a frigate or a turret platform, as the table lists. Salvaging a wreck
+uses the same chance as destroying a ship of its kind. Fleeing,
 unloading, despawning or restoring a survivor grants no defeat loot. Continue
 preserves already paid or claimed outcomes.
 
