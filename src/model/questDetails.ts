@@ -134,6 +134,9 @@ function sentenceName(name: string): string {
   return name.charAt(0).toLowerCase() + name.slice(1);
 }
 
+/** The Mining Hub's "Ask the regulars to approach together" objective. */
+const REGULARS_OBJECTIVE = 3;
+
 /** Presentation only: no economy, task, progress or fog mutation. */
 export function questDetails(
   context: QuestDetailContext,
@@ -236,6 +239,8 @@ export function questDetails(
           source: visible(exchange.source),
         };
       }
+    } else if (context.galaxy === 2 && snapshot.objectiveIndex === REGULARS_OBJECTIVE) {
+      storyDetails = { description: context.label("questRegularsDetail") };
     } else if (context.galaxy === 2) {
       const index = ({ 1: 0, 2: 1, 4: 2 } as Readonly<Record<number, number>>)[progress.stage];
       const required = index === undefined ? undefined : context.miningMilestones[index];

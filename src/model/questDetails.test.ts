@@ -162,6 +162,16 @@ describe("story quest facts", () => {
     }
   });
 
+  it("describes the Mining Hub's regulars step and not the approach after it", () => {
+    const objectives = CONTENT.chapters[2]!.objectives;
+    const regulars = objectives.indexOf("Ask the regulars to approach together");
+    const progress = { ...newProgress(), introduced: true, stage: 3 };
+    const details = (objectiveIndex: number) =>
+      questDetails(context(2), { flight: { cargo: 0 }, objectiveIndex, progress }).storyDetails;
+    expect(details(regulars)).toEqual({ description: CONTENT.labels.questRegularsDetail });
+    expect(details(regulars + 1)).toBeUndefined();
+  });
+
   it("does not add unapproved details after resolution or in other chapters", () => {
     const state = { ...snapshot(flight()), objectiveIndex: 1 };
     const progress = { ...state.progress, introduced: true, resolved: true, stage: 1 };

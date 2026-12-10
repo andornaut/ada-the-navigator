@@ -692,6 +692,8 @@ export const CONTENT: GameContent = {
     questOutcome: "Outcome",
     questProgress: "{current} / {required}",
     questProgressLabel: "Progress",
+    questRegularsDetail:
+      "A pilot keeps blocking Mica at the hub. Ask the regulars to fly in alongside.",
     questRescueDetail: "You'll fly slower. Tow the {craft} to safety.",
     questReward: "Reward",
     questSparePartsAboard: "Spare parts aboard",
