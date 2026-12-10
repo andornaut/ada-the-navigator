@@ -3910,12 +3910,16 @@ try {
   }
   await tapPurchase("in the docked Shop");
   await closePurchase();
-  // The hub's Shop offers the Shield upgrade, the row the update captures tap.
+  // The hub's Shop offers the Shield upgrade, the row the update captures tap. A slot keeps a
+  // saved entry only once rotated or bought, so the save seeds the Shield into a shown Equipment
+  // slot when the hub's own stock does not show it.
   const shieldItem = JSON.stringify({ kind: "track", track: "shield" });
   const hubSave = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), storageKey));
-  const hubStock = hubSave.stationRestock?.stations?.[JSON.stringify([2, "hub"])];
-  assert.ok(hubStock, "The docked hub keeps its Shop stock in the save");
-  hubStock["equipment:1"] = { item: JSON.parse(shieldItem) };
+  if (!(await page.locator(`[data-shop-stock] [data-item='${shieldItem}']`).count())) {
+    hubSave.stationRestock ??= { flightSeconds: 0, stations: {} };
+    const hubStock = (hubSave.stationRestock.stations[JSON.stringify([2, "hub"])] ??= {});
+    hubStock["equipment:1"] = { item: JSON.parse(shieldItem) };
+  }
   const hubDocked = JSON.stringify(hubSave);
   const hubViewport = page.viewportSize();
   // One view at a time: each replaces the page.
