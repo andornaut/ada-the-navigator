@@ -957,20 +957,20 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   its top, not shared with the sticks. The move ring lights its left or right marker only when the
   move direction is within the marker angle of that side.
 
-  | Value        | Setting (logical pixels unless noted)                                       | Used by                                  |
-  | ------------ | --------------------------------------------------------------------------- | ---------------------------------------- |
-  | 40           | Joystick movement reach (provisional)                                       | Move stick                               |
-  | 2.4          | Joystick deadzone                                                           | Move stick                               |
-  | 80           | Ring distance from the screen's outer side edge                             | Each joystick                            |
-  | 50           | Ring distance above the screen's bottom                                     | Each joystick                            |
-  | 8            | Minimum ring inset inside the game area's edge, only when needed            | Each joystick                            |
-  | 12           | Shield pill bottom above the game area's bottom; pause button below its top | Shield pill, pause button                |
-  | 67.5 degrees | Move direction within which the ring lights a side marker                   | Move ring                                |
-  | 16           | Control icon size in player text                                            | Move stick, aim stick and Use disc icons |
+  | Value        | Setting (logical pixels unless noted)                                                  | Used by                                  |
+  | ------------ | -------------------------------------------------------------------------------------- | ---------------------------------------- |
+  | 65           | Joystick movement reach (provisional), about 12 mm on the notched phone reference view | Move stick                               |
+  | 2.4          | Joystick deadzone                                                                      | Move stick                               |
+  | 80           | Ring distance from the screen's outer side edge                                        | Each joystick                            |
+  | 50           | Ring distance above the screen's bottom                                                | Each joystick                            |
+  | 8            | Minimum ring inset inside the game area's edge, only when needed                       | Each joystick                            |
+  | 12           | Shield pill bottom above the game area's bottom; pause button below its top            | Shield pill, pause button                |
+  | 67.5 degrees | Move direction within which the ring lights a side marker                              | Move ring                                |
+  | 16           | Control icon size in player text                                                       | Move stick, aim stick and Use disc icons |
 
-- Speed rises steeply with stick deflection so the difference is clearly
-  noticeable: small deflections give slow, controlled maneuvering and full
-  deflection gives maximum speed. With deflection `m` from 0 just past the deadzone
+- Speed rises along a curve with stick deflection: small deflections give
+  slow, controlled maneuvering, the middle of the travel gives cruising speeds
+  and full deflection gives maximum speed. With deflection `m` from 0 just past the deadzone
   to 1 at full reach, target speed is
   `maxSpeed * (minSpeedFraction + (1 - minSpeedFraction) * m ^ speedCurveExponent)`.
   Provisional values for `minSpeedFraction` and `speedCurveExponent`, and the
@@ -979,11 +979,11 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | Value   | Setting                                                          | Used by       |
   | ------- | ---------------------------------------------------------------- | ------------- |
   | 0.04    | `minSpeedFraction`                                               | Target speed  |
-  | 2.5     | `speedCurveExponent`                                             | Target speed  |
+  | 2.0     | `speedCurveExponent`                                             | Target speed  |
   | about 7 | World units per second just past the deadzone, base engine       | Example speed |
-  | 12      | World units per second at a quarter deflection, base engine      | Example speed |
-  | 37      | World units per second at half deflection, base engine           | Example speed |
-  | 89      | World units per second at three quarters deflection, base engine | Example speed |
+  | 18      | World units per second at a quarter deflection, base engine      | Example speed |
+  | 49      | World units per second at half deflection, base engine           | Example speed |
+  | 102     | World units per second at three quarters deflection, base engine | Example speed |
   | 175     | World units per second at full deflection, base engine           | Example speed |
 
 - Ada's thrust jets show her engine's requested speed, not inertia: jet length
