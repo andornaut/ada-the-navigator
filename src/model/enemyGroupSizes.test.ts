@@ -361,6 +361,40 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     expect(pairs).toBeGreaterThan(0);
   });
 
+  it("places every frigate pair whole, beside the region's rocks, with its drawn escorts", () => {
+    let pairs = 0;
+    for (const galaxy of [CARTWHEEL, PHANTOM] as const) {
+      const rules = spawnRules(galaxy);
+      for (const [region, band] of rules.bands.entries()) {
+        if (!band.enemies.some(({ kind }) => kind === "frigate")) {
+          continue;
+        }
+        const fighters = RANGES[galaxy][region]!.fighter!;
+        for (let seed = 1; seed <= 4; seed++) {
+          const { placements, report } = planRegion(
+            { ...rules, bands: [{ ...band, from: 0 }] },
+            { encounter: seed, world: seed },
+            { cell: { x: 0, y: 0 }, columns: 12, exclusions: [], rows: 12 },
+          );
+          // Neither frigate of a pair, nor any drawn escort, is dropped to make room.
+          expect(report.kinds.frigate?.dropped ?? 0, `${galaxy} ${region} ${seed}`).toBe(0);
+          const leaders = placements.filter(
+            ({ kind, leader }) => kind === "frigate" && leader === undefined,
+          );
+          for (const frigate of leaders) {
+            const escorts = placements.filter(({ leader }) => leader === frigate.id).length;
+            expect(escorts).toBeGreaterThanOrEqual(fighters[0]);
+            expect(escorts).toBeLessThanOrEqual(fighters[1]);
+          }
+          const groups = new Map<string, number>();
+          leaders.forEach(({ group }) => groups.set(group!, (groups.get(group!) ?? 0) + 1));
+          pairs += [...groups.values()].filter((size) => size === 2).length;
+        }
+      }
+    }
+    expect(pairs).toBeGreaterThan(0);
+  });
+
   it("draws each ambient frigate's fighter escorts within the fighter range, spread evenly and uncounted", () => {
     // Whirlpool's inner budget of 3 admits a frigate with three escorts only because they take
     // no slot.
