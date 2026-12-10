@@ -1282,7 +1282,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   At launch, a complete staged build activates silently, before game
   construction and save access, with no prompt. During a session, once staging
   completes, a compact modal titled "Update available" shows wherever the player
-  is and pauses play, with secondary "Cancel", primary "Update now", the
+  is and pauses play; an update staged while required loading is still running
+  holds its offer until that loading finishes, so the card opens only when the
+  player can see and press it. The card has secondary "Cancel", primary "Update now", the
   ordinary close X and no body text. Update now saves, then switches to the new
   build and reloads once. Cancel, the close X, an outside tap, Escape and back
   dismiss it and continue play on the running build; the next launch activates
