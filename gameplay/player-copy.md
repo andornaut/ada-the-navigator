@@ -1828,8 +1828,7 @@ or replay rewards.
   kilometers so that half the galaxy's width equals 1,000,000 km. This is the
   distance from the center to the wrap boundary along one axis. Use the same
   format for identified places and unknown signals.
-- Danger map label (Travel here and Galaxies in danger): "Get clear of the fight
-  first."
+- Disabled map labels: see [Refusal lines](#refusal-lines).
 - Shield depletion: "Astra jumped you back to Earth to recharge. Your story
   progress is saved."
 - Shield depletion that loses ore, after that line on the same page: Astra:
@@ -1908,25 +1907,39 @@ item's sentence form, never its display name:
 | Lost-item hunts                    | "the" and the lowercase name          | Collect the watering can        |
 | Mining contract ore                | "ore", with the count when it has one | Collect ore, Deliver 7 ore      |
 
-## Danger refusals
+## Refusal lines
 
-Shown when Ada presses Use for a gated action in danger
-([Rules](rules.md#flight-and-combat)). Each line says what to do, not what is
-refused.
+Astra answers every refused press in flight or on the maps in the speech box,
+with the shared refusal feedback ([Rules](rules.md#flight-and-combat)). Each
+line says what to do, not what is refused. With several variants, each refusal
+draws one other than the last shown.
 
-The place's Talk speaker, when it has one:
+| Case                                          | Astra's lines                                                                                                                                                                                                                  | Replaces                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| In danger: Use, Dock, Travel here or Galaxies | "They're still on us. Let's deal with them first." / "Drones on our tail. Lose them or take them out, then we'll stop." / "Let's clear these attackers before we stop." / "Break away from the fight first. Then we can stop." | `travelUnavailable`, `dockCombat`      |
+| Required guards still near the place          | "Those guards won't let us near. Let's clear them first." / "The guards are still out there. Let's deal with them, then dock."                                                                                                 | `dockGuarded`                          |
+| Outside Talk range                            | "We're a bit far out. Let's fly closer." / "Closer, Ada. We're not in range yet."                                                                                                                                              | `dockRange`                            |
+| Another interaction already open              | "One thing at a time. Let's finish this first."                                                                                                                                                                                | `dockUnavailable`                      |
+| Travel here while towing                      | "Let's get this craft to safety first." / "A jump would leave this craft behind. Let's tow it home first."                                                                                                                     | `towTravel`                            |
+| Travel here while carrying a delivery         | "Let's deliver this first, then we can jump." / "Someone's waiting for this cargo. Let's drop it off first."                                                                                                                   | `carryTravel`                          |
+| A locked galaxy on the galaxy map             | "My memory of that galaxy isn't back yet. Let's keep helping here."                                                                                                                                                            | `galaxyLockedAction` as a press answer |
 
-- "Shake off those drones first. Then come in."
-- "Not with drones on your tail! Clear them and come back."
-- "Deal with your attackers, then we'll talk."
-- "Lose those drones and we'll be right here."
+The maps keep a short disabled label on the refused row, reworded to say what
+to do:
 
-Astra, otherwise:
+| Case          | Map label                       |
+| ------------- | ------------------------------- |
+| In danger     | "Get clear of the fight first"  |
+| Towing        | "Tow the craft to safety first" |
+| Carrying      | "Deliver your cargo first"      |
+| Locked galaxy | "Progress the story to unlock"  |
 
-- "They're still on us. Let's deal with them first."
-- "Drones on our tail. Lose them or take them out, then we'll stop."
-- "Let's clear these attackers before we stop."
-- "Break away from the fight first. Then we can stop."
+Refusals inside station, shop and detail screens keep their inline text and
+speakers: unaffordable or locked items, full ammo ("Ammo is already full."),
+"Requires {weapon}", "Fully upgraded.", "This item is unavailable.", "This
+project is unavailable right now.", the keeper's "Finish your activity first."
+and Pip's "I don't have a route ready yet. Check back later." These are item
+and offer states on an open screen, not a refused flight action.
 
 ## Install steps
 

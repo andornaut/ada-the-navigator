@@ -1212,7 +1212,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   exactly, danger and tow included, as after closing the app. It stays
   available in danger. While Ada is in danger, Travel
   here and Galaxies stay visible but disabled, refuse with the shared refusal feedback, and the local map
-  shows the danger map label ([Player copy](player-copy.md#danger-refusals)).
+  shows its disabled map label ([Refusal lines](player-copy.md#refusal-lines)).
   Use is blocked in the same terms for every action that opens the conversation
   card, as the danger rule below lists. The close X, an outside tap, back
   and Escape resume. Settings opened from the pause card returns to it when closed.
@@ -1506,11 +1506,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   story beats are exempt. Tow attach, Scan and pickups stay available, because
   they do not pause the fight. Back to title stays available. Ada must break
   contact before she stops to talk.
-- A danger refusal keeps Use visible, gives the shared refusal feedback and
-  answers at once in the speech box with an action-oriented line from
-  [Danger refusals](player-copy.md#danger-refusals): spoken by the place's Talk
-  speaker when it has one, otherwise by Astra. It draws a variant other than
-  the last one shown and has no repeat memory.
+- A refused press in flight or on the maps (Use, Dock, Travel here, Galaxies or
+  a locked galaxy) keeps its control visible, gives the shared refusal feedback
+  and answers at once in the speech box with Astra's line for its case from
+  [Refusal lines](player-copy.md#refusal-lines). It draws a variant other than
+  the last one shown and has no repeat memory. Refusals inside station, shop
+  and detail screens keep their inline text.
 - No post-hit invulnerability. The arrival grace under [Protection](#protection)
   is the only protection window in play.
 - Shield depletion makes Astra quantum jump Ada home to recharge overnight. Only the
