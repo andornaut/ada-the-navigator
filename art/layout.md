@@ -1340,8 +1340,6 @@ Title:
   generated title against it.
 - The quest chip, the title and the tracked badge centre as one group, the
   chip and the badge `SPACING.markGap` from the text.
-- A title that still wraps keeps the chip leading its first line and the badge
-  ending its last line; the group is not centred on the wrapped block.
 
 | Title part                           | 720x360 | 874x402 | Source                                     |
 | ------------------------------------ | ------- | ------- | ------------------------------------------ |
