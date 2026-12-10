@@ -41,9 +41,13 @@ const [
     activateRequiredWhirlpoolRoute,
     ensureDestination,
     ensureStation,
+    explorationWreckId,
     populateFlight,
     shipSpeedFraction,
+    sitePlatformId,
     spawnChapterEnemy,
+    stepFlight,
+    useEncounterRandom,
   },
   { flightStationContext, stationsNear, worldStationsNear },
   { settlementsNear },
@@ -127,6 +131,18 @@ const { COLOURS } = await import(new URL("../src/data/uiColours.ts", import.meta
 const { TASK_COLORS } = await import(new URL("../src/data/taskCategories.ts", import.meta.url));
 const { CARTWHEEL_STORY_SHIPS } = await import(
   new URL("../src/data/storyShips.ts", import.meta.url)
+);
+const { SIMULATION_STEP_SECONDS } = await import(
+  new URL("../src/data/simulation.ts", import.meta.url)
+);
+const { readRequiredPlan } = await import(
+  new URL("../src/model/requiredEncounterPlans.ts", import.meta.url)
+);
+const { hostileStationSites } = await import(
+  new URL("../src/model/hostileStations/index.ts", import.meta.url)
+);
+const { materializeHostileStationRegion } = await import(
+  new URL("../src/model/hostileStations/materialization/index.ts", import.meta.url)
 );
 
 const ALL = [1, 2, 3, 4, 5, 6];
@@ -3965,6 +3981,124 @@ export function batchCaptures(ctx) {
       await ctx.release();
       await ctx.frames(name, { after: 1000, every: 1000, shots: 2 });
     });
+  }
+
+  // Escort counts (gameplay/ships.md "Escort counts"): Sunflower's growers guard frigate with
+  // its support fighters, Andromeda's nearest hostile station with its swarm defenders and a
+  // Phantom wreck's platform with its swarm drones, each placed by the game's own formation code,
+  // at 720x360 and on the notched phone. `escort-formations.json` keeps each formation's count.
+  async function escortFormations() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    /** Keeps only the enemies of `leaderId`'s formation and `keep`, holding their fire. */
+    const formationOnly = (flight, leaderId, keep = []) => {
+      flight.objects = flight.objects.filter(
+        ({ enemy, id, kind }) =>
+          kind !== "enemy" || id === leaderId || enemy?.escortOf === leaderId || keep.includes(id),
+      );
+      for (const { enemy } of flight.objects) {
+        if (enemy) {
+          enemy.primaryCooldown = 999;
+          for (const part of enemy.hardpoints) {
+            part.cooldown = 999;
+          }
+        }
+      }
+      return flight.objects.filter(({ enemy }) => enemy?.escortOf === leaderId).length;
+    };
+    const guard = () => {
+      const model = flightModel(1);
+      const flight = model.state.flight;
+      const pending = readRequiredPlan(flight, "growers");
+      assert.ok(pending, "Sunflower's growers guard is planned");
+      beside(flight, pending.leader, { x: 110, y: 10 });
+      flight.freshDistance = CONTENT.tuning.introFreshDistance;
+      model.step(SIMULATION_STEP_SECONDS, idle);
+      flight.velocity = { x: 0, y: 0 };
+      const leader = flight.objects.find(({ id }) => id === pending.leader.id);
+      assert.ok(leader, "The growers guard activates beside Ada");
+      return { escorts: formationOnly(flight, leader.id), leader: leader.id, model };
+    };
+    const station = () => {
+      const model = flightModel(4);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      const span = 200000;
+      const [site] = hostileStationSites(
+        { ...flightWorldContext(flight), galaxy: 4, geographySeed: flight.seed },
+        { height: span, width: span, x: flight.player.x - span / 2, y: flight.player.y - span / 2 },
+      )
+        .slice()
+        .sort(
+          (a, b) =>
+            Math.hypot(a.x - flight.player.x, a.y - flight.player.y) -
+            Math.hypot(b.x - flight.player.x, b.y - flight.player.y),
+        );
+      assert.ok(site, "Andromeda has a hostile station site");
+      beside(flight, site, { x: 90, y: 0 });
+      materializeHostileStationRegion(CONTENT, model.state.progress[4], flight, {
+        height: 2,
+        width: 2,
+        x: site.x - 1,
+        y: site.y - 1,
+      });
+      assert.ok(
+        flight.objects.some(({ id }) => id === site.id),
+        "The hostile station materializes",
+      );
+      return { escorts: formationOnly(flight, site.id), leader: site.id, model };
+    };
+    const platform = () => {
+      const model = flightModel(6);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      const siteId = "poi:escort-formations";
+      const wreckId = explorationWreckId(siteId);
+      // A draw under the platform chance places the platform on the wreck's first load.
+      useEncounterRandom(flight, () => 0.1);
+      const point = at(flight, { x: 40, y: 0 });
+      const definition = enemyActorDefinition(6, "frigate", wreckId, 1);
+      const enemy = createEnemy(
+        definition,
+        { archetype: "frigate", id: wreckId, packId: null, phase: 0, weaponLevel: 1 },
+        point,
+      );
+      enemy.disabled = true;
+      flight.objects.push({
+        ...point,
+        enemy,
+        hp: definition.hp,
+        id: wreckId,
+        kind: "enemy",
+        radius: CONTENT.tuning.flight.shipRadius * definition.sizeRatio,
+      });
+      stepFlight(CONTENT, 0.001, idle, flight);
+      const platformId = sitePlatformId(siteId);
+      const body = flight.objects.find(({ id }) => id === platformId);
+      assert.ok(body, "The wreck's platform loads with it");
+      // The wreck stays beside its platform.
+      return { escorts: formationOnly(flight, platformId, [wreckId]), leader: platformId, model };
+    };
+    const counts = {};
+    const cases = [
+      ["sunflower-guard", guard],
+      ["andromeda-station", station],
+      ["phantom-platform", platform],
+    ];
+    const views = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+    await inTurn(
+      cases.flatMap((entry) => views.map((view) => [entry, view])),
+      async ([[name, build], { insets, viewport }]) => {
+        const { escorts, leader, model } = build();
+        counts[name] = { escorts, leader };
+        const file = `escort-formations-${name}-${sizeName(insets, viewport)}`;
+        await open(canonical(model, file), { viewport });
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await ctx.frames(file);
+      },
+    );
+    save("escort-formations.json", counts);
   }
 
   // Fixed front Lasers (gameplay/ships.md "Difficulty"): Sunflower's frigate and capital and
@@ -10719,6 +10853,7 @@ export function batchCaptures(ctx) {
     "enemy-facing": enemyFacing,
     "enemy-missiles": enemyMissiles,
     "ambient-capital": ambientCapital,
+    "escort-formations": escortFormations,
     "enemy-ranges": enemyRanges,
     "enemy-render-cost": enemyRenderCost,
     "enemy-render-scale": enemyRenderScale,
