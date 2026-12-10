@@ -1935,7 +1935,7 @@ a time, with a cooldown between ordinary conversations. Hints are always on.
 | 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration |
 
 Conversations come from data, each with a trigger and a priority: warnings
-(including the Admiral's broadcasts), then notices, then actionable guidance
+(including the Admiral's broadcasts), then game-state notices, then actionable guidance
 (ore, ammunition and search cues), then first-flight lessons, then Penny, then
 lore. Priority orders what waits; it does not shorten the conversation gap
 below. A queued conversation re-checks its trigger when its turn
@@ -1951,15 +1951,23 @@ another:
 - **Conversation gap:** a conversation starts only after the gap in the table
   below has passed since the previous one ended, counted in running flight
   time; paused, dialogue and docked time does not count. When several wait, the
-  highest priority starts first. Exempt: refusal notices answering Ada's press,
-  and story or quest dialogue that Ada's own action or arrival triggers (Talk,
-  Deliver, a story beat). These show at once and do not restart the gap. The
-  shield-failure warning is part of the emergency jump, not a conversation.
+  highest priority starts first. Exempt, shown at once without restarting the
+  gap: answers to Ada's press (refusal notices, scan receipts, Use answers and
+  Talk preludes), chapter story cues (scripted and encounter beats and Phantom
+  chatter), chapter-arrival and quest guidance at a quest place, and the
+  tow-attached line. An exempt line can set aside another by priority; the one
+  set aside resumes if still relevant. Gap-paced, like lore: first arrival in a
+  galaxy, meeting an alien group, encounter sightings, point-of-interest lore,
+  achievements and the hunt's search-area line, which waits so the approach
+  instruction can replace it on direct entry. The shield-failure warning is
+  part of the emergency jump, not a conversation.
 - **Repeat memory:** every repeatable line has a key; a pool of variants on one
   theme shares one key. A key plays again only when Ada is at least the repeat
   distance in a straight line from where it last played and at least the repeat
   time of running flight time has passed. Idle, paused or fighting in one place,
-  nothing repeats. Lines that play once per save keep that rule.
+  nothing repeats. Lines that play once per save keep that rule. The route
+  guard warning lines share one key. Answers to Ada's press have no repeat
+  memory.
 - **Reset:** an emergency jump, a launch and a quantum jump arrival in a
   galaxy each clear the gap and the repeat memory.
 
