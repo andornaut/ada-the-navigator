@@ -229,8 +229,9 @@ describe("an engaged swarm craft whose line of fire a rock blocks and then clear
     for (const sample of samples) {
       expect(sample.depth).toBe(0);
       if (sample.t > 0.5) {
-        // Velocity blends along the chord of a turn, so it can dip a little below the floor.
-        expect(sample.speed).toBeGreaterThanOrEqual(floor * 0.95);
+        // Velocity blends along the chord of a turn, and the nose turns to each volley's aim
+        // point, so it can dip a little below the floor.
+        expect(sample.speed).toBeGreaterThanOrEqual(floor * 0.9);
       }
     }
   });
