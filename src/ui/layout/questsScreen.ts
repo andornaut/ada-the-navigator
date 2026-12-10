@@ -50,16 +50,20 @@ const QUEST_ENDPOINT_MIN_HEIGHT = 48;
 // The endpoint's corner radius in CSS px, which rounds its press face and focus ring.
 const QUEST_ENDPOINT_RADIUS = 8;
 
-// The quest detail: two columns (objective, reward) split by a rule inset from the top and
-// bottom, the route row's arrow column and its padding on a NARROW_VIEWPORT, and the quest disc's
-// padding.
+// The quest detail: the objective and reward columns in 3:2 shares of the two-column width,
+// split by a rule inset from the top and bottom, the route row's arrow column and its padding on
+// a NARROW_VIEWPORT, and the quest disc's padding (art/layout.md "Quest detail").
 const QUEST_DETAIL = {
   arrowColumn: 46,
+  columns: [3, 2],
   compactRoutePadding: 7,
   iconPadding: 2,
   ruleInset: 6,
   width: 640,
 } as const;
+const [LEFT_SHARE, RIGHT_SHARE] = QUEST_DETAIL.columns;
+// The column gap: a divider clearance each side of the rule.
+const COLUMN_GAP = `calc(${units(2 * DIVIDER_CLEARANCE)} + ${slice(FRAME_LINE)})`;
 
 const { chip, inset, markGap } = MAP_SCREEN_LAYOUT.quests;
 
@@ -73,16 +77,18 @@ export const QUESTS_SCREEN_STYLE = `
   display:grid;
   width:${units(QUEST_DETAIL.width)};
   box-sizing:border-box;
-  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-columns:minmax(0,${LEFT_SHARE}fr) minmax(0,${RIGHT_SHARE}fr);
   grid-template-rows:auto auto;
   align-content:start;
-  gap:${units(SPACING.gap)} calc(${units(2 * DIVIDER_CLEARANCE)} + ${slice(FRAME_LINE)});
+  gap:${units(SPACING.gap)} ${COLUMN_GAP};
   padding:${units(SPACING.gap)} ${units(SPACING.gap)} ${units(SPACING.gap)};
   background:${UNLISTED_COLOURS.panelFace};
   border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}}
+/* The rule centres in the column gap, after the left column's share of the two-column width. */
 .ada-controls .ada-quest-content::before{content:"";
   position:absolute;
-  left:calc(50% - ${slice(FRAME_LINE)} / 2);
+  left:calc(${units(SPACING.gap)} + (100% - ${units(2 * SPACING.gap)} - ${COLUMN_GAP}) *
+    ${LEFT_SHARE} / ${LEFT_SHARE + RIGHT_SHARE} + ${COLUMN_GAP} / 2 - ${slice(FRAME_LINE)} / 2);
   top:${units(QUEST_DETAIL.ruleInset)};
   bottom:${units(QUEST_DETAIL.ruleInset)};
   width:${slice(FRAME_LINE)};
