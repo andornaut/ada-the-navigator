@@ -4041,7 +4041,8 @@ export function batchCaptures(ctx) {
             Math.hypot(b.x - flight.player.x, b.y - flight.player.y),
         );
       assert.ok(site, "Andromeda has a hostile station site");
-      beside(flight, site, { x: 90, y: 0 });
+      // Far enough that Ada clears the formation, which refuses to place over her.
+      beside(flight, site, { x: 200, y: 0 });
       materializeHostileStationRegion(CONTENT, model.state.progress[5], flight, {
         height: 2,
         width: 2,
