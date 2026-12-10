@@ -4794,6 +4794,8 @@ export function batchCaptures(ctx) {
         questItem: "beaconParts",
         stage: 5,
       });
+      // One step admits the beacon's Fix offer for the new stage.
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
       assert.deepEqual(model.useTarget, { action: "deliver", id: "darkBeacon" });
       model.interact();
       assert.equal(model.state.dialogue?.context, "andromeda:repaired");
