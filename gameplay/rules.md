@@ -1007,7 +1007,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   deflection shows a full engine. While flight is held (dialogue, pause, the
   start of a jump), the jets keep their last request; docking, undocking and
   jump arrival clear it. Their colour follows engine tuning: pale blue at
-  base, orange at Engine level 2 and purple at level 3, on every paint scheme.
+  base, blue at Engine level 2 and purple at level 3, on every paint scheme.
 - Right joystick aims and fires continuously while deflected. The ship turns toward
   the aim with damping. Shots follow the ship's current facing and start
   immediately at the normal cadence.
@@ -1462,7 +1462,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   weapons take everywhere they are listed (shop weapon and ammunition rows and
   the Ship card); only owned
   weapons show an icon. Each icon shows its weapon's level: at level 1 it looks
-  uses its base appearance. Level 2 has an orange ring. Levels 3 and 4 have
+  uses its base appearance. Level 2 has a blue ring. Levels 3 and 4 have
   purple rings, with the number of pips under the icon distinguishing the tiers.
   Switching preserves
   ownership of the other weapons. In flight, Ada can immediately switch to Laser
