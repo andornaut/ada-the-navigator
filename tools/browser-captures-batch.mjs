@@ -37,8 +37,8 @@ const [
   { createEnemy, enemyEffects },
   { retaliatorVariant },
   {
+    activateRequiredRolePlan,
     activateRequiredRoute,
-    activateRequiredWhirlpoolRoute,
     ensureDestination,
     ensureStation,
     explorationWreckId,
@@ -307,7 +307,7 @@ function focusAudit({ scope }) {
 function located(model, id) {
   const flight = model.state.flight;
   const place = ensureDestination(CONTENT, id, flight);
-  activateRequiredWhirlpoolRoute(CONTENT, model.state.progress[flight.galaxy], flight, id);
+  activateRequiredRolePlan(CONTENT, model.state.progress[flight.galaxy], flight, id);
   return place;
 }
 /** A flight in `galaxy` with its opening played, no dialogue and no shots, held at rest. */
