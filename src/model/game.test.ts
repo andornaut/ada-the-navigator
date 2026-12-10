@@ -604,6 +604,8 @@ describe("story and persistence", () => {
     const seed = resumed.state.flight!.seed;
     const encounterSeed = resumed.state.flight!.encounterSeed;
     const remainingOre = resumed.state.flight!.cargo;
+    // The growers guard's support fighter still engages Ada; Earth travel waits for danger to end.
+    resumed.state.flight!.dangerFor = 0;
     resumed.returnHome();
     launch(resumed);
     expect(resumed.state.flight!.seed).toBe(seed);

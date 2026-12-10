@@ -35,9 +35,10 @@ function fixture(point?: Vec) {
   return { before, flight, guard, model };
 }
 
-it("retains one required leader with zero support through Continue without claiming defeat or rewards", () => {
+it("retains one required leader and its inner support through Continue without claiming defeat or rewards", () => {
   const { before, flight, guard, model } = fixture();
-  expect(flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toEqual([]);
+  // Sunflower's inner budget of 2 admits the leader and one support fighter.
+  expect(flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toHaveLength(1);
   expect(routeGuardPlanResult(flight, "growers").status).toBe("admitted");
   expect(flight.combat!.routeEncounters).toEqual(["growers"]);
   expect(flight.combat!.emptyRoutePlans).toBeUndefined();

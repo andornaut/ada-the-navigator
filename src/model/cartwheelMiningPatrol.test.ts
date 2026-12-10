@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { encounterTable, enemyCatalog } from "../data/enemyCatalog.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -336,7 +336,12 @@ describe("Cartwheel mining patrol flight", () => {
     const world = flightWorldContext(flight);
     const ore = worldOreFieldInCell(world, 2, { x: -1, y: 4 })!;
     expect(plan.fieldId).toBe(ore.id);
-    expect(actors).toHaveLength(4);
+    // A whole rolled fighter group of Cartwheel's roster range.
+    const [least, most] = encounterTable(2).find(
+      ({ archetype }) => archetype === "fighter",
+    )!.groupSize;
+    expect(actors.length).toBeGreaterThanOrEqual(least);
+    expect(actors.length).toBeLessThanOrEqual(most);
     // Without the hub known, the same rolled group stays an ordinary pack in its cell.
     const cell = plan.allocationId.slice(0, plan.allocationId.indexOf("#") + 1);
     expect(

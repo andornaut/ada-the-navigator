@@ -34,7 +34,7 @@ it("keeps required guards hidden and blocks story progress until hull defeat", (
   expect(flight).not.toBeNull();
   const pending = readRequiredPlan(flight, "growers")!;
   expect(pending).not.toBeNull();
-  expect(pending.support).toHaveLength(0);
+  expect(pending.support).toHaveLength(1);
   expect(model.state.progress[1].known).toEqual([]);
   expect(flight.objects.some((actor) => actor.id === "growers" || actor.routeId)).toBe(false);
   const beforeQueries = structuredClone(flight.requiredPlans);

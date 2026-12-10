@@ -51,7 +51,7 @@ function fixture() {
   content.tuning.flight.playerShotDamage = 1e-6;
   for (let seed = 0; seed < 64; seed++) {
     const flight = chartFlight(content, 1, seed);
-    // The middle region plans fighter groups at the target of four.
+    // The middle region plans fighter groups of one to three; the fixture takes a full three.
     for (let x = 13000; x < 22000; x += content.tuning.chunkSize) {
       flight.player = { x, y: 0 };
       stepFlight(content, 0.001, idle, flight);
@@ -60,12 +60,11 @@ function fixture() {
           object.enemy?.archetype === "fighter" && object.enemy.packId?.startsWith("pack:"),
       );
       const packId = leader?.enemy?.packId;
-      if (!packId) {
+      const group = flight.objects.filter((object) => object.enemy?.packId === packId);
+      if (!packId || group.length !== 3) {
         continue;
       }
-      const group = flight.objects.filter((object) => object.enemy?.packId === packId);
-      expect(group).toHaveLength(4);
-      expect(flight.combat!.initialPackSizes[packId]).toBe(4);
+      expect(flight.combat!.initialPackSizes[packId]).toBe(3);
       const home = {
         x: group.reduce((sum, member) => sum + member.x, 0) / group.length,
         y: group.reduce((sum, member) => sum + member.y, 0) / group.length,
@@ -75,7 +74,7 @@ function fixture() {
       flight.objects = flight.objects.filter(
         (object) => !object.enemy?.packId?.startsWith("pack:") || object.enemy.packId === packId,
       );
-      flight.combat = { initialPackSizes: { [packId]: 4 }, routeEncounters: [] };
+      flight.combat = { initialPackSizes: { [packId]: 3 }, routeEncounters: [] };
       const model = new GameModel(content, supportEntropy, SAVE_RESTORE);
       model.state.flight = flight;
       model.state.mode = "space";
@@ -86,7 +85,7 @@ function fixture() {
       return { content, home, model, packId };
     }
   }
-  throw new Error("No four-member fighter fixture");
+  throw new Error("No three-member fighter fixture");
 }
 function members(model: GameModel, packId: string): SpaceObject[] {
   return model.state.flight!.objects.filter((object) => object.enemy?.packId === packId);
@@ -131,19 +130,17 @@ describe("loaded ordinary pack state", () => {
       defeat(model, members(model, packId)[0]!);
       const flight = model.state.flight!;
       const survivors = members(model, packId);
-      // Two survivors stand on the destination's site, which lands at least two chunks from
+      // One survivor stands on the destination's site, which lands at least two chunks from
       // Ada, and one stays beside her; a guard's station sits beside its site.
       const site = clearance === "destination" ? growersSite(content, flight) : home;
       const points =
         clearance === "destination"
           ? [
               { x: site.x, y: site.y },
-              { x: site.x + 50, y: site.y },
               { x: home.x + 100, y: home.y },
             ]
           : [
               { x: home.x + 690, y: home.y },
-              { x: home.x + 700, y: home.y },
               { x: home.x + 1100, y: home.y },
             ];
       survivors.forEach((object, index) => reposition(object, points[index]!.x, points[index]!.y));
@@ -163,10 +160,10 @@ describe("loaded ordinary pack state", () => {
         expect(flight.combat!.emptyRoutePlans).toBeUndefined();
         expect(members(model, packId)).toEqual(expectedSurvivors);
       }
-      expect(members(model, packId)).toHaveLength(clearance === "destination" ? 1 : 3);
-      expect(flight.combat!.initialPackSizes[packId]).toBe(4);
+      expect(members(model, packId)).toHaveLength(clearance === "destination" ? 1 : 2);
+      expect(flight.combat!.initialPackSizes[packId]).toBe(3);
       expect(flight.combat!.unloadedPackMembers?.[packId]).toBe(
-        clearance === "destination" ? 2 : undefined,
+        clearance === "destination" ? 1 : undefined,
       );
       model.step(0.001, idle);
       expect(members(model, packId)[0]!.enemy!.fleeing).toBe(false);
@@ -195,7 +192,7 @@ describe("loaded ordinary pack state", () => {
     const active = members(model, packId)[0]!;
     flight.objects = [active];
     flight.combat = {
-      initialPackSizes: { [packId]: 4 },
+      initialPackSizes: { [packId]: 3 },
       routeEncounters: [],
       unloadedPackMembers: { [packId]: 1 },
     };
@@ -258,7 +255,7 @@ describe("loaded ordinary pack state", () => {
     const flight = model.state.flight!;
     flight.objects = members(model, packId).slice(0, 1);
     flight.combat = {
-      initialPackSizes: { [packId]: 4 },
+      initialPackSizes: { [packId]: 3 },
       routeEncounters: [],
       unloadedPackMembers: { [packId]: 2 },
     };
@@ -269,7 +266,7 @@ describe("loaded ordinary pack state", () => {
       { [packId]: 0 },
       { [packId]: -1 },
       { [packId]: 1.5 },
-      { [packId]: 4 },
+      { [packId]: 3 },
       { [packId]: Infinity },
       { ghost: 1 },
     ]) {

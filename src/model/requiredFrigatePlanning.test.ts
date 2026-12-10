@@ -37,22 +37,24 @@ function siteFlight(x: number) {
   return { flight, site };
 }
 
-it("plans the required frigate with zero support under the inner one-archetype limit", () => {
+it("plans the required frigate with one support fighter under the inner budget of two", () => {
   const { flight, site } = siteFlight(0);
   const before = structuredClone(flight);
   const plan = planRequiredFrigate(CONTENT, flight, "route:growers", site.id)!;
   expect(plan).not.toBeNull();
   expect(plan.leader.enemy!.archetype).toBe("frigate");
-  expect(plan.support).toHaveLength(0);
+  expect(plan.support).toHaveLength(1);
   expect(plan.leader.routeId).toBe(site.id);
   expect(flight).toEqual(before);
   const policy = SPAWNER_POLICIES[1];
   const stage = worldSpawnerStage({}, policy, plan.leader);
-  expect(stage.maxNearbyArchetypes).toBe(1);
+  expect(stage.localCap).toBe(2);
+  expect(stage.maxNearbyArchetypes).toBe(2);
   expect(
     worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [], plan.leader, {
       archetype: "frigate",
       count: 1,
+      escorts: { archetype: "fighter", count: 1 },
     }),
   ).toBe(true);
 });
@@ -83,14 +85,22 @@ it("retains the largest legal support formation and stable identities outside th
   expect(flight).toEqual(before);
 });
 
-it("reports an incompatible occupied type budget without omitting the required leader", () => {
+it("drops support for an occupied budget, and reports a full one without omitting the leader", () => {
   const { flight, site } = siteFlight(0);
   const other = siteFlight(15000);
   const plan = planRequiredFrigate(CONTENT, other.flight, "route:workshop", other.site.id)!;
-  const fighter = structuredClone(plan.support[0]!);
-  fighter.x = site.x;
-  fighter.y = site.y - 1500;
-  flight.objects.push(fighter);
+  const neighbours = plan.support.map((support) => {
+    const fighter = structuredClone(support);
+    fighter.x = site.x;
+    fighter.y = site.y - 1500;
+    return fighter;
+  });
+  expect(neighbours).toHaveLength(2);
+  // One neighbour leaves room for the leader alone.
+  flight.objects.push(neighbours[0]!);
+  expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)?.support).toEqual([]);
+  // Two fill Sunflower's inner budget of 2.
+  flight.objects.push(neighbours[1]!);
   const before = structuredClone(flight);
   expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)).toBeNull();
   expect(flight).toEqual(before);

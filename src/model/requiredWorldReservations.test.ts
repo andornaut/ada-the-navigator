@@ -132,7 +132,8 @@ describe("required world reservations", () => {
     const { flight, guard, reservations } = fixture();
     const policy = SPAWNER_POLICIES[1];
     const stage = spawnerStage(1, 0);
-    const ambient = { archetype: "fighter" as const, count: 1 };
+    // A pair fills Sunflower's inner budget of 2 alone, so the reserved guard refuses it.
+    const ambient = { archetype: "fighter" as const, count: 2 };
     expect(worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [], guard, ambient)).toBe(true);
     expect(
       worldFitsEncounter(
@@ -145,8 +146,8 @@ describe("required world reservations", () => {
         ambient,
       ),
     ).toBe(false);
-    expect(stage.localCap).toBe(3);
-    expect(stage.maxNearbyArchetypes).toBe(1);
+    expect(stage.localCap).toBe(2);
+    expect(stage.maxNearbyArchetypes).toBe(2);
     expect(flight.objects).toEqual([]);
     expect(flight.combat?.routeEncounters).toEqual([]);
   });
