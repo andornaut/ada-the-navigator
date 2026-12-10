@@ -172,9 +172,9 @@ describe("chart sale tracking", () => {
     expect(chip).toMatchObject({
       identified: true,
       kind: "station",
-      objective: true,
       symbol: "station",
       taskCategory: "job",
+      tracked: "job",
     });
     const edge = marker(model, nearest!.id);
     expect(edge).toMatchObject({ identified: true, onScreen: false, symbol: "station" });
@@ -226,8 +226,8 @@ describe("chart sale tracking", () => {
     expect(marker(model, id)?.trackedLabel).toBeDefined();
     expect(mapPlace(model, id)).toMatchObject({
       identified: true,
-      objective: true,
       taskCategory: "job",
+      tracked: "job",
     });
   });
 

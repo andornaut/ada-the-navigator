@@ -99,6 +99,12 @@ export function placeType(place: Pick<MapPlace, "symbol">): MapPlaceType | null 
 
 export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unresolved";
 
+/**
+ * The track whose tracked indicator a Local Map point carries (art/map.md "Symbols"): a task
+ * tint's track, or the Other slot's manual point.
+ */
+export type MapTrackFace = "job" | "manual" | "project" | "story";
+
 /** A tracking action based on the current map's disclosure. */
 export interface MapTracking {
   readonly kind: "story" | "job" | "project" | "station" | "other";
@@ -123,7 +129,9 @@ export interface MapPlace {
   readonly jobType?: JobType;
   readonly kind: MapPlaceKind;
   readonly label: string;
-  /** Whether it is the current objective's destination. */
+  /**
+   * Whether it is the current story objective's destination, whether or not the story is tracked.
+   */
   readonly objective: boolean;
   readonly optionalEncounter?: true;
   readonly pendingJobLead?: true;
@@ -135,6 +143,8 @@ export interface MapPlace {
   readonly repeatable?: true;
   readonly symbol: MapSymbol;
   readonly taskCategory?: TaskCategory;
+  /** The track marking it, whose face fills its tracked indicator; absent when untracked. */
+  readonly tracked?: MapTrackFace;
   /** Known choices for Track, independent of the place's Quest action. */
   readonly trackingLinks?: readonly { readonly id: string; readonly label: string }[];
   readonly travel: boolean;

@@ -481,13 +481,13 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     const trackedIssuer = () =>
       model.targetMarkers(area).find((marker) => marker.id === issuer.id)?.trackedLabel;
     expect(trackedIssuer()).toBeUndefined();
-    expect(issuerMarker(model)?.objective).toBe(false);
+    expect(issuerMarker(model)?.tracked).toBeUndefined();
     expect(model.canTrackQuest(leadQuest)).toBe(true);
     expect(model.trackQuest(leadQuest)).toBe(true);
     expect(model.trackedQuestIds).toContain(leadQuest);
     // The edge label is the issuer's map name without its galaxy word.
     expect(trackedIssuer()).toBe(outcome!.leadStation!.replace(/^Sunflower /u, ""));
-    expect(issuerMarker(model)?.objective).toBe(true);
+    expect(issuerMarker(model)?.tracked).toBe("job");
     expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
     expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);
     expect(restoreSave(model.save())?.jobs.boards[1]![issuer.id]).toEqual([offer]);

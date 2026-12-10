@@ -41,6 +41,7 @@ import {
   type LocalMap,
   type MapPlace,
   type MapPlaceType,
+  type MapTrackFace,
   mapTravelTooClose,
   placeType,
   shipHeading,
@@ -577,7 +578,7 @@ ${chipBadgeStyle({
     color:SelectedItemText
   }
 }
-.ada-controls .ada-map-screen .ada-map-objective{
+.ada-controls .ada-map-screen .ada-map-tracked{
   position:absolute;
   left:50%;
   top:50%;
@@ -850,38 +851,44 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
 }
 `;
 
-// The objective's indicator, in px around the chip centre: the flight's arrow pointing down at
-// the chip, and its circle above it (art/map.md "Symbols").
+/** The tracked indicator's fill for each track (art/map.md "Symbols"). */
+export const MAP_TRACK_FACES: Readonly<Record<MapTrackFace, string>> = {
+  job: TASK_COLORS.job,
+  manual: MAP_COLORS.ink,
+  project: TASK_COLORS.project,
+  story: TASK_COLORS.story,
+};
+
 /**
- * The objective indicator (art/map.md "Symbols"): one triangle pointing down at the chip, its tip
+ * The tracked indicator (art/map.md "Symbols"): one triangle pointing down at the chip, its tip
  * `tip` above the chip centre and its base `length` higher, `half` either side; then, bottom to
- * top on that path, the ink stroke, the lavender rim and the ink fill, so its face is ink inside
- * a lavender rim. The viewBox is the drawing box round the chip centre.
+ * top on that path, the ink stroke, the lavender rim and the fill in the track's face. The
+ * viewBox is the drawing box round the chip centre.
  */
-export function objectiveIndicatorShape() {
+export function trackedIndicatorShape(face: MapTrackFace) {
   const { box, half, ink, length, stroke, tip } = MAP_SYMBOL.objective;
   return {
     layers: [
       { color: MAP_COLORS.ink, fill: "none", width: ink },
       { color: MAP_COLORS.objective, fill: "none", width: stroke },
-      { color: "none", fill: MAP_COLORS.ink, width: 0 },
+      { color: "none", fill: MAP_TRACK_FACES[face], width: 0 },
     ],
     path: `M0 ${-tip} L${half} ${-(tip + length)} L${-half} ${-(tip + length)} Z`,
     viewBox: `${-box.width / 2} ${-box.top} ${box.width} ${box.height}`,
   } as const;
 }
 
-function objectiveIndicator(): SVGSVGElement {
+function trackedIndicator(face: MapTrackFace): SVGSVGElement {
   const ns = "http://www.w3.org/2000/svg";
   const svg = document.createElementNS(ns, "svg");
-  svg.setAttribute("class", "ada-map-objective");
-  const shape = objectiveIndicatorShape();
+  svg.setAttribute("class", "ada-map-tracked");
+  svg.dataset.face = face;
+  const shape = trackedIndicatorShape(face);
   svg.setAttribute("viewBox", shape.viewBox);
   svg.setAttribute("aria-hidden", "true");
-  const triangle = shape.path;
   for (const { color, fill, width } of shape.layers) {
     const path = document.createElementNS(ns, "path");
-    path.setAttribute("d", triangle);
+    path.setAttribute("d", shape.path);
     path.setAttribute("fill", fill);
     path.setAttribute("stroke", color);
     path.setAttribute("stroke-width", String(width));
@@ -1004,7 +1011,11 @@ function dressChip(chip: HTMLElement, place: MapPlace): string | null {
     chip.style.removeProperty("--glyph");
   }
   chip.toggleAttribute("data-job", place.job);
-  chip.toggleAttribute("data-objective", place.objective);
+  if (place.tracked) {
+    chip.dataset.tracked = place.tracked;
+  } else {
+    delete chip.dataset.tracked;
+  }
   // A posted lead's badge rides its issuer's chip while the lead is untaken, and the repeat badge
   // an offering place's chip while its activity is offered or active, each in its own corner.
   dressChipBadge("ada-map-repeat", place.repeatable === true, chip);
@@ -1760,11 +1771,12 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
       chip.style.top = units(y - MAP_SYMBOL.chip / 2);
-      const indicator = chip.querySelector(".ada-map-objective");
-      if (place.objective && !indicator) {
-        chip.append(objectiveIndicator());
-      } else if (!place.objective && indicator) {
-        indicator.remove();
+      const indicator = chip.querySelector<SVGSVGElement>(".ada-map-tracked");
+      if (indicator?.dataset.face !== place.tracked) {
+        indicator?.remove();
+        if (place.tracked) {
+          chip.append(trackedIndicator(place.tracked));
+        }
       }
     }
     const reading = readingOrder(shown).map(({ place }) => place.id);

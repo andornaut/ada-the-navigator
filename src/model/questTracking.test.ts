@@ -514,3 +514,73 @@ describe("Map tracking", () => {
     expect(flight.trackedOther).toBeUndefined();
   });
 });
+
+describe("Local Map tracked indicator", () => {
+  /** Each Local Map point carrying the tracked indicator, by id, with its face. */
+  const faces = (model: GameModel) =>
+    Object.fromEntries(
+      model.map!.places.flatMap(({ id, tracked }) => (tracked ? [[id, tracked]] : [])),
+    );
+
+  it("marks the story, job and Other points in their tracks' faces and leaves the rest bare", () => {
+    const { flight, growers, model, progress, salvagers, workshop } = fixture();
+    exploreAround(progress, [growers, salvagers, workshop]);
+    model.state.tasks[1] = delivery(salvagers);
+    expect(faces(model)).toEqual({ [workshop.id]: "story" });
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    expect(faces(model)).toEqual({ [salvagers.id]: "job", [workshop.id]: "story" });
+    expect(mapPlace(model, growers.id).tracked).toBeUndefined();
+    flight.trackedOther = { id: growers.id };
+    expect(faces(model)).toEqual({
+      [growers.id]: "manual",
+      [salvagers.id]: "job",
+      [workshop.id]: "story",
+    });
+  });
+
+  it("marks a tracked project's site in the project face", () => {
+    const { growers, model, progress, salvagers } = fixture();
+    const project = galaxyProjects(1).find(({ site }) => site === growers.id)!;
+    progress.resolved = true;
+    exploreAround(progress, [growers, salvagers]);
+    expect(faces(model)).toEqual({});
+    expect(model.trackQuest(project.id)).toBe(true);
+    expect(faces(model)).toEqual({ [growers.id]: "project" });
+  });
+
+  it("draws one indicator per point by story, job, project, then manual", () => {
+    const { flight, growers, model, progress, salvagers, workshop } = fixture();
+    exploreAround(progress, [growers, salvagers, workshop]);
+    // Story over job and manual on the story objective.
+    model.state.tasks[1] = delivery(workshop);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    flight.trackedOther = { id: workshop.id };
+    expect(faces(model)).toEqual({ [workshop.id]: "story" });
+    // Job over manual on the job target.
+    model.state.tasks[1] = delivery(salvagers);
+    flight.trackedOther = { id: salvagers.id };
+    expect(faces(model)).toEqual({ [salvagers.id]: "job", [workshop.id]: "story" });
+    // Project over manual on the project site.
+    const project = galaxyProjects(1).find(({ site }) => site === growers.id)!;
+    progress.resolved = true;
+    expect(model.trackQuest(project.id)).toBe(true);
+    flight.trackedOther = { id: growers.id };
+    expect(faces(model)).toEqual({ [growers.id]: "project" });
+  });
+
+  it("leaves the story objective bare once its track stops or the chapter's story completes", () => {
+    const { growers, model, progress, salvagers, workshop } = fixture();
+    exploreAround(progress, [growers, salvagers, workshop]);
+    expect(mapPlace(model, workshop.id)).toMatchObject({ objective: true, tracked: "story" });
+    expect(model.stopTrackingQuest("story:1:1")).toBe(true);
+    expect(mapPlace(model, workshop.id).objective).toBe(true);
+    expect(faces(model)).toEqual({});
+    expect(model.trackQuest("story:1:1")).toBe(true);
+    expect(faces(model)).toEqual({ [workshop.id]: "story" });
+    // The quest done and the chapter resolved, the workshop keeps the holodisk hand-over.
+    Object.assign(progress, { questComplete: true, questItem: null, resolved: true });
+    expect(model.trackedQuestIds).toEqual([]);
+    expect(mapPlace(model, workshop.id).objective).toBe(true);
+    expect(faces(model)).toEqual({});
+  });
+});

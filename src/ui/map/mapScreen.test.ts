@@ -8,7 +8,7 @@ import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { MapPlace } from "../../model/map.ts";
-import { MAP_SYMBOL } from "./layout/mapScreen.ts";
+import { MAP_COLORS, MAP_SYMBOL } from "./layout/mapScreen.ts";
 import {
   chipFace,
   chipGlyph,
@@ -18,6 +18,7 @@ import {
   mapScreenLabels,
   placeLines,
   placeName,
+  trackedIndicatorShape,
   travelState,
   UNKNOWN_SIGNAL,
 } from "./mapScreen.ts";
@@ -66,6 +67,22 @@ describe("explored places and posted leads on the map", () => {
     expect(badge).toContain("z-index:1");
     expect(MAP_SCREEN_STYLE).toContain("background:ButtonText");
     expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-lead::before[^}]*background:ButtonFace/u);
+  });
+
+  it("fills the tracked indicator in its track's face over the ink and lavender strokes", () => {
+    for (const [face, fill] of [
+      ["story", TASK_COLORS.story],
+      ["job", TASK_COLORS.job],
+      ["project", TASK_COLORS.project],
+      ["manual", MAP_COLORS.ink],
+    ] as const) {
+      expect(trackedIndicatorShape(face).layers).toEqual([
+        { color: MAP_COLORS.ink, fill: "none", width: MAP_SYMBOL.objective.ink },
+        { color: MAP_COLORS.objective, fill: "none", width: MAP_SYMBOL.objective.stroke },
+        { color: "none", fill, width: 0 },
+      ]);
+    }
+    expect(trackedIndicatorShape("story").path).toBe("M0 -23 L6 -41 L-6 -41 Z");
   });
 
   it("inverts a selected chip to an ink face with its glyph in the face colour and no ring", () => {

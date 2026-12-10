@@ -655,6 +655,7 @@ describe("galaxy map", () => {
       questLinks: [{ id: "story:3:5", label: model.objective }],
       symbol: "holodisk",
       taskCategory: "story",
+      tracked: "story",
       travel: false,
       x: site.x,
       y: site.y,

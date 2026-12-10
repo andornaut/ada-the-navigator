@@ -90,6 +90,7 @@ export {
   type LocalMap,
   type MapPlace,
   type MapPlaceType,
+  type MapTrackFace,
   type MapTracking,
   mapTravelTooClose,
   placeType,

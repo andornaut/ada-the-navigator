@@ -8,7 +8,6 @@ import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { ANDROMEDA_REDACT } from "../andromeda/index.ts";
 import { capitalBossActor } from "../capitalBossEncounter.ts";
-import { chartsQuestId } from "../chartSales.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
 import { questItemDestination } from "../indicators.ts";
@@ -20,6 +19,7 @@ import {
   localMap,
   type MapContext,
   type MapPlace,
+  type MapTrackFace,
   type RevealedMapPlace,
   withinChartingRadius,
 } from "../map.ts";
@@ -40,6 +40,7 @@ import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { chartTrackStation } from "./chartTrack.ts";
 import { canTravelToStation } from "./stationVisits.ts";
+import type { TrackedTargetContext } from "./trackedTargets.ts";
 
 /** What a marker's task colouring reads from GameModel. */
 export interface MarkerTaskContext {
@@ -56,7 +57,8 @@ export interface MapTrackingLink {
 }
 
 /** What the Local Map reads from GameModel. */
-export interface LocalMapContext extends MarkerTaskContext {
+export interface LocalMapContext
+  extends MarkerTaskContext, Pick<TrackedTargetContext, "jobTrack" | "projectSite" | "storyTrack"> {
   readonly chapterContext: () => PhantomContext | undefined;
   readonly content: GameContent;
   /** The selected galaxy's progress. */
@@ -79,7 +81,6 @@ export interface LocalMapContext extends MarkerTaskContext {
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
-  readonly trackedQuestIds: () => readonly string[];
   readonly trackingLinks: (flight: FlightState, place: MapPlace) => readonly MapTrackingLink[];
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
@@ -287,6 +288,46 @@ export function mapTrackingWaypoint(
   );
 }
 
+/**
+ * The tracked Local Map points and their tracked indicator's face (art/map.md "Symbols"), as the
+ * tracked highlight marks them in flight: the story objective while the story track runs; the
+ * job track's held job target, lead issuer or chart sale station in the job face, or its
+ * project's site; then the Other slot's point.
+ *
+ * CLEANUP (added 2026-12-09): this reads the story, job and Other slots and picks one face per
+ * point by story, job, project, then manual. Replace it with the single tracked point's kind once
+ * the single-track model lands in gameplay/quests.md and GameModel.
+ */
+function mapTrackFace(
+  context: LocalMapContext,
+  f: FlightState,
+): (place: MapPlace) => { readonly tracked?: MapTrackFace } {
+  const story = context.storyTrack(f) !== null;
+  const jobQuest = context.jobTrack(f);
+  const task = context.state().tasks[f.galaxy];
+  const project = jobQuest === null ? null : context.projectSite(f, jobQuest);
+  const jobPoint =
+    jobQuest === null || project !== null
+      ? null
+      : (leadIssuer(f.galaxy, jobQuest) ?? chartTrackStation(jobQuest, f));
+  const heldJob = Boolean(task && jobQuest !== null && taskQuestId(f.galaxy, task) === jobQuest);
+  const manual = f.trackedOther?.id;
+  const face = (place: MapPlace): MapTrackFace | null =>
+    story && place.objective
+      ? "story"
+      : place.id === jobPoint || (heldJob && place.job)
+        ? "job"
+        : place.id === project
+          ? "project"
+          : place.id === manual && place.hostileStationStatus !== "removed"
+            ? "manual"
+            : null;
+  return (place) => {
+    const tracked = face(place);
+    return tracked ? { tracked } : {};
+  };
+}
+
 /** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
 export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const landmarks = landmarkSites(f.galaxy);
@@ -365,14 +406,10 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
     ),
   );
   const task = context.state().tasks[f.galaxy];
-  // Tracking a lead takes its issuer as the objective (art/map.md "Symbols").
-  const trackedJob = context.trackedQuestIds().find((id) => leadIssuer(f.galaxy, id) !== null);
-  const trackedLead = trackedJob && leadIssuer(f.galaxy, trackedJob);
-  // A tracked chart sale takes its held station as the objective, in the job tint.
-  const chartStation = chartTrackStation(
-    context.trackedQuestIds().find((id) => id === chartsQuestId(f.galaxy)) ?? null,
-    f,
-  );
+  const jobQuest = context.jobTrack(f);
+  // A tracked chart sale's held station takes the job tint.
+  const chartStation = chartTrackStation(jobQuest, f);
+  const trackFace = mapTrackFace(context, f);
   const repeatable = context.repeatablePlaces(f);
   const projectedMap: LocalMap = {
     ...map,
@@ -397,13 +434,10 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       );
       const projected = {
         ...place,
-
         ...(pendingJobLead ? { pendingJobLead: true as const } : {}),
-        ...((pendingJobLead && place.id === trackedLead) || place.id === chartStation
-          ? { objective: true }
-          : {}),
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
+        ...trackFace(place),
         taskCategory: storyBoss(f.galaxy, place.id)
           ? "story"
           : (pendingJobLead || place.id === chartStation) && category === "generic"
