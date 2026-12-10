@@ -8,12 +8,14 @@ import {
 import { classSpacingRadius } from "../../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../../data/galaxies.ts";
 import {
+  escortCount,
+  type EscortLeader,
   HOSTILE_LOCAL_ALLOWANCE,
   type SpawnerPolicy,
   type SpawnerStage,
   spawnerStageAtDistance,
 } from "../../../data/spawnerCatalog.ts";
-import type { Vec } from "../../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../../data/types.ts";
 import type { SpaceObject } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 
@@ -42,16 +44,22 @@ export function worldSpawnerStage(
   return spawnerStageAtDistance(policy, distance(context, { x: 0, y: 0 }, point));
 }
 
+/** A formation's stable escort count at `point`, by its shortest galactic-center distance. */
+export function worldEscortCount(
+  context: SpawnerContext,
+  galaxy: GalaxyNumber,
+  leader: EscortLeader,
+  point: Vec,
+  formationId: string,
+): number {
+  return escortCount(galaxy, leader, distance(context, { x: 0, y: 0 }, point), formationId);
+}
+
 /** Disabled hulls still occupy space. Salvaged ships no longer contribute hostile pressure. */
 export function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
   return objects.filter(
     (object) => object.kind === "enemy" && object.hp > 0 && !object.enemy?.salvaged,
   );
-}
-
-/** Symmetric member positions keep the group's full extent centred on its encounter cell. */
-export function memberPosition(spacing: number, count: number, centre: Vec, index: number): Vec {
-  return { x: centre.x + (index - (count - 1) / 2) * spacing, y: centre.y };
 }
 
 /** Free space required between any two placed spawn footprints: Ada's diameter. */
@@ -146,7 +154,10 @@ export function worldFitsEncounter(
 
 export type PopulationRefusal = "local-cap" | "archetype-cap" | "capital-cap";
 
-/** The first failed population limit for the whole formation, if any. */
+/**
+ * The first failed population limit for the whole formation, if any. Its escorts consume no
+ * budget slot and count toward no archetype limit; they widen only its reach.
+ */
 export function worldEncounterPopulationRefusal(
   context: SpawnerContext,
   policy: SpawnerPolicy,
@@ -158,12 +169,9 @@ export function worldEncounterPopulationRefusal(
   actualReach = 0,
 ): PopulationRefusal | undefined {
   return populationRefusal(context, policy, stage, objects, centre, {
-    archetypes: [plan.archetype, ...(plan.escorts?.count ? [plan.escorts.archetype] : [])],
-    capitals:
-      (plan.archetype === "capital" ? plan.count : 0) +
-      (plan.escorts?.archetype === "capital" ? plan.escorts.count : 0),
-    // A capital's escorts do not count toward the budget; a frigate's do.
-    count: plan.count + (plan.archetype === "capital" ? 0 : (plan.escorts?.count ?? 0)),
+    archetypes: [plan.archetype],
+    capitals: plan.archetype === "capital" ? plan.count : 0,
+    count: plan.count,
     includesHostileAnchor: plan.archetype === "capital",
     reach: Math.max(groupReach(policy, position, plan), actualReach),
   });
@@ -235,14 +243,17 @@ function populationLimitRefusal(
   return capitals <= policy.maxNearbyCapitals ? undefined : "capital-cap";
 }
 
-/** Explicit station plans use the same local population accounting as other formations. */
+/**
+ * Explicit station plans use the same local population accounting as other formations: the body
+ * counts as one hull and its defenders count toward neither the budget nor the archetype limit.
+ */
 export function worldFitsHostileStation(
   context: SpawnerContext,
   policy: SpawnerPolicy,
   stage: SpawnerStage,
   objects: readonly SpaceObject[],
   centre: Vec,
-  plan: { readonly id: string; readonly defenders: number; readonly reach: number },
+  plan: { readonly id: string; readonly reach: number },
 ): boolean {
   return (
     worldHostileStationPopulationRefusal(context, policy, stage, objects, centre, plan) ===
@@ -263,9 +274,9 @@ export function worldHostileStationPopulationRefusal(
     return "unregistered-hostile-station";
   }
   return populationRefusal(context, policy, stage, objects, centre, {
-    archetypes: ["hostileStation", ...(plan.defenders > 0 ? ["swarm" as const] : [])],
+    archetypes: ["hostileStation"],
     capitals: 0,
-    count: 1 + plan.defenders,
+    count: 1,
     includesHostileAnchor: true,
     reach: plan.reach,
   });

@@ -1,5 +1,4 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
-import { FRIGATE_ESCORT_COUNT } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { escortPackId } from "./geography.ts";
@@ -71,12 +70,12 @@ export function requiredRolePlanConsistent(
     (!sounder && plan.role !== "whirlpool-holodisk") ||
     plan.site.id !== "holodisk" ||
     leader.enemy.archetype !== (sounder ? "capital" : HOLODISKS.guard.leader) ||
-    plan.actors.length !== 1 + FRIGATE_ESCORT_COUNT + HOLODISKS.guard.packSize
+    plan.actors.length !== 1 + WHIRLPOOL_CAPITAL_BOSS.escorts + HOLODISKS.guard.packSize
   ) {
     return false;
   }
   const peers = new Map(plan.actors.slice(1).map((actor) => [actor.id, actor]));
-  for (let index = 0; index < FRIGATE_ESCORT_COUNT; index++) {
+  for (let index = 0; index < WHIRLPOOL_CAPITAL_BOSS.escorts; index++) {
     const actor = peers.get(requiredFrigateEscortId(leader.id, index));
     if (
       !actor?.enemy ||

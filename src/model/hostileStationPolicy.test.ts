@@ -18,6 +18,7 @@ const plan: PlannedHostileStation = {
   defenders: [
     { id: "station-proof:swarm:0", point: { x: point.x - 400, y: 400 } },
     { id: "station-proof:swarm:1", point: { x: point.x + 400, y: 400 } },
+    { id: "station-proof:swarm:2", point: { x: point.x, y: -400 } },
   ],
   id: "station-proof",
   point,
@@ -49,33 +50,39 @@ function occupied(flight: FlightState, id: string): SpaceObject {
   return context(flight).create("fighter", { id, point }, "occupied");
 }
 
-it("requires exactly two station defenders independently of an ambient swarm's larger maximum", () => {
+it("requires a defender count within the galaxy's swarm range at the station", () => {
+  // Phantom's swarm range is 3 to 5.
   const flight = createUnpopulatedFlight(CONTENT, 6, 173);
   const before = structuredClone(flight);
-  expect(
-    materializeHostileStation(context(flight), {
-      ...plan,
-      defenders: [
-        ...plan.defenders,
-        { id: "station-proof:swarm:2", point: { x: point.x, y: -400 } },
-      ],
-    }).status,
-  ).toBe("rejected");
-  expect(flight).toEqual(before);
-  expect(materializeHostileStation(context(flight), plan).status).toBe("created");
-  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(2);
+  const extra = (index: number) => ({
+    id: `station-proof:swarm:${index}`,
+    point: { x: point.x + 400 * Math.cos(index), y: 400 * Math.sin(index) },
+  });
+  for (const defenders of [
+    plan.defenders.slice(0, 2),
+    [...plan.defenders, extra(3), extra(4), extra(5)],
+  ]) {
+    expect(materializeHostileStation(context(flight), { ...plan, defenders }).status).toBe(
+      "rejected",
+    );
+    expect(flight).toEqual(before);
+  }
+  const five = { ...plan, defenders: [...plan.defenders, extra(3), extra(4)] };
+  expect(materializeHostileStation(context(flight), five).status).toBe("created");
+  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(5);
 });
 
 it("counts reserved required occupants once and rejects the entire station without consuming them", () => {
   const flight = createUnpopulatedFlight(CONTENT, 5, 173);
-  for (let index = 0; index < 6; index++) {
+  // Andromeda's outer budget of 7 and the allowance of 2 hold the body beside eight occupants.
+  for (let index = 0; index < 8; index++) {
     flight.objects.push(occupied(flight, `existing:${index}`));
   }
   const control = structuredClone(flight);
   expect(materializeHostileStation(context(control), plan).status).toBe("created");
   const reserved = occupied(flight, "required:reserved");
   const population = requiredWorldOccupantsPopulation(flight, [reserved, reserved]);
-  expect(population).toHaveLength(7);
+  expect(population).toHaveLength(9);
   const before = structuredClone(flight);
   expect(materializeHostileStation({ ...context(flight), population }, plan).status).toBe(
     "rejected",

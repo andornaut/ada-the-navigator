@@ -13,7 +13,12 @@ import { byPosition, ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
-import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
+import {
+  ESCORT_KINDS,
+  escortRange,
+  HOSTILE_LOCAL_ALLOWANCE,
+  SPAWNER_POLICIES,
+} from "../../../data/spawnerCatalog.ts";
 import {
   ENEMY_DENSITY_FACTORS,
   type EnemyGroupTargets,
@@ -102,10 +107,11 @@ export const CAPITAL_ESCORT_ARCHETYPE = "capital-escort";
  * stage's roster. Swarm, fighter and interceptor groups draw a size within their range and shrink
  * to the largest size the local budget admits, never below the range minimum; other entries draw
  * uniformly over their sizes that fit empty space and stay whole. Each ambient capital takes the
- * region's escorts, which the budget does not count. Cartwheel's fighters gather beside ore fields
+ * region's escorts and each frigate a stable draw within the region's fighter range; neither the
+ * budget nor the archetype limit counts escorts. Cartwheel's fighters gather beside ore fields
  * at the jumper share. Footprints, member spacing and escort rings follow each design's spacing
- * radius; a capital's escort ring fits the largest kind that may escort it, and a capital pair sits
- * far enough apart that the two escort rings keep the placement gap.
+ * radius; a capital's escort ring fits the largest kind that may escort it, and a capital or
+ * frigate pair sits far enough apart that the two escort rings keep the placement gap.
  */
 function enemyTargets(
   galaxy: GalaxyNumber,
@@ -123,8 +129,7 @@ function enemyTargets(
     const flexible = FLEXIBLE_KINDS.has(entry.archetype);
     const counts: number[] = [];
     for (let count = entry.groupSize[0]; count <= entry.groupSize[1]; count++) {
-      const escorts = entry.escorts && { ...entry.escorts, count: count * entry.escorts.count };
-      const plan = { archetype: entry.archetype, count, ...(escorts ? { escorts } : {}) };
+      const plan = { archetype: entry.archetype, count };
       if (worldFitsEncounter({}, policy, stage, position, [], { x: 0, y: 0 }, plan)) {
         counts.push(count);
       }
@@ -137,18 +142,20 @@ function enemyTargets(
       entry.archetype === "capital" && stage.capitalEscorts > 0
         ? {
             archetype: CAPITAL_ESCORT_ARCHETYPE,
-            perLeader: stage.capitalEscorts,
+            perLeader: [stage.capitalEscorts, stage.capitalEscorts] as const,
             radius: Math.max(
               ...capitalEscortKinds(galaxy).map(({ archetype }) =>
                 classSpacingRadius(position, archetype),
               ),
             ),
           }
-        : entry.escorts && {
-            archetype: entry.escorts.archetype,
-            perLeader: entry.escorts.count,
-            radius: spacingRadius(position, { archetype: entry.escorts.archetype }),
-          };
+        : entry.archetype === "frigate"
+          ? {
+              archetype: ESCORT_KINDS.frigate,
+              perLeader: escortRange(stage, "frigate"),
+              radius: spacingRadius(position, { archetype: ESCORT_KINDS.frigate }),
+            }
+          : undefined;
     const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
       density: density / SPAWN_AREA_CHUNKS,
@@ -161,9 +168,6 @@ function enemyTargets(
               radius: escorts.radius,
               ring: hull + escortTuning.stationGap,
             },
-            // A capital pair's escort rings keep clear of each other; other pairs, frigates
-            // included, keep the member spacing.
-            ...(entry.archetype === "capital" ? { escortsClear: true } : {}),
           }
         : {}),
       ...(gathers

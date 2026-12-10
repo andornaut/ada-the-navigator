@@ -141,10 +141,10 @@ export interface EnemyLattice {
 }
 
 /**
- * Admission for a whole enemy group, counted over its own members and escorts alone: they must
- * fit the band's budget and archetype limit and hold at most `maxCapitals` capitals, and a
- * capital in the group adds `allowance` to the budget. A capital's escorts count toward the
- * archetype limit but not the budget. Groups elsewhere never count.
+ * Admission for a whole enemy group, counted over its own members alone: they must fit the band's
+ * budget and archetype limit and hold at most `maxCapitals` capitals, and a capital in the group
+ * adds `allowance` to the budget. Escorts count toward neither the budget nor the archetype limit.
+ * Groups elsewhere never count.
  */
 export interface SpawnAdmission {
   readonly allowance: number;
@@ -2101,6 +2101,15 @@ export function planRegion(
   ) => {
     const kind = target.kind;
     const members = randomInt(next, target.groupSize[0], target.groupSize[1] + 1);
+    // Each leader's escort count is a stable draw on its own stream.
+    const escortCount = (leader: string) => {
+      const range = target.escorts?.perLeader ?? [0, 0];
+      return randomInt(
+        stream(seeds.encounter, kind, chunk, `escorts:${leader}`),
+        range[0],
+        range[1] + 1,
+      );
+    };
     const rejected: string[] = [];
     let formation: SpawnPlacement[] | undefined;
     for (let attempt = 0; attempt < target.tries && !formation; attempt++) {
@@ -2109,7 +2118,16 @@ export function planRegion(
       // The drawn size, or the largest smaller size down to `smallest` the budget admits.
       let rule: string | undefined = SPAWN_RULE.admission;
       for (let count = members; count >= (target.smallest ?? members); count--) {
-        const candidate = groupFormation(rules.gap, chunk.key, group, target, count, anchor, phase);
+        const candidate = groupFormation(
+          rules.gap,
+          chunk.key,
+          group,
+          target,
+          escortCount,
+          count,
+          anchor,
+          phase,
+        );
         if (!admitted(rules, chunk.band, candidate)) {
           continue;
         }
@@ -2488,7 +2506,7 @@ function gathered(
     : seeded;
 }
 
-/** Whether a group's own members and escorts fit the band's admission. */
+/** Whether a group's own members fit the band's admission; its escorts never count. */
 function admitted(
   rules: SpawnRules,
   band: SpawnBand,
@@ -2499,17 +2517,13 @@ function admitted(
   if (!admission || !local) {
     return true;
   }
-  const capitals = new Set(
-    formation.filter((member) => member.archetype === admission.capital).map(({ id }) => id),
-  );
-  const cap = local.cap + (capitals.size > 0 ? admission.allowance : 0);
-  const counted = formation.filter(
-    (member) => member.leader === undefined || !capitals.has(member.leader),
-  );
+  const members = formation.filter((member) => member.leader === undefined);
+  const capitals = members.filter((member) => member.archetype === admission.capital).length;
+  const cap = local.cap + (capitals > 0 ? admission.allowance : 0);
   return (
-    counted.length <= cap &&
-    new Set(formation.map((member) => member.archetype)).size <= local.archetypes &&
-    capitals.size <= admission.maxCapitals
+    members.length <= cap &&
+    new Set(members.map((member) => member.archetype)).size <= local.archetypes &&
+    capitals <= admission.maxCapitals
   );
 }
 

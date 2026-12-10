@@ -29,7 +29,7 @@ const band: SpawnBand = {
   enemies: [
     {
       density: 1,
-      escorts: { archetype: "escort", kind: "escort", perLeader: 2, radius: 8, ring: 70 },
+      escorts: { archetype: "escort", kind: "escort", perLeader: [1, 3], radius: 8, ring: 70 },
       groupSize: [1, 2],
       kind: "heavy",
       radius: 40,
@@ -571,7 +571,12 @@ describe("planRegion", () => {
           const escorts = plan.placements.filter(
             (placement) => placement.group === group && placement.leader,
           );
-          expect(escorts).toHaveLength(own.length * (target.escorts?.perLeader ?? 0));
+          const [least, most] = target.escorts?.perLeader ?? [0, 0];
+          for (const member of own) {
+            const count = escorts.filter((escort) => escort.leader === member.id).length;
+            expect(count).toBeGreaterThanOrEqual(least);
+            expect(count).toBeLessThanOrEqual(most);
+          }
           for (const escort of escorts) {
             const leader = own.find((member) => member.id === escort.leader)!;
             // The test heavy's ring of 70 widens to its hull, the escort's and the gap: 88.
@@ -587,7 +592,7 @@ describe("planRegion", () => {
     expect(groups).toBeGreaterThan(40);
   });
 
-  describe("spaces members by their hulls plus the gap", () => {
+  describe("spaces members by their hulls or escort rings plus the gap", () => {
     const pair = (target: EnemyTarget) =>
       planRegion(
         { ...rules, bands: [{ ...band, enemies: [target], moving: [], rocks: [] }], gap: 20 },
@@ -597,10 +602,10 @@ describe("planRegion", () => {
     const leaders = (plan: SpawnPlan) =>
       plan.placements.filter((placement) => placement.category === "enemy" && !placement.leader);
 
-    it("fits a two-frigate group exactly two hulls plus the gap apart", () => {
+    it("fits a two-frigate group exactly two escort rings plus the gap apart", () => {
       const plan = pair({
         density: 1,
-        escorts: { archetype: "escort", kind: "escort", perLeader: 2, radius: 10, ring: 110 },
+        escorts: { archetype: "escort", kind: "escort", perLeader: [2, 2], radius: 10, ring: 110 },
         groupSize: [2, 2],
         kind: "frigate",
         radius: 50,
@@ -609,7 +614,8 @@ describe("planRegion", () => {
       });
       expect(plan.report.kinds.frigate).toMatchObject({ delivered: 1, requested: 1 });
       const [a, b] = leaders(plan);
-      expect(Math.abs(a!.x - b!.x)).toBeCloseTo(50 + 50 + 20);
+      // Each ring of 110 plus its escort's radius of 10, and the gap of 20.
+      expect(Math.abs(a!.x - b!.x)).toBeCloseTo(110 + 10 + 10 + 110 + 20);
       for (const escort of plan.placements.filter((placement) => placement.leader)) {
         const leader = plan.placements.find((placement) => placement.id === escort.leader)!;
         // The ring of 110 already clears both hulls and the gap.
@@ -637,7 +643,7 @@ describe("planRegion", () => {
     it("widens an escort ring so escorts clear each other", () => {
       const plan = pair({
         density: 1,
-        escorts: { archetype: "escort", kind: "escort", perLeader: 6, radius: 10, ring: 30 },
+        escorts: { archetype: "escort", kind: "escort", perLeader: [6, 6], radius: 10, ring: 30 },
         groupSize: [1, 1],
         kind: "capital",
         radius: 10,
@@ -802,7 +808,7 @@ describe("planRegion", () => {
       escorts: {
         archetype: "fighter",
         kind: "capital-escort",
-        perLeader: 2,
+        perLeader: [2, 2],
         radius: 10,
         ring: 120,
       },
@@ -827,11 +833,15 @@ describe("planRegion", () => {
       );
     });
 
-    it("limits the group's distinct archetypes", () => {
-      // The capital and its fighter escorts are two archetypes.
-      expect(admitting([capital], { archetypes: 1, cap: 5 }).report.kinds.capital!.drops).toEqual({
-        [SPAWN_RULE.admission]: 2,
-      });
+    it("leaves every heavy's escorts out of the budget and the archetype limit", () => {
+      // A frigate fits a budget of one and a single archetype beside its two fighter escorts.
+      const frigate = { ...capital, kind: "frigate" };
+      expect(admitting([frigate], { archetypes: 1, cap: 1 }, 0).report.kinds.frigate).toMatchObject(
+        { delivered: 2, requested: 2 },
+      );
+      expect(
+        admitting([frigate], { archetypes: 1, cap: 0 }, 0).report.kinds.frigate!.drops,
+      ).toEqual({ [SPAWN_RULE.admission]: 2 });
     });
   });
 

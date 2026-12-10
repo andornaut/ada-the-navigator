@@ -125,6 +125,7 @@ it("materializes signature and boss weapons through admitted production actors",
     defenders: [
       { id: "coverage:defender:0", point: { x: 5650, y: 300 } },
       { id: "coverage:defender:1", point: { x: 6350, y: 300 } },
+      { id: "coverage:defender:2", point: { x: 6000, y: -460 } },
     ],
     id: "coverage:station",
     point: { x: 6000, y: 0 },

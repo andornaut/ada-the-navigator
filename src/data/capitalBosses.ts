@@ -66,6 +66,8 @@ export const NEEDLE_CADENCE = {
 
 export const WHIRLPOOL_CAPITAL_BOSS = {
   captain: CAPITAL_CAPTAINS.captainSounder.name,
+  /** Sounder's two authored fighter escorts, one per pass. */
+  escorts: 2,
   id: "route:holodisk:sounder",
   ship: "Manta Dreadnought",
   swarmPack: "route:holodisk:sounder:pack",

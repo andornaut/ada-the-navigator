@@ -5,7 +5,7 @@ import {
   WHIRLPOOL_CAPITAL_BOSS,
 } from "../../data/capitalBosses.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import { type EnemyArchetype, FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
+import { type EnemyArchetype, STORY_FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
 import { PHANTOM_TUNING } from "../../data/phantom.ts";
 import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
@@ -19,7 +19,6 @@ import { onScreen } from "../viewport.ts";
 
 export { rollEncounter } from "../encounterRoll.ts";
 
-import { requiredFrigateEscortId } from "../frigateEscorts.ts";
 import {
   beginFlightStep,
   liveEnemy,
@@ -165,6 +164,7 @@ export {
   planRequiredWorld,
   questFrigateHome,
   type RequiredFrigatePlan,
+  requiredGuardSupport,
   type RequiredRouteActivation,
   type RequiredRoutePlanningResult,
   restoreWhirlpoolSounder,
@@ -313,9 +313,8 @@ function activateFrigateEscorts(
   if (leader.enemy?.archetype !== "frigate") {
     return;
   }
-  for (let index = 0; index < FRIGATE_ESCORT_COUNT; index++) {
-    const retained = flight.world.notables[requiredFrigateEscortId(leader.id, index)];
-    if (retained) {
+  for (const retained of Object.values(flight.world.notables)) {
+    if (retained?.enemy?.escortOf === leader.id) {
       worldActivateFlightRegion(flightWorldContext(flight), content, retained, flight);
     }
   }
@@ -383,7 +382,7 @@ export function spawnChapterEnemy(
     const sizes = combat(flight).initialPackSizes;
     sizes[options.packId] = (sizes[options.packId] ?? 0) + 1;
   }
-  installFrigateEscorts(content, flight, object);
+  installFrigateEscorts(content, flight, STORY_FRIGATE_ESCORT_COUNT, object);
   return object;
 }
 

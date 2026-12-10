@@ -3,7 +3,7 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
+import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
 import { outlinesContact } from "./convex.ts";
@@ -22,10 +22,10 @@ import { flightWorldContext, worldPoint } from "./world/index.ts";
 
 const identities = {
   bodyId: "authoritative-body",
-  defenderIds: ["authoritative-left", "authoritative-right"],
+  defenderIds: ["authoritative-left", "authoritative-right", "authoritative-rear"],
 };
 
-it("uses authoritative IDs and actual assembled bodies for opposite defender slots, including wrapping", () => {
+it("uses authoritative IDs and actual assembled bodies for evenly spread defender slots, including wrapping", () => {
   for (const worldSide of [undefined, 100000]) {
     const context = { galaxy: 6 as const, ...(worldSide === undefined ? {} : { worldSide }) };
     const site = { id: "geographic-point", x: 49999, y: 0 };
@@ -65,16 +65,23 @@ it("uses authoritative IDs and actual assembled bodies for opposite defender slo
   }
 });
 
-it("spaces defenders by the station's and their own spacing radii and the member spacing", () => {
+it("spreads defenders evenly around the station, its and their spacing radii and the member spacing out", () => {
   for (const galaxy of [2, 5, 6] as const) {
     const site = { id: "geographic-point", x: 40000, y: 0 };
-    const plan = planHostileStationFormation({ galaxy }, identities, site)!;
-    // Station r 70, swarm r 8, then the galaxy's member spacing.
-    const gap = 70 + 8 + SPAWNER_POLICIES[galaxy].memberSpacing;
-    expect(plan.defenders.map(({ point }) => point)).toEqual([
-      { x: site.x - gap, y: site.y },
-      { x: site.x + gap, y: site.y },
-    ]);
+    for (const count of [1, 2, 5]) {
+      const ids = { ...identities, defenderIds: Array.from({ length: count }, (_, i) => `d:${i}`) };
+      const plan = planHostileStationFormation({ galaxy }, ids, site)!;
+      // Station r 70, swarm r 8, then the galaxy's member spacing.
+      const gap = 70 + 8 + SPAWNER_POLICIES[galaxy].memberSpacing;
+      plan.defenders.forEach(({ point }, index) => {
+        const angle = Math.PI + (2 * Math.PI * index) / count;
+        expect(point.x).toBeCloseTo(site.x + Math.cos(angle) * gap);
+        expect(point.y).toBeCloseTo(site.y + Math.sin(angle) * gap);
+      });
+    }
+    expect(planHostileStationFormation({ galaxy }, { ...identities, defenderIds: [] }, site)).toBe(
+      null,
+    );
   }
 });
 
@@ -114,10 +121,10 @@ function fixture() {
   return { attempts, context, flight, region, registered, remembered, site };
 }
 
-it("defers the whole real formation at capacity, then retries the same site and points once capacity clears", () => {
+it("defers the whole real formation at capacity, then admits the same site and points when its body fits", () => {
   const { attempts, context, flight, region, registered, remembered, site } = fixture();
   const stage = worldSpawnerStage(flightWorldContext(flight), SPAWNER_POLICIES[5], site);
-  for (let index = 0; index < stage.localCap; index++) {
+  for (let index = 0; index < stage.localCap + HOSTILE_LOCAL_ALLOWANCE; index++) {
     const id = `occupied:${index}`;
     const point = { x: site.x + 600, y: site.y + index * 40 };
     const definition = enemyActorDefinition(5, "swarm", id);
@@ -140,10 +147,13 @@ it("defers the whole real formation at capacity, then retries the same site and 
   expect(flight).toEqual(before);
   expect(registered.size).toBe(0);
   expect([...remembered.keys()]).toEqual([site.id]);
-  flight.objects = [];
+  // One free slot admits the body; its defenders take none.
+  const occupants = flight.objects.slice(1);
+  flight.objects = [...occupants];
   scheduleHostileStations(context, region);
   expect(registered).toEqual(new Set([site.id]));
   expect(flight.objects.map(({ id }) => id)).toEqual([
+    ...occupants.map(({ id }) => id),
     identities.bodyId,
     ...identities.defenderIds,
   ]);

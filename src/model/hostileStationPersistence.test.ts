@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
 import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
-import { HOSTILE_STATION_POLICY } from "../data/hostileStationPolicy.ts";
+import { escortRange, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -45,7 +45,7 @@ function fixture(galaxy: GalaxyNumber = 2) {
   model.state.flight = flight;
   const site = { id: `hostile-station:${galaxy}:173:0,0:0`, point: { x: 20000, y: 0 } };
   rememberHostileStationSite(progress, galaxy, site);
-  const ids = hostileStationEncounterIds(site.id);
+  const ids = hostileStationEncounterIds(galaxy, site.point, site.id);
   const bodyPack = hostileStationPack(ids.bodyId),
     defenderPack = escortPackId(bodyPack);
   const actors = [ids.bodyId, ...ids.defenderIds].map((id, index): SpaceObject => {
@@ -73,7 +73,10 @@ function fixture(galaxy: GalaxyNumber = 2) {
     };
   });
   flight.objects.push(...actors);
-  flight.combat = { initialPackSizes: { [bodyPack]: 1, [defenderPack]: 2 }, routeEncounters: [] };
+  flight.combat = {
+    initialPackSizes: { [bodyPack]: 1, [defenderPack]: ids.defenderIds.length },
+    routeEncounters: [],
+  };
   const body = actors[0]!;
   const encounter = registerHostileStationEncounter(progress, flight, site.id);
   return { actors, body, encounter, flight, model, progress, site };
@@ -82,10 +85,7 @@ function fixture(galaxy: GalaxyNumber = 2) {
 describe("hostile station geography and encounter persistence", () => {
   it("keeps approved wrapped geography and first coordinates independent of site identification", () => {
     const { progress, site } = fixture();
-    expect(hostileStationEncounterIds("hostile-station:2:173:0,0:0").bodyId).toBe(
-      "hostile-station:2:173:0,0:0",
-    );
-    expect(HOSTILE_STATION_POLICY.defenders).toBe(2);
+    expect(hostileStationEncounterIds(2, site.point, site.id).bodyId).toBe(site.id);
     expect(identifiedHostileStationSites(progress)).toEqual([]);
     expect(
       rememberHostileStationSite(progress, 2, { ...site, point: { x: 30000, y: 0 } }).point,
@@ -101,6 +101,24 @@ describe("hostile station geography and encounter persistence", () => {
     expect(validHostileStationSites(2, { [site.id]: { identified: false, point: wrapped } })).toBe(
       true,
     );
+  });
+
+  it("draws each station's defenders within its galaxy's swarm range, stably per site", () => {
+    for (const galaxy of [5, 2, 6] as const) {
+      const [least, most] = escortRange(spawnerStage(galaxy, 20000), "hostileStation");
+      const counts = new Set<number>();
+      for (let cell = 0; cell < 40; cell++) {
+        const id = `hostile-station:${galaxy}:173:${cell},0:0`;
+        const { defenderIds } = hostileStationEncounterIds(galaxy, { x: 20000, y: 0 }, id);
+        expect(hostileStationEncounterIds(galaxy, { x: 20000, y: 0 }, id).defenderIds).toEqual(
+          defenderIds,
+        );
+        counts.add(defenderIds.length);
+      }
+      expect([...counts].sort()).toEqual(
+        Array.from({ length: most - least + 1 }, (_, index) => least + index),
+      );
+    }
   });
 
   it("requires the loaded body's display acknowledgment and does not invent missing encounter status", () => {
@@ -222,6 +240,9 @@ describe("hostile station geography and encounter persistence", () => {
     const badRole = structuredClone(saved);
     badRole.flight!.objects.find((actor) => actor.id === body.id)!.routeId = "hub";
     expect(restoreSave(badRole)).toBeNull();
+    const badCount = structuredClone(saved);
+    badCount.flight!.hostileStations![site.id]!.defenderIds.pop();
+    expect(restoreSave(badCount)).toBeNull();
     const badPoint = structuredClone(saved);
     badPoint.progress[2].hostileSites![site.id]!.point.x = 0;
     expect(restoreSave(badPoint)).toBeNull();

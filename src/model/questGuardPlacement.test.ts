@@ -10,6 +10,7 @@ import {
   ensureRouteEncounter,
   questFrigateHome,
   questGuardPlacementContext,
+  requiredGuardSupport,
   spawnChapterEnemy,
   spawnQuestFrigateAt,
 } from "./flight/index.ts";
@@ -23,7 +24,7 @@ function fixture() {
   const flight = createFlight(CONTENT, 1, 173, { known: [] });
   flight.objects = [];
   flight.world = { notables: {}, version: 1 };
-  // Sunflower's middle region, whose budget of 3 holds a guard and its two support fighters.
+  // Sunflower's middle region, whose budget of 3 counts a guard but not its support fighters.
   flight.player = { x: 15000, y: 19000 };
   const site: SpaceObject = {
     hp: 1,
@@ -95,13 +96,15 @@ it("rejects occupied and protected home geometry without changing combat state",
   expect(flight).toEqual(before);
 });
 
-it("creates an explicit local three-hull formation once, or rejects it atomically at the population cap", () => {
+it("creates a local formation with its drawn support once, or rejects it atomically at the population cap", () => {
   const { flight, guard, ports, site } = fixture();
   const point = ports.recoveryHome(flightWorldContext(flight), site, guard)!;
   flight.objects = [site];
   const created = spawnQuestFrigateAt(CONTENT, flight, "new-guard", site.id, point)!;
   expect(created).not.toBeNull();
-  expect(flight.objects.filter((actor) => actor.kind === "enemy")).toHaveLength(3);
+  expect(flight.objects.filter((actor) => actor.kind === "enemy")).toHaveLength(
+    1 + requiredGuardSupport(CONTENT, flight, "new-guard", site.id),
+  );
   const before = structuredClone(flight);
   expect(spawnQuestFrigateAt(CONTENT, flight, "new-guard", site.id, site)).toBe(created);
   expect(flight).toEqual(before);
@@ -142,7 +145,9 @@ it("creates a new quest route frigate at the canonical local home without projec
   expect(guard.enemy!.home).toEqual(home);
   expect(guard.routeId).toBe(site.id);
   const followers = flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id);
-  expect(followers).toHaveLength(2);
+  expect(followers).toHaveLength(
+    requiredGuardSupport(CONTENT, flight, `route:${site.id}`, site.id),
+  );
   const world = flightWorldContext(flight);
   const reach = Math.max(
     ...[guard, ...followers].map(

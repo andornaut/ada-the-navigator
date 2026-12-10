@@ -258,12 +258,12 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
             const leaders = leadersOf(group);
             const kind = leaders[0]!.archetype!;
             const capital = kind === "capital";
-            const counted = capital ? leaders.length : group.length;
             const label = `${galaxy} ${REGIONS[region]} ${kind}`;
-            expect(counted, label).toBeLessThanOrEqual(
+            // Escorts take neither a budget slot nor an archetype.
+            expect(leaders.length, label).toBeLessThanOrEqual(
               budget + (capital ? HOSTILE_LOCAL_ALLOWANCE : 0),
             );
-            expect(new Set(group.map(({ archetype }) => archetype)).size).toBeLessThanOrEqual(
+            expect(new Set(leaders.map(({ archetype }) => archetype)).size).toBeLessThanOrEqual(
               ARCHETYPE_LIMITS[galaxy],
             );
             const [least, most] = RANGES[galaxy][region]![kind]!;
@@ -315,7 +315,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
         );
         expect(capital.escorts).toMatchObject({
           archetype: CAPITAL_ESCORT_ARCHETYPE,
-          perLeader: CAPITAL_ESCORTS[galaxy][region],
+          perLeader: [CAPITAL_ESCORTS[galaxy][region], CAPITAL_ESCORTS[galaxy][region]],
         });
       });
       for (let seed = 1; seed <= 2; seed++) {
@@ -332,13 +332,15 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("spaces a capital pair so each escort ring keeps the gap from the other capital and its ring", () => {
+  it("spaces a capital or frigate pair so each escort ring keeps the gap from the other leader and its ring", () => {
     const { gap } = spawnRules(PHANTOM);
     const distance = (a: SpawnPlacement, b: SpawnPlacement) => Math.hypot(a.x - b.x, a.y - b.y);
     let pairs = 0;
-    for (const region of [0, 1, 2]) {
+    for (const [region, kind] of [0, 1, 2].flatMap((index) =>
+      (["capital", "frigate"] as const).map((leader) => [index, leader] as const),
+    )) {
       for (let seed = 0; seed < 6; seed++) {
-        for (const group of plannedGroups(PHANTOM, region, seed, "capital")) {
+        for (const group of plannedGroups(PHANTOM, region, seed, kind)) {
           const [first, second] = leadersOf(group);
           if (!second) {
             continue;
@@ -359,24 +361,31 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     expect(pairs).toBeGreaterThan(0);
   });
 
-  it("keeps a frigate pair at the member spacing or two footprints plus the gap", () => {
-    const { gap } = spawnRules(PHANTOM);
-    const spacing = SPAWNER_POLICIES[PHANTOM].memberSpacing;
-    let pairs = 0;
-    for (let seed = 0; seed < 6; seed++) {
-      for (const group of plannedGroups(PHANTOM, 2, seed, "frigate")) {
-        const [first, second] = leadersOf(group);
-        if (!second) {
-          continue;
+  it("draws each ambient frigate's fighter escorts within the fighter range, spread evenly and uncounted", () => {
+    // Whirlpool's inner budget of 3 admits a frigate with three escorts only because they take
+    // no slot.
+    for (const galaxy of [CARTWHEEL, WHIRLPOOL, NEEDLE, ANDROMEDA, PHANTOM] as const) {
+      const [least, most] = RANGES[galaxy][0]!.fighter!;
+      const counts = new Set<number>();
+      for (let seed = 1; seed <= 3; seed++) {
+        for (const group of plannedGroups(galaxy, 0, seed, "frigate")) {
+          for (const frigate of leadersOf(group)) {
+            const own = group.filter(({ leader }) => leader === frigate.id);
+            expect(own.every(({ archetype }) => archetype === "fighter")).toBe(true);
+            counts.add(own.length);
+            const angles = own
+              .map(({ x, y }) => Math.atan2(y - frigate.y, x - frigate.x))
+              .sort((a, b) => a - b);
+            angles.slice(1).forEach((angle, index) => {
+              expect(angle - angles[index]!).toBeCloseTo((2 * Math.PI) / own.length);
+            });
+          }
         }
-        expect(Math.hypot(first!.x - second.x, first!.y - second.y)).toBeCloseTo(
-          Math.max(spacing, first!.radius + second.radius + gap),
-          9,
-        );
-        pairs++;
       }
+      expect([...counts].sort(), `${galaxy}`).toEqual(
+        Array.from({ length: most - least + 1 }, (_, index) => least + index),
+      );
     }
-    expect(pairs).toBeGreaterThan(0);
   });
 });
 

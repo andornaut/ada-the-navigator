@@ -5,11 +5,11 @@ import {
   hasHostileStationSites,
   HOSTILE_STATION_PLACEMENT,
 } from "../../data/hostileStationPlacement.ts";
-import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
 import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import { enemyStardust } from "../drops.ts";
 import { escortPackId } from "../geography.ts";
+import { worldEscortCount } from "../spawn/encounters/index.ts";
 import type {
   EconomyState,
   FlightState,
@@ -30,15 +30,30 @@ export function isHostileStationSiteId(value: unknown): value is string {
   return typeof value === "string" && /^hostile-station:[A-Za-z0-9_,:-]+$/.test(value);
 }
 
-/** The canonical geographic identity also identifies the body in its containing encounter flight. */
+/**
+ * The canonical geographic identity also identifies the body in its containing encounter flight;
+ * its defenders number the site's stable draw within the galaxy's swarm range at `point`.
+ */
 export function hostileStationEncounterIds(
+  galaxy: GalaxyNumber,
+  point: Vec,
   siteId: string,
 ): Pick<HostileStationEncounterState, "bodyId" | "defenderIds"> {
   if (!isHostileStationSiteId(siteId)) {
     throw new RangeError("Invalid hostile site identity");
   }
   const bodyId = siteId;
-  return { bodyId, defenderIds: [`${bodyId}:defender:0`, `${bodyId}:defender:1`] };
+  const count = worldEscortCount(
+    { worldSide: GALAXY_SIDE },
+    galaxy,
+    "hostileStation",
+    point,
+    siteId,
+  );
+  return {
+    bodyId,
+    defenderIds: Array.from({ length: count }, (_, index) => `${bodyId}:defender:${index}`),
+  };
 }
 
 function validPoint(value: unknown): value is Vec {
@@ -138,21 +153,22 @@ export function validHostileStationEncounters(
   }
   const ids = new Set<string>();
   return Object.entries(value).every(([siteId, encounter]) => {
+    const site = progress.hostileSites?.[siteId];
     if (
       !hasHostileStationSites(flight.galaxy) ||
-      !progress.hostileSites?.[siteId] ||
+      !site ||
       !isHostileStationSiteId(siteId) ||
       !isRecord(encounter) ||
       Object.keys(encounter).length !== 3 ||
       typeof encounter.rewarded !== "boolean" ||
-      !Array.isArray(encounter.defenderIds) ||
-      encounter.defenderIds.length !== HOSTILE_STATION_POLICY.defenders
+      !Array.isArray(encounter.defenderIds)
     ) {
       return false;
     }
-    const expected = hostileStationEncounterIds(siteId);
+    const expected = hostileStationEncounterIds(flight.galaxy, site.point, siteId);
     if (
       encounter.bodyId !== expected.bodyId ||
+      encounter.defenderIds.length !== expected.defenderIds.length ||
       !encounter.defenderIds.every((id, index) => id === expected.defenderIds[index])
     ) {
       return false;
@@ -185,10 +201,11 @@ export function registerHostileStationEncounter(
   if (existing) {
     return existing;
   }
-  if (!progress.hostileSites?.[siteId] || !hasHostileStationSites(flight.galaxy)) {
+  const site = progress.hostileSites?.[siteId];
+  if (!site || !hasHostileStationSites(flight.galaxy)) {
     throw new RangeError("Hostile station site unavailable");
   }
-  const expected = hostileStationEncounterIds(siteId);
+  const expected = hostileStationEncounterIds(flight.galaxy, site.point, siteId);
   const actors = [expected.bodyId, ...expected.defenderIds].map((id) => actorFor(flight, id));
   if (
     actors.some(

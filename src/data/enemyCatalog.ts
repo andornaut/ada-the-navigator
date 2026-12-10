@@ -895,13 +895,12 @@ export function encounterRate(galaxy: GalaxyNumber): number {
   return difficultyOf(galaxy).rates.encounters * DIFFICULTY_SCALE;
 }
 
-/** A galaxy's encounter table: its roster's exact group ranges, with a frigate's fighter escorts. */
+/**
+ * A galaxy's encounter table: its roster's exact group ranges. A frigate's escorts number a draw
+ * within its region's fighter range (spawnerCatalog.ts escortCount).
+ */
 export function encounterTable(galaxy: GalaxyNumber): readonly EncounterEntry[] {
-  return byPosition(galaxyEncounters, galaxy).map((entry) =>
-    entry.archetype === "frigate"
-      ? { ...entry, escorts: { archetype: "fighter" as const, count: FRIGATE_ESCORT_COUNT } }
-      : entry,
-  );
+  return byPosition(galaxyEncounters, galaxy);
 }
 
 /** The small craft that may escort an ambient capital; a retaliator never does. */
@@ -992,8 +991,8 @@ export function volleyErrorRadians(aim: number): number {
   return ENEMY_AIM.volleyError.floorRadians + ENEMY_AIM.volleyError.scaleRadians * (1 - aim);
 }
 
-/** An ambient frigate's fighter escorts. */
-export const FRIGATE_ESCORT_COUNT = 2;
+/** A story frigate's authored fighter escorts: chapter blockades and finale waves. */
+export const STORY_FRIGATE_ESCORT_COUNT = 2;
 /** Capital battle escorts, in world units. */
 export const escortTuning: EscortTuning = { interceptRadius: 600, stationGap: 60 };
 

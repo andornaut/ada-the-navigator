@@ -1,7 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { encounterTable, type EnemyArchetype, enemyDefinition } from "../data/enemyCatalog.ts";
+import {
+  encounterTable,
+  type EnemyArchetype,
+  enemyDefinition,
+  STORY_FRIGATE_ESCORT_COUNT,
+} from "../data/enemyCatalog.ts";
 import { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP, PHANTOM_TUNING as T } from "../data/phantom.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -95,6 +100,7 @@ function fixture(kind: PendingPhantomEncounter["kind"]) {
         actors.push(
           ...createFrigateEscorts(
             {
+              count: STORY_FRIGATE_ESCORT_COUNT,
               galaxy: 6,
               id: (index) => requiredFrigateEscortId(primary.id, index),
               packId: escortPackId(pack),

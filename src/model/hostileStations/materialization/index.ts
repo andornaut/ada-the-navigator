@@ -26,7 +26,7 @@ export function materializeHostileStationRegion(
       galaxy: flight.galaxy,
       geographySeed: flight.seed,
       hasEncounter: (id) => Object.hasOwn(flight.hostileStations ?? {}, id),
-      identities: hostileStationEncounterIds,
+      identities: (site) => hostileStationEncounterIds(flight.galaxy, site, site.id),
       materialize: (plan) => spawnPlannedHostileStation(content, flight, plan),
       register: (id) => {
         registerHostileStationEncounter(progress, flight, id);

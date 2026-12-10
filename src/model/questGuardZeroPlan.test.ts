@@ -6,7 +6,12 @@ import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
-import { ensureRouteEncounter, routeBlocked, routeGuardPlanResult } from "./flight/index.ts";
+import {
+  ensureRouteEncounter,
+  requiredGuardSupport,
+  routeBlocked,
+  routeGuardPlanResult,
+} from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { rememberRequiredSite } from "./requiredEncounterPlans.ts";
@@ -35,10 +40,11 @@ function fixture(point?: Vec) {
   return { before, flight, guard, model };
 }
 
-it("retains one required leader and its inner support through Continue without claiming defeat or rewards", () => {
+it("retains one required leader and its drawn support through Continue without claiming defeat or rewards", () => {
   const { before, flight, guard, model } = fixture();
-  // Sunflower's inner budget of 2 admits the leader and one support fighter.
-  expect(flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toHaveLength(1);
+  expect(flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toHaveLength(
+    requiredGuardSupport(CONTENT, flight, guard.id, "growers"),
+  );
   expect(routeGuardPlanResult(flight, "growers").status).toBe("admitted");
   expect(flight.combat!.routeEncounters).toEqual(["growers"]);
   expect(flight.combat!.emptyRoutePlans).toBeUndefined();
@@ -64,9 +70,11 @@ it("retains one required leader and its inner support through Continue without c
 });
 
 it("preserves admitted support casualties and surviving full states without replenishment on Continue", () => {
-  const { before, flight, guard, model } = fixture({ x: 15000, y: 0 });
+  // Sunflower's outer fighter range draws at least two support fighters.
+  const { before, flight, guard, model } = fixture({ x: 40000, y: 0 });
   const support = flight.objects.filter((actor) => actor.enemy?.escortOf === guard.id);
-  expect(support).toHaveLength(2);
+  expect(support.length).toBeGreaterThanOrEqual(2);
+  expect(support).toHaveLength(requiredGuardSupport(CONTENT, flight, guard.id, "growers"));
   const casualty = support[0]!;
   const survivor = support[1]!;
   guard.enemy!.hardpoints[0]!.cooldown = 0.73;
@@ -81,9 +89,9 @@ it("preserves admitted support casualties and surviving full states without repl
   const restored = resumed.state.flight!;
   expect(restored).not.toBeNull();
   expect(ensureRouteEncounter(CONTENT, "growers", restored)).toEqual(leaderState);
-  expect(restored.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toEqual([
-    survivorState,
-  ]);
+  expect(restored.objects.filter((actor) => actor.enemy?.escortOf === guard.id)).toEqual(
+    support.slice(1).map((actor) => (actor === survivor ? survivorState : actor)),
+  );
   expect(restored.world.notables[casualty.id]).toBeNull();
   expect(restored.combat!.routeEncounters).toEqual(["growers"]);
   expect(routeBlocked("growers", restored)).toBe(true);

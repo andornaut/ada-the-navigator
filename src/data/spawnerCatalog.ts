@@ -1,4 +1,7 @@
+import { randomInt } from "@andornaut/game-kit/runtime/random";
+
 import { type EncounterEntry, encounterTable } from "./enemyCatalog.ts";
+import { enemyRandom } from "./enemyRandom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 export interface SpawnerStage {
@@ -161,4 +164,40 @@ export function spawnerStageAtDistance(policy: SpawnerPolicy, distance: number):
 /** The numeric argument is center distance, independent of fresh exploration or lifetime state. */
 export function spawnerStage(galaxy: GalaxyNumber, centerDistance: number): SpawnerStage {
   return spawnerStageAtDistance(SPAWNER_POLICIES[galaxy], centerDistance);
+}
+
+/**
+ * The roster kind whose group range numbers each formation's escorts (gameplay/ships.md "Escort
+ * counts"): a frigate's fighters, a required guard's support included, a hostile station's swarm
+ * defenders and a platform's swarm drones.
+ */
+export const ESCORT_KINDS = {
+  frigate: "fighter",
+  hostileStation: "swarm",
+  platform: "swarm",
+} as const;
+export type EscortLeader = keyof typeof ESCORT_KINDS;
+
+/** A formation's inclusive escort count range: its escort kind's roster group range in the stage. */
+export function escortRange(stage: SpawnerStage, leader: EscortLeader): readonly [number, number] {
+  const kind = ESCORT_KINDS[leader];
+  const entry = stage.roster.find(({ archetype }) => archetype === kind);
+  if (!entry) {
+    throw new RangeError(`No ${kind} roster entry`);
+  }
+  return entry.groupSize;
+}
+
+/**
+ * A formation's escort count: a stable draw keyed on its id within its escort range at its
+ * galactic-center distance, so a reload draws the same count.
+ */
+export function escortCount(
+  galaxy: GalaxyNumber,
+  leader: EscortLeader,
+  centerDistance: number,
+  formationId: string,
+): number {
+  const [least, most] = escortRange(spawnerStage(galaxy, centerDistance), leader);
+  return randomInt(enemyRandom(`escorts:${formationId}`), least, most + 1);
 }

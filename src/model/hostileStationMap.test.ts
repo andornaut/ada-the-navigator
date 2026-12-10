@@ -41,7 +41,11 @@ function fixture() {
   expect(site).toBeDefined();
   rememberHostileStationSite(progress, 5, { id: site.id, point: { x: site.x, y: site.y } });
   flight.player = { x: site.x, y: site.y + 1200 };
-  const plan = planHostileStationFormation(context, hostileStationEncounterIds(site.id), site)!;
+  const plan = planHostileStationFormation(
+    context,
+    hostileStationEncounterIds(5, site, site.id),
+    site,
+  )!;
   const created = spawnPlannedHostileStation(CONTENT, flight, plan);
   expect(created.status).toBe("created");
   if (created.status !== "created") {

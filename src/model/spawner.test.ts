@@ -12,7 +12,6 @@ import { createFlight, stepFlight } from "./flight/index.ts";
 import {
   engagementAdmissions,
   groupReach,
-  memberPosition,
   worldFitsEncounter,
   worldRegionalEngagementAdmissions,
   worldSpawnerStage,
@@ -235,14 +234,15 @@ describe("spawner admission", () => {
     const objects = Array.from({ length: 5 }, (_, index) => occupant(`old:${index}`, centre));
     expect(fitsEncounter(needle, stage, objects, plan)).toBe(true);
     expect(fitsEncounter(needle, stage, [...objects, occupant("old:5", centre)], plan)).toBe(false);
-    // A frigate's escorts still count: a frigate and two fighters with five neighbours is eight.
+    // A frigate's escorts take no slot and no archetype either: its hull fills the budget of four.
     const frigate: Parameters<typeof fitsEncounter>[3] = {
       archetype: "frigate",
       count: 1,
-      escorts: { archetype: "fighter", count: 2 },
+      escorts: { archetype: "swarm", count: 4 },
     };
-    expect(fitsEncounter(needle, stage, objects.slice(3), frigate)).toBe(false);
-    expect(fitsEncounter(needle, stage, objects.slice(4), frigate)).toBe(true);
+    const twoKinds = { ...stage, maxNearbyArchetypes: 2 };
+    expect(fitsEncounter(needle, twoKinds, objects.slice(2), frigate)).toBe(true);
+    expect(fitsEncounter(needle, twoKinds, objects.slice(1), frigate)).toBe(false);
     expect(fitsEncounter(needle, stage, [occupant("capital", centre, "capital")], plan)).toBe(
       false,
     );
@@ -288,18 +288,6 @@ describe("spawner admission", () => {
     // Swarms (8) keep the wider member spacing.
     const swarms = { archetype: "swarm", count: 3 } as const;
     expect(groupReach(andromeda, position, swarms)).toBe(andromeda.memberSpacing + 8);
-  });
-
-  it("keeps complete symmetric groups within their reserved footprint", () => {
-    const plan = { archetype: "swarm", count: 3 } as const;
-    const reach = groupReach(policy, positionOf(policy), plan);
-    const positions = Array.from({ length: plan.count }, (_, index) =>
-      memberPosition(policy.memberSpacing, plan.count, centre, index),
-    );
-    expect(positions[0]!.x + positions[2]!.x).toBe(2 * centre.x);
-    expect(
-      positions.every((point) => Math.hypot(point.x - centre.x, point.y - centre.y) + 6.5 <= reach),
-    ).toBe(true);
   });
 });
 

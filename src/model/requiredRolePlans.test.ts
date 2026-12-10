@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
@@ -79,6 +80,7 @@ function fixture(id: "whale" | "family" | "holodisk" | "hub") {
     actors.push(
       ...createFrigateEscorts(
         {
+          count: WHIRLPOOL_CAPITAL_BOSS.escorts,
           galaxy: 3,
           id: (index) => requiredFrigateEscortId(leaderId, index),
           packId: escortPackId(leaderId),

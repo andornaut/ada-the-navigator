@@ -1,6 +1,7 @@
-import type { Vec } from "../data/types.ts";
+import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { FRIGATE_ESCORT_ROLE, requiredFrigateEscortId } from "./frigateEscorts.ts";
 import { escortPackId } from "./geography.ts";
+import { type SpawnerContext, worldEscortCount } from "./spawn/encounters/index.ts";
 import type {
   AnyRequiredEncounterPlan,
   FlightState,
@@ -8,6 +9,7 @@ import type {
   RequiredEncounterPlan,
   SpaceObject,
 } from "./types.ts";
+import { flightWorldContext } from "./world/index.ts";
 
 /** Existing canonical coordinates always win over a later planning proposal. */
 export function rememberRequiredSite(progress: GalaxyProgress, id: string, point: Vec): Vec {
@@ -34,10 +36,21 @@ export function readRequiredPlan(flight: FlightState, id: string): RequiredEncou
   return plan && !("role" in plan) ? plan : null;
 }
 
-/** Identity and role constraints shared by the trusted writer and the save boundary. */
-export function requiredPlanConsistent(plan: RequiredEncounterPlan): boolean {
+/**
+ * Identity and role constraints shared by the trusted writer and the save boundary. Support is at
+ * most the guard's stable draw at its site.
+ */
+export function requiredPlanConsistent(
+  context: SpawnerContext,
+  galaxy: GalaxyNumber,
+  plan: RequiredEncounterPlan,
+): boolean {
   const { leader, site, support } = plan;
   const ids = [site.id, leader.id, ...support.map(({ id }) => id)];
+  const escortIds = Array.from(
+    { length: worldEscortCount(context, galaxy, "frigate", site, leader.id) },
+    (_, index) => requiredFrigateEscortId(leader.id, index),
+  );
   return (
     site.kind === "destination" &&
     site.hp > 0 &&
@@ -53,7 +66,7 @@ export function requiredPlanConsistent(plan: RequiredEncounterPlan): boolean {
     leader.id === `route:${site.id}` &&
     !leader.enemy.salvaged &&
     !leader.enemy.disabled &&
-    support.length <= 2 &&
+    support.length <= escortIds.length &&
     new Set(ids).size === ids.length &&
     support.every(
       (actor) =>
@@ -67,7 +80,7 @@ export function requiredPlanConsistent(plan: RequiredEncounterPlan): boolean {
         actor.role === FRIGATE_ESCORT_ROLE &&
         actor.persistent === true &&
         actor.routeId === undefined &&
-        [0, 1].some((index) => actor.id === requiredFrigateEscortId(leader.id, index)),
+        escortIds.includes(actor.id),
     )
   );
 }
@@ -82,7 +95,7 @@ export function storeRequiredPlan(
   if (existing) {
     return existing;
   }
-  if (!requiredPlanConsistent(plan)) {
+  if (!requiredPlanConsistent(flightWorldContext(flight), flight.galaxy, plan)) {
     throw new RangeError("Invalid required encounter plan");
   }
   const ids = new Set([plan.site.id, plan.leader.id, ...plan.support.map(({ id }) => id)]);

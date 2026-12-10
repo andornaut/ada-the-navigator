@@ -3,9 +3,7 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { enemyActorAvailable } from "../../data/enemyActors.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import { HOSTILE_STATION_POLICY } from "../../data/hostileStationPolicy.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import { memberPosition } from "../spawn/encounters/index.ts";
 import { wrapPoint } from "../world/index.ts";
 import type { PlannedHostileStation, StationMaterialization } from "./placement/index.ts";
 import {
@@ -20,19 +18,19 @@ export interface HostileStationIdentities {
 }
 
 /**
- * Stable slots derive from the station's and its defenders' spacing radii and the existing
- * encounter member spacing.
+ * Stable slots spread the defenders evenly around the station, the station's and its defenders'
+ * spacing radii plus the existing encounter member spacing from its centre.
  */
 export function planHostileStationFormation(
   context: Pick<HostileStationSitesContext, "galaxy" | "worldSide">,
   identities: HostileStationIdentities,
   site: HostileStationSite,
 ): PlannedHostileStation | null {
+  const count = identities.defenderIds.length;
   if (
     !enemyActorAvailable(context.galaxy, "hostileStation") ||
-    identities.defenderIds.length !== HOSTILE_STATION_POLICY.defenders ||
-    new Set([identities.bodyId, ...identities.defenderIds]).size !==
-      identities.defenderIds.length + 1
+    count < 1 ||
+    new Set([identities.bodyId, ...identities.defenderIds]).size !== count + 1
   ) {
     return null;
   }
@@ -44,7 +42,8 @@ export function planHostileStationFormation(
   const gap = body + Math.max(...defenders) + SPAWNER_POLICIES[context.galaxy].memberSpacing;
   return {
     defenders: identities.defenderIds.map((id, index) => {
-      const point = memberPosition(gap * 2, identities.defenderIds.length, site, index);
+      const angle = Math.PI + (2 * Math.PI * index) / count;
+      const point = { x: site.x + Math.cos(angle) * gap, y: site.y + Math.sin(angle) * gap };
       return {
         id,
         point: context.worldSide === undefined ? point : wrapPoint(context.worldSide, point),
@@ -57,7 +56,7 @@ export function planHostileStationFormation(
 
 export interface HostileStationScheduleContext extends HostileStationSitesContext {
   readonly hasEncounter: (siteId: string) => boolean;
-  readonly identities: (siteId: string) => HostileStationIdentities;
+  readonly identities: (site: HostileStationSite) => HostileStationIdentities;
   readonly materialize: (plan: PlannedHostileStation) => StationMaterialization;
   readonly register: (siteId: string) => void;
   readonly remember: (site: HostileStationSite) => HostileStationSite;
@@ -76,7 +75,7 @@ export function scheduleHostileStations(
     if (context.hasEncounter(site.id)) {
       continue;
     }
-    const plan = planHostileStationFormation(context, context.identities(site.id), site);
+    const plan = planHostileStationFormation(context, context.identities(site), site);
     if (!plan) {
       continue;
     }

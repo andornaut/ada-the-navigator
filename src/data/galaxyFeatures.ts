@@ -30,12 +30,13 @@ export const ORE_FIELDS = {
   jumperShare: 0.5,
 } as const;
 
-/** A platform's escort: its archetype and count, and a worker's body. */
-export interface PlatformEscort {
-  readonly archetype: "retaliator" | "swarm";
-  readonly body?: IndustrialBodyKey;
-  readonly count: number;
-}
+/**
+ * A platform's escort: one worker of a body, or drones numbering a draw within the galaxy's swarm
+ * range at the platform (spawnerCatalog.ts escortCount).
+ */
+export type PlatformEscort =
+  | { readonly archetype: "retaliator"; readonly body: IndustrialBodyKey }
+  | { readonly archetype: "swarm" };
 
 /**
  * Turret platforms guarding sites (gameplay/ships.md "Platforms"): each time a guarded site
@@ -47,10 +48,10 @@ export interface PlatformEscort {
 export const PLATFORM_GUARDS = {
   chance: 0.4,
   escorts: {
-    2: { archetype: "retaliator", body: "retaliatorMiningFreighter", count: 1 },
-    4: { archetype: "retaliator", body: "retaliatorCargoHauler", count: 1 },
-    // Phantom has no retaliators: its platforms bring two drones.
-    6: { archetype: "swarm", count: 2 },
+    2: { archetype: "retaliator", body: "retaliatorMiningFreighter" },
+    4: { archetype: "retaliator", body: "retaliatorCargoHauler" },
+    // Phantom has no retaliators: its platforms bring drones.
+    6: { archetype: "swarm" },
   } as Readonly<Partial<Record<GalaxyNumber, PlatformEscort>>>,
   wreckGalaxies: [4, 6] as readonly GalaxyNumber[],
   wreckGap: ORE_FIELDS.guardGap,

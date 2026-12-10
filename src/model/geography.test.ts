@@ -255,7 +255,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
   it("records defeated notable tombstones before filtering and never respawns their guards", () => {
     const flight = empty();
     const destination = ensureDestination(CONTENT, "growers", flight);
-    // The middle region admits the complete frigate and two-fighter formation.
+    // The site admits the complete frigate formation.
     Object.assign(destination, { x: 10000, y: 10000 });
     const guard = ensureRouteEncounter(CONTENT, destination.id, flight)!;
     expect(guard).not.toBeNull();
@@ -330,7 +330,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
   it("retains quest objects and explicit persistence markers beyond the ordinary window", () => {
     const flight = empty();
     const destination = ensureDestination(CONTENT, "growers", flight);
-    // The middle region admits the complete frigate and two-fighter formation.
+    // The site admits the complete frigate formation.
     Object.assign(destination, { x: 10000, y: 10000 });
     const guard = ensureRouteEncounter(CONTENT, destination.id, flight)!;
     expect(guard).not.toBeNull();

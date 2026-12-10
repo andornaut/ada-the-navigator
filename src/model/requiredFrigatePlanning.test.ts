@@ -2,7 +2,12 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
+import {
+  escortCount,
+  escortRange,
+  SPAWNER_POLICIES,
+  spawnerStage,
+} from "../data/spawnerCatalog.ts";
 import { placementRadius } from "./asteroids.ts";
 import {
   activateRequiredRoute,
@@ -12,9 +17,11 @@ import {
   planRequiredRouteReservations,
   planRequiredWorld,
   populateRequiredFlight,
+  requiredGuardSupport,
   spawnQuestFrigateAt,
   stepFlight,
 } from "./flight/index.ts";
+import { createFrigateEscorts } from "./frigateEscorts.ts";
 import { newGameState } from "./game/gameModel.ts";
 import {
   readRequiredPlan,
@@ -37,32 +44,52 @@ function siteFlight(x: number) {
   return { flight, site };
 }
 
-it("plans the required frigate with one support fighter under the inner budget of two", () => {
+it("draws each required guard's support within the fighter range at its site, stably per guard", () => {
+  // Sunflower's inner, middle and outer fighter ranges.
+  for (const x of [0, 20000, 40000]) {
+    const { flight, site } = siteFlight(x);
+    const [least, most] = escortRange(spawnerStage(1, Math.hypot(x, site.y)), "frigate");
+    const counts = new Set<number>();
+    for (let guard = 0; guard < 30; guard++) {
+      const count = requiredGuardSupport(CONTENT, flight, `route:guard:${guard}`, site.id);
+      expect(requiredGuardSupport(CONTENT, flight, `route:guard:${guard}`, site.id)).toBe(count);
+      counts.add(count);
+    }
+    expect([...counts].sort()).toEqual(
+      Array.from({ length: most - least + 1 }, (_, index) => least + index),
+    );
+  }
+});
+
+it("plans the required frigate with its drawn support, which the inner budget of two does not count", () => {
   const { flight, site } = siteFlight(0);
   const before = structuredClone(flight);
   const plan = planRequiredFrigate(CONTENT, flight, "route:growers", site.id)!;
   expect(plan).not.toBeNull();
   expect(plan.leader.enemy!.archetype).toBe("frigate");
-  expect(plan.support).toHaveLength(1);
+  expect(plan.support).toHaveLength(requiredGuardSupport(CONTENT, flight, plan.leader.id, site.id));
   expect(plan.leader.routeId).toBe(site.id);
   expect(flight).toEqual(before);
   const policy = SPAWNER_POLICIES[1];
   const stage = worldSpawnerStage({}, policy, plan.leader);
   expect(stage.localCap).toBe(2);
   expect(stage.maxNearbyArchetypes).toBe(2);
+  // Its support takes no slot: the formation fits where only the leader's hull would.
+  const neighbour = { ...plan.support[0]!, id: "neighbour", x: plan.leader.x, y: plan.leader.y };
   expect(
-    worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [], plan.leader, {
+    worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [neighbour], plan.leader, {
       archetype: "frigate",
       count: 1,
-      escorts: { archetype: "fighter", count: 1 },
+      escorts: { archetype: "fighter", count: 3 },
     }),
   ).toBe(true);
 });
 
-it("retains the largest legal support formation and stable identities outside the inner band", () => {
+it("retains the drawn support formation and stable identities outside the inner band", () => {
   const { flight, site } = siteFlight(15000);
   const plan = planRequiredFrigate(CONTENT, flight, "route:growers", site.id)!;
-  expect(plan.support).toHaveLength(2);
+  const drawn = requiredGuardSupport(CONTENT, flight, "route:growers", site.id);
+  expect(plan.support).toHaveLength(drawn);
   const created = spawnQuestFrigateAt(
     CONTENT,
     flight,
@@ -72,33 +99,41 @@ it("retains the largest legal support formation and stable identities outside th
     plan.support.length,
   )!;
   expect(created).not.toBeNull();
-  expect(plan.support.map((actor) => actor.id)).toEqual([
-    "route:growers:escort:0",
-    "route:growers:escort:1",
-  ]);
+  expect(plan.support.map((actor) => actor.id)).toEqual(
+    Array.from({ length: drawn }, (_, index) => `route:growers:escort:${index}`),
+  );
+  // No more support than the draw.
+  expect(
+    spawnQuestFrigateAt(CONTENT, flight, "route:other", site.id, plan.leader, drawn + 1),
+  ).toBeNull();
   const follower = flight.objects.find((actor) => actor.id === plan.support[0]!.id)!;
   flight.objects = flight.objects.filter((actor) => actor !== follower);
   flight.world.notables[follower.id] = null;
   const before = structuredClone(flight);
   const repeated = planRequiredFrigate(CONTENT, flight, created.id, site.id)!;
-  expect(repeated.support).toHaveLength(1);
+  expect(repeated.support).toHaveLength(drawn - 1);
   expect(flight).toEqual(before);
 });
 
-it("drops support for an occupied budget, and reports a full one without omitting the leader", () => {
+it("keeps the drawn support beside an occupied budget, and reports a full one without omitting the leader", () => {
   const { flight, site } = siteFlight(0);
-  const other = siteFlight(15000);
-  const plan = planRequiredFrigate(CONTENT, other.flight, "route:workshop", other.site.id)!;
-  const neighbours = plan.support.map((support) => {
-    const fighter = structuredClone(support);
-    fighter.x = site.x;
-    fighter.y = site.y - 1500;
-    return fighter;
-  });
-  expect(neighbours).toHaveLength(2);
-  // One neighbour leaves room for the leader alone.
+  const anchor = { ...site, x: site.x, y: site.y - 1500 };
+  const neighbours = createFrigateEscorts(
+    {
+      count: 2,
+      galaxy: 1,
+      id: (index) => `neighbour:${index}`,
+      packId: "neighbours",
+      persistent: false,
+      shipRadius: CONTENT.tuning.flight.shipRadius,
+    },
+    anchor,
+  );
+  // One neighbour leaves room for the leader, and its support takes none.
   flight.objects.push(neighbours[0]!);
-  expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)?.support).toEqual([]);
+  expect(planRequiredFrigate(CONTENT, flight, "route:growers", site.id)?.support).toHaveLength(
+    requiredGuardSupport(CONTENT, flight, "route:growers", site.id),
+  );
   // Two fill Sunflower's inner budget of 2.
   flight.objects.push(neighbours[1]!);
   const before = structuredClone(flight);
@@ -107,7 +142,7 @@ it("drops support for an occupied budget, and reports a full one without omittin
   expect(flight.combat?.emptyRoutePlans).toBeUndefined();
 });
 
-it("reserves all three real Sunflower leaders before optional support without revealing planned sites", () => {
+it("reserves all three real Sunflower leaders before their drawn support without revealing planned sites", () => {
   const { flight, site } = siteFlight(0);
   flight.objects = [];
   const sites = ["growers", "workshop", "salvagers"].map((id, index) => ({
@@ -122,7 +157,15 @@ it("reserves all three real Sunflower leaders before optional support without re
     throw new Error(result.siteId);
   }
   expect(result.plans.map((plan) => plan.leader.routeId)).toEqual(sites.map((item) => item.id));
-  expect(result.plans.every((plan) => plan.support.length === 0)).toBe(true);
+  // Support takes no budget slot, so the full inner budget still admits it; geometry alone may
+  // trim a draw.
+  const drawn = sites.map(({ id, x, y }) =>
+    escortCount(1, "frigate", Math.hypot(x, y), `route:${id}`),
+  );
+  result.plans.forEach((plan, index) => {
+    expect(plan.support.length).toBeLessThanOrEqual(drawn[index]!);
+  });
+  expect(result.plans.some((plan) => plan.support.length > 0)).toBe(true);
   expect(result.plans.every((plan) => plan.leader.enemy!.archetype === "frigate")).toBe(true);
   expect(flight).toEqual(before);
 });

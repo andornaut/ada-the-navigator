@@ -5,11 +5,7 @@
  */
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
-import {
-  type EnemyArchetype,
-  enemyCatalog,
-  FRIGATE_ESCORT_COUNT,
-} from "../../data/enemyCatalog.ts";
+import { type EnemyArchetype, enemyCatalog } from "../../data/enemyCatalog.ts";
 import { ENEMY_AVOIDANCE } from "../../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
@@ -37,7 +33,11 @@ import {
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
 import { routeGuardEvidence } from "../routeGuardEvidence.ts";
 import { direction } from "../shipPhysics.ts";
-import { worldFitsEncounter, worldSpawnerStage } from "../spawn/encounters/index.ts";
+import {
+  worldEscortCount,
+  worldFitsEncounter,
+  worldSpawnerStage,
+} from "../spawn/encounters/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import type {
   FlightState,
@@ -80,6 +80,25 @@ import {
 } from "./whirlpoolSounder.ts";
 import { generate } from "./worldGeneration.ts";
 
+/** A required guard's support: its stable draw within the fighter range at its site. */
+function guardSupport(flight: FlightState, id: string, site: Vec): number {
+  return worldEscortCount(flightWorldContext(flight), flight.galaxy, "frigate", site, id);
+}
+
+/** The support of guard `id` at its resolved site, or none while the site is unresolved. */
+export function requiredGuardSupport(
+  content: GameContent,
+  flight: FlightState,
+  id: string,
+  siteId: string,
+): number {
+  const site = questGuardHomePorts(questGuardPlacementContext(content, flight)).resolveSite(
+    flight,
+    siteId,
+  );
+  return site ? guardSupport(flight, id, site) : 0;
+}
+
 /** Detached templates resolve the same canonical levels and identities without consuming shared draws. */
 function questFrigateFormation(
   content: GameContent,
@@ -87,13 +106,14 @@ function questFrigateFormation(
   id: string,
   siteId: string,
   point: Vec,
-  supportCount = FRIGATE_ESCORT_COUNT,
+  supportCount: number,
 ) {
   const leader = spawnEnemy(content, flight, "frigate", id, { x: point.x, y: point.y });
   leader.routeId = siteId;
   leader.persistent = true;
   const followers = createFrigateEscorts(
     {
+      count: supportCount,
       galaxy: flight.galaxy,
       id: (index) => requiredFrigateEscortId(id, index),
       packId: escortPackId(id),
@@ -101,7 +121,7 @@ function questFrigateFormation(
       shipRadius: content.tuning.flight.shipRadius,
     },
     leader,
-  ).slice(0, supportCount);
+  );
   return { followers, leader };
 }
 
@@ -111,7 +131,7 @@ export function questFrigateHome(
   flight: FlightState,
   id: string,
   siteId: string,
-  supportCount = FRIGATE_ESCORT_COUNT,
+  supportCount = requiredGuardSupport(content, flight, id, siteId),
 ): Vec | null {
   const context = questGuardPlacementContext(content, flight);
   const site = questGuardHomePorts(context).resolveSite(flight, siteId);
@@ -139,9 +159,13 @@ export function spawnQuestFrigateAt(
   id: string,
   siteId: string,
   point: Vec,
-  supportCount = FRIGATE_ESCORT_COUNT,
+  supportCount = requiredGuardSupport(content, flight, id, siteId),
 ): SpaceObject | null {
-  if (!Number.isInteger(supportCount) || supportCount < 0 || supportCount > FRIGATE_ESCORT_COUNT) {
+  if (
+    !Number.isInteger(supportCount) ||
+    supportCount < 0 ||
+    supportCount > requiredGuardSupport(content, flight, id, siteId)
+  ) {
     return null;
   }
   const represented = stationPopulationObjects(flight);
@@ -223,7 +247,7 @@ export function planRequiredFrigate(
   flight: FlightState,
   id: string,
   siteId: string,
-  maxSupport = FRIGATE_ESCORT_COUNT,
+  maxSupport = requiredGuardSupport(content, flight, id, siteId),
 ): RequiredFrigatePlan | null {
   for (let count = maxSupport; count >= 0; count--) {
     const home = questFrigateHome(content, flight, id, siteId, count);
@@ -342,7 +366,10 @@ export function activateRequiredRoute(
     return { status: "unplanned" };
   }
   const support = group.filter(({ guard }) => guard.enemy?.escortOf === leader.guard.id);
-  if (group.length !== support.length + 1 || support.length > FRIGATE_ESCORT_COUNT) {
+  if (
+    group.length !== support.length + 1 ||
+    support.length > guardSupport(flight, leader.guard.id, leader.site)
+  ) {
     reportRequiredConflict(siteId, "its reserved formation is malformed");
     return { status: "conflict" };
   }
@@ -405,9 +432,11 @@ export function activateRequiredRoute(
   return { guard: actors.find((actor) => actor.id === leader.guard.id)!, status: "created" };
 }
 
+/** A frigate leader's `count` fighter escorts, clearing their layout footprints. */
 export function installFrigateEscorts(
   content: GameContent,
   flight: FlightState,
+  count: number,
   leader: SpaceObject,
 ): void {
   if (leader.enemy?.archetype !== "frigate") {
@@ -416,6 +445,7 @@ export function installFrigateEscorts(
   const packId = escortPackId(leader.enemy.packId ?? leader.id);
   const followers = createFrigateEscorts(
     {
+      count,
       galaxy: flight.galaxy,
       id: (index) => requiredFrigateEscortId(leader.id, index),
       packId,
@@ -541,7 +571,7 @@ export function ensureRouteEncounter(
     guardPack(routeGuardPackContext, content, point, flight);
   }
   relocateRouteGuards(content, flight);
-  installFrigateEscorts(content, flight, object);
+  installFrigateEscorts(content, flight, guardSupport(flight, object.id, destination), object);
   if (holodisk && object.enemy) {
     const ports = questGuardHomePorts(questGuardPlacementContext(content, flight));
     const home = ports.recoveryHome(flightWorldContext(flight), destination, object);

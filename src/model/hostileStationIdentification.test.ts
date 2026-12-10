@@ -25,7 +25,7 @@ function fixture() {
   model.state.flight = flight;
   const site = { id: "hostile-station:5:173:0,0:0", point: { x: 20000, y: 0 } };
   rememberHostileStationSite(progress, 5, site);
-  const ids = hostileStationEncounterIds(site.id);
+  const ids = hostileStationEncounterIds(5, site.point, site.id);
   const created = spawnPlannedHostileStation(CONTENT, flight, {
     defenders: ids.defenderIds.map((id, index) => ({
       id,

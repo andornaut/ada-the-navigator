@@ -1,7 +1,6 @@
 import { enemyActorAvailable, type EnemyActorKind } from "../../../data/enemyActors.ts";
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
-import { HOSTILE_STATION_POLICY } from "../../../data/hostileStationPolicy.ts";
-import { SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
+import { escortRange, SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../../data/types.ts";
 import { partsReach, worldParts } from "../../convex.ts";
 import { enemyPhysicalBody } from "../../enemyBody.ts";
@@ -92,12 +91,11 @@ export function materializeHostileStation(
   const policy = SPAWNER_POLICIES[flight.galaxy];
   const world = flightWorldContext(flight);
   const stage = worldSpawnerStage(world, policy, plan.point);
-  const swarm = stage.roster.find(({ archetype }) => archetype === "swarm");
+  const [least, most] = escortRange(stage, "hostileStation");
   if (
     new Set(ids).size !== ids.length ||
-    plan.defenders.length !== HOSTILE_STATION_POLICY.defenders ||
-    !swarm ||
-    plan.defenders.length > swarm.groupSize[1] ||
+    plan.defenders.length < least ||
+    plan.defenders.length > most ||
     plan.defenders.some(
       (actor) =>
         !validActor(actor) ||
@@ -132,7 +130,7 @@ export function materializeHostileStation(
       stage,
       represented,
       plan.point,
-      { defenders: defenders.length, id: plan.id, reach },
+      { id: plan.id, reach },
     ) ||
     !context.canPlace(actors)
   ) {

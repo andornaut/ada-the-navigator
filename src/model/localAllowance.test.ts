@@ -97,19 +97,22 @@ it("reports the first population refusal in encounter and hostile station admiss
     );
   expect(refusal(stage, [])).toBeUndefined();
   expect(refusal(narrow, [...capitals, ...fighters(6)])).toBe("local-cap");
-  expect(refusal(narrow, capitals)).toBe("archetype-cap");
+  // Escorts never count, so only a neighbour of another archetype exceeds the limit of one.
+  expect(refusal(narrow, fighters(1))).toBe("archetype-cap");
   expect(refusal(stage, capitals)).toBe("capital-cap");
 
-  const station = { defenders: 8, id: "hostile-station", reach: 10 };
+  const station = { id: "hostile-station", reach: 10 };
   const registered = { hostileStationIds: new Set([station.id]) };
   expect(worldHostileStationPopulationRefusal({}, policy, narrow, [], point, station)).toBe(
     "unregistered-hostile-station",
   );
-  expect(worldHostileStationPopulationRefusal(registered, policy, narrow, [], point, station)).toBe(
-    "local-cap",
+  expect(
+    worldHostileStationPopulationRefusal(registered, policy, narrow, fighters(8), point, station),
+  ).toBe("local-cap");
+  // Defenders take no slot and no archetype: the body fills the last of the 6 + 2 slots.
+  expect(worldFitsHostileStation(registered, policy, stage, fighters(7), point, station)).toBe(
+    true,
   );
-  const emptyStation = { ...station, defenders: 0 };
-  expect(worldFitsHostileStation(registered, policy, narrow, [], point, emptyStation)).toBe(true);
 });
 
 it("shares spawn and engagement budgets around capitals and explicit hostile stations", () => {

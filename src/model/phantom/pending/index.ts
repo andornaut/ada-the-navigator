@@ -1,6 +1,6 @@
 import { isRecord } from "@andornaut/game-kit/runtime/json";
 
-import { encounterTable, FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
+import { encounterTable, STORY_FRIGATE_ESCORT_COUNT } from "../../../data/enemyCatalog.ts";
 import {
   PHANTOM_DESTINATIONS,
   PHANTOM_FLAGSHIP,
@@ -215,7 +215,7 @@ export function validPendingPhantomEncounter(
     if (leader.enemy!.archetype !== "frigate") {
       continue;
     }
-    for (let index = 0; index < FRIGATE_ESCORT_COUNT; index++) {
+    for (let index = 0; index < STORY_FRIGATE_ESCORT_COUNT; index++) {
       const followerId = requiredFrigateEscortId(id, index),
         follower = actors.get(followerId);
       if (!follower) {

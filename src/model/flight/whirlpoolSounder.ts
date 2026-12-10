@@ -1,5 +1,4 @@
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { FRIGATE_ESCORT_COUNT } from "../../data/enemyCatalog.ts";
 import { HOLODISKS } from "../../data/holodisks.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { createFrigateEscorts, requiredFrigateEscortId } from "../frigateEscorts.ts";
@@ -80,6 +79,7 @@ export function planSounderFormation(
     leader.persistent = true;
     const escorts = createFrigateEscorts(
       {
+        count: WHIRLPOOL_CAPITAL_BOSS.escorts,
         galaxy: projection.galaxy,
         id: (index) => requiredFrigateEscortId(id, index),
         packId: escortPackId(id),
@@ -163,7 +163,7 @@ export function restoreWhirlpoolSounder(
     state.routeEncounters.push("holodisk");
   }
   Object.assign(state.initialPackSizes, {
-    [escortPackId(WHIRLPOOL_CAPITAL_BOSS.id)]: FRIGATE_ESCORT_COUNT,
+    [escortPackId(WHIRLPOOL_CAPITAL_BOSS.id)]: WHIRLPOOL_CAPITAL_BOSS.escorts,
     [WHIRLPOOL_CAPITAL_BOSS.swarmPack]: HOLODISKS.guard.packSize,
   });
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);

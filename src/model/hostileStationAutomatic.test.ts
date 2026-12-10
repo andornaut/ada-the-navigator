@@ -67,7 +67,7 @@ function atCandidate() {
     clearOptional(probe);
     const plan = planHostileStationFormation(
       { ...context, galaxy: 5 },
-      hostileStationEncounterIds(candidate.id),
+      hostileStationEncounterIds(5, candidate, candidate.id),
       candidate,
     );
     return plan !== null && spawnPlannedHostileStation(CONTENT, probe, plan).status === "created";
@@ -108,7 +108,9 @@ it("queries generated cells, retains encounters on Continue and credits a real h
   model.step(0.001, idle);
   const body = stationPopulationObjects(flight).find(({ id }) => id === site.id)!;
   expect(body?.enemy?.archetype).toBe("hostileStation");
-  expect(flight.hostileStations![site.id]!.defenderIds).toHaveLength(2);
+  expect(flight.hostileStations![site.id]!.defenderIds).toEqual(
+    hostileStationEncounterIds(5, site, site.id).defenderIds,
+  );
   model.markerTargetDisplayed(body.id);
   expect(model.map!.places.find(({ id }) => id === site.id)).toMatchObject({
     hostileStationStatus: "present",

@@ -1,4 +1,4 @@
-import { enemyDefinition, escortTuning, FRIGATE_ESCORT_COUNT } from "../data/enemyCatalog.ts";
+import { enemyDefinition, escortTuning } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE_POSITION, type RoutePosition } from "../data/galaxies.ts";
@@ -23,9 +23,10 @@ export function frigateEscortStation(
   return { x: leader.x + Math.cos(phase) * gap, y: leader.y + Math.sin(phase) * gap };
 }
 
-/** Two opposite stations keep each frigate's mandatory fighters clear of the leader line. */
+/** A leader's `count` fighter escorts on stations spread evenly around it, the first abeam. */
 export function createFrigateEscorts(
   context: {
+    count: number;
     galaxy: GalaxyNumber;
     id: (index: number) => string;
     packId: string;
@@ -34,9 +35,9 @@ export function createFrigateEscorts(
   },
   leader: SpaceObject,
 ): SpaceObject[] {
-  return Array.from({ length: FRIGATE_ESCORT_COUNT }, (_, index) => {
+  return Array.from({ length: context.count }, (_, index) => {
     const id = context.id(index);
-    const phase = Math.PI / 2 + index * Math.PI;
+    const phase = Math.PI / 2 + (2 * Math.PI * index) / context.count;
     const point = frigateEscortStation(ROUTE_POSITION[context.galaxy], leader, phase);
     const weaponLevel = enemyWeaponLevel(context.galaxy);
     const definition = enemyDefinition(context.galaxy, "fighter", id, weaponLevel);

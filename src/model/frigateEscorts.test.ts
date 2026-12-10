@@ -3,7 +3,12 @@ import { expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition, escortTuning } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { SPAWNER_POLICIES, SPAWNER_REGIONS } from "../data/spawnerCatalog.ts";
+import {
+  escortRange,
+  SPAWNER_POLICIES,
+  SPAWNER_REGIONS,
+  spawnerStage,
+} from "../data/spawnerCatalog.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { createEnemy, stepEnemy } from "./ai/index.ts";
@@ -11,6 +16,7 @@ import {
   createFlight,
   createUnpopulatedFlight,
   ensureRouteEncounter,
+  requiredGuardSupport,
   routeBlocked,
   spawnChapterEnemy,
   stepFlight,
@@ -26,7 +32,7 @@ const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const followers = (objects: readonly SpaceObject[], id: string) =>
   objects.filter((object) => object.enemy?.escortOf === id);
 
-it("creates two required escorts once and keeps the frigate as the only route blocker", () => {
+it("creates the drawn required escorts once and keeps the frigate as the only route blocker", () => {
   const flight = createUnpopulatedFlight(CONTENT, 1, 231);
   const site: SpaceObject = {
     hp: 1,
@@ -39,7 +45,8 @@ it("creates two required escorts once and keeps the frigate as the only route bl
   flight.objects.push(site);
   const leader = ensureRouteEncounter(CONTENT, "quest", flight)!;
   const escort = followers(flight.objects, leader.id);
-  expect(escort).toHaveLength(2);
+  expect(escort.length).toBeGreaterThan(0);
+  expect(escort).toHaveLength(requiredGuardSupport(CONTENT, flight, leader.id, site.id));
   expect(escort.every((object) => object.persistent && object.enemy?.archetype === "fighter")).toBe(
     true,
   );
@@ -95,7 +102,7 @@ it("retains exact required followers through saving, region reentry and a casual
   expect(loaded.world.notables[escort[0]!.id]).toBeNull();
 });
 
-it("places each ambient frigate with its full two-fighter escort", () => {
+it("places each ambient frigate with a fighter escort within its region's fighter range", () => {
   const point = { x: 30000, y: 0 };
   let seen = 0;
   for (let seed = 0; seed < 12; seed++) {
@@ -106,7 +113,9 @@ it("places each ambient frigate with its full two-fighter escort", () => {
       (object) => object.enemy?.archetype === "frigate" && object.enemy.packId?.startsWith("pack:"),
     )) {
       const escort = followers(flight.objects, leader.id);
-      expect(escort).toHaveLength(2);
+      const [least, most] = escortRange(spawnerStage(6, Math.hypot(leader.x, leader.y)), "frigate");
+      expect(escort.length).toBeGreaterThanOrEqual(least);
+      expect(escort.length).toBeLessThanOrEqual(most);
       expect(escort.every((object) => object.enemy?.archetype === "fighter")).toBe(true);
       seen++;
     }

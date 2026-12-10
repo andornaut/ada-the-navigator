@@ -44,6 +44,7 @@ const plan: PlannedHostileStation = {
   defenders: [
     { id: "equipment:1", point: { x: 5650, y: 300 } },
     { id: "equipment:2", point: { x: 6350, y: 300 } },
+    { id: "equipment:3", point: { x: 6000, y: -460 } },
   ],
   id: "equipment:0",
   point: { x: 6000, y: 0 },
@@ -101,7 +102,7 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
   expect(
     f.objects.every((actor) => actor.enemy?.weaponLevel === 1 || actor.enemy?.weaponLevel === 2),
   ).toBe(true);
-  expect(f.objects).toHaveLength(3);
+  expect(f.objects).toHaveLength(1 + plan.defenders.length);
   const before = structuredClone(f);
   expect(spawnPlannedHostileStation(CONTENT, f, plan).status).toBe("existing");
   expect(f).toEqual(before);
@@ -109,11 +110,12 @@ it("materializes one persistent body and only the explicit swarm plan, then repe
 
 it("uses the same nonstacking station allowance for whole-plan spawn and sight engagement", () => {
   const f = flight();
-  occupied(f, 4);
+  // The body takes the last slot of the budget and allowance; its defenders take none.
+  occupied(f, 6);
   const stage = worldSpawnerStage(flightWorldContext(f), SPAWNER_POLICIES[5], plan.point);
-  expect(stage.localCap).toBe(5);
+  expect(stage.localCap + HOSTILE_LOCAL_ALLOWANCE).toBe(7);
   create(f);
-  expect(f.objects).toHaveLength(stage.localCap + HOSTILE_LOCAL_ALLOWANCE);
+  expect(f.objects).toHaveLength(7 + plan.defenders.length);
   const context = hostileStationContext(f);
   expect(context.hostileStationIds).toEqual(new Set([plan.id]));
   const eligible = new Set(f.objects.map(({ id }) => id));
@@ -131,7 +133,7 @@ it("uses the same nonstacking station allowance for whole-plan spawn and sight e
     ).size,
   ).toBe(5);
   const over = flight();
-  occupied(over, 5);
+  occupied(over, 7);
   const before = structuredClone(over);
   expect(spawnPlannedHostileStation(CONTENT, over, plan).status).toBe("rejected");
   expect(over).toEqual(before);
@@ -187,7 +189,7 @@ it("rejects whole footprints at friendly protection, outer hulls and overlapping
   expect(
     spawnPlannedHostileStation(CONTENT, center, {
       ...plan,
-      defenders: [{ ...plan.defenders[0]!, point: plan.point }, plan.defenders[1]!],
+      defenders: [{ ...plan.defenders[0]!, point: plan.point }, ...plan.defenders.slice(1)],
     }).status,
   ).toBe(covers ? "rejected" : "created");
   const overlap = flight();
@@ -197,7 +199,7 @@ it("rejects whole footprints at friendly protection, outer hulls and overlapping
       ...plan,
       defenders: [
         { ...plan.defenders[0]!, point: { x: plan.point.x + edge.x, y: plan.point.y + edge.y } },
-        plan.defenders[1]!,
+        ...plan.defenders.slice(1),
       ],
     }).status,
   ).toBe("rejected");
@@ -238,7 +240,9 @@ it("pages damaged state once and retains casualties and removal without rewards"
     throw Error("retained station disappeared");
   }
   expect(resumed.station).toEqual(saved);
-  expect(resumed.defenders.map(({ id }) => id)).toEqual([defenders[1]!.id]);
+  expect(resumed.defenders.map(({ id }) => id).sort()).toEqual(
+    defenders.slice(1).map(({ id }) => id),
+  );
   expect(f.objects.filter(({ id }) => id === station.id)).toHaveLength(1);
   expect(resumed.station.enemy!.disabled).toBe(false);
   expect(resumed.station.hp).toBe(hp - 7);
@@ -260,6 +264,7 @@ it("keeps wrapped placement physical and fresh entries at the galaxy's level and
     defenders: [
       { id: plan.defenders[0]!.id, point: { x: x - 350, y: 300 } },
       { id: plan.defenders[1]!.id, point: { x: x + 350, y: 300 } },
+      { id: plan.defenders[2]!.id, point: { x, y: -460 } },
     ],
     point: { x, y: 0 },
   };
@@ -291,7 +296,7 @@ it("rejects unsupported galaxies and invalid plans before mutation, and never re
   for (const invalid of [
     { ...plan, point: { x: Number.NaN, y: 0 } },
     { ...plan, defenders: [plan.defenders[0]!] },
-    { ...plan, defenders: [plan.defenders[0]!, plan.defenders[0]!] },
+    { ...plan, defenders: [plan.defenders[0]!, plan.defenders[0]!, plan.defenders[1]!] },
   ]) {
     const f = flight();
     const before = structuredClone(f);

@@ -196,7 +196,7 @@ export interface HostileStationSiteState {
 }
 export interface HostileStationEncounterState {
   bodyId: string;
-  defenderIds: [string, string];
+  defenderIds: string[];
   rewarded: boolean;
 }
 export interface TaskGuidanceReceipt {

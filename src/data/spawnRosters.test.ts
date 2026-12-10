@@ -17,7 +17,7 @@ import {
   ROUTE_POSITION,
   type RoutePosition,
 } from "./galaxies.ts";
-import { SPAWNER_POLICIES } from "./spawnerCatalog.ts";
+import { escortRange, SPAWNER_POLICIES } from "./spawnerCatalog.ts";
 import { SPAWN_TARGETS } from "./spawnTargets.ts";
 
 describe("ambient rosters (gameplay/ships.md rosters)", () => {
@@ -143,6 +143,43 @@ describe("spawn targets (gameplay/rules.md)", () => {
       for (const region of SPAWN_TARGETS[galaxy]) {
         expect(region.enemies.capital > 0).toBe(ROUTE_POSITION[galaxy] >= 3);
       }
+    }
+  });
+});
+
+describe("escort counts (gameplay/ships.md Escort counts)", () => {
+  // Swarm and fighter ranges by galaxy number, inner, middle and outer region.
+  type Ranges = readonly (readonly [number, number])[];
+  const same = (range: readonly [number, number]): Ranges => [range, range, range];
+  const ESCORT_RANGES: Readonly<Record<number, { fighter: Ranges; swarm: Ranges }>> = {
+    1: {
+      fighter: [
+        [1, 2],
+        [1, 3],
+        [2, 3],
+      ],
+      swarm: [
+        [1, 2],
+        [1, 3],
+        [2, 3],
+      ],
+    },
+    2: { fighter: same([2, 4]), swarm: same([3, 5]) },
+    3: { fighter: same([2, 3]), swarm: same([2, 3]) },
+    4: { fighter: same([2, 4]), swarm: same([2, 4]) },
+    5: { fighter: same([2, 4]), swarm: same([3, 4]) },
+    6: { fighter: same([2, 4]), swarm: same([3, 5]) },
+  };
+
+  // Every minimum is at least one, so every heavy, platform and station has an escort.
+  it("draws each formation's escorts from its region's roster group range", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      SPAWNER_POLICIES[galaxy].stages.forEach((stage, region) => {
+        const { fighter, swarm } = ESCORT_RANGES[galaxy]!;
+        expect(escortRange(stage, "frigate"), `${galaxy} ${region}`).toEqual(fighter[region]);
+        expect(escortRange(stage, "hostileStation"), `${galaxy} ${region}`).toEqual(swarm[region]);
+        expect(escortRange(stage, "platform"), `${galaxy} ${region}`).toEqual(swarm[region]);
+      });
     }
   });
 });

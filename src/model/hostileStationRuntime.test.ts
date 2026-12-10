@@ -9,7 +9,10 @@ import { GameModel } from "./game/gameModel.ts";
 import { worldRecordObjectRemoval } from "./geography.ts";
 import { hostileStationSites, stationPopulationObjects } from "./hostileStations/index.ts";
 import { materializeHostileStationRegion } from "./hostileStations/materialization/index.ts";
-import { resolveHostileStationEncounter } from "./hostileStations/persistence.ts";
+import {
+  hostileStationEncounterIds,
+  resolveHostileStationEncounter,
+} from "./hostileStations/persistence.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 function fixture() {
@@ -31,12 +34,14 @@ function fixture() {
   return { flight, model, progress, region, site };
 }
 
-it("binds an actual geographic candidate to one registered body and two defenders without identifying it", () => {
+it("binds an actual geographic candidate to one registered body and its drawn defenders without identifying it", () => {
   const { flight, progress, region, site } = fixture();
   materializeHostileStationRegion(CONTENT, progress, flight, region);
   const actors = stationPopulationObjects(flight);
   expect(actors.filter(({ enemy }) => enemy?.archetype === "hostileStation")).toHaveLength(1);
-  expect(actors.filter(({ enemy }) => enemy?.archetype === "swarm")).toHaveLength(2);
+  expect(actors.filter(({ enemy }) => enemy?.archetype === "swarm").map(({ id }) => id)).toEqual(
+    hostileStationEncounterIds(5, site, site.id).defenderIds,
+  );
   expect(flight.hostileStations![site.id]).toMatchObject({ bodyId: site.id, rewarded: false });
   expect(progress.hostileSites![site.id]).toEqual({
     identified: false,

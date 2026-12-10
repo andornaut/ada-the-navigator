@@ -16,8 +16,9 @@ import {
   storeRequiredPlan,
   takeRequiredPlan,
 } from "./requiredEncounterPlans.ts";
+import { worldEscortCount } from "./spawn/encounters/index.ts";
 import type { RequiredEncounterPlan, SpaceObject } from "./types.ts";
-import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed } from "./world/index.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, flightEncounterSeed, flightWorldContext } from "./world/index.ts";
 
 function fixture(supportCount = 0) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -29,15 +30,16 @@ function fixture(supportCount = 0) {
   model.state.mode = "space";
   model.state.started = true;
   flight.combat = { initialPackSizes: {}, routeEncounters: [] };
+  // Sunflower's outer region, where every guard draws at least two support fighters.
   const site: SpaceObject = {
     hp: 1,
     id: "growers",
     kind: "destination",
     radius: 30,
-    x: 10000,
+    x: 40000,
     y: 10000,
   };
-  const point = { x: 10500, y: 10000 };
+  const point = { x: 40500, y: 10000 };
   const definition = enemyDefinition(1, "frigate", "route:growers", 2);
   const leader: SpaceObject = {
     ...point,
@@ -56,6 +58,7 @@ function fixture(supportCount = 0) {
   leader.enemy!.hardpoints[0]!.cooldown = 1.25;
   const support = createFrigateEscorts(
     {
+      count: supportCount,
       galaxy: 1,
       id: (index) => requiredFrigateEscortId(leader.id, index),
       packId: escortPackId(leader.id),
@@ -63,7 +66,7 @@ function fixture(supportCount = 0) {
       shipRadius: CONTENT.tuning.flight.shipRadius,
     },
     leader,
-  ).slice(0, supportCount);
+  );
   const plan: RequiredEncounterPlan = { leader, site, support };
   return { flight, model, plan, progress };
 }
@@ -81,7 +84,7 @@ describe("hidden required encounter storage", () => {
       const stored = storeRequiredPlan(progress, flight, plan);
       expect(stored).toEqual(plan);
       expect(stored).not.toBe(plan);
-      expect(progress.requiredSites).toEqual({ growers: { x: 10000, y: 10000 } });
+      expect(progress.requiredSites).toEqual({ growers: { x: 40000, y: 10000 } });
       expect(flight.objects).toEqual([]);
       expect(flight.world.notables).toEqual({});
       expect({
@@ -104,7 +107,7 @@ describe("hidden required encounter storage", () => {
     changed.leader.enemy!.hardpoints[0]!.cooldown = 0;
     expect(storeRequiredPlan(progress, flight, changed)).toBe(stored);
     expect(rememberRequiredSite(progress, "growers", { x: 20000, y: 20000 })).toEqual({
-      x: 10000,
+      x: 40000,
       y: 10000,
     });
     const transferred = takeRequiredPlan(flight, "growers")!;
@@ -128,16 +131,31 @@ describe("hidden required encounter storage", () => {
     expect(model.state.mode).toBe("home");
     model.startGalaxy(1);
     expect(model.state.progress[1].requiredSites).toMatchObject({
-      growers: { x: 10000, y: 10000 },
+      growers: { x: 40000, y: 10000 },
     });
     const freshPlan = readRequiredPlan(model.state.flight!, "growers")!;
     expect(freshPlan).not.toBeNull();
     expect(freshPlan).not.toBe(readRequiredPlan(flight, "growers"));
-    expect(freshPlan.site).toMatchObject({ id: "growers", x: 10000, y: 10000 });
+    expect(freshPlan.site).toMatchObject({ id: "growers", x: 40000, y: 10000 });
     expect(freshPlan.leader.enemy!.hardpoints[0]!.cooldown).toBe(0);
     expect(readRequiredPlan(flight, "growers")!.leader.enemy!.hardpoints[0]!.cooldown).toBe(1.25);
     expect(flightEncounterSeed(model.state.flight!)).not.toBe(seed);
     expect(progress.known).toEqual([]);
+  });
+
+  it("accepts support up to the guard's stable draw at its site and no more", () => {
+    const drawn = (() => {
+      const { flight, plan } = fixture();
+      return worldEscortCount(flightWorldContext(flight), 1, "frigate", plan.site, plan.leader.id);
+    })();
+    const accepted = fixture(drawn);
+    expect(
+      storeRequiredPlan(accepted.progress, accepted.flight, accepted.plan).support,
+    ).toHaveLength(drawn);
+    const beyond = fixture(drawn + 1);
+    expect(() => storeRequiredPlan(beyond.progress, beyond.flight, beyond.plan)).toThrow(
+      "Invalid required encounter plan",
+    );
   });
 
   it("rejects disabled pending leaders while retaining disabled materialized hulls", () => {

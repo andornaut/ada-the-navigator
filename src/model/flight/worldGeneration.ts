@@ -63,7 +63,11 @@ import { discoveryCacheReach } from "../pickupBody.ts";
 import { requiredRouteGeometry } from "../requiredRouteGeometry.ts";
 import { requiredWorldPopulation } from "../requiredWorldReservations.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
-import { worldFitsEncounter, worldSpawnerStage } from "../spawn/encounters/index.ts";
+import {
+  worldEscortCount,
+  worldFitsEncounter,
+  worldSpawnerStage,
+} from "../spawn/encounters/index.ts";
 import {
   type ExclusionZone,
   planRegion,
@@ -88,6 +92,7 @@ import {
   worldCell,
   worldCellAt,
   worldCellCenter,
+  type WorldCellContext,
   worldCellKey,
   worldCellOrigin,
   worldCellsNear,
@@ -1079,26 +1084,33 @@ export function sitePlatformId(siteId: string): string {
 
 /**
  * A platform's escort ids (gameplay/ships.md "Platforms"): a worker's prefix names its body;
- * drones are numbered.
+ * drones are numbered, as many as the platform's stable draw at `at` (worldEscortCount).
  */
-export function platformEscortIds(galaxy: GalaxyNumber, platformId: string): string[] {
+export function platformEscortIds(
+  context: WorldCellContext,
+  galaxy: GalaxyNumber,
+  at: Vec,
+  platformId: string,
+): string[] {
   const escort = PLATFORM_GUARDS.escorts[galaxy];
   if (!escort) {
     return [];
   }
-  return Array.from({ length: escort.count }, (_, index) =>
-    escort.body
-      ? `${WORKER_ID_PREFIXES[escort.body]}${platformId}`
-      : `${platformId}:drone:${index}`,
+  if (escort.archetype === "retaliator") {
+    return [`${WORKER_ID_PREFIXES[escort.body]}${platformId}`];
+  }
+  return Array.from(
+    { length: worldEscortCount(context, galaxy, "platform", at, platformId) },
+    (_, index) => `${platformId}:drone:${index}`,
   );
 }
 
 /**
  * Each time a guarded site loads, an unseeded draw gives it a platform at `at`, facing
- * `PLATFORM_FACING`, with the galaxy's escort beside it on the side away from the site's centre
- * (gameplay/ships.md "Platforms"). The platform and its escort fly in one pack, so they stream
- * out together. An escort destroyed earlier in the flight leaves a casualty record and is not
- * placed again.
+ * `PLATFORM_FACING`, with the galaxy's escort spread evenly around it from the side away from the
+ * site's centre (gameplay/ships.md "Platforms"). The platform and its escort fly in one pack, so
+ * they stream out together. An escort destroyed earlier in the flight leaves a casualty record and
+ * is not placed again.
  */
 function rollSiteGuard(
   content: GameContent,
@@ -1143,14 +1155,14 @@ function rollSiteGuard(
     spacingRadius(position, platform.enemy!) +
     classSpacingRadius(position, escort.archetype) +
     escortTuning.stationGap;
-  const ids = platformEscortIds(flight.galaxy, id);
+  const ids = platformEscortIds(flightWorldContext(flight), flight.galaxy, at, id);
   const escortPack = escortPackId(packId);
   let placed = 0;
   ids.forEach((escortId, index) => {
     if (existing.has(escortId) || Object.hasOwn(flight.world.notables, escortId)) {
       return;
     }
-    const angle = outward + ((index - (ids.length - 1) / 2) * Math.PI) / 3;
+    const angle = outward + ((index - (ids.length - 1) / 2) * 2 * Math.PI) / ids.length;
     const object = spawnEnemy(
       content,
       flight,
@@ -1160,7 +1172,7 @@ function rollSiteGuard(
       escortPack,
       angle,
       // Drones keep station around their platform; a worker patrols its site.
-      escort.body ? null : id,
+      escort.archetype === "retaliator" ? null : id,
     );
     object.persistent = false;
     object.role = PLATFORM_ESCORT_ROLE;

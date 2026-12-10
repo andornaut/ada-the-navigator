@@ -1,11 +1,14 @@
 import type { Vec } from "../../../data/types.ts";
 
-/** Escorts stationed on a ring around each leader of an enemy group. */
+/**
+ * Escorts stationed evenly on a ring around each leader of an enemy group. Escorts count toward
+ * neither the local budget nor the archetype limit.
+ */
 export interface EscortTarget {
-  /** The escorts' archetype, for the local admission limits. */
   readonly archetype: string;
   readonly kind: string;
-  readonly perLeader: number;
+  /** Inclusive escort count range; each leader draws its own count within it. */
+  readonly perLeader: readonly [least: number, most: number];
   readonly radius: number;
   /**
    * Distance from the leader's centre to each escort's, widened so each escort keeps the gap from
@@ -28,12 +31,11 @@ export interface GatherTarget {
 /** Enemy groups of one archetype, as a mean group count per chunk. */
 export interface EnemyTarget {
   readonly density: number;
-  readonly escorts?: EscortTarget;
   /**
-   * Neighbouring members sit far enough apart that each one's escort ring keeps the gap from the
-   * other and its escort ring. Absent, members keep the line spacing.
+   * Each member's escorts. Neighbouring members then sit far enough apart that each one's escort
+   * ring, at the most escorts, keeps the gap from the other and its escort ring.
    */
-  readonly escortsClear?: boolean;
+  readonly escorts?: EscortTarget;
   readonly gather?: GatherTarget;
   /** Inclusive member count range of one group. */
   readonly groupSize: readonly [number, number];
@@ -67,27 +69,23 @@ function lineSpacing(gap: number, target: EnemyTarget): number {
 
 /**
  * Distance between neighbouring members of footprints `a` and `b`: the target's spacing, or
- * wider for both hulls plus the gap, or, where escorts keep clear, for both escort rings plus the
- * gap.
+ * wider for both hulls plus the gap, or, with escorts, for both escort rings plus the gap.
  */
 function memberStep(gap: number, target: EnemyTarget, a: number, b: number): number {
   const escort = target.escorts;
-  const rings =
-    target.escortsClear && escort
-      ? escortRing(gap, a, escort) + escortRing(gap, b, escort) + 2 * escort.radius + gap
-      : 0;
+  const most = escort?.perLeader[1] ?? 0;
+  const rings = escort
+    ? escortRing(gap, a, escort, most) + escortRing(gap, b, escort, most) + 2 * escort.radius + gap
+    : 0;
   return Math.max(target.spacing, a + b + gap, rings);
 }
 
 /**
- * Escort ring radius: the escort ring, or wider so each escort keeps the gap from its leader and
- * from its neighbours on the ring.
+ * Escort ring radius for `count` escorts: the escort ring, or wider so each escort keeps the gap
+ * from its leader and from its neighbours on the ring.
  */
-function escortRing(gap: number, leader: number, escort: EscortTarget): number {
-  const neighbours =
-    escort.perLeader > 1
-      ? (2 * escort.radius + gap) / (2 * Math.sin(Math.PI / escort.perLeader))
-      : 0;
+function escortRing(gap: number, leader: number, escort: EscortTarget, count: number): number {
+  const neighbours = count > 1 ? (2 * escort.radius + gap) / (2 * Math.sin(Math.PI / count)) : 0;
   return Math.max(escort.ring, leader + escort.radius + gap, neighbours);
 }
 
@@ -103,7 +101,9 @@ export function formationReach(gap: number, targets: readonly EnemyTarget[]): nu
     reach = Math.max(
       reach,
       line + target.radius,
-      escort ? line + escortRing(gap, target.radius, escort) + escort.radius : 0,
+      escort
+        ? line + escortRing(gap, target.radius, escort, escort.perLeader[1]) + escort.radius
+        : 0,
     );
   }
   return reach;
@@ -111,14 +111,15 @@ export function formationReach(gap: number, targets: readonly EnemyTarget[]): nu
 
 /**
  * A whole group at an anchor: members on a line centred on it, each pair of neighbours their
- * spacing or two footprints plus the gap apart, and each leader's escorts evenly on its
- * `escortRing` from `phase`.
+ * spacing or two footprints plus the gap apart, and each leader's `escortCount` escorts evenly on
+ * its `escortRing` from `phase`.
  */
 export function groupFormation(
   gap: number,
   chunkKey: string,
   group: string,
   target: EnemyTarget,
+  escortCount: (leader: string) => number,
   members: number,
   anchor: Vec,
   phase: number,
@@ -151,8 +152,8 @@ export function groupFormation(
     if (!escort) {
       continue;
     }
-    const ring = escortRing(gap, radius, escort);
-    const stations = escort.perLeader;
+    const stations = escortCount(leader.id);
+    const ring = escortRing(gap, radius, escort, stations);
     for (let station = 0; station < stations; station++) {
       const angle = 2 * Math.PI * (phase + station / stations);
       formation.push({

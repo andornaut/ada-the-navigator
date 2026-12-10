@@ -6,6 +6,7 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { retaliatorVariant } from "../data/enemyIdentity.ts";
 import { ORE_FIELDS, PLATFORM_GUARDS } from "../data/galaxyFeatures.ts";
 import { SIMULATION_RADIUS } from "../data/ranges.ts";
+import { escortRange, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
@@ -20,6 +21,7 @@ import { encounterOf } from "./geography.ts";
 import { oreFieldInCell } from "./oreFields.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
+import { flightWorldContext } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const SITE = "poi:platform-test";
@@ -53,6 +55,13 @@ function wreckFlight(galaxy: GalaxyNumber, draw: () => number): FlightState {
 }
 const object = (flight: FlightState, id: string): SpaceObject | undefined =>
   flight.objects.find((entry) => entry.id === id);
+const escortIds = (flight: FlightState, platformId: string): string[] =>
+  platformEscortIds(
+    flightWorldContext(flight),
+    flight.galaxy,
+    object(flight, platformId)!,
+    platformId,
+  );
 /** Takes Ada beyond the simulation radius, so the site streams out, then back beside it. */
 function reload(flight: FlightState, at: Vec): void {
   flight.player = { x: at.x + 3 * SIMULATION_RADIUS, y: at.y };
@@ -76,7 +85,8 @@ describe("platform guards", () => {
     expect(Math.hypot(platform.x - AT.x, platform.y - AT.y)).toBeGreaterThan(
       PLATFORM_GUARDS.wreckGap,
     );
-    const [workerId] = platformEscortIds(4, PLATFORM);
+    const [workerId, ...others] = escortIds(flight, PLATFORM);
+    expect(others).toEqual([]);
     const worker = object(flight, workerId!)!;
     expect(worker.enemy!.archetype).toBe("retaliator");
     expect(retaliatorVariant(worker.enemy!)).toBe("retaliatorCargoHauler");
@@ -104,19 +114,31 @@ describe("platform guards", () => {
     expect(placed([0.1, 0.9])).toEqual([true, false]);
   });
 
-  it("gives Phantom's wreck platforms three turrets and two drones, no retaliator", () => {
+  it("gives Phantom's wreck platforms three turrets and swarm drones in range, no retaliator", () => {
     const flight = wreckFlight(6, () => 0.1);
     const platform = object(flight, PLATFORM)!;
     // A platform's hardpoints are its turrets.
     const turrets = platform.enemy!.hardpoints;
     expect(turrets.map((part) => part.id)).toEqual(["port", "starboard", "aft"]);
-    const drones = platformEscortIds(6, PLATFORM).map((id) => object(flight, id)!);
-    expect(drones).toHaveLength(2);
-    for (const drone of drones) {
+    const ids = escortIds(flight, PLATFORM);
+    const [least, most] = escortRange(spawnerStage(6, Math.hypot(AT.x, AT.y)), "platform");
+    expect(ids.length).toBeGreaterThanOrEqual(least);
+    expect(ids.length).toBeLessThanOrEqual(most);
+    const drones = ids.map((id) => object(flight, id)!);
+    const phases = drones.map((drone) => drone.enemy!.phase).sort((a, b) => a - b);
+    for (const [index, drone] of drones.entries()) {
       expect(drone.enemy!.archetype).toBe("swarm");
       expect(drone.enemy!.escortOf).toBe(PLATFORM);
+      if (index > 0) {
+        // Drones spread evenly around their platform.
+        expect(phases[index]! - phases[index - 1]!).toBeCloseTo((2 * Math.PI) / ids.length);
+      }
     }
     expect(flight.objects.some((entry) => entry.enemy?.archetype === "retaliator")).toBe(false);
+    // The count is a stable draw for the platform, the same each time the wreck loads.
+    reload(flight, AT);
+    expect(escortIds(flight, PLATFORM)).toEqual(ids);
+    expect(ids.every((id) => object(flight, id))).toBe(true);
   });
 
   it("gives Cartwheel's ore-field platforms a Mining Freighter", () => {
@@ -133,7 +155,7 @@ describe("platform guards", () => {
     flight.player = { x: field.x + 700, y: field.y };
     stepFlight(CONTENT, 0.001, idle, flight);
     const id = sitePlatformId(field.id);
-    const [workerId] = platformEscortIds(2, id);
+    const [workerId] = escortIds(flight, id);
     const worker = object(flight, workerId!)!;
     expect(retaliatorVariant(worker.enemy!)).toBe("retaliatorMiningFreighter");
     expect(encounterOf(worker.enemy!.packId!)).toBe(object(flight, id)!.enemy!.packId);
@@ -141,7 +163,7 @@ describe("platform guards", () => {
 
   it("streams a platform and its worker out together and never replaces a lost worker", () => {
     const flight = wreckFlight(4, () => 0.1);
-    const [workerId] = platformEscortIds(4, PLATFORM);
+    const [workerId] = escortIds(flight, PLATFORM);
     const platform = object(flight, PLATFORM)!;
     const worker = object(flight, workerId!)!;
     // The worker within range keeps the platform loaded beyond it, and the platform the worker.

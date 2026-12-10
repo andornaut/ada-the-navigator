@@ -1913,7 +1913,13 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
               return null;
             }
             const legacyPlan = rawPlan as unknown as RequiredEncounterPlan;
-            if (!requiredPlanConsistent(legacyPlan)) {
+            if (
+              !requiredPlanConsistent(
+                flightWorldContext(f as unknown as FlightState),
+                value.selectedGalaxy as GalaxyNumber,
+                legacyPlan,
+              )
+            ) {
               return null;
             }
             plan = legacyPlan;

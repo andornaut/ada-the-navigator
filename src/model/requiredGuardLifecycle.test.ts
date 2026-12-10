@@ -3,7 +3,6 @@ import { expect, it } from "vitest";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS } from "../data/conversations.ts";
-import { FRIGATE_ESCORT_COUNT } from "../data/enemyCatalog.ts";
 import { HOLODISKS } from "../data/holodisks.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
@@ -145,7 +144,7 @@ it("keeps Sounder and the disk formation outside Sunflower required-site plannin
   const { id, swarmPack } = WHIRLPOOL_CAPITAL_BOSS;
   const escortPack = escortPackId(id);
   const escorts = population.filter((actor) => actor.enemy?.escortOf === id);
-  expect(escorts).toHaveLength(FRIGATE_ESCORT_COUNT);
+  expect(escorts).toHaveLength(WHIRLPOOL_CAPITAL_BOSS.escorts);
   expect(
     escorts.every(
       (actor) =>
@@ -160,7 +159,7 @@ it("keeps Sounder and the disk formation outside Sunflower required-site plannin
     pack.every((actor) => actor.enemy?.archetype === HOLODISKS.guard.pack && actor.persistent),
   ).toBe(true);
   expect(flight.combat?.initialPackSizes[swarmPack]).toBe(HOLODISKS.guard.packSize);
-  expect(flight.combat?.initialPackSizes[escortPack]).toBe(FRIGATE_ESCORT_COUNT);
+  expect(flight.combat?.initialPackSizes[escortPack]).toBe(WHIRLPOOL_CAPITAL_BOSS.escorts);
   flight.player = { x: site.x + 20000, y: site.y };
   worldSyncFlightRegion(flightWorldContext(flight), CONTENT, flight);
   expect(flight.objects.some((actor) => actor.id === id)).toBe(false);
