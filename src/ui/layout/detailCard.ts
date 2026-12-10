@@ -1,9 +1,10 @@
 import { SPACING, TEXT_TOKENS, units } from "./core/index.ts";
 import { SHIP_CARD } from "./shipCard.ts";
 
-const TITLE_GLYPH_GAP = 10;
-
-/** Shared detail heading and quantity geometry. */
+/**
+ * Shared detail heading and quantity geometry: a title's leading glyph and tracked badge sit
+ * SPACING.markGap from its text, as one centred group (art/layout.md "Modals").
+ */
 export const DETAIL_CARD_STYLE = `
 .ada-controls .ada-detail-body > .ui-layout-stack{
   align-self:stretch;grid-template-columns:minmax(0,1fr)
@@ -13,11 +14,9 @@ export const DETAIL_CARD_STYLE = `
 .ada-controls .ada-detail-header,.ada-controls .ada-detail-quantity{
   display:flex;align-items:center;justify-content:center
 }
-.ada-controls .ada-detail-header>:first-child+span{
-  margin-inline-start:${units(TITLE_GLYPH_GAP)}
-}
+.ada-controls .ada-detail-header>:first-child+span,
 .ada-controls .ada-detail-header>.ada-tracked-badge{
-  margin-inline-start:${units(SPACING.gap)}
+  margin-inline-start:${units(SPACING.markGap)}
 }
 .ada-controls .ada-detail-quantity{
   gap:${units(SPACING.gap)}
