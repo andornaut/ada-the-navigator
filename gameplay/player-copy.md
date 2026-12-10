@@ -1676,9 +1676,9 @@ or replay rewards.
   invoking menu.
 - Galaxy map Earth button: Earth.
 - Earth with nothing new: Narration: "Penny thumps her tail. She looks ready to go again." then Pick up the rock.
-- Use actions, each the disc's accessible name and drawn as a symbol: Talk,
-  Deliver, Deposit, Tow, Dock, Scan, Quest details, and Use for any other
-  interaction. Available real actions, including repeatable Dock, take priority.
+- Use actions, each the disc's accessible name: Talk, Deliver, Deposit, Tow,
+  Dock, Scan, Quest details, and Use for any other interaction. Each draws its
+  own symbol, except Quest details, which draws the generic Use ring and dot. Available real actions, including repeatable Dock, take priority.
 - Dialogue buttons follow the shared [navigation rules](rules.md#dialogue-navigation).
   Next advances a linear page with a single forward choice. For multiple options,
   write descriptive questions, responses or actions. Reserve Next, Previous

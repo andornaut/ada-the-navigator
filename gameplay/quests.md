@@ -1013,10 +1013,11 @@ scanned point uses the Scan glyph and action for its
 for an eligible quest-linked object or a dialogue response at another
 eligible point. The Use disc
 and the in-world Use icon over the target always show the same action glyph
-(Deliver, Scan, Dock, Talk, Tow, Deposit, Quest details or Use) and run the same
+(Deliver, Scan, Dock, Talk, Tow, Deposit, or the generic Use ring and dot) and run the same
 action; a quest icon never replaces the action glyph. Every Use target has an
-in-world Use icon, Tow attach included. When Use falls back to Quest details,
-the object's in-world icon shows the Quest details glyph and runs Use. The
+in-world Use icon; Tow attach shows the Tow glyph. When Use falls back to Quest
+details, the disc and the object's in-world icon show the generic Use glyph and
+run Use. The
 accessible name describes the action.
 
 For one active linked quest, open its existing details; Close and X return
