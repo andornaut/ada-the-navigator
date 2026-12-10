@@ -339,26 +339,26 @@ and search dashes keep their authored geometry.
 A chip keeps clear 20 logical px from its centre, 2 beyond the focus ring's
 outer ink at 18.
 
-| Token                         | Value  | Rule                                                                              |
-| ----------------------------- | ------ | --------------------------------------------------------------------------------- |
-| `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                                     |
-| `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13                                |
-| `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face                   |
-| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre                                            |
-| `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                                               |
-| `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                            |
-| `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                          |
-| `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                         |
-| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; fill in the track's face       |
-| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                              |
-| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                      |
-| `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                         |
-| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                    |
-| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5                       |
-| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the keep-clear reservation |
-| `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`                                |
-| `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                   |
-| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                 |
+| Token                         | Value  | Rule                                                                               |
+| ----------------------------- | ------ | ---------------------------------------------------------------------------------- |
+| `MAP_SYMBOL.chip`             | 28     | Disc diameter                                                                      |
+| `MAP_SYMBOL.edge`             | 1      | Ink `#181425` edge inside the disc; face radius 13                                 |
+| `MAP_SYMBOL.glyph`            | 20     | Ink glyph mask, centred; every glyph pixel lies inside the face                    |
+| `MAP_SYMBOL.ring.reserve`     | 20     | Keep-clear radius from the chip centre                                             |
+| `MAP_SYMBOL.objective.tip`    | 23     | Indicator tip above the chip centre                                                |
+| `MAP_SYMBOL.objective.length` | 18     | Tip to base, so the base sits 41 above the chip centre                             |
+| `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                           |
+| `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                          |
+| `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; fill in the tracked kind's face |
+| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                               |
+| `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                       |
+| `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                          |
+| `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                     |
+| `MAP_SYMBOL.lead.rim`         | 1      | Job-orange `#FEAE34` rim inside the disc; ink disc radius 5                        |
+| `MAP_SYMBOL.lead.offset`      | 9, -9  | Badge centre from the chip centre; reach 18.73, inside the keep-clear reservation  |
+| `MAP_SYMBOL.repeat.size`      | 12     | Repeat badge disc diameter, `map-repeat-badge.svg`                                 |
+| `MAP_SYMBOL.repeat.rim`       | 1      | Row supporting `#C0BBD0` rim inside the disc; ink disc radius 5                    |
+| `MAP_SYMBOL.repeat.offset`    | -9, -9 | Upper left on every chip, the lead badge's mirror                                  |
 
 | Symbol           | Place                       | Glyph                     | Type line    |
 | ---------------- | --------------------------- | ------------------------- | ------------ |
@@ -446,31 +446,28 @@ outer ink at 18.
   the chip.
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
-  Every point a track marks carries it, and an untracked point carries none,
-  a story objective whose track is stopped included. A point is tracked when
-  the story, job or Other track marks it, as its tracked highlight does in
-  flight. The job track also carries a tracked project, which marks its site,
-  a tracked lead, which marks its issuer, and a tracked chart sale, which
-  marks its held station. One point marked by several tracks draws one
-  indicator, its face from the first of story, job, project, then manual.
+  The one tracked point carries it and no other point does; with nothing
+  tracked, no point carries it. Its face follows the tracked item's kind: a
+  story quest, a job (a lead's issuer and a chart sale's held station
+  included), a project's site, or any other station or point.
 - One filled triangle pointing down at the chip, with a lavender rim and no
   circle. Above the chip at `(x, y)`: tip `(x, y - 23)` (`objective.tip`),
   base corners `(x ± 6, y - 41)` (`objective.half`, `objective.length`).
   Bottom to top on that path: the 4 px ink stroke, the 2 px lavender stroke,
-  both with round joins, then the fill in the track's face. The fill covers
+  both with round joins, then the fill in the tracked kind's face. The fill covers
   the stroke's inner half, so the triangle shows its face, a 1 px lavender
   rim and a 1 px ink edge on every field.
 
-  | Track                    | Face      | Token                 |
+  | Tracked kind             | Face      | Token                 |
   | ------------------------ | --------- | --------------------- |
   | Story                    | `#65C9BF` | `TASK_COLORS.story`   |
   | Job, lead and chart sale | `#FEAE34` | `TASK_COLORS.job`     |
   | Project                  | `#8F9CF0` | `TASK_COLORS.project` |
-  | Manual (the Other slot)  | `#181425` | `MAP_COLORS.ink`      |
+  | Other station or point   | `#181425` | `MAP_COLORS.ink`      |
 
 - The ink edge carries every face on the light fields (10.89:1 on Sunflower,
   7.17:1 on Cartwheel). On Phantom a task face carries it at 3.36:1 or more
-  and the manual ink face's lavender rim at 4.25:1; see
+  and the ink face's lavender rim at 4.25:1; see
   [Contrast per field](#contrast-per-field). Against the lavender rim the
   task faces are 1.02:1 (story) to 1.26:1 (project), so the rim parts only the
   ink face; against the ink edge they are 7.01:1 (project) to 9.71:1 (job).
@@ -672,22 +669,22 @@ WCAG ratios of each mark against each galaxy's `background`
 ([Galaxies](galaxies.md)), truncated to two decimals. Sunflower, Cartwheel and
 Whirlpool are light fields (`tint.light`); Phantom is dark.
 
-| Mark                                             | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
-| ------------------------------------------------ | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Project face, chip and indicator                 | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
-| Story face, chip and indicator                   | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
-| Generic tint face                                | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
-| Job face, chip and indicator                     | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face                                      | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
-| Search area dash                                 | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge rim                                   | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Lead badge disc                                  | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Repeat badge rim                                 | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
-| Repeat badge disc                                | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Ada hull                                         | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
-| Tracked indicator rim                            | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
-| Ink edge, keyline, fringe, manual indicator face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
-| Tool disc face                                   | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
+| Mark                                          | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
+| --------------------------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
+| Project face, chip and indicator              | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
+| Story face, chip and indicator                | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
+| Generic tint face                             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
+| Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Threat face                                   | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
+| Search area dash                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge rim                                | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
+| Lead badge disc                               | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Repeat badge rim                              | `#C0BBD0` | 1.12                | 1.34                | 1.12                | 4.62              |
+| Repeat badge disc                             | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Ada hull                                      | `#ffffff` | 1.65                | 2.51                | 1.65                | 8.62              |
+| Tracked indicator rim                         | `#C4AFCC` | 1.22                | 1.23                | 1.22                | 4.25              |
+| Ink edge, keyline, fringe, ink indicator face | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
+| Tool disc face                                | `#262b44` | 8.40                | 5.53                | 8.37                | 1.61              |
 
 - Light-field keyline rule: on a light field (`tint.light`) every face and the
   stroke fall below 2:1, and Ada's hull is 2.51:1 or less, so the
