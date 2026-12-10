@@ -2345,11 +2345,11 @@ and acceptance areas there are judged against the blended request.
 Group sizes switch at the region boundaries, as budgets and archetype limits do
 in [Ships](ships.md#ambient-admission).
 
-| Region | Planner band | Distance from the galactic center | Blend zone                  |
-| ------ | -----------: | --------------------------------- | --------------------------- |
-| inner  |            0 | below 10000                       | To middle across 9000–11000 |
-| middle |            1 | 10000 to below 25000              | To outer across 24000–26000 |
-| outer  |            2 | from 25000                        |                             |
+| Region | Planner band | Distance from the galactic center | Blend zone                   |
+| ------ | -----------: | --------------------------------- | ---------------------------- |
+| inner  |            0 | below 15000                       | To middle across 14000–16000 |
+| middle |            1 | 15000 to below 35000              | To outer across 34000–36000  |
+| outer  |            2 | from 35000                        |                              |
 
 Enemy group targets are interim until they are re-measured with the spacing
 radii.

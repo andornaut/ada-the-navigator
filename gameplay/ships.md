@@ -702,16 +702,16 @@ boundary. Numeric budgets and archetype limits switch discretely at the
 boundaries; they do not interpolate. The fresh-chunk ledger continues to exclude
 standing, teleports and revisits for quest pacing.
 
-| Value                  | Setting                                                                 |
-| ---------------------- | ----------------------------------------------------------------------- |
-| Quiet distance         | 1800 world units                                                        |
-| Chunk size             | 512 world units                                                         |
-| Minimum chunk count    | 3                                                                       |
-| Occupancy factor       | 0.75                                                                    |
-| Inner region           | Below 10000 world units from the galactic center                        |
-| Middle region          | 10000 to below 25000 world units                                        |
-| Outer region           | 25000 world units onward                                                |
-| Composition blend band | 2000 world units centered on each boundary (9000–11000 and 24000–26000) |
+| Value                  | Setting                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| Quiet distance         | 1800 world units                                                         |
+| Chunk size             | 512 world units                                                          |
+| Minimum chunk count    | 3                                                                        |
+| Occupancy factor       | 0.75                                                                     |
+| Inner region           | Below 15000 world units from the galactic center                         |
+| Middle region          | 15000 to below 35000 world units, straddling the 25000 charting circle   |
+| Outer region           | 35000 world units onward                                                 |
+| Composition blend band | 2000 world units centered on each boundary (14000–16000 and 34000–36000) |
 
 Encounter values by galaxy:
 
@@ -749,8 +749,8 @@ from a stage cannot spawn ambiently.
 | Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight | Retaliator group / weight |
 | ---------------------------------: | --------------: | -------------------- | ---------------------- | ------------------------- |
 |                                  0 |               2 | 1–2 / 0.55           | 1–2 / 0.45             | None                      |
-|                              10000 |               2 | 1–3 / 0.45           | 1–3 / 0.40             | 1 / 0.15                  |
-|                              25000 |               2 | 2–3 / 0.40           | 2–3 / 0.35             | 1 / 0.15                  |
+|                              15000 |               2 | 1–3 / 0.45           | 1–3 / 0.40             | 1 / 0.15                  |
+|                              35000 |               2 | 2–3 / 0.40           | 2–3 / 0.35             | 1 / 0.15                  |
 
 No Sunflower region admits ambient interceptors or frigates. Required guards remain.
 Swarm packs use `swarm` and flee after losses; fighters use `hitAndRun` and share
