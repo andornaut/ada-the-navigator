@@ -1810,6 +1810,31 @@ describe("Use conversation paging", () => {
     expect(apply).toHaveBeenCalledOnce();
   });
 
+  it("puts a story panel's resume action and outcome choices on the quest route", () => {
+    const run = new InteractionConversation();
+    const story = {
+      ...panel,
+      choices: [
+        { id: "continue", label: "Fly on" },
+        { id: "changeApproach", label: "Change approach" },
+      ],
+      presentation: { category: "story" as const },
+    };
+    run.show(copy, story);
+    expect(run.routeTopicExit).toBe(true);
+    run.topicAction("question")();
+    expect(run.routeChoice("continue")).toBe(false);
+    run.previous();
+    run.topicExitAction()();
+    expect(run.choices.map(({ id }) => run.routeChoice(id))).toEqual([true, false]);
+
+    const job = new InteractionConversation();
+    job.show(copy, { ...panel, presentation: { category: "job" as const } });
+    expect(job.routeTopicExit).toBe(false);
+    job.topicExitAction()();
+    expect(job.choices.some(({ id }) => job.routeChoice(id))).toBe(false);
+  });
+
   it("keeps a pending choice after Skip and never applies an outcome", () => {
     const run = new InteractionConversation();
     run.show(copy, panel);

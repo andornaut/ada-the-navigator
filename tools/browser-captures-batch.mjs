@@ -4767,7 +4767,8 @@ export function batchCaptures(ctx) {
   // The deliveries that complete a quest and hand over its holodisk in the same conversation,
   // Sunflower's spare parts at the workshop and Andromeda's beacon parts at the dark beacon, on
   // the notched phone and at 720x360: each conversation's opening page, the named action at its
-  // outcome, and the handover that action continues into.
+  // outcome on the story face (normal, focused and pressed), and the handover that action
+  // continues into.
   async function questHandover() {
     const sunflower = () => {
       const { flight, model, reach } = sunflowerOutposts();
@@ -4835,7 +4836,21 @@ export function batchCaptures(ctx) {
         };
         await readOn(12);
         await settle();
+        assert.equal(await named.evaluate((button) => button.matches(".ada-story-route")), true);
         await ctx.pageShot(`${name}-2-action.png`);
+        await named.focus();
+        await page.waitForTimeout(100);
+        await ctx.pageShot(`${name}-2-action-focused.png`);
+        await named.blur();
+        const box = await named.boundingBox();
+        assert.ok(box, `${chapter}'s named action has a box`);
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(100);
+        await ctx.pageShot(`${name}-2-action-pressed.png`);
+        await page.mouse.move(0, 0);
+        await page.mouse.up();
+        await settle();
         await named.click();
         await card.locator("button:visible", { hasText: action }).waitFor({ state: "detached" });
         await settle();

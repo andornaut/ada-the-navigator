@@ -1,3 +1,4 @@
+import { TASK_COLORS } from "../../../data/taskCategories.ts";
 import { COLOURS } from "./colours.ts";
 
 export { SPACING, TYPE } from "../../../data/layout.ts";
@@ -20,6 +21,8 @@ export const BUTTON_FACE = {
   disabled: COLOURS.disabledFace,
   primary: COLOURS.primaryFace,
   secondary: COLOURS.secondaryFace,
+  /** A route choice's story face (art/controls.md "Story face"). */
+  story: TASK_COLORS.story,
 } as const;
 
 // Text colours on the card face #3b3850.

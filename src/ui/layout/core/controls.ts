@@ -32,7 +32,12 @@ export const FOCUS_STYLE = `
   box-shadow:0 0 0 ${units(FOCUS_RING.fringe)} ${COLOURS.ink},0 0 0 ${units(FOCUS_RING.outset)} ${COLOURS.ink}`;
 
 export type ButtonTag = "disabled" | "normal" | "pressed";
-export const BUTTON_SHEETS = ["ui-button", "ui-button-primary", "ui-button-tile"] as const;
+export const BUTTON_SHEETS = [
+  "ui-button",
+  "ui-button-primary",
+  "ui-button-story",
+  "ui-button-tile",
+] as const;
 
 // The custom property a sheet's tag sets.
 export function buttonProperty(sheet: (typeof BUTTON_SHEETS)[number], tag: ButtonTag): string {

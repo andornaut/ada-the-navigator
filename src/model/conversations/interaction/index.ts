@@ -32,6 +32,10 @@ export function linearDialogueContinuation(
     : undefined;
 }
 
+// Optional chapter help: changing the Needle approach leaves the route to the quest outcome.
+const OFF_ROUTE_CHOICES: ReadonlySet<string> = new Set(["changeApproach"]);
+const OFF_ROUTE_PANELS: ReadonlySet<string> = new Set(["needle.learningChange"]);
+
 type InteractionThread = readonly { key: string; topic: InteractionTopic }[];
 
 type InteractionPage =
@@ -426,6 +430,23 @@ export class InteractionConversation {
       (typeof context === "number" ||
         (context.progress.needle?.met === true && !context.progress.needle.briefed))
     );
+  }
+
+  /**
+   * A choice on the route to the shown story panel's quest outcome, which takes the story face
+   * (gameplay/rules.md). Optional topics and optional help stay off the route.
+   */
+  routeChoice(id: string): boolean {
+    return (
+      this.category === "story" &&
+      !OFF_ROUTE_CHOICES.has(id) &&
+      !OFF_ROUTE_PANELS.has(this.panel?.context ?? "")
+    );
+  }
+
+  /** The topic list's named action resumes a story panel toward its quest outcome. */
+  get routeTopicExit(): boolean {
+    return this.topicExitLabel !== undefined && this.category === "story";
   }
 
   setDocked(docked: string | undefined): void {

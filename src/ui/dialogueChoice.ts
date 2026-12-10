@@ -28,3 +28,11 @@ export function showDialogueChoiceStatus(
   );
   button.append(marker);
 }
+
+/**
+ * A choice on the route to the quest outcome keeps its Kit role and draws the story face
+ * (art/controls.md "Story face").
+ */
+export function showStoryRoute(button: HTMLButtonElement): void {
+  button.classList.add("ada-story-route");
+}
