@@ -76,7 +76,7 @@ Stardust (see [Ammunition](#ammunition)).
 | Swarm ship      |               1–3 |       2 |          0.25% |              15% |
 | Fighter         |               2–5 |     3.5 |          0.25% |              15% |
 | Interceptor     |               3–5 |       4 |          0.25% |              15% |
-| Retaliator      |               4–6 |       5 |          0.25% |              15% |
+| Retaliator      |               4–6 |       5 |             1% |              15% |
 | Frigate         |             10–20 |      15 |             2% |             None |
 | Capital ship    |             20–30 |      25 |             5% |             None |
 | Turret platform |             15–25 |      20 |             5% |             None |
