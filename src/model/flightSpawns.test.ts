@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import type { EnemyArchetype } from "../data/enemyCatalog.ts";
+import { capitalEscortKinds, type EnemyArchetype } from "../data/enemyCatalog.ts";
 import { spacingRadius } from "../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -15,6 +15,7 @@ import {
 import { escortPackId } from "./geography.ts";
 import { planRegion, type SpawnSeeds } from "./spawn/planner/index.ts";
 import {
+  CAPITAL_ESCORT_ARCHETYPE,
   chunkSpawnReach,
   chunkSpawnRegion,
   spawnGatherReach,
@@ -39,7 +40,7 @@ const grid = periodicWorldGrid(context, CONTENT.tuning.chunkSize);
 // region, and its targets include every ambient enemy kind.
 const GALAXY: GalaxyNumber = 5;
 const WORLD_SEED = 4471;
-const ROUTE = { from: 8000, to: 27000, y: 2600 } as const;
+const ROUTE = { from: 13000, to: 37000, y: 2600 } as const;
 // Chunks this close to either end are loaded beside Ada, inside her clearance.
 const END_CHUNKS = 3;
 const PLANNED = /^(rock:|rock-feature:|rock-clump:|rock-spill:|moving:)/;
@@ -194,6 +195,12 @@ describe("flight spawns from the planner", () => {
   });
 
   it("sizes each planned ship's footprint by the spacing radius of the hull it flies", () => {
+    const position = ROUTE_POSITION[GALAXY];
+    // A capital's escort kind is drawn when the group is placed, so the plan sizes its footprint
+    // for the largest kind it may draw.
+    const escortRadius = Math.max(
+      ...capitalEscortKinds(GALAXY).map(({ archetype }) => spacingRadius(position, { archetype })),
+    );
     let checked = 0;
     for (const key of inner(east)) {
       for (const [id, seen] of planned({ encounter, world: WORLD_SEED }, key)) {
@@ -201,7 +208,11 @@ describe("flight spawns from the planner", () => {
           continue;
         }
         const identity = { archetype: seen.archetype as EnemyArchetype, id };
-        expect(seen.radius, id).toBe(spacingRadius(ROUTE_POSITION[GALAXY], identity));
+        expect(seen.radius, id).toBe(
+          seen.archetype === CAPITAL_ESCORT_ARCHETYPE
+            ? escortRadius
+            : spacingRadius(position, identity),
+        );
         checked++;
       }
     }

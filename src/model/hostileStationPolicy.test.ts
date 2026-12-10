@@ -12,7 +12,8 @@ import {
 import { requiredWorldOccupantsPopulation } from "./requiredWorldReservations.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
-const point = { x: 30000, y: 0 };
+// The outer region, with Andromeda's budget of 7.
+const point = { x: 40000, y: 0 };
 const plan: PlannedHostileStation = {
   defenders: [
     { id: "station-proof:swarm:0", point: { x: point.x - 400, y: 400 } },

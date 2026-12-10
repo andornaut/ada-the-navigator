@@ -9,8 +9,14 @@ import {
 } from "../data/enemyCatalog.ts";
 import { AMBIENT_PACK_PREFIX } from "../data/enemyIdentity.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
-import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
+import {
+  HOSTILE_LOCAL_ALLOWANCE,
+  SPAWNER_POLICIES,
+  SPAWNER_REGIONS,
+} from "../data/spawnerCatalog.ts";
+import { SPAWN_BLEND_WIDTH, SPAWN_TARGETS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber } from "../data/types.ts";
+import { CHARTING_RADIUS } from "../data/world.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
 import { newProgress } from "./progress.ts";
 import { planRegion, type SpawnPlacement, type SpawnRules } from "./spawn/planner/index.ts";
@@ -186,6 +192,42 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
+  it("starts the middle region at 15000 and the outer at 35000, blending across 2000", () => {
+    expect(SPAWNER_REGIONS.centerDistances).toEqual([0, 15000, 35000]);
+    expect(SPAWNER_REGIONS.transitionWidth).toBe(2000);
+    expect(SPAWN_BLEND_WIDTH).toBe(2000);
+    for (const galaxy of GALAXY_NUMBERS) {
+      const rules = spawnRules(galaxy);
+      expect(rules.bands.map(({ from }) => from)).toEqual([0, 15000, 35000]);
+      expect(rules.blend).toBe(2000);
+    }
+    // The charting circle stays its own value inside the middle region.
+    expect(CHARTING_RADIUS).toBe(25000);
+  });
+
+  it("gives ambient capitals one density in every region from Needle on", () => {
+    const capital = { 1: 0, 2: 0.012, 3: 0, 4: 0.006, 5: 0.007, 6: 0.017 } as const;
+    for (const galaxy of GALAXY_NUMBERS) {
+      expect(
+        SPAWN_TARGETS[galaxy].map(({ enemies }) => enemies.capital),
+        `${galaxy}`,
+      ).toEqual(Array(3).fill(capital[galaxy]));
+    }
+    expect(SPAWN_TARGETS[SUNFLOWER].map(({ enemies }) => enemies.interceptor)).toEqual([0, 0, 0]);
+  });
+
+  it("places ambient capitals in the inner region from Needle on", () => {
+    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
+      const capitals = [0, 1, 2, 3].flatMap((seed) =>
+        plannedGroups(galaxy, 0, seed, "capital").flatMap(leadersOf),
+      );
+      expect(capitals.length, `${galaxy}`).toBeGreaterThan(0);
+      for (const leader of capitals) {
+        expect(leader.archetype).toBe("capital");
+      }
+    }
+  });
+
   it("draws swarm, fighter and interceptor sizes over their ranges, shrinking to the budget", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       spawnRules(galaxy).bands.forEach((band, region) => {
@@ -336,7 +378,7 @@ describe("ambient capital escort kinds (gameplay/ships.md Ambient admission)", (
     let capitals = 0;
     for (let seed = 0; seed < 40 && capitals < 6; seed++) {
       const flight = createFlight(CONTENT, PHANTOM, seed, newProgress());
-      flight.player = { x: 30000, y: 0 };
+      flight.player = { x: 40000, y: 0 };
       stepFlight(CONTENT, 0.001, idle, flight);
       const ambient = flight.objects.filter(
         (object) =>

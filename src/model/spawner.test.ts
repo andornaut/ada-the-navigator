@@ -52,7 +52,7 @@ const fitsEncounter = (
 
 describe("spawner admission", () => {
   it("uses geographic region boundaries without changing enemy physics", () => {
-    const approved = [0, 10000, 25000] as const;
+    const approved = [0, 15000, 35000] as const;
     const caps = {
       1: [2, 3, 4],
       2: [5, 6, 7],
@@ -87,30 +87,30 @@ describe("spawner admission", () => {
 
   it("blends only composition weights within the centered transition bands", () => {
     for (const [distance, swarm, retaliator, interceptor] of [
-      [9000, 0.55, 0, 0],
-      [9500, 0.525, 0.0375, 0],
-      [10000, 0.5, 0.075, 0],
-      [10500, 0.475, 0.1125, 0],
-      [11000, 0.45, 0.15, 0],
-      [24000, 0.45, 0.15, 0],
-      [25000, 0.425, 0.15, 0],
-      [26000, 0.4, 0.15, 0],
+      [14000, 0.55, 0, 0],
+      [14500, 0.525, 0.0375, 0],
+      [15000, 0.5, 0.075, 0],
+      [15500, 0.475, 0.1125, 0],
+      [16000, 0.45, 0.15, 0],
+      [34000, 0.45, 0.15, 0],
+      [35000, 0.425, 0.15, 0],
+      [36000, 0.4, 0.15, 0],
     ]) {
       const stage = spawnerStage(1, distance!);
       const weight = (kind: string) => stage.roster.find((e) => e.archetype === kind)?.weight ?? 0;
       expect(weight("swarm")).toBeCloseTo(swarm!, 12);
       expect(weight("retaliator")).toBeCloseTo(retaliator!, 12);
       expect(weight("interceptor")).toBeCloseTo(interceptor!, 12);
-      expect(stage.localCap).toBe(distance! < 10000 ? 2 : distance! < 25000 ? 3 : 4);
+      expect(stage.localCap).toBe(distance! < 15000 ? 2 : distance! < 35000 ? 3 : 4);
     }
   });
 
   it("uses shortest center distance for aliases and returns to the inner profile without history", () => {
     const context = { worldSide: GALAXY_SIDE };
     for (const point of [
-      { x: 9999, y: 0 },
-      { x: 6000, y: 8000 },
-      { x: 25000, y: 0 },
+      { x: 14999, y: 0 },
+      { x: 9000, y: 12000 },
+      { x: 35000, y: 0 },
     ]) {
       expect(
         worldSpawnerStage(context, policy, { x: point.x + GALAXY_SIDE, y: point.y - GALAXY_SIDE }),
@@ -119,19 +119,19 @@ describe("spawner admission", () => {
     expect(worldSpawnerStage(context, policy, { x: GALAXY_SIDE / 2 - 1, y: 0 })).toEqual(
       worldSpawnerStage(context, policy, { x: -GALAXY_SIDE / 2 + 1, y: 0 }),
     );
-    expect(worldSpawnerStage(context, policy, { x: 30000, y: 0 }).localCap).toBe(4);
+    expect(worldSpawnerStage(context, policy, { x: 40000, y: 0 }).localCap).toBe(4);
     expect(worldSpawnerStage(context, policy, { x: 0, y: 0 }).localCap).toBe(2);
   });
 
   it("admits by each encounter location and keeps existing enemies unchanged on return", () => {
     const reserved = Array.from({ length: 2 }, (_, i) =>
-      occupant(`reserved:${i}`, { x: 9999, y: i }),
+      occupant(`reserved:${i}`, { x: 14999, y: i }),
     );
     reserved.forEach((object) => {
       object.enemy!.engaged = true;
     });
-    const inner = occupant("inner", { x: 9999, y: 0 });
-    const middle = occupant("middle", { x: 10001, y: 0 });
+    const inner = occupant("inner", { x: 14999, y: 0 });
+    const middle = occupant("middle", { x: 15001, y: 0 });
     const objects = [...reserved, inner, middle];
     const before = structuredClone(objects);
     const admitted = worldRegionalEngagementAdmissions(
@@ -139,7 +139,7 @@ describe("spawner admission", () => {
       policy,
       objects,
       new Set([inner.id, middle.id]),
-      { x: 30000, y: 0 },
+      { x: 40000, y: 0 },
     );
     expect(admitted.has(inner.id)).toBe(false);
     expect(admitted.has(middle.id)).toBe(true);
@@ -265,7 +265,7 @@ describe("spawner admission", () => {
   });
 
   it("uses Whirlpool's remaining ambient weights at every stage and transition", () => {
-    for (const distance of [0, 9500, 10000, 20000, 24500, 25000, 40000]) {
+    for (const distance of [0, 14500, 15000, 25000, 34500, 35000, 45000]) {
       const stage = spawnerStage(3, distance);
       expect(stage.roster.some(({ archetype }) => archetype === "capital")).toBe(false);
       expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.909);
@@ -309,11 +309,11 @@ describe("actual flight engagement path", () => {
     content.tuning.flight.objectsPerChunk = 0;
     const flight = createFlight(content, 1, 19, { known: [] });
     // Sunflower's middle region, with a budget of 3.
-    flight.player = { x: 15000, y: 0 };
+    flight.player = { x: 25000, y: 0 };
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     stepFlight(content, 0.001, idle, flight);
     const ships = Array.from({ length: 5 }, (_, index) =>
-      occupant(`candidate:${index}`, { x: 15200 + index * 80, y: 0 }),
+      occupant(`candidate:${index}`, { x: 25200 + index * 80, y: 0 }),
     );
     ships.forEach((ship) => {
       ship.enemy!.packId = null;
@@ -347,8 +347,8 @@ it("uses encounter locations rather than fresh history in actual seeded generati
   const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
   for (const point of [
     { x: 4500, y: 4500 },
-    { x: 15000, y: 0 },
-    { x: 30000, y: 0 },
+    { x: 25000, y: 0 },
+    { x: 40000, y: 0 },
   ]) {
     let encounters = 0;
     for (let seed = 0; seed < 12; seed++) {

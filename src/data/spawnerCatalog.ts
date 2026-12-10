@@ -18,8 +18,12 @@ export interface SpawnerPolicy {
   stages: readonly SpawnerStage[];
 }
 
+/**
+ * Combat region starts by galactic-center distance (gameplay/ships.md "Ambient admission"). The
+ * charting circle (CHARTING_RADIUS) and station placement radii are separate values.
+ */
 export const SPAWNER_REGIONS = {
-  centerDistances: [0, 10000, 25000],
+  centerDistances: [0, 15000, 35000],
   transitionWidth: 2000,
 } as const;
 /** One nonstacking local allowance around a capital or an explicitly hostile station. */

@@ -138,11 +138,11 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
 });
 
 describe("spawn targets (gameplay/rules.md)", () => {
-  it("request capitals only in the outer region from Needle on", () => {
+  it("request capitals in every region from Needle on", () => {
     for (const galaxy of GALAXY_NUMBERS) {
-      const [inner, middle, outer] = SPAWN_TARGETS[galaxy];
-      expect(inner.enemies.capital + middle.enemies.capital).toBe(0);
-      expect(outer.enemies.capital > 0).toBe(ROUTE_POSITION[galaxy] >= 3);
+      for (const region of SPAWN_TARGETS[galaxy]) {
+        expect(region.enemies.capital > 0).toBe(ROUTE_POSITION[galaxy] >= 3);
+      }
     }
   });
 });

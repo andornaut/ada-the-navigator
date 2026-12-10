@@ -23,21 +23,22 @@ function fixture() {
   const flight = createFlight(CONTENT, 1, 173, { known: [] });
   flight.objects = [];
   flight.world = { notables: {}, version: 1 };
-  flight.player = { x: 10000, y: 14000 };
+  // Sunflower's middle region, whose budget of 3 holds a guard and its two support fighters.
+  flight.player = { x: 15000, y: 19000 };
   const site: SpaceObject = {
     hp: 1,
     id: "quest-site",
     kind: "station",
     radius: 30,
-    x: 10000,
-    y: 10000,
+    x: 15000,
+    y: 15000,
   };
   flight.objects.push(site);
   const guard = spawnChapterEnemy(
     CONTENT,
     "frigate",
     "quest-guard",
-    { x: 18000, y: 10000 },
+    { x: 23000, y: 15000 },
     flight,
     { routeId: site.id },
   )!;
