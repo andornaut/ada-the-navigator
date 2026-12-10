@@ -14,7 +14,7 @@ import { readRequiredPlan } from "./requiredEncounterPlans.ts";
 import type { FlightState } from "./types.ts";
 import { flightWorldContext, worldDistance } from "./world/index.ts";
 
-// Sunflower's third objective, "Take the workshop's tool kit to the salvagers": the yard exists
+// Sunflower's third objective, "Take the tool kit to the salvagers": the yard exists
 // at its one saved site and stays findable through every lifecycle path into that step.
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };

@@ -24,7 +24,7 @@ export const ANDROMEDA_CHAPTER: ChapterContent = {
     "Find out why ships are getting lost",
     "Talk with Pip",
     "Follow Pip to the settlers’ station",
-    "Follow Pip to the outpost to pick up the beacon parts",
+    "Follow Pip to collect beacon parts",
     authoredDialogue(...BEACON_PARTS_STEP).text,
     "Take the holodisk from Pip",
     "Go home to Earth when ready",

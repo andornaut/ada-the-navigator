@@ -11,8 +11,8 @@ export const NEEDLE_CHAPTER: ChapterContent = {
   objectives: [
     "Explore the galaxy",
     "Meet Elder Loom",
-    "Start at the Practice Channel’s green flag and clear its four rings",
-    "Start at the Eye’s green flag and clear its ten rings",
+    "Clear the Practice Channel’s four rings",
+    "Clear the Eye’s ten rings",
     "Collect the holodisk",
     "Go home to Earth when ready",
   ],
