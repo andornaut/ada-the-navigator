@@ -1,0 +1,2381 @@
+{
+  "achievements": {
+    "activities": 0,
+    "allies": [],
+    "blockade": false,
+    "charted": {},
+    "earnedPaints": ["classic"],
+    "finds": 0,
+    "found": [],
+    "jobs": 0,
+    "paints": ["classic"],
+    "projects": [],
+    "sensed": [],
+    "unlocked": [],
+    "defeats": 0,
+    "mapped": {
+      "1": 2
+    }
+  },
+  "announceGalaxy": false,
+  "dialogue": null,
+  "docked": null,
+  "economy": {
+    "ammo": {
+      "heavyMissile": 0,
+      "multiLaser": 0,
+      "phaser": 0,
+      "rapidMissile": 0,
+      "scattershot": 0
+    },
+    "levels": {
+      "engine": 1,
+      "shield": 3,
+      "tractor": 1,
+      "weapons": {
+        "heavyMissile": 1,
+        "laser": 1,
+        "multiLaser": 1,
+        "phaser": 1,
+        "rapidMissile": 1,
+        "scattershot": 1
+      }
+    },
+    "ownedWeapons": [],
+    "paint": "classic",
+    "paints": ["classic"],
+    "stardust": 0,
+    "weapon": "laser"
+  },
+  "flight": {
+    "encounterSeed": 166052715,
+    "ammo": {
+      "heavyMissile": 0,
+      "multiLaser": 0,
+      "phaser": 0,
+      "rapidMissile": 0,
+      "scattershot": 0
+    },
+    "cargo": 0,
+    "chunks": [
+      "8,-20",
+      "8,-19",
+      "8,-18",
+      "8,-17",
+      "8,-16",
+      "9,-20",
+      "9,-19",
+      "9,-18",
+      "9,-17",
+      "9,-16",
+      "10,-20",
+      "10,-19",
+      "10,-18",
+      "10,-17",
+      "10,-16",
+      "11,-20",
+      "11,-19",
+      "11,-18",
+      "11,-17",
+      "11,-16",
+      "12,-20",
+      "12,-19",
+      "12,-18",
+      "12,-17",
+      "12,-16"
+    ],
+    "dangerFor": 0,
+    "facing": {
+      "x": 0.38268343236509,
+      "y": -0.9238795325112866
+    },
+    "fireCooldown": 0,
+    "freshChunk": "0,0",
+    "freshDistance": 10800,
+    "galaxy": 1,
+    "levels": {
+      "engine": 1,
+      "shield": 3,
+      "tractor": 1,
+      "weapons": {
+        "heavyMissile": 1,
+        "laser": 1,
+        "multiLaser": 1,
+        "phaser": 1,
+        "rapidMissile": 1,
+        "scattershot": 1
+      }
+    },
+    "mines": [],
+    "nextId": 0,
+    "objects": [
+      {
+        "x": 0,
+        "y": -2364.444659734963,
+        "hp": 1,
+        "id": "growers",
+        "kind": "destination",
+        "radius": 30,
+        "role": "growers",
+        "persistent": true
+      },
+      {
+        "x": 5124.588452095438,
+        "y": -9129.01124137695,
+        "hp": 1,
+        "id": "workshop",
+        "kind": "destination",
+        "radius": 30,
+        "role": "workshop",
+        "persistent": true
+      },
+      {
+        "x": 5124.5879226856105,
+        "y": -9335.149116992317,
+        "enemy": {
+          "age": 0.016666666666666666,
+          "aim": {
+            "x": -0.01037790315555519,
+            "y": -0.9999461481130341
+          },
+          "archetype": "fighter",
+          "escortOf": "route:workshop",
+          "id": "route:workshop:escort:0",
+          "packId": "route:workshop:escorts",
+          "phase": 1.5707963267948966,
+          "weaponLevel": 1,
+          "disabled": false,
+          "engaged": false,
+          "facing": {
+            "x": -0.01037790315555519,
+            "y": -0.9999461481130341
+          },
+          "fleeing": false,
+          "hardpoints": [],
+          "heading": {
+            "x": -0.02064716761613731,
+            "y": -0.9997868245128214
+          },
+          "home": {
+            "x": 5124.588452095438,
+            "y": -9335.09810656086
+          },
+          "hp": 4,
+          "lastSeen": null,
+          "lastSeenAge": 0.016666666666666666,
+          "position": {
+            "x": 5124.5879226856105,
+            "y": -9335.149116992317
+          },
+          "primaryCooldown": 0,
+          "pursuitSeconds": 0,
+          "returnSeconds": 0,
+          "returning": false,
+          "salvaged": false,
+          "tactic": {
+            "integrity": 4,
+            "phase": "attack",
+            "seconds": 0.016666666666666666,
+            "volleys": 0
+          },
+          "velocity": {
+            "x": -0.03176458963852466,
+            "y": -3.0606258874589294
+          },
+          "lineOfSight": {
+            "age": 0,
+            "clear": true
+          },
+          "patrolFlip": {
+            "at": 0.016666666666666666,
+            "side": 1
+          }
+        },
+        "hp": 4,
+        "id": "route:workshop:escort:0",
+        "kind": "enemy",
+        "persistent": true,
+        "radius": 10,
+        "role": "frigateEscort"
+      },
+      {
+        "hp": 1,
+        "id": "wreck:route:workshop",
+        "kind": "wreck",
+        "radius": 43.5,
+        "wreck": {
+          "age": 0.016666666666666666,
+          "archetype": "frigate",
+          "facing": {
+            "x": 0,
+            "y": -1
+          }
+        },
+        "x": 5124.588452095438,
+        "y": -9458.09810656086
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "moving:rock:8,-20:1",
+        "kind": "debris",
+        "radius": 61.01,
+        "x": 3954.368093167058,
+        "y": -10405.278023128489,
+        "velocity": {
+          "x": 22.114048601196107,
+          "y": -29.9991891293054
+        }
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "rock:8,-20:0",
+        "kind": "rock",
+        "radius": 13.94,
+        "x": 4313.798438635755,
+        "y": -10301.557183612143
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:8,-19:2",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 4232.317111270986,
+        "y": -9613.900474494161,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock:8,-19:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 4014.201463215933,
+        "y": -9832.67521088305,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock:8,-19:0",
+        "kind": "debris",
+        "radius": 13,
+        "x": 3893.138687545589,
+        "y": -9535.131629694019,
+        "velocity": {
+          "x": -40.88981051074961,
+          "y": -32.89099080538773
+        }
+      },
+      {
+        "asteroid": "asteroid-h3",
+        "hp": 16,
+        "id": "rock:8,-18:2",
+        "kind": "rock",
+        "radius": 102,
+        "x": 4175.661118436768,
+        "y": -9157.582745339401,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock:8,-18:1",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 3929.016442930611,
+        "y": -9404.263296857267
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:8,-18:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 3893.457741546613,
+        "y": -9022.197440440821
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock-clump:8,-18:0",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 3901.57711454145,
+        "y": -9263.248638715859
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-18:5",
+        "kind": "debris",
+        "radius": 17.2,
+        "x": 4110.7436934191,
+        "y": -9471.221341902243,
+        "velocity": {
+          "x": -51.260982019252125,
+          "y": 20.587328639595306
+        }
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock-clump:8,-18:2",
+        "kind": "rock",
+        "radius": 13,
+        "x": 4228.119008583724,
+        "y": -9435.32060644842
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-18:4",
+        "kind": "debris",
+        "radius": 13,
+        "x": 4138.10921462595,
+        "y": -9381.357988572629,
+        "velocity": {
+          "x": -51.260982019252125,
+          "y": 20.587328639595306
+        }
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-18:3",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 3842.2867868164435,
+        "y": -9481.3359467421,
+        "velocity": {
+          "x": 40.03712760796251,
+          "y": -41.025635781703585
+        }
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "moving:rock-feature:8,-17:0",
+        "kind": "debris",
+        "radius": 61.01,
+        "x": 4222.01060384691,
+        "y": -8574.623208043024,
+        "crystals": "small",
+        "velocity": {
+          "x": 30.809862765574405,
+          "y": 39.65422764721477
+        }
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:8,-17:2",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 3972.6657619657326,
+        "y": -8848.159413360185
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:8,-17:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 4179.083516307017,
+        "y": -8897.714925333621,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:8,-17:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4155.52864593992,
+        "y": -8770.510275596424
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock-clump:8,-17:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 3780.5042771422127,
+        "y": -8536.45135459703,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "moving:rock-clump:8,-17:2",
+        "kind": "debris",
+        "radius": 33,
+        "x": 4318.01158439543,
+        "y": -8738.47397916067,
+        "crystals": "small",
+        "velocity": {
+          "x": 34.86422009556806,
+          "y": 73.97495940977002
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock-clump:8,-17:0",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 3976.829138367866,
+        "y": -8550.25643580472
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:8,-17:6",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 3969.2530077570973,
+        "y": -8689.681758791408
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock-clump:8,-17:3",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 4110.527564622961,
+        "y": -8662.57219005154
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-17:5",
+        "kind": "debris",
+        "radius": 13,
+        "x": 4271.022122766419,
+        "y": -8431.582920424473,
+        "velocity": {
+          "x": 51.34977127595734,
+          "y": 66.09037941202462
+        }
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-17:7",
+        "kind": "debris",
+        "radius": 13,
+        "x": 4046.8861659570584,
+        "y": -8416.932528246185,
+        "velocity": {
+          "x": 51.34977127595734,
+          "y": 66.09037941202462
+        }
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "rock-clump:8,-17:4",
+        "kind": "rock",
+        "radius": 13.94,
+        "x": 3884.8453112849047,
+        "y": -8724.31680621661
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:8,-16:2",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 3975.9167678409844,
+        "y": -8078.539765701038
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock:8,-16:1",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 4276.49910133276,
+        "y": -8122.665605248646,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "moving:rock:8,-16:0",
+        "kind": "debris",
+        "radius": 17.2,
+        "x": 4152.125952493876,
+        "y": -8410.03899734561,
+        "velocity": {
+          "x": -86.68582798430566,
+          "y": 41.0933231449923
+        }
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock-clump:8,-16:2",
+        "kind": "rock",
+        "radius": 33,
+        "x": 4227.233119190652,
+        "y": -7966.888127414448,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock-clump:8,-16:3",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 3836.0844502583623,
+        "y": -8249.32384880982,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-16:5",
+        "kind": "debris",
+        "radius": 16.43,
+        "x": 4084.7789622932896,
+        "y": -8289.581003576763,
+        "velocity": {
+          "x": -86.68582798430566,
+          "y": 41.0933231449923
+        }
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock-clump:8,-16:4",
+        "kind": "debris",
+        "radius": 13,
+        "x": 4222.938292406074,
+        "y": -8303.1782776182,
+        "velocity": {
+          "x": -86.68582798430566,
+          "y": 41.0933231449923
+        }
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "rock:9,-20:2",
+        "kind": "rock",
+        "radius": 61.01,
+        "x": 4506.975542671091,
+        "y": -10148.277220530843
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:9,-20:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 4795.1612243318405,
+        "y": -10179.416373169308
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock:9,-20:0",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 4658.844704369442,
+        "y": -10465.679013558422,
+        "velocity": {
+          "x": -100.37660033798637,
+          "y": 95.0355423950877
+        }
+      },
+      {
+        "amount": 4,
+        "hp": 1,
+        "id": "chunk:9,-20:3",
+        "kind": "pickup",
+        "radius": 22.013603859495895,
+        "role": "discovery",
+        "x": 4451.282051282051,
+        "y": -10420.51282051282
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "moving:rock:9,-19:2",
+        "kind": "debris",
+        "radius": 61.37,
+        "x": 4493.91533773228,
+        "y": -9619.850511672123,
+        "crystals": "small",
+        "velocity": {
+          "x": 65.67125307836392,
+          "y": 44.208678386701656
+        }
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "moving:rock:9,-19:1",
+        "kind": "debris",
+        "radius": 33.8,
+        "x": 4790.751294923419,
+        "y": -9660.184841289138,
+        "crystals": "small",
+        "velocity": {
+          "x": 87.5616707711519,
+          "y": 58.94490451560221
+        }
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock:9,-19:0",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 4665.9939141255845,
+        "y": -9948.759204630516
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "moving:rock-clump:9,-19:0",
+        "kind": "debris",
+        "radius": 33.8,
+        "x": 4857.90536565988,
+        "y": -9881.421203358937,
+        "velocity": {
+          "x": 87.5616707711519,
+          "y": 58.94490451560221
+        }
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock-clump:9,-19:1",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 5082.099643139652,
+        "y": -9870.140073527524
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:9,-19:2",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4541.208766841975,
+        "y": -9949.235783628435
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:9,-19:5",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 5056.0156057151,
+        "y": -10023.379765226324
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock-clump:9,-19:3",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 4679.291989416452,
+        "y": -10030.236864517834
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "moving:rock-clump:9,-19:4",
+        "kind": "debris",
+        "radius": 17.2,
+        "x": 4472.189729415971,
+        "y": -9888.795025245405,
+        "velocity": {
+          "x": 1.2455316133714285,
+          "y": -55.80031800427488
+        }
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "moving:rock-feature:9,-18:0",
+        "kind": "debris",
+        "radius": 61.37,
+        "x": 4480.8136647791425,
+        "y": -9365.711800721117,
+        "velocity": {
+          "x": -33.675718269911094,
+          "y": -48.740334420092545
+        }
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:9,-18:1",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 4489.178741219943,
+        "y": -9104.0346008005
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:9,-18:0",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 4795.164072653412,
+        "y": -9154.5871083017,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock-spill:9,-18:8,-18:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 4703.583060881378,
+        "y": -9319.555547847307,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock:9,-17:2",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 4738.04728177057,
+        "y": -8840.300715515323,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "moving:rock:9,-17:1",
+        "kind": "debris",
+        "radius": 33.8,
+        "x": 4441.182871117794,
+        "y": -8541.853005263678,
+        "velocity": {
+          "x": -24.52594646668167,
+          "y": 108.83052790363595
+        }
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:9,-17:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4562.613669624959,
+        "y": -8770.16590081914
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "moving:rock:9,-16:2",
+        "kind": "debris",
+        "radius": 58.28,
+        "x": 4744.745084662093,
+        "y": -8075.492443622246,
+        "crystals": "small",
+        "velocity": {
+          "x": -19.73979899223859,
+          "y": -31.545378214500438
+        }
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock:9,-16:1",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 4535.3755327672025,
+        "y": -8285.413840196692
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:9,-16:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4411.847687699866,
+        "y": -8000.959859901226
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "moving:rock-clump:9,-16:2",
+        "kind": "debris",
+        "radius": 33,
+        "x": 4783.77468287156,
+        "y": -8345.75162905531,
+        "velocity": {
+          "x": -26.319731989651455,
+          "y": -42.06050428600059
+        }
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock-clump:9,-16:0",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 4761.194463936196,
+        "y": -8546.578030965815
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "moving:rock-clump:9,-16:1",
+        "kind": "debris",
+        "radius": 32.2,
+        "x": 4910.460839873892,
+        "y": -8196.543057210682,
+        "crystals": "small",
+        "velocity": {
+          "x": -26.319731989651455,
+          "y": -42.06050428600059
+        }
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:9,-16:4",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4441.569912147278,
+        "y": -8382.39794742963
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:9,-16:7",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4547.292214781754,
+        "y": -8403.72478370189
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock-clump:9,-16:5",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 4633.887391030502,
+        "y": -8538.65475549553
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "rock-clump:9,-16:3",
+        "kind": "rock",
+        "radius": 13.94,
+        "x": 4667.293751875365,
+        "y": -8237.07312167302
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock-clump:9,-16:6",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 4863.750999010244,
+        "y": -7894.701956967536,
+        "velocity": {
+          "x": -146.93271195019298,
+          "y": 10.494490300881274
+        }
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:10,-20:2",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 5258.430997448317,
+        "y": -10125.900412635494,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "moving:rock:10,-20:1",
+        "kind": "debris",
+        "radius": 32.2,
+        "x": 5047.184155551925,
+        "y": -10336.827880754206,
+        "crystals": "small",
+        "velocity": {
+          "x": -33.63947499360428,
+          "y": -42.002265144223344
+        }
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:10,-20:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 4924.1209714452725,
+        "y": -10052.410524610596
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "moving:rock:10,-19:2",
+        "kind": "debris",
+        "radius": 61.37,
+        "x": 5006.108554300766,
+        "y": -9621.575380211289,
+        "velocity": {
+          "x": 50.42428612181179,
+          "y": -56.52173905320722
+        }
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock:10,-19:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 5296.198787794427,
+        "y": -9655.222813151158
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:10,-19:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 5180.635174019314,
+        "y": -9947.907324927693
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock-feature:10,-18:0",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 5251.3912297344405,
+        "y": -9357.797014062315
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "rock:10,-18:1",
+        "kind": "rock",
+        "radius": 61.01,
+        "x": 4979.97692899866,
+        "y": -9378.653417072881
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "moving:rock:10,-17:2",
+        "kind": "debris",
+        "radius": 58.28,
+        "x": 5254.250439602107,
+        "y": -8843.046191779742,
+        "velocity": {
+          "x": -33.8248365819317,
+          "y": 73.39514053739214
+        }
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock:10,-17:1",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 4954.68348286355,
+        "y": -8544.23560237854,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:10,-17:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5080.774290655314,
+        "y": -8765.637249837911
+      },
+      {
+        "asteroid": "asteroid-h2",
+        "hp": 16,
+        "id": "moving:rock:10,-16:2",
+        "kind": "debris",
+        "radius": 99.5,
+        "x": 5192.1389393657955,
+        "y": -8141.402392107745,
+        "velocity": {
+          "x": -15.449001258279699,
+          "y": -36.16930951588029
+        }
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock:10,-16:1",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 4954.7529176222915,
+        "y": -8378.725052247522,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:10,-16:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 4919.284460870973,
+        "y": -7996.17248400979
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock:11,-20:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 5552.808022348892,
+        "y": -10167.528624289062,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "moving:rock:11,-20:0",
+        "kind": "debris",
+        "radius": 32.2,
+        "x": 5818.771138014074,
+        "y": -10174.946791382095,
+        "velocity": {
+          "x": 103.10800474568816,
+          "y": 52.80983625499652
+        }
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock-clump:11,-20:2",
+        "kind": "rock",
+        "radius": 33,
+        "x": 5482.949616011461,
+        "y": -10400.48880968534,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "moving:rock-clump:11,-20:0",
+        "kind": "debris",
+        "radius": 32.2,
+        "x": 5914.895649752218,
+        "y": -10676.573046986805,
+        "velocity": {
+          "x": -35.51093254042868,
+          "y": -100.37373441489876
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock-clump:11,-20:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 5733.037784444125,
+        "y": -10380.135715364575
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock-clump:11,-20:3",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 5696.923233275194,
+        "y": -10625.99072404391
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "moving:rock-clump:11,-20:5",
+        "kind": "debris",
+        "radius": 17.2,
+        "x": 5690.685307186283,
+        "y": -10229.65607009886,
+        "velocity": {
+          "x": 105.8167358126296,
+          "y": 13.211684675721129
+        }
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "rock-clump:11,-20:4",
+        "kind": "rock",
+        "radius": 13.94,
+        "x": 5935.05040688308,
+        "y": -10527.567839653155
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock-clump:11,-20:6",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 5594.761609861543,
+        "y": -10539.394939488853,
+        "velocity": {
+          "x": 3.7863389495402036,
+          "y": -80.10920080918254
+        }
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "moving:rock:11,-19:2",
+        "kind": "debris",
+        "radius": 61.37,
+        "x": 5774.17115975609,
+        "y": -9608.793284977944,
+        "crystals": "small",
+        "velocity": {
+          "x": -50.736466431335856,
+          "y": 50.518710191080174
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:11,-19:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 5564.240554006223,
+        "y": -9819.689438575619,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:11,-19:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5432.01500232864,
+        "y": -9535.243490743518
+      },
+      {
+        "asteroid": "asteroid-h1",
+        "hp": 16,
+        "id": "moving:rock:11,-18:2",
+        "kind": "debris",
+        "radius": 97.25,
+        "x": 5557.352417690572,
+        "y": -9313.626912970496,
+        "crystals": "small",
+        "velocity": {
+          "x": -26.114615340094208,
+          "y": 12.791842436339344
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:11,-18:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 5820.679645660258,
+        "y": -9410.508019345587
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:11,-18:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5849.366932031058,
+        "y": -9183.150304300614
+      },
+      {
+        "asteroid": "asteroid-h2",
+        "hp": 16,
+        "id": "moving:rock:11,-17:2",
+        "kind": "debris",
+        "radius": 99.5,
+        "x": 5577.306739936006,
+        "y": -8781.067897948793,
+        "velocity": {
+          "x": 9.628912066219543,
+          "y": 37.2181930680013
+        }
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock:11,-17:1",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 5816.9426833269745,
+        "y": -8894.196505459293,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:11,-17:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5849.702678111673,
+        "y": -8670.519068846139
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock-feature:11,-16:0",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 5511.332085723656,
+        "y": -8075.408881387783
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock:11,-16:2",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 5774.800653044309,
+        "y": -8071.83835795001,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "moving:rock:11,-16:1",
+        "kind": "debris",
+        "radius": 33,
+        "x": 5553.304149545606,
+        "y": -8292.588825059102,
+        "velocity": {
+          "x": 37.59623946916801,
+          "y": 76.95806248865028
+        }
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:11,-16:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5432.634273189556,
+        "y": -8413.736531407225
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock-feature:12,-20:0",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 6282.449823004471,
+        "y": -10127.485453856743
+      },
+      {
+        "asteroid": "asteroid-h1",
+        "hp": 16,
+        "id": "moving:rock:12,-20:2",
+        "kind": "debris",
+        "radius": 97.25,
+        "x": 6070.28199883647,
+        "y": -10339.649652282213,
+        "velocity": {
+          "x": -37.66301584893621,
+          "y": -3.844944435066593
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock:12,-20:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 6076.992938748026,
+        "y": -10076.972704712978
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock:12,-20:0",
+        "kind": "rock",
+        "radius": 13,
+        "x": 5944.580501081405,
+        "y": -10048.000076833026
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "moving:rock:12,-19:2",
+        "kind": "debris",
+        "radius": 61.01,
+        "x": 6301.530874286491,
+        "y": -9596.713586772416,
+        "crystals": "small",
+        "velocity": {
+          "x": -46.49587992030237,
+          "y": -58.53543592849054
+        }
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "rock:12,-19:1",
+        "kind": "rock",
+        "radius": 33,
+        "x": 6065.527421160132,
+        "y": -9832.184778468358
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock:12,-19:0",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 5949.480685134721,
+        "y": -9539.370188337673
+      },
+      {
+        "asteroid": "asteroid-l1",
+        "hp": 10,
+        "id": "rock:12,-18:2",
+        "kind": "rock",
+        "radius": 58.28,
+        "x": 6283.711079147478,
+        "y": -9101.024104811542
+      },
+      {
+        "asteroid": "asteroid-m3",
+        "hp": 5,
+        "id": "moving:rock:12,-18:1",
+        "kind": "debris",
+        "radius": 33,
+        "x": 6066.55755359277,
+        "y": -9318.10098527696,
+        "velocity": {
+          "x": 60.05294234578665,
+          "y": 86.94916810782553
+        }
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "rock:12,-18:0",
+        "kind": "rock",
+        "radius": 17.2,
+        "x": 5948.017655779735,
+        "y": -9024.89338899284
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "moving:rock-clump:12,-18:0",
+        "kind": "debris",
+        "radius": 61.01,
+        "x": 6254.074606969311,
+        "y": -9325.630095740029,
+        "velocity": {
+          "x": 45.039706759339985,
+          "y": 65.21187608086915
+        }
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "rock-clump:12,-18:2",
+        "kind": "rock",
+        "radius": 33.8,
+        "x": 6373.437586209569,
+        "y": -8923.092495453297
+      },
+      {
+        "asteroid": "asteroid-m4",
+        "hp": 5,
+        "id": "moving:rock-clump:12,-18:3",
+        "kind": "debris",
+        "radius": 33.8,
+        "x": 5986.626770426477,
+        "y": -9172.326822111507,
+        "crystals": "small",
+        "velocity": {
+          "x": 48.09220118139911,
+          "y": 78.45379037554723
+        }
+      },
+      {
+        "asteroid": "asteroid-m1",
+        "hp": 5,
+        "id": "rock-clump:12,-18:1",
+        "kind": "rock",
+        "radius": 31.43,
+        "x": 6097.603938981443,
+        "y": -8936.57630693438
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "rock-clump:12,-18:7",
+        "kind": "rock",
+        "radius": 16.43,
+        "x": 5814.380543148326,
+        "y": -9082.889144969482
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "rock-clump:12,-18:6",
+        "kind": "rock",
+        "radius": 13,
+        "x": 6244.039103201033,
+        "y": -8841.766034249242
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "rock-clump:12,-18:4",
+        "kind": "rock",
+        "radius": 13.94,
+        "x": 5967.554783585354,
+        "y": -9441.72548401755
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock-clump:12,-18:5",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 6397.353519415999,
+        "y": -9394.241185863993,
+        "velocity": {
+          "x": 75.0661779322333,
+          "y": 108.68646013478191
+        }
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "rock:12,-17:2",
+        "kind": "rock",
+        "radius": 61.01,
+        "x": 6045.11373260765,
+        "y": -8609.537797498191,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock:12,-17:1",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 6330.088536919536,
+        "y": -8637.975683595781,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-s4",
+        "hp": 3,
+        "id": "moving:rock:12,-17:0",
+        "kind": "debris",
+        "radius": 16.43,
+        "x": 6205.524679895605,
+        "y": -8923.690121966865,
+        "velocity": {
+          "x": -50.31939716312753,
+          "y": -113.78471931561081
+        }
+      },
+      {
+        "asteroid": "asteroid-l2",
+        "hp": 10,
+        "id": "moving:rock:12,-16:2",
+        "kind": "debris",
+        "radius": 61.01,
+        "x": 6262.626196964797,
+        "y": -8312.249779132104,
+        "velocity": {
+          "x": 20.669497872240097,
+          "y": 44.058816313927665
+        }
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock:12,-16:1",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 5977.861964769507,
+        "y": -8028.804271166339
+      },
+      {
+        "asteroid": "asteroid-s3",
+        "hp": 3,
+        "id": "moving:rock:12,-16:0",
+        "kind": "debris",
+        "radius": 13,
+        "x": 6106.550218334946,
+        "y": -8254.119124191355,
+        "velocity": {
+          "x": 32.80895573984045,
+          "y": -62.21217649815312
+        }
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock-clump:12,-16:0",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 5874.789322514854,
+        "y": -8331.020306999264,
+        "crystals": "small"
+      },
+      {
+        "asteroid": "asteroid-m2",
+        "hp": 5,
+        "id": "rock-clump:12,-16:2",
+        "kind": "rock",
+        "radius": 32.2,
+        "x": 6353.758562352899,
+        "y": -8468.525582266931
+      },
+      {
+        "asteroid": "asteroid-s2",
+        "hp": 3,
+        "id": "moving:rock-clump:12,-16:4",
+        "kind": "debris",
+        "radius": 17.2,
+        "x": 5920.544086465671,
+        "y": -8732.92964506459,
+        "velocity": {
+          "x": 57.11171961994562,
+          "y": 39.27350717805049
+        }
+      },
+      {
+        "asteroid": "asteroid-s1",
+        "hp": 3,
+        "id": "moving:rock-clump:12,-16:3",
+        "kind": "debris",
+        "radius": 13.94,
+        "x": 6214.11832774383,
+        "y": -8666.39645119019,
+        "velocity": {
+          "x": -87.85481115131478,
+          "y": -25.63895549923471
+        }
+      },
+      {
+        "asteroid": "asteroid-l3",
+        "hp": 10,
+        "id": "rock-spill:12,-16:12,-16:1",
+        "kind": "rock",
+        "radius": 61.37,
+        "x": 6276.870803101792,
+        "y": -8081.979395575585,
+        "crystals": "small"
+      }
+    ],
+    "ownedWeapons": [],
+    "player": {
+      "x": 422.0618387262184,
+      "y": -15159.778905972864
+    },
+    "seed": 3093350482,
+    "shield": 20,
+    "shots": [],
+    "sinceDamage": 15.033333333333335,
+    "time": 0.03333333333333333,
+    "velocity": {
+      "x": 0,
+      "y": 0
+    },
+    "visited": {
+      "0,0": "AQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+    },
+    "weapon": "laser",
+    "weaponSwitchFor": 0,
+    "world": {
+      "notables": {
+        "route:growers": null,
+        "route:growers:escort:0": {
+          "x": 7.531577814756223e-15,
+          "y": -2570.5315249188734,
+          "enemy": {
+            "age": 0,
+            "aim": null,
+            "archetype": "fighter",
+            "escortOf": "route:growers",
+            "id": "route:growers:escort:0",
+            "packId": "route:growers:escorts",
+            "phase": 1.5707963267948966,
+            "weaponLevel": 1,
+            "disabled": false,
+            "engaged": false,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "fleeing": false,
+            "hardpoints": [],
+            "heading": null,
+            "home": {
+              "x": 7.531577814756223e-15,
+              "y": -2570.5315249188734
+            },
+            "hp": 4,
+            "lastSeen": null,
+            "lastSeenAge": 0,
+            "position": {
+              "x": 7.531577814756223e-15,
+              "y": -2570.5315249188734
+            },
+            "primaryCooldown": 0,
+            "pursuitSeconds": 0,
+            "returnSeconds": 0,
+            "returning": false,
+            "salvaged": false,
+            "tactic": {
+              "integrity": 4,
+              "phase": "attack",
+              "seconds": 0,
+              "volleys": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "hp": 4,
+          "id": "route:growers:escort:0",
+          "kind": "enemy",
+          "persistent": true,
+          "radius": 10,
+          "role": "frigateEscort"
+        },
+        "crowd:0": {
+          "x": 719.5618387262184,
+          "y": -15566.365771156774,
+          "enemy": {
+            "age": 0,
+            "aim": null,
+            "archetype": "capital",
+            "id": "crowd:0",
+            "packId": null,
+            "phase": 0,
+            "disabled": false,
+            "engaged": false,
+            "escortOf": null,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "fleeing": false,
+            "hardpoints": [
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "command"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-right"
+              }
+            ],
+            "heading": null,
+            "home": {
+              "x": 719.5618387262184,
+              "y": -15566.365771156774
+            },
+            "hp": 100,
+            "lastSeen": null,
+            "lastSeenAge": 0,
+            "position": {
+              "x": 719.5618387262184,
+              "y": -15566.365771156774
+            },
+            "primaryCooldown": 0,
+            "pursuitSeconds": 0,
+            "returnSeconds": 0,
+            "returning": false,
+            "salvaged": false,
+            "tactic": {
+              "integrity": 190,
+              "phase": "attack",
+              "seconds": 0,
+              "volleys": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "hp": 100,
+          "id": "crowd:0",
+          "kind": "enemy",
+          "radius": 40
+        },
+        "crowd:1": {
+          "x": 119.5618387262185,
+          "y": -15219.955609642999,
+          "enemy": {
+            "age": 0,
+            "aim": null,
+            "archetype": "capital",
+            "id": "crowd:1",
+            "packId": null,
+            "phase": 0,
+            "disabled": false,
+            "engaged": false,
+            "escortOf": null,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "fleeing": false,
+            "hardpoints": [
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "command"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-right"
+              }
+            ],
+            "heading": null,
+            "home": {
+              "x": 119.5618387262185,
+              "y": -15219.955609642999
+            },
+            "hp": 100,
+            "lastSeen": null,
+            "lastSeenAge": 0,
+            "position": {
+              "x": 119.5618387262185,
+              "y": -15219.955609642999
+            },
+            "primaryCooldown": 0,
+            "pursuitSeconds": 0,
+            "returnSeconds": 0,
+            "returning": false,
+            "salvaged": false,
+            "tactic": {
+              "integrity": 190,
+              "phase": "attack",
+              "seconds": 0,
+              "volleys": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "hp": 100,
+          "id": "crowd:1",
+          "kind": "enemy",
+          "radius": 40
+        },
+        "crowd:2": {
+          "x": 119.56183872621824,
+          "y": -15912.775932670549,
+          "enemy": {
+            "age": 0,
+            "aim": null,
+            "archetype": "capital",
+            "id": "crowd:2",
+            "packId": null,
+            "phase": 0,
+            "disabled": false,
+            "engaged": false,
+            "escortOf": null,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "fleeing": false,
+            "hardpoints": [
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "command"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "weapon-rear-right"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-left"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow-right"
+              }
+            ],
+            "heading": null,
+            "home": {
+              "x": 119.56183872621824,
+              "y": -15912.775932670549
+            },
+            "hp": 100,
+            "lastSeen": null,
+            "lastSeenAge": 0,
+            "position": {
+              "x": 119.56183872621824,
+              "y": -15912.775932670549
+            },
+            "primaryCooldown": 0,
+            "pursuitSeconds": 0,
+            "returnSeconds": 0,
+            "returning": false,
+            "salvaged": false,
+            "tactic": {
+              "integrity": 190,
+              "phase": "attack",
+              "seconds": 0,
+              "volleys": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "hp": 100,
+          "id": "crowd:2",
+          "kind": "enemy",
+          "radius": 40
+        },
+        "route:workshop": null
+      },
+      "version": 1
+    },
+    "topology": {
+      "kind": "torus",
+      "side": 180000,
+      "version": 1
+    },
+    "requiredPlans": {
+      "salvagers": {
+        "leader": {
+          "x": 319.5618387262184,
+          "y": -15566.365771156774,
+          "enemy": {
+            "age": 0,
+            "aim": null,
+            "archetype": "frigate",
+            "escortOf": null,
+            "id": "route:salvagers",
+            "packId": null,
+            "phase": 0,
+            "weaponLevel": 1,
+            "disabled": false,
+            "engaged": false,
+            "facing": {
+              "x": 0,
+              "y": -1
+            },
+            "fleeing": false,
+            "hardpoints": [
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "engine"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "port"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "starboard"
+              },
+              {
+                "aim": null,
+                "cooldown": 0,
+                "hp": 10,
+                "id": "prow"
+              }
+            ],
+            "heading": null,
+            "home": {
+              "x": 319.5618387262184,
+              "y": -15566.365771156774
+            },
+            "hp": 60,
+            "lastSeen": null,
+            "lastSeenAge": 0,
+            "position": {
+              "x": 319.5618387262184,
+              "y": -15566.365771156774
+            },
+            "primaryCooldown": 0,
+            "pursuitSeconds": 0,
+            "returnSeconds": 0,
+            "returning": false,
+            "salvaged": false,
+            "tactic": {
+              "integrity": 100,
+              "phase": "attack",
+              "seconds": 0,
+              "volleys": 0
+            },
+            "velocity": {
+              "x": 0,
+              "y": 0
+            }
+          },
+          "hp": 60,
+          "id": "route:salvagers",
+          "kind": "enemy",
+          "radius": 43.5,
+          "routeId": "salvagers",
+          "persistent": true
+        },
+        "site": {
+          "x": 319.5618387262184,
+          "y": -15237.278905972864,
+          "hp": 1,
+          "id": "salvagers",
+          "kind": "destination",
+          "radius": 30,
+          "role": "salvagers"
+        },
+        "support": [
+          {
+            "x": 319.5618387262184,
+            "y": -15443.365771156774,
+            "enemy": {
+              "age": 0,
+              "aim": null,
+              "archetype": "fighter",
+              "escortOf": "route:salvagers",
+              "id": "route:salvagers:escort:0",
+              "packId": "route:salvagers:escorts",
+              "phase": 1.5707963267948966,
+              "weaponLevel": 1,
+              "disabled": false,
+              "engaged": false,
+              "facing": {
+                "x": 0,
+                "y": -1
+              },
+              "fleeing": false,
+              "hardpoints": [],
+              "heading": null,
+              "home": {
+                "x": 319.5618387262184,
+                "y": -15443.365771156774
+              },
+              "hp": 4,
+              "lastSeen": null,
+              "lastSeenAge": 0,
+              "position": {
+                "x": 319.5618387262184,
+                "y": -15443.365771156774
+              },
+              "primaryCooldown": 0,
+              "pursuitSeconds": 0,
+              "returnSeconds": 0,
+              "returning": false,
+              "salvaged": false,
+              "tactic": {
+                "integrity": 4,
+                "phase": "attack",
+                "seconds": 0,
+                "volleys": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0
+              }
+            },
+            "hp": 4,
+            "id": "route:salvagers:escort:0",
+            "kind": "enemy",
+            "persistent": true,
+            "radius": 10,
+            "role": "frigateEscort"
+          },
+          {
+            "x": 319.5618387262184,
+            "y": -15689.365771156774,
+            "enemy": {
+              "age": 0,
+              "aim": null,
+              "archetype": "fighter",
+              "escortOf": "route:salvagers",
+              "id": "route:salvagers:escort:1",
+              "packId": "route:salvagers:escorts",
+              "phase": 4.71238898038469,
+              "weaponLevel": 1,
+              "disabled": false,
+              "engaged": false,
+              "facing": {
+                "x": 0,
+                "y": -1
+              },
+              "fleeing": false,
+              "hardpoints": [],
+              "heading": null,
+              "home": {
+                "x": 319.5618387262184,
+                "y": -15689.365771156774
+              },
+              "hp": 4,
+              "lastSeen": null,
+              "lastSeenAge": 0,
+              "position": {
+                "x": 319.5618387262184,
+                "y": -15689.365771156774
+              },
+              "primaryCooldown": 0,
+              "pursuitSeconds": 0,
+              "returnSeconds": 0,
+              "returning": false,
+              "salvaged": false,
+              "tactic": {
+                "integrity": 4,
+                "phase": "attack",
+                "seconds": 0,
+                "volleys": 0
+              },
+              "velocity": {
+                "x": 0,
+                "y": 0
+              }
+            },
+            "hp": 4,
+            "id": "route:salvagers:escort:1",
+            "kind": "enemy",
+            "persistent": true,
+            "radius": 10,
+            "role": "frigateEscort"
+          }
+        ]
+      }
+    },
+    "combat": {
+      "initialPackSizes": {
+        "route:growers:escorts": 1,
+        "route:workshop:escorts": 1
+      },
+      "routeEncounters": ["growers", "workshop"]
+    },
+    "taskGuidance": {
+      "completed": [
+        {
+          "object": "growers",
+          "task": "story:1"
+        },
+        {
+          "object": "workshop",
+          "task": "story:1"
+        }
+      ],
+      "pending": []
+    },
+    "encounterCells": {
+      "2,-7": null,
+      "2,-6": null,
+      "3,-7": null,
+      "3,-6": null,
+      "4,-6": null
+    }
+  },
+  "jobs": {
+    "boards": {},
+    "made": 0
+  },
+  "mode": "space",
+  "notice": "",
+  "progress": {
+    "1": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "4zqk.1.kjf.1",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": true,
+      "known": ["growers", "workshop"],
+      "opened": false,
+      "questComplete": false,
+      "questItem": "toolkit",
+      "resolved": false,
+      "revealed": [],
+      "stage": 2,
+      "stations": [],
+      "geography": {
+        "seed": 3093350482,
+        "sitePolicy": "seeded",
+        "version": 1
+      },
+      "requiredSites": {
+        "growers": {
+          "x": 0,
+          "y": -2364.444659734963
+        },
+        "workshop": {
+          "x": 5124.588452095438,
+          "y": -9129.01124137695
+        },
+        "salvagers": {
+          "x": 319.5618387262184,
+          "y": -15237.278905972864
+        }
+      },
+      "markerKnowledge": {
+        "station:0,0": "sensed",
+        "landmark:1:8": "sensed"
+      }
+    },
+    "2": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": false,
+      "known": [],
+      "opened": false,
+      "questComplete": false,
+      "questItem": null,
+      "resolved": false,
+      "revealed": [],
+      "stage": 0,
+      "stations": []
+    },
+    "3": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": false,
+      "known": [],
+      "opened": false,
+      "questComplete": false,
+      "questItem": null,
+      "resolved": false,
+      "revealed": [],
+      "stage": 0,
+      "stations": []
+    },
+    "4": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": false,
+      "known": [],
+      "opened": false,
+      "questComplete": false,
+      "questItem": null,
+      "resolved": false,
+      "revealed": [],
+      "stage": 0,
+      "stations": []
+    },
+    "5": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": false,
+      "known": [],
+      "opened": false,
+      "questComplete": false,
+      "questItem": null,
+      "resolved": false,
+      "revealed": [],
+      "stage": 0,
+      "stations": []
+    },
+    "6": {
+      "charted": [],
+      "deposited": 0,
+      "destroyedEnemies": 0,
+      "discoveries": 0,
+      "donated": {},
+      "explored": "",
+      "greetings": {},
+      "holodisk": false,
+      "introduced": false,
+      "known": [],
+      "opened": false,
+      "questComplete": false,
+      "questItem": null,
+      "resolved": false,
+      "revealed": [],
+      "stage": 0,
+      "stations": []
+    }
+  },
+  "prologueSeen": false,
+  "seenConversations": [],
+  "selectedGalaxy": 1,
+  "started": true,
+  "tasks": {},
+  "unlocked": [1],
+  "version": 14
+}

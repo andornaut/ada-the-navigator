@@ -10,7 +10,6 @@ import { PHANTOM_TUNING } from "../../data/phantom.ts";
 import { SUMMONS_RELEASE_DISTANCE, SUMMONS_RELEASE_SECONDS } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
-import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
@@ -124,7 +123,6 @@ import {
   spawnMemos,
 } from "./placement.ts";
 import {
-  activateRequiredWhirlpoolRoute,
   ensureDestination,
   ensureDestinationAt,
   installFrigateEscorts,
@@ -154,8 +152,8 @@ export {
 } from "./flightShared.ts";
 export { oreFieldClear } from "./placement.ts";
 export {
+  activateRequiredRolePlan,
   activateRequiredRoute,
-  activateRequiredWhirlpoolRoute,
   ensureDestination,
   ensureDestinationAt,
   ensureRouteEncounter,
@@ -659,18 +657,6 @@ export function populateRequiredChapterFlight(
     initializingRequiredChapter.delete(flight);
   }
   populateFlight(content, progress, flight);
-}
-
-/** Uses the same prevalidated full-state transfer as the other authored role plans. */
-export function activateRequiredCartwheelRoute(
-  content: GameContent,
-  progress: GalaxyProgress,
-  flight: FlightState,
-  id: string,
-): boolean {
-  return flight.galaxy === 2 && id === CARTWHEEL_STORY_SHIPS.station
-    ? activateRequiredWhirlpoolRoute(content, progress, flight, id)
-    : true;
 }
 
 export function populateRequiredFlight(

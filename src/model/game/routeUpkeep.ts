@@ -9,8 +9,7 @@ import type { GameContent, Vec } from "../../data/types.ts";
 import { ASTEROID_SHAPES } from "../asteroids.ts";
 import { earlyRequiredDestination, galaxyRoute } from "../campaignState.ts";
 import {
-  activateRequiredCartwheelRoute,
-  activateRequiredWhirlpoolRoute,
+  activateRequiredRolePlan,
   activateRouteEncounter,
   ensureDestination,
   ensureHuntingPacks,
@@ -194,12 +193,8 @@ export function advanceRequiredRoute(
     !progress.introduced &&
     f.freshDistance >= content.tuning.introFreshDistance
   ) {
-    if (
-      (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(content, progress, f, opener)) &&
-      activateRequiredCartwheelRoute(content, progress, f, opener)
-    ) {
-      ensureDestination(content, opener, f);
-    }
+    activateRequiredRolePlan(content, progress, f, opener);
+    ensureDestination(content, opener, f);
     if (f.freshDistance > previousFreshDistance && !progress.known.includes(opener)) {
       if (state.flight) {
         placePending(content, state, state.flight, opener);
@@ -217,12 +212,11 @@ export function advanceRequiredRoute(
       // A step that names its destination places it at once, where the Map shows it.
       revealedPlaces(f).some((place) => place.id === id))
   ) {
-    if (f.galaxy !== 3 || activateRequiredWhirlpoolRoute(content, progress, f, id)) {
-      ensureDestination(content, id, f);
-      if (f.freshDistance > previousFreshDistance && !progress.known.includes(id)) {
-        if (state.flight) {
-          placePending(content, state, state.flight, id);
-        }
+    activateRequiredRolePlan(content, progress, f, id);
+    ensureDestination(content, id, f);
+    if (f.freshDistance > previousFreshDistance && !progress.known.includes(id)) {
+      if (state.flight) {
+        placePending(content, state, state.flight, id);
       }
     }
   }

@@ -70,6 +70,7 @@ import {
   planningRequiredWorld,
   spawnEnemy,
 } from "./placement.ts";
+import { reportRequiredConflict, yieldToRequiredFormation } from "./requiredPrecedence.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { guardPack } from "./routeGuards.ts";
 import {
@@ -311,9 +312,12 @@ export function planRequiredWorld(
 
 export type RequiredRouteActivation =
   | { readonly status: "created" | "existing"; readonly guard: SpaceObject }
-  | { readonly status: "resolved" | "blocked" | "unplanned" };
+  | { readonly status: "resolved" | "conflict" | "unplanned" };
 
-/** Existing authored eligibility activates exact reserved actors, with no reward or discovery mutation. */
+/**
+ * Existing authored eligibility activates exact reserved actors, with no reward or discovery
+ * mutation. The guard outranks ambient content, so only an ownership conflict refuses it.
+ */
 export function activateRequiredRoute(
   content: GameContent,
   siteId: string,
@@ -339,7 +343,8 @@ export function activateRequiredRoute(
   }
   const support = group.filter(({ guard }) => guard.enemy?.escortOf === leader.guard.id);
   if (group.length !== support.length + 1 || support.length > FRIGATE_ESCORT_COUNT) {
-    return { status: "blocked" };
+    reportRequiredConflict(siteId, "its reserved formation is malformed");
+    return { status: "conflict" };
   }
   const actual = stationPopulationObjects(flight);
   const site = actual.find((object) => object.id === siteId);
@@ -349,7 +354,8 @@ export function activateRequiredRoute(
       (site.kind !== leader.site.kind ||
         worldDistance(flightWorldContext(flight), site, leader.site) !== 0))
   ) {
-    return { status: "blocked" };
+    reportRequiredConflict(siteId, "another object owns its site");
+    return { status: "conflict" };
   }
   const actors = [leader, ...support].map(({ guard }) => guard);
   if (
@@ -359,37 +365,29 @@ export function activateRequiredRoute(
         Object.hasOwn(flight.world.notables, actor.id),
     )
   ) {
-    return { status: "blocked" };
+    reportRequiredConflict(siteId, "an actor of its formation already exists");
+    return { status: "conflict" };
   }
-  const otherReservations = reservations.filter(({ site }) => site.id !== siteId);
-  const population = requiredWorldPopulation(flight, otherReservations);
-  const projection = {
-    ...flight,
-    objects: [...population, ...reservations.map(({ site }) => site)],
-  };
-  const context = questGuardPlacementContext(content, projection);
-  const policy = SPAWNER_POLICIES[flight.galaxy];
-  if (
-    !stationFormationClear(context, actors) ||
-    !worldFitsEncounter(
-      hostileStationContext(flight),
-      policy,
-      worldSpawnerStage(flightWorldContext(flight), policy, leader.guard),
-      ROUTE_POSITION[flight.galaxy],
-      population,
-      leader.guard,
-      {
+  const population = requiredWorldPopulation(
+    flight,
+    reservations.filter(({ site }) => site.id !== siteId),
+  );
+  yieldToRequiredFormation(
+    content,
+    {
+      actors,
+      occupants: [...population, ...reservations.map(({ site }) => site)],
+      plan: {
         archetype: "frigate",
         count: 1,
         ...(support.length
           ? { escorts: { archetype: "fighter" as const, count: support.length } }
           : {}),
       },
-      questGuardFormationReach(context, actors),
-    )
-  ) {
-    return { status: "blocked" };
-  }
+      population,
+    },
+    flight,
+  );
   const transferred = takeRequiredPlan(flight, siteId);
   if (!transferred) {
     return { status: "unplanned" };
@@ -816,37 +814,49 @@ export function planRequiredCartwheelRoute(
   }
 }
 
-/** Authored model eligibility transfers reserved full states once after geometry validation. */
-export function activateRequiredWhirlpoolRoute(
+/**
+ * Authored model eligibility transfers reserved full states once. The role's actors outrank
+ * ambient content, so only an ownership conflict refuses them.
+ */
+export function activateRequiredRolePlan(
   content: GameContent,
   progress: GalaxyProgress,
   flight: FlightState,
   id: string,
-): boolean {
+): void {
   const plan = readRequiredRolePlan(flight, id);
   if (!plan) {
-    return true;
+    return;
   }
   const otherPlans = Object.values(flight.requiredPlans ?? {}).filter((entry) => entry !== plan);
-  const projection = {
-    ...flight,
-    objects: [
-      ...stationPopulationObjects(flight),
-      plan.site,
-      ...otherPlans.flatMap((entry) => [entry.site, ...requiredPlanActors(entry)]),
-    ],
-  };
-  if (!stationFormationClear(questGuardPlacementContext(content, projection), plan.actors)) {
-    return false;
-  }
-  const transferred = takeRequiredRolePlan(progress, flight, id);
-  if (!transferred) {
-    return false;
-  }
+  const population = [
+    ...stationPopulationObjects(flight),
+    ...otherPlans.flatMap((entry) => requiredPlanActors(entry)),
+  ];
+  yieldToRequiredFormation(
+    content,
+    {
+      actors: plan.actors,
+      occupants: [
+        ...stationPopulationObjects(flight),
+        plan.site,
+        ...otherPlans.flatMap((entry) => [entry.site, ...requiredPlanActors(entry)]),
+      ],
+      plan: {
+        archetype:
+          plan.role === "whirlpool-sounder" ? "capital" : routeArchetype(flight.galaxy, id),
+        count: 1,
+      },
+      population,
+    },
+    flight,
+  );
+  // The plan was read above, so the transfer holds it; an ownership conflict throws there.
+  const transferred = takeRequiredRolePlan(progress, flight, id)!;
   if (transferred.role === "whirlpool-sounder") {
     reserveWhirlpoolDiskSite(flight, transferred.site);
     restoreWhirlpoolSounder(content, transferred.actors, flight);
-    return true;
+    return;
   }
   for (const actor of [transferred.site, ...transferred.actors]) {
     canonicalObject(flight, actor);
@@ -861,5 +871,4 @@ export function activateRequiredWhirlpoolRoute(
     }
   }
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);
-  return true;
 }

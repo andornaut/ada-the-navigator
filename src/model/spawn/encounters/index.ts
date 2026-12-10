@@ -169,6 +169,20 @@ export function worldEncounterPopulationRefusal(
   });
 }
 
+/** The live ships a formation's population limits count: its whole local neighbourhood. */
+export function worldEncounterNeighbours(
+  context: SpawnerContext,
+  policy: SpawnerPolicy,
+  position: RoutePosition,
+  objects: readonly SpaceObject[],
+  centre: Vec,
+  plan: EncounterPlan,
+  actualReach = 0,
+): SpaceObject[] {
+  const reach = Math.max(groupReach(policy, position, plan), actualReach);
+  return neighbours(context, policy, reach, centre, liveOccupants(objects));
+}
+
 interface PopulationFootprint {
   readonly archetypes: readonly EnemyActorKind[];
   readonly capitals: number;

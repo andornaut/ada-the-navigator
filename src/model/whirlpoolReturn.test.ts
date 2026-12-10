@@ -5,7 +5,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch } from "../testing/launch.ts";
 import { pointOnCurrent, worldFlowAt, worldNearestOnCurrent } from "./currents.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { activateRequiredWhirlpoolRoute } from "./flight/index.ts";
+import { activateRequiredRolePlan } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import {
   planWhirlpoolSong,
@@ -26,8 +26,8 @@ it("guides the family return through a real current and reprojects a drift acros
   const progress = model.state.progress[3];
   const family = readRequiredRolePlan(flight, "family")!.site;
   const whale = readRequiredRolePlan(flight, "whale")!.site;
-  expect(activateRequiredWhirlpoolRoute(CONTENT, progress, flight, "family")).toBe(true);
-  expect(activateRequiredWhirlpoolRoute(CONTENT, progress, flight, "whale")).toBe(true);
+  activateRequiredRolePlan(CONTENT, progress, flight, "family");
+  activateRequiredRolePlan(CONTENT, progress, flight, "whale");
   Object.assign(progress, { introduced: true, known: ["whale", "family"], stage: 3 });
   expect(whirlpoolSongWaypoint(flight, progress)).toBeNull();
   progress.stage = 4;

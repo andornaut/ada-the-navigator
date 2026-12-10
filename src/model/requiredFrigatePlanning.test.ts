@@ -219,7 +219,7 @@ it("generates optional content around hidden required footprints and retains cap
   expect(progress.known).toEqual([]);
 });
 
-it("retains the same hidden plan when activation geometry fails and transfers it only after validation", () => {
+it("clears ambient scenery from the reserved spot and transfers the same plan at activation", () => {
   const flight = createUnpopulatedFlight(CONTENT, 1, 173);
   const progress = newGameState().progress[1];
   populateRequiredFlight(CONTENT, progress, ["growers"], flight);
@@ -234,11 +234,6 @@ it("retains the same hidden plan when activation geometry fails and transfers it
     y: plan.leader.y,
   };
   flight.objects.push(blocker);
-  const before = structuredClone(flight);
-  expect(activateRequiredRoute(CONTENT, "growers", flight).status).toBe("blocked");
-  expect(readRequiredPlan(flight, "growers")).toBe(plan);
-  expect(flight).toEqual(before);
-  flight.objects = flight.objects.filter(({ id }) => id !== blocker.id);
   const result = activateRequiredRoute(CONTENT, "growers", flight);
   expect(result.status).toBe("created");
   if (result.status !== "created") {
@@ -246,4 +241,6 @@ it("retains the same hidden plan when activation geometry fails and transfers it
   }
   expect(result.guard).toBe(plan.leader);
   expect(readRequiredPlan(flight, "growers")).toBeNull();
+  expect(flight.objects.some(({ id }) => id === blocker.id)).toBe(false);
+  expect(flight.objects.some(({ id }) => id === "growers")).toBe(true);
 });

@@ -5,7 +5,7 @@ import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { cartwheelRequiredSites } from "./cartwheel/sites/index.ts";
 import {
-  activateRequiredCartwheelRoute,
+  activateRequiredRolePlan,
   createUnpopulatedFlight,
   planRequiredCartwheelRoute,
   populateRequiredChapterFlight,
@@ -63,13 +63,9 @@ it("keeps actual Cartwheel launch reads hidden and Continue exact, then transfer
   expect(resumed.state.flight).toEqual(flight);
   const plan = readRequiredRolePlan(flight, "hub")!;
   const actor = plan.actors[0]!;
-  expect(activateRequiredCartwheelRoute(CONTENT, model.state.progress[2], flight, "hub")).toBe(
-    true,
-  );
+  activateRequiredRolePlan(CONTENT, model.state.progress[2], flight, "hub");
   expect(stationPopulationObjects(flight).find(({ id }) => id === actor.id)).toBe(actor);
-  expect(activateRequiredCartwheelRoute(CONTENT, model.state.progress[2], flight, "hub")).toBe(
-    true,
-  );
+  activateRequiredRolePlan(CONTENT, model.state.progress[2], flight, "hub");
   expect(stationPopulationObjects(flight).filter(({ id }) => id === actor.id)).toHaveLength(1);
   expect(flight.combat!.routeEncounters.filter((id) => id === "hub")).toHaveLength(1);
   expect(flight.requiredPlans?.hub).toBeUndefined();

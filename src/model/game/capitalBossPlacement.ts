@@ -19,7 +19,7 @@ import {
 import { capitalBossActor } from "../capitalBossEncounter.ts";
 import type { ChapterContext } from "../chapterProtocol.ts";
 import {
-  activateRequiredWhirlpoolRoute,
+  activateRequiredRolePlan,
   admitRedactEncounter,
   ensureDestinationAt,
   holdCartwheelClaimField,
@@ -229,10 +229,8 @@ export function prepareWhirlpoolDisk(
     }
     planRequiredWhirlpoolRoutes(capital.content, progress, flight, ["holodisk"]);
   }
-  if (
-    readRequiredRolePlan(flight, "holodisk")?.role === "whirlpool-sounder" &&
-    activateRequiredWhirlpoolRoute(capital.content, progress, flight, "holodisk")
-  ) {
+  if (readRequiredRolePlan(flight, "holodisk")?.role === "whirlpool-sounder") {
+    activateRequiredRolePlan(capital.content, progress, flight, "holodisk");
     progress.sounder = { phase: "active" };
   }
 }

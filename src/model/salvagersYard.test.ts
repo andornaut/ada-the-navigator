@@ -156,12 +156,13 @@ describe("Sunflower's salvagers' yard through each lifecycle path", () => {
     expectFindable(model);
   });
 
-  it("keeps the revealed site on the map and marked while capitals block the yard's guard", () => {
+  it("places the yard with its guard while capitals and ambient ships crowd the guard's spot", () => {
     const model = carryingFood();
     const flight = model.state.flight!;
     const site = model.state.progress[1].requiredSites!.salvagers!;
     talk(model, "workshop");
-    // Capitals holding the reserved guard's neighbourhood keep its formation from fitting.
+    // Capitals hold the reserved guard's neighbourhood beyond its local budget, and an ambient
+    // fighter sits on its spot.
     const leader = readRequiredPlan(flight, "salvagers")!.leader;
     for (let index = 0; index < 3; index++) {
       const angle = (index * Math.PI * 2) / 3;
@@ -174,23 +175,26 @@ describe("Sunflower's salvagers' yard through each lifecycle path", () => {
       const radius = 40;
       flight.objects.push({ ...at, enemy, hp: enemy.hp, id: enemy.id, kind: "enemy", radius });
     }
-    expect(activateRequiredRoute(CONTENT, "salvagers", structuredClone(flight)).status).toBe(
-      "blocked",
+    const spot = { x: leader.x + 10, y: leader.y };
+    const fighter = createEnemy(
+      enemyDefinition(1, "fighter"),
+      { archetype: "fighter", id: "crowd:fighter", packId: "pack:crowd", phase: 0 },
+      spot,
     );
+    flight.objects.push({
+      ...spot,
+      enemy: fighter,
+      hp: fighter.hp,
+      id: fighter.id,
+      kind: "enemy",
+      persistent: false,
+      radius: 40,
+    });
     model.step(1 / 60, idle);
-    expect(yardOf(flight)).toBeUndefined();
-    flight.player = { x: site.x + 20000, y: site.y };
-    expect(model.map?.places.find(({ id }) => id === "salvagers")).toMatchObject({
-      objective: true,
-      symbol: "salvagers",
-      x: site.x,
-      y: site.y,
-    });
-    expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === "salvagers")).toMatchObject({
-      identified: true,
-      symbol: "salvagers",
-      x: site.x,
-      y: site.y,
-    });
+    expect(readRequiredPlan(flight, "salvagers")).toBeNull();
+    expect(yardOf(flight)).toMatchObject({ x: site.x, y: site.y });
+    expect(flight.objects.some(({ id }) => id === "route:salvagers")).toBe(true);
+    expect(flight.objects.some(({ id }) => id === fighter.id)).toBe(false);
+    expectFindable(model);
   });
 });

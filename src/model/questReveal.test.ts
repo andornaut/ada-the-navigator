@@ -18,6 +18,7 @@ import {
   teleport as teleportFlight,
 } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { taskQuestId } from "./questDetails.ts";
 import { flightStationContext, worldStationsNear } from "./stations/index.ts";
 import type { HeldActivity, HeldJob } from "./types.ts";
@@ -142,7 +143,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(marker(resumed, "salvagers")).toMatchObject({ identified: true, symbol: "salvagers" });
   });
 
-  it("keeps the save valid while a revealed site waits in its required plan", () => {
+  it("places a revealed site with its guard beside an arrival and keeps the save valid", () => {
     // The browser smoke's friendly fixture: food aboard at the growers, their guard salvaged.
     const model = flying();
     Object.assign(model.state.progress[1], {
@@ -161,13 +162,18 @@ describe("a quest step reveals its destination when it becomes current", () => {
       }
     }
     const site = model.state.progress[1].requiredSites!.workshop!;
-    // A quantum jump arrival beside the workshop keeps its reserved guard from being placed.
+    // A quantum jump arrival beside the workshop does not hold back its required guard.
     flight.arrivals = [...(flight.arrivals ?? []), { x: site.x, y: site.y }];
     for (let frame = 0; frame < 30; frame++) {
       model.step(1 / 60, idle);
     }
-    expect(flight.requiredPlans?.workshop).toBeDefined();
-    expect(flight.objects.some(({ id }) => id === "workshop")).toBe(false);
+    expect(flight.requiredPlans?.workshop).toBeUndefined();
+    expect(flight.objects.find(({ id }) => id === "workshop")).toMatchObject({
+      x: site.x,
+      y: site.y,
+    });
+    // Ada waits at the growers, so the guard is stored beyond her simulation radius.
+    expect(stationPopulationObjects(flight).some(({ id }) => id === "route:workshop")).toBe(true);
     expect(marker(model, "workshop")).toMatchObject({
       identified: true,
       symbol: "workshop",
@@ -177,7 +183,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     });
     expect(place(model, "workshop")).toMatchObject({ objective: true, x: site.x, y: site.y });
     expect(flight.markerActors?.knowledge.workshop).toBeUndefined();
-    expect(model.state.progress[1].markerKnowledge?.workshop).toBeUndefined();
+    expect(model.state.progress[1].markerKnowledge?.workshop).toBe("identified");
     expect(inspectAdaSave(model.save()).status).toBe("valid");
   });
 

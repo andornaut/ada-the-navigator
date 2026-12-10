@@ -19,6 +19,7 @@ import {
 } from "../storyPlaces.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { canonicalPosition, flightWorldContext, worldDistance } from "../world/index.ts";
+import { reportRequiredConflict } from "./requiredPrecedence.ts";
 
 interface DestinationPlacementContext {
   readonly activateRequiredRoute: (content: GameContent, id: string, flight: FlightState) => void;
@@ -56,10 +57,16 @@ export function ensureDestination(
   }
   const rolePlan = readRequiredRolePlan(flight, id);
   if (rolePlan) {
+    // A role plan enters with its actors through activateRequiredRolePlan, which every caller
+    // outside planning runs first.
+    if (!context.planningRequiredWorld.has(flight)) {
+      reportRequiredConflict(id, "its role plan was not activated before placement");
+    }
     return rolePlan.site;
   }
   const pending = readRequiredPlan(flight, id);
   if (pending && !context.planningRequiredWorld.has(flight)) {
+    // The site and its guard enter together; only an ownership conflict leaves both reserved.
     context.activateRequiredRoute(content, id, flight);
     return (
       flight.objects.find((object) => object.kind === "destination" && object.id === id) ??
