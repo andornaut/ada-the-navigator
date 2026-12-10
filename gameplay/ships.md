@@ -81,12 +81,12 @@ with the hull. An enemy's facing is saved with its other state.
 | Ship          | Span (Ada widths) | `maxSpeed` | `accelerationSeconds` | `brakingSeconds` | `turnSeconds` | `aimTurnSeconds` |
 | ------------- | ----------------: | ---------: | --------------------: | ---------------: | ------------: | ---------------: |
 | Ada           |                 1 |        175 |                 0.521 |            1.039 |          0.20 |             0.08 |
-| `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.12 |             0.10 |
-| `fighter`     |                 1 |        150 |                 0.521 |            1.039 |          0.40 |             0.08 |
-| `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.60 |             0.12 |
-| `retaliator`  |    3 (Hauler 2.5) |        120 |                  1.20 |             1.50 |          0.90 |             0.35 |
-| `frigate`     |                 5 |        100 |                   1.5 |              2.0 |           1.2 |             0.40 |
-| `capital`     |                 6 |         80 |                   2.5 |              3.0 |           2.0 |             0.50 |
+| `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.10 |             0.10 |
+| `fighter`     |                 1 |        150 |                 0.521 |            1.039 |          0.20 |             0.15 |
+| `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.50 |             0.20 |
+| `retaliator`  |    3 (Hauler 2.5) |        120 |                  1.20 |             1.50 |          0.60 |             0.30 |
+| `frigate`     |                 5 |        100 |                   1.5 |              2.0 |           0.8 |             0.40 |
+| `capital`     |                 6 |         80 |                   2.5 |              3.0 |           1.2 |             0.50 |
 | `platform`    |                 4 |          0 |                     – |                – |             – |             0.30 |
 
 Ada's values by engine level:
@@ -117,11 +117,10 @@ these multipliers:
 | `accelerationSeconds`                                | 0.80 / 0.95               |
 | `brakingSeconds`, `turnSeconds` and `aimTurnSeconds` | 0.875                     |
 
-Fighters handle like Ada at the same engine level: their
-`accelerationSeconds`, `brakingSeconds` and `aimTurnSeconds` are Ada's at that
-level and their `turnSeconds` is twice hers (0.478, 0.909, 0.07 and 0.36 at
-engine level 2), so they swing wider than she does. Their top speed is their
-own, scaled by the multiplier above. Enemies have no higher
+Fighters accelerate and brake like Ada at the same engine level: their
+`accelerationSeconds` and `brakingSeconds` are Ada's at that level (0.478 and
+0.909 at engine level 2). Their top speed, `turnSeconds` and `aimTurnSeconds`
+are their own, scaled by the multipliers above. Enemies have no higher
 engine level. A swarm matches Ada's top speed at the same
 engine level. The interceptor's top speed exceeds Ada's at the same engine
 level. The finale flagship shares Phantom's capital top speed, and moves at its
