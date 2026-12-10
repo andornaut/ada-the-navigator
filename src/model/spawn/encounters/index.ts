@@ -16,6 +16,7 @@ import {
   spawnerStageAtDistance,
 } from "../../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import { encounterOf } from "../../geography.ts";
 import type { SpaceObject } from "../../types.ts";
 import { type WorldCellContext, wrappedDistance } from "../../world/index.ts";
 
@@ -60,6 +61,17 @@ export function liveOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
   return objects.filter(
     (object) => object.kind === "enemy" && object.hp > 0 && !object.enemy?.salvaged,
   );
+}
+
+/**
+ * The live ships population limits count. Escorts, defenders and drones fly in their body's escort
+ * pack; they consume no budget slot and count toward no archetype limit.
+ */
+function budgetOccupants(objects: readonly SpaceObject[]): SpaceObject[] {
+  return liveOccupants(objects).filter(({ enemy }) => {
+    const pack = enemy?.packId;
+    return !pack || encounterOf(pack) === pack;
+  });
 }
 
 /** Free space required between any two placed spawn footprints: Ada's diameter. */
@@ -177,7 +189,7 @@ export function worldEncounterPopulationRefusal(
   });
 }
 
-/** The live ships a formation's population limits count: its whole local neighbourhood. */
+/** The live ships a formation's population limits count: its local neighbourhood, escorts aside. */
 export function worldEncounterNeighbours(
   context: SpawnerContext,
   policy: SpawnerPolicy,
@@ -188,7 +200,7 @@ export function worldEncounterNeighbours(
   actualReach = 0,
 ): SpaceObject[] {
   const reach = Math.max(groupReach(policy, position, plan), actualReach);
-  return neighbours(context, policy, reach, centre, liveOccupants(objects));
+  return neighbours(context, policy, reach, centre, budgetOccupants(objects));
 }
 
 interface PopulationFootprint {
@@ -207,7 +219,7 @@ function populationRefusal(
   centre: Vec,
   footprint: PopulationFootprint,
 ): PopulationRefusal | undefined {
-  const nearby = neighbours(context, policy, footprint.reach, centre, liveOccupants(objects));
+  const nearby = neighbours(context, policy, footprint.reach, centre, budgetOccupants(objects));
   const types = new Set<EnemyActorKind>(
     nearby.map((object) => object.enemy?.archetype ?? "fighter"),
   );

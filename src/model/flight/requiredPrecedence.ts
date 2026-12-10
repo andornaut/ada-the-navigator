@@ -10,7 +10,7 @@ import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { WIDEST_VIEW } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { retainedObject } from "../geography.ts";
+import { encounterOf, retainedObject } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
 import { markerActorTracked } from "../markerKnowledge.ts";
@@ -149,7 +149,7 @@ export function formationSpot(rank: (offset: Vec) => SpotRank): Vec | null {
 
 /**
  * Places a reserved formation for activation: moves it to the best spot in its patrol area, removes
- * the unseen ambient content touching it, then the nearest unseen ambient packs until it fits its
+ * the unseen ambient content touching it, then the nearest unseen ambient encounters until it fits its
  * local budget. The nearest spot that clears Ada, everything that stays and every arrival calm zone
  * wins; failing that, clearing Ada comes first, then what stays, then calm, and among spots inside
  * calm the one farthest from the arrivals. When no spot in the patrol area clears Ada, the search
@@ -198,10 +198,14 @@ export function admitRequiredFormation(
     }
   }
   const evicted = new Set<string>();
+  // An encounter leaves whole: a body takes its escorts, defenders or drones with it.
   const evict = (object: SpaceObject) => {
     const pack = object.enemy?.packId;
-    for (const member of pack
-      ? ambient.filter((other) => other.enemy?.packId === pack)
+    const encounter = pack ? encounterOf(pack) : null;
+    for (const member of encounter
+      ? ambient.filter(
+          (other) => other.enemy?.packId && encounterOf(other.enemy.packId) === encounter,
+        )
       : [object]) {
       evicted.add(member.id);
     }

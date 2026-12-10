@@ -13,6 +13,7 @@ import {
   worldFlowAt,
   worldNearestOnCurrent,
 } from "./currents.ts";
+import { escortPackId } from "./geography.ts";
 import { worldEngagementAdmissions, worldFitsEncounter } from "./spawn/encounters/index.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
@@ -88,6 +89,42 @@ describe("explicit periodic currents and encounter budgets", () => {
     expect(worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], objects, centre, plan)).toBe(
       true,
     );
+  });
+  it("lets neighbouring escorts consume no budget slot or archetype", () => {
+    const policy = SPAWNER_POLICIES[1],
+      stage = { ...spawnerStage(1, 0), localCap: 2, maxNearbyArchetypes: 2 };
+    const centre = { x: 0, y: 0 };
+    const ship = (id: string, archetype: "fighter" | "frigate" | "swarm", packId: string) =>
+      ({
+        enemy: { archetype, packId },
+        hp: 4,
+        id,
+        kind: "enemy",
+        radius: 10,
+        x: 0,
+        y: 0,
+      }) as SpaceObject;
+    const leader = ship("leader", "frigate", "pack:a");
+    const escorts = Array.from({ length: 4 }, (_, i) =>
+      ship(`escort:${i}`, i % 2 ? "swarm" : "fighter", escortPackId("pack:a")),
+    );
+    const plan = { archetype: "frigate" as const, count: 1 };
+    // The body and the planned frigate fill the cap of two; neither escort archetype counts.
+    expect(
+      worldFitsEncounter({}, policy, stage, ROUTE_POSITION[1], [leader, ...escorts], centre, plan),
+    ).toBe(true);
+    // A second body does count.
+    expect(
+      worldFitsEncounter(
+        {},
+        policy,
+        stage,
+        ROUTE_POSITION[1],
+        [leader, ship("other", "frigate", "pack:b"), ...escorts],
+        centre,
+        plan,
+      ),
+    ).toBe(false);
   });
   it("reserves nearest seam contacts before farther candidates without exceeding the cap", () => {
     const policy = SPAWNER_POLICIES[1],
