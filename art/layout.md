@@ -1002,9 +1002,7 @@ never below the gap that keeps neighbouring rows' press boxes disjoint, so
 the body scrolls only at that least gap.
 
 Switch rows show a 16 px [icon](settings-icons.md), label and any supporting
-note, then a 32 by 16 switch above its state label. Move and Aim use Shown
-and Hidden. Other switches use On and Off. FPS defaults to Off when no
-device preference is saved. The choice persists with the other device
+note, then a 32 by 16 switch above its state label. Move, Aim and FPS use Shown and Hidden. Other switches use On and Off. FPS defaults to Hidden when no device preference is saved. The choice persists with the other device
 settings, independently of saved progress. FPS shows the Game Kit
 readout at the screen's bottom right, 8 from the bottom and right safe-area
 edges; it follows the window, not a turned game frame, and may sit over the
