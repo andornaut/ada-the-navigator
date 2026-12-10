@@ -3989,11 +3989,18 @@ export function batchCaptures(ctx) {
   // at 720x360 and on the notched phone. `escort-formations.json` keeps each formation's count.
   async function escortFormations() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    // Guard support names its leader in `escortOf`; station defenders and platform drones carry
+    // their body's id as a prefix.
+    const member = (leaderId, { enemy, id }) =>
+      enemy?.escortOf === leaderId || (id !== leaderId && id.startsWith(`${leaderId}:`));
     /** Keeps only the enemies of `leaderId`'s formation and `keep`, holding their fire. */
     const formationOnly = (flight, leaderId, keep = []) => {
       flight.objects = flight.objects.filter(
-        ({ enemy, id, kind }) =>
-          kind !== "enemy" || id === leaderId || enemy?.escortOf === leaderId || keep.includes(id),
+        (object) =>
+          object.kind !== "enemy" ||
+          object.id === leaderId ||
+          member(leaderId, object) ||
+          keep.includes(object.id),
       );
       for (const { enemy } of flight.objects) {
         if (enemy) {
@@ -4003,7 +4010,7 @@ export function batchCaptures(ctx) {
           }
         }
       }
-      return flight.objects.filter(({ enemy }) => enemy?.escortOf === leaderId).length;
+      return flight.objects.filter((object) => member(leaderId, object)).length;
     };
     const guard = () => {
       const model = flightModel(1);
@@ -4019,12 +4026,12 @@ export function batchCaptures(ctx) {
       return { escorts: formationOnly(flight, leader.id), leader: leader.id, model };
     };
     const station = () => {
-      const model = flightModel(4);
+      const model = flightModel(5);
       const flight = model.state.flight;
       withoutEnemies(flight);
       const span = 200000;
       const [site] = hostileStationSites(
-        { ...flightWorldContext(flight), galaxy: 4, geographySeed: flight.seed },
+        { ...flightWorldContext(flight), galaxy: 5, geographySeed: flight.seed },
         { height: span, width: span, x: flight.player.x - span / 2, y: flight.player.y - span / 2 },
       )
         .slice()
@@ -4035,7 +4042,7 @@ export function batchCaptures(ctx) {
         );
       assert.ok(site, "Andromeda has a hostile station site");
       beside(flight, site, { x: 90, y: 0 });
-      materializeHostileStationRegion(CONTENT, model.state.progress[4], flight, {
+      materializeHostileStationRegion(CONTENT, model.state.progress[5], flight, {
         height: 2,
         width: 2,
         x: site.x - 1,
