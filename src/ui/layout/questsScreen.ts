@@ -271,4 +271,12 @@ export const QUESTS_SCREEN_STYLE = `
   min-width:0;overflow-wrap:anywhere}
 .ada-controls .ada-quest-content p{color:${COLOURS.cream}}
 .ada-controls .ada-quest-reward p{font-weight:bold}
+/* The Reward heading and its value share a row, SPACING.gap apart, the value under the heading
+   only when the row cannot hold both. */
+.ada-controls .ada-quest-reward{display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  column-gap:${units(SPACING.gap)};
+  row-gap:${units(SPACING.rowGap)}}
+.ada-controls .ada-quest-content .ada-quest-reward>h3{margin-bottom:0}
 `;

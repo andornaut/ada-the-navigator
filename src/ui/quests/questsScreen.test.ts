@@ -1095,6 +1095,14 @@ it("shows an unavailable endpoint in Disabled label, focus left to the Kit ring"
   expect(QUESTS_SCREEN_STYLE).not.toContain(":focus-visible");
 });
 
+it("splits the detail 3:2 and sets the Reward heading and value on one row", () => {
+  // art/layout.md "Quest detail": the left column takes 3/5 of the two-column width.
+  const style = QUESTS_SCREEN_STYLE.replace(/\s+/gu, " ");
+  expect(style).toContain("grid-template-columns:minmax(0,3fr) minmax(0,2fr);");
+  expect(style).toMatch(/\.ada-quest-reward\{display:flex; flex-wrap:wrap;/u);
+  expect(style).not.toContain("small");
+});
+
 it("edges the quest detail, its column rule and the route in the card rim at one game pixel", () => {
   const edge = "var(--ada-slice-1) solid #6b6685";
   const style = QUESTS_SCREEN_STYLE.replace(/\s+/gu, " ");
