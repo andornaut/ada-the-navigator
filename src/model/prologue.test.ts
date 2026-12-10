@@ -233,7 +233,9 @@ describe("prologue", () => {
 
   it("keeps answered questions selectable with completion through Previous, Continue and replay", () => {
     const model = started();
+    let parent = "";
     while (!model.storyView?.page.questions) {
+      parent = model.storyView?.page.text ?? "";
       model.storyNext();
     }
     const hub = model.storyView.page.id;
@@ -263,8 +265,9 @@ describe("prologue", () => {
     resumed.continueGame();
     expect(resumed.storyView?.page.id).toBe(hub);
     expect(resumed.storyView?.choices.every(({ completed }) => completed)).toBe(true);
+    // Previous goes to the questions page's parent, never to an answer Ada left.
     resumed.storyPrevious();
-    expect(resumed.storyView?.page.text).toContain("A disk that holds part of my memory.");
+    expect(resumed.storyView?.page.text).toBe(parent);
     expect(model.storyView?.page.action).toBe("Sit down");
     expect(model.state.prologueSeen).toBe(false);
     model.storyNext();

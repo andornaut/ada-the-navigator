@@ -68,15 +68,16 @@ export interface Scene {
    */
   readonly endsRun?: boolean;
 }
-/** A page shown earlier in the story run: its scene, its id and the questions asked by then. */
+/** A page of the story run: its scene, its id and the questions asked by then. */
 export interface StoryStep {
   readonly asked: readonly string[];
   readonly page: string;
   readonly scene: Scene;
 }
 /**
- * A place in a story run: the page on show, with the questions asked in its scene and the pages
- * shown before it in the run, across scene boundaries, for Previous.
+ * A place in a story run: the page on show, with the questions asked in its scene, and its
+ * ancestors in the run from the run's first page to its parent, across scene boundaries, for
+ * Previous. Where branches rejoin, the chain holds the branch page Ada came through.
  */
 export interface StoryPosition extends StoryStep {
   readonly trail: readonly StoryStep[];
@@ -118,6 +119,21 @@ export function shownChoices(position: StoryPosition): readonly StoryChoice[] {
   );
 }
 
+/**
+ * The pages that lead to a page in its scene: by Next, a choice or a question. An answer's Next
+ * back to its question page returns to an ancestor, so the answer does not lead to it.
+ */
+export function pagesLeadingTo(scene: Scene, id: string): readonly string[] {
+  const answers = new Set(lookup(scene, id).questions?.map(({ next }) => next));
+  return scene.pages
+    .filter(
+      (page) =>
+        (page.next === id && !answers.has(page.id)) ||
+        [...(page.choices ?? []), ...(page.questions ?? [])].some(({ next }) => next === id),
+    )
+    .map((page) => page.id);
+}
+
 /** The page a position shows, as a step of the run's trail. */
 export function stepOf(position: StoryPosition): StoryStep {
   return { asked: position.asked, page: position.page, scene: position.scene };
@@ -153,7 +169,7 @@ export function canGoBack(position: StoryPosition): boolean {
   return position.trail.length > 0;
 }
 
-/** The page shown before, in this scene or an earlier one of the run. */
+/** The current page's parent, in this scene or an earlier one of the run. */
 export function goBack(position: StoryPosition): StoryPosition {
   const step = position.trail.at(-1);
   if (!step) {
@@ -171,10 +187,20 @@ export function atRunEnd(position: StoryPosition): boolean {
   return Boolean(position.scene.endsRun) && position.page === position.scene.last;
 }
 
+/**
+ * The page a forward step reaches: a new child of the current page, or, when an answer returns to
+ * its question page, that ancestor with its own parent chain, so Previous never reaches the
+ * answer Ada left.
+ */
 function moveTo(position: StoryPosition, next: string | undefined): StoryPosition | null {
-  return next === undefined
-    ? null
-    : { ...position, page: next, trail: [...position.trail, stepOf(position)] };
+  if (next === undefined) {
+    return null;
+  }
+  const { scene, trail } = position;
+  const ancestor = trail.findLastIndex((step) => step.scene === scene && step.page === next);
+  return ancestor >= 0 && trail.slice(ancestor).every((step) => step.scene === scene)
+    ? { ...position, page: next, trail: trail.slice(0, ancestor) }
+    : { ...position, page: next, trail: [...trail, stepOf(position)] };
 }
 
 /**

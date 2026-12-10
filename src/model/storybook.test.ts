@@ -94,6 +94,17 @@ describe("storybook pages", () => {
     expect(currentPage(position).id).toBe("intro");
   });
 
+  it("goes back to the page's parent: the branch Ada came through, never an answer she left", () => {
+    const rejoined = advance(advance(advance(storyStart(branching))!, 1)!)!;
+    expect(rejoined.page).toBe("end");
+    expect(goBack(rejoined).page).toBe("b1");
+    expect(goBack(goBack(rejoined)).page).toBe("ask");
+    // The question page Ada returns to after an answer opens the scene, so it has no parent.
+    const returned = advance(advance(storyStart(asking), 1)!)!;
+    expect(returned).toMatchObject({ asked: ["two"], page: "ask", trail: [] });
+    expect(canGoBack(returned)).toBe(false);
+  });
+
   it("branches each choice one or two pages, then rejoins", () => {
     const read = (choice: number) => {
       const ids: string[] = [];
@@ -273,6 +284,22 @@ describe("story runs", () => {
     // Reading on ends the opening again and returns to the prologue, the effect still set.
     readTo(model, "prologue:0");
     expect(model.state.progress[1].opened).toBe(true);
+  });
+
+  it("goes back across a scene boundary through the rejoin's branch, also after save and restore", () => {
+    const model = started();
+    readTo(model, "opening");
+    model.storyChoose(1);
+    readTo(model, "prologue:0");
+    const reloaded = relaunch(CONTENT, model.save());
+    reloaded.continueGame();
+    for (const run of [model, reloaded]) {
+      const back = ["opening:farewell", "opening:branch:1", "opening"].map(() => {
+        run.storyPrevious();
+        return run.storyView?.page.id;
+      });
+      expect(back).toEqual(["opening:farewell", "opening:branch:1", "opening"]);
+    }
   });
 
   it("returns across boundaries to the page as shown, its asked questions kept", () => {

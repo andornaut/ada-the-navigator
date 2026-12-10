@@ -178,7 +178,7 @@ describe("optional Earth chapter replay", () => {
     const model = returnedToRoom();
     enterReplay(model);
     const missingRoom = model.saveDocument();
-    missingRoom.pendingStory!.cursor = { ...missingRoom.pendingStory!.cursor, trail: [] };
+    missingRoom.pendingStory!.cursor = { ...missingRoom.pendingStory!.cursor, earlier: [] };
     expect(restoreSave(missingRoom)).toBeNull();
     const unfinished = structuredClone(model.saveDocument());
     unfinished.progress[1].resolved = false;

@@ -1,4 +1,10 @@
-import type { Scene, StoryPosition, StoryStep } from "./storybook.ts";
+import {
+  pagesLeadingTo,
+  type Scene,
+  stepOf,
+  type StoryPosition,
+  type StoryStep,
+} from "./storybook.ts";
 
 const ROOM_BACKGROUNDS = [
   "adaRoom",
@@ -20,16 +26,22 @@ export interface StorySceneReference {
   readonly background?: StoryRoomBackground;
 }
 
-export interface StoryCursorStep {
+/**
+ * A scene of a saved story run: its last page shown (the page on show in the current scene), its
+ * asked questions and the branch page Ada came through at each rejoin on the way there.
+ */
+export interface StoryCursorScene {
   readonly scene: StorySceneReference;
   readonly page: string;
   readonly asked: readonly string[];
+  readonly branches: readonly string[];
 }
 
 export interface StoryCursor {
   readonly version: 1;
-  readonly current: StoryCursorStep;
-  readonly trail: readonly StoryCursorStep[];
+  readonly current: StoryCursorScene;
+  /** The run's earlier scenes, in order. */
+  readonly earlier: readonly StoryCursorScene[];
 }
 
 function record(
@@ -148,64 +160,60 @@ function validStep(
   return { asked: [...seen], page };
 }
 
-/** Canonical pages plus their optional-question returns bound the saved navigation trail. */
-function trailCapacity(scenes: Iterable<Scene>): number {
-  let capacity = 0;
-  for (const scene of scenes) {
-    capacity +=
-      scene.pages.length +
-      scene.pages.reduce(
-        (sum, page) =>
-          sum + (page.questions?.filter((question) => question.next !== undefined).length ?? 0),
-        0,
-      );
+/**
+ * A scene's pages from its first to `page`, each the parent of the next: at a rejoin, the one of
+ * `branches` that leads to it. Null unless the chain reaches the first page and uses every branch.
+ */
+function sceneChain(scene: Scene, page: string, branches: readonly string[]): string[] | null {
+  const chain = [page];
+  let used = 0;
+  let leading = pagesLeadingTo(scene, page);
+  while (leading.length > 0) {
+    const taken = leading.length === 1 ? leading : leading.filter((id) => branches.includes(id));
+    const parent = taken.length === 1 ? taken[0]! : undefined;
+    if (parent === undefined || chain.includes(parent)) {
+      return null;
+    }
+    used += leading.length > 1 ? 1 : 0;
+    chain.unshift(parent);
+    leading = pagesLeadingTo(scene, parent);
   }
-  return capacity;
+  return chain[0] === scene.pages[0]?.id && used === branches.length ? chain : null;
 }
 
-/** Replayable question transitions can revisit the same canonical pages indefinitely. */
-function trailFits(position: StoryPosition, scenes: Iterable<Scene>): boolean {
-  const steps = [...position.trail, position];
-  let length = position.trail.length;
-  for (let index = 1; index < steps.length; index++) {
-    const from = steps[index - 1]!;
-    const to = steps[index]!;
-    if (from.scene !== to.scene) {
-      continue;
-    }
-    const returnsToList = to.scene.pages.find(({ id }) => id === to.page);
-    const answer = from.scene.pages.find(({ id }) => id === from.page);
-    if (
-      answer?.next === to.page &&
-      returnsToList?.questions?.some(({ next }) => next === from.page)
-    ) {
-      length -= 2;
-    }
-  }
-  return length <= trailCapacity(scenes);
-}
-
-/** Store references and navigation state without copying authored pages or applying effects. */
+/**
+ * Store references and navigation state without copying authored pages or applying effects. Each
+ * scene of the run keeps its last page, its asked questions and the branch page Ada came through
+ * at each rejoin, from which the reader rebuilds the parent chain.
+ */
 export function storyCursor(
   context: { readonly reference: (scene: Scene) => StorySceneReference },
   position: StoryPosition,
 ): StoryCursor {
-  const scenes = new Map<string, Scene>();
-  const encode = (step: StoryStep): StoryCursorStep => {
-    const ref = reference(context.reference(step.scene));
-    const valid = validStep(step.scene, step.page, step.asked);
-    if (!ref || ref.id !== step.scene.id || !valid) {
+  const runs: StoryStep[][] = [];
+  for (const step of [...position.trail, stepOf(position)]) {
+    const run = runs.at(-1);
+    if (run?.[0]!.scene === step.scene) {
+      run.push(step);
+    } else {
+      runs.push([step]);
+    }
+  }
+  const scenes = runs.map((run): StoryCursorScene => {
+    const end = run.at(-1)!;
+    const ref = reference(context.reference(end.scene));
+    const valid = validStep(end.scene, end.page, end.asked);
+    const branches = run
+      .slice(0, -1)
+      .filter((_, index) => pagesLeadingTo(end.scene, run[index + 1]!.page).length > 1)
+      .map(({ page }) => page);
+    if (!ref || ref.id !== end.scene.id || !valid || !sceneChain(end.scene, end.page, branches)) {
       throw new RangeError("Invalid story cursor step");
     }
-    scenes.set(identity(ref), step.scene);
-    return { ...valid, scene: ref };
-  };
-  const current = encode(position);
-  const trail = position.trail.map(encode);
-  if (!trailFits(position, scenes.values())) {
-    throw new RangeError("Story cursor trail exceeds canonical pages");
-  }
-  return { current, trail, version: 1 };
+    return { ...valid, branches, scene: ref };
+  });
+  const current = scenes.pop()!;
+  return { current, earlier: scenes, version: 1 };
 }
 
 /** Resolve only canonical references; identical references share one scene per decode. */
@@ -214,19 +222,17 @@ export function readStoryCursor(
   value: unknown,
 ): StoryPosition | null {
   try {
-    const cursor = record(value, ["version", "current", "trail"]);
-    if (!cursor || cursor.version !== 1) {
-      return null;
-    }
-    const savedTrail = list(cursor.trail);
-    if (!savedTrail) {
+    const cursor = record(value, ["version", "current", "earlier"]);
+    const earlier = cursor && list(cursor.earlier);
+    if (!cursor || cursor.version !== 1 || !earlier) {
       return null;
     }
     const scenes = new Map<string, Scene>();
-    const decode = (value: unknown): StoryStep | null => {
-      const step = record(value, ["scene", "page", "asked"]);
+    const decode = (value: unknown): StoryStep[] | null => {
+      const step = record(value, ["scene", "page", "asked", "branches"]);
       const ref = step && reference(step.scene);
-      if (!step || !ref) {
+      const branches = step && list(step.branches);
+      if (!step || !ref || !branches?.every((id) => typeof id === "string")) {
         return null;
       }
       const key = identity(ref);
@@ -240,22 +246,19 @@ export function readStoryCursor(
         scenes.set(key, scene);
       }
       const valid = validStep(scene, step.page, step.asked);
-      return valid ? { ...valid, scene } : null;
+      const chain = valid && sceneChain(scene, valid.page, branches as string[]);
+      return chain ? chain.map((page) => ({ asked: valid.asked, page, scene })) : null;
     };
-    const current = decode(cursor.current);
-    if (!current) {
-      return null;
-    }
-    const trail: StoryStep[] = [];
-    for (const step of savedTrail) {
-      const decoded = decode(step);
-      if (!decoded) {
+    const steps: StoryStep[] = [];
+    for (const saved of [...earlier, cursor.current]) {
+      const run = decode(saved);
+      if (!run) {
         return null;
       }
-      trail.push(decoded);
+      steps.push(...run);
     }
-    const position = { ...current, trail };
-    return trailFits(position, scenes.values()) ? position : null;
+    const current = steps.pop()!;
+    return { ...current, trail: steps };
   } catch {
     return null;
   }

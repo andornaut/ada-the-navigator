@@ -56,7 +56,10 @@ const encoded = (f: ReturnType<typeof fixture>, position: StoryPosition) =>
 describe("canonical story cursors", () => {
   it("round-trips a real unresolved choice without selecting it or embedding its authored scene", () => {
     const f = fixture();
-    const position = { ...storyStart(f.first), page: "opening" };
+    let position = storyStart(f.first);
+    while (position.page !== "opening") {
+      position = advance(position)!;
+    }
     const before = JSON.stringify(position);
     const cursor = encoded(f, position);
     const decoded = readStoryCursor(f, cursor)!;
@@ -70,17 +73,37 @@ describe("canonical story cursors", () => {
     );
     expect(decoded.page).toBe("opening");
     expect(decoded.asked).toEqual([]);
-    expect(decoded.trail).toEqual([]);
+    expect(decoded).toEqual(position);
     expect(JSON.stringify(position)).toBe(before);
-    expect(Object.keys(cursor).sort()).toEqual(["current", "trail", "version"]);
+    expect(Object.keys(cursor).sort()).toEqual(["current", "earlier", "version"]);
+    expect(cursor.current.branches).toEqual([]);
     expect(Object.keys(cursor.current.scene).sort()).toEqual(["id", "variant"]);
     expect(JSON.stringify(cursor)).not.toContain(currentPage(position).text);
     expect(cursor.current.scene.effect).toBeUndefined();
   });
 
+  it("saves the branch taken at a rejoin and rebuilds the parent chain from it", () => {
+    const f = fixture();
+    let position = storyStart(f.first);
+    while (position.page !== "opening") {
+      position = advance(position)!;
+    }
+    const rejoin = advance(advance(position, 1)!)!;
+    expect(rejoin.page).toBe("opening:farewell");
+    const cursor = encoded(f, rejoin);
+    expect(cursor.current).toMatchObject({ branches: ["opening:branch:1"], page: rejoin.page });
+    const decoded = readStoryCursor(f, cursor)!;
+    expect(decoded).toEqual(rejoin);
+    expect(goBack(decoded).page).toBe("opening:branch:1");
+    cursor.current.branches = ["opening:branch:0"];
+    expect(goBack(readStoryCursor(f, cursor)!).page).toBe("opening:branch:0");
+    cursor.current.branches = [];
+    expect(readStoryCursor(f, cursor)).toBeNull();
+  });
+
   it("preserves explicit branch, optional-question history and Previous across scene boundaries", () => {
     const f = fixture();
-    const choice = { ...storyStart(f.opening), page: "opening" };
+    const choice = storyStart(f.opening);
     const branch = advance(choice, 1)!;
     let question = storyStart(f.prologue, [
       ...branch.trail,
@@ -93,10 +116,21 @@ describe("canonical story cursors", () => {
     const returned = advance(answer)!;
     expect(returned.asked).toHaveLength(1);
     const cursor = encoded(f, returned);
+    expect(cursor.earlier).toEqual([
+      { asked: [], branches: [], page: "opening:branch:1", scene: { id: "opening:1" } },
+    ]);
     const decoded = readStoryCursor(f, cursor)!;
-    expect(decoded).toEqual(returned);
+    const chain = ({ asked, page, scene, trail }: StoryPosition) => [
+      asked,
+      page,
+      scene,
+      trail.map((step) => [step.page, step.scene]),
+    ];
+    expect(chain(decoded)).toEqual(chain(returned));
     expect(shownChoices(decoded)).toEqual(shownChoices(returned));
-    expect(goBack(decoded).page).toBe(answer.page);
+    // Previous from the returned question page goes to its parent, never the answer left.
+    expect(goBack(decoded).page).toBe(goBack(question).page);
+    expect(goBack(decoded).page).not.toBe(answer.page);
     expect(goBack(decoded).scene).toBe(f.prologue);
     expect(decoded.trail[0]!.scene).toBe(f.opening);
     expect(f.resolve.mock.calls.filter(([ref]) => ref.id === "prologue")).toHaveLength(1);
@@ -157,9 +191,15 @@ describe("canonical story cursors", () => {
       },
     ],
     [
-      "unknown trail page",
+      "unknown earlier page",
       (value: ReturnType<typeof encoded>) => {
-        value.trail = [{ ...value.current, page: "missing" }];
+        value.earlier = [{ ...value.current, page: "missing" }];
+      },
+    ],
+    [
+      "unused branch",
+      (value: ReturnType<typeof encoded>) => {
+        value.current.branches = ["opening:branch:0"];
       },
     ],
     [
@@ -175,7 +215,7 @@ describe("canonical story cursors", () => {
     expect(readStoryCursor(f, value)).toBeNull();
   });
 
-  it("rejects duplicate asked targets and overlong trails using resolved canonical bounds", () => {
+  it("rejects duplicate asked targets", () => {
     const f = fixture();
     const question = f.prologue.pages.find((page) => page.questions?.length)!;
     const position = { ...storyStart(f.prologue), page: question.id };
@@ -183,19 +223,6 @@ describe("canonical story cursors", () => {
     const target = question.questions![0]!.next!;
     value.current.asked = [target, target];
     expect(readStoryCursor(f, value)).toBeNull();
-    value.current.asked = [];
-    const capacity =
-      f.prologue.pages.length +
-      f.prologue.pages.reduce(
-        (sum, page) =>
-          sum + (page.questions?.filter((question) => question.next !== undefined).length ?? 0),
-        0,
-      );
-    value.trail = Array.from({ length: capacity + 1 }, () => ({ ...value.current }));
-    expect(readStoryCursor(f, value)).toBeNull();
-    expect(
-      f.resolve.mock.calls.filter(([ref]) => ref.id === "prologue").length,
-    ).toBeLessThanOrEqual(2);
   });
 
   it("rejects accessors, symbols and custom prototypes without reading accessors", () => {
@@ -212,7 +239,7 @@ describe("canonical story cursors", () => {
     Object.setPrototypeOf(custom.current, { extra: true });
     expect(readStoryCursor(f, custom)).toBeNull();
     const array = encoded(f, storyStart(f.opening));
-    array.trail.extra = true;
+    array.earlier.extra = true;
     expect(readStoryCursor(f, array)).toBeNull();
     const arrayAccessor = encoded(f, storyStart(f.opening));
     Object.defineProperty(arrayAccessor.current.asked, "0", { enumerable: true, get: getter });
@@ -236,7 +263,7 @@ describe("canonical story cursors", () => {
     ).toBeNull();
     expect(readStoryCursor({ resolve: () => f.prologue }, cursor)).toBeNull();
     expect(cursor.current.asked).not.toBe(position.asked);
-    expect(cursor.trail).not.toBe(position.trail);
+    expect(cursor.earlier).not.toBe(position.trail);
     expect(() => storyCursor({ reference: () => ({ id: "missing" }) }, position)).toThrow(
       RangeError,
     );

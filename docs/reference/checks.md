@@ -376,8 +376,9 @@ space after closing the growers' question at the growers, where Use offers
 nothing, then Ada 150 world units from Sunflower's nearest station, where Use
 offers Dock.
 `growers-greeting` opens Clover's first greeting at Sunflower's growers in the
-Interaction card on the notched phone and at 720x360, and fails unless the
-greeting's page offers its topic list in place of Next.
+Interaction card on the notched phone and at 720x360, then its topic list again
+after the first topic's answer (`growers-greeting-<view>-return.png`), and fails
+unless each list offers its topics in place of Next and shows no Previous.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
@@ -419,7 +420,12 @@ within 1 CSS px) with neither face past the panel or the view nor its label cut
 off. It also opens the Outposts chapter's opening question and its first answer.
 Each page saves `astra-questions-<page>-<view>.png`; `astra-questions.json` gives
 each page's Previous and primary face boxes in CSS px, its panel's CSS box, and
-its text column, rule and choice column in logical px. `gc0063-flight` and
+its text column, rule and choice column in logical px. `earth-previous` takes
+Previous at 720x360 and on the notched phone from the prologue's first page over
+the scene boundary to Grandma's farewell and the opening branch Ada came
+through, and from Astra's questions page, returned to after an answer, to the
+page before it, saving `earth-previous-<run>-<page>-<view>.png`, and fails on
+any other page. `gc0063-flight` and
 `gc0063-station` take 720x360 and the notched phone in logical px:
 `gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the
 Ship card's rows with any box that scrolls or clips, for the ordinary and a
@@ -444,7 +450,7 @@ colors.
 dock with an exchange due in Talk: Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up exchanges
 at an Andromeda settlers' station. It takes each exchange's first line, which
 offers its topic list and fails if it shows Next, and the list again after the
-first topic's answer, and saves the panel's fill, outline and edges, its tab, portrait and
+first topic's answer, fails if either list shows Previous, and saves the panel's fill, outline and edges, its tab, portrait and
 words from the body's content box, every choice and paging face, each choice
 label's line count, the choice column and every box that scrolls in
 `station-talk-<view>.json`, in logical px. It fails if the panel draws a fill or outline

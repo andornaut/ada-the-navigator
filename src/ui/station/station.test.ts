@@ -1753,7 +1753,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     f.press(completed);
     f.press(talk);
     expect(f.button("What do beacons do?")).toBe(completed);
-    expect(f.button("Previous")).toBeDefined();
+    expect(f.button("Previous")).toBeUndefined();
     expect(completed.getAttribute("aria-label")).toBe("What do beacons do?, Topic completed");
     expect(f.doc.activeElement).toBe(talk);
     expect(choose).not.toHaveBeenCalled();

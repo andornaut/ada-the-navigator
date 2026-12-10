@@ -75,9 +75,9 @@ describe("Story Back to title and Continue", () => {
     expect(loaded.storyView?.choices).toEqual(before.choices);
     expect(loaded.storyView?.canGoBack).toBe(true);
     loaded.storyPrevious();
-    expect(loaded.storyView?.page.id).toContain(":answer:");
-    expect(loaded.storyView?.page).toEqual(answer);
-    loaded.storyPrevious();
+    // Previous goes to the question page's parent, never to the answer Ada left.
+    expect(loaded.storyView?.page.id).not.toContain(":answer:");
+    loaded.storyNext();
     expect(loaded.storyView?.choices).toEqual(before.choices);
     loaded.storyChoose(0);
     expect(loaded.storyView?.page).toEqual(answer);

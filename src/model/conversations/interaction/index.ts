@@ -45,6 +45,8 @@ type ResolvedTopicExit = { readonly index: number; readonly label: string };
 
 interface InteractionFrame {
   readonly copy: InteractionCopy;
+  /** The page whose outcome opened this panel, the parent of the panel's opening page. */
+  readonly origin: InteractionFrame | undefined;
   readonly page: InteractionPage;
   readonly panel: DialogueState;
   readonly topicExit: ResolvedTopicExit | undefined;
@@ -62,6 +64,40 @@ function interactionAnswerPages(topic: InteractionTopic): number {
 /** A topic list shows on the page of its introducing line, so that line has no page of its own. */
 function interactionFirstPage(topicExit: ResolvedTopicExit | undefined): InteractionPage {
   return topicExit ? { kind: "topics" } : { index: 0, kind: "main" };
+}
+
+/** The list a thread's last topic was chosen from. */
+function interactionTopicList(thread: InteractionThread): InteractionPage {
+  return thread.length > 1 ? { kind: "fork", thread: thread.slice(0, -1) } : { kind: "topics" };
+}
+
+/**
+ * The page that leads to this one in the panel's conversation tree, or undefined on the panel's
+ * opening page. A topic answer's parent is its list; the topic list opens the panel.
+ */
+function interactionParentPage({ page, topicExit }: InteractionFrame): InteractionPage | undefined {
+  if (page.kind === "main") {
+    if (topicExit && page.index <= topicExit.index) {
+      return { kind: "topics" };
+    }
+    return page.index > 0 ? { index: page.index - 1, kind: "main" } : undefined;
+  }
+  if (page.kind === "answer") {
+    return page.index > 0 ? { ...page, index: page.index - 1 } : interactionTopicList(page.thread);
+  }
+  if (page.kind === "fork") {
+    const pages = interactionAnswerPages(page.thread.at(-1)!.topic);
+    return pages > 0
+      ? { index: pages - 1, kind: "answer", thread: page.thread }
+      : interactionTopicList(page.thread);
+  }
+  return undefined;
+}
+
+/** Previous's target: the parent page, or on a panel's opening page the page that opened it. */
+function interactionParent(frame: InteractionFrame): InteractionFrame | undefined {
+  const page = interactionParentPage(frame);
+  return page ? { ...frame, page } : frame.origin;
 }
 
 function interactionNextPage(frame: InteractionFrame): InteractionPage | undefined {
@@ -130,11 +166,13 @@ function interactionTopicExit(copy: InteractionCopy): ResolvedTopicExit | undefi
   return undefined;
 }
 
-/** Traverses presentation pages and remembers the continuation of outcomes already applied. */
+/**
+ * Traverses presentation pages, where Previous goes to the current page's parent, and remembers
+ * the continuation of outcomes already applied.
+ */
 export class InteractionConversation {
   private live: InteractionFrame["panel"] | null = null;
   private frame: InteractionFrame | null = null;
-  private history: InteractionFrame[] = [];
   private readonly applied = new Map<
     InteractionFrame["panel"],
     { id: string; next: InteractionFrame }
@@ -148,15 +186,18 @@ export class InteractionConversation {
       return;
     }
     const topicExit = interactionTopicExit(copy);
+    // A panel opened by a choice on the live panel's page is that page's child.
+    const origin =
+      this.choosing && this.live && this.frame?.panel === this.live ? this.frame : undefined;
     const next: InteractionFrame = {
       copy,
+      origin,
       page: interactionFirstPage(topicExit),
       panel,
       topicExit,
     };
-    if (this.choosing && this.live && this.frame?.panel === this.live) {
-      this.applied.set(this.live, { id: this.choosing, next });
-      this.history.push(this.frame);
+    if (origin && this.choosing) {
+      this.applied.set(origin.panel, { id: this.choosing, next });
     } else {
       this.clearPage();
     }
@@ -193,7 +234,6 @@ export class InteractionConversation {
     const past = this.applied.get(this.frame.panel);
     if (past) {
       if (past.id === id) {
-        this.history.push(this.frame);
         this.frame = { ...past.next };
       }
     } else if (!this.afterAppliedOutcome) {
@@ -287,19 +327,18 @@ export class InteractionConversation {
   }
 
   get hasPrevious(): boolean {
-    return this.history.length > 0;
+    return this.frame !== null && interactionParent(this.frame) !== undefined;
   }
 
   previous(): void {
-    const previous = this.history.pop();
-    if (previous) {
-      this.frame = { ...previous };
+    const parent = this.frame && interactionParent(this.frame);
+    if (parent) {
+      this.frame = { ...parent };
     }
   }
 
   private showPage(page: InteractionPage): void {
     if (this.frame) {
-      this.history.push(this.frame);
       this.frame = { ...this.frame, page };
     }
   }
@@ -367,7 +406,6 @@ export class InteractionConversation {
     const from = this.frame;
     let next = from && this.applied.get(from.panel);
     if (from && next) {
-      this.history.push(from);
       while (next) {
         this.frame = { ...next.next };
         next = this.applied.get(this.frame.panel);
@@ -413,7 +451,6 @@ export class InteractionConversation {
   private clearPage(): void {
     this.live = null;
     this.frame = null;
-    this.history = [];
     this.applied.clear();
   }
 }

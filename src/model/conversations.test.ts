@@ -1710,6 +1710,57 @@ describe("Use conversation paging", () => {
     expect(run.line?.text).toBe("Middle");
   });
 
+  it("goes back to the current page's parent, never to the last page shown", () => {
+    const run = new InteractionConversation();
+    const answer = ["A1", "A2"].map((text) => ({ speaker: "Clover", text }));
+    run.show(
+      {
+        ...copy,
+        lines: [{ speaker: "Clover", text: "Start" }, copy.lines[1]!],
+        topics: [{ id: "a", label: "Branch A", lines: answer, returnTo: "topics" }],
+      },
+      panel,
+    );
+    const text = () => run.line?.text;
+    run.topicAction("a")();
+    run.advance();
+    expect(text()).toBe("A2");
+    run.previous();
+    expect(text()).toBe("A1");
+    run.advance();
+    expect(text()).toBe("A2");
+    run.previous();
+    expect(text()).toBe("A1");
+    run.previous();
+    expect(text()).toBe("Start");
+    expect(run.hasPrevious).toBe(false);
+
+    // The topic list Ada returns to after an answer is the opening page, with no Previous.
+    run.topicAction("a")();
+    run.advance();
+    run.advance();
+    expect([text(), run.topicExitLabel, run.hasPrevious]).toEqual([
+      "Start",
+      "Read last line",
+      false,
+    ]);
+    run.previous();
+    expect([text(), run.completedTopic("a")]).toEqual(["Start", true]);
+    run.topicExitAction()();
+    run.previous();
+    expect(text()).toBe("Start");
+  });
+
+  it("goes back from Skip's landing page to its parent, not to the page Skip left", () => {
+    const run = new InteractionConversation();
+    const lines = ["One", "Two", "Three", "Four"].map((text) => ({ speaker: "Clover", text }));
+    run.show({ lines, party: copy.party, topics: [] }, panel);
+    run.skip();
+    expect(run.line?.text).toBe("Four");
+    run.previous();
+    expect(run.line?.text).toBe("Three");
+  });
+
   it("offers Skip for a known linear panel successor without applying a model action to inspect it", () => {
     const run = new InteractionConversation();
     const linear = { ...panel, choices: [{ id: "continue", label: "Continue" }] };
@@ -1776,10 +1827,10 @@ describe("Use conversation paging", () => {
     run.advance();
     expect(run.topics.map(({ label }) => label)).toEqual(["Question"]);
     expect(run.completedTopic("question")).toBe(true);
+    // The returned topic list opens the conversation, so it has no Previous.
+    expect(run.hasPrevious).toBe(false);
     run.previous();
-    expect(run.line?.text).toBe("Nested answer");
-    run.advance();
-    expect(run.completedTopic("question")).toBe(true);
+    expect(run.topics.map(({ label }) => label)).toEqual(["Question"]);
     run.topicExitAction()();
     expect(run.choices).toEqual(panel.choices);
     run.previous();

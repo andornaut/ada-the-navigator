@@ -35,6 +35,11 @@ import { pauseClock, save, waitForWarpEnd } from "./browser-support.mjs";
 // opening question and its first answer. Each page saves astra-questions-<page>-<view>.png;
 // astra-questions.json gives each page's Previous and primary face boxes in CSS px, its panel's
 // CSS box and its text column, rule and choice column in logical px.
+//
+// `earth-previous` takes Previous by the parent rule at 720x360 and on the notched phone: from the
+// prologue's first page over the scene boundary to Grandma's farewell and the opening branch Ada
+// came through, and from Astra's questions page, returned to after an answer, to the page before
+// it. Each page saves earth-previous-<run>-<page>-<view>.png; the set fails on any other page.
 
 const [
   { GameModel },
@@ -43,7 +48,8 @@ const [
   { SAVE_RESTORE },
   { BACKGROUND_ART },
   { resolveStoryScene },
-  { isStoryRoomBackground },
+  { isStoryRoomBackground, storyCursor },
+  { advance, storyStart },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -52,6 +58,7 @@ const [
   import(new URL("../src/data/storybook.ts", import.meta.url)),
   import(new URL("../src/model/storyScenes.ts", import.meta.url)),
   import(new URL("../src/model/storyCursor.ts", import.meta.url)),
+  import(new URL("../src/model/storybook.ts", import.meta.url)),
 ]);
 
 const GALAXIES = [1, 2, 3, 4, 5, 6];
@@ -98,18 +105,22 @@ export function storyReferences() {
 }
 
 /**
- * A started game's save holding the story at `page` of the scene `reference`, reached through the
- * cursor steps in `trail`, its document first changed by `edit`.
+ * A started game's save holding the story at `page` of the scene `reference`, reached by the
+ * scene's default path after the run's `earlier` cursor scenes, its document first changed by
+ * `edit`.
  */
-export function heldStorySave({ page, reference, trail = [] }, edit = () => {}) {
+export function heldStorySave({ earlier = [], page, reference }, edit = () => {}) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.start();
   const document = model.saveDocument();
   edit(document);
-  document.pendingStory = {
-    cursor: { current: { asked: [], page, scene: reference }, trail, version: 1 },
-    slept: 0,
-  };
+  let position = storyStart(resolveStoryScene(STORY_CONTEXT, reference));
+  for (let left = position.scene.pages.length; position.page !== page && left > 0; left--) {
+    position = advance(position) ?? position;
+  }
+  assert.equal(position.page, page, `${reference.id} reaches ${page} by its default path`);
+  const { current } = storyCursor({ reference: () => reference }, position);
+  document.pendingStory = { cursor: { current, earlier, version: 1 }, slept: 0 };
   const serialized = JSON.stringify(document);
   const restored = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, JSON.parse(serialized));
   restored.continueGame();
@@ -470,16 +481,9 @@ export function storyCaptures(ctx) {
   // The pages the set opens: Astra's questions, reached from the page before it so Previous
   // shows, then the Outposts chapter's opening question and its first answer, reached from it.
   const QUESTIONS_PAGES = {
-    astra: {
-      ...ABOARD_PAGES.ordinary,
-      trail: [{ asked: [], page: "prologue:18", scene: { id: "prologue" } }],
-    },
+    astra: ABOARD_PAGES.ordinary,
     "outposts-opening": { page: "opening", reference: { id: "opening:1" } },
-    "outposts-answer": {
-      page: "opening:branch:0",
-      reference: { id: "opening:1" },
-      trail: [{ asked: [], page: "opening", scene: { id: "opening:1" } }],
-    },
+    "outposts-answer": { page: "opening:branch:0", reference: { id: "opening:1" } },
   };
   async function astraQuestions() {
     const questionsViews = [
@@ -528,6 +532,83 @@ export function storyCaptures(ctx) {
       assert.ok(oneRow, `${view.name} Previous and Sit down share one row`);
       assert.ok(!previous.clipped && !primary.clipped, `${view.name} faces unclipped`);
     });
+  }
+  // Previous by the parent rule (gameplay/rules.md "Dialogue navigation") in an Earth run, at
+  // 720x360 and on the notched phone: from the prologue's first page back over the scene boundary
+  // to Grandma's farewell and the second opening branch Ada came through to it, then from Astra's
+  // questions page, returned to after its first answer, to the page before it, never the answer.
+  async function earthPrevious() {
+    const firstLaunch = { id: "opening:1", variant: "firstLaunch" };
+    const prologue = { id: "prologue" };
+    const text = (reference, id) =>
+      resolveStoryScene(STORY_CONTEXT, reference).pages.find((page) => page.id === id).text;
+    const runs = [
+      {
+        entry: {
+          earlier: [
+            {
+              asked: [],
+              branches: ["opening:branch:1"],
+              page: "opening:farewell",
+              scene: firstLaunch,
+            },
+          ],
+          page: "prologue:0",
+          reference: prologue,
+        },
+        name: "boundary",
+        steps: [
+          ["farewell", "story-previous", text(firstLaunch, "opening:farewell")],
+          ["branch", "story-previous", text(firstLaunch, "opening:branch:1")],
+        ],
+      },
+      {
+        entry: ABOARD_PAGES.ordinary,
+        name: "returned",
+        steps: [
+          ["answer", "story-choice", text(prologue, "prologue:19:answer:0")],
+          ["list", "story-next", text(prologue, "prologue:19")],
+          ["parent", "story-previous", text(prologue, "prologue:18")],
+        ],
+      },
+    ];
+    const panel = ".ada-story-panel:not(.ada-dialogue-panel):not([hidden])";
+    const shows = (page, shown) =>
+      page.waitForFunction(
+        ([selector, start]) =>
+          [...document.querySelectorAll(`${selector} .ada-story-paragraph`)].some((node) =>
+            node.textContent.includes(start),
+          ),
+        [panel, shown.slice(0, 24)],
+        { timeout: 8000 },
+      );
+    await inTurn(
+      [{ insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport }, views.phone],
+      (view) =>
+        inTurn(runs, async ({ entry, name, steps }) => {
+          const page = await ctx.openHome(heldStorySave(entry), { viewport: view.viewport });
+          if (view.insets) {
+            await pauseClock(page);
+            await ctx.phoneInsets();
+            await page.clock.resume();
+          }
+          await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+          await waitForWarpEnd(page);
+          await shows(page, text(entry.reference, entry.page));
+          await page.waitForTimeout(600);
+          await ctx.pageShot(`earth-previous-${name}-start-${view.name}.png`);
+          await inTurn(steps, async ([step, action, shown]) => {
+            await page
+              .locator(`${panel} [data-action="${action}"] >> visible=true`)
+              .first()
+              .click();
+            await shows(page, shown);
+            await page.mouse.move(0, 0);
+            await page.waitForTimeout(600);
+            await ctx.pageShot(`earth-previous-${name}-${step}-${view.name}.png`);
+          });
+        }),
+    );
   }
   // The warp's geometry in logical px of its view (the jump canvas): the aboard ship's frame box
   // and centre, the story panel and its text column.
@@ -748,6 +829,7 @@ export function storyCaptures(ctx) {
     ["aboard-field-cost", aboardFieldCost],
     ["aboard-warp-close", aboardWarpClose],
     ["astra-questions", astraQuestions],
+    ["earth-previous", earthPrevious],
     ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],
       [`story-strips-${key}-1`, () => strips(view, 1)],

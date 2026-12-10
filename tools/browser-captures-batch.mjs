@@ -5423,6 +5423,11 @@ export function batchCaptures(ctx) {
           await panel.locator(".ui-dialogue-choice-stack button >> visible=true").first().click();
           await readAnswer(6);
         }
+        assert.equal(
+          await panel.locator('[data-dialogue-edge="start"] button >> visible=true').count(),
+          0,
+          `${name}'s ${step} topic list shows no Previous`,
+        );
         await page.mouse.move(0, 0);
         await page.waitForTimeout(400);
         const shot = `${exchange}-${step}`;
@@ -5716,8 +5721,9 @@ export function batchCaptures(ctx) {
   const artPolicyStoryPress = () =>
     screenViews("ada-0659-story-press", storyPress, ART_POLICY_VIEWS.slice(0, 1), ART_POLICY_ROWS);
   // Clover's first greeting at Sunflower's growers in the Interaction card, on the notched phone
-  // and at 720x360 (`growers-greeting-<view>.png`). The greeting's page offers the topic list
-  // and its named exit in place of Next; the set fails if the page shows Next.
+  // and at 720x360 (`growers-greeting-<view>.png`), then its topic list again after the first
+  // topic's answer (`growers-greeting-<view>-return.png`). The greeting's page offers the topic
+  // list and its named exit in place of Next; the set fails if either list shows Next or Previous.
   async function growersGreeting() {
     await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
       const { model, reach } = sunflowerOutposts();
@@ -5739,14 +5745,32 @@ export function batchCaptures(ctx) {
         /^A visitor! We grow food here/u,
         "The card opens on Clover's greeting",
       );
-      assert.equal(
-        await card.getByRole("button", { exact: true, name: CONTENT.labels.next }).count(),
-        0,
-        "The greeting offers its topics in place of Next",
-      );
+      const next = card.getByRole("button", { exact: true, name: CONTENT.labels.next });
+      const previous = card.getByRole("button", { exact: true, name: CONTENT.labels.previous });
+      const topicList = async (where) => {
+        assert.equal(await next.count(), 0, `The ${where} offers its topics in place of Next`);
+        assert.equal(await previous.count(), 0, `The ${where} shows no Previous`);
+      };
+      await topicList("greeting");
       await page.mouse.move(0, 0);
       await page.waitForTimeout(500);
       await ctx.pageShot(`${shot}.png`);
+      await card.locator(".ada-story-choices button >> visible=true").first().click();
+      // Next through the answer until its topic list returns in its place.
+      const readAnswer = async (left) => {
+        if ((await card.getAttribute("data-topic-page")) !== null) {
+          return;
+        }
+        assert.ok(left > 0, "The first topic returns to its list within six pages");
+        await next.click();
+        await page.waitForTimeout(150);
+        await readAnswer(left - 1);
+      };
+      await readAnswer(6);
+      await topicList("returned list");
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`${shot}-return.png`);
     });
   }
   // The supply run's Talk offer, headed by its name, with its two choices, idle and with a choice

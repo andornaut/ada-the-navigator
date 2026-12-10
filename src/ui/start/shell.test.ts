@@ -385,9 +385,9 @@ describe("held story title consumer", () => {
     expect(active.storyView?.choices).toEqual(before?.choices);
     expect(active.storyView?.canGoBack).toBe(true);
     active.storyPrevious();
-    expect(active.storyView?.page.id).toContain(":answer:");
-    expect(active.storyView?.page).toEqual(answer);
-    active.storyPrevious();
+    // Previous goes to the question page's parent, never to the answer Ada left.
+    expect(active.storyView?.page.id).not.toContain(":answer:");
+    active.storyNext();
     expect(active.storyView?.choices).toEqual(before?.choices);
     active.storyChoose(0);
     expect(active.storyView?.page).toEqual(answer);
