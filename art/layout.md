@@ -1204,26 +1204,36 @@ measures 638.98); the rule values are the specification.
   actions whose faces are their press areas, so the dialogue panel reserves
   no press margin below its last action. That face ends at the body's bottom,
   the top of the separator band, 12 above the stroke.
+- Talk content: Station Talk draws no task outline, tint or inset. The
+  speaker tab, text, portrait, choices and paging faces sit flush with the
+  body's content edges, quest page or not. The storybook page and the
+  conversation card keep their own rules.
 - Talk paging: Previous and Next sit on Talk's own paging row (the Kit
-  panel's `pagingHost`), `SPACING.gap` (8) below the panel, Previous at the
-  row's left edge and Next at its right edge, at least `BUTTON_GAP` (16)
-  apart. A linear page (no choices) gives the text column the panel's full
-  width and shows no column rule; the paging row runs across that width, so
-  Next sits on its own row below the text. On a fork the choice column is as
-  wide as its widest choice or as Previous and Next side by side, whichever
-  is wider, in whole units; the paging row sits under the choice column at
-  that width, and the text column and the choices end above it. The column
-  rule runs the full height from the text's top to the paging row's bottom.
-- Talk inset: the dialogue panel insets its content (speaker tab, text,
-  portrait, choices and paging faces) by `SPACING.gap` (8 logical px) on all
-  four sides from the inner edge of the 1 game px task outline. The inset is
-  the same whether or not the panel is tinted, so a page never shifts when the
-  tint turns on or off.
+  panel's `pagingHost`) in the choice column, `SPACING.gap` (8) below the
+  choices, Previous at the row's left edge and Next at its right edge, at
+  least `BUTTON_GAP` (16) apart. A linear page (no choices) gives the text
+  column the panel's full width and shows no column rule; the paging row runs
+  across that width, so Next sits on its own row below the text.
+- Talk columns: on a page with choices the choice column is as wide as its
+  widest choice face or as Previous and Next side by side, whichever is wider,
+  in whole units, so no choice wraps. The text column takes the rest: the
+  body width less 25 (12, the 1 px column rule, 12) and the choice column. The
+  column rule runs the body's full height.
+- Talk rows: the choice column holds at most three 48 rows. The paging row is
+  one row when Previous or Next shows, with both side by side, so a page with
+  paging has at most two choices and a page without it at most three. Three
+  rows need 176 either way: the choices' 8 top and bottom padding, 8 between
+  faces, and 8 from the choices to the paging row.
 
-| View    | Talk inset, logical | Measured, CSS px |
-| ------- | ------------------- | ---------------- |
-| 720x360 | 8                   | 8                |
-| 874x402 | 8                   | 8.93, drawn 9    |
+| View    | Choice column height | Three rows | Spare | Choice column at the widest current choice | Text column width |
+| ------- | -------------------- | ---------- | ----- | ------------------------------------------ | ----------------- |
+| 720x360 | 186                  | 176        | 10    | 304: “What's happening to the ships?”      | 327               |
+| 874x402 | 183                  | 176        | 7     | 304: “What's happening to the ships?”      | 310               |
+
+The widest current choice face measures 303.27 at 720x360 and 303.19 at
+874x402. At 874x402 the choices measure 182.69 high when they fill the column.
+Previous (109) and Next (71) side by side need 196, narrower than the widest
+choice.
 
 #### Footer fit
 
