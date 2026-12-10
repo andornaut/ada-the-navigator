@@ -277,7 +277,7 @@ describe("crystal rocks across Continue", () => {
     game.state.prologueSeen = true;
     game.state.progress[1].opened = true;
     game.state.progress[1].introduced = true;
-    game.state.progress[1].questComplete = true;
+    Object.assign(game.state.progress[1], { holodisk: true, questComplete: true });
     game.state.progress[1].resolved = true;
     game.startGalaxy(1);
     game.state.dialogue = null;
