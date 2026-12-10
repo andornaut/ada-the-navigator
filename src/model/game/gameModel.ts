@@ -6579,7 +6579,7 @@ export class GameModel {
     });
   }
 
-  /** Each untaken posted lead's Quests row: "Lead posted at {station}.", tracking its issuer. */
+  /** Each untaken posted lead's Quests row: "Lead posted at {station}", tracking its issuer. */
   private leadEntries(galaxy: GalaxyNumber): QuestEntry[] {
     return this.postedLeadIssuers(galaxy).map((issuer) => {
       const label = this.keeperStationName(galaxy, issuer);

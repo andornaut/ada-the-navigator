@@ -678,11 +678,10 @@ export const CONTENT: GameContent = {
     questExploreDetail: "Fly out and look around. Someone in this galaxy needs help.",
     questFoodAboard: "Food aboard",
     questFoodDelivered: "Food delivered",
-    questFoodDetail:
-      "The growers need help repairing their equipment. Take their food to the workshop and ask for help.",
+    questFoodDetail: "The growers need repairs. Take their food to the workshop and ask for help.",
     questFrom: "From",
     questHuntDetail: "Find the {item} in the marked area with Penny.",
-    questLeadPosted: "Lead posted at {station}.",
+    questLeadPosted: "Lead posted at {station}",
     questLocate: "Show on map",
     questMiningDetail: "Deposit {required} ore at the hub after accepting this contract.",
     questNextAction: "Next action",
@@ -697,7 +696,7 @@ export const CONTENT: GameContent = {
     questReward: "Reward",
     questSparePartsAboard: "Spare parts aboard",
     questSparePartsDetail:
-      "The salvagers have parts to spare. Bring them to the workshop so it can repair the growers’ equipment.",
+      "The salvagers have parts to spare. Bring them to the workshop for the repairs.",
     questStoryProgress: "Story progress",
     questSupplyDetail: "Carry {item} from {source} to {destination}.",
     questSurveyDetail: "Fly close to {landmark} and Scan it.",

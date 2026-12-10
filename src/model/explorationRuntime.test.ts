@@ -473,7 +473,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       line: {
         kind: "job",
         target: issuer.id,
-        text: `Lead posted at ${outcome!.leadStation}.`,
+        text: `Lead posted at ${outcome!.leadStation}`,
       },
       locations: [{ id: issuer.id, label: outcome!.leadStation, symbol: "station" }],
     });
