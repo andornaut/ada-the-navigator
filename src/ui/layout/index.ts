@@ -104,6 +104,7 @@ export {
 } from "./galaxyMap.ts";
 export { ITEM_NOTICE, noticeIconLayout } from "./itemNotice.ts";
 export { NAVIGATION_DISCS } from "./navigationButton.ts";
+export { NO_ENTRY_GLYPH, noEntryGlyphStyle } from "./noEntryGlyph.ts";
 export { PAGE_DIVIDER_STYLE } from "./pageDivider.ts";
 export {
   badgeExtent,

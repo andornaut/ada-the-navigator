@@ -23,6 +23,7 @@ import {
   units,
   UNLISTED_COLOURS,
 } from "./core/index.ts";
+import { noEntryGlyphStyle } from "./noEntryGlyph.ts";
 import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
 import { STATION_FOOTER } from "./stationCard.ts";
 
@@ -462,9 +463,11 @@ ${EXCHANGE_DISABLED}{
 .ada-controls .ada-card .ada-confirm-emphasis{
   color:${TEXT_TOKENS.label}
 }
+/* An unavailable reason: body cream after the no-entry glyph (art/controls.md "Refusal notice"). */
 .ada-controls .ada-card .ada-confirm-reason{
-  color:${COLOURS.unavailableReason}
+  color:${COLOURS.cream}
 }
+${noEntryGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-card .ada-confirm-reason")}
 /* Keep the label gray between refusal flashes. */
 ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   color:${TEXT_TOKENS.disabledLabel}

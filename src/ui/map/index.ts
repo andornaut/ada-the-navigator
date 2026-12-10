@@ -4,6 +4,7 @@ export {
   chipGlyph,
   createMapScreen,
   MAP_SCREEN_STYLE,
+  MAP_THREAT_OUTLINE,
   mapDistance,
   type MapField,
   type MapScreenLabels,

@@ -21,7 +21,7 @@ const colors = {
   obstacle: "#D68B72",
   pointOfInterest: "#C4AFCC",
   shipHardpoint: "#70ACE8",
-  threat: "#FF6B6B",
+  threat: "#E4574E",
   weapon: "#F0BD68",
 };
 const palette = readSpacePalette({ colors, version: 1 })!;
@@ -78,7 +78,7 @@ describe("space palette boundary", () => {
   it("reads Art's space palette, with the edge markers' threat red", () => {
     const art = readSpacePalette(publicJson("/art/space-palette.json"));
     expect(art).toBeDefined();
-    expect(art!.threat).toBe(0xff6b6b);
+    expect(art!.threat).toBe(0xe4574e);
     expect(art!.pointOfInterest).toBe(0xc4afcc);
     expect(art!.ammo).toBe(0x8fd14f);
   });

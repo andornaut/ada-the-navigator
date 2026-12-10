@@ -145,6 +145,8 @@ const { materializeHostileStationRegion } = await import(
   new URL("../src/model/hostileStations/materialization/index.ts", import.meta.url)
 );
 
+const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.meta.url));
+
 const ALL = [1, 2, 3, 4, 5, 6];
 /** A selected ring's teal band and the ink inside it: the Map chip's. */
 const RING_COLOURS = { band: TASK_COLORS.story, ink: COLOURS.ink };
@@ -3443,11 +3445,112 @@ export function batchCaptures(ctx) {
   // Edge markers (art/space-palette.md "Edge markers"), each target past a different edge or
   // corner of the game area: an identified fighter, frigate, route-guarding frigate and hostile
   // station, and a sensed fighter drawn as the unidentified `?`, on Cartwheel's light field and
-  // Phantom's dark field, each outlined in ink. On Phantom the battle's flagship is the story's
+  // Phantom's dark field, outlined in ink on the light field and in white on the dark one
+  // (art/galaxies.md "Dark fields"). On Phantom the battle's flagship is the story's
   // target, the one enemy a task targets. Then Phantom's field with the ink edge on every
   // foreground kind at once: Ada, a fighter and a frigate, a plain and a crystal rock, Stardust,
   // ore, the ammo pack, the upgrade and a lit discovery cache in view, and the edge markers of an
   // identified fighter, frigate and hostile station and a sensed contact.
+  // The palette review (art/ui-theme.md "Meaning colours") in one view: a refused Shop buy
+  // confirm with its no-entry reason; a flight with the shield low and the Multi-Laser and
+  // Scattershot at level 2; Phantom's dark field with white-outlined threat marks (an identified
+  // fighter, frigate and hostile station past the edges, and an engaged frigate's ringed hull bar
+  // in view); and Needle's next ring gate at a go, caution and too-fast speed.
+  async function palette({ insets, viewport }) {
+    const view = sizeName(insets, viewport);
+    const opened = async (serialized, options) => {
+      await open(serialized, { ...options, viewport });
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      return ctx.page();
+    };
+    // Docked at Sunflower's nearest station with no Stardust: a Shop row's confirm gives its reason.
+    const docked = stationModel(1);
+    docked.state.economy.stardust = 0;
+    const [nearest] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+      (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+    );
+    docked.state.docked = nearest.id;
+    const station = await opened(canonical(docked, `palette-${view}-station`), { frozen: false });
+    await station.clock.resume();
+    await station.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+    await station.locator(".ada-shop-row:has(.ada-price) >> visible=true").first().click();
+    const reason = station.locator("[data-station-confirm] .ada-confirm-reason >> visible=true");
+    await reason.waitFor();
+    await station.mouse.move(0, 0);
+    await station.waitForTimeout(300);
+    await ctx.pageShot(`palette-${view}-confirm-refused.png`);
+    // The shield low, with level 2 pips on two weapons.
+    const hud = flightModel(1);
+    const flight = hud.state.flight;
+    withoutEnemies(flight);
+    flight.objects = [];
+    flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "multiLaser", "scattershot"])];
+    flight.ammo.multiLaser = 20;
+    flight.ammo.scattershot = 20;
+    flight.levels.weapons = { ...flight.levels.weapons, multiLaser: 2, scattershot: 2 };
+    flight.shield = 1;
+    await opened(canonical(hud, `palette-${view}-hud`));
+    await ctx.pageShot(`palette-${view}-shield-low-tier-2.png`);
+    // Phantom's threat marks on its dark field.
+    const phantom = flightModel(6);
+    const field = phantom.state.flight;
+    withoutEnemies(field);
+    addEnemy(phantom, {
+      archetype: "frigate",
+      id: "browser-palette:hull",
+      screen: { x: 160, y: -40 },
+    });
+    const known = [
+      addEnemy(phantom, {
+        archetype: "fighter",
+        id: "browser-palette:enemy",
+        screen: { x: 560, y: 0 },
+      }),
+      addEnemy(phantom, {
+        archetype: "frigate",
+        id: "browser-palette:heavy",
+        screen: { x: 520, y: -300 },
+      }),
+      addEnemy(phantom, {
+        archetype: "hostileStation",
+        id: "browser-palette:station",
+        screen: { x: -640, y: 0 },
+      }),
+    ];
+    field.markerActors = {
+      encounterSeed: flightEncounterSeed(field),
+      knowledge: Object.fromEntries(known.map(({ id }) => [id, "identified"])),
+    };
+    await opened(canonical(phantom, `palette-${view}-phantom`));
+    await ctx.pageShot(`palette-${view}-phantom-threat.png`);
+    // Needle's next gate in each speed band (art/needle.md "Ring gates").
+    await inTurn(
+      [
+        ["go", 0.3],
+        ["caution", 0.6],
+        ["too-fast", 0.9],
+      ],
+      async ([band, fraction]) => {
+        const model = flightModel(4);
+        const course = model.state.flight;
+        const gate = needleCourses(course).practice.gates[0];
+        const speed = fraction * shipTuning(ECONOMY, CONTENT, course.levels).physics.maxSpeed;
+        course.player = {
+          x: gate.point.x - gate.tangent.x * 12,
+          y: gate.point.y - gate.tangent.y * 12,
+        };
+        course.facing = { ...gate.tangent };
+        course.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
+        underPower(course);
+        withoutEnemies(course);
+        await opened(canonical(model, `palette-${view}-needle-${band}`));
+        await ctx.pageShot(`palette-${view}-needle-${band}.png`);
+      },
+    );
+  }
+
   async function markers() {
     await inTurn(
       [
@@ -10956,6 +11059,8 @@ export function batchCaptures(ctx) {
     "map-tracked": mapTracked,
     markers,
     needle,
+    palette: () => palette({ insets: false, viewport: { height: 360, width: 720 } }),
+    "palette-notch": () => palette(NOTCH_INSET_VIEW),
     "nose-heavy-missile": noseSet("heavyMissile", 1),
     "nose-laser": noseSet("laser", 1),
     "nose-multi-laser": noseSet("multiLaser", 3),

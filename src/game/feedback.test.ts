@@ -191,7 +191,7 @@ describe("model feedback", () => {
 describe("hit feedback", () => {
   it("flashes the threat red at full opacity on a hit and follows the approved 120 ms fade", () => {
     const palette = readSpacePalette(publicJson("/art/space-palette.json"))!;
-    expect(HIT_FLASH).toEqual({ colour: "#FF6B6B", duration: 120, width: 2 });
+    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 120, width: 2 });
     expect(HIT_FLASH_FILL).toBe(palette.threat);
     expect(hitFlashAlpha(false, 0)).toBe(1);
     for (const [since, opacity] of [

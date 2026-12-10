@@ -51,7 +51,7 @@ export const COLOURS = {
   /** Body text and row labels, the focus ring, the close X, card icons and HUD counts. */
   cream: "#ead4aa",
   /** Dad's name tab. */
-  dadTab: "#c4a6ec",
+  dadTab: "#d0a0fc",
   /** The flat unavailable face, also the card shade. */
   disabledFace: "#2f2d3d",
   /** Disabled labels and glyphs, and the shield bar's rim. */
@@ -73,11 +73,15 @@ export const COLOURS = {
   /** The modal dim, #101926 at alpha 0.70. */
   modalDim: "#101926b3",
   /** Mom's name tab. */
-  momTab: "#9fd98a",
+  momTab: "#a4dc90",
   /** The Multi-Laser disc face. */
   multiLaserFace: "#241827",
   /** HUD disc faces, the Laser disc face and the quest route panel. */
   navy: "#262b44",
+  /** Needle's next ring gate near the speed limit. */
+  needleGateCaution: "#f2d15a",
+  /** Needle's next ring gate at a passing speed. */
+  needleGateGo: "#9fd98a",
   /** The ore +N tick. */
   oreTick: "#e798cd",
   /** Every pressed flat control's face: HUD and Map discs, the close X, story actions and galaxy
@@ -87,7 +91,8 @@ export const COLOURS = {
   primaryLip: "#8a7148",
   /** The primary action's top highlight. */
   primaryRim: "#d2b886",
-  /** The refusal cue's red, also the low shield. */
+  /** The one red for block and danger: the refusal cue and glyph, the low shield, threat marks,
+   * the hit flash, the enemy hull bar and Needle's too-fast gate. */
   refusalRed: "#e4574e",
   /** Every text of an unaffordable or busy tile row. */
   rowDisabled: "#a6a2b8",
@@ -99,11 +104,11 @@ export const COLOURS = {
   secondaryLip: "#5f5980",
   /** The shield's delay overlay. */
   shieldDelay: "#4f7aa6",
-  /** The low shield's outer panel. */
-  shieldLowPanel: "#532e35",
-  /** The low shield pulse's peak. */
-  shieldLowPeak: "#ff8a80",
-  /** The Stardust +N tick. */
+  /** The low shield's opaque outer panel: refusal red mixed 30% over ink. */
+  shieldLowPanel: "#552831",
+  /** The low shield pulse's peak: refusal red mixed 50% toward white. */
+  shieldLowPeak: "#f2aba6",
+  /** Stardust gold: the +N tick and the quest-completion rim. */
   stardustTick: "#f4d98a",
   /** Supporting text, idle glyphs, the weapon focus face and the unnamed voice's tab. */
   supporting: "#b8b3c9",
@@ -111,8 +116,6 @@ export const COLOURS = {
   tileFace: "#46425e",
   /** Tow steel: a towed craft's notice. */
   towSteel: "#b8bfc9",
-  /** The reason shown above an unavailable station confirmation action. */
-  unavailableReason: "#ff9a91",
   /** Titles, pressed glyphs, the switch knob and the shield flash. */
   white: "#ffffff",
 } as const;
@@ -123,8 +126,6 @@ export const UNLISTED_COLOURS = {
   /** Achievement speech and notice ground. */
   achievementPanel: "#33243b",
   achievementText: "#fff1f7",
-  /** The hit flash. */
-  alertRed: "#FF6B6B",
   /** The controls overlay's inherited text colour. */
   controlsText: "#172335",
   /** The crash recovery button background on hover. */
@@ -141,22 +142,16 @@ export const UNLISTED_COLOURS = {
   galaxyRouteInnerRule: "#4a4660",
   /** The background beyond the galaxy route sky image. */
   galaxyRouteSky: "#1f1a38",
-  /** The grower's map chip. */
-  mapGrowers: "#9ccc5a",
   /** Outside the Local Map's playable diamond. */
   mapOuterBackground: "#131119",
   /** The map's point of interest lavender: the objective stroke and station chips. */
   mapPointOfInterest: "#c4afcc",
-  /** The workshop's map chip. */
-  mapWorkshop: "#f2d15a",
   /** The page and map field ground under the game. */
   pageBackground: "#101010",
   /** The page's inherited text colour and the frame rate readout's text. */
   pageText: "#ededed",
   /** The quest detail and exchange row ground. */
   panelFace: "#302e42",
-  /** The quest-completion label's gold rim. */
-  questCompletionRim: "#fee096",
   /** The quest-completion label's cream text. */
   questCompletionText: "#fff3d1",
   /** The quiet Copy diagnostics text action in Settings. */

@@ -1,3 +1,4 @@
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { exceedsSlop } from "@andornaut/game-kit/runtime/input/hold";
 import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
@@ -31,7 +32,7 @@ import {
 } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
-import { readMapArea } from "../../art/index.ts";
+import { DARK_FIELD, readMapArea } from "../../art/index.ts";
 import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
@@ -263,10 +264,18 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
   };
 }
 
-/** The galaxy's field: its name, background and fog colours. */
+/**
+ * A threat mark's outline on a dark field (art/galaxies.md "Dark fields"): the hostile station's
+ * chip edge here, and its edge marker's and the threat discs' outline in flight.
+ */
+export const MAP_THREAT_OUTLINE = cssHex(DARK_FIELD.markerOutline);
+
+/** The galaxy's field: its name, background and fog colours, and whether it is light. */
 export interface MapField {
   readonly background: string;
   readonly fog: string;
+  /** `tint.light`: a hostile station's chip edge is ink there and white on a dark field. */
+  readonly light: boolean;
   readonly name: string;
 }
 
@@ -565,6 +574,13 @@ ${chipBadgeStyle({
   z-index:2;
   background:${MAP_COLORS.ink};
   color:var(--face)
+}
+/* A hostile station's chip is a threat mark: on a dark field its edge is white, selected or not
+   (art/galaxies.md "Dark fields"). */
+@media (forced-colors:none){
+  .ada-controls .ada-map-screen:not([data-light="true"]) .ada-map-places .ada-map-place[data-symbol="hostileStation"]{
+    --map-place-rim:${MAP_THREAT_OUTLINE}
+  }
 }
 @media (forced-colors:active){
   .ada-controls .ada-map-screen button.ada-map-place{
@@ -1737,6 +1753,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       view = openingView(inner, field, worldSide(), places(), state.map.player);
     }
     screen.style.setProperty("--map-field", state.field?.background ?? "");
+    screen.dataset.light = String(state.field?.light === true);
     header.paint(
       { insets, size, unit },
       { mapped: state.map.mapped, name: state.field?.name ?? "", surveyed: state.map.surveyed },

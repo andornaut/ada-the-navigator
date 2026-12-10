@@ -69,7 +69,7 @@ try {
       y: Math.sin(i * 2.399) * (2000 + i * 500),
     }));
     const state = {
-      field: { background: "#d8c994", fog: "#8d825f", name: "Sunflower" },
+      field: { background: "#d8c994", fog: "#8d825f", light: true, name: "Sunflower" },
       inDanger: false,
       carrying: false,
       towing: false,

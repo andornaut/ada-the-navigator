@@ -17,7 +17,7 @@ import {
 import type { SpaceObject } from "../model/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
-import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/core/colours.ts";
+import { COLOURS } from "../ui/layout/core/colours.ts";
 import {
   createNeedleRenderer,
   type NeedleImage,
@@ -264,8 +264,8 @@ describe("Needle renderer lifecycle and published gate art", () => {
     const f = fixture();
     for (const [readiness, colour] of [
       ["red", COLOURS.refusalRed],
-      ["yellow", UNLISTED_COLOURS.mapWorkshop],
-      ["green", COLOURS.momTab],
+      ["yellow", COLOURS.needleGateCaution],
+      ["green", COLOURS.needleGateGo],
     ] as const) {
       f.renderer.draw({ ...f.frame, readiness });
       const gate = f.images.filter((i) => !i.destroyed && i.x === 360 && i.y === 180);

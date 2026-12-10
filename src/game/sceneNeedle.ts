@@ -18,7 +18,7 @@ import {
 } from "../model/needle/index.ts";
 import type { NeedleTrackedObjective } from "../model/needle/runtime/index.ts";
 import { flightWorldContext, type WorldContext, worldPoint } from "../model/world/index.ts";
-import { COLOURS, UNLISTED_COLOURS } from "../ui/layout/index.ts";
+import { COLOURS } from "../ui/layout/index.ts";
 
 /** A course uses one local world image for every gate, stitch and lamp. */
 export function needleCourseOffset(
@@ -257,9 +257,9 @@ export function needleRenderFrame(
 }
 
 const gateTint = {
-  green: hexColour(COLOURS.momTab),
+  green: hexColour(COLOURS.needleGateGo),
   red: hexColour(COLOURS.refusalRed),
-  yellow: hexColour(UNLISTED_COLOURS.mapWorkshop),
+  yellow: hexColour(COLOURS.needleGateCaution),
 };
 const untinted = hexColour(COLOURS.white);
 

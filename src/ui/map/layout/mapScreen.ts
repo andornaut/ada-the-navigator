@@ -71,7 +71,7 @@ export const MAP_COLORS = {
  * A hostile station's chip and edge marker face: the space palette's `threat` red, whatever task it
  * serves (art/map.md "Symbols"). Every other chip's face is its task tint (`TASK_COLORS`).
  */
-export const MAP_THREAT_FACE = UNLISTED_COLOURS.alertRed;
+export const MAP_THREAT_FACE = COLOURS.refusalRed;
 
 /** Each symbol's glyph: Art's map-*.svg masks (art/tools/map-icons.ts), including the generic job spot. */
 export const MAP_GLYPHS: Readonly<Record<MapSymbol | "hostileStation", string | null>> = {

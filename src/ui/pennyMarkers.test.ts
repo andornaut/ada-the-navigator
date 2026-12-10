@@ -17,7 +17,14 @@ import { adaActions } from "./actions/index.ts";
 import { units } from "./layout/core/css.ts";
 import { badgeExtent, chipBadgeExtent, PENNY_MARKER, teardropPath } from "./layout/pennyMarkers.ts";
 import { layoutTargetMarkers } from "./layout/targetMarkers.ts";
-import { chipFace, chipGlyph, MAP_COLORS, MAP_SYMBOL, MAP_THREAT_FACE } from "./map/index.ts";
+import {
+  chipFace,
+  chipGlyph,
+  MAP_COLORS,
+  MAP_SYMBOL,
+  MAP_THREAT_FACE,
+  MAP_THREAT_OUTLINE,
+} from "./map/index.ts";
 import {
   createPennyMarkerLayer,
   layoutTrackedLabels,
@@ -54,13 +61,11 @@ describe("Penny's existing marker art", () => {
     expect(pennyGlyph(hostile)).toBe(uiIconUrl("map-hostile-station"));
     expect(pennyGlyph({ ...hostile, identified: false })).toBe(uiIconUrl("map-unknown"));
     // The field's threat red, the same red as the Map chip's.
-    expect(pennyFace(hostile, "#ff6b6b")).toBe("#ff6b6b");
-    expect(chipFace({ ...hostile, job: false }).toLowerCase()).toBe("#ff6b6b");
-    expect(MAP_THREAT_FACE.toLowerCase()).toBe("#ff6b6b");
+    expect(pennyFace(hostile, "#e4574e")).toBe("#e4574e");
+    expect(chipFace({ ...hostile, job: false }).toLowerCase()).toBe("#e4574e");
+    expect(MAP_THREAT_FACE.toLowerCase()).toBe("#e4574e");
     expect(PENNY_MARKERS_STYLE).not.toContain('data-threat="hostileStation"');
-    for (const light of [false, true]) {
-      expect(pennyMarkerInkExtent(hostile, light)).toEqual(badgeExtent(0));
-    }
+    expect(pennyMarkerInkExtent(hostile)).toEqual(badgeExtent(0));
   });
   it("shares each target's Map chip glyph, the ? until it is identified", () => {
     expect(pennyGlyph(marker)).toBe(uiIconUrl("map-unknown"));
@@ -104,7 +109,7 @@ describe("Penny's existing marker art", () => {
     expect(PENNY_MARKER.pointer.faceApex).toBeCloseTo(18.571, 3);
     for (const symbol of ["wreck", "station", "destination"] as const) {
       for (const identified of [false, true]) {
-        expect(pennyMarkerInkExtent({ ...marker, identified, symbol }, true)).toEqual({
+        expect(pennyMarkerInkExtent({ ...marker, identified, symbol })).toEqual({
           height: 28,
           offset: { x: 3, y: 0 },
           width: 34,
@@ -126,17 +131,17 @@ describe("Penny's existing marker art", () => {
     // The sides of each teardrop are tangent to its disc: the apex angle is 2 acos(r / apex).
     expect((2 * Math.acos(14 / 20) * 180) / Math.PI).toBeCloseTo(91.15, 1);
     expect(teardropPath(14, 20)).toMatch(/^M20 0L/u);
-    for (const light of [false, true]) {
-      const outline = light ? 2 * LIGHT_FIELD.markerOutline : 0;
-      expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol: "enemy" }, light)).toEqual(
-        { height: 6 + outline, width: 6 + outline },
-      );
-      for (const symbol of ["guard", "heavy"] as const) {
-        expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol }, light)).toEqual({
-          height: 12 + outline,
-          width: 12 + outline,
-        });
-      }
+    // A threat disc's outline, ink or white, rings it on every field.
+    const outline = 2 * LIGHT_FIELD.markerOutline;
+    expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol: "enemy" })).toEqual({
+      height: 6 + outline,
+      width: 6 + outline,
+    });
+    for (const symbol of ["guard", "heavy"] as const) {
+      expect(pennyMarkerInkExtent({ ...marker, identified: true, symbol })).toEqual({
+        height: 12 + outline,
+        width: 12 + outline,
+      });
     }
   });
 });
@@ -670,14 +675,14 @@ describe("enemy marker colour and outline in every galaxy", () => {
   const galaxies = publicJson(ART_MANIFEST.galaxyFields);
   const palettes = galaxyPalettes(art, readGalaxyFields(galaxies));
   const light = readLightGalaxies(galaxies);
-  // The style the scene passes: whether the field draws its foreground edge.
+  // The style the scene passes: whether the field is light.
   const styles = GALAXY_NUMBERS.map((galaxy) => {
     const palette = palettes.get(galaxy)!;
     return {
       galaxy,
       style: {
         color: cssHex(palette.pointOfInterest),
-        light: foregroundEdge(galaxy) !== undefined,
+        light: lightGalaxy(light, galaxy),
         threat: cssHex(palette.threat),
       },
     };
@@ -698,18 +703,19 @@ describe("enemy marker colour and outline in every galaxy", () => {
   const threats = ["enemy", "heavy", "guard", "hostileStation"] as const;
   const discs = ["enemy", "heavy", "guard"] as const;
 
-  it("edges every galaxy in ink: the foreground edge, each enemy disc's ring and badge edge", () => {
+  it("outlines threat marks in ink on a light field and in white on a dark one", () => {
     expect(styles.map(({ galaxy }) => galaxy)).toEqual([...GALAXY_NUMBERS]);
     for (const { galaxy, style } of styles) {
       expect([galaxy, foregroundEdge(galaxy), style.light]).toEqual([
         galaxy,
         LIGHT_FIELD.ink,
-        true,
+        galaxy !== 6,
       ]);
     }
-    // Phantom keeps its dark field and still takes the ink edge.
+    // Phantom keeps its dark field: its threat marks take the white outline.
     expect(lightGalaxy(light, 6)).toBe(false);
     expect(MAP_COLORS.ink.toLowerCase()).toBe(cssHex(LIGHT_FIELD.ink));
+    expect(MAP_THREAT_OUTLINE).toBe("#ffffff");
     expect(LIGHT_FIELD.markerOutline).toBe(1);
     expect(MAP_SYMBOL.edge).toBe(1);
     // A badge's ink teardrop under its face teardrop, inset by the 1 edge; no light-field outline.
@@ -717,16 +723,23 @@ describe("enemy marker colour and outline in every galaxy", () => {
     expect(PENNY_MARKERS_STYLE).toContain(".ada-penny-face{fill:var(--marker-face)}");
     for (const symbol of discs) {
       expect(PENNY_MARKERS_STYLE).toContain(
+        `background:var(--marker-face);\nbox-shadow:0 0 0 ${units(1)} ${MAP_THREAT_OUTLINE}}`,
+      );
+      expect(PENNY_MARKERS_STYLE).toContain(
         `[data-threat="${symbol}"][data-light="true"]{\nbox-shadow:0 0 0 ${units(1)} ${MAP_COLORS.ink}}`,
       );
     }
+    // A hostile station's badge edge and pointer edge turn white on a dark field only.
+    expect(PENNY_MARKERS_STYLE).toContain(
+      `[data-symbol="hostileStation"]:not([data-light="true"]) .ada-penny-edge{\n    fill:${MAP_THREAT_OUTLINE}}`,
+    );
     expect(PENNY_MARKERS_STYLE).not.toContain('[data-threat="hostileStation"]');
     expect(PENNY_MARKERS_STYLE).not.toContain("--marker-edge");
   });
   it.each(representativeStyles)(
     "draws a task-target enemy, heavy, guard and hostile station threat red in galaxy $galaxy",
     ({ style }) => {
-      expect(style.threat).toBe("#ff6b6b");
+      expect(style.threat).toBe("#e4574e");
       const { root, ui } = layer();
       for (const symbol of threats) {
         for (const taskCategory of categories) {
@@ -864,7 +877,7 @@ it.each([false, true])(
       ui.place({ x: 0, y: 0 }, area, style, [known]);
       expect(root.children[0]!.children[0]).toBe(node);
       const disc = symbol === "enemy" ? 6 : symbol === "guard" || symbol === "heavy" ? 12 : 0;
-      const ink = disc ? disc + (light ? LIGHT_FIELD.markerOutline : 0) : 14 + 20;
+      const ink = disc ? disc + LIGHT_FIELD.markerOutline : 14 + 20;
       expect(area.width - left() - ink).toBe(EDGE_MARKERS.gap);
       expect(node.dataset.target).toBe(target.id);
       expect(node.dataset.identified).toBe("true");
@@ -978,7 +991,7 @@ it("widens a badged marker's extent to 15 on its badges' sides, never moving the
     const both = sides(chipBadgeExtent({ lead: true, repeat: true }, bearing));
     expect(both.right).toBeCloseTo(Math.max(plain.right, 15));
     expect(both.left).toBeCloseTo(repeat.left);
-    expect(pennyMarkerInkExtent({ ...marker, lead: true, repeat: true }, false, bearing)).toEqual(
+    expect(pennyMarkerInkExtent({ ...marker, lead: true, repeat: true }, bearing)).toEqual(
       chipBadgeExtent({ lead: true, repeat: true }, bearing),
     );
   }

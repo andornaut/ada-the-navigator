@@ -77,7 +77,7 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
     fontWeight: "700",
     justifyContent: "center",
   });
-  completion.style.setProperty("--notice-accent", UNLISTED_COLOURS.questCompletionRim);
+  completion.style.setProperty("--notice-accent", COLOURS.stardustTick);
   let completionLine: string | undefined;
   const achievement = createShortFlightPanel(parent, "ada-achievement-unlock");
   const trophy = parent.ownerDocument.createElement("span");
