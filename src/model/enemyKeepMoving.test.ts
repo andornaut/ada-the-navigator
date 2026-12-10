@@ -38,11 +38,12 @@ const spawn = (
 const observation = (peers: readonly EnemyState[], patch: Partial<EnemyContext> = {}) =>
   ({
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
+    aim: 1,
     dt,
     initialPackSizes: {},
-    lead: 1,
     peers,
     player: { x: 9000, y: 9000 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,

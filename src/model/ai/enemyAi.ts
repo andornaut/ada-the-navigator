@@ -3,6 +3,7 @@ import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/nu
 
 import { type EnemyActorKind, shipCatalogEntry } from "../../data/enemyActors.ts";
 import {
+  type AimMode,
   ENEMY_AIM,
   type EnemyDefinition,
   enemyWeaponReach,
@@ -14,6 +15,7 @@ import {
   type Point,
   type RetreatPolicy,
   RING_BOLTS,
+  volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { enemyEnginePhysics } from "../../data/enemyEngineLevels.ts";
@@ -29,6 +31,7 @@ import {
   type ForwardGuns,
   MINING_HULLS,
 } from "../../data/enemyNavigation.ts";
+import { enemyRandom } from "../../data/enemyRandom.ts";
 import type { PlatformWeapon } from "../../data/enemySignatures.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../data/galaxies.ts";
@@ -228,17 +231,19 @@ export interface EnemyContext extends WorldContext {
   enemyDrift?: Point;
   dormantPackMembers?: Readonly<Record<string, number>>;
   adaWidth: number;
+  /** The galaxy's Aim (ENEMY_AIM.aim). */
+  aim: number;
   dt: number;
   initialPackSizes: Readonly<Record<string, number>>;
   /** Pre-movement live loaded pack counts, including disabled survivors. */
   loadedPackMembers?: Readonly<Record<string, number>>;
-  /** The route position's lead (ENEMY_AIM.lead). */
-  lead: number;
   peers: readonly EnemyState[];
   player: Point;
   /** Ada's actual wrapped displacement in this simulation slice, including current drift. */
   playerDisplacement?: Point;
-  /** Ada's velocity averaged for aim (ENEMY_AIM.velocitySeconds). */
+  /** Ada's mean velocity over the Trend window (ENEMY_AIM.modeWindowSeconds.trend). */
+  playerTrend: Point;
+  /** Ada's mean velocity over the Lead window (ENEMY_AIM.modeWindowSeconds.lead). */
   playerVelocity: Point;
   /** Existing authored or escort leash for this actor. */
   pursuitHomeRadius?: number;
@@ -296,25 +301,132 @@ export interface EnemyIntent {
 const unit = direction;
 const UP: Point = { x: 0, y: -1 };
 
-/**
- * Ada's averaged velocity for aim after `dt` more seconds at `current`: an exponential average
- * with time constant ENEMY_AIM.velocitySeconds.
- */
-export function averageVelocity(dt: number, previous: Point, current: Point): Point {
-  const blend = 1 - Math.exp(-dt / ENEMY_AIM.velocitySeconds);
-  return {
-    x: previous.x + (current.x - previous.x) * blend,
-    y: previous.y + (current.y - previous.y) * blend,
-  };
+/** One recorded slice of Ada's velocity for aim. */
+export interface VelocitySample {
+  readonly dt: number;
+  readonly velocity: Point;
 }
 
 /**
- * A ship's lead skill for its life: the position's `lead` times 1 plus a seeded share up to
- * ENEMY_AIM.skillSpread either way, within [0, 1].
+ * Appends Ada's `velocity` over `dt` more seconds to `history`, oldest first, keeping only the
+ * samples the longest mode window (ENEMY_AIM.modeWindowSeconds.trend) still covers.
  */
-export function leadSkill(lead: number, id: string): number {
-  const spread = (seeded(id, 1) * 2 - 1) * ENEMY_AIM.skillSpread;
-  return clamp01(lead * (1 + spread));
+export function recordVelocity(dt: number, velocity: Point, history: VelocitySample[]): void {
+  if (!(dt > 0)) {
+    return;
+  }
+  history.push({ dt, velocity: { ...velocity } });
+  let covered = history.reduce((sum, sample) => sum + sample.dt, 0);
+  while (history.length > 1 && covered - history[0]!.dt >= ENEMY_AIM.modeWindowSeconds.trend) {
+    covered -= history.shift()!.dt;
+  }
+}
+
+/**
+ * Ada's mean velocity over the last `seconds` of `history`, or over all of it when it is shorter:
+ * her displacement over that window divided by its length. Empty, she counts as at rest.
+ */
+export function windowVelocity(seconds: number, history: readonly VelocitySample[]): Point {
+  let remaining = seconds;
+  let covered = 0;
+  const sum = { x: 0, y: 0 };
+  for (let index = history.length - 1; index >= 0 && remaining > 0; index--) {
+    const sample = history[index]!;
+    const share = Math.min(sample.dt, remaining);
+    sum.x += sample.velocity.x * share;
+    sum.y += sample.velocity.y * share;
+    covered += share;
+    remaining -= share;
+  }
+  return covered > 0 ? { x: sum.x / covered, y: sum.y / covered } : { x: 0, y: 0 };
+}
+
+/**
+ * A ship's Aim for its life: the galaxy's `aim` times 1 plus a seeded share up to
+ * ENEMY_AIM.aimSpread either way, within [0, 1].
+ */
+export function aimSkill(aim: number, id: string): number {
+  const spread = (seeded(id, 1) * 2 - 1) * ENEMY_AIM.aimSpread;
+  return clamp01(aim * (1 + spread));
+}
+
+/** The weapons that never aim direct (gameplay/ships.md "Enemy aim"). */
+const MISSILES: ReadonlySet<FireProfile["weapon"]> = new Set(["heavyMissile", "rapidMissile"]);
+
+/**
+ * The aim of the ship's next volley from the weapon `hardpointId` (null for its hull weapon), due
+ * once `cooldown` runs out, with its round on the weapon's clock, staggered like a staggered
+ * heavy's clocks, and its slot: its place in fire order among the weapons on its mode wheel.
+ */
+export function nextVolleyAim(
+  aim: number,
+  definition: EnemyDefinition,
+  hardpointId: string | null,
+  cooldown: number,
+  state: Pick<EnemyState, "age" | "id">,
+): VolleyAim & { readonly round: number; readonly slot: number } {
+  const part =
+    hardpointId === null ? null : definition.hardpoints.find((entry) => entry.id === hardpointId);
+  const profile = part?.kind === "weapon" ? part.fire : definition.fire;
+  const order = fireOrder(definition);
+  const index = order.findIndex((entry) => entry.id === hardpointId);
+  const interval = firingInterval(profile);
+  // Weapons on one clock share rounds: each one's slot counts those before it on its clock and
+  // its mode wheel.
+  const missile = MISSILES.has(profile.weapon);
+  const slot =
+    index >= 0
+      ? order
+          .slice(0, index)
+          .filter(
+            (entry) =>
+              firingInterval(entry.fire) === interval &&
+              MISSILES.has(entry.fire.weapon) === missile,
+          ).length
+      : 0;
+  const stagger =
+    definition.fireClockPolicy === "staggered-and-paused" && index >= 0 ? index / order.length : 0;
+  const round = volleyRound(interval, stagger, state.age + Math.max(0, cooldown));
+  const clock = `${state.id}:${interval}`;
+  return { ...volleyAim(aim, clock, profile.weapon, round, slot), round, slot };
+}
+
+/** One volley's aim: its mode and its random error either side of its line, in radians. */
+export interface VolleyAim {
+  readonly error: number;
+  readonly mode: AimMode;
+}
+
+/**
+ * The volley round of a weapon's volley at `time` seconds of the ship's age: its interval count,
+ * less `stagger`, its fire-order share of a staggered heavy's cycle, so one cycle of every mount
+ * shares a round.
+ */
+export function volleyRound(interval: number, stagger: number, time: number): number {
+  return Math.floor(time / interval - stagger);
+}
+
+/**
+ * The aim of volley `round` on the weapon clock `clock` (a ship's weapons sharing one firing
+ * interval) from its weapon at `slot` on its mode wheel (a missile's, for Heavy and Rapid
+ * Missiles): one seeded draw per round picks a start on the wheel and each weapon takes the entry
+ * `slot` places on, so a volley brackets Ada. Its error is a seeded share of the volley error at
+ * the galaxy's `aim` either way.
+ */
+export function volleyAim(
+  aim: number,
+  clock: string,
+  weapon: FireProfile["weapon"],
+  round: number,
+  slot: number,
+): VolleyAim {
+  const wheel: readonly AimMode[] = MISSILES.has(weapon)
+    ? ENEMY_AIM.missileWheel
+    : ENEMY_AIM.modeWheel;
+  const start = Math.floor(enemyRandom(`${clock}:volley:${round}`)() * wheel.length);
+  const error =
+    (enemyRandom(`${clock}:volley:${round}:${slot}`)() * 2 - 1) * volleyErrorRadians(aim);
+  return { error, mode: wheel[(start + slot) % wheel.length]! };
 }
 
 /**
@@ -1331,6 +1443,34 @@ function steering(
   return scale(behaviour.speedFraction, magnitude(advance) ? advance : along);
 }
 
+type WeaponHardpoint = HardpointDefinition & { kind: "weapon" };
+const fireOrders = new WeakMap<EnemyDefinition, readonly WeaponHardpoint[]>();
+
+/**
+ * A ship's weapon hardpoints in fire order: a mounted heavy's fill order, then its fixed front
+ * guns; otherwise their hardpoint order. A staggered heavy phases its clocks in this order.
+ */
+function fireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
+  const known = fireOrders.get(definition);
+  if (known) {
+    return known;
+  }
+  const fill = definition.mounts
+    ? [
+        ...definition.mounts.fill,
+        ...definition.hardpoints.flatMap((part) =>
+          part.kind === "weapon" && part.fixed ? [part.id] : [],
+        ),
+      ]
+    : definition.hardpoints.map((part) => part.id);
+  const order = fill.flatMap((id) => {
+    const part = definition.hardpoints.find((part) => part.id === id);
+    return part?.kind === "weapon" ? [part] : [];
+  });
+  fireOrders.set(definition, order);
+  return order;
+}
+
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
   return Math.max(0.01, profile.interval);
 }
@@ -1585,16 +1725,26 @@ export function stepEnemy(
         turnSeconds: Math.max(definition.physics.turnSeconds, definition.navigation!.turnSeconds),
       }
     : definition.physics;
-  const skill = leadSkill(context.lead, state.id);
+  const skill = aimSkill(context.aim, state.id);
   const drift = aimDrift(state.id, state.age);
+  const phasedHeavy = definition.fireClockPolicy === "staggered-and-paused";
+  const nextVolley = (hardpointId: string | null, cooldown: number): VolleyAim =>
+    nextVolleyAim(context.aim, definition, hardpointId, cooldown, state);
   /**
-   * An aimed weapon's wanted line from `origin`: it leads a seen Ada by the ship's skill at its
-   * shot's speed, then drifts sideways. Null when the origin is on the target.
+   * An aimed weapon's wanted line from `origin` for `volley`: a Direct volley aims at a seen Ada,
+   * a Lead or Trend one leads her by the ship's Aim from her velocity over its mode's window at
+   * its shot's speed; then it turns by the drift and the volley's error. Null when the origin is
+   * on the target.
    */
-  const lineOfFire = (origin: Point, profile: FireProfile): Point | null => {
+  const lineOfFire = (origin: Point, profile: FireProfile, volley: VolleyAim): Point | null => {
     // A hitscan beam aims at Ada directly.
-    const direct = profile.projectile === "beam";
-    const velocity = observed && !direct ? context.playerVelocity : { x: 0, y: 0 };
+    const beam = profile.projectile === "beam";
+    const velocity =
+      !observed || beam || volley.mode === "direct"
+        ? { x: 0, y: 0 }
+        : volley.mode === "lead"
+          ? context.playerVelocity
+          : context.playerTrend;
     const point = leadPoint(
       origin,
       worldPoint(context, origin, target),
@@ -1606,13 +1756,14 @@ export function stepEnemy(
     if (!magnitude(line)) {
       return null;
     }
-    return direct ? line : rotate(drift, line);
+    return beam ? line : rotate(drift + volley.error, line);
   };
   const guns = definition.guns;
   /** A fixed forward hull weapon, which fires along the facing within its arc. */
   const forward = guns.kind === "turrets" ? null : guns;
-  /** The hull weapon's aim point, which a forward-gun ship's nose turns toward. */
-  const pointed = lineOfFire(state.position, definition.fire) ?? aim;
+  /** The hull weapon's next volley's aim point, which a forward-gun ship's nose turns toward. */
+  const pointed =
+    lineOfFire(state.position, definition.fire, nextVolley(null, state.primaryCooldown)) ?? aim;
   // A forward-gun ship fighting Ada keeps its nose on her aim point; its velocity still follows
   // the tactic, its requested speed capped by direction relative to the facing.
   const holdNose =
@@ -1737,7 +1888,6 @@ export function stepEnemy(
   // A fixed forward weapon fires only while its aim point is inside the nose arc.
   const canFire =
     engagedFire && (forward === null || withinNoseArc(forward.arcRadians, next.facing, pointed));
-  const phasedHeavy = definition.fireClockPolicy === "staggered-and-paused";
   // A turret whose art defines muzzles fires from the drawn barrel tip of the hull's drawn
   // heading and the top's drawn aim frame, cycling barrels by volley; the shot still flies along
   // the continuous aim. Spear has a flush port on its drawn hull instead.
@@ -1756,7 +1906,8 @@ export function stepEnemy(
       (part.fixed ? fixedMuzzleOffset(art, part.id, state.facing) : undefined) ??
       hardpointOffset(definition, context.adaWidth, state.facing, part);
     const origin = { x: state.position.x + offset.x, y: state.position.y + offset.y };
-    const line = part.fixed ? lineOfFire(origin, part.fire) : null;
+    const cooldown = state.hardpoints.find((value) => value.id === part.id)?.cooldown ?? 0;
+    const line = part.fixed ? lineOfFire(origin, part.fire, nextVolley(part.id, cooldown)) : null;
     const armed =
       (part.fixed
         ? engagedFire &&
@@ -1770,31 +1921,24 @@ export function stepEnemy(
     // A legacy active clock or burst resumes as saved rather than receiving a second phase.
     const resumed = state.hardpoints.some((part) => part.cooldown > 0 || (part.burst ?? 0) > 0);
     if (!resumed) {
-      // Front guns take their phases after the mounts.
-      const fill = definition.mounts
-        ? [
-            ...definition.mounts.fill,
-            ...definition.hardpoints.flatMap((part) =>
-              part.kind === "weapon" && part.fixed ? [part.id] : [],
-            ),
-          ]
-        : definition.hardpoints.map((part) => part.id);
-      const weapons = fill.flatMap((id) => {
-        const part = definition.hardpoints.find((part) => part.id === id);
-        return part?.kind === "weapon" ? [part] : [];
-      });
-      weapons.forEach((part, index) => {
+      const order = fireOrder(definition);
+      order.forEach((part, index) => {
         const value = next.hardpoints.find((value) => value.id === part.id);
         if (value) {
-          value.cooldown = (index / weapons.length) * firingInterval(part.fire);
+          value.cooldown = (index / order.length) * firingInterval(part.fire);
         }
       });
     }
     next.firePhasesInitialized = true;
   }
   /** Turrets track their line of fire independently of the hull, turning with aimTurnSeconds. */
-  const track = (origin: Point, current: Point | null, profile: FireProfile): Point | null => {
-    const wanted = lineOfFire(origin, profile);
+  const track = (
+    origin: Point,
+    current: Point | null,
+    profile: FireProfile,
+    volley: VolleyAim,
+  ): Point | null => {
+    const wanted = lineOfFire(origin, profile, volley);
     if (!wanted) {
       return current;
     }
@@ -1900,7 +2044,9 @@ export function stepEnemy(
     return { burst: bolt, cooldown: delay - context.dt };
   };
   // A fixed forward hull weapon aims along the facing; hardpoint weapons are turrets unless fixed.
-  next.aim = forward ? { ...next.facing } : track(state.position, state.aim, definition.fire);
+  next.aim = forward
+    ? { ...next.facing }
+    : track(state.position, state.aim, definition.fire, nextVolley(null, state.primaryCooldown));
   const hullAim = next.aim ?? { x: 0, y: 0 };
   next.primaryCooldown = definition.hardpoints.length
     ? 0
@@ -1929,7 +2075,9 @@ export function stepEnemy(
     const value = next.hardpoints.find((entry) => entry.id === part.id);
     if (value) {
       // A fixed front weapon aims along the facing.
-      value.aim = part.fixed ? { ...next.facing } : track(origin, value.aim, part.fire);
+      value.aim = part.fixed
+        ? { ...next.facing }
+        : track(origin, value.aim, part.fire, nextVolley(part.id, value.cooldown));
       const fired = cycle(
         armed,
         part.fire,

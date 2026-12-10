@@ -11,6 +11,7 @@ import {
   enemyFireInterval,
   fightingRange,
   fireDamageRatio,
+  volleyErrorRadians,
 } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
 import { ENEMY_RETALIATION_SECONDS } from "../../data/enemyNavigation.ts";
@@ -21,7 +22,7 @@ import { fanHeading } from "../playerProjectiles.ts";
 import { stepShipMotion } from "../shipPhysics.ts";
 import {
   aimDrift,
-  averageVelocity,
+  aimSkill,
   createEnemy,
   damageEnemy,
   type EnemyContext,
@@ -30,10 +31,14 @@ import {
   type EnemyState,
   hardpointOffset,
   leadPoint,
-  leadSkill,
+  nextVolleyAim,
+  recordVelocity,
   stepDebris,
   stepEnemy,
   strafeLimited,
+  type VelocitySample,
+  volleyAim,
+  windowVelocity,
 } from "./enemyAi.ts";
 
 /** `vector` turned by `angle` radians, as a ship's aim drift turns its line of fire. */
@@ -72,11 +77,12 @@ const spawn = (
   createEnemy(definition, { archetype, id: "enemy", packId: null, phase: 0.4 }, { x: 0, y: 0 });
 const observation = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
+  aim: 1,
   dt: 1 / 60,
   initialPackSizes: {},
-  lead: 1,
   peers: [state],
   player: { x: 300, y: 0 },
+  playerTrend: { x: 0, y: 0 },
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
@@ -115,6 +121,7 @@ it("chases an opening target across the seam using actual motion instead of aim 
     ...observation(state),
     player: { x: -119700, y: 0 },
     playerDisplacement: { x: 2, y: 0 },
+    playerTrend: { x: -200, y: 0 },
     playerVelocity: { x: -200, y: 0 },
     worldSide: 240000,
   };
@@ -818,8 +825,10 @@ describe("enemy rules", () => {
           expect(Math.hypot(shot.aim.x, shot.aim.y)).toBeCloseTo(1, 12);
           // Each spread angle is taken from the drifted line of fire in the projected aim
           // plane, as Ada's fans are.
-          const drift = aimDrift(state.id, state.age);
-          const line = rotate({ x: dx / Math.hypot(dx, dy), y: dy / Math.hypot(dx, dy) }, drift);
+          const turn =
+            aimDrift(state.id, state.age) +
+            nextVolleyAim(context.aim, definition, part.id, 0, state).error;
+          const line = rotate({ x: dx / Math.hypot(dx, dy), y: dy / Math.hypot(dx, dy) }, turn);
           const expected = fanHeading(line, angles[index]!);
           expect(shot.aim.x).toBeCloseTo(expected.x, 12);
           expect(shot.aim.y).toBeCloseTo(expected.y, 12);
@@ -1210,6 +1219,8 @@ describe("enemy ship physics and hull rotation", () => {
     const turned = stepEnemy(definition, context, aimed).state;
     const drift = aimDrift(aimed.id, aimed.age);
     const wantedFor = (id: string, facing = aimed.facing) => {
+      const cooldown = aimed.hardpoints.find((value) => value.id === id)!.cooldown;
+      const error = nextVolleyAim(context.aim, definition, id, cooldown, aimed).error;
       const offset = hardpointOffset(
         definition,
         context.adaWidth,
@@ -1221,7 +1232,7 @@ describe("enemy ship physics and hull rotation", () => {
           x: aimed.lastSeen.x - aimed.position.x - offset.x,
           y: aimed.lastSeen.y - aimed.position.y - offset.y,
         },
-        drift,
+        drift + error,
       );
     };
     const wanted = wantedFor("starboard");
@@ -1254,7 +1265,11 @@ describe("enemy ship physics and hull rotation", () => {
       expect(shot.aim.x).toBeCloseTo(fan.x, 12);
       expect(shot.aim.y).toBeCloseTo(fan.y, 12);
     }
-    const wanted = rotate({ x: 1, y: 0 }, aimDrift(state.id, state.age));
+    const wanted = rotate(
+      { x: 1, y: 0 },
+      aimDrift(state.id, state.age) +
+        nextVolleyAim(context.aim, definition, null, state.primaryCooldown, state).error,
+    );
     expect(degreesBetween(centre.aim, wanted)).toBeCloseTo(
       degreesBetween({ x: 0, y: 1 }, wanted) *
         Math.exp(-context.dt / definition.physics.aimTurnSeconds),
@@ -1299,185 +1314,370 @@ describe("enemy ship physics and hull rotation", () => {
 });
 
 describe("enemy aim", () => {
-  const angleOf = (vector: { x: number; y: number }) => Math.atan2(vector.y, vector.x);
-  /** Platform turrets firing single Laser bolts in two-shot bursts 0.15 s apart. */
-  const platform: EnemyDefinition = {
-    ...enemyCatalog.platform,
-    hardpoints: enemyCatalog.platform.hardpoints.map((part) =>
-      part.kind === "weapon"
-        ? {
-            ...part,
-            fire: { ...enemyFire({ level: 1, weapon: "laser" }), burst: { count: 2, gap: 0.15 } },
-          }
-        : part,
-    ),
+  const turnBetween = (a: { x: number; y: number }, b: { x: number; y: number }) =>
+    Math.atan2(a.x * b.y - a.y * b.x, a.x * b.x + a.y * b.y);
+  const degrees = (radians: number) => (radians * 180) / Math.PI;
+  /** A Laser turret hull, as a mechanism fixture: it can aim any of the three modes. */
+  const turret: EnemyDefinition = {
+    ...enemyCatalog.retaliator,
+    fire: enemyFire({ level: 1, weapon: "laser" }),
+    guns: { kind: "turrets" },
   };
-  /**
-   * A platform's shots after the first second while Ada circles it 300 units out at 100 units
-   * per second. Each sample retains its actual muzzle's intercept geometry, aim angle, angle
-   * ahead of the line to Ada and firing time.
-   */
-  function platformShots(
-    seconds: number,
-    lead = 1,
-  ): {
-    ahead: number;
-    aimError: number;
-    angle: number;
-    part: string;
-    time: number;
-  }[] {
-    let state = { ...spawn("platform", platform), engaged: true, id: "platform:aim" };
-    const radius = 300;
-    const rate = 100 / radius;
-    const shots: {
-      ahead: number;
-      aimError: number;
-      angle: number;
-      part: string;
-      time: number;
-    }[] = [];
-    const dt = 1 / 60;
-    for (let frame = 0; frame < seconds / dt; frame++) {
-      const time = frame * dt;
-      const bearing = time * rate;
-      const player = { x: Math.cos(bearing) * radius, y: Math.sin(bearing) * radius };
-      const playerVelocity = { x: -Math.sin(bearing) * 100, y: Math.cos(bearing) * 100 };
-      const result = stepEnemy(
-        platform,
-        { ...observation(state), dt, lead, player, playerVelocity },
-        state,
-      );
-      for (const shot of result.fire) {
-        const angle = angleOf(shot.aim);
-        const line = angleOf({ x: player.x - shot.origin.x, y: player.y - shot.origin.y });
-        const modelPart = platform.hardpoints.find((part) => part.id === shot.hardpointId)!;
-        const offset = hardpointOffset(
-          platform,
-          observation(state).adaWidth,
-          state.facing,
-          modelPart,
-        );
-        const origin = { x: state.position.x + offset.x, y: state.position.y + offset.y };
-        const intercept = leadPoint(
-          origin,
-          player,
-          playerVelocity,
-          shot.speed,
-          leadSkill(lead, state.id),
-        );
-        const wanted =
-          Math.atan2(intercept.y - origin.y, intercept.x - origin.x) +
-          aimDrift(state.id, state.age);
-        const previous = state.hardpoints.find((part) => part.id === shot.hardpointId)!.aim;
-        const previousAngle = previous ? angleOf(previous) : wanted;
-        const turn = Math.atan2(Math.sin(wanted - previousAngle), Math.cos(wanted - previousAngle));
-        const expectedAngle =
-          previousAngle + turn * (1 - Math.exp(-dt / platform.physics.aimTurnSeconds));
-        const error = angle - expectedAngle;
-        shots.push({
-          ahead: angle - line,
-          aimError: Math.atan2(Math.sin(error), Math.cos(error)),
-          angle,
-          part: shot.hardpointId!,
-          time,
-        });
-      }
-      state = result.state;
-    }
-    return shots.filter((shot) => shot.time > 1);
-  }
-  const parts = (shots: { part: string }[]) => [...new Set(shots.map((shot) => shot.part))];
-  const mean = (values: number[]) => values.reduce((sum, value) => sum + value, 0) / values.length;
+  const shares = (modes: readonly string[]) =>
+    Object.fromEntries(
+      ["direct", "lead", "trend"].map((mode) => [
+        mode,
+        modes.filter((value) => value === mode).length / modes.length,
+      ]),
+    );
+  const rounds = Array.from({ length: 6000 }, (_, round) => round - 3000);
 
-  it("gives each ship one lead skill for its life, within 10% of its position's lead", () => {
-    const skills = Array.from({ length: 200 }, (_, index) => leadSkill(0.6, `ship:${index}`));
-    expect(leadSkill(0.6, "ship:7")).toBe(skills[7]);
+  it("gives each ship one Aim for its life, within 10% of its galaxy's Aim", () => {
+    expect(ENEMY_AIM.aim).toEqual({ 1: 0.5, 2: 0.55, 3: 0.6, 4: 0.65, 5: 0.7, 6: 0.75 });
+    const skills = Array.from({ length: 200 }, (_, index) => aimSkill(0.6, `ship:${index}`));
+    expect(aimSkill(0.6, "ship:7")).toBe(skills[7]);
     expect(Math.min(...skills)).toBeGreaterThanOrEqual(0.6 * 0.9);
     expect(Math.max(...skills)).toBeLessThanOrEqual(0.6 * 1.1);
     expect(new Set(skills).size).toBeGreaterThan(150);
-    // Full lead never rises past aiming where Ada will be.
-    const full = Array.from({ length: 50 }, (_, index) => leadSkill(1, `ship:${index}`));
+    // Aim never rises past aiming where Ada will be.
+    const full = Array.from({ length: 50 }, (_, index) => aimSkill(1, `ship:${index}`));
     expect(Math.max(...full)).toBe(1);
-    expect(ENEMY_AIM.lead).toEqual({ 1: 0.2, 2: 0.4, 3: 0.6, 4: 0.8, 5: 0.9, 6: 1 });
   });
 
-  it("drifts sideways smoothly up to 4 degrees, never jumping between shots", () => {
-    const samples = Array.from({ length: 600 }, (_, index) => aimDrift("ship:1", index / 60));
-    const peak = Math.max(...samples.map(Math.abs));
-    expect(peak).toBeLessThanOrEqual((4 * Math.PI) / 180 + 1e-12);
-    expect(peak).toBeGreaterThan((3.9 * Math.PI) / 180);
-    for (let index = 1; index < samples.length; index++) {
-      expect(Math.abs(samples[index]! - samples[index - 1]!)).toBeLessThan((0.3 * Math.PI) / 180);
-    }
-    expect(aimDrift("ship:2", 0)).not.toBe(aimDrift("ship:1", 0));
-  });
-
-  it("leads a moving Ada by the same share shot to shot, ahead of a direct aim", () => {
-    const shots = platformShots(8);
-    expect(shots.length).toBeGreaterThan(8);
-    // Without lead the same turrets aim at Ada, give or take the drift and their turning lag.
-    const direct = platformShots(8, 0);
-    expect(direct.map(({ part, time }) => [part, time])).toEqual(
-      shots.map(({ part, time }) => [part, time]),
-    );
-    // Each shot leaves ahead of the same shot aimed straight at her, whatever the drift.
-    for (const [index, shot] of shots.entries()) {
-      expect(shot.ahead).toBeGreaterThan(direct[index]!.ahead);
-    }
-    for (const part of parts(shots)) {
-      // The canonical anchor and aim time constant define the per-frame intercept track.
-      const error = shots.filter((shot) => shot.part === part).map((shot) => shot.aimError);
-      for (const value of error) {
-        expect(Math.abs(value)).toBeLessThan(1e-9);
-      }
-      expect(Math.max(...error) - Math.min(...error)).toBeLessThan(
-        2 * ENEMY_AIM.driftRadians + 0.01,
+  it("bounds each galaxy's volley error by 5 degrees times (1 - Aim) plus 1", () => {
+    const table = { 1: 3.5, 2: 3.25, 3: 3, 4: 2.75, 5: 2.5, 6: 2.25 };
+    for (const position of [1, 2, 3, 4, 5, 6] as const) {
+      const aim = ENEMY_AIM.aim[position];
+      expect(degrees(volleyErrorRadians(aim))).toBeCloseTo(table[position], 12);
+      const errors = rounds.map((round) =>
+        degrees(volleyAim(aim, "ship:error", "laser", round, round & 3).error),
       );
+      expect(Math.max(...errors.map(Math.abs))).toBeLessThanOrEqual(table[position]);
+      // Spread either side across the whole bound, not stuck on one side or near the line.
+      expect(Math.max(...errors)).toBeGreaterThan(0.95 * table[position]);
+      expect(Math.min(...errors)).toBeLessThan(-0.95 * table[position]);
+      expect(
+        errors.filter((error) => Math.abs(error) < table[position] / 2).length,
+      ).toBeGreaterThan(0.4 * errors.length);
     }
-    expect(mean(shots.map((shot) => shot.ahead))).toBeGreaterThan(
-      mean(direct.map((shot) => shot.ahead)) + 0.1,
+  });
+
+  it("draws Direct 40%, Lead 40% and Trend 20% of volleys for every weapon slot", () => {
+    for (const slot of [0, 1, 2, 3]) {
+      const drawn = shares(
+        rounds.map((round) => volleyAim(0.6, "ship:modes", "laser", round, slot).mode),
+      );
+      expect(drawn.direct).toBeCloseTo(0.4, 1);
+      expect(drawn.lead).toBeCloseTo(0.4, 1);
+      expect(drawn.trend).toBeCloseTo(0.2, 1);
+    }
+    // Rounds draw independently rather than cycling through the modes.
+    const modes = rounds.map((round) => volleyAim(0.6, "ship:modes", "laser", round, 0).mode);
+    const repeats = modes.slice(1).filter((mode, index) => mode === modes[index]).length;
+    expect(repeats / (modes.length - 1)).toBeCloseTo(0.4 ** 2 + 0.4 ** 2 + 0.2 ** 2, 1);
+    // The same ship and round always draw the same volley, so a reload changes nothing.
+    expect(volleyAim(0.6, "ship:modes", "laser", 17, 1)).toEqual(
+      volleyAim(0.6, "ship:modes", "laser", 17, 1),
     );
   });
 
-  it("sweeps a burst's shots during steady motion rather than scattering them", () => {
-    const shots = platformShots(8);
-    // The platform fires two-shot bursts 0.15 s apart. Each pair turns forward with Ada, by no
-    // more than her bearing's turn plus the drift's fastest swing over that gap.
-    const gap = 0.15;
-    const most =
-      (100 / 300) * gap + ((ENEMY_AIM.driftRadians * 2 * Math.PI) / ENEMY_AIM.driftPeriod) * gap;
-    const steps: number[] = [];
-    for (const part of parts(shots)) {
-      const own = shots.filter((shot) => shot.part === part);
-      for (let index = 1; index < own.length; index++) {
-        if (own[index]!.time - own[index - 1]!.time < 0.2) {
-          steps.push(own[index]!.angle - own[index - 1]!.angle);
+  it("never aims Heavy or Rapid Missiles direct, drawing Lead and Trend 2:1", () => {
+    for (const weapon of ["heavyMissile", "rapidMissile"] as const) {
+      const drawn = shares(
+        rounds.map((round) => volleyAim(0.6, "ship:missiles", weapon, round, round & 1).mode),
+      );
+      expect(drawn.direct).toBe(0);
+      expect(drawn.lead).toBeCloseTo(2 / 3, 1);
+      expect(drawn.trend).toBeCloseTo(1 / 3, 1);
+    }
+  });
+
+  it("brackets Ada: a heavy's mounts on one clock take different modes within each volley", () => {
+    for (const archetype of ["frigate", "capital"] as const) {
+      // Every turret a Laser, so the mounts share one clock; the front guns keep their own.
+      const drawn = enemyDefinition(3, archetype, `bracket:${archetype}`);
+      const laser = drawn.hardpoints.find(
+        (part) => part.kind === "weapon" && !part.fixed && part.fire.weapon === "laser",
+      );
+      const turretFire =
+        laser?.kind === "weapon"
+          ? laser.fire
+          : { ...enemyFire({ level: 1, weapon: "laser" }), interval: 1.2 };
+      const definition: EnemyDefinition = {
+        ...drawn,
+        hardpoints: drawn.hardpoints.map((part) =>
+          part.kind === "weapon" && !part.fixed ? { ...part, fire: turretFire } : part,
+        ),
+      };
+      const turrets = definition.hardpoints.filter(
+        (part) => part.kind === "weapon" && !part.fixed,
+      ).length;
+      expect(turrets).toBeGreaterThan(1);
+      let state: EnemyState = {
+        ...createEnemy(
+          definition,
+          { archetype, id: `bracket:${archetype}`, packId: null, phase: 0 },
+          { x: 0, y: 0 },
+        ),
+        engaged: true,
+      };
+      const fired = new Map<string, { id: string; mode: string; round: number; slot: number }>();
+      for (let frame = 0; frame < 20 * 60; frame++) {
+        const context = {
+          ...observation(state),
+          player: { x: 150, y: 0 },
+          routePosition: 3 as const,
+        };
+        const result = stepEnemy(definition, context, state);
+        for (const shot of result.fire) {
+          const part = definition.hardpoints.find((entry) => entry.id === shot.hardpointId);
+          if (part?.kind === "weapon" && !part.fixed) {
+            const volley = nextVolleyAim(context.aim, definition, part.id, shot.delay, state);
+            fired.set(`${part.id}:${volley.round}`, { ...volley, id: part.id });
+          }
+        }
+        state = result.state;
+      }
+      const byRound = new Map<number, { id: string; mode: string; slot: number }[]>();
+      for (const entry of fired.values()) {
+        byRound.set(entry.round, [...(byRound.get(entry.round) ?? []), entry]);
+      }
+      // Once the clocks run, a staggered cycle of every turret shares one round.
+      const full = [...byRound.values()].filter((volley) => volley.length === turrets);
+      expect(full.length).toBeGreaterThan(3);
+      for (const volley of full) {
+        const sorted = [...volley].sort((a, b) => a.slot - b.slot);
+        expect(sorted.map((entry) => entry.slot)).toEqual(sorted.map((_, index) => index));
+        // Neighbouring slots on the gun wheel always differ.
+        for (let index = 1; index < sorted.length; index++) {
+          expect(sorted[index]!.mode).not.toBe(sorted[index - 1]!.mode);
         }
       }
     }
-    expect(steps.length).toBeGreaterThan(4);
-    for (const step of steps) {
-      expect(step).toBeGreaterThan(0);
-      expect(step).toBeLessThan(most + 0.01);
-    }
-    // Nothing is random per shot: the same flight fires the same shots.
-    expect(platformShots(8)).toEqual(shots);
   });
 
-  it("trails a sudden turn, then converges on the new velocity within about 0.3 s", () => {
-    let average = { x: 100, y: 0 };
-    const turned = { x: -100, y: 0 };
-    const after = (seconds: number) => {
-      for (let step = 0; step < Math.round(seconds * 60); step++) {
-        average = averageVelocity(1 / 60, average, turned);
+  it("leads a moving Ada by her short window on Lead, her long window on Trend, not on Direct", () => {
+    // Different velocities per window show which one each volley reads.
+    const playerVelocity = { x: 0, y: 120 };
+    const playerTrend = { x: 0, y: -60 };
+    const seen = new Set<string>();
+    for (let age = 0; age < 60; age += 0.37) {
+      const state = {
+        ...createEnemy(
+          turret,
+          { archetype: "retaliator", id: "mode:turret", packId: null, phase: 0 },
+          { x: 0, y: 0 },
+        ),
+        age,
+        aim: null,
+        engaged: true,
+      };
+      const context = { ...observation(state), aim: 0.6, playerTrend, playerVelocity };
+      const result = stepEnemy(turret, context, state);
+      const volley = nextVolleyAim(context.aim, turret, null, state.primaryCooldown, state);
+      seen.add(volley.mode);
+      const velocity =
+        volley.mode === "direct"
+          ? { x: 0, y: 0 }
+          : volley.mode === "lead"
+            ? playerVelocity
+            : playerTrend;
+      const point = leadPoint(
+        state.position,
+        context.player,
+        velocity,
+        turret.fire.projectileSpeed,
+        aimSkill(context.aim, state.id),
+      );
+      const wanted = rotate(
+        { x: point.x / Math.hypot(point.x, point.y), y: point.y / Math.hypot(point.x, point.y) },
+        aimDrift(state.id, state.age) + volley.error,
+      );
+      // A turret with no aim yet acquires its volley's line at once.
+      expect(Math.abs(turnBetween(result.state.aim!, wanted))).toBeLessThan(1e-9);
+    }
+    expect(seen).toEqual(new Set(["direct", "lead", "trend"]));
+  });
+
+  it("averages Ada's velocity over each mode's window, converging on a turn in that time", () => {
+    const history: VelocitySample[] = [];
+    const dt = 1 / 60;
+    const fly = (seconds: number, velocity: { x: number; y: number }) => {
+      for (let step = 0; step < Math.round(seconds / dt); step++) {
+        recordVelocity(dt, velocity, history);
       }
-      return average;
     };
-    // Still trailing the old heading just after the turn.
-    expect(after(0.05).x).toBeGreaterThan(0);
-    // Within 5% of the change by 0.3 s.
-    expect(Math.abs(after(0.25).x - turned.x)).toBeLessThan(0.05 * 200);
+    fly(2, { x: 100, y: 0 });
+    expect(windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history).x).toBeCloseTo(100, 9);
+    // The history keeps only the longest window.
+    expect(history.reduce((sum, sample) => sum + sample.dt, 0)).toBeLessThan(1 + dt + 1e-9);
+    fly(0.15, { x: -100, y: 0 });
+    // Halfway through the short window, Lead reads her mean velocity over it: still at rest.
+    expect(windowVelocity(ENEMY_AIM.modeWindowSeconds.lead, history).x).toBeCloseTo(0, 6);
+    fly(0.15, { x: -100, y: 0 });
+    expect(windowVelocity(ENEMY_AIM.modeWindowSeconds.lead, history).x).toBeCloseTo(-100, 6);
+    // Trend still averages the last second: 0.7 s one way and 0.3 s back.
+    expect(windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history).x).toBeCloseTo(40, 6);
+    fly(0.7, { x: -100, y: 0 });
+    expect(windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history).x).toBeCloseTo(-100, 6);
+    // A back-and-forth weave over the long window averages out.
+    for (let swing = 0; swing < 4; swing++) {
+      fly(0.25, { x: 0, y: 150 });
+      fly(0.25, { x: 0, y: -150 });
+    }
+    expect(Math.abs(windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history).y)).toBeLessThan(
+      1e-6,
+    );
+    expect(windowVelocity(1, [])).toEqual({ x: 0, y: 0 });
+  });
+
+  it("hits a strafing Ada more per volley than lead-only aim did in the early galaxies", () => {
+    /** The superseded Lead column and its single lead-only mode, as the regression baseline. */
+    const oldLead = { 1: 0.2, 2: 0.4 } as const;
+    const range = 200;
+    const hitRadius = 12;
+    /** Ada circles the turret at a constant sideways speed: a strafe that holds its range. */
+    const hitsPerVolley = (position: 1 | 2, speed: number) => {
+      const turn = speed / range;
+      const ada = (time: number) => ({
+        x: range * Math.cos(turn * time),
+        y: range * Math.sin(turn * time),
+      });
+      const velocity = (time: number) => ({
+        x: -speed * Math.sin(turn * time),
+        y: speed * Math.cos(turn * time),
+      });
+      const lands = (
+        origin: { x: number; y: number },
+        aim: { x: number; y: number },
+        shotSpeed: number,
+        time: number,
+      ) => {
+        for (let flight = 0; flight < 2; flight += 1 / 240) {
+          const at = ada(time + flight);
+          if (
+            Math.hypot(
+              origin.x + aim.x * shotSpeed * flight - at.x,
+              origin.y + aim.y * shotSpeed * flight - at.y,
+            ) < hitRadius
+          ) {
+            return true;
+          }
+        }
+        return false;
+      };
+      const dt = 1 / 60;
+      const history: VelocitySample[] = [];
+      let average = velocity(0);
+      let volleys = 0;
+      let before = 0;
+      let after = 0;
+      for (let frame = 0; frame < 120 * 60; frame++) {
+        const time = frame * dt;
+        recordVelocity(dt, velocity(time), history);
+        // The superseded aim's exponential average with a 0.1 s time constant.
+        const blend = 1 - Math.exp(-dt / 0.1);
+        average = {
+          x: average.x + (velocity(time).x - average.x) * blend,
+          y: average.y + (velocity(time).y - average.y) * blend,
+        };
+        if (time < 2 || frame % 23) {
+          continue;
+        }
+        const id = `strafe:${frame}`;
+        const state = {
+          ...createEnemy(
+            turret,
+            { archetype: "retaliator", id, packId: null, phase: 0 },
+            { x: 0, y: 0 },
+          ),
+          age: time,
+          aim: null,
+          engaged: true,
+        };
+        const context = {
+          ...observation(state),
+          aim: ENEMY_AIM.aim[position],
+          player: ada(time),
+          playerTrend: windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history),
+          playerVelocity: windowVelocity(ENEMY_AIM.modeWindowSeconds.lead, history),
+          routePosition: position,
+        };
+        const shot = stepEnemy(turret, context, state).fire[0]!;
+        volleys++;
+        after += Number(lands(shot.origin, shot.aim, shot.speed, time));
+        const point = leadPoint(
+          shot.origin,
+          ada(time),
+          average,
+          shot.speed,
+          aimSkill(oldLead[position], id),
+        );
+        const line = { x: point.x - shot.origin.x, y: point.y - shot.origin.y };
+        const old = rotate(
+          { x: line.x / Math.hypot(line.x, line.y), y: line.y / Math.hypot(line.x, line.y) },
+          aimDrift(id, time),
+        );
+        before += Number(lands(shot.origin, old, shot.speed, time));
+      }
+      return { after: after / volleys, before: before / volleys };
+    };
+    for (const position of [1, 2] as const) {
+      for (const speed of [100, 200]) {
+        const { after, before } = hitsPerVolley(position, speed);
+        expect(after).toBeGreaterThan(before + 0.03);
+      }
+    }
+  });
+
+  it("steers a forward-gun ship's nose to its next volley's aim point", () => {
+    const definition = enemyCatalog.fighter;
+    const playerVelocity = { x: 0, y: 150 };
+    const playerTrend = { x: 0, y: 40 };
+    const modes = new Set<string>();
+    for (let age = 0; age < 40; age += 0.41) {
+      const state = {
+        ...spawn("fighter", definition),
+        age,
+        engaged: true,
+        facing: { x: 0, y: -1 },
+        position: { x: -200, y: 0 },
+      };
+      const context = {
+        ...observation(state),
+        player: { x: 0, y: 0 },
+        playerTrend,
+        playerVelocity,
+      };
+      const next = stepEnemy(definition, context, state).state;
+      const volley = nextVolleyAim(context.aim, definition, null, state.primaryCooldown, state);
+      modes.add(volley.mode);
+      const velocity =
+        volley.mode === "direct"
+          ? { x: 0, y: 0 }
+          : volley.mode === "lead"
+            ? playerVelocity
+            : playerTrend;
+      const point = leadPoint(
+        state.position,
+        context.player,
+        velocity,
+        definition.fire.projectileSpeed,
+        aimSkill(context.aim, state.id),
+      );
+      const line = { x: point.x - state.position.x, y: point.y - state.position.y };
+      const pointed = rotate(
+        { x: line.x / Math.hypot(line.x, line.y), y: line.y / Math.hypot(line.x, line.y) },
+        aimDrift(state.id, state.age) + volley.error,
+      );
+      // The nose turns from due north toward that point with aimTurnSeconds.
+      const decay = Math.exp(-context.dt / definition.physics.aimTurnSeconds);
+      expect(turnBetween(next.facing, pointed)).toBeCloseTo(
+        turnBetween(state.facing, pointed) * decay,
+        6,
+      );
+    }
+    expect(modes).toEqual(new Set(["direct", "lead", "trend"]));
   });
 
   it("never aims behind Ada and never leads by more than a second of her movement", () => {
@@ -1603,8 +1803,11 @@ describe("small craft nose fire and large ship facing", () => {
     reverseShare: 0.6,
   };
   const arcDegrees = 20;
-  const driftDegrees = (ENEMY_AIM.driftRadians * 180) / Math.PI;
-  // Ada holds still, so the aim point is her position turned by at most the aim drift.
+  // Ada holds still, so the aim point is her position turned by at most the aim drift and the
+  // volley error at the fixture's Aim.
+  const driftDegrees =
+    ((ENEMY_AIM.driftRadians + volleyErrorRadians(observation(spawn("fighter")).aim)) * 180) /
+    Math.PI;
   const reach = arcDegrees + driftDegrees + 1e-6;
   const nosed = (archetype: EnemyArchetype, patch: Partial<EnemyDefinition> = {}) => ({
     ...enemyCatalog[archetype],
@@ -1681,7 +1884,11 @@ describe("small craft nose fire and large ship facing", () => {
     const state = { ...spawn("fighter", definition), engaged: true, position: { x: -300, y: 0 } };
     const steps = fly(definition, 1, state);
     // The nose turns from straight up toward the drifted aim point with aimTurnSeconds.
-    const pointed = rotate({ x: 1, y: 0 }, aimDrift(state.id, state.age));
+    const pointed = rotate(
+      { x: 1, y: 0 },
+      aimDrift(state.id, state.age) +
+        nextVolleyAim(observation(state).aim, definition, null, state.primaryCooldown, state).error,
+    );
     expect(degreesBetween(steps[0]!.intent.state.facing, pointed)).toBeCloseTo(
       degreesBetween({ x: 0, y: -1 }, pointed) *
         Math.exp(-1 / 60 / definition.physics.aimTurnSeconds),

@@ -36,11 +36,12 @@ function fixture(variant: IndustrialBodyKey) {
   );
   const context: EnemyContext = {
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
+    aim: 1,
     dt: SIMULATION_STEP_SECONDS,
     initialPackSizes: {},
-    lead: 1,
     peers: [state],
     player: { x: 300, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     retaliatorNavigation: {
       physicalReach: partsReach(worldParts(enemyPhysicalBody(ROUTE_POSITION[1], state)!)),

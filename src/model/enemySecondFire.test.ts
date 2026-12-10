@@ -19,11 +19,12 @@ function engaged(): EnemyState {
 
 const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
+  aim: 0,
   dt: 1 / 60,
   initialPackSizes: {},
-  lead: 0,
   peers: [state],
   player: ada,
+  playerTrend: { x: 0, y: 0 },
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,

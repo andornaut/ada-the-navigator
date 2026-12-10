@@ -299,11 +299,12 @@ describe("platform", () => {
   });
   const context = (state: EnemyState, away: number): EnemyContext => ({
     adaWidth: 20,
+    aim: 1,
     dt: 1 / 60,
     initialPackSizes: {},
-    lead: 1,
     peers: [state],
     player: { x: away, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,

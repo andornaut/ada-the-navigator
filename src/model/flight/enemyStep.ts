@@ -20,14 +20,16 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
 import { magnitude } from "../../lib/index.ts";
 import {
-  averageVelocity,
   circlingSide,
   createEnemy,
   type EnemyAttackOpportunity,
   enemyIntegrity,
+  recordVelocity,
   type StationGuardAnchor,
   stepEnemy,
+  type VelocitySample,
   viewExtent,
+  windowVelocity,
 } from "../ai/index.ts";
 import { worldNavigationQuery } from "../ai/worldNavigation/index.ts";
 import { bounce, worldSceneryBodyContact, worldSceneryContact } from "../asteroids.ts";
@@ -93,16 +95,24 @@ import { enemySpacing } from "./routeGuardPlacement.ts";
 import { resolveScenery, sceneryBlocksFlightSegment } from "./sceneryResolution.ts";
 
 /**
- * Ada's velocity averaged for enemy aim per flight (ENEMY_AIM.velocitySeconds). It is transient
- * like the movement heading: a restored or new flight starts it at her current velocity.
+ * Ada's velocity history for enemy aim per flight, covering the longest mode window
+ * (ENEMY_AIM.modeWindowSeconds). It is transient like the movement heading: a restored or new
+ * flight starts it from her current velocity.
  */
-const aimVelocities = new WeakMap<FlightState, Vec>();
+const aimHistories = new WeakMap<FlightState, VelocitySample[]>();
 
-/** Ada's averaged velocity for enemy aim after `dt` more seconds at her current velocity. */
-function averageAimVelocity(dt: number, flight: FlightState): Vec {
-  const next = averageVelocity(dt, aimVelocities.get(flight) ?? flight.velocity, flight.velocity);
-  aimVelocities.set(flight, next);
-  return next;
+/** Ada's mean velocity over each leading mode's window after `dt` more seconds at her velocity. */
+function aimVelocities(dt: number, flight: FlightState): { lead: Vec; trend: Vec } {
+  const history = aimHistories.get(flight) ?? [];
+  aimHistories.set(flight, history);
+  recordVelocity(dt, flight.velocity, history);
+  if (!history.length) {
+    return { lead: { ...flight.velocity }, trend: { ...flight.velocity } };
+  }
+  return {
+    lead: windowVelocity(ENEMY_AIM.modeWindowSeconds.lead, history),
+    trend: windowVelocity(ENEMY_AIM.modeWindowSeconds.trend, history),
+  };
 }
 
 /** Ships too heavy to drift with a current, and the fixed platform. */
@@ -285,7 +295,7 @@ export function enemies(
       }
     }
   }
-  const aimVelocity = averageAimVelocity(sliceDt, flight);
+  const adaVelocity = aimVelocities(sliceDt, flight);
   // The visible game area around Ada, inside the device-safe insets, whose edge caps each
   // preferred range.
   const gameArea = viewExtent(viewport, viewport.safeArea);
@@ -539,6 +549,7 @@ export function enemies(
       {
         ...flightWorldContext(flight),
         adaWidth: content.tuning.flight.shipRadius * 2,
+        aim: ENEMY_AIM.aim[ROUTE_POSITION[flight.galaxy]],
         ...(allowAttack ? { allowAttack } : {}),
         dormantPackMembers,
         dt,
@@ -546,7 +557,6 @@ export function enemies(
         engagementAdmitted: admissions.has(object.id),
         ...(command ? { escortTarget: command.target } : {}),
         initialPackSizes: combat(flight).initialPackSizes,
-        lead: ENEMY_AIM.lead[ROUTE_POSITION[flight.galaxy]],
         loadedPackMembers,
         ...(minerFacts ? { miner: minerFacts } : {}),
         ...(navigationQuery ? { navigationQuery } : {}),
@@ -554,7 +564,8 @@ export function enemies(
         peers,
         player: flight.player,
         playerDisplacement,
-        playerVelocity: aimVelocity,
+        playerTrend: adaVelocity.trend,
+        playerVelocity: adaVelocity.lead,
         ...(blockade ? { pursuitHomeRadius: PHANTOM_TUNING.blockadeReach } : {}),
         routePosition: ROUTE_POSITION[flight.galaxy],
         ...(industrialInput ? { retaliatorNavigation: industrialInput } : {}),

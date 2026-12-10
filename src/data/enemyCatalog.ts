@@ -949,31 +949,48 @@ export function fireDamageRatio(profile: Pick<FireProfile, "level" | "weapon">):
   return weaponAt(weapon, profile.level).damageRatio * ENEMY_SHARED_WEAPON_TUNING.damageMultiplier;
 }
 
+/** How a volley leads Ada: not at all, by her short-window velocity, or by her long-window one. */
+export type AimMode = "direct" | "lead" | "trend";
+
 /** Natural enemy aim for every aimed enemy weapon (gameplay/ships.md "Enemy aim"). */
 export const ENEMY_AIM = {
+  /** Aim by route position: the share of Ada's predicted movement Lead and Trend shots allow for. */
+  aim: { 1: 0.5, 2: 0.55, 3: 0.6, 4: 0.65, 5: 0.7, 6: 0.75 },
+  /** Each ship's Aim is the position's Aim times 1 plus up to this much either way. */
+  aimSpread: 0.1,
   /** Seconds for the drift to swing through one cycle. */
   driftPeriod: 1.5,
   /** Peak sideways drift either side of the line of fire, in radians (4 degrees). */
   driftRadians: (4 * Math.PI) / 180,
-  /** Lead by route position: the share of Ada's predicted movement a shot allows for. */
-  lead: { 1: 0.2, 2: 0.4, 3: 0.6, 4: 0.8, 5: 0.9, 6: 1 },
   /** A shot leads Ada by at most this many seconds of her movement. */
   maxLeadSeconds: 1,
-  /** Each ship's lead skill is the position's lead times 1 plus up to this much either way. */
-  skillSpread: 0.1,
   /**
-   * Time constant, in seconds, of the average of Ada's velocity that aim predicts from; it
-   * settles on a new velocity within about 0.3 seconds.
+   * Heavy and Rapid Missile volleys never aim direct: Lead and Trend in their 2:1 proportion. An
+   * enemy's weapons take consecutive entries within a volley, so neighbours always differ.
    */
-  velocitySeconds: 0.1,
+  missileWheel: ["lead", "trend", "lead"],
+  /** Volley modes Direct 40%, Lead 40%, Trend 20%; consecutive entries always differ. */
+  modeWheel: ["direct", "lead", "direct", "lead", "trend"],
+  /** Seconds of Ada's velocity history each leading mode averages. */
+  modeWindowSeconds: { lead: 0.3, trend: 1 },
+  /** Volley error either side, in radians: the floor plus the scale times (1 - Aim). */
+  volleyError: { floorRadians: Math.PI / 180, scaleRadians: (5 * Math.PI) / 180 },
 } as const satisfies {
+  aim: Readonly<Record<RoutePosition, number>>;
+  aimSpread: number;
   driftPeriod: number;
   driftRadians: number;
-  lead: Readonly<Record<RoutePosition, number>>;
   maxLeadSeconds: number;
-  skillSpread: number;
-  velocitySeconds: number;
+  missileWheel: readonly Exclude<AimMode, "direct">[];
+  modeWheel: readonly AimMode[];
+  modeWindowSeconds: Readonly<Record<Exclude<AimMode, "direct">, number>>;
+  volleyError: { floorRadians: number; scaleRadians: number };
 };
+
+/** The largest random error either side of a volley's line at `aim`, in radians. */
+export function volleyErrorRadians(aim: number): number {
+  return ENEMY_AIM.volleyError.floorRadians + ENEMY_AIM.volleyError.scaleRadians * (1 - aim);
+}
 
 /** An ambient frigate's fighter escorts. */
 export const FRIGATE_ESCORT_COUNT = 2;

@@ -12,11 +12,12 @@ it("preserves an explicitly equipped level without altering mechanism state or f
   legacy.primaryCooldown = 0.37;
   const context = {
     adaWidth: 32,
+    aim: 1,
     dt: 0.01,
     initialPackSizes: {},
-    lead: 1,
     peers: [legacy],
     player: { x: 0, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1 as const,
     targetable: false,
@@ -46,11 +47,12 @@ it("retains legacy absence without rolling or adding an equipped level during re
     definition,
     {
       adaWidth: 32,
+      aim: 1,
       dt: 0.01,
       initialPackSizes: {},
-      lead: 1,
       peers: [enemy],
       player: position,
+      playerTrend: { x: 0, y: 0 },
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1 as const,
       targetable: false,

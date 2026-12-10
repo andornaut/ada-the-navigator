@@ -32,6 +32,7 @@ import {
   type EnemyState,
   hardpointOffset,
   heldRange,
+  nextVolleyAim,
   stepEnemy,
   viewEdgeDistance,
   viewExtent,
@@ -57,11 +58,12 @@ const spawn = (archetype: EnemyArchetype, position: { x: number; y: number }, en
 const view = { bottom: 180, left: 360, right: 360, top: 180 };
 const context = (peers: readonly EnemyState[], player = ada): EnemyContext => ({
   adaWidth: CONTENT.tuning.flight.shipRadius * 2,
+  aim: 1,
   dt,
   initialPackSizes: {},
-  lead: 1,
   peers,
   player,
+  playerTrend: { x: 0, y: 0 },
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,
@@ -828,9 +830,13 @@ describe("independent weapon aim", () => {
           entry.kind === "weapon" && !entry.fixed ? [entry] : [],
         )) {
           const offset = hardpointOffset(definition, 20, facing, part);
+          const cooldown = state.hardpoints.find((entry) => entry.id === part.id)!.cooldown;
           const wanted = rotate(
             { x: target.x - offset.x, y: target.y - offset.y },
-            part.fire.projectile === "beam" ? 0 : aimDrift(state.id, state.age),
+            part.fire.projectile === "beam"
+              ? 0
+              : aimDrift(state.id, state.age) +
+                  nextVolleyAim(unseen([state]).aim, definition, part.id, cooldown, state).error,
           );
           const aim = next.hardpoints.find((entry) => entry.id === part.id)!.aim!;
           expect(between(aim, wanted)).toBeCloseTo(between({ x: 1, y: 0 }, wanted) * decay, 9);

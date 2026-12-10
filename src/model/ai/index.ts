@@ -8,7 +8,7 @@ export {
 } from "./edgeTrace.ts";
 export {
   aimDrift,
-  averageVelocity,
+  aimSkill,
   type BallisticDebris,
   circlingSide,
   createEnemy,
@@ -28,15 +28,21 @@ export {
   type HardpointState,
   heldRange,
   leadPoint,
-  leadSkill,
+  nextVolleyAim,
+  recordVelocity,
   type RetreatState,
   stepDebris,
   stepEnemy,
   strafeLimited,
   type TacticState,
+  type VelocitySample,
   viewEdgeDistance,
   type ViewExtent,
   viewExtent,
+  type VolleyAim,
+  volleyAim,
+  volleyRound,
+  windowVelocity,
   withinNoseArc,
 } from "./enemyAi.ts";
 export { steerAroundObstacles } from "./obstacleNavigation.ts";

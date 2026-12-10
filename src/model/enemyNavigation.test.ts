@@ -10,12 +10,13 @@ const spawn = (archetype: EnemyArchetype, id = "patrol:17") =>
   createEnemy(enemyCatalog[archetype], { archetype, id, packId: null, phase: 0.7 }, { x: 0, y: 0 });
 const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
+  aim: 1,
   dt,
   engagementAdmitted: false,
   initialPackSizes: {},
-  lead: 1,
   peers: [state],
   player: { x: 300, y: 0 },
+  playerTrend: { x: 0, y: 0 },
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,

@@ -129,11 +129,12 @@ it("uses the existing fallback when the escort leader is disabled", () => {
   escort.engaged = true;
   const context = {
     adaWidth: 20,
+    aim: 0,
     dt: 0.01,
     initialPackSizes: {},
-    lead: 0,
     peers: [],
     player: { x: 0, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1 as const,
     targetable: true,

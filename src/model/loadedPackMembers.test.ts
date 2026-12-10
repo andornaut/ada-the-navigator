@@ -12,11 +12,12 @@ function fixture() {
   );
   const context: EnemyContext = {
     adaWidth: 20,
+    aim: 1,
     dt: 1 / 60,
     initialPackSizes: { pack: 4 },
-    lead: 1,
     peers: [state],
     player: { x: 300, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,

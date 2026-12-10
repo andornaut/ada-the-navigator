@@ -216,11 +216,12 @@ describe("combat save boundary", () => {
     const after = resumed.flight.objects[0]!.enemy!;
     const context = {
       adaWidth: 20,
+      aim: 1,
       dt: 0.5,
       initialPackSizes: snapshot.flight.combat.initialPackSizes,
-      lead: 1,
       peers: [before],
       player: { x: 50, y: -10 },
+      playerTrend: { x: 0, y: 0 },
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1 as const,
       targetable: true,

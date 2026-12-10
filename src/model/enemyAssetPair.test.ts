@@ -67,11 +67,12 @@ it("uses each industrial primary turret while emitting one canonical Rapid shot"
       definition,
       {
         adaWidth: 20,
+        aim: 1,
         dt: 1 / 60,
         initialPackSizes: {},
-        lead: 1,
         peers: [state],
         player: { x: 250, y: 40 },
+        playerTrend: { x: 0, y: 0 },
         playerVelocity: { x: 0, y: 0 },
         routePosition: 1,
         targetable: true,

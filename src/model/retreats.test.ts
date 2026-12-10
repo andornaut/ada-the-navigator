@@ -15,12 +15,13 @@ const spawn = (archetype: EnemyArchetype): EnemyState => ({
 });
 const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
+  aim: 1,
   dt,
   engagementAdmitted: true,
   initialPackSizes: {},
-  lead: 1,
   peers: [state],
   player: { x: 300, y: 0 },
+  playerTrend: { x: 0, y: 0 },
   playerVelocity: { x: 0, y: 0 },
   routePosition: 1,
   targetable: true,

@@ -32,11 +32,12 @@ function fixture(archetype: "capital" | "frigate" = "frigate", flagship = false)
 function context(state: EnemyState, dt = 0.01): EnemyContext {
   return {
     adaWidth: CONTENT.tuning.flight.shipRadius * 2,
+    aim: 1,
     dt,
     initialPackSizes: {},
-    lead: 1,
     peers: [state],
     player: { x: 0, y: 0 },
+    playerTrend: { x: 0, y: 0 },
     playerVelocity: { x: 0, y: 0 },
     routePosition: 1,
     targetable: true,

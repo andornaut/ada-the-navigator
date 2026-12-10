@@ -37,11 +37,12 @@ it.each([false, true])(
     state.returning = returning;
     const context: EnemyContext = {
       adaWidth: 20,
+      aim: 1,
       dt: SIMULATION_STEP_SECONDS,
       initialPackSizes: {},
-      lead: 1,
       peers: [],
       player: { x: 0, y: 0 },
+      playerTrend: { x: 0, y: 0 },
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1,
       stationGuardAnchor: { center, clearanceRadius },
@@ -87,12 +88,13 @@ it.each(["combat", "summoned", "lastSeen"])(
     state.lastSeenAge = 1;
     const context: EnemyContext = {
       adaWidth: 20,
+      aim: 1,
       dt: SIMULATION_STEP_SECONDS,
       engagementAdmitted: true,
       initialPackSizes: {},
-      lead: 1,
       peers: [],
       player: { x: 1000, y: 0 },
+      playerTrend: { x: 0, y: 0 },
       playerVelocity: { x: 0, y: 0 },
       routePosition: 1,
       summoned: mode === "summoned",
