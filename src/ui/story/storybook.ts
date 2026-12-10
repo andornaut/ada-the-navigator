@@ -310,17 +310,16 @@ export const STORYBOOK_STYLE = `
 
 /* The text column: the heading, the name tab and portrait, then the paragraph; it alone scrolls,
    once the panel reaches its top cap. While it scrolls (the Kit's markScroller) it reserves the
-   scroll track on its right and takes the Kit's scroller tab stop and ring. */
+   scroll track on its right and takes the Kit's scroller tab stop and ring. The choice column
+   reserves no track, so a choice as wide as its column keeps one line. */
 .ada-controls .ada-story-copy{
+  --ui-scroll-reserve:${SCROLL.gap + SCROLL.track};
   flex:1 1 0;
   min-width:0;
   min-height:0;
   overflow-y:auto;
   overscroll-behavior:contain;
   scrollbar-color:${COLOURS.secondaryFace} ${COLOURS.disabledFace}
-}
-.ada-controls :is(.ada-story-copy,.ada-story-choices){
-  --ui-scroll-reserve:${SCROLL.gap + SCROLL.track}
 }
 
 /* Floats stay inside, so the column's height includes a portrait taller than its text. */
@@ -386,7 +385,7 @@ ${STORY_PORTRAIT_RULES}
 
 /* The choices are Kit's content-sized stack from the choice column's top, at its left edge.
    Choices past the column's height at the panel's top cap scroll in their own region with the page
-   controls under them, reserving the scroll track. */
+   controls under them. */
 .ada-controls .ada-story-choices{
   display:flex;
   flex-direction:column;

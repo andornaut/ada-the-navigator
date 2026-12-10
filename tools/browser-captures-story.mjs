@@ -220,6 +220,7 @@ function aboardPlacement() {
 
 export function storyCaptures(ctx) {
   const views = {
+    base: { insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport },
     desktop: { insets: false, name: "1280x720", viewport: { height: 720, width: 1280 } },
     "desktop-1920": { insets: false, name: "1920x1080", viewport: { height: 1080, width: 1920 } },
     "desktop-960": { insets: false, name: "960x540", viewport: { height: 540, width: 960 } },
@@ -705,22 +706,27 @@ export function storyCaptures(ctx) {
     );
     save(`story-scenes-${view.name}${part ? `-${part}` : ""}.json`, report);
   }
-  // Ada's room on its scene's first page with text, at 720x360 and on the notched phone
-  // (`story-room-<view>.png`).
-  async function storyRoom() {
-    const reference = { id: "room" };
-    const first = resolveStoryScene(STORY_CONTEXT, reference).pages.find(
-      ({ sleep, text }) => !sleep && text,
-    );
-    const roomViews = [
-      { insets: false, name: BASE_VIEW.name, viewport: BASE_VIEW.viewport },
-      views.phone,
-    ];
-    await inTurn(roomViews, async (view) => {
-      const page = await openStory(view, { page: first.id, reference });
-      await page.mouse.move(0, 0);
-      await page.waitForTimeout(400);
-      await ctx.pageShot(`story-room-${view.name}.png`);
+  // The dialogue choice column's storybook pages at 720x360 and on the notched phone
+  // (`story-pages-<page>-<view>.png`): Whirlpool's and Cartwheel's two-choice openings, in the
+  // front hall and the hallway, and Ada's room on its scene's first page with text.
+  async function storyPages() {
+    const room = { id: "room" };
+    const pages = {
+      "whirlpool-opening": { page: "opening", reference: { id: "opening:3" } },
+      "cartwheel-hallway": { page: "opening", reference: { id: "opening:2" } },
+      "ada-room": {
+        page: resolveStoryScene(STORY_CONTEXT, room).pages.find(({ sleep, text }) => !sleep && text)
+          .id,
+        reference: room,
+      },
+    };
+    await inTurn([views.base, views.phone], async (view) => {
+      await inTurn(Object.entries(pages), async ([name, entry]) => {
+        const page = await openStory(view, entry);
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(400);
+        await ctx.pageShot(`story-pages-${name}-${view.name}.png`);
+      });
     });
   }
   // Each boarding glow's steps at the end of their fades, then the sleep page's peak glow, on a
@@ -848,7 +854,7 @@ export function storyCaptures(ctx) {
     ["aboard-warp-close", aboardWarpClose],
     ["astra-questions", astraQuestions],
     ["earth-previous", earthPrevious],
-    ["story-room", storyRoom],
+    ["story-pages", storyPages],
     ...Object.entries(views).flatMap(([key, view]) => [
       [`story-strips-${key}-0`, () => strips(view, 0)],
       [`story-strips-${key}-1`, () => strips(view, 1)],

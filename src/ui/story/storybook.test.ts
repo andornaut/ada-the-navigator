@@ -29,10 +29,10 @@ describe("storybook page", () => {
     const copy = rule(".ada-controls .ada-story-copy");
     expect(copy).toContain("overflow-y:auto");
     expect(copy).toContain("min-height:0");
-    // The Kit pads a scrolling column (data-ui-scrolls) by its --ui-scroll-reserve.
-    expect(rule(".ada-controls :is(.ada-story-copy,.ada-story-choices)")).toContain(
-      "--ui-scroll-reserve:14",
-    );
+    // The Kit pads a scrolling column (data-ui-scrolls) by its --ui-scroll-reserve; the choice
+    // column reserves none, so a column-sized choice keeps its line.
+    expect(copy).toContain("--ui-scroll-reserve:14");
+    expect(rule(".ada-controls .ada-story-choices")).not.toContain("--ui-scroll-reserve");
     expect(STORYBOOK_STYLE).not.toContain("ada-story-scrolls");
     // The Kit hosted dialogue panel places the choice column and the page controls.
     expect(STORYBOOK_STYLE).not.toContain(".ada-story-choice-column");

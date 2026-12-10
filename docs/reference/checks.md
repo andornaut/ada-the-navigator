@@ -406,7 +406,7 @@ furthest apart, at 2 device px per CSS px with a close-up of each.
 `asteroid-density` takes the generated rocks around one open point in each
 galaxy, in route order. `asteroid-clumps` takes the same open point in each
 galaxy, then a close-up with the largest clump generated there just above Ada.
-The story sets take each view: `phone` (the notched phone),
+The story sets take each view: `base` (720x360), `phone` (the notched phone),
 `desktop-960` (960x540), `desktop` (1280x720) and `desktop-1920` (1920x1080).
 `story-scenes-<view>` continues a held story at each Earth story background's
 first page and records the shown background, the panel top and the canvas rect
@@ -440,8 +440,9 @@ Previous at 720x360 and on the notched phone from the prologue's first page over
 the scene boundary to Grandma's farewell and the opening branch Ada came
 through, and from Astra's questions page, returned to after an answer, to the
 page before it, saving `earth-previous-<run>-<page>-<view>.png`, and fails on
-any other page. `story-room` takes Ada's room on its scene's first page with
-text at 720x360 and on the notched phone (`story-room-<view>.png`).
+any other page. `story-pages` takes Whirlpool's and Cartwheel's two-choice
+opening pages and Ada's room at 720x360 and on the notched phone
+(`story-pages-<page>-<view>.png`).
 `gc0063-flight` and
 `gc0063-station` take 720x360 and the notched phone in logical px:
 `gc0063-flight.json` holds the map's Quests, Galaxies and Back faces and the
