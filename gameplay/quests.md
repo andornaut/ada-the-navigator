@@ -437,7 +437,7 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
   for the same repeat guidance as other scanned landmarks.
 - While a posted lead is untaken, its issuer carries a lead badge on the local
   map, and the Quests list shows a row under "Station jobs": "Lead posted at
-  {station}." `{station}` is the issuer's map name. The row offers "Track
+  {station}" `{station}` is the issuer's map name. The row offers "Track
   quest", which tracks the issuer as the objective. A lead adds no edge marker
   until it is tracked. Taking or replacing the lead removes its badge and row.
   Runtime key `questLeadPosted`.
@@ -1234,12 +1234,12 @@ Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
 objective line use `questExploreDetail` with no route.
 
-| Key                     | Text                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| `questExploreDetail`    | Fly out and look around. Someone in this galaxy needs help.                                            |
-| `questFoodDetail`       | The growers need help repairing their equipment. Take their food to the workshop and ask for help.     |
-| `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help.                   |
-| `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop so it can repair the growers’ equipment. |
+| Key                     | Text                                                                                 |
+| ----------------------- | ------------------------------------------------------------------------------------ |
+| `questExploreDetail`    | Fly out and look around. Someone in this galaxy needs help.                          |
+| `questFoodDetail`       | The growers need repairs. Take their food to the workshop and ask for help.          |
+| `questToolkitDetail`    | The workshop needs spare parts. Take its tool kit to the salvagers so they can help. |
+| `questSparePartsDetail` | The salvagers have parts to spare. Bring them to the workshop for the repairs.       |
 
 ## Achievements
 
