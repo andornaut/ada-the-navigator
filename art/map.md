@@ -401,7 +401,7 @@ outer ink at 18.
   the twelve galaxy kinds included ([Landmarks](../gameplay/quests.md#landmarks)),
   follows this rule: `generic` until a task targets it, the job-orange face as
   a survey's target.
-- A hostile station's face is the space palette's `threat` red (`#FF6B6B`,
+- A hostile station's face is the space palette's `threat` red (`#E4574E`,
   `palette.threat`, as its edge marker draws it), whatever task it serves.
 - Bosses, the Phantom flagship included, take the story chip: their Map
   waypoint is the `destination` symbol, `map-destination` on the story tint
@@ -438,12 +438,12 @@ outer ink at 18.
 | `job`               | `#FEAE34` | 9.71:1          | 4.64:1             |
 | `story`             | `#65C9BF` | 9.14:1          | 4.37:1             |
 | `project`           | `#8F9CF0` | 7.01:1          | 3.36:1             |
-| `threat`            | `#FF6B6B` | 6.49:1          | 3.10:1             |
+| `threat`            | `#E4574E` | 4.95:1          | 2.37:1             |
 
 - The selected chip's ink face takes the ink row of
   [Contrast per field](#contrast-per-field), 7.17:1 or more on the light
   fields. On Phantom the ink face is 2.08:1 and the coloured glyph carries
-  the chip.
+  the chip, at 3.36:1 or more except the threat glyph (2.37:1).
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
   The one tracked point carries it and no other point does; with nothing
@@ -675,7 +675,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Story face, chip and indicator                | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
 | Generic tint face                             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
 | Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face                                   | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
+| Threat face                                   | `#E4574E` | 2.20                | 1.45                | 2.19                | 2.37              |
 | Search area dash                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim                                | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc                               | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
