@@ -237,10 +237,9 @@ below.
   visible body content, allowing for close-X clearance. Use the measured title
   height and first body ink for compound titles. Keep the confirmation actions
   in the pinned footer so they stay visible when the body scrolls.
-- Centre each detail title and its leading glyph as a group with a 10 px gap,
-  and keep 8 px between a quantity glyph and its value
-  (`src/ui/layout/detailCard.ts`). The [Quest detail](#quest-detail) title
-  sets its chip and tracked badge `SPACING.markGap` from the text.
+- Centre each detail title with its leading glyph and any tracked badge as one
+  group, each `SPACING.markGap` (6) from the text, and keep 8 px between a
+  quantity glyph and its value (`src/ui/layout/detailCard.ts`).
 - [Game Kit action groups][game-kit-action-groups] define footer sizing,
   spacing, centring, edge placement and stacking. Station pages pin service
   buttons to the left and Undock to the right so the footer stays in place
