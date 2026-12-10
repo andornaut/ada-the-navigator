@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import {
   ambientCapitalEscortKind,
   capitalEscortKinds,
+  encounterTable,
   enemyDefinition,
 } from "../data/enemyCatalog.ts";
 import { AMBIENT_PACK_PREFIX } from "../data/enemyIdentity.ts";
@@ -314,15 +315,20 @@ describe("ambient capital escort kinds (gameplay/ships.md Ambient admission)", (
     }
   });
 
-  it("never escorts a Phantom capital with retaliators", () => {
-    expect(capitalEscortKinds(PHANTOM).map(({ archetype }) => archetype)).toEqual([
-      "swarm",
-      "fighter",
-      "interceptor",
-    ]);
-    for (let index = 0; index < 2000; index++) {
-      expect(ambientCapitalEscortKind(PHANTOM, capitalId(index))).not.toBe("retaliator");
+  it("never escorts a capital with retaliators, though most rosters carry them", () => {
+    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
+      const kinds = capitalEscortKinds(galaxy).map(({ archetype }) => archetype);
+      expect(kinds).not.toContain("retaliator");
+      expect(kinds.every((kind) => ["fighter", "interceptor", "swarm"].includes(kind))).toBe(true);
+      for (let index = 0; index < 2000; index++) {
+        expect(ambientCapitalEscortKind(galaxy, capitalId(index))).not.toBe("retaliator");
+      }
     }
+    expect(
+      ([NEEDLE, ANDROMEDA, CARTWHEEL] as const).filter((galaxy) =>
+        encounterTable(galaxy).some(({ archetype }) => archetype === "retaliator"),
+      ).length,
+    ).toBeGreaterThan(0);
   });
 
   it("escorts each generated capital with its own drawn kind, at that kind's hull HP", () => {
