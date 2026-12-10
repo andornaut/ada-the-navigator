@@ -80,7 +80,7 @@ with the hull. An enemy's facing is saved with its other state.
 
 | Ship          | Span (Ada widths) | `maxSpeed` | `accelerationSeconds` | `brakingSeconds` | `turnSeconds` | `aimTurnSeconds` |
 | ------------- | ----------------: | ---------: | --------------------: | ---------------: | ------------: | ---------------: |
-| Ada           |                 1 |        175 |                 0.413 |            0.693 |          0.16 |             0.08 |
+| Ada           |                 1 |        175 |                 0.521 |            1.039 |          0.20 |             0.08 |
 | `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.12 |             0.10 |
 | `fighter`     |                 1 |        150 |                  0.40 |             0.50 |          0.30 |             0.15 |
 | `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.60 |             0.12 |
@@ -93,23 +93,23 @@ Ada's values by engine level:
 
 | Engine level | Top speed | Time to 90% speed (s) | Coast distance (about) | Time to rest (s, about) | `aimTurnSeconds` | `turnSeconds` |
 | ------------ | --------- | --------------------- | ---------------------- | ----------------------- | ---------------- | ------------- |
-| 1            | 175       | 0.95                  | 120                    | 3.19                    | 0.08             | 0.16          |
-| 2            | 200       | 0.80                  | 120                    | 2.79                    | 0.07             | 0.14          |
-| 3            | 225       | 0.65                  | 120                    | 2.48                    | 0.06             | 0.12          |
-| 4            | 250       | 0.50                  | 120                    | 2.23                    | 0.06             | 0.12          |
+| 1            | 175       | 1.20                  | 180                    | 4.78                    | 0.08             | 0.20          |
+| 2            | 200       | 1.10                  | 180                    | 4.19                    | 0.07             | 0.18          |
+| 3            | 225       | 1.00                  | 180                    | 3.72                    | 0.06             | 0.16          |
+| 4            | 250       | 0.90                  | 180                    | 3.35                    | 0.05             | 0.14          |
 
 Top speed is in world units per second. Time to 90% speed is from rest with full
 throttle in a straight line. Releasing movement from full speed coasts the
 listed distance at every level in clear space, taking the listed time to reach
 the existing rest threshold ([Physics](#physics)). The time constants derive
 from `timeTo90 / ln(10)` for acceleration and `coastDistance / (0.99 * topSpeed)`
-for braking. Her movement heading turns twice as slowly as her aim. A
+for braking. Her movement heading turns 2.5 to 2.8 times as slowly as her aim, so steering feels heavy while aiming stays quick. A
 forward-gun ship's `aimTurnSeconds` turns its hull while its nose is on Ada; a
 turret ship's turns its turrets.
 
 The Values table above lists enemy engine level 1, used in Sunflower and
-Whirlpool. From Needle on, every mobile enemy has engine level 2, scaled as
-Ada's engine tuning scales her:
+Whirlpool. From Needle on, every mobile enemy has engine level 2, scaled by
+these multipliers:
 
 | Field                                                | Engine level 2 multiplier |
 | ---------------------------------------------------- | ------------------------- |
