@@ -529,13 +529,12 @@ export type TouchChromeKind = keyof typeof TOUCH_CHROME_SHEETS;
 // The on-screen joysticks (art/layout.md "HUD and overlays", Sticks), in logical canvas px: 75
 // frames, each ring's drawn edge side in from the screen's outer left (move) or right (aim)
 // edge and bottom (50) above the screen's bottom, ignoring safe insets, moved inward only as far
-// as needed to stay STICK_AREA_MARGIN inside the game area; the drawn knob moves at most
-// knobReach from the ring's centre. Move input reaches full speed moveReach from the touch-down
-// point, past a moveDeadZone.
+// as needed to stay STICK_AREA_MARGIN inside the game area. Move input reaches full speed
+// moveReach from the touch-down point, past a moveDeadZone, where the move stick's speed line
+// stops.
 export const TOUCH_STICK = {
   bottom: 50,
   frame: TOUCH_CHROME_FRAME,
-  knobReach: 12,
   moveDeadZone: 2.4,
   moveReach: 65,
   side: 80,

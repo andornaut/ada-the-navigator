@@ -29,7 +29,8 @@ interface StickLayout extends Size {
 export interface StickView {
   readonly knob: Point;
   readonly knobPose: TouchChromePose;
-  // The move stick's line joins its origin to the actual pointer while it is off the origin.
+  // The move stick's line runs from its origin toward the pointer while it is off the origin,
+  // at most MOVE_STICK_GEOMETRY.reach long.
   // The aim stick has none.
   readonly line?: { readonly from: Point; readonly to: Point };
   readonly ring: Point;
@@ -48,6 +49,19 @@ const RING_SIZE = { height: TOUCH_CHROME_FRAME, width: TOUCH_CHROME_FRAME };
 const KNOB_SIZE = { height: TOUCH_KNOB_FRAME, width: TOUCH_KNOB_FRAME };
 
 const rounded = (point: Point): Point => ({ x: Math.round(point.x), y: Math.round(point.y) });
+
+// The move line's end: the pointer, or the point MOVE_STICK_GEOMETRY.reach from the origin toward
+// it when the pointer is farther.
+function lineEnd(origin: Point, thumb: Point): Point {
+  const dx = thumb.x - origin.x;
+  const dy = thumb.y - origin.y;
+  const length = Math.hypot(dx, dy);
+  const reach = MOVE_STICK_GEOMETRY.reach;
+  if (length <= reach) {
+    return thumb;
+  }
+  return { x: origin.x + (dx * reach) / length, y: origin.y + (dy * reach) / length };
+}
 
 // The joysticks as drawn: a side is absent while hidden by its setting or while controls do not
 // show. A held stick's ring centres on where its drag began; at rest it sits at its rest centre.
@@ -103,13 +117,14 @@ export function stickViews(
           }
         : centre;
     }
-    // The move line reaches the actual pointer independently of the capped sampled speed.
+    // The move line follows the pointer's direction and stops at the move reach, so a line
+    // that stops growing shows full speed.
     const thumb = side === "move" ? stick?.position : undefined;
     views[side] = {
       knob: centredAt(KNOB_SIZE, knob),
       knobPose: stick ? "held" : "rest",
       ...(stick && thumb && (thumb.x !== stick.origin.x || thumb.y !== stick.origin.y)
-        ? { line: { from: stick.origin, to: thumb } }
+        ? { line: { from: stick.origin, to: lineEnd(stick.origin, thumb) } }
         : {}),
       ring: centredAt(RING_SIZE, centre),
       ringPose,

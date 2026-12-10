@@ -414,9 +414,9 @@ export function layerBounds(layers: readonly ChromePixelLayer[]): {
   return { bottom, left, right, top };
 }
 
-// The speed line from a stick's origin to the thumb: a cream stroke SPEED_LINE_WIDTH wide with an
-// ink fringe 1 pixel wide on each side and round ends. It is drawn from a capsule frame whose ends
-// are SPEED_LINE_CAP round and whose middle stretches to the line's length.
+// The speed line from a stick's origin toward the thumb: a cream stroke SPEED_LINE_WIDTH wide
+// with an ink fringe 1 pixel wide on each side and round ends. It is drawn from a capsule frame
+// whose ends are SPEED_LINE_CAP round and whose middle stretches to the line's length.
 export const SPEED_LINE_WIDTH = 2;
 export const SPEED_LINE_CAP = SPEED_LINE_WIDTH / 2 + 1;
 export const SPEED_LINE_CAPSULE = {

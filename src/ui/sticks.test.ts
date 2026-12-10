@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { SCREEN } from "../data/screen.ts";
 import { ControlState, MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../input/state.ts";
 import { NOTCH } from "../testing/deviceViews.ts";
-import { stickTargets } from "./layout/touchControls.ts";
+import { stickTargets, TOUCH_STICK } from "./layout/touchControls.ts";
 import { STICK_DEPTHS, stickViews } from "./sticks.ts";
 import {
   MOVE_KNOB_REACH,
@@ -290,18 +290,31 @@ describe("speed line", () => {
     expect(speedLinePlacement(view.line!).length).toBe(drawn * MOVE_STICK_GEOMETRY.reach);
   });
 
-  it("extends to the actual diagonal pointer beyond full speed while input stays capped", () => {
+  it("stops at the move reach toward a diagonal pointer beyond full speed", () => {
     const state = new ControlState();
     state.down("move", 1, { x: 100, y: 100 });
-    const thumb = { x: 100 - 90, y: 100 + 120 };
-    state.move(1, thumb);
+    state.move(1, { x: 100 - 90, y: 100 + 120 });
     const line = stickViews(layout, state).move!.line!;
     const placement = speedLinePlacement(line);
-    expect(line.to).toEqual(thumb);
-    expect(placement.length).toBeCloseTo(150, 9);
+    expect(line.from).toEqual({ x: 100, y: 100 });
+    expect(placement.length).toBeCloseTo(TOUCH_STICK.moveReach, 9);
     expect(placement.angle).toBeCloseTo(Math.atan2(120, -90), 9);
     const full = stickVector(MOVE_STICK_GEOMETRY, { x: line.to.x - 100, y: line.to.y - 100 });
     expect(Math.hypot(full.x, full.y)).toBeCloseTo(1, 9);
+  });
+
+  it("holds at 65 while the thumb moves on to 100", () => {
+    const state = new ControlState();
+    state.down("move", 1, { x: 100, y: 100 });
+    state.move(1, { x: 100 + TOUCH_STICK.moveReach, y: 100 });
+    expect(stickViews(layout, state).move!.line).toEqual({
+      from: { x: 100, y: 100 },
+      to: { x: 165, y: 100 },
+    });
+    state.move(1, { x: 200, y: 100 });
+    const line = stickViews(layout, state).move!.line!;
+    expect(line).toEqual({ from: { x: 100, y: 100 }, to: { x: 165, y: 100 } });
+    expect(speedLinePlacement(line).length).toBe(65);
   });
 
   it("lies over the ring and under the knob", () => {
