@@ -7,6 +7,7 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { type EnemyArchetype, fightingRange } from "../data/enemyCatalog.ts";
 import { ENEMY_FORWARD_GUNS, ENEMY_KEEP_MOVING } from "../data/enemyNavigation.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { SHARED_SHIP_PHYSICS } from "../data/shipPhysics.ts";
 import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -17,6 +18,7 @@ import { createEnemy, type EnemyState } from "./ai/index.ts";
 import { ASTEROID_SHAPES, worldSceneryBodyContact } from "./asteroids.ts";
 import { enemyHull } from "./enemyBody.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { type ShipMotion, stepShipMotion } from "./shipPhysics.ts";
 import { worldStationsNear } from "./stations/index.ts";
 import type { SpaceObject } from "./types.ts";
 
@@ -121,6 +123,28 @@ describe("an engaged swarm craft whose line of fire a rock blocks and then clear
   const id = "shadow-edge:swarm";
   const definition = enemyActorDefinition(1, "swarm", id, 1);
   const floor = ENEMY_KEEP_MOVING.minimumShare * definition.physics.maxSpeed;
+  /**
+   * Keep moving bounds the request, not the velocity. When the request turns straight back, the
+   * velocity relaxes toward the turning heading and passes close to rest on the way round; the
+   * deepest dip is a reversal from top speed to the floor request, from the swarm's turn and
+   * acceleration constants.
+   */
+  const reversalLow = (() => {
+    const top = definition.physics.maxSpeed;
+    let motion: ShipMotion = { heading: { x: 1, y: 0 }, velocity: { x: top, y: 0 } };
+    let low = top;
+    for (let t = 0; t < 2; t += dt) {
+      motion = stepShipMotion(
+        definition.physics,
+        dt,
+        { maxSpeed: top },
+        { direction: { x: -1, y: 0 }, speed: floor },
+        motion,
+      );
+      low = Math.min(low, Math.hypot(motion.velocity.x, motion.velocity.y));
+    }
+    return low;
+  })();
 
   interface Sample {
     readonly bearing: number;
@@ -226,12 +250,14 @@ describe("an engaged swarm craft whose line of fire a rock blocks and then clear
         (ENEMY_FORWARD_GUNS.arcRadians * 180) / Math.PI,
       );
     }
+    expect(reversalLow).toBeGreaterThan(
+      SHARED_SHIP_PHYSICS.restSpeedFraction * definition.physics.maxSpeed,
+    );
     for (const sample of samples) {
       expect(sample.depth).toBe(0);
       if (sample.t > 0.5) {
-        // Velocity blends along the chord of a turn, and the nose turns to each volley's aim
-        // point, so it can dip a little below the floor.
-        expect(sample.speed).toBeGreaterThanOrEqual(floor * 0.9);
+        // Moving: never slower than a reversal's dip, which stays well clear of rest.
+        expect(sample.speed).toBeGreaterThanOrEqual(reversalLow);
       }
     }
   });
