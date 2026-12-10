@@ -424,14 +424,13 @@ export function createQuestsScreen(
     } else if (entry) {
       const line = entry.line;
       const endpoints = questRoute(entry, entry.galaxy === galaxy ? places : []);
-      // Only the unadorned synthesized current row can duplicate the detail title.
+      // The synthesized current row repeats the detail title unless it names a next step or a
+      // count; the title already states it, whatever the row's icon.
       const checklist = [...questChecklist(entry)];
       if (
         (!line.objectives?.length || line.objectives.every(({ checked }) => checked)) &&
         line.nextStep === undefined &&
-        !line.progress &&
-        !line.currentItemKind &&
-        !objectiveLocation(entry, checklist.at(-1)!)
+        !line.progress
       ) {
         checklist.pop();
       }

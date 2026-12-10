@@ -972,6 +972,37 @@ it("shows the Explore the galaxy description alone, with no route or repeated ti
   screen.dispose();
 });
 
+it("lists no objective row that repeats the title, whatever its icon, and shows a lead's reward", () => {
+  const { root, screen } = screenFixture();
+  const lead: QuestEntry = {
+    galaxy: 1,
+    id: "lead:1:growers",
+    line: {
+      kind: "job",
+      reward: "120 Stardust",
+      target: "growers",
+      text: "Lead posted at Sunflower Growers",
+    },
+    locations: [{ id: "growers", label: "Sunflower Growers", symbol: "station" }],
+  };
+  const holodisk: QuestEntry = {
+    galaxy: 1,
+    id: "story:1:4",
+    line: { currentItemKind: "holodisk", kind: "story", target: null, text: "Find the holodisk" },
+    locations: [],
+  };
+  screen.setState([lead, holodisk], [place("growers")], 1);
+  screen.open(lead.id, "list");
+  expect(root.querySelector(".ada-quest-objectives")).toBeNull();
+  const reward = root.querySelector(".ada-quest-reward")?.querySelector("p");
+  expect(reward?.textContent).toBe("120 Stardust");
+  expect(reward?.querySelector("img")?.src).toBe(uiIconUrl("icon-stardust-20"));
+  screen.back();
+  screen.open(holodisk.id, "list");
+  expect(root.querySelector(".ada-quest-objectives")).toBeNull();
+  screen.dispose();
+});
+
 it("focuses dismissal when the located endpoint is no longer on the map", () => {
   const { onClose, root, screen } = screenFixture();
   screen.setState([entry], [place("growers"), place("workshop")], 1);
