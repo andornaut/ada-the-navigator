@@ -162,7 +162,8 @@ export function worldEncounterPopulationRefusal(
     capitals:
       (plan.archetype === "capital" ? plan.count : 0) +
       (plan.escorts?.archetype === "capital" ? plan.escorts.count : 0),
-    count: plan.count + (plan.escorts?.count ?? 0),
+    // A capital's escorts do not count toward the budget; a frigate's do.
+    count: plan.count + (plan.archetype === "capital" ? 0 : (plan.escorts?.count ?? 0)),
     includesHostileAnchor: plan.archetype === "capital",
     reach: Math.max(groupReach(policy, position, plan), actualReach),
   });

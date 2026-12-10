@@ -4,7 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import * as profiles from "../data/enemyActorDefinition.ts";
 import { enemyWeaponLevel } from "../data/enemyWeaponLevels.ts";
 import { ROUTE } from "../data/galaxies.ts";
-import { SWARM_GROUP_MINIMUM } from "../data/spawnerCatalog.ts";
+import { HOSTILE_STATION_POLICY } from "../data/hostileStationPolicy.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -51,7 +51,7 @@ function fixture(galaxy: GalaxyNumber = 2) {
   };
   const actors = [
     station,
-    ...Array.from({ length: SWARM_GROUP_MINIMUM }, (_, index): SpaceObject => {
+    ...Array.from({ length: HOSTILE_STATION_POLICY.defenders }, (_, index): SpaceObject => {
       const id = `planned:defender:${index}`;
       const point = { x: 20300 + index * 100, y: 20000 };
       const profile = profiles.enemyActorDefinition(galaxy, "swarm", id, 3);
@@ -67,7 +67,7 @@ function fixture(galaxy: GalaxyNumber = 2) {
   flight.objects = actors;
   flight.world.notables = {};
   flight.combat = {
-    initialPackSizes: { [defenders]: SWARM_GROUP_MINIMUM, [pack]: 1 },
+    initialPackSizes: { [defenders]: HOSTILE_STATION_POLICY.defenders, [pack]: 1 },
     routeEncounters: [],
   };
   return { actors, defenders, flight, pack, saved, station };
@@ -83,7 +83,7 @@ it.each([2, 5, 6] as const)(
     expect(flight.objects).toEqual([]);
     expect(Object.values(flight.world.notables)).toEqual(before);
     expect(worldRetainedPackMembers({}, CONTENT, flight)).toEqual({
-      [defenders]: SWARM_GROUP_MINIMUM,
+      [defenders]: HOSTILE_STATION_POLICY.defenders,
       [pack]: 1,
     });
     expect(flight.combat!.unloadedPackMembers).toBeUndefined();
@@ -137,7 +137,7 @@ it("keeps defender casualty tombstones and role denominators through paging and 
   resumed.continueGame();
   const continued = resumed.state.flight!;
   expect(continued.world.notables[casualty.id]).toBeNull();
-  expect(continued.combat!.initialPackSizes[defenders]).toBe(SWARM_GROUP_MINIMUM);
+  expect(continued.combat!.initialPackSizes[defenders]).toBe(HOSTILE_STATION_POLICY.defenders);
   continued.player = { x: station.x, y: station.y };
   worldSyncFlightRegion({}, CONTENT, continued);
   worldSyncFlightRegion({}, CONTENT, continued);

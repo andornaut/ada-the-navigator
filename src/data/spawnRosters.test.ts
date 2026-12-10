@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CAPITAL_ESCORT_COUNT, encounterTable, enemyDefinition } from "./enemyCatalog.ts";
+import { encounterTable, enemyDefinition } from "./enemyCatalog.ts";
 import {
   AMBIENT_PACK_PREFIX,
   ambientCapitalHull,
@@ -28,25 +28,24 @@ describe("ambient rosters (gameplay/ships.md rosters)", () => {
     }
   });
 
-  it("adds ambient capitals with three interceptors to the outer region from Needle on", () => {
+  it("adds ambient capitals at unchanged roster weights from Needle on", () => {
     const shares: Record<number, number> = {};
     for (const galaxy of GALAXY_NUMBERS) {
-      const stages = SPAWNER_POLICIES[galaxy].stages;
-      const capital = (index: number) =>
-        stages[index]!.roster.find(({ archetype }) => archetype === "capital");
-      expect(capital(0), `${galaxy} inner`).toBeUndefined();
-      expect(capital(1), `${galaxy} middle`).toBeUndefined();
-      const outer = capital(2);
+      const roster = encounterTable(galaxy);
+      const capital = roster.find(({ archetype }) => archetype === "capital");
       if (ROUTE_POSITION[galaxy] < 3) {
-        expect(outer, `${galaxy} outer`).toBeUndefined();
+        expect(
+          SPAWNER_POLICIES[galaxy].stages.some((stage) =>
+            stage.roster.some(({ archetype }) => archetype === "capital"),
+          ),
+          `${galaxy}`,
+        ).toBe(false);
         continue;
       }
-      expect(outer!.escorts).toEqual({ archetype: "interceptor", count: CAPITAL_ESCORT_COUNT });
-      expect(CAPITAL_ESCORT_COUNT).toBe(3);
-      const total = stages[2]!.roster.reduce((sum, { weight }) => sum + weight, 0);
-      shares[ROUTE_POSITION[galaxy]] = outer!.weight / total;
+      const total = roster.reduce((sum, { weight }) => sum + weight, 0);
+      shares[ROUTE_POSITION[galaxy]] = capital!.weight / total;
     }
-    // 3% of Needle's and Andromeda's outer groups, 4% of Cartwheel's and 5% of Phantom's.
+    // 3% of Needle's and Andromeda's groups, 4% of Cartwheel's and 5% of Phantom's.
     expect(Object.values(shares).map((share) => Math.round(share * 100))).toEqual([3, 3, 4, 5]);
   });
 

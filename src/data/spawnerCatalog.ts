@@ -2,6 +2,8 @@ import { type EncounterEntry, encounterTable } from "./enemyCatalog.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 export interface SpawnerStage {
+  /** Escorts guarding each ambient capital, all one small-craft kind (ambientCapitalEscortKind). */
+  capitalEscorts: number;
   /** Galactic-center distance at which this discrete region begins, in world units. */
   centerDistance: number;
   localCap: number;
@@ -20,13 +22,11 @@ export const SPAWNER_REGIONS = {
   centerDistances: [0, 10000, 25000],
   transitionWidth: 2000,
 } as const;
-/** Ambient fighter groups target this size, then fit the available local budget. */
-export const FIGHTER_GROUP_TARGET = 4;
-/** Ambient swarms may fit a smaller budget, but never become singletons. */
-export const SWARM_GROUP_MINIMUM = 2;
 /** One nonstacking local allowance around a capital or an explicitly hostile station. */
 export const HOSTILE_LOCAL_ALLOWANCE = 2;
-const fighterGroup = [FIGHTER_GROUP_TARGET, FIGHTER_GROUP_TARGET] as const;
+
+/** An inner, middle and outer region value (gameplay/ships.md "Ambient admission"). */
+type ByRegion = readonly [inner: number, middle: number, outer: number];
 
 const sunflower: SpawnerPolicy = {
   localRadius: 900,
@@ -34,92 +34,97 @@ const sunflower: SpawnerPolicy = {
   memberSpacing: 120,
   stages: [
     {
+      capitalEscorts: 0,
       centerDistance: SPAWNER_REGIONS.centerDistances[0],
-      localCap: 3,
-      maxNearbyArchetypes: 1,
+      localCap: 2,
+      maxNearbyArchetypes: 2,
       roster: [
-        { archetype: "swarm", groupSize: [SWARM_GROUP_MINIMUM, 2], weight: 0.55 },
-        { archetype: "fighter", groupSize: fighterGroup, weight: 0.45 },
+        { archetype: "swarm", groupSize: [1, 2], weight: 0.55 },
+        { archetype: "fighter", groupSize: [1, 2], weight: 0.45 },
       ],
     },
     {
+      capitalEscorts: 0,
       centerDistance: SPAWNER_REGIONS.centerDistances[1],
+      localCap: 3,
+      maxNearbyArchetypes: 2,
+      roster: [
+        { archetype: "swarm", groupSize: [1, 3], weight: 0.45 },
+        { archetype: "fighter", groupSize: [1, 3], weight: 0.4 },
+        { archetype: "retaliator", groupSize: [1, 1], weight: 0.15 },
+      ],
+    },
+    {
+      capitalEscorts: 0,
+      centerDistance: SPAWNER_REGIONS.centerDistances[2],
       localCap: 4,
       maxNearbyArchetypes: 2,
       roster: [
-        { archetype: "swarm", groupSize: [SWARM_GROUP_MINIMUM, 3], weight: 0.45 },
-        { archetype: "fighter", groupSize: fighterGroup, weight: 0.4 },
+        { archetype: "swarm", groupSize: [2, 3], weight: 0.4 },
+        { archetype: "fighter", groupSize: [2, 3], weight: 0.35 },
         { archetype: "retaliator", groupSize: [1, 1], weight: 0.15 },
-      ],
-    },
-    {
-      centerDistance: SPAWNER_REGIONS.centerDistances[2],
-      localCap: 5,
-      maxNearbyArchetypes: 2,
-      roster: [
-        { archetype: "swarm", groupSize: [SWARM_GROUP_MINIMUM, 3], weight: 0.4 },
-        { archetype: "fighter", groupSize: fighterGroup, weight: 0.35 },
-        { archetype: "retaliator", groupSize: [1, 1], weight: 0.15 },
-        { archetype: "interceptor", groupSize: [1, 1], weight: 0.1 },
       ],
     },
   ],
 };
 
+/** A later galaxy's regions: its whole roster in every region, with each region's limits. */
 function laterStages(
   galaxy: GalaxyNumber,
   maxNearbyArchetypes: number,
-  localCaps: readonly [number, number, number],
+  localCaps: ByRegion,
+  capitalEscorts: ByRegion = [0, 0, 0],
 ): readonly SpawnerStage[] {
-  const roster = encounterTable(galaxy).map((entry) =>
-    entry.archetype === "fighter"
-      ? { ...entry, groupSize: fighterGroup }
-      : entry.archetype === "swarm"
-        ? { ...entry, groupSize: [SWARM_GROUP_MINIMUM, entry.groupSize[1]] as const }
-        : entry,
-  );
-  const outer = SPAWNER_REGIONS.centerDistances.length - 1;
-  // Outer-only entries, the ambient capitals, join the outer region's roster alone.
+  const roster = encounterTable(galaxy);
   return SPAWNER_REGIONS.centerDistances.map((centerDistance, index) => ({
+    capitalEscorts: capitalEscorts[index]!,
     centerDistance,
     localCap: localCaps[index]!,
     maxNearbyArchetypes,
-    roster: index === outer ? roster : roster.filter((entry) => !entry.outerOnly),
+    roster,
   }));
 }
 
-/** Explicit ambient budgets by galaxy; encounter frequency remains independently configured. */
+/**
+ * Explicit ambient budgets by galaxy; encounter frequency remains independently configured.
+ * Phantom's capital count admits its capital pairs.
+ */
 export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
   1: sunflower,
+  // Cartwheel
   2: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(2, 4, [5, 6, 7]),
+    stages: laterStages(2, 4, [5, 6, 7], [3, 4, 4]),
   },
+  // Whirlpool
   3: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 110,
-    stages: laterStages(3, 2, [4, 5, 6]),
+    stages: laterStages(3, 2, [3, 4, 5]),
   },
+  // Needle
   4: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 110,
-    stages: laterStages(4, 3, [4, 5, 6]),
+    stages: laterStages(4, 3, [4, 5, 6], [2, 3, 3]),
   },
+  // Andromeda
   5: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(5, 4, [5, 6, 7]),
+    stages: laterStages(5, 3, [5, 6, 7], [2, 3, 3]),
   },
+  // Phantom
   6: {
     localRadius: 900,
-    maxNearbyCapitals: 1,
+    maxNearbyCapitals: 2,
     memberSpacing: 100,
-    stages: laterStages(6, 4, [6, 7, 8]),
+    stages: laterStages(6, 4, [6, 7, 8], [3, 4, 4]),
   },
 };
 

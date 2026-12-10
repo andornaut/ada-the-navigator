@@ -4,12 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { encounterTable, enemyCatalog, enemyDefinition } from "../data/enemyCatalog.ts";
 import { enemyEnginePhysics } from "../data/enemyEngineLevels.ts";
 import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
-import {
-  FIGHTER_GROUP_TARGET,
-  SPAWNER_POLICIES,
-  spawnerStage,
-  SWARM_GROUP_MINIMUM,
-} from "../data/spawnerCatalog.ts";
+import { SPAWNER_POLICIES, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -22,7 +17,6 @@ import {
   worldRegionalEngagementAdmissions,
   worldSpawnerStage,
 } from "./spawn/encounters/index.ts";
-import { spawnRules } from "./spawn/targets/index.ts";
 import type { SpaceObject } from "./types.ts";
 
 function occupant(
@@ -60,9 +54,9 @@ describe("spawner admission", () => {
   it("uses geographic region boundaries without changing enemy physics", () => {
     const approved = [0, 10000, 25000] as const;
     const caps = {
-      1: [3, 4, 5],
+      1: [2, 3, 4],
       2: [5, 6, 7],
-      3: [4, 5, 6],
+      3: [3, 4, 5],
       4: [4, 5, 6],
       5: [5, 6, 7],
       6: [6, 7, 8],
@@ -99,15 +93,15 @@ describe("spawner admission", () => {
       [10500, 0.475, 0.1125, 0],
       [11000, 0.45, 0.15, 0],
       [24000, 0.45, 0.15, 0],
-      [25000, 0.425, 0.15, 0.05],
-      [26000, 0.4, 0.15, 0.1],
+      [25000, 0.425, 0.15, 0],
+      [26000, 0.4, 0.15, 0],
     ]) {
       const stage = spawnerStage(1, distance!);
       const weight = (kind: string) => stage.roster.find((e) => e.archetype === kind)?.weight ?? 0;
       expect(weight("swarm")).toBeCloseTo(swarm!, 12);
       expect(weight("retaliator")).toBeCloseTo(retaliator!, 12);
       expect(weight("interceptor")).toBeCloseTo(interceptor!, 12);
-      expect(stage.localCap).toBe(distance! < 10000 ? 3 : distance! < 25000 ? 4 : 5);
+      expect(stage.localCap).toBe(distance! < 10000 ? 2 : distance! < 25000 ? 3 : 4);
     }
   });
 
@@ -125,12 +119,12 @@ describe("spawner admission", () => {
     expect(worldSpawnerStage(context, policy, { x: GALAXY_SIDE / 2 - 1, y: 0 })).toEqual(
       worldSpawnerStage(context, policy, { x: -GALAXY_SIDE / 2 + 1, y: 0 }),
     );
-    expect(worldSpawnerStage(context, policy, { x: 30000, y: 0 }).localCap).toBe(5);
-    expect(worldSpawnerStage(context, policy, { x: 0, y: 0 }).localCap).toBe(3);
+    expect(worldSpawnerStage(context, policy, { x: 30000, y: 0 }).localCap).toBe(4);
+    expect(worldSpawnerStage(context, policy, { x: 0, y: 0 }).localCap).toBe(2);
   });
 
   it("admits by each encounter location and keeps existing enemies unchanged on return", () => {
-    const reserved = Array.from({ length: 3 }, (_, i) =>
+    const reserved = Array.from({ length: 2 }, (_, i) =>
       occupant(`reserved:${i}`, { x: 9999, y: i }),
     );
     reserved.forEach((object) => {
@@ -165,22 +159,10 @@ describe("spawner admission", () => {
     for (const galaxy of [3, 4, 5, 2, 6] as const) {
       const policy = SPAWNER_POLICIES[galaxy];
       expect(policy.localRadius).toBe(900);
-      expect(policy.maxNearbyCapitals).toBe(1);
       expect(policy.memberSpacing).toBe(galaxy === 3 || galaxy === 4 ? 110 : 100);
-      for (const [index, stage] of policy.stages.entries()) {
-        // Ambient capitals join only the outer region's roster.
-        expect(stage.roster).toEqual(
-          encounterTable(galaxy)
-            .filter(({ outerOnly }) => index === 2 || !outerOnly)
-            .map((entry) =>
-              entry.archetype === "fighter"
-                ? { ...entry, groupSize: [FIGHTER_GROUP_TARGET, FIGHTER_GROUP_TARGET] }
-                : entry.archetype === "swarm"
-                  ? { ...entry, groupSize: [SWARM_GROUP_MINIMUM, entry.groupSize[1]] }
-                  : entry,
-            ),
-        );
-        expect(stage.maxNearbyArchetypes).toBe({ 2: 4, 3: 2, 4: 3, 5: 4, 6: 4 }[galaxy]);
+      for (const stage of policy.stages) {
+        // Every region flies the whole roster, ambient capitals included.
+        expect(stage.roster).toEqual(encounterTable(galaxy));
         const objects = Array.from({ length: stage.localCap }, (_, index) =>
           occupant(`occupied:${index}`, centre),
         );
@@ -241,53 +223,45 @@ describe("spawner admission", () => {
     expect(objects[1]!.enemy!.engaged).toBe(true);
   });
 
-  it("plans swarm maxima and target-four fighters within every galaxy region's budget", () => {
-    for (const galaxy of GALAXY_NUMBERS) {
-      const bands = spawnRules(galaxy).bands;
-      SPAWNER_POLICIES[galaxy].stages.forEach((stage, index) => {
-        const target = (kind: string) => bands[index]!.enemies.find((enemy) => enemy.kind === kind);
-        const swarm = stage.roster.find(({ archetype }) => archetype === "swarm")!;
-        const size = Math.min(stage.localCap, swarm.groupSize[1]);
-        expect(target("swarm")?.groupSize, `${galaxy}:${index}`).toEqual([size, size]);
-        expect(size).toBeGreaterThanOrEqual(2);
-        const fighter = target("fighter")!.groupSize[1];
-        expect(fighter).toBe(Math.min(FIGHTER_GROUP_TARGET, stage.localCap));
-      });
-    }
-  });
-
-  it("budgets an ambient capital formation as four hulls, its footprint and the one-capital limit", () => {
-    // Needle's outer region: a budget of 6, plus the capital's allowance of 2.
-    const laterPolicy = SPAWNER_POLICIES[4];
-    const stage = SPAWNER_POLICIES[4].stages[2]!;
+  it("budgets an ambient capital as one hull, its escorts uncounted, under the capital count", () => {
+    // Needle's inner region: a budget of 4, plus the capital's allowance of 2.
+    const needle = SPAWNER_POLICIES[4];
+    const stage = needle.stages[0]!;
     const plan = {
       archetype: "capital",
       count: 1,
-      escorts: { archetype: "interceptor", count: 3 },
+      escorts: { archetype: "interceptor", count: stage.capitalEscorts },
     } as const;
-    expect(fitsEncounter(laterPolicy, spawnerStage(4, 0), [], plan)).toBe(true);
-    expect(fitsEncounter(laterPolicy, stage, [], plan)).toBe(true);
-    for (const galaxy of [4, 5, 2, 6] as const) {
-      const capital = encounterTable(galaxy).find(({ archetype }) => archetype === "capital")!;
-      expect(capital.escorts).toEqual(plan.escorts);
-    }
-    const objects = Array.from({ length: 4 }, (_, index) => occupant(`old:${index}`, centre));
-    expect(fitsEncounter(laterPolicy, stage, objects, plan)).toBe(true);
-    expect(fitsEncounter(laterPolicy, stage, [...objects, occupant("old:4", centre)], plan)).toBe(
+    const objects = Array.from({ length: 5 }, (_, index) => occupant(`old:${index}`, centre));
+    expect(fitsEncounter(needle, stage, objects, plan)).toBe(true);
+    expect(fitsEncounter(needle, stage, [...objects, occupant("old:5", centre)], plan)).toBe(false);
+    // A frigate's escorts still count: a frigate and two fighters with five neighbours is eight.
+    const frigate: Parameters<typeof fitsEncounter>[3] = {
+      archetype: "frigate",
+      count: 1,
+      escorts: { archetype: "fighter", count: 2 },
+    };
+    expect(fitsEncounter(needle, stage, objects.slice(3), frigate)).toBe(false);
+    expect(fitsEncounter(needle, stage, objects.slice(4), frigate)).toBe(true);
+    expect(fitsEncounter(needle, stage, [occupant("capital", centre, "capital")], plan)).toBe(
       false,
     );
-    expect(fitsEncounter(laterPolicy, stage, [occupant("capital", centre, "capital")], plan)).toBe(
-      false,
-    );
-    const reach = groupReach(laterPolicy, positionOf(laterPolicy), plan);
+    // Phantom's capital count admits a pair, and no third capital beside it.
+    const phantom = SPAWNER_POLICIES[6];
+    const pair = { ...plan, count: 2 } as const;
+    expect(fitsEncounter(phantom, phantom.stages[0]!, [], pair)).toBe(true);
+    expect(
+      fitsEncounter(phantom, phantom.stages[0]!, [occupant("capital", centre, "capital")], pair),
+    ).toBe(false);
+    const reach = groupReach(needle, positionOf(needle), plan);
     expect(reach).toBeGreaterThan(100);
     const edge = occupant("edge", {
-      x: centre.x + laterPolicy.localRadius * 2 + reach + 5,
+      x: centre.x + needle.localRadius * 2 + reach + 5,
       y: centre.y,
     });
-    expect(fitsEncounter(laterPolicy, stage, [...objects, edge], plan)).toBe(false);
+    expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(false);
     edge.x += edge.radius;
-    expect(fitsEncounter(laterPolicy, stage, [...objects, edge], plan)).toBe(true);
+    expect(fitsEncounter(needle, stage, [...objects, edge], plan)).toBe(true);
   });
 
   it("uses Whirlpool's remaining ambient weights at every stage and transition", () => {
@@ -334,11 +308,12 @@ describe("actual flight engagement path", () => {
     const content = structuredClone(CONTENT);
     content.tuning.flight.objectsPerChunk = 0;
     const flight = createFlight(content, 1, 19, { known: [] });
-    flight.player = { x: 4000, y: 4000 };
+    // Sunflower's middle region, with a budget of 3.
+    flight.player = { x: 15000, y: 0 };
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     stepFlight(content, 0.001, idle, flight);
     const ships = Array.from({ length: 5 }, (_, index) =>
-      occupant(`candidate:${index}`, { x: 4200 + index * 80, y: 4000 }),
+      occupant(`candidate:${index}`, { x: 15200 + index * 80, y: 0 }),
     );
     ships.forEach((ship) => {
       ship.enemy!.packId = null;

@@ -143,7 +143,8 @@ export interface EnemyLattice {
 /**
  * Admission for a whole enemy group, counted over its own members and escorts alone: they must
  * fit the band's budget and archetype limit and hold at most `maxCapitals` capitals, and a
- * capital in the group adds `allowance` to the budget. Groups elsewhere never count.
+ * capital in the group adds `allowance` to the budget. A capital's escorts count toward the
+ * archetype limit but not the budget. Groups elsewhere never count.
  */
 export interface SpawnAdmission {
   readonly allowance: number;
@@ -2498,12 +2499,17 @@ function admitted(
   if (!admission || !local) {
     return true;
   }
-  const capitals = formation.filter((member) => member.archetype === admission.capital).length;
-  const cap = local.cap + (capitals > 0 ? admission.allowance : 0);
+  const capitals = new Set(
+    formation.filter((member) => member.archetype === admission.capital).map(({ id }) => id),
+  );
+  const cap = local.cap + (capitals.size > 0 ? admission.allowance : 0);
+  const counted = formation.filter(
+    (member) => member.leader === undefined || !capitals.has(member.leader),
+  );
   return (
-    formation.length <= cap &&
+    counted.length <= cap &&
     new Set(formation.map((member) => member.archetype)).size <= local.archetypes &&
-    capitals <= admission.maxCapitals
+    capitals.size <= admission.maxCapitals
   );
 }
 

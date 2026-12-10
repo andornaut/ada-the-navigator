@@ -8,7 +8,11 @@ import { ASTEROID_ART } from "../../data/asteroidCatalog.ts";
 import { SUNFLOWER_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../../data/chunkCatalog.ts";
 import { ECONOMY } from "../../data/economy.ts";
-import { type EnemyArchetype, escortTuning } from "../../data/enemyCatalog.ts";
+import {
+  ambientCapitalEscortKind,
+  type EnemyArchetype,
+  escortTuning,
+} from "../../data/enemyCatalog.ts";
 import { ordinaryHeavy, WORKER_ID_PREFIXES } from "../../data/enemyIdentity.ts";
 import { enemyRandom } from "../../data/enemyRandom.ts";
 import { drawPlatformWeapon } from "../../data/enemySignatures.ts";
@@ -832,7 +836,10 @@ function placeRock(placement: SpawnPlacement, existing: Set<string>, flight: Fli
   existing.add(id);
 }
 
-/** A rolled enemy group as one fresh pack of members on its line and, for frigates, an escort pack. */
+/**
+ * A rolled enemy group as one fresh pack of members on its line and, for heavies, an escort pack.
+ * Each ambient capital's escorts fly the one small-craft kind its own identity draws.
+ */
 function placeGroup(
   content: GameContent,
   packId: string,
@@ -859,14 +866,21 @@ function placeGroup(
   if (!escorts.length) {
     return;
   }
+  const leaderOf = (placement: SpawnPlacement) =>
+    leaders.find((member) => member.id === placement.leader)!;
+  const kindOf = (placement: SpawnPlacement): EnemyArchetype =>
+    archetype === "capital"
+      ? ambientCapitalEscortKind(flight.galaxy, ids.get(leaderOf(placement).id)!)
+      : (placement.archetype as EnemyArchetype);
   placePack(
     content,
     existing,
     flight,
-    { archetype: escorts[0]!.archetype as EnemyArchetype, escort: true, id: escortPackId(packId) },
+    { archetype: kindOf(escorts[0]!), escort: true, id: escortPackId(packId) },
     (_, placement) => {
-      const leader = leaders.find((member) => member.id === placement.leader)!;
+      const leader = leaderOf(placement);
       return {
+        archetype: kindOf(placement),
         escortOf: ids.get(leader.id)!,
         phase: Math.atan2(placement.y - leader.y, placement.x - leader.x),
         ...(archetype === "frigate" ? { role: FRIGATE_ESCORT_ROLE } : {}),
@@ -876,7 +890,10 @@ function placeGroup(
   );
 }
 
-/** Adds one fresh pack's members, by index, complete at full hull HP. */
+/**
+ * Adds one fresh pack's members, by index, complete at full hull HP; a member flies the pack's
+ * archetype unless it names its own.
+ */
 function placePack(
   content: GameContent,
   existing: Set<string>,
@@ -885,7 +902,7 @@ function placePack(
   member: (
     id: string,
     placement: SpawnPlacement,
-  ) => { escortOf: string | null; phase: number; role?: string },
+  ) => { archetype?: EnemyArchetype; escortOf: string | null; phase: number; role?: string },
   placements: readonly SpawnPlacement[],
 ): void {
   const { archetype, id: packId } = pack;
@@ -896,11 +913,11 @@ function placePack(
     if (existing.has(id) || Object.hasOwn(flight.world.notables, id)) {
       continue;
     }
-    const { escortOf, phase, role } = member(id, placement);
+    const { escortOf, phase, role, ...own } = member(id, placement);
     const object = spawnEnemy(
       content,
       flight,
-      archetype,
+      own.archetype ?? archetype,
       id,
       { x: placement.x, y: placement.y },
       packId,

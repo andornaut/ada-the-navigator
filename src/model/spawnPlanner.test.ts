@@ -813,15 +813,18 @@ describe("planRegion", () => {
       tries: TRIES,
     };
 
-    it("adds the allowance for a capital in the group", () => {
-      // A capital with two escorts fits a budget of 1 only with the allowance of 2.
-      expect(admitting([capital], { archetypes: 2, cap: 1 }).report.kinds.capital).toMatchObject({
+    it("adds the allowance for a capital in the group and leaves its escorts uncounted", () => {
+      // A capital fits a budget of 0 only with the allowance of 2; its two escorts never count.
+      expect(admitting([capital], { archetypes: 2, cap: 0 }).report.kinds.capital).toMatchObject({
         delivered: 2,
         requested: 2,
       });
       expect(
-        admitting([capital], { archetypes: 2, cap: 1 }, 0).report.kinds.capital!.drops,
+        admitting([capital], { archetypes: 2, cap: 0 }, 0).report.kinds.capital!.drops,
       ).toEqual({ [SPAWN_RULE.admission]: 2 });
+      expect(admitting([capital], { archetypes: 2, cap: 1 }, 0).report.kinds.capital).toMatchObject(
+        { delivered: 2, requested: 2 },
+      );
     });
 
     it("limits the group's distinct archetypes", () => {

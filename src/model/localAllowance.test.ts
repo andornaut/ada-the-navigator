@@ -56,31 +56,25 @@ it("applies a single two-slot allowance without changing geographic caps or stac
   expect(stage.localCap).toBe(6);
 });
 
-it("admits the complete capital group within its own allowance, retaining the one-capital limit", () => {
-  const plan = {
+const fighters = (count: number) =>
+  Array.from({ length: count }, (_, index) => ship(`occupied-fighter:${index}`));
+
+it("admits a capital group within its own allowance, its escorts uncounted, up to a pair", () => {
+  const plan: Parameters<typeof worldFitsEncounter>[6] = {
     archetype: "capital",
     count: 1,
     escorts: { archetype: "fighter", count: 6 },
-  } as const;
-  expect(worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], [], point, plan)).toBe(true);
-  expect(
-    worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], [ship("fighter")], point, plan),
-  ).toBe(true);
-  expect(
-    worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], [ship("a"), ship("b")], point, plan),
-  ).toBe(false);
-  expect(
-    worldFitsEncounter(
-      {},
-      policy,
-      stage,
-      ROUTE_POSITION[6],
-      [ship("capital", "capital")],
-      point,
-      plan,
-    ),
-  ).toBe(false);
-  expect(plan.escorts.count).toBe(6);
+  };
+  const fits = (objects: readonly SpaceObject[], encounter = plan) =>
+    worldFitsEncounter({}, policy, stage, ROUTE_POSITION[6], objects, point, encounter);
+  // Phantom's inner budget of 6 and the allowance of 2 hold the capital and seven neighbours.
+  expect(fits([])).toBe(true);
+  expect(fits(fighters(7))).toBe(true);
+  expect(fits(fighters(8))).toBe(false);
+  // Phantom's capital count admits a capital pair, and no third capital.
+  expect(fits([ship("capital", "capital")])).toBe(true);
+  expect(fits([ship("capital:a", "capital"), ship("capital:b", "capital")])).toBe(false);
+  expect(fits([ship("capital", "capital")], { ...plan, count: 2 })).toBe(false);
 });
 
 it("reports the first population refusal in encounter and hostile station admission order", () => {
@@ -90,7 +84,7 @@ it("reports the first population refusal in encounter and hostile station admiss
     escorts: { archetype: "fighter", count: 6 },
   } as const;
   const narrow = { ...stage, maxNearbyArchetypes: 1 };
-  const capital = ship("occupied-capital", "capital");
+  const capitals = [ship("occupied-capital:a", "capital"), ship("occupied-capital:b", "capital")];
   const refusal = (constraints: typeof stage, objects: readonly SpaceObject[]) =>
     worldEncounterPopulationRefusal(
       {},
@@ -102,9 +96,9 @@ it("reports the first population refusal in encounter and hostile station admiss
       plan,
     );
   expect(refusal(stage, [])).toBeUndefined();
-  expect(refusal(narrow, [capital, ship("occupied-fighter")])).toBe("local-cap");
-  expect(refusal(narrow, [capital])).toBe("archetype-cap");
-  expect(refusal(stage, [capital])).toBe("capital-cap");
+  expect(refusal(narrow, [...capitals, ...fighters(6)])).toBe("local-cap");
+  expect(refusal(narrow, capitals)).toBe("archetype-cap");
+  expect(refusal(stage, capitals)).toBe("capital-cap");
 
   const station = { defenders: 8, id: "hostile-station", reach: 10 };
   const registered = { hostileStationIds: new Set([station.id]) };

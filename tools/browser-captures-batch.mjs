@@ -3924,7 +3924,7 @@ export function batchCaptures(ctx) {
   }
 
   // An ambient capital group (gameplay/ships.md "Ambient admission"): Needle's Manta dreadnought
-  // and Phantom's Forked fortress, each in an ambient pack with its three interceptors and its
+  // and Phantom's Forked fortress, each in an ambient pack with three interceptor escorts and its
   // fire held, on the notched phone. Each is released from its saved start and stepped two
   // frames 1 s of clock time apart.
   async function ambientCapital() {

@@ -198,14 +198,11 @@ describe("Phantom chapter", () => {
     context.progress.holodisk = true;
     expect(phantomObjectiveIndex(context)).toBe(6);
   });
-  it("uses the explicit sixth roster and applies the shared bonus exactly once", () => {
+  it("uses the explicit sixth roster's exact group ranges", () => {
     const table = encounterTable(6);
-    expect(table.find((entry) => entry.archetype === "swarm")?.groupSize).toEqual([9, 11]);
-    expect(table.find((entry) => entry.archetype === "fighter")?.groupSize).toEqual([6, 8]);
-    expect(table.find((entry) => entry.archetype === "capital")?.escorts).toEqual({
-      archetype: "interceptor",
-      count: 3,
-    });
+    expect(table.find((entry) => entry.archetype === "swarm")?.groupSize).toEqual([3, 5]);
+    expect(table.find((entry) => entry.archetype === "fighter")?.groupSize).toEqual([2, 4]);
+    expect(table.find((entry) => entry.archetype === "capital")?.groupSize).toEqual([1, 2]);
     expect(table.some((entry) => entry.archetype === "retaliator")).toBe(false);
     expect(enemyDefinition(6, "fighter").behaviour.kind).toBe("chase");
   });

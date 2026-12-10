@@ -1,0 +1,354 @@
+import { describe, expect, it } from "vitest";
+
+import { CONTENT } from "../data/content.ts";
+import {
+  ambientCapitalEscortKind,
+  capitalEscortKinds,
+  enemyDefinition,
+} from "../data/enemyCatalog.ts";
+import { AMBIENT_PACK_PREFIX } from "../data/enemyIdentity.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
+import type { GalaxyNumber } from "../data/types.ts";
+import { createFlight, stepFlight } from "./flight/index.ts";
+import { newProgress } from "./progress.ts";
+import { planRegion, type SpawnPlacement, type SpawnRules } from "./spawn/planner/index.ts";
+import { CAPITAL_ESCORT_ARCHETYPE, spawnRules } from "./spawn/targets/index.ts";
+import type { SpaceObject } from "./types.ts";
+
+type Range = readonly [number, number];
+type Ranges = Readonly<Record<string, Range>>;
+
+// gameplay/ships.md "Ambient admission", the encounter table and each roster, keyed by galaxy
+// number: 1 Sunflower, 2 Cartwheel, 3 Whirlpool, 4 Needle, 5 Andromeda and 6 Phantom.
+const SUNFLOWER = 1,
+  CARTWHEEL = 2,
+  WHIRLPOOL = 3,
+  NEEDLE = 4,
+  ANDROMEDA = 5,
+  PHANTOM = 6;
+const BUDGETS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
+  1: [2, 3, 4],
+  2: [5, 6, 7],
+  3: [3, 4, 5],
+  4: [4, 5, 6],
+  5: [5, 6, 7],
+  6: [6, 7, 8],
+};
+const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
+  1: 2,
+  2: 4,
+  3: 2,
+  4: 3,
+  5: 3,
+  6: 4,
+};
+const CAPITAL_ESCORTS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
+  1: [0, 0, 0],
+  2: [3, 4, 4],
+  3: [0, 0, 0],
+  4: [2, 3, 3],
+  5: [2, 3, 3],
+  6: [3, 4, 4],
+};
+/** A later galaxy's roster, the same in every region. */
+const everywhere = (ranges: Ranges): readonly Ranges[] => [ranges, ranges, ranges];
+const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
+  1: [
+    { fighter: [1, 2], swarm: [1, 2] },
+    { fighter: [1, 3], retaliator: [1, 1], swarm: [1, 3] },
+    { fighter: [2, 3], retaliator: [1, 1], swarm: [2, 3] },
+  ],
+  2: everywhere({
+    capital: [1, 1],
+    fighter: [2, 4],
+    frigate: [1, 2],
+    interceptor: [2, 3],
+    retaliator: [1, 1],
+    swarm: [3, 5],
+  }),
+  3: everywhere({
+    fighter: [2, 3],
+    frigate: [1, 1],
+    interceptor: [1, 2],
+    retaliator: [1, 1],
+    swarm: [2, 3],
+  }),
+  4: everywhere({
+    capital: [1, 1],
+    fighter: [2, 4],
+    frigate: [1, 1],
+    interceptor: [1, 3],
+    retaliator: [1, 1],
+    swarm: [2, 4],
+  }),
+  5: everywhere({
+    capital: [1, 1],
+    fighter: [2, 4],
+    frigate: [1, 1],
+    interceptor: [2, 3],
+    retaliator: [1, 1],
+    swarm: [3, 4],
+  }),
+  6: everywhere({
+    capital: [1, 2],
+    fighter: [2, 4],
+    frigate: [1, 2],
+    interceptor: [2, 4],
+    swarm: [3, 5],
+  }),
+};
+const FLEXIBLE = ["fighter", "interceptor", "swarm"];
+const REGIONS = ["inner", "middle", "outer"] as const;
+
+/** One region's enemy groups, planned on every lattice cell of a square of chunks. */
+function plannedGroups(
+  galaxy: GalaxyNumber,
+  region: number,
+  seed: number,
+  only?: string,
+): SpawnPlacement[][] {
+  const rules = spawnRules(galaxy);
+  const band = rules.bands[region]!;
+  const enemies = band.enemies.filter((target) => only === undefined || target.kind === only);
+  const single: SpawnRules = {
+    ...rules,
+    bands: [{ ...band, enemies, from: 0, moving: [], rocks: [] }],
+    lattice: { ...rules.lattice!, occupancy: 1 },
+  };
+  const { placements } = planRegion(
+    single,
+    { encounter: seed, world: seed },
+    { cell: { x: 0, y: 0 }, columns: 16, exclusions: [], rows: 16 },
+  );
+  const groups = new Map<string, SpawnPlacement[]>();
+  for (const placement of placements) {
+    if (placement.category === "enemy") {
+      groups.set(placement.group!, [...(groups.get(placement.group!) ?? []), placement]);
+    }
+  }
+  return [...groups.values()];
+}
+
+const leadersOf = (group: readonly SpawnPlacement[]) =>
+  group.filter((placement) => placement.leader === undefined);
+
+describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
+  it("sets each galaxy's budget, archetype limit and capital escorts by region", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const stages = SPAWNER_POLICIES[galaxy].stages;
+      expect(
+        stages.map(({ localCap }) => localCap),
+        `${galaxy}`,
+      ).toEqual(BUDGETS[galaxy]);
+      expect(stages.map(({ maxNearbyArchetypes }) => maxNearbyArchetypes)).toEqual(
+        Array(3).fill(ARCHETYPE_LIMITS[galaxy]),
+      );
+      expect(stages.map(({ capitalEscorts }) => capitalEscorts)).toEqual(CAPITAL_ESCORTS[galaxy]);
+      expect(SPAWNER_POLICIES[galaxy].maxNearbyCapitals).toBe(galaxy === PHANTOM ? 2 : 1);
+      const bands = spawnRules(galaxy).bands;
+      expect(bands.map(({ admission }) => admission)).toEqual(
+        BUDGETS[galaxy].map((cap) => ({ archetypes: ARCHETYPE_LIMITS[galaxy], cap })),
+      );
+    }
+  });
+
+  it("uses each roster's exact group ranges in every region", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      SPAWNER_POLICIES[galaxy].stages.forEach((stage, region) => {
+        expect(
+          Object.fromEntries(
+            stage.roster.map(({ archetype, groupSize }) => [archetype, groupSize]),
+          ),
+          `${galaxy} ${REGIONS[region]}`,
+        ).toEqual(RANGES[galaxy][region]);
+      });
+    }
+  });
+
+  it("flies no ambient interceptor in any Sunflower region", () => {
+    for (const [region, stage] of SPAWNER_POLICIES[SUNFLOWER].stages.entries()) {
+      expect(stage.roster.some(({ archetype }) => archetype === "interceptor")).toBe(false);
+      expect(spawnRules(SUNFLOWER).bands[region]!.enemies.map(({ kind }) => kind)).not.toContain(
+        "interceptor",
+      );
+    }
+  });
+
+  it("puts ambient capitals on every region's roster from Needle on", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      const capitals = SPAWNER_POLICIES[galaxy].stages.map((stage) =>
+        stage.roster.some(({ archetype }) => archetype === "capital"),
+      );
+      const expected = galaxy !== SUNFLOWER && galaxy !== WHIRLPOOL;
+      expect(capitals, `${galaxy}`).toEqual([expected, expected, expected]);
+    }
+  });
+
+  it("draws swarm, fighter and interceptor sizes over their ranges, shrinking to the budget", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      spawnRules(galaxy).bands.forEach((band, region) => {
+        for (const target of band.enemies) {
+          const range = RANGES[galaxy][region]![target.kind]!;
+          if (FLEXIBLE.includes(target.kind)) {
+            expect(target.groupSize, `${galaxy} ${region} ${target.kind}`).toEqual(range);
+            expect(target.smallest).toBe(range[0]);
+          } else {
+            // Other groups stay whole: only the sizes that fit are drawn.
+            expect(target.smallest).toBeUndefined();
+            expect(target.groupSize[0]).toBe(range[0]);
+            expect(target.groupSize[1]).toBeLessThanOrEqual(range[1]);
+          }
+        }
+      });
+    }
+  });
+
+  it("never places a group above its budget or archetype limit, or below its range minimum", () => {
+    for (const galaxy of GALAXY_NUMBERS) {
+      for (const region of [0, 1, 2]) {
+        const budget = BUDGETS[galaxy][region]!;
+        const sizes = new Map<string, Set<number>>();
+        let groups = 0;
+        for (let seed = 1; seed <= 6; seed++) {
+          for (const group of plannedGroups(galaxy, region, seed)) {
+            const leaders = leadersOf(group);
+            const kind = leaders[0]!.archetype!;
+            const capital = kind === "capital";
+            const counted = capital ? leaders.length : group.length;
+            const label = `${galaxy} ${REGIONS[region]} ${kind}`;
+            expect(counted, label).toBeLessThanOrEqual(
+              budget + (capital ? HOSTILE_LOCAL_ALLOWANCE : 0),
+            );
+            expect(new Set(group.map(({ archetype }) => archetype)).size).toBeLessThanOrEqual(
+              ARCHETYPE_LIMITS[galaxy],
+            );
+            const [least, most] = RANGES[galaxy][region]![kind]!;
+            expect(leaders.length, label).toBeGreaterThanOrEqual(least);
+            expect(leaders.length, label).toBeLessThanOrEqual(most);
+            if (galaxy === SUNFLOWER) {
+              expect(kind).not.toBe("interceptor");
+            }
+            sizes.set(kind, (sizes.get(kind) ?? new Set()).add(leaders.length));
+            groups++;
+          }
+        }
+        expect(groups, `${galaxy} ${REGIONS[region]}`).toBeGreaterThan(20);
+        // Flexible groups take every size from the range minimum to the largest that fits.
+        for (const kind of FLEXIBLE) {
+          const range = RANGES[galaxy][region]![kind];
+          if (!range || !sizes.has(kind)) {
+            continue;
+          }
+          const largest = Math.min(range[1], budget);
+          expect([...sizes.get(kind)!].sort(), `${galaxy} ${REGIONS[region]} ${kind}`).toEqual(
+            Array.from({ length: largest - range[0] + 1 }, (_, index) => range[0] + index),
+          );
+        }
+      }
+    }
+  });
+
+  it("never places more than two local enemies in Sunflower's inner region", () => {
+    let groups = 0;
+    for (let seed = 1; seed <= 40; seed++) {
+      for (const group of plannedGroups(SUNFLOWER, 0, seed)) {
+        expect(group.length).toBeLessThanOrEqual(2);
+        groups++;
+      }
+    }
+    expect(groups).toBeGreaterThanOrEqual(1000);
+  });
+
+  it("stations each capital's own escorts, and draws Phantom's capitals solo or as a pair", () => {
+    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
+      spawnRules(galaxy).bands.forEach((band, region) => {
+        const capital = band.enemies.find(({ kind }) => kind === "capital");
+        if (!capital) {
+          return;
+        }
+        expect(capital.groupSize, `${galaxy} ${REGIONS[region]}`).toEqual(
+          RANGES[galaxy][region]!.capital,
+        );
+        expect(capital.escorts).toMatchObject({
+          archetype: CAPITAL_ESCORT_ARCHETYPE,
+          perLeader: CAPITAL_ESCORTS[galaxy][region],
+        });
+      });
+      for (let seed = 1; seed <= 2; seed++) {
+        for (const group of plannedGroups(galaxy, 2, seed, "capital")) {
+          const capitals = leadersOf(group);
+          expect(capitals.length).toBeLessThanOrEqual(RANGES[galaxy][2]!.capital![1]);
+          for (const capital of capitals) {
+            const own = group.filter(({ leader }) => leader === capital.id);
+            expect(own).toHaveLength(CAPITAL_ESCORTS[galaxy][2]!);
+            expect(own.every(({ archetype }) => archetype === CAPITAL_ESCORT_ARCHETYPE)).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});
+
+describe("ambient capital escort kinds (gameplay/ships.md Ambient admission)", () => {
+  const capitalId = (index: number) => `${AMBIENT_PACK_PREFIX}${index},0#1:0`;
+
+  it("draws one stable kind per capital from its roster's small craft by weight", () => {
+    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
+      const kinds = capitalEscortKinds(galaxy);
+      const total = kinds.reduce((sum, { weight }) => sum + weight, 0);
+      const drawn = new Map<string, number>();
+      const draws = 6000;
+      for (let index = 0; index < draws; index++) {
+        const kind = ambientCapitalEscortKind(galaxy, capitalId(index));
+        expect(ambientCapitalEscortKind(galaxy, capitalId(index))).toBe(kind);
+        drawn.set(kind, (drawn.get(kind) ?? 0) + 1);
+      }
+      expect([...drawn.keys()].sort()).toEqual(kinds.map(({ archetype }) => archetype).sort());
+      for (const { archetype, weight } of kinds) {
+        expect(drawn.get(archetype)! / draws, `${galaxy} ${archetype}`).toBeCloseTo(
+          weight / total,
+          1,
+        );
+      }
+    }
+  });
+
+  it("never escorts a Phantom capital with retaliators", () => {
+    expect(capitalEscortKinds(PHANTOM).map(({ archetype }) => archetype)).toEqual([
+      "swarm",
+      "fighter",
+      "interceptor",
+    ]);
+    for (let index = 0; index < 2000; index++) {
+      expect(ambientCapitalEscortKind(PHANTOM, capitalId(index))).not.toBe("retaliator");
+    }
+  });
+
+  it("escorts each generated capital with its own drawn kind, at that kind's hull HP", () => {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    let capitals = 0;
+    for (let seed = 0; seed < 40 && capitals < 6; seed++) {
+      const flight = createFlight(CONTENT, PHANTOM, seed, newProgress());
+      flight.player = { x: 30000, y: 0 };
+      stepFlight(CONTENT, 0.001, idle, flight);
+      const ambient = flight.objects.filter(
+        (object) =>
+          object.enemy?.archetype === "capital" && object.enemy.packId?.startsWith("pack:"),
+      );
+      for (const capital of ambient) {
+        const escorts: SpaceObject[] = flight.objects.filter(
+          (object) => object.enemy?.escortOf === capital.id,
+        );
+        const kind = ambientCapitalEscortKind(PHANTOM, capital.id);
+        expect(escorts).toHaveLength(CAPITAL_ESCORTS[PHANTOM][2]!);
+        for (const escort of escorts) {
+          expect(escort.enemy!.archetype).toBe(kind);
+          expect(escort.enemy!.hp).toBe(enemyDefinition(PHANTOM, kind).hp);
+        }
+        capitals++;
+      }
+    }
+    expect(capitals).toBeGreaterThan(0);
+  });
+});

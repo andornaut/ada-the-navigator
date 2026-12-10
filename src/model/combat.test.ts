@@ -1211,19 +1211,19 @@ describe("galaxy encounter tables", () => {
         capital: [1, 1, 0.044],
         fighter: [2, 4, 0.4],
         frigate: [1, 2, 0.191],
-        interceptor: [1, 2, 0.12],
+        interceptor: [2, 3, 0.12],
         retaliator: [1, 1, 0.1],
-        swarm: [5, 7, 0.25],
+        swarm: [3, 5, 0.25],
       },
     ],
     [
       3,
       {
-        fighter: [3, 4, 0.3],
+        fighter: [2, 3, 0.3],
         frigate: [1, 1, 0.109],
         interceptor: [1, 2, 0.15],
         retaliator: [1, 1, 0.1],
-        swarm: [5, 8, 0.25],
+        swarm: [2, 3, 0.25],
       },
     ],
   ] as const)("rolls galaxy %i's roster groups and weights", (galaxy, roster) => {
@@ -1232,10 +1232,8 @@ describe("galaxy encounter tables", () => {
       encounters.map((entry) => [entry.archetype, [...entry.groupSize, entry.weight]]),
     );
     expect(table).toEqual(roster);
-    // Cartwheel's ambient capital brings three interceptors; Whirlpool has none.
-    expect(encounters.find((entry) => entry.escorts)?.escorts).toEqual(
-      galaxy === 3 ? undefined : { archetype: "interceptor", count: 3 },
-    );
+    // Escorts depend on the region and the capital, so no roster entry names them.
+    expect(encounters.some((entry) => entry.escorts)).toBe(false);
     // Every roll lands in the chosen archetype's group range.
     const next = rolls(galaxy * 7919);
     for (let i = 0; i < 2000; i++) {

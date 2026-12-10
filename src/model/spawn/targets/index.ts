@@ -3,22 +3,17 @@ import { ASTEROID_FIELDS } from "../../../data/chunkCatalog.ts";
 import { CONTENT } from "../../../data/content.ts";
 import { ECONOMY } from "../../../data/economy.ts";
 import {
+  capitalEscortKinds,
   encounterRate,
   enemyEncounterTuning,
   escortTuning,
-  FRIGATE_ESCORT_COUNT,
 } from "../../../data/enemyCatalog.ts";
 import { classSpacingRadius, spacingRadius } from "../../../data/enemySpacing.ts";
 import { byPosition, ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { ORE_FIELDS } from "../../../data/galaxyFeatures.ts";
 import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
-import {
-  FIGHTER_GROUP_TARGET,
-  HOSTILE_LOCAL_ALLOWANCE,
-  SPAWNER_POLICIES,
-  SWARM_GROUP_MINIMUM,
-} from "../../../data/spawnerCatalog.ts";
+import { HOSTILE_LOCAL_ALLOWANCE, SPAWNER_POLICIES } from "../../../data/spawnerCatalog.ts";
 import {
   ENEMY_DENSITY_FACTORS,
   type EnemyGroupTargets,
@@ -94,12 +89,22 @@ export function encounterLatticeSpacing(galaxy: GalaxyNumber): number {
   );
 }
 
+/** The kinds whose groups shrink to fit the local budget, never below their range minimum. */
+const FLEXIBLE_KINDS: ReadonlySet<string> = new Set(["fighter", "interceptor", "swarm"]);
+/**
+ * The admission archetype of an ambient capital's escorts: one small-craft kind per capital,
+ * drawn when the group is placed (ambientCapitalEscortKind).
+ */
+export const CAPITAL_ESCORT_ARCHETYPE = "capital-escort";
+
 /**
  * One band's enemy targets: the table's group densities, with group shapes from the spawner
- * stage's roster. Flexible fighters and swarms draw their largest size in empty space and shrink
- * to their minimum to fit the local budget; other entries draw uniformly over their sizes that fit
- * empty space and stay whole. Cartwheel's fighters gather beside ore fields at the jumper share.
- * Footprints, member spacing and escort rings follow each design's spacing radius.
+ * stage's roster. Swarm, fighter and interceptor groups draw a size within their range and shrink
+ * to the largest size the local budget admits, never below the range minimum; other entries draw
+ * uniformly over their sizes that fit empty space and stay whole. Each ambient capital takes the
+ * region's escorts, which the budget does not count. Cartwheel's fighters gather beside ore fields
+ * at the jumper share. Footprints, member spacing and escort rings follow each design's spacing
+ * radius; a capital's escort ring fits the largest kind that may escort it.
  */
 function enemyTargets(
   galaxy: GalaxyNumber,
@@ -114,39 +119,35 @@ function enemyTargets(
     if (entry.weight <= 0 || density <= 0) {
       return [];
     }
-    const flexible =
-      (entry.archetype === "fighter" || entry.archetype === "swarm") && !entry.escorts;
-    const least =
-      entry.archetype === "fighter" && flexible
-        ? 1
-        : entry.archetype === "swarm" && flexible
-          ? SWARM_GROUP_MINIMUM
-          : entry.groupSize[0];
-    const most =
-      entry.archetype === "fighter" && flexible
-        ? Math.min(FIGHTER_GROUP_TARGET, entry.groupSize[1])
-        : entry.groupSize[1];
+    const flexible = FLEXIBLE_KINDS.has(entry.archetype);
     const counts: number[] = [];
-    for (let count = least; count <= most; count++) {
-      const escorts =
-        entry.archetype === "frigate"
-          ? { archetype: "fighter" as const, count: count * FRIGATE_ESCORT_COUNT }
-          : entry.escorts;
+    for (let count = entry.groupSize[0]; count <= entry.groupSize[1]; count++) {
+      const escorts = entry.escorts && { ...entry.escorts, count: count * entry.escorts.count };
       const plan = { archetype: entry.archetype, count, ...(escorts ? { escorts } : {}) };
       if (worldFitsEncounter({}, policy, stage, position, [], { x: 0, y: 0 }, plan)) {
         counts.push(count);
       }
     }
-    if (!counts.length) {
+    if (!counts.length || (flexible && counts[0] !== entry.groupSize[0])) {
       return [];
     }
     const hull = classSpacingRadius(position, entry.archetype);
     const escorts =
-      entry.archetype === "frigate"
-        ? { archetype: "fighter" as const, perLeader: FRIGATE_ESCORT_COUNT }
-        : entry.escorts
-          ? { archetype: entry.escorts.archetype, perLeader: entry.escorts.count }
-          : undefined;
+      entry.archetype === "capital" && stage.capitalEscorts > 0
+        ? {
+            archetype: CAPITAL_ESCORT_ARCHETYPE,
+            perLeader: stage.capitalEscorts,
+            radius: Math.max(
+              ...capitalEscortKinds(galaxy).map(({ archetype }) =>
+                classSpacingRadius(position, archetype),
+              ),
+            ),
+          }
+        : entry.escorts && {
+            archetype: entry.escorts.archetype,
+            perLeader: entry.escorts.count,
+            radius: spacingRadius(position, { archetype: entry.escorts.archetype }),
+          };
     const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
       density: density / SPAWN_AREA_CHUNKS,
@@ -156,7 +157,7 @@ function enemyTargets(
               archetype: escorts.archetype,
               kind: `${entry.archetype}-escort`,
               perLeader: escorts.perLeader,
-              radius: spacingRadius(position, { archetype: escorts.archetype }),
+              radius: escorts.radius,
               ring: hull + escortTuning.stationGap,
             },
           }
@@ -171,7 +172,7 @@ function enemyTargets(
             },
           }
         : {}),
-      groupSize: flexible ? [counts.at(-1)!, counts.at(-1)!] : [counts[0]!, counts.at(-1)!],
+      groupSize: flexible ? entry.groupSize : [counts[0]!, counts.at(-1)!],
       kind: entry.archetype,
       // Each member's ship id, and so its hull, follows from its pack's chunk and its index.
       memberRadius: (chunk, member) =>
@@ -180,7 +181,7 @@ function enemyTargets(
           id: packMemberId(ambientPackId(chunk), member),
         }),
       radius: hull,
-      ...(flexible ? { smallest: least } : {}),
+      ...(flexible ? { smallest: entry.groupSize[0] } : {}),
       spacing: policy.memberSpacing,
       tries: PLACEMENT_TRIES.enemies,
     };
