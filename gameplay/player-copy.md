@@ -32,11 +32,11 @@ box with touch dismissal. Automatic gate and battle reactions below stay chatter
 their presence in a chapter does not turn them into Use interactions.
 
 A line that advances, offers or acknowledges a story quest, job or community
-project takes that task's dialogue colour in every surface that shows it: the
-conversation box, the Interaction card and Station Talk. At a station that
-covers a story Talk while a story line there is unheard, the Deliver handoff
-for a story delivery or a job, and a job or project completion
-acknowledgement. Greetings, topic answers and other ordinary lines keep the
+project takes that task's dialogue colour in the conversation box and the
+Interaction card, including a story Talk at a station while a story line there
+is unheard, the Deliver handoff for a story delivery or a job, and a job or
+project completion acknowledgement. Station Talk draws no task colour: its
+speaker tab shows the task's glyph. Greetings, topic answers and other ordinary lines keep the
 plain panel.
 
 | Task    | Hue       | Panel fill                         | Outline           |
@@ -841,7 +841,6 @@ Optional topics:
 
 Optional topics:
 
-- "Should we move away?" Jasper: "Stay nearby. There's room for everyone."
 - "What does Mica need?" Ada: "Room to dock and company on the approach."
 
 Continue into `2.approachDocking`: Narration: "The miner flies in with company,

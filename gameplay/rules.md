@@ -791,7 +791,8 @@ the column and row of the station's cell in the galaxy's 15 by 15 station grid
 Amber, Beacon, Comet, Dawn, Ember, Fern, Haven, Iris, Juniper, Kite, Lantern,
 Meadow, Nova, Orbit, Pebble.
 
-When both words are Iris, the label is “Iris Station”. Its station identity
+When both words are the same, the label uses it once, such as “Iris Station”
+or “Haven Station”. Its station identity
 still comes from the same cell.
 
 Every such label fits one row of the station card title at its minimum size on
