@@ -70,7 +70,7 @@ import {
   planningRequiredWorld,
   spawnEnemy,
 } from "./placement.ts";
-import { reportRequiredConflict, yieldToRequiredFormation } from "./requiredPrecedence.ts";
+import { admitRequiredFormation, reportRequiredConflict } from "./requiredPrecedence.ts";
 import { capital, enemySpacing, placeGuards } from "./routeGuardPlacement.ts";
 import { guardPack } from "./routeGuards.ts";
 import {
@@ -372,7 +372,7 @@ export function activateRequiredRoute(
     flight,
     reservations.filter(({ site }) => site.id !== siteId),
   );
-  yieldToRequiredFormation(
+  admitRequiredFormation(
     content,
     {
       actors,
@@ -833,7 +833,7 @@ export function activateRequiredRolePlan(
     ...stationPopulationObjects(flight),
     ...otherPlans.flatMap((entry) => requiredPlanActors(entry)),
   ];
-  yieldToRequiredFormation(
+  admitRequiredFormation(
     content,
     {
       actors: plan.actors,

@@ -23,20 +23,25 @@ import {
   planRequiredWhirlpoolRoutes,
   populateRequiredChapterFlight,
   populateRequiredFlight,
+  questGuardPlacementContext,
   syncFlightRegion,
 } from "./flight/index.ts";
+import { GUARD_PATROL_REACH } from "./flight/requiredPrecedence.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { hostileStationContext } from "./hostileStations/placement/index.ts";
+import { questGuardFormationReach } from "./questGuardPlacement.ts";
 import { readRequiredPlan, requiredPlanActors } from "./requiredEncounterPlans.ts";
 import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { worldEncounterPopulationRefusal, worldSpawnerStage } from "./spawn/encounters/index.ts";
+import { stationFormationClear } from "./stations/formation/index.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 // A required site and its guard outrank ambient content at activation (gameplay/rules.md "Space
-// encounters and feedback"): crowding ambient ships and scenery leave, retained and engaged ships
-// stay, and the site always enters with its guard.
+// encounters and feedback"): crowding unseen ambient ships and scenery leave; visible, retained
+// and engaged ships stay; the formation moves within its patrol reach to clear Ada, arrival calm
+// zones and the ships that stay; and the site always enters with its guard.
 
 function ship(
   galaxy: GalaxyNumber,
@@ -111,7 +116,7 @@ function budgetRefusal(flight: FlightState, actors: readonly SpaceObject[]) {
     ROUTE_POSITION[flight.galaxy],
     stationPopulationObjects(flight).filter(({ id }) => !ids.has(id)),
     leader!,
-    { archetype: "frigate", count: 1 },
+    { archetype: leader!.enemy!.archetype === "capital" ? "capital" : "frigate", count: 1 },
   );
 }
 
@@ -269,6 +274,202 @@ describe("role-planned guarded sites at activation", () => {
         new Set(["whirlpool-capital", "whirlpool-sounder", "cartwheel-capital"]),
       );
     });
+  }
+});
+
+/** One guarded site, reserved on its own fresh flight, and how it activates. */
+interface Guarded {
+  readonly activate: () => void;
+  readonly actors: readonly SpaceObject[];
+  readonly flight: FlightState;
+  readonly id: string;
+  readonly site: SpaceObject;
+  readonly sounder: boolean;
+}
+
+function guardedSite(id: string): Guarded {
+  if (["growers", "workshop", "salvagers"].includes(id)) {
+    const { flight } = sunflower();
+    const plan = readRequiredPlan(flight, id)!;
+    return {
+      activate: () => expect(activateRequiredRoute(CONTENT, id, flight).status).toBe("created"),
+      actors: requiredPlanActors(plan),
+      flight,
+      id,
+      site: plan.site,
+      sounder: false,
+    };
+  }
+  const { flight, progress } = rolePlans().find(({ ids }) => ids.includes(id))!;
+  const plan = readRequiredRolePlan(flight, id)!;
+  return {
+    activate: () => activateRequiredRolePlan(CONTENT, progress, flight, id),
+    actors: plan.actors,
+    flight,
+    id,
+    site: plan.site,
+    sounder: plan.role === "whirlpool-sounder",
+  };
+}
+
+const GUARDED = ["growers", "workshop", "salvagers", "whale", "family", "holodisk", "hub"];
+
+/** A unit vector across the guard's line from its site, so a move along it keeps clear of the site. */
+function across(guarded: Guarded): Vec {
+  const leader = guarded.actors[0]!;
+  const dx = leader.x - guarded.site.x;
+  const dy = leader.y - guarded.site.y;
+  const length = Math.hypot(dx, dy) || 1;
+  return { x: -dy / length, y: dx / length };
+}
+
+/** The farthest any actor's hull reaches along `direction` from the leader. */
+function hullEdge(guarded: Guarded, direction: Vec): number {
+  const context = questGuardPlacementContext(CONTENT, guarded.flight);
+  const leader = guarded.actors[0]!;
+  return Math.max(
+    ...guarded.actors.map(
+      (actor) =>
+        (actor.x - leader.x) * direction.x +
+        (actor.y - leader.y) * direction.y +
+        questGuardFormationReach(context, [actor]),
+    ),
+  );
+}
+
+/** The placed actors, wherever activation stored them. */
+function placedActors(guarded: Guarded): SpaceObject[] {
+  const ids = new Set(guarded.actors.map(({ id }) => id));
+  return stationPopulationObjects(guarded.flight).filter(({ id }) => ids.has(id));
+}
+
+/** Whether the placed formation clears what `keep` names, with Ada and arrivals as asked. */
+function formationClears(
+  guarded: Guarded,
+  keep: readonly string[],
+  { arrivals = false, player = false } = {},
+): boolean {
+  const context = questGuardPlacementContext(CONTENT, guarded.flight);
+  const actual = placedActors(guarded);
+  // Before activation the reserved actors stand where they would enter.
+  const placed = actual.length ? actual : [...guarded.actors];
+  return stationFormationClear(
+    {
+      ...context,
+      arrivals: arrivals ? context.arrivals : [],
+      checkPlayer: player,
+      // The formation's own members are checked against each other, not as obstacles.
+      ignoreIds: new Set(
+        stationPopulationObjects(guarded.flight)
+          .map(({ id }) => id)
+          .filter((id) => !keep.includes(id)),
+      ),
+    },
+    placed,
+  );
+}
+
+interface Scenario {
+  readonly name: string;
+  /** Sets the scenario up and returns its own check of the placed formation. */
+  readonly setup: (guarded: Guarded) => () => void;
+}
+
+const SCENARIOS: readonly Scenario[] = [
+  {
+    name: "Ada stands on the reserved formation",
+    setup: (guarded) => {
+      const leader = guarded.actors[0]!;
+      guarded.flight.player = { x: leader.x, y: leader.y };
+      return () => expect(formationClears(guarded, [], { player: true })).toBe(true);
+    },
+  },
+  {
+    name: "an arrival calm zone overlaps the reserved formation",
+    setup: (guarded) => {
+      const side = across(guarded);
+      const leader = guarded.actors[0]!;
+      // The calm zone reaches just past the formation's near edge, inside its patrol reach.
+      const distance = CONTENT.tuning.flight.arrivalCalm + hullEdge(guarded, side) - 120;
+      guarded.flight.arrivals = [
+        { x: leader.x + side.x * distance, y: leader.y + side.y * distance },
+      ];
+      guarded.flight.player = {
+        x: guarded.site.x - side.x * 1500,
+        y: guarded.site.y - side.y * 1500,
+      };
+      expect(formationClears(guarded, [], { arrivals: true })).toBe(false);
+      return () => expect(formationClears(guarded, [], { arrivals: true })).toBe(true);
+    },
+  },
+  {
+    name: "a visible ambient ship touches the reserved formation",
+    setup: (guarded) => {
+      const side = across(guarded);
+      const leader = guarded.actors[0]!;
+      const edge = hullEdge(guarded, side) - 10;
+      const visible = ship(guarded.flight.galaxy, "fighter", "visible:ambient", {
+        x: leader.x + side.x * edge,
+        y: leader.y + side.y * edge,
+      });
+      guarded.flight.objects.push(visible);
+      guarded.flight.player = { x: visible.x + side.x * 120, y: visible.y + side.y * 120 };
+      return () => {
+        expect(present(guarded.flight, visible.id)).toBe(true);
+        expect(formationClears(guarded, [visible.id], { player: true })).toBe(true);
+      };
+    },
+  },
+  {
+    name: "unseen ambient ships and rocks crowd the reserved formation",
+    setup: (guarded) => {
+      guarded.flight.player = { x: guarded.site.x, y: guarded.site.y + 1500 };
+      const crowd = crowdFormation(guarded.flight, guarded.actors);
+      return () => expect(crowd.filter((id) => present(guarded.flight, id))).toEqual([]);
+    },
+  },
+  {
+    name: "unseen ambient packs exhaust the local budget",
+    setup: (guarded) => {
+      guarded.flight.player = { x: guarded.site.x, y: guarded.site.y + 1500 };
+      const { near } = crowdBudget(guarded.flight, guarded.actors[0]!);
+      const refused = budgetRefusal(guarded.flight, [...guarded.actors]) !== undefined;
+      // The nearest pack leaves exactly when the crowd exhausts the budget.
+      return () => expect(present(guarded.flight, near[0]!)).toBe(!refused);
+    },
+  },
+];
+
+describe("a guarded site always enters with its guard", () => {
+  for (const scenario of SCENARIOS) {
+    for (const id of GUARDED) {
+      it(`places ${id} and its guard when ${scenario.name}`, () => {
+        const guarded = guardedSite(id);
+        const reserved = new Map(guarded.actors.map((actor) => [actor.id, { ...actor }]));
+        const check = scenario.setup(guarded);
+        guarded.activate();
+        expect(
+          readRequiredPlan(guarded.flight, id) ?? readRequiredRolePlan(guarded.flight, id),
+        ).toBeNull();
+        const placed = placedActors(guarded);
+        expect(placed.map(({ id: actor }) => actor).sort()).toEqual([...reserved.keys()].sort());
+        if (!guarded.sounder) {
+          expect(
+            stationPopulationObjects(guarded.flight).find(
+              (object) => object.kind === "destination" && object.id === id,
+            ),
+          ).toMatchObject({ x: guarded.site.x, y: guarded.site.y });
+          // The formation moves rigidly, within its patrol reach.
+          for (const actor of placed) {
+            const from = reserved.get(actor.id)!;
+            expect(Math.hypot(actor.x - from.x, actor.y - from.y)).toBeLessThanOrEqual(
+              GUARD_PATROL_REACH + 1e-6,
+            );
+          }
+        }
+        check();
+      });
+    }
   }
 });
 

@@ -1,12 +1,15 @@
 /**
  * Required sites and their guards outrank ambient content at activation (gameplay/rules.md
- * "Space encounters and feedback"): the ambient ships and scenery that crowd a reserved formation
- * or exhaust its local budget leave the world, as streaming them out would, so the guard and its
- * site always enter together.
+ * "Space encounters and feedback"). The guard formation enters at a spot in its patrol area that
+ * clears Ada, every arrival calm zone and every ship that stays; the unseen ambient ships and
+ * scenery that crowd that spot or exhaust its local budget leave the world, as streaming them out
+ * would. The site keeps its saved position and always enters with its guard.
  */
+import { ENEMY_NAVIGATION } from "../../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
+import { SCREEN } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
-import type { GameContent } from "../../data/types.ts";
+import type { GameContent, Vec } from "../../data/types.ts";
 import { retainedObject } from "../geography.ts";
 import { stationPopulationObjects } from "../hostileStations/index.ts";
 import { hostileStationContext } from "../hostileStations/placement/index.ts";
@@ -20,12 +23,13 @@ import {
 } from "../spawn/encounters/index.ts";
 import { stationFormationClear } from "../stations/formation/index.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
-import { questGuardPlacementContext, SCENERY } from "./flightShared.ts";
+import { onScreen } from "../viewport.ts";
+import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
+import { arrivalPoints, questGuardPlacementContext, SCENERY } from "./flightShared.ts";
 import { clearLayoutObjects } from "./placement.ts";
 
 export interface RequiredFormation {
-  /** The reserved guard and support, leader first. */
+  /** The reserved guard and support, leader first; activation moves them within patrol reach. */
   readonly actors: readonly SpaceObject[];
   /** The population the formation's budget counts, its own actors excluded. */
   readonly population: readonly SpaceObject[];
@@ -35,15 +39,25 @@ export interface RequiredFormation {
   readonly plan: EncounterPlan;
 }
 
+/** An idle patrol's ellipse through home reaches at most its diameter from home. */
+export const GUARD_PATROL_REACH = 2 * ENEMY_NAVIGATION.patrolRadius[1];
+const PATROL_RINGS = 5;
+const PATROL_SPOKES = 16;
+
 /**
- * Ambient content yields to a required formation: unretained scenery and ambient ships. A ship
- * engaged with Ada stays; the formation enters beside it.
+ * Ambient content yields to a required formation: unretained scenery and ambient ships that Ada
+ * cannot see and is not engaged with. Everything else stays, and the formation enters beside it.
  */
 function yields(
+  flight: FlightState,
   leaderOf: (id: string) => SpaceObject | null | undefined,
   object: SpaceObject,
 ): boolean {
   if (retainedObject(leaderOf, object)) {
+    return false;
+  }
+  const image = worldPoint(flightWorldContext(flight), flight.player, object);
+  if (onScreen(SCREEN, flight.player, { radius: object.radius, x: image.x, y: image.y })) {
     return false;
   }
   return (
@@ -52,12 +66,39 @@ function yields(
   );
 }
 
+/** Offsets from the reserved spot through the patrol area, nearest first. */
+function* patrolOffsets(): Iterable<Vec> {
+  yield { x: 0, y: 0 };
+  for (let ring = 1; ring <= PATROL_RINGS; ring++) {
+    const distance = (ring * GUARD_PATROL_REACH) / PATROL_RINGS;
+    for (let spoke = 0; spoke < PATROL_SPOKES; spoke++) {
+      const angle = (spoke * Math.PI * 2) / PATROL_SPOKES;
+      yield { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance };
+    }
+  }
+}
+
+function shifted(actor: SpaceObject, offset: Vec): SpaceObject {
+  const next = structuredClone(actor);
+  moveActor(next, offset);
+  return next;
+}
+
+function moveActor(actor: SpaceObject, offset: Vec): void {
+  for (const part of [actor, ...(actor.enemy ? [actor.enemy.position, actor.enemy.home] : [])]) {
+    part.x += offset.x;
+    part.y += offset.y;
+  }
+}
+
 /**
- * Removes the ambient ships and scenery whose bodies touch the reserved formation, then the
- * nearest ambient packs until the formation fits its local budget. Retained and engaged ships
- * stay, and the formation is admitted beside them.
+ * Places a reserved formation for activation: moves it to the nearest spot in its patrol area
+ * that clears Ada, every arrival calm zone and every ship that stays, removes the unseen ambient
+ * content touching it, then the nearest unseen ambient packs until it fits its local budget.
+ * Where every spot lies in an arrival calm zone, the spot farthest from the arrivals that clears
+ * the rest is used.
  */
-export function yieldToRequiredFormation(
+export function admitRequiredFormation(
   content: GameContent,
   formation: RequiredFormation,
   flight: FlightState,
@@ -66,20 +107,45 @@ export function yieldToRequiredFormation(
   if (!leader) {
     return;
   }
+  const world = flightWorldContext(flight);
   const loaded = new Map(flight.objects.map((object) => [object.id, object] as const));
   const leaderOf = (id: string) => loaded.get(id) ?? flight.world.notables[id];
-  const ambient = flight.objects.filter((object) => yields(leaderOf, object));
-  if (!ambient.length) {
-    return;
-  }
+  const ambient = flight.objects.filter((object) => yields(flight, leaderOf, object));
+  const ambientIds = new Set(ambient.map(({ id }) => id));
   const projection = { ...flight, objects: [...formation.occupants] };
-  const context = {
-    ...questGuardPlacementContext(content, projection),
-    // Arrival calm and Ada's own position were settled when the site was planned.
-    arrivals: [],
-    checkPlayer: false,
-  };
+  const placement = questGuardPlacementContext(content, projection);
+  const arrivals = arrivalPoints(flight);
+  const settled = { ...placement, arrivals: [], checkPlayer: false };
   const everyone = stationPopulationObjects(projection).map(({ id }) => id);
+  // A spot that clears everything that stays; ambient content there leaves.
+  const clearOfStaying = (actors: readonly SpaceObject[], calm: boolean) =>
+    stationFormationClear(
+      { ...placement, arrivals: calm ? arrivals : [], ignoreIds: ambientIds },
+      actors,
+    );
+  const arrivalGap = (actors: readonly SpaceObject[]) =>
+    Math.min(
+      ...actors.flatMap((actor) => arrivals.map((point) => worldDistance(world, point, actor))),
+    );
+  let clear: Vec | null = null;
+  let calmest: { gap: number; offset: Vec } | null = null;
+  for (const offset of patrolOffsets()) {
+    const candidate = formation.actors.map((actor) => shifted(actor, offset));
+    if (clearOfStaying(candidate, true)) {
+      clear = offset;
+      break;
+    }
+    if (clearOfStaying(candidate, false)) {
+      const gap = arrivalGap(candidate);
+      if (!calmest || gap > calmest.gap) {
+        calmest = { gap, offset };
+      }
+    }
+  }
+  const chosen = clear ?? calmest?.offset ?? { x: 0, y: 0 };
+  for (const actor of formation.actors) {
+    moveActor(actor, chosen);
+  }
   const evicted = new Set<string>();
   const evict = (object: SpaceObject) => {
     const pack = object.enemy?.packId;
@@ -89,25 +155,23 @@ export function yieldToRequiredFormation(
       evicted.add(member.id);
     }
   };
-  // Each ambient object is tested alone, so retained neighbours never implicate it. A formation
+  // Each ambient object is tested alone, so staying neighbours never implicate it. A formation
   // that fails on its own was planned that way and implicates nothing.
-  if (stationFormationClear({ ...context, ignoreIds: new Set(everyone) }, formation.actors)) {
+  if (stationFormationClear({ ...settled, ignoreIds: new Set(everyone) }, formation.actors)) {
     for (const object of ambient) {
       const ignoreIds = new Set(everyone.filter((id) => id !== object.id));
       if (
         !evicted.has(object.id) &&
-        !stationFormationClear({ ...context, ignoreIds }, formation.actors)
+        !stationFormationClear({ ...settled, ignoreIds }, formation.actors)
       ) {
         evict(object);
       }
     }
   }
-  const world = flightWorldContext(flight);
   const policy = SPAWNER_POLICIES[flight.galaxy];
   const position = ROUTE_POSITION[flight.galaxy];
   const stage = worldSpawnerStage(world, policy, leader);
-  const reach = questGuardFormationReach(context, formation.actors);
-  const ambientIds = new Set(ambient.map(({ id }) => id));
+  const reach = questGuardFormationReach(settled, formation.actors);
   const remaining = () => formation.population.filter(({ id }) => !evicted.has(id));
   const fits = () =>
     worldEncounterPopulationRefusal(
