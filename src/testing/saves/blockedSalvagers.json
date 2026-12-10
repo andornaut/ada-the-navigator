@@ -1596,6 +1596,7 @@
     "shots": [],
     "sinceDamage": 15.033333333333335,
     "time": 0.03333333333333333,
+    "track": { "kind": "story" },
     "velocity": {
       "x": 0,
       "y": 0
