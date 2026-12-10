@@ -5,7 +5,6 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
-import { taskReward } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -474,7 +473,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       line: {
         kind: "job",
         // The posted job's Stardust reward, not story progress.
-        reward: `${taskReward(offer!)} Stardust`,
+        reward: `${offer!.reward} Stardust`,
         target: issuer.id,
         text: `Lead posted at ${outcome!.leadStation}`,
       },
@@ -549,12 +548,12 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     flight.velocity = { x: 0, y: 0 };
     model.step(0.001, idle);
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(balance + taskReward(offer!));
+    expect(model.state.economy.stardust).toBe(balance + offer!.reward);
     expect(model.state.jobs.boards[1]![issuer.id]!.map(({ id }) => id)).toEqual(
       ordinary.map(({ id }) => id),
     );
     model.step(0.001, idle);
-    expect(model.state.economy.stardust).toBe(balance + taskReward(offer!));
+    expect(model.state.economy.stardust).toBe(balance + offer!.reward);
     return;
   }
   throw new Error("No near-route hunt fixture admitted");

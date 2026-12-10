@@ -78,7 +78,6 @@ import {
   projectsWelcomeKey,
 } from "../../data/projects.ts";
 import { UNNAMED_OBJECTIVES } from "../../data/questReveal.ts";
-import { taskReward } from "../../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../../data/ranges.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { START_SHIP_HEADING } from "../../data/startShip.ts";
@@ -106,7 +105,6 @@ import {
   type ActivityTerms,
   chapterComplete,
   completeActivity,
-  contractDeposit,
   dropActivity,
   heldActivity,
   placeActivity,
@@ -2848,11 +2846,10 @@ export class GameModel {
         return !hubSceneDue(this.state) || readyHubDockingScene(this.state) ? "talk" : undefined;
       }
       const contract = heldActivity(flight.galaxy, this.state);
-      const heldContract = contract?.id === "miningContract";
-      const shipment = heldContract ? contract.shipmentOre : undefined;
+      const shipment = contract?.id === "miningContract" ? contract.shipmentOre : undefined;
       const deposit =
         shipment === undefined
-          ? flight.cargo > 0 && (!chapterComplete(progress) || heldContract)
+          ? flight.cargo > 0 && !chapterComplete(progress)
           : flight.cargo >= shipment;
       if (deposit) {
         return "deposit";
@@ -4082,7 +4079,7 @@ export class GameModel {
       text:
         wording +
         (activityDeliveryItem({ id: activity.id, place }) !== undefined
-          ? `\n\n${fill(this.label("jobReward"), { amount: taskReward(terms) })}`
+          ? `\n\n${fill(this.label("jobReward"), { amount: terms.reward })}`
           : ""),
       title: speaker,
     };
@@ -6034,12 +6031,8 @@ export class GameModel {
           }
           return;
         }
-        const load = f.cargo;
-        p.deposited += load;
+        p.deposited += f.cargo;
         f.cargo = 0;
-        if (contractDeposit(f.galaxy, this.state, load)) {
-          this.finishActivity(f.galaxy);
-        }
         const [a, b, c] = this.content.tuning.miningMilestones;
         if (p.stage === 1 && p.deposited >= a) {
           p.stage = 2;
@@ -6260,13 +6253,7 @@ export class GameModel {
       this.takeActivity(station);
       return heldActivity(f.galaxy, this.state) ? "accepted" : "missing";
     }
-    const accepted = acceptJob(
-      f.galaxy,
-      station,
-      id,
-      this.state,
-      stationSite(f, station) ?? undefined,
-    );
+    const accepted = acceptJob(f.galaxy, station, id, this.state);
     if (accepted === "accepted") {
       this.trackAccepted(f);
       this.reconcileScannedSurvey(f, "remembered");
@@ -6598,7 +6585,7 @@ export class GameModel {
         id: leadQuestId(galaxy, issuer),
         line: {
           kind: "job",
-          ...(lead ? { reward: fill(this.label("jobReward"), { amount: taskReward(lead) }) } : {}),
+          ...(lead ? { reward: fill(this.label("jobReward"), { amount: lead.reward }) } : {}),
           target: issuer,
           text: this.label("questLeadPosted").replace("{station}", label),
         },

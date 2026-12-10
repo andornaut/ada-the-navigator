@@ -53,6 +53,7 @@ function delivery(target: { id: string; x: number; y: number }): HeldJob {
     item: "seeds",
     kind: "job",
     reward: 17,
+    rewardIsFinal: true,
     station: "growers",
     target: { id: target.id, x: target.x, y: target.y },
     type: "delivery",
@@ -130,7 +131,13 @@ describe("quest tracking", () => {
     expect(model.trackedQuest).toBeNull();
     // A held activity does not take over the empty track.
     expect(model.dropJob()).toBe(true);
-    model.state.tasks[1] = { id: "supplyRun", kind: "activity", place: "growers", reward: 30 };
+    model.state.tasks[1] = {
+      id: "supplyRun",
+      kind: "activity",
+      place: "growers",
+      reward: 30,
+      rewardIsFinal: true,
+    };
     look(model);
     expect(model.trackedQuest).toBeNull();
     expect(model.canTrackQuest("activity:1:supplyRun")).toBe(true);

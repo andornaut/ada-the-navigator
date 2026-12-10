@@ -20,9 +20,7 @@ export interface ActivityDefinition {
   readonly reward?: number;
 }
 
-/** The cumulative goal of an already accepted legacy Cartwheel contract. */
-export const MINING_CONTRACT_DEPOSITS = 30;
-/** Each new Cartwheel contract requires a single shipment and pays one Stardust per ore. */
+/** Each Cartwheel contract requires a single shipment and pays one Stardust per ore. */
 export const MINING_CONTRACT_SHIPMENT = 100;
 
 export const DOCK_REPAIR_REWARD = 125;

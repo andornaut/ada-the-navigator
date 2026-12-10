@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward } from "../data/questRewards.ts";
 import type { GameContent } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
@@ -165,6 +164,7 @@ describe("mechanical outcome retention", () => {
       item: "seeds",
       kind: "job",
       reward,
+      rewardIsFinal: true,
       station: issuer!.id,
       target: { id: target!.id, x: target!.x, y: target!.y },
       type: "delivery",
@@ -183,17 +183,17 @@ describe("mechanical outcome retention", () => {
       title: keeperName,
     });
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(before + questReward(reward));
+    expect(model.state.economy.stardust).toBe(before + reward);
     model.closeInteraction();
     expect(model.state.dialogue).toBeNull();
     model.interact();
     expect(model.state.dialogue).toBe(panel);
-    expect(model.state.economy.stardust).toBe(before + questReward(reward));
+    expect(model.state.economy.stardust).toBe(before + reward);
     expect(model.state.tasks[1]).toBeUndefined();
     model.choose("continue");
     model.interact();
     expect(model.state.docked).toBe(target!.id);
-    expect(model.state.economy.stardust).toBe(before + questReward(reward));
+    expect(model.state.economy.stardust).toBe(before + reward);
   });
 
   it("drops a closed pending choice on an emergency return without answering it", () => {

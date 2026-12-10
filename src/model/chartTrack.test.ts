@@ -82,6 +82,7 @@ function delivery(from: string, to: Vec & { id: string }): HeldJob {
     item: "seeds",
     kind: "job",
     reward: 17,
+    rewardIsFinal: true,
     station: from,
     target: { id: to.id, x: to.x, y: to.y },
     type: "delivery",

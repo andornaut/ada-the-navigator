@@ -3364,6 +3364,7 @@ try {
       item: "a crate of seedling trays for the far greenhouse ring",
       kind: "job",
       reward: 20,
+      rewardIsFinal: true,
       station: issuer.id,
       target: { id: "growers", x: growersAt.x, y: growersAt.y },
       type: "delivery",
@@ -3497,6 +3498,7 @@ try {
       item: "a crate of seedling trays",
       kind: "job",
       reward: 20,
+      rewardIsFinal: true,
       station: issuer.id,
       target: { id: unmapped, x: unmappedAt.x, y: unmappedAt.y },
       type: "delivery",
@@ -3506,6 +3508,7 @@ try {
       item: "a box of ore samples",
       kind: "job",
       reward: 20,
+      rewardIsFinal: true,
       station: farIssuer.id,
       target: { id: farTarget.id, x: farTarget.x, y: farTarget.y },
       type: "delivery",
@@ -3828,16 +3831,20 @@ try {
       "Continue resumes it; the galaxy map's Earth lands on Ada's room page, whose Menu holds " +
       "Achievements, Settings and Back to title above Close, closing on Escape and its X",
   );
-  // Existing 30-ore contracts keep this saved shape and permit smaller deposits.
-  const legacyMiningContract = (deposited) => ({
-    deposited,
+  // A held mining contract: one shipment of MINING_CONTRACT_SHIPMENT ore, one Stardust per ore.
+  const { MINING_CONTRACT_SHIPMENT } = await import(
+    new URL("../src/data/activities.ts", import.meta.url)
+  );
+  const miningContract = {
     id: "miningContract",
     kind: "activity",
     place: "hub",
-    reward: 180,
-  });
-  // Use completes the saved contract's deposit and then docks. Once Cartwheel's space quest
-  // is complete the shop's Ship tab heads with the holodisk.
+    reward: MINING_CONTRACT_SHIPMENT,
+    rewardIsFinal: true,
+    shipmentOre: MINING_CONTRACT_SHIPMENT,
+  };
+  // Use docks at the hub. Once Cartwheel's space quest is complete the shop's Ship tab heads
+  // with the holodisk.
   // Cartwheel's story is resolved before its flight starts, as src/model/hubStation.test.ts does,
   // so the world holds the hub with no capital encounter planned around it.
   const hubInput = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -3871,25 +3878,10 @@ try {
   hubFlight.player = { x: hubAt.x + 100, y: hubAt.y };
   hubFlight.velocity = { x: 0, y: 0 };
   prepareDockFixture(hubFlight, ({ kind }) => kind !== "enemy");
-  hubFlight.cargo = 4;
-  hubInput.state.tasks[2] = legacyMiningContract(26);
   hubInput.state.economy.stardust = 600;
-  assert.equal(hubInput.contextAction, "deposit", "The hub fixture starts with ore to deposit");
+  assert.equal(hubInput.contextAction, "dock", "The hub fixture starts ready to dock");
   await seedOnce(hubInput.save(), "ada-browser.hub-station.v1");
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
-  await tapUse(CONTENT.labels.deposit);
-  // Depositing opens Astra's Interaction card on its topic list: the topic exit, then Next on
-  // Ada's line end it, and Use offers Dock. Its close X would only set it aside at the topics, and
-  // Use would reopen it rather than dock.
-  const { INTERACTION_COPY } = await import(
-    new URL("../src/data/conversations.ts", import.meta.url)
-  );
-  const depositCard = interactionCard();
-  await depositCard.waitFor({ state: "visible" });
-  const depositAction = (name) => depositCard.getByRole("button", { name, exact: true }).click();
-  await depositAction(INTERACTION_COPY.deposit.topicExit.label);
-  await depositAction(CONTENT.labels.next);
-  await depositCard.waitFor({ state: "hidden" });
   await tapUse(CONTENT.labels.dock);
   await page.locator('[data-action="open-shop"]').waitFor({ state: "visible" });
   await page.locator('[data-action="open-shop"]').click();
@@ -3897,11 +3889,10 @@ try {
   await page.getByText(CONTENT.labels.holodiskAbout, { exact: true }).waitFor({ state: "visible" });
   const hubSaved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), storageKey);
   assert.equal(hubSaved.docked, "hub", "Dock at the hub opens its station card");
-  assert.equal(hubSaved.progress[2].deposited, hubInput.state.progress[2].deposited + 4);
   await capturePage(page, { path: `${output}/hub-station-shop.png` });
   events.checks.push(
-    "The mining hub deposits the ore Ada carries, then docks with Use, and its shop offers the " +
-      "holodisk once Cartwheel's space quest is complete",
+    "The mining hub docks with Use, and its shop offers the holodisk once Cartwheel's space " +
+      "quest is complete",
   );
   // A tapped Shop row opens its purchase card as the topmost dialog, and again after an update
   // offer has opened and closed over the Shop, in both layout views. The update offer comes
@@ -5522,8 +5513,8 @@ try {
   cargoSetup.state.economy.stardust = MAP_JUMP_COST;
   assert.equal(cargoSetup.teleport("hub"), true, "Wide-cargo fixture must reach the Hub");
   cargoSetup.state.flight.cargo = 12345;
-  // A carried-over contract still accepts partial or oversized loads at the completed hub.
-  cargoSetup.state.tasks[2] = legacyMiningContract(0);
+  // A held contract takes its one shipment from the oversized load at the completed hub.
+  cargoSetup.state.tasks[2] = structuredClone(miningContract);
   // Relaunched, as the browser loads it: a resolved Cartwheel unlocks its achievement on load.
   const cargoModel = relaunch(CONTENT, cargoSetup.save());
   assert.equal(cargoModel.contextAction, "deposit", "The wide-cargo fixture offers Deposit");
@@ -5566,15 +5557,22 @@ try {
   );
   assert.equal(await page.locator(".ada-use").getAttribute("data-use"), "deposit");
   await tapUse(CONTENT.labels.deposit);
-  await page.waitForFunction((key) => {
-    const state = JSON.parse(localStorage.getItem(key));
-    return state.flight.cargo === 0 && state.progress[2].deposited === 12345;
-  }, storageKey);
+  const left = 12345 - MINING_CONTRACT_SHIPMENT;
+  await page.waitForFunction(
+    ({ key, left }) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      return state.flight.cargo === left && state.tasks[2] === undefined;
+    },
+    { key: storageKey, left },
+  );
   await page.reload();
   await continueFlight();
   await page.waitForFunction(
-    (key) => JSON.parse(localStorage.getItem(key)).progress[2].deposited === 12345,
-    storageKey,
+    ({ key, left }) => {
+      const state = JSON.parse(localStorage.getItem(key));
+      return state.flight.cargo === left && state.tasks[2] === undefined;
+    },
+    { key: storageKey, left },
   );
   events.checks.push(
     "Canonical wide cargo survives restore and a real deposit persists after reload",

@@ -15,7 +15,6 @@ import { PROJECTS } from "./projects.ts";
 const ACTIVITY_OBJECTIVE_KEYS = [
   "calfFind",
   "calfGuide",
-  "contractObjective",
   "contractShipmentObjective",
   "courierGoal",
   "dockRepairGoal",

@@ -84,6 +84,7 @@ describe("job board review decisions", () => {
       id,
       item: "nebula",
       reward: 10,
+      rewardIsFinal: true,
       station,
       target: { id: "landmark:1:0", x: 0, y: 0 },
       type: "survey",

@@ -28,6 +28,7 @@ function loaded(): GameModel {
     item: "seeds",
     kind: "job",
     reward: 15,
+    rewardIsFinal: true,
     station: "station:0,0",
     target: { id: "workshop", x: 0, y: 0 },
     type: "delivery",

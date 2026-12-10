@@ -231,12 +231,9 @@ describe("repeatable activities", () => {
 
   it("initializes a courier run once and refuses incomplete terms or an occupied slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
-    expect(acceptActivity(5, complete, book, "pip", { reward: 180, rewardIsFinal: true })).toBe(
-      false,
-    );
+    expect(acceptActivity(5, complete, book, "pip", { reward: 180 })).toBe(false);
     const terms = {
       reward: 180,
-      rewardIsFinal: true,
       start: { x: 0, y: 0 },
       target: { id: "settlement", x: 5000, y: 0 },
     } as const;
@@ -276,7 +273,7 @@ describe("repeatable activities", () => {
   it("keeps repeatable Needle gates separate from chapter progress and releases its task slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
     const chapter = complete;
-    const terms = { reward: 110, rewardIsFinal: true } as const;
+    const terms = { reward: 110 } as const;
     expect(acceptActivity(4, chapter, book, "elderLoom", terms)).toBe(true);
     expect(book.tasks[4]).toEqual({
       cleanRun: true,
@@ -315,11 +312,12 @@ describe("repeatable activities", () => {
     expect(validActivity(4, { ...saved, cleanRun: "false" })).toBe(false);
     expect(
       validActivity(2, {
-        deposited: 0,
         id: "miningContract",
         lit: 0,
         place: "hub",
-        reward: 180,
+        reward: 100,
+        rewardIsFinal: true,
+        shipmentOre: 100,
       }),
     ).toBe(false);
   });
@@ -415,7 +413,13 @@ describe("repeatable activities", () => {
       const model = atPlace(1, "growers");
       model.state.progress[1].stations = [];
       expect(badged(model)).toBe(false);
-      model.state.tasks[1] = { id: "supplyRun", kind: "activity", place: "growers", reward: 1 };
+      model.state.tasks[1] = {
+        id: "supplyRun",
+        kind: "activity",
+        place: "growers",
+        reward: 1,
+        rewardIsFinal: true,
+      };
       expect(badged(model)).toBe(true);
       delete model.state.tasks[1];
       expect(badged(model)).toBe(false);
@@ -481,6 +485,7 @@ describe("repeatable activities", () => {
       item: "",
       kind: "job",
       reward: 1,
+      rewardIsFinal: true,
       station: model.state.progress[1].stations[0]!,
       target: { id: "", x: 0, y: 0 },
       type: "rescue",
@@ -516,6 +521,7 @@ describe("repeatable activities", () => {
       item: "an ore pod",
       kind: "job",
       reward: 35,
+      rewardIsFinal: true,
       station: "s",
       target: { id: "", x: 0, y: 0 },
       type: "rescue",
@@ -532,11 +538,12 @@ describe("repeatable activities", () => {
     expect(model.jobBusyLine).toBe("Finish or drop your current job first.");
     // An activity in the slot: the board keeps its jobs, and Accept refuses with its own line.
     model.state.tasks[2] = {
-      deposited: 4,
       id: "miningContract",
       kind: "activity",
       place: "hub",
-      reward: 180,
+      reward: 100,
+      rewardIsFinal: true,
+      shipmentOre: 100,
     };
     expect(model.jobBusyLine).toBe("Finish your activity first.");
     model.state.dialogue = null;
@@ -587,29 +594,6 @@ describe("repeatable activities", () => {
     model.state.docked = sites.at(-1)!.id;
     expect(model.dropJob()).toBe(true);
     expect(model.state.tasks[2]).toBeUndefined();
-  });
-
-  it("fills the mining objective's goal placeholder from the contract requirement", () => {
-    const model = new GameModel(
-      {
-        ...CONTENT,
-        labels: {
-          ...CONTENT.labels,
-          contractObjective: "Deposit ore at the hub: {have} of {need}",
-        },
-      },
-      supportEntropy,
-      SAVE_RESTORE,
-    );
-    model.state.selectedGalaxy = 2;
-    model.state.tasks[2] = {
-      deposited: 9,
-      id: "miningContract",
-      kind: "activity",
-      place: "hub",
-      reward: 180,
-    };
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 9 of 30");
   });
 
   it("drops the mining contract from the hub's board without spending cargo", () => {
@@ -719,6 +703,7 @@ describe("repeatable activities", () => {
       id: "job:x",
       item: "seeds",
       reward: 45,
+      rewardIsFinal: true,
       station: site.id,
       target: { id: site.id, x: site.x, y: site.y },
       type: "delivery",
@@ -820,32 +805,21 @@ describe("repeatable activities", () => {
 
   it("keeps an accepted activity through save and restore, and rejects one not the galaxy's", () => {
     const model = atPlace(2, "hub");
-    model.interact();
-    model.choose("take");
+    takeContract(model);
     const saved = JSON.parse(model.save()) as GameState;
-    expect(restoreSave(JSON.stringify(saved))!.tasks[2]).toEqual(saved.tasks[2]);
+    const held = saved.tasks[2]!;
+    expect(restoreSave(JSON.stringify(saved))!.tasks[2]).toEqual(held);
+    expect(held).toMatchObject({ rewardIsFinal: true, shipmentOre: 100 });
+    const without = (key: string) =>
+      Object.fromEntries(Object.entries(held).filter(([name]) => name !== key));
     for (const bad of [
-      { deposited: 0, id: "supplyRun", kind: "activity", place: "hub", reward: 180 },
-      { deposited: 0, id: "miningContract", kind: "activity", place: "growers", reward: 180 },
-      { deposited: 0, id: "miningContract", kind: "activity", place: "hub", reward: 50 },
-      { id: "miningContract", kind: "activity", place: "hub", reward: 180 },
-      { deposited: -1, id: "miningContract", kind: "activity", place: "hub", reward: 180 },
-      {
-        carrying: true,
-        deposited: 0,
-        id: "miningContract",
-        kind: "activity",
-        place: "hub",
-        reward: 180,
-      },
-      {
-        deposited: 0,
-        id: "miningContract",
-        kind: "activity",
-        place: "hub",
-        reward: 180,
-        target: { id: "x", x: 0, y: 0 },
-      },
+      { ...held, id: "supplyRun" },
+      { ...held, place: "growers" },
+      { ...held, reward: 50 },
+      without("rewardIsFinal"),
+      without("shipmentOre"),
+      { ...held, carrying: true },
+      { ...held, target: { id: "x", x: 0, y: 0 } },
     ]) {
       const broken = JSON.parse(JSON.stringify(saved)) as { tasks: Record<number, unknown> };
       broken.tasks[2] = bad;

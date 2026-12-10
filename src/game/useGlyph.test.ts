@@ -211,6 +211,7 @@ function job(type: HeldJob["type"], target: HeldJob["target"], station: string):
     item: "a seed pod",
     kind: "job",
     reward: 25,
+    rewardIsFinal: true,
     station,
     target,
     type,

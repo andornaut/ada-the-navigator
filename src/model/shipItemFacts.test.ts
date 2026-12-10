@@ -27,6 +27,7 @@ function job(type: HeldJob["type"] = "delivery"): HeldJob {
     item: type === "rescue" ? "a pod" : "seeds",
     kind: "job",
     reward: 17,
+    rewardIsFinal: true,
     station: "station:0,0",
     target: { id: "workshop", x: 0, y: 0 },
     type,
@@ -62,7 +63,14 @@ describe("independent Ship carrying and towing facts", () => {
   it("shows supply-run cargo independently and does not invent a simultaneous station job", () => {
     const game = model(),
       place = Object.keys(SUPPLY_ITEMS)[0]!;
-    game.state.tasks[1] = { carrying: true, id: "supplyRun", kind: "activity", place, reward: 17 };
+    game.state.tasks[1] = {
+      carrying: true,
+      id: "supplyRun",
+      kind: "activity",
+      place,
+      reward: 17,
+      rewardIsFinal: true,
+    };
     expect(game.ship.carrying).toEqual([
       { id: "story-item:1:food", name: "Food", questId: "story:1:1" },
       {

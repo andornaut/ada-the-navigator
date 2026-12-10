@@ -1,16 +1,10 @@
-import {
-  ACTIVITIES,
-  type ActivityDefinition,
-  COURIER,
-  MINING_CONTRACT_DEPOSITS,
-  SUPPLY_ITEMS,
-} from "../data/activities.ts";
+import { ACTIVITIES, type ActivityDefinition, COURIER, SUPPLY_ITEMS } from "../data/activities.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import { drawReward, inRewardRange, type TaskReward, taskReward } from "../data/questRewards.ts";
+import { drawReward, inRewardRange } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { settlementById, stationById, type StationSite } from "./stations/index.ts";
@@ -114,7 +108,8 @@ export function activityOfferName(galaxy: number, context: string): string | nul
 }
 
 /** What one run of an activity is fixed with when accepted: its reward and targets. */
-export interface ActivityTerms extends TaskReward {
+export interface ActivityTerms {
+  readonly reward: number;
   readonly shipmentOre?: number;
   readonly courierApproach?: CourierApproach;
   /** A calf's or optional courier's start. */
@@ -146,7 +141,6 @@ export function supplyTerms(
   }
   return {
     reward: drawReward(range, next),
-    rewardIsFinal: true,
     target: { id: site.id, x: site.x, y: site.y },
   };
 }
@@ -160,7 +154,11 @@ export function acceptActivity(
   terms: ActivityTerms,
 ): boolean {
   const activity = activityOffer(galaxy, progress, book, place);
-  if (!activity || (activity.id === "courierRun" && (!terms.start || !terms.target))) {
+  if (
+    !activity ||
+    (activity.id === "courierRun" && (!terms.start || !terms.target)) ||
+    (activity.id === "miningContract" && terms.shipmentOre === undefined)
+  ) {
     return false;
   }
   const carrying = activityDeliveryItem({ id: activity.id, place }) !== undefined;
@@ -177,12 +175,8 @@ export function acceptActivity(
     kind: "activity",
     place,
     reward: terms.reward,
-    ...(terms.rewardIsFinal ? { rewardIsFinal: true } : {}),
-    ...(activity.id === "miningContract"
-      ? terms.shipmentOre === undefined
-        ? { deposited: 0 }
-        : { shipmentOre: terms.shipmentOre }
-      : {}),
+    rewardIsFinal: true,
+    ...(activity.id === "miningContract" ? { shipmentOre: terms.shipmentOre! } : {}),
     ...(activity.id === "threadNeedle" ? { cleanRun: true, lit: 0 } : {}),
     ...(activity.id === "courierRun"
       ? { courier: courierAtStart(terms.start!, terms.courierApproach) }
@@ -210,20 +204,7 @@ export function completeActivity(galaxy: GalaxyNumber, book: Tasks): number {
     return 0;
   }
   delete book.tasks[galaxy];
-  return taskReward(held);
-}
-
-/**
- * Counts a hub deposit toward a held mining contract. True when the deposit reaches the goal, so
- * the contract completes; partial loads count.
- */
-export function contractDeposit(galaxy: GalaxyNumber, book: Tasks, amount: number): boolean {
-  const held = heldActivity(galaxy, book);
-  if (held?.id !== "miningContract" || held.shipmentOre !== undefined || amount <= 0) {
-    return false;
-  }
-  held.deposited = (held.deposited ?? 0) + amount;
-  return held.deposited >= MINING_CONTRACT_DEPOSITS;
+  return held.reward;
 }
 
 /** Advances only the optional courier; a waiting courier resumes when Ada returns in range. */
@@ -363,9 +344,6 @@ export function validActivity(galaxy: GalaxyNumber, value: Record<string, unknow
               (id) => id === (value.target as JobTarget).id && id !== value.place,
             )
           : value.target === undefined) &&
-    (activity.id === "miningContract" && value.shipmentOre === undefined
-      ? Number.isSafeInteger(value.deposited) && (value.deposited as number) >= 0
-      : value.deposited === undefined) &&
     (activityDeliveryItem({ id: activity.id, place: value.place }) !== undefined
       ? typeof value.carrying === "boolean"
       : value.carrying === undefined) &&

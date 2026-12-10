@@ -362,7 +362,6 @@ export const CONTENT: GameContent = {
     confirmLeft: "{amount} left after",
     confirmTitle: "Buy {name}?",
     continue: "Continue",
-    contractGoal: "Deposit 30 ore at the hub.",
     contractObjective: "Deposit ore at the hub: {have} of {need}",
     contractShipmentGoal: "Deliver {need} ore in one load.",
     contractShipmentObjective: "Deliver ore to the hub: {have} of {need} aboard",

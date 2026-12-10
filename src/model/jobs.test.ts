@@ -21,7 +21,7 @@ import {
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
-import { inRewardRange, questReward, taskReward } from "../data/questRewards.ts";
+import { inRewardRange } from "../data/questRewards.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -146,7 +146,7 @@ function take(model: GameModel, type: HeldJob["type"]): HeldJob {
   const offer = model.jobBoard().find((row) => row.type === type);
   expect(offer).toBeDefined();
   expect(model.acceptJob(offer!.id)).toBe("accepted");
-  expect(offer!.reward).toBe(taskReward(model.state.tasks[1]!));
+  expect(offer!.reward).toBe(model.state.tasks[1]!.reward);
   expect(model.jobBoard().find(({ id }) => id === offer!.id)?.reward).toBe(offer!.reward);
   model.undock();
   return structuredClone(model.state.tasks[1] as HeldJob);
@@ -638,7 +638,7 @@ describe("job boards", () => {
     expect(dropJob(1, book)).toBe(true);
     expect(book.jobs.boards[1]![station.id]).toEqual([second]);
     expect(acceptJob(1, station.id, second.id, book)).toBe("accepted");
-    expect(completeJob(contextAt, station, book)).toBe(taskReward(second));
+    expect(completeJob(contextAt, station, book)).toBe(second.reward);
     expect(book.jobs.boards[1]![station.id]).toEqual([]);
   });
 
@@ -648,7 +648,7 @@ describe("job boards", () => {
     const board = stationBoard(context(), book, station);
     const taken = board[1]!;
     acceptJob(1, station.id, taken.id, book);
-    expect(completeJob(context(), station, book)).toBe(taskReward(taken));
+    expect(completeJob(context(), station, book)).toBe(taken.reward);
     expect(book.tasks[1]).toBeUndefined();
     const after = stationBoard(context(), book, station);
     expect(after).toHaveLength(3);
@@ -832,8 +832,8 @@ describe("jobs in play", () => {
     // The tracked survey ended with no next objective: nothing is tracked.
     expect(model.trackedQuest).toBeNull();
     expect(model.state.flight!.track).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(stardust + taskReward(held));
-    expect(model.state.notice).toBe(`Job complete: +${taskReward(held)} Stardust`);
+    expect(model.state.economy.stardust).toBe(stardust + held.reward);
+    expect(model.state.notice).toBe(`Job complete: +${held.reward} Stardust`);
     const portrait = worldStationKeeper(
       flightStationContext(model.state.flight!),
       ECONOMY,
@@ -919,6 +919,7 @@ describe("jobs in play", () => {
       item: "seeds",
       kind: "job",
       reward: 15,
+      rewardIsFinal: true,
       station: station.id,
       target: { id: "growers", x: 0, y: 0 },
       type: "delivery",
@@ -1100,7 +1101,7 @@ describe("jobs in play", () => {
     expect(resumed.useTarget).toEqual({ action: "deliver", id: station.id });
     expect(resumed.contextLabel).toBe("Deliver");
     resumed.interact();
-    const reward = taskReward(held);
+    const reward = held.reward;
     expect(resumed.state.tasks[1]).toBeUndefined();
     expect(pending.tow).toBeUndefined();
     expect(resumed.state.economy.stardust).toBe(stardust + reward);
@@ -1166,7 +1167,7 @@ describe("jobs in play", () => {
         craft: { x: GALAXY_SIDE / 2 - 380, y: 0 },
         quest: { id: taskQuestId(1, held) },
         recipient: { id: outpost.id, x: outpost.x, y: outpost.y },
-        reward: { amount: taskReward(held) },
+        reward: { amount: held.reward },
       },
     ]);
   });
@@ -1200,7 +1201,7 @@ describe("jobs in play", () => {
       x: spot.x,
       y: spot.y,
     });
-    expect(model.state.economy.stardust).toBe(stardust + taskReward(held));
+    expect(model.state.economy.stardust).toBe(stardust + held.reward);
   });
 
   it.each([
@@ -1240,6 +1241,7 @@ describe("jobs in play", () => {
       item: "seeds",
       kind: "job",
       reward: 15,
+      rewardIsFinal: true,
       station: station.id,
       target: { id: target.id, x: target.x, y: target.y },
       type: "delivery",
@@ -1278,7 +1280,7 @@ describe("jobs in play", () => {
     model.interact();
     expect(model.state.docked).toBeNull();
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(stardust + questReward(15));
+    expect(model.state.economy.stardust).toBe(stardust + 15);
     expect(model.state.dialogue?.context).toBe("deliver");
     const serialized = model.save();
     const resumed = relaunch(CONTENT, serialized);

@@ -12,7 +12,7 @@ import { output, pauseClock, save } from "./browser-support.mjs";
 // refused Accept while a job is held, its Drop and, held, its Quests detail; then, holding the
 // galaxy's repeatable
 // activity, the activity row, its Drop, its refused offers and its Quests detail (Cartwheel's
-// mining contract in its single-shipment and legacy forms). Each text is counted in its actual
+// single-shipment mining contract). Each text is counted in its actual
 // column (tools/browser-job-copy.mjs). The views are 720x360 and the notched phone (874x402 with
 // its safe-area insets). The set saves job-copy-<view>-<galaxy>.json and fails on any text
 // over two lines or clipped, a Jobs pane showing other than its board's first four rows, a box on

@@ -125,15 +125,15 @@ export function activityTerms(
           : null;
       return point ? [{ id, x: point.x, y: point.y }] : [];
     }).sort((a, b) => worldDistance(world, at, a) - worldDistance(world, at, b));
-    return target ? { reward: activity.reward!, rewardIsFinal: true, target } : null;
+    return target ? { reward: activity.reward!, target } : null;
   }
   if (activity.id === "guideCalf") {
     const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);
-    return start ? { reward: activity.reward!, rewardIsFinal: true, start } : null;
+    return start ? { reward: activity.reward!, start } : null;
   }
   return activity.id === "miningContract"
-    ? { reward: activity.reward!, rewardIsFinal: true, shipmentOre: MINING_CONTRACT_SHIPMENT }
-    : { reward: activity.reward!, rewardIsFinal: true };
+    ? { reward: activity.reward!, shipmentOre: MINING_CONTRACT_SHIPMENT }
+    : { reward: activity.reward! };
 }
 
 /**

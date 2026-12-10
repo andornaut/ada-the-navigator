@@ -794,6 +794,7 @@ describe("mounted Needle interactions", () => {
       lit: 0,
       place: "elderLoom",
       reward: ACTIVITIES[4]!.reward!,
+      rewardIsFinal: true,
     };
     expect(model.trackQuest("activity:4:threadNeedle")).toBe(true);
     const first = needleCourses(flight)!.activity.gates[0]!;

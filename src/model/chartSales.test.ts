@@ -462,6 +462,7 @@ describe("chart sales", () => {
       id: "lead:poi:1:0,0:0",
       item: "an ore pod",
       reward: 35,
+      rewardIsFinal: true,
       station: station.id,
       target: { id: "", x: station.x + 1800, y: station.y },
       type: "rescue",

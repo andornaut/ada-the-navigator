@@ -2,21 +2,9 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { JOB_REWARDS } from "./jobs.ts";
-import { drawReward, inRewardRange, questReward, taskReward } from "./questRewards.ts";
+import { drawReward, inRewardRange } from "./questRewards.ts";
 
-describe("quest completion rewards", () => {
-  it.each([
-    [0, 0],
-    [30, 150],
-    [75, 300],
-  ])("converts saved base %i to payout %i", (base, paid) => {
-    expect(questReward(base)).toBe(paid);
-  });
-
-  it("pays a final quote directly", () => {
-    expect(taskReward({ reward: 35, rewardIsFinal: true })).toBe(35);
-  });
-
+describe("quest rewards", () => {
   it.each([
     [1, ["deliveryLong", "deliveryShort", "hunt", "rescue", "survey"]],
     [6, ["rescue", "survey"]],

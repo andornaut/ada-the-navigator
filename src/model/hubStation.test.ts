@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
@@ -138,6 +137,7 @@ describe("the mining hub as a station", () => {
       item: "parts",
       kind: "job",
       reward: 15,
+      rewardIsFinal: true,
       station: "station:-3,-2",
       target: { id: HUB_STATION, x: hub.x, y: hub.y },
       type: "delivery",
@@ -147,11 +147,11 @@ describe("the mining hub as a station", () => {
     model.interact();
     expect(model.state.tasks[2]).toBeUndefined();
     expect(model.state.dialogue).toMatchObject({ context: "deliver" });
-    expect(model.state.economy.stardust).toBe(balance + questReward(15));
+    expect(model.state.economy.stardust).toBe(balance + 15);
     expect(model.contextAction).toBeUndefined();
     model.interact();
     model.choose("continue");
-    expect(model.state.economy.stardust).toBe(balance + questReward(15));
+    expect(model.state.economy.stardust).toBe(balance + 15);
     expect(model.contextAction).toBe("dock");
   });
 
@@ -212,6 +212,7 @@ describe("the mining hub as a station", () => {
       id: lead,
       item: "an ore pod",
       reward: 35,
+      rewardIsFinal: true,
       station: HUB_STATION,
       target: { id: "", x: hub.x + 1800, y: hub.y },
       type: "rescue",

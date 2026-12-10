@@ -479,9 +479,7 @@ export interface HeldActivity extends TaskReward {
   lit?: number;
   /** Clean-run eligibility, absent for attempts saved before rejected crossings were recorded. */
   cleanRun?: boolean;
-  /** A legacy mining contract's resources deposited at the hub since accepting. */
-  deposited?: number;
-  /** A new mining contract's ore due in a single shipment. */
+  /** A mining contract's ore due in a single shipment. */
   shipmentOre?: number;
   /** A supply run's item is aboard; a lost one is replaced through Talk at the issuer. */
   carrying?: boolean;

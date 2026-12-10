@@ -215,6 +215,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       item: "Toolbox",
       kind: "job",
       reward: 40,
+      rewardIsFinal: true,
       station: issuer!.id,
       target: { id: target!.id, x: target!.x, y: target!.y },
       type: "delivery",
@@ -238,6 +239,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       kind: "activity",
       place: "growers",
       reward: 20,
+      rewardIsFinal: true,
       target: { id: target!.id, x: target!.x, y: target!.y },
     };
     model.state.tasks[1] = supply;
@@ -251,6 +253,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       item: "Locket",
       kind: "job",
       reward: 40,
+      rewardIsFinal: true,
       spot: { x: target!.x + 100, y: target!.y },
       station: issuer!.id,
       target: { id: "", x: target!.x, y: target!.y },
@@ -276,6 +279,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       item: "Toolbox",
       kind: "job",
       reward: 40,
+      rewardIsFinal: true,
       station: issuer!.id,
       target: { id: target!.id, x: target!.x, y: target!.y },
       type: "delivery",

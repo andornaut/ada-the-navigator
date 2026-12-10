@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  MINING_CONTRACT_DEPOSITS,
-  MINING_CONTRACT_SHIPMENT,
-  SUPPLY_ITEMS,
-} from "../../data/activities.ts";
+import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { CONTENT } from "../../data/content.ts";
 import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
@@ -87,13 +83,6 @@ const GENERATED: readonly (readonly [string, string])[] = [
     "dockRepairGoal",
     fill(label("dockRepairGoal"), { destination }),
   ]),
-  [
-    "contractObjective",
-    fill(label("contractObjective"), {
-      have: MINING_CONTRACT_DEPOSITS,
-      need: MINING_CONTRACT_DEPOSITS,
-    }),
-  ],
   [
     "contractShipmentObjective",
     fill(label("contractShipmentObjective"), {

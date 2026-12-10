@@ -1,10 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { MINING_CONTRACT_DEPOSITS, SUPPLY_ITEMS } from "../data/activities.ts";
+import { MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TYPES } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, GameContent } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
@@ -38,7 +37,6 @@ const templates: Readonly<Record<string, string>> = {
   questDeliver: "deliver:{item}",
   questDeliveryDetail: "{item}|{place}",
   questHuntDetail: "{item}",
-  questMiningDetail: "{required}",
   questProgress: "{current}/{required}",
   questRescueDetail: "{craft}",
   questSupplyDetail: "{item}|{source}|{destination}",
@@ -86,6 +84,7 @@ function job(type: HeldJob["type"]): HeldJob {
     item: "seeds",
     kind: "job",
     reward: JOB_REWARDS[1]![type === "delivery" ? "deliveryShort" : type]![0],
+    rewardIsFinal: true,
     station: "station:issuer",
     target: { id: "station:receiver", x: 6000, y: 7000 },
     type,
@@ -228,7 +227,7 @@ describe("accepted optional task facts", () => {
       const state = snapshot(model, task);
       const before = JSON.stringify(state);
       const view = questDetails(context(), state).jobDetails!;
-      expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
+      expect(view.reward).toBe(`${task.reward} Stardust`);
       expect(view.description).not.toMatch(/[{}]/u);
       if (type === "survey") {
         expect(view.inlineDescription).toBeUndefined();
@@ -248,7 +247,7 @@ describe("accepted optional task facts", () => {
       expect(
         questDetails(context(), { ...state, task: { ...task, reward: task.reward * 3 } }).jobDetails
           ?.reward,
-      ).toBe(`${questReward(task.reward * 3)} Stardust`);
+      ).toBe(`${task.reward * 3} Stardust`);
       expect(JSON.stringify(state)).toBe(before);
     });
   }
@@ -296,6 +295,7 @@ describe("accepted optional task facts", () => {
       kind: "activity",
       place: "workshop",
       reward: JOB_REWARDS[1]!.deliveryLong![0],
+      rewardIsFinal: true,
       target: { id: "station:receiver", x: 6000, y: 7000 },
     } as const;
     model.state.progress[1].known.push(task.place);
@@ -307,7 +307,7 @@ describe("accepted optional task facts", () => {
       icons: [{ end: SUPPLY_ITEMS[task.place]!.length, icon: "cargo", start: 0 }],
       text: view.description,
     });
-    expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
+    expect(view.reward).toBe(`${task.reward} Stardust`);
     expect(view.destination).toBeNull();
     expect(view.nextStep).toBe(`deliver:${SUPPLY_ITEMS[task.place]}`);
     expect(
@@ -323,6 +323,7 @@ describe("accepted optional task facts", () => {
       kind: "activity",
       place: "settlement:west",
       reward: 150,
+      rewardIsFinal: true,
       target: { id: "settlement:east", x: 6000, y: 7000 },
     } as const;
     const view = questDetails(context(6), snapshot(model, task)).jobDetails!;
@@ -334,20 +335,22 @@ describe("accepted optional task facts", () => {
     });
   });
 
-  it("counts mining deposits since acceptance, independently of story deposits", () => {
+  it("counts the contract's ore aboard, independently of story deposits", () => {
     const model = flight();
-    model.state.progress[1].deposited = MINING_CONTRACT_DEPOSITS * 4;
+    model.state.progress[1].deposited = MINING_CONTRACT_SHIPMENT * 4;
+    model.state.flight!.cargo = 7;
     const task = {
-      deposited: 7,
       id: "miningContract",
       kind: "activity",
       place: "hub",
-      reward: 173,
+      reward: MINING_CONTRACT_SHIPMENT,
+      rewardIsFinal: true,
+      shipmentOre: MINING_CONTRACT_SHIPMENT,
     } as const;
     const view = questDetails(context(2), snapshot(model, task)).jobDetails!;
-    expect(view.progress).toBe(`${task.deposited}/${MINING_CONTRACT_DEPOSITS}`);
-    expect(view.description).toBe(String(MINING_CONTRACT_DEPOSITS));
-    expect(view.reward).toBe(`${questReward(task.reward)} Stardust`);
+    expect(view.progress).toBe(`7/${MINING_CONTRACT_SHIPMENT}`);
+    expect(view.description).toBe(`Deliver ${MINING_CONTRACT_SHIPMENT} ore in one load.`);
+    expect(view.reward).toBe(`${MINING_CONTRACT_SHIPMENT} Stardust`);
   });
 
   it("changes the calf step only with actual following state", () => {
@@ -356,6 +359,7 @@ describe("accepted optional task facts", () => {
       kind: "activity",
       place: "family",
       reward: 197,
+      rewardIsFinal: true,
     });
     expect(questDetails(context(3), state).jobDetails?.nextStep).toBe(label("calfFind"));
     expect(
@@ -478,25 +482,6 @@ describe("revealed objective checklist facts", () => {
     expect(state).toEqual(before);
   });
 
-  it("keeps deposit quantities and collected completion while cargo is empty", () => {
-    const state = snapshot(flight(), {
-      deposited: MINING_CONTRACT_DEPOSITS - 1,
-      id: "miningContract",
-      kind: "activity",
-      place: "hub",
-      reward: 1,
-    });
-    const rows = questDetails(context(2), { ...state, flight: { cargo: 0 } }).jobDetails!
-      .objectives!;
-    expect(rows[0]!.checked).toBe(true);
-    expect(rows[1]).toMatchObject({
-      checked: false,
-      count: `${MINING_CONTRACT_DEPOSITS - 1}/${MINING_CONTRACT_DEPOSITS}`,
-      itemKind: "ore",
-      label: "deliver:ore",
-    });
-  });
-
   it("retains the attached tow and found calf as checked actions", () => {
     const model = flight();
     const rescue = questDetails(context(), {
@@ -505,7 +490,13 @@ describe("revealed objective checklist facts", () => {
     }).jobDetails!.objectives!;
     expect(rescue.map((row) => row.checked)).toEqual([true, false]);
     const calf = questDetails(context(3), {
-      ...snapshot(model, { id: "guideCalf", kind: "activity", place: "family", reward: 1 }),
+      ...snapshot(model, {
+        id: "guideCalf",
+        kind: "activity",
+        place: "family",
+        reward: 1,
+        rewardIsFinal: true,
+      }),
       flight: { calf: { following: true }, cargo: 0 },
     }).jobDetails!.objectives!;
     expect(calf.map((row) => row.checked)).toEqual([true, false]);

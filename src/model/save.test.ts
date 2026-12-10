@@ -832,6 +832,7 @@ describe("delivery save boundary", () => {
       id,
       item: "song shells",
       reward: 30,
+      rewardIsFinal: true as const,
       station: station.id,
       target: { id: target, x: 100, y: 200 },
       type: "delivery" as const,

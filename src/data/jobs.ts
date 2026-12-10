@@ -79,7 +79,7 @@ export const JOB_REWARDS: Readonly<
 
 /**
  * Each chart's final Stardust price range in every galaxy (quests.md "Chart sales"), drawn per
- * chart in reward steps, never scaled by questReward.
+ * chart in reward steps.
  */
 export const CHART_PRICE_RANGE: RewardRange = [20, 30];
 

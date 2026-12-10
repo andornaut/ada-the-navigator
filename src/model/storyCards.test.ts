@@ -114,6 +114,7 @@ describe("Sunflower's story cards", () => {
       item: "an ore pod",
       kind: "job",
       reward: 35,
+      rewardIsFinal: true,
       station: "s",
       target: { id: "", x: 0, y: 0 },
       type: "rescue",
@@ -129,6 +130,7 @@ describe("Sunflower's story cards", () => {
       kind: "activity",
       place: "growers",
       reward: 200,
+      rewardIsFinal: true,
     };
     besideSunflowerPlace(model, "workshop");
     model.interact();

@@ -11,7 +11,7 @@ import {
   type JobRewardKind,
   type JobType,
 } from "../data/jobs.ts";
-import { drawReward, taskReward } from "../data/questRewards.ts";
+import { drawReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { type LandmarkSite, landmarkSites } from "./landmarks.ts";
@@ -307,23 +307,6 @@ function makeOffer(
 }
 
 /**
- * Reprice an unaccepted legacy posting without changing its slot, target, or identity: its amount
- * is drawn from a stream named by its id, so every repricing gives the same quote.
- */
-function priceOffer(galaxy: GalaxyNumber, station: StationSite, offer: JobOffer): JobOffer {
-  const range = byPosition(JOB_REWARDS, galaxy)[
-    rewardKind(offer.type, distance(offer.target, station))
-  ];
-  return offer.rewardIsFinal || range === undefined
-    ? offer
-    : {
-        ...offer,
-        reward: drawReward(range, randomStream(galaxy, `reward:${offer.id}`)),
-        rewardIsFinal: true,
-      };
-}
-
-/**
  * A station's board in slot order, made or topped up as needed. Recorded scans do not expire
  * survey offers; the held job keeps its slot until it completes.
  */
@@ -353,8 +336,6 @@ export function stationBoard(
       } else {
         board.splice(slot--, 1);
       }
-    } else if (offer.id !== held?.id || offer.station !== held.station) {
-      board[slot] = priceOffer(context.galaxy, station, offer);
     }
   }
   const ordinary = board.filter((offer) => !isPostedLead(offer));
@@ -426,7 +407,6 @@ export function acceptJob(
   station: string,
   id: string,
   book: JobBook,
-  issuer?: StationSite,
 ): "accepted" | "busy" | "missing" {
   const offer = book.jobs.boards[galaxy]?.[station]?.find((entry) => entry.id === id);
   if (!offer) {
@@ -437,7 +417,7 @@ export function acceptJob(
   }
   // A delivery's item loads at once into the job's own carried-item slot.
   book.tasks[galaxy] = {
-    ...structuredClone(issuer ? priceOffer(galaxy, issuer, offer) : offer),
+    ...structuredClone(offer),
     kind: "job",
     ...(offer.type === "delivery" ? { carrying: true } : {}),
   };
@@ -491,7 +471,7 @@ export function completeJob(
       board.splice(slot, 1);
     }
   }
-  return taskReward(held);
+  return held.reward;
 }
 
 /**

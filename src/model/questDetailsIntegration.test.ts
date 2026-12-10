@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import { SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
-import { questReward } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   completeCartwheelHubIntroductionFixture,
@@ -60,6 +59,7 @@ describe("GameModel map quest detail integration", () => {
       item: "toolbox",
       kind: "job",
       reward: 73,
+      rewardIsFinal: true,
       station: "growers",
       target: { id: "workshop", x: 1000, y: 0 },
       type: "delivery",
@@ -70,7 +70,7 @@ describe("GameModel map quest detail integration", () => {
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: null,
       nextStep: fill(CONTENT.labels.questCollect!, { item: task.item }),
-      reward: fill(CONTENT.labels.jobReward!, { amount: questReward(task.reward) }),
+      reward: fill(CONTENT.labels.jobReward!, { amount: task.reward }),
     });
     expect(task).toEqual(before);
     task.carrying = true;
@@ -79,7 +79,7 @@ describe("GameModel map quest detail integration", () => {
     expect(model.map!.quests.find((quest) => quest.kind === "job")).toMatchObject({
       destination: task.target.id,
       nextStep: fill(CONTENT.labels.questDeliver!, { item: task.item }),
-      reward: fill(CONTENT.labels.jobReward!, { amount: questReward(task.reward) }),
+      reward: fill(CONTENT.labels.jobReward!, { amount: task.reward }),
     });
   });
 
@@ -91,6 +91,7 @@ describe("GameModel map quest detail integration", () => {
       item: "a crate of seedling trays",
       kind: "job",
       reward: 50,
+      rewardIsFinal: true,
       station: "growers",
       target: { id: "workshop", x: 1000, y: 0 },
       type: "delivery",
@@ -117,6 +118,7 @@ describe("GameModel map quest detail integration", () => {
       kind: "activity",
       place: "workshop",
       reward: 50,
+      rewardIsFinal: true,
       target: { id: "station:receiver", x: 6000, y: 7000 },
     };
     model.state.progress[1].known = [];
@@ -155,6 +157,7 @@ describe("GameModel map quest detail integration", () => {
         id: "hub-delivery",
         item: "a parcel",
         reward: 50,
+        rewardIsFinal: true,
         station: "station:0,0",
         target: { id: hub.id, x: hub.x, y: hub.y },
         type: "delivery",

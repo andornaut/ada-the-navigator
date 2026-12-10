@@ -2,7 +2,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
@@ -26,6 +25,7 @@ function delivery(): HeldJob {
     item: "seeds",
     kind: "job",
     reward: 17,
+    rewardIsFinal: true,
     station: "station:hidden-source",
     target: { id: "station:hidden-target", x: 12345, y: 67890 },
     type: "delivery",
@@ -38,7 +38,13 @@ describe("current quest tracking", () => {
     const quests = vi.spyOn(game, "quests", "get");
     Object.assign(game.state.progress[3], { introduced: true, stage: 3 });
     game.state.tasks[1] = delivery();
-    game.state.tasks[3] = { id: "guideCalf", kind: "activity", place: "family", reward: 29 };
+    game.state.tasks[3] = {
+      id: "guideCalf",
+      kind: "activity",
+      place: "family",
+      reward: 29,
+      rewardIsFinal: true,
+    };
     for (const id of ["job:1:shared-id", "job:3:offer"]) {
       expect(game.canTrackQuest(id)).toBe(false);
       expect(game.trackQuest(id)).toBe(false);
@@ -99,7 +105,13 @@ describe("canonical cross-galaxy quest views", () => {
     const game = model();
     game.state.tasks[1] = delivery();
     game.state.tasks[2] = { ...delivery(), reward: 23 };
-    game.state.tasks[3] = { id: "guideCalf", kind: "activity", place: "family", reward: 29 };
+    game.state.tasks[3] = {
+      id: "guideCalf",
+      kind: "activity",
+      place: "family",
+      reward: 29,
+      rewardIsFinal: true,
+    };
     const before = structuredClone(game.state);
     const entries = game.quests;
     expect(entries.map(({ id }) => id)).toEqual([
@@ -108,9 +120,7 @@ describe("canonical cross-galaxy quest views", () => {
       "activity:3:guideCalf",
     ]);
     expect(entries.map(({ line }) => line.reward)).toEqual(
-      [17, 23, 29].map((amount) =>
-        CONTENT.labels.jobReward!.replace("{amount}", String(questReward(amount))),
-      ),
+      [17, 23, 29].map((amount) => CONTENT.labels.jobReward!.replace("{amount}", String(amount))),
     );
     expect(game.state).toEqual(before);
     expect(game.state.selectedGalaxy).toBe(3);

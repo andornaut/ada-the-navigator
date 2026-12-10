@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_REWARDS } from "../data/jobs.ts";
-import { inRewardRange, questReward, taskReward } from "../data/questRewards.ts";
+import { inRewardRange } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { completeActivity, validActivity } from "./activities.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { acceptJob, type BoardContext, completeJob, stationBoard } from "./jobs.ts";
+import { type BoardContext, completeJob } from "./jobs.ts";
 import { landmarkSites } from "./landmarks.ts";
 import { stationsNear } from "./stations/index.ts";
-import type { HeldJob } from "./types.ts";
+import type { JobOffer } from "./types.ts";
 
 const context: BoardContext = {
   galaxy: 1,
@@ -21,79 +21,50 @@ const context: BoardContext = {
 };
 
 describe("saved quest reward boundaries", () => {
-  it("reprices unaccepted legacy offers in their slots and saves a new final quote", () => {
-    const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    game.state.economy.stardust = 175;
-    const station = stationsNear(ECONOMY, 1, 20000, { x: 0, y: 0 })[0]!;
-    const legacy = [
-      {
-        id: "old-survey",
-        item: "",
-        reward: 30,
-        station: station.id,
-        target: landmarkSites(1)[0]!,
-        type: "survey",
-      },
-      {
-        id: "lead:poi:1:0,0:0",
-        item: "a seed pod",
-        reward: 75,
-        station: station.id,
-        target: { id: "", x: station.x + 3000, y: station.y },
-        type: "rescue",
-      },
-    ] as const;
-    game.state.jobs.boards[1] = { [station.id]: [...legacy] };
-    const restored = restoreSave(game.save())!;
-    expect(restored.jobs.boards[1]?.[station.id]).toEqual(legacy);
-    expect(restored.tasks[1]).toBeUndefined();
-    expect(restored.economy).toEqual(game.state.economy);
+  const station = stationsNear(ECONOMY, 1, 20000, { x: 0, y: 0 })[0]!;
+  const survey = {
+    id: "survey",
+    item: "",
+    reward: 25,
+    rewardIsFinal: true,
+    station: station.id,
+    target: landmarkSites(1)[0]!,
+    type: "survey",
+  } as const;
 
-    const offered = stationBoard(context, restored, station);
-    const survey = offered[0]!.reward;
-    expect(inRewardRange(JOB_REWARDS[1]!.survey!, survey)).toBe(true);
-    expect(offered[0]).toEqual({ ...legacy[0], reward: survey, rewardIsFinal: true });
-    const rescue = offered.at(-1)!.reward;
-    expect(inRewardRange(JOB_REWARDS[1]!.rescue!, rescue)).toBe(true);
-    expect(offered.at(-1)).toEqual({ ...legacy[1], reward: rescue, rewardIsFinal: true });
-    expect(acceptJob(1, station.id, legacy[0].id, restored, station)).toBe("accepted");
-    const accepted = restoreSave(JSON.stringify(restored))!;
-    expect(accepted.tasks[1]).toEqual({
-      ...legacy[0],
-      kind: "job",
-      reward: survey,
-      rewardIsFinal: true,
-    });
-    expect(taskReward(accepted.tasks[1]!)).toBe(survey);
-    expect(completeJob(context, null, accepted)).toBe(survey);
-    expect(completeJob(context, null, accepted)).toBe(0);
-  });
-
-  it.each([30, 73, 100])(
-    "preserves saved base %i and pays its displayed amount only once",
-    (base) => {
+  it.each(["offer", "held job"] as const)(
+    "resets a save whose %s lacks a final amount",
+    (where) => {
       const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-      const task: HeldJob = {
-        id: "legacy-survey",
-        item: "landmark",
-        kind: "job",
-        reward: base,
-        station: stationsNear(ECONOMY, 1, 20000, { x: 0, y: 0 })[0]!.id,
-        target: landmarkSites(1)[0]!,
-        type: "survey",
+      const place = (offer: JobOffer) => {
+        if (where === "offer") {
+          game.state.jobs.boards[1] = { [station.id]: [offer] };
+        } else {
+          game.state.tasks[1] = { ...offer, kind: "job" };
+        }
       };
-      game.state.tasks[1] = task;
-      const balance = game.state.economy.stardust;
-      const restored = restoreSave(game.save())!;
-      expect(restored).not.toBeNull();
-      expect(restored.tasks[1]?.reward).toBe(base);
-      expect(restored.economy.stardust).toBe(balance);
-      const expected = questReward(base);
-      expect(completeJob(context, null, restored)).toBe(expected);
-      expect(completeJob(context, null, restored)).toBe(0);
-      expect(restored.economy.stardust).toBe(balance);
+      place(survey);
+      expect(restoreSave(game.save())).not.toBeNull();
+      place(
+        Object.fromEntries(
+          Object.entries(survey).filter(([key]) => key !== "rewardIsFinal"),
+        ) as unknown as JobOffer,
+      );
+      expect(restoreSave(game.save())).toBeNull();
     },
   );
+
+  it("keeps a held job's final quote through save and pays it once", () => {
+    const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    game.state.tasks[1] = { ...survey, kind: "job" };
+    const balance = game.state.economy.stardust;
+    const restored = restoreSave(game.save())!;
+    expect(restored.tasks[1]?.reward).toBe(survey.reward);
+    expect(inRewardRange(JOB_REWARDS[1]!.survey!, survey.reward)).toBe(true);
+    expect(completeJob(context, null, restored)).toBe(survey.reward);
+    expect(completeJob(context, null, restored)).toBe(0);
+    expect(restored.economy.stardust).toBe(balance);
+  });
 
   it.each([
     [2, "miningContract", "hub", 100],

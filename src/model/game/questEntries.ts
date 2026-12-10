@@ -1,4 +1,4 @@
-import { ACTIVITIES, MINING_CONTRACT_DEPOSITS, SUPPLY_ITEMS } from "../../data/activities.ts";
+import { ACTIVITIES, SUPPLY_ITEMS } from "../../data/activities.ts";
 import { DESTINATIONS } from "../../data/destinations.ts";
 import { BUILT, GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
@@ -73,12 +73,6 @@ export function projectTaskObjective(
     return fill(context.label("contractShipmentObjective"), {
       have: Math.min(cargo, activity.shipmentOre),
       need: activity.shipmentOre,
-    });
-  }
-  if (activity?.id === "miningContract") {
-    return fill(context.label("contractObjective"), {
-      have: activity.deposited ?? 0,
-      need: MINING_CONTRACT_DEPOSITS,
     });
   }
   if (activity?.id === "guideCalf") {

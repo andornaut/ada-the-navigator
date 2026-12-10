@@ -84,6 +84,7 @@ describe("Jobs pane rows", () => {
     id,
     item: "a crate",
     reward: 30,
+    rewardIsFinal: true,
     station: "station",
     target: { id: "", x: 0, y: 0 },
     type: "delivery",

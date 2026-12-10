@@ -134,6 +134,7 @@ it("delivers a legitimately held job before starting the Hub introduction", () =
     item: "parts",
     kind: "job",
     reward: 15,
+    rewardIsFinal: true,
     station: "station:-3,-2",
     target: { id: hub.id, x: hub.x, y: hub.y },
     type: "delivery",

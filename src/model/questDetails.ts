@@ -1,11 +1,9 @@
-import { MINING_CONTRACT_DEPOSITS } from "../data/activities.ts";
 import type { MapSymbol } from "../data/destinations.ts";
 import type { DialogueText } from "../data/dialogueText.ts";
 import { STORY_ITEM_NAMES } from "../data/itemNames.ts";
 import type { JobType } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
-import { taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { questItemDestination } from "./indicators.ts";
@@ -273,7 +271,7 @@ export function questDetails(
   }
   let jobDetails: RoutedQuestDetails | undefined;
   if (task) {
-    const reward = text("jobReward", { amount: taskReward(task) });
+    const reward = text("jobReward", { amount: task.reward });
     const activityItem = task.kind === "activity" ? activityDeliveryItem(task) : undefined;
     if (task.kind === "job") {
       const key = {
@@ -394,20 +392,6 @@ export function questDetails(
         ],
         progress,
         requirements: [{ count: progress, label: context.label("questOreAboard") }],
-        reward,
-      };
-    } else if (task.id === "miningContract") {
-      jobDetails = {
-        description: text("questMiningDetail", { required: MINING_CONTRACT_DEPOSITS }),
-        nextStep: carrying(flight.cargo > 0 ? `${flight.cargo} ${ore}` : ore, flight.cargo > 0),
-        objectives: mining(task.deposited ?? 0, MINING_CONTRACT_DEPOSITS),
-        progress: count(task.deposited ?? 0, MINING_CONTRACT_DEPOSITS),
-        requirements: [
-          {
-            count: count(task.deposited ?? 0, MINING_CONTRACT_DEPOSITS),
-            label: context.label("questOreDeposited"),
-          },
-        ],
         reward,
       };
     } else if (task.id === "threadNeedle") {
