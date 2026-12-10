@@ -192,19 +192,21 @@ function clearFixtureThreats(model: GameModel) {
 /**
  * Steps idle play for `seconds`, collecting each line. Each step first clears the threats and
  * the rocks and debris the previous step generated: no line depends on scenery, and each step
- * would otherwise resolve Ada and every moving piece against all of it.
+ * would otherwise resolve Ada and every moving piece against all of it. Quarter-second steps
+ * hear every line and dismiss it soon enough that the gap after it ends within the window.
  */
 function hear(model: GameModel, seconds = CONVERSATION_TUNING.gapSeconds + 1) {
   settleUnrelatedCues(model);
   const played = [];
-  const steps = Math.ceil(seconds / 0.05);
-  for (let index = 0; index < steps; index++) {
+  for (let waited = 0; waited < seconds;) {
+    const step = Math.min(0.25, seconds - waited);
+    waited += step;
     clearFixtureThreats(model);
     const flight = model.state.flight!;
     flight.objects = flight.objects.filter(
       (object) => object.kind !== "rock" && object.kind !== "debris",
     );
-    model.step(0.05, idle);
+    model.step(step, idle);
     if (model.conversation) {
       played.push(model.conversation.text);
       model.dismissConversation();

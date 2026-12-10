@@ -101,7 +101,8 @@ function dock(model: GameModel): string {
 
 /**
  * Holds Ada still, tapping through each line, and returns the instances heard in order. Lines
- * play the conversation gap apart, so one-second steps suffice.
+ * play the conversation gap apart, so one-second steps suffice. No line depends on scenery, so
+ * each step first clears the rocks, debris and threats the previous step generated.
  */
 function listen(model: GameModel, seconds: number, terminal: string): string[] {
   const flight = model.state.flight!;
@@ -110,7 +111,7 @@ function listen(model: GameModel, seconds: number, terminal: string): string[] {
   const step = 1;
   for (let waited = 0; waited < seconds; waited += step) {
     flight.objects = flight.objects.filter(
-      (object) => object.kind !== "enemy" && object.kind !== "hazard" && object.kind !== "debris",
+      (object) => !["debris", "enemy", "hazard", "rock"].includes(object.kind),
     );
     flight.shots = [];
     at(model, point);

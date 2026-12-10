@@ -28,20 +28,25 @@ describe("the build label", () => {
   });
 
   // Each config loads the build entry's modules afresh, so each mode has its own test.
-  it("builds with the deploy gate's commit, shortened to 8 characters", async () => {
-    vi.stubEnv(CI_COMMIT_VARIABLE, SHA);
-    const { default: pending } = await import("../vite.config.ts");
-    const config = await pending({ command: "serve", mode: "test" });
-    const devPrecache = (config.plugins as { name: string; apply?: unknown }[]).find(
-      (plugin) => plugin.name === "game-kit-precache",
-    );
-    expect(devPrecache?.apply).toBe("build");
-    expect(config.define).toMatchObject({
-      __APP_VERSION__: JSON.stringify(version),
-      __BUILD_ID__: "undefined",
-      __COMMIT__: JSON.stringify("01234567"),
-    });
-  });
+  // The first fresh load of vite.config.ts and its plugins takes about 3 s locally.
+  it(
+    "builds with the deploy gate's commit, shortened to 8 characters",
+    { timeout: 30_000 },
+    async () => {
+      vi.stubEnv(CI_COMMIT_VARIABLE, SHA);
+      const { default: pending } = await import("../vite.config.ts");
+      const config = await pending({ command: "serve", mode: "test" });
+      const devPrecache = (config.plugins as { name: string; apply?: unknown }[]).find(
+        (plugin) => plugin.name === "game-kit-precache",
+      );
+      expect(devPrecache?.apply).toBe("build");
+      expect(config.define).toMatchObject({
+        __APP_VERSION__: JSON.stringify(version),
+        __BUILD_ID__: "undefined",
+        __COMMIT__: JSON.stringify("01234567"),
+      });
+    },
+  );
 
   it("applies the precache producer to a production build", async () => {
     vi.stubEnv(CI_COMMIT_VARIABLE, SHA);
