@@ -1326,7 +1326,8 @@ cue for sensing a point of interest.
 ### Flight guidance for searches and supplies
 
 Use the shared timed dialogue. Actionable cues take priority over optional
-flavor. Keep the existing warning, quest receipt and next-step order. Drop a
+flavor but keep the conversation gap and repeat memory in
+[Rules](rules.md#astra-and-penny-in-flight). Keep the existing warning, quest receipt and next-step order. Drop a
 queued line when its job, weapon or shield condition no longer applies.
 
 | Cue                       | Trigger and repetition                                                                                                                                                                                                                                                                                                                                                                                   | Copy                                                                   |

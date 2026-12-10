@@ -1935,14 +1935,38 @@ a time, with a cooldown between ordinary conversations. Hints are always on.
 | 60 seconds                         | Ordinary narration interval, provisional          | Penny's "Woof! Woof!" narration |
 
 Conversations come from data, each with a trigger and a priority: warnings
-(including the Admiral's broadcasts), then notices, then first-flight lessons, then
-Penny, then lore. A higher priority interrupts a lower one, which resumes after it
-if still relevant. A queued conversation re-checks its trigger when its turn
+(including the Admiral's broadcasts), then notices, then actionable guidance
+(ore, ammunition and search cues), then first-flight lessons, then Penny, then
+lore. Priority orders what waits; it does not shorten the conversation gap
+below. A queued conversation re-checks its trigger when its turn
 comes and is dropped if the trigger no longer holds, such as Penny's lost-item
 line once Ada has left the item's range. A refusal notice that answers
 Ada's own press (the shared refusal feedback for Dock, Travel here, Galaxies or
 any other refused action) takes the box at once, above every priority including
 warnings; the interrupted conversation resumes after it if still relevant.
+
+In-flight conversations are paced and remembered so none crowds or repeats
+another:
+
+- **Conversation gap:** a conversation starts only after the gap in the table
+  below has passed since the previous one ended, counted in running flight
+  time; paused, dialogue and docked time does not count. When several wait, the
+  highest priority starts first. Exempt: the shield-failure warning, refusal
+  notices answering Ada's press, and story or quest dialogue that Ada's own
+  action or arrival triggers (Talk, Deliver, a story beat). These show at once
+  and do not restart the gap.
+- **Repeat memory:** every repeatable line has a key; a pool of variants on one
+  theme shares one key. A key plays again only when Ada is at least the repeat
+  distance in a straight line from where it last played and at least the repeat
+  time of running flight time has passed. Idle, paused or fighting in one place,
+  nothing repeats. The memory resets with each flight. Lines that play once per
+  save keep that rule.
+
+| Value      | Setting                                              | Used by                      |
+| ---------- | ---------------------------------------------------- | ---------------------------- |
+| 20 seconds | Conversation gap, running flight time                | Every in-flight conversation |
+| 3000       | Repeat distance, world units from where a key played | Every repeatable key         |
+| 60 seconds | Repeat time, running flight time since a key played  | Every repeatable key         |
 
 Quiet lines and broadcasts must also pass data-defined chronology eligibility
 using the current recovered-disk count and chapter completion state. Recheck
