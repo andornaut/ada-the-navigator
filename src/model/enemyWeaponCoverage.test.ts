@@ -88,7 +88,7 @@ it("materializes signature and boss weapons through admitted production actors",
   ).not.toBeNull();
   const hammer = capitalBossActor(sunflower, SUNFLOWER_CAPITAL_BOSS.id);
   expect(hammer?.enemy?.archetype).toBe("capital");
-  expect(observe(1, hammer!, { multiLaser: 0.4, rapidMissile: 0.4, scattershot: 0.4 })).toEqual(
+  expect(observe(1, hammer!, { multiLaser: 0.3, rapidMissile: 0.3, scattershot: 0.3 })).toEqual(
     new Set(["chargedLance", "multiLaser", "rapidMissile", "scattershot"]),
   );
 
@@ -97,7 +97,7 @@ it("materializes signature and boss weapons through admitted production actors",
   admitRedactEncounter(CONTENT, andromeda, { x: 1000, y: 0 }, { x: 2000, y: 0 });
   const redact = capitalBossActor(andromeda, ANDROMEDA_REDACT.id);
   expect(redact?.enemy?.archetype).toBe("capital");
-  expect(observe(5, redact!, { multiLaser: 0.5, phaser: 0.5, scattershot: 0.5 })).toEqual(
+  expect(observe(5, redact!, { multiLaser: 0.45, phaser: 0.45, scattershot: 0.45 })).toEqual(
     new Set(["scattershot", "multiLaser", "phaser"]),
   );
 
@@ -112,7 +112,7 @@ it("materializes signature and boss weapons through admitted production actors",
   expect(placeCartwheelClaim(CONTENT, cartwheel, hub)).not.toBeNull();
   const claim = capitalBossActor(cartwheel, CARTWHEEL_CLAIM.id);
   expect(claim?.enemy?.archetype).toBe("capital");
-  expect(observe(2, claim!, { laser: 0.6, multiLaser: 0.6, scattershot: 0.6 })).toEqual(
+  expect(observe(2, claim!, { laser: 0.5, multiLaser: 0.5, scattershot: 0.5 })).toEqual(
     new Set(["laser", "multiLaser", "scattershot", "mineLayer"]),
   );
 
@@ -133,7 +133,7 @@ it("materializes signature and boss weapons through admitted production actors",
   if (station.status !== "created") {
     throw Error("station coverage admission failed");
   }
-  expect(observe(5, station.station, { rapidMissile: 0.5 }).has("rapidMissile")).toBe(true);
+  expect(observe(5, station.station, { rapidMissile: 0.45 }).has("rapidMissile")).toBe(true);
   expect([...witnessed].sort()).toEqual(
     expect.arrayContaining([
       "chargedLance",

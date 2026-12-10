@@ -833,7 +833,7 @@ export const CONTENT: GameContent = {
     physics: SHIP_PHYSICS.ada,
     shieldFillSeconds: 20,
     shieldMax: 10,
-    shieldRechargeDelay: 20,
+    shieldRechargeDelay: 15,
     speedCurveExponent: 2.5,
     // A relaunch spaces destinations at least this far apart, beyond the Map's 1020; a
     // chapter's story places keep their wider spacing (storyPlaces.ts).

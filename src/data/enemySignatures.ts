@@ -9,7 +9,6 @@ import {
 } from "./capitalBosses.ts";
 import { PHANTOM_FLAGSHIP_ID } from "./enemyIdentity.ts";
 import { enemyRandom } from "./enemyRandom.ts";
-import { type GalaxyPair, galaxyPair } from "./enemyWeaponLevels.ts";
 import type { RoutePosition } from "./galaxies.ts";
 import type { EnemyWeapon, Weapon } from "./types.ts";
 
@@ -113,16 +112,21 @@ export function namedCapitalBoss(position: RoutePosition, shipId: string): boole
 
 /**
  * Every enemy shared-weapon mount, fixed front guns included, fires at this fraction of Ada's
- * rate for the same weapon at the same level, by galaxy pair.
+ * rate for the same weapon at the same level, by route position (gameplay/ships.md "Enemy
+ * weapons").
  */
-export const SHARED_MOUNT_RATES = { 1: 0.4, 2: 0.5, 3: 0.6 } as const satisfies Record<
-  GalaxyPair,
-  number
->;
+export const SHARED_MOUNT_RATES = {
+  1: 0.3,
+  2: 0.35,
+  3: 0.4,
+  4: 0.45,
+  5: 0.5,
+  6: 0.55,
+} as const satisfies Record<RoutePosition, number>;
 
 /** The fraction of Ada's same-level rate every enemy shared-weapon mount fires at. */
 export function enemySharedMountRate(position: RoutePosition): number {
-  return SHARED_MOUNT_RATES[galaxyPair(position)];
+  return SHARED_MOUNT_RATES[position];
 }
 
 export const CAPITAL_PROFILE_SELECTION = {

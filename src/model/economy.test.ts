@@ -1475,10 +1475,10 @@ describe("tractor beam and pickup reach", () => {
 
 describe("upgrade effects", () => {
   it.each([
-    [1, 10, 20, 20, 175, 0.41258, 0.69264, 0.08, 0.16],
-    [2, 15, 20, 20, 200, 0.34744, 0.60606, 0.07, 0.14],
-    [3, 20, 20, 20, 225, 0.28229, 0.53872, 0.06, 0.12],
-    [4, 25, 20, 20, 250, 0.21715, 0.48485, 0.06, 0.12],
+    [1, 10, 15, 20, 175, 0.41258, 0.69264, 0.08, 0.16],
+    [2, 15, 15, 20, 200, 0.34744, 0.60606, 0.07, 0.14],
+    [3, 20, 15, 20, 225, 0.28229, 0.53872, 0.06, 0.12],
+    [4, 25, 15, 20, 250, 0.21715, 0.48485, 0.06, 0.12],
   ])(
     "applies shield, recharge and engine level %i",
     (level, shield, delay, fill, speed, acceleration, braking, aimTurn, turn) => {
@@ -1606,8 +1606,8 @@ describe("upgrade effects", () => {
     value.shield = 5;
     value.cargo = 100;
     value.sinceDamage = 0;
-    // Level 2 waits 20 s, then refills 5% of its 15 HP capacity per second.
-    stepFlight(CONTENT, 20 - 0.05, idle, value);
+    // Level 2 waits 15 s, then refills 5% of its 15 HP capacity per second.
+    stepFlight(CONTENT, 15 - 0.05, idle, value);
     expect(value.shield).toBe(5);
     stepFlight(CONTENT, 0.05 + 9, idle, value);
     // Within one 1/60 s step of the refill rate.

@@ -182,9 +182,10 @@ describe("enemy fire profiles", () => {
 });
 
 describe("enemy shot speed, fire rate and reach", () => {
-  it("fires every shared-weapon mount at 40, 50 or 60% of Ada's rate by galaxy pair", () => {
-    const share = { 1: 0.4, 2: 0.4, 3: 0.5, 4: 0.5, 5: 0.6, 6: 0.6 } as const;
-    expect(SHARED_MOUNT_RATES).toEqual({ 1: 0.4, 2: 0.5, 3: 0.6 });
+  it("fires every shared-weapon mount at its galaxy's share of Ada's rate", () => {
+    // Sunflower 30%, Whirlpool 35%, Needle 40%, Andromeda 45%, Cartwheel 50%, Phantom 55%.
+    const share = { 1: 0.3, 2: 0.35, 3: 0.4, 4: 0.45, 5: 0.5, 6: 0.55 } as const;
+    expect(SHARED_MOUNT_RATES).toEqual(share);
     for (const galaxy of GALAXY_NUMBERS) {
       const position = ROUTE_POSITION[galaxy];
       const level = enemyWeaponLevel(galaxy);

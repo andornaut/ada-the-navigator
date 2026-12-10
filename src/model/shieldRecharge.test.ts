@@ -17,7 +17,7 @@ function fixture(level = 1, cargo = 100, fraction = 0.5) {
   const state: Parameters<typeof rechargeShield>[2] = {
     cargo,
     shield: ship.shieldMax * fraction,
-    sinceDamage: 20,
+    sinceDamage: 15,
   };
   const advance = (seconds: number) => {
     state.sinceDamage += seconds;
@@ -88,10 +88,10 @@ describe("ore-funded shield recharge", () => {
     },
   );
 
-  it("waits the full 20 seconds after a hit before using ore or paid credit", () => {
+  it("waits the full 15 seconds after a hit before using ore or paid credit", () => {
     const { advance, state } = fixture();
     state.sinceDamage = 0;
-    advance(19);
+    advance(14);
     advance(1);
     expect(state.shield).toBe(5);
     expect(state.cargo).toBe(100);
@@ -101,7 +101,7 @@ describe("ore-funded shield recharge", () => {
     state.shield--;
     state.sinceDamage = 0;
     const hp = state.shield;
-    advance(20);
+    advance(15);
     expect(state.shield).toBe(hp);
     expect(state.shieldRechargeCredit).toBe(credit);
     expect(state.cargo).toBe(99);
@@ -135,7 +135,7 @@ describe("ore-funded shield recharge", () => {
     const flight = model.state.flight!;
     flight.shield = 5;
     flight.cargo = 3;
-    flight.sinceDamage = 20;
+    flight.sinceDamage = 15;
     expect(stepFlight(CONTENT, 0.03, idle, flight)).toContainEqual({
       amount: 1,
       total: 1,
@@ -164,7 +164,7 @@ describe("ore-funded shield recharge", () => {
     const resumed = relaunch(CONTENT, saved);
     const restored = resumed.state.flight!;
     expect(restored.shieldOreSpent).toBe(1);
-    stepFlight(CONTENT, 20, idle, restored);
+    stepFlight(CONTENT, 15, idle, restored);
     expect(restored.shield).toBe(hp - 1);
     expect(restored.shieldRechargeCredit).toBe(credit);
     expect(
@@ -179,7 +179,7 @@ describe("ore-funded shield recharge", () => {
     const flight = model.state.flight!;
     flight.shield = 5;
     flight.cargo = 100;
-    flight.sinceDamage = 20;
+    flight.sinceDamage = 15;
     const first = stepFlight(CONTENT, 3.59, idle, flight).filter(
       (event) => event.type === "shieldOreSpent",
     );
@@ -200,7 +200,7 @@ describe("ore-funded shield recharge", () => {
     const flight = model.state.flight!;
     flight.shield = 5;
     flight.cargo = 1;
-    flight.sinceDamage = 20;
+    flight.sinceDamage = 15;
     stepFlight(CONTENT, 0.03, idle, flight);
     expect(model.shieldRecharging).toBe(true);
     const credit = flight.shieldRechargeCredit;
@@ -222,7 +222,7 @@ describe("ore-funded shield recharge", () => {
     model.state.flight!.shieldRechargeCredit = credit;
     model.state.flight!.shield = 5;
     model.state.flight!.cargo = 1;
-    model.state.flight!.sinceDamage = 20;
+    model.state.flight!.sinceDamage = 15;
     const restored = relaunch(CONTENT, model.save()).state.flight!;
     expect(restored.shieldRechargeCredit).toBe(credit);
     stepFlight(CONTENT, 0.03, idle, restored);

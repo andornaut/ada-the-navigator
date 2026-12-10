@@ -5,7 +5,7 @@ import { WEAPON_CATALOG } from "./weaponCatalog.ts";
 /** Sunflower and Whirlpool, Needle and Andromeda, then Cartwheel and Phantom. */
 export type GalaxyPair = 1 | 2 | 3;
 
-/** Route positions per galaxy pair: each pair shares one weapon level and one fire-rate share. */
+/** Route positions per galaxy pair: each pair shares one weapon level. */
 const GALAXIES_PER_PAIR = 2;
 
 /** The galaxy pair a route position belongs to. */

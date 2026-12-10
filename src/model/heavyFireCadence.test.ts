@@ -101,9 +101,9 @@ describe("heavy fire clocks", () => {
   );
 
   it.each([
-    [5, 0.5, 3],
-    [2, 0.6, 2],
-    [6, 0.6, 2],
+    [5, 0.45, 3],
+    [2, 0.5, 2],
+    [6, 0.55, 2],
   ] as const)(
     "phases and pauses all eight station mounts in galaxy %i",
     (galaxy, share, ringInterval) => {
