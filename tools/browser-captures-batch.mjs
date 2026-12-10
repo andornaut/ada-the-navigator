@@ -7522,7 +7522,7 @@ export function batchCaptures(ctx) {
               : "ButtonText"
             : unavailable
               ? disabledLabel
-              : style.getPropertyValue("--shop-tier-colour");
+              : style.getPropertyValue("--ada-level-pip-fill");
           return { actual: style.backgroundColor, expected: getComputedStyle(probe).color };
         });
         probe.remove();

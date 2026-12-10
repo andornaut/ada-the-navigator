@@ -1036,8 +1036,9 @@ try {
     }
     await leaveInteraction(remaining - 1);
   }
+  // The Use disc named for its action; the in-world Use callout marker shares that name.
   async function tapUse(name) {
-    const use = page.getByRole("button", { name, exact: true });
+    const use = page.locator(`.ada-use[aria-label="${name}"]`);
     await use.waitFor({ state: "visible" });
     const box = await use.boundingBox();
     assert.ok(box, `${name}: the Use disc has a frame`);
@@ -6714,7 +6715,7 @@ try {
     await proof.waitForFunction(
       () => document.documentElement.getAttribute("data-frame-turn") === "90",
     );
-    const use = proof.getByRole("button", { exact: true, name: LANDMARK_SCAN_COPY.action });
+    const use = proof.locator(`.ada-use[aria-label="${LANDMARK_SCAN_COPY.action}"]`);
     await use.waitFor({ state: "visible" });
     const box = await use.boundingBox();
     await proof.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
@@ -6931,10 +6932,7 @@ try {
     return transform !== "none" && Math.abs(new DOMMatrixReadOnly(transform).b) > 0.99;
   });
   const portraitFrame = await frameProof(true);
-  await page
-    .locator("#game-canvas")
-    .getByRole("button", { name: CONTENT.labels.talk, exact: true })
-    .waitFor({ state: "visible" });
+  await page.locator(`.ada-use[aria-label="${CONTENT.labels.talk}"]`).waitFor({ state: "visible" });
   const portraitWeapon = page.locator('button[data-weapon="laser"]');
   await portraitWeapon.waitFor({ state: "visible" });
   const turnedControls = await page.evaluate(() => {
