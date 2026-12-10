@@ -1291,8 +1291,13 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Start, incompatible save loading and all save writes stay fenced until the new
   document rechecks compatibility. The save remains untouched while recovery is
   pending.
-- Back, as in Chibi: it closes the innermost open card (install steps, Settings,
-  the cheats card, the conversation card or shop) or cancels the update offer; during
+- Modal cards form an explicit stack. Opening a card pushes it on top, and it
+  takes focus; closing pops it, and focus returns to the card beneath. The
+  "Update available" card always stays on top: a card opened while it shows
+  goes directly beneath it.
+- Back, as in Chibi: it closes the top card of the stack (install steps, Settings,
+  the cheats card, the conversation card or shop), or cancels the update offer
+  when that is on top; during
   flight with nothing open it opens the pause card, and with the pause card open it
   resumes.
   On the start screen with nothing open, and where the browser cannot hand back to
