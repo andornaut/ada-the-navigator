@@ -6582,15 +6582,23 @@ export class GameModel {
     });
   }
 
-  /** Each untaken posted lead's Quests row: "Lead posted at {station}", tracking its issuer. */
+  /**
+   * Each untaken posted lead's Quests row: "Lead posted at {station}", tracking its issuer, with
+   * the posted job's Stardust reward.
+   */
   private leadEntries(galaxy: GalaxyNumber): QuestEntry[] {
+    const held = heldJob(galaxy, this.state)?.id;
     return this.postedLeadIssuers(galaxy).map((issuer) => {
       const label = this.keeperStationName(galaxy, issuer);
+      const lead = this.state.jobs.boards[galaxy]?.[issuer]?.find(
+        (offer) => isPostedLead(offer) && offer.id !== held,
+      );
       return {
         galaxy,
         id: leadQuestId(galaxy, issuer),
         line: {
           kind: "job",
+          ...(lead ? { reward: fill(this.label("jobReward"), { amount: taskReward(lead) }) } : {}),
           target: issuer,
           text: this.label("questLeadPosted").replace("{station}", label),
         },
