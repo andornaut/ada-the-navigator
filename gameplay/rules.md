@@ -2331,8 +2331,8 @@ covered by the exclusion zones for that kind, measured on an 8x8 grid of
 sample points. An area's request is the sum of its nine chunks. Flight lanes
 are not exclusion zones and do not count as covered. Enemy columns count
 groups. Frigate and capital groups include their escorts. Ambient capitals
-appear only in the outer region of every galaxy from Needle on; other
-capitals are authored placements.
+appear in every region of every galaxy from Needle on; other capitals are
+authored placements.
 
 The table sets the feature and per-kind enemy requests. Lattice spacing and
 occupancy remain set by [ambient admission](ships.md#ambient-admission), with
@@ -2358,21 +2358,21 @@ radii.
 | --------- | ------ | -------: | ------: | --------: | ------------: | -----------: | --------: | --------: |
 | Sunflower | inner  |     2.25 |   0.080 |     0.066 |             0 |            0 |         0 |         0 |
 |           | middle |     2.40 |   0.066 |     0.058 |             0 |        0.022 |         0 |         0 |
-|           | outer  |     2.25 |   0.058 |     0.051 |         0.014 |        0.022 |         0 |         0 |
+|           | outer  |     2.25 |   0.058 |     0.051 |             0 |        0.022 |         0 |         0 |
 | Whirlpool | inner  |     1.95 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
 |           | middle |     1.80 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
 |           | outer  |     1.65 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
-| Needle    | inner  |     1.95 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |         0 |
-|           | middle |     2.10 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |         0 |
+| Needle    | inner  |     1.95 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
+|           | middle |     2.10 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
 |           | outer  |     2.10 |   0.043 |     0.053 |         0.053 |        0.017 |     0.028 |     0.006 |
-| Andromeda | inner  |     2.10 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |         0 |
-|           | middle |     2.25 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |         0 |
+| Andromeda | inner  |     2.10 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |     0.007 |
+|           | middle |     2.25 |   0.049 |     0.073 |         0.037 |        0.025 |     0.035 |     0.007 |
 |           | outer  |     2.10 |   0.047 |     0.071 |         0.035 |        0.024 |     0.034 |     0.007 |
-| Cartwheel | inner  |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |         0 |
-|           | middle |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |         0 |
+| Cartwheel | inner  |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |     0.012 |
+|           | middle |     2.10 |   0.069 |     0.111 |         0.033 |        0.028 |     0.053 |     0.012 |
 |           | outer  |     1.95 |   0.066 |     0.106 |         0.032 |        0.027 |     0.051 |     0.012 |
-| Phantom   | inner  |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |         0 |
-|           | middle |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |         0 |
+| Phantom   | inner  |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |     0.017 |
+|           | middle |     2.10 |   0.083 |     0.115 |         0.069 |            0 |     0.067 |     0.017 |
 |           | outer  |     1.95 |   0.079 |     0.109 |         0.065 |            0 |     0.063 |     0.017 |
 
 A target passes when at least the pass share of sampled 3x3-chunk areas, over
