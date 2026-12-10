@@ -832,6 +832,13 @@ highlights use their [task tint](#task-category-colours) or a neutral badge for
 a manual map point. Multiple tracks targeting the same point draw one highlight.
 Use the existing story, job, project priority, with a manual track last.
 
+On the Local Map, every tracked point carries the down-pointing tracked
+indicator, its face in the track's task tint: story; job, lead or chart sale;
+project; or the Other slot's ink for a manual track. An untracked point carries
+none, including a story objective whose track Ada stopped. Several tracks on
+one point draw one indicator by the same priority. Indicators may overlap
+neighbouring chips; chips stay at their world positions.
+
 A tracked, explicitly revealed destination remains marked at any distance in
 the current galaxy, and gets its tracked highlight whether or not it is already
 loaded near Ada. For a search step, guide to its known search area when
@@ -871,7 +878,9 @@ ends that selection. Clear it if its target is removed and can no longer be
 represented.
 
 Manual guidance uses the shared marker registry, wrapped bearing and existing
-tracked highlight at any distance in the current galaxy. Off screen it keeps
+tracked highlight at any distance in the current galaxy. On the Local Map the
+point carries the tracked indicator in the Other slot's ink
+([Tracked quest objective](#tracked-quest-objective)). Off screen it keeps
 the point's ordinary icon and adds the existing flag badge beside the label.
 On screen apply the existing above-target highlight. A signal keeps its question
 mark and “Unknown signal” label until ordinary discovery identifies it. Tracking
