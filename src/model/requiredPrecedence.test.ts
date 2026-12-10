@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import type { EnemyActorKind } from "../data/enemyActors.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../data/galaxies.ts";
+import { SCREEN, WIDEST_VIEW } from "../data/screen.ts";
 import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
@@ -26,7 +27,7 @@ import {
   questGuardPlacementContext,
   syncFlightRegion,
 } from "./flight/index.ts";
-import { GUARD_PATROL_REACH } from "./flight/requiredPrecedence.ts";
+import { formationSpot, GUARD_PATROL_REACH, type SpotRank } from "./flight/requiredPrecedence.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { stationPopulationObjects } from "./hostileStations/index.ts";
 import { hostileStationContext } from "./hostileStations/placement/index.ts";
@@ -36,12 +37,14 @@ import { readRequiredRolePlan } from "./requiredRolePlans.ts";
 import { worldEncounterPopulationRefusal, worldSpawnerStage } from "./spawn/encounters/index.ts";
 import { stationFormationClear } from "./stations/formation/index.ts";
 import type { FlightState, GalaxyProgress, SpaceObject } from "./types.ts";
+import { onScreen } from "./viewport.ts";
 import { flightWorldContext } from "./world/index.ts";
 
 // A required site and its guard outrank ambient content at activation (gameplay/rules.md "Space
-// encounters and feedback"): crowding unseen ambient ships and scenery leave; visible, retained
-// and engaged ships stay; the formation moves within its patrol reach to clear Ada, arrival calm
-// zones and the ships that stay; and the site always enters with its guard.
+// encounters and feedback"): crowding ambient ships and scenery unseen on the widest supported view
+// leave; visible, retained and engaged ships stay; the formation moves within its patrol reach to
+// clear Ada, the ships that stay and arrival calm zones, in that order, widening the search only to
+// clear Ada; and the site always enters with its guard.
 
 function ship(
   galaxy: GalaxyNumber,
@@ -421,6 +424,47 @@ const SCENARIOS: readonly Scenario[] = [
     },
   },
   {
+    name: "a ship in the notched phone's side margin touches the reserved formation",
+    setup: (guarded) => {
+      const side = across(guarded);
+      const leader = guarded.actors[0]!;
+      const edge = hullEdge(guarded, side) - 10;
+      const margin = ship(guarded.flight.galaxy, "fighter", "visible:margin", {
+        x: leader.x + side.x * edge,
+        y: leader.y + side.y * edge,
+      });
+      guarded.flight.objects.push(margin);
+      // Straight across the view from Ada, past the 720 wide view's edge and inside the notched
+      // phone's: dx - dy = 415 and dx + dy = 0 on the isometric projection.
+      const away = [-1, 1]
+        .map((sign) => ({ x: margin.x - sign * 207.5, y: margin.y + sign * 207.5 }))
+        .sort(
+          (a, b) =>
+            Math.hypot(b.x - leader.x, b.y - leader.y) - Math.hypot(a.x - leader.x, a.y - leader.y),
+        )[0]!;
+      guarded.flight.player = away;
+      expect(onScreen(SCREEN, away, margin)).toBe(false);
+      expect(onScreen(WIDEST_VIEW, away, margin)).toBe(true);
+      return () => {
+        expect(present(guarded.flight, margin.id)).toBe(true);
+        expect(formationClears(guarded, [margin.id], { player: true })).toBe(true);
+      };
+    },
+  },
+  {
+    name: "Ada stands on a reserved formation that arrival calm covers with its patrol area",
+    setup: (guarded) => {
+      const leader = guarded.actors[0]!;
+      guarded.flight.player = { x: leader.x, y: leader.y };
+      guarded.flight.arrivals = [{ x: leader.x, y: leader.y }];
+      // Ada comes first: the formation clears her though no spot clears calm.
+      return () => {
+        expect(formationClears(guarded, [], { player: true })).toBe(true);
+        expect(formationClears(guarded, [], { arrivals: true })).toBe(false);
+      };
+    },
+  },
+  {
     name: "unseen ambient ships and rocks crowd the reserved formation",
     setup: (guarded) => {
       guarded.flight.player = { x: guarded.site.x, y: guarded.site.y + 1500 };
@@ -566,5 +610,68 @@ describe("tracked required destinations", () => {
     expect(flight.objects.some(({ id }) => id === "route:salvagers")).toBe(true);
     expect(model.targetMarkers(GAME_AREA).find(({ id }) => id === "salvagers")).toBeDefined();
     expect(expectMarkedSitesDrawn(model)).toBeGreaterThan(0);
+  });
+});
+
+describe("the guard formation's spot", () => {
+  const spot = (partial: Partial<SpotRank>): SpotRank => ({
+    ada: true,
+    calm: true,
+    gap: 0,
+    staying: true,
+    ...partial,
+  });
+  const length = (offset: Vec | null) => Math.hypot(offset!.x, offset!.y);
+  const away = (offset: Vec) => Math.round(Math.atan2(offset.y, offset.x) * 1000);
+  const EAST = 0;
+  const NORTH = Math.round((Math.PI / 2) * 1000);
+  const WEST = Math.round(Math.PI * 1000);
+
+  it("keeps the reserved spot when it clears everything", () => {
+    expect(formationSpot(() => spot({}))).toEqual({ x: 0, y: 0 });
+  });
+
+  it("takes the nearest spot that clears everything", () => {
+    const offset = formationSpot((at) => spot({ ada: length(at) > 100 }));
+    expect(length(offset)).toBeGreaterThan(100);
+    expect(length(offset)).toBeLessThanOrEqual(100 + GUARD_PATROL_REACH / 5 + 1e-6);
+  });
+
+  it("clears Ada before the ships that stay, and those before arrival calm", () => {
+    // Each direction clears a different set; every other spot clears all but Ada.
+    const ranks = (directions: Record<number, Partial<SpotRank>>) => (at: Vec) =>
+      spot(length(at) > 0 ? (directions[away(at)] ?? { ada: false }) : { ada: false });
+    const east = { calm: false, staying: false };
+    const west = { staying: false };
+    const north = { calm: false };
+    expect(away(formationSpot(ranks({ [EAST]: east, [NORTH]: north, [WEST]: west }))!)).toBe(NORTH);
+    expect(away(formationSpot(ranks({ [EAST]: east, [WEST]: west }))!)).toBe(WEST);
+    expect(away(formationSpot(ranks({ [EAST]: east }))!)).toBe(EAST);
+  });
+
+  it("takes the spot farthest from the arrivals when calm covers the patrol area", () => {
+    const offset = formationSpot((at) => spot({ calm: false, gap: 1000 + at.x }))!;
+    expect(offset.x).toBeCloseTo(GUARD_PATROL_REACH);
+    expect(offset.y).toBeCloseTo(0);
+  });
+
+  it("never keeps a spot on Ada, widening past the patrol area until one clears her", () => {
+    const blocked = GUARD_PATROL_REACH + 100;
+    const offset = formationSpot((at) => spot({ ada: length(at) > blocked }));
+    expect(length(offset)).toBeGreaterThan(blocked);
+    expect(length(offset)).toBeLessThanOrEqual(blocked + GUARD_PATROL_REACH / 5 + 1e-6);
+  });
+
+  it("widens to the nearest ring that clears Ada and ranks the spots on it", () => {
+    const blocked = GUARD_PATROL_REACH + 100;
+    const offset = formationSpot((at) =>
+      length(at) <= blocked
+        ? spot({ ada: false })
+        : away(at) === WEST
+          ? spot({})
+          : spot({ calm: false, staying: false }),
+    )!;
+    expect(away(offset)).toBe(WEST);
+    expect(length(offset)).toBeLessThanOrEqual(blocked + GUARD_PATROL_REACH / 5 + 1e-6);
   });
 });

@@ -1,13 +1,13 @@
 /**
  * Required sites and their guards outrank ambient content at activation (gameplay/rules.md
  * "Space encounters and feedback"). The guard formation enters at a spot in its patrol area that
- * clears Ada, every arrival calm zone and every ship that stays; the unseen ambient ships and
- * scenery that crowd that spot or exhaust its local budget leave the world, as streaming them out
- * would. The site keeps its saved position and always enters with its guard.
+ * clears Ada, every ship and scenery object that stays and every arrival calm zone; the unseen
+ * ambient ships and scenery that crowd that spot or exhaust its local budget leave the world, as
+ * streaming them out would. The site keeps its saved position and always enters with its guard.
  */
 import { ENEMY_NAVIGATION } from "../../data/enemyCatalog.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
-import { SCREEN } from "../../data/screen.ts";
+import { WIDEST_VIEW } from "../../data/screen.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { retainedObject } from "../geography.ts";
@@ -29,7 +29,7 @@ import { arrivalPoints, questGuardPlacementContext, SCENERY } from "./flightShar
 import { clearLayoutObjects } from "./placement.ts";
 
 export interface RequiredFormation {
-  /** The reserved guard and support, leader first; activation moves them within patrol reach. */
+  /** The reserved guard and support, leader first; activation moves them off their spot if needed. */
   readonly actors: readonly SpaceObject[];
   /** The population the formation's budget counts, its own actors excluded. */
   readonly population: readonly SpaceObject[];
@@ -43,10 +43,17 @@ export interface RequiredFormation {
 export const GUARD_PATROL_REACH = 2 * ENEMY_NAVIGATION.patrolRadius[1];
 const PATROL_RINGS = 5;
 const PATROL_SPOKES = 16;
+const RING_STEP = GUARD_PATROL_REACH / PATROL_RINGS;
+/**
+ * Every actor has a body (activation refuses a malformed formation first), so a ring past the
+ * formation's span clears Ada; the bound only stops a formation that can never clear her.
+ */
+const WIDEST_RING = 200;
 
 /**
  * Ambient content yields to a required formation: unretained scenery and ambient ships that Ada
- * cannot see and is not engaged with. Everything else stays, and the formation enters beside it.
+ * cannot see on the widest supported view and is not engaged with. Everything else stays, and the
+ * formation enters beside it.
  */
 function yields(
   flight: FlightState,
@@ -57,7 +64,7 @@ function yields(
     return false;
   }
   const image = worldPoint(flightWorldContext(flight), flight.player, object);
-  if (onScreen(SCREEN, flight.player, { radius: object.radius, x: image.x, y: image.y })) {
+  if (onScreen(WIDEST_VIEW, flight.player, { radius: object.radius, x: image.x, y: image.y })) {
     return false;
   }
   return (
@@ -66,16 +73,39 @@ function yields(
   );
 }
 
-/** Offsets from the reserved spot through the patrol area, nearest first. */
-function* patrolOffsets(): Iterable<Vec> {
-  yield { x: 0, y: 0 };
-  for (let ring = 1; ring <= PATROL_RINGS; ring++) {
-    const distance = (ring * GUARD_PATROL_REACH) / PATROL_RINGS;
-    for (let spoke = 0; spoke < PATROL_SPOKES; spoke++) {
-      const angle = (spoke * Math.PI * 2) / PATROL_SPOKES;
-      yield { x: Math.cos(angle) * distance, y: Math.sin(angle) * distance };
-    }
+/** The offsets on one ring around the reserved spot; ring 0 is the spot itself. */
+function ringOffsets(ring: number): Vec[] {
+  if (ring === 0) {
+    return [{ x: 0, y: 0 }];
   }
+  return Array.from({ length: PATROL_SPOKES }, (_, spoke) => {
+    const angle = (spoke * Math.PI * 2) / PATROL_SPOKES;
+    return { x: Math.cos(angle) * ring * RING_STEP, y: Math.sin(angle) * ring * RING_STEP };
+  });
+}
+
+/**
+ * How well a spot serves, in the rule's order: clearing Ada outranks clearing the ships and
+ * scenery that stay, which outranks clearing arrival calm. A spot that misses Ada ranks 0.
+ */
+export interface SpotRank {
+  readonly ada: boolean;
+  readonly calm: boolean;
+  /** The distance from the nearest arrival, which breaks ties among spots inside calm. */
+  readonly gap: number;
+  readonly staying: boolean;
+}
+
+const rankValue = ({ ada, calm, staying }: SpotRank) =>
+  ada ? 1 + (staying ? 2 : 0) + (calm ? 1 : 0) : 0;
+
+/** Whether `spot` beats `best`: a higher rank, else farther from arrivals inside calm. */
+function betterSpot(best: SpotRank | null, spot: SpotRank): boolean {
+  if (!best) {
+    return true;
+  }
+  const difference = rankValue(spot) - rankValue(best);
+  return difference > 0 || (difference === 0 && !spot.calm && spot.gap > best.gap);
 }
 
 function shifted(actor: SpaceObject, offset: Vec): SpaceObject {
@@ -84,19 +114,46 @@ function shifted(actor: SpaceObject, offset: Vec): SpaceObject {
   return next;
 }
 
+/** Moves an actor but not its home, so its patrol stays where it was reserved. */
 function moveActor(actor: SpaceObject, offset: Vec): void {
-  for (const part of [actor, ...(actor.enemy ? [actor.enemy.position, actor.enemy.home] : [])]) {
+  for (const part of [actor, ...(actor.enemy ? [actor.enemy.position] : [])]) {
     part.x += offset.x;
     part.y += offset.y;
   }
 }
 
 /**
- * Places a reserved formation for activation: moves it to the nearest spot in its patrol area
- * that clears Ada, every arrival calm zone and every ship that stays, removes the unseen ambient
- * content touching it, then the nearest unseen ambient packs until it fits its local budget.
- * Where every spot lies in an arrival calm zone, the spot farthest from the arrivals that clears
- * the rest is used.
+ * The offset from the reserved spot to the best spot by `rank`: the nearest that clears everything
+ * in the patrol area, else the best ranked there. When nothing there clears Ada, the nearest ring
+ * beyond it with a spot that does. Null when no spot ever clears Ada.
+ */
+export function formationSpot(rank: (offset: Vec) => SpotRank): Vec | null {
+  let best: { offset: Vec; rank: SpotRank } | null = null;
+  for (let ring = 0; ring <= WIDEST_RING; ring++) {
+    for (const offset of ringOffsets(ring)) {
+      const spot = rank(offset);
+      if (rankValue(spot) === 4) {
+        return offset;
+      }
+      if (betterSpot(best?.rank ?? null, spot)) {
+        best = { offset, rank: spot };
+      }
+    }
+    // Past the patrol area, the search goes only as far as the first ring that clears Ada.
+    if (ring >= PATROL_RINGS && best?.rank.ada) {
+      return best.offset;
+    }
+  }
+  return null;
+}
+
+/**
+ * Places a reserved formation for activation: moves it to the best spot in its patrol area, removes
+ * the unseen ambient content touching it, then the nearest unseen ambient packs until it fits its
+ * local budget. The nearest spot that clears Ada, everything that stays and every arrival calm zone
+ * wins; failing that, clearing Ada comes first, then what stays, then calm, and among spots inside
+ * calm the one farthest from the arrivals. When no spot in the patrol area clears Ada, the search
+ * widens ring by ring until one does, and the guard patrols back to its home.
  */
 export function admitRequiredFormation(
   content: GameContent,
@@ -117,34 +174,28 @@ export function admitRequiredFormation(
   const arrivals = arrivalPoints(flight);
   const settled = { ...placement, arrivals: [], checkPlayer: false };
   const everyone = stationPopulationObjects(projection).map(({ id }) => id);
-  // A spot that clears everything that stays; ambient content there leaves.
-  const clearOfStaying = (actors: readonly SpaceObject[], calm: boolean) =>
-    stationFormationClear(
-      { ...placement, arrivals: calm ? arrivals : [], ignoreIds: ambientIds },
-      actors,
-    );
-  const arrivalGap = (actors: readonly SpaceObject[]) =>
-    Math.min(
-      ...actors.flatMap((actor) => arrivals.map((point) => worldDistance(world, point, actor))),
-    );
-  let clear: Vec | null = null;
-  let calmest: { gap: number; offset: Vec } | null = null;
-  for (const offset of patrolOffsets()) {
+  const allPopulation = new Set(everyone);
+  const rank = (offset: Vec): SpotRank => {
     const candidate = formation.actors.map((actor) => shifted(actor, offset));
-    if (clearOfStaying(candidate, true)) {
-      clear = offset;
-      break;
+    return {
+      // Each actor alone, so only Ada can fail it.
+      ada: candidate.every((actor) =>
+        stationFormationClear({ ...placement, arrivals: [], ignoreIds: allPopulation }, [actor]),
+      ),
+      calm: stationFormationClear({ ...settled, arrivals, ignoreIds: allPopulation }, candidate),
+      gap: Math.min(
+        ...candidate.flatMap((actor) =>
+          arrivals.map((point) => worldDistance(world, point, actor)),
+        ),
+      ),
+      staying: stationFormationClear({ ...settled, ignoreIds: ambientIds }, candidate),
+    };
+  };
+  const offset = formationSpot(rank);
+  if (offset) {
+    for (const actor of formation.actors) {
+      moveActor(actor, offset);
     }
-    if (clearOfStaying(candidate, false)) {
-      const gap = arrivalGap(candidate);
-      if (!calmest || gap > calmest.gap) {
-        calmest = { gap, offset };
-      }
-    }
-  }
-  const chosen = clear ?? calmest?.offset ?? { x: 0, y: 0 };
-  for (const actor of formation.actors) {
-    moveActor(actor, chosen);
   }
   const evicted = new Set<string>();
   const evict = (object: SpaceObject) => {
