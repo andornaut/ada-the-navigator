@@ -1951,16 +1951,17 @@ another:
 - **Conversation gap:** a conversation starts only after the gap in the table
   below has passed since the previous one ended, counted in running flight
   time; paused, dialogue and docked time does not count. When several wait, the
-  highest priority starts first. Exempt: the shield-failure warning, refusal
-  notices answering Ada's press, and story or quest dialogue that Ada's own
-  action or arrival triggers (Talk, Deliver, a story beat). These show at once
-  and do not restart the gap.
+  highest priority starts first. Exempt: refusal notices answering Ada's press,
+  and story or quest dialogue that Ada's own action or arrival triggers (Talk,
+  Deliver, a story beat). These show at once and do not restart the gap. The
+  shield-failure warning is part of the emergency jump, not a conversation.
 - **Repeat memory:** every repeatable line has a key; a pool of variants on one
   theme shares one key. A key plays again only when Ada is at least the repeat
   distance in a straight line from where it last played and at least the repeat
   time of running flight time has passed. Idle, paused or fighting in one place,
-  nothing repeats. The memory resets with each flight. Lines that play once per
-  save keep that rule.
+  nothing repeats. Lines that play once per save keep that rule.
+- **Reset:** an emergency jump, a launch and a quantum jump arrival in a
+  galaxy each clear the gap and the repeat memory.
 
 | Value       | Setting                                              | Used by                      |
 | ----------- | ---------------------------------------------------- | ---------------------------- |
