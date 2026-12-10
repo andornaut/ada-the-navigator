@@ -19,7 +19,9 @@ disabled or unavailable).
 Sprite buttons and tile rows press with the press dip (the face sinking 2
 straight down). Every flat control presses to the pressed face `#3a4466` with
 a white `#ffffff` label or glyph (9.55:1): the HUD and Map discs, the close X,
-story choices and page controls, and galaxy label pills. A selection shows
+storybook page choices and page controls, and galaxy label pills. Conversation
+card and Station Talk choices and page controls are sprite buttons and press
+with the dip. A selection shows
 with a change in face fill, label or icon colour. Neither uses an outline,
 border ring or ring-shaped shadow. Ordinary borders present in every state
 stay. Keep focus and press visible in forced-colors mode. Preserve native
@@ -44,7 +46,7 @@ Padding and margins are measured to drawn pixels, counting icon side bearings
 | Focus        | The [focus ring](#focus-ring) around the frame box; face, label and icon keep their state colours                                                                                                                                                    |
 | Primary      | Keep the existing primary last in its own group, rightmost in a horizontal layout and at the bottom of a vertical layout. Preserve secondary order, safety roles and separate command groups.                                                        |
 | Hover        | No hover-only styling; hover never changes size or role colour                                                                                                                                                                                       |
-| Sheets       | `ui-button` (secondary), `ui-button-primary`; tags normal, pressed, disabled                                                                                                                                                                         |
+| Sheets       | `ui-button` (secondary), `ui-button-primary`, `ui-button-story`; tags normal, pressed, disabled                                                                                                                                                      |
 | Nine-slice   | 16x28 frames, margins left/top/right/bottom 2/4/2/4                                                                                                                                                                                                  |
 
 Each lipped frame has a 2 px top edge (a face row and the 1 px highlight line)
@@ -60,7 +62,7 @@ it centres on the button:
 The pressed frame has 2 clear rows above its top edge and its face reaches the
 bottom, covering the lip. Measure label centring against these faces, not the
 nine-slice margins or press target. Never shrink a label to fit; grow the button or reword
-the label. Primary and secondary share one silhouette; role sets colour and
+the label. Primary, secondary and story share one silhouette; role sets colour and
 the pressed pose keeps its geometry. A disabled control keeps its label
 and layout at full opacity, cannot activate and is skipped by keyboard
 navigation. Its colours are in [Disabled states](#disabled-states).
@@ -69,9 +71,9 @@ Action rows, wrapped rows and the Start row size each button to its content;
 see the [sizing implementation notes](layout.md#groups) and the
 [Start screen](layout.md#start-screen).
 
-The primary, secondary and tile sprites keep their centre fill in the pressed
-frame (`#bfa06f`, `#9690b4` and `#46425e` respectively); their press cue is
-the press dip. A focusable unavailable action keeps its flat disabled face and
+The primary, secondary, story and tile sprites keep their centre fill in the
+pressed frame (`#bfa06f`, `#9690b4`, `#65c9bf` and `#46425e` respectively);
+their press cue is the press dip. A focusable unavailable action keeps its flat disabled face and
 Disabled label colour under the focus ring.
 
 | Forced-colors state   | Face                | Label, icon and glyph                                                                  |
@@ -85,6 +87,54 @@ Disabled label colour under the focus ring.
 Game Kit owns shared button rendering and states. Tech owns Ada's skin and
 local overrides. Verify the shared defaults and Ada's buttons in source
 and rendered states, including forced colors and keyboard navigation.
+
+### Story face
+
+A dialogue choice on the route to the conversation's quest outcome takes the
+story role: the `ui-button-story` sheet, a standard text button in story teal
+(`TASK_COLORS.story`, [Map](map.md)) with an ink label. Which choices take it
+is in [Conversation card](layout.md#conversation-card). The quest icon stays
+beside the label.
+
+| Part       | Colour    | Derivation                                                                |
+| ---------- | --------- | ------------------------------------------------------------------------- |
+| Face       | `#65c9bf` | Story teal                                                                |
+| Lip        | `#1d9793` | The primary lip's Oklab step from its face (L -0.159, a -0.003, b -0.009) |
+| Rim        | `#75e2d7` | The primary rim's Oklab step from its face (L +0.071, a -0.007, b -0.002) |
+| Label      | `#181425` | Ink, as on the primary and secondary faces                                |
+| Quest icon | `#181425` | `map-destination` in ink, as on the secondary face                        |
+
+The primary role's steps apply because the story face, like the primary, is a
+chromatic emphasis face of similar lightness (Oklab L 0.773 against 0.722).
+
+| Pair                                   | Contrast |
+| -------------------------------------- | -------- |
+| Ink label on the story face            | 9.14:1   |
+| Story face against the card `#3b3850`  | 5.70:1   |
+| Story face against the page `#292734`  | 7.43:1   |
+| Focus ring inner ink against the face  | 9.14:1   |
+| Focus ring cream band against the face | 1.35:1   |
+| Lip against the card                   | 3.15:1   |
+| Lip against the face                   | 1.80:1   |
+| Rim against the face                   | 1.27:1   |
+| Refusal red `#e4574e` on the face      | 1.84:1   |
+
+The focus ring's ink fringe separates its cream band from the face; the band
+reads against the card at 7.76:1. Over the translucent conversation card the
+ground under the choices draws `#3b4f5c`; the story face is 4.33:1 against it
+(primary 3.44:1, secondary 2.82:1). The button's own background under the
+sprite is the story face, as each role's is its face, so the pressed frame's
+two top rows show teal. Figures are WCAG ratios truncated to two
+decimals.
+
+| State                 | Story button                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Normal                | `ui-button-story` frame 0: rim, face, lip                                                                                  |
+| Pressed               | Frame 1: the press dip, face `#65c9bf` kept, ink label                                                                     |
+| Focused               | The current state's colours under the [focus ring](#focus-ring)                                                            |
+| Disabled, unavailable | Frame 2: the flat Disabled face `#2f2d3d` with the Disabled label `#9a96ad` ([Disabled states](#disabled-states)); no teal |
+| Refusal               | The [refusal cue](#refusal-cue) on the label over the current face                                                         |
+| Forced colors         | As every standard button: `ButtonFace` and `ButtonText`, no teal                                                           |
 
 ### Focus ring
 
@@ -329,6 +379,9 @@ A repeat activation during the cue restarts it.
 | Secondary face       | `#9690b4` | Other actions                                                                                                                                     |
 | Secondary lip        | `#5f5980` | Secondary lower lip                                                                                                                               |
 | Secondary rim        | `#aaa4c6` | Secondary top highlight                                                                                                                           |
+| Story face           | `#65c9bf` | Story route choices ([Story face](#story-face))                                                                                                   |
+| Story lip            | `#1d9793` | Story lower lip                                                                                                                                   |
+| Story rim            | `#75e2d7` | Story top highlight                                                                                                                               |
 | Tile face            | `#46425e` | Shop, ammunition, job and project rows                                                                                                            |
 | Tile rim             | `#58546e` | Tile top highlight, the secondary rim's step above its face                                                                                       |
 | Disabled face        | `#2f2d3d` | Flat disabled or unavailable control                                                                                                              |
@@ -354,6 +407,7 @@ Runtime text is drawn by the game, never baked into sprites.
 | Supporting text | `#b8b3c9` | `TYPE.body`         | `#3b3850` | 5.53:1   |
 | Primary label   | `#181425` | `TEXT_BUTTON.label` | `#bfa06f` | 7.27:1   |
 | Secondary label | `#181425` | `TEXT_BUTTON.label` | `#9690b4` | 5.96:1   |
+| Story label     | `#181425` | `TEXT_BUTTON.label` | `#65c9bf` | 9.14:1   |
 | Disabled label  | `#9a96ad` | `TEXT_BUTTON.label` | `#2f2d3d` | 4.69:1   |
 | Row supporting  | `#c0bbd0` | `TYPE.body`         | `#46425e` | 5.11:1   |
 | Row disabled    | `#a6a2b8` | Any                 | `#2f2d3d` | 5.42:1   |
@@ -403,6 +457,7 @@ disabled colours.
 | --------------------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------------------------------------------------------------------- | ------------------------------------------------------- | ---------------------------- |
 | Standard text button, primary                                         | Disabled face `#2f2d3d`                                          | `ui-button-primary` frame 2 (`disabled`), flat over the full 48                                                                 | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#bfa06f`, 7.27:1     |
 | Standard text button, secondary                                       | Disabled face `#2f2d3d`                                          | `ui-button` frame 2 (`disabled`), flat over the full 48                                                                         | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#9690b4`, 5.96:1     |
+| Standard text button, story                                           | Disabled face `#2f2d3d`                                          | `ui-button-story` frame 2 (`disabled`), flat over the full 48                                                                   | Disabled label `#9a96ad`                                                | Disabled mark `#9a96ad`                                               | 4.69:1                                                  | Ink on `#65c9bf`, 9.14:1     |
 | Compact or small button                                               | Disabled face `#2f2d3d`                                          | The same sheets' frame 2, flat over the full 28                                                                                 | Disabled label `#9a96ad`; Row disabled `#a6a2b8` inside a busy tile row | Disabled mark `#9a96ad`                                               | 4.69:1; 5.42:1 in a row                                 | Ink, 7.27:1 or 5.96:1        |
 | Shop, ammunition, job and project rows (unaffordable, busy or locked) | Disabled face `#2f2d3d`, the well included                       | `ui-button-tile` frame 2 (`disabled`), flat over the full height                                                                | Row disabled `#a6a2b8`, every line and the price                        | Disabled mark `#9a96ad`: mask ink, or the glyph's `-disabled.svg`     | Text 5.42:1, glyph 4.69:1, price 7.27:1 on its ink pill | Cream on `#46425e`, 6.58:1   |
 | Trade quantity                                                        | Quantity unavailable `#514b68`, 1.60:1 against its row `#302e42` | None: a flat face with no frame                                                                                                 | Cream `#ead4aa`                                                         | The resource icon, unchanged                                          | 5.67:1                                                  | Ink on `#9690b4`, 5.96:1     |
@@ -449,15 +504,15 @@ such as dark red. The Map's Close X draws its disabled frame in `GrayText`.
 
 Sprite coverage:
 
-| Sprite                                             | Disabled frame                                                                                                                                                                                           |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ui-button`, `ui-button-primary`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
-| Shop, job and project glyphs                       | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
-| Weapon discs                                       | Drawn from colour tokens; no sprite                                                                                                                                                                      |
-| `ui-close.svg`                                     | A mask filled in `#9a96ad`                                                                                                                                                                               |
-| `ui-switch-on.svg`, `ui-switch-off.svg`            | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
-| Pause and Menu                                     | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
-| Ship card colour icons                             | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
+| Sprite                                                                | Disabled frame                                                                                                                                                                                           |
+| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-tile` | Frame 2 (`disabled`) covers it                                                                                                                                                                           |
+| Shop, job and project glyphs                                          | The `-disabled.svg` counterparts cover them                                                                                                                                                              |
+| Weapon discs                                                          | Drawn from colour tokens; no sprite                                                                                                                                                                      |
+| `ui-close.svg`                                                        | A mask filled in `#9a96ad`                                                                                                                                                                               |
+| `ui-switch-on.svg`, `ui-switch-off.svg`                               | `ui-switch-on-disabled.svg` and `ui-switch-off-disabled.svg`                                                                                                                                             |
+| Pause and Menu                                                        | Art adds `pause-disabled.svg` and `menu-disabled.svg`: the rest pose with ring and bars in `#75748c`; the navigation disc draws them as `hud-discs/pause-disabled.svg` and `hud-discs/menu-disabled.svg` |
+| Ship card colour icons                                                | Art adds disabled counterparts of `icon-cargo-20` and `icon-tow-20` in `#9a96ad`                                                                                                                         |
 
 ## Conversation box
 
