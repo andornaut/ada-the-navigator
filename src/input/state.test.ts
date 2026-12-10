@@ -169,8 +169,8 @@ describe("touch layout keys", () => {
 });
 
 describe("move stick travel in logical px", () => {
-  it("reaches full speed 40 logical px out past a 2.4 dead zone", () => {
-    expect(MOVE_STICK_GEOMETRY).toEqual({ deadZone: 2.4, reach: 40 });
+  it("reaches full speed 65 logical px out past a 2.4 dead zone", () => {
+    expect(MOVE_STICK_GEOMETRY).toEqual({ deadZone: 2.4, reach: 65 });
     expect(MOVE_STICK_GEOMETRY.reach).toBe(TOUCH_STICK.moveReach);
     expect(MOVE_STICK_GEOMETRY.deadZone).toBe(TOUCH_STICK.moveDeadZone);
   });
@@ -188,7 +188,7 @@ describe("move stick travel in logical px", () => {
         ? { height: 360 * s, width: 720 * s, x: 30, y: 20 }
         : { height: 720 * s, width: 360 * s, x: 30, y: 20 };
     const origin = { x: 200, y: 150 };
-    for (const logical of [2, 10, 21.2, 40, 90]) {
+    for (const logical of [2, 10, 21.2, 40, 65, 90]) {
       const controls = new ControlState();
       controls.down("move", 1, pageToGame(turn, box, size, origin));
       // The thumb travels logical px, s CSS px each, across the shown frame.
@@ -198,7 +198,7 @@ describe("move stick travel in logical px", () => {
         pageToGame(turn, box, size, { x: origin.x + along.x, y: origin.y + along.y }),
       );
       const move = controls.sample().move;
-      expect(Math.hypot(move.x, move.y)).toBeCloseTo(clamp01((logical - 2.4) / (40 - 2.4)), 9);
+      expect(Math.hypot(move.x, move.y)).toBeCloseTo(clamp01((logical - 2.4) / (65 - 2.4)), 9);
     }
   });
 });
@@ -242,7 +242,7 @@ describe("left stick analog throttle", () => {
     controls.move(1, { x: 1.44, y: 1.92 });
     controls.move(2, { x: 505, y: 0 });
     expect(controls.sample()).toEqual({ aim: zero, move: zero, use: false });
-    controls.move(1, { x: 21.2, y: 0 });
+    controls.move(1, { x: 33.7, y: 0 });
     controls.move(2, { x: 521.5, y: 0 });
     const sample = controls.sample();
     expect(sample.aim).toEqual({ x: 0.5, y: 0 });

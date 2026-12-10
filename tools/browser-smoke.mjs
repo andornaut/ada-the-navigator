@@ -4134,7 +4134,7 @@ try {
   }
   const deadTravel = await analogRun(1, "ada-browser.analog-dead.v1");
   const smallTravel = await analogRun(8, "ada-browser.analog-small.v1");
-  const fullTravel = await analogRun(40, "ada-browser.analog-full.v1");
+  const fullTravel = await analogRun(65, "ada-browser.analog-full.v1");
   assert.equal(deadTravel, 0, "Movement inside the logical dead zone must remain idle");
   assert.ok(
     smallTravel > 0 && fullTravel > smallTravel * 1.5,

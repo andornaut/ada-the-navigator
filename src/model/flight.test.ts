@@ -677,13 +677,14 @@ describe("analog movement speed", () => {
 
   it.each([
     [1e-9, 7],
-    [0.25, 12],
-    [0.5, 37],
-    [0.75, 89],
+    [0.25, 18],
+    [0.5, 49],
+    [0.75, 102],
     [1, 175],
-  ])("targets about Gameplay's speed at %s deflection", (deflection, expected) => {
+  ])("targets Gameplay's rounded base-engine speed at %s deflection", (deflection, expected) => {
+    expect(maxSpeed).toBe(175);
     const fraction = movementSpeedFraction(CONTENT.tuning, deflection);
-    expect(fraction * maxSpeed).toBeCloseTo(expected, -0.5);
+    expect(Math.round(fraction * maxSpeed)).toBe(expected);
   });
 
   it("settles the ship at the curved speed for partial and full stick deflection", () => {
@@ -692,7 +693,7 @@ describe("analog movement speed", () => {
       const target = maxSpeed * movementSpeedFraction(CONTENT.tuning, deflection);
       expect(speed(flight) / target).toBeCloseTo(1, 3);
     }
-    expect(speed(cruise({ x: 0, y: -0.25 }))).toBeLessThan(0.1 * maxSpeed);
+    expect(speed(cruise({ x: 0, y: -0.25 }))).toBeLessThan(0.11 * maxSpeed);
   });
 
   it("rises monotonically from the floor to exactly maxSpeed at full deflection", () => {

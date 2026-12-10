@@ -537,7 +537,7 @@ export const TOUCH_STICK = {
   frame: TOUCH_CHROME_FRAME,
   knobReach: 12,
   moveDeadZone: 2.4,
-  moveReach: 40,
+  moveReach: 65,
   side: 80,
 } as const;
 

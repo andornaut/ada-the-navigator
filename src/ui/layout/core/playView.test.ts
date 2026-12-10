@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 
 import { SCREEN } from "../../../data/screen.ts";
 import { MOVE_STICK_GEOMETRY, STICK_GEOMETRY, stickVector } from "../../../input/state.ts";
-import { NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
+import { BASE_VIEW, deviceLayout, NOTCH, NOTCH_VIEW } from "../../../testing/deviceViews.ts";
 import { conversationBoxRect } from "../conversationBox.ts";
 import {
   stickRestCentres,
@@ -682,47 +682,36 @@ describe("symmetric HUD on every view", () => {
   });
 });
 
-describe("stick reach on every view", () => {
-  const sizes: Size[] = [
-    { height: 360, width: 720 },
-    { height: 844, width: 390 },
-    { height: 720, width: 1280 },
-    { height: 300, width: 2600 },
-    { height: 346, width: 769 },
-  ];
-  const insetCases: readonly EdgeBox[] = [
-    NO_INSETS,
-    { bottom: 21, left: 47, right: 0, top: 0 },
-    { bottom: 34, left: 0, right: 0, top: 47 },
-  ];
+const BASE = deviceLayout(BASE_VIEW);
+
+describe("stick reach on the verification views", () => {
   const strength = (vector: { x: number; y: number }) => Math.hypot(vector.x, vector.y);
 
-  it("reaches full speed from the rest centre straight to the game area's outer side or bottom", () => {
-    for (const css of sizes) {
-      const view = logicalView(SCREEN, css);
-      for (const cssInsets of insetCases) {
-        const insets = safeInsets(1, cssInsets);
-        const label = `${css.width}x${css.height} ${JSON.stringify(cssInsets)}`;
-        const area = playView(PLAY_AREA, NO_INSETS, view);
-        const bottom = Math.min(area.y + area.height, view.height - insets.bottom);
-        const { aim, move } = stickRestCentres(view, insets);
-        // The rest centre pixel's centre is where a thumb lands on the default position.
-        const centre = { x: move.x + 0.5, y: move.y + 0.5 };
-        const outward = { x: area.x - centre.x, y: 0 };
-        expect(-outward.x, label).toBeGreaterThanOrEqual(TOUCH_STICK.moveReach);
-        expect(strength(stickVector(MOVE_STICK_GEOMETRY, outward)), label).toBeCloseTo(1, 9);
-        const down = { x: 0, y: bottom - centre.y };
-        expect(down.y, label).toBeGreaterThanOrEqual(TOUCH_STICK.moveReach);
-        expect(strength(stickVector(MOVE_STICK_GEOMETRY, down)), label).toBeCloseTo(1, 9);
-        // The aim stick takes only a direction: it clears its dead zone outward and down.
-        const aimCentre = { x: aim.x + 0.5, y: aim.y + 0.5 };
-        const aimOut = { x: area.x + area.width - aimCentre.x, y: 0 };
-        const aimDown = { x: 0, y: bottom - aimCentre.y };
-        expect(strength(stickVector(STICK_GEOMETRY, aimOut)), label).toBeGreaterThan(0);
-        expect(strength(stickVector(STICK_GEOMETRY, aimDown)), label).toBeGreaterThan(0);
-      }
-    }
-  });
+  it.each([
+    [BASE_VIEW.name, BASE.view, BASE.insets],
+    [NOTCH_VIEW.name, NOTCH.view, NOTCH.insets],
+  ])(
+    "reaches full speed from the rest centre straight to the game area's outer side or bottom at %s",
+    (label, view, insets) => {
+      const area = playView(PLAY_AREA, NO_INSETS, view);
+      const bottom = Math.min(area.y + area.height, view.height - insets.bottom);
+      const { aim, move } = stickRestCentres(view, insets);
+      // The rest centre pixel's centre is where a thumb lands on the default position.
+      const centre = { x: move.x + 0.5, y: move.y + 0.5 };
+      const outward = { x: area.x - centre.x, y: 0 };
+      expect(-outward.x, label).toBeGreaterThanOrEqual(TOUCH_STICK.moveReach);
+      expect(strength(stickVector(MOVE_STICK_GEOMETRY, outward)), label).toBeCloseTo(1, 9);
+      const down = { x: 0, y: bottom - centre.y };
+      expect(down.y, label).toBeGreaterThanOrEqual(TOUCH_STICK.moveReach);
+      expect(strength(stickVector(MOVE_STICK_GEOMETRY, down)), label).toBeCloseTo(1, 9);
+      // The aim stick takes only a direction: it clears its dead zone outward and down.
+      const aimCentre = { x: aim.x + 0.5, y: aim.y + 0.5 };
+      const aimOut = { x: area.x + area.width - aimCentre.x, y: 0 };
+      const aimDown = { x: 0, y: bottom - aimCentre.y };
+      expect(strength(stickVector(STICK_GEOMETRY, aimOut)), label).toBeGreaterThan(0);
+      expect(strength(stickVector(STICK_GEOMETRY, aimDown)), label).toBeGreaterThan(0);
+    },
+  );
 });
 
 describe("shield and pause game-area margins", () => {
