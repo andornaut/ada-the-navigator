@@ -340,9 +340,9 @@ resolved, so Jobs shares the page with Projects. The board holds one offer of
 each job type the galaxy gives, each with the longest item, landmark or
 destination its board can show. The set measures the Jobs rows, each offer's
 Accept and Drop, a refused Accept and each job's Quests detail. It then holds
-the galaxy's repeatable activity (Cartwheel's mining contract in its
-single-shipment and legacy forms) and measures its row, Drop, a refused Accept
-and Quests detail. `tools/browser-job-copy.mjs` counts each description and
+the galaxy's repeatable activity (Cartwheel's single-shipment mining contract)
+and measures its row, Drop, a refused Accept and Quests detail.
+`tools/browser-job-copy.mjs` counts each description and
 checklist item in its own text column. The set saves
 `job-copy-<view>-<galaxy>.json` and fails on text over two lines or clipped, a
 Jobs pane showing other than its board's first four rows, a box on the page

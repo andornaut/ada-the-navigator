@@ -316,7 +316,6 @@ describe("landmarks", () => {
     expect(rows.map(([key]) => key)).toEqual([
       "`questSupplyDetail`",
       "`questDockRepairDetail`",
-      "`questMiningDetail`",
       "`questCalfDetail`",
     ]);
     for (const [key, text] of rows) {
