@@ -1207,14 +1207,14 @@ Activity lines:
 | `activitySkip`          | Not now                                                          |
 | `activityBusy`          | Finish your activity first.                                      |
 | `activityDrop`          | Drop this activity?                                              |
-| `supplyObjective`       | Carry {item} to {destination}.                                   |
+| `supplyObjective`       | Carry {item} to {destination}                                    |
 | `questSupplyDetail`     | Carry {item} from {source} to {destination}.                     |
 | `questDockRepairDetail` | Carry {item} to another freed settlement.                        |
 | `questMiningDetail`     | Deposit {required} ore at the hub after accepting this contract. |
 | `questCalfDetail`       | Find the whale calf and stay close so it follows you home.       |
-| `contractObjective`     | Deposit ore at the hub: {have} of 30.                            |
-| `calfFind`              | Find the whale calf.                                             |
-| `calfGuide`             | Guide the calf home.                                             |
+| `contractObjective`     | Deposit ore at the hub: {have} of 30                             |
+| `calfFind`              | Find the whale calf                                              |
+| `calfGuide`             | Guide the calf home                                              |
 
 Templates carry no article; every destination has a sentence name with its
 article, used in objectives, job titles and details whether or not the place is
