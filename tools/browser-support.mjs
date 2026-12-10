@@ -118,6 +118,42 @@ export async function stepContinueIntoFlight(page) {
   await step(0);
 }
 
+// Asserts that the open Station confirm is the topmost visible dialog: its layer follows the Station
+// layer and takes input, the Station layer is inert under it, the focus is in it, and its card is
+// not covered: the card's pixels change when its layer is made transparent. A hit test cannot show
+// cover, since elementsFromPoint skips the inert Station layer.
+export async function assertStationConfirmOnTop(page, where) {
+  const state = await page.evaluate(() => {
+    const station = document.querySelector("[data-station]");
+    const confirm = document.querySelector("[data-station-confirm]");
+    return {
+      confirmInert: confirm.closest("[inert]") !== null,
+      focusInConfirm: confirm.contains(document.activeElement),
+      follows: Boolean(station.compareDocumentPosition(confirm) & Node.DOCUMENT_POSITION_FOLLOWING),
+      stationInert: station.inert,
+    };
+  });
+  assert.deepEqual(
+    state,
+    { confirmInert: false, focusInConfirm: true, follows: true, stationInert: true },
+    `The Station confirm is the topmost dialog ${where}`,
+  );
+  const card = page.locator("[data-station-confirm] .ada-card >> visible=true").first();
+  const clip = await card.boundingBox();
+  const shown = await page.screenshot({ clip });
+  const layer = page.locator("[data-station-confirm]");
+  await layer.evaluate((node) => {
+    node.style.setProperty("transition", "none", "important");
+    node.style.setProperty("opacity", "0", "important");
+  });
+  const transparent = await page.screenshot({ clip });
+  await layer.evaluate((node) => {
+    node.style.removeProperty("opacity");
+    node.style.removeProperty("transition");
+  });
+  assert.ok(!shown.equals(transparent), `The Station confirm card is not covered ${where}`);
+}
+
 // A CSP violation in any page logs a console error, which the run's error check fails on.
 export function reportViolations() {
   document.addEventListener("securitypolicyviolation", (event) => {

@@ -19,6 +19,7 @@ const kit = vi.hoisted(() => ({
   context: undefined as unknown,
   frame: undefined as unknown,
   layer: { dispose: vi.fn() },
+  layerOptions: undefined as unknown,
   release: vi.fn(),
   share: vi.fn(),
 }));
@@ -37,7 +38,12 @@ vi.mock("@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard", () => ({
 vi.mock("./actions/index.ts", () => ({
   adaActions: () => ({ share: kit.share }),
 }));
-vi.mock("./modalLayer.ts", () => ({ createModalLayer: () => kit.layer }));
+vi.mock("./modalLayer.ts", () => ({
+  createModalLayer: (_root: unknown, options: unknown) => {
+    kit.layerOptions = options;
+    return kit.layer;
+  },
+}));
 
 class Element {
   className = "";
@@ -85,6 +91,8 @@ it("mounts the Kit update card in its own hidden modal with Ada's words, skins a
   expect(f.modal.hidden).toBe(true);
   expect(f.context.host).toBe(f.modal);
   expect(f.context.layer).toBe(kit.layer);
+  // The update card stays on top of the modal stack.
+  expect(kit.layerOptions).toEqual({ pinned: true });
   expect(f.context.text).toBe(f.text);
   expect(f.context.restore).toBe(f.restore);
   expect(f.context.save).toBe(f.save);

@@ -60,6 +60,19 @@ class FixtureNode extends EventTarget {
   get isConnected(): boolean {
     return this.parentElement?.isConnected ?? true;
   }
+  get lastElementChild(): FixtureNode | null {
+    return this.children.at(-1) ?? null;
+  }
+  get nextElementSibling(): FixtureNode | null {
+    const siblings = this.parentElement?.children ?? [];
+    return siblings[siblings.indexOf(this) + 1] ?? null;
+  }
+  // Reorders a child, as the modal layer draws each opening card last.
+  insertBefore(child: FixtureNode, before: FixtureNode | null): FixtureNode {
+    this.children.splice(this.children.indexOf(child), 1);
+    this.children.splice(before ? this.children.indexOf(before) : this.children.length, 0, child);
+    return child;
+  }
   contains(other: FixtureNode): boolean {
     return other === this || (other.parentElement !== null && this.contains(other.parentElement));
   }

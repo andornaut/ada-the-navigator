@@ -12,7 +12,13 @@ import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { MAP_COLORS } from "../src/ui/map/layout/index.ts";
-import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
+import {
+  assertStationConfirmOnTop,
+  pauseClock,
+  save,
+  toWorld,
+  waitForWarpEnd,
+} from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
 // The visible-art batch review sets for tools/browser-captures.mjs: canonical saves of each view
@@ -7609,6 +7615,8 @@ export function batchCaptures(ctx) {
         await page.emulateMedia({ forcedColors: "none" });
         await page.locator(`[data-shop-stock] [data-item='${shield.item}']`).click();
         const detail = "[data-station-confirm]:visible";
+        await page.locator(detail).waitFor();
+        await assertStationConfirmOnTop(page, `in ${shot}`);
         const header = page.locator(`${detail} .ada-detail-header`);
         const description = page.locator(`${detail} .ada-shop-item-description`);
         assert.equal(
@@ -8714,6 +8722,7 @@ export function batchCaptures(ctx) {
         .click();
       await page.locator("[data-station-confirm]").waitFor({ state: "visible" });
       await page.waitForTimeout(300);
+      await assertStationConfirmOnTop(page, "in purchase-confirm");
       await run.check(page, "purchase-confirm", { scope: "[data-station-confirm]" });
     });
     await run.step("drop-confirm", async () => {

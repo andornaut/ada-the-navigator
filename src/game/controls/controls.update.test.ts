@@ -47,7 +47,36 @@ const adapter = ts.transpileModule(
   { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
 ).outputText;
 
-function harness(cached: boolean) {
+// The overlay: a Station layer that holds the focus, its confirm layer after it, and the update
+// layer that the offer opens.
+class FakeElement {
+  hidden = false;
+  parentElement: unknown = null;
+  closest(): FakeElement {
+    return this;
+  }
+}
+
+function overlay() {
+  const children: FakeElement[] = [];
+  const root = {
+    append: vi.fn(),
+    children,
+    classList: { toggle: vi.fn() },
+    insertBefore: vi.fn(),
+    get lastElementChild() {
+      return children.at(-1);
+    },
+  };
+  for (let index = 0; index < 3; index++) {
+    const layer = new FakeElement();
+    layer.parentElement = root;
+    children.push(layer);
+  }
+  return { focused: children[1]!, root };
+}
+
+function harness(cached: boolean, root = overlay().root, activeElement: unknown = null) {
   const state = new ControlState();
   const save = vi.fn();
   const offer = createUpdateOffer();
@@ -60,7 +89,7 @@ function harness(cached: boolean) {
   const pauseButton = { hidden: true, inert: false };
   const closed = { isOpen: () => false };
   const owner = runInNewContext(adapter, {
-    HTMLElement: class {},
+    HTMLElement: FakeElement,
     achievements: closed,
     cheats: closed,
     createUpdateCard(
@@ -79,7 +108,7 @@ function harness(cached: boolean) {
       return { dispose, isOpen: () => open };
     },
     desktop: { reset: vi.fn() },
-    document: { activeElement: null },
+    document: { activeElement },
     enabled: true,
     exitButton: undefined,
     host: undefined,
@@ -92,7 +121,7 @@ function harness(cached: boolean) {
     queueMicrotask,
     resource: closed,
     returnToPause: undefined,
-    settings: { ...closed, root: { classList: { toggle: vi.fn() } } },
+    settings: { ...closed, root },
     state,
     status: { setShown: vi.fn() },
     weaponDetail: closed,
@@ -136,4 +165,15 @@ it("ignores a queued cached replay after its controls have been disposed", async
   f.owner.dispose();
   await Promise.resolve();
   expect(f.onPauseChange).not.toHaveBeenCalled();
+});
+
+it("leaves the focused layer in place as the offer opens", () => {
+  const { focused, root } = overlay();
+  const order = [...root.children];
+  const f = harness(false, root, focused);
+  f.offer.offer(f.next);
+  expect(f.onPauseChange.mock.calls).toEqual([[true]]);
+  expect(root.append).not.toHaveBeenCalled();
+  expect(root.insertBefore).not.toHaveBeenCalled();
+  expect(root.children).toEqual(order);
 });

@@ -341,6 +341,12 @@ function strictStation() {
     get nextSibling(): Node | null {
       return this.parentElement?.children[this.parentElement.children.indexOf(this) + 1] ?? null;
     }
+    get nextElementSibling(): Node | null {
+      return this.nextSibling;
+    }
+    get lastElementChild(): Node | null {
+      return this.children.at(-1) ?? null;
+    }
     getBoundingClientRect() {
       return {
         bottom: 32,
@@ -1250,6 +1256,45 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe("10");
   f.activate(f.action("confirm-buy"));
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("item-0");
+});
+
+// The overlay order the update offer used to leave: the Station layer moved past its confirm.
+it("opens a Shop purchase card and a job offer over the Station after an update offer", () => {
+  const f = constructedStation();
+  f.station.setOpen(true);
+  f.activate(f.action("open-shop"));
+  const station = f.parent.children.find((node) => node.dataset.station !== undefined)!;
+  const confirm = f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!;
+  const update = new f.Node();
+  const updateDialog = new f.Node();
+  update.append(updateDialog);
+  f.parent.insertBefore(update, station);
+  const updateLayer = createModalLayer(update as unknown as HTMLElement, { pinned: true });
+  try {
+    const leaveUpdate = updateLayer.open({}, updateDialog as unknown as HTMLElement);
+    expect(f.parent.children.at(-1)).toBe(update);
+    expect(f.parent.children.indexOf(station)).toBeLessThan(f.parent.children.indexOf(update));
+    leaveUpdate();
+    f.parent.append(station);
+    f.request.mockReturnValue({
+      action: f.labels.confirmBuy,
+      item: { description: "", level: 3, levelSubtitle: "Level 3 of 4", name: "Shield" },
+      kind: "confirm",
+      price: 10,
+      title: "Buy Shield?",
+    });
+    f.activate(f.parent.querySelector('[data-item="item-0"]')!);
+    expect(confirm.hidden).toBe(false);
+    expect(f.parent.children.slice(-2)).toEqual([station, confirm]);
+    f.activate(f.action("confirm-cancel"));
+    f.parent.append(station);
+    f.activate(f.action("open-jobs"));
+    f.activate(f.parent.querySelector('[data-job="job-1"]')!);
+    expect(confirm.hidden).toBe(false);
+    expect(f.parent.children.slice(-2)).toEqual([station, confirm]);
+  } finally {
+    updateLayer.dispose();
+  }
 });
 
 // Shop stock with a second buyable row and an ammo row locked until Ada owns its weapon: greyed,

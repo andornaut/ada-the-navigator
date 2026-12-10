@@ -14,7 +14,6 @@ import {
 } from "@andornaut/game-kit/runtime/web/input/dom/pagePresses";
 import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
-import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import type { GameObjects, Scene } from "phaser";
 
 import { RASTER_SCALE_EVENT } from "../../art/index.ts";
@@ -64,6 +63,7 @@ import {
 import {
   activateNavigation,
   type BackLayer,
+  backPinnedModal,
   type CheatAction,
   consumeContextQuestUse,
   createBackStack,
@@ -544,18 +544,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   function syncModal(): void {
     const open = modalOpen();
     syncNavigationEntry();
-    const active = document.activeElement;
-    const foreground =
-      active instanceof HTMLElement ? active.closest<HTMLElement>(".ada-modal") : null;
-    if (
-      foreground &&
-      !foreground.hidden &&
-      foreground.parentElement === settings.root &&
-      foreground !== settings.root.lastElementChild
-    ) {
-      settings.root.append(foreground);
-      focusTarget(active as HTMLElement);
-    }
     desktop.reset();
     settings.root.classList.toggle("ada-modal-open", open);
     if (open) {
@@ -858,8 +846,8 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     window,
   );
   // Back and Escape close the innermost open card, innermost registered last; other cards join
-  // through registerBack.
-  const backStack = createBackStack();
+  // through registerBack. The update offer, pinned on top of the modal stack, closes first.
+  const backStack = createBackStack(() => backPinnedModal(settings.root));
   const leaveBack = [
     backStack.register({ back: resource.close, isOpen: resource.isOpen }),
     backStack.register({ back: weaponDetail.close, isOpen: weaponDetail.isOpen }),

@@ -88,6 +88,23 @@ describe("back", () => {
     expect(station.back).toHaveBeenCalledOnce();
     expect(cards.settings.open).toBe(false);
   });
+
+  it("closes the pinned top card before a later card", () => {
+    let pinned = true;
+    const pinnedBack = vi.fn(() => {
+      const shown = pinned;
+      pinned = false;
+      return shown;
+    });
+    const stack = createBackStack(pinnedBack);
+    const station = card(true);
+    stack.register(station);
+    expect(pressBack(stack, true, vi.fn())).toBe("closed");
+    expect(station.back).not.toHaveBeenCalled();
+    expect(pressBack(stack, true, vi.fn())).toBe("closed");
+    expect(station.back).toHaveBeenCalledOnce();
+    expect(pinnedBack).toHaveBeenCalledTimes(2);
+  });
 });
 
 describe("open layers", () => {

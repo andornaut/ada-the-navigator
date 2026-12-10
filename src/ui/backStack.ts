@@ -1,7 +1,8 @@
 // What back does in the game, as in Chibi: it closes the innermost open card or defers the update
 // offer; during flight with nothing open it pauses (opens Settings), and with Settings open it
 // resumes by closing it. Cards join the stack as they are created, innermost last, and leave it
-// with the function register returns.
+// with the function register returns. A pinned top card (pinnedBack closes it and says whether
+// one showed) closes before any of them.
 export interface BackLayer {
   back(): void;
   isOpen(): boolean;
@@ -15,11 +16,14 @@ export interface BackStack {
   register(layer: BackLayer): () => void;
 }
 
-export function createBackStack(): BackStack {
+export function createBackStack(pinnedBack: () => boolean = () => false): BackStack {
   const layers: BackLayer[] = [];
   return {
     anyOpen: () => layers.some((layer) => layer.isOpen()),
     back() {
+      if (pinnedBack()) {
+        return true;
+      }
       for (let index = layers.length - 1; index >= 0; index--) {
         const layer = layers[index]!;
         if (layer.isOpen()) {

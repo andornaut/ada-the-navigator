@@ -12,6 +12,7 @@ import { uiIconUrl } from "../src/data/uiIconUrl.ts";
 import { BASE_VIEW, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { SHIPPED_TITLE_SHIP } from "../src/testing/shippedShipSources.ts";
 import {
+  assertStationConfirmOnTop,
   asteroidFixture,
   backdropFixture,
   backdropSeed,
@@ -3888,6 +3889,106 @@ try {
     "The mining hub deposits the ore Ada carries, then docks with Use, and its shop offers the " +
       "holodisk once Cartwheel's space quest is complete",
   );
+  // A tapped Shop row opens its purchase card as the topmost dialog, and again after an update
+  // offer has opened and closed over the Shop, in both layout views. The update offer comes
+  // through the real update path: the routed pointer names a new version with the same files, and
+  // the clock runs past the check cooldown. While it shows it is the overlay's last layer and the
+  // one dim. Saves shop-update-<view>-offer.png and shop-update-<view>-confirm.png.
+  async function tapPurchase(where, item) {
+    const selector = item
+      ? `[data-item='${item}']`
+      : ".ada-shop-row:has(.ada-price):not(:disabled)";
+    const row = page.locator(`${selector} >> visible=true`).first();
+    const box = await row.boundingBox();
+    await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+    await page.locator("[data-station-confirm]").waitFor({ state: "visible" });
+    await assertStationConfirmOnTop(page, where);
+  }
+  async function closePurchase() {
+    await page.locator('[data-action="confirm-cancel"]:visible').click();
+    await page.locator("[data-station-confirm]").waitFor({ state: "hidden" });
+  }
+  await tapPurchase("in the docked Shop");
+  await closePurchase();
+  // The hub's Shop offers the Shield upgrade, the row the update captures tap.
+  const shieldItem = JSON.stringify({ kind: "track", track: "shield" });
+  const hubSave = JSON.parse(await page.evaluate((key) => localStorage.getItem(key), storageKey));
+  const hubStock = hubSave.stationRestock?.stations?.[JSON.stringify([2, "hub"])];
+  assert.ok(hubStock, "The docked hub keeps its Shop stock in the save");
+  hubStock["equipment:1"] = { item: JSON.parse(shieldItem) };
+  const hubDocked = JSON.stringify(hubSave);
+  const hubViewport = page.viewportSize();
+  // One view at a time: each replaces the page.
+  await [BASE_VIEW, NOTCH_VIEW].reduce(
+    (prior, view) =>
+      prior.then(async () => {
+        const left = await leaveFixture();
+        const fixture = await openFixture(
+          { ...left, deviceScaleFactor: view.devicePixelRatio, viewport: view.viewport },
+          hubDocked,
+          `ada-browser.hub-update-${view.name}.v1`,
+        );
+        context = fixture.context;
+        page = fixture.page;
+        await page.clock.install();
+        await page.goto(fixture.url);
+        if (view.cssInsets) {
+          await setFrameInsets(page, view.cssInsets);
+        }
+        const pointer = await page.evaluate(async () =>
+          (await fetch("/.game-kit/build.json", { cache: "no-store" })).json(),
+        );
+        const pointerManifest = await page.evaluate(
+          async (url) => (await fetch(url, { cache: "no-store" })).json(),
+          pointer.manifest,
+        );
+        const version = [...pointer.version].reverse().join("");
+        const manifest = `/.game-kit/manifest-${version}.json`;
+        const json = (body) => ({ body: JSON.stringify(body), contentType: "application/json" });
+        await context.route("**/.game-kit/build.json", (route) =>
+          route.fulfill(json({ ...pointer, manifest, version })),
+        );
+        await context.route(`**${manifest}`, (route) =>
+          route.fulfill(json({ ...pointerManifest, version })),
+        );
+        await continueFlight();
+        await page.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
+        await page.locator(".ada-shop-row >> visible=true").first().waitFor();
+        await page.clock.fastForward("01:05");
+        const updateCard = page.locator(".ada-update-modal:not([hidden]) .ada-card");
+        await updateCard.waitFor({ state: "visible", timeout: 60000 });
+        assert.deepEqual(
+          await page.evaluate(() => {
+            const update = document.querySelector(".ada-update-modal");
+            const station = document.querySelector("[data-station]");
+            return {
+              last: update.parentElement.lastElementChild === update,
+              stationDim: getComputedStyle(station).backgroundColor,
+              stationInert: station.inert,
+            };
+          }),
+          { last: true, stationDim: "rgba(0, 0, 0, 0)", stationInert: true },
+          `The update offer opens over the Shop as the last layer, its backdrop the one dim (${view.name})`,
+        );
+        await page.waitForTimeout(300);
+        await capturePage(page, { path: `${output}/shop-update-${view.name}-offer.png` });
+        await updateCard.getByRole("button", { name: CONTENT.update.cancel, exact: true }).click();
+        await updateCard.waitFor({ state: "hidden" });
+        await tapPurchase(`after an update offer over the Shop (${view.name})`, shieldItem);
+        await page.waitForTimeout(300);
+        await capturePage(page, { path: `${output}/shop-update-${view.name}-confirm.png` });
+        await closePurchase();
+      }),
+    Promise.resolve(),
+  );
+  // The next fixture opens at the page's viewport.
+  await page.setViewportSize(hubViewport);
+  events.checks.push(
+    "A tapped Shop row opens its purchase card as the topmost dialog over the locked Station, " +
+      "also after an update offer, which opens over the Shop as the last layer with one dim, " +
+      "at 720x360 and on the notched phone",
+  );
+
   // Towing never refuses the local map's Galaxies; leaving the galaxy from the galaxy map ends the
   // flight with the held rescue still held, its craft back where it was stranded.
   const { ensureStation } = await import(new URL("../src/model/flight/index.ts", import.meta.url));

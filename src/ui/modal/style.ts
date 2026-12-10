@@ -120,6 +120,11 @@ ${UI_SCOPE} .ada-modal.ada-update-modal{
   --ui-modal-backdrop:${COLOURS.modalDim};
   background:none
 }
+/* The update card stays on top of the stack, the last modal, over any card: the cards beneath it
+   paint no dim of their own while it shows, so its backdrop is the one dim over the view. */
+${UI_SCOPE} .ada-modal:has(~ .ada-modal.ada-update-modal:not([hidden])){
+  background:transparent
+}
 
 /* Shared fixed-width card chrome: the header and close X stay fixed while the body scrolls. A Kit
    modal frame card (src/ui/kitCard.ts) is placed by the Kit and takes its face on its skin. */
