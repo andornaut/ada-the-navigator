@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
+import { touchRingLayers } from "@andornaut/game-kit/runtime/ui/touchChrome";
 import { chromePixel } from "@andornaut/game-kit/runtime/ui/vectorChrome";
 import { describe, expect, it } from "vitest";
 
@@ -160,9 +161,12 @@ describe("Use disc chrome", () => {
 
   it.each(["rest", "held", "refused"] as const)("optically centres Dock in the %s pose", (pose) => {
     const dock = useDiscLayers(TOUCH_CHROME_COLOURS, "dock", pose);
-    const frame = useDiscLayers(TOUCH_CHROME_COLOURS, "quest", pose);
-    expect(dock.slice(0, frame.length)).toEqual(frame);
-    expect(layerBounds(dock.slice(frame.length))).toEqual({
+    const core = { held: "white", refused: "refusal", rest: "cream" } as const;
+    const ring = touchRingLayers(TOUCH_CHROME_COLOURS, {
+      colour: TOUCH_CHROME_COLOURS[core[pose]],
+    });
+    expect(dock.slice(0, ring.length)).toEqual(ring);
+    expect(layerBounds(dock.slice(ring.length))).toEqual({
       bottom: 53.5,
       left: 21.5,
       right: 53.5,

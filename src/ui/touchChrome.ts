@@ -233,7 +233,7 @@ const SALVAGE_GAPS = [
  */
 export function useDiscLayers(
   colours: TouchChromeColours,
-  action: UseAction | "quest",
+  action: UseAction,
   pose: UseDiscPose,
 ): readonly ChromePixelLayer[] {
   const pressed = pose === "press" || pose === "held";
@@ -241,7 +241,7 @@ export function useDiscLayers(
   const grow = pose === "press" ? 1 : 0;
   const layers: ChromePixelLayer[] = [];
   layers.push(...touchRingLayers(colours, { colour: core, grow }));
-  const parts = action === "quest" ? [] : USE_SYMBOLS[action];
+  const parts = USE_SYMBOLS[action];
   // Lift the Dock arch and ship together for optical centering in the HUD.
   const hudPoints = (points: readonly Point[]): readonly Point[] =>
     action === "dock" ? points.map(({ x, y }) => ({ x, y: y - 2 })) : points;
