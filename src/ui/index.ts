@@ -3,7 +3,7 @@ export { type BackLayer, createBackStack, pressBack } from "./backStack.ts";
 export { prepareBootReveal } from "./bootReveal.ts";
 export { createBossHud } from "./bossHud.ts";
 export { type CheatAction } from "./cheatActions.ts";
-export { consumeContextQuestUse, createContextQuestIcon } from "./contextQuestUse.ts";
+export { consumeContextQuestUse } from "./contextQuestUse.ts";
 export {
   type ConversationBox,
   createConversationBox,
@@ -32,7 +32,6 @@ export { BOX_OCCUPANT, type BoxOccupant, boxOccupant } from "./notice.ts";
 export { galaxiesAvailable } from "./pause.ts";
 export { createHudNavigationButton } from "./pauseButton.ts";
 export { createPennyMarkerLayer, markerName } from "./pennyMarkers.ts";
-export { questContextIcon } from "./quests/index.ts";
 export { REFUSAL_CUE } from "./refusal.ts";
 export { createRestartCard } from "./restart/index.ts";
 export { shieldDetails } from "./shieldDetails.ts";

@@ -65,7 +65,6 @@ import { BUILT, ROUTE } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
-import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
@@ -125,7 +124,6 @@ import {
   markerFootprints,
   markerName,
   navigationEntry,
-  questContextIcon,
   registerForegroundBlock,
   screenShakes,
   type SheetArt,
@@ -138,7 +136,6 @@ import {
   trackingLabel,
 } from "../ui/index.ts";
 import { SAFE_AREA, VIEW_HOST_ID } from "../ui/layout/index.ts";
-import { chipGlyph } from "../ui/map/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
 import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
@@ -1870,7 +1867,11 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   }
   const useCallout =
     visibleCallout && (useCalloutId || inWorld)
-      ? { bounds: callout.getBounds(), id: scene.calloutState.id }
+      ? {
+          bounds: callout.getBounds(),
+          id: scene.calloutState.id,
+          label: scene.calloutState.label,
+        }
       : undefined;
   if (useCallout) {
     blocked.push(useCallout.bounds);
@@ -2037,20 +2038,9 @@ export function refreshScene(scene: UiContext, covered = false): void {
     scene.controls.reset();
   }
   if (!covered) {
-    const use = enabled ? scene.model.contextUse : undefined;
-    const glyph = use?.quest ? chipGlyph(use.quest) : null;
-    const questIcon = enabled && !use ? questContextIcon(scene.model.contextQuestDetails) : null;
-    scene.controls.setContext(
-      use
-        ? {
-            action: use.action,
-            label: use.label,
-            ...(glyph ? { questIcon: uiIconUrl(glyph) } : {}),
-          }
-        : questIcon
-          ? { action: "use", label: CONTENT.labels.quests ?? "", questIcon }
-          : undefined,
-    );
+    // The Use disc draws the same symbol and name as the in-world Use icon (drawUseCallout).
+    const use = enabled ? scene.model.useView : undefined;
+    scene.controls.setContext(use && { action: use.action, glyph: use.glyph, label: use.label });
     // Each Use press the model refused since the last frame plays the Use disc's refusal cue.
     const refusals = scene.model.useRefusals;
     if (refusals > scene.useRefusals) {

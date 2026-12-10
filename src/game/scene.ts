@@ -292,11 +292,15 @@ export class GameScene extends Scene {
   enemyArt = new Map<string, EnemyArt<Asset>>();
   enemySprites = new Map<string, GameObjects.Image>();
   useCallout: GameObjects.Sprite | undefined;
-  /** The Use callout's destination, whether it is showing, when its last fade began and where. */
-  calloutState: { at: Vec; edge: number; id: string; showing: boolean } = {
+  /**
+   * The Use callout's target and the Use action's name it shows, whether it is showing, when its
+   * last fade began and where.
+   */
+  calloutState: { at: Vec; edge: number; id: string; label: string; showing: boolean } = {
     at: { x: 0, y: 0 },
     edge: -Infinity,
     id: "",
+    label: "",
     showing: false,
   };
   /** Each destination's drawn top above its pivot over the frames it has shown, by id. */
@@ -1341,7 +1345,7 @@ export class GameScene extends Scene {
     this.litCaches.clear();
     this.hitFlashes.clear();
     this.hitAt = -Infinity;
-    this.calloutState = { at: { x: 0, y: 0 }, edge: -Infinity, id: "", showing: false };
+    this.calloutState = { at: { x: 0, y: 0 }, edge: -Infinity, id: "", label: "", showing: false };
     this.useCallout?.setVisible(false);
     this.whalesCurrentFor = undefined;
     this.calfHeading = 0;

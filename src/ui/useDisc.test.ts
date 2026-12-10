@@ -61,17 +61,17 @@ it("plays the pressed strip at once under Ada's reduced-motion setting", () => {
   attachment.dispose();
 });
 
-it("names the disc and shows each action's faces, a quest's ring alone, and none without one", () => {
+it("names the disc and shows each action's symbol faces, and none without one", () => {
   const { art, attachment, button, face, use } = setup();
-  use.setAction({ action: "dock", label: "Dock", quest: false });
+  use.setAction({ action: "dock", glyph: "dock", label: "Dock" });
   expect(button.getAttribute("aria-label")).toBe("Dock");
   expect(button.dataset.use).toBe("dock");
   expect(face("--ui-hud-disc-image")).toBe(art("use-dock-rest"));
   expect(face("--ada-hud-disc-refused-image")).toBe(art("use-dock-refused"));
-  use.setAction({ action: "talk", label: "Talk to the crew", quest: true });
+  use.setAction({ action: "talk", glyph: "talk", label: "Talk to the crew" });
   expect(button.getAttribute("aria-label")).toBe("Talk to the crew");
   expect(button.dataset.use).toBe("talk");
-  expect(face("--ui-hud-disc-image")).toBe(art("use-quest-rest"));
+  expect(face("--ui-hud-disc-image")).toBe(art("use-talk-rest"));
   use.setAction(undefined);
   expect(button.getAttribute("aria-label")).toBeNull();
   expect(button.dataset.use).toBeUndefined();

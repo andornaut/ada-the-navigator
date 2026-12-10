@@ -177,7 +177,7 @@ function repairBeacon(initial: GameModel): GameModel {
   visit(model, "darkBeacon");
   expect(model.contextAction).toBe("deliver");
   expect(model.contextLabel).toBe("Fix the beacon");
-  expect(model.contextUse?.label).toBe("Fix the beacon");
+  expect(model.useView?.label).toBe("Fix the beacon");
   const redactEligible = () =>
     andromedaRedactEligible({
       content: CONTENT,

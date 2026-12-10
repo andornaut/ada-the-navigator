@@ -146,7 +146,7 @@ Each detail has one Objectives checklist, contextual description and a separate 
 
 ## Contextual quest route port
 
-`createQuestsScreen.openContext({ targetId, quests })` consumes only the active quest entries already selected by the canonical model resolver. It does not infer object links, ranges or availability from location labels. One quest opens details with Close to gameplay. Multiple quests open a filtered existing list; detail Back and X return to that list, and list Close and X dismiss to gameplay. Normal station/list entry remains unfiltered. `questContextIcon` supplies an existing canonical icon without a question-mark fallback. Contextual Use dispatch remains caller-owned.
+`createQuestsScreen.openContext({ targetId, quests })` consumes only the active quest entries already selected by the canonical model resolver. It does not infer object links, ranges or availability from location labels. One quest opens details with Close to gameplay. Multiple quests open a filtered existing list; detail Back and X return to that list, and list Close and X dismiss to gameplay. Normal station/list entry remains unfiltered. Contextual Use dispatch remains caller-owned; the Use disc and the in-world Use icon show the generic Use symbol for it, never a quest icon.
 
 Accepted Use samples read `GameModel.contextQuestDetails` again before opening a
 quest view. A null getter forwards the original Use sample to the model, so

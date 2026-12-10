@@ -1099,10 +1099,11 @@ describe("jobs in play", () => {
     expect(model.contextAction).not.toBe("deliver");
     model.state.progress[1].known.push(outpost.id);
     expect(model.useTarget).toEqual({ action: "deliver", id: outpost.id });
-    expect(model.contextUse).toEqual({
+    expect(model.useView).toEqual({
       action: "deliver",
+      glyph: "deliver",
       label: "Deliver",
-      quest: { jobType: "rescue", symbol: "job" },
+      targetId: outpost.id,
     });
     model.interact();
     expect(model.state.tasks[1]).toBeUndefined();
@@ -1207,7 +1208,12 @@ describe("jobs in play", () => {
     // Docking at the issuing station replaces the lost item.
     reach(station);
     expect(model.contextAction).toBe("dock");
-    expect(model.contextUse).toEqual({ action: "dock", label: "Dock" });
+    expect(model.useView).toEqual({
+      action: "dock",
+      glyph: "dock",
+      label: "Dock",
+      targetId: station.id,
+    });
     model.interact();
     expect(model.state.docked).toBe(station.id);
     expect(model.state.tasks[1]?.carrying).toBe(true);

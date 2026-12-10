@@ -99,19 +99,36 @@ export type HudContext = Partial<Pick<GameScene, "fieldLight">> &
   >;
 
 /**
- * The Use callout above the destination Use acts on (art/destinations.md "Use callout"): its
- * action's symbol, O on the pivot's vertical with the same artwork gap as the world marker,
- * fading in and out over 150 ms with cubicOut, at once under reduced motion.
+ * The Use callout above the target Use acts on (art/destinations.md "Use callout"): the Use
+ * disc's symbol (GameModel.useView), O on the pivot's vertical with the same artwork gap as the
+ * world marker, fading in and out over 150 ms with cubicOut, at once under reduced motion.
  */
 export function drawUseCallout(
   scene: HudContext & Pick<GameScene, "destinationPlaceholderTops" | "landmarkSprites">,
   flight: FlightState | null | undefined,
 ): void {
   scene.useCallout ??= createUseCallout(scene, scene.rasters.scale).setDepth(USE_CALLOUT_DEPTH);
-  const target = flight ? scene.model.useTarget : undefined;
-  const findObject = (id: string) =>
-    flight?.objects.find((entry) => entry.id === id && entry.kind !== "enemy") ??
-    scene.model.jobScenery.landmarks.find((entry) => entry.id === id);
+  const view = flight ? scene.model.useView : undefined;
+  const target =
+    view?.targetId === undefined
+      ? undefined
+      : { glyph: view.glyph, id: view.targetId, label: view.label };
+  // A loaded object or landmark, a rescue's stranded craft, or the guided calf.
+  const findObject = (id: string): Vec | undefined => {
+    if (!flight) {
+      return undefined;
+    }
+    const object = flight.objects.find((entry) => entry.id === id && entry.kind !== "enemy");
+    if (object) {
+      return object;
+    }
+    const scenery = scene.model.jobScenery;
+    return (
+      scenery.landmarks.find((entry) => entry.id === id) ??
+      (scenery.craft?.id === id ? scenery.craft : undefined) ??
+      (id === "activity:calf" ? (scene.model.guidedCalf ?? undefined) : undefined)
+    );
+  };
   const object = target && findObject(target.id);
   const now = scene.time.now;
   const state = scene.calloutState;
@@ -121,7 +138,8 @@ export function drawUseCallout(
       state.showing = true;
       state.id = target.id;
     }
-    scene.useCallout.setFrame(target.action);
+    state.label = target.label;
+    scene.useCallout.setFrame(target.glyph);
   } else if (state.showing) {
     state.edge = now - calloutRemaining(scene, now);
     state.showing = false;

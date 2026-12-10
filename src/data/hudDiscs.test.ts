@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, it } from "vitest";
 
-import { HUD_DISCS, hudDiscFaces, readHudDiscs } from "./hudDiscs.ts";
+import { hudDiscFaces, readHudDiscs } from "./hudDiscs.ts";
 
 const shipped = (): { discs: Record<string, Record<string, unknown>>; version: number } =>
   JSON.parse(
@@ -23,7 +23,6 @@ it("reads Pause, Menu and Exit with three 60 ms frames over 180 ms, each face sh
   }
   expect(hudDiscFaces("pause").disabled).toBe("/art/ui/hud-discs/pause-disabled.svg");
   expect(hudDiscFaces("exit").disabled).toBeNull();
-  expect(Object.keys(HUD_DISCS)).toContain("use-quest");
   expect(() => hudDiscFaces("toString")).toThrow(RangeError);
 });
 

@@ -193,7 +193,9 @@ interface DirectionStyle {
   readonly markerShown?: (marker: PennyMarker) => void;
   readonly reducedMotion?: boolean;
   readonly threat?: string;
-  readonly useCallout?: { readonly id: string; readonly bounds: Rect } | undefined;
+  /** The in-world Use icon's target, its bounds and the Use action's name, its accessible name. */
+  readonly useCallout?:
+    { readonly id: string; readonly bounds: Rect; readonly label: string } | undefined;
 }
 interface MarkerActions {
   readonly available: () => boolean;
@@ -446,7 +448,10 @@ export function createPennyMarkerLayer(
           nodes.set(marker.id, entry);
         }
         if (actions) {
-          const label = (marker.identified ? marker.trackedLabel : undefined) ?? markerName(marker);
+          const label =
+            marker.id === use?.id
+              ? use.label
+              : ((marker.identified ? marker.trackedLabel : undefined) ?? markerName(marker));
           if (entry.element.getAttribute("aria-label") !== label) {
             entry.element.setAttribute("aria-label", label);
           }

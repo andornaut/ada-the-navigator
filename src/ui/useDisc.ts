@@ -8,8 +8,8 @@ import { mountKitHudDiscFaces } from "./hudDiscFaces.ts";
 
 const USE_SIZES = { use: { face: USE_DISC.frame, icon: USE_DISC.frame } };
 
-/** The disc whose faces Art draws for an action; a quest's is the ring alone. */
-export const useDiscId = (action: UseAction | "quest"): string => `use-${action}`;
+/** The disc whose faces Art draws for a Use symbol. */
+export const useDiscId = (glyph: UseAction): string => `use-${glyph}`;
 
 /**
  * Mounts the Use disc in host, inside the action root that owns root: a Game Kit HUD disc with
@@ -92,13 +92,11 @@ export function createUseDisc(
         faces?.refresh();
       }
     },
-    /**
-     * Shows the action's faces and name, a quest's being the ring alone, or the plain Use disc
-     * with no name.
-     */
+    /** Shows the action's symbol faces and name, or the plain Use disc with no name. */
     setAction(
       next:
-        { readonly action: UseAction; readonly label: string; readonly quest: boolean } | undefined,
+        | { readonly action: UseAction; readonly glyph: UseAction; readonly label: string }
+        | undefined,
     ) {
       if (disposed || !button.isConnected || !host.contains(button)) {
         return;
@@ -110,7 +108,7 @@ export function createUseDisc(
         delete button.dataset.use;
         button.removeAttribute("aria-label");
       }
-      faces?.show(hudDiscFaces(useDiscId(next?.quest ? "quest" : (next?.action ?? "use"))));
+      faces?.show(hudDiscFaces(useDiscId(next?.glyph ?? "use")));
     },
     setPressed(pressed: boolean) {
       if (!disposed) {

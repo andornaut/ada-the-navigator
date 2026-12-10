@@ -438,6 +438,7 @@ it.each([undefined, "Tracked station"])(
     ui.place(player, area, undefined, [target]);
     const node = layer.children[0]!;
     const before = { left: node.style.left, top: node.style.top };
+    const name = node.getAttribute("aria-label");
     const pill = node.children[5];
     ui.place(
       player,
@@ -448,12 +449,15 @@ it.each([undefined, "Tracked station"])(
         useCallout: {
           bounds: { height: 34, width: 28, x: 372, y: 140 },
           id: target.id,
+          label: "Dock",
         },
       },
       [target],
     );
     expect(layer.children).toEqual([node]);
     expect(node.getAttribute("data-use-callout")).not.toBeNull();
+    // The in-world Use icon is named by the Use action, not the target.
+    expect(node.getAttribute("aria-label")).toBe("Dock");
     expect([node.style.left, node.style.top]).toEqual(["372px", "140px"]);
     expect(node.style).toMatchObject({ height: "34px", width: "28px" });
     expect(node.children[5]).toBe(pill);
@@ -470,6 +474,7 @@ it.each([undefined, "Tracked station"])(
     expect(open).toHaveBeenCalledExactlyOnceWith(target, node);
     ui.place(player, area, undefined, [target]);
     expect(node.getAttribute("data-use-callout")).toBeNull();
+    expect(node.getAttribute("aria-label")).toBe(name);
     expect(node.style).toMatchObject(before);
     expect(pill?.style.top ?? "").toBe("");
     ui.destroy();
@@ -485,12 +490,12 @@ it("binds unknown standalone callout artwork once and retires its action when hi
   const style = {
     color: "black",
     light: false,
-    useCallout: { bounds: { height: 34, width: 28, x: 0, y: 0 }, id: target.id },
+    useCallout: { bounds: { height: 34, width: 28, x: 0, y: 0 }, id: target.id, label: "Use" },
   };
   ui.place(player, area, style, [target]);
   expect(layer.children).toHaveLength(1);
   const button = layer.children[0]!;
-  expect(button.getAttribute("aria-label")).toBe("Unknown signal");
+  expect(button.getAttribute("aria-label")).toBe("Use");
   expect(button.dataset.target).toBeUndefined();
   expect(button.style).toMatchObject({ height: "34px", left: "0px", top: "0px", width: "28px" });
   button.dispatchEvent(new Event("click"));

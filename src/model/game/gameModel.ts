@@ -36,7 +36,7 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
-import { deliveryDestination, DESTINATIONS, type MapSymbol } from "../../data/destinations.ts";
+import { deliveryDestination, DESTINATIONS } from "../../data/destinations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_RATES } from "../../data/exchange.ts";
@@ -53,7 +53,7 @@ import {
 } from "../../data/galaxies.ts";
 import { HUNTING_PACKS } from "../../data/galaxyFeatures.ts";
 import { carriedItemName, STORY_ITEM_NAMES } from "../../data/itemNames.ts";
-import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
+import { JOB_TUNING } from "../../data/jobs.ts";
 import { LANDMARK_SCAN_COPY } from "../../data/landmarkScanCopy.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { isNeedleCourseStart, NEEDLE } from "../../data/needle.ts";
@@ -654,6 +654,17 @@ type ContextOffer =
       readonly guidance: TaskGuidance;
     };
 const NO_OFFER: ContextOffer = { kind: "none" };
+
+/** What Use shows and runs now (GameModel.useView). */
+export interface UseView {
+  readonly action: UseAction;
+  /** The Use symbol the disc and the in-world Use icon draw. */
+  readonly glyph: UseAction;
+  /** The action's name, the accessible name of the disc and the in-world Use icon. */
+  readonly label: string;
+  /** The object the in-world Use icon stands over, when Use acts on one. */
+  readonly targetId?: string;
+}
 
 /** The conversation line the box shows, with its speaker's name tab and portrait side. */
 export interface ConversationView {
@@ -1990,7 +2001,7 @@ export class GameModel {
       if (useCalloutId && this.useTarget?.id === useCalloutId) {
         useMarker = markers.find(({ id }) => id === useCalloutId);
         if (!useMarker) {
-          const point = this.markerPoint(f, useCalloutId);
+          const point = this.markerPoint(f, useCalloutId) ?? this.useCalloutPoint(f, useCalloutId);
           if (point) {
             useMarker = {
               ...point,
@@ -2004,6 +2015,16 @@ export class GameModel {
       }
       return { ...projection, markers, useMarker };
     });
+  }
+
+  /**
+   * A Use target that is no marker target of its own, for the in-world Use icon's hit target: a
+   * rescue's stranded craft (Tow, then Repeat next step while towing) or the guided calf.
+   */
+  private useCalloutPoint(f: FlightState, id: string): PennyPoint | null {
+    const craft = this.jobScenery.craft;
+    const at = craft?.id === id ? craft : id === "activity:calf" ? f.calf : undefined;
+    return at ? { category: "objective", id, known: true, symbol: "job", x: at.x, y: at.y } : null;
   }
 
   /**
@@ -3029,15 +3050,43 @@ export class GameModel {
     }
     this.talk.useAnswer(line, relevant);
   }
-  /**
-   * The destination or station Use acts on and its action, for the Use callout above it;
-   * undefined when Use acts on no place, as on a tow line's craft.
-   */
+  /** The target Use acts on and its action, for the in-world Use icon above it. */
   get useTarget(): { action: UseAction; id: string } | undefined {
-    const { action, id } = this.contextOffer();
-    return action === undefined || action === "tow" || id === undefined
-      ? undefined
-      : { action, id };
+    const view = this.useView;
+    return view?.targetId === undefined ? undefined : { action: view.action, id: view.targetId };
+  }
+
+  /**
+   * What Use shows and runs now, from the one admitted offer or the Quest details fallback: the
+   * Use disc and the in-world Use icon over `targetId` both draw `glyph`, are named `label` and
+   * run the same press.
+   */
+  get useView(): UseView | undefined {
+    const offer = this.contextOffer();
+    if (offer.action === undefined) {
+      const details = this.contextQuestDetails;
+      return details
+        ? {
+            action: "use",
+            glyph: "use",
+            label: this.label("questDetails"),
+            targetId: details.targetId,
+          }
+        : undefined;
+    }
+    const { action } = offer;
+    const targetId =
+      action === "tow"
+        ? this.rescueCraftId()
+        : offer.kind === "reopen"
+          ? this.suspendedInteraction?.place
+          : offer.id;
+    return {
+      action,
+      glyph: action,
+      label: this.useLabel(offer),
+      ...(targetId === undefined ? {} : { targetId }),
+    };
   }
   private readonly contextQuestLookup: ContextQuestLookup = {
     hasAvailableAction: (place) => {
@@ -3108,44 +3157,6 @@ export class GameModel {
     return offer.action === "scan" ? LANDMARK_SCAN_COPY.action : this.label(offer.action);
   }
 
-  /** The action and its quest glyph come from the same admitted Use offer. */
-  get contextUse():
-    | {
-        readonly action: UseAction;
-        readonly label: string;
-        readonly quest?: { readonly symbol: MapSymbol; readonly jobType?: JobType };
-      }
-    | undefined {
-    const offer = this.contextOffer();
-    if (offer.action === undefined) {
-      return undefined;
-    }
-    const { action } = offer;
-    const use = { action, label: this.useLabel(offer) };
-    const held = this.held;
-    if (
-      held &&
-      (offer.kind === "job" ||
-        offer.kind === "rescueDelivery" ||
-        (offer.kind === "scan" && held.type === "survey" && held.target.id === offer.id))
-    ) {
-      return { ...use, quest: { jobType: held.type, symbol: "job" } };
-    }
-    const flight = this.state.flight;
-    if (!flight || offer.kind !== "place" || action === "dock") {
-      return use;
-    }
-    const { id } = offer;
-    const story = this.current;
-    const storyTarget =
-      story.introduced &&
-      !story.resolved &&
-      (id === this.objectiveId(flight.galaxy) || id === questItemDestination(story));
-    if (storyTarget || (action === "deliver" && this.activity?.target?.id === id)) {
-      return { ...use, quest: { symbol: destinationSymbol(id) } };
-    }
-    return use;
-  }
   weapons(): WeaponChoice[] {
     return this.state.mode === "space" && this.state.flight ? ownedWeapons(this.state.flight) : [];
   }

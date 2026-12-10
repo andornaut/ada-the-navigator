@@ -67,7 +67,6 @@ import {
   type CheatAction,
   consumeContextQuestUse,
   createBackStack,
-  createContextQuestIcon,
   createHudNavigationButton,
   createNavigationButton,
   createStatusPill,
@@ -190,10 +189,10 @@ export interface ControlsOptions {
   readonly weaponLabels: WeaponLabels;
 }
 
-/** What Use does here and the action's name, the Use disc's accessible name. */
+/** What Use does here, the symbol the Use disc draws and its accessible name. */
 export interface UseContext {
   readonly action: UseAction;
-  readonly questIcon?: string;
+  readonly glyph: UseAction;
   readonly label: string;
 }
 
@@ -721,7 +720,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     ring: createTouchChrome(scene, options.rasterScale, kind)?.setDepth(STICK_DEPTHS.ring),
   });
   const sticks = { aim: stick("aim"), move: stick("move") };
-  const questUseIcon = createContextQuestIcon(useButton);
   const stickParts = [sticks.move, sticks.aim]
     .flatMap(({ knob, line, ring }) => [ring, line, knob])
     .filter((part) => part !== undefined);
@@ -1130,15 +1128,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if (
         next?.action === context?.action &&
         next?.label === context?.label &&
-        next?.questIcon === context?.questIcon
+        next?.glyph === context?.glyph
       ) {
         return;
       }
       context = next;
-      questUseIcon.set(next?.questIcon ?? null);
-      use.setAction(
-        next && { action: next.action, label: next.label, quest: Boolean(next.questIcon) },
-      );
+      use.setAction(next);
     },
     setEnabled(value) {
       const nextEnabled = value && requiredReady();

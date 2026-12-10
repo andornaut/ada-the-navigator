@@ -40,7 +40,7 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     setVisible: vi.fn().mockReturnThis(),
   };
   const scene = {
-    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", showing: false },
+    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", label: "", showing: false },
     destinationPlaceholderTops: new Map(),
     drawnTops: new Map(),
     enemySprites: new Map(),
@@ -49,7 +49,8 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
     ]),
     model: {
       jobScenery: { landmarks: [landmark] },
-      useTarget: { action: "scan", id } as { action: string; id: string } | undefined,
+      useView: { action: "scan", glyph: "scan", label: "Scan", targetId: id } as
+        { action: string; glyph: string; label: string; targetId: string } | undefined,
     },
     project: (point: unknown) => point,
     reducedMotion: true,
@@ -81,7 +82,7 @@ it("positions Scan above the actual landmark sprite and removes it when no Scan 
   expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(35));
   scene.reducedMotion = false;
   scene.time.now += USE_CALLOUT_FADE_MS;
-  scene.model.useTarget = undefined;
+  scene.model.useView = undefined;
   landmark.x = 104;
   landmark.y = 103;
   render(scene, flight);
@@ -126,7 +127,7 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     y: 0,
   };
   const scene = {
-    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", showing: false },
+    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", label: "", showing: false },
     craftArt: craft,
     destinationPlaceholderTops: new Map(),
     drawnTops: new Map(),
@@ -135,7 +136,10 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     ink: { fillEllipse: vi.fn(), fillStyle: vi.fn(), lineStyle: vi.fn(), strokeEllipse: vi.fn() },
     landmarkSprites: new Map(),
     light: true,
-    model: { state: { flight }, useTarget: { action: "talk", id } },
+    model: {
+      state: { flight },
+      useView: { action: "talk", glyph: "talk", label: "Talk", targetId: id },
+    },
     outpostArt: new Map(),
     palette: { pointOfInterest: 0xd4d4d4 },
     passes: vi.fn(),
@@ -264,7 +268,7 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     setVisible: vi.fn().mockReturnThis(),
   };
   const scene = {
-    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", showing: false },
+    calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", label: "", showing: false },
     destinationPlaceholderTops: new Map(),
     drawnTops: new Map(),
     enemySprites: new Map([
@@ -289,7 +293,7 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
       },
       landmarkDisplayed: ack,
       state: { flight: { galaxy: 1 } },
-      useTarget: { action: "scan", id },
+      useView: { action: "scan", glyph: "scan", label: "Scan", targetId: id },
     },
     project: (point: unknown) => point,
     reducedMotion: true,
