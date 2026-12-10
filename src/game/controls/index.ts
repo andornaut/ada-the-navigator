@@ -680,15 +680,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   });
   let weaponIds: readonly Weapon[] = [];
   let statusView: StatusView | undefined;
-  // Platform Back waits for required resources. The update offer card takes Back itself while it
-  // shows, through a capture listener on window (mountUpdateOfferCard back), so this fence
-  // registers before the card can open.
-  const fenceBack = (event: Event) => {
-    if (!requiredReady()) {
-      event.stopImmediatePropagation();
-    }
-  };
-  window.addEventListener(PAGE_BACK_EVENT, fenceBack, true);
   let creatingUpdate = true;
   const update = options.update
     ? createUpdateCard(
@@ -884,7 +875,9 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     }),
     backStack.register({ back: () => settings.closeSteps(), isOpen: () => settings.stepsOpen() }),
   ];
-  // Platform Back closes one layer before offering the current screen's action.
+  // Platform Back closes one layer before offering the current screen's action, once required
+  // resources are ready. The update offer card cancels the offer on Back first, through its
+  // capture listener on window (mountUpdateOfferCard back), during loading too.
   const onBack = () => {
     if (!requiredReady()) {
       return;
@@ -1064,7 +1057,6 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         part.destroy();
       }
       window.removeEventListener(PAGE_BACK_EVENT, onBack);
-      window.removeEventListener(PAGE_BACK_EVENT, fenceBack, true);
       for (const leave of leaveBack) {
         leave();
       }

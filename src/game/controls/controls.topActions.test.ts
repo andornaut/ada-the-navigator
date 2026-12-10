@@ -6,12 +6,14 @@ import {
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
+import { followUpdateOffer } from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { DESKTOP_SHORTCUT_KEYS, isMenuExitKey } from "../../input/desktop.ts";
+import { createUpdateOffer } from "../../pwa/updateOffer.ts";
 import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
 import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
@@ -63,17 +65,14 @@ function actualLeaves(): string {
   const audit = statements.find(
     (node) => node.getText(source) === "actions.assertBound(useButton);",
   );
-  const keys = ["requiredReady", "fenceBack", "menuContext", "onBack", "keyDown", "gameEscape"].map(
-    (name) => {
-      const statement = statements.find((node) => variable(node, name));
-      if (!statement) {
-        throw Error(`Missing actual Controls declaration ${name}`);
-      }
-      return statement.getText(source);
-    },
-  );
+  const keys = ["requiredReady", "menuContext", "onBack", "keyDown", "gameEscape"].map((name) => {
+    const statement = statements.find((node) => variable(node, name));
+    if (!statement) {
+      throw Error(`Missing actual Controls declaration ${name}`);
+    }
+    return statement.getText(source);
+  });
   const listen = [
-    "window.addEventListener(PAGE_BACK_EVENT, fenceBack, true);",
     'window.addEventListener("keydown", keyDown);',
     "window.addEventListener(PAGE_BACK_EVENT, onBack);",
   ];
@@ -92,8 +91,8 @@ function actualLeaves(): string {
     !use ||
     !useButton ||
     !audit ||
-    cleanup.length !== 6 ||
-    listeners.length !== 3 ||
+    cleanup.length !== 5 ||
+    listeners.length !== 2 ||
     !updateExit ||
     !updateContext
   ) {
@@ -318,12 +317,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-function fixture(
-  exit = true,
-  audit?: (actions: ActionRoot) => void,
-  offer?: { dismiss(): void; isOpen(): boolean },
-  onStartBack?: () => void,
-) {
+function fixture(exit = true, audit?: (actions: ActionRoot) => void, onStartBack?: () => void) {
   vi.useFakeTimers();
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   vi.stubGlobal("fetch", () => Promise.reject(new Error("No pose asset in this fixture")));
@@ -398,18 +392,6 @@ function fixture(
     updateContext(view: { menuContext: "start" | "nonplay" }): void;
   };
   stops.push(value.dispose);
-  if (offer) {
-    // The update offer card as the Kit opens it: a capture listener on window, after Controls',
-    // takes Back while the card shows.
-    const back = (event: Event) => {
-      if (offer.isOpen()) {
-        event.stopImmediatePropagation();
-        offer.dismiss();
-      }
-    };
-    document.defaultView.addEventListener(PAGE_BACK_EVENT, back, true);
-    stops.push(() => document.defaultView.removeEventListener(PAGE_BACK_EVENT, back, true));
-  }
   const event = (type: string, target: Element, detail = 1) => {
     const e = new Event(type, { cancelable: true });
     Object.defineProperties(
@@ -636,22 +618,47 @@ it("fences phone Back on an open stack, then restores focus one layer at a time"
   expect(f.openNavigation).not.toHaveBeenCalled();
 });
 
-it("fences phone Back on an optional update and still cancels it like Cancel once ready", () => {
-  let open = true;
-  const dismiss = vi.fn(() => {
-    open = false;
-  });
-  const f = fixture(true, undefined, { dismiss, isOpen: () => open });
-  f.setReady(false);
-  f.phoneBack();
-  expect(dismiss).not.toHaveBeenCalled();
-  expect(open).toBe(true);
-
-  f.setReady(true);
-  f.phoneBack();
-  expect(dismiss).toHaveBeenCalledOnce();
-  expect(open).toBe(false);
+it("cancels the update offer on phone Back while loading and once ready, before Controls' Back", () => {
+  const f = fixture();
+  // The Kit's update offer follower over a card that takes input: while the card shows, its
+  // capture listener on window cancels the offer on Back, as mountUpdateOfferCard registers it.
+  const offer = createUpdateOffer();
+  const save = vi.fn();
+  const release = vi.fn();
+  const follower = followUpdateOffer(
+    {
+      back: f.document.defaultView,
+      card: () => ({
+        accepts: () => true,
+        close: vi.fn(),
+        open: vi.fn(),
+        setEnabled: vi.fn(),
+        setTitle: vi.fn(),
+      }),
+      pause: () => release,
+      save,
+    },
+    offer,
+  );
+  stops.push(follower.dispose);
+  for (const ready of [false, true]) {
+    f.setReady(ready);
+    const next = { dismiss: vi.fn(), updateNow: vi.fn(async () => {}), version: `next-${ready}` };
+    offer.offer(next);
+    expect(follower.isOpen()).toBe(true);
+    f.phoneBack();
+    // Cancelled like Cancel: the staged build stays for the next launch, and play continues.
+    expect(next.dismiss).toHaveBeenCalledOnce();
+    expect(next.updateNow).not.toHaveBeenCalled();
+    expect(offer.current().visible).toBe(false);
+    expect(follower.isOpen()).toBe(false);
+  }
+  expect(release).toHaveBeenCalledTimes(2);
+  expect(save).not.toHaveBeenCalled();
+  // The offer took each Back: nothing reached Controls' Back.
   expect(f.openNavigation).not.toHaveBeenCalled();
+  f.phoneBack();
+  expect(f.openNavigation).toHaveBeenCalledOnce();
 });
 
 it("offers Exit confirmation only for a ready bare Start platform Back", () => {
@@ -662,7 +669,7 @@ it("offers Exit confirmation only for a ready bare Start platform Back", () => {
   const cancel = vi.fn(() => {
     open = false;
   });
-  const f = fixture(false, undefined, undefined, show);
+  const f = fixture(false, undefined, show);
   f.backStack.register({ back: cancel, isOpen: () => open });
   f.phoneBack();
   expect(f.openNavigation).toHaveBeenCalledOnce();
