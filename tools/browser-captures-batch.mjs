@@ -11,6 +11,7 @@ import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
+import { MAP_COLORS } from "../src/ui/map/layout/index.ts";
 import { pauseClock, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 import { checkFocusOrder, columnGroups } from "./focus-order.ts";
 
@@ -48,7 +49,7 @@ const [
   { SHIP_REACH },
   { currentsNear, pointOnCurrent },
   { JOB_POOL },
-  { PROJECT_INTRODUCTIONS, PROJECTS },
+  { PROJECT_INTRODUCTIONS, PROJECTS, galaxyProjects },
   { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
   { ORE_FIELD_ROLE, oreFieldInCell },
@@ -8263,11 +8264,10 @@ export function batchCaptures(ctx) {
       await tapTracking(track, stop, 0.5);
       await tapTracking(stop, track, 0.5);
       await label.waitFor({ state: "hidden" });
-      await page.waitForFunction(
-        () =>
-          JSON.parse(localStorage.getItem("ada-the-navigator.save") ?? "{}").flight?.trackedJob ===
-          null,
-      );
+      await page.waitForFunction(() => {
+        const { flight } = JSON.parse(localStorage.getItem("ada-the-navigator.save") ?? "{}");
+        return flight !== undefined && flight.track === undefined;
+      });
       await close.click();
       await quests.waitFor({ state: "hidden" });
       assert.equal(await marker.count(), 0, "The stopped search marker stays gone in flight");
@@ -9784,6 +9784,146 @@ export function batchCaptures(ctx) {
   // edge, its edge marker and Map chip badged upper left; then Cartwheel's hub offering the mining
   // contract with a posted lead, badged in both corners on its edge marker and chip; then the hub
   // in forced colours.
+  // The single track (gameplay/quests.md "Tracking"): the HUD and the Local Map with one track of
+  // each kind and with nothing tracked, in each policy view. Each map asserts the one chip
+  // carrying the tracked indicator and its fill (art/map.md "Symbols"). The job and project both
+  // guide to the growers, as does the manual point, so their faces compare at one chip.
+  async function mapTracked() {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    /**
+     * A Sunflower flight at its origin, on the food step or with the chapter resolved, the workshop,
+     * growers and salvagers known at their own places.
+     */
+    const scene = (resolved = false) => {
+      const model = flightModel(1);
+      const flight = model.state.flight;
+      withoutEnemies(flight);
+      const progress = model.state.progress[1];
+      Object.assign(
+        progress,
+        resolved
+          ? { holodisk: true, introduced: true, questComplete: true, resolved: true, stage: 4 }
+          : { introduced: true, questItem: "food", stage: 1 },
+      );
+      const places = Object.fromEntries(
+        ["growers", "salvagers", "workshop"].map((id) => [id, located(model, id)]),
+      );
+      progress.known = [...new Set([...progress.known, ...Object.keys(places)])];
+      exploreAround(progress, [flight.player, places.growers, places.workshop]);
+      return { flight, model, places, progress };
+    };
+    const kinds = [
+      [
+        "story",
+        () => {
+          const s = scene();
+          assert.equal(s.model.trackedQuest, "story:1:1", "Arrival tracks the story step");
+          return { ...s, point: s.places.workshop.id };
+        },
+      ],
+      [
+        "job",
+        () => {
+          const s = scene();
+          const growers = s.places.growers.id;
+          const posted = (id) =>
+            s.model.state.jobs.boards[1]?.[id]?.find(({ target }) => target.id === growers);
+          const issuer = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).find(({ id }) => {
+            ensureStation(CONTENT, id, s.flight);
+            s.model.state.docked = id;
+            s.model.jobBoard();
+            return posted(id) !== undefined;
+          });
+          assert.ok(issuer, "A Sunflower station posts a job to the growers");
+          s.progress.stations.push(issuer.id);
+          const offer = posted(issuer.id);
+          assert.equal(s.model.acceptJob(offer.id), "accepted", "Ada takes the job");
+          s.model.undock();
+          assert.equal(s.model.trackedQuest, `job:1:${offer.id}`, "Accepting tracks the job");
+          return { ...s, point: s.places.growers.id };
+        },
+      ],
+      [
+        "project",
+        () => {
+          const s = scene(true);
+          const project = galaxyProjects(1).find(({ site }) => site === s.places.growers.id);
+          assert.ok(project, "Sunflower has a project at the growers");
+          assert.ok(s.model.trackQuest(project.id), "The project takes the track");
+          return { ...s, point: s.places.growers.id };
+        },
+      ],
+      [
+        "manual",
+        () => {
+          const s = scene();
+          s.flight.track = { id: s.places.growers.id, kind: "point" };
+          return { ...s, point: s.places.growers.id };
+        },
+      ],
+      [
+        "none",
+        () => {
+          const s = scene();
+          assert.ok(s.model.stopTrackingQuest("story:1:1"), "Untrack empties the track");
+          return { ...s, point: null };
+        },
+      ],
+    ];
+    const fills = { ...TASK_COLORS, manual: MAP_COLORS.ink };
+    await inTurn(kinds, async ([kind, build]) => {
+      const { model, point } = build();
+      model.step(1 / 60, idle);
+      model.state.dialogue = null;
+      const faces = model.map.places.filter(({ tracked }) => tracked);
+      assert.deepEqual(
+        faces.map(({ id, tracked }) => [id, tracked]),
+        point ? [[point, kind]] : [],
+        `The model marks only the ${kind} track's point`,
+      );
+      const serialized = canonical(model, `map-tracked-${kind}`);
+      save(`map-tracked-${kind}.json`, serialized);
+      await inTurn(POLICY_VIEWS, async (view) => {
+        await open(serialized, {
+          deviceScaleFactor: view.deviceScaleFactor,
+          frozen: false,
+          viewport: view.viewport,
+        });
+        const page = ctx.page();
+        await page.clock.resume();
+        await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
+        await policyView(page, view);
+        await page.waitForTimeout(600);
+        await ctx.pageShot(`map-tracked-${kind}-hud-${view.name}.png`);
+        await page.locator('[data-ui-navigation="pause"]').click();
+        await page.locator('[data-action="pause-map"]').click();
+        const map = page.locator('[data-dialog="map"]');
+        await map.waitFor({ state: "visible" });
+        await page.waitForTimeout(500);
+        const drawn = await map.evaluate((node) =>
+          [...node.querySelectorAll("button[data-place]")]
+            .filter((chip) => chip.dataset.tracked || chip.querySelector(".ada-map-tracked"))
+            .map((chip) => {
+              const indicator = chip.querySelector(".ada-map-tracked");
+              const paths = indicator ? [...indicator.querySelectorAll("path")] : [];
+              return {
+                face: indicator?.dataset.face ?? null,
+                fill: paths.at(-1)?.getAttribute("fill") ?? null,
+                id: chip.dataset.place,
+                tracked: chip.dataset.tracked ?? null,
+              };
+            }),
+        );
+        assert.deepEqual(
+          drawn,
+          point ? [{ face: kind, fill: fills[kind], id: point, tracked: kind }] : [],
+          `The ${kind} map draws one tracked indicator in its face (${view.name})`,
+        );
+        await ctx.pageShot(`map-tracked-${kind}-map-${view.name}.png`);
+      });
+    });
+  }
+
   async function mapRepeat() {
     const viewport = { height: 360, width: 800 };
     const openMap = async (page) => {
@@ -10594,6 +10734,7 @@ export function batchCaptures(ctx) {
     "map-poi-phantom": mapPoi(6),
     "map-poi-sunflower": mapPoi(1),
     "map-repeat": mapRepeat,
+    "map-tracked": mapTracked,
     markers,
     needle,
     "nose-heavy-missile": noseSet("heavyMissile", 1),
