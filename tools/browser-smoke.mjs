@@ -3864,16 +3864,15 @@ try {
   await seedOnce(hubInput.save(), "ada-browser.hub-station.v1");
   await page.locator('#game-status[data-mode="space"]').waitFor({ state: "attached" });
   await tapUse(CONTENT.labels.deposit);
-  // Depositing opens Astra's Interaction card: Next, its topic exit, then Next on Ada's line end
-  // it, and Use offers Dock. Its close X would only set it aside at the topics, and Use would
-  // reopen it rather than dock.
+  // Depositing opens Astra's Interaction card on its topic list: the topic exit, then Next on
+  // Ada's line end it, and Use offers Dock. Its close X would only set it aside at the topics, and
+  // Use would reopen it rather than dock.
   const { INTERACTION_COPY } = await import(
     new URL("../src/data/conversations.ts", import.meta.url)
   );
   const depositCard = interactionCard();
   await depositCard.waitFor({ state: "visible" });
   const depositAction = (name) => depositCard.getByRole("button", { name, exact: true }).click();
-  await depositAction(CONTENT.labels.next);
   await depositAction(INTERACTION_COPY.deposit.topicExit.label);
   await depositAction(CONTENT.labels.next);
   await depositCard.waitFor({ state: "hidden" });
