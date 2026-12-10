@@ -650,10 +650,9 @@ Every heavy has one escort type:
 | Needle, Andromeda  |                                 2 |                                             3 |
 | Cartwheel, Phantom |                                 3 |                                             4 |
 
-Each ambient capital's escorts are all one small-craft kind (`swarm`, `fighter`,
-`interceptor` or `retaliator`) from its galaxy's roster, chosen by a stable
-per-ship draw with the roster weights, so Phantom's capitals never take
-retaliators. Escorts take their kind's hull HP and weapons and fly as escorts.
+Each ambient capital's escorts are all one kind, `swarm`, `fighter` or
+`interceptor`, never `retaliator`, chosen by a stable per-ship draw with its
+galaxy's roster weights. Escorts take their kind's hull HP and weapons and fly as escorts.
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
