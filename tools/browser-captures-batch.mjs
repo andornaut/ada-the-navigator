@@ -7652,12 +7652,16 @@ export function batchCaptures(ctx) {
             const text = range.getBoundingClientRect();
             return {
               gap: text.left - icon.right,
-              fontSize: parseFloat(getComputedStyle(node).fontSize),
               lines: range.getClientRects().length,
+              unit: parseFloat(getComputedStyle(node).getPropertyValue("--ada-unit")),
             };
           });
           assert.equal(titleLayout.lines, 1, "The title and quantity fit on one line");
-          assert.ok(titleLayout.gap > 0 && titleLayout.gap < titleLayout.fontSize / 4);
+          // Detail titles keep 10 logical px between the leading glyph and the title text.
+          assert.ok(
+            Math.abs(titleLayout.gap - 10 * titleLayout.unit) < 0.5,
+            `The ammo title gap is 10 logical px: ${JSON.stringify(titleLayout)}`,
+          );
           assert.equal(await description.count(), 0, "The quantity uses the title alone");
           await ctx.pageShot(`${shot}-ammo-detail.png`);
           await page.locator('[data-action="confirm-cancel"]:visible').click();
