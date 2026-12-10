@@ -50,25 +50,31 @@ interface InteractionFrame {
   readonly topicExit: ResolvedTopicExit | undefined;
 }
 
-function interactionAtOutcome({ copy, page, topicExit }: InteractionFrame): boolean {
-  return (
-    page.kind === "main" && page.index >= copy.lines.length - 1 && (page.index !== 0 || !topicExit)
-  );
+function interactionAtOutcome({ copy, page }: InteractionFrame): boolean {
+  return page.kind === "main" && page.index >= copy.lines.length - 1;
+}
+
+/** A fork's choices show on the page of its last line, so that line has no answer page. */
+function interactionAnswerPages(topic: InteractionTopic): number {
+  return topic.lines.length - (topic.choices ? 1 : 0);
+}
+
+/** A topic list shows on the page of its introducing line, so that line has no page of its own. */
+function interactionFirstPage(topicExit: ResolvedTopicExit | undefined): InteractionPage {
+  return topicExit ? { kind: "topics" } : { index: 0, kind: "main" };
 }
 
 function interactionNextPage(frame: InteractionFrame): InteractionPage | undefined {
-  const { page, topicExit } = frame;
+  const { page } = frame;
   if (page.kind === "answer") {
     const topic = page.thread.at(-1)!.topic;
-    if (page.index + 1 < topic.lines.length) {
+    if (page.index + 1 < interactionAnswerPages(topic)) {
       return { ...page, index: page.index + 1 };
     }
     return topic.choices ? { kind: "fork", thread: page.thread } : { kind: topic.returnTo };
   }
   if (page.kind === "main" && !interactionAtOutcome(frame)) {
-    return page.index === 0 && topicExit
-      ? { kind: "topics" }
-      : { index: page.index + 1, kind: "main" };
+    return { index: page.index + 1, kind: "main" };
   }
   return undefined;
 }
@@ -141,11 +147,12 @@ export class InteractionConversation {
     if (panel === this.live) {
       return;
     }
+    const topicExit = interactionTopicExit(copy);
     const next: InteractionFrame = {
       copy,
-      page: { index: 0, kind: "main" },
+      page: interactionFirstPage(topicExit),
       panel,
-      topicExit: interactionTopicExit(copy),
+      topicExit,
     };
     if (this.choosing && this.live && this.frame?.panel === this.live) {
       this.applied.set(this.live, { id: this.choosing, next });
@@ -324,7 +331,9 @@ export class InteractionConversation {
         const parents = this.page.kind === "fork" ? this.page.thread : [];
         const thread = [...parents, { key: this.topicKey(id), topic }];
         this.showPage(
-          topic.lines.length > 0 ? { index: 0, kind: "answer", thread } : { kind: "fork", thread },
+          interactionAnswerPages(topic) > 0
+            ? { index: 0, kind: "answer", thread }
+            : { kind: "fork", thread },
         );
       }
     });

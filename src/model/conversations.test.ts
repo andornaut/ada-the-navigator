@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ANDROMEDA_CONVERSATIONS } from "../data/andromeda.ts";
 import { CONTENT } from "../data/content.ts";
 import { flightQuipId } from "../data/contextualFlightQuips.ts";
 import {
@@ -18,6 +17,7 @@ import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { topicConversationVisits } from "../testing/topicConversations.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   ConversationDirector,
@@ -1754,14 +1754,13 @@ describe("Use conversation paging", () => {
       },
       panel,
     );
-    expect(run).toMatchObject({ canSkip: false, hasPrevious: false, nextAction: "page" });
-    run.advance();
-    expect(run).toMatchObject({ canSkip: false, hasPrevious: true, nextAction: undefined });
+    // The topic list and the fork each show on the page of the line that introduces them.
+    expect(run).toMatchObject({ canSkip: false, hasPrevious: false, nextAction: undefined });
+    expect(run.line?.text).toBe("First");
     expect(run.topics.map(({ label }) => label)).toEqual(["Question"]);
     run.topicAction("question")();
-    expect(run).toMatchObject({ canSkip: false, nextAction: "page" });
-    run.advance();
-    expect(run).toMatchObject({ canSkip: false, nextAction: undefined });
+    expect(run).toMatchObject({ canSkip: false, hasPrevious: true, nextAction: undefined });
+    expect(run.line?.text).toBe("Answer");
     expect(run.topics).toEqual([child]);
     run.topicAction("details")();
     expect(run.line?.text).toBe("Nested answer");
@@ -1769,12 +1768,10 @@ describe("Use conversation paging", () => {
     expect(run.topics).toEqual([child]);
     expect(run.completedTopic("details")).toBe(false);
     run.previous();
-    expect(run.line?.text).toBe("Answer");
-    run.previous();
+    expect(run.line?.text).toBe("First");
     expect(run.completedTopic("question")).toBe(false);
 
     run.topicAction("question")();
-    run.advance();
     run.topicAction("details")();
     run.advance();
     expect(run.topics.map(({ label }) => label)).toEqual(["Question"]);
@@ -1813,7 +1810,6 @@ describe("Use conversation paging", () => {
       },
       panel,
     );
-    run.advance();
     run.topicAction("first")();
     const stale = run.topicAction("details");
     stale();
@@ -1870,7 +1866,6 @@ describe("Use conversation paging", () => {
       },
       panel,
     );
-    run.advance();
     run.topicAction("question")();
     run.advance();
     expect(run.completedTopic("question")).toBe(true);
@@ -1930,10 +1925,7 @@ describe("Use conversation paging", () => {
   it("retains completion across station screens and clears it on undock or standalone close", () => {
     const run = new InteractionConversation();
     run.setDocked("station:1,2");
-    const open = () => {
-      run.show(structuredClone(copy), { ...panel });
-      run.advance();
-    };
+    const open = () => run.show(structuredClone(copy), { ...panel });
     open();
     run.topicAction("question")();
     run.advance();
@@ -1997,7 +1989,6 @@ describe("Use conversation paging", () => {
     const run = new InteractionConversation();
     const before = structuredClone(panel);
     run.show(copy, panel);
-    run.advance();
     expect(run.atChoice).toBe(false);
     run.skip();
     expect(run.line?.text).toBe("Last");
@@ -2095,7 +2086,6 @@ describe("Use conversation paging", () => {
   it("preserves the page on render and resets for a new model panel", () => {
     const run = new InteractionConversation();
     run.show(copy, panel);
-    run.advance();
     run.topicExitAction()();
     run.show(copy, panel);
     expect(run.line?.text).toBe("Last");
@@ -2112,15 +2102,6 @@ describe("Use copy resolution", () => {
     title: "Salvager",
   };
   it("resolves every topic exit through its production copy adapter", () => {
-    const variants = Object.entries(INTERACTION_COPY)
-      .filter(([key, copy]) => copy.topics.length && key !== "3.holodiskLead")
-      .map(([key]) => {
-        const scoped = /^(\d)\.(.+)$/u.exec(key);
-        return {
-          context: Number(scoped?.[1] ?? 1),
-          panel: { ...panel, context: scoped?.[2] ?? key },
-        };
-      });
     function assertExit(
       context: Parameters<typeof interactionCopy>[0],
       page: Parameters<typeof interactionCopy>[1],
@@ -2132,9 +2113,9 @@ describe("Use copy resolution", () => {
       expect(copy.lines.filter(({ id }) => id === edge?.target)).toEqual([copy.lines[1]]);
       const run = new InteractionConversation();
       run.show(copy, page);
-      run.advance();
+      expect(run.line).toBe(copy.lines[0]);
       expect(run.topicExitLabel).toBe(edge?.label);
-      expect(run.canSkip).toBe(false);
+      expect(run).toMatchObject({ canSkip: false, hasPrevious: false });
       const topic = copy.topics[0]!;
       run.topicAction(topic.id)();
       run.advance();
@@ -2145,34 +2126,8 @@ describe("Use copy resolution", () => {
       expect(run.topicExitLabel).toBe(edge?.label);
       expect(run.completedTopic(topic.id)).toBe(true);
     }
-    for (const variant of variants) {
-      assertExit(variant.context, variant.panel);
-    }
-    for (const title of ["Grower", "Salvager", "Workshop"]) {
-      assertExit(1, { ...panel, title });
-    }
-    for (const [key, copy] of Object.entries(ANDROMEDA_CONVERSATIONS)) {
-      if (!("questions" in copy)) {
-        continue;
-      }
-      for (const stage of key === "confession" ? [1, 2] : [0]) {
-        assertExit({ galaxy: 5, progress: { stage } }, { ...panel, context: `andromeda:${key}` });
-      }
-    }
-    const settlements = ["phantomSettlement1", "phantomSettlement2", "phantomSettlement3"];
-    for (const id of settlements) {
-      const others = settlements.filter((other) => other !== id);
-      for (let order = 0; order < settlements.length; order++) {
-        const phantom = {
-          broken: settlements,
-          flagshipKnown: false,
-          freed: others.slice(0, order),
-        };
-        assertExit(
-          { galaxy: 6, progress: { phantom, stage: 0 } },
-          { ...panel, context: `phantom.${id}` },
-        );
-      }
+    for (const visit of topicConversationVisits()) {
+      assertExit(visit.context, visit.panel);
     }
     const lead = interactionCopy(3, { ...panel, context: "holodiskLead" });
     expect(lead.topics).toEqual([]);

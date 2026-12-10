@@ -375,6 +375,9 @@ range, where Use offers Dock.
 space after closing the growers' question at the growers, where Use offers
 nothing, then Ada 150 world units from Sunflower's nearest station, where Use
 offers Dock.
+`growers-greeting` opens Clover's first greeting at Sunflower's growers in the
+Interaction card on the notched phone and at 720x360, and fails unless the
+greeting's page offers its topic list in place of Next.
 `salvagers-yard` plays Sunflower's tool kit hand-off at 800x360 on a touch device: the map
 with the food aboard, Use and Continue at the workshop, the map with the salvagers' yard
 revealed and selected without a Travel action, and the yard's tracked edge marker in flight.
@@ -439,8 +442,9 @@ pressed, Multi-Laser focused and every disc disabled, in normal and forced
 colors.
 `station-talk-720x360` and `station-talk-874x402-notch` (the notched phone) each
 dock with an exchange due in Talk: Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up exchanges
-at an Andromeda settlers' station. It takes each exchange's first line and its
-topic list, and saves the panel's fill, outline and edges, its tab, portrait and
+at an Andromeda settlers' station. It takes each exchange's first line, which
+offers its topic list and fails if it shows Next, and the list again after the
+first topic's answer, and saves the panel's fill, outline and edges, its tab, portrait and
 words from the body's content box, every choice and paging face, each choice
 label's line count, the choice column and every box that scrolls in
 `station-talk-<view>.json`, in logical px. It fails if the panel draws a fill or outline

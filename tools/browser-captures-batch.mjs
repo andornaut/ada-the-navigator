@@ -4357,7 +4357,8 @@ export function batchCaptures(ctx) {
   // aboard, Use and its Continue at the workshop, which hand over the tool kit, the map with the
   // salvagers' yard revealed as the objective and selected without a Travel action, and the
   // flight with the yard's tracked edge marker.
-  async function salvagersYard() {
+  /** A first Sunflower flight and a way to reach each outpost's Talk range, its guard defeated. */
+  function sunflowerOutposts() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.state.economy.levels.shield = 3;
@@ -4368,7 +4369,6 @@ export function batchCaptures(ctx) {
     const flight = model.state.flight;
     flight.freshDistance = CONTENT.tuning.introFreshDistance;
     model.step(1 / 60, idle);
-    // Each outpost as Ada reaches it: its required guard defeated, then Talk range.
     const reach = (id) => {
       const place = ensureDestination(CONTENT, id, flight);
       flight.player = { x: place.x, y: place.y + 120 };
@@ -4384,6 +4384,11 @@ export function batchCaptures(ctx) {
       model.step(1 / 60, idle);
       assert.ok(model.state.progress[1].known.includes(id), `Ada discovers the ${id}`);
     };
+    return { flight, model, reach };
+  }
+
+  async function salvagersYard() {
+    const { flight, model, reach } = sunflowerOutposts();
     reach("growers");
     model.interact();
     model.choose("continue");
@@ -5311,7 +5316,8 @@ export function batchCaptures(ctx) {
   // rows"): Cartwheel hub's introduction and docking approach and Wick's arrival and owning-up
   // exchanges at an Andromeda settlers' station, each docked with the exchange due, at 720x360
   // (station-talk-720x360) or on the notched phone (station-talk-874x402-notch). Each exchange is
-  // taken on its first line and on its topic list. station-talk-<view>.json records, per shot in
+  // taken on its first line, which offers its topic list, and on that list again after its first
+  // topic's answer. station-talk-<view>.json records, per shot in
   // logical px, the panel's computed fill and outline, its edges and its
   // speaker tab's, portrait's and words' from the body's content box, every choice and paging face,
   // each choice label's line count, the choice column and its widest face, and every box in the
@@ -5399,9 +5405,23 @@ export function batchCaptures(ctx) {
       await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
       const panel = page.locator("[data-station] .ada-station-talk >> visible=true");
       const card = page.locator("[data-station] .ada-station-page >> visible=true");
-      await inTurn(["first", "topics"], async (step) => {
+      const next = panel.locator('[data-dialogue-edge="end"] button >> visible=true');
+      // Next through the answer until its topic list returns in its place.
+      const readAnswer = async (left) => {
+        if ((await next.count()) === 0) {
+          return;
+        }
+        assert.ok(left > 0, `${name}'s first topic returns to its list within six pages`);
+        await next.click();
+        await page.waitForTimeout(150);
+        await readAnswer(left - 1);
+      };
+      await inTurn(["topics", "return"], async (step) => {
         if (step === "topics") {
-          await panel.locator('[data-dialogue-edge="end"] button').click();
+          assert.equal(await next.count(), 0, `${name}'s first line offers its topics, not Next`);
+        } else {
+          await panel.locator(".ui-dialogue-choice-stack button >> visible=true").first().click();
+          await readAnswer(6);
         }
         await page.mouse.move(0, 0);
         await page.waitForTimeout(400);
@@ -5695,6 +5715,40 @@ export function batchCaptures(ctx) {
   };
   const artPolicyStoryPress = () =>
     screenViews("ada-0659-story-press", storyPress, ART_POLICY_VIEWS.slice(0, 1), ART_POLICY_ROWS);
+  // Clover's first greeting at Sunflower's growers in the Interaction card, on the notched phone
+  // and at 720x360 (`growers-greeting-<view>.png`). The greeting's page offers the topic list
+  // and its named exit in place of Next; the set fails if the page shows Next.
+  async function growersGreeting() {
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      const { model, reach } = sunflowerOutposts();
+      reach("growers");
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "grower", "Use at the growers opens Clover");
+      const shot = `growers-greeting-${sizeName(insets, viewport)}`;
+      await open(canonical(model, shot), { frozen: false, viewport });
+      const page = ctx.page();
+      if (insets) {
+        await ctx.phoneInsets();
+      }
+      await page.clock.resume();
+      const card = page.locator('[data-dialog="conversation"]');
+      await card.waitFor({ state: "visible" });
+      await page.locator('[data-dialog="conversation"][data-topic-page]').waitFor();
+      assert.match(
+        await card.locator(".ada-story-paragraph").first().textContent(),
+        /^A visitor! We grow food here/u,
+        "The card opens on Clover's greeting",
+      );
+      assert.equal(
+        await card.getByRole("button", { exact: true, name: CONTENT.labels.next }).count(),
+        0,
+        "The greeting offers its topics in place of Next",
+      );
+      await page.mouse.move(0, 0);
+      await page.waitForTimeout(500);
+      await ctx.pageShot(`${shot}.png`);
+    });
+  }
   // The supply run's Talk offer, headed by its name, with its two choices, idle and with a choice
   // focused.
   async function artPolicyDialogue() {
@@ -10424,6 +10478,7 @@ export function batchCaptures(ctx) {
     ),
     "ada-0390-screens-story": screensStory,
     "ada-0659-art-policy-dialogue": artPolicyDialogue,
+    "growers-greeting": growersGreeting,
     "ada-0659-art-policy-story": artPolicyStory,
     "ada-0659-story-press": artPolicyStoryPress,
     "ada-0659-art-policy-weapons": artPolicyWeapons,

@@ -1725,11 +1725,9 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
     "A traveler! Be careful. One of our guide beacons has gone dark.",
     "story",
   );
-  const next = f.button("Next");
-  expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
-  expect(next).toBe(f.panel.paging.next);
-  expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([true, false]);
-  f.press(next);
+  // The greeting's page offers its topic list in place of Next.
+  const next = f.panel.paging.next;
+  expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([true, true]);
   expect(f.button("What do beacons do?").getAttribute("data-ui-button-role")).toBe("secondary");
   f.press(f.button("What do beacons do?"));
   expect(f.panel.showLine).toHaveBeenLastCalledWith(
@@ -1740,6 +1738,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   // The same Previous and Next show on the topic's page.
   expect(f.button("Previous")).toBe(f.panel.paging.previous);
   expect(f.button("Next")).toBe(next);
+  expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
   expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([false, false]);
   expect(f.button("Previous").getAttribute("data-ui-button-role")).toBe("secondary");
   expect(f.doc.activeElement).toBe(f.button("Next"));
@@ -1786,12 +1785,13 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.station.setOpen(false);
   live = arrival;
   f.station.setOpen(true);
-  // One stable Next serves every visit: the reopened visit's first page now owns it.
-  expect(f.button("Next")).toBe(previousVisit);
+  // The reopened visit starts at its topic list with no topic read.
   expect(f.button("Previous")).toBeUndefined();
-  f.press(f.button("Next"));
-  expect(choose).toHaveBeenCalledOnce();
   expect(f.button("What do beacons do?").getAttribute("aria-label")).toBeNull();
+  // One stable Next serves every visit: the reopened visit's answer page now owns it.
+  f.press(f.button("What do beacons do?"));
+  expect(f.button("Next")).toBe(previousVisit);
+  expect(choose).toHaveBeenCalledOnce();
 });
 
 it("keeps the keeper name on the Talk pane and removes Talk eligibility when the caller withdraws it", () => {

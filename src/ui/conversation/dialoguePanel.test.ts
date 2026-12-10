@@ -12,9 +12,11 @@ import { ANDROMEDA_STATION_TOPICS } from "../../model/andromeda/index.ts";
 import {
   type DialogueState,
   type InteractionContext,
+  interactionCopy,
   isCartwheelDockingTalkPage,
 } from "../../model/index.ts";
 import { HUB_STATION } from "../../model/stations/primary/index.ts";
+import { topicConversationVisits } from "../../testing/topicConversations.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
@@ -566,7 +568,7 @@ describe("shared Earth and space dialogue presentation", () => {
       "ada",
     );
   });
-  it("uses Next to enter Loom's topics and Previous to restore the greeting without an outcome", () => {
+  it("offers Loom's topics on the greeting's page and Previous returns from an answer without an outcome", () => {
     setup();
     const parent = connectedParent();
     fixtureActionRoot(parent);
@@ -596,21 +598,20 @@ describe("shared Earth and space dialogue presentation", () => {
     expect(skip.hidden).toBe(true);
     const greeting = paragraph();
     expect(greeting).toContain("Welcome to Needle");
-    button("Next")!.click();
     expect(button("Who flies here?")).toBeDefined();
     expect(button("How do pilots learn?")).toBeDefined();
     expect(button("Next")).toBeUndefined();
-    expect(skip.hidden).toBe(true);
+    button("Who flies here?")!.click();
+    expect(paragraph()).toContain("We Avi fly");
     button("Previous")!.click();
     expect(paragraph()).toBe(greeting);
     expect(button("Previous")).toBeUndefined();
-    expect(button("Who flies here?")).toBeUndefined();
+    expect(button("Who flies here?")).toBeDefined();
     expect(choose).not.toHaveBeenCalled();
 
-    button("Next")!.click();
     button("Who flies here?")!.click();
-    expect(paragraph()).toContain("We Avi fly");
     button("Next")!.click();
+    expect(paragraph()).toBe(greeting);
     const completed = parent
       .all()
       .find((node) => node.getAttribute("aria-label") === "Who flies here?, Topic completed");
@@ -646,8 +647,6 @@ describe("shared Earth and space dialogue presentation", () => {
     const quest = () =>
       parent.all().find((node) => node.className.split(" ").includes("ada-dialogue-panel"))!.dataset
         .quest;
-    expect(quest()).toBe("story");
-    button("Next").click();
     expect(quest()).toBe("story");
     button("Who flies here?").click();
     expect(quest()).toBeUndefined();
@@ -1084,7 +1083,6 @@ it("binds native Skip and Close once with current callbacks and disposes their r
       .all()
       .find((node) => node.tag === "button" && !node.hidden && node.textContent === label)!;
   expect(skip.hidden).toBe(true);
-  button("Next").click();
   button("Discuss the repairs").click();
   expect(skip.hidden).toBe(false);
   const replacement = vi.fn();
@@ -1459,8 +1457,6 @@ describe("Station Talk task glyph", () => {
       title: "Wick",
     });
     expect(f.quest()).toBe("story");
-    f.button("Next").click();
-    expect(f.quest()).toBe("story");
     f.button("What do beacons do?").click();
     expect(f.quest()).toBeUndefined();
     f.button("Previous").click();
@@ -1501,99 +1497,172 @@ describe("Station Talk task glyph", () => {
   });
 });
 
-describe("Station Talk choice rows", () => {
-  // Every conversation Station Talk shows: Cartwheel hub's introduction and the docking scene's
-  // pages, then Wick's exchanges at an Andromeda station, each on its single Continue panel.
-  const visits = (): { context: InteractionContext; panel: DialogueState }[] => {
-    const dialogue = CONTENT.chapters[2]!.dialogue;
-    const cartwheel = [HUB_STATION];
-    let page: string | undefined = CARTWHEEL_STORY_SHIPS.scenes.docking.line;
-    while (page && !cartwheel.includes(page)) {
-      cartwheel.push(page);
-      const next: string | undefined = dialogue[page]?.then;
-      page = next === undefined || isCartwheelDockingTalkPage(next) ? next : undefined;
-    }
-    const continuePanel = (context: string, title: string, text: string): DialogueState => ({
-      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
-      context,
-      text,
-      title,
-    });
-    return [
-      ...cartwheel.map((key) => ({
-        context: { galaxy: 2, progress: { stage: 0 } },
-        panel: continuePanel(key, dialogue[key]?.speaker ?? "", dialogue[key]?.text ?? ""),
-      })),
-      ...ANDROMEDA_STATION_TOPICS.map((topic) => ({
-        context: { galaxy: 5, progress: { stage: topic === "ownsUp" ? 3 : 0 } },
-        panel: continuePanel(`andromeda:${topic}`, "Wick", ""),
-      })),
-    ];
+// Every conversation Station Talk shows: Cartwheel hub's introduction and the docking scene's
+// pages, then Wick's exchanges at an Andromeda station, each on its single Continue panel.
+const stationTalkVisits = (): { context: InteractionContext; panel: DialogueState }[] => {
+  const dialogue = CONTENT.chapters[2]!.dialogue;
+  const cartwheel = [HUB_STATION];
+  let page: string | undefined = CARTWHEEL_STORY_SHIPS.scenes.docking.line;
+  while (page && !cartwheel.includes(page)) {
+    cartwheel.push(page);
+    const next: string | undefined = dialogue[page]?.then;
+    page = next === undefined || isCartwheelDockingTalkPage(next) ? next : undefined;
+  }
+  const continuePanel = (context: string, title: string, text: string): DialogueState => ({
+    choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+    context,
+    text,
+    title,
+  });
+  return [
+    ...cartwheel.map((key) => ({
+      context: { galaxy: 2, progress: { stage: 0 } },
+      panel: continuePanel(key, dialogue[key]?.speaker ?? "", dialogue[key]?.text ?? ""),
+    })),
+    ...ANDROMEDA_STATION_TOPICS.map((topic) => ({
+      context: { galaxy: 5, progress: { stage: topic === "ownsUp" ? 3 : 0 } },
+      panel: continuePanel(`andromeda:${topic}`, "Wick", ""),
+    })),
+  ];
+};
+type TalkStep = { readonly choice: boolean; readonly label: string };
+type TalkVisit = { context: InteractionContext; panel: DialogueState };
+/** A mounted dialogue surface: its shown page, a forward press and Previous. */
+interface TalkSurface {
+  read(): {
+    choices: string[];
+    chosen: number;
+    next: string | undefined;
+    previous: boolean;
+    text: string;
   };
-  /** Talk mounted as station.ts mounts it, after the given presses from its first page. */
-  const pageAfter = (
-    visit: { context: InteractionContext; panel: DialogueState },
-    presses: readonly { readonly choice: boolean; readonly label: string }[],
-  ) => {
-    setup();
-    const parent = connectedParent();
-    fixtureActionRoot(parent);
-    const talkPaging = createDialoguePaging(
-      { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
-      parent as unknown as HTMLElement,
-    );
-    const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
-    parent.append(card.card as unknown as Element);
-    const read = () => ({
-      choose: vi.fn(),
-      context: visit.context,
-      panel: visit.panel,
-      stationId: "station",
-    });
-    const talk = createStationTalk(
-      parent as unknown as HTMLElement,
-      card,
-      talkPaging,
-      read,
-      () => true,
-      () => {},
-      () => {},
-    );
-    talk.render(read());
-    const shown = (button: unknown) => !(button as Element).hidden;
-    const choices = () =>
-      (card.choices as unknown as Element)
-        .all()
-        .filter(
-          (node) =>
-            node.tag === "button" &&
-            shown(node) &&
-            ![talkPaging.previous, talkPaging.next].includes(node as unknown as HTMLButtonElement),
-        );
-    for (const { choice, label } of presses) {
-      const button = choice
-        ? choices().find((node) => node.textContent === label)
-        : (talkPaging.next as unknown as Element);
-      button!.click();
-    }
-    return {
-      choices: choices().map((node) => node.textContent),
+  press(step: TalkStep): void;
+  previous(): void;
+}
+/** A choice's label, without the marker a completed topic adds. */
+const choiceLabel = (button: Element): string =>
+  button
+    .all()
+    .filter((node) => node.dataset.dialogueStatus)
+    .reduce((label, marker) => label.replace(marker.textContent, ""), button.textContent);
+/** Talk mounted as station.ts mounts it, on its first page. */
+const mountStationTalk = (visit: TalkVisit): TalkSurface => {
+  setup();
+  const parent = connectedParent();
+  fixtureActionRoot(parent);
+  const talkPaging = createDialoguePaging(
+    { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
+    parent as unknown as HTMLElement,
+  );
+  const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
+  parent.append(card.card as unknown as Element);
+  const choose = vi.fn();
+  const read = () => ({
+    choose,
+    context: visit.context,
+    panel: visit.panel,
+    stationId: "station",
+  });
+  const talk = createStationTalk(
+    parent as unknown as HTMLElement,
+    card,
+    talkPaging,
+    read,
+    () => true,
+    () => {},
+    () => {},
+  );
+  talk.render(read());
+  const shown = (button: unknown) => !(button as Element).hidden;
+  const choices = () =>
+    (card.choices as unknown as Element)
+      .all()
+      .filter(
+        (node) =>
+          node.tag === "button" &&
+          shown(node) &&
+          ![talkPaging.previous, talkPaging.next].includes(node as unknown as HTMLButtonElement),
+      );
+  return {
+    press: ({ choice, label }) =>
+      (choice
+        ? choices().find((node) => choiceLabel(node) === label)!
+        : (talkPaging.next as unknown as Element)
+      ).click(),
+    previous: () => (talkPaging.previous as unknown as Element).click(),
+    read: () => ({
+      choices: choices().map(choiceLabel),
+      chosen: choose.mock.calls.length,
       next: shown(talkPaging.next) ? talkPaging.next.textContent : undefined,
       previous: shown(talkPaging.previous),
       text: card.words.textContent,
-    };
+    }),
   };
+};
+/** Talk's page after the given presses from its first page. */
+const stationTalkPage = (visit: TalkVisit, presses: readonly TalkStep[]) => {
+  const talk = mountStationTalk(visit);
+  for (const step of presses) {
+    talk.press(step);
+  }
+  const { choices, next, previous, text } = talk.read();
+  return { choices, next, previous, text };
+};
+/** The Interaction card, as Use opens it, on its first page. */
+const mountInteractionCard = (visit: TalkVisit): TalkSurface => {
+  setup();
+  const parent = connectedParent();
+  fixtureActionRoot(parent);
+  const choose = vi.fn();
+  const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+    choose,
+    close: vi.fn(),
+    reducedMotion: () => false,
+    skip: vi.fn(),
+  });
+  interaction.show(visit.context, visit.panel);
+  const navigation = [CONTENT.labels.next, CONTENT.labels.previous];
+  const buttons = () =>
+    parent
+      .all()
+      .filter(
+        (node) =>
+          node.tag === "button" &&
+          !node.hidden &&
+          !["dialogue-skip", "conversation-close"].includes(node.dataset.action ?? ""),
+      );
+  const choices = () => buttons().filter((node) => !navigation.includes(node.textContent));
+  const paging = (label: string | undefined) =>
+    buttons().find((node) => node.textContent === label);
+  return {
+    press: ({ choice, label }) =>
+      (choice
+        ? choices().find((node) => choiceLabel(node) === label)!
+        : paging(CONTENT.labels.next)!
+      ).click(),
+    previous: () => paging(CONTENT.labels.previous)!.click(),
+    read: () => ({
+      choices: choices().map(choiceLabel),
+      chosen: choose.mock.calls.length,
+      next: paging(CONTENT.labels.next)?.textContent,
+      previous: paging(CONTENT.labels.previous) !== undefined,
+      text: parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
+        .textContent,
+    }),
+  };
+};
 
+describe("Station Talk choice rows", () => {
   it("offers at most two choices beside Previous or Next and three without", () => {
     const over = new Set<string>();
     let pages = 0;
-    for (const visit of visits()) {
+    for (const visit of stationTalkVisits()) {
       const seen = new Set<string>();
       // Every page reachable forward from the first, each page once.
       const explore = (
         presses: readonly { readonly choice: boolean; readonly label: string }[],
       ) => {
-        const page = pageAfter(visit, presses);
+        const page = stationTalkPage(visit, presses);
         const key = JSON.stringify(page);
         if (seen.has(key)) {
           return;
@@ -1615,7 +1684,64 @@ describe("Station Talk choice rows", () => {
       };
       explore([]);
     }
-    expect(pages).toBeGreaterThan(visits().length);
+    expect(pages).toBeGreaterThan(stationTalkVisits().length);
     expect([...over]).toEqual([]);
   });
+});
+
+describe("Topic list pages", () => {
+  const surfaces = { "Interaction card": mountInteractionCard, "Station Talk": mountStationTalk };
+  it.each(Object.keys(surfaces) as (keyof typeof surfaces)[])(
+    "%s offers each topic list on its introducing line's page and never repeats a line forward",
+    (surface) => {
+      const visits = [
+        ...topicConversationVisits(),
+        ...(surface === "Station Talk" ? stationTalkVisits() : []),
+      ];
+      const faults: string[] = [];
+      let pages = 0;
+      for (const visit of visits) {
+        const name = `${visit.panel.context}/${visit.panel.title}/${JSON.stringify(visit.context)}`;
+        const exit = interactionCopy(visit.context, visit.panel).topicExit?.label;
+        const talk = surfaces[surface](visit);
+        if (exit && !talk.read().choices.includes(exit)) {
+          faults.push(`${name}: the first page offers ${JSON.stringify(talk.read().choices)}`);
+        }
+        const seen = new Set<string>();
+        const key = ({ choices, next, text }: ReturnType<TalkSurface["read"]>) =>
+          JSON.stringify([text, choices, next]);
+        // Every page reachable forward from the first, each page once, returning by Previous,
+        // which retraces the path and is not a forward step.
+        const explore = () => {
+          const page = talk.read();
+          seen.add(key(page));
+          pages += 1;
+          const steps = [
+            ...page.choices.map((label) => ({ choice: true, label })),
+            ...(page.next === undefined ? [] : [{ choice: false, label: page.next }]),
+          ];
+          for (const step of steps) {
+            const { chosen } = talk.read();
+            talk.press(step);
+            const after = talk.read();
+            // An outcome leaves the following page to the model.
+            if (after.chosen > chosen) {
+              continue;
+            }
+            if (after.text === page.text) {
+              faults.push(`${name}: ${step.label} repeats "${page.text}"`);
+            }
+            if (!seen.has(key(after))) {
+              explore();
+            }
+            talk.previous();
+            expect(key(talk.read()), `${name}: Previous after ${step.label}`).toBe(key(page));
+          }
+        };
+        explore();
+      }
+      expect(pages).toBeGreaterThan(visits.length);
+      expect(faults).toEqual([]);
+    },
+  );
 });
