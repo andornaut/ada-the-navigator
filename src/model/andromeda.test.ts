@@ -207,8 +207,10 @@ describe("Andromeda chapter runtime", () => {
     expect(pickup.context).toBe("andromeda:parts");
     expect(pickup.title).toBe("Astra");
     // The card's line is the delivery objective as a sentence.
-    const deliveryLine = `${ANDROMEDA_CHAPTER.objectives[5]}.`;
-    expect(pickup.text).toBe([carriedItemName("beacon parts"), deliveryLine].join("\n\n"));
+    const deliveryObjective = ANDROMEDA_CHAPTER.objectives[5];
+    expect(pickup.text).toBe(
+      [carriedItemName("beacon parts"), `${deliveryObjective}.`].join("\n\n"),
+    );
     expect(pickup.choices).toEqual([{ id: "continue", label: CONTENT.labels.next }]);
     expect(JSON.stringify(context.progress)).toBe(before);
     expect(useAndromeda(context, target)?.dialogue).toEqual(pickup);
