@@ -190,8 +190,8 @@ interface Request {
   /** Where a conversation set aside for an immediate one resumes. */
   readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
   /**
-   * An answer to Ada's own press (a scan receipt or a Use answer), which ranks as a notice: below
-   * warnings, above every other line. Each press gets its answer, so the repeat memory skips it.
+   * An answer to Ada's own press (a scan receipt or a Use answer), which ranks as a game-state
+   * notice: below warnings, above every other line. Each press gets its answer, so the repeat memory skips it.
    */
   readonly notice?: true;
   /** The repeat memory's key for a pool the data does not declare as one. */
@@ -796,8 +796,8 @@ export class ConversationDirector {
 
   /**
    * One receipt per actual immutable outcome; distinct same-worded events remain distinct. The
-   * receipt is immediate and ranks as a notice, so it shows on the step its outcome is committed
-   * unless other immediate dialogue shows; then it waits, never dropped, and follows it.
+   * receipt is immediate and ranks as a game-state notice, so it shows on the step its outcome is
+   * committed unless other immediate dialogue shows; then it waits, never dropped, and follows it.
    */
   scanOutcome(outcome: ScanOutcome): void {
     if (outcome.galaxy !== this.galaxy || this.handledScanOutcomes.has(outcome)) {
@@ -819,7 +819,8 @@ export class ConversationDirector {
 
   /**
    * A line answering Ada's own Use press, in its speaker's voice. It is immediate and ranks as a
-   * notice: it shows at once unless other immediate dialogue shows; then it waits and follows it.
+   * game-state notice: it shows at once unless other immediate dialogue shows; then it waits and
+   * follows it.
    */
   useAnswer(line: ConversationLine, relevant?: () => boolean): void {
     const galaxy = this.galaxy;
@@ -904,8 +905,8 @@ export class ConversationDirector {
 
   /**
    * A supplied onceId is saved only when the line first shows. Explicit chapter guidance on
-   * Ada's arrival is immediate: it waits only for warnings and notices. Other arrival lore waits
-   * for the gap.
+   * Ada's arrival is immediate: it waits only for warnings and game-state notices. Other arrival
+   * lore waits for the gap.
    */
   poiArrival(
     instance: string,
@@ -1036,8 +1037,8 @@ export class ConversationDirector {
   }
 
   /**
-   * One flight step with the game notice showing, if any, at its rank (BOX_PRIORITIES). An
-   * ordinary notice ranks below warnings and above everything else: while it shows, requests
+   * One flight step with the game notice showing, if any, at its rank (BOX_PRIORITIES). A
+   * game-state notice ranks below warnings and above everything else: while it shows, requests
    * still queue and a warning or scan receipt may start or keep showing, but any other line waits
    * where it was and resumes once the notice clears. A press refusal outranks every line: the
    * line showing waits where it was, warnings included, and resumes with its own remaining time
@@ -1576,7 +1577,7 @@ export class ConversationDirector {
 
   /**
    * Whether a line shows over a game notice of rank `notice`, which then waits under it: a
-   * warning or a scan receipt over an ordinary notice, and no line over a press refusal.
+   * warning or a scan receipt over a game-state notice, and no line over a press refusal.
    */
   showsOver(notice: NoticeRank): boolean {
     this.revalidate();

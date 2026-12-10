@@ -187,6 +187,36 @@ describe("conversation gap", () => {
     expect(text(talk)).toBe("A long line of station lore to read.");
     expect(talk.showing!.elapsed).toBeCloseTo(1, 6);
   });
+
+  /** A Use answer showing a second, set aside by a story beat that is then tapped away. */
+  function answerUnderStoryBeat(relevant: () => boolean) {
+    const talk = director();
+    // A Use answer ranks as a game-state notice; a story beat ranks as a warning.
+    talk.useAnswer(astra("Nothing to use here, but a long answer."), relevant);
+    run(talk, 1);
+    talk.chapterCue(astra("A story beat."));
+    run(talk, 0.05);
+    expect(text(talk)).toBe("A story beat.");
+    return talk;
+  }
+
+  it("sets an exempt line aside for a higher exempt one, then resumes it where it was", () => {
+    const talk = answerUnderStoryBeat(() => true);
+    tap(talk);
+    run(talk, 0.05);
+    expect(text(talk)).toBe("Nothing to use here, but a long answer.");
+    // The answer showed at once, then ran through the step that brought the story beat.
+    expect(talk.showing!.elapsed).toBeCloseTo(1.05, 6);
+  });
+
+  it("drops a set-aside exempt line that is no longer relevant", () => {
+    let relevant = true;
+    const talk = answerUnderStoryBeat(() => relevant);
+    relevant = false;
+    tap(talk);
+    run(talk, 0.05);
+    expect(talk.showing).toBeNull();
+  });
 });
 
 describe("repeat memory", () => {

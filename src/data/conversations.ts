@@ -35,8 +35,8 @@ export type Speaker =
 
 /**
  * Highest first: a warning (Archie's broadcasts among them), then a first-flight lesson,
- * then Penny, then lore. Notices rank between warnings and lessons, and press refusals above
- * warnings (BOX_PRIORITIES).
+ * then Penny, then lore. Game-state notices rank between warnings and lessons, and press
+ * refusals above warnings (BOX_PRIORITIES).
  */
 export const CONVERSATION_PRIORITIES = ["warning", "lesson", "penny", "lore"] as const;
 export type ConversationPriority = (typeof CONVERSATION_PRIORITIES)[number];
@@ -44,8 +44,8 @@ export type ConversationPriority = (typeof CONVERSATION_PRIORITIES)[number];
 /**
  * What the box shows, highest first: the order in which waiting conversations start. A refusal
  * is the notice that answers Ada's own refused press (Dock, Travel here, Galaxies or any other
- * refused action): it takes the box at once, above warnings. Every other notice, a scan receipt
- * included, ranks as a notice.
+ * refused action): it takes the box at once, above warnings. Every other notice is a game-state
+ * notice and ranks as `notice`, as do a scan receipt and a Use answer.
  */
 export const BOX_PRIORITIES = ["refusal", "warning", "notice", "lesson", "penny", "lore"] as const;
 export type BoxPriority = (typeof BOX_PRIORITIES)[number];
