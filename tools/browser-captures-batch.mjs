@@ -3986,7 +3986,7 @@ export function batchCaptures(ctx) {
   // Escort counts (gameplay/ships.md "Escort counts"): Sunflower's growers guard frigate with
   // its support fighters, Andromeda's nearest hostile station with its swarm defenders and a
   // Phantom wreck's platform with its swarm drones, each placed by the game's own formation code,
-  // at 720x360 and on the notched phone. `escort-formations.json` keeps each formation's count.
+  // at 720x360 and on the notched phone. `escort-formations.json` keeps each capture's escort count.
   async function escortFormations() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     // Guard support names its leader in `escortOf`; station defenders and platform drones carry
@@ -4053,6 +4053,8 @@ export function batchCaptures(ctx) {
         flight.objects.some(({ id }) => id === site.id),
         "The hostile station materializes",
       );
+      // Closer once placed, so every defender of the ring draws in the 720x360 frame.
+      beside(flight, site, { x: 100, y: 0 });
       return { escorts: formationOnly(flight, site.id), leader: site.id, model };
     };
     const platform = () => {
@@ -4083,6 +4085,8 @@ export function batchCaptures(ctx) {
       const platformId = sitePlatformId(siteId);
       const body = flight.objects.find(({ id }) => id === platformId);
       assert.ok(body, "The wreck's platform loads with it");
+      // The platform and its drones draw beside Ada, the wreck behind her.
+      beside(flight, body, { x: 100, y: 0 });
       // The wreck stays beside its platform.
       return { escorts: formationOnly(flight, platformId, [wreckId]), leader: platformId, model };
     };
@@ -4097,8 +4101,8 @@ export function batchCaptures(ctx) {
       cases.flatMap((entry) => views.map((view) => [entry, view])),
       async ([[name, build], { insets, viewport }]) => {
         const { escorts, leader, model } = build();
-        counts[name] = { escorts, leader };
         const file = `escort-formations-${name}-${sizeName(insets, viewport)}`;
+        counts[file] = { escorts, leader };
         await open(canonical(model, file), { viewport });
         if (insets) {
           await ctx.phoneInsets();

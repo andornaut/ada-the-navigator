@@ -319,8 +319,8 @@ keylines. The visible-art sets (`tools/browser-captures-batch.mjs`) are `fleet`,
 `effects` and `controls`. `escort-formations` lets the game's own formation code place
 Sunflower's growers guard frigate with its support fighters, Andromeda's nearest
 hostile station with its swarm defenders and a Phantom wreck's platform with its
-swarm drones, at 720x360 and on the notched phone, and saves each formation's
-escort count in `escort-formations.json`. `enemy-facing` releases a fighter crossing past Ada, a
+swarm drones, at 720x360 and on the notched phone, and saves each
+capture's escort count in `escort-formations.json`. `enemy-facing` releases a fighter crossing past Ada, a
 fighter pulling out of a burst, a fighter strafing in its band, a frigate
 turning away while its turrets fire astern and a retaliator holding its band
 with its nose on Ada while its launcher fires. `keep-moving` releases an idle
