@@ -260,7 +260,13 @@ below.
   the focused control fully into view, including its focus ring.
 - Every modal dims the whole view and takes input exclusively; outside taps
   never activate controls underneath. One card shows at a time over one dim,
-  except a Station decision dialog over the dimmed Station page.
+  except a Station decision dialog over the dimmed Station page and the
+  Update offer over any card.
+- Modal cards form one explicit stack. Opening a card pushes it on top, and
+  it takes focus; closing pops it, and focus returns to the card beneath. The
+  Update offer is always the top card: a card opened while it shows goes
+  directly beneath it. Stack order alone sets which card draws on top; it is
+  never inferred from keyboard focus.
 - Keep the top-right X in every modal. Where cancellation is allowed, the
   X invokes the existing Cancel, Back or Close action exactly once, dismisses
   one layer and restores focus to the invoking control or a logical control
