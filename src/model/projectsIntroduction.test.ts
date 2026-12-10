@@ -15,6 +15,7 @@ import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { chartsPrice } from "./chartSales.ts";
 import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -235,7 +236,7 @@ describe("projects introduction", () => {
     const opening = [
       STATION_KEEPER_COPY.intro,
       STATION_KEEPER_COPY.projects,
-      "You've been charting! Here's 100 Stardust for your 2 new charts.",
+      `You've been charting! Here's ${chartsPrice(1, [first!.id, second!.id])} Stardust for your 2 new charts.`,
     ].join(" ");
     expect(welcome).toBe(opening);
   });

@@ -28,7 +28,7 @@ const [
   { settlementsNear, stationsNear },
   { landmarkSites },
   { JOB_POOL, JOB_REWARDS, JOB_TUNING },
-  { ACTIVITIES, ACTIVITY_REWARDS, DOCK_REPAIR_REWARD, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS },
+  { ACTIVITIES, DOCK_REPAIR_REWARD, MINING_CONTRACT_SHIPMENT, SUPPLY_ITEMS },
   { PHANTOM_DESTINATIONS },
   { deliveryDestination },
   { GALAXY_ID },
@@ -148,7 +148,8 @@ function copyBoard(galaxy, model, issuer, sites) {
     offers.push({
       ...delivery,
       item,
-      reward: JOB_REWARDS[galaxy][long ? "deliveryLong" : "deliveryShort"],
+      // The range's widest amount, for copy fit.
+      reward: JOB_REWARDS[galaxy][long ? "deliveryLong" : "deliveryShort"][1],
       target: { id: target.id, x: target.x, y: target.y },
     });
   }
@@ -199,7 +200,7 @@ function heldActivities(galaxy, model, issuer, sites) {
         id: activity.id,
         kind: "activity",
         place,
-        reward: JOB_REWARDS[galaxy].deliveryShort,
+        reward: JOB_REWARDS[galaxy].deliveryShort[1],
         rewardIsFinal: true,
         target: { id: target.id, x: target.x, y: target.y },
       },
@@ -215,18 +216,20 @@ function heldActivities(galaxy, model, issuer, sites) {
         rewardIsFinal: true,
         shipmentOre: MINING_CONTRACT_SHIPMENT,
       },
-      {
-        deposited: 0,
-        id: activity.id,
-        kind: "activity",
-        place: "hub",
-        reward: ACTIVITY_REWARDS[5],
-      },
     ];
   }
   if (activity.id === "guideCalf") {
     const start = { x: flight.player.x + 5000, y: flight.player.y };
-    return [{ id: activity.id, kind: "activity", place: "family", reward: activity.reward, start }];
+    return [
+      {
+        id: activity.id,
+        kind: "activity",
+        place: "family",
+        reward: activity.reward,
+        rewardIsFinal: true,
+        start,
+      },
+    ];
   }
   if (activity.id === "threadNeedle") {
     return [
@@ -237,6 +240,7 @@ function heldActivities(galaxy, model, issuer, sites) {
         lit: 0,
         place: "elderLoom",
         reward: activity.reward,
+        rewardIsFinal: true,
       },
     ];
   }
@@ -252,6 +256,7 @@ function heldActivities(galaxy, model, issuer, sites) {
         kind: "activity",
         place: "pip",
         reward: activity.reward,
+        rewardIsFinal: true,
         start,
         target: { id: settlement.id, x: settlement.x, y: settlement.y },
       },

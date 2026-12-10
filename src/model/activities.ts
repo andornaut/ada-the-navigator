@@ -1,9 +1,7 @@
 import {
   ACTIVITIES,
-  ACTIVITY_REWARDS,
   type ActivityDefinition,
   COURIER,
-  DOCK_REPAIR_REWARD,
   MINING_CONTRACT_DEPOSITS,
   SUPPLY_ITEMS,
 } from "../data/activities.ts";
@@ -12,7 +10,7 @@ import { byPosition } from "../data/galaxies.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { NEEDLE } from "../data/needle.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
-import { type TaskReward, taskReward } from "../data/questRewards.ts";
+import { drawReward, inRewardRange, type TaskReward, taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { settlementById, stationById, type StationSite } from "./stations/index.ts";
@@ -127,10 +125,12 @@ export interface ActivityTerms extends TaskReward {
 
 /**
  * A supply run's destination and pay by the delivery job rules: the known station nearest the
- * issuing outpost at least the delivery minimum away, paying the short or long delivery reward.
- * Null when no known station qualifies, so the outpost makes no offer.
+ * issuing outpost at least the delivery minimum away, paying an amount `next` draws from the
+ * short or long delivery range. Null when no known station qualifies, so the outpost makes no
+ * offer.
  */
 export function supplyTerms(
+  next: () => number,
   galaxy: GalaxyNumber,
   stations: readonly StationSite[],
   issuer: Vec,
@@ -140,11 +140,15 @@ export function supplyTerms(
     .filter((station) => length(station) >= JOB_TUNING.delivery.min)
     .sort((a, b) => length(a) - length(b))[0];
   const long = site && length(site) >= JOB_TUNING.delivery.longFrom;
-  const reward = site && byPosition(JOB_REWARDS, galaxy)[long ? "deliveryLong" : "deliveryShort"];
-  if (!site || reward === undefined) {
+  const range = site && byPosition(JOB_REWARDS, galaxy)[long ? "deliveryLong" : "deliveryShort"];
+  if (!site || range === undefined) {
     return null;
   }
-  return { reward, rewardIsFinal: true, target: { id: site.id, x: site.x, y: site.y } };
+  return {
+    reward: drawReward(range, next),
+    rewardIsFinal: true,
+    target: { id: site.id, x: site.x, y: site.y },
+  };
 }
 
 /** Accepts the place's activity into the empty slot on its terms; false when it is not on offer. */
@@ -314,30 +318,27 @@ function validActivityReward(
   value: Record<string, unknown>,
 ): boolean {
   const { reward, rewardIsFinal, shipmentOre } = value;
-  if (rewardIsFinal !== undefined && rewardIsFinal !== true) {
+  if (rewardIsFinal !== true) {
     return false;
   }
   if (activity.id === "miningContract") {
-    return rewardIsFinal
-      ? typeof shipmentOre === "number" &&
-          Number.isSafeInteger(shipmentOre) &&
-          shipmentOre > 0 &&
-          shipmentOre === reward
-      : shipmentOre === undefined && reward === ACTIVITY_REWARDS[5];
+    return (
+      typeof shipmentOre === "number" &&
+      Number.isSafeInteger(shipmentOre) &&
+      shipmentOre > 0 &&
+      shipmentOre === reward
+    );
   }
   if (shipmentOre !== undefined) {
     return false;
   }
-  if (activity.id === "dockRepairRun") {
-    return rewardIsFinal === true && reward === DOCK_REPAIR_REWARD;
-  }
   if (activity.id === "supplyRun") {
     const current = byPosition(JOB_REWARDS, galaxy);
-    return rewardIsFinal
-      ? reward === current.deliveryShort || reward === current.deliveryLong
-      : reward === 45 || reward === 75;
+    return [current.deliveryShort, current.deliveryLong].some(
+      (range) => range !== undefined && inRewardRange(range, reward),
+    );
   }
-  return rewardIsFinal === undefined && reward === activity.reward;
+  return reward === activity.reward;
 }
 
 /** Whether a saved activity is the galaxy's, offered by one of its places, with its reward. */

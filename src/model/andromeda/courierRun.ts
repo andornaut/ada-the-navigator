@@ -55,7 +55,7 @@ export function courierTerms(
       !destinations.some((object) => object && worldDistance(world, object, patrol) <= clearance)
     );
   });
-  return target ? { reward, start: { x: start.x, y: start.y }, target } : null;
+  return target ? { reward, rewardIsFinal: true, start: { x: start.x, y: start.y }, target } : null;
 }
 
 /** Find an optional stop for Pip when his story position has no suitable outpost. */

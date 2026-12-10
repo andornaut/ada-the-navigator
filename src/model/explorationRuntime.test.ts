@@ -549,12 +549,12 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     flight.velocity = { x: 0, y: 0 };
     model.step(0.001, idle);
     expect(model.state.tasks[1]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(balance + 100);
+    expect(model.state.economy.stardust).toBe(balance + taskReward(offer!));
     expect(model.state.jobs.boards[1]![issuer.id]!.map(({ id }) => id)).toEqual(
       ordinary.map(({ id }) => id),
     );
     model.step(0.001, idle);
-    expect(model.state.economy.stardust).toBe(balance + 100);
+    expect(model.state.economy.stardust).toBe(balance + taskReward(offer!));
     return;
   }
   throw new Error("No near-route hunt fixture admitted");

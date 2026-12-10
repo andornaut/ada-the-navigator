@@ -3,7 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ACTIVITIES } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { JOB_TUNING } from "../data/jobs.ts";
+import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
+import { inRewardRange } from "../data/questRewards.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import {
@@ -80,11 +81,16 @@ describe("Sunflower's story cards", () => {
     for (const id of OUTPOSTS) {
       const issuer = besideSunflowerPlace(model, id);
       const distance = Math.hypot(station.x - issuer.x, station.y - issuer.y);
-      const quote = distance >= JOB_TUNING.delivery.longFrom ? 150 : 100;
+      const range =
+        JOB_REWARDS[1]![
+          distance >= JOB_TUNING.delivery.longFrom ? "deliveryLong" : "deliveryShort"
+        ]!;
       expect(model.contextAction, id).toBe("talk");
       model.interact();
       const card = model.state.dialogue;
       expect(STORY_CARDS).not.toContain(card?.context);
+      const quote = Number(/(\d+) Stardust$/u.exec(card?.text ?? "")?.[1]);
+      expect(inRewardRange(range, quote), id).toBe(true);
       expect(card, id).toMatchObject({
         choices: [
           { id: "take", label: CONTENT.labels.activityTake },

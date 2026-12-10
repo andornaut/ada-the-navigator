@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { JOB_POOL } from "../data/jobs.ts";
+import { JOB_POOL, JOB_REWARDS } from "../data/jobs.ts";
+import { inRewardRange } from "../data/questRewards.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -164,7 +165,8 @@ describe("stations in Needle, Andromeda and Phantom", () => {
     expect(offers).toHaveLength(3);
     expect(offers.every(({ type }) => type === "survey" || type === "rescue")).toBe(true);
     for (const offer of offers) {
-      expect(offer.reward).toBe(offer.type === "survey" ? 75 : 150);
+      const range = JOB_REWARDS[6]![offer.type === "survey" ? "survey" : "rescue"]!;
+      expect(inRewardRange(range, offer.reward)).toBe(true);
       if (offer.type === "rescue") {
         expect(offer.item).toBe("a traveler's pod");
       }

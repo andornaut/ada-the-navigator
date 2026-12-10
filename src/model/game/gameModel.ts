@@ -135,7 +135,7 @@ import {
 } from "../cartwheel/approach/index.ts";
 import { cartwheelMiningChoices } from "../cartwheel/mining/index.ts";
 import type { ChapterContext, ChapterResult } from "../chapterProtocol.ts";
-import { chartPrice, chartSaleLine, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
+import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../chartSales.ts";
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
@@ -3844,7 +3844,7 @@ export class GameModel {
       return undefined;
     }
     this.endChartTrack(galaxy);
-    const amount = charts.length * chartPrice(galaxy);
+    const amount = chartsPrice(galaxy, charts);
     this.state.economy.stardust += amount;
     return { amount, line: chartSaleLine((key) => this.label(key), galaxy, charts) };
   }

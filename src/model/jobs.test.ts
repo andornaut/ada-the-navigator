@@ -13,13 +13,15 @@ import {
   GALAXY_LANDMARK_KINDS,
   JOB_REWARDS,
   JOB_TUNING,
+  type JobRewardKind,
+  type JobType,
   LANDMARK_GALAXIES,
   LANDMARK_KINDS,
   LANDMARK_TUNING,
   landmarkKinds,
   landmarkNameKey,
 } from "../data/jobs.ts";
-import { questReward, taskReward } from "../data/questRewards.ts";
+import { inRewardRange, questReward, taskReward } from "../data/questRewards.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -27,6 +29,7 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
+import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice } from "./chartSales.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
@@ -332,16 +335,63 @@ describe("landmarks", () => {
 });
 
 describe("job boards", () => {
-  it("pays the exact approved reward table by route position", () => {
-    const full = { deliveryLong: 150, deliveryShort: 100, hunt: 100, rescue: 150, survey: 75 };
+  it("pays the exact approved reward ranges by route position, as quests.md has them", () => {
+    const full = {
+      deliveryLong: [50, 60],
+      deliveryShort: [35, 45],
+      hunt: [35, 45],
+      rescue: [50, 60],
+      survey: [20, 30],
+    };
     expect(JOB_REWARDS).toEqual({
       1: full,
       2: full,
       3: full,
       4: full,
       5: full,
-      6: { rescue: 150, survey: 75 },
+      6: { rescue: [50, 60], survey: [20, 30] },
     });
+    const rows: Readonly<Record<string, JobRewardKind>> = {
+      "Delivery, long": "deliveryLong",
+      "Delivery, short": "deliveryShort",
+      "Lost-item hunt": "hunt",
+      "Rescue and tow": "rescue",
+      Survey: "survey",
+    };
+    const documented = Object.fromEntries(
+      markdownTable(QUESTS, "Job", "Typical minutes", "Stardust").rows.map(([job, , range]) => [
+        rows[job!],
+        range!.split("–").map(Number),
+      ]),
+    );
+    expect(documented).toEqual(full);
+  });
+
+  it("draws every amount in a job's range in steps of 5, equally likely, kept on the offer", () => {
+    const station = firstStation();
+    const outpost = { id: "growers", x: station.x + 4000, y: station.y };
+    const amounts = new Map<JobType, Map<number, number>>();
+    for (let made = 0; made < 600; made++) {
+      const book = emptyBook(made);
+      const board = stationBoard({ ...context(), outposts: [outpost] }, book, station);
+      expect(stationBoard({ ...context(), outposts: [outpost] }, book, station)).toEqual(board);
+      for (const { reward, type } of board) {
+        const counts = amounts.get(type) ?? new Map<number, number>();
+        counts.set(reward, (counts.get(reward) ?? 0) + 1);
+        amounts.set(type, counts);
+      }
+    }
+    for (const [type, counts] of amounts) {
+      const [low, high] = JOB_REWARDS[1]![type === "delivery" ? "deliveryShort" : type]!;
+      expect(
+        [...counts.keys()].sort((a, b) => a - b),
+        type,
+      ).toEqual([low, low + 5, high]);
+      const total = [...counts.values()].reduce((sum, count) => sum + count, 0);
+      for (const count of counts.values()) {
+        expect(Math.abs(count / total - 1 / 3), type).toBeLessThan(0.1);
+      }
+    }
   });
 
   it("never send a delivery to a story place that takes none, only to stations and outposts", () => {
@@ -390,14 +440,14 @@ describe("job boards", () => {
       const reach = distance(offer.target, station);
       if (offer.type === "delivery") {
         expect(offer.target.id).toBe("growers");
-        expect(offer.reward).toBe(JOB_REWARDS[1]!.deliveryShort);
+        expect(inRewardRange(JOB_REWARDS[1]!.deliveryShort!, offer.reward)).toBe(true);
       } else if (offer.type === "survey") {
         expect(landmarkSites(1).some(({ id }) => id === offer.target.id)).toBe(true);
-        expect(offer.reward).toBe(JOB_REWARDS[1]!.survey);
+        expect(inRewardRange(JOB_REWARDS[1]!.survey!, offer.reward)).toBe(true);
       } else {
         expect(reach).toBeGreaterThanOrEqual(3000);
         expect(reach).toBeLessThanOrEqual(7000);
-        expect(offer.reward).toBe(JOB_REWARDS[1]![offer.type]);
+        expect(inRewardRange(JOB_REWARDS[1]![offer.type]!, offer.reward)).toBe(true);
       }
       if (offer.type === "hunt") {
         expect(distance(offer.spot!, offer.target)).toBeLessThan(JOB_TUNING.hunt.radius);
@@ -429,7 +479,7 @@ describe("job boards", () => {
     expect(deliveryTo([station.id], [near])).toBeUndefined();
     const offer = deliveryTo([station.id], [near, farther, far]);
     expect(offer?.target).toEqual(far);
-    expect(offer?.reward).toBe(JOB_REWARDS[1]!.deliveryLong);
+    expect(inRewardRange(JOB_REWARDS[1]!.deliveryLong!, offer?.reward)).toBe(true);
     // A discovered station nearer than the outposts is preferred; undiscovered ones never count.
     // Station sites are at least 8000 apart, so a neighbour sits between 3000 and the outpost.
     const [other] = stationsNear(ECONOMY, 1, 19_000, station)
@@ -663,7 +713,7 @@ describe("jobs in play", () => {
     const before = model.state.economy.stardust;
     expect(model.contextAction).toBe("dock");
     model.interact();
-    const amount = chartPrice(1);
+    const amount = chartPrice(1, site.id);
     const text = `Charts sold: +${amount} Stardust`;
     expect(model.state.economy.stardust).toBe(before + amount);
     expect(model.state.notice).toBe(text);

@@ -4,15 +4,15 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
-import { CHART_PRICES } from "../data/jobs.ts";
+import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { CHART_PRICE_RANGE } from "../data/jobs.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
-import { chartPrice, chartsQuestId } from "./chartSales.ts";
+import { chartPrice, chartsPrice, chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -225,27 +225,27 @@ describe("in-world Use marker details", () => {
 });
 
 describe("chart sales", () => {
-  it("prices a chart by its galaxy's route position, as quests.md has it", () => {
-    expect(CHART_PRICES).toEqual({ 1: 50, 2: 65, 3: 85, 4: 85, 5: 85, 6: 85 });
-    // Each row's route position, or range "3 to 6", and its price.
-    const documented = Object.fromEntries(
-      markdownTable(QUESTS, "Route position", "Chart price (Stardust)").rows.flatMap(
-        ([positions, price]) => {
-          const [first, last = first] = positions!.split(" to ").map(Number);
-          return Array.from({ length: last! - first! + 1 }, (_, index) => [
-            first! + index,
-            Number(price),
-          ]);
-        },
-      ),
-    );
-    expect(documented).toEqual(CHART_PRICES);
+  it("draws each chart's price from quests.md's range in steps of 5, the same per chart", () => {
+    const [row] = markdownTable(QUESTS, "Chart price (Stardust)").rows;
+    expect(row?.[0]?.split("–").map(Number)).toEqual([...CHART_PRICE_RANGE]);
+    expect(CHART_PRICE_RANGE).toEqual([20, 30]);
     for (const galaxy of GALAXY_NUMBERS) {
-      expect(chartPrice(galaxy)).toBe(CHART_PRICES[ROUTE_POSITION[galaxy]]);
+      const prices = landmarkSites(galaxy).map(({ id }) => chartPrice(galaxy, id));
+      for (const [index, price] of prices.entries()) {
+        expect([20, 25, 30]).toContain(price);
+        expect(chartPrice(galaxy, landmarkSites(galaxy)[index]!.id)).toBe(price);
+      }
     }
-    // Sunflower, Whirlpool, Needle, Andromeda, Cartwheel and Phantom, in route order.
-    const prices = [1, 3, 4, 5, 2, 6].map((galaxy) => chartPrice(galaxy as GalaxyNumber));
-    expect(prices).toEqual([50, 65, 85, 85, 85, 85]);
+    const counts = new Map<number, number>();
+    const samples = 3000;
+    for (let index = 0; index < samples; index++) {
+      const price = chartPrice(1, `sample:${index}`);
+      counts.set(price, (counts.get(price) ?? 0) + 1);
+    }
+    expect([...counts.keys()].sort((a, b) => a - b)).toEqual([20, 25, 30]);
+    for (const count of counts.values()) {
+      expect(Math.abs(count / samples - 1 / 3)).toBeLessThan(0.03);
+    }
   });
 
   it("uses quests.md's and player-copy.md's strings", () => {
@@ -270,7 +270,7 @@ describe("chart sales", () => {
       line: {
         description: "Any station there will buy them.",
         kind: "job",
-        reward: "50 Stardust",
+        reward: `${chartPrice(1, first!.id)} Stardust`,
         target: null,
         text: "Sell 1 chart in Sunflower",
       },
@@ -285,7 +285,7 @@ describe("chart sales", () => {
     scan(model, second!.id);
     expect(model.state.progress[1].unsoldCharts).toEqual([first!.id, second!.id]);
     expect(row()?.line).toMatchObject({
-      reward: "100 Stardust",
+      reward: `${chartsPrice(1, [first!.id, second!.id])} Stardust`,
       text: "Sell 2 charts in Sunflower",
     });
     // One row per galaxy, which takes no task slot; charting leaves the track alone.
@@ -593,19 +593,20 @@ describe("chart sales", () => {
     model.state.progress[3].charted.push(whirlpool.id);
     model.state.progress[3].unsoldCharts = [whirlpool.id];
     const stardust = model.state.economy.stardust;
+    const paid = chartsPrice(1, [first!.id, second!.id]);
     dock(model);
-    expect(model.state.economy.stardust).toBe(stardust + 100);
+    expect(model.state.economy.stardust).toBe(stardust + paid);
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
     expect(model.state.progress[1].charted).toEqual([first!.id, second!.id]);
     expect(model.state.progress[3].unsoldCharts).toEqual([whirlpool.id]);
     const greeting = model.stationGreeting!;
     expect(greeting.count).toBe(3);
-    const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
+    const receipt = `You've been charting! Here's ${paid} Stardust for your 2 new charts.`;
     const plural = model.dockWelcome()!;
     expect(plural.line).toContain(`Come on in. ${receipt} `);
-    expect(plural.line.slice(...plural.chartPayout!)).toBe("100 Stardust");
+    expect(plural.line.slice(...plural.chartPayout!)).toBe(`${paid} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(plural);
-    expect(model.state.notice).toBe("Charts sold: +100 Stardust");
+    expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);
     // The notice waits under the Station welcome and shows once it closes.
     expect(model.noticeOpacity).toBe(0);
     expect(model.quests.some(({ id }) => id === chartsQuestId(1))).toBe(false);
@@ -616,14 +617,15 @@ describe("chart sales", () => {
     // A chart sells once; a later docking with one new chart names its landmark.
     scan(model, landmarkSites(1)[2]!.id);
     const before = model.state.economy.stardust;
+    const price = chartPrice(1, landmarkSites(1)[2]!.id);
     dock(model);
-    expect(model.state.economy.stardust).toBe(before + 50);
+    expect(model.state.economy.stardust).toBe(before + price);
     const name = landmarkLabel(label, landmarkSites(1)[2]!);
     const singular = model.dockWelcome()!;
     expect(singular.line).toContain(
-      `Good to see you again. You charted ${name}! Here's 50 Stardust for that chart.`,
+      `Good to see you again. You charted ${name}! Here's ${price} Stardust for that chart.`,
     );
-    expect(singular.line.slice(...singular.chartPayout!)).toBe("50 Stardust");
+    expect(singular.line.slice(...singular.chartPayout!)).toBe(`${price} Stardust`);
     expect(relaunch(CONTENT, model.save()).dockWelcome()).toEqual(singular);
     model.undock();
     const after = model.state.economy.stardust;
@@ -633,15 +635,18 @@ describe("chart sales", () => {
     expect(model.dockWelcome()!.chartPayout).toBeUndefined();
   });
 
-  it("sells at the galaxy's own route-position price", () => {
+  it("sells each chart at its own drawn price", () => {
     const model = flying(3);
-    const [first, second, third] = landmarkSites(3);
-    model.state.progress[3].charted.push(first!.id, second!.id, third!.id);
-    model.state.progress[3].unsoldCharts = [first!.id, second!.id, third!.id];
+    const charts = landmarkSites(3)
+      .slice(0, 3)
+      .map(({ id }) => id);
+    model.state.progress[3].charted.push(...charts);
+    model.state.progress[3].unsoldCharts = [...charts];
     const stardust = model.state.economy.stardust;
+    const paid = charts.reduce((sum, id) => sum + chartPrice(3, id), 0);
     dock(model);
-    expect(model.state.economy.stardust).toBe(stardust + 3 * 65);
-    expect(model.state.notice).toBe("Charts sold: +195 Stardust");
+    expect(model.state.economy.stardust).toBe(stardust + paid);
+    expect(model.state.notice).toBe(`Charts sold: +${paid} Stardust`);
   });
 
   it("restores charts saved before chart sales as sold, and rejects stray charts", () => {

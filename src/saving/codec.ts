@@ -1,7 +1,6 @@
 import { isFiniteNumber, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
-import { ACTIVITIES } from "../data/activities.ts";
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
 import { CRYSTAL_FLAGS, type CrystalFlag } from "../data/asteroidCatalog.ts";
 import {
@@ -1605,12 +1604,6 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
           ))
       ) {
         return null;
-      }
-    }
-    if (isRecord(value.tasks) && isRecord(value.tasks[4])) {
-      const task = value.tasks[4];
-      if (task.kind === "activity" && task.id === "threadNeedle" && task.reward === 150) {
-        task.reward = ACTIVITIES[4]!.reward;
       }
     }
     if (

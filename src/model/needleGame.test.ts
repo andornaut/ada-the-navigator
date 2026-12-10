@@ -629,7 +629,7 @@ describe("Captain Cadence admission and outcome", () => {
 });
 
 describe("mounted Needle interactions", () => {
-  it("restores completed shorter Needle courses and an already accepted task at the new payout", () => {
+  it("restores completed shorter Needle courses", () => {
     const model = launch(173);
     learn(model);
     model.choose("independent");
@@ -651,19 +651,6 @@ describe("mounted Needle interactions", () => {
     expect(
       current.objects.find(({ id }) => id === "holodisk") ?? current.world.notables.holodisk,
     ).toMatchObject(needleCourses(current)!.eye.holodisk);
-    Object.assign(resumed.state.progress[4], {
-      holodisk: true,
-      questComplete: true,
-      resolved: true,
-    });
-    resumed.state.tasks[4] = {
-      id: "threadNeedle",
-      kind: "activity",
-      lit: 6,
-      place: "elderLoom",
-      reward: 150,
-    };
-    expect(restoreSave(resumed.save())?.tasks[4]).toMatchObject({ lit: 6, reward: 50 });
   });
 
   it.each(["clean", "speed", "order"] as const)(
@@ -686,7 +673,7 @@ describe("mounted Needle interactions", () => {
       model.interact();
       model.choose("take");
       const story = structuredClone(model.state.progress[4].needle);
-      const reward = model.state.economy.stardust + 200;
+      const reward = model.state.economy.stardust + ACTIVITIES[4]!.reward!;
       const race = needleCourses(model.state.flight!)!.activity;
       const marker = () =>
         model.targetMarkers(GAME_AREA).find(({ id }) => id === NEEDLE_ACTIVITY_TARGET);
@@ -782,8 +769,8 @@ describe("mounted Needle interactions", () => {
       expect(model.state.economy.stardust).toBe(reward);
       expect(model.state.notice).toBe(
         run === "clean"
-          ? "Job complete: +200 Stardust Clean run! Every ring on the first try."
-          : "Job complete: +200 Stardust",
+          ? "Job complete: +110 Stardust Clean run! Every ring on the first try."
+          : "Job complete: +110 Stardust",
       );
       expect(model.state.progress[4].needle).toEqual(story);
       expect(marker()).toBeUndefined();

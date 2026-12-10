@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward, taskReward } from "../data/questRewards.ts";
+import { JOB_REWARDS } from "../data/jobs.ts";
+import { inRewardRange, questReward, taskReward } from "../data/questRewards.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { completeActivity, validActivity } from "./activities.ts";
@@ -49,37 +50,23 @@ describe("saved quest reward boundaries", () => {
     expect(restored.economy).toEqual(game.state.economy);
 
     const offered = stationBoard(context, restored, station);
-    expect(offered[0]).toEqual({ ...legacy[0], reward: 75, rewardIsFinal: true });
-    expect(offered.at(-1)).toEqual({ ...legacy[1], reward: 150, rewardIsFinal: true });
+    const survey = offered[0]!.reward;
+    expect(inRewardRange(JOB_REWARDS[1]!.survey!, survey)).toBe(true);
+    expect(offered[0]).toEqual({ ...legacy[0], reward: survey, rewardIsFinal: true });
+    const rescue = offered.at(-1)!.reward;
+    expect(inRewardRange(JOB_REWARDS[1]!.rescue!, rescue)).toBe(true);
+    expect(offered.at(-1)).toEqual({ ...legacy[1], reward: rescue, rewardIsFinal: true });
     expect(acceptJob(1, station.id, legacy[0].id, restored, station)).toBe("accepted");
     const accepted = restoreSave(JSON.stringify(restored))!;
     expect(accepted.tasks[1]).toEqual({
       ...legacy[0],
       kind: "job",
-      reward: 75,
+      reward: survey,
       rewardIsFinal: true,
     });
-    expect(taskReward(accepted.tasks[1]!)).toBe(75);
-    expect(completeJob(context, null, accepted)).toBe(75);
+    expect(taskReward(accepted.tasks[1]!)).toBe(survey);
+    expect(completeJob(context, null, accepted)).toBe(survey);
     expect(completeJob(context, null, accepted)).toBe(0);
-  });
-
-  it("retains legacy supply base and pays its displayed reward once", () => {
-    const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    const station = stationsNear(ECONOMY, 1, 20000, { x: 0, y: 0 })[0]!;
-    game.state.tasks[1] = {
-      carrying: true,
-      id: "supplyRun",
-      kind: "activity",
-      place: "growers",
-      reward: 45,
-      target: station,
-    };
-    const restored = restoreSave(game.save())!;
-    expect(restored).not.toBeNull();
-    expect(restored.tasks[1]?.reward).toBe(45);
-    expect(completeActivity(1, restored)).toBe(200);
-    expect(completeActivity(1, restored)).toBe(0);
   });
 
   it.each([30, 73, 100])(
@@ -109,20 +96,21 @@ describe("saved quest reward boundaries", () => {
   );
 
   it.each([
-    [2, "miningContract", "hub", 180],
-    [3, "guideCalf", "family", 105],
-    [4, "threadNeedle", "elderLoom", 50],
-    [5, "courierRun", "pip", 165],
+    [2, "miningContract", "hub", 100],
+    [3, "guideCalf", "family", 150],
+    [4, "threadNeedle", "elderLoom", 110],
+    [5, "courierRun", "pip", 180],
   ] as const)(
-    "keeps galaxy %i's accepted activity base valid through save and completion",
-    (galaxy, id, place, base) => {
+    "keeps galaxy %i's accepted activity quote valid through save and completion",
+    (galaxy, id, place, reward) => {
       const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
       game.state.tasks[galaxy] = {
         id,
         kind: "activity",
         place,
-        reward: base,
-        ...(id === "miningContract" ? { deposited: 0 } : {}),
+        reward,
+        rewardIsFinal: true,
+        ...(id === "miningContract" ? { shipmentOre: reward } : {}),
         ...(id === "threadNeedle" ? { lit: 0 } : {}),
         ...(id === "guideCalf" || id === "courierRun" ? { start: { x: 100, y: 100 } } : {}),
         ...(id === "courierRun"
@@ -135,8 +123,8 @@ describe("saved quest reward boundaries", () => {
       const restored = restoreSave(game.save())!;
       expect(restored).not.toBeNull();
       expect(validActivity(galaxy, { ...restored.tasks[galaxy] })).toBe(true);
-      expect(restored.tasks[galaxy]?.reward).toBe(base);
-      expect(completeActivity(galaxy, restored)).toBe(questReward(base));
+      expect(restored.tasks[galaxy]?.reward).toBe(reward);
+      expect(completeActivity(galaxy, restored)).toBe(reward);
       expect(completeActivity(galaxy, restored)).toBe(0);
     },
   );

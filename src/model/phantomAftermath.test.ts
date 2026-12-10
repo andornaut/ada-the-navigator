@@ -157,7 +157,7 @@ describe("Phantom dock repair runs", () => {
       id: "dockRepairRun",
       kind: "activity",
       place: issuer,
-      reward: 150,
+      reward: 125,
       rewardIsFinal: true,
       target: { id: nearer },
     });
@@ -167,7 +167,7 @@ describe("Phantom dock repair runs", () => {
     );
     expect(model.quests.find(({ id }) => id === questId)?.line).toMatchObject({
       destination: nearer,
-      reward: "150 Stardust",
+      reward: "125 Stardust",
       source: issuer,
     });
     const held = model.state.tasks[6]!;
@@ -222,22 +222,22 @@ describe("Phantom dock repair runs", () => {
     expect(resumed.contextAction).toBe("deliver");
     const before = resumed.state.economy.stardust;
     resumed.interact();
-    expect(resumed.state.economy.stardust).toBe(before + 150);
+    expect(resumed.state.economy.stardust).toBe(before + 125);
     expect(resumed.state.tasks[6]).toBeUndefined();
-    expect(resumed.state.notice).toBe("Job complete: +150 Stardust");
+    expect(resumed.state.notice).toBe("Job complete: +125 Stardust");
     expect(resumed.trackedQuest).not.toBe(questId);
     expect(resumed.carrying).toBe(false);
     expect(resumed.state.progress[6].phantom).toEqual(finale);
     resumed.choose("continue");
 
     const again = relaunch(CONTENT, resumed.save());
-    expect(again.state.economy.stardust).toBe(before + 150);
+    expect(again.state.economy.stardust).toBe(before + 125);
     visit(again, issuer);
     again.interact();
     expect(again.state.dialogue?.context).toBe(`activity:${issuer}`);
     again.choose("take");
     expect(again.state.tasks[6]).toMatchObject({ id: "dockRepairRun" });
-    expect(again.state.economy.stardust).toBe(before + 150);
+    expect(again.state.economy.stardust).toBe(before + 125);
     expect(again.state.progress[6].phantom).toEqual(finale);
   });
 });

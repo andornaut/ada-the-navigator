@@ -1,4 +1,5 @@
 import type { RoutePosition } from "./galaxies.ts";
+import type { RewardRange } from "./questRewards.ts";
 import { TALK_RANGE, TARGET_MARKER_RANGE } from "./ranges.ts";
 import type { GalaxyNumber } from "./types.ts";
 
@@ -52,17 +53,20 @@ export const JOB_TUNING = {
   },
 } as const;
 
-/** Final Stardust per job where offered (quests.md "Rewards"). */
+/**
+ * Each job's final Stardust range where offered (quests.md "Rewards"): an offer draws its amount
+ * in reward steps (questRewards.ts drawReward).
+ */
 const STATION_JOB_REWARDS = {
-  deliveryLong: 150,
-  deliveryShort: 100,
-  hunt: 100,
-  rescue: 150,
-  survey: 75,
-} as const;
+  deliveryLong: [50, 60],
+  deliveryShort: [35, 45],
+  hunt: [35, 45],
+  rescue: [50, 60],
+  survey: [20, 30],
+} as const satisfies Readonly<Record<JobRewardKind, RewardRange>>;
 
 export const JOB_REWARDS: Readonly<
-  Partial<Record<RoutePosition, Readonly<Partial<Record<JobRewardKind, number>>>>>
+  Partial<Record<RoutePosition, Readonly<Partial<Record<JobRewardKind, RewardRange>>>>>
 > = {
   1: STATION_JOB_REWARDS,
   2: STATION_JOB_REWARDS,
@@ -74,17 +78,10 @@ export const JOB_REWARDS: Readonly<
 };
 
 /**
- * Stardust per sold chart by route position (quests.md "Chart sales"): final amounts, never
- * scaled by questReward.
+ * Each chart's final Stardust price range in every galaxy (quests.md "Chart sales"), drawn per
+ * chart in reward steps, never scaled by questReward.
  */
-export const CHART_PRICES: Readonly<Record<RoutePosition, number>> = {
-  1: 50,
-  2: 65,
-  3: 85,
-  4: 85,
-  5: 85,
-  6: 85,
-};
+export const CHART_PRICE_RANGE: RewardRange = [20, 30];
 
 /**
  * Each galaxy's pool: what its jobs carry, tow and look for (quests.md "Job pool"). Phantom's

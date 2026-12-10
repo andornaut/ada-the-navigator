@@ -11,7 +11,7 @@ import {
   type JobRewardKind,
   type JobType,
 } from "../data/jobs.ts";
-import { taskReward } from "../data/questRewards.ts";
+import { drawReward, taskReward } from "../data/questRewards.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
 import { type LandmarkSite, landmarkSites } from "./landmarks.ts";
@@ -227,8 +227,8 @@ export function explorationLeadOffer(
   type: LeadJobType,
   phase: ExplorationLeadPhase = "placement",
 ): JobOffer | null {
-  const reward = byPosition(JOB_REWARDS, context.galaxy)[type];
-  if (reward === null || reward === undefined) {
+  const range = byPosition(JOB_REWARDS, context.galaxy)[type];
+  if (range === undefined) {
     return null;
   }
   const id = `lead:${site.id}`;
@@ -249,7 +249,16 @@ export function explorationLeadOffer(
   } else {
     target = huntTarget(context, next, station, { allowFallback: true, world });
   }
-  return target && { ...target, id, reward, rewardIsFinal: true, station: station.id, type };
+  return (
+    target && {
+      ...target,
+      id,
+      reward: drawReward(range, next),
+      rewardIsFinal: true,
+      station: station.id,
+      type,
+    }
+  );
 }
 
 /** A new discovery replaces the untaken lead. A held lead keeps its original drop state. */
@@ -279,15 +288,15 @@ function makeOffer(
   const fresh = order.filter((type) => !board.some((offer) => offer.type === type));
   for (const type of [...fresh, ...order.filter((type) => !fresh.includes(type))]) {
     const target = jobTarget(context, book, next, station, type);
-    const reward =
+    const range =
       target &&
       byPosition(JOB_REWARDS, context.galaxy)[rewardKind(type, distance(target.target, station))];
-    if (target && reward !== undefined && reward !== null) {
+    if (target && range) {
       book.jobs.made = made + 1;
       return {
         ...target,
         id: `job:${made}`,
-        reward,
+        reward: drawReward(range, next),
         rewardIsFinal: true,
         station: station.id,
         type,
@@ -297,14 +306,21 @@ function makeOffer(
   return null;
 }
 
-/** Reprice an unaccepted legacy posting without changing its slot, target, or identity. */
+/**
+ * Reprice an unaccepted legacy posting without changing its slot, target, or identity: its amount
+ * is drawn from a stream named by its id, so every repricing gives the same quote.
+ */
 function priceOffer(galaxy: GalaxyNumber, station: StationSite, offer: JobOffer): JobOffer {
-  const reward = byPosition(JOB_REWARDS, galaxy)[
+  const range = byPosition(JOB_REWARDS, galaxy)[
     rewardKind(offer.type, distance(offer.target, station))
   ];
-  return offer.rewardIsFinal || reward === undefined
+  return offer.rewardIsFinal || range === undefined
     ? offer
-    : { ...offer, reward, rewardIsFinal: true };
+    : {
+        ...offer,
+        reward: drawReward(range, randomStream(galaxy, `reward:${offer.id}`)),
+        rewardIsFinal: true,
+      };
 }
 
 /**

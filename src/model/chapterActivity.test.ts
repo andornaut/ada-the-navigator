@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { COURIER } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { questReward } from "../data/questRewards.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
@@ -275,7 +274,7 @@ describe("activity completion eligibility and run lifecycle", () => {
     expect(model.state.tasks[5]).toEqual(run);
     expect(patrol()).toHaveLength(3);
 
-    const reward = model.state.economy.stardust + questReward(run.reward);
+    const reward = model.state.economy.stardust + run.reward;
     const target = run.target!;
     const delta = worldDelta(world, start, target);
     const fraction = 0.5 / Math.hypot(delta.x, delta.y);
@@ -319,7 +318,8 @@ describe("activity completion eligibility and run lifecycle", () => {
       id: "courierRun",
       kind: "activity",
       place: "pip",
-      reward: 165,
+      reward: 180,
+      rewardIsFinal: true,
       start: { x: 0, y: 0 },
       target: { id: "settlement:0,0", x: 6000, y: 0 },
     };

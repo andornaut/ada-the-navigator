@@ -77,7 +77,13 @@ describe("tuning by route position", () => {
       expect(byPosition(table, 6)).toBe(byPosition(table, 2));
     }
     // The same final job prices apply in every eligible galaxy.
-    const full = { deliveryLong: 150, deliveryShort: 100, hunt: 100, rescue: 150, survey: 75 };
+    const full = {
+      deliveryLong: [50, 60],
+      deliveryShort: [35, 45],
+      hunt: [35, 45],
+      rescue: [50, 60],
+      survey: [20, 30],
+    };
     expect([1, 2, 3, 4, 5].map((position) => JOB_REWARDS[position as RoutePosition])).toEqual([
       full,
       full,
@@ -85,6 +91,6 @@ describe("tuning by route position", () => {
       full,
       full,
     ]);
-    expect(JOB_REWARDS[6]).toEqual({ rescue: 150, survey: 75 });
+    expect(JOB_REWARDS[6]).toEqual({ rescue: [50, 60], survey: [20, 30] });
   });
 });

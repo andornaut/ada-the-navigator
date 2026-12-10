@@ -1,5 +1,7 @@
-import { ROUTE_POSITION } from "../data/galaxies.ts";
-import { CHART_PRICES } from "../data/jobs.ts";
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
+import { CHART_PRICE_RANGE } from "../data/jobs.ts";
+import { drawReward } from "../data/questRewards.ts";
 import { STATION_KEEPER_COPY } from "../data/stationCopy.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import type { GalaxyNumber } from "../data/types.ts";
@@ -10,9 +12,14 @@ import { fill } from "./shop.ts";
 // Chart sales (gameplay/quests.md "Chart sales"): a landmark charted by Scan that pays no survey
 // waits as an unsold chart until Ada docks at any station in its galaxy, which buys them all.
 
-/** The Stardust one chart sells for in a galaxy, by its route position. */
-export function chartPrice(galaxy: GalaxyNumber): number {
-  return CHART_PRICES[ROUTE_POSITION[galaxy]];
+/** The Stardust a chart sells for: drawn from the chart price range by its galaxy and landmark. */
+export function chartPrice(galaxy: GalaxyNumber, chart: string): number {
+  return drawReward(CHART_PRICE_RANGE, randomStream(galaxy, `chart:${chart}`));
+}
+
+/** What a galaxy's station pays for `charts` together. */
+export function chartsPrice(galaxy: GalaxyNumber, charts: readonly string[]): number {
+  return charts.reduce((sum, chart) => sum + chartPrice(galaxy, chart), 0);
 }
 
 /** The keeper's line for a docking that sells `charts`, with the amount: one names its landmark. */
@@ -21,7 +28,7 @@ export function chartSaleLine(
   galaxy: GalaxyNumber,
   charts: readonly string[],
 ): string {
-  const amount = charts.length * chartPrice(galaxy);
+  const amount = chartsPrice(galaxy, charts);
   const site = charts.length === 1 ? landmarkById(galaxy, charts[0]!) : undefined;
   return site
     ? fill(STATION_KEEPER_COPY.charts.one, { amount, landmark: landmarkLabel(label, site) })
@@ -94,7 +101,7 @@ export function chartsQuestEntry(
       description: label("chartsAbout"),
       kind: "job",
       objectives: [{ checked: false, label: text }],
-      reward: fill(label("jobReward"), { amount: count * chartPrice(galaxy) }),
+      reward: fill(label("jobReward"), { amount: chartsPrice(galaxy, charts) }),
       target: null,
       text,
     },

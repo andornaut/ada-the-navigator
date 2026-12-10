@@ -1,17 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  ACTIVITIES,
-  ACTIVITY_REWARDS,
-  CALF,
-  MINING_CONTRACT_DEPOSITS,
-} from "../data/activities.ts";
+import { ACTIVITIES, CALF } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATIONS, lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
-import { JOB_TUNING } from "../data/jobs.ts";
-import { questReward } from "../data/questRewards.ts";
+import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
+import { inRewardRange } from "../data/questRewards.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -186,7 +181,8 @@ describe("repeatable activities", () => {
     id: "courierRun",
     kind: "activity",
     place: "pip",
-    reward: 165,
+    reward: 180,
+    rewardIsFinal: true,
     start: { x: 0, y: 0 },
     target: { id: "settlement", x: 5000, y: 0 },
   });
@@ -235,12 +231,15 @@ describe("repeatable activities", () => {
 
   it("initializes a courier run once and refuses incomplete terms or an occupied slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
-    expect(acceptActivity(5, complete, book, "pip", { reward: 165 })).toBe(false);
+    expect(acceptActivity(5, complete, book, "pip", { reward: 180, rewardIsFinal: true })).toBe(
+      false,
+    );
     const terms = {
-      reward: 165,
+      reward: 180,
+      rewardIsFinal: true,
       start: { x: 0, y: 0 },
       target: { id: "settlement", x: 5000, y: 0 },
-    };
+    } as const;
     expect(acceptActivity(5, complete, book, "pip", terms)).toBe(true);
     expect(heldActivity(5, book)?.courier).toEqual({
       patrolSpawned: false,
@@ -268,7 +267,8 @@ describe("repeatable activities", () => {
         id: "threadNeedle",
         lit: 0,
         place: "elderLoom",
-        reward: 150,
+        reward: 110,
+        rewardIsFinal: true,
       }),
     ).toBe(false);
   });
@@ -276,25 +276,33 @@ describe("repeatable activities", () => {
   it("keeps repeatable Needle gates separate from chapter progress and releases its task slot", () => {
     const book: Pick<GameState, "tasks"> = { tasks: {} };
     const chapter = complete;
-    expect(acceptActivity(4, chapter, book, "elderLoom", { reward: 50 })).toBe(true);
+    const terms = { reward: 110, rewardIsFinal: true } as const;
+    expect(acceptActivity(4, chapter, book, "elderLoom", terms)).toBe(true);
     expect(book.tasks[4]).toEqual({
       cleanRun: true,
       id: "threadNeedle",
       kind: "activity",
       lit: 0,
       place: "elderLoom",
-      reward: 50,
+      reward: 110,
+      rewardIsFinal: true,
     });
     expect(activityOffer(4, chapter, book, "elderLoom")).toBeUndefined();
-    expect(completeActivity(4, book)).toBe(200);
+    expect(completeActivity(4, book)).toBe(110);
     expect(completeActivity(4, book)).toBe(0);
     expect(activityOffer(4, chapter, book, "elderLoom")?.id).toBe("threadNeedle");
-    expect(acceptActivity(4, chapter, book, "elderLoom", { reward: 50 })).toBe(true);
+    expect(acceptActivity(4, chapter, book, "elderLoom", terms)).toBe(true);
     expect(book.tasks[4]).toMatchObject({ cleanRun: true, lit: 0 });
   });
 
   it("validates saved Needle gate counts and rejects chapter or foreign activity fields", () => {
-    const saved = { id: "threadNeedle", lit: 0, place: "elderLoom", reward: 50 };
+    const saved = {
+      id: "threadNeedle",
+      lit: 0,
+      place: "elderLoom",
+      reward: 110,
+      rewardIsFinal: true,
+    };
     for (const lit of [0, 1, 7, 8, 9, 10]) {
       expect(validActivity(4, { ...saved, lit }), String(lit)).toBe(true);
     }
@@ -317,21 +325,20 @@ describe("repeatable activities", () => {
   });
 
   it("pays the approved rewards across the repeatable activities", () => {
-    expect(ACTIVITY_REWARDS).toEqual({ 2: 105, 3: 50, 4: 165, 5: 180 });
-    expect(ACTIVITIES[3]?.reward).toBe(105);
+    expect(ACTIVITIES[3]?.reward).toBe(150);
     expect(ACTIVITIES[2]?.reward).toBe(100);
     expect(ACTIVITIES[1]?.reward).toBeUndefined();
     expect(ACTIVITIES[4]).toMatchObject({
       id: "threadNeedle",
       places: { elderLoom: "activityLoom" },
-      reward: 50,
+      reward: 110,
     });
     expect(ACTIVITIES[5]).toMatchObject({
       id: "courierRun",
       places: { pip: "activityPip" },
-      reward: 165,
+      reward: 180,
     });
-    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 150 });
+    expect(ACTIVITIES[6]).toMatchObject({ id: "dockRepairRun", reward: 125 });
   });
 
   it.each(OFFERS)(
@@ -348,7 +355,11 @@ describe("repeatable activities", () => {
         title: speaker,
       });
       if (galaxy === 1) {
-        expect(model.state.dialogue?.text).toMatch(/\n\n(?:100|150) Stardust$/u);
+        const quote = Number(/\n\n(\d+) Stardust$/u.exec(model.state.dialogue!.text)?.[1]);
+        const { deliveryLong, deliveryShort } = JOB_REWARDS[1]!;
+        expect([deliveryShort!, deliveryLong!].some((range) => inRewardRange(range, quote))).toBe(
+          true,
+        );
       }
       expect(model.state.dialogue).not.toBeNull();
       model.choose("take");
@@ -665,36 +676,6 @@ describe("repeatable activities", () => {
     expect(next.state.tasks[2]).toEqual(resumed.state.tasks[2]);
   });
 
-  it("continues an accepted legacy 30-ore contract with its partial progress and original payout", () => {
-    const game = atPlace(2, "hub");
-    const legacy = {
-      deposited: 12,
-      id: "miningContract",
-      kind: "activity",
-      place: "hub",
-      reward: 180,
-    } as const;
-    game.state.tasks[2] = legacy;
-    const model = relaunch(CONTENT, game.save());
-    const flight = model.state.flight!;
-    expect(heldActivity(2, model.state)).toEqual(legacy);
-    expect(model.jobObjective).toBe("Deposit ore at the hub: 12 of 30");
-    const before = model.state.economy.stardust;
-    const story = model.state.progress[2].deposited;
-    flight.cargo = 12;
-    expect(model.contextAction).toBe("deposit");
-    model.interact();
-    expect(heldActivity(2, model.state)?.deposited).toBe(24);
-    expect(model.state.economy.stardust).toBe(before);
-    model.choose("continue");
-    flight.cargo = MINING_CONTRACT_DEPOSITS - 24;
-    model.interact();
-    expect(model.state.progress[2].deposited).toBe(story + 18);
-    expect(model.state.tasks[2]).toBeUndefined();
-    expect(model.state.economy.stardust).toBe(before + questReward(180));
-    expect(model.state.notice).toBe("Job complete: +750 Stardust");
-  });
-
   it("sends a supply run to the nearest known station 3000 away, paying the delivery reward", () => {
     const model = atPlace(1, "growers");
     const flight = model.state.flight!;
@@ -712,8 +693,10 @@ describe("repeatable activities", () => {
     model.interact();
     expect(model.state.dialogue).not.toBeNull();
     const length = Math.hypot(site.x - growers.x, site.y - growers.y);
-    const reward = length >= JOB_TUNING.delivery.longFrom ? 150 : 100;
-    expect(model.state.dialogue?.text).toContain(`${reward} Stardust`);
+    const range =
+      JOB_REWARDS[1]![length >= JOB_TUNING.delivery.longFrom ? "deliveryLong" : "deliveryShort"]!;
+    const reward = Number(/(\d+) Stardust/u.exec(model.state.dialogue!.text)?.[1]);
+    expect(inRewardRange(range, reward)).toBe(true);
     const offer = interactionCopy(1, model.state.dialogue!).lines[0]!.inlineText;
     expect(
       typeof offer === "object" &&
@@ -1005,15 +988,15 @@ describe("Guide a calf", () => {
     flight.player = { x: flight.calf!.x + CALF.release + 10, y: flight.calf!.y };
     model.step(0.05, idle);
     expect(flight.calf!.following).toBe(false);
-    // Home with the family completes the guide, paying 105 with the notice alone.
+    // Home with the family completes the guide, paying 150 with the notice alone.
     const before = model.state.economy.stardust;
     Object.assign(flight.calf!, { x: family.x + CALF.home - 1, y: family.y });
     model.step(0.05, idle);
     expect(model.state.tasks[3]).toBeUndefined();
     expect(flight.calf).toBeUndefined();
     expect(model.calfAway).toBe(false);
-    expect(model.state.economy.stardust).toBe(before + questReward(105));
-    expect(model.state.notice).toBe("Job complete: +450 Stardust");
+    expect(model.state.economy.stardust).toBe(before + 150);
+    expect(model.state.notice).toBe("Job complete: +150 Stardust");
   });
 
   it("returns the calf to its start and places its pack again on reset, Drop and leaving", () => {

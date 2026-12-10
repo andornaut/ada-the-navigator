@@ -1,9 +1,9 @@
-import type { RoutePosition } from "./galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "./phantom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 // Repeatable activities (gameplay/quests.md "Repeatable activities"): once a galaxy's chapter is
-// complete, its story places offer one through Talk. Rewards are provisional tuning.
+// complete, its story places offer one through Talk. Rewards are final amounts and provisional
+// tuning.
 
 export type ActivityId =
   "courierRun" | "dockRepairRun" | "guideCalf" | "miningContract" | "supplyRun" | "threadNeedle";
@@ -16,24 +16,16 @@ export interface ActivityDefinition {
   readonly name: string;
   /** Each offering story place's id, to its activity line's label key. */
   readonly places: Readonly<Record<string, string>>;
-  /** Its reward; a supply run pays the delivery rewards for its length instead. */
+  /** Its final reward; a supply run pays the delivery rewards for its length instead. */
   readonly reward?: number;
 }
-
-/** Activity base rewards by route position, including the legacy Cartwheel contract. */
-export const ACTIVITY_REWARDS: Readonly<Partial<Record<RoutePosition, number>>> = {
-  2: 105,
-  3: 50,
-  4: 165,
-  5: 180,
-};
 
 /** The cumulative goal of an already accepted legacy Cartwheel contract. */
 export const MINING_CONTRACT_DEPOSITS = 30;
 /** Each new Cartwheel contract requires a single shipment and pays one Stardust per ore. */
 export const MINING_CONTRACT_SHIPMENT = 100;
 
-export const DOCK_REPAIR_REWARD = 150;
+export const DOCK_REPAIR_REWARD = 125;
 
 /** Each galaxy's repeatable activity. */
 export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinition>>> = {
@@ -60,21 +52,21 @@ export const ACTIVITIES: Readonly<Partial<Record<GalaxyNumber, ActivityDefinitio
     id: "guideCalf",
     name: "Guide a calf",
     places: { family: "activityFamily" },
-    reward: ACTIVITY_REWARDS[2]!,
+    reward: 150,
   },
   4: {
     goal: "needleGoal",
     id: "threadNeedle",
     name: "Thread the needle",
     places: { elderLoom: "activityLoom" },
-    reward: ACTIVITY_REWARDS[3]!,
+    reward: 110,
   },
   5: {
     goal: "courierGoal",
     id: "courierRun",
     name: "Courier run",
     places: { pip: "activityPip" },
-    reward: ACTIVITY_REWARDS[4]!,
+    reward: 180,
   },
   6: {
     goal: "dockRepairGoal",

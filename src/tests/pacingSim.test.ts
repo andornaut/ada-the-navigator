@@ -336,18 +336,17 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
       const without = runSeed(config, seed);
       expect(without.runs[0]!.stardust.jobs).toBe(0);
       const withJobs = runSeed({ ...config, behaviour: { ...behaviour, jobs: true } }, seed);
-      // Sunflower completion payouts use the current final prices.
+      // Sunflower completion payouts fall within the current final ranges.
       const rewards = JOB_REWARDS[1]!;
       const flight = withJobs.runs[0]!;
-      const fixed =
-        rewards.survey! * (flight.jobs.survey ?? 0) +
-        rewards.hunt! * (flight.jobs.hunt ?? 0) +
-        rewards.rescue! * (flight.jobs.rescue ?? 0);
-      const deliveries = flight.jobs.delivery ?? 0;
-      expect(flight.stardust.jobs).toBeGreaterThanOrEqual(
-        fixed + rewards.deliveryShort! * deliveries,
-      );
-      expect(flight.stardust.jobs).toBeLessThanOrEqual(fixed + rewards.deliveryLong! * deliveries);
+      const bound = (end: 0 | 1) =>
+        rewards.survey![end] * (flight.jobs.survey ?? 0) +
+        rewards.hunt![end] * (flight.jobs.hunt ?? 0) +
+        rewards.rescue![end] * (flight.jobs.rescue ?? 0) +
+        (end ? rewards.deliveryLong![1] : rewards.deliveryShort![0]) * (flight.jobs.delivery ?? 0);
+      expect(flight.stardust.jobs).toBeGreaterThanOrEqual(bound(0));
+      expect(flight.stardust.jobs).toBeLessThanOrEqual(bound(1));
+      expect(flight.stardust.jobs % 5).toBe(0);
       samples.set(seed, { withJobs, without });
     });
 

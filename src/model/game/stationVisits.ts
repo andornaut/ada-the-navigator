@@ -2,6 +2,8 @@
  * What a station or place visit is due to show: Cartwheel's hub introduction and docking scene, a
  * place's story card and the activity it offers, as functions of content and state.
  */
+import { randomStream } from "@andornaut/game-kit/runtime/random";
+
 import { MINING_CONTRACT_SHIPMENT } from "../../data/activities.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
@@ -112,7 +114,7 @@ export function activityTerms(
   }
   if (activity.id === "supplyRun") {
     const stations = state.progress[f.galaxy].stations.flatMap((id) => stationSite(f, id) ?? []);
-    return supplyTerms(f.galaxy, stations, at);
+    return supplyTerms(randomStream(f.seed, `supply:${place}`), f.galaxy, stations, at);
   }
   if (activity.id === "dockRepairRun") {
     const world = flightWorldContext(f);
@@ -127,11 +129,11 @@ export function activityTerms(
   }
   if (activity.id === "guideCalf") {
     const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);
-    return start ? { reward: activity.reward!, start } : null;
+    return start ? { reward: activity.reward!, rewardIsFinal: true, start } : null;
   }
   return activity.id === "miningContract"
     ? { reward: activity.reward!, rewardIsFinal: true, shipmentOre: MINING_CONTRACT_SHIPMENT }
-    : { reward: activity.reward! };
+    : { reward: activity.reward!, rewardIsFinal: true };
 }
 
 /**

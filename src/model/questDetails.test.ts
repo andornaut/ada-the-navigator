@@ -85,7 +85,7 @@ function job(type: HeldJob["type"]): HeldJob {
     id: "held",
     item: "seeds",
     kind: "job",
-    reward: JOB_REWARDS[1]![type === "delivery" ? "deliveryShort" : type]!,
+    reward: JOB_REWARDS[1]![type === "delivery" ? "deliveryShort" : type]![0],
     station: "station:issuer",
     target: { id: "station:receiver", x: 6000, y: 7000 },
     type,
@@ -295,7 +295,7 @@ describe("accepted optional task facts", () => {
       id: "supplyRun",
       kind: "activity",
       place: "workshop",
-      reward: JOB_REWARDS[1]!.deliveryLong!,
+      reward: JOB_REWARDS[1]!.deliveryLong![0],
       target: { id: "station:receiver", x: 6000, y: 7000 },
     } as const;
     model.state.progress[1].known.push(task.place);
