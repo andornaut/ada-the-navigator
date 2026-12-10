@@ -322,9 +322,11 @@ describe("shield recharge ore guidance", () => {
     // The guidance plays again once Ada is the repeat distance away and the repeat time has
     // passed, the shield full meanwhile.
     flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
-    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 0.05) {
+    // Idle, shielded and with nothing in reach, the wait needs no fine steps.
+    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
+      calm(flight);
       flight.shield = model.shieldMax;
-      model.step(0.05, idle);
+      model.step(5, idle);
       model.dismissConversation();
     }
     flight.shield = model.shieldMax * 0.5;

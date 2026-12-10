@@ -307,15 +307,17 @@ describe("paused protection", () => {
     const enemy = frigate(1, "drones-frigate", { x: site.x + 400, y: site.y });
     enemy.enemy!.engaged = true;
     flight.objects.push(enemy);
-    // The warning waits out the conversation gap after any line before it.
-    const steps = (3 * CONVERSATION_TUNING.gapSeconds) / SIMULATION_STEP_SECONDS;
-    for (let step = 0; step < steps && !model.warningShowing; step++) {
-      if (model.conversation && !model.warningShowing) {
-        model.dismissConversation();
+    // The warning waits out the conversation gap after any line before it. Ada is held in place
+    // and shielded, so the wait takes coarse steps.
+    const wait = 0.25;
+    for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += wait) {
+      if (model.warningShowing) {
+        break;
       }
+      model.dismissConversation();
       flight.shield = model.shieldMax;
       flight.player = { x: site.x + 150, y: site.y };
-      model.step(SIMULATION_STEP_SECONDS, idle);
+      model.step(wait, idle);
     }
     expect(model.warningShowing).toBe(true);
     expect(model.conversation?.key.startsWith("warning:drones:")).toBe(true);

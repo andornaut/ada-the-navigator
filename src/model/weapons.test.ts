@@ -417,22 +417,25 @@ describe("low ammunition guidance", () => {
     // A refill above the threshold re-arms the warning for the next crossing, which plays again
     // once Ada is the repeat distance away and the repeat time has passed.
     flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
-    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 0.05) {
+    // Idle, shielded and with nothing in reach, the wait needs no fine steps.
+    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
+      flight.objects = [];
+      flight.shots = [];
       flight.shield = model.shieldMax;
-      model.step(0.05, idle);
+      model.step(5, idle);
       model.dismissConversation();
     }
     flight.ammo[weapon] = threshold(weapon, 1) + 1;
     flight.fireCooldown = 0;
     model.step(0.01, aim);
     // Another line may hold the box first; the warning follows it, the gap apart.
-    for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.05) {
+    for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.5) {
       if (model.conversation?.text === warning(name)) {
         break;
       }
       model.dismissConversation();
       flight.shield = model.shieldMax;
-      model.step(0.05, idle);
+      model.step(0.5, idle);
     }
     expect(model.conversation?.text).toBe(warning(name));
   });

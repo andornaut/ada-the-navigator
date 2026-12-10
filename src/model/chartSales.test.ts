@@ -99,18 +99,22 @@ function dock(model: GameModel): string {
   return station.id;
 }
 
-/** Holds Ada still, tapping through each line, and returns the instances heard in order. */
+/**
+ * Holds Ada still, tapping through each line, and returns the instances heard in order. Lines
+ * play the conversation gap apart, so one-second steps suffice.
+ */
 function listen(model: GameModel, seconds: number, terminal: string): string[] {
   const flight = model.state.flight!;
   const point = { ...flight.player };
   const heard: string[] = [];
-  for (let step = 0; step < seconds / 0.05; step++) {
+  const step = 1;
+  for (let waited = 0; waited < seconds; waited += step) {
     flight.objects = flight.objects.filter(
       (object) => object.kind !== "enemy" && object.kind !== "hazard" && object.kind !== "debris",
     );
     flight.shots = [];
     at(model, point);
-    model.step(0.05, idle);
+    model.step(step, idle);
     model.dismissNotice();
     const line = model.conversation;
     if (line) {
