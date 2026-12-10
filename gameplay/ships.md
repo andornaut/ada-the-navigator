@@ -375,18 +375,20 @@ Every turret and every forward-gun ship's nose follow it:
 
 - **Aim:** each galaxy has one Aim value ([Difficulty](#difficulty)), the only
   aiming difficulty setting. It scales how far Lead and Trend shots lead and
-  sets the volley error, 5° × (1 − Aim) + 1° either side. Each enemy keeps its
-  own Aim for its life: the galaxy's value varied per ship by the amount below.
+  sets the volley error from the galaxy's Aim, 5° × (1 − Aim) + 1° either side.
+  Each enemy keeps its own Aim for its lead for its life: the galaxy's value
+  varied per ship by the amount below.
 - **Modes:** each volley draws one mode by the shares below. Direct aims at
   Ada's current position. Lead aims at where she will be when the shot arrives,
   from her velocity over the short window, scaled by Aim. Trend does the same
   from her velocity over the long window, so back-and-forth jinking averages
   out and the shot lands near the middle of her weave.
-- **Bracketing:** an enemy with several weapons gives them different modes in
-  rotation within each volley, so one volley covers both where Ada is and where
-  she is heading.
-- **Missiles:** Heavy and Rapid Missiles never use Direct; they draw Lead or
-  Trend in proportion to those shares.
+- **Bracketing:** weapons of one enemy that share a firing interval take
+  different modes in rotation within each volley, so one volley covers both
+  where Ada is and where she is heading. A weapon on its own interval draws its
+  mode per shot.
+- **Missiles:** Heavy and Rapid Missiles never use Direct; they rotate Lead,
+  Trend, Lead, so neighbouring missile weapons can both lead.
 - **Error and drift:** each volley adds a random error up to the volley error
   either side of its line, on top of a slow sideways drift up to the drift limit,
   changing smoothly over the drift change time.
@@ -706,8 +708,10 @@ level and fire rate. Ambient capitals appear in every region. Admit the
 complete formation within existing population, archetype and footprint caps or
 wait. Required story/quest guard frigates are always present with their support
 fighters as listed above. Reserve actual required sites, hulls and
-exclusion zones before optional rocks/ambient encounters, then fit support
-under existing caps. At activation, ambient enemies that block a required
+exclusion zones before optional rocks/ambient encounters, then place support.
+Support takes its drawn count where the geometry allows; when it cannot fit,
+it shrinks to what fits, never below one fighter. Whirlpool's Sounder keeps
+its authored escorts. At activation, ambient enemies that block a required
 guard's spot or budget are moved or removed; the guard and its required site
 enter the world together, never one without the other
 ([Rules](rules.md#space-encounters-and-feedback)). Never turn failed placement into an empty route plan,
