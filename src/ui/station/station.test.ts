@@ -30,7 +30,7 @@ import {
 } from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { createDialoguePaging } from "../dialoguePanel.ts";
+import { createDialoguePaging, DIALOGUE_PANEL_STYLE } from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
   createItemLevelSubtitle,
@@ -39,7 +39,6 @@ import {
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
-import { FRAME_LINE, SPACING, units } from "../layout/core/index.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
 import { STATION_STYLE } from "../layout/stationStyle.ts";
@@ -163,12 +162,21 @@ describe("shop style", () => {
 });
 
 describe("Talk panel style", () => {
-  it("insets Talk's content a gap inside the task outline, tinted or not", () => {
+  it("draws Talk's content flush with the body and no task box, quest page or not", () => {
     const talk = /> \.ada-station-talk\{([^}]*)\}/u.exec(STATION_STYLE)![1]!;
-    expect(talk).toContain(`padding:${units(FRAME_LINE + SPACING.gap)};`);
-    expect(talk).toContain("box-sizing:border-box;");
+    expect(talk).toContain("padding:0;");
     expect(STATION_STYLE).not.toMatch(
-      /\.ada-station-talk[^{}]*\[data-quest\][^{}]*\{[^}]*padding/u,
+      /\.ada-station-talk[^{}]*\[data-quest\][^{}]*\{[^}]*(?:padding|outline|background)/u,
+    );
+    // The task outline and tint skip Talk's panel; the conversation card keeps them.
+    const task = /([^{}]*)\{[^}]*outline:[^}]*var\(--ada-dialogue-accent\)/u.exec(
+      DIALOGUE_PANEL_STYLE,
+    )![1]!;
+    expect(task).toContain(".ada-dialogue-panel:not(.ada-station-talk)[data-quest]");
+    expect(task).toContain(".ada-conversation:where([data-quest])");
+    // Previous and Next in the choice column add no press overflow that would make it scroll.
+    expect(STATION_STYLE).toMatch(
+      /\.ada-station-talk \.ada-dialogue-controls > \.ui-action::before\{\s*content:none\s*\}/u,
     );
   });
 });

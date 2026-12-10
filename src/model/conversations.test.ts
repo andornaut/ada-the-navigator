@@ -2179,30 +2179,43 @@ describe("Use copy resolution", () => {
     expect(lead.topicExit).toBeUndefined();
   });
 
-  it("keeps the completed Hub topic attached to the authored option after reordering", () => {
+  it("keeps a completed docked topic attached to its authored option after reordering", () => {
     const hub = { ...panel, context: "hub" };
-    const copy = interactionCopy(2, hub);
+    const authored = interactionCopy(2, hub);
+    // A second option to reorder against the Hub's one authored topic.
+    const copy = {
+      ...authored,
+      topics: [
+        ...authored.topics,
+        {
+          id: "fixture-topic",
+          label: "Fixture question?",
+          lines: [{ speaker: "Quartz", text: "Fixture answer." }],
+          returnTo: "topics" as const,
+        },
+      ],
+    };
     const run = new InteractionConversation();
     run.setDocked("hub");
     run.show(copy, hub);
     run.advance();
-    const stale = run.topicAction("hub-users");
+    const stale = run.topicAction("ore-for-shields");
     const staleExit = run.topicExitAction();
     stale();
-    expect(run.line?.text).toContain("Independent miners");
+    expect(run.line?.speaker).toBe("Astra");
+    expect(run.line?.text).toContain("ten percent shield");
     run.advance();
     run.hide();
     run.show({ ...copy, topics: [...copy.topics].reverse() }, { ...hub });
     run.advance();
-    expect(run.topics.map(({ id }) => id)).toEqual(["ore-for-shields", "hub-users"]);
+    expect(run.topics.map(({ id }) => id)).toEqual(["fixture-topic", "ore-for-shields"]);
     stale();
     staleExit();
     expect(run.topicExitLabel).toBe("Ask where to find ore");
-    expect(run.completedTopic("ore-for-shields")).toBe(false);
-    expect(run.completedTopic("hub-users")).toBe(true);
-    run.topicAction("ore-for-shields")();
-    expect(run.line?.speaker).toBe("Astra");
-    expect(run.line?.text).toContain("ten percent shield");
+    expect(run.completedTopic("fixture-topic")).toBe(false);
+    expect(run.completedTopic("ore-for-shields")).toBe(true);
+    run.topicAction("fixture-topic")();
+    expect(run.line?.text).toBe("Fixture answer.");
   });
 
   it("offers Wick's main question once and leads from his answer to the beacon", () => {

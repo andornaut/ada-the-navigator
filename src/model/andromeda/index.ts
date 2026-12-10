@@ -16,6 +16,7 @@ export {
 export { andromedaRelayWaypoint } from "./relay/index.ts";
 export {
   ANDROMEDA_RUNTIME,
+  ANDROMEDA_STATION_TOPICS,
   andromedaAction,
   andromedaCourierActor,
   andromedaCourierMarkers,

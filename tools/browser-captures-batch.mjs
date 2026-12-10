@@ -58,6 +58,7 @@ const [
   { GAME_AREA },
   { PHANTOM_DESTINATIONS, PHANTOM_FLAGSHIP },
   { visitCartwheelHubFixture },
+  { worldNearestSettlerStation },
   { jumpStepAt, readQuantumJump },
   { default: quantumJumpData },
   { hit },
@@ -99,6 +100,7 @@ const [
   import(new URL("../src/model/edgeMarkers.ts", import.meta.url)),
   import(new URL("../src/data/phantom.ts", import.meta.url)),
   import(new URL("../src/testing/cartwheel.fixture.ts", import.meta.url)),
+  import(new URL("../src/model/andromeda/places/index.ts", import.meta.url)),
   import(new URL("../src/art/quantumJump.ts", import.meta.url)),
   import(new URL("../public/art/quantum-jump.json", import.meta.url), { with: { type: "json" } }),
   import(new URL("../src/model/flight/hitResolution.ts", import.meta.url)),
@@ -5302,170 +5304,207 @@ export function batchCaptures(ctx) {
     };
   };
   const screensStation = () => screenViews("ada-0390-screens-station", stationSteps);
-  // Station Talk's story tint (gameplay/player-copy.md) and content inset: docked at Cartwheel's
-  // hub with its introduction due, Talk's first line at plain 720x360 and at 874x402 with a
-  // notched phone's CSS safe-area insets. The panel's most frequent drawn colour is its face.
-  // From each panel edge a scan line crosses the outline and counts the face pixels before the
-  // first content: the tab from the left and top, the portrait from the right and the Next face
-  // from the bottom. station-talk-tint.json records, per view, the face, the computed fill, those
-  // runs, every box in the page body that scrolls and every clipped text box in the panel. The
-  // set fails unless the panel carries the story tint and draws that fill, each run is
-  // SPACING.gap within a device pixel, and nothing scrolls or clips. Runs are in device px.
-  const STATION_TALK_TINT_VIEWS = [
-    { viewport: BASE_VIEW.viewport },
-    { css: NOTCH_VIEW.cssInsets, viewport: NOTCH_VIEW.viewport },
+  // Station Talk's columns and rows (art/layout.md "Talk content", "Talk columns" and "Talk
+  // rows"): Cartwheel hub's introduction and Wick's arrival and owning-up exchanges at an
+  // Andromeda settlers' station, each docked with the exchange due, at 720x360
+  // (station-talk-720x360) or on the notched phone (station-talk-874x402-notch). Each exchange is
+  // taken on its first line and on its topic list. station-talk-<view>.json records, per shot in
+  // logical px, the panel's computed fill and outline, its edges and its
+  // speaker tab's, portrait's and words' from the body's content box, every choice and paging face,
+  // each choice label's line count, the choice column and its widest face, and every box in the
+  // page that scrolls. The set fails if the panel draws a fill or outline or leaves the body's
+  // content box, a choice wraps, the choice column is not its widest face or the paging row,
+  // whichever is wider, rounded up to a whole unit, the paging faces sit other than 2 x
+  // SPACING.gap below the last choice face and inside the column, a page offers more than two
+  // choices beside Previous or Next or three without, or anything in the page scrolls.
+  const STATION_TALK_VIEWS = [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW];
+  /** Galaxy 5 docked at its settlers' station nearest Ada with Wick's `topic` exchange due. */
+  function andromedaTalkModel(topic) {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, { prologueSeen: true, started: true, unlocked: ALL });
+    for (const progress of Object.values(model.state.progress)) {
+      progress.opened = true;
+    }
+    model.startGalaxy(5);
+    playOpening(model);
+    model.state.dialogue = null;
+    const flight = model.state.flight;
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const visit = (id) => {
+      const target = flight.objects.find((object) => object.id === id) ?? flight.world.notables[id];
+      assert.ok(target, `Andromeda has ${id}`);
+      flight.player = { x: target.x, y: target.y };
+      flight.velocity = { x: 0, y: 0 };
+      model.step(0.001, idle);
+    };
+    const station = worldNearestSettlerStation(
+      flightStationContext(flight),
+      ECONOMY,
+      flight.player,
+    );
+    ensureStation(CONTENT, station.id, flight);
+    visit(station.id);
+    model.interact();
+    if (topic === "ownsUp") {
+      const arrival = model.stationTalk?.panel;
+      assert.equal(arrival?.context, "andromeda:arrival", "Wick's arrival is due first");
+      model.chooseStationTalk(arrival, "continue");
+      model.undock();
+      visit("pip");
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "andromeda:confession", "Pip confesses");
+      model.choose("continue");
+      visit(model.state.progress[5].andromeda.station);
+      model.interact();
+    }
+    assert.equal(model.stationTalk?.panel?.context, `andromeda:${topic}`, `${topic} is due`);
+    return model;
+  }
+  const STATION_TALK_EXCHANGES = [
+    { model: () => stationSteps().model, name: "hub" },
+    { model: () => andromedaTalkModel("arrival"), name: "arrival" },
+    { model: () => andromedaTalkModel("ownsUp"), name: "ownsUp" },
   ];
-  async function stationTalkTint() {
+  async function stationTalk({ insets, viewport }) {
     const figures = {};
-    await inTurn(STATION_TALK_TINT_VIEWS, async ({ css, viewport }) => {
-      const size = `${viewport.width}x${viewport.height}${css ? "-insets" : ""}`;
-      figures[size] = await stationTalkTintView(`station-talk-tint-${size}`, viewport, css);
-    });
-    save("station-talk-tint.json", figures);
-    const detail = JSON.stringify(figures);
-    for (const [size, view] of Object.entries(figures)) {
-      const [drawn, computed] = [view.face, view.fill].map((colour) => rgb(colour.slice(1)));
-      assert.ok(
-        Math.hypot(...drawn.map((value, index) => value - computed[index])) <= 2,
-        `${size}: the drawn face matches the story fill: ${detail}`,
-      );
-      for (const [side, pixels] of Object.entries(view.insets)) {
-        assert.ok(
-          Math.abs(pixels - view.expectedInset) <= 1,
-          `${size}: Talk's ${side} content sits SPACING.gap inside the outline: ${detail}`,
-        );
+    const size = sizeName(insets, viewport);
+    await inTurn(STATION_TALK_EXCHANGES, async ({ model, name }) => {
+      const exchange = `station-talk-${name}-${size}`;
+      const page = await openView(exchange, viewport, true, model());
+      if (insets) {
+        await pauseClock(page);
+        await ctx.phoneInsets();
+        await page.clock.resume();
       }
-      assert.deepEqual(view.scrolls, [], `${size}: nothing in the Talk page scrolls: ${detail}`);
-      assert.deepEqual(view.clipped, [], `${size}: no Talk line clips: ${detail}`);
+      await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
+      const panel = page.locator("[data-station] .ada-station-talk >> visible=true");
+      const card = page.locator("[data-station] .ada-station-page >> visible=true");
+      await inTurn(["first", "topics"], async (step) => {
+        if (step === "topics") {
+          await panel.locator('[data-dialogue-edge="end"] button').click();
+        }
+        await page.mouse.move(0, 0);
+        await page.waitForTimeout(400);
+        const shot = `${exchange}-${step}`;
+        await ctx.pageShot(`${shot}.png`);
+        figures[shot] = {
+          ...(await stationTalkGeometry(panel)),
+          image: `${shot}.png`,
+          scrolls: await overflowing(card),
+        };
+      });
+    });
+    save(`station-talk-${size}.json`, figures);
+    for (const [shot, view] of Object.entries(figures)) {
+      const detail = `${shot}: ${JSON.stringify(view)}`;
+      assert.ok(view.fill === "rgba(0, 0, 0, 0)", `Talk draws no task fill: ${detail}`);
+      assert.ok(view.outline === "none" || view.outline === "0px", `No task outline: ${detail}`);
+      for (const [edge, offset] of Object.entries(view.panelFromContent)) {
+        assert.ok(Math.abs(offset) <= 0.5, `The panel's ${edge} edge is the body's: ${detail}`);
+      }
+      assert.deepEqual(view.scrolls, [], `Nothing in the Talk page scrolls: ${detail}`);
+      const paged = view.paging.length > 0;
+      assert.ok(view.choices.length <= (paged ? 2 : 3), `Talk rows: ${detail}`);
+      for (const choice of view.choices) {
+        assert.equal(choice.lines, 1, `A choice keeps one line: ${detail}`);
+      }
+      if (view.choices.length) {
+        const pagingWidth = view.paging.length
+          ? view.paging.reduce((sum, face) => sum + face.width, 0) + 16 * (view.paging.length - 1)
+          : 0;
+        const expected = Math.ceil(Math.max(view.widestChoice, pagingWidth) - 1e-3);
+        assert.ok(
+          Math.abs(view.column.width - expected) <= 0.5,
+          `The choice column is its widest action in whole units: ${detail}`,
+        );
+        const last = view.choices.at(-1);
+        for (const face of view.paging) {
+          assert.ok(
+            Math.abs(face.top - last.bottom - 2 * SPACING.gap) <= 0.5,
+            `Paging sits SPACING.gap below the choices' padding: ${detail}`,
+          );
+          assert.ok(
+            face.left >= view.column.left - 0.5 && face.right <= view.column.right + 0.5,
+            `Paging sits in the choice column: ${detail}`,
+          );
+        }
+      }
     }
   }
-  async function stationTalkTintView(name, viewport, css) {
-    const { model: hub } = stationSteps();
-    assert.equal(hub.stationTalk?.panel?.presentation?.category, "story", "Talk is a story line");
-    const page = await openView(name, viewport, true, hub);
-    if (css) {
-      await pauseClock(page);
-      await ctx.phoneInsets(css);
-      await page.clock.resume();
-    }
-    await page.locator('[data-station] [data-action="open-talk"] >> visible=true').click();
-    const panel = page.locator("[data-station] .ada-station-talk >> visible=true");
-    assert.equal(await panel.getAttribute("data-quest"), "story", "Talk's panel takes the tint");
-    await page.mouse.move(0, 0);
-    await page.waitForTimeout(400);
-    await ctx.pageShot(`${name}.png`);
-    const geometry = await panel.evaluate((node) => {
-      const rect = (element) => {
-        const { bottom, left, right, top } = element.getBoundingClientRect();
-        return { bottom, left, right, top };
-      };
-      const shown = (selector) =>
-        [...node.querySelectorAll(selector)].find((element) => element.getClientRects().length);
+  /** Station Talk's panel, faces and columns in logical px from the view's corner. */
+  function stationTalkGeometry(panel) {
+    return panel.evaluate((node) => {
       const app = document.querySelector("#app");
-      // A text box clips when its content overflows it or it leaves the panel's content box.
-      const inner = node.getBoundingClientRect();
-      const style = getComputedStyle(node);
+      const unit = parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+      const shown = (element) =>
+        !element.closest("[hidden]") && element.getClientRects().length > 0;
+      const box = (element) => {
+        const { bottom, height, left, right, top, width } = element.getBoundingClientRect();
+        return {
+          bottom: bottom / unit,
+          height: height / unit,
+          left: left / unit,
+          right: right / unit,
+          top: top / unit,
+          width: width / unit,
+        };
+      };
+      const contentElement = node.closest(".ui-modal-content");
+      const contentStyle = getComputedStyle(contentElement);
+      const outer = box(contentElement);
       const content = {
-        bottom: inner.bottom - parseFloat(style.paddingBottom),
-        left: inner.left + parseFloat(style.paddingLeft),
-        right: inner.right - parseFloat(style.paddingRight),
-        top: inner.top + parseFloat(style.paddingTop),
+        bottom: outer.bottom - parseFloat(contentStyle.paddingBottom) / unit,
+        left: outer.left + parseFloat(contentStyle.paddingLeft) / unit,
+        right: outer.right - parseFloat(contentStyle.paddingRight) / unit,
+        top: outer.top + parseFloat(contentStyle.paddingTop) / unit,
       };
-      const clipped = [
-        ...node.querySelectorAll(".ada-story-tab, .ada-story-paragraph, .ui-control-label"),
-      ]
-        .filter((element) => element.getClientRects().length)
-        .filter((element) => {
-          const box = element.getBoundingClientRect();
-          return (
-            element.scrollWidth > element.clientWidth + 1 ||
-            element.scrollHeight > element.clientHeight + 1 ||
-            box.left < content.left - 0.5 ||
-            box.right > content.right + 0.5 ||
-            box.top < content.top - 0.5 ||
-            box.bottom > content.bottom + 0.5
-          );
-        })
-        .map((element) => `${element.className}: ${element.textContent}`);
+      const fromContent = (element) => {
+        if (!element || !shown(element)) {
+          return null;
+        }
+        const rect = box(element);
+        return {
+          bottom: content.bottom - rect.bottom,
+          left: rect.left - content.left,
+          right: content.right - rect.right,
+          top: rect.top - content.top,
+        };
+      };
+      // A label's lines: its text's distinct line boxes.
+      const lines = (element) => {
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return new Set([...range.getClientRects()].map(({ top }) => Math.round(top))).size;
+      };
+      const column = node.querySelector(".ada-story-choices");
+      const choices = shown(column)
+        ? [...column.querySelectorAll(".ui-dialogue-choice-stack .ada-footer-face")]
+            .filter(shown)
+            .map((face) => ({
+              ...box(face),
+              label: face.textContent.trim(),
+              lines: lines(face.querySelector(".ui-control-label") ?? face),
+            }))
+        : [];
+      const paging = [...node.querySelectorAll(".ada-dialogue-controls .ada-footer-face")]
+        .filter(shown)
+        .map((face) => ({ ...box(face), label: face.textContent.trim() }));
+      const style = getComputedStyle(node);
       return {
-        clipped,
-        next: rect(shown(".ada-dialogue-controls .ada-footer-face")),
-        panel: rect(node),
-        portrait: rect(shown(".ada-story-frame")),
-        tab: rect(shown(".ada-story-tab")),
-        unit: parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1,
+        choices,
+        column: shown(column) ? box(column) : null,
+        fill: style.backgroundColor,
+        outline: style.outlineStyle === "none" ? "none" : style.outlineWidth,
+        paging,
+        panelFromContent: fromContent(node),
+        portraitFromContent: fromContent(node.querySelector(".ada-story-frame")),
+        tabFromContent: fromContent(node.querySelector(".ada-story-tab")),
+        title: node.closest(".ada-station-page")?.querySelector("h2")?.textContent.trim() ?? null,
+        unit,
+        widestChoice: Math.max(0, ...choices.map(({ width }) => width)),
+        wordsFromContent: fromContent(node.querySelector(".ada-story-paragraph")),
       };
     });
-    const x0 = Math.floor(geometry.panel.left);
-    const y0 = Math.floor(geometry.panel.top);
-    const clip = {
-      height: Math.ceil(geometry.panel.bottom) - y0,
-      width: Math.ceil(geometry.panel.right) - x0,
-      x: x0,
-      y: y0,
-    };
-    const { data, height, width } = decodePng(await page.screenshot({ clip }));
-    // Device px per CSS px: the scans and runs below are in device px.
-    const scale = width / clip.width;
-    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-    const hex = (colour) =>
-      `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-    const counts = new Map();
-    for (let index = 0; index < data.length; index += 4) {
-      const key = hex([...data.slice(index, index + 3)]);
-      counts.set(key, (counts.get(key) ?? 0) + 1);
-    }
-    const [face] = [...counts].sort((a, b) => b[1] - a[1])[0];
-    const faceRgb = rgb(face.slice(1));
-    const isFace = (colour) =>
-      Math.hypot(...colour.map((value, index) => value - faceRgb[index])) <= 6;
-    // From an edge pixel inward: past the outline's pixels, then the face run before content.
-    const run = (x, y, dx, dy) => {
-      let step = 0;
-      const at = () => colourAt(x + dx * step, y + dy * step);
-      while (step < 4 * scale && !isFace(at())) {
-        step += 1;
-      }
-      let count = 0;
-      while (isFace(at())) {
-        step += 1;
-        count += 1;
-      }
-      return count;
-    };
-    // A CSS px midpoint between a and b, as a device px offset from the crop's origin.
-    const mid = (a, b, origin) => Math.round(((a + b) / 2 - origin) * scale);
-    const { next, portrait, tab, unit } = geometry;
-    const last = { x: width - 1, y: height - 1 };
-    const insets = {
-      bottom: run(mid(next.left, next.right, x0), last.y, 0, -1),
-      left: run(0, mid(tab.top, tab.bottom, y0), 1, 0),
-      right: run(last.x, mid(portrait.top, portrait.bottom, y0), -1, 0),
-      top: run(mid(tab.left, tab.right, x0), 0, 0, 1),
-    };
-    const fill = await panel.evaluate((node) => {
-      // The computed colour-mix resolves through a 1x1 canvas to sRGB bytes.
-      const context = document.createElement("canvas").getContext("2d");
-      context.fillStyle = getComputedStyle(node).backgroundColor;
-      context.fillRect(0, 0, 1, 1);
-      return `#${[...context.getImageData(0, 0, 1, 1).data.slice(0, 3)]
-        .map((value) => value.toString(16).padStart(2, "0"))
-        .join("")}`;
-    });
-    const scrolls = await overflowing(
-      page.locator("[data-station] .ada-station-page >> visible=true"),
-    );
-    return {
-      clipped: geometry.clipped,
-      expectedInset: SPACING.gap * unit * scale,
-      face,
-      fill,
-      image: `${name}.png`,
-      insets,
-      scale,
-      scrolls,
-      unit,
-    };
   }
   // In a Sunflower flight: the Local Map with its navigation footer.
   const screensMap = () =>
@@ -10357,7 +10396,12 @@ export function batchCaptures(ctx) {
     "ada-0390-screens-galaxy": screensGalaxy,
     "ada-0390-screens-map": screensMap,
     "ada-0390-screens-station": screensStation,
-    "station-talk-tint": stationTalkTint,
+    ...Object.fromEntries(
+      STATION_TALK_VIEWS.map((view) => [
+        `station-talk-${sizeName(view.insets, view.viewport)}`,
+        () => stationTalk(view),
+      ]),
+    ),
     "ada-0390-screens-story": screensStory,
     "ada-0659-art-policy-dialogue": artPolicyDialogue,
     "ada-0659-art-policy-story": artPolicyStory,

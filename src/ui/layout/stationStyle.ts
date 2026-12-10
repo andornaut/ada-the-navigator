@@ -51,9 +51,6 @@ const WHOLE_PX = 1;
 const PANE = `round(down,calc((100% - ${units(dividerBandSize(FRAME_LINE))}) / 2),${units(WHOLE_PX)})`;
 // The keeper's line and Talk's choices in the Station card's Kit body.
 const TALK_PANEL = `${PAGE_CONTENT} > .ada-station-talk`;
-// Talk's content sits SPACING.gap inside the task outline's inner edge, tinted or not, so a page
-// keeps its layout when the tint turns on or off.
-const TALK_INSET = FRAME_LINE + SPACING.gap;
 // Each Station page's pinned Kit footer slot.
 const PAGE_FOOTER = ".ada-controls [data-station] .ada-station-page > .ui-modal-footer";
 const STOCK = `${PAGE_CONTENT}[data-shop-stock]`;
@@ -88,8 +85,8 @@ ${PAGE_CONTENT}{
 ${PAGE_CONTENT} > :is(.ada-station-talk,.ada-station-panes,.ada-station-board){
   flex:1 1 0
 }
-/* Talk's dialogue panel fills the page's body, its content TALK_INSET inside the card. Its
-   actions are standard actions whose faces are their press areas. */
+/* Talk's dialogue panel fills the page's body, its content flush with the body's content edges
+   and no task box drawn. Its actions are standard actions whose faces are their press areas. */
 ${TALK_PANEL}{
   position:static;
   transform:none;
@@ -98,13 +95,28 @@ ${TALK_PANEL}{
   width:100%;
   min-height:0;
   max-height:none;
-  padding:${units(TALK_INSET)};
+  padding:0;
   flex-direction:column
 }
+/* The choices' SPACING.gap padding top and bottom. With Previous or Next the paging row ends the
+   column, SPACING.gap below that padding: three 48 rows in 176 either way (art/layout.md "Talk
+   rows"). */
 ${TALK_PANEL} .ada-story-choices{
   overflow-x:hidden;
   overscroll-behavior-inline:contain;
-  padding-block:${units(SPACING.gap)}
+  padding-block:${units(SPACING.gap)};
+  row-gap:${units(SPACING.gap)}
+}
+${TALK_PANEL} .ada-story-choices[data-ada-paging]{
+  padding-block-end:0
+}
+${TALK_PANEL} .ada-story-choices[data-ada-paging] > .ui-dialogue-choice-stack{
+  margin-block-end:${units(SPACING.gap)}
+}
+/* Previous and Next are standard actions whose faces are their press areas, so their Kit press
+   outsets add no overflow to the choice column that holds them. */
+${TALK_PANEL} .ada-dialogue-controls > .ui-action::before{
+  content:none
 }
 ${TALK_PANEL} .ada-story-choices .ui-control-label{
   overflow-wrap:anywhere;

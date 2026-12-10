@@ -64,8 +64,9 @@ ${DIALOGUE_TEXT_STYLE}
   background:currentColor;
   mask:var(--ada-dialogue-glyph) center / contain no-repeat
 }
+/* Station Talk draws no task box; its speaker tab keeps the task glyph. */
 .ada-conversation:where([data-quest]),
-.ada-controls .ada-dialogue-panel[data-quest]{
+.ada-controls .ada-dialogue-panel:not(.ada-station-talk)[data-quest]{
   background:color-mix(in srgb, var(--ada-dialogue-accent) 21%, ${UNLISTED_COLOURS.panelFace});
   outline:${units(FRAME_LINE)} solid var(--ada-dialogue-accent);
   outline-offset:${units(-FRAME_LINE)}
@@ -83,7 +84,8 @@ ${DIALOGUE_TEXT_STYLE}
 }
 /* The panel's body fills the card under any title: the Kit hosted dialogue panel, its text column
    beside the choices over the paging row, STORY_PANEL.columnGap across and STACK_BUTTON_GAP down,
-   or Station Talk's paging row on its own under the panel, SPACING.gap below it. */
+   or, on Station Talk's linear page, its paging row on its own under the panel, SPACING.gap below
+   it. */
 .ada-controls .ada-dialogue-body{
   flex:1 1 auto;
   min-width:0;
@@ -98,11 +100,10 @@ ${DIALOGUE_TEXT_STYLE}
   min-width:0;
   min-height:0
 }
-/* Station Talk's paging row: across the panel on a linear page, under the choice column beside a
-   fork's choices. */
+/* Station Talk's paging row: across the panel on a linear page, and in a fork's choice column the
+   column's gap below the choices' padding. */
 .ada-controls .ada-dialogue-paging-row{
-  flex:none;
-  margin-inline-start:${kitUnits("--ada-dialogue-paging-start")}
+  flex:none
 }
 .ada-controls .ada-dialogue-paging-row[hidden]{
   display:none
@@ -168,8 +169,8 @@ export type DialogueSpeaker =
 /**
  * How wide the choice column is: its share of the panel (storyChoiceWidth), in whole units, or as
  * wide as its actions. A column sized to its actions is Station Talk's: Previous and Next on a row
- * under the panel, across it on a linear page (Next under the text) and under the choice column
- * beside a fork's choices.
+ * under the panel across it on a linear page (Next under the text), and in the choice column under
+ * a fork's choices.
  */
 export type DialogueColumn = "share" | "actions";
 
@@ -367,6 +368,19 @@ export function createDialoguePanel(options: {
     const column = linear ? 0 : Math.min(columnWidth(width), width - gap - 1);
     const lead = width - gap - column;
     const row = pagingRow ? (linear ? width : column) : column;
+    if (pagingRow) {
+      // A fork's paging row sits in its choice column under the choices, a linear page's under the
+      // panel; the page's draw then focuses its preferred action.
+      const host = linear ? body : choices;
+      if (pagingRow.parentElement !== host) {
+        host.append(pagingRow);
+      }
+      if (linear || pagingRow.hidden) {
+        delete choices.dataset.adaPaging;
+      } else {
+        choices.dataset.adaPaging = "";
+      }
+    }
     // STACK_BUTTON_GAP down to the paging row; without Previous or Next, no gap for its empty row.
     const rowGap = controls.hidden ? 0 : STACK_BUTTON_GAP;
     // The panel lays out again once its body resizes, so one not yet at its size waits.
@@ -377,7 +391,6 @@ export function createDialoguePanel(options: {
       "--ada-dialogue-rule",
       String(lead + (gap - STORY_PANEL.rule.width) / 2),
     );
-    pagingRow?.style.setProperty("--ada-dialogue-paging-start", String(linear ? 0 : lead + gap));
     // A column sized to its actions draws the rule only beside choices.
     if (linear) {
       body.dataset.adaRule = "none";

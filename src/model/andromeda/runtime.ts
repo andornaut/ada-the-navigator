@@ -209,11 +209,17 @@ export function andromedaAction(
   return undefined;
 }
 
-/** The Wick exchanges that belong to a real station visit. */
+/** The Wick exchanges that belong to a real station visit, which Station Talk shows. */
+export const ANDROMEDA_STATION_TOPICS = [
+  "arrival",
+  "ownsUp",
+] as const satisfies readonly AndromedaConversationId[];
+
+/** The Wick exchange due at a real station visit. */
 export function andromedaStationTopic(
   { flight, progress }: ChapterContext,
   destination: string,
-): "arrival" | "ownsUp" | undefined {
+): (typeof ANDROMEDA_STATION_TOPICS)[number] | undefined {
   if (flight.galaxy !== 5) {
     return undefined;
   }

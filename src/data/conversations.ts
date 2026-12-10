@@ -1231,17 +1231,6 @@ export const INTERACTION_COPY: Readonly<Record<string, InteractionCopy>> = {
     topicExit: { label: "Ask where to find ore", target: "find-ore" },
     topics: [
       {
-        id: "hub-users",
-        label: "Who uses the hub?",
-        lines: [
-          {
-            speaker: "Quartz",
-            text: "Independent miners. There's docking space for everyone.",
-          },
-        ],
-        returnTo: "topics",
-      },
-      {
         id: "ore-for-shields",
         label: "Should I keep some ore?",
         lines: [

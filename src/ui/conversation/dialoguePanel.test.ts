@@ -7,7 +7,14 @@ import { DIALOGUE_CHOICE_STACK_CLASS } from "@andornaut/game-kit/runtime/web/ui/
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
-import type { DialogueState } from "../../model/index.ts";
+import { CARTWHEEL_STORY_SHIPS } from "../../data/storyShips.ts";
+import { ANDROMEDA_STATION_TOPICS } from "../../model/andromeda/index.ts";
+import {
+  type DialogueState,
+  type InteractionContext,
+  isCartwheelDockingTalkPage,
+} from "../../model/index.ts";
+import { HUB_STATION } from "../../model/stations/primary/index.ts";
 import { fixtureActionRoot } from "../actions/actionRoot.fixture.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { currentView, enterPressView, rootPressGuard } from "../actions/pressScope.ts";
@@ -1490,5 +1497,126 @@ describe("Station Talk dialogue tint", () => {
       title: "Slate",
     };
     expect(stationTalk(ordinary).quest()).toBeUndefined();
+  });
+});
+
+describe("Station Talk choice rows", () => {
+  // Every conversation Station Talk shows: Cartwheel hub's introduction and the docking scene's
+  // pages, then Wick's exchanges at an Andromeda station, each on its single Continue panel.
+  const visits = (): { context: InteractionContext; panel: DialogueState }[] => {
+    const dialogue = CONTENT.chapters[2]!.dialogue;
+    const cartwheel = [HUB_STATION];
+    let page: string | undefined = CARTWHEEL_STORY_SHIPS.scenes.docking.line;
+    while (page && !cartwheel.includes(page)) {
+      cartwheel.push(page);
+      const next: string | undefined = dialogue[page]?.then;
+      page = next === undefined || isCartwheelDockingTalkPage(next) ? next : undefined;
+    }
+    const continuePanel = (context: string, title: string, text: string): DialogueState => ({
+      choices: [{ id: "continue", label: CONTENT.labels.continue! }],
+      context,
+      text,
+      title,
+    });
+    return [
+      ...cartwheel.map((key) => ({
+        context: { galaxy: 2, progress: { stage: 0 } },
+        panel: continuePanel(key, dialogue[key]?.speaker ?? "", dialogue[key]?.text ?? ""),
+      })),
+      ...ANDROMEDA_STATION_TOPICS.map((topic) => ({
+        context: { galaxy: 5, progress: { stage: topic === "ownsUp" ? 3 : 0 } },
+        panel: continuePanel(`andromeda:${topic}`, "Wick", ""),
+      })),
+    ];
+  };
+  /** Talk mounted as station.ts mounts it, after the given presses from its first page. */
+  const pageAfter = (
+    visit: { context: InteractionContext; panel: DialogueState },
+    presses: readonly { readonly choice: boolean; readonly label: string }[],
+  ) => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const talkPaging = createDialoguePaging(
+      { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
+      parent as unknown as HTMLElement,
+    );
+    const card = createDialoguePanel({ column: "actions", paging: talkPaging, title: "Station" });
+    parent.append(card.card as unknown as Element);
+    const read = () => ({
+      choose: vi.fn(),
+      context: visit.context,
+      panel: visit.panel,
+      stationId: "station",
+    });
+    const talk = createStationTalk(
+      parent as unknown as HTMLElement,
+      card,
+      talkPaging,
+      read,
+      () => true,
+      () => {},
+      () => {},
+    );
+    talk.render(read());
+    const shown = (button: unknown) => !(button as Element).hidden;
+    const choices = () =>
+      (card.choices as unknown as Element)
+        .all()
+        .filter(
+          (node) =>
+            node.tag === "button" &&
+            shown(node) &&
+            ![talkPaging.previous, talkPaging.next].includes(node as unknown as HTMLButtonElement),
+        );
+    for (const { choice, label } of presses) {
+      const button = choice
+        ? choices().find((node) => node.textContent === label)
+        : (talkPaging.next as unknown as Element);
+      button!.click();
+    }
+    return {
+      choices: choices().map((node) => node.textContent),
+      next: shown(talkPaging.next) ? talkPaging.next.textContent : undefined,
+      previous: shown(talkPaging.previous),
+      text: card.words.textContent,
+    };
+  };
+
+  it("offers at most two choices beside Previous or Next and three without", () => {
+    const over = new Set<string>();
+    let pages = 0;
+    for (const visit of visits()) {
+      const seen = new Set<string>();
+      // Every page reachable forward from the first, each page once.
+      const explore = (
+        presses: readonly { readonly choice: boolean; readonly label: string }[],
+      ) => {
+        const page = pageAfter(visit, presses);
+        const key = JSON.stringify(page);
+        if (seen.has(key)) {
+          return;
+        }
+        seen.add(key);
+        pages += 1;
+        const paged = page.previous || page.next !== undefined;
+        if (page.choices.length > (paged ? 2 : 3)) {
+          over.add(
+            `${visit.panel.context}: ${page.choices.length} choices ${paged ? "with" : "without"} paging`,
+          );
+        }
+        for (const label of page.choices) {
+          explore([...presses, { choice: true, label }]);
+        }
+        if (page.next !== undefined) {
+          explore([...presses, { choice: false, label: page.next }]);
+        }
+      };
+      explore([]);
+    }
+    expect(pages).toBeGreaterThan(visits().length);
+    // CLEANUP (added 2026-12-09): remove this entry once Gameplay trims the Cartwheel docking
+    // scene's approach topic list (gameplay/player-copy.md "2.approach") to one optional topic.
+    expect([...over]).toEqual(["approach: 3 choices with paging"]);
   });
 });

@@ -437,14 +437,18 @@ must resolve to GrayText.
 weapon HUD on Sunflower and Phantom with Rapid Missile selected, focused and
 pressed, Multi-Laser focused and every disc disabled, in normal and forced
 colors.
-`station-talk-tint` docks at Cartwheel's hub with its introduction due and takes
-Talk's first line at plain 720x360 and at 874x402 with a notched phone's CSS
-insets (62 left and right, 21 bottom). For each view it saves the panel's most
-frequent drawn colour, its computed fill, the face run inside the outline on each
-side, every box in the page that scrolls and every clipped text box in
-`station-talk-tint.json`. It fails unless the panel carries the story tint and
-draws that fill, each side's run is `SPACING.gap` within a device pixel, and
-nothing scrolls or clips.
+`station-talk-720x360` and `station-talk-874x402-notch` (the notched phone) each
+dock with an exchange due in Talk: Cartwheel hub's introduction and Wick's arrival and owning-up exchanges
+at an Andromeda settlers' station. It takes each exchange's first line and its
+topic list, and saves the panel's fill, outline and edges, its tab, portrait and
+words from the body's content box, every choice and paging face, each choice
+label's line count, the choice column and every box that scrolls in
+`station-talk-<view>.json`, in logical px. It fails if the panel draws a fill or outline
+or leaves the body's content box, a choice wraps, the choice column is not its
+widest choice or paging row rounded up to a whole unit, the paging faces sit other
+than two `SPACING.gap` below the last choice face or outside the column, a page
+offers more than two choices beside Previous or Next or three without, or
+anything scrolls.
 `enemy-missiles` holds the enemy Rapid and Heavy Missiles, each
 at two headings, still on Sunflower and Phantom, with a close-up of each. `story-resize` opens Sunflower's home resolution, a story page
 with choices, at 1280x720 and resizes it to 720x360 on a paused clock, then the

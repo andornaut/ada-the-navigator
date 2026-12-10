@@ -197,13 +197,6 @@ export const ANDROMEDA_CONVERSATIONS = {
     party: "Wick",
     questions: [
       {
-        id: "parts-location",
-        label: "Where are the parts?",
-        returnTo: "topics",
-        speaker: "Pip",
-        text: "At the settlement. Come with me.",
-      },
-      {
         id: "beacon-damage",
         label: "What needs fixing?",
         returnTo: "topics",
