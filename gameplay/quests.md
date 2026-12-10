@@ -805,12 +805,11 @@ next step of that galaxy's story quest; with that story complete, nothing is
 tracked. Leaving a galaxy clears the track.
 
 A tracked quest follows its current step: completing a tracked objective moves
-the track to that quest's next objective. Completing an objective of an
-untracked quest also tracks that quest's next objective, replacing whatever was
-tracked. A tracked quest that ends with no next objective leaves nothing
-tracked; an untracked quest that ends leaves the track as it is. Tracking a project guides to its known
+the track to that quest's next objective. When nothing is tracked, completing an objective of a quest tracks that
+quest's next objective; while something else is tracked, the track stays as it
+is. A tracked quest that ends with no next objective leaves nothing tracked. Tracking a project guides to its known
 project site. “Untrack” leaves nothing tracked, and nothing else takes over
-until Ada tracks or accepts something.
+until Ada tracks or accepts something or completes a quest objective.
 
 Details and the Local Map use “Track” to start tracking and “Untrack” to stop.
 Places with multiple linked tracking tasks show “Track” and open the filtered
