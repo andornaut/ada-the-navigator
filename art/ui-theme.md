@@ -134,13 +134,14 @@ them. Cream body text shares the generic tint's token.
 | Needle gate, go      | `needleGateGo`                                | `#9fd98a` | None                                                                                    | The next ring gate's speed-band tint at a passing speed                                                                                                                                                    |
 | Needle gate, caution | `needleGateCaution`                           | `#f2d15a` | None                                                                                    | The next ring gate's speed-band tint near the limit                                                                                                                                                        |
 
-Exempt pairs, each under 15 for a stated reason:
+Exempt pairs, each under 15 for a stated reason. The first is a user
+decision; the weapon and tow exemptions are Art decisions.
 
-| Pair                              | dE76 | Reason                                                                                                           |
-| --------------------------------- | ---: | ---------------------------------------------------------------------------------------------------------------- |
-| `achievementAccent` and `oreTick` | 12.7 | Never shown together                                                                                             |
-| Space `weapon` and `stardustTick` | 14.5 | Told apart by shape: the weapon pickup is a square with a glyph, Stardust a small star ([Stardust](stardust.md)) |
-| `towSteel` and `pointOfInterest`  | 14.9 | Both near neutral; tow always draws as the tow icon or line, a point of interest as a chip glyph or stroke       |
+| Pair                              | dE76 | Decided by | Reason                                                                                                           |
+| --------------------------------- | ---: | ---------- | ---------------------------------------------------------------------------------------------------------------- |
+| `achievementAccent` and `oreTick` | 12.7 | User       | Never shown together                                                                                             |
+| Space `weapon` and `stardustTick` | 14.5 | Art        | Told apart by shape: the weapon pickup is a square with a glyph, Stardust a small star ([Stardust](stardust.md)) |
+| `towSteel` and `pointOfInterest`  | 14.9 | Art        | Both near neutral; tow always draws as the tow icon or line, a point of interest as a chip glyph or stroke       |
 
 Ship paint schemes are player cosmetics and outside the set.
 

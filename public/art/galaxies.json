@@ -107,6 +107,9 @@
     },
     "holodiskBeacon": "holodisk-beacon-a"
   },
+  "darkField": {
+    "markerOutline": "#FFFFFF"
+  },
   "galaxies": {
     "andromeda": {
       "tint": {

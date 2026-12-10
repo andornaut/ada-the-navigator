@@ -318,18 +318,22 @@ flight (`src/art/enemyHullHud.ts`): turret platforms, frigates, capitals and
 hostile stations, never a named boss, and not while disabled, fleeing,
 returning, salvaged or at 0 hull.
 
-| Part     | Value                                                                                                            |
-| -------- | ---------------------------------------------------------------------------------------------------------------- |
-| Size     | 64 x 8 logical px, the same for every heavy                                                                      |
-| Track    | Ink `#181425` over the whole bar                                                                                 |
-| Fill     | Refusal red `#e4574e`, 1 px inside the track (62 x 6 at full hull), its width hull / max                         |
-| Position | Centred on the hull's drawn bounds, its bottom 5 above the hull's top                                            |
-| Edge     | The hull's top is its topmost visible pixel (alpha above 0) including antialiased fringe, as drawn at game scale |
-| Viewport | Clamped inside the flight view: left 0 to view width - 64, top at least 0                                        |
+| Part     | Value                                                                                                               |
+| -------- | ------------------------------------------------------------------------------------------------------------------- |
+| Size     | 64 x 8 logical px, the same for every heavy                                                                         |
+| Track    | Ink `#181425` over the whole bar                                                                                    |
+| Fill     | Refusal red `#e4574e`, 1 px inside the track (62 x 6 at full hull), its width hull / max                            |
+| Position | Centred on the hull's drawn bounds, its bottom 5 above the hull's top                                               |
+| Edge     | The hull's top is its topmost visible pixel (alpha above 0) including antialiased fringe, as drawn at game scale    |
+| Viewport | Clamped inside the flight view: left 0 to view width - 64, top at least 0                                           |
+| Outline  | On a [dark field](galaxies.md#dark-fields), a 1 px white `darkField.markerOutline` ring outside the track (66 x 10) |
 
 - The fill is 4.95:1 on the track. The track carries the bar on the light
   fields (10.90:1 on Sunflower, 6.33:1 or more elsewhere); on the dark fields
-  the fill carries it (4.02:1 on the base field, 2.37:1 on Phantom).
+  the white outline carries it (14.64:1 on the base field, 14.59:1 on Bank,
+  8.63:1 on Phantom) and is 18.02:1 against the track. The outline keeps the
+  bar's size, fill and position; the viewport clamp applies to the outlined
+  bounds there (left 1 to view width - 65, top at least 1).
 - It draws in the indicator layer, above the play objects, and takes no
   keyline.
 

@@ -23,8 +23,9 @@ In a galaxy, `background`, `environment` and `environmentDetail` come from that
 galaxy's [field hues](galaxies.md); the values above are the tint origin and the
 fallback until a galaxy is set. Galaxy 1, Sunflower, makes the play field
 Chibi's farm yellow `#D8C994`, a light field. Signal roles are the same in every
-galaxy and stay at 5:1 or better on each dark galaxy's background, except
-`threat` (4.01:1 or better on the base field and Bank, 2.37:1 on Phantom); on a
+galaxy and stay at 5:1 or better on each dark galaxy's background; a `threat`
+mark meets it through its white [dark-field outline](galaxies.md#dark-fields),
+8.63:1 or better. On a
 light field every play object and pickup draws over an ink keyline
 ([Light fields](galaxies.md#light-fields)). Each signal is one
 [meaning colour](ui-theme.md#meaning-colours).
@@ -118,9 +119,11 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
   7.01:1 on `project`, 9.14:1 on `story` and 4.95:1 on `threat`. On every
   field but Phantom the ink edge carries the badge and its pointer, 6.33:1 or
   more (Andromeda lowest). On Phantom the ink edge is 2.08:1, and the face
-  carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project`, 4.37:1
-  `story` and 2.37:1 `threat`, under 3:1. So the pointer is always filled with the face,
-  never drawn as solid ink.
+  carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project` and 4.37:1
+  `story`. So the pointer is always filled with the face, never drawn as solid
+  ink. On every dark field the `threat` badge's edge and pointer edge are the
+  white [dark-field outline](galaxies.md#dark-fields), 8.63:1 or more
+  (Phantom lowest) and 3.64:1 against the face.
 - Forced colors: every badge uses `forced-color-adjust: none`, with the face
   and pointer face in `ButtonFace`, and the edge, pointer edge and glyph in
   `ButtonText`. The `threat` and task tints give way to the system colours;
@@ -128,7 +131,8 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
 - Keyboard focus draws the Kit [focus ring](controls.md#focus-ring), all
   three bands, around the badge's disc and changes no colour; in forced colors
   it is a full-depth `Highlight` outline. The Use callout takes the same ring.
-- A badge carries its own ink edge and takes no light-field outline.
+- A badge carries its own edge, ink except a `threat` badge's on a dark
+  field, and takes no light-field outline.
 
 #### Chip badges on edge markers
 
@@ -190,12 +194,19 @@ meets the field.
 A guard keeps its marker until it breaks apart. A guard Ada has not seen yet
 still shows its marker (Gameplay).
 
-In every galaxy each disc draws over an ink outline
-(`lightField.markerOutline` 1): a disc over an ink disc 1 larger in radius.
-The guard's bar draws on the disc in the same ink, so it adds no outline. Ink
-on Sunflower is 10.90:1; bare `threat` there is 2.20:1. On the dark fields
-the disc carries the marker: 4.02:1 on the base field, 4.01:1 on Bank and
-2.37:1 on Phantom, where the ink outline is 2.09:1.
+Each disc draws over an outline disc 1 larger in radius
+(`lightField.markerOutline` 1): ink on a light field, white on a
+[dark field](galaxies.md#dark-fields) (`darkField.markerOutline`). The
+guard's bar is ink on every field and adds no outline; the disc, the bar and
+the sign's geometry are the same on every field, and only the outline colour
+changes.
+
+| Field          | Outline | Outline on the field | Outline against `threat` | Bare `threat` |
+| -------------- | ------- | -------------------- | ------------------------ | ------------- |
+| Sunflower      | Ink     | 10.90:1              | 4.95:1                   | 2.20:1        |
+| Base `#292734` | White   | 14.64:1              | 3.64:1                   | 4.02:1        |
+| Bank `#332712` | White   | 14.59:1              | 3.64:1                   | 4.01:1        |
+| Phantom        | White   | 8.63:1               | 3.64:1                   | 2.37:1        |
 
 ## In-between
 
