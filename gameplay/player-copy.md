@@ -339,21 +339,23 @@ travel follows its existing rules.
 Optional topics:
 
 - "Need another delivery?" Rivet: "Not for this repair. We can arrange the next exchange ourselves."
-- "Who has the holodisk?" Rivet: "Ask at any of our outposts. We have something for you."
 
-### holodiskHandover: PARTY Clover, Rivet or Patch
+Named action: "Is there anything else?" It continues into the handover below in
+the same conversation.
 
-Use the name and portrait of the outpost character Ada addresses for each
-Outpost speaker line. The handover uses the existing outcome once.
+### holodiskHandover: PARTY Rivet
 
-- Outpost: "We found this drifting near our outposts."
+Follows `1.deliveryComplete` in the same conversation. The handover uses the
+existing outcome once.
+
+- Rivet: "We found this drifting near our outposts."
 - Ada: "Astra, is that your holodisk?"
 - Astra: "Yes. A piece of my memory."
-- Outpost: "Take it. And thank you."
+- Rivet: "Take it. And thank you."
 
 Optional topics:
 
-- "Where was it?" Outpost: "Drifting near our outposts."
+- "Where was it?" Rivet: "Drifting near our outposts."
 - "What does it hold?" Astra: "Part of my memory."
 
 Home resolution: "At the empty lot, Ada asks the organizer what the garden needs. There are
@@ -382,8 +384,7 @@ Objectives, in order:
 2. Take the growers' food to the workshop
 3. Take the tool kit to the salvagers
 4. Bring spare parts to the workshop
-5. Collect the holodisk from the outposts
-6. Go home to Earth when ready
+5. Go home to Earth when ready
 
 ## Chapter two: the whale
 
@@ -700,7 +701,12 @@ Optional topics:
 - "Can ships travel now?" Wick: "Yes. The beacon can guide them again."
 - "What was damaged?" Wick: "The beacon Pip clipped. The parts have repaired it."
 
+Named action: "Pip, what are you holding?" It continues into Pip's handover below
+in the same conversation.
+
 ### Andromeda copy anchor: Pip holodisk: PARTY Pip
+
+Follows the beacon repair in the same conversation.
 
 - Pip: "This belongs to your ship, doesn't it?"
 - Ada: "Yes. It's part of Astra's memory."
@@ -737,8 +743,7 @@ Objectives, in order:
 4. Follow Pip to the settlers’ station
 5. Follow Pip to collect beacon parts
 6. Bring beacon parts to the dark beacon
-7. Take the holodisk from Pip
-8. Go home to Earth when ready
+7. Go home to Earth when ready
 
 Within Talk range on a marked approach to Pip, Astra gives the guidance for the
 current stage:

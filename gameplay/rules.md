@@ -353,7 +353,13 @@ the parent rule in [Dialogue navigation](#dialogue-navigation) within the open
 conversation without applying outcomes. In active
 activity dialogue, "Keep activity" closes the dialogue and retains the activity.
 
-A quest icon identifies a choice that advances the quest. A checkmark identifies
+A quest icon identifies a choice that advances the quest. Every choice on the
+route to the conversation's quest outcome, including a topic list's named
+action that resumes it, also takes the story tint on its button face; optional
+topics stay neutral, and Undock keeps the primary style. A conversation that
+completes a quest step whose reward the same place can give carries straight
+into the reward handover; Ada never needs a second conversation there to
+collect it. Close and Skip reach that outcome too. A checkmark identifies
 a thread read to its end during this visit. Backing out partway leaves it
 unchecked. Checked threads remain selectable. Checkmarks persist across page
 turns and station screens, and reset on undock or when Ada closes a standalone
@@ -397,7 +403,8 @@ independently, without realizing their complementary capabilities. A short deliv
 circuit connects them. Working roles are growers with food, a workshop with repair
 skills, and salvagers with materials. Ada helps them begin an ongoing exchange.
 They are not enemies; lack of coordination is the obstacle. Once their exchange
-is running, the outposts give Ada the galaxy's holodisk as thanks.
+is running, the workshop hands Ada the galaxy's holodisk as thanks, in the
+same conversation as the spare-parts delivery.
 
 ### Galaxy two, Whirlpool: whale family
 
@@ -569,8 +576,8 @@ settlers. He owns up, the settlers' fear eases, and Ada and Pip gather the
 parts to relight the beacon. Pip then hands Ada the holodisk himself.
 
 Objectives: explore; find out why ships are getting lost; talk with Pip; go with
-Pip to the settlers; get beacon parts at the settlement with Pip; bring beacon parts to the dark beacon; take the holodisk
-from Pip; return to Earth. Archie's drones are hunting here openly. Andromeda's drones patrol in larger
+Pip to the settlers; get beacon parts at the settlement with Pip; bring beacon parts to the dark beacon, where Pip hands
+over the holodisk in the same conversation; return to Earth. Archie's drones are hunting here openly. Andromeda's drones patrol in larger
 groups with more frigates than Needle's; its roster is tuned like the others.
 
 Andromeda's stations are settlers' stations, drawn with the settlers' art, as
