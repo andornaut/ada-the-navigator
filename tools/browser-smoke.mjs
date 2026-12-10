@@ -3968,14 +3968,19 @@ try {
           await page.evaluate(() => {
             const update = document.querySelector(".ada-update-modal");
             const station = document.querySelector("[data-station]");
+            // The Kit stack draws the update card after every open modal, not necessarily as
+            // the overlay's last child.
+            const shown = [...update.parentElement.children].filter(
+              (node) => node.classList.contains("ada-modal") && !node.hidden,
+            );
             return {
-              last: update.parentElement.lastElementChild === update,
+              last: shown.at(-1) === update,
               stationDim: getComputedStyle(station).backgroundColor,
               stationInert: station.inert,
             };
           }),
           { last: true, stationDim: "rgba(0, 0, 0, 0)", stationInert: true },
-          `The update offer opens over the Shop as the last layer, its backdrop the one dim (${view.name})`,
+          `The update offer opens over the Shop as the last open modal, its backdrop the one dim (${view.name})`,
         );
         await page.waitForTimeout(300);
         await capturePage(page, { path: `${output}/shop-update-${view.name}-offer.png` });
@@ -3992,7 +3997,7 @@ try {
   await page.setViewportSize(hubViewport);
   events.checks.push(
     "A tapped Shop row opens its purchase card as the topmost dialog over the locked Station, " +
-      "also after an update offer, which opens over the Shop as the last layer with one dim, " +
+      "also after an update offer, which opens over the Shop as the last open modal with one dim, " +
       "at 720x360 and on the notched phone",
   );
 
