@@ -188,3 +188,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0695 | Show press feedback on Galaxy Map labels                                        | [ada-0695.md](../work/ada-0695.md) |
 | ada-0697 | Use the resting diameter for selected map markers                               | [ada-0697.md](../work/ada-0697.md) |
 | ada-0698 | Keep the tracked Local Map cue clear during automatic fitting                   | [ada-0698.md](../work/ada-0698.md) |
+| ada-0701 | Fit shared dialog footer actions together                                       | [ada-0701.md](../work/ada-0701.md) |
