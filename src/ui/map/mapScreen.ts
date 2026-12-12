@@ -1229,7 +1229,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   fog.setAttribute("aria-hidden", "true");
   const placesLayer = document.createElement("div");
   placesLayer.className = "ada-map-places";
-  let indicator: SVGSVGElement | undefined;
+  const indicators = new Map<string, SVGSVGElement>();
   const adaLayer = document.createElement("div");
   adaLayer.className = "ada-map-ada";
   const shipMarker = createMapShipMarker((heading) => options.shipFrame?.(heading));
@@ -1840,9 +1840,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         chipBindings.delete(id);
         chip.remove();
         chips.delete(id);
+        indicators.get(id)?.remove();
+        indicators.delete(id);
       }
     }
-    let hasTrackedPlace = false;
     for (const { place, x, y } of shown) {
       const chip = chips.get(place.id)!;
       dressChip(chip, place);
@@ -1850,30 +1851,27 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
       chip.style.top = units(y - MAP_SYMBOL.chip / 2);
-      if (place.tracked) {
-        hasTrackedPlace = true;
-        if (indicator?.dataset.face !== place.tracked) {
-          indicator?.remove();
-          indicator = trackedIndicator(place.tracked);
-          placesLayer.append(indicator);
-        }
-        indicator.dataset.place = place.id;
-        indicator.toggleAttribute("data-selected", place.id === selected);
-        indicator.style.left = units(x);
-        indicator.style.top = units(y);
+      let indicator = indicators.get(place.id);
+      if (!place.tracked) {
+        indicator?.remove();
+        indicators.delete(place.id);
+        continue;
       }
-    }
-    if (!hasTrackedPlace) {
-      indicator?.remove();
-      indicator = undefined;
+      if (indicator?.dataset.face !== place.tracked) {
+        indicator?.remove();
+        indicator = trackedIndicator(place.tracked);
+        indicator.dataset.place = place.id;
+        indicators.set(place.id, indicator);
+        placesLayer.append(indicator);
+      }
+      indicator.toggleAttribute("data-selected", place.id === selected);
+      indicator.style.left = units(x);
+      indicator.style.top = units(y);
     }
     const reading = readingOrder(shown).map(({ place }) => place.id);
     if (reading.join("\n") !== order) {
       order = reading.join("\n");
-      placesLayer.replaceChildren(
-        ...reading.map((id) => chips.get(id)!),
-        ...(indicator ? [indicator] : []),
-      );
+      placesLayer.replaceChildren(...reading.map((id) => chips.get(id)!), ...indicators.values());
     }
     // Ada.
     const at = toScreen(inner, current, state.map.player);

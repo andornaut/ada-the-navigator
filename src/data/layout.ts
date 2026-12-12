@@ -814,7 +814,7 @@ export const GALAXY_MAP_MOVE = {
 // GALAXY_MAP's authored parts; src/ui/layout/galaxyMap.ts adds centres.
 export const GALAXY_MAP_LAYOUT = {
   colors: { cream: COLOURS.cream, grey: COLOURS.supporting, ink: COLOURS.ink },
-  // Each name on an ink pill: 20 high, the label plus 8 wide, its top 19 below the centre.
+  // Each name on an ink pill: 20 high, the label plus 8 wide, its top 20 below the centre.
   label: { alpha: 0.85, height: 20, lockedInkLift: 4.4, padding: 4, radius: 4, top: 20 },
   // A radius 12 disc with a 1.5 ink edge over an ink backing disc, radius 15 at 0.85.
   marker: {

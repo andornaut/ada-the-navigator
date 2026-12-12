@@ -73,7 +73,7 @@ const RING = [
 ];
 
 describe("focus (art/controls.md Focus ring)", () => {
-  it("draws Ada's own ring only on the route marker, not on Kit controls or scrollers", () => {
+  it("draws Ada's own focus rings only around the two kinds of map marker", () => {
     for (const part of RING) {
       expect(FOCUS_STYLE).toContain(part);
     }
@@ -81,7 +81,8 @@ describe("focus (art/controls.md Focus ring)", () => {
       RING.some((part) => declarations.includes(part)),
     ).map(({ selector }) => selector);
     expect(ringed.sort()).toEqual([
-      ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing",
+      ".ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible::after",
+      ".ada-controls .ada-route-marker:focus-visible > .ada-route-backing::after",
     ]);
   });
 
@@ -89,7 +90,13 @@ describe("focus (art/controls.md Focus ring)", () => {
     const reset = RULES.filter(({ declarations }) => /outline:none/u.test(declarations)).map(
       ({ selector }) => selector,
     );
-    expect(reset.filter((selector) => !/ada-route-marker|ada-story/u.test(selector))).toEqual([]);
+    expect(
+      reset.filter(
+        (selector) =>
+          !/ada-route-marker|ada-story/u.test(selector) &&
+          selector !== ".ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible",
+      ),
+    ).toEqual([]);
     expect(UI_STYLESHEET).not.toContain("--ada-text-focus-face");
     expect(UI_STYLESHEET).not.toContain("--ada-close-disc");
     expect(UI_STYLESHEET).not.toContain("--ada-hud-disc-opacity");
