@@ -18,7 +18,6 @@ import {
   projectAllies,
   type ProjectProgress,
   projectsOffered,
-  projectViews,
   revealWorldChange,
   worldChanges,
 } from "./projects.ts";
