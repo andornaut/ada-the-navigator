@@ -173,3 +173,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0635 | Open and use targets from their marker details                                  | [ada-0635.md](../work/ada-0635.md) |
 | ada-0636 | Keep Station footer actions in one horizontal row                               | [ada-0636.md](../work/ada-0636.md) |
 | ada-0637 | Limit modal titles to two lines                                                 | [ada-0637.md](../work/ada-0637.md) |
+| ada-0664 | Show clear feedback on every shield hit                                         | [ada-0664.md](../work/ada-0664.md) |
