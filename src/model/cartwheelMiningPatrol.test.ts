@@ -231,7 +231,7 @@ const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: fals
  * A pinned encounter source whose rolls place a fighter group on the field's west approach, where
  * the seeded rocks and landmarks leave the patrol room.
  */
-const PATROL_ROLLS = 19;
+const PATROL_ROLLS = 14;
 
 function discoverMiningPatrol(knowHub: boolean, rolls = PATROL_ROLLS) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);

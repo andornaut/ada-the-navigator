@@ -312,7 +312,8 @@ describe("ambient encounter rolls", () => {
 
   it("re-rolls a cell, under a fresh pack, once its enemies have despawned", () => {
     const flight = createFlight(CONTENT, 5, 23, { known: [] });
-    useEncounterRandom(flight, pinned(18));
+    // This stream places a pack in cell (10, 3) on both visits.
+    useEncounterRandom(flight, pinned(14));
     flight.player = { x: 15000, y: 3000 };
     fly(flight, 1);
     const before = { ...flight.encounterCells };
