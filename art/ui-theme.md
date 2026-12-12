@@ -1,8 +1,8 @@
 # UI theme roles
 
-Ada's values for the Game Kit UI theme (`runtime/web/ui/dom/uiTheme`, Game Kit
-0.126.0): `setUiColours` fills 16 of its 18 colour slots, `setFocusRing` the
-focus ring's three bands, `setTextRoles` four text roles and
+Ada's values for the Game Kit UI theme (`runtime/web/ui/dom/uiTheme`):
+`setUiColours` supplies the colour roles below, `setFocusRing` the focus
+ring's three bands, `setTextRoles` four text roles and
 `setGameTextRoles` Ada's own text roles. Every value below comes from an
 existing Ada token; this page adds no colour or type.
 
@@ -58,7 +58,7 @@ means no Ada surface reads the slot.
 `setFocusRing` on the same roots sets the ring every Kit control draws on
 `:focus-visible`, as three bands from the control's edge out
 (`ADA_FOCUS_RING_BANDS` in `src/ui/uiTheme.ts`). Its first band overrides the
-`focusRing` slot. No focus fill is set: focused faces, labels and icons keep
+`focusRing` slot. Focused faces, labels and icons keep
 their state's colours.
 
 | Band | Ada token | Value     | Width | Ada entry                                                 |
