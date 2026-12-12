@@ -68,3 +68,91 @@ it("gesture probe: keepRunning opens audio while sound is on, resumes it and lea
   expect(resume).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 1);
   expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 4);
 });
+
+it("mixes distinct action sweeps only when unlocked and enabled, preserving damage priority", () => {
+  const sweeps: { from: number; to: number; wave: string; volume: number }[] = [];
+  let time = 0;
+  let state = "running";
+  vi.stubGlobal(
+    "AudioContext",
+    class {
+      readonly destination = {};
+      get currentTime() {
+        return time;
+      }
+      get state() {
+        return state;
+      }
+      close = () => Promise.resolve();
+      createGain() {
+        return {
+          connect: vi.fn(),
+          disconnect: vi.fn(),
+          gain: {
+            exponentialRampToValueAtTime: vi.fn(),
+            linearRampToValueAtTime: (volume: number) => {
+              sweeps.at(-1)!.volume = volume;
+            },
+            setValueAtTime: vi.fn(),
+          },
+        };
+      }
+      createOscillator() {
+        const sweep = { from: 0, to: 0, volume: 0, wave: "" };
+        sweeps.push(sweep);
+        return {
+          connect: (gain: unknown) => gain,
+          frequency: {
+            exponentialRampToValueAtTime: (to: number) => {
+              sweep.to = to;
+            },
+            setValueAtTime: (from: number) => {
+              sweep.from = from;
+            },
+          },
+          start: vi.fn(),
+          stop: vi.fn(),
+          set type(wave: string) {
+            sweep.wave = wave;
+          },
+        };
+      }
+    },
+  );
+  const sound = new FeedbackSound();
+  const page = new EventTarget();
+  sound.keepRunning(page);
+  sound.playAction("scan");
+  page.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0]));
+  sound.enabled = false;
+  sound.playAction("scan");
+  sound.enabled = true;
+  state = "suspended";
+  sound.playAction("scan");
+  expect(sweeps).toEqual([]);
+
+  state = "running";
+  sound.playAction("scan");
+  sound.playAction("scan");
+  sound.play(["pickup", "damage"]);
+  time = 0.05;
+  sound.play(["damage"]);
+  sound.playAction("useRefused");
+  expect(sweeps).toEqual([
+    { from: 910, to: 1250, volume: 0.019, wave: "sine" },
+    { from: 110, to: 70, volume: 0.025, wave: "sine" },
+  ]);
+
+  time = 1;
+  sound.playAction("useRefused");
+  time = 2;
+  sound.playAction("undock");
+  expect(sweeps.slice(2)).toEqual([
+    { from: 315, to: 225, volume: 0.019, wave: "triangle" },
+    { from: 180, to: 355, volume: 0.019, wave: "triangle" },
+  ]);
+  time = 3;
+  sound.dispose();
+  sound.playAction("scan");
+  expect(sweeps).toHaveLength(4);
+});

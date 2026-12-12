@@ -27,15 +27,16 @@ it("retains production scan receipts under cover without screen or target measur
     reset: vi.fn(),
   };
   const state = { flight: { galaxy: 1, player: { x: 0, y: 0 } }, mode: "space", notice: "" };
-  const receipt = { galaxy: 1, targetId: "actual-landmark" };
+  const receipt = { galaxy: 1, source: "scan", targetId: "actual-landmark" };
   const scan = { equipFlight: state.flight, state, time: 0, view };
-  const drain = vi.fn().mockReturnValue([receipt]);
+  const drain = vi.fn().mockReturnValueOnce([receipt]).mockReturnValue([]);
   const scene = {
     boxOccupant: null,
     controls: { layout: () => ({ insets: {}, view: {} }), navigationCovered: () => false },
     conversationBox: { render: vi.fn() },
     emergencyReturn: {},
     enabled: true,
+    feedbackSound: { playAction: vi.fn() },
     model: {
       achievementNotice: undefined as undefined | { name: string },
       conversation: null as null | { achievement: true; key: string },
@@ -77,6 +78,7 @@ it("retains production scan receipts under cover without screen or target measur
   expect(querySelectorAll).not.toHaveBeenCalled();
   expect(drain).toHaveBeenCalledOnce();
   expect(view.enqueue).toHaveBeenCalledWith([receipt]);
+  expect(scene.feedbackSound.playAction).not.toHaveBeenCalled();
   expect(view.renderQuestCompletion).toHaveBeenCalledWith(false, undefined);
   const first = view.render.mock.calls[0]!;
   expect(first[0].covered).toBe(true);
@@ -87,16 +89,21 @@ it("retains production scan receipts under cover without screen or target measur
   scene.settingsOpen = false;
   scene.time.now = 40;
   render(scene);
+  expect(scene.feedbackSound.playAction).not.toHaveBeenCalled();
   expect(view.render.mock.calls[1]![0].covered).toBe(false);
   expect(view.renderEquip).toHaveBeenLastCalledWith(false, 40, undefined);
   expect(view.render.mock.calls[1]![0].time).toBe(40);
   expect(view.render.mock.calls[1]![1]).toBe(0);
   scene.time.now = 140;
+  drain.mockReturnValueOnce([receipt, { ...receipt, source: "remembered" }]);
   render(scene);
+  expect(scene.feedbackSound.playAction).toHaveBeenCalledExactlyOnceWith("scan");
   expect(view.render.mock.calls[2]![1]).toBe(100);
   expect(view.reset).not.toHaveBeenCalled();
   scene.model.state = { ...state };
+  drain.mockReturnValueOnce([{ ...receipt, source: "remembered" }]);
   render(scene);
+  expect(scene.feedbackSound.playAction).toHaveBeenCalledTimes(1);
   expect(view.reset).toHaveBeenCalledOnce();
   expect(scan.equipFlight).toBeUndefined();
   const key = "achievement:cartographer";

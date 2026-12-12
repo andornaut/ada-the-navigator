@@ -14,11 +14,20 @@ const tones: Record<FeedbackKind, [number, number]> = {
   teleport: [160, 640],
 };
 
+const actionTones = {
+  scan: [910, 1250, "sine"],
+  undock: [180, 355, "triangle"],
+  useRefused: [315, 225, "triangle"],
+} as const;
+type ActionCue = keyof typeof actionTones;
+const soundInterval = 0.12;
+
 /** The audio context is created only from a browser user gesture. */
 export class FeedbackSound {
   enabled = true;
   private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
+  private lastActionSound = -Infinity;
   private disposed = false;
 
   // Each Game Kit gesture on gestureTarget opens the context while sound is on, retrying where
@@ -34,13 +43,8 @@ export class FeedbackSound {
   }
 
   play(kinds: readonly FeedbackKind[]): void {
-    const context = this.keeper?.context();
-    if (
-      !this.enabled ||
-      !context ||
-      context.state !== "running" ||
-      context.currentTime - this.lastSound < 0.12
-    ) {
+    const context = this.runningContext();
+    if (!context || context.currentTime - this.lastSound < soundInterval) {
       return;
     }
     const kind = kinds.find((kind) => kind === "damage") ?? kinds[0];
@@ -49,13 +53,42 @@ export class FeedbackSound {
     }
     this.lastSound = context.currentTime;
     const [start, end] = tones[kind];
+    this.sweep(context, start, end, "sine", 0.025);
+  }
+
+  /** Action sounds yield to recent flight feedback, while flight feedback keeps its own cadence. */
+  playAction(cue: ActionCue): void {
+    const context = this.runningContext();
+    if (
+      !context ||
+      context.currentTime - Math.max(this.lastSound, this.lastActionSound) < soundInterval
+    ) {
+      return;
+    }
+    this.lastActionSound = context.currentTime;
+    const [start, end, wave] = actionTones[cue];
+    this.sweep(context, start, end, wave, 0.019);
+  }
+
+  private runningContext(): AudioContext | undefined {
+    const context = this.keeper?.context();
+    return this.enabled && context?.state === "running" ? context : undefined;
+  }
+
+  private sweep(
+    context: AudioContext,
+    start: number,
+    end: number,
+    wave: OscillatorType,
+    volume: number,
+  ): void {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
-    oscillator.type = "sine";
+    oscillator.type = wave;
     oscillator.frequency.setValueAtTime(start, context.currentTime);
     oscillator.frequency.exponentialRampToValueAtTime(end, context.currentTime + 0.09);
     gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(0.025, context.currentTime + 0.008);
+    gain.gain.linearRampToValueAtTime(volume, context.currentTime + 0.008);
     gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.12);
     oscillator.connect(gain).connect(context.destination);
     oscillator.onended = () => {

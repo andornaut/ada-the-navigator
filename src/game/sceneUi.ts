@@ -1291,7 +1291,14 @@ export function buildScene(scene: UiContext): void {
           }
         : null;
     },
-    undock: () => apply(() => scene.model.undock()),
+    undock: () =>
+      apply(() => {
+        const { docked, flight, mode } = scene.model.state;
+        scene.model.undock();
+        if (mode === "space" && flight && docked && !scene.model.state.docked) {
+          scene.feedbackSound.playAction("undock");
+        }
+      }),
   });
   partial.push(() => scene.station.dispose());
   // Back and Escape leave the shop for the station card, and the card undocks. Settings
@@ -1804,8 +1811,12 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       scan.view.clearEquip();
       delete scan.equipFlight;
     }
-    scan.view.enqueue(scene.model.drainScanOutcomes());
+    const outcomes = scene.model.drainScanOutcomes();
+    scan.view.enqueue(outcomes);
     const scanCovered = flightFeedbackCovered;
+    if (!scanCovered && outcomes.some(({ source }) => source === "scan")) {
+      scene.feedbackSound.playAction("scan");
+    }
     const now = scene.time.now;
     const elapsed = scanCovered || scan.time === undefined ? 0 : Math.max(0, now - scan.time);
     scan.time = scanCovered ? undefined : now;
@@ -2059,6 +2070,9 @@ export function refreshScene(scene: UiContext, covered = false): void {
     const refusals = scene.model.useRefusals;
     if (refusals > scene.useRefusals) {
       scene.controls.refuseUse();
+      if (!document.hidden) {
+        scene.feedbackSound.playAction("useRefused");
+      }
     }
     scene.useRefusals = refusals;
     scene.controls.setWeapons(scene.model.weapons());
