@@ -2141,11 +2141,8 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expectDonation(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const button = f.action("confirm-buy");
-  const phrase = button.querySelector(".ada-dialogue-inline");
-  expect(button.textContent).toBe("Donate 10 Stardust");
-  expect(phrase?.textContent).toBe("10 Stardust");
-  expect(phrase?.querySelectorAll("img")).toHaveLength(1);
-  expect(phrase?.querySelector("img")?.getAttribute("aria-hidden")).toBe("true");
+  expect(button.textContent).toBe("Donate");
+  expect(button.getAttribute("aria-label")).toBe("Donate 10 Stardust");
   f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
@@ -2201,6 +2198,7 @@ it.each([0, 9])(
     expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
     const accept = f.action("confirm-buy");
     expect(accept.textContent).toBe("Donate");
+    expect(accept.getAttribute("aria-label")).toBe("Donate 10 Stardust");
     expect(accept.disabled).toBe(true);
     accept.dispatchEvent(new Event("click"));
     expect(f.buy).not.toHaveBeenCalled();
@@ -2221,6 +2219,7 @@ it("rechecks affordability and the amount before a project donation", () => {
   f.request.mockReturnValue({ action: "Donate", kind: "confirm", price: 8, title: "Orchard" });
   f.activate(accept);
   expectDonation(f.native.get("confirm-cancel-x")!.body, 8);
+  expect(accept.getAttribute("aria-label")).toBe("Donate 8 Stardust");
   expect(f.buy).not.toHaveBeenCalled();
 
   f.balance.mockReturnValue({ ore: 25, stardust: 7 });

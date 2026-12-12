@@ -238,8 +238,9 @@ below.
   height and first body ink for compound titles. Keep the confirmation actions
   in one pinned footer so they stay visible when the body scrolls. Project
   quotes put optional Track or Untrack first, followed by Cancel and the primary
-  Donate, including when Donate is unavailable. Use a row when the padded faces
-  and standard gaps fit, with the primary at the right. Use the shared stack
+  Donate, including when Donate is unavailable. The button shows Donate; its
+  accessible name and the body quote include the full Stardust charge. Use a
+  row when the padded faces and standard gaps fit, with the primary at the right. Use the shared stack
   otherwise. Controls tied to a body field or item stay with that content.
 - Centre each detail title with its leading glyph and any tracked badge as one
   group, each `SPACING.markGap` (6) from the text, and keep 8 px between a

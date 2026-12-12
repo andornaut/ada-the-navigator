@@ -145,7 +145,6 @@ interface StationDetail {
   readonly amount?: StationDetailAmount;
   readonly reason?: string | undefined;
   readonly action: string;
-  readonly donation?: number;
 }
 
 export interface StationShopGroup {
@@ -1345,19 +1344,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       projectTrack.setContent({ kind: "text", label: trackingLabel(tracked) });
     }
     const action = drop ? dropAction : buyAction;
-    if (detail.donation !== undefined && detail.donation > 0) {
-      const template = CONTENT.labels.donateAmount ?? "";
-      const text = fill(template, { amount: detail.donation });
-      buyAction.setContent({ kind: "text", label: text });
-      const label = buy.querySelector<HTMLElement>(".ui-control-label");
-      if (label) {
-        setDialogueText(label, {
-          icons: [{ end: text.length, icon: "stardust", start: template.indexOf("{amount}") }],
-          text,
-        });
-      }
-    } else {
-      action.setContent({ kind: "text", label: detail.action });
+    const project = "catalog" in pending && pending.catalog === "projects";
+    action.setContent({
+      kind: "text",
+      label: project ? (CONTENT.labels.donate ?? detail.action) : detail.action,
+    });
+    if (project && detail.amount?.kind === "stardust") {
+      buy.setAttribute(
+        "aria-label",
+        fill(CONTENT.labels.donateAmount ?? "", { amount: detail.amount.value }),
+      );
     }
     confirmCard.body.replaceChildren(...content);
     projectTrack.refresh();
@@ -1417,7 +1413,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                   ? donationAmount(request.price)
                   : { kind: "price", value: request.price },
             }),
-        ...(donation === undefined ? {} : { donation }),
         ...(request.kind === "inspect" ? { reason: request.reason } : {}),
       },
     );
