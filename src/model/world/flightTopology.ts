@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../../data/types.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { FlightState } from "../types.ts";
@@ -23,10 +25,10 @@ function hasOwnDataProperty(value: object, key: keyof FlightTopology): boolean {
 }
 
 export function validFlightTopology(value: unknown): value is FlightTopology {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const topology = value as Record<string, unknown>;
+  const topology = value;
   const prototype = Object.getPrototypeOf(topology);
   return (
     (prototype === Object.prototype || prototype === null) &&

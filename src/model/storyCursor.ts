@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import {
   pagesLeadingTo,
   type Scene,
@@ -49,7 +51,7 @@ function record(
   required: readonly string[],
   optional: readonly string[] = [],
 ): Record<string, unknown> | null {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return null;
   }
   const prototype = Object.getPrototypeOf(value);

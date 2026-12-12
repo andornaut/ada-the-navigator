@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import type { TargetKnowledgeRecord } from "./targetMarkers.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { flightEncounterSeed } from "./world/index.ts";
@@ -20,10 +22,10 @@ export function validMarkerActors(
   context: Pick<FlightState, "seed" | "encounterSeed">,
   value: unknown,
 ): value is NonNullable<FlightState["markerActors"]> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const actors = value as Record<string, unknown>;
+  const actors = value;
   return (
     Object.keys(actors).length === 2 &&
     Number.isSafeInteger(actors.encounterSeed) &&

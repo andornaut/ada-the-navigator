@@ -1,13 +1,15 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import type { GalaxyGeography, GalaxyProgress } from "./types.ts";
 
 const uint32 = (value: unknown): value is number =>
   Number.isInteger(value) && (value as number) >= 0 && (value as number) <= 0xffffffff;
 
 export function validGalaxyGeography(value: unknown): value is GalaxyGeography {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const record = value as Record<string, unknown>;
+  const record = value;
   return (
     Object.keys(record).length === 3 &&
     record.version === 1 &&

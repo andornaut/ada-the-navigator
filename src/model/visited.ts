@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../data/types.ts";
 
 export const VISITED_PAGE_SIDE = 16;
@@ -51,7 +53,7 @@ export function markVisited(pages: Record<string, string>, key: string): void {
   );
 }
 export function validVisitedPages(value: unknown): value is Record<string, string> {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
   return Object.entries(value).every(([key, encoded]) => {

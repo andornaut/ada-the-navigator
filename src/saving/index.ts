@@ -1,3 +1,4 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
 import { type SaveStore, saveStore } from "@andornaut/game-kit/runtime/save/saveStore";
 import type { SaveStorage } from "@andornaut/game-kit/runtime/save/storage";
 import { encodeSave, type SaveFormat } from "@andornaut/game-kit/runtime/save/versionedSave";
@@ -64,7 +65,7 @@ function saveStamp(value: unknown): SaveStamp | null {
 function storedRecord(raw: string | null): { adaSaveStamp?: unknown; version?: unknown } | null {
   try {
     const parsed: unknown = raw === null ? null : JSON.parse(raw);
-    return typeof parsed === "object" && parsed !== null && !Array.isArray(parsed) ? parsed : null;
+    return isRecord(parsed) ? parsed : null;
   } catch {
     return null; // The existing pre-v1 repair path handles invalid game data.
   }
