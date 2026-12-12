@@ -1,6 +1,6 @@
 import type { EdgeBox, Size } from "@andornaut/game-kit/runtime/rect";
 import { logicalView, safeInsets, viewScale } from "@andornaut/game-kit/runtime/view/playView";
-import { type LayoutView, layoutViews } from "@andornaut/game-kit/test/layoutViews";
+import { type LayoutView, layoutViews } from "@andornaut/game-kit/runtime/web/view/layoutViews";
 
 import { SCREEN } from "../data/screen.ts";
 

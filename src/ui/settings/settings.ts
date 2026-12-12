@@ -2,6 +2,7 @@ import {
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
 } from "@andornaut/game-kit/runtime/ui/formRow";
+import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/ui/fpsCounter";
 import { TOUCH_RING_OUTER_RADIUS } from "@andornaut/game-kit/runtime/ui/touchChrome";
 import type { InstallStepsText } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
@@ -9,7 +10,6 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { createPageDivider } from "@andornaut/game-kit/runtime/web/ui/dom/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { createFormRows } from "@andornaut/game-kit/runtime/web/ui/dom/formRow";
-import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/web/ui/dom/fpsReadout";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/reducedMotion";
