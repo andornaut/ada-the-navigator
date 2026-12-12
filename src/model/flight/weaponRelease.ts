@@ -5,6 +5,7 @@ import { planPlayerVolley, type PlayerVolley } from "../playerProjectiles.ts";
 import type { FlightEvent, FlightState, Shot } from "../types.ts";
 import { type ImpactFamily, impactFamily } from "../weaponImpacts.ts";
 import { AMMO_PER_ATTACK, ensureOwnedWeapons, spendAmmo } from "../weapons.ts";
+import { flightAudio } from "./flightAudio.ts";
 
 type Strike = (
   content: GameContent,
@@ -64,6 +65,9 @@ export function firePlayerWeapon(
     flight,
     events,
   );
+  if (volley.projectiles.length) {
+    flightAudio(flight).playerRelease = true;
+  }
   flight.fireCooldown += volley.interval;
   // Release the full fan before spending its unit and potentially switching to Laser.
   if (weapon === "multiLaser" && spendAmmo(flight, AMMO_PER_ATTACK)) {

@@ -71,6 +71,7 @@ import {
 import { chargeEnemyBeam, rememberEarlyLance } from "./beams/enemyBeams.ts";
 import { crossbowAttack } from "./crossbow.ts";
 import { destroyEnemy, isExplorationWreck } from "./destruction.ts";
+import { enemyRelease } from "./flightAudio.ts";
 import {
   bounceShips,
   combat,
@@ -761,7 +762,9 @@ export function enemies(
         continue;
       }
       if (fire.projectile === "mine") {
-        layMine(amount, fire, object.id, flight);
+        if (layMine(amount, fire, object.id, flight)) {
+          enemyRelease(gameArea, flight, object);
+        }
         continue;
       }
       if (fire.weapon === "ringBurst") {
@@ -798,6 +801,7 @@ export function enemies(
       } else {
         shotDelays.set(id, fire.delay);
         flight.shots.push(shot);
+        enemyRelease(gameArea, flight, object);
       }
     }
     for (const [delay, origins] of rings) {

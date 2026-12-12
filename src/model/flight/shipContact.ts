@@ -11,6 +11,7 @@ import { sceneryImpact } from "../sceneryImpact.ts";
 import { shipBody, shipCircleContact } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { flightAudio } from "./flightAudio.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { reflectPilotHeading } from "./pilotMovement.ts";
@@ -124,8 +125,14 @@ export function bumpAda(
     return;
   }
   flight.lastBump = flight.time;
+  const audio = flightAudio(flight);
+  audio.collision = true;
   if (!adaProtected(flight)) {
+    const shield = flight.shield;
     flight.shield = Math.max(0, flight.shield - impact.amount);
+    if (flight.shield < shield) {
+      audio.collisionDamage = true;
+    }
     flight.sinceDamage = 0;
   }
   if (impact.damageObstacle) {

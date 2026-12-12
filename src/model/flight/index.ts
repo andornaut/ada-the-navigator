@@ -12,6 +12,7 @@ import { SCREEN } from "../../data/screen.ts";
 import { SIMULATION_STEP_SECONDS } from "../../data/simulation.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
+import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
 import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
@@ -54,6 +55,7 @@ import { crossbowFrame } from "./crossbow.ts";
 import { inBattle, inDanger } from "./danger.ts";
 import { moveDebris } from "./debrisMotion.ts";
 import { stepWrecks, wreckId } from "./destruction.ts";
+import { enemyRelease, takeFlightAudio } from "./flightAudio.ts";
 import { engineThrust, movementSpeedFraction, shipSpeedFraction, towing } from "./handling.ts";
 import { hit } from "./hitResolution.ts";
 import {
@@ -78,6 +80,7 @@ import { firePlayerWeapon, releaseFriendlyVolley, releasePendingPellets } from "
 import { reserveWhirlpoolDiskSite } from "./whirlpoolSounder.ts";
 
 export { activateRouteEncounter, syncFlightRegion } from "../geography.ts";
+export { type FlightAudio, takeFlightAudio } from "./flightAudio.ts";
 
 import { magnitude } from "../../lib/index.ts";
 import { clearNeedleEnemies } from "../needle/contact/index.ts";
@@ -814,6 +817,7 @@ export function stepFlight(
   freshTravel?: FreshTravel,
 ): FlightEvent[] {
   beginFlightStep(flight);
+  takeFlightAudio(flight);
   reducedMotions.set(flight, input.reducedMotion ?? false);
   const events: FlightEvent[] = [];
   if (!Number.isFinite(dt) || dt <= 0 || flight.shield <= 0) {
@@ -888,12 +892,13 @@ export function stepFlight(
     }
     const shotDelays = new Map<string, number>();
     const viewportWidth = input.viewportWidth ?? SCREEN.width;
+    const viewport = {
+      ...(input.safeArea ? { safeArea: input.safeArea } : {}),
+      viewportHeight: input.viewportHeight ?? SCREEN.height,
+      viewportWidth,
+    };
     const withheld = enemies(
-      {
-        ...(input.safeArea ? { safeArea: input.safeArea } : {}),
-        viewportHeight: input.viewportHeight ?? SCREEN.height,
-        viewportWidth,
-      },
+      viewport,
       content,
       slice,
       worldDelta(flightWorldContext(flight), playerBeforeMove, flight.player),
@@ -918,7 +923,14 @@ export function stepFlight(
     }
     restoreEarlyLance(flight, earlyOwner);
     if (flight.phantom?.phase !== "salvaged") {
-      stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth);
+      if (flight.enemyBeams?.length) {
+        stepEnemyBeams(enemyBeamContact, content, flight, slice, viewportWidth, (id) => {
+          const source = flight.objects.find((object) => object.id === id);
+          if (source && liveEnemy(source) && !withheld?.has(source)) {
+            enemyRelease(viewExtent(viewport, input.safeArea), flight, source);
+          }
+        });
+      }
       stepRingEmissions(slice, flight);
     }
     const earlyTiming = earlyOwner?.enemy?.earlyEncounter;

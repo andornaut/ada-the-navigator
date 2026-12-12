@@ -134,6 +134,7 @@ import {
   activeWeaponImpacts,
   drawnBeamFlash,
   engineThrust,
+  takeFlightAudio,
 } from "../model/flight/index.ts";
 import { type Entropy, GameModel } from "../model/game/index.ts";
 import {
@@ -932,6 +933,7 @@ export class GameScene extends Scene {
         frameSteps(FLIGHT_FRAME_STEPS, time, this.flightStepClock).clock,
       );
       this.flightUseHeld = false;
+      this.feedbackSound.stopDefeat();
     };
     if (!this.entryCurrent() || !requiredReady()) {
       holdFlight();
@@ -1007,7 +1009,7 @@ export class GameScene extends Scene {
             this.rescueHandoff = { flight, handoff, started: flight.time };
           }
           observeWeaponEquip(this, flight, previousWeapon);
-          observeFeedback(this, shieldLost);
+          observeFeedback(this, shieldLost, takeFlightAudio(flight));
           startRockBreaks(this, time);
           startZips(this, time);
           return this.canStepFlight(flight);

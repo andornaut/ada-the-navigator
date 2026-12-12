@@ -197,6 +197,7 @@ export function stepEnemyBeams(
   flight: FlightState,
   dt: number,
   viewportWidth: number,
+  onRelease: (ownerId: string) => void,
 ): void {
   const beams = flight.enemyBeams;
   if (!beams) {
@@ -283,6 +284,7 @@ export function stepEnemyBeams(
     let reach = stop;
     if (beam.age >= BEAM_TIMING[beam.kind].fires) {
       beam.fired = true;
+      onRelease(beam.ownerId);
       if (beam.kind === "lance") {
         const strike = sampleBeam(beam.muzzle, beam.direction, 0, stop, (point) =>
           contact.touchesAda(flight, point, halfWidth) ? true : null,

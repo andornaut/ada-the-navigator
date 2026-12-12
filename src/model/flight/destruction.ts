@@ -24,6 +24,7 @@ import {
 } from "../stardustPlacement.ts";
 import type { FlightState, PickupRelease, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { flightAudio } from "./flightAudio.ts";
 
 /**
  * An ammo outcome replaces the destroyed asteroid's combined ore/Stardust payout. A crystal rock
@@ -130,6 +131,7 @@ export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
     x: object.x,
     y: object.y,
   });
+  (flightAudio(flight).defeats ??= []).push(archetype);
 }
 
 /**

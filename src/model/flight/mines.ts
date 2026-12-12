@@ -30,13 +30,13 @@ export function layMine(
   fire: Pick<FireIntent, "delay" | "origin">,
   ownerId: string,
   flight: FlightState,
-): void {
+): boolean {
   const out = flight.mines.filter((mine) => mine.ownerId === ownerId && !mine.end).length;
   if (
     out >= MINE_LAYER.count ||
     needleChannelContains({ radius: MINE_CHANNEL_REACH }, flight, fire.origin)
   ) {
-    return;
+    return false;
   }
   flight.mines.push({
     age: -fire.delay,
@@ -46,6 +46,7 @@ export function layMine(
     x: fire.origin.x,
     y: fire.origin.y,
   });
+  return true;
 }
 
 /** How long a mine's fizzle and pop play (art/weapons.md "Mine"). */

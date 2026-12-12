@@ -10,6 +10,8 @@ import type { GameContent, Vec } from "../data/types.ts";
 import { WEAPON_CATALOG } from "../data/weaponCatalog.ts";
 import { createEnemy } from "./ai/index.ts";
 import { rollAsteroidLoot } from "./asteroidLoot.ts";
+import { destroyEnemy } from "./flight/destruction.ts";
+import { enemyRelease, takeFlightAudio } from "./flight/flightAudio.ts";
 import {
   BUMP_DAMAGE,
   createFlight,
@@ -24,6 +26,7 @@ import {
   syncFlightRegion,
   teleport,
 } from "./flight/index.ts";
+import { bumpAda } from "./flight/shipContact.ts";
 import { fanHeading } from "./playerProjectiles.ts";
 import { shipCircleContact } from "./shipBody.ts";
 import { type ShipMotion, stepShipMotion } from "./shipPhysics.ts";
@@ -61,6 +64,44 @@ function degrees(a: Vec, b: Vec): number {
 }
 
 describe("flight boundaries", () => {
+  it("receipts one fan or staggered attack from its commit and keeps restored wrecks silent", () => {
+    const flight = empty();
+    for (const weapon of ["multiLaser", "scattershot"] as const) {
+      flight.weapon = weapon;
+      flight.ammo[weapon] = 3;
+      flight.fireCooldown = 0;
+      stepFlight(CONTENT, SIMULATION_STEP_SECONDS, { ...idle, fire: true }, flight);
+      expect(takeFlightAudio(flight)?.playerRelease).toBe(true);
+      stepFlight(CONTENT, 0.2, idle, flight);
+      expect(takeFlightAudio(flight)?.playerRelease).toBeUndefined();
+    }
+    const fighter = { hp: 1, id: "proof-fighter", kind: "enemy" as const, radius: 20, x: 0, y: 0 };
+    destroyEnemy(fighter, flight);
+    destroyEnemy(fighter, flight);
+    expect(takeFlightAudio(flight)?.defeats).toEqual(["fighter"]);
+    const saved = structuredClone(flight);
+    expect(saved.objects.some(({ kind }) => kind === "wreck")).toBe(true);
+    stepFlight(CONTENT, SIMULATION_STEP_SECONDS, idle, saved);
+    expect(takeFlightAudio(saved)?.defeats).toBeUndefined();
+  });
+
+  it("receipts admitted scenery contact and culls an enemy release outside the safe view", () => {
+    const flight = empty();
+    flight.time = 20;
+    const rock = { hp: 10, id: "proof-rock", kind: "rock" as const, radius: 20, x: 0, y: 0 };
+    const shield = flight.shield;
+    bumpAda(CONTENT, flight, [], rock);
+    expect(takeFlightAudio(flight)).toMatchObject({ collision: true, collisionDamage: true });
+    expect(flight.shield).toBeLessThan(shield);
+    bumpAda(CONTENT, flight, [], rock);
+    expect(takeFlightAudio(flight)).toBeUndefined();
+    const view = { bottom: 150, left: 150, right: 150, top: 150 };
+    enemyRelease(view, flight, { x: flight.player.x + 151, y: flight.player.y });
+    expect(takeFlightAudio(flight)).toBeUndefined();
+    enemyRelease(view, flight, { x: flight.player.x + 100, y: flight.player.y });
+    expect(takeFlightAudio(flight)).toEqual({ enemyRelease: true });
+  });
+
   it("resumes deterministic simulation including projectiles and cooldowns after JSON roundtrip", () => {
     const original = createFlight(CONTENT, 2, 41, progress);
     const input = { ...idle, aim: { x: 1, y: 0 }, move: { x: 1, y: 0.3 } };

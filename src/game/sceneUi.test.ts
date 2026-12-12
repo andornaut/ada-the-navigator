@@ -18,7 +18,7 @@ import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
-import { ensureDestination, ensureStation } from "../model/flight/index.ts";
+import { ensureDestination, ensureStation, takeFlightAudio } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { projectMarkerDetails } from "../model/game/markerDetails.ts";
@@ -851,16 +851,18 @@ describe("in-flight weapon selection", () => {
     };
     const equip = vi.fn();
     const scan = { state, view: { equip } };
+    const feedback = vi.fn();
     const context = createContext({
       CONTENT,
       FLIGHT_FRAME_STEPS,
       SIMULATION_STEP_SECONDS,
       desktopDialogue: true,
-      observeFeedback: () => {},
+      observeFeedback: feedback,
       openDetails: () => {},
       scanViews: new Map([[scene, scan]]),
       startRockBreaks: () => {},
       startZips: () => {},
+      takeFlightAudio,
       time: 0,
       weaponName,
     });
@@ -902,6 +904,7 @@ describe("in-flight weapon selection", () => {
     const input = { aim: { x: 0, y: -1 }, fire: true, move: { x: 0, y: 0 }, use: false };
     expect(equip).not.toHaveBeenCalled();
     dispatch.call(scene, current, input);
+    expect(feedback).toHaveBeenLastCalledWith(scene, false, { playerRelease: true });
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
     expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");

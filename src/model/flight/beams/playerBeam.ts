@@ -9,6 +9,7 @@ import { direction } from "../../shipPhysics.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldPoint } from "../../world/index.ts";
 import { liveParts, partReach } from "../enemyHitGeometry.ts";
+import { flightAudio } from "../flightAudio.ts";
 import { recordBeamFlash } from "../impactFeedback.ts";
 import { armed } from "../mines.ts";
 import { projectileContact } from "../projectileContact.ts";
@@ -43,6 +44,7 @@ export function fireBeam(
   if (!span || range <= 0) {
     return;
   }
+  flightAudio(flight).playerRelease = true;
   const heading = { x: aim.x / span, y: aim.y / span };
   const world = flightWorldContext(flight);
   const halfWidth = BEAM.halfWidth;

@@ -67,6 +67,7 @@ import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "j
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
+import type { FlightAudio } from "../model/flight/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
   fill,
@@ -1547,6 +1548,7 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => homeLayers.forEach((unregister) => unregister()));
   partial.push(scene.controls.registerBack({ back: exitPrompt.close, isOpen: exitPrompt.isOpen }));
   const hide = (): void => {
+    scene.feedbackSound.stopFlightSounds();
     const scan = scanViews.get(scene);
     if (scan) {
       scan.time = undefined;
@@ -1942,13 +1944,17 @@ export function observeWeaponEquip(
   }
 }
 
-export function observeFeedback(scene: UiContext, shieldLost = false): void {
+export function observeFeedback(scene: UiContext, shieldLost = false, audio?: FlightAudio): void {
   const kinds = scene.feedback.observe(TELEPORT_DISTANCE, scene.model.state);
   // A depletion return has already cleared the flight when the observer reads the model.
   if (shieldLost && !kinds.includes("damage")) {
     kinds.unshift("damage");
   }
-  scene.feedbackSound.play(kinds);
+  if (audio) {
+    scene.feedbackSound.playFlight(kinds, audio);
+  } else {
+    scene.feedbackSound.play(kinds);
+  }
   if (!kinds.includes("damage")) {
     return;
   }

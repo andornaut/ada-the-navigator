@@ -19,6 +19,7 @@ import {
 } from "../requiredWorldReservations.ts";
 import { SceneryFrames } from "../sceneryFrames.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
+import { flightAudio } from "./flightAudio.ts";
 import { createHitResolution } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
 import { createProjectileStep } from "./projectileStep.ts";
@@ -109,7 +110,11 @@ export function damage(amount: number, flight: FlightState): void {
   if (adaProtected(flight)) {
     return;
   }
-  flight.shield = Math.max(0, flight.shield - amount);
+  const shield = flight.shield;
+  flight.shield = Math.max(0, shield - amount);
+  if (flight.shield < shield) {
+    flightAudio(flight).ordinaryDamage = true;
+  }
   flight.sinceDamage = 0;
 }
 
