@@ -294,7 +294,6 @@ export function createQuestsScreen(
   let contextEntries: readonly QuestEntry[] | null = null;
   let contextUse: MarkerDetailUse | undefined;
   let refreshContextUse: (() => void) | undefined;
-  let toggleContextTracking: ((id: string) => boolean) | undefined;
   let places: readonly MapPlace[] = [];
   let selected: string | null = null;
   let renderedTrack: string | null = null;
@@ -332,7 +331,6 @@ export function createQuestsScreen(
     contextEntries = null;
     contextUse = undefined;
     refreshContextUse = undefined;
-    toggleContextTracking = undefined;
     showingFlightLog = false;
     suspended = undefined;
     pagedListHeight = 0;
@@ -889,11 +887,7 @@ export function createQuestsScreen(
           !current ||
           current.id !== track.id ||
           trackKey(current) !== renderedTrack ||
-          !(toggleContextTracking
-            ? toggleContextTracking(current.id)
-            : current.stop
-              ? tracking.stop(current.id)
-              : tracking.track(current.id)) ||
+          !(current.stop ? tracking.stop(current.id) : tracking.track(current.id)) ||
           modal.hidden ||
           selected !== track.id
         ) {
@@ -1226,7 +1220,6 @@ export function createQuestsScreen(
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       contextEntries = null;
       contextUse = undefined;
-      toggleContextTracking = undefined;
       showingFlightLog = false;
       suspended = undefined;
       selected = id;
@@ -1238,7 +1231,6 @@ export function createQuestsScreen(
       context: {
         readonly targetId: string;
         readonly quests: readonly QuestEntry[];
-        readonly toggleTracking?: (id: string) => boolean;
         readonly use?: MarkerDetailUse;
       } | null,
       dismissal?: Pick<QuestFooterData["dismiss"], "intent" | "label">,
@@ -1251,7 +1243,6 @@ export function createQuestsScreen(
       contextEntries = [...context.quests];
       listLayout = "standard";
       contextUse = context.use;
-      toggleContextTracking = context.toggleTracking;
       showingFlightLog = false;
       selected = contextEntries.length === 1 ? contextEntries[0]!.id : null;
       origin = contextEntries.length === 1 ? "flight" : "list";

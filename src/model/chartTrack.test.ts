@@ -230,6 +230,29 @@ describe("chart sale tracking", () => {
     });
   });
 
+  it("opens a chart quest from the revealed waypoint and pins that station across Continue", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    unsold(model);
+    expect(model.trackQuest(CHARTS)).toBe(true);
+    const id = chartTrackStation(flight)!;
+    const station = mapPlace(model, id)!;
+    expect(model.mapPlaceQuests(station).map((entry) => entry.id)).toContain(CHARTS);
+    expect(model.toggleMapTracking(station)).toBe(true);
+    expect(flight.track).toEqual({ id, kind: "point", waypoint: true });
+    expect(mapPlace(model, id)).toMatchObject({ identified: true, tracked: "manual" });
+    expect(model.state.progress[1].stations).not.toContain(id);
+
+    const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
+    resumed.continueGame();
+    expect(resumed.state.flight?.track).toEqual(flight.track);
+    const pinned = mapPlace(resumed, id)!;
+    expect(resumed.mapPlaceQuests(pinned).map((entry) => entry.id)).toContain(CHARTS);
+    expect(resumed.toggleMapTracking(pinned)).toBe(true);
+    expect(resumed.state.flight?.track).toBeUndefined();
+    expect(resumed.mapPlaceQuests(pinned)).toEqual([]);
+  });
+
   it("sells at any station, which ends the track", () => {
     const model = flying();
     const flight = model.state.flight!;

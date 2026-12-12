@@ -529,11 +529,13 @@ function cards(
   detached = false,
   beforeCreate?: (root: FakeElement) => void,
   paint?: ShipPaintOptions,
+  mapTracking?: Parameters<typeof createPauseCards>[1]["mapTracking"],
 ) {
   const root = detached ? new FakeElement() : mountedRoot();
   beforeCreate?.(root);
   const options = {
     ...(paint ? { paint } : {}),
+    ...(mapTracking ? { mapTracking } : {}),
     labels: LABELS,
     onAchievements: vi.fn(),
     onBackToTitle: vi.fn(),
@@ -809,7 +811,13 @@ it.each([
   "opens and returns from selected place quests (blocked=%s, travel=%s, count=%s)",
   (inDanger, travelOffered, count, dismiss) => {
     mapMeasurement();
-    const { modal, pause, root } = cards();
+    const toggle = vi.fn();
+    const openLinked = vi.fn();
+    const { modal, pause, root } = cards(false, undefined, undefined, {
+      label: () => "Track",
+      quests: openLinked,
+      toggle,
+    });
     const entries = [
       {
         galaxy: 1 as const,
@@ -830,6 +838,7 @@ it.each([
         locations: [],
       },
     ];
+    openLinked.mockReturnValue(entries.slice(0, count));
     const site = {
       ...STATION,
       questLinks: entries.slice(0, count).map(({ id, line }) => ({ id, label: line.text })),
@@ -855,13 +864,18 @@ it.each([
       quest.hidden,
       track.hidden,
     ]);
-    expect(track.hidden).toBe(true);
+    expect(track.hidden).toBe(false);
     expect(travel.hidden).toBe(!travelOffered);
     expect(quest.hidden).toBe(false);
     expect(quest.getAttribute("aria-label")).toBe(count === 1 ? "Quest: Bring food" : "Quest");
+    const dialog = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
+    track.click();
+    expect(toggle).toHaveBeenCalledExactlyOnceWith(site);
+    expect(openLinked).not.toHaveBeenCalled();
+    expect(dialog.hidden).toBe(true);
     quest.focus();
     quest.click();
-    const dialog = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
+    expect(openLinked).toHaveBeenCalledExactlyOnceWith(site);
     expect(dialog.hidden).toBe(false);
     if (count === 2) {
       const rows = buttonsOf(dialog).filter((node) => node.dataset.questId);

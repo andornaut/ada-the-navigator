@@ -342,7 +342,8 @@ describe("chart sales", () => {
       const stale = markerAtIris()!;
       const place = model.map!.places.find(({ id }) => id === iris.id)!;
       expect(place.label).toBe(marker.trackedLabel);
-      expect(model.mapTracking(place)).toEqual({ kind: "job", questIds: [chart], tracked: true });
+      expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
+      expect(model.mapPlaceQuests(place).map(({ id }) => id)).toContain(chart);
       const knowledge = structuredClone(progress.markerKnowledge);
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
       expect(flight.track).toBeUndefined();
@@ -350,7 +351,7 @@ describe("chart sales", () => {
       expect(markerAtIris()?.trackedLabel).toBeUndefined();
       expect(model.markerPointTracking(stale)).toBeNull();
       expect(model.toggleMarkerPointTracking(stale)).toBe(false);
-      expect(model.toggleMapTracking(place)).toBe(false);
+      expect(model.mapPlaceQuests(place)).toEqual([]);
       const resumed = relaunch(CONTENT, model.save());
       expect(resumed.isTrackedQuest(chart)).toBe(false);
 

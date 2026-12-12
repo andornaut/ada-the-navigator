@@ -468,7 +468,7 @@ import {
 import { projectJobText, projectPlaceLabel } from "./jobText.ts";
 import {
   type LocalMapContext,
-  type MapTrackingLink,
+  type MapQuestLink,
   mapTrackingWaypoint,
   projectLocalMap,
 } from "./localMapProjection.ts";
@@ -530,7 +530,6 @@ import {
   taskGuidance,
 } from "./taskGuidance.ts";
 import {
-  questTrackOwners,
   storyTrackTarget,
   trackedMarkers,
   trackedStationName,
@@ -784,10 +783,7 @@ export class GameModel {
   private readonly encounterDraw = () => (this.entropy() >>> 0) / 2 ** 32;
   private readonly poiVisits = new WeakMap<FlightState, Map<string, MarkedPoiVisit>>();
   private readonly scanLeads = new WeakMap<FlightState, ScanActionLead & { origin: Vec }>();
-  private readonly mapPlaceViews = new WeakMap<
-    MapPlace,
-    { flight: FlightState; owner: string | undefined }
-  >();
+  private readonly mapPlaceViews = new WeakMap<MapPlace, FlightState>();
   private readonly markerViews = new WeakMap<
     PennyMarker,
     {
@@ -810,7 +806,7 @@ export class GameModel {
   /** Each flight's story and held task steps at the last look, to notice a completed objective. */
   private readonly questSteps = new WeakMap<
     FlightState,
-    ReadonlyMap<string, { readonly id: string; readonly step: string }>
+    ReadonlyMap<string, { readonly step: string; readonly target?: string | undefined }>
   >();
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
@@ -962,13 +958,13 @@ export class GameModel {
       postedLeadIssuer: (galaxy, id) => this.postedLeadIssuer(galaxy, id),
       projectSite: (flight, id) => this.projectTrackSite(flight, id),
       questLines: (galaxy) => this.questLines(galaxy),
+      questLinks: (flight, place) => this.mapQuestLinks(flight, place),
       repeatablePlaces: (flight) => this.repeatablePlaces(flight),
       revealedPlaces: (flight) => this.revealedPlaces(flight),
       scannableSites: (flight) => this.scannableSites(flight),
       scannedSite: (id) => this.scannedSite(id),
       state: () => this.state,
       trackedQuest: (flight) => this.trackedQuestTrack(flight),
-      trackingLinks: (flight, place) => this.mapTrackingLinks(flight, place),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
     };
     this.markerProjection = {
@@ -4995,6 +4991,9 @@ export class GameModel {
       }
       return false;
     }
+    if (!this.questSteps.has(f)) {
+      this.followQuestSteps();
+    }
     const noticeAtStart = this.noticeClock;
     const runtime = chapterRuntime(f.galaxy);
     const context = runtime && this.chapterContext();
@@ -5046,8 +5045,6 @@ export class GameModel {
     );
     // Capture damage before a pickup can add shield health or depletion can end the flight.
     const shieldLost = f.shield < shieldBeforeStep;
-    this.clearRemovedTracking(f);
-    this.followQuestSteps();
     if (this.state.stationRestock) {
       advanceStationRestock(this.state.stationRestock, f.time - flightTimeBeforeStep);
     }
@@ -5300,6 +5297,9 @@ export class GameModel {
       }
     }
     materializeGeneratedHostileStations(this.content, this.current, f);
+    // A completed hop must be observed before clearing its location as untargetable.
+    this.followQuestSteps();
+    this.clearRemovedTracking(f);
     const jobMoments = this.jobMoments;
     this.jobMoments = [];
     const chartedForSale = this.chartedForSale;
@@ -5606,80 +5606,71 @@ export class GameModel {
       return null;
     }
     return this.inProjection(f, () => {
-      const { map, revealed, storyTargets } = projectLocalMap(this.localMap, f);
-      const store = this.markerStore(f);
-      const known = {
-        has: (id: string) =>
-          knownTargetPlace(this.markerSensingContext, f, store, store.rank?.(id), id) !== null,
-      };
-      const owners = questTrackOwners(
-        trackedMarkers(
-          this.trackedTargets,
-          f,
-          known,
-          storyTargets,
-          this.jobIndicator(f),
-          this.needleMarkerObjective(f),
-          revealed,
-        ),
-      );
+      const { map } = projectLocalMap(this.localMap, f);
       for (const place of map.places) {
-        this.mapPlaceViews.set(place, {
-          flight: f,
-          owner: place.identified ? owners.get(place.id) : undefined,
-        });
+        this.mapPlaceViews.set(place, f);
       }
       return map;
     });
   }
 
-  /** The selected place's tracking action, using its projected disclosure. */
+  /** The selected place's location tracking action, using its projected disclosure. */
   mapTracking(place: MapPlace): MapTracking | null {
     const flight = this.trackingFlight;
-    return flight && this.mapPlaceViews.get(place)?.flight === flight
-      ? this.mapTrackingAction(flight, place)
+    return flight &&
+      this.mapPlaceViews.get(place) === flight &&
+      place.hostileStationStatus !== "removed"
+      ? this.pointTrackingAction(flight, place)
       : null;
   }
 
-  /** Revalidate a single action or filtered chooser selection against the live map. */
-  toggleMapTracking(place: MapPlace, questId?: string): boolean {
-    const flight = this.trackingFlight;
-    if (!flight || this.mapPlaceViews.get(place)?.flight !== flight) {
-      return false;
+  private currentMapPlace(flight: FlightState, place: MapPlace): MapPlace | undefined {
+    if (this.mapPlaceViews.get(place) !== flight) {
+      return undefined;
     }
     const current = this.map?.places.find(({ id }) => id === place.id);
+    return current &&
+      place.identified === current.identified &&
+      place.symbol === current.symbol &&
+      current.hostileStationStatus !== "removed" &&
+      this.targetObject(flight, current.id).state !== "removed"
+      ? current
+      : undefined;
+  }
+
+  /** Revalidate the same live links before opening Quest Details from the Map. */
+  mapPlaceQuests(place: MapPlace): readonly QuestEntry[] {
+    const flight = this.trackingFlight;
+    const current = flight ? this.currentMapPlace(flight, place) : undefined;
+    const links = current?.questLinks ?? [];
     if (
-      !current ||
-      place.identified !== current.identified ||
-      this.mapPlaceViews.get(place)?.owner !== this.mapPlaceViews.get(current)?.owner ||
-      this.targetObject(flight, current.id).state === "removed"
+      !current?.identified ||
+      !links.length ||
+      links.length !== place.questLinks?.length ||
+      links.some(({ id }, index) => id !== place.questLinks?.[index]?.id)
     ) {
-      return false;
+      return [];
     }
-    const previous = this.mapTrackingAction(flight, place);
-    const action = this.mapTrackingAction(flight, current);
-    if (
-      !action ||
-      previous?.kind !== action.kind ||
-      previous.questIds?.length !== action.questIds?.length ||
-      previous.questIds?.some((id, index) => id !== action.questIds?.[index])
-    ) {
-      return false;
-    }
-    const choices = action.questIds;
-    const selected = questId ?? (choices?.length === 1 ? choices[0] : undefined);
-    if (choices ? !selected || !choices.includes(selected) : selected !== undefined) {
+    return this.quests.filter(
+      ({ galaxy, id }) => galaxy === flight?.galaxy && links.some((link) => link.id === id),
+    );
+  }
+
+  /** Toggle a live Map location without selecting an associated quest. */
+  toggleMapTracking(place: MapPlace): boolean {
+    const flight = this.trackingFlight;
+    const current = flight ? this.currentMapPlace(flight, place) : undefined;
+    if (!flight || !current) {
       return false;
     }
     const waypoint =
-      !selected &&
       current.identified &&
-      !action.tracked &&
       (!this.markerPoint(flight, current.id) ||
+        current.id === chartTrackStation(flight) ||
         Boolean(current.optionalEncounter) ||
         current.kind === "holodisk" ||
         current.kind === "hostileStation");
-    return this.togglePointTrack(flight, current, selected, waypoint);
+    return this.togglePointTrack(flight, current, undefined, waypoint);
   }
 
   private pointTrackingAction(
@@ -5713,6 +5704,7 @@ export class GameModel {
       delete flight.track;
     } else {
       flight.track = { id, kind: "point", ...(waypoint ? { waypoint: true } : {}) };
+      this.followQuestSteps(false);
     }
     return true;
   }
@@ -5722,56 +5714,21 @@ export class GameModel {
     return f.track?.kind === "point" && f.track.id === id;
   }
 
-  private mapTrackingAction(f: FlightState, place: MapPlace): MapTracking | null {
-    if (place.hostileStationStatus === "removed") {
-      return null;
-    }
-    const owner = this.mapPlaceViews.get(place)?.owner;
-    const point = this.pointTrackingAction(f, place, owner);
-    if (!owner && point.tracked) {
-      return { kind: "other", tracked: true };
-    }
-    const linked = place.identified
-      ? (place.trackingLinks ?? place.questLinks)?.map(({ id }) => id)
-      : undefined;
-    let questIds = linked;
-    if (owner) {
-      if (!linked || linked.length < 2) {
-        questIds = [owner];
-      } else if (!linked.includes(owner)) {
-        questIds = [...linked, owner];
-      }
-    }
-    const first = questIds?.[0];
-    if (questIds && first) {
-      return {
-        kind:
-          questIds.length > 1
-            ? "other"
-            : first === this.storyQuest(f.galaxy)
-              ? "story"
-              : this.trackableProject(f.galaxy, first)
-                ? "project"
-                : "job",
-        questIds,
-        tracked: questIds.length === 1 && this.isTrackedQuest(first),
-      };
-    }
-    return point;
-  }
-
-  private mapTrackingLinks(f: FlightState, place: MapPlace): readonly MapTrackingLink[] {
+  private mapQuestLinks(f: FlightState, place: MapPlace): readonly MapQuestLink[] {
     if (!place.identified) {
       return [];
     }
-    const links: MapTrackingLink[] = [];
+    const links: MapQuestLink[] = [];
     if (place.pendingJobLead) {
       links.push({
         id: leadQuestId(f.galaxy, place.id),
         label: this.label("questLeadPosted").replace("{station}", place.label),
       });
     }
-    if (place.id === chartTrackStation(f)) {
+    const track = f.track;
+    const pinnedStation =
+      track?.kind === "point" && track.waypoint && place.kind === "station" ? track.id : null;
+    if (place.id === (chartTrackStation(f) ?? pinnedStation)) {
       const id = chartsQuestId(f.galaxy);
       const charts = chartsQuestEntry(
         (key) => this.label(key),
@@ -5788,7 +5745,7 @@ export class GameModel {
           (site === place.id || (site === "station" && place.kind === "station")) &&
           this.projectTrackSite(f, id, place.kind === "station" ? place.id : undefined)
         ) {
-          links.push({ id, label: name, ...(site === "station" ? {} : { details: true }) });
+          links.push({ id, label: name });
         }
       }
     }
@@ -5852,13 +5809,30 @@ export class GameModel {
     };
   }
 
-  /**
-   * Follows the quests' steps (gameplay/quests.md "Tracked quest objective"): the story quest Ada
-   * takes on in dialogue replaces the track, and with nothing tracked, a completed objective of
-   * the story or the held task makes that quest the track. A tracked quest follows its own steps,
-   * and a quest that ends changes nothing here.
-   */
-  private followQuestSteps(): void {
+  /** The same next hop the marker would show if this quest were selected. */
+  private questStepTarget(f: FlightState, id: string, story: boolean): string | undefined {
+    const store = this.markerStore(f);
+    const known = {
+      has: (target: string) =>
+        knownTargetPlace(this.markerSensingContext, f, store, store.rank?.(target), target) !==
+        null,
+    };
+    const storyTargets = [this.objectiveId(f.galaxy), questItemDestination(this.current)].filter(
+      (target): target is string => Boolean(target),
+    );
+    return trackedMarkers(
+      { ...this.trackedTargets, trackedQuest: () => ({ id, story }) },
+      f,
+      known,
+      storyTargets,
+      this.jobIndicator(f),
+      this.needleMarkerObjective(f),
+      this.revealedPlaces(f),
+    )[0]?.id;
+  }
+
+  /** Follow an advancing quest selected directly or through its previous tracked location. */
+  private followQuestSteps(apply = true): void {
     const f = this.state.flight;
     if (!f || f.galaxy !== this.state.selectedGalaxy) {
       return;
@@ -5866,23 +5840,43 @@ export class GameModel {
     const story = this.storyQuest(f.galaxy);
     const task = this.state.tasks[f.galaxy];
     const held = task ? taskQuestId(f.galaxy, task) : null;
-    const steps = new Map<string, { readonly id: string; readonly step: string }>();
-    for (const { id, line } of this.questLines(f.galaxy)) {
-      if (id === story || id === held) {
-        const checked = line.objectives?.filter((objective) => objective.checked).length ?? 0;
-        const index = id === story ? this.objectiveIndex(f.galaxy) : 0;
-        steps.set(id === story ? "story" : id, { id, step: `${id}#${index}#${checked}` });
-      }
-    }
+    const point = f.track?.kind === "point" ? f.track.id : undefined;
     const previous = this.questSteps.get(f);
-    this.questSteps.set(f, steps);
-    for (const [key, { id, step }] of previous ? steps : []) {
-      const before = previous!.get(key)?.step;
-      const takenOn = before === undefined && key === "story";
-      const completed = before !== undefined && before !== step && !this.tracking(f);
-      if ((takenOn || completed) && this.trackedQuestTrack(f)?.id !== id) {
+    const steps = new Map<string, { step: string; target?: string | undefined }>();
+    const advancedFromPoint: string[] = [];
+    const entries = this.questLines(f.galaxy).filter(({ id }) => id === story || id === held);
+    for (const { id, line } of entries) {
+      const isStory = id === story;
+      const key = isStory ? "story" : id;
+      const checked = line.objectives?.filter((objective) => objective.checked).length ?? 0;
+      const index = isStory ? this.objectiveIndex(f.galaxy) : 0;
+      const step = `${id}#${index}#${checked}`;
+      const target = point === undefined ? undefined : this.questStepTarget(f, id, isStory);
+      steps.set(key, { step, target });
+      if (!apply || !previous) {
+        continue;
+      }
+      const before = previous.get(key);
+      const changed = before !== undefined && before.step !== step;
+      if (
+        changed &&
+        point !== undefined &&
+        before.target === point &&
+        target !== undefined &&
+        this.targetObject(f, target).state !== "removed"
+      ) {
+        advancedFromPoint.push(id);
+      }
+      const takenOn = before === undefined && isStory;
+      if ((takenOn || (changed && !this.tracking(f))) && this.trackedQuestTrack(f)?.id !== id) {
         this.setQuestTrack(f, id);
       }
+    }
+    this.questSteps.set(f, steps);
+    // A single observed advancement can disambiguate a shared location.
+    const advanced = advancedFromPoint.length === 1 ? advancedFromPoint[0] : undefined;
+    if (advanced !== undefined && f.track?.kind === "point" && f.track.id === point) {
+      this.setQuestTrack(f, advanced);
     }
   }
 

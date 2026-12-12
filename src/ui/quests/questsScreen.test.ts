@@ -471,7 +471,7 @@ const untracked = (canTrack: (id: string) => boolean = () => true) => ({
   track: vi.fn(() => true),
 });
 
-it("tracks the chosen project through the selected map place without replacing the button", () => {
+it("tracks the selected project in quest context without replacing the button", () => {
   const project: QuestEntry = {
     ...entry,
     id: "greenhouseRing",
@@ -479,14 +479,21 @@ it("tracks the chosen project through the selected map place without replacing t
     project: true,
   };
   let tracked = false;
-  const toggleTracking = vi.fn(() => {
-    tracked = !tracked;
-    return true;
-  });
-  const tracking = { ...untracked(), isTracked: () => tracked };
+  const tracking = {
+    ...untracked(),
+    isTracked: () => tracked,
+    stop: vi.fn(() => {
+      tracked = false;
+      return true;
+    }),
+    track: vi.fn(() => {
+      tracked = true;
+      return true;
+    }),
+  };
   const { root, screen } = screenFixture(true, undefined, tracking);
   screen.setState([entry, project], [], 1);
-  screen.openContext({ quests: [entry, project], targetId: "station", toggleTracking });
+  screen.openContext({ quests: [entry, project], targetId: "station" });
   const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === project.id);
   expect(row?.querySelectorAll("img")[0]?.src).toBe(uiIconUrl("icon-project-greenhouse-ring"));
   clickQuestAction(row!);
@@ -494,14 +501,12 @@ it("tracks the chosen project through the selected map place without replacing t
   expect(button.textContent).toBe("Track");
   expect(root.querySelectorAll(".ada-quest-reward")).toHaveLength(0);
   clickQuestAction(button);
-  expect(toggleTracking).toHaveBeenCalledExactlyOnceWith(project.id);
-  expect(tracking.track).not.toHaveBeenCalled();
+  expect(tracking.track).toHaveBeenCalledExactlyOnceWith(project.id);
   expect(stopButton(root)).toBe(button);
   const badge = root.querySelectorAll(".ada-tracked-badge")[0]!;
   expect(badge.style.setProperty).toHaveBeenCalledWith("--tracked-face", TASK_COLORS.project);
   clickQuestAction(button);
-  expect(toggleTracking).toHaveBeenCalledTimes(2);
-  expect(tracking.stop).not.toHaveBeenCalled();
+  expect(tracking.stop).toHaveBeenCalledExactlyOnceWith(project.id);
   expect(trackButton(root)).toBe(button);
   expect(screen.isOpen()).toBe(true);
   screen.dispose();

@@ -465,6 +465,8 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     // The Quests list's Station jobs row names the issuer and tracks it; the lead adds no edge
     // marker until it is tracked.
     const leadQuest = `lead:1:${issuer.id}`;
+    const postedMarker = issuerMarker(model)!;
+    expect(model.mapPlaceQuests(postedMarker).map(({ id }) => id)).toContain(leadQuest);
     expect(model.quests.find((entry) => entry.id === leadQuest)).toMatchObject({
       galaxy: 1,
       line: {
@@ -520,6 +522,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(model.acceptJob(id)).toBe("accepted");
     // Taking the lead marks its board row Active and clears the issuer's pending lead quest.
     expect(model.quests.some((entry) => entry.id === leadQuest)).toBe(false);
+    expect(model.mapPlaceQuests(postedMarker)).toEqual([]);
     expect(model.canTrackQuest(leadQuest)).toBe(false);
     expect(displayed()).toEqual([`${id}:held`, ...ordinary.map((row) => `${row.id}:busy`)]);
     expect(model.acceptJob(ordinary[0]!.id)).toBe("busy");

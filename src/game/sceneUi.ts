@@ -925,28 +925,16 @@ export function buildScene(scene: UiContext): void {
         title: CONTENT.labels.pauseTitle ?? "",
       },
       mapTracking: {
-        choose: (place, id) => {
-          if (!scene.model.toggleMapTracking(place, id)) {
-            return false;
-          }
-          pausedMapFrames.delete(scene);
-          renderConversation(scene, true);
-          return true;
-        },
         label: (place) => {
           const action = scene.model.mapTracking(place);
           return action ? trackingLabel(action.tracked) : null;
         },
+        quests: (place) => scene.model.mapPlaceQuests(place),
         toggle: (place) => {
-          const action = scene.model.mapTracking(place);
-          if (action?.questIds && action.questIds.length > 1) {
-            return action.questIds;
-          }
           if (scene.model.toggleMapTracking(place)) {
             pausedMapFrames.delete(scene);
             renderConversation(scene, true);
           }
-          return undefined;
         },
       },
       menuLabel: CONTENT.labels.menu ?? "Menu",

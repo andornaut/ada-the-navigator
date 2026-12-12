@@ -810,17 +810,17 @@ funding the project removes the row. Arriving in a galaxy, for the first time or
 next step of that galaxy's story quest; with that story complete, nothing is
 tracked. Leaving a galaxy clears the track.
 
-A tracked quest follows its current step: completing a tracked objective moves
-the track to that quest's next objective. When nothing is tracked, completing an objective of a quest tracks that
-quest's next objective; while something else is tracked, the track stays as it
-is. A tracked quest that ends with no next objective leaves nothing tracked. Tracking a project guides to its known
-project site. “Untrack” leaves nothing tracked, and nothing else takes over
-until Ada tracks or accepts something or completes a quest objective.
+Track in Quest Details follows that quest's current objective. If Ada tracks a
+location and completes an active quest objective there, tracking follows that
+quest to its next eligible objective. At a location shared by several quests,
+the quest that advances determines the next stop. If an advancement does not
+identify a single quest with a next eligible stop, keep the location tracked
+while it remains targetable.
 
-Details and the Local Map use “Track” to start tracking and “Untrack” to stop.
-Places with multiple linked tracking tasks show “Track” and open the filtered
-chooser. Labels preserve undisclosed identities and types. Details retains
-its existing tracking return path.
+When nothing is tracked, completing an objective tracks that quest's next
+objective. Progress on an unrelated quest leaves the current track in place.
+An explicitly tracked quest that ends leaves nothing tracked. Tracking a
+project guides to its known site. Untrack clears the current selection.
 
 The tracked badge uses the destination flag glyph on a disc. It marks a
 tracked task at the right end of its Quests row and beside its Details title,
@@ -855,20 +855,19 @@ same handoff for the Eye once it becomes the current step.
 
 ### Track a point from the local map
 
-The selected point's details card shows a tracking action beside any Travel
-here and Quest actions. It stays on the map and updates the button and its
-accessible label immediately. A known task objective toggles the same track as
-that task's details. When several tasks are linked, offer the existing filtered
-task chooser and use the same track action on the chosen task. Travel here and
-Quest remain separate actions.
+The selected point's details card shows Track or Untrack beside any Travel
+here and Quest actions. Track selects the location, including when one or
+more quests link to it. Untrack clears that location's track. Both actions
+stay on the Map and update the button and its accessible label immediately.
+Quest opens the linked quest display, or the filtered list when several
+quests link to the location. Selecting Track in Quest Details follows the
+selected quest.
 
-Tracking a visible point without a known task association makes that point
-the track, with neutral highlights. Identifying a tracked signal updates its
-icon and label in place and keeps it tracked as a point, even if it turns out
-to be linked to a quest, job or project; its tint stays neutral until Ada tracks
-that task. The map's “Untrack” for that point clears the track. Continue
-preserves the track within the current flight. Clear it if its target is
-removed and can no longer be represented.
+Identifying a tracked signal updates its icon and label in place. It stays
+tracked as a location until Ada selects a quest or completes an active
+objective there with an eligible next stop. Continue preserves the saved
+track within the current flight. Clear a location track if its target can no
+longer be represented.
 
 Manual guidance uses the shared marker registry, wrapped bearing and existing
 tracked highlight at any distance in the current galaxy. On the Local Map the

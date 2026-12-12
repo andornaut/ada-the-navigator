@@ -89,9 +89,9 @@ export interface PauseOptions {
   readonly onTravelRefused?: (destination: string) => void;
   readonly questTracking?: Parameters<typeof createQuestsScreen>[1]["tracking"];
   readonly mapTracking?: {
-    readonly choose: (place: MapPlace, id: string) => boolean;
+    readonly quests: (place: MapPlace) => readonly QuestEntry[];
     readonly label: (place: MapPlace) => string | null;
-    readonly toggle: (place: MapPlace) => readonly string[] | undefined;
+    readonly toggle: (place: MapPlace) => void;
   };
   // Whether the player chose Reduced motion, which keeps the refusal cue still.
   readonly reducedMotion: () => boolean;
@@ -282,12 +282,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     ...(options.mapTracking && {
       placeTracking: {
         label: options.mapTracking.label,
-        toggle: (place) => {
-          const choices = options.mapTracking?.toggle(place);
-          if (choices?.length) {
-            openPlaceQuest(place, choices);
-          }
-        },
+        toggle: options.mapTracking.toggle,
       },
     }),
     onQuests: () => openQuests(),
@@ -635,27 +630,22 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     modal.hidden = true;
     mapScreen.close();
   }
-  function openPlaceQuest(place: MapPlace, questIds?: readonly string[]): void {
+  function openPlaceQuest(place: MapPlace): void {
+    const linked =
+      options.mapTracking?.quests(place) ??
+      (state.questEntries ?? []).filter(({ id }) =>
+        place.questLinks?.some((quest) => quest.id === id),
+      );
+    if (!linked.length) {
+      return;
+    }
     if (quests.isSuspended()) {
       closeMap();
       return;
     }
-    const linked = (state.questEntries ?? []).filter(
-      ({ id }) => questIds?.includes(id) ?? place.questLinks?.some((quest) => quest.id === id),
-    );
-    if (linked.length) {
-      questRoot = "map";
-      returnToPlace = mapScreen.questReturn();
-      const choose = questIds ? options.mapTracking?.choose : undefined;
-      quests.openContext(
-        {
-          quests: linked,
-          targetId: place.id,
-          ...(choose && { toggleTracking: (id) => choose(place, id) }),
-        },
-        questParentDismissal,
-      );
-    }
+    questRoot = "map";
+    returnToPlace = mapScreen.questReturn();
+    quests.openContext({ quests: linked, targetId: place.id }, questParentDismissal);
   }
   function openQuests(opener: "map" | "quests" = "map"): void {
     if (opener === "map" && quests.isSuspended()) {

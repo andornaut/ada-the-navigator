@@ -107,9 +107,8 @@ export type MapTrackFace = "job" | "manual" | "project" | "story";
 
 /** A tracking action based on the current map's disclosure. */
 export interface MapTracking {
-  readonly kind: "story" | "job" | "project" | "station" | "other";
+  readonly kind: "station" | "other";
   readonly tracked: boolean;
-  readonly questIds?: readonly string[];
 }
 
 export const UNKNOWN_SIGNAL_LABEL = "Unknown signal";
@@ -145,8 +144,6 @@ export interface MapPlace {
   readonly taskCategory?: TaskCategory;
   /** The tracked item's kind when it is the tracked point, filling its indicator; else absent. */
   readonly tracked?: MapTrackFace;
-  /** Known choices for Track, independent of the place's Quest action. */
-  readonly trackingLinks?: readonly { readonly id: string; readonly label: string }[];
   readonly travel: boolean;
   readonly x: number;
   readonly y: number;

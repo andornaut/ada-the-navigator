@@ -39,7 +39,7 @@ import type { TargetKnowledgeStore } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState, JobOffer } from "../types.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { chartTrackStation } from "./chartTrack.ts";
-import { canTravelToStation } from "./stationVisits.ts";
+import { canTravelToStation, stationSite } from "./stationVisits.ts";
 import type { TrackedTargetContext } from "./trackedTargets.ts";
 
 /** What a marker's task colouring reads from GameModel. */
@@ -49,11 +49,10 @@ export interface MarkerTaskContext {
   readonly state: () => GameState;
 }
 
-/** An additional Track choice. Concrete project sites also offer Quest Details. */
-export interface MapTrackingLink {
+/** A quest that can be opened from a known Map place. */
+export interface MapQuestLink {
   readonly id: string;
   readonly label: string;
-  readonly details?: true;
 }
 
 /** What the Local Map reads from GameModel. */
@@ -81,7 +80,7 @@ export interface LocalMapContext
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
-  readonly trackingLinks: (flight: FlightState, place: MapPlace) => readonly MapTrackingLink[];
+  readonly questLinks: (flight: FlightState, place: MapPlace) => readonly MapQuestLink[];
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
 
@@ -273,6 +272,10 @@ export function mapTrackingWaypoint(
   f: FlightState,
   id: string,
 ): (Vec & Pick<MapPlace, "label" | "symbol">) | undefined {
+  const pinnedStation = mapPinnedStation(context, f);
+  if (pinnedStation?.id === id) {
+    return pinnedStation;
+  }
   const waypoint = mapChapterWaypoint(context, f);
   if (waypoint?.id === id) {
     return { ...waypoint, symbol: waypoint.symbol ?? "holodisk" };
@@ -314,10 +317,27 @@ function mapTrackFace(
     place.id === point && place.hostileStationStatus !== "removed" ? "manual" : null;
 }
 
+/** A station shown through the already disclosed Map waypoint Ada chose to pin. */
+function mapPinnedStation(context: LocalMapContext, f: FlightState): RevealedMapPlace | null {
+  const track = f.track;
+  const site = track?.kind === "point" && track.waypoint ? stationSite(f, track.id) : null;
+  return site
+    ? {
+        id: site.id,
+        kind: "station",
+        label: context.keeperStationName(f.galaxy, site.id),
+        symbol: "station",
+        x: site.x,
+        y: site.y,
+      }
+    : null;
+}
+
 /** The Local Map of the flight, with its quest lines, tracked targets and task colours. */
 export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const landmarks = landmarkSites(f.galaxy);
   const revealed = context.revealedPlaces(f);
+  const pinnedStation = mapPinnedStation(context, f);
   const labels = new Map(context.destinations().map(({ id, label }) => [id, label]));
   const objective = context.objectiveId(f.galaxy);
   const chapterWaypoint = mapChapterWaypoint(context, f);
@@ -375,7 +395,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       story: context.objective(),
       storyComplete: context.current().resolved,
     },
-    revealed,
+    revealed: pinnedStation ? [...revealed, pinnedStation] : revealed,
   });
   const tasks = markerTaskContext(
     context,
@@ -430,19 +450,10 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
             ? "job"
             : category,
       } satisfies MapPlace;
-      const trackingLinks = context.trackingLinks(f, projected);
-      const details = trackingLinks.flatMap(({ details, id, label }) =>
-        details ? [{ id, label }] : [],
-      );
-      const trackOnly = trackingLinks.flatMap(({ details, id, label }) =>
-        details ? [] : [{ id, label }],
-      );
-      const linked = [...questLinks, ...details];
-      return {
-        ...projected,
-        ...(details.length ? { questLinks: linked } : {}),
-        ...(trackOnly.length ? { trackingLinks: [...linked, ...trackOnly] } : {}),
-      };
+      const additional = context.questLinks(f, projected);
+      return additional.length
+        ? { ...projected, questLinks: [...questLinks, ...additional] }
+        : projected;
     }),
   };
   return { map: projectedMap, revealed, storyTargets: tasks.storyTargets };
