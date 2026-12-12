@@ -1,3 +1,4 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { ACTION_GAPS, type ActionGapSelection } from "@andornaut/game-kit/runtime/ui/actionGroup";
 import type { ButtonSize } from "@andornaut/game-kit/runtime/ui/buttonLayout";
@@ -72,7 +73,7 @@ export function fitStationFooterGap(
 
 /** Where the pips' first disc starts in the panel, and its top for a text of lineCount lines. */
 export function keeperPips(lineCount: number): { readonly x: number; readonly y: number } {
-  const lines = Math.min(Math.max(lineCount, 1), CONVERSATION_BOX.lines);
+  const lines = clamp(1, CONVERSATION_BOX.lines, lineCount);
   const { lineHeight } = CONVERSATION_BOX.text;
   const textTop = conversationTextTop(lines);
   return {

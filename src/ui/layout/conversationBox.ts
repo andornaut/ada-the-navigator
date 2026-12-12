@@ -1,3 +1,4 @@
+import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { hudRect, NO_INSETS, playView, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
@@ -45,7 +46,7 @@ export function conversationShipClearance(insets: EdgeBox, view: Size): number {
 
 /** The text block's top inside the box for lineCount lines: the lines centred on the panel. */
 export function conversationTextTop(lineCount: number): number {
-  const lines = Math.min(Math.max(lineCount, 1), CONVERSATION_BOX.lines);
+  const lines = clamp(1, CONVERSATION_BOX.lines, lineCount);
   return (CONVERSATION_BOX.height - lines * CONVERSATION_BOX.text.lineHeight) / 2;
 }
 
