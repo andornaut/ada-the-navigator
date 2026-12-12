@@ -68,8 +68,10 @@ describe("spawn target catalog", () => {
     // Andromeda flies the Twin hull (58), Phantom the Shoulder frigate (63).
     expect(line(5, "frigate")).toBe(136);
     expect(line(6, "frigate")).toBe(146);
-    // Each frigate's fighter escorts (13) station 60 beyond the frigate's spacing radius.
-    expect(target(5, "frigate").escorts).toMatchObject({ radius: 13, ring: 58 + 60 });
+    // The frigate group has one fighter escort option, with a ring at least 60 beyond its hull.
+    expect(target(5, "frigate").escorts).toMatchObject([
+      { archetype: "fighter", radius: 13, ring: 58 + 60 },
+    ]);
     // A retaliator's hull follows from its ship id, its pack's chunk and its index, so each member
     // takes its own hull's; the largest, the Cargo Hauler's, bounds the group's reach.
     const retaliator = target(1, "retaliator");
