@@ -191,3 +191,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0701 | Fit shared dialog footer actions together                                       | [ada-0701.md](../work/ada-0701.md) |
 | ada-0702 | Flatten active Station job and project rows                                     | [ada-0702.md](../work/ada-0702.md) |
 | ada-0704 | Lift the item pickup notice above the conversation                              | [ada-0704.md](../work/ada-0704.md) |
+| ada-0705 | Offer Dock on held activity cards at docking places                             | [ada-0705.md](../work/ada-0705.md) |
