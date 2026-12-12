@@ -4,9 +4,10 @@
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { type Random, seededRandom } from "@andornaut/game-kit/runtime/random";
 
+import { composite } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
-import { blur, disc, over, rgba } from "./paint.ts";
+import { blur, disc, rgba } from "./paint.ts";
 import { IN_BETWEEN, SHIMMER } from "./palette.ts";
 
 export const DESIGN = { width: 844, height: 390 } as const;
@@ -78,7 +79,7 @@ export function shimmer(view: View, { contrast = 1, phase = 0, sparkle = true }:
       disc(overlay, centre, spot.r * view.scale, rgba(spot.colour, alpha));
     }
     blur(overlay, 0.6 * view.scale);
-    over(image, overlay);
+    composite({ x: 0, y: 0 }, overlay, image);
   }
   return image;
 }

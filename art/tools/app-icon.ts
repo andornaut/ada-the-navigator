@@ -2,9 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { encodeIco } from "@andornaut/art-kit/build/ico";
-import { filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
+import { composite, filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
 
-import { fillPolygon, over, rgba, writePng, type Xy } from "./paint.ts";
+import { fillPolygon, rgba, writePng, type Xy } from "./paint.ts";
 import { SPACE_BG } from "./palette.ts";
 import { JET_LENGTH, JET_LEVELS, JET_PROFILE, jetLayers, plumeReach } from "./ship-jet-layers.ts";
 import { classic, drawn, forwardJetMouths, FRAME } from "./ship-model.ts";
@@ -92,7 +92,7 @@ writePng(`${output}icon-maskable-512.png`, resizeLanczos3(SIZE, SIZE, raster(SAF
 // The ICO holds the 16 and 32 px favicon images as PNG entries.
 writeFileSync(`${output}favicon.ico`, encodeIco([16, 32].map((size) => images.get(size)!)));
 const contact = filledImage(background, 576, 192);
-over(contact, images.get(192)!);
+composite({ x: 0, y: 0 }, images.get(192)!, contact);
 for (const [column, size] of [
   [1, 16],
   [2, 32],

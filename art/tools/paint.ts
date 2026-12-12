@@ -6,7 +6,7 @@ import { rgb } from "@andornaut/art-kit/build/colour";
 import { ellipse, line, polygon } from "@andornaut/art-kit/build/draw";
 import { encodeRgbaPng, encodeRgbPng } from "@andornaut/art-kit/build/png";
 import type { Rgba } from "@andornaut/art-kit/build/raster";
-import { composite, crop, gaussianBlur, paste } from "@andornaut/art-kit/build/raster";
+import { crop, gaussianBlur, paste } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 export type { RgbaImage };
@@ -63,10 +63,6 @@ export function polyline(
       );
     }
   }
-}
-
-export function over(target: RgbaImage, source: RgbaImage, x = 0, y = 0): void {
-  composite({ x, y }, source, target);
 }
 
 // Generator callers use finite positive sigma. Blur the expanded ROI with repeated edges;

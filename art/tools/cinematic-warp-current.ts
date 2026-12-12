@@ -1,6 +1,6 @@
-import { filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
+import { composite, filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
-import { fillPolygon, over, rgba } from "./paint.ts";
+import { fillPolygon, rgba } from "./paint.ts";
 
 export const CINEMATIC_WARP_CELL = { width: 480, height: 270 } as const;
 export const CINEMATIC_WARP_FRAMES = Array.from({ length: 40 }, (_, frame) => `t${frame}` as const);
@@ -51,7 +51,11 @@ export function cinematicWarpSheet(): RgbaImage {
       fillPolygon(image, outline, rgba(colour));
     }
     const tile = resizeLanczos3(cell.width, cell.height, image);
-    over(atlas, tile, (frame % columns) * cell.width, Math.floor(frame / columns) * cell.height);
+    composite(
+      { x: (frame % columns) * cell.width, y: Math.floor(frame / columns) * cell.height },
+      tile,
+      atlas,
+    );
   }
   return atlas;
 }
