@@ -181,6 +181,11 @@ const aboardShips = new WeakMap<object, Readonly<Record<AboardBackground, TitleS
 const openCampaignRewinds = new WeakMap<UiContext, () => boolean>();
 const writingCampaignRewinds = new WeakSet<UiContext>();
 
+const pausedMapFrames = new WeakMap<
+  UiContext,
+  { flight: FlightState; model: GameModel; stardust: number; time: number }
+>();
+
 const shieldOreFlights = new WeakMap<object, FlightState | null>();
 
 /** The scene state and methods this module's functions use. */
@@ -872,6 +877,7 @@ export function buildScene(scene: UiContext): void {
       }
     },
     onPauseChange: (paused) => {
+      pausedMapFrames.delete(scene);
       scene.settingsOpen = paused;
       if (paused) {
         pauseNetworkPlayClock(scene);
@@ -924,6 +930,7 @@ export function buildScene(scene: UiContext): void {
           if (!scene.model.toggleMapTracking(place, id)) {
             return false;
           }
+          pausedMapFrames.delete(scene);
           renderConversation(scene, true);
           return true;
         },
@@ -937,6 +944,7 @@ export function buildScene(scene: UiContext): void {
             return action.questIds;
           }
           if (scene.model.toggleMapTracking(place)) {
+            pausedMapFrames.delete(scene);
             renderConversation(scene, true);
           }
           return undefined;
@@ -1000,6 +1008,7 @@ export function buildScene(scene: UiContext): void {
           if (!scene.model.stopTrackingQuest(id)) {
             return false;
           }
+          pausedMapFrames.delete(scene);
           renderConversation(scene, true);
           return true;
         },
@@ -1007,6 +1016,7 @@ export function buildScene(scene: UiContext): void {
           if (!scene.model.trackQuest(id)) {
             return false;
           }
+          pausedMapFrames.delete(scene);
           renderConversation(scene, true);
           return true;
         },
@@ -1549,6 +1559,7 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => homeLayers.forEach((unregister) => unregister()));
   partial.push(scene.controls.registerBack({ back: exitPrompt.close, isOpen: exitPrompt.isOpen }));
   const hide = (): void => {
+    pausedMapFrames.delete(scene);
     scene.feedbackSound.stopFlightSounds();
     const scan = scanViews.get(scene);
     if (scan) {
@@ -2048,12 +2059,48 @@ export function renderStatus(scene: UiContext): void {
   });
 }
 
+// Flight and story clocks stop while the Local Map pauses play. Map input owns its own camera and
+// selection; a tracking change calls for a new model projection even though flight time stands still.
+function reusePausedMap(scene: UiContext, entry: ReturnType<typeof navigationEntry>): boolean {
+  const { model } = scene;
+  const { economy, flight } = model.state;
+  if (
+    entry !== "pause" ||
+    !flight ||
+    !scene.settingsOpen ||
+    !scene.controls.localMapOpen() ||
+    scene.controls.navigationCovered()
+  ) {
+    pausedMapFrames.delete(scene);
+    return false;
+  }
+  const previous = pausedMapFrames.get(scene);
+  if (
+    previous?.model === model &&
+    previous.flight === flight &&
+    previous.time === flight.time &&
+    previous.stardust === economy.stardust
+  ) {
+    return true;
+  }
+  pausedMapFrames.set(scene, { flight, model, stardust: economy.stardust, time: flight.time });
+  return false;
+}
+
 /**
  * The interface for this frame. Under a storybook page that covers the game area (`covered`), the
  * flight HUD and the Pause card's local map, which the page hides, are left as they are; the page
  * itself, the shell and navigation still update.
  */
-export function refreshScene(scene: UiContext, covered = false): void {
+export function refreshScene(
+  scene: UiContext,
+  covered = false,
+  source: "event" | "frame" = "event",
+): void {
+  const fromVisibleFrame = source === "frame" && !covered;
+  if (!fromVisibleFrame) {
+    pausedMapFrames.delete(scene);
+  }
   const state = scene.model.state;
   // The warp ship loads the paint in use, again on a paint change.
   if (scene.quantum && scene.warpPaint && state.economy.paint !== scene.warpScheme) {
@@ -2104,27 +2151,29 @@ export function refreshScene(scene: UiContext, covered = false): void {
     mapOpen: scene.model.galaxyMapOpen,
     mode: state.mode,
   });
-  scene.controls.setPause({
-    carrying: scene.model.carrying,
-    field: mapField(scene),
-    flightLog: scene.model.flightLog,
-    ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
-    inDanger: scene.model.inDanger,
-    job: scene.model.jobObjective,
-    // Built on first read, then kept: a closed Paused card reads its view only as it opens.
-    get map() {
-      const map = covered ? null : scene.model.map;
-      Object.defineProperty(this, "map", { value: map });
-      return map;
-    },
-    menuContext: start ? "start" : "nonplay",
-    navigation: entry,
-    place: entry === "pause" ? "flight" : null,
-    questEntries: scene.model.quests,
-    ship: state.mode === "space" && state.flight ? shipView(scene) : null,
-    stardust: state.economy.stardust,
-    towing: scene.model.towing,
-  });
+  if (!fromVisibleFrame || !reusePausedMap(scene, entry)) {
+    scene.controls.setPause({
+      carrying: scene.model.carrying,
+      field: mapField(scene),
+      flightLog: scene.model.flightLog,
+      ...(state.mode === "space" && state.flight ? { galaxy: state.flight.galaxy } : {}),
+      inDanger: scene.model.inDanger,
+      job: scene.model.jobObjective,
+      // Built on first read, then kept: a closed Paused card reads its view only as it opens.
+      get map() {
+        const map = covered ? null : scene.model.map;
+        Object.defineProperty(this, "map", { value: map });
+        return map;
+      },
+      menuContext: start ? "start" : "nonplay",
+      navigation: entry,
+      place: entry === "pause" ? "flight" : null,
+      questEntries: scene.model.quests,
+      ship: state.mode === "space" && state.flight ? shipView(scene) : null,
+      stardust: state.economy.stardust,
+      towing: scene.model.towing,
+    });
+  }
   scene.controls.setAchievements(scene.model.achievements, scene.model.achievementUnlockedPercent);
   const continuation: GameModel & { readonly canContinue?: boolean } = scene.model;
   scene.shell.render(

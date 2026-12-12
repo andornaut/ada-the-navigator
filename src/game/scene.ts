@@ -1111,7 +1111,7 @@ export class GameScene extends Scene {
       drawBackdrop(this, this.displayedFlight, field.zoom);
     }
     if (!this.holdSource) {
-      refreshScene(this, covered);
+      refreshScene(this, covered, "frame");
       if (!covered) {
         this.draw();
         rasterDrawn(this);

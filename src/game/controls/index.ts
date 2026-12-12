@@ -247,6 +247,7 @@ export interface Controls {
   // Shows the start screen's Exit where the game offers to leave.
   setExitButton(shown: boolean): void;
   setPause(state: PauseState): void;
+  localMapOpen(): boolean;
   navigationCovered(): boolean;
   // The status pill's shield and Stardust count.
   resetShieldOreSpent(total?: number): void;
@@ -1076,6 +1077,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     },
     focusGalaxies: () => pause.focusGalaxies(),
     layout: () => layout,
+    localMapOpen: () => pause.mapOpen(),
     navigationCovered,
     openAchievements: () => achievements.open(),
     openContextQuests,
