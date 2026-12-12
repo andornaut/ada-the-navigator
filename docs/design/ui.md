@@ -174,3 +174,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0636 | Keep Station footer actions in one horizontal row                               | [ada-0636.md](../work/ada-0636.md) |
 | ada-0637 | Limit modal titles to two lines                                                 | [ada-0637.md](../work/ada-0637.md) |
 | ada-0664 | Show clear feedback on every shield hit                                         | [ada-0664.md](../work/ada-0664.md) |
+| ada-0666 | Restore visible shield-hit feedback in the live game                            | [ada-0666.md](../work/ada-0666.md) |
