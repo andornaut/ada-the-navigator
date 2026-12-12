@@ -5,6 +5,7 @@ import { createRequire } from "node:module";
 
 import { rgb } from "@andornaut/art-kit/build/colour";
 import { decodePng } from "@andornaut/art-kit/build/png";
+import { crop } from "@andornaut/art-kit/build/raster";
 
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
@@ -74,27 +75,6 @@ function countPalettePixels(ramps, png) {
       return [name, count];
     }),
   );
-}
-
-// A decoded image's pixels inside `region`, as canvas getImageData reads them: rows and columns
-// outside the image are transparent black.
-function cropImage(region, image) {
-  const data = new Uint8Array(region.width * region.height * 4);
-  for (let y = 0; y < region.height; y++) {
-    const row = region.y + y;
-    if (row < 0 || row >= image.height) {
-      continue;
-    }
-    const from = Math.max(0, region.x);
-    const to = Math.min(image.width, region.x + region.width);
-    if (from < to) {
-      data.set(
-        image.data.subarray((row * image.width + from) * 4, (row * image.width + to) * 4),
-        (y * region.width + from - region.x) * 4,
-      );
-    }
-  }
-  return { data, height: region.height, width: region.width };
 }
 
 // The screen wake lock as the game asks for it: held counts the sentinels not yet released.
@@ -6081,7 +6061,7 @@ try {
             width: Math.max(1, Math.floor(region.width * scaleX)),
             height: Math.max(1, Math.floor(region.height * scaleY)),
           };
-          const image = cropImage(bitmapRegion, sample);
+          const image = crop(bitmapRegion, sample);
           const colors = Object.fromEntries(
             [
               "obstacle",
