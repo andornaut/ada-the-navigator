@@ -4830,9 +4830,6 @@ export class GameModel {
     );
   }
   teleport(id: string): boolean {
-    if (!this.inDanger && this.reopenInteraction()) {
-      return false;
-    }
     const travel = this.mapTravel(id);
     if (!travel) {
       return false;
@@ -4851,6 +4848,7 @@ export class GameModel {
       return false;
     }
     economy.stardust -= MAP_JUMP_COST;
+    this.dropStrandedInteraction();
     // Travel ends a guide's follow: the calf waits where it is.
     if (flight.calf) {
       flight.calf.following = false;

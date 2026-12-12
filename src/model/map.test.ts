@@ -22,7 +22,7 @@ import {
   NO_EXPLORED,
   recordFlownPath,
 } from "./explored.ts";
-import { ensureDestination } from "./flight/index.ts";
+import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { galaxyRoute, GameModel } from "./game/gameModel.ts";
 import { canTravelToStation } from "./game/stationVisits.ts";
 import { landmarkSites } from "./landmarks.ts";
@@ -102,6 +102,47 @@ describe("priced local Map teleport", () => {
     expect(loaded.teleport(target.id)).toBe(false);
     expect(loaded.state.flight?.player).toEqual(arrival);
     expect(loaded.state.economy.stardust).toBe(0);
+  });
+
+  it("leaves a closed station card behind only after a successful jump", () => {
+    const model = flying();
+    const flight = model.state.flight!;
+    const stationContext = flightStationContext(flight);
+    const origin = ensureStation(CONTENT, flightInside[0]!.id, flight)!;
+    const target = worldStationById(stationContext, ECONOMY, 1, flightBeyond.id)!;
+    model.state.progress[1].stations.push(origin.id, target.id);
+    exploreAround(model.state.progress[1], [target]);
+    flight.player = { x: origin.x, y: origin.y };
+    const dialogue = {
+      context: `activityActive:${origin.id}`,
+      text: "",
+      title: "",
+      choices: [
+        { id: "drop", label: "Drop" },
+        { id: "keep", label: "Keep activity" },
+      ],
+    };
+    model.state.dialogue = dialogue;
+    model.closeInteraction();
+
+    model.state.economy.stardust = 49;
+    expect(model.teleport(target.id)).toBe(false);
+    expect(flight.player).toEqual({ x: origin.x, y: origin.y });
+    expect(model.state.dialogue).toBeNull();
+    expect(model.state.economy.stardust).toBe(49);
+    expect(model.reopenInteraction()).toBe(true);
+    expect(model.state.dialogue).toEqual(dialogue);
+    model.closeInteraction();
+
+    model.state.economy.stardust = 50;
+    expect(model.canTeleport(target.id)).toBe(true);
+    expect(model.teleport(target.id)).toBe(true);
+    expect(flight.player).toEqual({ x: target.x, y: target.y });
+    expect(model.state.dialogue).toBeNull();
+    expect(model.state.economy.stardust).toBe(0);
+
+    flight.player = { x: origin.x, y: origin.y };
+    expect(model.reopenInteraction()).toBe(false);
   });
 
   it("uses the closed ship-centred rectangle across both wrapped seams", () => {

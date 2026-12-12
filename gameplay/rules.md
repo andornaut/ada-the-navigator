@@ -1212,6 +1212,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   they were.
   Travel here is unavailable while Ada tows a craft or carries a job or activity
   item, and refuses with the shared refusal feedback.
+  An otherwise allowed local jump leaves a suspended conversation at its
+  origin. Discard that conversation when Ada leaves its Talk range.
   Selecting a known place with current linked quests shows "Quest" to the right
   of "Travel", or by itself when "Travel" is absent. Quest stays
   available when travel is blocked. One linked quest opens its details directly.
