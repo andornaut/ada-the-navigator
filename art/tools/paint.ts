@@ -11,6 +11,7 @@ import {
   crop,
   filledImage,
   gaussianBlur,
+  paste,
   resizeLanczos3,
 } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
@@ -107,12 +108,7 @@ export function blur(
     return;
   }
   const out = gaussianBlur({ sigma }, region(image, x0, y0, w, h));
-  for (let row = 0; row < h; row++) {
-    image.data.set(
-      out.data.subarray(row * w * 4, (row + 1) * w * 4),
-      ((row + y0) * image.width + x0) * 4,
-    );
-  }
+  paste({ at: { x: x0, y: y0 } }, out, image);
 }
 
 // a toward b by t per channel, truncated like Pillow's Image.blend.

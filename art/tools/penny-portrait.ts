@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
-import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
+import { crop } from "@andornaut/art-kit/build/raster";
+import type { RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 const source = fileURLToPath(new URL("../sources/face-dog-penny.png", import.meta.url));
 
@@ -34,8 +35,7 @@ const HAPPY_CROWN = ["....HHHHHHlllloooHHHHHH....", "...HddddEoooooooooEddddH...
 
 export function pennyPortrait(): RgbaImage {
   const sheet = decodePng(readFileSync(source));
-  const out = blankImage(sheet.width, sheet.height);
-  out.data.set(sheet.data);
+  const out = crop({ x: 0, y: 0, width: sheet.width, height: sheet.height }, sheet);
   FRAMES.forEach(({ ears, face }, f) => {
     const at = (x: number, y: number) => (y * sheet.width + f * FRAME + x) * 4;
     const pixel = (image: RgbaImage, x: number, y: number) =>
