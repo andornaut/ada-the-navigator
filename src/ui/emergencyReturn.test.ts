@@ -22,7 +22,7 @@ import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { cameraWorldView, playViewport, sceneFit, shakeIntensity } from "../game/camera/index.ts";
 import { requiredReady } from "../loading/required.ts";
-import { beginArrivalGrace } from "../model/flight/index.ts";
+import { beginArrivalGrace, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
 import { direction } from "../model/shipPhysics.ts";
@@ -101,6 +101,7 @@ function setup(quantum = true) {
   const sample = vi.fn(() => ({ aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false }));
   const shakeEffect = { _offsetX: 0, isRunning: false };
   const feedback = new ModelFeedback();
+  const play = vi.fn();
   feedback.baseline(model.state);
   const scene = {
     cameras: {
@@ -131,7 +132,11 @@ function setup(quantum = true) {
     emergencyReturn: new EmergencyReturn(),
     entryCurrent: () => true,
     feedback,
-    feedbackSound: { play: vi.fn() },
+    feedbackSound: {
+      play,
+      playFlight: (kinds: ReturnType<ModelFeedback["observe"]>) => play(kinds),
+      stopDefeat: vi.fn(),
+    },
     flightClock: 0,
     flightLive: true,
     // The frame before the first one the test runs, at time 0.
@@ -215,6 +220,7 @@ function setup(quantum = true) {
     startRockBreaks: vi.fn(),
     startZips: vi.fn(),
     storyCoversScene,
+    takeFlightAudio,
     viewShift,
     window: {},
   });
