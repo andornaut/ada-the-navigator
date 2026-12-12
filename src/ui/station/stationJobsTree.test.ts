@@ -23,7 +23,8 @@ describe("native Jobs configuration", () => {
   it("uses the station job labels and leaves each objective and glyph in its existing slot", () => {
     const categories = JOB_TYPES.map((type) => {
       const row = stationJobRowTree(labels, { ...job, type });
-      const [well, name] = row.slots!.parts!;
+      const [well, name, reward] = row.slots!.parts!;
+      expect(reward).toMatchObject({ props: { className: "ada-price", text: "+45" } });
       expect(well).toMatchObject({ props: { glyphType: type } });
       const lead = STATION_JOB_TYPE_LABELS[type];
       expect(name).toMatchObject({ props: { detail: "Detail", lead, title: "Title" } });
@@ -41,6 +42,9 @@ describe("native Jobs configuration", () => {
       const activity = stationJobRowTree(labels, { ...job, kind: "activity", state });
       expect(activity.slots!.parts![1]).toMatchObject({
         props: { detail: "Detail", repeatable: "Repeatable", title: "Title" },
+      });
+      expect(activity.slots!.parts![2]).toMatchObject({
+        props: { text: state === "held" ? "Active" : "+45" },
       });
       expect(activity.props.ariaLabel).toContain("Title, Repeatable, Detail");
       expect(activity.slots!.parts![1]).not.toMatchObject({

@@ -26,24 +26,31 @@ export type StationShopRowSchema = {
   trailing: { props: { readonly className: string; readonly text: string }; slots: never };
 };
 export function stationShopRowTree(
-  labels: Pick<StationLabels, "inUse" | "projectFunded" | "owned">,
+  labels: Pick<StationLabels, "inUse" | "projectFunded" | "owned"> & {
+    readonly projectContribution: string;
+    readonly stardust: string;
+  },
   row: StationRow,
 ): Extract<ComponentNode<StationShopRowSchema>, { component: "row" }> {
   const owned = row.state === "owned" || row.state === "selectable" || row.state === "inUse";
   const price = row.price === null ? "" : String(row.price);
+  const donation = !owned && row.project && price !== "";
   const text = owned
     ? row.state === "inUse"
       ? labels.inUse
       : row.project
         ? labels.projectFunded
         : labels.owned
-    : price;
+    : donation
+      ? `−${price}`
+      : price;
+  const spoken = donation ? `${labels.projectContribution}: ${price} ${labels.stardust}` : text;
   return {
     component: "row",
     key: row.key,
     kind: "component",
     props: {
-      ariaLabel: [row.name, row.level, row.reason, text].filter(Boolean).join(", "),
+      ariaLabel: [row.name, row.level, row.reason, spoken].filter(Boolean).join(", "),
       id: row.key,
       state: row.state,
       ...(row.requiresWeapon === undefined ? {} : { requiresWeapon: row.requiresWeapon }),

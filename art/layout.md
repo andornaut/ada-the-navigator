@@ -1699,11 +1699,11 @@ See [Station and shop](shop.md#shop) for stock, row states and icon sources.
 
 ### Job board row
 
-The Jobs page has one full-width, left-aligned Jobs pane with its Rewards
-hint; the Projects page has one full-width Community projects pane with its
-Donations hint. Both use the [Shop panes](#shop-panes) heading and compact
-tile geometry. Each tile keeps the glyph and text beside a trailing reward,
-contribution or status. Decisions use a separate detail dialog. Neither page
+The Jobs page has one full-width, left-aligned Jobs pane with its “Earn
+Stardust” hint. The Projects page has one full-width Community projects pane
+with its “Donate Stardust” hint. Both use the [Shop panes](#shop-panes) heading and compact
+tile geometry. Each tile keeps the glyph and text beside a trailing signed
+reward or donation price, or a status. Decisions use a separate detail dialog. Neither page
 has a pager or a scrolling list. See [Jobs and Projects](shop.md#job-board)
 and [Donation confirm](projects.md#donation-confirm) for row and detail
 behaviour.

@@ -766,8 +766,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     page: KitCard,
     list: HTMLElement,
     label: string,
-    term: string | undefined,
-    direction: string,
+    hintText: string,
     spoken: string | undefined,
     category: "job" | "project",
   ): HTMLElement => {
@@ -784,7 +783,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const hint = document.createElement("span");
     hint.className = "ada-station-pane-hint";
     hint.setAttribute("aria-hidden", "true");
-    hint.textContent = `${term} ${direction}`;
+    hint.textContent = hintText;
     heading.append(hint);
     pane.append(heading, list);
     board.append(pane);
@@ -798,8 +797,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     jobsCard,
     jobList,
     labels.jobs,
-    CONTENT.labels.jobsRewards,
-    "+",
+    CONTENT.labels.jobsEarnStardustHint ?? "",
     CONTENT.labels.jobsEarnStardust,
     "job",
   );
@@ -815,9 +813,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     projectsCard,
     projectList,
     labels.communityProjects,
-    CONTENT.labels.projectContributions,
-    "−",
-    CONTENT.labels.projectsSpendStardust,
+    CONTENT.labels.projectsDonateStardustHint ?? "",
+    CONTENT.labels.projectsDonateStardust,
     "project",
   );
 
@@ -989,12 +986,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               }
               node.disabled = row.project === true && row.state === "owned";
               node.setAttribute("aria-disabled", String(node.disabled));
-              node.setAttribute(
-                "aria-label",
-                row.project && row.price !== null
-                  ? `${initial.ariaLabel} ${CONTENT.labels.stardust}`
-                  : initial.ariaLabel,
-              );
+              node.setAttribute("aria-label", initial.ariaLabel);
               return { dispose() {}, element: node, slots: { parts: node }, update() {} };
             },
             slots: ["parts"],
@@ -1015,7 +1007,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         },
         host,
       },
-      stationShopRowTree(labels, row),
+      stationShopRowTree(
+        {
+          ...labels,
+          projectContribution: CONTENT.labels.projectContribution ?? "",
+          stardust: CONTENT.labels.stardust ?? "",
+        },
+        row,
+      ),
     );
     (row.project ? projectLayouts : shopLayouts).push(layout);
     if (row.project) {

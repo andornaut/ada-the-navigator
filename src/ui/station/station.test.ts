@@ -1995,7 +1995,7 @@ it("uses one standard native click for footer and confirmation actions", () => {
   expect(f.buy).toHaveBeenCalledOnce();
 });
 
-it("gives the board headings opposite visual directions and explicit spoken cues", () => {
+it("identifies earnings and donations in board headings and spoken cues", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   const hints = ["jobs", "projects"].flatMap((page) => {
@@ -2004,9 +2004,9 @@ it("gives the board headings opposite visual directions and explicit spoken cues
   });
   expect(hints.map((hint) => hint.parentElement?.getAttribute("aria-label"))).toEqual([
     "Jobs, earn Stardust",
-    "Community projects, spend Stardust",
+    "Community projects, donate Stardust",
   ]);
-  expect(hints.map((hint) => hint.textContent)).toEqual(["Rewards +", "Donations −"]);
+  expect(hints.map((hint) => hint.textContent)).toEqual(["Earn Stardust", "Donate Stardust"]);
   expect(hints.map((hint) => hint.getAttribute("aria-hidden"))).toEqual(["true", "true"]);
 });
 
@@ -2184,8 +2184,8 @@ it.each([0, 9])(
     f.activate(f.action("open-projects"));
     const row = f.parent.querySelector('[data-item="project:orchard"]')!;
     expect(row.dataset.state).toBe("unaffordable");
-    expect(row.querySelector(".ada-price")?.textContent).toBe("10");
-    expect(row.getAttribute("aria-label")).toContain("10 Stardust");
+    expect(row.querySelector(".ada-price")?.textContent).toBe("−10");
+    expect(row.getAttribute("aria-label")).toMatch(/, Donation: 10 Stardust$/u);
     f.activate(row);
     const confirmation = f.native.get("confirm-cancel-x")!;
     expectDonation(confirmation.body, 10);

@@ -78,7 +78,7 @@ export function stationJobRowTree(
           kind: "component",
           props: {
             className: held ? "ada-owned" : "ada-price",
-            text: held ? labels.jobActive : String(job.reward),
+            text: held ? labels.jobActive : `+${job.reward}`,
           },
         },
       ],

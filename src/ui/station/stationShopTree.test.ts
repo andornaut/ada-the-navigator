@@ -4,7 +4,13 @@ import { describe, expect, it } from "vitest";
 import type { StationRow } from "./station.ts";
 import { stationShopRowTree, stationShopTree } from "./stationShopTree.ts";
 
-const labels = { inUse: "In use", owned: "Owned", projectFunded: "Funded" };
+const labels = {
+  inUse: "In use",
+  owned: "Owned",
+  projectContribution: "Donation",
+  projectFunded: "Funded",
+  stardust: "Stardust",
+};
 const row: StationRow = {
   glyph: { key: "icon-shop-shield", kind: "stateVector" },
   group: "items",
@@ -37,6 +43,19 @@ describe("native Shop configuration", () => {
       "Item",
     );
   });
+  it.each([
+    { level: "", price: 10, spoken: "Item, Donation: 10 Stardust", state: "unaffordable" },
+    { level: "3 of 10", price: 7, spoken: "Item, 3 of 10, Donation: 7 Stardust", state: "forSale" },
+  ] as const)(
+    "signs a $state project's visible donation only",
+    ({ level, price, spoken, state }) => {
+      const tree = stationShopRowTree(labels, { ...row, level, price, project: true, state });
+      expect(tree.props.ariaLabel).toBe(spoken);
+      expect(tree.slots!.parts![2]).toMatchObject({
+        props: { className: "ada-price", text: `−${price}` },
+      });
+    },
+  );
   it.each([1, 3])("keeps group order and one paint heading with %i columns", (columns) => {
     const rows = ["paint", "items", "ammo", "paint", "items", "paint"].map((group, index) => ({
       ...row,

@@ -10,8 +10,8 @@ order, prices, eligibility and strings ([Donations](../gameplay/economy.md)).
 
 Open the Projects page from its Station footer tab where Gameplay shows it
 ([Jobs and Projects](shop.md#jobs-and-projects)). Its one full-width
-Community projects pane has a Donations hint with the Stardust icon and
-equivalent spoken text. The pane lists the galaxy's projects in Gameplay
+Community projects pane has a “Donate Stardust” hint with the Stardust
+icon. Its spoken heading is “Community projects, donate Stardust.” The pane lists the galaxy's projects in Gameplay
 order once they unlock.
 
 ### Project row
@@ -21,8 +21,10 @@ order once they unlock.
 | Well and icon | The compact item well with the project's centred 20x20 `icon-project-*` glyph                   |
 | Name          | The project name, cream                                                                         |
 | Second line   | Row supporting `#c0bbd0`: the effect line, or `projectProgress` ("{paid} of {price}") once paid |
-| Price pill    | The item row's pill with what remains: `price - paid`                                           |
+| Price pill    | The item row’s pill with the remaining donation, prefixed by a Unicode minus (−)                |
 | Funded        | `icon-shop-check` and `projectFunded` ("Funded") in row supporting, like Owned                  |
+
+The spoken price is “Donation: {amount} Stardust.”
 
 Row states:
 
