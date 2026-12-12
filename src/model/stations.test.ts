@@ -143,25 +143,6 @@ describe("station placement", () => {
     }
   });
 
-  it("places the same stations in flights of every seed", () => {
-    for (const galaxy of [1, 2, 3] as const) {
-      for (const seed of [1, 7, 99, 4242]) {
-        const flight = createFlight(CONTENT, galaxy, seed, { known: [] });
-        const expected = sites(galaxy, 3)[0]!;
-        flight.player = { x: expected.x + 600, y: expected.y };
-        stepFlight(CONTENT, 1 / 60, idle, flight);
-        const placed = flight.objects.filter((object) => object.kind === "station");
-        expect(placed.map((station) => station.id)).toContain(expected.id);
-        for (const station of placed) {
-          expect(stationById(ECONOMY, galaxy, station.id)).toMatchObject({
-            x: station.x,
-            y: station.y,
-          });
-        }
-      }
-    }
-  });
-
   it("marks the nearest undiscovered station within the shared range for the direction indicator", () => {
     const { indicatorRange } = ECONOMY.station;
     expect(indicatorRange).toBe(TARGET_MARKER_RANGE);

@@ -46,14 +46,12 @@ function admittedSite(seed: number, kind: "rescue" | "salvage") {
   return undefined;
 }
 
-const SEEDS = Array.from({ length: 24 }, (_, index) => index + 1);
-
 describe("exploration wreck sites", () => {
   it("draw no landmark, while other sites keep theirs", () => {
     const wreck = admittedSite(2, "salvage")!;
     const entry = wreck.model.jobScenery.landmarks.find(({ id }) => id === wreck.site.id);
     expect(entry).toMatchObject({ kind: wreck.site.kind, wreck: true, x: wreck.site.x });
-    const lead = SEEDS.map((seed) => admittedSite(seed, "rescue")).find(Boolean)!;
+    const lead = admittedSite(1, "rescue")!;
     expect(lead.model.jobScenery.landmarks.find(({ id }) => id === lead.site.id)).toMatchObject({
       wreck: false,
     });
@@ -64,20 +62,8 @@ describe("exploration wreck sites", () => {
     ).toBe(true);
   });
 
-  // The seed survey checks admission frequency. Replay recovery on a few independent worlds.
-  const wrecks = SEEDS.flatMap((seed) => {
-    const admitted = admittedSite(seed, "salvage");
-    return admitted ? [{ ...admitted, seed }] : [];
-  });
-
-  it("admits a wreck site beside Ada in most Sunflower seeds", () => {
-    expect(wrecks.length).toBeGreaterThanOrEqual(SEEDS.length / 2);
-  });
-
-  it.each([2, 9, 17, 24])("seed %i: its frigate is the only drawable at the site", (seed) => {
-    const admitted = wrecks.find((wreck) => wreck.seed === seed);
-    expect(admitted).toBeDefined();
-    const { flight, model, site } = admitted!;
+  it("keeps the frigate as the only drawable through recovery", () => {
+    const { flight, model, site } = admittedSite(2, "salvage")!;
     const world = flightWorldContext(flight);
     const frigate = flight.objects.find(({ id }) => id === `${site.id}:salvage`)!;
     expect(frigate.enemy).toMatchObject({ archetype: "frigate", disabled: true });

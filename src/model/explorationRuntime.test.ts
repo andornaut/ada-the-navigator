@@ -10,7 +10,7 @@ import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
-import { supportEntropy } from "../testing/launchSeeds.ts";
+import { seedLaunches, supportEntropy } from "../testing/launchSeeds.ts";
 import { chipFace } from "../ui/map/index.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -234,20 +234,17 @@ it("points a scan to a known live patrol and retires its cue when it leaves", ()
   expect(markers().find((entry) => entry.id === id)).not.toHaveProperty("onScreen");
 });
 
-it("admits salvage sites among Andromeda's planned enemy groups", () => {
-  // Enemy groups keep out of each salvage wreck's local neighbourhood, so every site that
-  // seeds 240 to 399 place near the dark beacon route admits.
-  const seeds = Array.from({ length: 160 }, (_, index) => 240 + index);
-  const approached = seeds.flatMap((seed) => {
-    const site = approach("salvage", seed);
-    return site ? [site] : [];
+it("admits a seeded salvage site among Andromeda's planned enemy groups", () => {
+  seedLaunches(3);
+  const { candidate, flight, progress } = approach("salvage", 393)!;
+  const wreckId = `${candidate.id}:salvage`;
+  expect(flight.objects.some(({ enemy, id }) => enemy?.packId && id !== wreckId)).toBe(true);
+  expect(progress.explorationSites?.[candidate.id]).toEqual({ kind: "salvage", scanned: false });
+  expect(flight.objects.find(({ id }) => id === wreckId)?.enemy).toMatchObject({
+    archetype: "frigate",
+    disabled: true,
   });
-  const admitted = approached.filter(({ candidate, progress }) =>
-    Boolean(progress.explorationSites?.[candidate.id]),
-  );
-  expect(approached.length).toBeGreaterThan(3);
-  expect(admitted).toHaveLength(approached.length);
-}, 60_000);
+});
 
 it.each([false, true])(
   "recovers the admitted frigate once through Scan after Continue (previously charted: %s)",

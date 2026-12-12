@@ -15,7 +15,8 @@ import { GameModel } from "./game/gameModel.ts";
 import { stationShop } from "./stations/commerce/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState } from "./types.ts";
-import { collectWeapon, lowAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
+import { noLevels } from "./upgrades.ts";
+import { collectWeapon, lowAmmo, noAmmo, UPGRADE_WEAPONS } from "./weapons.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 function launched(): GameModel {
@@ -390,7 +391,7 @@ describe("low ammunition guidance", () => {
       Array.from({ length: WEAPON_LEVEL_COUNT }, (_, index) => [weapon, index + 1] as const),
     ),
   )("counts ten seconds of %s fire at level %i", (weapon, level) => {
-    const flight = launched().state.flight!;
+    const flight = { ammo: noAmmo(), levels: noLevels() };
     flight.levels.weapons[weapon] = level;
     const shots = threshold(weapon, level);
     flight.ammo[weapon] = shots;
@@ -401,44 +402,48 @@ describe("low ammunition guidance", () => {
     expect(lowAmmo(weapon, flight)).toBe(false);
   });
 
-  it.each(UPGRADE_WEAPONS)("warns once when a fired %s attack crosses down", (weapon) => {
-    const model = armed(weapon, threshold(weapon, 1) + 1);
-    const flight = model.state.flight!;
-    const name = WEAPON_NAMES[weapon];
-    model.step(0.01, aim);
-    expect(flight.ammo[weapon]).toBe(threshold(weapon, 1));
-    expect(model.conversation?.text).toBe(warning(name));
-    model.dismissConversation();
-    flight.fireCooldown = 0;
-    model.step(0.01, aim);
-    expect(flight.ammo[weapon]).toBe(threshold(weapon, 1) - 1);
-    expect(model.conversation?.text).not.toBe(warning(name));
+  // Exercise a volley, missile and beam. The unit contract above covers every weapon tier.
+  it.each(["multiLaser", "rapidMissile", "phaser"] as const)(
+    "warns once when a fired %s attack crosses down",
+    (weapon) => {
+      const model = armed(weapon, threshold(weapon, 1) + 1);
+      const flight = model.state.flight!;
+      const name = WEAPON_NAMES[weapon];
+      model.step(0.01, aim);
+      expect(flight.ammo[weapon]).toBe(threshold(weapon, 1));
+      expect(model.conversation?.text).toBe(warning(name));
+      model.dismissConversation();
+      flight.fireCooldown = 0;
+      model.step(0.01, aim);
+      expect(flight.ammo[weapon]).toBe(threshold(weapon, 1) - 1);
+      expect(model.conversation?.text).not.toBe(warning(name));
 
-    // A refill above the threshold re-arms the warning for the next crossing, which plays again
-    // once Ada is the repeat distance away and the repeat time has passed.
-    flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
-    // Idle, shielded and with nothing in reach, the wait needs no fine steps.
-    for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
-      flight.objects = [];
-      flight.shots = [];
-      flight.shield = model.shieldMax;
-      model.step(5, idle);
-      model.dismissConversation();
-    }
-    flight.ammo[weapon] = threshold(weapon, 1) + 1;
-    flight.fireCooldown = 0;
-    model.step(0.01, aim);
-    // Another line may hold the box first; the warning follows it, the gap apart.
-    for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.5) {
-      if (model.conversation?.text === warning(name)) {
-        break;
+      // A refill above the threshold re-arms the warning for the next crossing, which plays again
+      // once Ada is the repeat distance away and the repeat time has passed.
+      flight.player = { ...flight.player, x: flight.player.x + CONVERSATION_TUNING.repeatDistance };
+      // Idle, shielded and with nothing in reach, the wait needs no fine steps.
+      for (let waited = 0; waited < CONVERSATION_TUNING.repeatSeconds; waited += 5) {
+        flight.objects = [];
+        flight.shots = [];
+        flight.shield = model.shieldMax;
+        model.step(5, idle);
+        model.dismissConversation();
       }
-      model.dismissConversation();
-      flight.shield = model.shieldMax;
-      model.step(0.5, idle);
-    }
-    expect(model.conversation?.text).toBe(warning(name));
-  });
+      flight.ammo[weapon] = threshold(weapon, 1) + 1;
+      flight.fireCooldown = 0;
+      model.step(0.01, aim);
+      // Another line may hold the box first; the warning follows it, the gap apart.
+      for (let waited = 0; waited < 3 * CONVERSATION_TUNING.gapSeconds; waited += 0.5) {
+        if (model.conversation?.text === warning(name)) {
+          break;
+        }
+        model.dismissConversation();
+        flight.shield = model.shieldMax;
+        model.step(0.5, idle);
+      }
+      expect(model.conversation?.text).toBe(warning(name));
+    },
+  );
 
   it("says nothing when the weapon already starts low", () => {
     const model = armed("rapidMissile", threshold("rapidMissile", 1));

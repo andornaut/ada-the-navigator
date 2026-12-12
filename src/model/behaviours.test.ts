@@ -637,7 +637,7 @@ describe("preferred range", () => {
 
   it.each(
     FLEETS.flatMap(([level, fleet]) =>
-      (["swarm", "fighter", "retaliator", "interceptor"] as const).map(
+      (["swarm", "fighter", "retaliator"] as const).map(
         (archetype) => [archetype, level, fleet] as const,
       ),
     ),

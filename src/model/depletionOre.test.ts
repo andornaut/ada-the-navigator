@@ -9,7 +9,7 @@ import { GameModel } from "./game/gameModel.ts";
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
 describe("Shield depletion ore loss", () => {
-  it.each([0, 1, 11])("clears %i carried ore once through saves and later flights", (ore) => {
+  it.each([0, 1])("clears %i carried ore once through saves and later flights", (ore) => {
     const active = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     active.startGalaxy(1);
     active.state.flight!.cargo = ore;

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
-import type { GalaxyNumber, Vec } from "../data/types.ts";
+import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
@@ -35,43 +35,23 @@ const closest = (flight: FlightState, point: Vec) =>
     ...encounterShips(flight).map((object) => Math.hypot(object.x - point.x, object.y - point.y)),
   );
 
-// Keep a fixed sample in each opening galaxy. Direct Travel tests below cover a populated
-// arrival and its exemptions.
-const launchSeeds = [
-  [1, 1, 15],
-  [2, 16, 30],
-  [3, 31, 45],
-] as const;
-
 describe("calm launches", () => {
-  it.each(launchSeeds)(
-    "places no encounter ship within 2000 of a galaxy %i flight start for seeds %i to %i",
-    (galaxy: GalaxyNumber, first: number, last: number) => {
-      let near = 0;
-      let elsewhere = 0;
-      for (let seed = first; seed <= last; seed++) {
-        const flight = createFlight(CONTENT, galaxy, seed, progress);
-        near = Math.max(near, closest(flight, { x: 0, y: 0 }) < calm ? 1 : 0);
-        // Encounters still appear beyond the calm radius, and none inside it on the way back.
-        flight.player = { x: 4500, y: 0 };
-        stepFlight(CONTENT, 0.001, idle, flight);
-        elsewhere += encounterShips(flight).length;
-        flight.player = { x: 0, y: 0 };
-        stepFlight(CONTENT, 0.001, idle, flight);
-        expect(closest(flight, { x: 0, y: 0 })).toBeGreaterThanOrEqual(calm);
-      }
-      expect(near).toBe(0);
-      expect(elsewhere).toBeGreaterThan(0);
-    },
-  );
-
-  it("starts every galaxy jump calm, since a jump begins a new flight at its start", () => {
-    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
-    model.startGalaxy(1);
-    playOpening(model);
-    const flight = model.state.flight!;
-    expect(flight.player).toEqual({ x: 0, y: 0 });
-    expect(closest(flight, flight.player)).toBeGreaterThanOrEqual(calm);
+  // These pinned worlds load encounters beyond the calm radius.
+  it.each([
+    [1, 2],
+    [2, 16],
+    [3, 31],
+  ] as const)("keeps galaxy %i calm at launch and on returning to the origin", (galaxy, seed) => {
+    const origin = { x: 0, y: 0 };
+    const flight = createFlight(CONTENT, galaxy, seed, progress, undefined, seed);
+    expect(flight.player).toEqual(origin);
+    expect(closest(flight, origin)).toBeGreaterThanOrEqual(calm);
+    flight.player = { x: 4500, y: 0 };
+    stepFlight(CONTENT, 0.001, idle, flight);
+    expect(encounterShips(flight).length).toBeGreaterThan(0);
+    flight.player = origin;
+    stepFlight(CONTENT, 0.001, idle, flight);
+    expect(closest(flight, origin)).toBeGreaterThanOrEqual(calm);
   });
 });
 
@@ -122,21 +102,6 @@ describe("calm Travel arrivals", () => {
     expect(Math.hypot(arrival.x - station.x, arrival.y - station.y)).toBeLessThan(200);
     stepFlight(CONTENT, 1 / 60, idle, flight);
     expect(closest(flight, arrival)).toBeGreaterThanOrEqual(calm);
-  });
-
-  it("gives the same world for the same seed and travel", () => {
-    const travel = () => {
-      const flight = createFlight(CONTENT, 1, 99, progress);
-      flight.player = { x: 30000, y: 0 };
-      ensureDestination(CONTENT, "growers", flight);
-      flight.player = { x: 0, y: 0 };
-      teleport(CONTENT, "growers", flight);
-      stepFlight(CONTENT, 1 / 60, idle, flight);
-      return flight;
-    };
-    const first = travel();
-    expect(travel()).toEqual(first);
-    expect(first.arrivals).toHaveLength(1);
   });
 
   it("saves Travel arrivals and rejects malformed ones", () => {

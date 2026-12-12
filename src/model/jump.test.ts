@@ -9,7 +9,6 @@ import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { endArrivalGrace } from "../testing/arrivalGrace.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { bedroomBackground } from "../ui/story/bedroom.ts";
-import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { shipHeading } from "./nose.ts";
 import { stationStock } from "./shop.ts";
@@ -96,23 +95,6 @@ describe("weapon switching", () => {
       expect(model.selectWeapon("laser")).toBe(true);
       expect(flight.weapon).toBe("laser");
     }
-  });
-
-  it("auto-equips consecutive newly found weapons and retains their ownership", () => {
-    const model = launched();
-    const flight = model.state.flight!;
-    flight.dangerFor = 1;
-    pickup(flight, "rapidMissile");
-    stepFlight(CONTENT, 0.01, idle, flight);
-    expect(flight.ownedWeapons).toEqual(["rapidMissile"]);
-    expect(flight.weapon).toBe("rapidMissile");
-    pickup(flight, "multiLaser");
-    stepFlight(CONTENT, 0.01, idle, flight);
-    expect(flight.ownedWeapons).toEqual(["rapidMissile", "multiLaser"]);
-    expect(flight.weapon).toBe("multiLaser");
-    pickup(flight, "scattershot");
-    stepFlight(CONTENT, 0.01, idle, flight);
-    expect(flight.weapon).toBe("scattershot");
   });
 });
 

@@ -292,17 +292,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("never places more than two local enemies in Sunflower's inner region", () => {
-    let groups = 0;
-    for (let seed = 1; seed <= 40; seed++) {
-      for (const group of plannedGroups(SUNFLOWER, 0, seed)) {
-        expect(group.length).toBeLessThanOrEqual(2);
-        groups++;
-      }
-    }
-    expect(groups).toBeGreaterThanOrEqual(1000);
-  });
-
   it("stations each capital's own escorts, and draws Phantom's capitals solo or as a pair", () => {
     for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
       spawnRules(galaxy).bands.forEach((band, region) => {

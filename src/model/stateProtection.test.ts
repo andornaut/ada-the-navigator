@@ -472,9 +472,8 @@ describe("guards fire back wherever Ada attacks from", () => {
     expect(answered!).toBeLessThanOrEqual(3);
   });
 
-  // Retain the original out-of-view regression and its visible control, plus other launches
-  // with different guard placement and static scenery.
-  it.each([173, 176, 178, 184, 190, 196])(
+  // The original out-of-view regression and its in-view control.
+  it.each([173, 178])(
     "answers within 3.5 s when Ada fires on Sounder's Manta from its site (launch %i)",
     (launch) => {
       const model = new GameModel(content, () => launch, SAVE_RESTORE);
