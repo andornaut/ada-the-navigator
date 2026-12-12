@@ -185,3 +185,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0668 | Apply the approved Local and Galaxy Map marker styling                          | [ada-0668.md](../work/ada-0668.md) |
 | ada-0670 | Add flight sounds for weapons, scenery contact and defeat                       | [ada-0670.md](../work/ada-0670.md) |
 | ada-0672 | Move all Galaxy Map labels down one logical pixel                               | [ada-0672.md](../work/ada-0672.md) |
+| ada-0695 | Show press feedback on Galaxy Map labels                                        | [ada-0695.md](../work/ada-0695.md) |
