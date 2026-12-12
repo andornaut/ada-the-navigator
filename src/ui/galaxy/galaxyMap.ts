@@ -342,7 +342,7 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
 }
 /* Leave part of the resting face visible around the centred Earth artwork. */
 .ada-controls .ada-route-marker[data-earth][data-selected] > .ada-route-disc::before{
-  inset:${units(2)}
+  inset:${units(marker.earthArtworkInset)}
 }
 .ada-controls .ada-route-pulse{
   position:absolute;

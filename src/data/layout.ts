@@ -827,6 +827,7 @@ export const GALAXY_MAP_LAYOUT = {
   marker: {
     backing: { alpha: 0.85, radius: 15 },
     disc: 12,
+    earthArtworkInset: 2,
     edge: 1.5,
   },
   // The arc stops 15 from each marker centre and takes the destination's open or locked style.
