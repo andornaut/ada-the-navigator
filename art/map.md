@@ -346,7 +346,7 @@ keep-clear calculation.
 | `MAP_SYMBOL.objective.half`   | 6      | Half the base width (12)                                                           |
 | `MAP_SYMBOL.objective.stroke` | 2      | Lavender `#C4AFCC` (`pointOfInterest`) rim stroke, opaque                          |
 | `MAP_SYMBOL.objective.ink`    | 4      | Ink stroke under it on the same path, round joins; fill in the tracked kind's face |
-| `MAP_SYMBOL.ada.size`         | 28     | Arrow box, centred on Ada's position                                               |
+| `MAP_SYMBOL.ada.size`         | 36     | Arrow box, centred on Ada's position                                               |
 | `MAP_SYMBOL.ada.keyline`      | 1.5    | Ink keyline outside the hull (a 3 ink stroke under the fill)                       |
 | `MAP_SYMBOL.hit`              | 48     | Press area: `hitAround` of the chip, `HIT_RULE.minTarget`                          |
 | `MAP_SYMBOL.lead.size`        | 12     | Lead badge disc diameter, `map-lead-badge.svg`                                     |
@@ -469,11 +469,11 @@ keep-clear calculation.
   their world positions, and an indicator may overlap a neighbouring chip.
   It follows the [draw order](#symbols) below, with clearance for the tracked triangle where chips overlap.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
-  existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
+  existing `shipHeading` helper. The 36 logical pixel wrapper stays centred
   on her map position at the frame's centre pivot, independent of map zoom.
   The frames already include the heading's projection, with no additional
-  CSS rotation. All 32 frames decode eagerly and stay cached; a pending or
-  failed heading retains the last decoded frame. The image alpha supplies
+  CSS rotation. Requested headings decode on demand and stay cached. A pending
+  or failed heading retains the last decoded frame. The image alpha supplies
   the ink drop-shadow keyline using the existing `MAP_SYMBOL.ada.keyline`
   and `MAP_COLORS.ink`, without separate hull or canopy geometry.
 - Ada is not a press target.

@@ -608,7 +608,7 @@ export const MAP_SYMBOL = {
     /** Ink keyline outside the hull: a 3 ink stroke under the fill. */
     keyline: 1.5,
     /** Arrow box, centred on Ada's position. */
-    size: 28,
+    size: 36,
   },
   /** Disc diameter. */
   chip: 28,
