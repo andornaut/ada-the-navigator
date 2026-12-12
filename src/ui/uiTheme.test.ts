@@ -1,4 +1,4 @@
-import { FOCUS_FILL_ATTRIBUTE, focusRingProperty } from "@andornaut/game-kit/runtime/ui/uiTheme";
+import { focusRingProperty } from "@andornaut/game-kit/runtime/ui/uiTheme";
 import { UI_THEME_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/uiTheme";
 import { expect, it } from "vitest";
 
@@ -37,7 +37,7 @@ it("makes a UI root a theme root with Ada's slots and text roles", () => {
   expect(ui.attributes.has(UI_THEME_ATTRIBUTE)).toBe(true);
   expect(ui.properties.get("--ui-colour-card-face")).toBe(COLOURS.cardFace);
   expect(ui.properties.has("--ui-colour-button-focus-face")).toBe(false);
-  expect(ui.attributes.has(FOCUS_FILL_ATTRIBUTE)).toBe(false);
+  expect(ui.attributes.has("data-ui-focus-fill")).toBe(false);
   // Art's ring: an ink fringe, the cream band and ink out to the ring's outset.
   const band = (index: number) => [
     ui.properties.get(focusRingProperty("colour", index)),
