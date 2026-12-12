@@ -1,5 +1,6 @@
 // Review fixture for the 42 px flight ship. Set PLAYWRIGHT_MODULE to the cached Playwright module.
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { mkdir, writeFile } from "node:fs/promises";
@@ -139,9 +140,11 @@ assert.ok(materials && palettes);
 const sources = new ShipMaterialSources(materials, palettes);
 const hulls = headings.map((heading) => sources.ship("classic", heading).url);
 const ink = LIGHT_FIELD.ink;
-const growth = keylineWidth(LIGHT_FIELD, "ship");
+const runtimeGrowth = keylineWidth(LIGHT_FIELD, "ship");
+// Earlier comparisons match frozen half-pixel controls until both variants use quarter ink.
+const growth = revision && !inset ? 0.5 : runtimeGrowth;
 assert.equal(ink, 0x181425);
-assert.equal(growth, 0.5);
+assert.equal(runtimeGrowth, 0.25);
 
 function withoutHalo(shipJets) {
   return {
@@ -772,9 +775,10 @@ for (const [mode, file] of [
   );
 }
 
-// Chromium rasterizes the existing material SVG and plume paths. A half-device-pixel sample grid
-// makes the hull's half-logical-pixel offset integral even in the 1x crop.
+// Chromium rasterizes the existing material SVG and plume paths. Keep the keyline reach
+// integral on the sample grid even in the 1x crop.
 async function render({
+  opaqueBounds,
   ink,
   growth,
   threshold,
@@ -785,7 +789,7 @@ async function render({
   comparison,
 }) {
   const side = comparison?.rounded ? 60 : 56;
-  const oversample = comparison?.relocated ? 4 : 2;
+  const oversample = growth === 0.25 || comparison?.relocated ? 4 : 2;
   const displaySide = 42;
   function canvas(width, height = width) {
     const element = document.createElement("canvas");
@@ -812,18 +816,15 @@ async function render({
   const hullImages = await Promise.all(hulls.map(load));
 
   function alphaBounds(rgba, size) {
-    const bounds = [size, size, -1, -1, 0];
-    for (let y = 0; y < size; y++) {
-      for (let x = 0; x < size; x++) {
-        if (!rgba[(y * size + x) * 4 + 3]) continue;
-        bounds[0] = Math.min(bounds[0], x);
-        bounds[1] = Math.min(bounds[1], y);
-        bounds[2] = Math.max(bounds[2], x);
-        bounds[3] = Math.max(bounds[3], y);
-        bounds[4]++;
-      }
-    }
-    return bounds;
+    let covered = 0;
+    const bounds = opaqueBounds(size, size, (x, y) => {
+      if (!rgba[(y * size + x) * 4 + 3]) return false;
+      covered++;
+      return true;
+    });
+    return bounds
+      ? [bounds.left, bounds.top, bounds.right - 1, bounds.bottom - 1, covered]
+      : [size, size, -1, -1, 0];
   }
 
   function connectedSamples(rgba, size) {
@@ -1691,7 +1692,10 @@ const browser = await chromium.launch({
 const bytes = (png) => Buffer.from(png.split(",")[1], "base64");
 try {
   const page = await browser.newPage();
+  // Playwright serializes render without its imports. The Kit helper must stay self-contained.
+  const bounds = await page.evaluateHandle(`(${opaqueBounds})`);
   const results = await page.evaluate(render, {
+    opaqueBounds: bounds,
     backgrounds,
     comparison,
     growth,
