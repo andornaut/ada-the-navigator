@@ -8,10 +8,9 @@
 // construction or save access; during a session the staged version is offered through Update now
 // on any screen. A newer save is the automatic exception (requireNewerVersion).
 import type { LoadingFailurePresentation } from "@andornaut/game-kit/runtime/web/progress/dom/loadingFailure";
-import {
-  DEFAULT_SERVICE_WORKER_URL,
-  type LaunchResult,
-  type NetworkPlayNotice,
+import type {
+  LaunchResult,
+  NetworkPlayNotice,
 } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 import {
   type InstallFlow,
@@ -98,8 +97,6 @@ function createPhoneLaunch(context: LaunchContext): ReturnType<typeof createLaun
     onRequireNewer: requiredUpdate,
     onUpdateProgress: updateProgressActivity,
     onUpdateReady: updateOffer.offer,
-    onUpdateState: () => {},
-    serviceWorkerUrl: DEFAULT_SERVICE_WORKER_URL,
     // Ada makes its sounds at runtime and ships no sound files, so the build's sounds map is
     // empty; undefined is the kit's value for a game without sounds.
     soundFormat: undefined,

@@ -30,8 +30,6 @@ const kit = vi.hoisted(() => {
             updateNow: (save: () => void | PromiseLike<void>) => Promise<void>;
             version: string;
           }) => void;
-          onUpdateState: (state: unknown) => void;
-          serviceWorkerUrl: string;
           soundFormat: string | undefined;
         },
       ) => {
@@ -212,11 +210,10 @@ describe("launch", () => {
       "onRequireNewer",
       "onUpdateProgress",
       "onUpdateReady",
-      "onUpdateState",
-      "serviceWorkerUrl",
       "soundFormat",
     ]);
-    expect(options().serviceWorkerUrl).toBe("/sw.js");
+    expect(options()).not.toHaveProperty("serviceWorkerUrl");
+    expect(options()).not.toHaveProperty("onUpdateState");
     // A game without sound files passes no format.
     expect(options()).toHaveProperty("soundFormat", undefined);
   });
@@ -361,7 +358,6 @@ describe("launch", () => {
         await before();
       }),
     );
-    options().onUpdateState({ phase: "staging", value: 0.4, version: "next" });
     expect(active).toBe(false);
     options().onUpdateProgress({ phase: "verifying", version: "next" });
     expect(active).toBe(true);
