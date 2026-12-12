@@ -24,7 +24,7 @@
     "phaser": "^4.2.1"
   },
   "devDependencies": {
-    "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.36.0/art-kit-0.36.0.tgz",
+    "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.37.0/art-kit-0.37.0.tgz",
     "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v11.1.0/delivery-kit-11.1.0.tgz",
     "@cloudflare/config": "1.0.0",
     "@cloudflare/vite-plugin": "2.0.1",
