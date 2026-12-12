@@ -77,11 +77,11 @@ export const MOVING_ROCK_TOP_SPEED = Math.max(
  */
 export const ENEMY_DENSITY_FACTORS: Readonly<Record<GalaxyNumber, number>> = {
   1: 0.2,
-  2: 0.3,
-  3: 0.2,
-  4: 0.25,
-  5: 0.25,
-  6: 0.35,
+  2: 19 / 75,
+  3: 16 / 75,
+  4: 17 / 75,
+  5: 0.24,
+  6: 4 / 15,
 };
 /** Share of encounter lattice cells that hold a group at a density factor of 1. */
 export const LATTICE_OCCUPANCY = 0.75;
