@@ -18,7 +18,7 @@ export async function prettify(path: string): Promise<void> {
 // bytes whichever encoder release wrote them.
 export function writePng(path: string, bytes: Uint8Array): void {
   if (existsSync(path)) {
-    const same = compareRgba({ backgrounds: [] }, decodePng(readFileSync(path)), decodePng(bytes));
+    const same = compareRgba(decodePng(readFileSync(path)), decodePng(bytes));
     if (same.kind === "compared" && same.raw.equal) {
       return;
     }
