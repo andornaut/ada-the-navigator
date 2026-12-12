@@ -56,6 +56,7 @@ import {
   COMPACT_VIEWPORT,
   font,
   HUD_DISC_ICON_CENTER_OFFSET,
+  noEntryGlyphStyle,
   SAFE_MARGIN,
   safeEdge,
   slice,
@@ -890,6 +891,7 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
 .ada-controls .ada-map-reason{
   text-align:left
 }
+${noEntryGlyphStyle(TYPE.body.lineHeight, ".ada-controls #ada-map-travel-carrying")}
 .ada-controls .ada-map-reason > span:not([data-shown]){
   display:none
 }

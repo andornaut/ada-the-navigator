@@ -1919,6 +1919,13 @@ item's sentence form, never its display name:
 
 ## Refusal lines
 
+Use the shared blocked-action icon before the reason in a notice that explains
+why a specific action is unavailable. In a map card, place it before the reason
+below the disabled action, including Deliver your cargo first. Use the same
+treatment for insufficient Stardust and other action restrictions. Keep the
+reason readable as text. General warnings, informational notes and state labels
+such as selected or completed use their own presentation.
+
 Astra answers every refused press in flight or on the maps in the speech box,
 with the shared refusal feedback ([Rules](rules.md#flight-and-combat)). Each
 line says what to do, not what is refused. With several variants, each refusal
