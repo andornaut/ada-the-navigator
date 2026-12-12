@@ -560,7 +560,7 @@ export const USE_DISC = {
 } as const;
 
 // Each shield hit restarts the threat-red band just inside the play viewport at full opacity
-// (art/layout.md "Hit flash"). Width is in rendered pixels. Opacity decays smoothly to zero over
+// (art/layout.md "Hit flash"). Width is in CSS pixels. Opacity decays smoothly to zero over
 // HIT_FLASH.duration ms. The view shakes by about HIT_SHAKE.offset logical px for
 // HIT_SHAKE.duration ms. Reduced motion skips both.
 export const HIT_FLASH = { colour: COLOURS.refusalRed, duration: 120, width: 3 } as const;

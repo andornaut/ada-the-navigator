@@ -1945,8 +1945,10 @@ export function observeFeedback(scene: UiContext, shieldLost = false): void {
   const camera = scene.cameras.main;
   if (scene.screenShake && !camera.shakeEffect.isRunning) {
     camera.shake(HIT_SHAKE.duration, shakeIntensity(camera.zoom, HIT_SHAKE_SHARE));
-    // The camera updated before the scene step. Sample the new shake for this render at age zero.
-    camera.shakeEffect.update(scene.time.now, 0);
+    // The camera updated before this step. Start at full displacement, since Phaser's
+    // random sample can round to zero. Subsequent frames use its normal shake.
+    const shake = camera.shakeEffect as unknown as CameraShake;
+    shake._offsetX = HIT_SHAKE.offset;
   }
 }
 

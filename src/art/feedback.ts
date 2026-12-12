@@ -190,9 +190,9 @@ export function hitFlashAlpha(reducedMotion: boolean, sinceMs: number): number {
 /** HIT_FLASH.colour as the number Phaser's fill style takes. */
 export const HIT_FLASH_FILL = hexColour(HIT_FLASH.colour);
 
-/** Four non-overlapping bands three rendered pixels wide, in the camera's logical coordinates. */
-export function hitFlashBands(zoom: number, area: Rect): Rect[] {
-  const band = HIT_FLASH.width / zoom;
+/** Four non-overlapping bands three CSS pixels wide, in the camera's logical coordinates. */
+export function hitFlashBands(cssZoom: number, area: Rect): Rect[] {
+  const band = HIT_FLASH.width / cssZoom;
   const { height, width, x, y } = area;
   return [
     { height: band, width, x, y },
@@ -207,7 +207,7 @@ export function hitFlashBands(zoom: number, area: Rect): Rect[] {
  * camera's zoomed view matrix by the offset, in world units.
  */
 export interface CameraShake {
-  readonly _offsetX: number;
+  _offsetX: number;
   readonly _offsetY: number;
   readonly isRunning: boolean;
 }

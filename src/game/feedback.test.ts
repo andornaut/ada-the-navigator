@@ -223,7 +223,7 @@ describe("hit feedback", () => {
     }
   });
 
-  it("bands the exact device viewport three pixels inside with square corners and no overlap", () => {
+  it("bands the exact play viewport three CSS pixels inside with square corners and no overlap", () => {
     const expected = [
       { height: 3, width: 1280, x: 0, y: 0 },
       { height: 3, width: 1280, x: 0, y: 636 },
@@ -268,7 +268,7 @@ describe("hit feedback", () => {
         emit: () => undefined,
         height: 360 * zoom,
         matrix,
-        roundPixels: false,
+        roundPixels: true,
         scene: {},
         width: 720 * zoom,
         zoom,
@@ -294,9 +294,12 @@ describe("hit feedback", () => {
         y: expect.closeTo(viewport.y, 2),
       });
       shake.start(HIT_SHAKE.duration, shakeIntensity(zoom, HIT_SHAKE_SHARE));
+      shake._offsetX = HIT_SHAKE.offset;
       let moved = 0;
       for (let time = 0; shake.isRunning; time += 16) {
-        shake.update(time, time === 0 ? 0 : 16);
+        if (time > 0) {
+          shake.update(time, 16);
+        }
         corners.forEach((corner, index) => {
           const held = screen(corner, shakeCounter(shake));
           // Phaser's matrix is single precision: within a hundredth of a device pixel.
@@ -306,8 +309,7 @@ describe("hit feedback", () => {
           moved = Math.max(moved, Math.abs(shaken.x - rest[index]!.x) / zoom);
         });
       }
-      expect(moved).toBeGreaterThan(0);
-      expect(moved).toBeLessThanOrEqual(3 + 1e-9);
+      expect(moved).toBeCloseTo(3, 3);
       expect(shakeCounter(shake)).toEqual({ x: 0, y: 0 });
     }
   });

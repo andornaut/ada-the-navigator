@@ -1167,7 +1167,9 @@ export class GameScene extends Scene {
     }
     this.hitFlashInk.fillStyle(HIT_FLASH_FILL, alpha);
     const camera = this.cameras.main;
-    for (const band of hitFlashBands(camera.zoom, cameraWorldView(camera, 0))) {
+    // Scale Manager shrinks the high-density backing to its displayed CSS size.
+    const cssZoom = camera.zoom * this.scale.zoom;
+    for (const band of hitFlashBands(cssZoom, cameraWorldView(camera, 0))) {
       this.hitFlashInk.fillRect(band.x, band.y, band.width, band.height);
     }
   }
