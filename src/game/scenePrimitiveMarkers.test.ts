@@ -12,10 +12,12 @@ import {
   drawCompactHullHud,
   hasCompactHullHud,
   isDiscoveryCache,
+  playDepth,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
+import { enemyDefeat } from "../data/enemyDefeat.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -469,9 +471,25 @@ describe("emitted primitive marker geometry", () => {
     );
     expect(f.displayed).not.toHaveBeenCalled();
   });
+  it("draws reduced-motion wreck Stardust above its own active hull", () => {
+    const { stardustDepth } = production("./sceneObjects.ts", ["stardustDepth"], {
+      enemyDefeat,
+      playDepth,
+    });
+    const origin = { x: 10, y: 120 };
+    const pickup = { release: { at: 1, from: origin } };
+    const wreck = { ...origin, hp: 1, wreck: { archetype: "capital", released: true } };
+    const flight = { objects: [wreck] };
+    const scene = { project: (point: Vec) => point, reducedMotion: true };
+    expect(stardustDepth(scene, flight, pickup)).toBeGreaterThan(playDepth(origin.y + 0.01));
+    expect(stardustDepth(scene, { objects: [] }, pickup)).toBe(2);
+    expect(stardustDepth({ ...scene, reducedMotion: false }, flight, pickup)).toBe(2);
+  });
+
   it("draws a five-unit Stardust pickup larger without changing its sprite identity", () => {
     const f = fixture();
     const sprite = {
+      setDepth: vi.fn().mockReturnThis(),
       setDisplaySize: vi.fn().mockReturnThis(),
       setOrigin: vi.fn().mockReturnThis(),
       setPosition: vi.fn().mockReturnThis(),
@@ -484,11 +502,13 @@ describe("emitted primitive marker geometry", () => {
       stardustArt: { asset: { id: "stardust", pivot: { x: 0.5, y: 0.5 } }, loopMs: 100 },
     };
     const drawPullStreak = vi.fn();
-    const code = production("./sceneObjects.ts", ["drawStardust"], {
+    const code = production("./sceneObjects.ts", ["drawStardust", "stardustDepth"], {
       ...f.globals,
       drawPullStreak,
+      enemyDefeat,
       keylineSprite,
       objectSprite,
+      playDepth,
       stardustDrawn: () => point,
       stardustFrame: () => 2,
       stardustPhase: () => 0,

@@ -1,7 +1,7 @@
 import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
-import type { DefeatProfile } from "../data/enemyDefeat.ts";
+import { type DefeatProfile, ENEMY_DEFEAT } from "../data/enemyDefeat.ts";
 import type { Vec } from "../data/types.ts";
 import { rotate } from "../lib/index.ts";
 import type { DestructionData, ShardData, ShardFamily, ShardPolygon } from "./destructionArt.ts";
@@ -39,7 +39,17 @@ export function defeatBursts(
     const ring = size * (0.3 + 0.75 * u);
     return [
       { alpha: alpha * 0.55, at, colour: 0xff8640, kind: "disc", radius: size * (0.55 + u * 0.35) },
-      { alpha, at, colour: 0xffefd9, kind: "disc", radius: size * (0.33 + u * 0.15) },
+      ...(profile === ENEMY_DEFEAT.large && start === ENEMY_DEFEAT.large.bursts[3][0]
+        ? []
+        : [
+            {
+              alpha,
+              at,
+              colour: 0xffefd9,
+              kind: "disc" as const,
+              radius: size * (0.33 + u * 0.15),
+            },
+          ]),
       {
         alpha,
         at,
@@ -51,6 +61,17 @@ export function defeatBursts(
       },
     ];
   });
+}
+
+/** The authored pale cross is reserved for the large central burst. */
+export function mainDefeatCore(profile: DefeatProfile, timeMs: number, width: number) {
+  const [start, , , radius, lifetime] = ENEMY_DEFEAT.large.bursts[3];
+  const age = (timeMs - start) / lifetime;
+  if (profile !== ENEMY_DEFEAT.large || age < 0 || age >= 1) {
+    return undefined;
+  }
+  const size = (2 * radius * width) / profile.referenceWidth;
+  return { alpha: (1 - age) ** 2, width: size * (0.62 + age * 0.32) };
 }
 
 type PackedShard = ShardData["headings"][number]["shards"][number];
@@ -157,48 +178,38 @@ export function defeatShardPolygons(
     });
 }
 
-function coverageCuts(coverage: readonly number[], count: number): number[] {
-  const total = coverage.reduce((sum, value) => sum + value, 0);
-  const cuts = [0];
-  let accumulated = 0;
-  for (const [index, value] of coverage.entries()) {
-    accumulated += value;
-    if (cuts.length < count && accumulated * count >= total * cuts.length) {
-      cuts.push(index + 1);
+/** Choose radial cuts with roughly equal visible surface area across the composed hull. */
+export function heavyDefeatSections(pixels: ImageData, center: Vec, count: number) {
+  const { data, height, width } = pixels;
+  const turn = 2 * Math.PI;
+  const start = -Math.PI * 0.93;
+  const bins = new Uint32Array(720);
+  let total = 0;
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const alpha = data[(y * width + x) * 4 + 3]!;
+      if (alpha === 0) {
+        continue;
+      }
+      const angle = Math.atan2(y + 0.5 - center.y, x + 0.5 - center.x);
+      const fraction = ((angle - start + turn) % turn) / turn;
+      const index = Math.floor(fraction * bins.length);
+      bins[index] = bins[index]! + alpha;
+      total += alpha;
     }
   }
-  return [...cuts, coverage.length];
-}
-
-/** Partition the visible hull into three bands, giving the middle band the most sections. */
-export function heavyDefeatSections(pixels: ImageData, sections: number) {
-  const { data, height, width } = pixels;
-  const isHull = (x: number, y: number) => data[(y * width + x) * 4 + 3]! >= 128;
-  const rows = Array.from({ length: height }, (_, y) => {
-    let coverage = 0;
-    for (let x = 0; x < width; x++) {
-      coverage += Number(isHull(x, y));
+  if (total === 0) {
+    return [];
+  }
+  const cuts = [start];
+  let accumulated = 0;
+  for (const [index, value] of bins.entries()) {
+    accumulated += value;
+    while (cuts.length < count && accumulated * count >= total * cuts.length) {
+      const fraction = ((total * cuts.length) / count - (accumulated - value)) / value;
+      cuts.push(start + ((index + fraction) / bins.length) * turn);
     }
-    return coverage;
-  });
-  const rowsAt = coverageCuts(rows, 3);
-  const outer = Math.floor(sections / 3);
-  return [outer, sections - 2 * outer, outer].flatMap((count, band) => {
-    const top = rowsAt[band]!;
-    const bottom = rowsAt[band + 1]!;
-    const columns = Array.from({ length: width }, (_, x) => {
-      let coverage = 0;
-      for (let y = top; y < bottom; y++) {
-        coverage += Number(isHull(x, y));
-      }
-      return coverage;
-    });
-    const columnsAt = coverageCuts(columns, count);
-    return columnsAt.slice(0, -1).map((left, index) => ({
-      bottom: band === 2 ? Infinity : bottom / height,
-      left: index === 0 ? -Infinity : left / width,
-      right: index === count - 1 ? Infinity : columnsAt[index + 1]! / width,
-      top: band === 0 ? -Infinity : top / height,
-    }));
-  });
+  }
+  cuts.push(start + turn);
+  return cuts.slice(0, -1).map((from, index) => ({ from, to: cuts[index + 1]! }));
 }

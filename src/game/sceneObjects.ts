@@ -2,7 +2,7 @@
 // Functions over the scene's ObjectsContext.
 import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
-import { Math as PhaserMath, type Scene, type Textures } from "phaser";
+import { type GameObjects, Math as PhaserMath, type Scene } from "phaser";
 
 import {
   ammoPackFrame,
@@ -24,6 +24,7 @@ import {
   driftChips,
   type EffectShape,
   familyMembers,
+  flashKey,
   footprintOutline,
   heavyDefeatSections,
   holodiskFrame,
@@ -35,6 +36,7 @@ import {
   keylineOffsets,
   LIGHT_FIELD,
   loopPhase,
+  mainDefeatCore,
   type OutpostPart,
   outpostParts,
   partKey,
@@ -49,6 +51,7 @@ import {
   selectEnemyFrame,
   shardFamily,
   spaceObjectColor,
+  spritesBounds,
   stardustDrawn,
   stardustFrame,
   stardustPhase,
@@ -100,6 +103,7 @@ import {
   enemyArtKey,
   familyArt,
   familyOf,
+  filterTexture,
   loadEnemyParts,
   rockFrameTexture,
   whaleTexture,
@@ -882,11 +886,33 @@ export function drawStardust(
   const sprite = objectSprite(scene, object.id, art.asset.id, frame)
     .setDisplaySize(width, height)
     .setOrigin(art.asset.pivot.x, art.asset.pivot.y)
-    .setPosition(at.x, at.y);
+    .setPosition(at.x, at.y)
+    .setDepth(stardustDepth(scene, flight, object));
   keylineSprite(scene, "stardust", object.id, sprite);
   if (cache) {
     acknowledgeCacheSprite(scene, sprite, object.id);
   }
+}
+
+/** Lift wreck Stardust just above its fading hull while leaving ordinary drops in their slot. */
+function stardustDepth(scene: ObjectsContext, flight: FlightState, object: SpaceObject): number {
+  const origin = object.release?.from;
+  if (
+    scene.reducedMotion &&
+    origin &&
+    flight.objects.some(
+      ({ hp, wreck, x, y }) =>
+        hp > 0 &&
+        wreck &&
+        enemyDefeat(wreck.archetype) &&
+        wreck.released &&
+        x === origin.x &&
+        y === origin.y,
+    )
+  ) {
+    return playDepth(scene.project(origin).y) + 1e-5;
+  }
+  return 2;
 }
 
 /**
@@ -1018,6 +1044,14 @@ export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec
   }
   if (!scene.reducedMotion) {
     drawEffect(scene, defeatBursts(profile, time, point, width, angle));
+    const core = mainDefeatCore(profile, time, width);
+    if (core && data && scene.textures.exists("destruction-flash")) {
+      objectSprite(scene, flashKey(object.id), "destruction-flash")
+        .setDisplaySize(core.width, (core.width * data.flash.height) / data.flash.width)
+        .setPosition(point.x, point.y)
+        .setAlpha(core.alpha)
+        .setDepth(scene.overlay.depth + 1e-6);
+    }
   }
 }
 
@@ -1035,44 +1069,85 @@ function wreckSprite(
     .setDepth(playDepth(point.y) + layer * 1e-7);
 }
 
-const HULL_SECTIONS = new WeakMap<
-  Textures.Frame,
-  Map<number, ReturnType<typeof heavyDefeatSections>>
->();
+interface HullSection {
+  readonly angle: number;
+  readonly sprite: GameObjects.Image;
+}
 
-function hullSections(frame: Textures.Frame, count: number) {
-  let sections = HULL_SECTIONS.get(frame);
-  if (!sections) {
-    sections = new Map();
-    HULL_SECTIONS.set(frame, sections);
-  }
-  const known = sections.get(count);
-  if (known) {
-    return known;
-  }
+interface HullFragments {
+  readonly bounds: ReturnType<typeof spritesBounds>;
+  readonly sections: readonly HullSection[];
+}
+
+const HULL_SECTIONS = new WeakMap<GameObjects.Image, HullFragments>();
+
+/** Composite the actual pose before clipping, so each wedge keeps its paint and mounted surfaces. */
+function prepareHullSections(
+  scene: ObjectsContext,
+  objectId: string,
+  hull: Asset,
+  sprites: readonly PartSprite<Asset>[],
+  count: number,
+): HullFragments | undefined {
+  const bounds = spritesBounds(sprites);
+  const hullTexture = scene.textures.getFrame(hull.id);
+  const scale = hullTexture.cutWidth / hull.displayWidth!;
   const canvas = document.createElement("canvas");
-  canvas.width = frame.cutWidth;
-  canvas.height = frame.cutHeight;
+  canvas.width = Math.ceil((bounds.right - bounds.left) * scale);
+  canvas.height = Math.ceil((bounds.bottom - bounds.top) * scale);
   const context = canvas.getContext("2d", { willReadFrequently: true });
   if (!context) {
-    return [];
+    return undefined;
   }
-  context.drawImage(
-    frame.source.image as CanvasImageSource,
-    frame.cutX,
-    frame.cutY,
-    canvas.width,
-    canvas.height,
-    0,
-    0,
-    canvas.width,
-    canvas.height,
-  );
-  const result = heavyDefeatSections(
+  for (const { frame, offset } of sprites) {
+    const texture = scene.textures.getFrame(frame.id);
+    const width = frame.displayWidth!;
+    const height = frame.displayHeight!;
+    context.drawImage(
+      texture.source.image as CanvasImageSource,
+      texture.cutX,
+      texture.cutY,
+      texture.cutWidth,
+      texture.cutHeight,
+      (offset.x - frame.pivot.x * width - bounds.left) * scale,
+      (offset.y - frame.pivot.y * height - bounds.top) * scale,
+      width * scale,
+      height * scale,
+    );
+  }
+  const center = { x: -bounds.left * scale, y: -bounds.top * scale };
+  const reach = Math.hypot(canvas.width, canvas.height) * 2;
+  const cuts = heavyDefeatSections(
     context.getImageData(0, 0, canvas.width, canvas.height),
+    center,
     count,
   );
-  sections.set(count, result);
+  const sections = cuts.flatMap(({ from, to }, index) => {
+    const key = partKey(objectId, `section:${index}`);
+    const texture = scene.textures.createCanvas(key, canvas.width, canvas.height);
+    if (!texture) {
+      return [];
+    }
+    const ink = texture.getContext();
+    ink.beginPath();
+    ink.moveTo(center.x, center.y);
+    ink.arc(center.x, center.y, reach, from, to);
+    ink.closePath();
+    ink.clip();
+    ink.drawImage(canvas, 0, 0);
+    texture.refresh();
+    filterTexture(scene, key, "linear");
+    const sprite = objectSprite(scene, key, key)
+      .setOrigin(0)
+      .setDisplaySize(canvas.width / scale, canvas.height / scale);
+    sprite.once("destroy", () => scene.textures.remove(key));
+    return [{ angle: (from + to) / 2, sprite }];
+  });
+  const result = { bounds, sections };
+  const first = sections[0]?.sprite;
+  if (first) {
+    HULL_SECTIONS.set(first, result);
+  }
   return result;
 }
 
@@ -1090,44 +1165,20 @@ function drawHullSections(
   const state = defeatMotion(profile, time);
   const travel = (profile.travel * width * state.drift) / profile.referenceWidth;
   const tint = mixRgb(0xffffff, 0x8f8180, state.progress * 0.55);
-  const sections = hullSections(scene.textures.getFrame(hull.id), profile.sections);
-  sections.forEach((section, index) => {
-    const angle = Math.atan2(
-      (Math.min(section.bottom, 1) + Math.max(section.top, 0)) / 2 - hull.pivot.y,
-      (Math.min(section.right, 1) + Math.max(section.left, 0)) / 2 - hull.pivot.x,
-    );
-    const at = {
-      x: point.x + Math.cos(angle) * travel,
-      y: point.y + Math.sin(angle) * travel * 0.7,
-    };
-    sprites.forEach((part, layer) => {
-      const { frame, offset } = part;
-      const displayWidth = frame.displayWidth!;
-      const displayHeight = frame.displayHeight!;
-      const x = offset.x - frame.pivot.x * displayWidth;
-      const y = offset.y - frame.pivot.y * displayHeight;
-      const texture = scene.textures.getFrame(frame.id);
-      const cropX = (edge: number) =>
-        Math.max(
-          0,
-          Math.min(texture.width, Math.round(((edge - x) / displayWidth) * texture.width)),
-        );
-      const cropY = (edge: number) =>
-        Math.max(
-          0,
-          Math.min(texture.height, Math.round(((edge - y) / displayHeight) * texture.height)),
-        );
-      const left = cropX((section.left - hull.pivot.x) * width);
-      const right = cropX((section.right - hull.pivot.x) * width);
-      const top = cropY((section.top - hull.pivot.y) * height);
-      const bottom = cropY((section.bottom - hull.pivot.y) * height);
-      if (right > left && bottom > top) {
-        wreckSprite(scene, partKey(objectId, `section:${index}:${layer}`), part, at, layer)
-          .setCrop(left, top, right - left, bottom - top)
-          .setTint(tint)
-          .setAlpha(state.alpha);
-      }
-    });
+  const first = scene.enemySprites.get(partKey(objectId, "section:0"));
+  const fragments =
+    (first && HULL_SECTIONS.get(first)) ??
+    prepareHullSections(scene, objectId, hull, sprites, profile.sections);
+  fragments?.sections.forEach(({ angle, sprite }) => {
+    sprite
+      .setPosition(
+        point.x + fragments.bounds.left + Math.cos(angle) * travel,
+        point.y + fragments.bounds.top + Math.sin(angle) * travel * 0.7,
+      )
+      .setDepth(playDepth(point.y))
+      .setTint(tint)
+      .setAlpha(state.alpha)
+      .setVisible(true);
   });
   const alpha = Math.max(0, 1 - state.progress / 0.6);
   if (alpha > 0 && state.drift > 0) {

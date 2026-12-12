@@ -24,7 +24,9 @@ the Retaliator gunship has a 70 px frame, and the Hammer has a 231 px frame.
   second flash remains visible after the sections begin drifting.
 - Large: keep the hull legible through the three local bursts. The sections
   start separating at 360 ms. The main burst sits over the center while
-  the larger hull pieces remain readable outside it. The last fragments
+  the larger hull pieces remain readable outside it. The main burst has a
+  pale cross core over a warm envelope. Angular sections follow the
+  composed hull's silhouette and carry its paint and visible mount states. The last fragments
   fade after the Stardust is on screen.
 
 ## Reference geometry
@@ -85,4 +87,4 @@ at the wreck and spreads outward at the release beat. Its pickup art
 stays distinct from the hot debris.
 
 Reduced Motion uses a stationary hull fade with no burst, ring or traveling
-debris. Stardust appears already spread, on its rest frame.
+debris. Stardust appears already spread, on its rest frame above the fading hull.

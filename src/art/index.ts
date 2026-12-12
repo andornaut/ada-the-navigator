@@ -141,6 +141,7 @@ export {
   defeatMotion,
   defeatShardPolygons,
   heavyDefeatSections,
+  mainDefeatCore,
 } from "./enemyDefeatArt.ts";
 export { drawCompactHullHud, drawnHullBounds, hasCompactHullHud } from "./enemyHullHud.ts";
 export { readEnemyJets, selectEnemyJetPalette } from "./enemyJetPalette.ts";

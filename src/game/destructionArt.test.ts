@@ -8,6 +8,7 @@ import {
   defeatMotion,
   defeatSections,
   heavyDefeatSections,
+  mainDefeatCore,
 } from "../art/enemyDefeatArt.ts";
 import {
   flashAt,
@@ -251,26 +252,48 @@ describe("staged defeat presentation", () => {
     },
   );
 
-  it("cuts eleven large sections around the actual opaque hull coverage", () => {
-    const width = 36;
-    const height = 24;
+  it("uses the authored core only for the large main burst", () => {
+    const { large, medium } = ENEMY_DEFEAT;
+    expect(mainDefeatCore(large, 409, 231)).toBeUndefined();
+    expect(mainDefeatCore(medium, 410, 70)).toBeUndefined();
+    expect(mainDefeatCore(large, 410, 231)).toEqual({
+      alpha: 1,
+      width: expect.closeTo(130.2),
+    });
+    expect(mainDefeatCore(large, 645, 231)?.alpha).toBeCloseTo(0.25);
+    expect(mainDefeatCore(large, 880, 231)).toBeUndefined();
+  });
+
+  it("partitions visible hull coverage into eleven contiguous radial wedges", () => {
+    const width = 96;
+    const height = 72;
+    const center = { x: 48, y: 36 };
     const pixels = new Uint8ClampedArray(width * height * 4);
-    for (let y = 3; y < height - 3; y++) {
-      for (let x = 6; x < width - 6; x++) {
+    const angles: number[] = [];
+    for (let y = 14; y < height - 14; y++) {
+      for (let x = 8; x < width - 8; x++) {
         pixels[(y * width + x) * 4 + 3] = 255;
+        angles.push(Math.atan2(y + 0.5 - center.y, x + 0.5 - center.x));
       }
     }
-    const sections = heavyDefeatSections({ colorSpace: "srgb", data: pixels, height, width }, 11);
+    const sections = heavyDefeatSections(
+      { colorSpace: "srgb", data: pixels, height, width },
+      center,
+      11,
+    );
     expect(sections).toHaveLength(11);
-    for (let y = 3; y < height - 3; y++) {
-      for (let x = 6; x < width - 6; x++) {
-        expect(
-          sections.filter(
-            ({ bottom, left, right, top }) =>
-              x / width >= left && x / width < right && y / height >= top && y / height < bottom,
-          ),
-        ).toHaveLength(1);
+    const first = sections[0]!.from;
+    const turn = Math.PI * 2;
+    expect(sections.at(-1)!.to - first).toBeCloseTo(turn);
+    const projected = angles.map((angle) => first + ((angle - first + turn) % turn));
+    sections.forEach(({ from, to }, index) => {
+      expect(to - from).toBeGreaterThan(0);
+      if (index > 0) {
+        expect(from).toBe(sections[index - 1]!.to);
       }
-    }
+      const area = projected.filter((angle) => angle >= from && angle < to).length;
+      expect(area).toBeGreaterThan(angles.length / 13);
+      expect(area).toBeLessThan(angles.length / 9);
+    });
   });
 });
