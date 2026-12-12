@@ -231,6 +231,10 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     Object.assign(expected.enemy!, {
       engaged: false,
       heading: null,
+      hullRecovery: {
+        readyAt: flight.time + CONTENT.tuning.shieldRechargeDelay,
+        updatedAt: flight.time,
+      },
       lastSeen: null,
       lastSeenAge: 0,
       position: { ...expected.enemy!.home },
@@ -247,6 +251,7 @@ describe("regenerating ordinary chunks and persistent notables", () => {
     expect(flight.world.notables[notable.id]).toEqual(expected);
     flight.player = { x: 0, y: 0 };
     syncFlightRegion(CONTENT, flight);
+    expected.enemy!.hullRecovery!.updatedAt = flight.time;
     expect(flight.objects.find((object) => object.id === notable.id)).toEqual(expected);
     expect(flight.world.notables).not.toHaveProperty(notable.id);
     expect(flight.objects.some((object) => object.id === trash.id)).toBe(false);

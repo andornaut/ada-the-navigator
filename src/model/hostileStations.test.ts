@@ -227,6 +227,10 @@ it("pages damaged state once and retains casualties and removal without rewards"
   worldRecordObjectRemoval(flightWorldContext(f), CONTENT, lost, f);
   f.objects = f.objects.filter((object) => object.id !== lost.id);
   const saved = structuredClone(station);
+  saved.enemy!.hullRecovery = {
+    readyAt: f.time + CONTENT.tuning.shieldRechargeDelay,
+    updatedAt: f.time,
+  };
   f.player = { x: 0, y: 0 };
   worldSyncFlightRegion(flightWorldContext(f), CONTENT, f);
   expect(f.world.notables[station.id]).toEqual(saved);
