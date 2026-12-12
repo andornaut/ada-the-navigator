@@ -21,6 +21,7 @@ import {
   pixels,
   type PresentedTargetMarker,
   SPACING,
+  targetMarkerBounds,
   type TargetMarkerExtent,
   teardropPath,
   TYPE,
@@ -216,6 +217,7 @@ interface DirectionStyle {
   readonly light: boolean;
   readonly markerShown?: (marker: PennyMarker) => void;
   readonly reducedMotion?: boolean;
+  readonly shield?: readonly Rect[];
   readonly threat?: string;
   /** The in-world Use icon's target, its bounds and the Use action's name, its accessible name. */
   readonly useCallout?:
@@ -278,11 +280,48 @@ interface EdgeLabel {
 // A ray to the midpoint can land a fraction of a pixel beyond it after projection.
 const MIDPOINT_EPSILON = 1e-6;
 
-/** Place measured labels along their contacted edges, without using HUD footprints. */
+/** Keep a bottom label's normal coordinate and try the nearest free position on either side. */
+function clearBottomLabel(
+  area: Rect,
+  adjacent: readonly Rect[],
+  blocked: readonly Rect[],
+): Rect | undefined {
+  const fits = (box: Rect) =>
+    rectContains(area, box) && !blocked.some((other) => rectsOverlap(box, other));
+  const direct = adjacent.find(fits);
+  if (direct) {
+    return direct;
+  }
+
+  let nearest: Rect | undefined;
+  let distance = Infinity;
+  for (const box of adjacent) {
+    // A nearest fit is against an obstacle or the edge of the safe area.
+    const positions = [area.x, area.x + area.width - box.width];
+    for (const obstacle of blocked) {
+      if (obstacle.y < box.y + box.height && box.y < obstacle.y + obstacle.height) {
+        positions.push(obstacle.x - box.width, obstacle.x + obstacle.width);
+      }
+    }
+    for (const x of positions) {
+      const candidate = { ...box, x };
+      const shift = Math.abs(x - box.x);
+      if (shift < distance && fits(candidate)) {
+        nearest = candidate;
+        distance = shift;
+      }
+    }
+  }
+  return nearest;
+}
+
+/** Place measured labels along their contacted edges, keeping their markers fixed. */
 export function layoutTrackedLabels(
   area: Rect,
   gap: number,
   labels: readonly EdgeLabel[],
+  shield: readonly Rect[] = [],
+  markers: readonly Rect[] = [],
 ): ReadonlyMap<string, Vec> {
   const candidates = labels.map(({ at, edge, extent, id, size }) => {
     const axis = edge === "top" || edge === "bottom" ? "x" : "y";
@@ -336,15 +375,21 @@ export function layoutTrackedLabels(
 
   const placed = new Map<string, Rect>();
   const occupied: Rect[] = [];
-  for (const { high, id, low, towardHigh } of candidates) {
-    const preferred = towardHigh ? high : low;
-    const opposite = towardHigh ? low : high;
-    for (const box of [preferred, opposite]) {
-      if (rectContains(area, box) && !occupied.some((other) => rectsOverlap(box, other))) {
-        placed.set(id, box);
-        occupied.push(box);
-        break;
-      }
+  for (const { edge, high, id, low, towardHigh } of candidates) {
+    const adjacent = towardHigh ? [high, low] : [low, high];
+    const fallback = adjacent.find(
+      (box) => rectContains(area, box) && !occupied.some((other) => rectsOverlap(box, other)),
+    );
+    const shieldConflict = (fallback ? [fallback] : adjacent).some((box) =>
+      shield.some((other) => rectsOverlap(box, other)),
+    );
+    const box =
+      edge === "bottom" && shieldConflict
+        ? (clearBottomLabel(area, adjacent, [...shield, ...markers, ...occupied]) ?? fallback)
+        : fallback;
+    if (box) {
+      placed.set(id, box);
+      occupied.push(box);
     }
   }
   return placed;
@@ -714,7 +759,16 @@ export function createPennyMarkerLayer(
           });
         }
       }
-      const placedLabels = layoutTrackedLabels(area, TRACKED.gap, edgeLabels);
+      const markerBounds = style.shield?.length
+        ? placements.map(({ at, target }) => targetMarkerBounds(extents.get(target.id)!, at))
+        : undefined;
+      const placedLabels = layoutTrackedLabels(
+        area,
+        TRACKED.gap,
+        edgeLabels,
+        style.shield,
+        markerBounds,
+      );
       for (const { at, id } of edgeLabels) {
         const { pill } = trackedLabels.get(id)!;
         const placed = placedLabels.get(id);

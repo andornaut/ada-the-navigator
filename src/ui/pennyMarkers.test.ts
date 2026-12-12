@@ -1,6 +1,7 @@
 import { existsSync } from "node:fs";
 
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
+import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { foregroundEdge, LIGHT_FIELD, lightGalaxy, readLightGalaxies } from "../art/index.ts";
@@ -188,6 +189,27 @@ describe("tracked labels at the viewport edge", () => {
     ]);
     expect(ties.get("a")).toMatchObject({ x: 262 });
     expect(ties.get("b")).toMatchObject({ x: 378 });
+  });
+
+  it("clears Shield by flipping a bottom label or sliding it along the band", () => {
+    const shield = [{ height: 28, width: 216, x: 252, y: 320 }];
+    const place = (x: number, markers: readonly Rect[] = []) =>
+      layoutTrackedLabels(area, 4, [label("iris", "bottom", x, 344)], shield, markers).get("iris");
+
+    expect(place(530)).toMatchObject({ x: 548, y: 332 });
+    expect(place(360)).toMatchObject({ x: 468, y: 332 });
+    expect(place(360, [{ height: 28, width: 20, x: 475, y: 330 }])).toMatchObject({
+      x: 172,
+      y: 332,
+    });
+    expect(place(650)).toMatchObject({ x: 552, y: 332 });
+  });
+
+  it("keeps the previous label position when Shield leaves no full-width space", () => {
+    const shield = [{ height: 28, width: 620, x: 50, y: 320 }];
+    expect(
+      layoutTrackedLabels(area, 4, [label("iris", "bottom", 360, 344)], shield).get("iris"),
+    ).toMatchObject({ x: 378, y: 332 });
   });
 
   it("flips directly around another edge's label or hides when neither side fits", () => {

@@ -137,6 +137,7 @@ export {
   clearWorldMarkerUse,
   layoutTargetMarkers,
   type PresentedTargetMarker,
+  targetMarkerBounds,
   type TargetMarkerExtent,
 } from "./targetMarkers.ts";
 export {

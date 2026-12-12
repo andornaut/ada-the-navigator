@@ -42,7 +42,7 @@ export interface TargetMarkerLayout<T extends TargetMarker = TargetMarker> {
 }
 // Device px within which an edge counts as on the grid already, against float error.
 const EPSILON = 1e-6;
-const bounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
+export const targetMarkerBounds = (size: TargetMarkerExtent, at: Vec): Rect => ({
   height: size.height,
   width: size.width,
   x: at.x + (size.offset?.x ?? 0) - size.width / 2,
@@ -64,7 +64,7 @@ export function clearWorldMarkerUse(
   },
   at: Vec,
 ): Vec {
-  const pin = bounds(extent, at);
+  const pin = targetMarkerBounds(extent, at);
   const ink = label ? [pin, label] : [pin];
   if (!ink.some((box) => rectsOverlap(box, callout))) {
     return at;
@@ -152,7 +152,7 @@ export function layoutTargetMarkers<T extends PresentedTargetMarker>(
             y: clamp(rect.y, rect.y + rect.height, above),
           }
         : edgePoint(rect, 0, centre, destination);
-      const box = bounds(size, at);
+      const box = targetMarkerBounds(size, at);
       const crowded = [...context.blocked, ...placed].some((other) => rectsOverlap(box, other));
       placed.push(box);
       return [{ at, crowded, ...(inWorld ? {} : { edge: contactedEdge(rect, at) }), target }];

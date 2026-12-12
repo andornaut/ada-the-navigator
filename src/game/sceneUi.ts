@@ -1898,8 +1898,11 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       }),
     refreshTracking,
   );
-  const blocked =
-    markers.length > 0 ? markerFootprints(document, document.getElementById(VIEW_HOST_ID)) : [];
+  const host = document.getElementById(VIEW_HOST_ID);
+  const blocked = markers.length > 0 ? markerFootprints(document, host) : [];
+  const shield = markers.some((marker) => !marker.onScreen && marker.trackedLabel !== undefined)
+    ? markerFootprints(document, host, ".ada-shield")
+    : [];
   const inWorld = markers.some((marker) => marker.onScreen);
   if (inWorld && scene.ship.visible) {
     blocked.push(scene.ship.getBounds());
@@ -1937,6 +1940,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         ? { markerShown: (marker: PennyMarker) => scene.model.flightMarkerShown(marker) }
         : {}),
       reducedMotion: scene.reducedMotion,
+      shield,
       threat: cssHex(scene.palette.threat),
       useCallout,
     },
