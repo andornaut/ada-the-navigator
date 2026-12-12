@@ -527,6 +527,32 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
   });
 
+  it("shares a flight marker pin with the Map and follows the quest that advances", () => {
+    const { flight, growers, model, progress, salvagers } = fixture();
+    progress.resolved = true;
+    exploreAround(progress, [growers, salvagers]);
+    model.state.tasks[1] = { ...delivery(salvagers), carrying: false };
+    flight.player = { x: growers.x, y: growers.y - 250 };
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    const marker = model
+      .targetMarkers(GAME_AREA, { readOnly: true })
+      .find(({ id }) => id === growers.id)!;
+    const details = model.markerDetails(marker);
+    if (details?.kind !== "quest") {
+      throw new Error("Expected the delivery pickup marker");
+    }
+    const actions = model.markerQuestActions(marker, details.details);
+    expect(actions.toggle()).toBe(true);
+    expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(true);
+    expect(model.trackedQuest).toBeNull();
+
+    model.state.tasks[1] = delivery(salvagers);
+    look(model);
+    expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(false);
+    expect(model.trackedQuest).toBe("job:1:delivery");
+    expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+  });
+
   it("follows a location track when docking fills the missing delivery cargo", () => {
     const { flight, model, progress, salvagers } = fixture();
     progress.resolved = true;
