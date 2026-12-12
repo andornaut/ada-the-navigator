@@ -1,4 +1,5 @@
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../../data/types.ts";
 
@@ -22,7 +23,7 @@ export function zipAt(
   // Ease-in: it leaves gently and lands fast, pulled in.
   const eased = easeProgress("quadIn", elapsed / duration);
   return {
-    at: { x: from.x + (to.x - from.x) * eased, y: from.y + (to.y - from.y) * eased },
+    at: { x: lerp(from.x, to.x, eased), y: lerp(from.y, to.y, eased) },
     scale: 1 - (1 - ZIP_END_SCALE) * eased,
   };
 }

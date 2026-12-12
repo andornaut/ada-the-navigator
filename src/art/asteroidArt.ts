@@ -1,4 +1,4 @@
-import { clamp } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import {
   ASTEROID_ART,
@@ -66,7 +66,7 @@ export function asteroidOutline(footprint: readonly (readonly Vec[])[]): Asteroi
     for (let corner = 0; corner < part.length; corner++) {
       const a = part[corner]!;
       const b = part[(corner + 1) % part.length]!;
-      const along = (t: number): Vec => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+      const along = (t: number): Vec => ({ x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) });
       // Keep the pieces of each edge that lie outside every other part.
       let start: number | null = null;
       for (let piece = 0; piece <= PIECES; piece++) {
@@ -255,7 +255,7 @@ export function backdropRock(
   const sprite = sprites[Math.floor(hashUnit(seed, id, `${salt}-sprite`) * sprites.length)]!;
   const [low, high] = rule.scale;
   return {
-    scale: low + hashUnit(seed, id, `${salt}-scale`) * (high - low),
+    scale: lerp(low, high, hashUnit(seed, id, `${salt}-scale`)),
     sprite,
     x: (x + hashUnit(seed, id, `${salt}-x`)) * cell,
     y: (y + hashUnit(seed, id, `${salt}-y`)) * cell,

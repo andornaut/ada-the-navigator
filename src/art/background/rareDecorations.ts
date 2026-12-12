@@ -1,4 +1,5 @@
 import { isFinitePair, isPositive } from "@andornaut/game-kit/runtime/json";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import { SCREEN } from "../../data/screen.ts";
@@ -282,7 +283,7 @@ export function viewDecorations(
     return [];
   }
   const interpolate = (range: Xy, id: string, salt: string) =>
-    range[0] + (range[1] - range[0]) * hashUnit(backdrop.seed, id, `${layer.salt}-${salt}`);
+    lerp(range[0], range[1], hashUnit(backdrop.seed, id, `${layer.salt}-${salt}`));
   const out: DecorationView[] = [];
   for (const item of chunkItems(backdrop.seed, layer.salt, layer, rect)) {
     const sprite =

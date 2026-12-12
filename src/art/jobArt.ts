@@ -5,7 +5,7 @@ import {
   isHexColour,
   isPositive,
 } from "@andornaut/game-kit/runtime/json";
-import { modulo } from "@andornaut/game-kit/runtime/numbers";
+import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { GALAXY_ID } from "../data/galaxies.ts";
 import { GALAXY_LANDMARK_KINDS, type GalaxyLandmarkKind } from "../data/jobs.ts";
@@ -371,7 +371,7 @@ export function glintPing(
   }
   const { aspect, fade, from, ms, to, width: stroke } = glint.ping;
   const t = modulo(ms, timeMs) / ms;
-  const width = from + (to - from) * t;
+  const width = lerp(from, to, t);
   let alpha = 1;
   for (const step of fade.steps) {
     if (t >= step.from) {
@@ -381,7 +381,7 @@ export function glintPing(
   return {
     alpha,
     height: width * aspect,
-    stroke: stroke[0] + (stroke[1] - stroke[0]) * t,
+    stroke: lerp(stroke[0], stroke[1], t),
     width,
   };
 }

@@ -6,6 +6,7 @@ import {
   isPositive,
 } from "@andornaut/game-kit/runtime/json";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import { SCREEN } from "../../data/screen.ts";
 import { hashUnit } from "../../lib/index.ts";
@@ -566,8 +567,7 @@ export function viewPlanets(
       planets[Math.floor(hashUnit(galaxy.seed, item.id, "planet-look") * planets.length)]!;
     const [x, y] = toView(origin, [item.x, item.y]);
     const r =
-      (rule.radius[0] +
-        (rule.radius[1] - rule.radius[0]) * hashUnit(galaxy.seed, item.id, "planet-r")) *
+      lerp(rule.radius[0], rule.radius[1], hashUnit(galaxy.seed, item.id, "planet-r")) *
       recipe.size;
     // Only a ringed planet draws past its disc.
     const reach = recipe.look === "ringed" ? r * PLANET_EXTENT : r;
@@ -690,15 +690,12 @@ export function viewStars(
           stars = Array.from({ length: layer.perChunk }, (_, k) => {
             const name = `${salt}-${layer.name}-${k}`;
             return {
-              period:
-                twinkle.period[0] +
-                (twinkle.period[1] - twinkle.period[0]) * hashUnit(seed, id, `${name}-p`),
+              period: lerp(twinkle.period[0], twinkle.period[1], hashUnit(seed, id, `${name}-p`)),
               phase: 2 * Math.PI * hashUnit(seed, id, `${name}-f`),
               r:
                 layer.radius *
                 (hashUnit(seed, id, `${name}-l`) > 1 - large.share ? large.scale : 1),
-              shine:
-                brightness[0] + (brightness[1] - brightness[0]) * hashUnit(seed, id, `${name}-b`),
+              shine: lerp(brightness[0], brightness[1], hashUnit(seed, id, `${name}-b`)),
               u: (i + hashUnit(seed, id, `${name}-x`)) * chunk,
               v: (j + hashUnit(seed, id, `${name}-y`)) * chunk,
             };
@@ -751,10 +748,9 @@ export function twinkleAt(
     return twinkle.reducedMotion;
   }
   const [low, high] = twinkle.range;
-  const period =
-    twinkle.period[0] + (twinkle.period[1] - twinkle.period[0]) * hashUnit(seed, id, `${name}-p`);
+  const period = lerp(twinkle.period[0], twinkle.period[1], hashUnit(seed, id, `${name}-p`));
   const phase = 2 * Math.PI * hashUnit(seed, id, `${name}-f`);
-  return low + (high - low) * (0.5 + 0.5 * Math.sin((2 * Math.PI * seconds) / period + phase));
+  return lerp(low, high, 0.5 + 0.5 * Math.sin((2 * Math.PI * seconds) / period + phase));
 }
 
 /** A dust streak in the play view: its centre, angle in radians and length in logical px. */
