@@ -189,3 +189,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0697 | Use the resting diameter for selected map markers                               | [ada-0697.md](../work/ada-0697.md) |
 | ada-0698 | Keep the tracked Local Map cue clear during automatic fitting                   | [ada-0698.md](../work/ada-0698.md) |
 | ada-0701 | Fit shared dialog footer actions together                                       | [ada-0701.md](../work/ada-0701.md) |
+| ada-0702 | Flatten active Station job and project rows                                     | [ada-0702.md](../work/ada-0702.md) |
