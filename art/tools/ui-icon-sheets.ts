@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 
 import { stageRows } from "./polish-rows.ts";
 import { SHEET_EDGE } from "./sheet-grid.ts";
@@ -68,9 +69,7 @@ function exportSheets(output: string) {
   const add = (id: string, suffix: string) => {
     const glyph = icon(id);
     const key = `${glyph.width}x${glyph.height}${suffix}`;
-    const members = groups.get(key) ?? [];
-    members.push(glyph);
-    groups.set(key, members);
+    getOrInsertComputed(key, () => [], groups).push(glyph);
   };
   for (const id of [...staticIcons, ...present]) add(id, "");
   for (const id of stagedIcons) add(id, "-disabled");

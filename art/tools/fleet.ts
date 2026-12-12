@@ -4,6 +4,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { format, resolveConfig } from "prettier";
 
 import { CAPITAL_TOPS, capitalWeapons, fleetCapitalDesign } from "./capital-tops.ts";
@@ -423,9 +424,7 @@ function separate(visible: readonly Fragment[]): Fragment[][] {
   }
   const groups = new Map<number, Fragment[]>();
   for (const [index, fragment] of visible.entries()) {
-    const key = root(index);
-    if (!groups.has(key)) groups.set(key, []);
-    groups.get(key)!.push(fragment);
+    getOrInsertComputed(root(index), () => [], groups).push(fragment);
   }
   return [...groups.values()];
 }

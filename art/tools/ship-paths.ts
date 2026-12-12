@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+
 import type { Point } from "./projection.ts";
 import { type Fragment, outside, type Plane, type Surface } from "./ship-surface.ts";
 
@@ -88,10 +90,8 @@ function contours(polygons: readonly (readonly Xy[])[]): Xy[][] {
         line = { direction, origin: a, edges: [] };
         const id = lines.length;
         lines.push(line);
-        const key = `${gx},${gy},${gd}`,
-          bucket = buckets.get(key) ?? [];
-        bucket.push(id);
-        buckets.set(key, bucket);
+        const key = `${gx},${gy},${gd}`;
+        getOrInsertComputed(key, () => [], buckets).push(id);
       }
       const ta = line.direction[0] * a[0] + line.direction[1] * a[1];
       const tb = line.direction[0] * b[0] + line.direction[1] * b[1];
@@ -138,10 +138,8 @@ function contours(polygons: readonly (readonly Xy[])[]): Xy[][] {
         }
     const id = vertices.length;
     vertices.push(p);
-    const key = `${x},${y}`,
-      bucket = vertexBuckets.get(key) ?? [];
-    bucket.push(id);
-    vertexBuckets.set(key, bucket);
+    const key = `${x},${y}`;
+    getOrInsertComputed(key, () => [], vertexBuckets).push(id);
     return id;
   };
   const joined = edges
@@ -175,9 +173,7 @@ function contours(polygons: readonly (readonly Xy[])[]): Xy[][] {
   }
   const outgoing = new Map<number, number[]>();
   joined.forEach((edge, i) => {
-    const list = outgoing.get(edge.a) ?? [];
-    list.push(i);
-    outgoing.set(edge.a, list);
+    getOrInsertComputed(edge.a, () => [], outgoing).push(i);
   });
   const used = new Set<number>();
   const result: Xy[][] = [];
@@ -206,10 +202,9 @@ export function paintRegions(
   fragments: readonly Fragment[],
 ): { color: string; loops: Xy[][]; filledVoidArea: number }[] {
   const classes = new Map<string, number>();
-  const pattern = fragments.map(({ color }) => {
-    if (!classes.has(color)) classes.set(color, classes.size);
-    return classes.get(color)!;
-  });
+  const pattern = fragments.map(({ color }) =>
+    getOrInsertComputed(color, () => classes.size, classes),
+  );
   const key = createHash("sha256")
     .update(JSON.stringify([fragments.map((f) => f.outline), pattern]))
     .digest("hex");

@@ -9,6 +9,8 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from "node:util";
 
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
+import { isFiniteNumber, isPositive } from "@andornaut/game-kit/runtime/json";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { format, resolveConfig } from "prettier";
 
 import {
@@ -1408,8 +1410,6 @@ export const heavies: HeavyCraft[] = [frigate, capital];
 // ---------------------------------------------------------------- offsets input
 
 const ROLES: readonly Role[] = ["command", "engine", "turret"];
-const finite = (value: unknown): value is number =>
-  typeof value === "number" && Number.isFinite(value);
 
 // Validates a parsed tools/enemy-hardpoints.json; throws on the first problem.
 export function readOffsets(value: unknown): Offsets {
@@ -1418,12 +1418,12 @@ export function readOffsets(value: unknown): Offsets {
     throw new Error("offsets: expected { version: 1, archetypes: { ... } }");
   }
   for (const [name, craft] of Object.entries(root.archetypes)) {
-    if (!finite(craft.sizeRatio) || craft.sizeRatio <= 0 || !Array.isArray(craft.hardpoints)) {
+    if (!isPositive(craft.sizeRatio) || !Array.isArray(craft.hardpoints)) {
       throw new Error(`offsets: ${name} needs a positive sizeRatio and a hardpoints list`);
     }
     for (const { id, offset, order, role } of craft.hardpoints) {
-      const point = Array.isArray(offset) && offset.length === 2 && offset.every(finite);
-      if (typeof id !== "string" || !ROLES.includes(role) || !point || !finite(order)) {
+      const point = Array.isArray(offset) && offset.length === 2 && offset.every(isFiniteNumber);
+      if (typeof id !== "string" || !ROLES.includes(role) || !point || !isFiniteNumber(order)) {
         throw new Error(`offsets: ${name} hardpoint ${String(id)} needs id, role, offset, order`);
       }
     }
@@ -2044,9 +2044,7 @@ export function heavyPartPageLayout(craft: SheetCraft, entries: readonly Entry[]
     ) {
       throw new Error(`Invalid ${craft} part cell: ${row.id}`);
     }
-    const members = bySize.get(width) ?? [];
-    members.push(row);
-    bySize.set(width, members);
+    getOrInsertComputed(width, () => [], bySize).push(row);
   }
 
   return [...bySize]
@@ -2119,9 +2117,7 @@ function heavyHeadingSheets(
     if (section === "hull" && group !== craft) {
       throw new Error(`Invalid ${craft} hull group in ${manifest}: ${group}`);
     }
-    const members = groups.get(group) ?? [];
-    members.push(entry);
-    groups.set(group, members);
+    getOrInsertComputed(group, () => [], groups).push(entry);
   }
   if (
     groups.size !== expectedGroups ||
