@@ -1,3 +1,4 @@
+import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
 import { isFiniteNumber, isFraction, isPositive } from "@andornaut/game-kit/runtime/json";
 
 import { SCREEN } from "../../data/screen.ts";
@@ -185,8 +186,6 @@ export const BAND_AREA = {
   y: (SCREEN.height - 480) / 2,
 } as const;
 
-const rgb = (hex: string) => [1, 3, 5].map((at) => Number.parseInt(hex.slice(at, at + 2), 16));
-
 /**
  * Paints the band over BAND_AREA into a canvas `scale` texels per logical px: the line's strips
  * per texel, then the specks and stars.
@@ -200,7 +199,7 @@ export function paintBand(
   const height = Math.round(BAND_AREA.height * scale);
   const image = context.createImageData(width, height);
   const { direction, point } = bandLine(band, BAND_AREA);
-  const [r, g, b] = rgb(band.color) as [number, number, number];
+  const [r, g, b] = rgbBytes(hexColour(band.color));
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
       // Distance across the line, in logical px, from the texel's centre.
@@ -216,7 +215,7 @@ export function paintBand(
   }
   context.putImageData(image, 0, 0);
   for (const stars of [band.specks, band.stars]) {
-    const [sr, sg, sb] = rgb(stars.color) as [number, number, number];
+    const [sr, sg, sb] = rgbBytes(hexColour(stars.color));
     const size = stars.size * scale;
     for (const star of bandStars(band, stars, BAND_AREA)) {
       context.fillStyle = `rgba(${sr},${sg},${sb},${star.alpha})`;

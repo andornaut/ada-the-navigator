@@ -1,4 +1,4 @@
-import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
 import {
   isFiniteNumber,
   isFraction,
@@ -450,8 +450,8 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
 
 /** A `#rrggbb` colour as 0 to 1 channels. */
 function rgb(color: string): Rgb {
-  const value = hexColour(color);
-  return [((value >> 16) & 255) / 255, ((value >> 8) & 255) / 255, (value & 255) / 255];
+  const [r, g, b] = rgbBytes(hexColour(color));
+  return [r / 255, g / 255, b / 255];
 }
 
 /** The sky's colour at view point (x, y) in logical px, 0 to 1 channels. */
