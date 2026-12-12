@@ -180,6 +180,7 @@ The same 48-pixel press target handles dismissal.
 | ada-0679 | Increase shield-hit shake and flash visibility                                  | [ada-0679.md](../work/ada-0679.md) |
 | ada-0680 | Enlarge Ada’s Local Map ship marker                                             | [ada-0680.md](../work/ada-0680.md) |
 | ada-0686 | Keep Local Map place actions on one row                                         | [ada-0686.md](../work/ada-0686.md) |
+| ada-0688 | Settle the shield-hit border before fading                                      | [ada-0688.md](../work/ada-0688.md) |
 | ada-0668 | Apply the approved Local and Galaxy Map marker styling                          | [ada-0668.md](../work/ada-0668.md) |
 | ada-0670 | Add flight sounds for weapons, scenery contact and defeat                       | [ada-0670.md](../work/ada-0670.md) |
 | ada-0672 | Move all Galaxy Map labels down one logical pixel                               | [ada-0672.md](../work/ada-0672.md) |
