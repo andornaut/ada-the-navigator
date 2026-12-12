@@ -8,7 +8,6 @@ import {
   HUD_BUTTON,
   MAP_HUD_LABEL_WIDTHS,
   MAP_SCREEN_LAYOUT,
-  MAP_SELECTION,
   MAP_SYMBOL,
   SPACING,
   TEXT_BUTTON,
@@ -618,11 +617,9 @@ export function recentreView(inner: MapRegion, field: Rect, player: Point, view:
   return clampView(inner, field, { ...view, centre: mapProjection(mapImage(view, player)) });
 }
 
-const SELECTION_REACH = MAP_SYMBOL.ring.reserve + MAP_SELECTION.localBand + MAP_SELECTION.outerEdge;
-
-/** Leave room for the selection ring and its panel gap above a bottom-anchored panel. */
+/** Leave room for the marker, focus ring and panel gap above a bottom-anchored panel. */
 export function selectedPanelMaxHeight(fit: Rect, bottom: number): number {
-  return Math.max(0, bottom - fit.y - 2 * SELECTION_REACH - SPACING.gap);
+  return Math.max(0, bottom - fit.y - 2 * MAP_SYMBOL.ring.reserve - SPACING.gap);
 }
 
 /**
@@ -637,9 +634,8 @@ export function keepClear(
   panelTop: number | null,
   place: Point,
   view: MapView,
-  selected = true,
 ): MapView {
-  const reach = selected ? SELECTION_REACH : MAP_SYMBOL.ring.reserve;
+  const reach = MAP_SYMBOL.ring.reserve;
   const bottom = Math.min(
     fit.y + fit.height,
     panelTop === null ? Infinity : panelTop - SPACING.gap,

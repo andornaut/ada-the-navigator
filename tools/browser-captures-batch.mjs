@@ -9,6 +9,7 @@ import {
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
+import { UNLISTED_COLOURS } from "../src/data/uiColours.ts";
 import { BASE_VIEW, NOTCH, NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { dialogueChoiceWidth, STATION_FOOTER, storyPanelLayout } from "../src/ui/layout/index.ts";
 import { MAP_COLORS } from "../src/ui/map/layout/index.ts";
@@ -151,7 +152,7 @@ const { shipTuning } = await import(new URL("../src/model/upgrades.ts", import.m
 
 const ALL = [1, 2, 3, 4, 5, 6];
 /** A selected ring's teal band and the ink inside it: the Map chip's. */
-const RING_COLOURS = { band: TASK_COLORS.story, ink: COLOURS.ink };
+
 /**
  * Each galaxy's nearest landmark of each of its own two kinds (ada-0480), by its permanent id, so a
  * capture of an earlier revision shows the same place as its former kind.
@@ -9963,14 +9964,7 @@ export function batchCaptures(ctx) {
     });
   }
 
-  // The Local Map's selection ring for Art's pixel check (art/map.md): a charted landmark beside
-  // Ada on Sunflower's light field and Phantom's dark one, selected, at 2 device px per CSS px
-  // (the notched phone's own 3 there), on the notched phone and at 720x360, plus Sunflower's two landmarks at other
-  // offsets from Ada, which land the chip on other fractional pixel positions. Each view saves
-  // the page and a close-up of the selected chip, and map-ring.json records the ring's box and
-  // shadows as the page styles them and the colour runs out from the chip's centre (ringRays).
-  // A view fails when, in any of the four directions, the band is missing or anything but the
-  // chip's ink or an ink and band blend shows between the chip's ink edge and the band.
+  // Compare selected faces at several fractional centres on base and notched Local Maps.
   async function mapRing() {
     const phone = NOTCH_INSET_VIEW;
     const small = { insets: false, viewport: { height: 360, width: 720 } };
@@ -10030,144 +10024,195 @@ export function batchCaptures(ctx) {
         x: centre.x - 30,
         y: centre.y - 30,
       });
-      results.push({
-        name,
-        // Out past the ring's outer ink radius of 18.
-        rays: await ringRays(page, centre, 20),
-        ring: await chip.evaluate((node) => {
-          const ring = getComputedStyle(node, "::after");
-          return { boxShadow: ring.boxShadow, height: ring.height, width: ring.width };
-        }),
-      });
+      assert.deepEqual(
+        { height: box.height, width: box.width },
+        { height: tap.height, width: tap.width },
+        `${name}: selection keeps the resting layout diameter`,
+      );
+      results.push({ name, rays: await fillRays(page, centre, 13) });
     });
     save("map-ring.json", results);
-    assertRingRays(results, { inner: 14, outer: 17 });
   }
 
-  // Each selected ring's four rays (ringRays) show its band, and the ink inside the band with no
-  // other colour between them.
-  function assertRingRays(results, expected) {
-    for (const { name, rays } of results) {
-      for (const [direction, { band, gap, ink }] of Object.entries(rays)) {
-        assert.ok(band.outer >= 0, `${name}: the ring's band draws ${direction} of the centre`);
-        assert.deepEqual(gap, [], `${name}: a colour shows between ink and band, ${direction}`);
-        assert.ok(ink >= 0, `${name}: the ink meets the band's inner edge ${direction}`);
-      }
-      // Opposite rays cancel the sampled centre's offset to a whole device pixel. Each edge lies
-      // halfway between the adjacent in-band and out-of-band samples.
-      for (const [first, second] of [
-        ["left", "right"],
-        ["up", "down"],
-      ]) {
-        const { band: a, pixelsPerUnit } = rays[first];
-        const { band: b } = rays[second];
-        for (const [edge, pixel] of [
-          ["inner", (a.inner + b.inner - 1) / 2],
-          ["outer", (a.outer + b.outer + 1) / 2],
-        ]) {
-          const radius = pixel / pixelsPerUnit;
-          assert.ok(
-            Math.abs(radius - expected[edge]) <= 1 / pixelsPerUnit,
-            `${name}: ${first}/${second} band ${edge} radius ${radius}, expected ${expected[edge]}`,
-          );
-        }
-      }
-    }
-  }
-
-  // A selected ring's colours out from `centre`, right, down, left and up, to `reach` logical px,
-  // in device px of a crop starting on whole CSS px. The ring is a teal band with ink inside it
-  // (the Map chip's ink edge). Each ray reports its colour runs,
-  // the band's inner and outer pixel, the ink pixel just inside the band (-1 when none within
-  // 3 px) and every pixel between them that is neither ink nor an ink and band blend.
-  async function ringRays(page, centre, reach) {
-    const view = page.viewportSize();
-    const x = Math.max(0, Math.floor(centre.x) - 30);
-    const y = Math.max(0, Math.floor(centre.y) - 30);
-    const clip = {
-      height: Math.min(60, view.height - y),
-      width: Math.min(60, view.width - x),
-      x,
-      y,
+  async function mapSelectedFaces() {
+    const faces = [];
+    const face = (locator) =>
+      locator.evaluate((node) => {
+        const { height, width } = node.getBoundingClientRect();
+        const style = getComputedStyle(node);
+        return {
+          border: parseFloat(style.borderLeftWidth),
+          boxShadow: style.boxShadow,
+          fill: style.backgroundImage === "none" ? style.backgroundColor : style.backgroundImage,
+          height,
+          width,
+        };
+      });
+    const assertSize = (selected, resting) => {
+      assert.equal(selected.width, resting.width);
+      assert.equal(selected.height, resting.height);
+      assert.equal(selected.boxShadow, resting.boxShadow);
     };
-    const { data, height, width } = decodePng(await page.screenshot({ clip }));
-    const unit = await page.evaluate(() => {
-      const app = document.querySelector("#app");
-      return parseFloat(getComputedStyle(app).getPropertyValue("--ada-unit")) || 1;
+    const expectFill = async (page, selected, forcedColors) => {
+      const expected = await page.evaluate(
+        (colour) => {
+          const sample = document.createElement("span");
+          sample.style.cssText = `forced-color-adjust:none;background:${colour}`;
+          document.body.append(sample);
+          const paint = getComputedStyle(sample).backgroundColor;
+          sample.remove();
+          return paint;
+        },
+        forcedColors === "active" ? "SelectedItem" : UNLISTED_COLOURS.mapSelection,
+      );
+      assert.ok(selected.fill.includes(expected), `Expected ${expected}, got ${selected.fill}`);
+    };
+    await inTurn([BASE_VIEW, NOTCH_VIEW], async (device) => {
+      const view = { ...device, insets: device === NOTCH_VIEW };
+      const options = { deviceScaleFactor: 2, viewport: view.viewport };
+      await inTurn(["none", "active"], async (forcedColors) => {
+        const name = `map-selected-${view.name}-${forcedColors}`;
+        const page = await galaxyMap(name, options);
+        await policyView(page, view);
+        await page.emulateMedia({ forcedColors });
+        await inTurn(
+          [
+            ["locked", "3"],
+            ["earth", "earth"],
+            ["numbered", "1"],
+          ],
+          async ([kind, position]) => {
+            const selector = `[data-dialog="galaxies"] [data-position="${position}"]`;
+            const marker = page.locator(selector);
+            const disc = marker.locator(".ada-route-disc");
+            if (kind === "locked") {
+              assert.notEqual(
+                await page.locator('[data-route-label="3"]').getAttribute("data-locked"),
+                null,
+              );
+            }
+            assert.equal(await marker.getAttribute("data-selected"), null);
+            const resting = await face(disc);
+            const target = await marker.boundingBox();
+            await ctx.pageShot(`${name}-${kind}-resting.png`);
+            await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2);
+            await page.mouse.down();
+            await page.locator(`${selector}[data-ui-pressed]`).waitFor();
+            await ctx.pageShot(`${name}-${kind}-press.png`);
+            await page.mouse.up();
+            await page.locator(`${selector}[data-selected]`).waitFor();
+            const selected = await face(disc);
+            assertSize(selected, resting);
+            assert.deepEqual(await marker.boundingBox(), target);
+            await expectFill(page, selected, forcedColors);
+            const box = await disc.boundingBox();
+            const rays =
+              forcedColors === "none"
+                ? await fillRays(
+                    page,
+                    { x: box.x + box.width / 2, y: box.y + box.height / 2 },
+                    10.5,
+                  )
+                : null;
+            await ctx.pageShot(`${name}-${kind}.png`);
+            await keyboardFocus(page, selector);
+            await ctx.pageShot(`${name}-${kind}-focus.png`);
+            faces.push({ kind, name, rays, resting, selected, target });
+          },
+        );
+
+        const { growers, model } = supplyModel({ x: -2600, y: -550 });
+        const progress = model.state.progress[1];
+        const workshop = located(model, "workshop");
+        progress.known.push(workshop.id);
+        exploreAround(progress, [growers, workshop]);
+        assert.ok(model.trackQuest("greenhouseRing"));
+        await open(canonical(model, `${name}-local`), { ...options, frozen: false });
+        const local = ctx.page();
+        await local.clock.resume();
+        await policyView(local, view);
+        await local.emulateMedia({ forcedColors });
+        await local.locator('[data-ui-navigation="pause"]').click();
+        await local.locator('[data-action="pause-map"]').click();
+        const map = local.locator('[data-dialog="map"]');
+        const selector = `[data-dialog="map"] button[data-place="${growers.id}"]`;
+        const chip = local.locator(selector);
+        const indicator = map.locator(`.ada-map-tracked[data-place="${growers.id}"]`);
+        const resting = await face(chip);
+        const restingBox = await chip.boundingBox();
+        const tipOffset = async () =>
+          (await indicator.boundingBox()).y - (await chip.boundingBox()).y;
+        const trackOffset = await tipOffset();
+        await ctx.pageShot(`${name}-local-tracked.png`);
+        await local.touchscreen.tap(
+          restingBox.x + restingBox.width / 2,
+          restingBox.y + restingBox.height / 2,
+        );
+        await local.locator(`${selector}[aria-pressed="true"]`).waitFor();
+        const selected = await face(chip);
+        assert.equal(selected.width, resting.width);
+        assert.equal(selected.height, resting.height);
+        assert.ok(Math.abs((await tipOffset()) - trackOffset) < 0.05);
+        await expectFill(local, selected, forcedColors);
+        await ctx.pageShot(`${name}-local-selected.png`);
+        await keyboardFocus(local, selector);
+        await ctx.pageShot(`${name}-local-focus.png`);
+        const other = `[data-dialog="map"] button[data-place="${workshop.id}"]`;
+        await keyboardFocus(local, other);
+        await local.keyboard.press("Enter");
+        await local.locator(`${other}[aria-pressed="true"]`).waitFor();
+        assert.equal(await indicator.getAttribute("data-selected"), null);
+        await ctx.pageShot(`${name}-local-other-selected.png`);
+        faces.push({ kind: "local", name, resting, selected, trackOffset });
+      });
     });
-    const band = rgb(RING_COLOURS.band.slice(1));
-    const ink = rgb(RING_COLOURS.ink.slice(1));
+    save("map-selected-faces.json", faces);
+  }
+
+  // Opposite rays cancel the centre's rounding to a whole device pixel.
+  async function fillRays(page, centre, outerRadius, cssBorder = 0) {
+    const clip = {
+      height: 40,
+      width: 40,
+      x: Math.floor(centre.x) - 20,
+      y: Math.floor(centre.y) - 20,
+    };
+    const { data, width } = decodePng(await page.screenshot({ clip }));
+    const unit = await page.evaluate(
+      () =>
+        parseFloat(
+          getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+        ) || 1,
+    );
+    const radius = outerRadius - cssBorder / unit;
     const scale = width / clip.width;
     const cx = Math.floor((centre.x - clip.x) * scale);
     const cy = Math.floor((centre.y - clip.y) * scale);
-    const colourAt = (x, y) => [...data.slice((y * width + x) * 4, (y * width + x) * 4 + 3)];
-    const hex = (colour) =>
-      `#${colour.map((value) => value.toString(16).padStart(2, "0")).join("")}`;
-    const distance = (a, b) => Math.hypot(...a.map((value, index) => value - b[index]));
-    // Distance from the ink to band segment, where an anti-aliased edge pixel lies.
-    const along = band.map((value, index) => value - ink[index]);
-    const length = along.reduce((sum, value) => sum + value * value, 0);
-    const offBlend = (colour) => {
-      const dot = along.reduce(
-        (sum, value, index) => sum + value * (colour[index] - ink[index]),
-        0,
-      );
-      const t = Math.min(1, Math.max(0, dot / length));
-      return distance(
-        colour,
-        ink.map((value, index) => value + t * along[index]),
-      );
-    };
-    // The navy focus face is 41 from ink, so ink matches closer than that.
-    const nearInk = 24;
-    const near = 40;
-    const steps = Math.ceil(reach * unit * scale);
-    const directions = { down: [0, 1], left: [-1, 0], right: [1, 0], up: [0, -1] };
-    return Object.fromEntries(
-      Object.entries(directions).map(([direction, [dx, dy]]) => {
-        const fits = (k) =>
-          cx + dx * k >= 0 && cx + dx * k < width && cy + dy * k >= 0 && cy + dy * k < height;
-        const ray = Array.from({ length: steps + 1 }, (_, k) => k)
-          .filter(fits)
-          .map((k) => colourAt(cx + dx * k, cy + dy * k));
-        const runs = [];
-        ray.forEach((colour, k) => {
-          const last = runs.at(-1);
-          if (last?.colour === hex(colour)) {
-            last.to = k;
-          } else {
-            runs.push({ colour: hex(colour), from: k, to: k });
-          }
-        });
-        // Inward from outside the ring: the band, then up to 3 px to the ink inside it. A ray
-        // the crop cuts short reports no band.
-        let k = ray.length - 1;
-        while (k >= 0 && distance(ray[k], band) >= near) {
-          k -= 1;
+    const lime = rgb(UNLISTED_COLOURS.mapSelection.slice(1));
+    const rays = [
+      [-1, 0],
+      [1, 0],
+      [0, -1],
+      [0, 1],
+    ].map(([dx, dy]) => {
+      for (let offset = Math.floor(width / 2) - 2; offset >= 0; offset -= 1) {
+        const index = ((cy + dy * offset) * width + cx + dx * offset) * 4;
+        const distance = Math.hypot(...lime.map((value, channel) => value - data[index + channel]));
+        if (distance < 40) {
+          return offset;
         }
-        const outer = ray.length === steps + 1 ? k : -1;
-        while (k >= 0 && distance(ray[k], band) < near) {
-          k -= 1;
-        }
-        const inner = k + 1;
-        const gap = [];
-        let inkAt = -1;
-        const last = outer >= 0 ? Math.max(0, k - 2) : k + 1;
-        for (; k >= last; k -= 1) {
-          if (distance(ray[k], ink) < nearInk) {
-            inkAt = k;
-            break;
-          }
-          if (offBlend(ray[k]) >= near) {
-            gap.push({ at: k, colour: hex(ray[k]) });
-          }
-        }
-        return [
-          direction,
-          { band: { inner, outer }, gap, ink: inkAt, pixelsPerUnit: scale * unit, runs },
-        ];
-      }),
-    );
+      }
+      return -1;
+    });
+    for (const [first, second] of [
+      [0, 1],
+      [2, 3],
+    ]) {
+      assert.ok(rays[first] >= 0 && rays[second] >= 0, "The resting face paints lime on both rays");
+      const actual = (rays[first] + rays[second] + 1) / (2 * scale * unit);
+      assert.ok(Math.abs(actual - radius) <= 1, `Lime radius ${actual}, expected ${radius}`);
+    }
+    return rays;
   }
 
   /**
@@ -11160,6 +11205,7 @@ export function batchCaptures(ctx) {
     "map-followups": mapFollowups,
     "map-landmark-kinds": mapLandmarkKinds,
     "map-ring": mapRing,
+    "map-selected-faces": mapSelectedFaces,
     "map-leads": mapLeads,
     "map-poi-phantom": mapPoi(6),
     "map-poi-sunflower": mapPoi(1),

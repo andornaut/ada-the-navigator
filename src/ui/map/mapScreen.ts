@@ -30,7 +30,7 @@ import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFra
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { DARK_FIELD, readMapArea } from "../../art/index.ts";
-import { BALANCE, HUD_BUTTON, MAP_SELECTION } from "../../data/layout.ts";
+import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { Vec } from "../../data/types.ts";
@@ -571,7 +571,7 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-kind="landmark"]{
   z-index:0
 }
-/* Paint selection outside the original edge, then place keyboard focus outside selection. */
+/* Keyboard focus surrounds the chip in either selection state. */
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible{
   outline:none;
   box-shadow:var(--map-chip-edge)
@@ -579,12 +579,9 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]{
   z-index:3;
   --map-selection-face:${UNLISTED_COLOURS.mapSelection};
-  --map-selection-edge:${MAP_COLORS.ink};
-  --map-selection-reach:${units(MAP_SELECTION.localBand + MAP_SELECTION.outerEdge)};
+  --map-selection-ink:${MAP_COLORS.ink};
   background:var(--map-selection-face);
-  color:var(--map-selection-edge);
-  box-shadow:var(--map-chip-edge),0 0 0 ${units(MAP_SELECTION.localBand)} var(--map-selection-face),
-    0 0 0 var(--map-selection-reach) var(--map-selection-edge)
+  color:var(--map-selection-ink)
 }
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-ui-pressed]{
   background:${COLOURS.pressedFace};
@@ -593,7 +590,7 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible::after{
   content:"";
   position:absolute;
-  inset:calc(-1 * var(--map-selection-reach,0px));
+  inset:0;
   border-radius:inherit;
   pointer-events:none;
   ${FOCUS_STYLE}
@@ -614,7 +611,8 @@ ${chipBadgeStyle({
   }
   .ada-controls .ada-map-screen .ada-map-places button.ada-map-place[aria-pressed="true"]{
     --map-selection-face:SelectedItem;
-    --map-selection-edge:SelectedItemText
+    --map-selection-ink:SelectedItemText;
+    --map-place-rim:SelectedItemText
   }
   .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-ui-pressed]{
     background:ButtonText;
@@ -634,13 +632,12 @@ ${chipBadgeStyle({
   z-index:2;
   width:${units(MAP_SYMBOL.objective.box.width)};
   height:${units(MAP_SYMBOL.objective.box.height)};
-  transform:translate(-50%, calc(${units(-MAP_SYMBOL.objective.box.top)} - var(--map-track-lift,0px)));
+  transform:translate(-50%, ${units(-MAP_SYMBOL.objective.box.top)});
   overflow:visible;
   pointer-events:none
 }
 .ada-controls .ada-map-screen .ada-map-tracked[data-selected]{
-  z-index:4;
-  --map-track-lift:${units(MAP_SELECTION.localBand + MAP_SELECTION.outerEdge)}
+  z-index:4
 }
 .ada-controls .ada-map-screen .ada-map-tracked[data-selected] > path:last-child{
   fill:var(--map-track-selection,${UNLISTED_COLOURS.mapSelection})
@@ -1764,15 +1761,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
             const target = places().find((entry) => entry.id === id);
             const { field, fit: region, inner: room, insets, size, unit } = layout();
             if (target) {
-              view = keepClear(
-                region,
-                room,
-                field,
-                panelTop(size, insets, unit),
-                target,
-                view,
-                id === selected,
-              );
+              view = keepClear(region, room, field, panelTop(size, insets, unit), target, view);
               render();
             }
           }

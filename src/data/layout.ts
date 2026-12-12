@@ -607,12 +607,6 @@ export const MAP_PANEL = {
   textTop: 4,
 } as const;
 
-export const MAP_SELECTION = {
-  galaxyBand: 2,
-  localBand: 3,
-  outerEdge: 1,
-} as const;
-
 export const MAP_SYMBOL = {
   ada: {
     /** Ink keyline outside the hull: a 3 ink stroke under the fill. */

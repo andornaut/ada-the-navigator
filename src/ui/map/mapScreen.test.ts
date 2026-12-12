@@ -86,14 +86,14 @@ describe("explored places and posted leads on the map", () => {
     expect(trackedIndicatorShape("story").path).toBe("M0 -23 L6 -41 L-6 -41 Z");
   });
 
-  it("fills a selected chip and its outer band with the shared selection colour", () => {
+  it("fills the resting chip with the shared selection colour", () => {
     const selected = /\.ada-map-places \.ada-map-place\[aria-pressed="true"\]\{([^}]*)\}/u.exec(
       MAP_SCREEN_STYLE,
     )![1]!;
     expect(selected).toContain(`--map-selection-face:${UNLISTED_COLOURS.mapSelection}`);
-    expect(selected).toContain(`--map-selection-edge:${MAP_COLORS.ink}`);
-    expect(selected).toContain("color:var(--map-selection-edge)");
-    expect(selected).toContain("box-shadow:var(--map-chip-edge)");
+    expect(selected).toContain(`--map-selection-ink:${MAP_COLORS.ink}`);
+    expect(selected).toContain("color:var(--map-selection-ink)");
+    expect(selected).not.toMatch(/width|height|box-shadow/u);
   });
 
   it("presses a Map tool disc to the shared pressed face under a white glyph", () => {

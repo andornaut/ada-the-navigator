@@ -11,7 +11,6 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
-import { MAP_SELECTION } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
@@ -23,7 +22,6 @@ import {
   cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
-  FOCUS_RING,
   font,
   fromAreaLeft,
   fromAreaTop,
@@ -169,9 +167,6 @@ export function destinationAction(
 }
 
 const { colors, label, marker, path, ship: SHIP } = GALAXY_MAP;
-const selectionReach = MAP_SELECTION.galaxyBand + MAP_SELECTION.outerEdge;
-const focusOverhang = units(-FOCUS_RING.outset);
-const focusLabelClearance = units(marker.backing.radius + selectionReach + 1 - label.top);
 const POSITIONS = Array.from({ length: GALAXY_COUNT }, (_, i) => (i + 1) as RoutePosition);
 
 // The labels stay below the route controls in paint order and outside their hit areas.
@@ -305,36 +300,18 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   height:${units(2 * marker.backing.radius)};
   background:${translucentInk(marker.backing.alpha)}
 }
-.ada-controls .ada-route-marker[data-selected] > .ada-route-backing{
-  --route-selection-face:${UNLISTED_COLOURS.mapSelection};
-  --route-selection-edge:${colors.ink};
-  --route-selection-reach:${units(selectionReach)};
-  box-shadow:
-    0 0 0 ${units(MAP_SELECTION.galaxyBand)} var(--route-selection-face),
-    0 0 0 var(--route-selection-reach) var(--route-selection-edge)
-}
-.ada-controls .ada-route-marker[data-earth] .ada-route-disc{
-  background:${UNLISTED_COLOURS.earthOcean};
-  background-image:
-    radial-gradient(ellipse at 30% 30%,${UNLISTED_COLOURS.earthLand} 0 23%,transparent 25%),
-    radial-gradient(ellipse at 70% 65%,${UNLISTED_COLOURS.earthLand} 0 26%,transparent 28%)
-}
 .ada-controls .ada-route-marker:focus-visible{
   outline:none;
   box-shadow:none
 }
-/* Draw the focus ring outside either the resting backing or the selection band. */
+/* Draw keyboard focus around the marker backing. */
 .ada-controls .ada-route-marker:focus-visible > .ada-route-backing::after{
   content:"";
   position:absolute;
-  inset:calc(-1 * var(--route-selection-reach,0px));
+  inset:0;
   border-radius:inherit;
   pointer-events:none;
   ${FOCUS_STYLE}
-}
-/* Keep a logical pixel clear of the label below the selected marker. */
-.ada-controls .ada-route-marker[data-selected]:focus-visible > .ada-route-backing::after{
-  clip-path:inset(${focusOverhang} ${focusOverhang} ${focusLabelClearance} ${focusOverhang})
 }
 .ada-controls .ada-route-disc{
   position:relative;
@@ -348,10 +325,24 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   color:${colors.ink};
   transition:background-color ${GALAXY_MAP_MOVE.unlock.fade}s ease-out
 }
+.ada-controls .ada-route-marker[data-earth] > .ada-route-disc::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  background:
+    radial-gradient(ellipse at 30% 30%,${UNLISTED_COLOURS.earthLand} 0 23%,transparent 25%),
+    radial-gradient(ellipse at 70% 65%,${UNLISTED_COLOURS.earthLand} 0 26%,transparent 28%),
+    ${UNLISTED_COLOURS.earthOcean}
+}
 /* Selection switches instantly while the unlocked hue can still fade beneath it. */
-.ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
-  background-image:linear-gradient(${UNLISTED_COLOURS.mapSelection},${UNLISTED_COLOURS.mapSelection});
-  color:${colors.ink}
+.ada-controls .ada-route-marker[data-selected] > .ada-route-disc{
+  --route-selection-face:${UNLISTED_COLOURS.mapSelection};
+  background-image:linear-gradient(var(--route-selection-face),var(--route-selection-face))
+}
+/* Leave part of the resting face visible around the centred Earth artwork. */
+.ada-controls .ada-route-marker[data-earth][data-selected] > .ada-route-disc::before{
+  inset:${units(2)}
 }
 .ada-controls .ada-route-pulse{
   position:absolute;
@@ -395,13 +386,10 @@ ${PRESSED_LABEL}{
   .ada-controls .ada-route-disc{
     forced-color-adjust:none
   }
-  .ada-controls .ada-route-marker[data-selected] > .ada-route-backing{
+  .ada-controls .ada-route-marker[data-selected] > .ada-route-disc{
     --route-selection-face:SelectedItem;
-    --route-selection-edge:SelectedItemText
-  }
-  .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
-    background:SelectedItem;
-    color:SelectedItemText
+    color:SelectedItemText;
+    border-color:SelectedItemText
   }
   ${SELECTED_LABEL}{
     forced-color-adjust:none;

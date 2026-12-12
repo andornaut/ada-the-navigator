@@ -2,7 +2,6 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
-import { GALAXY_MAP } from "../layout/galaxyMap.ts";
 import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
 
 it("ties the filled state cues to the marker labels and retains the unlock pulse", () => {
@@ -21,12 +20,12 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(GALAXY_MAP_STYLE).toContain(".ada-route-pulse{");
   expect(GALAXY_MAP_STYLE).toContain(`--route-selection-face:${UNLISTED_COLOURS.mapSelection}`);
   const disc = GALAXY_MAP_STYLE.match(
-    /\.ada-route-marker\[data-selected\]:not\(\[data-earth\]\) > \.ada-route-disc\{([^}]+)\}/u,
+    /\.ada-route-marker\[data-selected\] > \.ada-route-disc\{([^}]+)\}/u,
   )?.[1];
   expect(disc).toContain(
-    `background-image:linear-gradient(${UNLISTED_COLOURS.mapSelection},${UNLISTED_COLOURS.mapSelection})`,
+    "background-image:linear-gradient(var(--route-selection-face),var(--route-selection-face))",
   );
-  expect(disc).toContain(`color:${GALAXY_MAP.colors.ink}`);
+  expect(disc).not.toMatch(/width|height|box-shadow/u);
   expect(disc).not.toContain("border");
   // A pressed label pill takes the shared pressed face under a white label.
   expect(GALAXY_MAP_STYLE).toMatch(
@@ -39,7 +38,7 @@ it("rings a focused marker's backing and keeps the forced-colour selection, pres
   // The route actions are Kit buttons: the Kit draws their ring.
   expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-action.ui-standard-button:focus-visible");
   expect(GALAXY_MAP_STYLE).not.toContain(":focus-visible) > [data-route-label=");
-  expect(GALAXY_MAP_STYLE).toContain("inset:calc(-1 * var(--route-selection-reach,0px))");
+  expect(GALAXY_MAP_STYLE).not.toContain("--route-selection-reach");
   // The chart's forced-colours block, the first after the label pill's rule.
   const forced = GALAXY_MAP_STYLE.slice(
     GALAXY_MAP_STYLE.indexOf(
@@ -61,8 +60,8 @@ it("rings a focused marker's backing and keeps the forced-colour selection, pres
   expect(rules(".ada-route-marker:focus-visible > .ada-route-backing::after")).toEqual([
     "outline-color:Highlight;box-shadow:none",
   ]);
-  expect(rules(".ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc")[0]).toBe(
-    "background:SelectedItem;color:SelectedItemText",
+  expect(rules(".ada-route-marker[data-selected] > .ada-route-disc")[0]).toBe(
+    "--route-selection-face:SelectedItem;color:SelectedItemText;border-color:SelectedItemText",
   );
 });
 
