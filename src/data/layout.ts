@@ -219,7 +219,7 @@ export const BALANCE = { icon: 20, line: TYPE.label.lineHeight, markGap: SPACING
 // itemNotice (src/ui/layout/itemNotice.ts)
 
 // The item notice's chip (art/layout.md "Item notice"), in logical px from the HUD rect's top-left
-// corner: 24 high, its top HUD rect top + 34.5 (SPACING.rowGap below the status pill), opaque ink
+// corner: 24 high, its top HUD rect top + 32.5 (2 below the status pill), opaque ink
 // with a 1 rim inside the edge, holding the 20 icon PILL.padding in, a mark gap, then the label
 // and PILL.padding. It centres across on where its gain lands, clamped between the pill's left
 // edge and SPACING.pageInset left of the leftmost weapon target.
@@ -238,7 +238,7 @@ export const ITEM_NOTICE = {
   rise: 4,
   /** The collapsed square round the icon. */
   square: 24,
-  top: 34.5,
+  top: 32.5,
 } as const;
 
 // playView (src/ui/layout/core/playView.ts)
