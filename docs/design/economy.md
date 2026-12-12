@@ -56,3 +56,4 @@ prices and pacing.
 | ada-0551 | Protect existing Cartwheel funding when project prices rise                            | [ada-0551.md](../work/ada-0551.md) |
 | ada-0683 | Unlock Cartwheel Ore deposit in the same docked visit                                  | [ada-0683.md](../work/ada-0683.md) |
 | ada-0694 | Require full project donations and align station rows                                  | [ada-0694.md](../work/ada-0694.md) |
+| ada-0700 | Make station project donation costs explicit                                           | [ada-0700.md](../work/ada-0700.md) |
