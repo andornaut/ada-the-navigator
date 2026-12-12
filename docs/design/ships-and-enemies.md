@@ -39,3 +39,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0675 | Apply the approved encounter cell occupancy by galaxy                    | [ada-0675.md](../work/ada-0675.md) |
 | ada-0681 | Admit and warn for nearby ambient enemy groups                           | [ada-0681.md](../work/ada-0681.md) |
 | ada-0682 | Recover enemy hull after complete disengagement                          | [ada-0682.md](../work/ada-0682.md) |
+| ada-0693 | Show the first retaliator provocation                                    | [ada-0693.md](../work/ada-0693.md) |

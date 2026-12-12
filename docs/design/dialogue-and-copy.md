@@ -35,3 +35,4 @@ explicit answer.
 | ada-0558 | Format Stardust amounts consistently in dialogue and details | [ada-0558.md](../work/ada-0558.md) |
 | ada-0559 | Format Ore amounts consistently in named text                | [ada-0559.md](../work/ada-0559.md) |
 | ada-0620 | Show Stardust grants as an unsigned icon amount in dialogue  | [ada-0620.md](../work/ada-0620.md) |
+| ada-0692 | Recheck Penny’s target before each pending line              | [ada-0692.md](../work/ada-0692.md) |
