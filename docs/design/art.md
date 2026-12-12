@@ -127,3 +127,4 @@ Reference: [art](../../art/README.md).
 | ada-0449 | Recolor Ada's Rapid and Heavy Missiles                                    | [ada-0449.md](../work/ada-0449.md) |
 | ada-0488 | Redraw Earth story backgrounds as pixel scenes around a house cutaway     | [ada-0488.md](../work/ada-0488.md) |
 | ada-0495 | Redraw the soft space backdrops in flat tones                             | [ada-0495.md](../work/ada-0495.md) |
+| ada-0677 | Reuse Art Kit raster operations in art producers                          | [ada-0677.md](../work/ada-0677.md) |
