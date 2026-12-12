@@ -69,3 +69,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0591 | Prepare the GitHub CI delivery build                                      | [ada-0591.md](../work/ada-0591.md) |
 | ada-0592 | Qualify the Delivery Kit 8.10.1 app pin                                   | [ada-0592.md](../work/ada-0592.md) |
 | ada-0604 | Use a supported patched minimatch in the lint tooling                     | [ada-0604.md](../work/ada-0604.md) |
+| ada-0660 | Reduce intermittent flight and map slowdowns                              | [ada-0660.md](../work/ada-0660.md) |
