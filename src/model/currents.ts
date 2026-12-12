@@ -287,7 +287,7 @@ function segmentAt(current: CurrentPath, arc: number): { at: number; index: numb
   const at = clampFromMinimum(0, current.length, arc);
   // Cumulative stations can repeat. A tie belongs to the first segment ending at that arc.
   const boundary = partitionPoint((station) => station < at, current.stations);
-  const index = Math.max(1, Math.min(boundary, current.stations.length - 1));
+  const index = clampFromMinimum(1, current.stations.length - 1, boundary);
   return { at, index };
 }
 

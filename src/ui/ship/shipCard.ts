@@ -1,3 +1,4 @@
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import {
   createFormRows,
@@ -332,7 +333,7 @@ function valueTrack(unit: number, list: FormRowsView, kits: readonly FormRowView
       return width;
     }),
   );
-  return Math.max(1, Math.min(room, Math.ceil(widest - 1e-6)));
+  return clampFromMinimum(1, room, Math.ceil(widest - 1e-6));
 }
 
 /**
