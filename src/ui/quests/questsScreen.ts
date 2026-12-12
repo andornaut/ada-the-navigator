@@ -4,6 +4,7 @@ import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModalit
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import type { PagerView } from "@andornaut/game-kit/runtime/web/ui/dom/pager";
 import { REFUSAL_ATTRIBUTES } from "@andornaut/game-kit/runtime/web/ui/dom/refusalCue";
+import { frameBox, readFrameAxes } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
 
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
@@ -75,12 +76,16 @@ function questPages(
   const limit = measure ? room * readViewUnit(body) : Infinity;
   const gap = measure ? parseFloat(getComputedStyle(body).rowGap) || 0 : 0;
   const children = measure ? Array.from(body.children) : [];
+  const axes = measure ? readFrameAxes(body.ownerDocument) : undefined;
   let index = 0;
   let page: QuestPage = [];
   let rows = 0;
   let height = 0;
   const pages = [page];
-  const childHeight = () => children[index++]?.getBoundingClientRect().height ?? 0;
+  const childHeight = () => {
+    const child = children[index++];
+    return child && axes ? frameBox(axes, child).height : 0;
+  };
   for (const group of groups) {
     const heading = childHeight();
     for (const entry of group.entries) {

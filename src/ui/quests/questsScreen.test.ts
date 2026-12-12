@@ -108,7 +108,7 @@ class QuestNode extends EventTarget {
     return [];
   }
   getBoundingClientRect() {
-    return { height: this.tag === "h3" ? 20 : 48 };
+    return { height: this.tag === "h3" ? 20 : 48, left: 0, top: 0, width: 96 };
   }
   readonly classList = {
     add: (name: string) => this.classList.toggle(name, true),
@@ -337,6 +337,7 @@ function screenFixture(
 ) {
   vi.stubGlobal("document", {
     addEventListener: vi.fn(),
+    body: new QuestNode(),
     createElement: (tag: string) => new QuestNode(tag),
     createElementNS: (_namespace: string, tag: string) => new QuestNode(tag),
     createTextNode: (text: string) => Object.assign(new QuestNode("#text"), { textContent: text }),
