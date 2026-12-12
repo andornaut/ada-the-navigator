@@ -336,7 +336,7 @@ ${PANES} .ada-well{
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
   column-gap:${units(BUTTON_GAP)};
-  padding-inline:${units(SPACING.gap)} ${units(BUTTON_GAP)};
+  padding-inline:${units(BUTTON_GAP)};
   background:${UNLISTED_COLOURS.panelFace};
   border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}
 }
