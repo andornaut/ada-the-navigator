@@ -50,10 +50,14 @@ export interface ChapterContent {
   objectives: readonly string[];
   /**
    * Space dialogue panels by key, one speaker each; narration has none and shows the chapter's
-   * panel title. `then` names the panel Continue shows next.
+   * panel title. `then` names the panel Continue shows next; `action` is the named action that
+   * replaces Next on the way there.
    */
   dialogue: Readonly<
-    Record<string, { speaker?: string; text: string; optional?: string; then?: string }>
+    Record<
+      string,
+      { action?: string; speaker?: string; text: string; optional?: string; then?: string }
+    >
   >;
 }
 
@@ -122,8 +126,6 @@ export interface PremiseContent {
   /** First launch only: Grandma's line after chapter one's opening branch, still in the garden. */
   gardenFarewell: PrologueStep;
   holodisk: {
-    /** Said by whichever outpost gives Ada galaxy one's holodisk, before the insertion. */
-    handover: string;
     /** Plays as each recovered holodisk is inserted into Astra's drive. */
     inserted: readonly PremiseLine[];
     /** Astra's memory lines in the order holodisks are inserted: the Nth plays the Nth. */

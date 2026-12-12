@@ -9,8 +9,8 @@ match their commit's tracked bytes. Source files remain unchanged.
 ## Consumer contract
 
 Serve these outputs under `/art/ui/`. The nested `manifest.json` retains only
-`font-body`, `ui-button`, `ui-button-primary`, `ui-button-tile`, `ui-settings-card` and
-`ui-focus`, preserving their exact entries, slices and
+`font-body`, `ui-button`, `ui-button-primary`, `ui-button-story`, `ui-button-tile`,
+`ui-settings-card` and `ui-focus`, preserving their exact entries, slices and
 relative paths, sorted by key.
 The [settings navigation icon](settings-icon.md) supplies `icon-settings-nav`
 from its separately pinned source. Its entry uses the same sprite schema.
@@ -41,13 +41,14 @@ failure shows Loading failed with Retry, as for a sprite. The list holds
 `ui-close`, `ui-switch-off`, `ui-switch-off-disabled`, `ui-switch-on` and
 `ui-switch-on-disabled`; add each later SVG control there.
 The root manifest is owned by integration. Sprite JSON data and palette schema are unchanged,
-except the three button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
+except the four button sheets' slice, which [the recolour](#dark-lavender-recolour) shortens
 to the 2 px lip. JSON whitespace is normalized.
 
 | Sprite            | Sheet | Frame | Tags (inclusive indices)        | Nine-slice margins |
 | ----------------- | ----- | ----- | ------------------------------- | ------------------ |
 | ui-button         | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-button-primary | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
+| ui-button-story   | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-button-tile    | 48x28 | 16x28 | normal 0, pressed 1, disabled 2 | 2/4/2/4 (l/t/r/b)  |
 | ui-settings-card  | 16x16 | 16x16 | rest 0                          | 2 on each side     |
 | ui-focus          | 16x16 | 16x16 | rest 0                          | 4 on each side     |
@@ -124,7 +125,7 @@ designer and description records (8 to 12) and licence (13, 14) are unchanged.
 `art/tools/controls.ts` reads Chibi's sheets from a checkout of the control-sheet
 commit and writes Ada's sheets with art-kit's `writeSpriteSheet`, which reproduces
 Chibi's PNG and JSON bytes exactly when no colour changes. The colours below
-change; alpha, frames and tags are identical. The three button sheets also
+change; alpha, frames and tags are identical. The four button sheets also
 change geometry and slice:
 
 - Lip: 2 rows instead of Chibi's 4, matching the 2 row top edge (a face row
@@ -140,7 +141,8 @@ change geometry and slice:
 - Slice: centre (2,4,12,20), margins 2/4/2/4, the bottom margin the 2 px lip
   plus the same 2 face rows as the top.
 
-Their JSON data differs from Chibi's only in that slice centre. Rebuild with
+Their JSON data differs from Chibi's only in that slice centre, and in the sheet
+name for the two sheets drawn from another source sheet. Rebuild with
 `node art/tools/controls.ts <chibis-way-home>/public/art/sprites`, then run
 Prettier on the written JSON.
 
@@ -156,6 +158,10 @@ Prettier on the written JSON.
 | `ui-button-primary` | `#262b44`     | `#8a7148`  | Lip                     |
 | `ui-button-primary` | `#5a6988`     | `#d2b886`  | Top highlight           |
 | `ui-button-primary` | `#c0cbdc`     | `#2f2d3d`  | Disabled face           |
+| `ui-button-story`   | `#3a4466`     | `#65c9bf`  | Face                    |
+| `ui-button-story`   | `#262b44`     | `#1d9793`  | Lip                     |
+| `ui-button-story`   | `#5a6988`     | `#75e2d7`  | Top highlight           |
+| `ui-button-story`   | `#c0cbdc`     | `#2f2d3d`  | Disabled face           |
 | `ui-button-tile`    | `#8b9bb4`     | `#46425e`  | Shop row face           |
 | `ui-button-tile`    | `#5a6988`     | `#2f2d3d`  | Lip and edge            |
 | `ui-button-tile`    | `#c0cbdc`     | per frame  | See the per-frame table |
@@ -180,7 +186,10 @@ from `#9690b4` to `#aaa4c6` applied to `#46425e`:
 | `ui-button-tile` | 2 (disabled)          | `#c0cbdc`     | `#2f2d3d`  | Disabled face |
 
 `ui-button-primary` has a separate highlight colour; its `#c0cbdc` appears only
-in the disabled frame. `ui-button-tile` is drawn from Chibi's `ui-button`. It
+in the disabled frame. `ui-button-story` is drawn from Chibi's
+`ui-button-primary`; its lip and highlight are the primary's Oklab steps from
+its face ([Story face](controls.md#story-face)). `ui-button-tile` is drawn from
+Chibi's `ui-button`. It
 is the [shop](shop.md) item row. Ink `#181425` and white `#ffffff` stay unchanged except
 where listed. The card icons are in [Settings row icons](settings-icons.md).
 
@@ -188,6 +197,7 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | ui-button.png         | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `e8f2d5ec58049fed85031111ae9c10d30e3afb8148226696760f1de2d3dd65c6` |
 | ui-button-primary.png | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0` |
+| ui-button-story.png   | `6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0` | `0a3983c4324520433593a2cf1914cd9696ac73c69a3fb72e031eab0a762886f9` |
 | ui-button-tile.png    | `4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79` | `53f8fd1418e4f6a98a870c1d41f252e466d9b9dc6d6b757a600f9a3b34aaf110` |
 | ui-settings-card.png  | `ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a` | `e913c7a895aa3beaa147af8498e2e036d737de1cfcce982c679c832ac8ffaebc` |
 | ui-focus.png          | `890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9` | `34773bdb51ed6918464b2a19d094e6bf364534a2036b03a4f1ce1261b3e12aae` |
@@ -196,6 +206,7 @@ where listed. The card icons are in [Settings row icons](settings-icons.md).
 | ---------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------ |
 | ui-button.json         | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `7fb970ee0a1f7f9fc67a0d139d46ed3290140b962abc6bb48197c6d8d50195af` |
 | ui-button-primary.json | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473` |
+| ui-button-story.json   | `88f3e07931a03dae1ba10b434bcd2e19d85e64cfffc29f73c612eae709558cbb` | `d95e79fef88b8402b656c75f82687c01753dd6ec42a85466a88ca8505e09409e` |
 | ui-button-tile.json    | `9e1f2de00f2d281852399f93e82eabdbf0b4310de6114d71d1d5d7e2120a8edd` | `41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22` |
 
 ## Licensing
@@ -233,7 +244,7 @@ control-sheet commit has the same manifest, sprite PNG and sprite JSON bytes.
 | sprites/ui-focus.json                       | `1ab8a4c81c35ab038530df74ae6be1f696a5dd766f4688f22dc6411ae521390c` |
 | palette.json                                | `083925bef07449205f067a6826adab748fa8e3d33658d111d6259f77292c9928` |
 | manifest.json (source full)                 | `17f5bb498704ebba47b3faf5f7e71cbe343b91a95f4e21ba4f7522a1c2fe2ebd` |
-| manifest.json (destination subset)          | `1c8d0292d2d3c72bfc690442c35278ac2bf4ac6d34144d288d8129ad6cc30bba` |
+| manifest.json (destination subset)          | `eaa9aef0f557e42555e5fb1db9096084ec849c0b858ab20c73185df708c356c1` |
 
 ## Formatted destination metadata SHA-256
 

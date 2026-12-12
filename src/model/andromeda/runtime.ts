@@ -59,24 +59,19 @@ export const ANDROMEDA_PARTS = "beaconParts";
 const memory = (progress: GalaxyProgress) => progress.andromeda;
 const remember = (progress: GalaxyProgress) => (progress.andromeda ??= {});
 
-/** One index per approved objective, with the handover distinct from the return to Earth. */
+/** One index per approved objective; the beacon repair hands over the holodisk. */
 export function andromedaObjectiveIndex(progress: GalaxyProgress): number {
   return progress.questComplete
-    ? progress.holodisk
-      ? ANDROMEDA_CHAPTER.objectives.length - 1
-      : 6
-    : Math.min(6, progress.stage);
+    ? ANDROMEDA_CHAPTER.objectives.length - 1
+    : Math.min(ANDROMEDA_CHAPTER.objectives.length - 2, progress.stage);
 }
 
 /** Story targets stay bound to the station and settlement accepted with Pip. */
 export function andromedaObjective(context: ChapterContext): string | null {
   const { progress } = context;
   const target = memory(progress);
-  if (progress.holodisk) {
-    return null;
-  }
   if (progress.questComplete) {
-    return ANDROMEDA_PLACES.pip;
+    return null;
   }
   switch (progress.stage) {
     case 1:
@@ -89,8 +84,6 @@ export function andromedaObjective(context: ChapterContext): string | null {
       return target?.settlement ?? null;
     case 5:
       return ANDROMEDA_PLACES.beacon;
-    case 6:
-      return ANDROMEDA_PLACES.pip;
     default:
       return null;
   }
@@ -140,7 +133,7 @@ export function ensureAndromedaWorld(context: ChapterContext): void {
 function dialogue(context: ChapterContext, id: AndromedaConversationId): DialogueState {
   const entry = andromedaConversation(context.progress, id);
   return {
-    choices: [{ id: "continue", label: context.content.labels.next ?? "" }],
+    choices: [{ id: "continue", label: entry.action ?? context.content.labels.next ?? "" }],
     context: `andromeda:${id}`,
     text: entry.lines
       .map((line) => (line.speaker ? `${line.speaker}: ${line.text}` : line.text))
@@ -162,13 +155,7 @@ function relevant(progress: GalaxyProgress, id: AndromedaConversationId): boolea
     case "parts":
       return progress.stage === 4 && Boolean(memory(progress)?.settlement);
     case "repaired":
-      // Not once the holodisk completes the chapter: a story card plays only at its stage.
-      return (
-        (progress.stage === 6 && !progress.holodisk) ||
-        (progress.stage === 5 && progress.questItem === ANDROMEDA_PARTS)
-      );
-    case "holodisk":
-      return progress.stage === 6 && progress.questComplete && !progress.holodisk;
+      return progress.stage === 5 && progress.questItem === ANDROMEDA_PARTS;
   }
   return false;
 }
@@ -188,11 +175,7 @@ export function andromedaAction(
       worldStationById(flightStationContext(flight), ECONOMY, 5, destination)) ||
     (progress.stage === 3 && destination === target?.station) ||
     (progress.stage === 4 && destination === target?.settlement) ||
-    (progress.stage === 6 &&
-      destination === ANDROMEDA_PLACES.beacon &&
-      relevant(progress, "repaired")) ||
-    (destination === ANDROMEDA_PLACES.pip &&
-      (relevant(progress, "confession") || relevant(progress, "holodisk")))
+    (destination === ANDROMEDA_PLACES.pip && relevant(progress, "confession"))
   ) {
     return "talk";
   }
@@ -256,11 +239,7 @@ export function useAndromeda(
     return { dialogue: dialogue(context, "parts") };
   }
   if (destination === ANDROMEDA_PLACES.beacon && relevant(progress, "repaired")) {
-    const result = progress.stage === 5 ? finishAndPrepare(context, "repaired") : {};
-    return { ...result, dialogue: dialogue(context, "repaired") };
-  }
-  if (destination === ANDROMEDA_PLACES.pip && relevant(progress, "holodisk")) {
-    return { dialogue: dialogue(context, "holodisk") };
+    return { ...finishAndPrepare(context, "repaired"), dialogue: dialogue(context, "repaired") };
   }
   return undefined;
 }
@@ -304,15 +283,11 @@ function finish(context: ChapterContext, id: AndromedaConversationId): ChapterRe
       break;
     }
     case "repaired":
-      if (progress.stage === 5) {
-        progress.questItem = null;
-        progress.stage = 6;
-        finishCourierAmbush(context);
-        return { complete: true };
-      }
-      break;
-    case "holodisk":
-      return { holodisk: { giver: "Pip" } };
+      progress.questItem = null;
+      progress.stage = 6;
+      finishCourierAmbush(context);
+      // Pip hands over the holodisk in the same conversation, so Close and Skip still reach it.
+      return { complete: true, holodisk: { handover: true } };
   }
   return {};
 }
@@ -357,7 +332,14 @@ export function chooseAndromeda(
     return undefined;
   }
   const id = parsed[1] as AndromedaConversationId;
-  return relevant(context.progress, id) ? finishAndPrepare(context, id) : undefined;
+  const { progress } = context;
+  if (id === "repaired" && progress.holodisk) {
+    return { dialogue: dialogue(context, "holodisk") };
+  }
+  if (id === "holodisk") {
+    return progress.holodisk ? { holodiskMemory: true } : undefined;
+  }
+  return relevant(progress, id) ? finishAndPrepare(context, id) : undefined;
 }
 
 const courierProgress = new WeakMap<FlightState, GalaxyProgress>();

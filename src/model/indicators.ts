@@ -141,10 +141,8 @@ export function objectiveDestination(
   minerReady: boolean,
 ): string | null {
   if (progress.questComplete) {
-    // Any outpost hands over galaxy one's holodisk; the hub sells galaxy two's.
-    return progress.holodisk
-      ? null
-      : (({ 1: "workshop", 2: "hub" } as Partial<Record<GalaxyNumber, string>>)[galaxy] ?? null);
+    // The hub sells galaxy two's holodisk.
+    return !progress.holodisk && galaxy === 2 ? "hub" : null;
   }
   // A placeholder galaxy has no story destinations.
   if (!progress.introduced) {

@@ -105,6 +105,7 @@ describe("Sunflower spare-parts approaches", () => {
     const panel = pending.state.dialogue!;
     const interaction = new InteractionConversation();
     interaction.show(interactionCopy(1, panel), panel);
+    expect(interaction.routeTopicExit).toBe(true);
     interaction.topicExitAction()();
     while (interaction.nextAction === "page") {
       interaction.advance();
@@ -117,6 +118,7 @@ describe("Sunflower spare-parts approaches", () => {
       { id: "continue", label: "Go straight to the workshop" },
       { id: "viaGrowers", label: "Go past the growers" },
     ]);
+    expect(interaction.choices.every(({ id }) => interaction.routeChoice(id))).toBe(true);
 
     pending.choose("viaGrowers");
     const via = relaunch(CONTENT, pending.save());
@@ -157,15 +159,13 @@ describe("Sunflower spare-parts approaches", () => {
       model.interact();
       expect(model.state.dialogue?.context).toBe("deliveryComplete");
       expect(model.state.progress[1]).toMatchObject({
+        holodisk: true,
         questComplete: true,
         questItem: null,
         stage: 4,
       });
-      readCards(model);
-      model.interact();
+      model.choose("continue");
       expect(model.state.dialogue?.context).toBe("holodiskHandover");
-      readCards(model);
-      expect(model.state.progress[1].holodisk).toBe(true);
     }
   });
 

@@ -593,7 +593,7 @@ describe("Local Map tracked indicator", () => {
     expect(faces(model)).toEqual({ [growers.id]: "project" });
   });
 
-  it("leaves the story objective bare once untracked or once the chapter's story completes", () => {
+  it("leaves the story objective bare once untracked and clears it once the story completes", () => {
     const { growers, model, progress, salvagers, workshop } = fixture();
     exploreAround(progress, [growers, salvagers, workshop]);
     expect(mapPlace(model, workshop.id)).toMatchObject({ objective: true, tracked: "story" });
@@ -602,10 +602,15 @@ describe("Local Map tracked indicator", () => {
     expect(faces(model)).toEqual({});
     expect(model.trackQuest("story:1:1")).toBe(true);
     expect(faces(model)).toEqual({ [workshop.id]: "story" });
-    // The quest done and the chapter resolved, the workshop keeps the holodisk hand-over.
-    Object.assign(progress, { questComplete: true, questItem: null, resolved: true });
+    // The completing conversation handed over the holodisk, so no objective remains.
+    Object.assign(progress, {
+      holodisk: true,
+      questComplete: true,
+      questItem: null,
+      resolved: true,
+    });
     expect(model.trackedQuest).toBeNull();
-    expect(mapPlace(model, workshop.id).objective).toBe(true);
+    expect(mapPlace(model, workshop.id).objective).toBe(false);
     expect(faces(model)).toEqual({});
   });
 });

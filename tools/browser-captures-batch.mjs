@@ -3080,7 +3080,7 @@ export function batchCaptures(ctx) {
         projects: ["spareBeacon"],
         screen: { x: -90, y: -30 },
       });
-      model.state.progress[5].questComplete = true;
+      Object.assign(model.state.progress[5], { holodisk: true, questComplete: true });
       return model;
     };
     const cases = [
@@ -4762,6 +4762,104 @@ export function batchCaptures(ctx) {
     await ctx.pageShot("job-completion-dialogue.png");
     await completion.click();
     await completion.waitFor({ state: "hidden" });
+  }
+
+  // The deliveries that complete a quest and hand over its holodisk in the same conversation,
+  // Sunflower's spare parts at the workshop and Andromeda's beacon parts at the dark beacon, on
+  // the notched phone and at 720x360: each conversation's opening page, the named action at its
+  // outcome on the story face (normal, focused and pressed), and the handover that action
+  // continues into.
+  async function questHandover() {
+    const sunflower = () => {
+      const { flight, model, reach } = sunflowerOutposts();
+      Object.assign(model.state.progress[1], {
+        introduced: true,
+        known: ["growers", "workshop", "salvagers"],
+        questItem: "parts",
+        stage: 3,
+      });
+      reach("workshop");
+      withoutEnemies(flight);
+      flight.shots = [];
+      model.state.dialogue = null;
+      assert.deepEqual(model.useTarget, { action: "deliver", id: "workshop" });
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "deliveryComplete");
+      return model;
+    };
+    const andromeda = () => {
+      const model = destinationModel(5, "darkBeacon", { screen: { x: -90, y: -30 } });
+      Object.assign(model.state.progress[5], {
+        introduced: true,
+        questItem: "beaconParts",
+        stage: 5,
+      });
+      // One step admits the beacon's Fix offer for the new stage.
+      model.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+      assert.deepEqual(model.useTarget, { action: "deliver", id: "darkBeacon" });
+      model.interact();
+      assert.equal(model.state.dialogue?.context, "andromeda:repaired");
+      return model;
+    };
+    const chapters = [
+      ["sunflower", sunflower, "Is there anything else?"],
+      ["andromeda", andromeda, "Pip, what are you holding?"],
+    ];
+    await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
+      await inTurn(chapters, async ([chapter, build, action]) => {
+        const name = `quest-handover-${chapter}-${sizeName(insets, viewport)}`;
+        const model = build();
+        assert.equal(model.state.progress[model.state.flight.galaxy].holodisk, true);
+        await open(canonical(model, name), { frozen: false, viewport });
+        const page = ctx.page();
+        if (insets) {
+          await ctx.phoneInsets();
+        }
+        await page.clock.resume();
+        const card = page.locator('[data-dialog="conversation"]');
+        await card.waitFor({ state: "visible" });
+        const settle = async () => {
+          await page.mouse.move(0, 0);
+          await page.waitForTimeout(400);
+        };
+        await settle();
+        await ctx.pageShot(`${name}-1-opening.png`);
+        // Each page's primary button reads on to the outcome, where the named action shows.
+        const named = card.locator("button:visible", { hasText: action });
+        const primary = card.locator('button[data-ui-button-role="primary"]:visible');
+        const readOn = async (pages) => {
+          if ((await named.count()) > 0) {
+            return;
+          }
+          assert.ok(pages > 0, `${chapter}'s named action shows within twelve pages`);
+          await primary.first().click();
+          await page.waitForTimeout(250);
+          await readOn(pages - 1);
+        };
+        await readOn(12);
+        await settle();
+        assert.equal(await named.evaluate((button) => button.matches(".ada-story-route")), true);
+        await ctx.pageShot(`${name}-2-action.png`);
+        // A key press first, so the focus is keyboard focus and draws the ring.
+        await page.keyboard.press("Shift");
+        await named.focus();
+        assert.equal(await named.evaluate((button) => button.matches(":focus-visible")), true);
+        await page.waitForTimeout(150);
+        await ctx.pageShot(`${name}-2-action-focused.png`);
+        await named.blur();
+        // Held down for the pressed face, then released on the action, which activates it.
+        const box = await named.boundingBox();
+        assert.ok(box, `${chapter}'s named action has a box`);
+        await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+        await page.mouse.down();
+        await page.waitForTimeout(100);
+        await ctx.pageShot(`${name}-2-action-pressed.png`);
+        await page.mouse.up();
+        await card.locator("button:visible", { hasText: action }).waitFor({ state: "detached" });
+        await settle();
+        await ctx.pageShot(`${name}-3-handover.png`);
+      });
+    });
   }
 
   async function rescueDelivery() {
@@ -10914,6 +11012,7 @@ export function batchCaptures(ctx) {
     "salvagers-yard": salvagersYard,
     "rescue-delivery": rescueDelivery,
     "job-completion-dialogue": jobCompletionDialogue,
+    "quest-handover": questHandover,
     "asteroid-clumps": () => asteroidClumps(),
     "asteroid-density": asteroidDensity,
     backdrops,

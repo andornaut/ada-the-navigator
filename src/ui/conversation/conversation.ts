@@ -31,7 +31,7 @@ import {
 } from "../../model/index.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import { showDialogueChoiceStatus, showStoryRoute } from "../dialogueChoice.ts";
 import {
   createDialoguePaging,
   createDialoguePanel,
@@ -685,6 +685,7 @@ export function createInteractionCard(
       callback: (() => void) | null,
       primary = false,
       status?: "completed" | "quest",
+      route = false,
     ) => {
       let stopRefusal: (() => void) | undefined;
       const run = () => {
@@ -711,6 +712,9 @@ export function createInteractionCard(
       const { element: button } = action;
       button.classList.add("ada-story-button");
       setButtonRole(primary ? "primary" : "secondary", button);
+      if (route) {
+        showStoryRoute(button);
+      }
       button.hidden = true;
       if (status) {
         showDialogueChoiceStatus(button, label, status);
@@ -737,7 +741,7 @@ export function createInteractionCard(
         );
       }
       if (state.topicExitLabel) {
-        add(state.topicExitLabel, state.topicExitAction(), true);
+        add(state.topicExitLabel, state.topicExitAction(), true, undefined, state.routeTopicExit);
       } else if (state.nextAction === "page") {
         navigation.next = page(CONTENT.labels.next ?? "", () => state.advance());
       } else if (state.nextAction === "continue") {
@@ -753,6 +757,7 @@ export function createInteractionCard(
               : () => state.choose(choice.id, () => options.choose(choice.id)),
             state.choices.length === 1,
             !choice.refused && state.questChoice(choice.id, context) ? "quest" : undefined,
+            state.routeChoice(choice.id),
           );
         }
       }

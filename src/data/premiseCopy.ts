@@ -45,7 +45,6 @@ export const PREMISE: PremiseContent = {
     text: "Think it over on your way home, love. You've got time.",
   },
   holodisk: {
-    handover: "We found this drifting near our outposts. Take it. And thank you.",
     inserted: [
       { text: "Ada slides the holodisk into Astra's drive." },
       { speaker: "Astra", text: "Memory restored. I've found new coordinates." },

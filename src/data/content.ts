@@ -21,11 +21,13 @@ export const CONTENT: GameContent = {
         "sleeves. The garden is finally taking root.",
       dialogue: {
         deliveryComplete: {
+          action: "Is there anything else?",
           speaker: "Workshop",
           text: [
             "Now we can repair the growers' equipment. We'll arrange the next ",
             "exchange ourselves. Thank you for introducing us!",
           ].join(""),
+          then: "holodiskHandover",
         },
         grower: {
           optional: [
@@ -38,6 +40,10 @@ export const CONTENT: GameContent = {
             "There's a workshop out here somewhere. Would you take them some food ",
             "and ask for help?",
           ].join(""),
+        },
+        holodiskHandover: {
+          speaker: "Workshop",
+          text: "We found this drifting near our outposts. Take it. And thank you.",
         },
         salvager: {
           optional: [
@@ -70,7 +76,6 @@ export const CONTENT: GameContent = {
         "Take the growers' food to the workshop",
         "Take the tool kit to the salvagers",
         "Bring spare parts to the workshop",
-        "Collect the holodisk from the outposts",
         "Go home to Earth when ready",
       ],
       opening:

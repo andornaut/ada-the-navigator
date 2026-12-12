@@ -11,7 +11,7 @@ import {
 } from "../../model/index.ts";
 import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { showDialogueChoiceStatus } from "../dialogueChoice.ts";
+import { showDialogueChoiceStatus, showStoryRoute } from "../dialogueChoice.ts";
 import type { createDialoguePanel, DialoguePageAction, DialoguePaging } from "../dialoguePanel.ts";
 import { matchingDialogueText } from "../dialogueText.ts";
 
@@ -91,6 +91,7 @@ export function createStationTalk(
       preferFocus = false,
       status?: "completed" | "quest",
       enabled = true,
+      route = false,
     ) => {
       const current = (button: HTMLButtonElement): boolean => {
         if (!canUse(button)) {
@@ -133,6 +134,9 @@ export function createStationTalk(
       button.disabled = !enabled;
       button.classList.add("ada-story-button");
       setButtonRole("secondary", button);
+      if (route) {
+        showStoryRoute(button);
+      }
       if (status) {
         showDialogueChoiceStatus(button, label, status);
       }
@@ -165,7 +169,15 @@ export function createStationTalk(
       );
     }
     if (state.topicExitLabel) {
-      add(state.topicExitLabel, state.topicExitAction(), "choice", true);
+      add(
+        state.topicExitLabel,
+        state.topicExitAction(),
+        "choice",
+        true,
+        undefined,
+        true,
+        state.routeTopicExit,
+      );
     } else if (state.nextAction === "page") {
       add(CONTENT.labels.next ?? "", () => state.advance(), "end", true);
     } else if (state.nextAction === "continue") {
@@ -179,6 +191,7 @@ export function createStationTalk(
           state.choices.length === 1,
           !choice.refused && state.questChoice(choice.id, visit.context) ? "quest" : undefined,
           !choice.refused && state.canReplayChoice(choice.id),
+          state.routeChoice(choice.id),
         );
       }
     }

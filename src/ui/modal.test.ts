@@ -5,12 +5,13 @@ import { MODAL_COVERED_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/
 import { describe, expect, it } from "vitest";
 
 import { HUD_BUTTON, LOADING_LAYER } from "../data/layout.ts";
+import { TASK_COLORS } from "../data/taskCategories.ts";
 import { ADA_CONTROL_PRESENTATION_STYLE } from "./layout/controlPresentation.ts";
 import { CARD_CLOSE } from "./layout/core/cardFrame.ts";
 import { COLOURS } from "./layout/core/colours.ts";
 import { CONTROL_ROW, TEXT_BUTTON } from "./layout/core/controls.ts";
 import { font, slice, units } from "./layout/core/css.ts";
-import { BUTTON_GAP, PRESS_CUE, SPACING } from "./layout/core/tokens.ts";
+import { BUTTON_FACE, BUTTON_GAP, PRESS_CUE, SPACING } from "./layout/core/tokens.ts";
 import { LOADING_STYLE } from "./loading/loadingBar.ts";
 import {
   BUTTON_SLICE,
@@ -144,6 +145,16 @@ describe("modal buttons", () => {
     expect(
       rule(`${UI_SCOPE} .ada-button[data-ui-button-role="primary"]${PRESS_CUE}${enabled}`),
     ).toContain("border-image-source:var(--ui-button-primary-pressed)");
+    // A story route choice draws the story sheet over its role, its face its background.
+    expect(rule(`${UI_SCOPE} .ada-button.ada-story-route`)).toContain(
+      `background:${TASK_COLORS.story}`,
+    );
+    expect(rule(`${UI_SCOPE} .ada-button.ada-story-route${PRESS_CUE}${enabled}`)).toContain(
+      "border-image-source:var(--ui-button-story-pressed)",
+    );
+    expect(rule(`${UI_SCOPE} .ada-button.ada-story-route:disabled`)).toContain(
+      `background:${BUTTON_FACE.disabled}`,
+    );
     // Disabled and unavailable: the flat face over the full 48, centred at 24, as the normal.
     expect(rule(`${UI_SCOPE} .ada-button:disabled`)).toContain(padding(2, 2));
     expect(rule(`${UI_SCOPE} .ada-button[aria-disabled="true"]:active`)).toContain(padding(2, 2));

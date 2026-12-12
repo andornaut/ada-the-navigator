@@ -266,21 +266,18 @@ function finishAndromeda(model: GameModel): void {
   visit("darkBeacon");
   model.interact();
   continuePanel("repaired");
-  expect(model.state.progress[5].questComplete).toBe(true);
-  visit("pip");
-  model.interact();
+  expect(model.state.progress[5]).toMatchObject({ holodisk: true, questComplete: true });
   continuePanel("holodisk");
   readStory(model);
-  expect(model.state.progress[5].holodisk).toBe(true);
   finishHome(model);
   expect(model.state.progress[5].resolved).toBe(true);
 }
-/** Recovers the current galaxy one or two holodisk and continues past its insertion. */
+/**
+ * Recovers the current galaxy one or two holodisk and continues past its insertion. Galaxy one's
+ * delivery conversation has already continued into its handover.
+ */
 function recoverHolodisk(model: GameModel) {
-  if (model.state.flight!.galaxy === 1) {
-    arrive(model, "workshop");
-    model.interact();
-  } else {
+  if (model.state.flight!.galaxy !== 1) {
     // Dock waits for the docking scene and its line, then the hub's shop sells the holodisk.
     const flight = model.state.flight!;
     if (flight.storyScene?.lineDue) {
@@ -366,6 +363,7 @@ describe("Captain Tally in Sunflower", () => {
     talk(model, "salvagers");
     expect(model.state.progress[1].capitalBoss).toBeUndefined();
     talk(model, "workshop");
+    recoverHolodisk(model);
     model.step(0.01, idle);
     expect(model.state.progress[1].capitalBoss?.phase).toBe("active");
     expect(model.map?.places.find((place) => place.id === id)).toMatchObject({
@@ -385,9 +383,6 @@ describe("Captain Tally in Sunflower", () => {
 
   it("preserves the optional patrol, named hail and wounded hull through paging, Continue and a new flight", () => {
     let model = traded();
-    expect(model.bossHud()).toBeNull();
-    expect(model.state.progress[1].holodisk).toBe(false);
-    recoverHolodisk(model);
     expect(model.bossHud()).toBeNull();
     expect(model.state.progress[1].capitalBoss?.phase).toBe("active");
 

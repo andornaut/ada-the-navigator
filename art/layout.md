@@ -1083,6 +1083,23 @@ clears on undock or when a standalone conversation closes. Marked quest
 choices use the existing 16 logical px `map-destination` icon and the
 accessible cue "Advances the quest".
 
+Every choice on the route to the conversation's quest outcome takes the
+[story face](controls.md#story-face), here and in Station Talk.
+[Gameplay](../gameplay/rules.md) sets the route; the quest icon stays on the
+choice that advances the quest.
+
+| Control                                                                             | Face                                        |
+| ----------------------------------------------------------------------------------- | ------------------------------------------- |
+| Choice on the route to the quest outcome                                            | Story `ui-button-story`                     |
+| A topic list's named action that resumes the main dialogue toward the quest outcome | Story `ui-button-story`                     |
+| Optional topic                                                                      | Secondary `ui-button`                       |
+| Other choice off the route                                                          | Secondary `ui-button`, unchanged            |
+| Named action or sole choice off the route                                           | Primary `ui-button-primary`, unchanged      |
+| Previous                                                                            | Secondary `ui-button`, unchanged            |
+| Next                                                                                | Primary `ui-button-primary`, unchanged      |
+| Undock, in the Station footer                                                       | Primary `ui-button-primary`, unchanged      |
+| Disabled or unavailable choice                                                      | Disabled face `#2f2d3d`, whatever its route |
+
 Choices, named actions, Previous and Next are standard 48 text actions, as on
 the [storybook page](#storybook-page). The panel is the Game Kit hosted
 dialogue panel (`createHostedDialoguePanel`) in Ada's card: the text column
@@ -1211,7 +1228,9 @@ measures 638.98); the rule values are the specification.
   actions whose faces are their press areas, so the dialogue panel reserves
   no press margin below its last action. That face ends at the body's bottom,
   the top of the separator band, 12 above the stroke.
-- Talk content: Station Talk draws no task outline, tint or inset. The
+- Talk content: Station Talk draws no task outline, panel tint or inset;
+  route choices take the story face as on the
+  [conversation card](#conversation-card). The
   speaker tab, text, portrait, choices and paging faces sit flush with the
   body's content edges, quest page or not. The storybook page and the
   conversation card keep their own rules.

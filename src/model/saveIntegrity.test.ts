@@ -92,7 +92,7 @@ it("preserves legitimate legacy progression, pending ownership and actual casual
       save.progress[1].known = [];
     },
     (save: typeof source) => {
-      save.progress[1].questComplete = true;
+      Object.assign(save.progress[1], { holodisk: true, questComplete: true });
     },
     (save: typeof source) => {
       save.flight!.world.notables["route:growers"] = null;

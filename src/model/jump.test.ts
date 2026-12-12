@@ -447,7 +447,7 @@ describe("quantum jump home", () => {
   it("plays a genuinely waiting home scene after the morning", () => {
     const model = launched();
     seenHome(model);
-    model.state.progress[1].questComplete = true;
+    Object.assign(model.state.progress[1], { holodisk: true, questComplete: true });
     deplete(model);
     model.storyNext();
     model.storyTick(OVERNIGHT_SLEEP.seconds, OVERNIGHT_SLEEP.seconds);
@@ -519,7 +519,7 @@ describe("quantum jump home", () => {
     expect(model.storyView).toBeNull();
     const waiting = launched();
     seenHome(waiting);
-    waiting.state.progress[1].questComplete = true;
+    Object.assign(waiting.state.progress[1], { holodisk: true, questComplete: true });
     waiting.backToTitle();
     waiting.continueGame();
     expect(waiting.state.mode).toBe("space");
@@ -533,7 +533,7 @@ describe("quantum jump home", () => {
     expect(model.screen).toBe("start");
     const resolving = launched();
     seenHome(resolving);
-    resolving.state.progress[1].questComplete = true;
+    Object.assign(resolving.state.progress[1], { holodisk: true, questComplete: true });
     resolving.returnHome();
     expect(resolving.roomPage).toBe(false);
     const before = resolving.storyView;

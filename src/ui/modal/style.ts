@@ -74,6 +74,8 @@ const ENABLED_TEXT_CONTROL = `:where(
 )`;
 // The Kit's presentation role mark (setButtonRole, or a Kit button's appearance role).
 const PRIMARY = '[data-ui-button-role="primary"]';
+// A route choice keeps its Kit role and draws the story sheet in its place (showStoryRoute).
+const STORY = ".ada-story-route";
 const SPECIAL_BUTTON_SHAPES = `
   .ada-exchange-amount,.ada-quest-list [data-quest-id]
 `;
@@ -307,6 +309,18 @@ ${UI_SCOPE} .ada-button:disabled{
 }
 ${UI_SCOPE} .ada-button${PRIMARY}:disabled{
   border-image-source:var(--ui-button-primary-disabled)
+}
+/* Each role's background is its face, so the pressed frame's clear top rows show the face. */
+${UI_SCOPE} .ada-button${STORY}{
+  background:${BUTTON_FACE.story};
+  border-image-source:var(--ui-button-story-normal)
+}
+${UI_SCOPE} .ada-button${STORY}${PRESS_CUE}${ENABLED_TEXT_CONTROL}{
+  border-image-source:var(--ui-button-story-pressed)
+}
+${UI_SCOPE} .ada-button${STORY}:disabled{
+  background:${BUTTON_FACE.disabled};
+  border-image-source:var(--ui-button-story-disabled)
 }
 @media (forced-colors:active){
   ${UI_SCOPE} .ada-button:disabled{

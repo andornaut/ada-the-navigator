@@ -188,20 +188,31 @@ function repairBeacon(initial: GameModel): GameModel {
   expect(model.state.progress[5].redact).toBeUndefined();
   expect(model.map?.places.some(({ id }) => id === ANDROMEDA_REDACT.id)).toBe(false);
   model.interact();
-  expect(model.state.progress[5]).toMatchObject({ questComplete: true, questItem: null, stage: 6 });
+  // The repair completes the quest and Pip's handover in the same conversation.
+  const repaired = { holodisk: true, questComplete: true, questItem: null, stage: 6 };
+  expect(model.state.progress[5]).toMatchObject(repaired);
   expect(model.state.dialogue?.text.split("\n\n")[0]).toContain(
     ANDROMEDA_CONVERSATIONS.repaired.lines[2].text,
   );
+  expect(model.state.dialogue?.choices).toEqual([
+    { id: "continue", label: "Pip, what are you holding?" },
+  ]);
   model = relaunch(CONTENT, model.save());
-  expect(model.state.progress[5]).toMatchObject({ questComplete: true, questItem: null, stage: 6 });
+  expect(model.state.progress[5]).toMatchObject(repaired);
   continuePanel(model, "andromeda:repaired");
+  expect(model.state.dialogue).toMatchObject({ context: "andromeda:holodisk", title: "Pip" });
   expect(redactEligible()).toBe(true);
   expect(model.state.progress[5].redact?.phase).toBe("active");
-  expect(model.state.progress[5]).toMatchObject({
-    questComplete: true,
-    questItem: null,
-    stage: 6,
-  });
+  expect(model.state.progress[5]).toMatchObject(repaired);
+  return model;
+}
+
+/** Reads Pip's handover and the holodisk moment back to the flight. */
+function readHandover(model: GameModel): GameModel {
+  continuePanel(model, "andromeda:holodisk");
+  expect(model.state.dialogue?.context).toBe("holodiskMoment");
+  readStory(model);
+  expect(model.state.dialogue).toBeNull();
   return model;
 }
 
@@ -215,7 +226,7 @@ describe("repaired Andromeda lane", () => {
     expect(sample(launched)).toBeNull();
     launched.andromedaCourierDisplayed(launched.state.flight!);
     expect(launched.state.seenConversations).not.toContain("andromeda:lane-courier:sighted");
-    const model = repairBeacon(launched);
+    const model = readHandover(repairBeacon(launched));
     const flight = model.state.flight!;
     const progress = model.state.progress[5];
     const beacon = progress.requiredSites!.darkBeacon!;
@@ -268,7 +279,7 @@ describe("repaired Andromeda lane", () => {
     };
 
     stage("records one real sight and restores it pending on Continue", () => {
-      model = repairBeacon(launch(301));
+      model = readHandover(repairBeacon(launch(301)));
       const flight = model.state.flight!;
       model.andromedaCourierDisplayed({ ...flight });
       expect(model.state.seenConversations).not.toContain(sighted);
@@ -463,11 +474,8 @@ describe("mounted Andromeda chapter", () => {
   it("replays no beacon repair card once the holodisk is handed over", () => {
     const model = launch();
     const progress = model.state.progress[5];
-    Object.assign(progress, { holodisk: false, introduced: true, questComplete: true, stage: 6 });
+    Object.assign(progress, { holodisk: true, introduced: true, questComplete: true, stage: 6 });
     visit(model, "darkBeacon");
-    // Before the handover the repaired beacon still has its card.
-    expect(model.contextAction).toBe("talk");
-    progress.holodisk = true;
     expect(model.contextAction).not.toBe("talk");
     const before = structuredClone(progress);
     model.interact();
@@ -570,9 +578,6 @@ describe("mounted Andromeda chapter", () => {
   it("commits parts, repair and the disk once through real Use and Continue across reload", () => {
     let model = launch();
     model = repairBeacon(model);
-    visit(model, "pip");
-    expect(model.useTarget).toEqual({ action: "talk", id: "pip" });
-    model.step(0.001, { ...idle, use: true });
     continuePanel(model, "andromeda:holodisk");
     expect(model.state.progress[5].holodisk).toBe(true);
     expect(model.state.progress[5].redact?.phase).toBe("active");
@@ -602,7 +607,7 @@ describe("mounted Andromeda chapter", () => {
   });
 
   it("reveals one relay on hull defeat and retains its marker for a legacy salvage outcome", () => {
-    let model = repairBeacon(launch(173));
+    let model = readHandover(repairBeacon(launch(173)));
     let flight = model.state.flight!;
     const { id, relayId, relayLabel } = ANDROMEDA_REDACT;
     const active = model.state.progress[5].redact!;
@@ -671,7 +676,7 @@ describe("mounted Andromeda chapter", () => {
     ]);
     const progress = model.state.progress[5];
     expect(progress).toMatchObject({
-      holodisk: false,
+      holodisk: true,
       redact: { outcome: "defeated", phase: "resolved" },
     });
     expect(model.bossHud()).toBeNull();

@@ -22,6 +22,14 @@ const RECOLOURS: Readonly<Record<string, Colours>> = {
     "5a6988": "d2b886",
     c0cbdc: "2f2d3d",
   },
+  // Story route choices: the story teal face, its lip and highlight the primary button's Oklab steps
+  // from its face (lip L -0.159, a -0.003, b -0.009; highlight L +0.071, a -0.007, b -0.002).
+  "ui-button-story": {
+    "262b44": "1d9793",
+    "3a4466": "65c9bf",
+    "5a6988": "75e2d7",
+    c0cbdc: "2f2d3d",
+  },
   // Shop item rows: a darker face over the card, with the lip in the card shade.
   "ui-button-tile": { "5a6988": "2f2d3d", "8b9bb4": "46425e" },
   "ui-focus": { fee761: "ead4aa" },
@@ -45,8 +53,16 @@ const TAG_RECOLOURS: Readonly<Record<string, Readonly<Record<string, Colours>>>>
 };
 
 // Sheets drawn from a differently named source sheet.
-const SOURCES: Readonly<Record<string, string>> = { "ui-button-tile": "ui-button" };
-const BUTTON_SHEETS = new Set(["ui-button", "ui-button-primary", "ui-button-tile"]);
+const SOURCES: Readonly<Record<string, string>> = {
+  "ui-button-story": "ui-button-primary",
+  "ui-button-tile": "ui-button",
+};
+const BUTTON_SHEETS = new Set([
+  "ui-button",
+  "ui-button-primary",
+  "ui-button-story",
+  "ui-button-tile",
+]);
 
 // Chibi's button lip is 4; Ada's is 2, matching the 2 row top edge, so each face centres on its
 // button. The normal face grows into the top 2 lip rows and the pressed face, sunk 2, reaches

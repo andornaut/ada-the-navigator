@@ -1810,6 +1810,31 @@ describe("Use conversation paging", () => {
     expect(apply).toHaveBeenCalledOnce();
   });
 
+  it("puts a story panel's resume action and outcome choices on the quest route", () => {
+    const run = new InteractionConversation();
+    const story = {
+      ...panel,
+      choices: [
+        { id: "continue", label: "Fly on" },
+        { id: "changeApproach", label: "Change approach" },
+      ],
+      presentation: { category: "story" as const },
+    };
+    run.show(copy, story);
+    expect(run.routeTopicExit).toBe(true);
+    run.topicAction("question")();
+    expect(run.routeChoice("continue")).toBe(false);
+    run.previous();
+    run.topicExitAction()();
+    expect(run.choices.map(({ id }) => run.routeChoice(id))).toEqual([true, false]);
+
+    const job = new InteractionConversation();
+    job.show(copy, { ...panel, presentation: { category: "job" as const } });
+    expect(job.routeTopicExit).toBe(false);
+    job.topicExitAction()();
+    expect(job.choices.some(({ id }) => job.routeChoice(id))).toBe(false);
+  });
+
   it("keeps a pending choice after Skip and never applies an outcome", () => {
     const run = new InteractionConversation();
     run.show(copy, panel);
@@ -2124,9 +2149,7 @@ describe("Use conversation paging", () => {
         ),
     );
     contexts.push(
-      ...["salvage", "deposit", "tow", "deliver", "holodiskHandover"].map(
-        (context) => [1, context] as const,
-      ),
+      ...["salvage", "deposit", "tow", "deliver"].map((context) => [1, context] as const),
     );
     for (const [galaxy, context] of contexts) {
       const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -2285,10 +2308,10 @@ describe("Use copy resolution", () => {
     expect(run.completedTopic("beacon-purpose")).toBe(true);
   });
 
-  it("keeps the addressed outpost as party while Ada and Astra speak as themselves", () => {
+  it("gives Sunflower's handover to Rivet while Ada and Astra speak as themselves", () => {
     const copy = interactionCopy(1, panel);
-    expect(copy.party).toBe("Patch");
-    expect(copy.lines.map(({ speaker }) => speaker)).toEqual(["Patch", "Ada", "Astra", "Patch"]);
+    expect(copy.party).toBe("Rivet");
+    expect(copy.lines.map(({ speaker }) => speaker)).toEqual(["Rivet", "Ada", "Astra", "Rivet"]);
   });
   it("resolves Phantom party, lines and topics by liberation order without changing the actual target", () => {
     const context = {
