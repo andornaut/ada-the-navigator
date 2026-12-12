@@ -2420,11 +2420,10 @@ groups. Frigate and capital groups include their escorts. Ambient capitals
 appear in every region of every galaxy from Needle on; other capitals are
 authored placements.
 
-The table sets the feature and per-kind enemy requests. Lattice spacing and
-occupancy remain set by [ambient admission](ships.md#ambient-admission), with
-roster weights described in [Ships](ships.md#ambient-admission).
-Regions are the [geographic regions](ships.md#ambient-admission) by distance from the galactic
-center, in world units, as in the region table below (planner bands 0, 1 and 2).
+[Ambient admission](ships.md#ambient-admission) sets lattice spacing and cell
+occupancy. The table below sets feature requests and gives relative weights for
+choosing the enemy group kind after a successful occupancy roll. Distance from
+the galactic center in world units determines the region.
 Feature and enemy densities blend
 linearly between the two regions' values across the blend zones in the table,
 and acceptance areas there are judged against the blended request.

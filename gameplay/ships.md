@@ -718,10 +718,10 @@ its encounter spacing (the lattice pitch): the quiet distance, rounded up to
 whole chunks (at least the minimum chunk count in the table below), divided by
 the square root of the rate. The minimum group distance is the quiet distance
 divided by the square root of the rate, and the anchor box width is the
-encounter spacing minus the minimum group distance. The cell occupancy, the
-share of lattice cells that hold a group, is the occupancy factor times the
-galaxy's density factor. The factor scales enemy densities only; the encounter
-rate, spacing and minimum group distance do not change with it.
+encounter spacing minus the minimum group distance. Cell occupancy is the probability
+that a cell rolls a group before exclusions and placement checks. It equals
+the occupancy factor times the galaxy's density factor. Changing the density
+factor leaves the encounter rate, spacing and minimum group distance unchanged.
 
 Every galaxy uses three geographic regions measured from the galactic center at
 the encounter location, with the boundaries below. Periodic worlds use the
