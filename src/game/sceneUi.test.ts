@@ -878,9 +878,13 @@ describe("in-flight weapon selection", () => {
         ts.isBlock(node.body) &&
         node.body.statements.some(
           (statement) =>
-            ts.isExpressionStatement(statement) &&
-            ts.isCallExpression(statement.expression) &&
-            statement.expression.expression.getText(sceneSource) === "this.model.step",
+            ts.isVariableStatement(statement) &&
+            statement.declarationList.declarations.some(
+              ({ initializer }) =>
+                initializer &&
+                ts.isCallExpression(initializer) &&
+                initializer.expression.getText(sceneSource) === "this.model.step",
+            ),
         )
       ) {
         step = node.body;

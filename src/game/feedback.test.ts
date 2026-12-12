@@ -191,7 +191,7 @@ describe("model feedback", () => {
 describe("hit feedback", () => {
   it("flashes the threat red at full opacity on a hit and follows the approved 120 ms fade", () => {
     const palette = readSpacePalette(publicJson("/art/space-palette.json"))!;
-    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 120, width: 2 });
+    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 120, width: 3 });
     expect(HIT_FLASH_FILL).toBe(palette.threat);
     expect(hitFlashAlpha(false, 0)).toBe(1);
     for (const [since, opacity] of [
@@ -223,12 +223,12 @@ describe("hit feedback", () => {
     }
   });
 
-  it("bands the exact device viewport two pixels inside with square corners and no overlap", () => {
+  it("bands the exact device viewport three pixels inside with square corners and no overlap", () => {
     const expected = [
-      { height: 2, width: 1280, x: 0, y: 0 },
-      { height: 2, width: 1280, x: 0, y: 637 },
-      { height: 635, width: 2, x: 0, y: 2 },
-      { height: 635, width: 2, x: 1278, y: 2 },
+      { height: 3, width: 1280, x: 0, y: 0 },
+      { height: 3, width: 1280, x: 0, y: 636 },
+      { height: 633, width: 3, x: 0, y: 3 },
+      { height: 633, width: 3, x: 1277, y: 3 },
     ];
     for (const zoom of [0.8, 1, 1280 / 720, 2.1667]) {
       const bands = hitFlashBands(zoom, { height: 639 / zoom, width: 1280 / zoom, x: 0, y: 0 });
@@ -274,23 +274,29 @@ describe("hit feedback", () => {
         zoom,
       };
       const shake = new Shake(camera);
-      const corners = hitFlashBands(zoom, { height: 360, width: 720, x: 0, y: 0 }).flatMap(
+      const scroll = { x: -16, y: 21 };
+      const viewport = { x: 37, y: 23 };
+      const corners = hitFlashBands(zoom, { height: 360, width: 720, ...scroll }).flatMap(
         (band) => [
           { x: band.x, y: band.y },
           { x: band.x + band.width, y: band.y + band.height },
         ],
       );
       const screen = (point: Point, counter: Point) => {
-        matrix.applyITRS(0, 0, 0, zoom, zoom);
-        matrix.translate(0, 0);
+        matrix.applyITRS(viewport.x, viewport.y, 0, zoom, zoom);
+        matrix.translate(-scroll.x, -scroll.y);
         shake.preRender();
         return matrix.transformPoint(point.x + counter.x, point.y + counter.y, { x: 0, y: 0 });
       };
       const rest = corners.map((corner) => screen(corner, shakeCounter(shake)));
+      expect(rest[0]).toMatchObject({
+        x: expect.closeTo(viewport.x, 2),
+        y: expect.closeTo(viewport.y, 2),
+      });
       shake.start(HIT_SHAKE.duration, shakeIntensity(zoom, HIT_SHAKE_SHARE));
       let moved = 0;
-      for (let time = 16; shake.isRunning; time += 16) {
-        shake.update(time, 16);
+      for (let time = 0; shake.isRunning; time += 16) {
+        shake.update(time, time === 0 ? 0 : 16);
         corners.forEach((corner, index) => {
           const held = screen(corner, shakeCounter(shake));
           // Phaser's matrix is single precision: within a hundredth of a device pixel.
@@ -300,15 +306,14 @@ describe("hit feedback", () => {
           moved = Math.max(moved, Math.abs(shaken.x - rest[index]!.x) / zoom);
         });
       }
-      // The view itself did shake, by up to about 2 logical px.
       expect(moved).toBeGreaterThan(0);
-      expect(moved).toBeLessThanOrEqual(2 + 1e-9);
+      expect(moved).toBeLessThanOrEqual(3 + 1e-9);
       expect(shakeCounter(shake)).toEqual({ x: 0, y: 0 });
     }
   });
 
-  it("shakes the view 2 logical px of the 720 base width for 100 ms", () => {
-    expect(HIT_SHAKE).toEqual({ duration: 100, offset: 2 });
-    expect(HIT_SHAKE_SHARE * 720).toBeCloseTo(2, 9);
+  it("shakes the view 3 logical px of the 720 base width for 100 ms", () => {
+    expect(HIT_SHAKE).toEqual({ duration: 100, offset: 3 });
+    expect(HIT_SHAKE_SHARE * 720).toBeCloseTo(3, 9);
   });
 });

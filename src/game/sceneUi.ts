@@ -1931,17 +1931,22 @@ export function observeWeaponEquip(
   }
 }
 
-export function observeFeedback(scene: UiContext): void {
+export function observeFeedback(scene: UiContext, shieldLost = false): void {
   const kinds = scene.feedback.observe(TELEPORT_DISTANCE, scene.model.state);
+  // A depletion return has already cleared the flight when the observer reads the model.
+  if (shieldLost && !kinds.includes("damage")) {
+    kinds.unshift("damage");
+  }
   scene.feedbackSound.play(kinds);
   if (!kinds.includes("damage")) {
     return;
   }
-  // Every shield hit restarts the hit flash; the shake and the flash skip under reduced motion.
   scene.hitAt = scene.time.now;
-  if (scene.screenShake) {
-    const camera = scene.cameras.main;
+  const camera = scene.cameras.main;
+  if (scene.screenShake && !camera.shakeEffect.isRunning) {
     camera.shake(HIT_SHAKE.duration, shakeIntensity(camera.zoom, HIT_SHAKE_SHARE));
+    // The camera updated before the scene step. Sample the new shake for this render at age zero.
+    camera.shakeEffect.update(scene.time.now, 0);
   }
 }
 

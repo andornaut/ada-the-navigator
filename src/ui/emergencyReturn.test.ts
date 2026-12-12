@@ -7,12 +7,22 @@ import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  HIT_FLASH_FILL,
+  HIT_SHAKE_SHARE,
+  hitFlashAlpha,
+  hitFlashBands,
+  ModelFeedback,
+  TELEPORT_DISTANCE,
+} from "../art/feedback.ts";
 import { CONTENT } from "../data/content.ts";
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
+import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import { playViewport, sceneFit } from "../game/camera/index.ts";
+import { cameraWorldView, playViewport, sceneFit, shakeIntensity } from "../game/camera/index.ts";
 import { requiredReady } from "../loading/required.ts";
+import { beginArrivalGrace } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { shipHeading } from "../model/nose.ts";
 import { direction } from "../model/shipPhysics.ts";
@@ -47,6 +57,19 @@ const projectionCode = (name: string) => {
     compilerOptions: { target: ts.ScriptTarget.ES2023 },
   }).outputText;
 };
+const sceneUiSource = ts.createSourceFile(
+  "sceneUi.ts",
+  readFileSync(new URL("../game/sceneUi.ts", import.meta.url), "utf8"),
+  ts.ScriptTarget.Latest,
+  true,
+);
+const feedbackObserver = sceneUiSource.statements.find(
+  (node) => ts.isFunctionDeclaration(node) && node.name?.text === "observeFeedback",
+) as ts.FunctionDeclaration;
+const feedbackCode = ts.transpileModule(
+  `(${feedbackObserver.getText(sceneUiSource).replace("export ", "")})`,
+  { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
+).outputText;
 const jumpSource = {
   center: { x: 360, y: 180 },
   heading: shipHeading({ x: 1, y: 0 }),
@@ -76,8 +99,23 @@ function setup(quantum = true) {
     },
   ];
   const sample = vi.fn(() => ({ aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false }));
+  const shakeEffect = { isRunning: false, update: vi.fn() };
+  const feedback = new ModelFeedback();
+  feedback.baseline(model.state);
   const scene = {
-    cameras: { main: { width: 720, zoom: 1 } },
+    cameras: {
+      main: {
+        height: 720,
+        scrollX: -13,
+        scrollY: 8,
+        shake: vi.fn(() => {
+          shakeEffect.isRunning = true;
+        }),
+        shakeEffect,
+        width: 1440,
+        zoom: 2,
+      },
+    },
     controls: {
       layout: () => ({
         insets: { bottom: 0, left: 0, right: 0, top: 0 },
@@ -92,13 +130,15 @@ function setup(quantum = true) {
     draw: vi.fn(),
     emergencyReturn: new EmergencyReturn(),
     entryCurrent: () => true,
-    feedback: { advance: vi.fn() },
+    feedback,
     feedbackSound: { play: vi.fn() },
     flightClock: 0,
     flightLive: true,
     // The frame before the first one the test runs, at time 0.
     flightStepClock: { bankedMs: 0, lastTimeMs: 0 },
     game: { loop: { rawDelta: 0 } },
+    hitAt: -Infinity,
+    hitFlashInk: { clear: vi.fn(), fillRect: vi.fn(), fillStyle: vi.fn() },
     holdSource: false,
     jetKeyline: { clear: vi.fn() },
     jets: { clear: vi.fn() },
@@ -114,8 +154,10 @@ function setup(quantum = true) {
     releaseFlightDisplay: vi.fn(),
     savedAt: 0,
     scale: { gameSize: { height: SCREEN.height, width: SCREEN.width }, zoom: 1 },
+    screenShake: true,
     settingsOpen: false,
     storybook: { sleepSeconds: () => 1 },
+    time: { now: 0 },
     warpZoom: null as number | null,
   };
   const document = { hidden: false };
@@ -129,10 +171,15 @@ function setup(quantum = true) {
   const setJumpView = vi.fn();
   const context = createContext({
     FLIGHT_FRAME_STEPS,
+    HIT_FLASH_FILL,
+    HIT_SHAKE,
+    HIT_SHAKE_SHARE,
     OVERNIGHT_SLEEP: { seconds: 1 },
     SAFE_AREA,
     SCREEN,
     SIMULATION_STEP_SECONDS,
+    TELEPORT_DISTANCE,
+    cameraWorldView,
     coarsePointer: () => false,
     coverShip: vi.fn(),
     direction,
@@ -146,9 +193,10 @@ function setup(quantum = true) {
     },
     flushScene,
     frameSteps,
+    hitFlashAlpha,
+    hitFlashBands,
     holdStepClock,
     jumpScene: () => ({ ...jumpSource, heading: null }),
-    observeFeedback: vi.fn(),
     observeWeaponEquip: vi.fn(),
     playViewport,
     rasterDrawn: vi.fn(),
@@ -161,6 +209,7 @@ function setup(quantum = true) {
     screenToWorld: (v: unknown) => v,
     setJumpView,
     setRendering,
+    shakeIntensity,
     shipHeading,
     spaceJumpScene: snapshotSource,
     startRockBreaks: vi.fn(),
@@ -169,9 +218,11 @@ function setup(quantum = true) {
     viewShift,
     window: {},
   });
+  Object.assign(context, { observeFeedback: runInContext(feedbackCode, context) });
   Object.assign(scene, {
     canStepFlight: runInContext(projectionCode("canStepFlight"), context),
     coverEmergencyShip: runInContext(projectionCode("coverEmergencyShip"), context),
+    drawHitFlash: runInContext(projectionCode("drawHitFlash"), context),
     finishEmergencyJump: runInContext(projectionCode("finishEmergencyJump"), context),
     playEmergencyJump: runInContext(projectionCode("playEmergencyJump"), context),
     project: runInContext(projectionCode("project"), context),
@@ -187,6 +238,7 @@ function setup(quantum = true) {
     flushScene,
     frame: (ms = 31.25) => {
       time += ms;
+      scene.time.now = time;
       scene.game.loop.rawDelta = ms;
       frame.call(scene, time, ms);
     },
@@ -255,7 +307,19 @@ describe("emergency return presentation", () => {
     (reducedMotion) => {
       const { drawBackdrop, flight, frame, model, scene, setJumpView } = setup();
       scene.reducedMotion = reducedMotion;
+      scene.screenShake = !reducedMotion;
       frame();
+      expect(scene.feedbackSound.play).toHaveBeenCalledExactlyOnceWith(["damage"]);
+      if (reducedMotion) {
+        expect(scene.cameras.main.shake).not.toHaveBeenCalled();
+        expect(scene.hitFlashInk.fillRect).not.toHaveBeenCalled();
+      } else {
+        expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(100, 3 / 720 / 4);
+        expect(scene.cameras.main.shakeEffect.update).toHaveBeenCalledExactlyOnceWith(31.25, 0);
+        expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
+        expect(scene.hitFlashInk.fillRect).toHaveBeenCalledTimes(4);
+      }
+      expect(scene.draw).not.toHaveBeenCalled();
       expect(scene.emergencyReturn.line).toMatchObject({
         name: "Astra",
         speaker: "astra",
@@ -271,6 +335,7 @@ describe("emergency return presentation", () => {
         frame();
       }
       expect(scene.quantum!.play).toHaveBeenCalledTimes(reducedMotion ? 0 : 1);
+      expect(scene.feedbackSound.play).toHaveBeenCalledExactlyOnceWith(["damage"]);
       expect(scene.controls.sample).toHaveBeenCalledTimes(1);
       expect(scene.releaseFlightDisplay).not.toHaveBeenCalled();
       expect(flight).toEqual(frozen);
@@ -372,10 +437,30 @@ describe("emergency return presentation", () => {
     expect(scene.jumping).toBe(false);
     expect(scene.controls.overlay.inert).toBe(false);
   });
-  it("does not start for protected damage, depletion remaining in flight, or unrelated home transitions", () => {
+  it("ignores protected damage, depletion remaining in flight, and unrelated home transitions", () => {
     const { frame, model, scene } = setup();
-    model.state.flight!.shield = model.shieldMax;
+    const flight = model.state.flight!;
+    beginArrivalGrace(CONTENT, flight);
+    flight.sinceDamage = 0;
+    flight.shots = [];
+    flight.objects = [
+      {
+        ...flight.player,
+        asteroid: "asteroid-m1",
+        hp: 5,
+        id: "protected",
+        kind: "rock",
+        radius: 25,
+      },
+    ];
+    scene.feedback.baseline(model.state);
+    const shield = flight.shield;
     frame();
+    expect(flight.lastBump).toBeGreaterThan(0);
+    expect(flight.shield).toBe(shield);
+    expect(scene.hitFlashInk.fillRect).not.toHaveBeenCalled();
+    expect(scene.cameras.main.shake).not.toHaveBeenCalled();
+    expect(scene.feedbackSound.play.mock.calls.flat(2)).not.toContain("damage");
     expect(scene.emergencyReturn.pending).toBe(false);
     expect(returnedOnDepletion(true, model.state, [{ type: "depleted" }])).toBe(false);
     expect(returnedOnDepletion(false, { flight: null, mode: "home" }, [{ type: "depleted" }])).toBe(
@@ -405,6 +490,69 @@ describe("emergency return presentation", () => {
     expect(presentation.begin(true, jumpSource)).toBe(false);
     presentation.cancel();
     expect(presentation.active).toBe(false);
+  });
+});
+
+describe("shield loss in a live frame", () => {
+  it.each(["asteroid", "projectile", "hazard"])("shows the first frame of a %s hit", (source) => {
+    const { flight, frame, model, scene } = setup();
+    flight.shield = model.shieldMax;
+    if (source !== "projectile") {
+      flight.shots = [];
+      flight.objects = [
+        source === "asteroid"
+          ? {
+              ...flight.player,
+              asteroid: "asteroid-m1",
+              hp: 5,
+              id: "contact",
+              kind: "rock",
+              radius: 25,
+            }
+          : { ...flight.player, hp: 5, id: "hazard", kind: "hazard", radius: 25 },
+      ];
+    }
+    scene.feedback.baseline(model.state);
+    frame(20);
+    expect(flight.shield).toBeLessThan(model.shieldMax);
+    expect(scene.feedbackSound.play.mock.calls[0]![0]).toContain("damage");
+    expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
+    expect(scene.hitFlashInk.fillRect.mock.calls).toEqual([
+      [-13, 8, 720, 1.5],
+      [-13, 366.5, 720, 1.5],
+      [-13, 9.5, 1.5, 357],
+      [705.5, 9.5, 1.5, 357],
+    ]);
+    expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(100, 3 / 720 / 4);
+    expect(scene.cameras.main.shakeEffect.update).toHaveBeenCalledExactlyOnceWith(20, 0);
+  });
+
+  it("restores full flash opacity on a repeated hit without restarting a running shake", () => {
+    const { flight, frame, model, scene } = setup();
+    const incoming = structuredClone(flight.shots[0]!);
+    flight.shield = model.shieldMax;
+    scene.feedback.baseline(model.state);
+    frame(20);
+    frame(40);
+    expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
+      HIT_FLASH_FILL,
+      hitFlashAlpha(false, 40),
+    );
+    flight.shots = [{ ...incoming, ...flight.player, id: "second-hit" }];
+    frame(20);
+    expect(flight.shield).toBe(model.shieldMax - 2);
+    expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(HIT_FLASH_FILL, 1);
+    expect(scene.cameras.main.shake).toHaveBeenCalledTimes(1);
+    expect(scene.cameras.main.shakeEffect.update).toHaveBeenCalledTimes(1);
+    frame(119);
+    expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
+      HIT_FLASH_FILL,
+      hitFlashAlpha(false, 119),
+    );
+    const drawn = scene.hitFlashInk.fillRect.mock.calls.length;
+    frame(1);
+    expect(scene.hitFlashInk.fillRect).toHaveBeenCalledTimes(drawn);
+    expect(scene.hitFlashInk.clear).toHaveBeenCalledTimes(5);
   });
 });
 

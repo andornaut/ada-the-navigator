@@ -993,7 +993,7 @@ export class GameScene extends Scene {
         const stepFlight = (): boolean => {
           const previousWeapon = flight.weapon;
           this.flightClock += FLIGHT_FRAME_STEPS.stepMs;
-          this.model.step(
+          const shieldLost = this.model.step(
             SIMULATION_STEP_SECONDS,
             input,
             openDetails,
@@ -1007,7 +1007,7 @@ export class GameScene extends Scene {
             this.rescueHandoff = { flight, handoff, started: flight.time };
           }
           observeWeaponEquip(this, flight, previousWeapon);
-          observeFeedback(this);
+          observeFeedback(this, shieldLost);
           startRockBreaks(this, time);
           startZips(this, time);
           return this.canStepFlight(flight);
@@ -1051,7 +1051,6 @@ export class GameScene extends Scene {
         this.controls.setEnabled(false);
         this.controls.reset();
         this.controls.overlay.inert = true;
-        this.feedbackSound.play(["damage"]);
         flushScene(this);
         this.emergencyMotion = this.reducedMotion ? "reduced" : this.quantum ? "lead" : "deferred";
       }
@@ -1100,6 +1099,7 @@ export class GameScene extends Scene {
     // and the save below keep running, and refreshScene keeps showing the page and navigation.
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
     setRendering(this.game, !covered);
+    this.drawHitFlash(!covered && (this.holdSource || state.mode === "space"));
     if (this.holdSource && this.displayedFlight && this.warpZoom !== null) {
       // The model has committed Home; render the expanded field from the retained flight.
       const { galaxy, player } = this.displayedFlight;
@@ -1159,19 +1159,15 @@ export class GameScene extends Scene {
   }
 
   /** The hit flash over the game area in flight, fading from the latest shield hit. */
-  private drawHitFlash(): void {
+  private drawHitFlash(visible: boolean): void {
     this.hitFlashInk.clear();
-    const alpha =
-      this.model.state.mode === "space"
-        ? hitFlashAlpha(this.reducedMotion, this.time.now - this.hitAt)
-        : 0;
+    const alpha = visible ? hitFlashAlpha(this.reducedMotion, this.time.now - this.hitAt) : 0;
     if (alpha <= 0) {
       return;
     }
     this.hitFlashInk.fillStyle(HIT_FLASH_FILL, alpha);
-    const { height, width, zoom } = this.cameras.main;
-    const area = { height: height / zoom, width: width / zoom, x: 0, y: 0 };
-    for (const band of hitFlashBands(zoom, area)) {
+    const camera = this.cameras.main;
+    for (const band of hitFlashBands(camera.zoom, cameraWorldView(camera, 0))) {
       this.hitFlashInk.fillRect(band.x, band.y, band.width, band.height);
     }
   }
@@ -1378,7 +1374,6 @@ export class GameScene extends Scene {
     this.launchInk.clear();
     this.launching = [];
     this.edgeMarkerInk.clear();
-    this.drawHitFlash();
     this.enemyJets.clear();
     this.jetKeyline.clear();
     this.indicatorInk.clear();

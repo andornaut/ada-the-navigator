@@ -190,7 +190,7 @@ export function hitFlashAlpha(reducedMotion: boolean, sinceMs: number): number {
 /** HIT_FLASH.colour as the number Phaser's fill style takes. */
 export const HIT_FLASH_FILL = hexColour(HIT_FLASH.colour);
 
-/** Four non-overlapping bands two render pixels wide, in the camera's logical coordinates. */
+/** Four non-overlapping bands three rendered pixels wide, in the camera's logical coordinates. */
 export function hitFlashBands(zoom: number, area: Rect): Rect[] {
   const band = HIT_FLASH.width / zoom;
   const { height, width, x, y } = area;

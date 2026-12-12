@@ -4880,13 +4880,14 @@ export class GameModel {
     this.showScene(holodiskScene(holodiskInsertion(held, inserted), memories[held - 1] ?? ""));
   }
 
+  /** Advances flight and reports whether the simulation took health from Ada's shield. */
   step(
     dt: number,
     input: FlightInput,
     openQuestDetails?: (details: ContextQuestDetails) => void,
     desktopDialogue = false,
     achievementCovered = false,
-  ): void {
+  ): boolean {
     this.achievementCovered = achievementCovered;
     this.flightEvents = [];
     const f = this.state.flight;
@@ -4898,7 +4899,7 @@ export class GameModel {
       !Number.isFinite(dt) ||
       dt <= 0
     ) {
-      return;
+      return false;
     }
     this.dropStrandedInteraction();
     if (input.use && this.suspendedInteraction) {
@@ -4908,7 +4909,7 @@ export class GameModel {
       } else {
         this.reopenInteraction();
       }
-      return;
+      return false;
     }
     const noticeAtStart = this.noticeClock;
     const runtime = chapterRuntime(f.galaxy);
@@ -4951,6 +4952,7 @@ export class GameModel {
       f.weapon === "laser"
         ? null
         : { ammo: f.ammo[f.weapon], low: lowAmmo(f.weapon, f), weapon: f.weapon };
+    const shieldBeforeStep = f.shield;
     const events = stepFlight(
       this.content,
       dt,
@@ -4958,6 +4960,8 @@ export class GameModel {
       f,
       pacingActive ? explorationPacer(this.state, f, travel, cellOf) : undefined,
     );
+    // Capture damage before a pickup can add shield health or depletion can end the flight.
+    const shieldLost = f.shield < shieldBeforeStep;
     this.clearRemovedTracking(f);
     this.followQuestSteps();
     if (this.state.stationRestock) {
@@ -5065,7 +5069,7 @@ export class GameModel {
           this.achievementCelebrations.sync();
         }
         this.jumpHome();
-        return;
+        return shieldLost;
       }
       if (event.type === "stardust") {
         this.state.economy.stardust += event.amount;
@@ -5429,13 +5433,13 @@ export class GameModel {
     }
     this.achievementCelebrations.sync();
     if (this.suspendedInteraction) {
-      return;
+      return shieldLost;
     }
     if (runtime) {
       if (input.use && !this.state.dialogue) {
         this.interact(openQuestDetails);
       }
-      return;
+      return shieldLost;
     }
     if (passSunflowerWaypoint(this.content, this.current, f)) {
       this.sunflowerApproachCue(f, SUNFLOWER_APPROACH_COPY.growersPassed, false);
@@ -5450,6 +5454,7 @@ export class GameModel {
     if (input.use) {
       this.interact(openQuestDetails);
     }
+    return shieldLost;
   }
   /** The places the direction indicators mark (indicators.ts). */
   get indicatorTargets(): IndicatorTarget[] {
