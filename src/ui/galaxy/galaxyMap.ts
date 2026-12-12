@@ -31,6 +31,7 @@ import {
   GALAXY_MAP_MOVE,
   GALAXY_MAP_PANEL,
   GALAXY_MAP_SKY,
+  noEntryGlyphStyle,
   pixels,
   type Point,
   restingTangent,
@@ -41,6 +42,7 @@ import {
   safeEdge,
   slice,
   SPACING,
+  TEXT_BUTTON,
   translucentInk,
   trimmedRouteLeg,
   TYPE,
@@ -488,6 +490,10 @@ ${PRESSED_LABEL}{
   width:max-content;
   max-width:${units(GALAXY_MAP_PANEL.width)}
 }
+${noEntryGlyphStyle(
+  TEXT_BUTTON.label.lineHeight,
+  '.ada-controls .ada-route-action[aria-disabled="true"] .ui-control-label',
+)}
 /* A quantum jump from the map: the panel and the destination action go, then the warp ship covers
    Ada's. */
 .ada-controls .ada-route[data-jumping] .ada-route-panel,

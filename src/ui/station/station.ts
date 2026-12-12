@@ -959,7 +959,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               }
               if (initial.reason) {
                 const reason = document.createElement("span");
-                reason.className = "ada-shop-level";
+                reason.className = "ada-shop-level ada-shop-reason";
                 reason.textContent = initial.reason;
                 name.append(reason);
               }
