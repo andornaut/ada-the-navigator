@@ -7,6 +7,7 @@ import { ECONOMY } from "../data/economy.ts";
 import { HUNTING_PACKS } from "../data/galaxyFeatures.ts";
 import { JOB_REWARDS, JOB_TUNING } from "../data/jobs.ts";
 import { inRewardRange } from "../data/questRewards.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -79,6 +80,11 @@ function takeContract(model: GameModel): void {
   expect(model.state.docked).toBe("hub");
   expect(model.acceptJob("miningContract")).toBe("accepted");
   model.undock();
+}
+
+/** Exercise the shared card at a real berth without changing the hub's Jobs entry point. */
+function showHubActivityCard(model: GameModel): void {
+  (model as unknown as { talkAt(place: string, key: string): void }).talkAt("hub", "hub");
 }
 
 /** Ada at a story place, its chapter complete and resolved, else with its holodisk to recover. */
@@ -597,6 +603,102 @@ describe("repeatable activities", () => {
     expect(model.state.tasks[2]).toBeUndefined();
   });
 
+  it("docks from a held-activity card at an existing berth without spending its cargo", () => {
+    const model = atPlace(2, "hub");
+    takeContract(model);
+    const flight = model.state.flight!;
+    flight.cargo = 100;
+    const held = structuredClone(model.state.tasks[2]);
+    const paid = model.state.economy.stardust;
+    // Normal Use at the hub keeps its own priority. Open the shared activity card
+    // for the existing berth without changing how that card is reached.
+    showHubActivityCard(model);
+    expect(model.state.dialogue?.choices.map(({ label }) => label)).toEqual([
+      "Dock",
+      "Drop",
+      "Keep activity",
+    ]);
+    model.choose("dock");
+    expect(model.state.dialogue).toBeNull();
+    expect(model.state.docked).toBe("hub");
+    expect(model.state.tasks[2]).toEqual(held);
+    expect(flight.cargo).toBe(100);
+    expect(model.state.economy.stardust).toBe(paid);
+    model.undock();
+    expect(model.contextAction).toBe("deposit");
+    expect(model.state.tasks[2]).toEqual(held);
+    expect(flight.cargo).toBe(100);
+  });
+
+  it.each(["open", "suspended"] as const)(
+    "restores Dock on a legacy %s activity card and preserves its other choices",
+    (presentation) => {
+      const model = atPlace(2, "hub");
+      takeContract(model);
+      model.state.flight!.cargo = 9;
+      showHubActivityCard(model);
+      const panel = model.state.dialogue!;
+      const choices = [
+        ...panel.choices.filter(({ id }) => id !== "dock"),
+        { id: "existing", label: "Existing choice", refused: true },
+      ];
+      model.state.dialogue = { ...panel, choices };
+      if (presentation === "suspended") {
+        model.closeInteraction();
+        expect(model.saveDocument().pendingInteraction?.dialogue.choices).toEqual(choices);
+      }
+      const resumed = relaunch(CONTENT, model.save());
+      if (presentation === "suspended") {
+        resumed.interact();
+      }
+      expect(resumed.state.dialogue).toEqual({
+        ...panel,
+        choices: [{ id: "dock", label: "Dock" }, ...choices],
+      });
+      resumed.closeInteraction();
+      resumed.interact();
+      expect(resumed.state.dialogue?.choices.filter(({ id }) => id === "dock")).toHaveLength(1);
+      resumed.choose("dock");
+      expect(resumed.state.docked).toBe("hub");
+      expect(resumed.state.flight!.cargo).toBe(9);
+      expect(resumed.state.tasks[2]).toEqual(model.state.tasks[2]);
+    },
+  );
+
+  it.each(["danger", "guarded", "range"] as const)(
+    "keeps the held-activity card and cargo when Dock is refused for %s",
+    (reason) => {
+      const model = atPlace(2, "hub");
+      takeContract(model);
+      const flight = model.state.flight!;
+      flight.cargo = 9;
+      showHubActivityCard(model);
+      const card = model.state.dialogue;
+      const held = structuredClone(model.state.tasks[2]);
+      if (reason === "danger") {
+        flight.dangerFor = 1;
+      } else if (reason === "guarded") {
+        flight.objects.push({
+          ...flight.player,
+          hp: 1,
+          id: "fixture-hub-guard",
+          kind: "enemy",
+          radius: 10,
+          routeId: "hub",
+        });
+      } else {
+        flight.player.x += CONTENT.tuning.talkRange + 1;
+      }
+      model.choose("dock");
+      expect(model.state.docked).toBeNull();
+      expect(model.state.dialogue).toBe(card);
+      expect(model.state.tasks[2]).toEqual(held);
+      expect(flight.cargo).toBe(9);
+      expect(model.useRefusals).toBe(1);
+      expect(REFUSAL_LINES[reason]).toContain(model.state.notice);
+    },
+  );
+
   it("drops the mining contract from the hub's board without spending cargo", () => {
     const model = atPlace(2, "hub");
     takeContract(model);
@@ -699,6 +801,15 @@ describe("repeatable activities", () => {
       target: { id: site.id, x: site.x, y: site.y },
     });
     expect(model.jobObjective).toBe("Carry fresh food to the station");
+    model.interact();
+    expect(model.state.dialogue?.context).toBe("activityActive:growers");
+    expect(model.state.dialogue?.choices.map(({ id }) => id)).toEqual(["drop", "continue"]);
+    model.choose("dock");
+    expect(model.state.docked).toBeNull();
+    expect(model.state.dialogue?.context).toBe("activityActive:growers");
+    model.choose("continue");
+    expect(model.state.dialogue).toBeNull();
+    expect(heldActivity(1, model.state)?.carrying).toBe(true);
     // The delivery sentence uses its generic noun. The identified Map point names the station.
     const delivery = {
       id: "job:x",

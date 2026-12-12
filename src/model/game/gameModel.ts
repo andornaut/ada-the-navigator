@@ -4221,7 +4221,7 @@ export class GameModel {
       if (activityDeliveryItem(held) !== undefined) {
         held.carrying = true;
       }
-      this.state.dialogue = {
+      this.state.dialogue = this.withActivityDock(f, {
         choices: [
           { id: "drop", label: this.label("jobDrop") },
           { id: "continue", label: this.label("activityKeep") },
@@ -4231,7 +4231,7 @@ export class GameModel {
         presentation: { category: "job" },
         text: sentence(this.jobObjective ?? ""),
         title: speaker,
-      };
+      });
       return;
     }
     // No offer without its terms: a calf start for the family where it is this flight, or a
@@ -6049,20 +6049,32 @@ export class GameModel {
       this.suspendedInteraction = null;
     }
   }
+  /** Add the current Dock choice to a new card or an older serialized held-activity card. */
+  private withActivityDock(flight: FlightState, dialogue: DialogueState): DialogueState {
+    const place = heldActivity(flight.galaxy, this.state)?.place;
+    return place &&
+      dialogue.context === `activityActive:${place}` &&
+      stationSite(flight, place) &&
+      !dialogue.choices.some(({ id }) => id === "dock")
+      ? { ...dialogue, choices: [{ id: "dock", label: this.label("dock") }, ...dialogue.choices] }
+      : dialogue;
+  }
+
   reopenInteraction(): boolean {
     this.dropStrandedInteraction();
     const pending = this.suspendedInteraction;
+    const flight = this.state.flight;
     if (
       !pending ||
       this.state.mode !== "space" ||
-      this.state.flight?.galaxy !== pending.galaxy ||
+      flight?.galaxy !== pending.galaxy ||
       this.state.dialogue ||
       this.state.docked
     ) {
       return false;
     }
     this.suspendedInteraction = null;
-    this.state.dialogue = pending.dialogue;
+    this.state.dialogue = this.withActivityDock(flight, pending.dialogue);
     return true;
   }
   interact(openQuestDetails?: (details: ContextQuestDetails) => void): void {
@@ -7767,7 +7779,27 @@ export class GameModel {
       this.takeActivity(offered[1]!);
       return;
     }
-    if (/^activityActive:/.test(dialogue.context) && id === "drop") {
+    const activePlace = /^activityActive:(.+)$/u.exec(dialogue.context)?.[1];
+    if (activePlace && id === "dock") {
+      if (
+        flight &&
+        this.screen === "space" &&
+        !this.state.docked &&
+        heldActivity(flight.galaxy, this.state)?.place === activePlace
+      ) {
+        const refusal = this.dockRefusal(activePlace, flight);
+        if (refusal) {
+          this.refuseUse(refusal);
+        } else {
+          this.dock(activePlace, flight);
+          if (this.state.docked === activePlace) {
+            this.state.dialogue = null;
+          }
+        }
+      }
+      return;
+    }
+    if (activePlace && id === "drop") {
       this.state.dialogue = {
         choices: [
           { id: "confirmDrop", label: this.label("jobDrop") },
@@ -7829,6 +7861,9 @@ export class GameModel {
       this.stationTalkVisit = null;
       const { docked, flight } = this.state;
       if (flight) {
+        if (this.state.dialogue) {
+          this.state.dialogue = this.withActivityDock(flight, this.state.dialogue);
+        }
         const claim = this.current.claim;
         if (flight.galaxy === 2 && claim?.phase === "active") {
           holdCartwheelClaimField(flight, claim.fieldId);

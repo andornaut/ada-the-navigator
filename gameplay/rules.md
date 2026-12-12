@@ -354,6 +354,9 @@ portrait. An interaction with no person to address uses Astra. Previous follows
 the parent rule in [Dialogue navigation](#dialogue-navigation) within the open
 conversation without applying outcomes. In active
 activity dialogue, "Keep activity" closes the dialogue and retains the activity.
+At a place that offers docking, show Dock alongside Drop and Keep activity.
+Dock opens the station and keeps the held activity and its cargo. Apply the
+normal docking checks and refusal feedback.
 
 A quest icon identifies a choice that advances the quest. Every choice on the
 route to the conversation's quest outcome, including a topic list's named
