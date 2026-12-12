@@ -108,7 +108,7 @@ export {
 } from "./pickupBody.ts";
 export { projectileOpacity } from "./playerProjectiles.ts";
 export { holodisksHeld } from "./progress.ts";
-export { projectFunded } from "./projects.ts";
+export { canFundProject, projectFunded } from "./projects.ts";
 export { activityQuestId, type QuestEntry, type QuestObjective } from "./questDetails.ts";
 export { type ContextQuestDetails } from "./questObjectLinks.ts";
 export { requiredPlanConsistent, requiredPlanObjects } from "./requiredEncounterPlans.ts";

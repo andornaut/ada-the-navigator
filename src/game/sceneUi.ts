@@ -69,6 +69,7 @@ import { requiredLoading, requiredReady } from "../loading/index.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
 import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
+  canFundProject,
   fill,
   type FlightState,
   gainSnapshot,
@@ -83,7 +84,6 @@ import {
   type ShopRow,
   weaponName,
 } from "../model/index.ts";
-import { canFundProject } from "../model/projects.ts";
 import {
   installApp,
   installState,
