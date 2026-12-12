@@ -1,4 +1,5 @@
-import { clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
+import { clamp01, clampFromMinimum, lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import { ECONOMY } from "../data/economy.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
@@ -284,10 +285,9 @@ type CurrentPath = Pick<Current, "length" | "points" | "stations">;
 /** The polyline segment holding an arc position: its end index and the arc clamped to the path. */
 function segmentAt(current: CurrentPath, arc: number): { at: number; index: number } {
   const at = clampFromMinimum(0, current.length, arc);
-  let index = 1;
-  while (index < current.stations.length - 1 && current.stations[index]! < at) {
-    index++;
-  }
+  // Cumulative stations can repeat. A tie belongs to the first segment ending at that arc.
+  const boundary = partitionPoint((station) => station < at, current.stations);
+  const index = Math.max(1, Math.min(boundary, current.stations.length - 1));
   return { at, index };
 }
 
@@ -303,7 +303,7 @@ export function pointOnCurrent(current: CurrentPath, arc: number): { point: Vec;
   const t = segment > 0 ? (at - current.stations[index - 1]!) / segment : 0;
   const tangent =
     segment > 0 ? { x: (b.x - a.x) / segment, y: (b.y - a.y) / segment } : { x: 1, y: 0 };
-  return { point: { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t }, tangent };
+  return { point: { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) }, tangent };
 }
 
 /**
