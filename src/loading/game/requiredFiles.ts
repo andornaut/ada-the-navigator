@@ -1,6 +1,7 @@
 import {
   createLoadingAttempts,
   type LoadingAttempt,
+  requiredAttempt,
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 
@@ -58,15 +59,7 @@ export async function requireSceneFiles(
     onReady: () => resolve(),
     onState: () => required.invalidate(),
   });
-  const unobserve = required.observe({
-    retry: () => attempts.retry(),
-    status: () =>
-      attempts.state.kind === "ready"
-        ? "ready"
-        : attempts.state.kind === "failed"
-          ? "failed"
-          : "loading",
-  });
+  const unobserve = required.observe(requiredAttempt({}, attempts));
   const cancel = owner.onCancel(() => {
     unobserve();
     attempts.dispose();

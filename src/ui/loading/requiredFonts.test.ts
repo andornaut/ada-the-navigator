@@ -203,8 +203,10 @@ it("retries only a failed early stylesheet before starting both required font re
   expect(f.required.state.kind).toBe("failed");
   expect(f.pending).toHaveLength(0);
   const retry = f.required.retry();
+  expect(f.required.retry()).toBe(retry);
   await settle();
   expect(stylesheet.before).toHaveBeenCalledWith(replacement);
+  expect(stylesheet.before).toHaveBeenCalledOnce();
   expect(enter).not.toHaveBeenCalled();
   replacement.onload!();
   await settle();

@@ -100,6 +100,7 @@ it("preserves successful bitmap decodes and retries only the failed image, enter
   await settle();
   expect(enter).not.toHaveBeenCalled();
   const retry = f.required.retry();
+  expect(f.required.retry()).toBe(retry);
   await settle();
   expect(f.fetch).toHaveBeenCalledOnce();
   expect(f.images).toHaveLength(4);

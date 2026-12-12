@@ -1,6 +1,7 @@
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import {
   createLoadingAttempts,
+  requiredAttempt,
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { decodeImage } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -111,13 +112,7 @@ export function requireBootUi(required: RequiredLoading, page: UiPage) {
         required.invalidate();
       },
     });
-    const unobserve = required.observe({
-      retry: () => attempts.retry(),
-      status: () => {
-        const { kind } = attempts.state;
-        return kind === "ready" ? "ready" : kind === "failed" ? "failed" : "loading";
-      },
-    });
+    const unobserve = required.observe(requiredAttempt({}, attempts));
     releases.push(() => {
       unobserve();
       attempts.dispose();
@@ -163,13 +158,7 @@ export function requireBootUi(required: RequiredLoading, page: UiPage) {
       required.invalidate();
     },
   });
-  const unobserve = required.observe({
-    retry: () => manifest.retry(),
-    status: () => {
-      const { kind } = manifest.state;
-      return kind === "ready" ? "ready" : kind === "failed" ? "failed" : "loading";
-    },
-  });
+  const unobserve = required.observe(requiredAttempt({}, manifest));
   void manifest.start();
   return {
     dispose() {

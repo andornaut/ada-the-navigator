@@ -76,7 +76,9 @@ it("cancels an outstanding required file barrier and ignores a late retry result
   const pending = owner.start();
   await settle();
   const retry = required.retry();
+  expect(required.retry()).toBe(retry);
   await settle();
+  expect(watch.retryFailures).toHaveBeenCalledOnce();
   owner.dispose();
   release();
   await retry;

@@ -2,6 +2,7 @@ import { requiredStylesheetFont } from "@andornaut/game-kit/runtime/load/dom/req
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import {
   createLoadingAttempts,
+  requiredAttempt,
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 
@@ -92,13 +93,7 @@ export function requireBootFonts(required: RequiredLoading, page: FontPage): () 
         required.invalidate();
       },
     });
-    const unobserve = required.observe({
-      retry: () => source.retry(),
-      status: () => {
-        const { kind } = source.state;
-        return kind === "ready" ? "ready" : kind === "failed" ? "failed" : "loading";
-      },
-    });
+    const unobserve = required.observe(requiredAttempt({}, source));
     releases.push(() => {
       unobserve();
       source.dispose();

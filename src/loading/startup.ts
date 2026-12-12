@@ -2,6 +2,7 @@ import {
   createLoadingAttempts,
   type LoadingAttempt,
   type LoadingAttemptState,
+  requiredAttempt,
   type RequiredLoading,
 } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import type { ProgressHandle } from "@andornaut/game-kit/runtime/progressState";
@@ -116,30 +117,14 @@ export async function startLoading<Host>(
       required.invalidate();
     },
   });
-  const unobserveModule = required.observe({
-    retry: () => moduleAttempt.retry(),
-    status: () =>
-      moduleAttempt.state.kind === "ready"
-        ? "ready"
-        : moduleAttempt.state.kind === "failed"
-          ? "failed"
-          : "loading",
-  });
+  const unobserveModule = required.observe(requiredAttempt({}, moduleAttempt));
   let unobserveGame: (() => void) | undefined;
   const stopPrepare = required.wait(() => {
     if (startupFence.crashed) {
       return;
     }
     // The public registry rechecks readiness between waiters after this late registration.
-    unobserveGame = required.observe({
-      retry: () => gameAttempt.retry(),
-      status: () =>
-        gameAttempt.state.kind === "ready"
-          ? "ready"
-          : gameAttempt.state.kind === "failed"
-            ? "failed"
-            : "loading",
-    });
+    unobserveGame = required.observe(requiredAttempt({}, gameAttempt));
     void gameAttempt.start().catch((error) => {
       dispose();
       reportError(error);
