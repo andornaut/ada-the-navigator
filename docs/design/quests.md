@@ -63,3 +63,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0669 | Remove Hammer's cache marker after pickup                                    | [ada-0669.md](../work/ada-0669.md) |
 | ada-0674 | Count prior Ore toward Cartwheel’s final story milestone                     | [ada-0674.md](../work/ada-0674.md) |
 | ada-0676 | Recheck Hunt entry speech before it plays                                    | [ada-0676.md](../work/ada-0676.md) |
+| ada-0690 | Track Community projects explicitly from the station                         | [ada-0690.md](../work/ada-0690.md) |
