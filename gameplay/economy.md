@@ -702,9 +702,10 @@ Keep Jobs and Projects rows consistent in height, insets, typography, icon
 alignment and action states. Keep their own labels and the distinction between
 earning and donating Stardust.
 
-An unfunded project’s donation row is disabled when Ada has less Stardust
-than the remaining cost. Show the required amount and keep project tracking
-available independently. Existing donations count toward the remaining cost.
+An unfunded project's row uses the unaffordable state when Ada has less Stardust
+than the remaining cost. Show the required amount. Ada can open the details to
+read the description and Track or Untrack a known site. Donate is disabled.
+Existing donations count toward the remaining cost.
 
 Activating an affordable row opens “Donate to {name}?” with the project’s
 description. Its primary action reads “Donate [Stardust icon] {amount}

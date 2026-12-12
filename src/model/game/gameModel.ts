@@ -3728,8 +3728,7 @@ export class GameModel {
     );
   }
   /**
-   * A confirmed donation toward a docked galaxy's project. Funding the last part closes the
-   * station card and queues the speaker's thank-you line in the conversation box.
+   * Fund a docked galaxy's project, close the station card and queue the speaker's thank-you.
    */
   donate(id: string): DonationResult {
     const galaxy = this.state.flight?.galaxy;
@@ -3745,15 +3744,13 @@ export class GameModel {
     );
     if (result.kind === "paid") {
       economy.stardust -= result.amount;
-      if (result.funded) {
-        const flight = this.state.flight;
-        if (flight) {
-          this.endQuestTrack(flight, id);
-        }
-        this.undock();
-        this.talk.thank(id);
-        this.recordAchievement({ id, kind: "projectFunded" });
+      const flight = this.state.flight;
+      if (flight) {
+        this.endQuestTrack(flight, id);
       }
+      this.undock();
+      this.talk.thank(id);
+      this.recordAchievement({ id, kind: "projectFunded" });
     }
     return result;
   }

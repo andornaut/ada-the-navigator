@@ -82,22 +82,20 @@ describe("community projects", () => {
   });
 
   it.each([3, 4, 5] as const)(
-    "funds galaxy %i projects in parts and grants each ally exactly once",
+    "funds galaxy %i projects in full and grants each ally exactly once",
     (galaxy) => {
       const projects = PROJECTS[galaxy]!;
       const state = progress();
       expect(projects).toHaveLength(3);
       for (const project of projects) {
-        expect(donate(projects, state, 100, project.id)).toEqual({
-          amount: 100,
-          funded: false,
-          kind: "paid",
+        expect(donate(projects, state, project.cost - 1, project.id)).toEqual({
+          kind: "refused",
         });
         expect(projectAllies(projects, state).some(({ project: id }) => id === project.id)).toBe(
           false,
         );
         expect(donate(projects, state, 1000, project.id)).toEqual({
-          amount: project.cost - 100,
+          amount: project.cost,
           funded: true,
           kind: "paid",
         });
@@ -121,45 +119,26 @@ describe("community projects", () => {
     expect(projectsOffered(progress(true))).toBe(true);
   });
 
-  it("pay as much of the remaining cost as the balance covers, and keep part payments", () => {
-    const paid = progress();
-    expect(donate(sunflower, paid, 120, "salvageBeacons")).toEqual({
-      amount: 120,
-      funded: false,
-      kind: "paid",
-    });
-    expect(paid.donated).toEqual({ salvageBeacons: 120 });
-    expect(donate(sunflower, paid, 1000, "salvageBeacons")).toEqual({
-      amount: cost("salvageBeacons") - 120,
-      funded: true,
-      kind: "paid",
-    });
-    expect(projectViews(sunflower, paid).find(({ id }) => id === "salvageBeacons")).toMatchObject({
-      funded: true,
-      paid: cost("salvageBeacons"),
-      remaining: 0,
-    });
+  it.each([0, 299, 300, 301])("quotes and funds atomically at a balance of %i", (balance) => {
+    const state = progress();
+    const id = "greenhouseRing";
+    const amount = cost(id);
+    if (balance < amount) {
+      expect(donationRequest(sunflower, state, balance, id)).toEqual({ kind: "refused" });
+      expect(donate(sunflower, state, balance, id)).toEqual({ kind: "refused" });
+      expect(state.donated).toEqual({});
+    } else {
+      expect(donationRequest(sunflower, state, balance, id)).toEqual({
+        amount,
+        kind: "confirm",
+        left: balance - amount,
+      });
+      expect(donate(sunflower, state, balance, id)).toEqual({ amount, funded: true, kind: "paid" });
+      expect(state.donated).toEqual({ [id]: amount });
+    }
   });
 
-  it("confirm the amount a donation pays, the balance left and what is still needed after", () => {
-    expect(donationRequest(sunflower, progress(), 120, "greenhouseRing")).toEqual({
-      amount: 120,
-      kind: "confirm",
-      left: 0,
-      stillNeeded: cost("greenhouseRing") - 120,
-    });
-    const crane = progress(true, { workshopCrane: cost("workshopCrane") - 50 });
-    expect(donationRequest(sunflower, crane, 1000, "workshopCrane")).toEqual({
-      amount: 50,
-      kind: "confirm",
-      left: 950,
-      stillNeeded: 0,
-    });
-  });
-
-  it("refuse only at a balance of 0, for a funded project, and before the chapter is complete", () => {
-    expect(donate(sunflower, progress(), 0, "greenhouseRing")).toEqual({ kind: "refused" });
-    expect(donate(sunflower, progress(), 1, "greenhouseRing").kind).toBe("paid");
+  it("refuse unknown or funded projects and projects before chapter completion", () => {
     expect(
       donate(
         sunflower,
@@ -325,27 +304,26 @@ describe("Cartwheel's project price increase", () => {
     ["dockingBay", 600, 850],
     ["hubRepairs", 450, 650],
   ] as const)(
-    "keeps a legacy partial credit and never mistakes a fresh partial %s at the old price for full",
+    "keeps the legacy %s credit and requires the full remainder at the new price",
     (id, previous, price) => {
       const legacy = dockedCartwheel(1).saveDocument();
       legacy.progress[2].donated[id] = previous - 1;
       const model = relaunch(CONTENT, JSON.stringify(legacy));
-      expect(model.donationRequest(id)).toMatchObject({
-        stillNeeded: price - previous,
-      });
-      expect(model.donate(id)).toEqual({ amount: 1, funded: false, kind: "paid" });
-      expect(model.state.progress[2].donated[id]).toBe(previous);
+      expect(model.donationRequest(id)).toEqual({ kind: "refused" });
+      expect(model.donate(id)).toEqual({ kind: "refused" });
+      expect(model.state.economy.stardust).toBe(1);
+      expect(model.state.progress[2].donated[id]).toBe(previous - 1);
       const saved = model.saveDocument();
-      expect(saved.progress[2].cartwheelProjectPricing?.version).toBe(1);
       const invalid = structuredClone(saved);
       invalid.progress[2].revealed.push(id);
       expect(restoreSave(invalid)).toBeNull();
       const resumed = relaunch(CONTENT, model.save());
+      const remaining = price - previous + 1;
       expect(resumed.projects?.find((project) => project.id === id)).toMatchObject({
         cost: price,
         funded: false,
-        paid: previous,
-        remaining: price - previous,
+        paid: previous - 1,
+        remaining,
       });
       expect(resumed.allies(2)).toEqual([]);
       expect(resumed.achievements.find(({ id }) => id === "builder:cartwheel")?.progress).toEqual({
@@ -353,8 +331,9 @@ describe("Cartwheel's project price increase", () => {
         need: 2,
       });
       resumed.state.economy.stardust = 1000;
-      expect(resumed.donate(id)).toEqual({ amount: price - previous, funded: true, kind: "paid" });
-      expect(resumed.state.economy.stardust).toBe(1000 - (price - previous));
+      expect(resumed.donate(id)).toEqual({ amount: remaining, funded: true, kind: "paid" });
+      expect(resumed.state.economy.stardust).toBe(1000 - remaining);
+      expect(resumed.state.progress[2].cartwheelProjectPricing?.version).toBe(1);
       expect(resumed.state.progress[2].donated[id]).toBe(price);
       expect(resumed.allies(2).map(({ project }) => project)).toEqual([id]);
       expect(resumed.revealWorldChange(2, id)).toBe(true);
@@ -435,26 +414,19 @@ describe("donating at a station", () => {
     });
   });
 
-  it("spends the Stardust, and funding the last part closes the card and thanks Ada", () => {
+  it("spends the exact remaining Stardust, closes the card and thanks Ada", () => {
     const model = docked(100);
     const stationId = model.state.docked!;
     const authoredOrder = sunflower.map(({ id }) => id);
     expect(model.projects?.map(({ id }) => id)).toEqual(authoredOrder);
-    expect(model.donationRequest("salvageBeacons")).toMatchObject({
-      amount: 100,
-      stillNeeded: cost("salvageBeacons") - 100,
-    });
-    expect(model.donate("salvageBeacons")).toMatchObject({ funded: false, kind: "paid" });
-    expect(model.projects?.map(({ id }) => id)).toEqual(authoredOrder);
-    expect(model.projects?.find(({ id }) => id === "salvageBeacons")).toMatchObject({
-      funded: false,
-      paid: 100,
-    });
-    expect(model.state.achievements.projects).toEqual([]);
-    expect(model.state.economy.stardust).toBe(0);
-    expect(model.state.docked).not.toBeNull();
+    model.state.progress[1].donated.salvageBeacons = 100;
     expect(model.donationRequest("salvageBeacons")).toEqual({ kind: "refused" });
-    model.state.economy.stardust = 1000;
+    expect(model.donate("salvageBeacons")).toEqual({ kind: "refused" });
+    expect(model.state.progress[1].donated.salvageBeacons).toBe(100);
+    expect(model.state.achievements.projects).toEqual([]);
+    expect(model.state.economy.stardust).toBe(100);
+    expect(model.state.docked).toBe(stationId);
+    model.state.economy.stardust = cost("salvageBeacons") - 100;
     expect(model.donate("salvageBeacons")).toMatchObject({ funded: true, kind: "paid" });
     expect(model.state.achievements.projects).toEqual(["salvageBeacons"]);
     expect(model.state.achievements.unlocked).not.toContain("goodCause");
@@ -463,7 +435,7 @@ describe("donating at a station", () => {
       unlocked: false,
     });
     expect(model.state.achievements.allies).toEqual(["project:1:salvageBeacons"]);
-    expect(model.state.economy.stardust).toBe(1000 - (cost("salvageBeacons") - 100));
+    expect(model.state.economy.stardust).toBe(0);
     expect(model.state.docked).toBeNull();
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const thanks = sunflower.find(({ id }) => id === "salvageBeacons")!.thanks;
@@ -597,8 +569,7 @@ describe("donating at a station", () => {
       const progress = model.state.progress[galaxy];
       Object.assign(progress, { holodisk: true, questComplete: true, resolved: true });
       model.state.docked = "station:0,0";
-      model.state.economy.stardust = price - 1;
-      expect(model.donate(id)).toEqual({ amount: price - 1, funded: false, kind: "paid" });
+      progress.donated[id] = price - 1;
       expect(model.revealWorldChange(galaxy, id)).toBe(false);
       const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
       resumed.continueGame();

@@ -1,5 +1,3 @@
-import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
-
 import {
   CARTWHEEL_PREVIOUS_PROJECT_COSTS,
   type CommunityProject,
@@ -8,8 +6,8 @@ import {
 import type { GalaxyProgress } from "./types.ts";
 
 // Community projects (gameplay/economy.md "Donations"): once a galaxy's chapter is complete, its
-// stations offer its projects, which Ada funds with Stardust in parts, with progress kept across
-// flights. A funded project plays its thank-you line, changes the world at its site, counts
+// stations offer its projects, which Ada funds by paying their remaining Stardust cost at once.
+// A funded project plays its thank-you line, changes the world at its site, counts
 // toward achievements and makes one ally for the finale. No project changes combat outside it.
 
 type ProjectFunding = Pick<GalaxyProgress, "cartwheelProjectPricing" | "donated">;
@@ -35,19 +33,18 @@ export interface ProjectView {
   readonly remaining: number;
 }
 
-/** A donation: refused, or paid, with whether that payment funded the project. */
+/** A donation either funds the project or leaves it untouched. */
 export type DonationResult =
   | { readonly kind: "refused" }
-  | { readonly amount: number; readonly funded: boolean; readonly kind: "paid" };
+  | { readonly amount: number; readonly funded: true; readonly kind: "paid" };
 
-/** What the donation confirm shows: the amount it pays, and what is left and still needed after. */
+/** The full remaining cost and Ada's balance after paying it. */
 export type DonationRequest =
   | { readonly kind: "refused" }
   | {
       readonly amount: number;
       readonly kind: "confirm";
       readonly left: number;
-      readonly stillNeeded: number;
     };
 
 /** Projects are offered once the galaxy's chapter is complete: its space story and home page. */
@@ -81,14 +78,13 @@ export function projectViews(
   });
 }
 
-/** What a donation pays: as much of the remaining cost as the balance covers. */
-export function donationAmount(view: ProjectView, balance: number): number {
-  return clampFromMinimum(0, view.remaining, Math.floor(balance));
+export function canFundProject(view: ProjectView, balance: number): boolean {
+  return !view.funded && balance >= view.remaining;
 }
 
 /**
  * The confirm for a donation toward a project, or refused when projects are not offered, the
- * project is unknown or funded, or the balance is empty.
+ * project is unknown or funded, or Ada cannot cover the remaining cost.
  */
 export function donationRequest(
   projects: readonly CommunityProject[],
@@ -97,17 +93,12 @@ export function donationRequest(
   id: string,
 ): DonationRequest {
   const view = projectViews(projects, progress).find((entry) => entry.id === id);
-  const amount =
-    view && !view.funded && projectsOffered(progress) ? donationAmount(view, balance) : 0;
-  return view && amount > 0
-    ? { amount, kind: "confirm", left: balance - amount, stillNeeded: view.remaining - amount }
+  return view && projectsOffered(progress) && canFundProject(view, balance)
+    ? { amount: view.remaining, kind: "confirm", left: balance - view.remaining }
     : { kind: "refused" };
 }
 
-/**
- * A confirmed donation toward a project: it pays min(balance, remaining), so a short balance
- * makes a part payment that persists. Refused as donationRequest refuses.
- */
+/** Revalidate the full remaining payment before changing project progress. */
 export function donate(
   projects: readonly CommunityProject[],
   progress: ProjectProgress,
@@ -122,7 +113,7 @@ export function donate(
     progress.cartwheelProjectPricing ??= { version: 1 };
   }
   progress.donated[id] = (progress.donated[id] ?? 0) + request.amount;
-  return { amount: request.amount, funded: request.stillNeeded === 0, kind: "paid" };
+  return { amount: request.amount, funded: true, kind: "paid" };
 }
 
 /** The galaxy's funded projects, which count toward achievements. */

@@ -1727,9 +1727,9 @@ or replay rewards.
   Astra's fallback is "We brought {craft} to safety." Use the quest's craft
   phrase, such as "the seed pod". A Stardust reward shows its star icon and
   "+{amount} Stardust" with the actual awarded amount.
-- Project donation details at a balance of 0 Stardust: the contribution shows
-  0, followed by the status note "You have 0 Stardust. Any amount helps when you
-  return." Accept then refuses with the shared refusal feedback.
+- An unaffordable project still shows the remaining Stardust cost and its
+  description in the donation details. Donate is disabled. Track and Untrack
+  remain available when the project has a known site.
 - Trade: Buy ore and Sell ore offer the immediate amounts in the exact
   values table below. No amount input or confirmation. Rates remain as in that
   table.

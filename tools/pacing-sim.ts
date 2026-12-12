@@ -175,9 +175,8 @@ export interface Prices {
   /** Cartwheel's hub holodisk price; only Cartwheel's summary reports the time to save it. */
   holodisk: number;
   /**
-   * The galaxy's community projects funded in table order, as the Stardust saved by each: a
-   * donation pays what the balance covers and part payments persist, so the nth project is funded
-   * once the earnings since the chapter ended reach the first n costs.
+   * The galaxy's community projects in funding order. Each requires its full cost, so the nth
+   * project is funded once earnings since the chapter ended reach the first n costs.
    */
   projects: number[];
 }

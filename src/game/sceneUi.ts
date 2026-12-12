@@ -83,6 +83,7 @@ import {
   type ShopRow,
   weaponName,
 } from "../model/index.ts";
+import { canFundProject } from "../model/projects.ts";
 import {
   installApp,
   installState,
@@ -1268,7 +1269,7 @@ export function buildScene(scene: UiContext): void {
         projectTracked: scene.model.stationProjectTracked(project.id),
         state: project.funded
           ? "owned"
-          : scene.model.state.economy.stardust > 0
+          : canFundProject(project, scene.model.state.economy.stardust)
             ? "forSale"
             : "unaffordable",
       })),

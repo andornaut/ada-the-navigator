@@ -982,13 +982,19 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
               node.classList.add("ada-shop-row");
               node.dataset.item = initial.id;
               node.dataset.state = initial.state;
-              // Unavailable offers still open their details. Funded projects are status rows.
+              // Unaffordable projects open an inspection with Donate disabled.
+              // Funded projects are status rows.
               if (initial.requiresWeapon !== undefined) {
                 node.dataset.requiresWeapon = initial.requiresWeapon;
               }
               node.disabled = row.project === true && row.state === "owned";
               node.setAttribute("aria-disabled", String(node.disabled));
-              node.setAttribute("aria-label", initial.ariaLabel);
+              node.setAttribute(
+                "aria-label",
+                row.project && row.price !== null
+                  ? `${initial.ariaLabel} ${CONTENT.labels.stardust}`
+                  : initial.ariaLabel,
+              );
               return { dispose() {}, element: node, slots: { parts: node }, update() {} };
             },
             slots: ["parts"],
@@ -1283,6 +1289,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       delete confirmCard.card.dataset.job;
     }
     confirmationRefusal = detail.reason;
+    buy.disabled =
+      "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
     confirmCard.frame.hidden = false;
     confirmCard.setSize(detail.size ?? "small");
     const icon = well(detail.glyph, { tier: detail.tier });
@@ -1363,7 +1371,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     confirmModal.hidden = false;
     syncPressView();
     fitConfirmation();
-    focusTarget(drop ? dropCancel : buy);
+    focusTarget(drop ? dropCancel : buy.disabled ? cancel : buy);
   };
 
   const donationAmount = (value: number): StationDetailAmount => ({
@@ -1457,17 +1465,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       openConfirm(row, request, "projects", origin);
       return;
     }
-    const noStardust = options.balance().stardust === 0;
     showConfirmation(
       { catalog: "projects", key: row.key, origin },
       {
         action: CONTENT.labels.donate ?? "",
-        amount: donationAmount(noStardust ? 0 : (row.price ?? 0)),
+        ...(row.price === null ? {} : { amount: donationAmount(row.price) }),
         description: { emphasis: true, text: row.projectDetails ?? row.level },
         glyph: row.glyph,
-        reason: noStardust
-          ? "You have 0 Stardust. Any amount helps when you return."
-          : (row.reason ?? CONTENT.labels.projectUnavailable!),
+        reason: row.reason ?? CONTENT.labels.projectUnavailable!,
         title: row.name,
       },
     );
@@ -1616,7 +1621,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         options.services()?.projects && options.rows("projects").find((row) => row.key === key);
       const request = live && options.request(key);
       if (!request || request.kind !== "confirm") {
-        refuse(buy, options.reducedMotion());
+        if (live && live.state !== "owned") {
+          openProject(live, pending.origin);
+        } else {
+          back();
+          render();
+        }
         return;
       }
       if (live && request.price !== pending.projectAmount) {

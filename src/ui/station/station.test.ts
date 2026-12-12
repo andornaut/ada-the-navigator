@@ -948,7 +948,15 @@ function constructedStation(
     labels,
     reducedMotion: () => true,
     request,
-    rows: () => [{ ...rows[0]!, key: "project:orchard", project: true, projectTracked }],
+    rows: () => [
+      {
+        ...rows[0]!,
+        key: "project:orchard",
+        project: true,
+        projectTracked,
+        state: balance().stardust >= 10 ? "forSale" : "unaffordable",
+      },
+    ],
     select,
     services:
       services ??
@@ -2165,27 +2173,51 @@ it("tracks and untracks a known project from its details without donating", () =
   expect(f.buy).not.toHaveBeenCalled();
 });
 
-it("labels a zero donation without authorizing payment", () => {
+it.each([0, 9])(
+  "shows the full required donation with Donate disabled at %i Stardust",
+  (balance) => {
+    const f = constructedStation("", true, true, undefined, true);
+    f.balance.mockReturnValue({ ore: 25, stardust: balance });
+    f.request.mockReturnValue({ kind: "refused" });
+    f.station.setOpen(true);
+    f.activate(f.action("open-projects"));
+    const row = f.parent.querySelector('[data-item="project:orchard"]')!;
+    expect(row.dataset.state).toBe("unaffordable");
+    expect(row.querySelector(".ada-price")?.textContent).toBe("10");
+    expect(row.getAttribute("aria-label")).toContain("10 Stardust");
+    f.activate(row);
+    const confirmation = f.native.get("confirm-cancel-x")!;
+    expectDonation(confirmation.body, 10);
+    expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
+    const accept = f.action("confirm-buy");
+    expect(accept.textContent).toBe("Donate");
+    expect(accept.disabled).toBe(true);
+    accept.dispatchEvent(new Event("click"));
+    expect(f.buy).not.toHaveBeenCalled();
+    expect(confirmation.frame.hidden).toBe(false);
+    f.activate(f.action("confirm-cancel"));
+    expect(f.doc.activeElement).toBe(row);
+  },
+);
+
+it("rechecks affordability and the amount before a project donation", () => {
   const f = constructedStation("", true, true, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-projects"));
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
-  f.balance.mockReturnValue({ ore: 25, stardust: 0 });
-  f.request.mockReturnValue({ kind: "refused" });
-  f.activate(row);
-  const confirmation = f.native.get("confirm-cancel-x")!;
-  expectDonation(confirmation.body, 0);
-  expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const accept = f.action("confirm-buy");
-  expect(accept.textContent).toBe("Donate");
-  expect(accept.querySelector("img")).toBeNull();
-  expect(accept.getAttribute("aria-disabled")).toBe("true");
+  f.activate(row);
+  expect(accept.disabled).toBe(false);
+  f.request.mockReturnValue({ action: "Donate", kind: "confirm", price: 8, title: "Orchard" });
   f.activate(accept);
-  expect(f.context.refuse.mock.calls[0]?.[0]).toBe(accept);
+  expectDonation(f.native.get("confirm-cancel-x")!.body, 8);
   expect(f.buy).not.toHaveBeenCalled();
-  expect(confirmation.frame.hidden).toBe(false);
-  f.activate(f.action("confirm-cancel"));
-  expect(f.doc.activeElement).toBe(row);
+
+  f.balance.mockReturnValue({ ore: 25, stardust: 7 });
+  f.request.mockReturnValue({ kind: "refused" });
+  f.activate(accept);
+  expect(accept.disabled).toBe(true);
+  expect(f.buy).not.toHaveBeenCalled();
 });
 
 it.each(["shop", "job", "guarded project"] as const)(
@@ -2215,7 +2247,7 @@ it.each(["shop", "job", "guarded project"] as const)(
     expect(confirm.body.contains(cancel[0]!)).toBe(false);
     expect(confirm.body.contains(f.action("confirm-cancel-x"))).toBe(false);
     if (kind === "guarded project") {
-      f.activate(f.action("confirm-buy"));
+      f.action("confirm-buy").dispatchEvent(new Event("click"));
       expect(confirm.frame.closest("[hidden]")).toBeNull();
     }
     f.activate(f.action("confirm-cancel-x"));

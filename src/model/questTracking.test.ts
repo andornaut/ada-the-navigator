@@ -544,7 +544,7 @@ describe("Map tracking", () => {
     expect(model.trackedQuest).toBeNull();
 
     model.state.economy.stardust = 1;
-    expect(model.donate(project.id)).toMatchObject({ funded: false, kind: "paid" });
+    expect(model.donate(project.id)).toEqual({ kind: "refused" });
     expect(model.trackedQuest).toBeNull();
     expect(model.toggleStationProjectTrack(project.id)).toBe(true);
     expect(model.stationProjectTracked(project.id)).toBe(true);
