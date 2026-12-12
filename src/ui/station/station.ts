@@ -34,7 +34,7 @@ import {
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
 import { keeperName } from "../keeperBlock.ts";
-import { createKitCard, type KitCard } from "../kitCard.ts";
+import { createKitCard, type KitCard, presentedFooterActions } from "../kitCard.ts";
 import {
   cardHeaderLayout,
   type CardSize,
@@ -709,9 +709,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       return pending && "drop" in pending && canDrop(pending.drop) ? undefined : options.busyLine();
     },
   );
-  const buyFaces = [createFooterFace(cancel), createFooterFace(buy)];
+  const cancelFace = createFooterFace(cancel);
+  const buyFace = createFooterFace(buy);
+  const buyFaces = [cancelFace, buyFace];
+  const projectFaces = [cancelFace, createFooterFace(projectTrack.element), buyFace];
   const dropFaces = [createFooterFace(dropCancel), createFooterFace(dropAction.element)];
-  // One Kit footer, with the current intent's native controls in its two slots.
+  let confirmationFaces = buyFaces;
   const confirmCard = createKitCard(
     document,
     confirmClose,
@@ -725,16 +728,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         return { inkOffset: Math.round(titleTop) - inset, inset };
       },
     },
-    () =>
-      confirm && "drop" in confirm
-        ? [
-            { button: dropCancel, role: "secondary" },
-            { button: dropAction.element, role: "primary" },
-          ]
-        : [
-            { button: cancel, role: "secondary" },
-            { button: buy, role: "primary" },
-          ],
+    () => presentedFooterActions(confirmCard.footer),
   );
   confirmCard.card.dataset.dialog = "confirm";
   confirmCard.card.removeAttribute("aria-labelledby");
@@ -1276,8 +1270,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const showConfirmation = (pending: StationConfirmation, detail: StationDetail): void => {
     const drop = "drop" in pending;
-    if (drop !== confirmActions.contains(dropCancel)) {
-      confirmActions.replaceChildren(...(drop ? dropFaces : buyFaces));
+    const tracked =
+      "catalog" in pending && pending.catalog === "projects"
+        ? liveRows("projects").find(({ key }) => key === pending.key)?.projectTracked
+        : undefined;
+    const faces = drop ? dropFaces : tracked === undefined ? buyFaces : projectFaces;
+    if (faces !== confirmationFaces) {
+      confirmActions.replaceChildren(...faces);
+      confirmationFaces = faces;
     }
     confirm = pending;
     if ("job" in pending) {
@@ -1341,12 +1341,8 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       notice.setAttribute("role", "status");
       content.push(notice);
     }
-    if ("catalog" in pending && pending.catalog === "projects") {
-      const tracked = liveRows("projects").find(({ key }) => key === pending.key)?.projectTracked;
-      if (tracked !== undefined) {
-        projectTrack.setContent({ kind: "text", label: trackingLabel(tracked) });
-        content.push(projectTrack.element);
-      }
+    if (tracked !== undefined) {
+      projectTrack.setContent({ kind: "text", label: trackingLabel(tracked) });
     }
     const action = drop ? dropAction : buyAction;
     if (detail.donation !== undefined && detail.donation > 0) {

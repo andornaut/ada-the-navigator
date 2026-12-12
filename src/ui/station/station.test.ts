@@ -39,6 +39,7 @@ import {
   itemDetailProse,
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
+import { presentedFooterActions } from "../kitCard.ts";
 import { SCROLL } from "../layout/core/contentCard.ts";
 import { CONFIRM_ITEM } from "../layout/shopCard.ts";
 import { fitStationFooterGap, STATION_FOOTER } from "../layout/stationCard.ts";
@@ -1041,6 +1042,7 @@ function constructedStation(
     mountLayout,
     options,
     parent,
+    presentedFooterActions,
     readFrameTurn: () => 0,
     readViewUnit,
     refuse: vi.fn(),
@@ -2162,10 +2164,17 @@ it("tracks and untracks a known project from its details without donating", () =
   f.balance.mockReturnValue({ ore: 25, stardust: 0 });
   f.request.mockReturnValue({ kind: "refused" });
   f.activate(project());
+  const confirmation = f.native.get("confirm-cancel-x")!;
   const track = f.action("project-track");
+  const cancel = f.action("confirm-cancel");
+  const donate = f.action("confirm-buy");
+  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
+  expect(confirmation.body.querySelectorAll("button")).toEqual([]);
+  expect(donate.disabled).toBe(true);
+  expect(f.doc.activeElement).toBe(cancel);
   expect(track.textContent).toBe("Track");
   f.activate(track);
-  expect(f.action("project-track")).toBe(track);
+  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
   expect(track.textContent).toBe("Untrack");
   expect(f.doc.activeElement).toBe(track);
   f.activate(track);
