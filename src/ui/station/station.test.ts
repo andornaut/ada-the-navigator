@@ -49,6 +49,7 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { trackingLabel } from "../trackingLabel.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown, stationProjectsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
@@ -915,6 +916,17 @@ function constructedStation(
     jobs = jobs.filter((job) => job.state !== "held");
   });
   const balance = vi.fn(() => ({ ore: 25, stardust: 100 }));
+  let projectTracked: boolean | undefined;
+  const setProjectTracked = (tracked: boolean | undefined) => {
+    projectTracked = tracked;
+  };
+  const toggleProjectTracking = vi.fn(() => {
+    if (projectTracked === undefined) {
+      return false;
+    }
+    projectTracked = !projectTracked;
+    return true;
+  });
   const options: stationSource.StationOptions = {
     acceptJob,
     balance,
@@ -936,7 +948,7 @@ function constructedStation(
     labels,
     reducedMotion: () => true,
     request,
-    rows: () => [{ ...rows[0]!, key: "project:orchard", project: true }],
+    rows: () => [{ ...rows[0]!, key: "project:orchard", project: true, projectTracked }],
     select,
     services:
       services ??
@@ -955,6 +967,7 @@ function constructedStation(
       ]),
     stationTitle: () => "Actual Station",
     ...(talk && { talk }),
+    toggleProjectTracking,
     undock,
   };
   beforeCreate?.(parent);
@@ -1038,6 +1051,7 @@ function constructedStation(
     stationJobTypeLabel,
     stationMenuTree,
     stationShopRowTree,
+    trackingLabel,
     window: win,
   });
   const source = ts.createSourceFile(
@@ -1083,8 +1097,10 @@ function constructedStation(
     request,
     rows,
     select,
+    setProjectTracked,
     state,
     station,
+    toggleProjectTracking,
     undock,
   };
 }
@@ -2122,6 +2138,31 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
+});
+
+it("tracks and untracks a known project from its details without donating", () => {
+  const f = constructedStation("", true, true, undefined, true);
+  f.station.setOpen(true);
+  f.activate(f.action("open-projects"));
+  const project = () => f.parent.querySelector('[data-item="project:orchard"]')!;
+  f.activate(project());
+  expect(f.action("project-track")).toBeNull();
+  f.activate(f.action("confirm-cancel"));
+
+  f.setProjectTracked(false);
+  f.balance.mockReturnValue({ ore: 25, stardust: 0 });
+  f.request.mockReturnValue({ kind: "refused" });
+  f.activate(project());
+  const track = f.action("project-track");
+  expect(track.textContent).toBe("Track");
+  f.activate(track);
+  expect(f.action("project-track")).toBe(track);
+  expect(track.textContent).toBe("Untrack");
+  expect(f.doc.activeElement).toBe(track);
+  f.activate(track);
+  expect(track.textContent).toBe("Track");
+  expect(f.toggleProjectTracking.mock.calls).toEqual([["project:orchard"], ["project:orchard"]]);
+  expect(f.buy).not.toHaveBeenCalled();
 });
 
 it("labels a zero donation without authorizing payment", () => {

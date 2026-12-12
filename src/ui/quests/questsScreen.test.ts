@@ -501,7 +501,13 @@ it("tracks the chosen project through the selected map place without replacing t
 });
 
 it("lists tracked projects under Community projects after Station jobs", () => {
-  const { root, screen } = screenFixture();
+  let tracked = false;
+  const { root, screen } = screenFixture(true, undefined, {
+    canTrack: () => true,
+    isTracked: (id) => tracked && id === "greenhouseRing",
+    stop: () => false,
+    track: () => false,
+  });
   const project: QuestEntry = {
     ...trackableJob,
     id: "greenhouseRing",
@@ -510,6 +516,11 @@ it("lists tracked projects under Community projects after Station jobs", () => {
   };
   screen.setState([project, trackableJob], [], 1);
   screen.open();
+  expect(root.querySelectorAll("h3").map(({ textContent }) => textContent)).toEqual([
+    CONTENT.labels.questsJobsHeading,
+  ]);
+  tracked = true;
+  screen.setState([project, trackableJob], [], 1);
   const headings = root.querySelectorAll("h3");
   expect(headings.map(({ textContent }) => textContent)).toEqual([
     CONTENT.labels.questsJobsHeading,
@@ -522,6 +533,11 @@ it("lists tracked projects under Community projects after Station jobs", () => {
   expect(root.querySelectorAll("button").flatMap(({ dataset }) => dataset.questId ?? [])).toEqual([
     trackableJob.id,
     project.id,
+  ]);
+  tracked = false;
+  screen.setState([project, trackableJob], [], 1);
+  expect(root.querySelectorAll("h3").map(({ textContent }) => textContent)).toEqual([
+    CONTENT.labels.questsJobsHeading,
   ]);
   screen.dispose();
 });

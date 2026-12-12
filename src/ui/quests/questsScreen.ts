@@ -488,7 +488,11 @@ export function createQuestsScreen(
       // Station jobs hold job, lead, survey and activity rows; tracked projects list after them.
       const categories = ["story", "job", "project"] as const;
       const ordered = categories.flatMap((category) =>
-        visibleEntries.filter((entry) => questCategory(entry) === category),
+        visibleEntries.filter(
+          (entry) =>
+            questCategory(entry) === category &&
+            (category !== "project" || contextEntries !== null || tracking?.isTracked(entry.id)),
+        ),
       );
       const pages = Math.max(1, Math.ceil(ordered.length / QUEST_LIST_PAGE_SIZE));
       listPage = Math.min(listPage, pages - 1);
@@ -522,7 +526,7 @@ export function createQuestsScreen(
       bodyData = {
         groups,
         mode: "list",
-        ...(!visibleEntries.length ? { emptyText: labels.questsEmpty } : {}),
+        ...(!ordered.length ? { emptyText: labels.questsEmpty } : {}),
       };
     }
     bodyLayout = mountLayout<QuestsBodySchema>(

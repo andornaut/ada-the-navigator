@@ -1817,9 +1817,9 @@ or replay rewards.
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies; Quests.
 - Quests list: Quests; Story quests; Station jobs; Community projects; and, when
-  there is nothing to list, Explore to find something to do. Tracked projects
-  list under their own Community projects heading after Station jobs, matching
-  the separate Station tabs; no heading combines jobs and projects.
+  there is nothing to list, Explore to find something to do. Show the Community
+  projects heading after Station jobs only while a project is explicitly
+  tracked. Station → Projects uses Track and Untrack.
 - Repeatable: the label on every activity's offer card, board row and Quests
   row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.

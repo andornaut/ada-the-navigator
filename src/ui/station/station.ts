@@ -51,6 +51,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { trackingLabel } from "../trackingLabel.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -196,6 +197,8 @@ export interface StationRow {
   /** A community project's row, whose owned state reads Funded (art/projects.md). */
   readonly project?: boolean;
   readonly projectDetails?: string;
+  /** Undefined while the project has no tracking action. */
+  readonly projectTracked?: boolean | undefined;
   readonly glyph: ItemGlyph;
   /** The source row group, independent of the station’s pane assignment. */
   readonly group: "ammo" | "items" | "paint";
@@ -288,6 +291,7 @@ export interface StationOptions {
   readonly stationTitle: () => string | undefined;
   /** Supplies the eligible current dock visit, including any due dialogue. */
   readonly talk?: () => StationTalkVisit | null;
+  readonly toggleProjectTracking: (key: string) => boolean;
   readonly undock: () => void;
 }
 
@@ -671,6 +675,24 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     () => confirmationRefusal,
   );
   const buy = buyAction.element;
+  const projectTrack = textAction(
+    trackingLabel(false),
+    "secondary",
+    () => {
+      const pending = confirm;
+      if (!pending || !("catalog" in pending) || pending.catalog !== "projects") {
+        return;
+      }
+      if (options.toggleProjectTracking(pending.key)) {
+        const row = liveRows("projects").find(({ key }) => key === pending.key);
+        if (row && confirm === pending) {
+          openProject(row, pending.origin);
+          focusTarget(projectTrack.element);
+        }
+      }
+    },
+    "project-track",
+  );
   const dropCancel = textAction(
     labels.jobDropCancel,
     "secondary",
@@ -1312,6 +1334,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       notice.setAttribute("role", "status");
       content.push(notice);
     }
+    if ("catalog" in pending && pending.catalog === "projects") {
+      const tracked = liveRows("projects").find(({ key }) => key === pending.key)?.projectTracked;
+      if (tracked !== undefined) {
+        projectTrack.setContent({ kind: "text", label: trackingLabel(tracked) });
+        content.push(projectTrack.element);
+      }
+    }
     const action = drop ? dropAction : buyAction;
     if (detail.donation !== undefined && detail.donation > 0) {
       const template = CONTENT.labels.donateAmount ?? "";
@@ -1328,6 +1357,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       action.setContent({ kind: "text", label: detail.action });
     }
     confirmCard.body.replaceChildren(...content);
+    projectTrack.refresh();
     action.refresh();
     audit(confirmCard.card);
     confirmModal.hidden = false;

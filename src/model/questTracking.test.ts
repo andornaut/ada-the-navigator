@@ -524,6 +524,54 @@ describe("Map tracking", () => {
     expect(model.canTrackQuest(project.id)).toBe(false);
   });
 
+  it("tracks only on request from Station Projects and clears on replacement, funding and exit", () => {
+    const { flight, growers, model, progress, salvagers } = fixture();
+    const project = galaxyProjects(1).find(({ site }) => site === growers.id)!;
+    const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
+      x: 0,
+      y: 0,
+    })[0]!;
+    ensureStation(CONTENT, station.id, flight);
+    model.state.docked = station.id;
+    progress.known = progress.known.filter((id) => id !== growers.id);
+    expect(model.stationProjectTracked(project.id)).toBeUndefined();
+    progress.resolved = true;
+    expect(model.stationProjectTracked(project.id)).toBeUndefined();
+    expect(model.toggleStationProjectTrack(project.id)).toBe(false);
+    progress.known.push(growers.id);
+    exploreAround(progress, [growers, salvagers]);
+    expect(model.stationProjectTracked(project.id)).toBe(false);
+    expect(model.trackedQuest).toBeNull();
+
+    model.state.economy.stardust = 1;
+    expect(model.donate(project.id)).toMatchObject({ funded: false, kind: "paid" });
+    expect(model.trackedQuest).toBeNull();
+    expect(model.toggleStationProjectTrack(project.id)).toBe(true);
+    expect(model.stationProjectTracked(project.id)).toBe(true);
+    expect(model.toggleStationProjectTrack(project.id)).toBe(true);
+    expect(flight.track).toBeUndefined();
+
+    model.state.tasks[1] = delivery(salvagers);
+    expect(model.toggleStationProjectTrack(project.id)).toBe(true);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    expect(model.stationProjectTracked(project.id)).toBe(false);
+    expect(model.toggleStationProjectTrack(project.id)).toBe(true);
+    model.state.economy.stardust = project.cost;
+    expect(model.donate(project.id)).toMatchObject({ funded: true, kind: "paid" });
+    expect(flight.track).toBeUndefined();
+
+    const other = galaxyProjects(1).find(({ id }) => id !== project.id)!;
+    model.state.dialogue = null;
+    model.state.docked = station.id;
+    expect(model.toggleStationProjectTrack(other.id)).toBe(true);
+    model.undock();
+    expect(model.toggleStationProjectTrack(other.id)).toBe(false);
+    model.returnHome();
+    expect(model.state.flight).toBeNull();
+    model.startGalaxy(1);
+    expect(model.trackedQuest).toBeNull();
+  });
+
   it("uses the selected known station for a project without adding a generic Quest link", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const flight = createFlight(CONTENT, 4, 7, { known: [] });

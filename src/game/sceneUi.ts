@@ -1265,6 +1265,7 @@ export function buildScene(scene: UiContext): void {
         price: project.funded ? null : project.remaining,
         project: true,
         projectDetails: label(`projectAbout${project.copy}`),
+        projectTracked: scene.model.stationProjectTracked(project.id),
         state: project.funded
           ? "owned"
           : scene.model.state.economy.stardust > 0
@@ -1301,6 +1302,16 @@ export function buildScene(scene: UiContext): void {
             },
           }
         : null;
+    },
+    toggleProjectTracking: (key) => {
+      const id = projectId(key);
+      let changed = false;
+      if (id) {
+        apply(() => {
+          changed = scene.model.toggleStationProjectTrack(id);
+        });
+      }
+      return changed;
     },
     undock: () =>
       apply(() => {

@@ -3700,6 +3700,20 @@ export class GameModel {
     }
     return projectViews(galaxyProjects(galaxy), this.state.progress[galaxy]);
   }
+  /** The station project detail's Track or Untrack action, when its site is known. */
+  stationProjectTracked(id: string): boolean | undefined {
+    const flight = this.trackingFlight;
+    if (!this.state.docked || !flight || !this.projectTrackSite(flight, id)) {
+      return undefined;
+    }
+    return this.isTrackedQuest(id);
+  }
+
+  toggleStationProjectTrack(id: string): boolean {
+    const tracked = this.stationProjectTracked(id);
+    return tracked === true ? this.stopTrackingQuest(id) : tracked === false && this.trackQuest(id);
+  }
+
   /** The donation confirm for a docked galaxy's project (projects.ts). */
   donationRequest(id: string): DonationRequest {
     const galaxy = this.state.flight?.galaxy;

@@ -802,8 +802,11 @@ tracked objective below has its own range.
 Ada has one track. Tracking anything, whether a quest, job, project, activity,
 chart sale, station or other point, replaces whatever was tracked. Accepting a
 job or activity, or a quest in dialogue, tracks it and replaces the current
-track. Projects have no accept step: only their Track action tracks one, and a
-donation never changes the track. Arriving in a galaxy, for the first time or returning, tracks the
+track. Projects have no accept step. Station → Projects offers Track on a
+project with a known site and Untrack when it is tracked. Pause → Quests lists
+only the explicitly tracked project. Unlocking a project, discovering its site
+or donating to it never adds a row. Untracking, replacing the track or fully
+funding the project removes the row. Arriving in a galaxy, for the first time or returning, tracks the
 next step of that galaxy's story quest; with that story complete, nothing is
 tracked. Leaving a galaxy clears the track.
 
