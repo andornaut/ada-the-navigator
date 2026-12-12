@@ -17,11 +17,11 @@ const tones: Record<FeedbackKind, [number, number]> = {
 const actionTones = {
   scan: [910, 1250, "sine"],
   undock: [180, 355, "triangle"],
-  useRefused: [315, 225, "triangle"],
 } as const;
-type ActionCue = keyof typeof actionTones;
+type ActionCue = keyof typeof actionTones | "useRefused";
 const soundInterval = 0.12;
 const refusalInterval = 0.25;
+const refusalNote = { fade: 0.044, glide: 0.026 };
 
 /** The audio context is created only from a browser user gesture. */
 export class FeedbackSound {
@@ -74,12 +74,19 @@ export class FeedbackSound {
         ? Math.max(this.lastSound, lastAction.scan, lastAction.undock, lastAction.useRefused)
         : lastAction[cue];
     const interval = cue === "useRefused" ? refusalInterval : soundInterval;
-    if (context.currentTime - previous < interval) {
+    const at = context.currentTime;
+    if (at - previous < interval) {
       return;
     }
-    lastAction[cue] = context.currentTime;
+    lastAction[cue] = at;
+    if (cue === "useRefused") {
+      // Both notes belong to one press and share its AudioContext schedule.
+      this.sweep(context, 560, 495, "triangle", 0.017, { ...refusalNote, at });
+      this.sweep(context, 415, 345, "triangle", 0.017, { ...refusalNote, at: at + 0.06 });
+      return;
+    }
     const [start, end, wave] = actionTones[cue];
-    this.sweep(context, start, end, wave, 0.019);
+    this.sweep(context, start, end, wave, cue === "undock" ? 0.0226 : 0.019);
   }
 
   private runningContext(): AudioContext | undefined {
@@ -93,22 +100,23 @@ export class FeedbackSound {
     end: number,
     wave: OscillatorType,
     volume: number,
+    { at = context.currentTime, fade = 0.12, glide = 0.09 } = {},
   ): void {
     const oscillator = context.createOscillator();
     const gain = context.createGain();
     oscillator.type = wave;
-    oscillator.frequency.setValueAtTime(start, context.currentTime);
-    oscillator.frequency.exponentialRampToValueAtTime(end, context.currentTime + 0.09);
-    gain.gain.setValueAtTime(0, context.currentTime);
-    gain.gain.linearRampToValueAtTime(volume, context.currentTime + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, context.currentTime + 0.12);
+    oscillator.frequency.setValueAtTime(start, at);
+    oscillator.frequency.exponentialRampToValueAtTime(end, at + glide);
+    gain.gain.setValueAtTime(0, at);
+    gain.gain.linearRampToValueAtTime(volume, at + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, at + fade);
     oscillator.connect(gain).connect(context.destination);
     oscillator.onended = () => {
       oscillator.disconnect();
       gain.disconnect();
     };
-    oscillator.start();
-    oscillator.stop(context.currentTime + 0.13);
+    oscillator.start(at);
+    oscillator.stop(at + (fade + 0.01));
   }
 
   dispose(): void {

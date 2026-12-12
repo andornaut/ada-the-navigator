@@ -71,6 +71,8 @@ it("gesture probe: keepRunning opens audio while sound is on, resumes it and lea
 
 it("mixes distinct action sweeps only when unlocked and enabled, retaining combat feedback", () => {
   const sweeps: { from: number; to: number; wave: string; volume: number }[] = [];
+  const starts: number[] = [];
+  const stops: number[] = [];
   let time = 0;
   let state = "running";
   vi.stubGlobal(
@@ -110,8 +112,8 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
               sweep.from = from;
             },
           },
-          start: vi.fn(),
-          stop: vi.fn(),
+          start: (at: number) => starts.push(at),
+          stop: (at: number) => stops.push(at),
           set type(wave: string) {
             sweep.wave = wave;
           },
@@ -126,6 +128,7 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   page.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0]));
   sound.enabled = false;
   sound.playAction("scan");
+  sound.playAction("useRefused");
   sound.enabled = true;
   state = "suspended";
   sound.playAction("scan");
@@ -141,8 +144,13 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   expect(sweeps).toEqual([
     { from: 110, to: 70, volume: 0.025, wave: "sine" },
     { from: 910, to: 1250, volume: 0.019, wave: "sine" },
-    { from: 315, to: 225, volume: 0.019, wave: "triangle" },
+    { from: 560, to: 495, volume: 0.017, wave: "triangle" },
+    { from: 415, to: 345, volume: 0.017, wave: "triangle" },
   ]);
+  expect(starts[2]).toBeCloseTo(time, 6);
+  expect(starts[3]).toBeCloseTo(time + 0.06, 6);
+  expect(stops[2]).toBeCloseTo(time + 0.054, 6);
+  expect(stops[3]).toBeCloseTo(time + 0.114, 6);
 
   time = 0.22;
   sound.playAction("useRefused");
@@ -152,16 +160,17 @@ it("mixes distinct action sweeps only when unlocked and enabled, retaining comba
   time = 0.35;
   sound.playAction("useRefused");
   sound.playAction("undock");
-  expect(sweeps.slice(3)).toEqual([
+  expect(sweeps.slice(4)).toEqual([
     { from: 110, to: 70, volume: 0.025, wave: "sine" },
-    { from: 315, to: 225, volume: 0.019, wave: "triangle" },
+    { from: 560, to: 495, volume: 0.017, wave: "triangle" },
+    { from: 415, to: 345, volume: 0.017, wave: "triangle" },
   ]);
 
   time = 0.5;
   sound.playAction("undock");
-  expect(sweeps.at(-1)).toEqual({ from: 180, to: 355, volume: 0.019, wave: "triangle" });
+  expect(sweeps.at(-1)).toEqual({ from: 180, to: 355, volume: 0.0226, wave: "triangle" });
   time = 1;
   sound.dispose();
   sound.playAction("scan");
-  expect(sweeps).toHaveLength(6);
+  expect(sweeps).toHaveLength(8);
 });
