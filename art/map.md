@@ -224,10 +224,12 @@ The first row, left to right, with both parts vertically centred:
    place is the held job's target, "Job: {objective}" (`TYPE.body`,
    supporting). A job's own spot shows its name only.
 
-Travel here is a secondary `TEXT_BUTTON`, 48 high, on its own left-aligned row
-below the chip and text. The label, Stardust icon and price stay on one line,
-with `TEXT_BUTTON.inset` on each side. Every named map place can offer the
-action (`MapPlace.travel`). Its availability still follows the travel rules.
+Travel here, Quest and tracking share one left-aligned row below the chip and
+text. Each secondary `TEXT_BUTTON` is 48 high. Travel's label, Stardust icon
+and price stay together, with `TEXT_BUTTON.inset` on each side. Every named map
+place can offer travel (`MapPlace.travel`) under the travel rules. If the row
+exceeds the panel width, scroll the panel horizontally to reach the remaining
+actions.
 
 Below the block, `reasonGap` apart, one reason (`TYPE.body`, supporting,
 left-aligned at the inner left) shows while Travel here or Galaxies is

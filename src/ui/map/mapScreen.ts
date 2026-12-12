@@ -814,9 +814,9 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
   padding:calc(${units(MAP_PANEL.padding)} - ${slice(CARD_SLICE)});
   display:grid;
   gap:${units(MAP_PANEL.reasonGap)};
-  overflow-y:auto;
+  overflow:auto;
   overscroll-behavior:contain;
-  touch-action:pan-y;
+  touch-action:pan-x pan-y;
   font:${font(TYPE.body)};
   color:${TEXT_TOKENS.supporting};
   background:${COLOURS.cardFace};
@@ -1424,20 +1424,17 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   setButtonRole("secondary", track);
   actionBindings.add(trackAction);
 
-  // Travel here, Quest and Track on the shared action footer: one row while it fits the panel's
-  // widest content, otherwise a stack.
+  // Keep Travel here, Quest and Track on one row. The panel scrolls if the row exceeds its cap.
   const travelFace = createFooterFace(travel);
   const questFace = createFooterFace(quest);
   const trackFace = createFooterFace(track);
-  let placeActionRoom = Number.POSITIVE_INFINITY;
   const placeGroup = createFooterGroup(document, "ada-map-place-actions");
   const placeFooter = fittedFooter(
     placeGroup,
     bindActionGroupFit(
       {
-        context: () => FOOTER_ROW,
+        context: () => ({ ...FOOTER_ROW, axis: "row" }),
         events: [VIEW_SCALE_EVENT],
-        room: () => placeActionRoom,
         shown: () => !screen.hidden && !panel.hidden && !row.hidden && !actions.hidden,
         width: "row",
       },
@@ -1916,7 +1913,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     const travelling = travelNow();
     const bottom = size.height - Math.max(SAFE_MARGIN.page, insets.bottom);
     panel.style.maxWidth = units(sideBySide);
-    placeActionRoom = Math.max(0, Math.floor(sideBySide - 2 * MAP_PANEL.padding));
     panel.style.maxHeight = place ? units(selectedPanelMaxHeight(fit, bottom)) : "";
     panel.hidden = !panelShown();
     row.hidden = place === null;
@@ -1980,6 +1976,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   // Selecting pans the chip clear of the panel at once; an empty press clears the selection.
   const select = (id: string | null) => {
     if (selected !== id) {
+      panel.scrollLeft = 0;
       panel.scrollTop = 0;
     }
     selected = id;
