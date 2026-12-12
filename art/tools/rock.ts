@@ -1,14 +1,13 @@
 import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 import { randomPick, seededRandom } from "@andornaut/game-kit/runtime/random";
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { Frame } from "@andornaut/art-kit/build/grid";
-import { decodePng } from "@andornaut/art-kit/build/png";
 import { spriteSheet } from "@andornaut/art-kit/build/spriteSheet";
 
 import { BAYER, IN_BETWEEN, INK } from "./palette.ts";
-import { prettify } from "./sprite-sheet.ts";
+import { prettify, writePng } from "./sprite-sheet.ts";
 
 const sprites = fileURLToPath(new URL("../../public/art/ui/sprites/", import.meta.url));
 const authorData = fileURLToPath(new URL("../.check-results/rock/", import.meta.url));
@@ -219,18 +218,7 @@ async function sheet(name: string, frames: readonly [Frame, Frame, Frame, Frame]
     ["glow", [dim, bright], PULSE_MS],
   ]);
   const png = `${sprites}${image}`;
-  const existing = existsSync(png) ? decodePng(readFileSync(png)) : undefined;
-  const generated = decodePng(packed.sheet);
-  // Keep the published encoding if the frame grid and pixels are unchanged.
-  if (
-    !existing ||
-    existing.width !== generated.width ||
-    existing.height !== generated.height ||
-    !Buffer.from(existing.data).equals(generated.data)
-  ) {
-    mkdirSync(sprites, { recursive: true });
-    writeFileSync(png, packed.sheet);
-  }
+  writePng(png, packed.sheet);
   const dataDir = publicData ? sprites : authorData;
   mkdirSync(dataDir, { recursive: true });
   const data = `${dataDir}${name}.json`;
