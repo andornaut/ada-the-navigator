@@ -398,12 +398,6 @@ function plannedRocks(
       report: { cell: first, columns, neighbours: ["enemies"], rows },
       reportExclusions: [playerClearance(content, flight)],
       rows: rows + 2 * margin,
-      sites: worldSpawnSites(
-        flightWorldContext(flight),
-        flight.galaxy,
-        reach + spawnGatherReach(rules),
-        centre,
-      ),
     },
   );
   const farthest = Math.max(
