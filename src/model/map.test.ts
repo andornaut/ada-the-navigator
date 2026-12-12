@@ -114,13 +114,13 @@ describe("priced local Map teleport", () => {
     exploreAround(model.state.progress[1], [target]);
     flight.player = { x: origin.x, y: origin.y };
     const dialogue = {
-      context: `activityActive:${origin.id}`,
-      text: "",
-      title: "",
       choices: [
         { id: "drop", label: "Drop" },
         { id: "keep", label: "Keep activity" },
       ],
+      context: `activityActive:${origin.id}`,
+      text: "",
+      title: "",
     };
     model.state.dialogue = dialogue;
     model.closeInteraction();
