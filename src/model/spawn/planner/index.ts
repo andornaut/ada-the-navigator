@@ -1,3 +1,4 @@
+import { isFraction } from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import {
   chance,
@@ -8,7 +9,7 @@ import {
   shuffled,
   weightedPick,
 } from "@andornaut/game-kit/runtime/random";
-import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
+import { containsPoint, segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import type { AsteroidSize, CrystalFlag } from "../../../data/asteroidCatalog.ts";
 import type { Vec } from "../../../data/types.ts";
@@ -622,7 +623,6 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
   const tries = rules.bands.flatMap((band) =>
     [...band.enemies, ...band.rocks].map((target) => target.tries),
   );
-  const unit = (value: number) => Number.isFinite(value) && value >= 0 && value <= 1;
   const clumps = rules.bands.map((band) => band.rocks.filter((target) => target.clump));
   if (
     clumps.some(
@@ -633,8 +633,8 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
           const weights = Object.values(sizes);
           const max = Math.max(...counts);
           return (
-            !unit(chance) ||
-            !unit(scattered) ||
+            !isFraction(chance) ||
+            !isFraction(scattered) ||
             !counts.length ||
             counts.some((count) => !Number.isSafeInteger(count) || count < 3 || count > 8) ||
             !(Number.isFinite(gap) && gap >= 0) ||
@@ -644,7 +644,7 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
               spillNeighbours >= 0 &&
               spillNeighbours <= 8
             ) ||
-            !weights.every(unit) ||
+            !weights.every(isFraction) ||
             Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > EPSILON ||
             sizes.small + sizes.medium <= 0 ||
             max * sizes.huge >= 1 ||
@@ -860,19 +860,17 @@ export function spawnBandAt(rules: SpawnRules, centre: Vec): SpawnBand {
 }
 
 function chunks(rules: SpawnRules, grid: WorldGrid, region: SpawnRegion): Chunk[] {
+  const report = region.report;
+  const reportBounds = report
+    ? { height: report.rows, width: report.columns, x: report.cell.x, y: report.cell.y }
+    : undefined;
   const list: Chunk[] = [];
   for (let column = 0; column < region.columns; column++) {
     for (let row = 0; row < region.rows; row++) {
       const cell = { x: region.cell.x + column, y: region.cell.y + row };
       const origin = { x: cell.x * grid.pitch + grid.phase, y: cell.y * grid.pitch + grid.phase };
       const centre = { x: origin.x + grid.pitch / 2, y: origin.y + grid.pitch / 2 };
-      const report = region.report;
-      const counted =
-        !report ||
-        (cell.x >= report.cell.x &&
-          cell.x < report.cell.x + report.columns &&
-          cell.y >= report.cell.y &&
-          cell.y < report.cell.y + report.rows);
+      const counted = !reportBounds || containsPoint(reportBounds, cell.x, cell.y);
       list.push({
         band: spawnBandAt(rules, centre),
         cell,

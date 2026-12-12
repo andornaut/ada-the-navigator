@@ -1,3 +1,4 @@
+import { isFraction } from "@andornaut/game-kit/runtime/json";
 import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import type { AsteroidSize } from "../data/asteroidCatalog.ts";
@@ -8,16 +9,12 @@ export interface AsteroidLoot {
   readonly stardust: number;
 }
 
-function validScale(value: number): boolean {
-  return Number.isFinite(value) && value >= 0 && value <= 1;
-}
-
 /** Derives the adjustable ore share while preserving a non-small ore-only-one payout. */
 export function oreQuantityScale(context: AsteroidLootContext, size: AsteroidSize): number {
-  if (!validScale(context.oreQuantityMultiplier)) {
+  if (!isFraction(context.oreQuantityMultiplier)) {
     throw new RangeError("Invalid ore quantity multiplier");
   }
-  if (!validScale(context.yieldScale)) {
+  if (!isFraction(context.yieldScale)) {
     throw new RangeError("Invalid yield scale");
   }
   const multiplier = context.oreQuantityMultiplier * context.yieldScale;
@@ -45,7 +42,7 @@ export function oreQuantityScale(context: AsteroidLootContext, size: AsteroidSiz
  * cannot come out empty.
  */
 export function stardustKeep(context: AsteroidLootContext, size: AsteroidSize): number {
-  if (!validScale(context.yieldScale)) {
+  if (!isFraction(context.yieldScale)) {
     throw new RangeError("Invalid yield scale");
   }
   const { minimum, weights } = context.totals[size];
