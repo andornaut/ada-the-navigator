@@ -6,6 +6,12 @@ keep their existing chapter names. Story pages follow the limits in the table
 below. On a page with three choices every label fits one line of the choice
 column; a label that wraps appears only on pages with two choices or fewer.
 
+Write Station Talk and conversation card choices to fit on one line in both
+supported layout views. Use “What's happening to the ships?” as a length
+reference and check the rendered label. The
+[dialogue choice column rule](../art/layout.md#dialogue-choice-column) sets the
+width for each card and Storybook page from its actions and available room.
+
 | Limit                                       | Value              |
 | ------------------------------------------- | ------------------ |
 | Story page text                             | 220 characters max |
