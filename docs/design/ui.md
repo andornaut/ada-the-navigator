@@ -187,3 +187,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0672 | Move all Galaxy Map labels down one logical pixel                               | [ada-0672.md](../work/ada-0672.md) |
 | ada-0695 | Show press feedback on Galaxy Map labels                                        | [ada-0695.md](../work/ada-0695.md) |
 | ada-0697 | Use the resting diameter for selected map markers                               | [ada-0697.md](../work/ada-0697.md) |
+| ada-0698 | Keep the tracked Local Map cue clear during automatic fitting                   | [ada-0698.md](../work/ada-0698.md) |
