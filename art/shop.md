@@ -246,5 +246,7 @@ share the same detail card.
    before the effect or status text. The level matches the stock row and title.
 4. The applicable amount and refusal text. A Shop quote is centred in cream
    with `icon-stardust-20`, including when Buy is unavailable. Omit the
-   projected remaining Stardust balance.
+   projected remaining Stardust balance. An unavailable reason draws in body
+   cream with the no-entry glyph inline before its first word
+   ([Refusal notice](controls.md#refusal-notice)); no reason draws red text.
 5. Cancel on the left and the guarded primary action on the right. Shop uses Buy.

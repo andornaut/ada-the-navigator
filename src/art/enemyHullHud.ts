@@ -79,10 +79,13 @@ export function drawnHullBounds(point: Vec, outline: Parts): HullBounds {
 
 /**
  * Draw centred on the hull's drawn bounds at its current heading, the bar's bottom GAP above the
- * hull's top, inside the flight camera's logical viewport.
+ * hull's top, inside the flight camera's logical viewport. On a dark field `outline` is the
+ * colour of a RIM-wide ring outside the track (art/heavies.md "Hull bar"), and the viewport
+ * clamp keeps the ring inside too.
  */
 export function drawCompactHullHud(
   ink: HullInk,
+  outline: number | undefined,
   hull: HullBounds,
   current: number,
   max: number,
@@ -97,8 +100,17 @@ export function drawCompactHullHud(
   ) {
     return;
   }
-  const x = clampFromMinimum(0, SCREEN.width - WIDTH, (hull.left + hull.right - WIDTH) / 2);
-  const y = Math.max(0, hull.top - GAP - HEIGHT);
+  const ring = outline === undefined ? 0 : RIM;
+  const x = clampFromMinimum(
+    ring,
+    SCREEN.width - WIDTH - ring,
+    (hull.left + hull.right - WIDTH) / 2,
+  );
+  const y = Math.max(ring, hull.top - GAP - HEIGHT);
+  if (outline !== undefined) {
+    ink.fillStyle(outline);
+    ink.fillRect(x - ring, y - ring, WIDTH + 2 * ring, HEIGHT + 2 * ring);
+  }
   ink.fillStyle(TRACK);
   ink.fillRect(x, y, WIDTH, HEIGHT);
   ink.fillStyle(FILL);

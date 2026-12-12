@@ -401,7 +401,7 @@ outer ink at 18.
   the twelve galaxy kinds included ([Landmarks](../gameplay/quests.md#landmarks)),
   follows this rule: `generic` until a task targets it, the job-orange face as
   a survey's target.
-- A hostile station's face is the space palette's `threat` red (`#FF6B6B`,
+- A hostile station's face is the space palette's `threat` red (`#E4574E`,
   `palette.threat`, as its edge marker draws it), whatever task it serves.
 - Bosses, the Phantom flagship included, take the story chip: their Map
   waypoint is the `destination` symbol, `map-destination` on the story tint
@@ -432,18 +432,21 @@ outer ink at 18.
   `SelectedItemText` for the selected pair, and a full-depth `Highlight`
   outline for the focus ring.
 
-| Selected chip glyph | Colour    | On the ink face | On Phantom's field |
-| ------------------- | --------- | --------------- | ------------------ |
-| `generic`           | `#EAD4AA` | 12.43:1         | 5.95:1             |
-| `job`               | `#FEAE34` | 9.71:1          | 4.64:1             |
-| `story`             | `#65C9BF` | 9.14:1          | 4.37:1             |
-| `project`           | `#8F9CF0` | 7.01:1          | 3.36:1             |
-| `threat`            | `#FF6B6B` | 6.49:1          | 3.10:1             |
+| Selected chip glyph | Colour    | On the ink face | On Phantom's field        |
+| ------------------- | --------- | --------------- | ------------------------- |
+| `generic`           | `#EAD4AA` | 12.43:1         | 5.95:1                    |
+| `job`               | `#FEAE34` | 9.71:1          | 4.64:1                    |
+| `story`             | `#65C9BF` | 9.14:1          | 4.37:1                    |
+| `project`           | `#8F9CF0` | 7.01:1          | 3.36:1                    |
+| `threat`            | `#E4574E` | 4.95:1          | 2.37:1, white edge 8.63:1 |
 
 - The selected chip's ink face takes the ink row of
   [Contrast per field](#contrast-per-field), 7.17:1 or more on the light
   fields. On Phantom the ink face is 2.08:1 and the coloured glyph carries
-  the chip.
+  the chip, at 3.36:1 or more. A `threat` chip, selected or not, takes the
+  white [dark-field outline](galaxies.md#dark-fields) as its 1 edge inside
+  r14 on Phantom: 8.63:1 on the field, 3.64:1 against the red face and
+  18.02:1 against the selected ink face.
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
   The one tracked point carries it and no other point does; with nothing
@@ -675,7 +678,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 | Story face, chip and indicator                | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
 | Generic tint face                             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
 | Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
-| Threat face                                   | `#FF6B6B` | 1.67                | 1.10                | 1.67                | 3.10              |
+| Threat face                                   | `#E4574E` | 2.20                | 1.45                | 2.19                | 2.37              |
+| Threat chip edge on a dark field              | `#FFFFFF` | Ink edge            | Ink edge            | Ink edge            | 8.63              |
 | Search area dash                              | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge rim                                | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |
 | Lead badge disc                               | `#181425` | 10.89               | 7.17                | 10.86               | 2.08              |
@@ -691,7 +695,8 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
   ink parts carry each mark at 7.17:1 or more (Cartwheel; 10.89:1 on
   Sunflower): the chip's edge, Ada's keyline and the indicator's ink stroke.
   On Phantom the colours carry it
-  (3.36:1 or more) and the ink parts are outlines. Every mark draws its ink parts on
+  (3.36:1 or more) and the ink parts are outlines; a `threat` chip's edge is
+  white there, 8.63:1. Every mark draws its ink parts on
   every field, so a mark has one look across galaxies; a map mark with no ink
   edge is not allowed.
 - The search area's ink dash carries it on the light fields, 7.17:1 or more on

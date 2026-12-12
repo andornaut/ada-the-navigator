@@ -57,18 +57,18 @@ Keeper portraits use the 32 px [conversation portrait](conversation.md) sheets,
 
 | Galaxy    | Keeper  | Key       | Tab       | Ink on tab |
 | --------- | ------- | --------- | --------- | ---------: |
-| Sunflower | Saffron | `saffron` | `#ffcf8f` |    12.50:1 |
+| Sunflower | Saffron | `saffron` | `#ffc890` |    11.93:1 |
 | Sunflower | Bramble | `bramble` | `#d6e88a` |    13.53:1 |
 | Sunflower | Nectar  | `nectar`  | `#ffc2d6` |    11.96:1 |
 | Whirlpool | Ripple  | `ripple`  | `#a8f0c8` |    13.69:1 |
 | Whirlpool | Coral   | `coral`   | `#f7b0c4` |    10.26:1 |
-| Whirlpool | Brine   | `brine`   | `#7fc0f0` |     9.18:1 |
+| Whirlpool | Brine   | `brine`   | `#84ccf8` |    10.27:1 |
 | Needle    | Sedge   | `sedge`   | `#9fcf9f` |    10.21:1 |
 | Needle    | Willow  | `willow`  | `#d0a8e8` |     8.96:1 |
 | Needle    | Marsh   | `marsh`   | `#e0c79a` |    10.99:1 |
-| Andromeda | Lumen   | `lumen`   | `#fde58a` |    14.37:1 |
+| Andromeda | Lumen   | `lumen`   | `#fff484` |    15.89:1 |
 | Andromeda | Dial    | `dial`    | `#d0d8ff` |    12.82:1 |
 | Andromeda | Cog     | `cog`     | `#a8f0c0` |    13.63:1 |
-| Cartwheel | Quartz  | `quartz`  | `#d8ccf4` |    11.89:1 |
+| Cartwheel | Quartz  | `quartz`  | `#d8ccf8` |    11.93:1 |
 | Cartwheel | Slate   | `slate`   | `#a8c8b8` |     9.97:1 |
-| Cartwheel | Garnet  | `garnet`  | `#ec8f9e` |     7.71:1 |
+| Cartwheel | Garnet  | `garnet`  | `#c098cc` |     7.38:1 |

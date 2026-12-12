@@ -5,6 +5,7 @@ import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingA
 import { afterEach, expect, it, vi } from "vitest";
 
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { STATION_STYLE } from "../layout/stationStyle.ts";
 import { MODAL_STYLE } from "../modal/style.ts";
 import { requireBootUi, type UiManifestIcon, uiManifestUrls } from "./requiredUi.ts";
 
@@ -235,7 +236,7 @@ it.each([
   expect(() => uiManifestUrls(data, "https://game.test/play/")).toThrow();
 });
 
-it("boot-gates every SVG control the modal CSS draws, at the URL the CSS names", () => {
+it("boot-gates every SVG control the modal and station CSS draw, at the URL the CSS names", () => {
   const urls = uiManifestUrls(shipped, "https://game.test/play/");
   const icons = shipped.icons.map(({ key, svg }) => {
     expect(`/art/ui/${svg}`).toBe(uiIconUrl(key));
@@ -244,7 +245,9 @@ it("boot-gates every SVG control the modal CSS draws, at the URL the CSS names",
   expect(urls).toEqual(expect.arrayContaining(icons));
   const drawn = new Set(
     [
-      ...MODAL_STYLE.matchAll(/url\('(\/art\/ui\/icons\/ui-(?:close|switch-[a-z-]+)\.svg)'\)/gu),
+      ...`${MODAL_STYLE}${STATION_STYLE}`.matchAll(
+        /url\('(\/art\/ui\/icons\/ui-(?:close|no-entry|switch-[a-z-]+)\.svg)'\)/gu,
+      ),
     ].map(([, url]) => url!),
   );
   expect([...drawn].sort()).toEqual(shipped.icons.map(({ key }) => uiIconUrl(key)).sort());

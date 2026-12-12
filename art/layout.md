@@ -650,7 +650,7 @@ Each time Ada's shield takes damage, from any source, one thin red line flashes
 around the game area's perimeter while the view gives its small shake
 (Gameplay owns the shake).
 
-- Colour `threat` `#FF6B6B` ([Space palette](space-palette.md)), the one red in
+- Colour `threat` `#E4574E` ([Space palette](space-palette.md)), the one red in
   space.
 - Draw a solid band with square corners just inside the play view rect. It
   measures 2 rendered px at the viewport edge and leaves letterbox bars
@@ -1934,7 +1934,8 @@ and the name tab overhangs it by 10.
 | Tab top        | Box top minus `CONVERSATION_BOX.tab.overhang` (10)                                         | HUD rect top + 44.5, so 56.5 without a top inset                                                                                  |
 | Height         | Minimum 60 logical px                                                                      | Grows with wrapped speech. The portrait and speech are vertically centered.                                                       |
 | Padding        | 4 logical px above and below the portrait                                                  | The portrait frame is flush on its assigned side, with 12 logical px between the frame and speech. The opposite text inset is 12. |
-| Panel          | Ink `#181425` at alpha 0.65, square corners                                                | No border, nine-slice or dim; the tab, lines and portrait draw fully opaque over it                                               |
+| Panel          | Ink `#181425` at alpha 0.65, square corners                                                | No nine-slice or dim, and no border except a refusal line's; the tab, lines and portrait draw fully opaque over it                |
+| Refusal border | 2 refusal red `#e4574e` then 1 ink `#181425`, outside the panel edge, square corners       | A refusal line only ([Refusal notice](controls.md#refusal-notice)); the panel, frame and text keep their positions                |
 | Portrait slot  | `CONVERSATION_BOX.portrait.slot` 48x48, navy `#262b44` face                                | The shared slot: Chibi's 48 portraits fill it at 1x                                                                               |
 | Portrait frame | `CONVERSATION_BOX.portrait.frame` 52, including its 2 px ink border                        | Ada is flush left. Other visible portraits are flush right. Portraits keep their original orientation.                            |
 | Portrait       | A 22x22 compact frame at 2x (44), nearest neighbour, centred in the slot (2 inset)         | Integer scale at every `s`                                                                                                        |
@@ -1966,6 +1967,11 @@ and the name tab overhangs it by 10.
   column's top-left and above its first line box.
 - Portrait-less transmissions keep a 12 logical px inset on both sides and
   the name tab aligns with the text.
+- A refusal line is Astra's line with the [refusal notice](controls.md#refusal-notice):
+  the no-entry glyph in her tab, 14 with `SPACING.markGap` (6) on each side,
+  so the tab is 20 wider ("Astra" 52.91 becomes 72.91), and the border 3
+  outside the panel. The border keeps the box's clearances below: 63.5 to
+  129.5 at the minimum height, 38.02 above the ship.
 - Clearance at both views: the minimum-height box spans 66.5 to 126.5. The ship's
   pivot sits at the play view's centre (180) with a 42 display frame; its highest
   drawn hull point across the 64 headings is 167.52 (heading 8, the apex),

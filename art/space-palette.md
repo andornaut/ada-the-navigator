@@ -16,16 +16,19 @@ and contrast for points of interest, obstacles and active elements.
 | `active`            | `#65C9BF` | Brighter saturated mint for existing active elements.                         |
 | `weapon`            | `#F0BD68` | Bright warm amber for existing weapon signals.                                |
 | `shipHardpoint`     | `#70ACE8` | Bright cool blue accents for existing ship hardpoints.                        |
-| `threat`            | `#FF6B6B` | Red for off-screen enemy edge markers and the hit flash only.                 |
+| `threat`            | `#E4574E` | Refusal red: enemy edge markers, hostile station faces and the hit flash.     |
 | `ammo`              | `#8FD14F` | Leaf green for the [ammo pack](weapons.md#ammo-pack) pickup only.             |
 
 In a galaxy, `background`, `environment` and `environmentDetail` come from that
 galaxy's [field hues](galaxies.md); the values above are the tint origin and the
 fallback until a galaxy is set. Galaxy 1, Sunflower, makes the play field
 Chibi's farm yellow `#D8C994`, a light field. Signal roles are the same in every
-galaxy and stay at 5:1 or better on each dark galaxy's background; on a light
-field every play object and pickup draws over an ink keyline
-([Light fields](galaxies.md#light-fields)).
+galaxy and stay at 5:1 or better on each dark galaxy's background; a `threat`
+mark meets it through its white [dark-field outline](galaxies.md#dark-fields),
+8.63:1 or better. On a
+light field every play object and pickup draws over an ink keyline
+([Light fields](galaxies.md#light-fields)). Each signal is one
+[meaning colour](ui-theme.md#meaning-colours).
 
 `ammo` is the one green in space: 0.142 or more in Oklab from every other
 signal and pickup colour (Stardust's shade `#C8A24E` 0.142, `active` 0.144,
@@ -113,12 +116,14 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
 - An identified discovery cache shows `map-stardust`, the same as its Map
   chip; the full-colour `icon-stardust-20` is not a mask.
 - Contrast: glyph ink is 12.43:1 on the `generic` face, 9.71:1 on `job`,
-  7.01:1 on `project`, 9.14:1 on `story` and 6.49:1 on `threat`. On every
+  7.01:1 on `project`, 9.14:1 on `story` and 4.95:1 on `threat`. On every
   field but Phantom the ink edge carries the badge and its pointer, 6.33:1 or
   more (Andromeda lowest). On Phantom the ink edge is 2.08:1, and the face
-  carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project`, 4.37:1
-  `story` and 3.10:1 `threat`. So the pointer is always filled with the face,
-  never drawn as solid ink.
+  carries them: 5.95:1 `generic`, 4.64:1 `job`, 3.36:1 `project` and 4.37:1
+  `story`. So the pointer is always filled with the face, never drawn as solid
+  ink. On every dark field the `threat` badge's edge and pointer edge are the
+  white [dark-field outline](galaxies.md#dark-fields), 8.63:1 or more
+  (Phantom lowest) and 3.64:1 against the face.
 - Forced colors: every badge uses `forced-color-adjust: none`, with the face
   and pointer face in `ButtonFace`, and the edge, pointer edge and glyph in
   `ButtonText`. The `threat` and task tints give way to the system colours;
@@ -126,7 +131,8 @@ story tint `#65C9BF` face, never a threat disc or the `threat` face.
 - Keyboard focus draws the Kit [focus ring](controls.md#focus-ring), all
   three bands, around the badge's disc and changes no colour; in forced colors
   it is a full-depth `Highlight` outline. The Use callout takes the same ring.
-- A badge carries its own ink edge and takes no light-field outline.
+- A badge carries its own edge, ink except a `threat` badge's on a dark
+  field, and takes no light-field outline.
 
 #### Chip badges on edge markers
 
@@ -172,13 +178,15 @@ task colour never replaces the red on an enemy marker. Heavies keep the larger
 disc as their distinct marker. Bosses, the Phantom flagship included, are the
 one exception: they take the story badge ([Target badges](#target-badges)).
 
-`threat` is the one red in space, used only for these markers and the
-[hit flash](layout.md#hit-flash). It matches `obstacle` in luminance (1.03:1),
-so the dot shape and the border position, not lightness, tell the markers apart
+`threat` is the one red in space, the UI's refusal red `#E4574E`: these
+markers, hostile station faces, the [hit flash](layout.md#hit-flash), the
+enemy hull bar and the Needle's too-fast gate. It is darker than `obstacle`
+(1.35:1), and the dot shape and the border position tell the markers apart
 from coral art.
 
 The guard's bar is a no-entry sign on the heavy's own disc: a guard is a heavy
-that blocks a route. The bar is 6.49:1 against `threat`, so the guard reads
+that blocks a route. The UI's [refusal notice](controls.md#refusal-notice)
+draws the same sign. The bar is 4.95:1 against `threat`, so the guard reads
 apart from the heavy at 1x and in greyscale, where the two discs share a
 lightness. The bar's corners sit 2.36 inside the disc's edge, so the bar never
 meets the field.
@@ -186,10 +194,19 @@ meets the field.
 A guard keeps its marker until it breaks apart. A guard Ada has not seen yet
 still shows its marker (Gameplay).
 
-In every galaxy each disc draws over an ink outline
-(`lightField.markerOutline` 1): a disc over an ink disc 1 larger in radius.
-The guard's bar draws on the disc in the same ink, so it adds no outline. Ink
-on Sunflower is 10.90:1; bare `threat` there is 1.68:1.
+Each disc draws over an outline disc 1 larger in radius
+(`lightField.markerOutline` 1): ink on a light field, white on a
+[dark field](galaxies.md#dark-fields) (`darkField.markerOutline`). The
+guard's bar is ink on every field and adds no outline; the disc, the bar and
+the sign's geometry are the same on every field, and only the outline colour
+changes.
+
+| Field          | Outline | Outline on the field | Outline against `threat` | Bare `threat` |
+| -------------- | ------- | -------------------- | ------------------------ | ------------- |
+| Sunflower      | Ink     | 10.90:1              | 4.95:1                   | 2.20:1        |
+| Base `#292734` | White   | 14.64:1              | 3.64:1                   | 4.02:1        |
+| Bank `#332712` | White   | 14.59:1              | 3.64:1                   | 4.01:1        |
+| Phantom        | White   | 8.63:1               | 3.64:1                   | 2.37:1        |
 
 ## In-between
 

@@ -147,6 +147,14 @@ hoop. They mark the gate's field and have no collision.
   own keyline in its depth slot.
 - Cleared gates show the violet collar lamps in the untinted lit art. The next
   gate takes the current speed-band tint across both layers of its lit art.
+  The tints are [meaning colours](ui-theme.md#meaning-colours):
+
+  | Speed band                       | Token               | Tint      |
+  | -------------------------------- | ------------------- | --------- |
+  | Under `NEEDLE.speedFraction`     | `needleGateGo`      | `#9fd98a` |
+  | Up to `NEEDLE.fastFraction`      | `needleGateCaution` | `#f2d15a` |
+  | At or over `NEEDLE.fastFraction` | `refusalRed`        | `#e4574e` |
+
 - A too-fast pass leaves existing lit gates unchanged. Guidance returns to the last
   lit gate, or the first when none is lit; the ship is never teleported or reset.
 - `rim` gives `inner` 33, `outer` 40 and `depth` 7 in world units: on the

@@ -28,7 +28,14 @@ import {
   VIEW_PROPERTIES,
 } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
-import { chipBadgeStyle, chipGlyph, MAP_COLORS, MAP_SYMBOL, UNKNOWN_SIGNAL } from "./map/index.ts";
+import {
+  chipBadgeStyle,
+  chipGlyph,
+  MAP_COLORS,
+  MAP_SYMBOL,
+  MAP_THREAT_OUTLINE,
+  UNKNOWN_SIGNAL,
+} from "./map/index.ts";
 import { createTrackedBadge, TRACKED_BADGE } from "./trackedBadge.ts";
 const { size: SIZE } = PENNY_MARKER;
 const RADIUS = SIZE / 2;
@@ -43,6 +50,15 @@ const EDGE_PATH = teardropPath(RADIUS, PENNY_MARKER.pointer.apex);
 const FACE_PATH = teardropPath(RADIUS - MAP_SYMBOL.edge, PENNY_MARKER.pointer.faceApex);
 /** The tracked marker's label pill and quest badge (gameplay/quests.md "Tracked quest objective"). */
 const TRACKED = { gap: SPACING.rowGap, padding: 4 } as const;
+/**
+ * A threat mark's outline (art/galaxies.md "Dark fields"): ink on a light field, white on a dark
+ * one, at the same width on every field.
+ */
+const THREAT_OUTLINE = {
+  dark: MAP_THREAT_OUTLINE,
+  light: MAP_COLORS.ink,
+  width: LIGHT_FIELD.markerOutline,
+} as const;
 export const PENNY_MARKERS_STYLE = `
 .ada-penny-markers{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
 .ada-penny-marker{position:absolute;box-sizing:border-box;width:${units(SIZE)};
@@ -62,6 +78,11 @@ ${chipBadgeStyle({
 -webkit-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)});
 mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)})}
 .ada-penny-edge{fill:${MAP_COLORS.ink}}
+/* A hostile station's badge is a threat mark: its edge and pointer edge turn white on a dark field. */
+@media (forced-colors:none){
+  .ada-penny-marker[data-symbol="hostileStation"]:not([data-light="true"]) .ada-penny-edge{
+    fill:${THREAT_OUTLINE.dark}}
+}
 .ada-penny-face{fill:var(--marker-face)}
 .ada-penny-glyph{position:relative;width:${units(MAP_SYMBOL.glyph)};height:${units(MAP_SYMBOL.glyph)};
 background:currentColor;mask:var(--glyph) center / contain no-repeat;
@@ -70,9 +91,10 @@ ${THREAT_SYMBOLS.map(
   (kind) => `
 .ada-penny-marker[data-threat="${kind}"]{
 width:${units(EDGE_MARKER_GLYPHS[kind].disc)};height:${units(EDGE_MARKER_GLYPHS[kind].disc)};
-background:var(--marker-face)}
+background:var(--marker-face);
+box-shadow:0 0 0 ${units(THREAT_OUTLINE.width)} ${THREAT_OUTLINE.dark}}
 .ada-penny-marker[data-threat="${kind}"][data-light="true"]{
-box-shadow:0 0 0 ${units(LIGHT_FIELD.markerOutline)} ${MAP_COLORS.ink}}
+box-shadow:0 0 0 ${units(THREAT_OUTLINE.width)} ${THREAT_OUTLINE.light}}
 .ada-penny-marker[data-threat="${kind}"] .ada-penny-glyph,
 .ada-penny-marker[data-threat="${kind}"] .ada-penny-shape{display:none}
 `,
@@ -160,13 +182,12 @@ export function pennyFace(marker: PennyMarker, threat: string): string {
     : TASK_COLORS[marker.taskCategory ?? "generic"];
 }
 /**
- * Opaque paint only: a threat disc with its light-field outline, or a badge's disc and pointer on
- * `bearing` with its chip badges (chipBadgeExtent). A badge takes no light-field outline.
+ * Opaque paint only: a threat disc with its outline, on every field, or a badge's disc and pointer
+ * on `bearing` with its chip badges (chipBadgeExtent). A badge carries its own edge.
  */
-export function pennyMarkerInkExtent(marker: PennyMarker, light: boolean, bearing = 0) {
+export function pennyMarkerInkExtent(marker: PennyMarker, bearing = 0) {
   if (marker.identified && threatSymbol(marker.symbol)) {
-    const diameter =
-      EDGE_MARKER_GLYPHS[marker.symbol].disc + (light ? 2 * LIGHT_FIELD.markerOutline : 0);
+    const diameter = EDGE_MARKER_GLYPHS[marker.symbol].disc + 2 * THREAT_OUTLINE.width;
     return {
       height: Math.max(
         diameter,
@@ -188,7 +209,10 @@ interface DirectionStyle {
   readonly artTops?: ReadonlyMap<string, number> | undefined;
   readonly blocked?: readonly Rect[];
   readonly color: string;
-  /** Whether the field draws foreground edges, so each enemy marker draws over its outline. */
+  /**
+   * Whether the field is light (`tint.light`): each threat mark's outline is ink there and white on
+   * a dark field (art/galaxies.md "Dark fields").
+   */
   readonly light: boolean;
   readonly markerShown?: (marker: PennyMarker) => void;
   readonly reducedMotion?: boolean;
@@ -564,8 +588,8 @@ export function createPennyMarkerLayer(
         }
         const paint = { height: body.height / unit, width: body.width / unit };
         paintSizes.set(marker.id, paint);
-        // The measured disc, and its light-field outline on every side.
-        const outline = style.light ? 2 * LIGHT_FIELD.markerOutline : 0;
+        // The measured disc, and its outline on every side.
+        const outline = 2 * THREAT_OUTLINE.width;
         extents.set(marker.id, { height: paint.height + outline, width: paint.width + outline });
       }
       const placements = layoutTargetMarkers(

@@ -563,7 +563,7 @@ export const USE_DISC = {
 // (art/layout.md "Hit flash"). Width is in rendered pixels. Opacity decays smoothly to zero over
 // HIT_FLASH.duration ms. The view shakes by about HIT_SHAKE.offset logical px for
 // HIT_SHAKE.duration ms. Reduced motion skips both.
-export const HIT_FLASH = { colour: UNLISTED_COLOURS.alertRed, duration: 120, width: 2 } as const;
+export const HIT_FLASH = { colour: COLOURS.refusalRed, duration: 120, width: 2 } as const;
 export const HIT_SHAKE = { duration: 100, offset: 2 } as const;
 
 // stationCard (src/ui/layout/stationCard.ts)

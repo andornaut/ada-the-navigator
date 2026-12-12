@@ -7,9 +7,16 @@ import { HOSTILE_STATION_COPY } from "../../data/hostileStationCopy.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { HostileStationMapStatus, KnownHostileStationMapPlace } from "../../model/map.ts";
-import { MAP_GLYPHS } from "./layout/mapScreen.ts";
+import { MAP_COLORS, MAP_GLYPHS } from "./layout/mapScreen.ts";
 import { createMapPresentationRevision } from "./mapRenderQueue.ts";
-import { chipGlyph, mapScreenLabels, placeLines, travelState } from "./mapScreen.ts";
+import {
+  chipGlyph,
+  MAP_SCREEN_STYLE,
+  MAP_THREAT_OUTLINE,
+  mapScreenLabels,
+  placeLines,
+  travelState,
+} from "./mapScreen.ts";
 
 it("uses the native hostile-station asset while retaining friendly station identity", () => {
   expect(chipGlyph({ symbol: "hostileStation" })).toBe("map-hostile-station");
@@ -71,4 +78,17 @@ it("invalidates a retained identified row when only authoritative body status ch
     expect(revision.changed({}, state)).toBe(true);
     expect(revision.changed({}, structuredClone(state))).toBe(false);
   }
+});
+
+it("edges a hostile station's chip white on a dark field, selected or not, ink on a light one", () => {
+  expect(MAP_THREAT_OUTLINE).toBe("#ffffff");
+  const chip = '.ada-map-places .ada-map-place[data-symbol="hostileStation"]';
+  expect(MAP_SCREEN_STYLE).toContain(
+    `.ada-map-screen:not([data-light="true"]) ${chip}{\n    --map-place-rim:${MAP_THREAT_OUTLINE}`,
+  );
+  // The selected chip keeps the rim variable, so the white edge holds round its ink face.
+  expect(MAP_SCREEN_STYLE).toContain(
+    `.ada-map-place[aria-pressed="true"]{\n  z-index:2;\n  background:${MAP_COLORS.ink};`,
+  );
+  expect(MAP_SCREEN_STYLE).toContain(`var(--map-place-rim,${MAP_COLORS.ink})`);
 });

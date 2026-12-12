@@ -53,7 +53,7 @@ describe("compact hull HUD", () => {
 
   it("draws one bar at the hull bounds with fill proportional to hull HP", () => {
     const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
-    drawCompactHullHud(ink, { bottom: 230, left: 250, right: 350, top: 150 }, 16, 64);
+    drawCompactHullHud(ink, undefined, { bottom: 230, left: 250, right: 350, top: 150 }, 16, 64);
     expect(ink.fillRect.mock.calls).toEqual([
       [268, 137, 64, 8],
       [269, 138, 15.5, 6],
@@ -63,12 +63,27 @@ describe("compact hull HUD", () => {
   it("keeps a partially visible hull's bar in the camera and omits wholly clipped hulls", () => {
     const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
     const left = { bottom: 20, left: -25, right: 5, top: -10 };
-    drawCompactHullHud(ink, { ...left, right: 0 }, 16, 16);
-    drawCompactHullHud(ink, { ...left, bottom: 0 }, 16, 16);
-    drawCompactHullHud(ink, left, 16, 16);
+    drawCompactHullHud(ink, undefined, { ...left, right: 0 }, 16, 16);
+    drawCompactHullHud(ink, undefined, { ...left, bottom: 0 }, 16, 16);
+    drawCompactHullHud(ink, undefined, left, 16, 16);
     expect(ink.fillRect.mock.calls).toEqual([
       [0, 0, 64, 8],
       [1, 1, 62, 6],
+    ]);
+  });
+
+  it("rings the track in the dark-field outline and clamps the ringed bounds", () => {
+    const ink = { fillRect: vi.fn(), fillStyle: vi.fn() };
+    drawCompactHullHud(ink, 0xffffff, { bottom: 230, left: 250, right: 350, top: 150 }, 16, 64);
+    drawCompactHullHud(ink, 0xffffff, { bottom: 20, left: -25, right: 5, top: -10 }, 16, 16);
+    expect(ink.fillStyle.mock.calls[0]).toEqual([0xffffff]);
+    expect(ink.fillRect.mock.calls).toEqual([
+      [267, 136, 66, 10],
+      [268, 137, 64, 8],
+      [269, 138, 15.5, 6],
+      [0, 0, 66, 10],
+      [1, 1, 64, 8],
+      [2, 2, 62, 6],
     ]);
   });
 });

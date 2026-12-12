@@ -23,7 +23,7 @@ const TIPS = [
 
 export const QUEST_CONSTELLATION = {
   cream: 0xfff3d1,
-  gold: 0xfee096,
+  gold: 0xf4d98a,
   ink: 0x181425,
   labelMs: 2400,
   lineMs: 400,

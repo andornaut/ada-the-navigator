@@ -87,7 +87,7 @@ function glyphRow(scale: number): Row {
   return { height: 33 * scale, width: x, ink: ink.join("") };
 }
 
-const THREAT = "#ff6b6b";
+const THREAT = "#e4574e";
 
 // The 20 px hostile-station glyph bare and on its 28 px chip, on the threat face it takes on the
 // Map and on its edge marker.

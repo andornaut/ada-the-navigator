@@ -940,7 +940,7 @@ describe("conversation exposure under covering cards", () => {
       conversationBox: { render },
       emergencyReturn: { line: emergency ? returning : null },
       jumping: false,
-      light: false,
+      lightGalaxies: new Set(),
       model,
       palette: { pointOfInterest: 0x65c9bf, threat: 0xffffff },
       reducedMotion: false,
@@ -971,6 +971,8 @@ describe("conversation exposure under covering cards", () => {
       createCoveredPaint,
       cssHex,
       document,
+      lightGalaxy: (light: ReadonlySet<number>, galaxy: number | undefined) =>
+        galaxy !== undefined && light.has(galaxy),
       markerFootprints: footprints,
       pennyLayers,
       poiArtTops,

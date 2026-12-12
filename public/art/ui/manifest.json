@@ -11,6 +11,10 @@
       "svg": "icons/ui-close.svg"
     },
     {
+      "key": "ui-no-entry",
+      "svg": "icons/ui-no-entry.svg"
+    },
+    {
       "key": "ui-switch-off",
       "svg": "icons/ui-switch-off.svg"
     },

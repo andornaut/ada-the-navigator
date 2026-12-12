@@ -7,7 +7,12 @@ import { clamp } from "@andornaut/game-kit/runtime/numbers";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
 
-import { drawCompactHullHud, hasCompactHullHud, isDiscoveryCache } from "../art/index.ts";
+import {
+  DARK_FIELD,
+  drawCompactHullHud,
+  hasCompactHullHud,
+  isDiscoveryCache,
+} from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
@@ -97,6 +102,7 @@ function fixture() {
   };
   const globals = {
     CONTENT,
+    DARK_FIELD,
     ECONOMY,
     LIGHT_FIELD: { ink: 0x181425 },
     PHANTOM_FLAGSHIP,
@@ -566,7 +572,9 @@ describe("emitted primitive marker geometry", () => {
         y: 100,
       },
     );
-    expect(indicatorInk.fillRect.mock.calls.map(([, , width]) => width)).toEqual([64, 31]);
+    // The base field is dark: the white ring, the track, then the half-hull fill.
+    expect(indicatorInk.fillRect.mock.calls.map(([, , width]) => width)).toEqual([66, 64, 31]);
+    expect(indicatorInk.fillStyle.mock.calls[0]).toEqual([DARK_FIELD.markerOutline]);
     expect(f.ink.lineStyle.mock.calls.some(([width]) => width === 3)).toBe(false);
   });
 

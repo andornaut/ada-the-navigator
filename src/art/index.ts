@@ -207,6 +207,7 @@ export {
 export {
   alphaTopRow,
   blastEdges,
+  DARK_FIELD,
   foregroundEdge,
   inkEdges,
   joinsJets,
@@ -215,6 +216,7 @@ export {
   keylineWidth,
   LIGHT_FIELD,
   lightGalaxy,
+  readDarkField,
   readLightField,
   readLightGalaxies,
   thresholdSilhouette,

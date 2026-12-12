@@ -94,7 +94,7 @@ describe("map render queue", () => {
 describe("map presentation revision", () => {
   const state = () => ({
     carrying: false,
-    field: { background: "#d8c994", fog: "#c2b37f", name: "Sunflower" },
+    field: { background: "#d8c994", fog: "#c2b37f", light: true, name: "Sunflower" },
     inDanger: false,
     job: null,
     map: {

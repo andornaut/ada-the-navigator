@@ -21,7 +21,7 @@ import { SPACING } from "../../data/layout.ts";
 import { NOTICE_TIMING } from "../../data/noticeTiming.ts";
 import { SCREEN } from "../../data/screen.ts";
 import type { DialogueCategory } from "../../data/taskCategories.ts";
-import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
+import { COLOURS, UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import {
   activityOfferName,
   type DialogueState,
@@ -65,6 +65,7 @@ import {
   FRAME_LINE,
   fromAreaLeft,
   hudButtonTarget,
+  noEntryGlyphStyle,
   safeEdge,
   STORY_PANEL_TOP,
   STORY_SKIP,
@@ -109,6 +110,8 @@ export interface ConversationLineView {
 }
 
 const { name: label, padding, panel, portrait, tab, text } = CONVERSATION_BOX;
+const REFUSAL_BORDER = { band: 2, fringe: FRAME_LINE } as const;
+const REFUSAL_NAME = ".ada-conversation[data-refusal] .ada-conversation-name";
 const textInset = 12;
 
 // Each speaker's compact portrait sheet (art/conversation.md) and its frames. Astra and
@@ -244,7 +247,20 @@ export const CONVERSATION_STYLE = `
 }
 
 .ada-conversation[data-refusal]{
+  box-shadow:0 0 0 ${units(REFUSAL_BORDER.band)} ${COLOURS.refusalRed},
+    0 0 0 ${units(REFUSAL_BORDER.band + REFUSAL_BORDER.fringe)} ${panel.ink};
   z-index:${REFUSAL_LAYER}
+}
+
+@media (forced-colors:active){
+  .ada-conversation[data-refusal]{
+    outline:${units(REFUSAL_BORDER.band + REFUSAL_BORDER.fringe)} solid CanvasText
+  }
+}
+
+${noEntryGlyphStyle(tab.height - 2 * tab.edge, REFUSAL_NAME)}
+${REFUSAL_NAME}::before{
+  margin-inline-start:${units(SPACING.markGap)}
 }
 
 .ada-conversation[data-emergency]{

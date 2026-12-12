@@ -6,6 +6,7 @@ import { Math as PhaserMath, type Scene, type Textures, TintModes } from "phaser
 
 import {
   composeEnemy,
+  DARK_FIELD,
   drawCompactHullHud,
   drawnHullBounds,
   type EffectShape,
@@ -268,7 +269,14 @@ export function drawEnemy(scene: EnemiesContext, point: Vec, object: SpaceObject
       }),
       { bottom: -Infinity, left: Infinity, right: -Infinity, top: Infinity },
     );
-    drawCompactHullHud(scene.indicatorInk, bounds, enemy.hp, definition.hp);
+    // A dark field rings the bar in white (art/heavies.md "Hull bar").
+    drawCompactHullHud(
+      scene.indicatorInk,
+      (scene.fieldLight ?? scene.light) ? undefined : DARK_FIELD.markerOutline,
+      bounds,
+      enemy.hp,
+      definition.hp,
+    );
   }
   for (const part of definition.hardpoints) {
     const at = local(part.offset.x, part.offset.y);
@@ -384,6 +392,7 @@ export function drawEnemySprite(
     );
     drawCompactHullHud(
       scene.indicatorInk,
+      (scene.fieldLight ?? scene.light) ? undefined : DARK_FIELD.markerOutline,
       { ...bounds, top: Number.isFinite(visibleTop) ? visibleTop : bounds.top },
       enemy.hp,
       definition.hp,

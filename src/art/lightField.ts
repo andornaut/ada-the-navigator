@@ -28,7 +28,7 @@ export interface LightField {
   readonly jets: { readonly enemy: readonly JetLayer[] };
   readonly keyline: number;
   readonly keylined: readonly string[];
-  /** The ink outline around each edge marker on a light field. */
+  /** The outline width around each threat mark: ink on a light field, `DARK_FIELD`'s on a dark one. */
   readonly markerOutline: number;
   /** Ada's Phaser: its amber band and outer bloom disc grow by `edge` px in the field edge. */
   readonly phaser: { readonly edge: number };
@@ -136,6 +136,30 @@ function required(rule: LightField | undefined): LightField {
 }
 
 export const LIGHT_FIELD: LightField = required(readLightField(GALAXIES_FILE));
+
+/**
+ * Art's dark-field rule (art/galaxies.md "Dark fields"): on a field without `tint.light` (the base
+ * field, Bank and Phantom) every threat mark takes this outline colour in place of the ink one, at
+ * the light field's `markerOutline` width.
+ */
+export interface DarkField {
+  readonly markerOutline: number;
+}
+
+/** Validates galaxies.json's `darkField`; undefined if it is missing or malformed. */
+export function readDarkField(value: unknown): DarkField | undefined {
+  const markerOutline = colour(asRecord(asRecord(value)?.darkField)?.markerOutline);
+  return markerOutline === undefined ? undefined : { markerOutline };
+}
+
+function requiredDark(rule: DarkField | undefined): DarkField {
+  if (!rule) {
+    throw new Error("public/art/galaxies.json has no valid darkField");
+  }
+  return rule;
+}
+
+export const DARK_FIELD: DarkField = requiredDark(readDarkField(GALAXIES_FILE));
 
 /**
  * Whether a flight's galaxy has a light field, from the light galaxies of the field data in use;

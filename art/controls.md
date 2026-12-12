@@ -365,6 +365,66 @@ refusal cue for 320ms:
 
 A repeat activation during the cue restarts it.
 
+Refusal red `#e4574e` is the one red for block and danger
+([Meaning colours](ui-theme.md#meaning-colours)). No panel draws red text:
+a refused press tints a control's own label for the cue's beats, and every
+standing refusal shows the no-entry glyph beside text in its normal colour.
+
+### Refusal notice
+
+Astra speaks every refused press in flight or on the maps in the
+[conversation box](#conversation-box) ([Refusal lines](../gameplay/player-copy.md#refusal-lines)).
+A refusal line is the only speech-box line with a refusal border, and its
+name tab carries the no-entry glyph. The panel fill, portrait, line colour
+and type stay those of a normal Astra line. A station confirm's unavailable
+reason takes the same glyph beside text in the body colour.
+
+The glyph is `public/art/ui/icons/ui-no-entry.svg`, written by
+`node art/tools/no-entry-glyph.ts`: the guard's no-entry sign
+([Threat discs](space-palette.md#threat-discs)) at its 1x size. Its geometry
+comes from `EDGE_MARKER_GLYPHS.guard` (disc 12, bar 7 x 2) and its outline from
+`lightField.markerOutline` (1), so the speech box, the confirm card and the
+guard's edge marker draw one sign.
+
+| Part           | Value                                                                   | Rule                                                                                                          |
+| -------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| Border band    | 2, refusal red `#e4574e`                                                | Outside the panel edge on all four sides, so the panel, portrait frame and text keep their positions          |
+| Border fringe  | 1, ink `#181425`                                                        | Outside the band; the border reaches 3 beyond the panel                                                       |
+| Border corners | Square, radius 0                                                        | The panel's own corners                                                                                       |
+| Glyph          | 14 x 14: ink disc 14, red disc 12, ink bar 7 x 2 across the centre      | The bar's corners sit 2.36 inside the red disc                                                                |
+| Glyph in tab   | Before the name, `SPACING.markGap` (6) from the tab's outer left edge   | The tab grows by 20 (glyph 14 and a `SPACING.markGap` gap); the label keeps 6 to the tab's right edge         |
+| Glyph to name  | `SPACING.markGap` (6)                                                   | As the achievement tab's trophy                                                                               |
+| Glyph vertical | Centred on the tab's 18 line inside its 1 edge: 2 above and 2 below     | The glyph's ink outline is its visible edge                                                                   |
+| Confirm reason | The same glyph inline before the reason's first word, `SPACING.markGap` | Centred on the first `TYPE.body` line box (3 above, 3 below); wrapped lines follow the reason's own alignment |
+| Reason text    | Body cream `#ead4aa`                                                    | 7.76:1 on the card face, 9.09:1 on the panel face `#302e42`                                                   |
+
+The glyph sits in the tab rather than beside the line. On the tab's opaque
+fill it reads the same over every field: its ink outline is 12.11:1 on
+Astra's `#8fe0f2`. Beside the line it would sit on the translucent panel,
+where its red disc is 2.07:1 and its ink outline 2.39:1 over Sunflower, and it
+would take 20 of the text column's width from both lines.
+
+Contrast, WCAG, with the panel composited as in
+[Conversation box](#conversation-box):
+
+| Pair                                 | Base field | Bank | Phantom | Sunflower | Whirlpool | Cartwheel | Needle | Andromeda | Over `#ffffff` |
+| ------------------------------------ | ---------: | ---: | ------: | --------: | --------: | --------: | -----: | --------: | -------------: |
+| Band against the panel               |       4.63 | 4.65 |    4.02 |      2.07 |      2.07 |      2.54 |   2.22 |      2.68 |           1.54 |
+| Fringe against the field             |       1.23 | 1.24 |    2.09 |     10.90 |     10.86 |      7.18 |   9.49 |      6.33 |          18.02 |
+| Band against the fringe, every field |       4.95 | 4.95 |    4.95 |      4.95 |      4.95 |      4.95 |   4.95 |      4.95 |           4.95 |
+
+- The border always has one edge at 3:1 or more: the band against the panel
+  on the dark fields (4.02:1 or more), and the fringe against the field with
+  the band against the fringe on the light fields and over white objects.
+- Glyph in the tab: the ink outline is 12.11:1 on the Astra tab; the red disc
+  is 4.95:1 against its outline and the ink bar 4.95:1 on the disc.
+- Glyph on a confirm card: the red disc is 3.09:1 on the card face `#3b3850`
+  and 3.62:1 on the panel face `#302e42`, above the 3:1 a graphic needs. The
+  ink outline is 1.60:1 and 1.37:1 there; the disc carries the glyph.
+- Forced colors: the band and fringe draw in `CanvasText`, and the glyph keeps
+  its own colours (`forced-color-adjust: none`), so the sign stays the guard's.
+- Reduced motion changes nothing: the notice has no animation of its own.
+
 ## Colour tokens
 
 | Token                | Colour    | Use                                                                                                                                               |
@@ -531,39 +591,41 @@ HUD visible and live. Geometry is `CONVERSATION_BOX` in
 | Penny tab          | `#feae34` | Her golden coat                              |
 | Unknown voice tab  | `#b8b3c9` | Admiral Archie before he is named            |
 | Admiral Archie tab | `#d68b72` | The drones' coral hull                       |
-| Mom tab            | `#9fd98a` | Her green cardigan                           |
-| Dad tab            | `#c4a6ec` | His purple T-shirt                           |
-| Pip tab            | `#9fb0ff` | The courier cap                              |
+| Mom tab            | `#a4dc90` | Her green cardigan                           |
+| Dad tab            | `#d0a0fc` | His purple T-shirt                           |
+| Pip tab            | `#acbcff` | The courier cap                              |
 | Wick tab           | `#e0b48e` | The settler's brown coat                     |
-| Settler tab        | `#f0c0e0` | The greeter's rose hat                       |
-| Lumen tab          | `#fde58a` | The lantern's light                          |
+| Lumen tab          | `#fff484` | The lantern's yellow light                   |
 | Dial tab           | `#d0d8ff` | The periwinkle shell                         |
 | Cog tab            | `#a8f0c0` | The green LEDs                               |
 | Clover tab         | `#8fd16a` | The clover leaf cap                          |
 | Rivet tab          | `#ff9f6b` | The workshop apron                           |
 | Patch tab          | `#d0c0a0` | The scrap backpack                           |
-| Saffron tab        | `#ffcf8f` | The saffron fur                              |
+| Saffron tab        | `#ffc890` | The saffron fur                              |
 | Bramble tab        | `#d6e88a` | The berry beret's leaves                     |
 | Nectar tab         | `#ffc2d6` | The pink bow                                 |
-| Marlo tab          | `#a59ff0` | The lavender hull                            |
+| Marlo tab          | `#bca4e8` | The lavender hull                            |
 | Whale family tab   | `#eadcff` | The family's pale hull                       |
 | Ripple tab         | `#a8f0c8` | The seafoam mantle                           |
 | Coral tab          | `#f7b0c4` | The pink mantle                              |
-| Brine tab          | `#7fc0f0` | The deep blue mantle                         |
-| Quartz tab         | `#d8ccf4` | The quartz crown                             |
+| Brine tab          | `#84ccf8` | The deep blue mantle                         |
+| Quartz tab         | `#d8ccf8` | The quartz crown                             |
 | Slate tab          | `#a8c8b8` | The slate seams                              |
-| Garnet tab         | `#ec8f9e` | The garnet crystals                          |
-| Mica tab           | `#ffd36b` | The hard hat                                 |
+| Garnet tab         | `#c098cc` | The garnet crystals' violet                  |
+| Mica tab           | `#fcd068` | The hard hat                                 |
 | Opal tab           | `#f5a8d8` | The rose scarf                               |
 | Jasper tab         | `#f0b080` | The ochre bands                              |
-| Grandma tab        | `#f0b4d0` | The rose cardigan                            |
+| Grandma tab        | `#c498b0` | The dusty rose cardigan                      |
 | Elder Loom tab     | `#e9e3da` | The pearl collar                             |
-| Reed tab           | `#e3c6e8` | The rose thread scarf                        |
+| Reed tab           | `#e8c8ec` | The rose thread scarf                        |
 | Sedge tab          | `#9fcf9f` | The sedge tunic                              |
 | Willow tab         | `#d0a8e8` | The lavender shawl                           |
 | Marsh tab          | `#e0c79a` | The tan feathers                             |
 | Dollop tab         | `#f2a6e6` | The orchid goo                               |
 | Blurb settler tab  | `#b0c4ff` | The Blurb greeter's violet-blue goo          |
+
+Tab fills follow the [name-tab rule](ui-theme.md#name-tabs). A refusal line
+adds the [refusal notice](#refusal-notice)'s border and glyph.
 
 Tabs, labels, lines and portraits are fully opaque; only the panel is
 translucent. Tab labels are `TYPE.label` in ink; lines are `TYPE.body` in
@@ -589,32 +651,33 @@ panel with the backdrop in sRGB using the encoded alpha byte (`0xa6` for
 | Penny label    | `#181425` | `#feae34`                                  | 9.71:1   |
 | Unknown voice  | `#181425` | `#b8b3c9`                                  | 8.86:1   |
 | Admiral Archie | `#181425` | `#d68b72`                                  | 6.69:1   |
-| Pip            | `#181425` | `#9fb0ff`                                  | 8.69:1   |
+| Mom            | `#181425` | `#a4dc90`                                  | 11.34:1  |
+| Dad            | `#181425` | `#d0a0fc`                                  | 8.67:1   |
+| Pip            | `#181425` | `#acbcff`                                  | 9.77:1   |
 | Wick           | `#181425` | `#e0b48e`                                  | 9.51:1   |
-| Settler        | `#181425` | `#f0c0e0`                                  | 11.43:1  |
-| Lumen          | `#181425` | `#fde58a`                                  | 14.37:1  |
+| Lumen          | `#181425` | `#fff484`                                  | 15.89:1  |
 | Dial           | `#181425` | `#d0d8ff`                                  | 12.82:1  |
 | Cog            | `#181425` | `#a8f0c0`                                  | 13.63:1  |
 | Clover         | `#181425` | `#8fd16a`                                  | 9.86:1   |
 | Rivet          | `#181425` | `#ff9f6b`                                  | 8.94:1   |
 | Patch          | `#181425` | `#d0c0a0`                                  | 10.06:1  |
-| Saffron        | `#181425` | `#ffcf8f`                                  | 12.50:1  |
+| Saffron        | `#181425` | `#ffc890`                                  | 11.93:1  |
 | Bramble        | `#181425` | `#d6e88a`                                  | 13.53:1  |
 | Nectar         | `#181425` | `#ffc2d6`                                  | 11.96:1  |
-| Marlo          | `#181425` | `#a59ff0`                                  | 7.56:1   |
+| Marlo          | `#181425` | `#bca4e8`                                  | 8.24:1   |
 | Whale family   | `#181425` | `#eadcff`                                  | 13.88:1  |
 | Ripple         | `#181425` | `#a8f0c8`                                  | 13.69:1  |
 | Coral          | `#181425` | `#f7b0c4`                                  | 10.26:1  |
-| Brine          | `#181425` | `#7fc0f0`                                  | 9.18:1   |
-| Quartz         | `#181425` | `#d8ccf4`                                  | 11.89:1  |
+| Brine          | `#181425` | `#84ccf8`                                  | 10.27:1  |
+| Quartz         | `#181425` | `#d8ccf8`                                  | 11.93:1  |
 | Slate          | `#181425` | `#a8c8b8`                                  | 9.97:1   |
-| Garnet         | `#181425` | `#ec8f9e`                                  | 7.71:1   |
-| Mica           | `#181425` | `#ffd36b`                                  | 12.68:1  |
+| Garnet         | `#181425` | `#c098cc`                                  | 7.38:1   |
+| Mica           | `#181425` | `#fcd068`                                  | 12.32:1  |
 | Opal           | `#181425` | `#f5a8d8`                                  | 9.84:1   |
 | Jasper         | `#181425` | `#f0b080`                                  | 9.63:1   |
-| Grandma        | `#181425` | `#f0b4d0`                                  | 10.42:1  |
+| Grandma        | `#181425` | `#c498b0`                                  | 7.26:1   |
 | Elder Loom     | `#181425` | `#e9e3da`                                  | 14.13:1  |
-| Reed           | `#181425` | `#e3c6e8`                                  | 11.59:1  |
+| Reed           | `#181425` | `#e8c8ec`                                  | 11.92:1  |
 | Sedge          | `#181425` | `#9fcf9f`                                  | 10.21:1  |
 | Willow         | `#181425` | `#d0a8e8`                                  | 8.96:1   |
 | Marsh          | `#181425` | `#e0c79a`                                  | 10.99:1  |
@@ -647,8 +710,8 @@ them, her ore and her job or story item or towed craft, beside the pause
 button; the shield pill at the bottom centre holds the shield icon and bar.
 Geometry, states and timing are `STATUS_PILL` and `SHIELD_PILL` in
 [Layout](layout.md#status-pill). The normal panels and the bar's track use
-translucent ink. Low and depleted shields use the dark muted
-burgundy outer panel `STATUS_COLOURS.lowPanel` (`#532e35`); the remaining
+translucent ink. Low and depleted shields use the opaque low panel
+`STATUS_COLOURS.lowPanel` `#552831`, refusal red mixed 30% over ink; the remaining
 fill, icon and rim retain refusal red `#e4574e` (the existing low pulse and
 reduced-motion behavior remain). At zero the fill is empty, with the red
 icon and rim visible. The inner track retains its current dark gray
@@ -658,21 +721,22 @@ canonical colours rather than a copied flattened colour. Every mark and
 the count draw fully opaque. The contrast tables describe the normal ink
 panel. The light-field outline applies to the shield pill wherever it sits.
 
-| Token           | Colour    | Use                                                                                                                           |
-| --------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| Status panel    | `#181425` | Ink panel at alpha 0.65                                                                                                       |
-| Shield          | `#70ace8` | Fill and icon: Ada's ship blue, as her tab                                                                                    |
-| Shield delay    | `#4f7aa6` | Delay overlay palette, clipped to the remaining filled shield                                                                 |
-| Shield low      | `#e4574e` | Low and empty fill, icon and rim: the refusal red                                                                             |
-| Shield low peak | `#ff8a80` | Low pulse peak, icon and rim                                                                                                  |
-| Shield flash    | `#ffffff` | Hit flash clipped to remaining fill, and the regeneration leading edge                                                        |
-| Delay strip     | `#ead4aa` | `STATUS_COLOURS.recharge`: the separate cream timer fill below the shield bar, inside a complete 1 px ink `#181425` rectangle |
-| Shield rim      | `#9a96ad` | 1 px bar rim in the normal states                                                                                             |
-| Shield track    | `#181425` | Ink at alpha 0.65 inside the rim, over the panel                                                                              |
-| Divider         | `#57536e` | 1x16 rule between segments                                                                                                    |
-| Count           | `#ead4aa` | Cream `TYPE.label`, the Stardust and ore counts                                                                               |
-| Stardust tick   | `#f4d98a` | `+N` label, Stardust body gold, with a 1 px ink outline                                                                       |
-| Ore tick        | `#e798cd` | `+N` label, ore's light purple, with a 1 px ink outline                                                                       |
+| Token            | Colour    | Use                                                                                                                           |
+| ---------------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Status panel     | `#181425` | Ink panel at alpha 0.65                                                                                                       |
+| Shield           | `#70ace8` | Fill and icon: Ada's ship blue, as her tab                                                                                    |
+| Shield delay     | `#4f7aa6` | Delay overlay palette, clipped to the remaining filled shield                                                                 |
+| Shield low       | `#e4574e` | Low and empty fill, icon and rim: the refusal red                                                                             |
+| Shield low peak  | `#f2aba6` | Low pulse peak, icon and rim: refusal red mixed 50% toward white                                                              |
+| Shield low panel | `#552831` | Low and empty outer panel, opaque: refusal red mixed 30% over ink                                                             |
+| Shield flash     | `#ffffff` | Hit flash clipped to remaining fill, and the regeneration leading edge                                                        |
+| Delay strip      | `#ead4aa` | `STATUS_COLOURS.recharge`: the separate cream timer fill below the shield bar, inside a complete 1 px ink `#181425` rectangle |
+| Shield rim       | `#9a96ad` | 1 px bar rim in the normal states                                                                                             |
+| Shield track     | `#181425` | Ink at alpha 0.65 inside the rim, over the panel                                                                              |
+| Divider          | `#57536e` | 1x16 rule between segments                                                                                                    |
+| Count            | `#ead4aa` | Cream `TYPE.label`, the Stardust and ore counts                                                                               |
+| Stardust tick    | `#f4d98a` | `+N` label, Stardust body gold, with a 1 px ink outline                                                                       |
+| Ore tick         | `#e798cd` | `+N` label, ore's light purple, with a 1 px ink outline                                                                       |
 
 The normal panel is ink at 0.65 over the field. The track is its own ink layer at
 0.65 drawn over the pill panel, not a hole in it: 0.8775 combined over the
@@ -684,7 +748,7 @@ field, so it composites to `#1a1627` over the base field and
 | Count            | `#ead4aa` | 11.64:1 |    5.20:1 |    6.37:1 |    5.18:1 |    6.73:1 | 5.58:1 |  9.99:1 |    3.88:1 |
 | Shield icon      | `#70ace8` |  7.03:1 |    3.14:1 |    3.85:1 |    3.13:1 |    4.06:1 | 3.37:1 |  6.04:1 |    2.34:1 |
 | Low icon and rim | `#e4574e` |  4.63:1 |    2.07:1 |    2.54:1 |    2.06:1 |    2.68:1 | 2.22:1 |  3.98:1 |    1.54:1 |
-| Low pulse peak   | `#ff8a80` |  7.39:1 |    3.30:1 |    4.04:1 |    3.29:1 |    4.27:1 | 3.54:1 |  6.34:1 |    2.46:1 |
+| Low pulse peak   | `#f2aba6` |  8.95:1 |    4.00:1 |    4.90:1 |    3.99:1 |    5.17:1 | 4.29:1 |  7.76:1 |    2.98:1 |
 | Rim              | `#9a96ad` |  5.89:1 |    2.63:1 |    3.23:1 |    2.62:1 |    3.41:1 | 2.83:1 |  5.06:1 |    1.96:1 |
 | Divider          | `#57536e` |  2.30:1 |    1.03:1 |    1.26:1 |    1.02:1 |    1.33:1 | 1.10:1 |  1.98:1 |    1.30:1 |
 | Panel itself     | `#181425` |  1.15:1 |    4.56:1 |    3.68:1 |    4.53:1 |    3.42:1 | 4.26:1 |  1.68:1 |    5.62:1 |
@@ -715,9 +779,14 @@ existing pulse. The flash is 2.40:1 against the filled shield.
   inside a 1 px ink outline (`lightField.hudOutline`), as on the `+N` tick: the
   icon's mask grown by 1 px in ink behind it, and a 1 px ink line outside the
   bar's rim. Against that ink the low icon and rim are 4.95:1, the normal rim
-  6.30:1, the shield icon 7.51:1 and the low pulse peak 7.89:1, where the
-  panel alone gives 2.06:1, 2.62:1, 3.13:1 and 3.29:1 on Whirlpool, the
-  lightest composite. The rim's inner edge holds 3:1 against the track (4.86:1
+  6.30:1, the shield icon 7.51:1 and the low pulse peak 9.57:1, where the
+  panel alone gives 2.06:1, 2.62:1, 3.13:1 and 3.99:1 on Whirlpool, the
+  lightest composite.
+- In the low and empty tones the marks sit on the opaque low panel: the low
+  icon and rim are 3.33:1 and the pulse peak 6.43:1 there, on every field.
+  The pulse must brighten, not dim: a mark darker than refusal red falls
+  under 3:1 on the low panel, so the peak is the family's one light tint.
+  The pulse spans 41.3 in Lab dE76. The rim's inner edge holds 3:1 against the track (4.86:1
   or more).
 - The delay and hit-flash layers never paint the emptied portion of the
   track. Their state and timing remain independent of their clipped bounds.
@@ -792,7 +861,7 @@ cream, with the "+" in the rim's accent colour.
 | Towed craft                    | `icon-tow-20`                             | `#b8bfc9`                                        | The pill's cargo segment      |
 | New weapon, or a weapon's ammo | `weapon-<id>.svg`, a cream `#ead4aa` mask | `#bfa06f`                                        | That weapon's disc            |
 | Holodisk                       | `icon-holodisk-20`                        | `#e868c8`                                        | Nothing: it fades in place    |
-| Weapon level                   | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#ff8f1f` at 2, `#a66bff` at 3 | That weapon's disc            |
+| Weapon level                   | `weapon-<id>.svg`, a cream `#ead4aa` mask | The level's tier: `#4c8cff` at 2, `#a66bff` at 3 | That weapon's disc            |
 | Shield level                   | `icon-shop-shield.svg`                    | The level's tier                                 | The shield pill's shield icon |
 | Engine level                   | `icon-shop-engine-tuning.svg`             | The level's tier                                 | Nothing: it fades in place    |
 | Tractor beam level             | `icon-shop-tractor-beam.svg`              | The level's tier                                 | Nothing: it fades in place    |
@@ -801,7 +870,7 @@ cream, with the "+" in the rim's accent colour.
 The accents are the job orange and tow steel of the cargo icons, the primary
 face gold and the holodisk's pink. A level reached by an upgrade drop
 takes its upgrade tier's colour, the one the level pips and Ada's jets
-show at that level: orange `#ff8f1f` at level 2 and
+show at that level: blue `#4c8cff` at level 2 and
 purple `#a66bff` at level 3, for a weapon, the Shield, the Engine or the
 Tractor beam alike, so a level always reads in one colour. A newly gained
 weapon keeps the gold; its ammunition is unchanged. A paint scheme takes its
@@ -817,7 +886,7 @@ rim shows the tier. Shop rows use the 24 by 24 badge composite.
 | Tow rim      | `#b8bfc9` |  7.90:1 |    1.12:1 |    1.36:1 |    1.12:1 |    1.54:1 | 1.02:1 |  4.66:1 |    1.85:1 |
 | Weapon rim   | `#bfa06f` |  5.91:1 |    1.50:1 |    1.01:1 |    1.49:1 |    1.15:1 | 1.31:1 |  3.48:1 |    2.48:1 |
 | Holodisk rim | `#e868c8` |  5.05:1 |    1.75:1 |    1.15:1 |    1.75:1 |    1.02:1 | 1.53:1 |  2.98:1 |    2.90:1 |
-| Level 2 rim  | `#ff8f1f` |  6.42:1 |    1.38:1 |    1.10:1 |    1.38:1 |    1.25:1 | 1.20:1 |  3.78:1 |    2.28:1 |
+| Level 2 rim  | `#4c8cff` |  4.53:1 |    1.95:1 |    1.29:1 |    1.95:1 |    1.14:1 | 1.70:1 |  2.67:1 |    3.23:1 |
 | Level 3 rim  | `#a66bff` |  4.30:1 |    2.06:1 |    1.36:1 |    2.05:1 |    1.20:1 | 1.79:1 |  2.53:1 |    3.40:1 |
 | Cobalt rim   | `#6f9ff0` |  5.50:1 |    1.61:1 |    1.06:1 |    1.60:1 |    1.07:1 | 1.40:1 |  3.24:1 |    2.66:1 |
 | Seafoam rim  | `#d4f6ea` | 12.67:1 |    1.43:1 |    2.17:1 |    1.43:1 |    2.46:1 | 1.64:1 |  7.46:1 |    1.16:1 |
@@ -834,7 +903,7 @@ Parts against the field under the chip.
 | Tow "+"           | `#b8bfc9` |   9.72:1 |
 | Weapon "+"        | `#bfa06f` |   7.27:1 |
 | Holodisk "+"      | `#e868c8` |   6.22:1 |
-| Level 2 "+"       | `#ff8f1f` |   7.89:1 |
+| Level 2 "+"       | `#4c8cff` |   5.58:1 |
 | Level 3 "+"       | `#a66bff` |   5.29:1 |
 | Cobalt "+"        | `#6f9ff0` |   6.77:1 |
 | Seafoam "+"       | `#d4f6ea` |  15.59:1 |
@@ -846,7 +915,8 @@ Parts against the field under the chip.
   bright objects. On the base field the rim outlines the chip (4.30:1 or more,
   the level 3 purple, above the 3:1 a graphic needs; every "+" holds 4.5:1 on
   the ink). On Phantom the rim outlines it at 3.24:1 or more, except the
-  holodisk rim (2.98:1) and the level 3 purple (2.53:1). On the light fields
+  holodisk rim (2.98:1), the level 2 blue (2.67:1) and the level 3 purple
+  (2.53:1). On the light fields
   the ink panel outlines it (6.33:1 or more, Andromeda; 10.90:1 on Sunflower)
   and the rim is an accent only.
 - The "+" colour repeats the rim's; the label and icon carry the meaning, so
@@ -953,7 +1023,7 @@ and other unlevelled items have no pips.
 | Level | Pips                    |
 | ----: | ----------------------- |
 |     1 | None                    |
-|     2 | Two, orange `#ff8f1f`   |
+|     2 | Two, blue `#4c8cff`     |
 |     3 | Three, purple `#a66bff` |
 |     4 | Four, purple `#a66bff`  |
 
@@ -971,9 +1041,14 @@ and other unlevelled items have no pips.
   do not vary by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
-| Mark | Against         | Orange | Purple |
+| Mark | Against         |   Blue | Purple |
 | ---- | --------------- | -----: | -----: |
-| Pip  | Its ink outline | 7.89:1 | 5.29:1 |
+| Pip  | Its ink outline | 5.58:1 | 5.29:1 |
+
+- The tiers read as an ordered set: no colour at level 1, blue at 2, purple
+  at 3 and 4, with the pip count rising with the level. Blue and purple are
+  36.5 apart in Lab dE76, and blue is 15 or more from every reserved colour
+  ([Meaning colours](ui-theme.md#meaning-colours)). Cargo keeps job orange.
 
 ### Ammunition count
 

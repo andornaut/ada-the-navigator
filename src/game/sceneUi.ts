@@ -1894,7 +1894,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       ),
       blocked,
       color: cssHex(scene.palette.pointOfInterest),
-      light: scene.light,
+      light: lightGalaxy(scene.lightGalaxies, state.mode === "space" ? flight?.galaxy : undefined),
       ...(!covered &&
       !refreshTracking &&
       !emergency &&
@@ -2164,7 +2164,7 @@ export function refreshScene(scene: UiContext, covered = false): void {
   }
 }
 
-/** The flight's galaxy for the map: its name, its field's background and its fog. */
+/** The flight's galaxy for the map: its name, its field's background and fog, and whether it is light. */
 export function mapField(scene: UiContext): MapField | null {
   const galaxy = scene.model.state.mode === "space" ? scene.model.state.flight?.galaxy : undefined;
   if (!galaxy) {
@@ -2174,6 +2174,7 @@ export function mapField(scene: UiContext): MapField | null {
   return {
     background: cssHex(palette.background),
     fog: fogColor(palette.environment, palette.environmentDetail),
+    light: lightGalaxy(scene.lightGalaxies, galaxy),
     name: galaxyCard(galaxy).name,
   };
 }
