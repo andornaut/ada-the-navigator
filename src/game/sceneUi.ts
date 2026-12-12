@@ -84,7 +84,6 @@ import {
   weaponName,
 } from "../model/index.ts";
 import {
-  holdUpdateOffer,
   installApp,
   installState,
   keepScreenOn,
@@ -1029,11 +1028,8 @@ export function buildScene(scene: UiContext): void {
     storage: pageLocalStore(window),
     subscribeRequired: (invalidate) => requiredLoading.subscribe(invalidate),
     update: {
-      // An update staged during required loading waits for it (gameplay/rules.md).
-      offer: holdUpdateOffer(
-        { ready: requiredReady, subscribe: (listener) => requiredLoading.subscribe(listener) },
-        updateOffer,
-      ),
+      loading: requiredLoading,
+      offer: updateOffer,
       restore: () => scene.shell.defaultControl(),
       // Update now saves the game before it switches builds.
       save: () => flushScene(scene),

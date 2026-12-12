@@ -1,8 +1,9 @@
+import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { routePageBack } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { UPDATE_OFFER_TEXT } from "@andornaut/game-kit/runtime/web/pwa/updateOfferText";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
-import { createUpdateOffer, holdUpdateOffer } from "../pwa/updateOffer.ts";
+import { createUpdateOffer } from "../pwa/updateOffer.ts";
 import { noFrameInset } from "../testing/frameInsets.ts";
 import { adaActions, createAdaActionRoot } from "./actions/index.ts";
 import { createUpdateCard } from "./updateCard.ts";
@@ -332,13 +333,17 @@ function fixture() {
   const root = new FakeElement();
   overlay.append(root);
   let ready = false;
-  const readiness = new Set<() => void>();
-  const subscribe = (listener: () => void) => {
-    readiness.add(listener);
-    return () => readiness.delete(listener);
-  };
+  const loading = createRequiredLoading([
+    { retry() {}, status: () => (ready ? "ready" : "loading") },
+  ]);
+  stops.push(() => loading.dispose());
   const actions = createAdaActionRoot(
-    { required: { ready: () => ready, subscribe } },
+    {
+      required: {
+        ready: () => loading.state.kind === "ready",
+        subscribe: (listener) => loading.subscribe(listener),
+      },
+    },
     root as unknown as HTMLElement,
   );
   stops.push(actions.dispose);
@@ -348,8 +353,8 @@ function fixture() {
   const card = createUpdateCard(
     root as unknown as HTMLElement,
     root as unknown as HTMLElement,
-    { onOpenChange, restore: () => null, save, text: UPDATE_OFFER_TEXT },
-    holdUpdateOffer({ ready: () => ready, subscribe }, offer),
+    { loading, onOpenChange, restore: () => null, save, text: UPDATE_OFFER_TEXT },
+    offer,
   );
   stops.push(card.dispose);
   const modal = root.children.find((node) => node.classList.contains("ada-update-modal"))!;
@@ -392,10 +397,10 @@ function fixture() {
     offer.offer(next);
     return next;
   };
-  // Required loading finishes; the open card's foreground surface joins the router a job later.
-  const finishLoading = async () => {
-    ready = true;
-    readiness.forEach((listener) => listener());
+  // The open card's foreground surface joins the router a job later.
+  const setReady = async (value: boolean) => {
+    ready = value;
+    loading.invalidate();
     await Promise.resolve();
   };
   return {
@@ -403,7 +408,7 @@ function fixture() {
     card,
     close,
     escape,
-    finishLoading,
+    finishLoading: () => setReady(true),
     gameBack,
     named,
     offer,
@@ -411,10 +416,11 @@ function fixture() {
     onOpenChange,
     press,
     save,
+    startLoading: () => setReady(false),
   };
 }
 
-it("holds an offer staged during required loading, then opens the card when it finishes", async () => {
+it("holds a staged offer during required loading and opens or reopens when ready", async () => {
   const f = fixture();
   const next = f.offerNext();
   expect(f.offer.current().visible).toBe(true);
@@ -428,6 +434,15 @@ it("holds an offer staged during required loading, then opens the card when it f
   await f.finishLoading();
   expect(f.card.isOpen()).toBe(true);
   expect(f.onOpenChange.mock.calls).toEqual([[true]]);
+  await f.startLoading();
+  expect(f.card.isOpen()).toBe(false);
+  expect(f.offer.current().visible).toBe(true);
+  f.back();
+  expect(f.gameBack).toHaveBeenCalledTimes(2);
+  expect(next.dismiss).not.toHaveBeenCalled();
+  await f.finishLoading();
+  expect(f.card.isOpen()).toBe(true);
+  expect(f.onOpenChange.mock.calls).toEqual([[true], [false], [true]]);
 });
 
 it.each(["Back", "Escape", "close X", "Cancel"] as const)(

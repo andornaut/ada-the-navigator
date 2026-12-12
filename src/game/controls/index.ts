@@ -691,6 +691,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         settings.root,
         host ?? settings.root,
         {
+          loading: options.update.loading,
           onOpenChange() {
             // An already-visible offer opens during construction, before the scene owns Controls;
             // the modal stack's subscription follows every later change.

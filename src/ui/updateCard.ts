@@ -1,5 +1,8 @@
 import type { UpdateOfferState } from "@andornaut/game-kit/runtime/web/pwa/dom/launch";
-import { mountUpdateOfferCard } from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
+import {
+  mountUpdateOfferCard,
+  type UpdateOfferCardContext,
+} from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
 import type { UpdateOfferText } from "@andornaut/game-kit/runtime/web/pwa/updateOfferText";
 
 import { adaActions } from "./actions/index.ts";
@@ -9,6 +12,8 @@ import { createModalLayer } from "./modalLayer.ts";
 import { FONT_ROLES } from "./settings/index.ts";
 
 export interface UpdateCardOptions {
+  /** The required-resource registry that holds the staged offer while loading. */
+  readonly loading: UpdateOfferCardContext["loading"];
   /** The card's words: the Kit's UPDATE_OFFER_TEXT with Gameplay's labels. */
   readonly text: UpdateOfferText;
   /** Called with true as the card opens, before it shows, and with false after it closes. */
@@ -64,6 +69,7 @@ export function createUpdateCard(
       host: modal,
       id: "ada-card-update",
       layer,
+      loading: options.loading,
       pause() {
         open = true;
         modal.hidden = false;

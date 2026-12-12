@@ -5,6 +5,7 @@ import {
   admitsShortcutEvent,
   admitsShortcutTarget,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
+import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { PAGE_BACK_EVENT } from "@andornaut/game-kit/runtime/web/pwa/backNavigation";
 import { routePageBack } from "@andornaut/game-kit/runtime/web/pwa/dom/pageBackNavigation";
 import { followUpdateOffer } from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
@@ -14,7 +15,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../../data/content.ts";
 import { DESKTOP_SHORTCUT_KEYS, isMenuExitKey } from "../../input/desktop.ts";
-import { createUpdateOffer, holdUpdateOffer } from "../../pwa/updateOffer.ts";
+import { createUpdateOffer } from "../../pwa/updateOffer.ts";
 import { adaActions, createAdaActionRoot } from "../../ui/actions/index.ts";
 import { enterPressView, inCurrentView } from "../../ui/actions/pressScope.ts";
 import { createBackStack, pressBack } from "../../ui/backStack.ts";
@@ -568,24 +569,18 @@ it("fences phone Back on an open stack, then restores focus one layer at a time"
 
 it("holds the update offer until loading finishes, then gives it every Back before the game", () => {
   const f = fixture();
-  // The game's update offer as the Kit follows it: held while required loading runs.
-  const readiness = new Set<() => void>();
-  const offer = holdUpdateOffer(
-    {
-      ready: () => f.options.requiredReady(),
-      subscribe(listener) {
-        readiness.add(listener);
-        return () => readiness.delete(listener);
-      },
-    },
-    createUpdateOffer(),
-  );
+  const loading = createRequiredLoading([
+    { retry() {}, status: () => (f.options.requiredReady() ? "ready" : "loading") },
+  ]);
+  stops.push(() => loading.dispose());
+  const offer = createUpdateOffer();
   const save = vi.fn();
   const release = vi.fn();
   const follower = followUpdateOffer(
     {
       back: f.document.defaultView,
       card: () => ({ accepts: () => true, close: vi.fn(), open: vi.fn(), setTitle: vi.fn() }),
+      loading,
       pause: () => release,
       save,
     },
@@ -597,7 +592,7 @@ it("holds the update offer until loading finishes, then gives it every Back befo
   stops.push(f.backStack.register({ back: layerBack, isOpen: () => true }));
   const setReady = (ready: boolean) => {
     f.setReady(ready);
-    readiness.forEach((listener) => listener());
+    loading.invalidate();
   };
   setReady(false);
   const next = {

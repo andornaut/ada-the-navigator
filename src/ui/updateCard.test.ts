@@ -1,3 +1,4 @@
+import { createRequiredLoading } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import type { UpdateOfferCardContext } from "@andornaut/game-kit/runtime/web/pwa/dom/updateOfferCard";
 import { UPDATE_OFFER_TEXT } from "@andornaut/game-kit/runtime/web/pwa/updateOfferText";
 import { beforeEach, expect, it, vi } from "vitest";
@@ -67,6 +68,7 @@ function fixture() {
   const root = new Element();
   const host = new Element();
   const offer = createUpdateOffer();
+  const loading = createRequiredLoading();
   const onOpenChange = vi.fn();
   const restore = vi.fn(() => null);
   const save = vi.fn();
@@ -74,12 +76,12 @@ function fixture() {
   const card = createUpdateCard(
     root as unknown as HTMLElement,
     host as unknown as HTMLElement,
-    { onOpenChange, restore, save, text },
+    { loading, onOpenChange, restore, save, text },
     offer,
   );
   const context = kit.context as UpdateOfferCardContext;
   const modal = root.children[0]!;
-  return { card, context, host, modal, offer, onOpenChange, restore, root, save, text };
+  return { card, context, host, loading, modal, offer, onOpenChange, restore, root, save, text };
 }
 
 it("mounts the Kit update card in its own hidden modal with Ada's words, skins and placement", () => {
@@ -91,6 +93,7 @@ it("mounts the Kit update card in its own hidden modal with Ada's words, skins a
   // The Kit opens the card pinned on top of the modal stack, and routes the window's Back to it.
   expect(f.context.pinned).toBeUndefined();
   expect(f.context.back).toBe(kit.window);
+  expect(f.context.loading).toBe(f.loading);
   expect(f.context.text).toBe(f.text);
   expect(f.context.restore).toBe(f.restore);
   expect(f.context.save).toBe(f.save);
