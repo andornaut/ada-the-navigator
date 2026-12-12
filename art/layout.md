@@ -698,7 +698,7 @@ gain except Stardust, Ore and ammo shows one, queued one at a time.
 | Chip     | `ITEM_NOTICE.height` 24, radius 4, opaque ink, a 1 rim inside the edge                                                                                                   |
 | Contents | 8 to the visible 20 px icon, then 6 from its visible right edge to the first glyph. The icon stays centred vertically. Leave 8 after the label.                          |
 | Label    | `TYPE.label` on its 20 line. Chip width is label width + 42 less the two effective horizontal icon bearings.                                                             |
-| Top      | `ITEM_NOTICE.top`: HUD rect top + 32.5 (44.5), 2 below the pill's bottom; bottom + 56.5 (68.5)                                                        |
+| Top      | `ITEM_NOTICE.top`: HUD rect top + 32.5 (44.5), 2 below the pill's bottom; bottom + 56.5 (68.5)                                                                           |
 | Across   | Centred on the destination's centre x, then clamped: left edge at least the pill's left edge, right edge at most the leftmost weapon target's left - `SPACING.pageInset` |
 | Layer    | Over the field and the conversation box, under the pause button, the pill, the `+N` labels and the weapon buttons; `pointer-events: none`                                |
 
