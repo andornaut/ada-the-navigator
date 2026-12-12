@@ -10325,9 +10325,11 @@ export function batchCaptures(ctx) {
         await page.waitForTimeout(500);
         const drawn = await map.evaluate((node) =>
           [...node.querySelectorAll("button[data-place]")]
-            .filter((chip) => chip.dataset.tracked || chip.querySelector(".ada-map-tracked"))
+            .filter((chip) => chip.dataset.tracked)
             .map((chip) => {
-              const indicator = chip.querySelector(".ada-map-tracked");
+              const indicator = node.querySelector(
+                `.ada-map-tracked[data-place="${CSS.escape(chip.dataset.place)}"]`,
+              );
               const paths = indicator ? [...indicator.querySelectorAll("path")] : [];
               return {
                 face: indicator?.dataset.face ?? null,

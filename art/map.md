@@ -330,14 +330,10 @@ Place chips are native buttons. The current selected place alone has
 `aria-pressed="true"` and supplies the Place panel's content. The Map field
 handles pointer selection and dragging; the chip handles keyboard and
 assistive activation. Apply the [button state rules](controls.md#buttons) to
-the chip's face or glyph for press, and draw the circular
-[focus ring](controls.md#focus-ring) around it for focus, r14 to 18 in
-every state. Use the face for press when a chip has no glyph. Keep its permanent ink edge, place or job identity,
-target, selected stacking and current keep-clear reservations. Decorative chips, Ada's keyline, tracked indicators
-and search dashes keep their authored geometry.
-
-A chip keeps clear 20 logical px from its centre, 2 beyond the focus ring's
-outer ink at 18.
+the face or glyph for press. Draw keyboard focus outside the marker's outer
+edge, including the selection band when selected. Keep the selection and focus
+independently visible. Allow 2 logical px beyond the focus ring for the
+keep-clear calculation.
 
 | Token                         | Value  | Rule                                                                               |
 | ----------------------------- | ------ | ---------------------------------------------------------------------------------- |
@@ -424,35 +420,27 @@ outer ink at 18.
   `map-job-survey`, `map-job-delivery`, `map-job-rescue` or `map-job-hunt`
   (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
   [search area](#search-area).
-- Selection inverts the chip at its unselected size, r14 including its ink
-  edge: an ink `#181425` face with the glyph, `?` included, in the chip's
-  face colour (table below). It adds no ring. Keyboard focus adds the focus
-  ring and changes no colour. In forced colors use `ButtonFace` and
-  `ButtonText` for the resting face and glyph, `SelectedItem` and
-  `SelectedItemText` for the selected pair, and a full-depth `Highlight`
-  outline for the focus ring.
-
-| Selected chip glyph | Colour    | On the ink face | On Phantom's field        |
-| ------------------- | --------- | --------------- | ------------------------- |
-| `generic`           | `#EAD4AA` | 12.43:1         | 5.95:1                    |
-| `job`               | `#FEAE34` | 9.71:1          | 4.64:1                    |
-| `story`             | `#65C9BF` | 9.14:1          | 4.37:1                    |
-| `project`           | `#8F9CF0` | 7.01:1          | 3.36:1                    |
-| `threat`            | `#E4574E` | 4.95:1          | 2.37:1, white edge 8.63:1 |
-
-- The selected chip's ink face takes the ink row of
-  [Contrast per field](#contrast-per-field), 7.17:1 or more on the light
-  fields. On Phantom the ink face is 2.08:1 and the coloured glyph carries
-  the chip, at 3.36:1 or more. A `threat` chip, selected or not, takes the
-  white [dark-field outline](galaxies.md#dark-fields) as its 1 edge inside
-  r14 on Phantom: 8.63:1 on the field, 3.64:1 against the red face and
-  18.02:1 against the selected ink face.
+- Selection uses the same treatment in both maps. Fill the selected disc
+  with `mapSelection` `#DAFB66` and draw its symbol or number in ink
+  `#181425` (15.42:1). Keep the disc's existing keyline. Outside it, draw the
+  selection band in the same colour with a 1 logical px ink outer keyline.
+  The band is 2 logical px around Galaxy Map markers and 3 logical px around
+  Local Map markers. The ink separates the band from light fields and the
+  selection colour separates it from dark fields. Earth keeps its artwork
+  inside the shared ring.
+- In forced colors resting Local Map chips use `ButtonFace` and
+  `ButtonText`. Selected chips use `SelectedItem` for face and band and
+  `SelectedItemText` for the glyph and outer keyline. Use `Highlight` for
+  the independent focus outline.
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
   The one tracked point carries it and no other point does; with nothing
   tracked, no point carries it. Its face follows the tracked item's kind: a
   story quest, a job (a lead's issuer and a chart sale's held station
-  included), a project's site, or any other station or point.
+  included), a project's site, or any other station or point. Keep it visible
+  when the POI is unselected or another POI is selected. When the tracked POI
+  is selected, keep the triangle and switch its fill to `mapSelection`
+  (`SelectedItem` in forced colors).
 - One filled triangle pointing down at the chip, with a lavender rim and no
   circle. Above the chip at `(x, y)`: tip `(x, y - 23)` (`objective.tip`),
   base corners `(x ± 6, y - 41)` (`objective.half`, `objective.length`).
@@ -474,12 +462,12 @@ outer ink at 18.
   [Contrast per field](#contrast-per-field). Against the lavender rim the
   task faces are 1.02:1 (story) to 1.26:1 (project), so the rim parts only the
   ink face; against the ink edge they are 7.01:1 (project) to 9.71:1 (job).
-  The ink edge's round tip reaches `y - 21`, 3 clear of the focus ring's 18
-  outer radius and 9 clear of the lead badge.
+  The ink edge's round tip reaches `y - 21` on the resting chip. Move the
+  triangle outward by the added selection band's depth on a selected chip
+  to keep its clearance from the focus ring.
 - The indicator draws at its chip's place whatever lies there: chips stay at
   their world positions, and an indicator may overlap a neighbouring chip.
-  It follows the [draw order](#symbols) below, so the selected chip and its
-  indicator draw on top.
+  It follows the [draw order](#symbols) below, with clearance for the tracked triangle where chips overlap.
 - Ada uses Classic's canonical `ship-{0..31}.svg` frames, selected by the
   existing `shipHeading` helper. The 28 logical pixel wrapper stays centred
   on her map position at the frame's centre pivot, independent of map zoom.
@@ -897,7 +885,7 @@ and take presses first; a chip under them takes no press there.
 
 ## States
 
-The selected Local Map chip uses the inverted ink face described under [Symbols](#symbols).
+Local Map selection and tracking use the treatments described under [Symbols](#symbols).
 
 | State                 | Field and symbols                         | Panel                                                                           |
 | --------------------- | ----------------------------------------- | ------------------------------------------------------------------------------- |
@@ -905,8 +893,8 @@ The selected Local Map chip uses the inverted ink face described under [Symbols]
 | Places, none selected | Chips; each tracked point's indicator     | None; in danger, the reason-only panel                                          |
 | Travel place selected | Selected chip                             | Chip, name, type line, Travel here (secondary)                                  |
 | Other place selected  | Selected landmark or holodisk chip        | Chip, name, type line; no action                                                |
-| Job target selected   | Selected chip, orange glyph on ink        | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
-| Job spot selected     | Selected job chip, orange glyph on ink    | Job chip and the job's name; no action                                          |
+| Job target selected   | Selected chip, ink glyph on selection     | Row grows to 68: name, type line, "Job: {objective}"; Travel here where offered |
+| Job spot selected     | Selected job chip, ink glyph on selection | Job chip and the job's name; no action                                          |
 | In danger             | Galaxies unavailable                      | Travel here unavailable, "Unavailable while you are in danger."                 |
 | Towing                | Galaxies available                        | Travel here unavailable, "Unavailable while towing."                            |
 | Quests open           | Under the modal dim                       | Under the modal dim                                                             |

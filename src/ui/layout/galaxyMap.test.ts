@@ -52,18 +52,18 @@ describe("route map layout", () => {
     ]);
   });
 
-  it("keeps every rect in the available rect, the end labels 15 and 12.19 above the panel", () => {
-    // Markers 1 and 6 sit lowest on the arc, so their label pills end lowest, at 161.
+  it("keeps every rect in the available rect, the end labels 14 and 11.19 above the panel", () => {
+    // Markers 1 and 6 sit lowest on the arc, so their label pills end lowest, at 162.
     const labelBottoms = GALAXY_MAP.centres.map(
       ({ y }) => y + GALAXY_MAP.label.top + GALAXY_MAP.label.height,
     );
-    expect(labelBottoms[0]).toBeCloseTo(161, 9);
-    expect(labelBottoms[5]).toBeCloseTo(161, 9);
-    expect(Math.max(...labelBottoms)).toBeCloseTo(161, 9);
-    // The gap is 31 less the safe page's bottom margin: 16, or the phone's 18.81 bottom inset.
+    expect(labelBottoms[0]).toBeCloseTo(162, 9);
+    expect(labelBottoms[5]).toBeCloseTo(162, 9);
+    expect(Math.max(...labelBottoms)).toBeCloseTo(162, 9);
+    // The gap is 30 less the safe page's bottom margin: 16, or the phone's 18.81 bottom inset.
     for (const [insets, view, gap] of [
-      [NO_INSETS, BASE, 15],
-      [NOTCH.insets, NOTCH.view, 31 - NOTCH.insets.bottom],
+      [NO_INSETS, BASE, 14],
+      [NOTCH.insets, NOTCH.view, 30 - NOTCH.insets.bottom],
     ] as const) {
       const rects = galaxyMapRects(insets, view);
       for (const rect of [rects.panel, rects.action, ...rects.markers]) {

@@ -11,6 +11,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
+import { MAP_SELECTION } from "../../data/layout.ts";
 import { SCREEN } from "../../data/screen.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
@@ -22,6 +23,7 @@ import {
   cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
+  FOCUS_RING,
   font,
   fromAreaLeft,
   fromAreaTop,
@@ -167,6 +169,9 @@ export function destinationAction(
 }
 
 const { colors, label, marker, path, ship: SHIP } = GALAXY_MAP;
+const selectionReach = MAP_SELECTION.galaxyBand + MAP_SELECTION.outerEdge;
+const focusOverhang = units(-FOCUS_RING.outset);
+const focusLabelClearance = units(marker.backing.radius + selectionReach + 1 - label.top);
 const POSITIONS = Array.from({ length: GALAXY_COUNT }, (_, i) => (i + 1) as RoutePosition);
 
 // The labels stay below the route controls in paint order and outside their hit areas.
@@ -294,9 +299,18 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   box-sizing:border-box
 }
 .ada-controls .ada-route-backing{
+  position:relative;
   width:${units(2 * marker.backing.radius)};
   height:${units(2 * marker.backing.radius)};
   background:${translucentInk(marker.backing.alpha)}
+}
+.ada-controls .ada-route-marker[data-selected] > .ada-route-backing{
+  --route-selection-face:${UNLISTED_COLOURS.mapSelection};
+  --route-selection-edge:${colors.ink};
+  --route-selection-reach:${units(selectionReach)};
+  box-shadow:
+    0 0 0 ${units(MAP_SELECTION.galaxyBand)} var(--route-selection-face),
+    0 0 0 var(--route-selection-reach) var(--route-selection-edge)
 }
 .ada-controls .ada-route-marker[data-earth] .ada-route-disc{
   background:${UNLISTED_COLOURS.earthOcean};
@@ -308,11 +322,21 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   outline:none;
   box-shadow:none
 }
-/* Keyboard focus draws the focus ring around the ink backing (r15 to 19) in every state and
-   changes no face or label colour. */
-.ada-controls .ada-route-marker:focus-visible > .ada-route-backing{${FOCUS_STYLE}
+/* Draw the focus ring outside either the resting backing or the selection band. */
+.ada-controls .ada-route-marker:focus-visible > .ada-route-backing::after{
+  content:"";
+  position:absolute;
+  inset:calc(-1 * var(--route-selection-reach,0px));
+  border-radius:inherit;
+  pointer-events:none;
+  ${FOCUS_STYLE}
+}
+/* Keep a logical pixel clear of the label below the selected marker. */
+.ada-controls .ada-route-marker[data-selected]:focus-visible > .ada-route-backing::after{
+  clip-path:inset(${focusOverhang} ${focusOverhang} ${focusLabelClearance} ${focusOverhang})
 }
 .ada-controls .ada-route-disc{
+  position:relative;
   width:${units(2 * marker.disc)};
   height:${units(2 * marker.disc)};
   border:${units(marker.edge)} solid ${colors.ink};
@@ -323,11 +347,10 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   color:${colors.ink};
   transition:background-color ${GALAXY_MAP_MOVE.unlock.fade}s ease-out
 }
-/* The selected numbered marker inverts: an ink disc inside its ink edge, a cream route number. The
-   ink is an image layer over the hue, so selection switches at once while the unlock fades the hue. */
+/* Selection switches instantly while the unlocked hue can still fade beneath it. */
 .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
-  background-image:linear-gradient(${colors.ink},${colors.ink});
-  color:${colors.cream}
+  background-image:linear-gradient(${UNLISTED_COLOURS.mapSelection},${UNLISTED_COLOURS.mapSelection});
+  color:${colors.ink}
 }
 .ada-controls .ada-route-pulse{
   position:absolute;
@@ -371,6 +394,10 @@ ${PRESSED_LABEL}{
   .ada-controls .ada-route-disc{
     forced-color-adjust:none
   }
+  .ada-controls .ada-route-marker[data-selected] > .ada-route-backing{
+    --route-selection-face:SelectedItem;
+    --route-selection-edge:SelectedItemText
+  }
   .ada-controls .ada-route-marker[data-selected]:not([data-earth]) > .ada-route-disc{
     background:SelectedItem;
     color:SelectedItemText
@@ -386,7 +413,7 @@ ${PRESSED_LABEL}{
     color:ButtonFace
   }
   /* The focus ring's band alone, without its ink fringes. */
-  .ada-controls .ada-route-marker:focus-visible > .ada-route-backing{
+  .ada-controls .ada-route-marker:focus-visible > .ada-route-backing::after{
     outline-color:Highlight;
     box-shadow:none
   }

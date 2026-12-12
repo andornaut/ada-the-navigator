@@ -146,6 +146,8 @@ export const UNLISTED_COLOURS = {
   mapOuterBackground: "#131119",
   /** The map's point of interest lavender: the objective stroke and station chips. */
   mapPointOfInterest: "#c4afcc",
+  /** The selected face and band on both maps, and the selected tracked indicator. */
+  mapSelection: "#dafb66",
   /** The page and map field ground under the game. */
   pageBackground: "#101010",
   /** The page's inherited text colour and the frame rate readout's text. */

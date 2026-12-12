@@ -33,7 +33,7 @@ import {
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { DARK_FIELD, readMapArea } from "../../art/index.ts";
-import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
+import { BALANCE, HUD_BUTTON, MAP_SELECTION } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { Vec } from "../../data/types.ts";
@@ -71,7 +71,7 @@ import {
 } from "../layout/index.ts";
 import { CARD_SLICE, frameBoxIn, readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapFrame, MAP_CLOSE_REACH } from "../mapFrame.ts";
-import { MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
+import { FOCUS_STYLE, MODAL_LAYER, TEXT_TOKENS } from "../modal.ts";
 import { createStandardCloseAction, mapCloseStyle } from "../modalClose.ts";
 import { galaxiesAvailable, mapShowsEmpty } from "../pause.ts";
 import { refuse } from "../refusal.ts";
@@ -541,7 +541,8 @@ export const MAP_SCREEN_STYLE = `
   border:0;
   border-radius:50%;
   background:var(--face);
-  box-shadow:inset 0 0 0 ${units(MAP_SYMBOL.edge)} var(--map-place-rim,${MAP_COLORS.ink});
+  --map-chip-edge:inset 0 0 0 ${units(MAP_SYMBOL.edge)} var(--map-place-rim,${MAP_COLORS.ink});
+  box-shadow:var(--map-chip-edge);
   font:inherit;
   color:${MAP_COLORS.ink};
   pointer-events:none
@@ -573,11 +574,32 @@ ${chipBadgeStyle({
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-kind="landmark"]{
   z-index:0
 }
-/* Selection inverts the chip: an ink face under its glyph in the chip's face colour, no ring. */
+/* Paint selection outside the original edge, then place keyboard focus outside selection. */
+.ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible{
+  outline:none;
+  box-shadow:var(--map-chip-edge)
+}
 .ada-controls .ada-map-screen .ada-map-places .ada-map-place[aria-pressed="true"]{
-  z-index:2;
-  background:${MAP_COLORS.ink};
-  color:var(--face)
+  z-index:3;
+  --map-selection-face:${UNLISTED_COLOURS.mapSelection};
+  --map-selection-edge:${MAP_COLORS.ink};
+  --map-selection-reach:${units(MAP_SELECTION.localBand + MAP_SELECTION.outerEdge)};
+  background:var(--map-selection-face);
+  color:var(--map-selection-edge);
+  box-shadow:var(--map-chip-edge),0 0 0 ${units(MAP_SELECTION.localBand)} var(--map-selection-face),
+    0 0 0 var(--map-selection-reach) var(--map-selection-edge)
+}
+.ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-ui-pressed]{
+  background:${COLOURS.pressedFace};
+  color:${COLOURS.white}
+}
+.ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible::after{
+  content:"";
+  position:absolute;
+  inset:calc(-1 * var(--map-selection-reach,0px));
+  border-radius:inherit;
+  pointer-events:none;
+  ${FOCUS_STYLE}
 }
 /* A hostile station's chip is a threat mark: on a dark field its edge is white, selected or not
    (art/galaxies.md "Dark fields"). */
@@ -594,19 +616,37 @@ ${chipBadgeStyle({
     color:ButtonText
   }
   .ada-controls .ada-map-screen .ada-map-places button.ada-map-place[aria-pressed="true"]{
-    background:SelectedItem;
-    color:SelectedItemText
+    --map-selection-face:SelectedItem;
+    --map-selection-edge:SelectedItemText
+  }
+  .ada-controls .ada-map-screen .ada-map-places .ada-map-place[data-ui-pressed]{
+    background:ButtonText;
+    color:ButtonFace
+  }
+  .ada-controls .ada-map-screen .ada-map-places .ada-map-place:focus-visible::after{
+    outline-color:Highlight;
+    box-shadow:none
+  }
+  .ada-controls .ada-map-screen .ada-map-tracked[data-selected]{
+    forced-color-adjust:none;
+    --map-track-selection:SelectedItem
   }
 }
 .ada-controls .ada-map-screen .ada-map-tracked{
   position:absolute;
-  left:50%;
-  top:50%;
+  z-index:2;
   width:${units(MAP_SYMBOL.objective.box.width)};
   height:${units(MAP_SYMBOL.objective.box.height)};
-  transform:translate(-50%, ${units(-MAP_SYMBOL.objective.box.top)});
+  transform:translate(-50%, calc(${units(-MAP_SYMBOL.objective.box.top)} - var(--map-track-lift,0px)));
   overflow:visible;
   pointer-events:none
+}
+.ada-controls .ada-map-screen .ada-map-tracked[data-selected]{
+  z-index:4;
+  --map-track-lift:${units(MAP_SELECTION.localBand + MAP_SELECTION.outerEdge)}
+}
+.ada-controls .ada-map-screen .ada-map-tracked[data-selected] > path:last-child{
+  fill:var(--map-track-selection,${UNLISTED_COLOURS.mapSelection})
 }
 .ada-controls .ada-map-ada > .ada-map-ship{
   position:absolute;
@@ -1174,7 +1214,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
           ? { activate: () => select(id) }
           : null,
       getState: () => ({ toggled: selected === id }),
-      pressFeedback: "manual",
     });
     return { button: kit.element, dispose: kit.dispose };
   };
@@ -1190,6 +1229,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   fog.setAttribute("aria-hidden", "true");
   const placesLayer = document.createElement("div");
   placesLayer.className = "ada-map-places";
+  let indicator: SVGSVGElement | undefined;
   const adaLayer = document.createElement("div");
   adaLayer.className = "ada-map-ada";
   const shipMarker = createMapShipMarker((heading) => options.shipFrame?.(heading));
@@ -1730,7 +1770,15 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
             const target = places().find((entry) => entry.id === id);
             const { field, fit: region, inner: room, insets, size, unit } = layout();
             if (target) {
-              view = keepClear(region, room, field, panelTop(size, insets, unit), target, view);
+              view = keepClear(
+                region,
+                room,
+                field,
+                panelTop(size, insets, unit),
+                target,
+                view,
+                id === selected,
+              );
               render();
             }
           }
@@ -1794,6 +1842,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         chips.delete(id);
       }
     }
+    let hasTrackedPlace = false;
     for (const { place, x, y } of shown) {
       const chip = chips.get(place.id)!;
       dressChip(chip, place);
@@ -1801,18 +1850,30 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
       chip.style.top = units(y - MAP_SYMBOL.chip / 2);
-      const indicator = chip.querySelector<SVGSVGElement>(".ada-map-tracked");
-      if (indicator?.dataset.face !== place.tracked) {
-        indicator?.remove();
-        if (place.tracked) {
-          chip.append(trackedIndicator(place.tracked));
+      if (place.tracked) {
+        hasTrackedPlace = true;
+        if (indicator?.dataset.face !== place.tracked) {
+          indicator?.remove();
+          indicator = trackedIndicator(place.tracked);
+          placesLayer.append(indicator);
         }
+        indicator.dataset.place = place.id;
+        indicator.toggleAttribute("data-selected", place.id === selected);
+        indicator.style.left = units(x);
+        indicator.style.top = units(y);
       }
+    }
+    if (!hasTrackedPlace) {
+      indicator?.remove();
+      indicator = undefined;
     }
     const reading = readingOrder(shown).map(({ place }) => place.id);
     if (reading.join("\n") !== order) {
       order = reading.join("\n");
-      placesLayer.replaceChildren(...reading.map((id) => chips.get(id)!));
+      placesLayer.replaceChildren(
+        ...reading.map((id) => chips.get(id)!),
+        ...(indicator ? [indicator] : []),
+      );
     }
     // Ada.
     const at = toScreen(inner, current, state.map.player);

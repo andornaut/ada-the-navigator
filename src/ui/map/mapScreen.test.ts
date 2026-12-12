@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { UNLISTED_COLOURS } from "../../data/uiColours.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { GALAXY_SIDE } from "../../data/world.ts";
 import type { MapPlace } from "../../model/map.ts";
@@ -85,14 +86,14 @@ describe("explored places and posted leads on the map", () => {
     expect(trackedIndicatorShape("story").path).toBe("M0 -23 L6 -41 L-6 -41 Z");
   });
 
-  it("inverts a selected chip to an ink face with its glyph in the face colour and no ring", () => {
+  it("fills a selected chip and its outer band with the shared selection colour", () => {
     const selected = /\.ada-map-places \.ada-map-place\[aria-pressed="true"\]\{([^}]*)\}/u.exec(
       MAP_SCREEN_STYLE,
     )![1]!;
-    expect(selected).toContain("background:#181425");
-    expect(selected).toContain("color:var(--face)");
-    expect(MAP_SCREEN_STYLE).not.toContain('[aria-pressed="true"]::after');
-    expect(MAP_SCREEN_STYLE).not.toContain("--map-selection");
+    expect(selected).toContain(`--map-selection-face:${UNLISTED_COLOURS.mapSelection}`);
+    expect(selected).toContain(`--map-selection-edge:${MAP_COLORS.ink}`);
+    expect(selected).toContain("color:var(--map-selection-edge)");
+    expect(selected).toContain("box-shadow:var(--map-chip-edge)");
   });
 
   it("presses a Map tool disc to the shared pressed face under a white glyph", () => {

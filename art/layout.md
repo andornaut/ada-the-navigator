@@ -2028,13 +2028,13 @@ Chart (`GALAXY_MAP`):
 | Rules          | 1 px `#6B6685` on the available rect, and 1 px `#4A4660` 3 inside it, as Chibi's paper's inset rules (`GALAXY_MAP.rules`), over the sky and under the ground                                                                                                                                                                                                                                  |
 | Marker centres | On one circular arc through route positions 1 (96, 122) and 6 (624, 122) whose top is (360, 46): radius `(264² + 76²) / 152` = 496.53 about (360, 542.53), the six centres at equal angles from -32.12° to 32.12° off vertical, 12.85° apart: 1 (96, 122), 2 (196.12, 73.82), 3 (304.45, 49.12), 4 (415.55, 49.12), 5 (523.88, 73.82), 6 (624, 122), left to right in route order (`centres`) |
 | Marker         | 36 frame: disc radius 12 with a 1.5 ink edge, the route number in `TYPE.label` ink centred on it, over an ink backing disc radius 15 at 0.85 (`marker`)                                                                                                                                                                                                                                       |
-| Selected disc  | The selected numbered marker inverts: its radius-12 disc fills ink `#181425` inside the unchanged 1.5 ink edge, with the route number in cream `#EAD4AA`; the ink backing stays radius 15 and no ring is added. Earth keeps its artwork and label selection cue                                                                                                                               |
+| Selected disc  | The numbered disc takes the shared [map selection treatment](map.md#symbols): selection fill and ring, ink number. Earth keeps its artwork inside the shared ring.                                                                                                                                                                                                                            |
 | Route line     | Antialiased circular SVG paths follow the arc between consecutive markers. Each full leg measures 111.34 logical px along the arc. The stroke stops 15 logical px from each marker centre (`path`).                                                                                                                                                                                           |
 | Line looks     | By the leg's destination: open 4 px solid cream; locked 2 px `#B8B3C9` dashes, 6 on and 4 off                                                                                                                                                                                                                                                                                                 |
-| Label          | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 19 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
+| Label          | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 20 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
 | Ship           | Selected ship frame (`ship-N`) at 42 display, the game area's in-flight size, pivot at (centre x, centre y - 33) (`ship`)                                                                                                                                                                                                                                                                     |
 | Ship heading   | Of the 32 headings, the one whose nose angle (`ship-nose.json`) is nearest the arc's tangent at the marker, toward the next galaxy; at galaxy 6, the incoming leg's at its end. Rest headings 24, 25, 27, 29, 31 and 0 for galaxies 1 to 6                                                                                                                                                    |
-| Earth marker   | A seventh marker centred at (360, 122), midway between markers 1 and 6, inside the arc: the galaxy marker's frame, backing, its disc blue `#65AEDD` with two green `#8AB86B` patches and no number; label "Earth" on the same pill, top at 141                                                                                                                                                |
+| Earth marker   | A seventh marker centred at (360, 122), midway between markers 1 and 6, inside the arc: the galaxy marker's frame, backing, its disc blue `#65AEDD` with two green `#8AB86B` patches and no number; label "Earth" on the same pill, top at 142                                                                                                                                                |
 | Press area     | 48x48 centred on each marker (`HIT_RULE.minTarget`); galaxy centres are 111.1 apart and Earth's is 91.64 or more from each (markers 3 and 4), so press areas never overlap                                                                                                                                                                                                                    |
 
 At viewport widths of 720 CSS px or less or heights of 360 CSS px or less
@@ -2069,43 +2069,41 @@ available rect's bottom, so a taller view opens the gap between them.
 | Capture frame  | (61, 184) 182x92       | (61, 181.19) 182x92             |
 | Text column    | x 255, top 184, w 404  | x 255, top 181.19, w 404        |
 | Action         | Centred, y 296, h 48   | Centred, y 293.19, h 48         |
-| End label gap  | 161 to 176: 15         | 161 to 173.19: 12.19            |
+| End label gap  | 162 to 176: 14         | 162 to 173.19: 11.19            |
 
 Markers, labels, rules inside the frame and the ship are the same in both;
-the label pills of markers 1 and 6 and of Earth end at 161, the chart's lowest
+the label pills of markers 1 and 6 and of Earth end at 162, the chart's lowest
 mark. Across the
 32 headings the ship's hull spans 11.8 above to 9.8 below its pivot at 42, so
 a resting hull ends 23.2 or more above its marker's centre, clear of the
-focus ring (radius 19). Resting and in flight, the
+focus ring (up to radius 22 with selection). Resting and in flight, the
 hull keeps 23.5 from every label pill, 18.8 from every leg's stroke and 6.1
 from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 7.8 at 360-high views, over the rules at 16 and 19, which draw under it.
 
 Galaxy and Earth markers use native buttons with accessible names. Keyboard
 focus draws the circular [focus ring](controls.md#focus-ring) around the
-ink backing, r15 to 19, in every state. The label pill provides the press
+ink backing, outside the shared selection ring when selected. The label pill provides the press
 cue: it fills with the pressed face `#3a4466` under a white label (9.55:1).
 In forced colors, keep the unselected marker artwork, use `SelectedItem` and
 `SelectedItemText` for a selected numbered marker's disc and number and for a
 selected label pill, `ButtonText` and `ButtonFace` on a
 pressed label pill, and `Highlight` for the focus ring's band.
 
-| State    | Disc                                               | Backing                                   | Number                 | Label                   |
-| -------- | -------------------------------------------------- | ----------------------------------------- | ---------------------- | ----------------------- |
-| Unlocked | The galaxy's `marker`                              | Ink                                       | Ink                    | Name, cream on ink      |
-| Locked   | Shared grey `#8B8B8B`                              | Ink                                       | Ink, 5.29:1            | "...", `#B8B3C9` on ink |
-| Selected | Ink `#181425` on numbered markers; Earth's artwork | Ink                                       | Cream on ink, 12.43:1  | Ink on cream            |
-| Focused  | The face it has                                    | The backing it has, inside the focus ring | As on the resting disc | The label it has        |
+| State    | Disc                                                | Backing                                   | Number                    | Label                   |
+| -------- | --------------------------------------------------- | ----------------------------------------- | ------------------------- | ----------------------- |
+| Unlocked | The galaxy's `marker`                               | Ink                                       | Ink                       | Name, cream on ink      |
+| Locked   | Shared grey `#8B8B8B`                               | Ink                                       | Ink, 5.29:1               | "...", `#B8B3C9` on ink |
+| Selected | Selection fill on numbered markers; Earth's artwork | Selection band outside the backing        | Ink on selection, 15.42:1 | Ink on cream            |
+| Focused  | The face it has                                     | The backing it has, inside the focus ring | As on the resting disc    | The label it has        |
 
 A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
 greyscale with "..." for its name and dashes on its leg, so the state reads by
 its label and line as well as its colour. Against the ink backing over the
 guarded sky, unselected numbered discs reach 5.11:1 or more (the locked grey;
-the hues 9.97:1 or more). The selected numbered disc fills ink with its cream
-route number at 12.43:1; the ink disc marks which destination the panel
-shows, whether that galaxy is open or locked. A cream disc would not read:
-every marker hue is within 1.19:1 of cream, while the ink disc is 10.37:1 or
-more from each hue and 5.29:1 from the locked grey.
+the hues 9.97:1 or more). The selected marker identifies the destination
+shown in the panel, whether open or locked. Keep the ring and keyboard
+focus clear of the label.
 On the sky the cream line is 9.29:1 or more and the `#B8B3C9` dashes 6.62:1 or
 more ([route sky](route-sky.md#guard)).
 
@@ -2216,7 +2214,7 @@ identify pending runtime changes.
 | Touch sticks        | Continuous input with floating origins                                                                                                                                                           | `TOUCH_STICK` anchors, the `STICK_AREA_MARGIN` clamp, 85% opacity                                      |
 | Landing page        | Responsive HTML outside the game canvas                                                                                                                                                          | Same token numbers in CSS px, CSS safe insets                                                          |
 | Procedural chrome   | Stick rings, knobs and the speed line draw in frame px                                                                                                                                           | Frames and opacity from [touch joystick sheets](touch-joystick.md)                                     |
-| Route panel padding | The historical two-row chart ended at 164. Padding 16 made the panel 128 and overlapped the labels by 7. On the arc, the labels end at 161 and the 112 panel starts at 176, or 173.19 at 874x402 | `SPACING.gap` (8) as padding, the 2 px frame inside it; type roles, row gaps and the capture unchanged |
+| Route panel padding | The historical two-row chart ended at 164. Padding 16 made the panel 128 and overlapped the labels by 7. On the arc, the labels end at 162 and the 112 panel starts at 176, or 173.19 at 874x402 | `SPACING.gap` (8) as padding, the 2 px frame inside it; type roles, row gaps and the capture unchanged |
 | Ship card sections  | Cargo, Equipment and Weapons remain side by side at every width, with decorative dividers                                                                                                        | Shared clearance at each divider; distinct list row and heading gaps                                   |
 
 ## Verification

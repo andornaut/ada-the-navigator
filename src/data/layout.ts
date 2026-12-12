@@ -594,6 +594,12 @@ export const MAP_PANEL = {
   textTop: 4,
 } as const;
 
+export const MAP_SELECTION = {
+  galaxyBand: 2,
+  localBand: 3,
+  outerEdge: 1,
+} as const;
+
 export const MAP_SYMBOL = {
   ada: {
     /** Ink keyline outside the hull: a 3 ink stroke under the fill. */
@@ -809,7 +815,7 @@ export const GALAXY_MAP_MOVE = {
 export const GALAXY_MAP_LAYOUT = {
   colors: { cream: COLOURS.cream, grey: COLOURS.supporting, ink: COLOURS.ink },
   // Each name on an ink pill: 20 high, the label plus 8 wide, its top 19 below the centre.
-  label: { alpha: 0.85, height: 20, lockedInkLift: 4.4, padding: 4, radius: 4, top: 19 },
+  label: { alpha: 0.85, height: 20, lockedInkLift: 4.4, padding: 4, radius: 4, top: 20 },
   // A radius 12 disc with a 1.5 ink edge over an ink backing disc, radius 15 at 0.85.
   marker: {
     backing: { alpha: 0.85, radius: 15 },

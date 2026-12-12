@@ -86,9 +86,7 @@ it("edges a hostile station's chip white on a dark field, selected or not, ink o
   expect(MAP_SCREEN_STYLE).toContain(
     `.ada-map-screen:not([data-light="true"]) ${chip}{\n    --map-place-rim:${MAP_THREAT_OUTLINE}`,
   );
-  // The selected chip keeps the rim variable, so the white edge holds round its ink face.
-  expect(MAP_SCREEN_STYLE).toContain(
-    `.ada-map-place[aria-pressed="true"]{\n  z-index:2;\n  background:${MAP_COLORS.ink};`,
-  );
+  // The selected chip paints the ring outside the existing white edge.
+  expect(MAP_SCREEN_STYLE).toContain("box-shadow:var(--map-chip-edge),0 0 0");
   expect(MAP_SCREEN_STYLE).toContain(`var(--map-place-rim,${MAP_COLORS.ink})`);
 });

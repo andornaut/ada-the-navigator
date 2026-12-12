@@ -54,6 +54,7 @@ const MEANINGS: Readonly<
   "Generic target": { tokens: [TASK_COLORS.generic, COLOURS.cream] },
   Holodisk: { tokens: [COLOURS.holodisk] },
   Jobs: { tokens: [COLOURS.jobOrange, TASK_COLORS.job] },
+  "Map selection": { tokens: [UNLISTED_COLOURS.mapSelection] },
   "Needle gate, caution": { tokens: [COLOURS.needleGateCaution] },
   "Needle gate, go": { tokens: [COLOURS.needleGateGo] },
   Ore: { tokens: [COLOURS.oreTick] },
