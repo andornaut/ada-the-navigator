@@ -2168,13 +2168,13 @@ it("tracks and untracks a known project from its details without donating", () =
   const track = f.action("project-track");
   const cancel = f.action("confirm-cancel");
   const donate = f.action("confirm-buy");
-  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
+  expect(confirmation.footer.querySelectorAll("button")).toEqual([track, cancel, donate]);
   expect(confirmation.body.querySelectorAll("button")).toEqual([]);
   expect(donate.disabled).toBe(true);
   expect(f.doc.activeElement).toBe(cancel);
   expect(track.textContent).toBe("Track");
   f.activate(track);
-  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
+  expect(confirmation.footer.querySelectorAll("button")).toEqual([track, cancel, donate]);
   expect(track.textContent).toBe("Untrack");
   expect(f.doc.activeElement).toBe(track);
   f.activate(track);

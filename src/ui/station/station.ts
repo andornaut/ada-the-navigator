@@ -712,7 +712,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const cancelFace = createFooterFace(cancel);
   const buyFace = createFooterFace(buy);
   const buyFaces = [cancelFace, buyFace];
-  const projectFaces = [cancelFace, createFooterFace(projectTrack.element), buyFace];
+  const projectFaces = [createFooterFace(projectTrack.element), cancelFace, buyFace];
   const dropFaces = [createFooterFace(dropCancel), createFooterFace(dropAction.element)];
   let confirmationFaces = buyFaces;
   const confirmCard = createKitCard(
