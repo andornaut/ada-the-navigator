@@ -917,7 +917,7 @@ it("keeps recentre on a corner place, its selection and a refit inside the squar
   expectSurveyAtMin(f.context.view);
 });
 
-it("zooms for pixel and line wheel input over the field and ignores a wheel over the panel", () => {
+it("gesture probe: a wheel over the field zooms the Map view and a wheel over the panel does nothing", () => {
   const f = boundFixture();
   const calls = ["select", "goTo", "refuse"].map((name) => vi.spyOn(f.context, name as never));
   const zoom = vi.spyOn(f.context, "zoom" as never);
