@@ -208,8 +208,8 @@ export class FeedbackSound {
         sizes.includes("large") ? "large" : sizes.includes("medium") ? "medium" : "small"
       ];
     const [offset, , duration] = beats.at(-1)!;
-    this.defeatingUntil = at + offset + duration;
     this.stopDefeat();
+    this.defeatingUntil = at + offset + duration;
     const group = context.createGain();
     group.connect(output);
     this.defeatBus = group;
@@ -229,6 +229,7 @@ export class FeedbackSound {
   stopDefeat(): void {
     this.defeatBus?.disconnect();
     this.defeatBus = undefined;
+    this.defeatingUntil = -Infinity;
   }
 
   stopFlightSounds(): void {

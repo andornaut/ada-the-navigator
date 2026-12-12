@@ -5,17 +5,21 @@ import { FeedbackSound } from "./index.ts";
 
 afterEach(() => vi.unstubAllGlobals());
 
-it("mixes committed releases, collision and one timed wreck group around ordinary damage", () => {
+function soundFixture() {
   let now = 0;
   const tones: { at: number; pitch: number }[] = [];
   const bursts: { at: number; duration: number; filter: string; pitch: number }[] = [];
   const disconnect = vi.fn();
-  const node = () => ({ connect: (next: object) => next, disconnect });
+  const node = () => ({
+    connect: vi.fn((next: object) => next),
+    disconnect: vi.fn(() => disconnect()),
+  });
   const param = () => ({
     exponentialRampToValueAtTime: vi.fn(),
     linearRampToValueAtTime: vi.fn(),
     setValueAtTime: vi.fn(),
   });
+  const gains: (ReturnType<typeof node> & { gain: ReturnType<typeof param> })[] = [];
   vi.stubGlobal(
     "AudioContext",
     class {
@@ -26,7 +30,9 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
         return now;
       }
       createGain() {
-        return { ...node(), gain: param() };
+        const gain = { ...node(), gain: param() };
+        gains.push(gain);
+        return gain;
       }
       createBuffer() {
         return { getChannelData: () => new Float32Array(2400) };
@@ -64,9 +70,24 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
   const sound = new FeedbackSound();
   const gesture = new EventTarget();
   sound.keepRunning(gesture);
+  return {
+    advance: (at: number) => {
+      now = at;
+    },
+    bursts,
+    disconnect,
+    gains,
+    sound,
+    tones,
+    unlock: () => gesture.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0])),
+  };
+}
+
+it("mixes committed releases, collision and one timed wreck group around ordinary damage", () => {
+  const { advance, bursts, disconnect, sound, tones, unlock } = soundFixture();
   sound.playFlight([], { playerRelease: true });
   expect(tones).toEqual([]);
-  gesture.dispatchEvent(new Event(AUDIO_UNLOCK_EVENTS[0]));
+  unlock();
 
   sound.playFlight(["damage", "hit"], {
     collision: true,
@@ -75,16 +96,16 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
   });
   expect(tones.map(({ pitch }) => pitch)).toEqual([84, 850]);
   expect(bursts.map(({ pitch }) => pitch)).toEqual([530, 1800]);
-  now = 0.01;
+  advance(0.01);
   sound.playFlight(["damage"], { enemyRelease: true, ordinaryDamage: true, playerRelease: true });
   expect(tones.map(({ pitch }) => pitch)).toEqual([84, 850, 110, 245, 350]);
-  now = 0.03;
+  advance(0.03);
   sound.playFlight([], { enemyRelease: true, playerRelease: true });
   expect(tones).toHaveLength(5);
 
-  now = 1;
+  advance(1);
   sound.playFlight(["disabled"], { defeats: ["fighter", "retaliator", "frigate"] });
-  now = 1.1;
+  advance(1.1);
   sound.playFlight(["disabled"], { defeats: ["fighter"] });
   const wreck = bursts.filter(({ filter }) => filter === "lowpass");
   expect(wreck.map(({ at }) => Math.round((at - 1) * 1000))).toEqual([0, 125, 265, 410]);
@@ -93,7 +114,47 @@ it("mixes committed releases, collision and one timed wreck group around ordinar
 
   sound.enabled = false;
   expect(disconnect).toHaveBeenCalledTimes(2);
-  now = 2;
+  advance(2);
   sound.playFlight([], { defeats: ["fighter"], playerRelease: true });
   expect(tones).toHaveLength(9);
+});
+
+it("admits a new wreck when either an active defeat or the whole flight mix is cancelled", () => {
+  const { advance, bursts, gains, sound, unlock } = soundFixture();
+  const beatTimes = () => bursts.filter(({ filter }) => filter === "lowpass").map(({ at }) => at);
+  unlock();
+  sound.playFlight([], { defeats: ["frigate"] });
+  const output = gains[0]!;
+  const oldGroup = gains[1]!;
+  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41]);
+  expect(oldGroup.connect).toHaveBeenCalledExactlyOnceWith(output);
+
+  advance(0.05);
+  sound.stopDefeat();
+  expect(oldGroup.disconnect).toHaveBeenCalledOnce();
+  advance(0.075);
+  sound.playFlight([], { playerRelease: true });
+  expect(gains.at(-2)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0]).toBe(0.015);
+
+  advance(0.1);
+  sound.playFlight([], { defeats: ["fighter"] });
+  const newGroup = gains.at(-3)!;
+  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41, 0.1]);
+  expect(newGroup.connect).toHaveBeenCalledExactlyOnceWith(output);
+  expect(oldGroup.connect).toHaveBeenCalledOnce();
+  expect(oldGroup.disconnect).toHaveBeenCalledOnce();
+
+  advance(0.15);
+  sound.playFlight([], { defeats: ["retaliator"] });
+  expect(beatTimes()).toHaveLength(5);
+  expect(newGroup.disconnect).not.toHaveBeenCalled();
+
+  advance(0.16);
+  sound.stopFlightSounds();
+  expect(output.disconnect).toHaveBeenCalledOnce();
+  expect(newGroup.disconnect).toHaveBeenCalledOnce();
+  advance(0.17);
+  sound.playFlight([], { defeats: ["fighter"] });
+  expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41, 0.1, 0.17]);
+  expect(oldGroup.connect).toHaveBeenCalledOnce();
 });
