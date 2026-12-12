@@ -103,9 +103,9 @@ field. On it every threat mark takes a white outline in place of the ink one:
 `darkField.markerOutline` `#FFFFFF`, at the light field's width
 (`lightField.markerOutline` 1). Threat marks are the enemy, heavy and guard
 discs, the hostile station's target badge and pointer edge, its Map chip
-edge, selected or not, and the enemy hull bar ([Hull bar](heavies.md#hull-bar)). Ink parts inside a mark stay ink: the guard's bar, the
-badge glyph and the hull bar's track. Map selection uses the [shared selection band](map.md#symbols) outside the chip edge. Every other
-mark keeps its ink edge.
+edge while unselected, and the enemy hull bar ([Hull bar](heavies.md#hull-bar)).
+Ink parts inside a mark stay ink: the guard's bar, the badge glyph and the
+hull bar's track. The selected Map chip uses the [shared lime fill](map.md#symbols).
 See [Threat discs](space-palette.md#threat-discs).
 
 | Pair                 | Base `#292734` | Bank `#332712` | Phantom `#514955` |

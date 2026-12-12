@@ -339,10 +339,9 @@ Place chips are native buttons. The current selected place alone has
 `aria-pressed="true"` and supplies the Place panel's content. The Map field
 handles pointer selection and dragging; the chip handles keyboard and
 assistive activation. Apply the [button state rules](controls.md#buttons) to
-the face or glyph for press. Draw keyboard focus outside the marker's outer
-edge, including the selection band when selected. Keep the selection and focus
-independently visible. Allow 2 logical px beyond the focus ring for the
-keep-clear calculation.
+the face or glyph for press. Draw the keyboard focus ring outside the
+marker's edge in every state. Allow 2 logical px beyond the focus
+ring for the keep-clear calculation.
 
 | Token                         | Value  | Rule                                                                               |
 | ----------------------------- | ------ | ---------------------------------------------------------------------------------- |
@@ -429,17 +428,14 @@ keep-clear calculation.
   `map-job-survey`, `map-job-delivery`, `map-job-rescue` or `map-job-hunt`
   (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
   [search area](#search-area).
-- Selection uses the same treatment in both maps. Fill the selected disc
-  with `mapSelection` `#DAFB66` and draw its symbol or number in ink
-  `#181425` (15.42:1). Keep the disc's existing keyline. Outside it, draw the
-  selection band in the same colour with a 1 logical px ink outer keyline.
-  The band is 2 logical px around Galaxy Map markers and 3 logical px around
-  Local Map markers. The ink separates the band from light fields and the
-  selection colour separates it from dark fields. Earth keeps its artwork
-  inside the shared ring.
+- Selection keeps the resting marker diameter and centre in both maps.
+  Fill the selected face with solid `mapSelection` `#DAFB66` and centre the
+  ink symbol or number on it (15.42:1). The face has no cream keyline or
+  selection band. Earth keeps its artwork centred on the lime face.
+  Keyboard focus has its own ring outside the marker.
 - In forced colors resting Local Map chips use `ButtonFace` and
-  `ButtonText`. Selected chips use `SelectedItem` for face and band and
-  `SelectedItemText` for the glyph and outer keyline. Use `Highlight` for
+  `ButtonText`. Selected chips use `SelectedItem` for the face and
+  `SelectedItemText` for the glyph. Use `Highlight` for
   the independent focus outline.
 - Tracked indicator: the Map's counterpart of the in-flight tracked highlight
   ([Tracked quest objective](../gameplay/quests.md#tracked-quest-objective)).
@@ -471,9 +467,7 @@ keep-clear calculation.
   [Contrast per field](#contrast-per-field). Against the lavender rim the
   task faces are 1.02:1 (story) to 1.26:1 (project), so the rim parts only the
   ink face; against the ink edge they are 7.01:1 (project) to 9.71:1 (job).
-  The ink edge's round tip reaches `y - 21` on the resting chip. Move the
-  triangle outward by the added selection band's depth on a selected chip
-  to keep its clearance from the focus ring.
+  The ink edge's round tip reaches `y - 21` in either selection state.
 - The indicator draws at its chip's place whatever lies there: chips stay at
   their world positions, and an indicator may overlap a neighbouring chip.
   It follows the [draw order](#symbols) below, with clearance for the tracked triangle where chips overlap.
@@ -869,8 +863,8 @@ and take presses first; a chip under them takes no press there.
 - Select: a press released within `dragThreshold` selects the chip that
   `pressedArea` gives; on empty field it clears the selection. Selecting the
   selected chip keeps it selected.
-- Keep clear: on selection, pan the least distance that puts the current
-  20 px radius reservation inside the fit region and at least `SPACING.gap`
+- Keep clear: on selection, pan the least distance that puts the 20 logical
+  px radius reservation inside the fit region and at least `SPACING.gap`
   above the panel's top. The pan is immediate.
 - Pinch: two pointers zoom by the ratio of their distance, about their
   midpoint, and pan with the midpoint.

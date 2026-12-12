@@ -26,10 +26,8 @@ with a change in face fill, label or icon colour. Neither uses an outline,
 border ring or ring-shaped shadow. Ordinary borders present in every state
 stay. Keep focus and press visible in forced-colors mode. Preserve native
 focus, tab order, keyboard activation, focus restoration and a distinct
-disabled state. Local Map place chips and Galaxy Map markers use the
-[shared map selection treatment](map.md#symbols), including the approved
-3 logical px Local Map band and 2 logical px Galaxy Map band. Earth keeps
-its artwork inside the Galaxy Map band.
+disabled state. Selected Local Map place chips and Galaxy Map markers use
+the [shared lime selection fill](map.md#symbols) at their resting diameter.
 
 Padding and margins are measured to drawn pixels, counting icon side bearings
 ([Spacing tokens](layout.md#spacing-tokens)).
@@ -170,15 +168,15 @@ is its full width.
 | Pause, Menu and Exit discs                                          | Circle         | The rest pose's ink edge, r16.5 about the 35 face's centre | r20.5, 41 across        | None                          |
 | Weapon disc, Map tool disc, retained nav discs                      | Circle         | The 33 disc's edge, r16.5                                  | r20.5, 41 across        | None                          |
 | Use disc                                                            | Circle         | The ring's ink edge, r36.5 about the 75 frame's centre     | r40.5, 81 across        | None                          |
-| Map place chip                                                      | Circle         | The chip's ink edge, r14, in every state                   | r18                     | None                          |
-| Galaxy and Earth markers                                            | Circle         | The ink backing, r15, in every state                       | r19                     | None                          |
+| Map place chip                                                      | Circle         | The chip's outer edge, r14 in every state                  | r18                     | None                          |
+| Galaxy and Earth markers                                            | Circle         | The ink backing, r15 in every state                        | r19                     | None                          |
 
 | Overlap         | Rule                                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
 | Weapon disc     | The level pips and count pill draw over the ring; its lower arc reaches target y 44.5, under the pill from 43 |
 | Use disc        | The ring reaches 3 past the 75 frame and draws at full opacity, outside the faces' 0.85                       |
 | Map place chip  | The chip's badges and the tracked indicator draw over the ring                                                |
-| Galaxy marker   | The ring's outer edge meets the label pill's top at centre + 19                                               |
+| Galaxy marker   | Keep the keyboard focus ring 1 logical px clear of the label pill                                             |
 | Rows and stacks | The ring draws over the 4 to 8 gap to a neighbour and never shifts it                                         |
 
 The cream band is 7.76:1 on the card `#3b3850`, 10.11:1 on the page
