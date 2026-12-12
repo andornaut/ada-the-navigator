@@ -6,6 +6,7 @@ import { mkdirSync, readFileSync } from "node:fs";
 
 import { fill, filledImage, paste, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
 import { rgb } from "./oklab.ts";
 import { rgba, type RgbaImage, writePng } from "./paint.ts";
@@ -350,7 +351,7 @@ sheet("canopy-strip", 16 * 80, 8 * 80, (image) => {
       });
       const whole = filledImage([0, 0, 0, 255], 192, 192);
       cell.draw(whole, 0, 0, field.field);
-      const [left, top] = centre.map((c) => Math.max(0, Math.min(112, Math.round(c!) - 40)));
+      const [left, top] = centre.map((c) => clampFromMinimum(0, 112, Math.round(c!) - 40));
       for (let y = 0; y < 78; y++) {
         for (let x = 0; x < 78; x++) {
           const from = ((top! + y) * 192 + left! + x) * 4;

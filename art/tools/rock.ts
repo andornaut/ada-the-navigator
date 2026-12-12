@@ -1,4 +1,4 @@
-import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
+import { clampFromMinimum, lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 import { randomPick, seededRandom } from "@andornaut/game-kit/runtime/random";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -93,8 +93,8 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
       v = Math.min(v + lerp(-0.22, 0.22, random()), 0.62);
     }
     const t = state === "raw" ? (BAYER[y % 4]![x % 4]! + 0.5) / 16 : 0.5;
-    let index = Math.trunc((1 - Math.max(0, Math.min(0.999, v))) * 4 + (t - 0.5) * 0.9);
-    index = Math.max(0, Math.min(3, index));
+    let index = Math.trunc((1 - clampFromMinimum(0, 0.999, v)) * 4 + (t - 0.5) * 0.9);
+    index = clampFromMinimum(0, 3, index);
     if (state !== "raw" && index === 0) {
       index = v < 0.8 ? 1 : 0;
     }

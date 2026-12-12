@@ -1,6 +1,8 @@
 // Shared pieces for the outdoor Earth scenes in Archie's High Park style: a flat sky with
 // Archie's clouds, the distant haze, hills and forest band with stepped crowns, blocky lumped
 // trees, grass scatter and small sprite patterns.
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   type Box,
   loadSource,
@@ -78,7 +80,7 @@ function silhouette(seed: number, width: number, run: [number, number], rise: nu
   while (heights.length < width) {
     const length = random.int(run[0], run[1] + 1);
     for (let i = 0; i < length; i++) heights.push(h);
-    h = Math.max(0, Math.min(rise, h + random.int(-2, 3)));
+    h = clampFromMinimum(0, rise, h + random.int(-2, 3));
   }
   return heights.slice(0, width);
 }

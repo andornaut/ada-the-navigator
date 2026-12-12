@@ -1,7 +1,7 @@
 // The in-between field: slow diagonal bands of the violet ramp with soft glows and sparkles.
 // Positions are design px: the 844 by 390 design frame is 779 by 360 logical px, the view of
 // an 844 by 390 phone. A view maps its output pixels onto that frame and may extend past it.
-import { lerp } from "@andornaut/game-kit/runtime/numbers";
+import { clampFromMinimum, lerp } from "@andornaut/game-kit/runtime/numbers";
 import { type Random, seededRandom } from "@andornaut/game-kit/runtime/random";
 
 import { composite } from "@andornaut/art-kit/build/raster";
@@ -61,7 +61,7 @@ export function shimmer(view: View, { contrast = 1, phase = 0, sparkle = true }:
       const a = Math.sin(X * 0.011 + Y * 0.02 + phase * 2 * Math.PI);
       const b = Math.sin(X * 0.004 - Y * 0.013 - phase * Math.PI + 1.3);
       const c = Math.sin(X * 0.017 + Y * 0.006 + phase * 2 * Math.PI * 0.7 + 2.1);
-      const v = Math.max(0, Math.min(0.999, 0.5 + contrast * (0.22 * a + 0.16 * b + 0.08 * c))) * 4;
+      const v = clampFromMinimum(0, 0.999, 0.5 + contrast * (0.22 * a + 0.16 * b + 0.08 * c)) * 4;
       const i = Math.floor(v);
       let colour = mixRgb(RAMP[i]!, RAMP[Math.min(i + 1, 4)]!, v - i);
       // A faint cool tint in the bright crests.

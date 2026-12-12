@@ -7,7 +7,7 @@
 // Usage: node art/tools/backdrop.ts [--preview <dir>] writes the data, the textures and the
 // manifest links; --preview also writes each checked camera's layers as a PNG to <dir>.
 // Contract: art/backdrop.md.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -920,7 +920,7 @@ const vn = (seed: number, x: number, y: number, scale: number, salt: string) => 
 function writeTexture(path: string, t: Texture) {
   const image = blankImage(t.width, t.height);
   for (let i = 0; i < t.data.length; i++) {
-    image.data[i] = Math.max(0, Math.min(255, Math.round(t.data[i]! * 255)));
+    image.data[i] = clampFromMinimum(0, 255, Math.round(t.data[i]! * 255));
   }
   writePng(path, image);
 }

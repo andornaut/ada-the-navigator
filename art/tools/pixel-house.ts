@@ -6,6 +6,8 @@
 //
 // Scale: Ada's shipped story sprite is 18 native rows. Each storey is 30 rows: a 25-row back
 // wall, a 5-row floor plane, then a 4-row section slab.
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+
 import {
   bayer,
   type Box,
@@ -324,7 +326,7 @@ function background(c: PixelCanvas, lighting: Lighting) {
       if (sameRgb(at, SKY)) {
         const band = Math.min(sky.bands.length - 1, (y * sky.bands.length) / span);
         const step = Math.floor(band + bayer(x, y) / 16 - 0.5);
-        c.light(x, y, sky.bands[Math.max(0, Math.min(sky.bands.length - 1, step))]!);
+        c.light(x, y, sky.bands[clampFromMinimum(0, sky.bands.length - 1, step)]!);
       } else {
         const pair = sky.pairs.find(([from]) => sameRgb(at, from));
         if (pair) c.light(x, y, pair[1]);

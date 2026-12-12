@@ -4,7 +4,7 @@
 // outline and merge the triangles into convex parts (Hertel-Mehlhorn). `check` fails unless every
 // part is strictly convex, the parts' union matches the drawing with intersection over union
 // MIN_IOU or more, and no boundary lies more than MAX_DISTANCE frame px from the drawing.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 export type V2 = [number, number];
@@ -213,7 +213,7 @@ export function fillNotches(closed: readonly V2[]): { outline: V2[]; tips: V2[][
     const [la, lb] = [dist(a, v), dist(b, v)];
     const ua: V2 = [(a[0] - v[0]) / la, (a[1] - v[1]) / la];
     const ub: V2 = [(b[0] - v[0]) / lb, (b[1] - v[1]) / lb];
-    const opening = Math.acos(Math.max(-1, Math.min(1, ua[0] * ub[0] + ua[1] * ub[1])));
+    const opening = Math.acos(clampFromMinimum(-1, 1, ua[0] * ub[0] + ua[1] * ub[1]));
     if (cross(a, v, b) * sign >= 0 || (opening * 180) / Math.PI >= NOTCH_ANGLE) {
       out.push(v);
       continue;

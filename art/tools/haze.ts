@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { unit } from "./backdrop-field.ts";
@@ -195,7 +196,7 @@ function render(haze: Haze) {
   const image = blankImage(tw, th);
   for (let i = 0; i < tw * th; i++) {
     const alpha = a![i]!;
-    const byte = (v: number) => Math.max(0, Math.min(255, Math.round(v * 255)));
+    const byte = (v: number) => clampFromMinimum(0, 255, Math.round(v * 255));
     const un = (v: number) => (alpha > 1e-6 ? v / alpha : 0);
     image.data.set([byte(un(r![i]!)), byte(un(g![i]!)), byte(un(b![i]!)), byte(alpha)], i * 4);
   }
