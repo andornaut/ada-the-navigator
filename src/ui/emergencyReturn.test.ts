@@ -705,7 +705,7 @@ describe("storybook pages over the flight", () => {
     expect(setRendering).toHaveBeenLastCalledWith(scene.game, false);
     // The page itself, its story clock and the save keep running; the hidden HUD does not.
     expect(refreshScene).toHaveBeenCalledTimes(2);
-    expect(refreshScene).toHaveBeenLastCalledWith(scene, true);
+    expect(refreshScene).toHaveBeenLastCalledWith(scene, true, "frame");
     expect(storyTick).toHaveBeenCalledTimes(2);
     expect(flushScene).toHaveBeenCalled();
     show(model, null);
@@ -713,7 +713,7 @@ describe("storybook pages over the flight", () => {
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledTimes(2);
     expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
-    expect(refreshScene).toHaveBeenLastCalledWith(scene, false);
+    expect(refreshScene).toHaveBeenLastCalledWith(scene, false, "frame");
   });
 
   it.each<Page>([
