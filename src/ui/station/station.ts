@@ -355,6 +355,17 @@ function prose(className: string, text: DialogueText, lead?: string): HTMLParagr
 export function createStationView(parent: HTMLElement, options: StationOptions) {
   const { labels } = options;
   const actions = adaActions(parent);
+  function rowTrailing({ className, text }: { className: string; text: string }): HTMLSpanElement {
+    const slot = document.createElement("span");
+    slot.className = "ada-shop-slot";
+    const trailing = document.createElement("span");
+    trailing.className = className;
+    const label = document.createElement("span");
+    label.textContent = text;
+    trailing.append(label);
+    slot.append(trailing);
+    return slot;
+  }
   let disposed = false;
   const audit = (scope: HTMLElement) => {
     try {
@@ -962,13 +973,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           },
           trailing: {
             create(initial) {
-              const slot = document.createElement("span");
-              slot.className = "ada-shop-slot";
-              const trailing = document.createElement("span");
-              trailing.className = initial.className;
-              trailing.textContent = initial.text;
-              slot.append(trailing);
-              return { dispose() {}, element: slot, slots: {}, update() {} };
+              return { dispose() {}, element: rowTrailing(initial), slots: {}, update() {} };
             },
             slots: [],
           },
@@ -1054,13 +1059,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           components: {
             mark: {
               create(initial) {
-                const slot = document.createElement("span");
-                slot.className = "ada-shop-slot";
-                const mark = document.createElement("span");
-                mark.className = initial.className;
-                mark.textContent = initial.text;
-                slot.append(mark);
-                return { dispose() {}, element: slot, slots: {}, update() {} };
+                return { dispose() {}, element: rowTrailing(initial), slots: {}, update() {} };
               },
               slots: [],
             },
@@ -1076,6 +1075,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
                   label.className = "ada-job-title-label";
                   label.textContent = initial.title;
                   const mark = createRepeatableMark(document, initial.repeatable);
+                  const markLabel = document.createElement("span");
+                  markLabel.textContent = initial.repeatable;
+                  mark.replaceChildren(markLabel);
                   mark.setAttribute("aria-hidden", "true");
                   title.className = "ada-job-title";
                   title.append(label, mark);

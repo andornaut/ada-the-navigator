@@ -36,13 +36,6 @@ const EXCHANGE_DISABLED = `${EXCHANGE_AMOUNT}[aria-disabled="true"]`;
 const TILE_SLICE = `${top} ${right} ${bottom} ${left}`;
 const TILE_WIDTHS = `${slice(top)} ${slice(right)} ${slice(bottom)} ${slice(left)}`;
 const ROW_SIDE = units(SHOP_ROW.inset);
-// The row's content box centres on its frame's face (art/layout.md "Shop item row"): the rows
-// between the top edge and the lip, or the whole tile on the flat frame. The pressed face sinks
-// pressedSink and the content moves with it by translation, so the box keeps the well's height.
-// The nine-slice draws over the padding with no border, so the row's box is the art's edge, where
-// the Kit's focus ring starts.
-const NORMAL_BOTTOM = `calc(${units(TEXT_BUTTON.lipHeight - TEXT_BUTTON.topEdge)} + ${slice(top)})`;
-const FLAT_EDGE = slice(bottom);
 // A Station page's Kit content box, outranking the shared Kit card content rules (modal/style.ts).
 const PAGE_CONTENT =
   ".ada-controls [data-station] .ada-card.ada-station-page > .ui-modal-body > .ui-modal-content";
@@ -63,6 +56,7 @@ const FITTED = `${PAGE_CONTENT} > :is(.ada-station-panes,.ada-station-board)`;
 const FITTED_LIST = `${FITTED} :is(.ada-job-list,.ada-station-projects,.ada-stock-rows)`;
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
+const PANE_LINE = TYPE.body.lineHeight - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
 // The station footer's current page stripe along its bottom edge.
@@ -276,23 +270,29 @@ ${PANES} .ada-shop-row{
    ascent above the cap top and its descent below the baseline, so no glyph is cut, and margins of
    the same size keep the lines' places. */
 ${PANES} .ada-shop-name{
-  line-height:${units(TYPE.body.lineHeight - SPACING.rowGap)};
-  row-gap:calc(${units(TYPE.body.lineHeight - SPACING.rowGap)} - 1cap);
+  line-height:${units(PANE_LINE)};
+  row-gap:calc(${units(PANE_LINE)} - 1cap);
   overflow-wrap:normal
 }
-${PANES} .ada-shop-name > span{
-  text-box:trim-both cap alphabetic;
+${PANES} .ada-shop-name > span,
+${TILE_ROW} .ada-job-title-label{
   padding-block:${ABOVE_CAP} ${BELOW_BASELINE};
   margin-block:calc(-1 * ${ABOVE_CAP}) calc(-1 * ${BELOW_BASELINE});
   overflow:hidden;
   text-overflow:ellipsis;
   white-space:nowrap
 }
+${TILE_ROW} :is(.ada-shop-name > span,.ada-job-title-label,.ada-repeatable > span,.ada-shop-slot > span > span){
+  text-box:trim-both cap alphabetic
+}
 /* A project row grows by a line for each wrapped line rather than cut its name or second line
    (art/layout.md "Job board row"). */
 ${BOARD} .ada-station-projects .ada-shop-row{
   height:auto;
   min-height:${units(PANE_ROW_HEIGHT)}
+}
+${BOARD} .ada-station-projects .ada-shop-name{
+  padding-block:max(0px,calc((${units(PANE_ROW_HEIGHT - PANE_LINE)} - 1cap) / 2 - var(--ada-tile-inset)))
 }
 ${BOARD} .ada-station-projects .ada-shop-name > span{
   overflow:visible;
@@ -479,8 +479,10 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   }
 }
 
-/* An item row: a ui-button-tile at the action height; the whole row is one control. */
+/* Normal and flat faces share the tile midline. The pressed frame sinks its face and all
+   three content columns together. The nine-slice paints over the padding. */
 .ada-controls .ada-shop-row{
+  --ada-tile-inset:${slice(top)};
   position:relative;
   box-sizing:border-box;
   width:max-content;
@@ -488,7 +490,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   min-width:0;
   min-height:${units(SHOP_ROW.height)};
   margin:0;
-  padding:${slice(top)} ${ROW_SIDE} ${NORMAL_BOTTOM};
+  padding:var(--ada-tile-inset) ${ROW_SIDE};
   display:flex;
   align-items:center;
   gap:${units(SHOP_ROW.nameGap)};
@@ -517,7 +519,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
 }
 /* Unaffordable: the flat disabled frame over the full height, still focusable and pressable. */
 .ada-controls .ada-shop-row[data-state=unaffordable]{
-  padding:${FLAT_EDGE} ${ROW_SIDE};
+  --ada-tile-inset:${slice(bottom)};
   color:${TEXT_TOKENS.rowDisabled};
   background:${COLOURS.disabledFace};
   border-color:${COLOURS.disabledFace};
@@ -676,12 +678,12 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
 .ada-controls .ada-job-title{
   display:flex;
   align-items:center;
+  box-sizing:content-box;
+  block-size:1cap;
   gap:${units(SPACING.gap)}
 }
 .ada-controls .ada-job-title-label{
-  min-width:0;
-  overflow:hidden;
-  text-overflow:ellipsis
+  min-width:0
 }
 .ada-controls .ada-job-title>.ada-repeatable{
   flex:none;
