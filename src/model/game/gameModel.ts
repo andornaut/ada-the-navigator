@@ -2160,6 +2160,56 @@ export class GameModel {
     return this.liveMarkerDetails(marker)?.details ?? null;
   }
 
+  /** Actions for an identified quest marker, bound to the links disclosed when its card opened. */
+  markerQuestActions(marker: PennyMarker, shown: ContextQuestDetails) {
+    const view = this.markerViews.get(marker);
+    const waypointQuest = view?.waypoints.get(marker.id);
+    const liveQuest = () => {
+      const live = this.liveMarkerDetails(marker, { allowTrackedLabelChange: true });
+      if (
+        !live ||
+        live.details.kind !== "quest" ||
+        shown.targetId !== marker.id ||
+        live.waypointQuest !== waypointQuest ||
+        (waypointQuest !== undefined && live.current.trackedLabel !== marker.trackedLabel)
+      ) {
+        return null;
+      }
+      const { quests } = live.details.details;
+      return quests.length === shown.quests.length &&
+        quests.every(({ id }, index) => id === shown.quests[index]?.id)
+        ? { ...live, context: live.details.details }
+        : null;
+    };
+    const track = () => {
+      const live = liveQuest();
+      if (!live) {
+        return null;
+      }
+      const { current, flight } = live;
+      const point = !waypointQuest && this.markerPoint(flight, current.id);
+      if (!waypointQuest && !point && !this.revealedPlace(flight, current.id)) {
+        return null;
+      }
+      const action = this.pointTrackingAction(flight, current, waypointQuest);
+      return action.tracked || !waypointQuest || this.canTrackQuest(waypointQuest)
+        ? { action, current, flight, point }
+        : null;
+    };
+    return {
+      details: () => liveQuest()?.context ?? null,
+      toggle: () => {
+        const current = track();
+        if (!current || !this.togglePointTrack(current.flight, current.current, waypointQuest)) {
+          return false;
+        }
+        this.rememberMarkerStop(marker, current.action.tracked && Boolean(current.point));
+        return true;
+      },
+      tracking: () => track()?.action ?? null,
+    };
+  }
+
   /** An explicit Use press bound to this displayed target and the offer shown on its card. */
   markerUse(marker: PennyMarker) {
     const readOffer = () => {
@@ -2255,22 +2305,32 @@ export class GameModel {
     if (!track) {
       return false;
     }
-    const { action, flight, questId, view } = track;
+    const { action, flight, questId } = track;
     const id = marker.id;
     if (!this.togglePointTrack(flight, marker, questId)) {
       return false;
     }
-    if (action.tracked) {
-      if (this.markerPoint(flight, id)) {
-        this.markerViews.set(marker, {
-          ...view,
-          stoppedPoint: { id, identified: marker.identified, ...(questId && { questId }) },
-        });
-      }
+    this.rememberMarkerStop(
+      marker,
+      action.tracked && Boolean(this.markerPoint(flight, id)),
+      questId,
+    );
+    return true;
+  }
+
+  private rememberMarkerStop(marker: PennyMarker, stopped: boolean, questId?: string): void {
+    const view = this.markerViews.get(marker);
+    if (!view) {
+      return;
+    }
+    if (stopped) {
+      this.markerViews.set(marker, {
+        ...view,
+        stoppedPoint: { id: marker.id, identified: marker.identified, ...(questId && { questId }) },
+      });
     } else {
       delete view.stoppedPoint;
     }
-    return true;
   }
 
   private markerPointTrack(marker: PennyMarker) {
@@ -2292,7 +2352,7 @@ export class GameModel {
     if (!action.tracked && !this.markerPoint(flight, current.id)) {
       return null;
     }
-    return { action, flight, questId, view };
+    return { action, flight, questId };
   }
 
   private liveMarkerDetails(
@@ -2364,7 +2424,7 @@ export class GameModel {
       { known, storyTargets, waypoints },
       current,
     );
-    return { current, details, flight, questId, view };
+    return { current, details, flight, questId, view, waypointQuest: waypoints.get(marker.id) };
   }
 
   /** Retained presentation facade; all targets now use the same registry. */

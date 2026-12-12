@@ -351,7 +351,12 @@ it("shows canonical supplied content and secondary Quests before primary Close w
   });
   resource.open("Toolkit", "Canonical quest description", origin as unknown as HTMLElement, {
     icon: icon as unknown as HTMLElement,
-    quests: { label: "Quests", onOpen: () => lifecycle.push("quests-open") },
+    quests: {
+      label: "Quests",
+      onOpen: () => {
+        lifecycle.push("quests-open");
+      },
+    },
   });
   const [description, quantity, actions] = detailParts();
   expect(fixture.card.title.children[0]).toBe(icon);
@@ -555,7 +560,7 @@ it("retains footer nodes, resolves the current Quests closure and unregisters di
   attachedActionRoot(root);
   const origin = new fixture.Node();
   const first = vi.fn(),
-    second = vi.fn(),
+    second = vi.fn<() => boolean>().mockReturnValueOnce(false).mockReturnValue(true),
     onOpenChange = vi.fn();
   const detail = createResourceCard(root as unknown as HTMLElement, {
     closeLabel: "Close",
@@ -575,12 +580,16 @@ it("retains footer nodes, resolves the current Quests closure and unregisters di
   captured?.activate();
   expect(first).not.toHaveBeenCalled();
   expect(second).toHaveBeenCalledOnce();
+  expect(detail.isOpen()).toBe(true);
+  expect(onOpenChange.mock.calls).toEqual([[true], [true]]);
+  captured?.activate();
+  expect(second).toHaveBeenCalledTimes(2);
   expect(onOpenChange.mock.calls).toEqual([[true], [true], [false]]);
   detail.open("Ore", "No quests", origin as unknown as HTMLElement);
   expect(quests!.hidden).toBe(true);
   expect(captured?.available() ?? false).toBe(false);
   captured?.activate();
-  expect(second).toHaveBeenCalledOnce();
+  expect(second).toHaveBeenCalledTimes(2);
   const dismissal = adaActions(root as unknown as HTMLElement).resolveHold(dismiss!);
   expect(dismissal?.available()).toBe(true);
   detail.dispose();

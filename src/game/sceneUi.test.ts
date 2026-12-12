@@ -218,8 +218,14 @@ it("restores flight admission before running a quest marker's targeted Use", () 
     controls: { navigationCovered: () => false, openMarkerDetails },
     enabled: true,
     model: {
-      markerDetails: () => ({ details: { targetId: "pip" }, kind: "quest" }),
+      markerDetails: () => ({
+        details: { targetId: "pip" },
+        kind: "quest",
+        point: { distance: 100, identified: true, symbol: "destination" },
+      }),
+      markerQuestActions: () => ({ details: vi.fn(), toggle: vi.fn(), tracking: vi.fn() }),
       markerUse: () => offer,
+      state: {},
     },
     settingsOpen: false,
     startShown: false,
@@ -229,6 +235,9 @@ it("restores flight admission before running a quest marker's targeted Use", () 
     apply: (run: () => void) => run(),
     document,
     jumpAvailable: () => true,
+    mapDistance,
+    mapLabels: mapScreenLabels(CONTENT.labels),
+    markerName,
     scene,
   });
   const open = runInContext(callback("open"), context);
@@ -253,20 +262,42 @@ it("restores flight admission before running a quest marker's targeted Use", () 
 it("presses Use from the in-world Use icon instead of opening its quest details", () => {
   const openMarkerDetails = vi.fn();
   const requestUse = vi.fn();
-  const markerDetails = vi.fn(() => ({ details: { targetId: "station" }, kind: "quest" }));
+  const details = { quests: [{ id: "story:1:1" }], targetId: "station" };
+  const markerDetails = vi.fn(() => ({
+    details,
+    kind: "quest",
+    point: { distance: 100, identified: true, symbol: "station" },
+  }));
+  const quest = { details: vi.fn(() => details), toggle: vi.fn(() => true), tracking: vi.fn() };
+  const markerQuestActions = vi.fn(() => quest);
   const markerUse = vi.fn();
+  const renderConversation = vi.fn();
   const scene = {
     calloutState: { id: "station" },
     controls: { navigationCovered: () => false, openMarkerDetails, requestUse },
     enabled: true,
-    model: { markerDetails, markerUse, useTarget: { action: "dock", id: "station" } },
+    model: {
+      markerDetails,
+      markerQuestActions,
+      markerUse,
+      state: {},
+      useTarget: { action: "dock", id: "station" },
+    },
     settingsOpen: false,
     startShown: false,
     useCallout: { alpha: 1, visible: true },
   };
   const open = runInContext(
     callback("open"),
-    createContext({ apply: (run: () => void) => run(), document: { hidden: false }, scene }),
+    createContext({
+      apply: (run: () => void) => run(),
+      document: { hidden: false },
+      mapDistance,
+      mapLabels: mapScreenLabels(CONTENT.labels),
+      markerName,
+      renderConversation,
+      scene,
+    }),
   );
   const callout = { hasAttribute: (name: string) => name === "data-use-callout" };
   open({ id: "station" }, callout);
@@ -290,6 +321,14 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   open({ id: "station" }, { hasAttribute: () => false });
   expect(openMarkerDetails).toHaveBeenCalledOnce();
   expect(requestUse).toHaveBeenCalledOnce();
+  const [card] = openMarkerDetails.mock.lastCall!;
+  expect(quest.details).not.toHaveBeenCalled();
+  expect(card.tracking.toggle()).toBe(true);
+  expect(quest.toggle).toHaveBeenCalledOnce();
+  expect(quest.details).not.toHaveBeenCalled();
+  expect(renderConversation).toHaveBeenCalledWith(scene, true);
+  expect(card.quests()).toBe(details);
+  expect(quest.toggle).toHaveBeenCalledOnce();
 });
 
 function controlArgument(name: string): string {

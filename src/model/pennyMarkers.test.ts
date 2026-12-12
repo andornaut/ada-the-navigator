@@ -68,6 +68,61 @@ function boss(id: string, archetype: "capital" | "fighter" | "frigate" | "platfo
 
 describe("production unified marker facade", () => {
   it.each([
+    { linkedJob: false, onScreen: true },
+    { linkedJob: true, onScreen: false },
+  ])(
+    "pins the physical marker with linkedJob=$linkedJob and onScreen=$onScreen",
+    ({ linkedJob, onScreen }) => {
+      const { flight, model, progress } = fixture();
+      Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
+      const workshop = ensureDestinationAt(CONTENT, "workshop", { x: 2000, y: 0 }, flight);
+      progress.known.push(workshop.id);
+      if (onScreen) {
+        flight.player = { x: workshop.x - 100, y: workshop.y };
+      }
+      if (linkedJob) {
+        model.state.tasks[1] = {
+          carrying: true,
+          id: "delivery",
+          item: "seeds",
+          kind: "job",
+          reward: 17,
+          rewardIsFinal: true,
+          station: "growers",
+          target: { id: workshop.id, x: workshop.x, y: workshop.y },
+          type: "delivery",
+        };
+      }
+      const story = "story:1:1";
+      expect(model.trackQuest(story)).toBe(true);
+      const marker = model
+        .targetMarkers(GAME_AREA, { readOnly: true })
+        .find(({ id }) => id === workshop.id)!;
+      expect(marker).toMatchObject({ identified: true, onScreen });
+      const shown = model.markerDetails(marker);
+      expect(shown?.kind).toBe("quest");
+      if (shown?.kind !== "quest") {
+        throw new Error("Expected a quest marker");
+      }
+      const ids = linkedJob ? [story, "job:1:delivery"] : [story];
+      const actions = model.markerQuestActions(marker, shown.details);
+      expect(actions.details()?.quests.map(({ id }) => id)).toEqual(ids);
+      expect(model.trackedQuest).toBe(story);
+      expect(actions.tracking()?.tracked).toBe(false);
+      expect(actions.toggle()).toBe(true);
+      expect(flight.track).toEqual({ id: workshop.id, kind: "point" });
+      expect(actions.details()?.quests.map(({ id }) => id)).toEqual(ids);
+      expect(actions.tracking()?.tracked).toBe(true);
+      expect(actions.toggle()).toBe(true);
+      expect(flight.track).toBeUndefined();
+      workshop.hp = 0;
+      expect(actions.details()).toBeNull();
+      expect(actions.tracking()).toBeNull();
+      expect(actions.toggle()).toBe(false);
+    },
+  );
+
+  it.each([
     ["practice", "needlePractice", "Practice channel", 0],
     ["eye", "needleEye", "The Eye", NEEDLE.practiceGates],
   ] as const)(

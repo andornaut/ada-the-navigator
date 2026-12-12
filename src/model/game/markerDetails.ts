@@ -49,9 +49,6 @@ export function projectMarkerDetails(
           },
           id,
         );
-  if (quests.length) {
-    return { details: { quests, targetId: id }, kind: "quest" };
-  }
   const site =
     category === "discovery" ? context.scannableSites().find((site) => site.id === id) : undefined;
   const label = site
@@ -62,8 +59,8 @@ export function projectMarkerDetails(
       (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
       (category === "station" ? context.label("station") : "") ||
       (id.startsWith("settlement:") ? context.label("settlement") : "");
-  return {
-    kind: "point",
-    point: { category, distance, identified, symbol, ...(label ? { label } : {}) },
-  };
+  const point = { category, distance, identified, symbol, ...(label ? { label } : {}) };
+  return quests.length
+    ? { details: { quests, targetId: id }, kind: "quest", point }
+    : { kind: "point", point };
 }

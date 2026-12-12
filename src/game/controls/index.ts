@@ -214,16 +214,15 @@ export interface Controls {
   openSettings(): void;
   openContextQuests(context: ContextQuestDetails): boolean;
   openMarkerDetails(
-    details:
-      | ContextQuestDetails
-      | {
-          readonly title: string;
-          readonly description: string;
-          readonly tracking?: {
-            readonly label: () => string | null;
-            readonly toggle: () => boolean;
-          };
-        },
+    details: {
+      readonly title: string;
+      readonly description: string;
+      readonly quests?: () => ContextQuestDetails | null;
+      readonly tracking: {
+        readonly label: () => string | null;
+        readonly toggle: () => boolean;
+      };
+    },
     origin: HTMLElement,
     use?: MarkerDetailUse,
   ): void;
@@ -1086,14 +1085,20 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if (!state.accepts() || modalOpen()) {
         return;
       }
-      if ("quests" in details) {
-        pause.openContextQuests(details, use);
-      } else {
-        resource.open(details.title, details.description, origin, {
-          ...(details.tracking && { tracking: details.tracking }),
-          ...(use && { use }),
-        });
-      }
+      const quests = details.quests;
+      resource.open(details.title, details.description, origin, {
+        ...(quests && {
+          quests: {
+            label: "Quest",
+            onOpen: () => {
+              const current = quests();
+              return current !== null && pause.openContextQuests(current, use);
+            },
+          },
+        }),
+        tracking: details.tracking,
+        ...(use && { use }),
+      });
     },
     openSettings: () => {
       cheats.close();

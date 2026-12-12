@@ -36,5 +36,9 @@ export interface MarkerPointDetails extends Pick<
 }
 
 export type MarkerDetails =
-  | { readonly kind: "quest"; readonly details: ContextQuestDetails }
+  | {
+      readonly kind: "quest";
+      readonly details: ContextQuestDetails;
+      readonly point: MarkerPointDetails;
+    }
   | { readonly kind: "point"; readonly point: MarkerPointDetails };

@@ -738,7 +738,8 @@ describe("mounted Needle interactions", () => {
         }
         if (index === 6) {
           const atSeven = marker()!;
-          expect(model.markerDetails(atSeven)).toMatchObject({
+          const details = model.markerDetails(atSeven);
+          expect(details).toMatchObject({
             details: {
               quests: [
                 {
@@ -754,6 +755,14 @@ describe("mounted Needle interactions", () => {
             },
             kind: "quest",
           });
+          if (details?.kind !== "quest") {
+            throw new Error("Expected the tracked activity waypoint");
+          }
+          const actions = model.markerQuestActions(atSeven, details.details);
+          expect(actions.details()?.quests.map(({ id }) => id)).toEqual([
+            "activity:4:threadNeedle",
+          ]);
+          expect(actions.tracking()?.tracked).toBe(true);
           const before = structuredClone(patrols());
           const saved = model.save();
           expect(restoreSave(saved)).not.toBeNull();

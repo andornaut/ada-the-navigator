@@ -416,38 +416,39 @@ export function buildScene(scene: UiContext): void {
             }
           },
         };
-        if (details.kind === "quest") {
-          scene.controls.openMarkerDetails(details.details, origin, use);
-        } else {
-          const { point } = details;
-          const kind = markerName(point);
-          scene.controls.openMarkerDetails(
-            {
-              description: [
-                point.label && point.label !== kind ? kind : "",
-                mapDistance(mapLabels, point.distance, scene.model.state.flight?.topology?.side),
-              ]
-                .filter(Boolean)
-                .join(" · "),
-              title: point.label ?? kind,
-              tracking: {
-                label: () => {
-                  const action = scene.model.markerPointTracking(marker);
-                  return action ? trackingLabel(action.tracked) : null;
-                },
-                toggle: () => {
-                  if (!scene.model.toggleMarkerPointTracking(marker)) {
-                    return false;
-                  }
+        const quest =
+          details.kind === "quest" ? scene.model.markerQuestActions(marker, details.details) : null;
+        const { point } = details;
+        const kind = markerName(point);
+        scene.controls.openMarkerDetails(
+          {
+            description: [
+              point.label && point.label !== kind ? kind : "",
+              mapDistance(mapLabels, point.distance, scene.model.state.flight?.topology?.side),
+            ]
+              .filter(Boolean)
+              .join(" · "),
+            ...(quest && { quests: quest.details }),
+            title: point.label ?? kind,
+            tracking: {
+              label: () => {
+                const action = quest ? quest.tracking() : scene.model.markerPointTracking(marker);
+                return action ? trackingLabel(action.tracked) : null;
+              },
+              toggle: () => {
+                const changed = quest
+                  ? quest.toggle()
+                  : scene.model.toggleMarkerPointTracking(marker);
+                if (changed) {
                   renderConversation(scene, true);
-                  return true;
-                },
+                }
+                return changed;
               },
             },
-            origin,
-            use,
-          );
-        }
+          },
+          origin,
+          use,
+        );
       },
     });
     pennyLayers.set(scene, penny);

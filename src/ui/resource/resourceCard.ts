@@ -26,7 +26,7 @@ export interface ResourceDetails {
   readonly count?: number;
   readonly quantity?: string;
   readonly levelSubtitle?: string | undefined;
-  readonly quests?: { readonly label: string; readonly onOpen: () => void };
+  readonly quests?: { readonly label: string; readonly onOpen: () => boolean | void };
   readonly tracking?: { readonly label: () => string | null; readonly toggle: () => boolean };
   readonly use?: MarkerDetailUse;
 }
@@ -65,7 +65,7 @@ export function createResourceCard(
   let headerIcon: HTMLElement | undefined;
   let quantityIcon: HTMLElement | undefined;
   let returnFocus: HTMLElement | null = null;
-  let openQuests: (() => void) | undefined;
+  let openQuests: NonNullable<ResourceDetails["quests"]>["onOpen"] | undefined;
   let tracking: ResourceDetails["tracking"];
   let trackingLabel: string | null = null;
   let use: MarkerDetailUse | undefined;
@@ -108,7 +108,9 @@ export function createResourceCard(
     if (!openQuests || modal.hidden) {
       return;
     }
-    openQuests();
+    if (openQuests() === false) {
+      return;
+    }
     returnFocus = null;
     close();
   };
