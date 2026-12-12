@@ -844,8 +844,12 @@ off screen. Place the label along the edge on the side with more room. Use
 left and right along the top and bottom edges, with ties going right. Use
 above and below along the side edges, with ties going below. When two labels
 on an edge conflict, try pointing them away from one another while keeping
-the labels inside the view. Markers and labels draw below the HUD. Move the
-highlight directly above the target while it is on screen.
+the labels inside the view. Markers and labels draw below the HUD.
+If Shield covers the bottom-edge label, try the other adjacent side, then
+the shortest slide along that edge that clears Shield, the markers and
+other labels. The label stays clickable and the bearing marker stays fixed.
+Keep the original placement when the full label cannot fit clear of Shield.
+Move the highlight directly above the target while it is on screen.
 Briefly pulse on an objective change, then hold steady. With reduced motion,
 show the steady highlight immediately.
 
