@@ -69,7 +69,7 @@ it("gesture probe: keepRunning opens audio while sound is on, resumes it and lea
   expect(owner).toHaveBeenCalledTimes(AUDIO_UNLOCK_EVENTS.length + 4);
 });
 
-it("mixes distinct action sweeps only when unlocked and enabled, preserving damage priority", () => {
+it("mixes distinct action sweeps only when unlocked and enabled, retaining combat feedback", () => {
   const sweeps: { from: number; to: number; wave: string; volume: number }[] = [];
   let time = 0;
   let state = "running";
@@ -132,27 +132,36 @@ it("mixes distinct action sweeps only when unlocked and enabled, preserving dama
   expect(sweeps).toEqual([]);
 
   state = "running";
-  sound.playAction("scan");
-  sound.playAction("scan");
   sound.play(["pickup", "damage"]);
-  time = 0.05;
+  time = 0.0966;
+  sound.playAction("scan");
+  sound.playAction("scan");
   sound.play(["damage"]);
   sound.playAction("useRefused");
   expect(sweeps).toEqual([
-    { from: 910, to: 1250, volume: 0.019, wave: "sine" },
     { from: 110, to: 70, volume: 0.025, wave: "sine" },
+    { from: 910, to: 1250, volume: 0.019, wave: "sine" },
+    { from: 315, to: 225, volume: 0.019, wave: "triangle" },
   ]);
 
-  time = 1;
+  time = 0.22;
   sound.playAction("useRefused");
-  time = 2;
+  sound.play(["damage"]);
+  time = 0.34;
+  sound.playAction("useRefused");
+  time = 0.35;
+  sound.playAction("useRefused");
   sound.playAction("undock");
-  expect(sweeps.slice(2)).toEqual([
+  expect(sweeps.slice(3)).toEqual([
+    { from: 110, to: 70, volume: 0.025, wave: "sine" },
     { from: 315, to: 225, volume: 0.019, wave: "triangle" },
-    { from: 180, to: 355, volume: 0.019, wave: "triangle" },
   ]);
-  time = 3;
+
+  time = 0.5;
+  sound.playAction("undock");
+  expect(sweeps.at(-1)).toEqual({ from: 180, to: 355, volume: 0.019, wave: "triangle" });
+  time = 1;
   sound.dispose();
   sound.playAction("scan");
-  expect(sweeps).toHaveLength(4);
+  expect(sweeps).toHaveLength(6);
 });

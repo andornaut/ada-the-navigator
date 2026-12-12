@@ -21,13 +21,18 @@ const actionTones = {
 } as const;
 type ActionCue = keyof typeof actionTones;
 const soundInterval = 0.12;
+const refusalInterval = 0.25;
 
 /** The audio context is created only from a browser user gesture. */
 export class FeedbackSound {
   enabled = true;
   private keeper: AudioKeeper<AudioContext> | undefined;
   private lastSound = -Infinity;
-  private lastActionSound = -Infinity;
+  private readonly lastActionSound: Record<ActionCue, number> = {
+    scan: -Infinity,
+    undock: -Infinity,
+    useRefused: -Infinity,
+  };
   private disposed = false;
 
   // Each Game Kit gesture on gestureTarget opens the context while sound is on, retrying where
@@ -56,16 +61,23 @@ export class FeedbackSound {
     this.sweep(context, start, end, "sine", 0.025);
   }
 
-  /** Action sounds yield to recent flight feedback, while flight feedback keeps its own cadence. */
   playAction(cue: ActionCue): void {
     const context = this.runningContext();
-    if (
-      !context ||
-      context.currentTime - Math.max(this.lastSound, this.lastActionSound) < soundInterval
-    ) {
+    if (!context) {
       return;
     }
-    this.lastActionSound = context.currentTime;
+    // A Scan receipt and the first refused press are immediate, even during combat.
+    // Undock keeps yielding to any recent cue. The longer interval applies only to refusals.
+    const lastAction = this.lastActionSound;
+    const previous =
+      cue === "undock"
+        ? Math.max(this.lastSound, lastAction.scan, lastAction.undock, lastAction.useRefused)
+        : lastAction[cue];
+    const interval = cue === "useRefused" ? refusalInterval : soundInterval;
+    if (context.currentTime - previous < interval) {
+      return;
+    }
+    lastAction[cue] = context.currentTime;
     const [start, end, wave] = actionTones[cue];
     this.sweep(context, start, end, wave, 0.019);
   }
