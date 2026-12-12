@@ -772,6 +772,7 @@ export const CONTENT: GameContent = {
     tractorBeam: "Tractor beam",
     travelEmpty: "No destinations mapped yet.",
     travelHere: "Travel",
+    travelNotEnoughStardust: "Not enough Stardust",
     travelTooClose: "Too close to warp",
     travelUnavailable: "Get clear of the fight first",
     undock: "Undock",

@@ -1951,6 +1951,9 @@ to do:
 | Carrying      | "Deliver your cargo first"      |
 | Locked galaxy | "Progress the story to unlock"  |
 
+An offered Local Map Travel action shows “Not enough Stardust” when Ada
+cannot pay the displayed price and no other Travel reason applies.
+
 Refusals inside station, shop and detail screens keep their inline text and
 speakers: unaffordable or locked items, full ammo ("Ammo is already full."),
 "Requires {weapon}", "Fully upgraded.", "This item is unavailable.", "This

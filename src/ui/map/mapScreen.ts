@@ -176,6 +176,7 @@ export interface MapScreenLabels {
   readonly travelCost: string;
   readonly travelEmpty: string;
   readonly travelHere: string;
+  readonly travelNotEnoughStardust: string;
   readonly travelTooClose: string;
   readonly travelUnavailable: string;
   /** "{type} · {distance}". */
@@ -234,6 +235,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     travelCost: label("stardustAmount").replace("{amount}", String(MAP_JUMP_COST)),
     travelEmpty: label("travelEmpty"),
     travelHere: label("travelHere"),
+    travelNotEnoughStardust: label("travelNotEnoughStardust"),
     travelTooClose: label("travelTooClose"),
     travelUnavailable: label("travelUnavailable"),
     typeLine: label("mapTypeLine"),
@@ -1171,12 +1173,16 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     const map = state?.map;
     const tooClose =
       map !== undefined && place?.travel === true && mapTravelTooClose(map, map.player, place);
-    return travelState(
+    const travel = travelState(
       state?.inDanger ?? false,
       state?.towing ?? false,
       state?.carrying ?? false,
       place && { tooClose, travel: place.travel },
     );
+    if (travel.offered && travel.reason === null && !canAffordMapJump(state?.stardust ?? null)) {
+      return { ...travel, reason: "stardust" as const };
+    }
+    return travel;
   };
   type ActionDisposer = { dispose(): void };
   const actionBindings = new Set<ActionDisposer>();
@@ -1316,15 +1322,17 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     carrying: document.createElement("span"),
     danger: document.createElement("span"),
     nearby: document.createElement("span"),
+    stardust: document.createElement("span"),
     towing: document.createElement("span"),
   };
   const travelReasons = {
     carrying: labels.carryTravel,
     danger: labels.travelUnavailable,
     nearby: labels.travelTooClose,
+    stardust: labels.travelNotEnoughStardust,
     towing: labels.towTravel,
   };
-  const reasonKeys = ["carrying", "danger", "nearby", "towing"] as const;
+  const reasonKeys = ["carrying", "danger", "nearby", "stardust", "towing"] as const;
   for (const key of reasonKeys) {
     reasons[key].id = `ada-map-travel-${key}`;
     reasons[key].textContent = travelReasons[key];
