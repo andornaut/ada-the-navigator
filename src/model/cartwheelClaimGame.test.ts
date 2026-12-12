@@ -331,7 +331,7 @@ it.each(["defeated", "salvaged"] as const)(
   },
 );
 
-function meetVisitors(model: GameModel): void {
+function openVisitors(model: GameModel): void {
   const flight = model.state.flight!;
   flight.freshDistance =
     CONTENT.tuning.introFreshDistance + 4 * CONTENT.tuning.encounterFreshDistance;
@@ -343,24 +343,28 @@ function meetVisitors(model: GameModel): void {
   model.step(0.001, idle);
   model.interact();
   expect(model.state.dialogue?.context).toBe("visitors");
+}
+
+function meetVisitors(model: GameModel): void {
+  openVisitors(model);
   model.choose("continue");
   flyTo(
     model,
-    flight.objects.find(({ id }) => id === "hub")!,
+    model.state.flight!.objects.find(({ id }) => id === "hub")!,
   );
   expect(model.state.progress[2].stage).toBe(4);
 }
 
 function finishBlockedReaction(model: GameModel): void {
-  const flight = model.state.flight!;
+  const scene = model.state.flight!.storyScene!;
   // Read the earlier blocked-approach reaction before asserting ordinary Dock readiness.
-  for (let step = 0; step < 40 && flight.storyScene?.lineDue; step++) {
+  for (let step = 0; step < 40 && scene.lineDue; step++) {
     if (model.conversation) {
       model.dismissConversation();
     }
     model.step(0.05, idle);
   }
-  expect(flight.storyScene).toMatchObject({ id: "blocked", lineDue: false });
+  expect(scene).toMatchObject({ id: "blocked", lineDue: false });
 }
 
 const LEGACY_MINING: GameContent = {
@@ -406,10 +410,9 @@ it("continues an unfinished legacy story at its next deposit without replaying e
   expect(completed.state.flight?.storyScene).toEqual(oldFlight.storyScene);
 });
 
-it("requires a positive final deposit even when the total was reached before the visitors", () => {
-  const model = beginClaim();
+it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %s)", (due) => {
+  let model = beginClaim();
   const flight = model.state.flight!;
-  const progress = model.state.progress[2];
   flyTo(
     model,
     flight.objects.find(({ id }) => id === "hub")!,
@@ -417,19 +420,63 @@ it("requires a positive final deposit even when the total was reached before the
   flight.cargo = 50;
   model.interact();
   model.choose("continue");
-  expect(progress).toMatchObject({ deposited: 200, questComplete: false, stage: 3 });
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: false, stage: 3 });
+  if (!due) {
+    finishBlockedReaction(model);
+  }
+  openVisitors(model);
+  model = relaunch(CONTENT, model.save());
+  expect(model.state.dialogue?.context).toBe("visitors");
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: false, stage: 4 });
+  expect(model.state.flight!.storyScene?.id).toBe("blocked");
+
+  model.choose("continue");
+  const resumed = model.state.flight!;
+  expect(resumed.cargo).toBe(0);
+  expect(model.state.dialogue).toBeNull();
+  if (due) {
+    expect(model.state.progress[2]).toMatchObject({ questComplete: false, stage: 4 });
+    expect(resumed.storyScene).toMatchObject({ id: "blocked", lineDue: true });
+    finishBlockedReaction(model);
+  }
+  expect(model.state.progress[2]).toMatchObject({ deposited: 200, questComplete: true, stage: 5 });
+  expect(resumed.storyScene).toMatchObject({
+    approach: { fraction: 0, phase: "meet" },
+    id: "docking",
+    lineDue: true,
+  });
+  expect(model.drainQuestCompletions(resumed)).toBe(1);
+  model.step(0.001, idle);
+  expect(model.drainQuestCompletions(resumed)).toBe(0);
+  const continued = relaunch(CONTENT, model.save());
+  expect(continued.state.flight!.storyScene).toEqual(resumed.storyScene);
+  expect(continued.drainQuestCompletions(continued.state.flight)).toBe(0);
+});
+
+it("starts the approach on Continue from an existing qualified save docked with zero cargo", () => {
+  const model = beginClaim();
   meetVisitors(model);
   finishBlockedReaction(model);
+  const flight = model.state.flight!;
   flight.dangerFor = 0;
   model.interact();
   expect(model.state.docked).toBe("hub");
-  expect(flight.cargo).toBe(0);
-  expect(progress).toMatchObject({ deposited: 200, questComplete: false, stage: 4 });
-  model.undock();
-  flight.cargo = 1;
-  model.interact();
-  expect(progress).toMatchObject({ deposited: 201, questComplete: true, stage: 5 });
-  expect(flight.storyScene).toMatchObject({ id: "docking", lineDue: true });
+  const saved = model.saveDocument();
+  saved.progress[2].deposited = 225;
+
+  const continued = relaunch(CONTENT, saved);
+  expect(continued.state.docked).toBe("hub");
+  expect(continued.state.flight!.cargo).toBe(0);
+  expect(continued.state.progress[2]).toMatchObject({
+    deposited: 225,
+    questComplete: true,
+    stage: 5,
+  });
+  expect(continued.state.flight!.storyScene).toMatchObject({
+    approach: { fraction: 0, phase: "meet" },
+    id: "docking",
+    lineDue: true,
+  });
 });
 
 it("hosts the authored docking exchange in station Talk through replay and Continue", () => {

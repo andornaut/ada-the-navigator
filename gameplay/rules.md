@@ -640,6 +640,9 @@ Ada shoots asteroids for ore, collects pieces on contact into the cargo hold,
 returns and deposits them. Three story milestones use the cumulative ore
 deposits in the table below. Partial loads count. Existing saves keep their
 deposited ore, reached story steps and any already-completed chapter.
+Once the visitor conversations and other story prerequisites are complete,
+recheck the deposited total. If Ada has already reached the final milestone,
+the approach together becomes due without another deposit.
 
 During returns, Ada observes a pilot deliberately blocking another miner's docking
 approach. She speaks with that miner and other regular visitors, establishes that

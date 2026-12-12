@@ -4779,6 +4779,30 @@ export class GameModel {
       this.notify(this.label("chapterComplete"), "reading");
     }
   }
+  /** Recheck prior deposits when the visitor card and any earlier scene have cleared. */
+  private startCartwheelApproachIfDue(flight: FlightState): void {
+    if (flight.galaxy !== 2) {
+      return;
+    }
+    const progress = this.current;
+    if (
+      progress.stage !== 4 ||
+      progress.questComplete ||
+      progress.deposited < this.content.tuning.miningMilestones[2] ||
+      this.state.dialogue ||
+      this.suspendedInteraction ||
+      flight.storyScene?.lineDue ||
+      progress.replayScene
+    ) {
+      return;
+    }
+    this.beginCartwheelFinalApproach(flight);
+  }
+  private beginCartwheelFinalApproach(flight: FlightState): void {
+    this.current.stage = 5;
+    flight.storyScene = startCartwheelApproach(flight.time);
+    this.complete();
+  }
   /**
    * Once a galaxy's holodisk, space quest and home resolution are done, unlocks the next position
    * on the route, every placeholder after it and the next built galaxy (unlockedBy).
@@ -5407,6 +5431,7 @@ export class GameModel {
         .map(({ id }) => id),
       world: flightWorldContext(f),
     });
+    this.startCartwheelApproachIfDue(f);
     this.flushNeedleTalk();
     if (
       f.galaxy === 6 &&
@@ -6152,9 +6177,7 @@ export class GameModel {
           f.storyScene = { at: f.time, id: "blocked", lineDue: true };
           this.cueFlightReaction(f, "cartwheelDeposit");
         } else if (p.stage === 4 && p.deposited >= c) {
-          p.stage = 5;
-          f.storyScene = startCartwheelApproach(f.time);
-          this.complete();
+          this.beginCartwheelFinalApproach(f);
         }
         if (p.stage === 2 && p.deposited >= b) {
           ensureDestination(this.content, "miner", f);
@@ -7618,6 +7641,9 @@ export class GameModel {
       return;
     }
     this.state.dialogue = null;
+    if (flight && dialogue.context === "visitors") {
+      this.startCartwheelApproachIfDue(flight);
+    }
   }
   /** Start: galaxy one's home opening, then the prologue, until the first flight begins. */
   start(): void {
@@ -7688,6 +7714,9 @@ export class GameModel {
       }
       // Restoring legacy outcomes does not celebrate them again.
       this.questCompletions = [];
+      if (flight) {
+        this.startCartwheelApproachIfDue(flight);
+      }
       if (this.resumeHeldStory()) {
         return;
       }
