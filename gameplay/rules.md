@@ -2259,7 +2259,7 @@ Its support fighters number within the galaxy's fighter group range and do
 not count toward the encounter budget. When Ada comes within Talk range of a blocked destination, its guard is
 cued and flies toward her. The summons is released after the summons duration in the table below or once
 Ada is the summons release distance ([Ranges](#ranges)) from the cue point; the guard then returns home and can be
-cued again. Ambient frigates carry fighter escorts in the galaxy's fighter group range; see
+cued again. Ambient frigate groups draw fighter escorts from the galaxy's fighter group range. See
 [Ships](ships.md#required-guard-frigates-and-support-fighters).
 
 | Value      | Setting                         | Used by              |
@@ -2313,13 +2313,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   ([Ships](ships.md#hulls)). Adjacent group members are spaced, centre to
   centre, by the larger of the galaxy's member spacing and 2r plus the placement gap: a Twin hull
   pair in Andromeda sits about 135 world units apart and a Shoulder frigate pair in
-  Phantom about 147. Escorts sit on a ring the largest of the leader's r plus the escort station
-  offset in the table, the leader's r + the escort's r plus the placement gap,
-  and the radius that keeps neighbouring escorts the placement gap apart. The two
-  capitals of a capital pair sit far enough apart that each capital's escort
-  ring, with room for its largest possible escort kind, keeps the placement gap
-  from the other capital and its escort ring. Frigate pairs use the same rule
-  for their fighter escort rings. Other pairs keep the member spacing above.
+  Phantom about 147. A capital or frigate group has one escort ring centred
+  on the formation. Its radius includes the escort station offset, clearance
+  from every heavy hull, and the placement gap between neighbouring escorts.
 - Stations and points of interest other than wreck sites never block a
   spawn. The existing exclusion zones still apply, including the arrival calm
   radius, station and destination exclusion zones, the Needle channel, currents

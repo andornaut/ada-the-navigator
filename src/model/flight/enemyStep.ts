@@ -9,7 +9,7 @@ import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../../data/collisionDam
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import { ENEMY_AIM, enemyCatalog, enemyOnly, enemyWeaponReach } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
-import { retaliatorVariant } from "../../data/enemyIdentity.ts";
+import { AMBIENT_PACK_PREFIX, ordinaryHeavy, retaliatorVariant } from "../../data/enemyIdentity.ts";
 import { ENEMY_KEEP_MOVING, MINING_HULLS } from "../../data/enemyNavigation.ts";
 import { spacingRadius } from "../../data/enemySpacing.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
@@ -409,6 +409,27 @@ export function enemies(
     const summoned = combatAllowed && flight.summonedGuards?.includes(object.id) === true;
     const visible = visibility.get(object.id)!;
     const before = { x: object.x, y: object.y };
+    const pack = state.packId;
+    if (
+      state.escortOf !== null &&
+      pack?.startsWith(AMBIENT_PACK_PREFIX) &&
+      !objects.some(({ enemy, hp, id }) => id === state.escortOf && hp > 0 && !enemy?.disabled)
+    ) {
+      const encounter = encounterOf(pack);
+      // A shared escort follows a surviving heavy from its own encounter.
+      if (encounter !== pack) {
+        const survivor = objects.find(
+          ({ enemy, hp }) =>
+            hp > 0 &&
+            enemy?.packId === encounter &&
+            ordinaryHeavy(enemy.archetype) &&
+            !enemy.disabled,
+        );
+        if (survivor) {
+          state.escortOf = survivor.id;
+        }
+      }
+    }
     const escortLeader =
       object.role === FRIGATE_ESCORT_ROLE
         ? flight.objects.find(

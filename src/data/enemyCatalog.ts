@@ -1,5 +1,4 @@
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
-import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import type { EnemyActorKind } from "./enemyActors.ts";
 import { ENEMY_SIZE_RATIOS, hullSizeRatio } from "./enemyDimensions.ts";
@@ -14,7 +13,6 @@ import {
 } from "./enemyIdentity.ts";
 import { ART_FRONT_GUN_MOUNTS } from "./enemyMuzzles.ts";
 import { ENEMY_FORWARD_GUNS, type ForwardGuns } from "./enemyNavigation.ts";
-import { enemyRandom } from "./enemyRandom.ts";
 import {
   enemySharedMountRate,
   HEAVY_SIGNATURES,
@@ -724,10 +722,7 @@ export interface EncounterEntry {
   weight: number;
 }
 
-/**
- * An ambient capital, or a capital pair. Its escorts depend on the region (spawnerCatalog.ts) and
- * their kind on the ship (ambientCapitalEscortKind).
- */
+/** An ambient capital, or a capital pair. */
 const ambientCapital = (weight: number, most: 1 | 2 = 1): EncounterEntry => ({
   archetype: "capital",
   groupSize: [1, most],
@@ -911,19 +906,6 @@ export function capitalEscortKinds(galaxy: GalaxyNumber): readonly EncounterEntr
   return encounterTable(galaxy).filter(
     (entry) => CAPITAL_ESCORT_KINDS.has(entry.archetype) && entry.weight > 0,
   );
-}
-
-/**
- * The one small-craft kind every escort of the ambient capital `capitalId` flies, by a stable
- * draw on the capital's own identity stream with the galaxy's roster weights.
- */
-export function ambientCapitalEscortKind(galaxy: GalaxyNumber, capitalId: string): SmallCraft {
-  const kinds = capitalEscortKinds(galaxy);
-  return weightedPick(
-    enemyRandom(`ambient-capital-escorts:${capitalId}`),
-    kinds,
-    kinds.map(({ weight }) => weight),
-  ).archetype as SmallCraft;
 }
 
 /**

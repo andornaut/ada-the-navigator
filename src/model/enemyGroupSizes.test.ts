@@ -1,14 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import {
-  ambientCapitalEscortKind,
-  capitalEscortKinds,
-  encounterTable,
-  enemyDefinition,
-} from "../data/enemyCatalog.ts";
-import { AMBIENT_PACK_PREFIX } from "../data/enemyIdentity.ts";
-import { GALAXY_NUMBERS } from "../data/galaxies.ts";
+import { capitalEscortKinds, enemyDefinition } from "../data/enemyCatalog.ts";
+import { spacingRadius } from "../data/enemySpacing.ts";
+import { GALAXY_NUMBERS, ROUTE_POSITION } from "../data/galaxies.ts";
 import {
   HOSTILE_LOCAL_ALLOWANCE,
   SPAWNER_POLICIES,
@@ -17,11 +12,15 @@ import {
 import { SPAWN_BLEND_WIDTH, SPAWN_TARGETS } from "../data/spawnTargets.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import { CHARTING_RADIUS } from "../data/world.ts";
-import { createFlight, stepFlight } from "./flight/index.ts";
-import { newProgress } from "./progress.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { supportEntropy } from "../testing/launch.ts";
+import { hit } from "./flight/hitResolution.ts";
+import { stepFlight, useEncounterRandom } from "./flight/index.ts";
+import { GameModel } from "./game/index.ts";
+import { encounterOf, escortPackId } from "./geography.ts";
 import { planRegion, type SpawnPlacement, type SpawnRules } from "./spawn/planner/index.ts";
-import { CAPITAL_ESCORT_ARCHETYPE, spawnRules } from "./spawn/targets/index.ts";
-import type { SpaceObject } from "./types.ts";
+import { spawnRules } from "./spawn/targets/index.ts";
+import { wrappedDistance } from "./world/index.ts";
 
 type Range = readonly [number, number];
 type Ranges = Readonly<Record<string, Range>>;
@@ -49,14 +48,6 @@ const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
   4: 3,
   5: 3,
   6: 4,
-};
-const CAPITAL_ESCORTS: Readonly<Record<GalaxyNumber, readonly number[]>> = {
-  1: [0, 0, 0],
-  2: [3, 4, 4],
-  3: [0, 0, 0],
-  4: [2, 3, 3],
-  5: [2, 3, 3],
-  6: [3, 4, 4],
 };
 /** A later galaxy's roster, the same in every region. */
 const everywhere = (ranges: Ranges): readonly Ranges[] => [ranges, ranges, ranges];
@@ -141,7 +132,7 @@ const leadersOf = (group: readonly SpawnPlacement[]) =>
   group.filter((placement) => placement.leader === undefined);
 
 describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
-  it("sets each galaxy's budget, archetype limit and capital escorts by region", () => {
+  it("sets each galaxy's budget and archetype limit by region", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       const stages = SPAWNER_POLICIES[galaxy].stages;
       expect(
@@ -151,7 +142,6 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       expect(stages.map(({ maxNearbyArchetypes }) => maxNearbyArchetypes)).toEqual(
         Array(3).fill(ARCHETYPE_LIMITS[galaxy]),
       );
-      expect(stages.map(({ capitalEscorts }) => capitalEscorts)).toEqual(CAPITAL_ESCORTS[galaxy]);
       expect(SPAWNER_POLICIES[galaxy].maxNearbyCapitals).toBe(galaxy === PHANTOM ? 2 : 1);
       const bands = spawnRules(galaxy).bands;
       expect(bands.map(({ admission }) => admission)).toEqual(
@@ -292,63 +282,62 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("stations each capital's own escorts, and draws Phantom's capitals solo or as a pair", () => {
+  it("shares one roster-sized escort complement across solo capitals and pairs", () => {
     for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
-      spawnRules(galaxy).bands.forEach((band, region) => {
-        const capital = band.enemies.find(({ kind }) => kind === "capital");
-        if (!capital) {
-          return;
-        }
-        expect(capital.groupSize, `${galaxy} ${REGIONS[region]}`).toEqual(
-          RANGES[galaxy][region]!.capital,
+      const options = capitalEscortKinds(galaxy);
+      const bands = spawnRules(galaxy).bands;
+      for (const band of bands) {
+        const capital = band.enemies.find(({ kind }) => kind === "capital")!;
+        expect(capital.escorts).toMatchObject(
+          options.map(({ archetype, groupSize, weight }) => ({ archetype, groupSize, weight })),
         );
-        expect(capital.escorts).toMatchObject({
-          archetype: CAPITAL_ESCORT_ARCHETYPE,
-          perLeader: [CAPITAL_ESCORTS[galaxy][region], CAPITAL_ESCORTS[galaxy][region]],
-        });
-      });
-      for (let seed = 1; seed <= 2; seed++) {
-        for (const group of plannedGroups(galaxy, 2, seed, "capital")) {
-          const capitals = leadersOf(group);
-          expect(capitals.length).toBeLessThanOrEqual(RANGES[galaxy][2]!.capital![1]);
-          for (const capital of capitals) {
-            const own = group.filter(({ leader }) => leader === capital.id);
-            expect(own).toHaveLength(CAPITAL_ESCORTS[galaxy][2]!);
-            expect(own.every(({ archetype }) => archetype === CAPITAL_ESCORT_ARCHETYPE)).toBe(true);
-          }
+      }
+      const kinds = new Set<string>();
+      const sizes = new Set<number>();
+      for (let seed = 1; seed <= 3; seed++) {
+        const groups = plannedGroups(galaxy, 2, seed, "capital");
+        expect(groups).toEqual(plannedGroups(galaxy, 2, seed, "capital"));
+        for (const group of groups) {
+          const escorts = group.filter(({ leader }) => leader !== undefined);
+          const kind = escorts[0]!.archetype!;
+          const option = options.find(({ archetype }) => archetype === kind)!;
+          expect(escorts.every(({ archetype }) => archetype === kind)).toBe(true);
+          expect(escorts.length).toBeGreaterThanOrEqual(option.groupSize[0]);
+          expect(escorts.length).toBeLessThanOrEqual(option.groupSize[1]);
+          kinds.add(kind);
+          sizes.add(leadersOf(group).length);
         }
       }
+      expect([...kinds].sort()).toEqual(["fighter", "interceptor", "swarm"]);
+      expect([...sizes].sort()).toEqual(galaxy === PHANTOM ? [1, 2] : [1]);
     }
   });
 
-  it("spaces a capital or frigate pair so each escort ring keeps the gap from the other leader and its ring", () => {
-    const { gap } = spawnRules(PHANTOM);
-    const distance = (a: SpawnPlacement, b: SpawnPlacement) => Math.hypot(a.x - b.x, a.y - b.y);
-    let pairs = 0;
-    for (const [region, kind] of [0, 1, 2].flatMap((index) =>
-      (["capital", "frigate"] as const).map((leader) => [index, leader] as const),
-    )) {
-      for (let seed = 0; seed < 6; seed++) {
-        for (const group of plannedGroups(PHANTOM, region, seed, kind)) {
-          const [first, second] = leadersOf(group);
-          if (!second) {
-            continue;
-          }
-          const side = (leader: SpawnPlacement) =>
-            group.filter(({ id, leader: own }) => id === leader.id || own === leader.id);
-          for (const a of side(first!)) {
-            for (const b of side(second)) {
-              expect(distance(a, b), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
-                a.radius + b.radius + gap - 1e-9,
-              );
+  it.each(["capital", "frigate"])(
+    "clears both Phantom %s hulls and their shared escorts",
+    (kind) => {
+      const { gap } = spawnRules(PHANTOM);
+      let pairs = 0;
+      for (const region of [0, 1, 2]) {
+        for (let seed = 0; seed < 6; seed++) {
+          for (const group of plannedGroups(PHANTOM, region, seed, kind)) {
+            if (leadersOf(group).length !== 2) {
+              continue;
             }
+            for (const [index, a] of group.entries()) {
+              for (const b of group.slice(index + 1)) {
+                expect(Math.hypot(a.x - b.x, a.y - b.y), `${a.id} ${b.id}`).toBeGreaterThanOrEqual(
+                  a.radius + b.radius + gap - 1e-9,
+                );
+              }
+            }
+            pairs++;
           }
-          pairs++;
         }
       }
-    }
-    expect(pairs).toBeGreaterThan(0);
-  });
+      expect(pairs).toBeGreaterThan(0);
+    },
+  );
 
   it("places every frigate pair whole, beside the region's rocks, with its drawn escorts", () => {
     let pairs = 0;
@@ -370,13 +359,15 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
           const leaders = placements.filter(
             ({ kind, leader }) => kind === "frigate" && leader === undefined,
           );
-          for (const frigate of leaders) {
-            const escorts = placements.filter(({ leader }) => leader === frigate.id).length;
-            expect(escorts).toBeGreaterThanOrEqual(fighters[0]);
-            expect(escorts).toBeLessThanOrEqual(fighters[1]);
-          }
           const groups = new Map<string, number>();
           leaders.forEach(({ group }) => groups.set(group!, (groups.get(group!) ?? 0) + 1));
+          for (const group of groups.keys()) {
+            const escorts = placements.filter(
+              (placement) => placement.group === group && placement.leader,
+            );
+            expect(escorts.length).toBeGreaterThanOrEqual(fighters[0]);
+            expect(escorts.length).toBeLessThanOrEqual(fighters[1]);
+          }
           pairs += [...groups.values()].filter((size) => size === 2).length;
         }
       }
@@ -384,7 +375,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     expect(pairs).toBeGreaterThan(0);
   });
 
-  it("draws each ambient frigate's fighter escorts within the fighter range, spread evenly and uncounted", () => {
+  it("draws each ambient frigate group's escorts within the fighter range, spread evenly and uncounted", () => {
     // Whirlpool's inner budget of 3 admits a frigate with three escorts only because they take
     // no slot.
     for (const galaxy of [CARTWHEEL, WHIRLPOOL, NEEDLE, ANDROMEDA, PHANTOM] as const) {
@@ -392,17 +383,18 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       const counts = new Set<number>();
       for (let seed = 1; seed <= 3; seed++) {
         for (const group of plannedGroups(galaxy, 0, seed, "frigate")) {
-          for (const frigate of leadersOf(group)) {
-            const own = group.filter(({ leader }) => leader === frigate.id);
-            expect(own.every(({ archetype }) => archetype === "fighter")).toBe(true);
-            counts.add(own.length);
-            const angles = own
-              .map(({ x, y }) => Math.atan2(y - frigate.y, x - frigate.x))
-              .sort((a, b) => a - b);
-            angles.slice(1).forEach((angle, index) => {
-              expect(angle - angles[index]!).toBeCloseTo((2 * Math.PI) / own.length);
-            });
-          }
+          const leaders = leadersOf(group);
+          const x = (leaders[0]!.x + leaders.at(-1)!.x) / 2;
+          const y = leaders[0]!.y;
+          const escorts = group.filter(({ leader }) => leader !== undefined);
+          expect(escorts.every(({ archetype }) => archetype === "fighter")).toBe(true);
+          counts.add(escorts.length);
+          const angles = escorts
+            .map((escort) => Math.atan2(escort.y - y, escort.x - x))
+            .sort((a, b) => a - b);
+          angles.slice(1).forEach((angle, index) => {
+            expect(angle - angles[index]!).toBeCloseTo((2 * Math.PI) / escorts.length);
+          });
         }
       }
       expect([...counts].sort(), `${galaxy}`).toEqual(
@@ -412,70 +404,83 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
   });
 });
 
-describe("ambient capital escort kinds (gameplay/ships.md Ambient admission)", () => {
-  const capitalId = (index: number) => `${AMBIENT_PACK_PREFIX}${index},0#1:0`;
+it("continues a live Phantom capital pair and its shared escorts through one heavy's death", () => {
+  const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+  const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+  Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, PHANTOM] });
+  model.state.progress[PHANTOM].opened = true;
+  model.startGalaxy(PHANTOM);
+  const flight = model.state.flight!;
 
-  it("draws one stable kind per capital from its roster's small craft by weight", () => {
-    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
-      const kinds = capitalEscortKinds(galaxy);
-      const total = kinds.reduce((sum, { weight }) => sum + weight, 0);
-      const drawn = new Map<string, number>();
-      const draws = 6000;
-      for (let index = 0; index < draws; index++) {
-        const kind = ambientCapitalEscortKind(galaxy, capitalId(index));
-        expect(ambientCapitalEscortKind(galaxy, capitalId(index))).toBe(kind);
-        drawn.set(kind, (drawn.get(kind) ?? 0) + 1);
-      }
-      expect([...drawn.keys()].sort()).toEqual(kinds.map(({ archetype }) => archetype).sort());
-      for (const { archetype, weight } of kinds) {
-        expect(drawn.get(archetype)! / draws, `${galaxy} ${archetype}`).toBeCloseTo(
-          weight / total,
-          1,
-        );
-      }
-    }
-  });
-
-  it("never escorts a capital with retaliators, though most rosters carry them", () => {
-    for (const galaxy of [NEEDLE, ANDROMEDA, CARTWHEEL, PHANTOM] as const) {
-      const kinds = capitalEscortKinds(galaxy).map(({ archetype }) => archetype);
-      expect(kinds).not.toContain("retaliator");
-      expect(kinds.every((kind) => ["fighter", "interceptor", "swarm"].includes(kind))).toBe(true);
-      for (let index = 0; index < 2000; index++) {
-        expect(ambientCapitalEscortKind(galaxy, capitalId(index))).not.toBe("retaliator");
-      }
-    }
-    expect(
-      ([NEEDLE, ANDROMEDA, CARTWHEEL] as const).filter((galaxy) =>
-        encounterTable(galaxy).some(({ archetype }) => archetype === "retaliator"),
-      ).length,
-    ).toBeGreaterThan(0);
-  });
-
-  it("escorts each generated capital with its own drawn kind, at that kind's hull HP", () => {
-    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
-    let capitals = 0;
-    for (let seed = 0; seed < 40 && capitals < 6; seed++) {
-      const flight = createFlight(CONTENT, PHANTOM, seed, newProgress());
-      flight.player = { x: 40000, y: 0 };
-      stepFlight(CONTENT, 0.001, idle, flight);
-      const ambient = flight.objects.filter(
-        (object) =>
-          object.enemy?.archetype === "capital" && object.enemy.packId?.startsWith("pack:"),
+  let pack: string | undefined;
+  for (let visit = 0; visit < 18 && !pack; visit++) {
+    // Centre the first eligible cell, occupy it, then select the last roster entry and a pair.
+    const draws = [0.5, 0.5, 0, 0.999999, 0.999999, 0.5];
+    useEncounterRandom(flight, () => draws.shift() ?? 0.999999);
+    flight.player = { x: 12000 + (visit % 9) * 3800, y: (Math.floor(visit / 9) - 2) * 8200 };
+    stepFlight(CONTENT, 1e-6, idle, flight);
+    pack =
+      Object.values(flight.encounterCells ?? {}).find(
+        (id) =>
+          id &&
+          flight.objects.filter(
+            ({ enemy }) => enemy?.packId === id && enemy.archetype === "capital",
+          ).length === 2,
+      ) ?? undefined;
+  }
+  expect(pack).toBeDefined();
+  const members = (state: typeof flight) =>
+    state.objects.filter(
+      ({ enemy, hp }) => hp > 0 && enemy?.packId && encounterOf(enemy.packId) === pack,
+    );
+  const pair = members(flight);
+  const escorts = pair.filter(({ enemy }) => enemy!.packId === escortPackId(pack!));
+  const kind = escorts[0]!.enemy!.archetype;
+  const [least, most] = RANGES[PHANTOM][0]![kind]!;
+  expect(escorts.length).toBeGreaterThanOrEqual(least);
+  expect(escorts.length).toBeLessThanOrEqual(most);
+  for (const { enemy } of escorts) {
+    expect(enemy).toMatchObject({ archetype: kind, hp: enemyDefinition(PHANTOM, kind).hp });
+  }
+  for (const [index, a] of pair.entries()) {
+    for (const b of pair.slice(index + 1)) {
+      const position = ROUTE_POSITION[PHANTOM];
+      const clearance =
+        spacingRadius(position, a.enemy!) +
+        spacingRadius(position, b.enemy!) +
+        spawnRules(PHANTOM).gap;
+      expect(wrappedDistance(flight.topology!.side, a, b)).toBeGreaterThanOrEqual(
+        clearance - 0.001,
       );
-      for (const capital of ambient) {
-        const escorts: SpaceObject[] = flight.objects.filter(
-          (object) => object.enemy?.escortOf === capital.id,
-        );
-        const kind = ambientCapitalEscortKind(PHANTOM, capital.id);
-        expect(escorts).toHaveLength(CAPITAL_ESCORTS[PHANTOM][2]!);
-        for (const escort of escorts) {
-          expect(escort.enemy!.archetype).toBe(kind);
-          expect(escort.enemy!.hp).toBe(enemyDefinition(PHANTOM, kind).hp);
-        }
-        capitals++;
-      }
     }
-    expect(capitals).toBeGreaterThan(0);
-  });
+  }
+
+  const continued = (source: GameModel) => {
+    const restored = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, source.save());
+    restored.continueGame();
+    useEncounterRandom(restored.state.flight!, () => 0.999999);
+    return restored;
+  };
+  const resumed = continued(model);
+  const resumedFlight = resumed.state.flight!;
+  expect(members(resumedFlight)).toEqual(pair);
+  expect(resumedFlight.encounterCells).toEqual(flight.encounterCells);
+  const deadId = escorts[0]!.enemy!.escortOf;
+  const doomed = members(resumedFlight).find(({ id }) => id === deadId)!;
+  const survivor = pair.find(({ enemy, id }) => enemy!.packId === pack && id !== deadId)!;
+  const events: Parameters<typeof hit>[5] = [];
+  hit(CONTENT, 999, null, doomed, resumedFlight, events);
+  expect(events).toContainEqual({ id: deadId, type: "enemyDestroyed" });
+  stepFlight(CONTENT, 1e-6, idle, resumedFlight);
+  const afterDeath = continued(resumed).state.flight!;
+  stepFlight(CONTENT, 1e-6, idle, afterDeath);
+  expect(members(afterDeath).map(({ id }) => id)).toEqual(
+    pair.map(({ id }) => id).filter((id) => id !== deadId),
+  );
+  expect(
+    members(afterDeath)
+      .filter(({ enemy }) => enemy!.escortOf === survivor.id)
+      .map(({ id }) => id),
+  ).toEqual(escorts.map(({ id }) => id));
+  expect(afterDeath.combat!.initialPackSizes[escortPackId(pack!)]).toBe(escorts.length);
 });

@@ -229,7 +229,7 @@ describe("spawner admission", () => {
     const plan = {
       archetype: "capital",
       count: 1,
-      escorts: { archetype: "interceptor", count: stage.capitalEscorts },
+      escorts: { archetype: "interceptor", count: 2 },
     } as const;
     const objects = Array.from({ length: 5 }, (_, index) => occupant(`old:${index}`, centre));
     expect(fitsEncounter(needle, stage, objects, plan)).toBe(true);

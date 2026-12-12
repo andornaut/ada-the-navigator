@@ -659,42 +659,28 @@ excluded rather than trimmed, and admission never raises the cap.
 
 ### Required guard frigates and support fighters
 
-Every heavy has one escort type:
+Each ambient heavy group has one escort complement, shared by both hulls in a pair.
 
 | Heavy                  | Escorts                                                                                                         | Hulls counted                        |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
 | Ambient frigate        | `fighter` escorts, the galaxy's fighter group range                                                             | 1 per frigate; escorts not counted   |
-| Ambient capital        | Small-craft escorts, all one kind, per capital by galaxy and region (table below)                               | 1 per capital; escorts not counted   |
+| Ambient capital        | Small-craft escorts of one kind, drawn from the galaxy roster                                                   | 1 per capital; escorts not counted   |
 | Hostile station        | `swarm` defenders, the galaxy's swarm group range                                                               | 1 per station; defenders not counted |
 | Platform               | One `retaliator` worker, or `swarm` drones in Phantom, the galaxy's swarm group range ([Platforms](#platforms)) | 1 per platform; escorts not counted  |
 | Required guard frigate | `fighter` support, the galaxy's fighter group range                                                             | 1 per frigate; support not counted   |
 
-| Galaxies           | Escorts per capital, inner region | Escorts per capital, middle and outer regions |
-| ------------------ | --------------------------------: | --------------------------------------------: |
-| Needle, Andromeda  |                                 2 |                                             3 |
-| Cartwheel, Phantom |                                 3 |                                             4 |
-
 #### Escort counts
 
-A frigate's escorts, a guard frigate's support, a hostile station's defenders
-and a Phantom platform's drones each number a stable per-formation draw within
-the galaxy roster's group range for that kind at the formation's location
-(Sunflower's range varies by region). Every heavy, platform and hostile station
-has at least one escort. Named bosses and story blockades keep their authored
-escorts.
+Each ambient frigate group draws its escort count once from the galaxy
+roster's fighter range. Each ambient capital group draws one escort type
+from `swarm`, `fighter` and `interceptor`, using their relative roster weights,
+then draws one count from that type's ambient group range. Escorts use their
+type's hull HP and weapons. A pair's escorts can follow the surviving heavy.
 
-| Galaxy    | Swarm range (station defenders, Phantom drones) | Fighter range (frigate escorts, guard support) |
-| --------- | ----------------------------------------------- | ---------------------------------------------- |
-| Sunflower | 1–2 inner, 1–3 middle, 2–3 outer                | 1–2 inner, 1–3 middle, 2–3 outer               |
-| Whirlpool | 2–3                                             | 2–3                                            |
-| Needle    | 2–4                                             | 2–4                                            |
-| Andromeda | 3–4                                             | 2–4                                            |
-| Cartwheel | 3–5                                             | 2–4                                            |
-| Phantom   | 3–5                                             | 2–4                                            |
-
-Each ambient capital's escorts are all one kind, `swarm`, `fighter` or
-`interceptor`, never `retaliator`, chosen by a stable per-ship draw with its
-galaxy's roster weights. Escorts take their kind's hull HP and weapons and fly as escorts.
+Required guard support, hostile station defenders and Phantom platform drones
+draw their count from their escort type's range at the formation's location.
+Sunflower's ranges vary by region. Other platforms keep their single worker.
+Named bosses and story blockades keep their authored escorts.
 
 An ambient capital uses `siege` behaviour and is drawn with a boss hull from an
 earlier galaxy so it never looks like a boss Ada has not yet met. A stable
@@ -829,15 +815,15 @@ archetype: currents change how the existing ones fight.
 
 Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                                                                 |
-| ------------- | ------------ | ----: | -----: | ------------------------------------------------------------------------------------------ |
-| `swarm`       | Pack         |   2–4 |   0.20 | `swarm`; packs `flee` after losses                                                         |
-| `fighter`     | Patrol       |   2–4 |   0.25 | `chase`; a group shares pack morale                                                        |
-| `interceptor` | Solo to trio |   1–3 |   0.25 | `strafe`                                                                                   |
-| `retaliator`  | Solo         |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread                                               |
-| `frigate`     | Solo         |     1 |  0.127 | `siege`; size 5 Ada widths                                                                 |
-| `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [capital escort table](#required-guard-frigates-and-support-fighters) |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted                                  |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                                |
+| ------------- | ------------ | ----: | -----: | --------------------------------------------------------- |
+| `swarm`       | Pack         |   2–4 |   0.20 | `swarm`; packs `flee` after losses                        |
+| `fighter`     | Patrol       |   2–4 |   0.25 | `chase`; a group shares pack morale                       |
+| `interceptor` | Solo to trio |   1–3 |   0.25 | `strafe`                                                  |
+| `retaliator`  | Solo         |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
+| `frigate`     | Solo         |     1 |  0.127 | `siege`; size 5 Ada widths                                |
+| `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [escort counts](#escort-counts)      |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
 
 No encounter is placed
 inside a gate run's channel; a pack waits at the Eye's exit. Drones strip
@@ -849,14 +835,14 @@ Cargo Hauler worker patrolling the wreck.
 
 Andromeda's drones hunt in the open, in larger patrols with more frigates.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                                                                 |
-| ------------- | ------------ | ----: | -----: | ------------------------------------------------------------------------------------------ |
-| `swarm`       | Pack         |   3–4 |   0.20 | `swarm`; packs `flee` after losses                                                         |
-| `fighter`     | Patrol       |   2–4 |   0.30 | `hitAndRun`; a group shares pack morale                                                    |
-| `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                                                                   |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                                               |
-| `frigate`     | Solo         |     1 |  0.143 | `siege`; size 5 Ada widths                                                                 |
-| `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [capital escort table](#required-guard-frigates-and-support-fighters) |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                           |
+| ------------- | ------------ | ----: | -----: | ---------------------------------------------------- |
+| `swarm`       | Pack         |   3–4 |   0.20 | `swarm`; packs `flee` after losses                   |
+| `fighter`     | Patrol       |   2–4 |   0.30 | `hitAndRun`; a group shares pack morale              |
+| `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                             |
+| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread         |
+| `frigate`     | Solo         |     1 |  0.143 | `siege`; size 5 Ada widths                           |
+| `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [escort counts](#escort-counts) |
 
 Drones never target
 the courier Pip or the settlers' ships.
@@ -866,15 +852,15 @@ the courier Pip or the settlers' ships.
 Cartwheel's drones are claim jumpers: they gather at ore fields and hit and run
 any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 
-| Archetype     | Encounter       | Group | Weight | Behaviours                                                                                 |
-| ------------- | --------------- | ----: | -----: | ------------------------------------------------------------------------------------------ |
-| `swarm`       | Pack            |   3–5 |   0.25 | `swarm`; packs `flee` after losses                                                         |
-| `fighter`     | Claim jumpers   |   2–4 |   0.40 | `hitAndRun`; a group shares pack morale                                                    |
-| `interceptor` | Pair or trio    |   2–3 |   0.12 | `strafe`                                                                                   |
-| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                                               |
-| `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 5 Ada widths                                                                 |
-| `capital`     | Solo            |     1 |  0.044 | `siege`; escorts per [capital escort table](#required-guard-frigates-and-support-fighters) |
-| `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted                              |
+| Archetype     | Encounter       | Group | Weight | Behaviours                                                    |
+| ------------- | --------------- | ----: | -----: | ------------------------------------------------------------- |
+| `swarm`       | Pack            |   3–5 |   0.25 | `swarm`; packs `flee` after losses                            |
+| `fighter`     | Claim jumpers   |   2–4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
+| `interceptor` | Pair or trio    |   2–3 |   0.12 | `strafe`                                                      |
+| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
+| `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 5 Ada widths                                    |
+| `capital`     | Solo            |     1 |  0.044 | `siege`; escorts per [escort counts](#escort-counts)          |
+| `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
 
 An ore field is a seeded cluster of ordinary rocks placed like stations, with
 the values below. Its rocks are ordinary medium and large asteroids with
@@ -941,14 +927,14 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
 
 Phantom's drones are Archie's home guard: heavier, and they chase.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                                                                 |
-| ------------- | ------------ | ----: | -----: | ------------------------------------------------------------------------------------------ |
-| `swarm`       | Pack         |   3–5 |   0.18 | `swarm`; packs `flee` after losses                                                         |
-| `fighter`     | Home guard   |   2–4 |   0.25 | `chase`; a group shares pack morale                                                        |
-| `interceptor` | Pair to four |   2–4 |   0.15 | `strafe`                                                                                   |
-| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                                                                 |
-| `capital`     | Solo or pair |   1–2 |  0.038 | `siege`; escorts per [capital escort table](#required-guard-frigates-and-support-fighters) |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–5; placed, not weighted                                      |
+| Archetype     | Encounter    | Group | Weight | Behaviours                                            |
+| ------------- | ------------ | ----: | -----: | ----------------------------------------------------- |
+| `swarm`       | Pack         |   3–5 |   0.18 | `swarm`; packs `flee` after losses                    |
+| `fighter`     | Home guard   |   2–4 |   0.25 | `chase`; a group shares pack morale                   |
+| `interceptor` | Pair to four |   2–4 |   0.15 | `strafe`                                              |
+| `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                            |
+| `capital`     | Solo or pair |   1–2 |  0.038 | `siege`; escorts per [escort counts](#escort-counts)  |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–5; placed, not weighted |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its

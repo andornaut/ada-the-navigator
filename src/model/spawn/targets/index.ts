@@ -15,7 +15,6 @@ import { LANDMARK_TUNING } from "../../../data/jobs.ts";
 import { PROCEDURAL_POIS } from "../../../data/proceduralPois.ts";
 import {
   ESCORT_KINDS,
-  escortRange,
   HOSTILE_LOCAL_ALLOWANCE,
   SPAWNER_POLICIES,
 } from "../../../data/spawnerCatalog.ts";
@@ -97,21 +96,9 @@ export function encounterLatticeSpacing(galaxy: GalaxyNumber): number {
 /** The kinds whose groups shrink to fit the local budget, never below their range minimum. */
 const FLEXIBLE_KINDS: ReadonlySet<string> = new Set(["fighter", "interceptor", "swarm"]);
 /**
- * The admission archetype of an ambient capital's escorts: one small-craft kind per capital,
- * drawn when the group is placed (ambientCapitalEscortKind).
- */
-export const CAPITAL_ESCORT_ARCHETYPE = "capital-escort";
-
-/**
- * One band's enemy targets: the table's group densities, with group shapes from the spawner
- * stage's roster. Swarm, fighter and interceptor groups draw a size within their range and shrink
- * to the largest size the local budget admits, never below the range minimum; other entries draw
- * uniformly over their sizes that fit empty space and stay whole. Each ambient capital takes the
- * region's escorts and each frigate a stable draw within the region's fighter range; neither the
- * budget nor the archetype limit counts escorts. Cartwheel's fighters gather beside ore fields
- * at the jumper share. Footprints, member spacing and escort rings follow each design's spacing
- * radius; a capital's escort ring fits the largest kind that may escort it, and a capital or
- * frigate pair sits far enough apart that the two escort rings keep the placement gap.
+ * One band's enemy densities and formations from the spawner stage's roster. Flexible groups
+ * may shrink to their range minimum to fit the local budget. A heavy group has one escort
+ * complement from the roster, and its escorts count toward neither admission limit.
  */
 function enemyTargets(
   galaxy: GalaxyNumber,
@@ -138,36 +125,25 @@ function enemyTargets(
       return [];
     }
     const hull = classSpacingRadius(position, entry.archetype);
-    const escorts =
-      entry.archetype === "capital" && stage.capitalEscorts > 0
-        ? {
-            archetype: CAPITAL_ESCORT_ARCHETYPE,
-            perLeader: [stage.capitalEscorts, stage.capitalEscorts] as const,
-            radius: Math.max(
-              ...capitalEscortKinds(galaxy).map(({ archetype }) =>
-                classSpacingRadius(position, archetype),
-              ),
-            ),
-          }
+    const escortEntries =
+      entry.archetype === "capital"
+        ? capitalEscortKinds(galaxy)
         : entry.archetype === "frigate"
-          ? {
-              archetype: ESCORT_KINDS.frigate,
-              perLeader: escortRange(stage, "frigate"),
-              radius: spacingRadius(position, { archetype: ESCORT_KINDS.frigate }),
-            }
-          : undefined;
+          ? stage.roster.filter(({ archetype }) => archetype === ESCORT_KINDS.frigate)
+          : [];
     const gathers = ORE_FIELDS.galaxies.includes(galaxy) && entry.archetype === "fighter";
     const target: EnemyTarget = {
       density: density / SPAWN_AREA_CHUNKS,
-      ...(escorts
+      ...(escortEntries.length
         ? {
-            escorts: {
-              archetype: escorts.archetype,
+            escorts: escortEntries.map(({ archetype, groupSize, weight }) => ({
+              archetype,
+              groupSize,
               kind: `${entry.archetype}-escort`,
-              perLeader: escorts.perLeader,
-              radius: escorts.radius,
+              radius: classSpacingRadius(position, archetype),
               ring: hull + escortTuning.stationGap,
-            },
+              weight,
+            })),
           }
         : {}),
       ...(gathers
@@ -182,11 +158,11 @@ function enemyTargets(
         : {}),
       groupSize: flexible ? entry.groupSize : [counts[0]!, counts.at(-1)!],
       kind: entry.archetype,
-      // Each member's ship id, and so its hull, follows from its pack's chunk and its index.
-      memberRadius: (chunk, member) =>
+      // Each member's hull follows from its ship id.
+      memberRadius: (key, member) =>
         spacingRadius(position, {
           archetype: entry.archetype,
-          id: packMemberId(ambientPackId(chunk), member),
+          id: packMemberId(ambientPackId(key), member),
         }),
       radius: hull,
       ...(flexible ? { smallest: entry.groupSize[0] } : {}),

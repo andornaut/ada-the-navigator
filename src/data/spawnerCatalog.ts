@@ -5,8 +5,6 @@ import { enemyRandom } from "./enemyRandom.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 export interface SpawnerStage {
-  /** Escorts guarding each ambient capital, all one small-craft kind (ambientCapitalEscortKind). */
-  capitalEscorts: number;
   /** Galactic-center distance at which this discrete region begins, in world units. */
   centerDistance: number;
   localCap: number;
@@ -41,7 +39,6 @@ const sunflower: SpawnerPolicy = {
   memberSpacing: 120,
   stages: [
     {
-      capitalEscorts: 0,
       centerDistance: SPAWNER_REGIONS.centerDistances[0],
       localCap: 2,
       maxNearbyArchetypes: 2,
@@ -51,7 +48,6 @@ const sunflower: SpawnerPolicy = {
       ],
     },
     {
-      capitalEscorts: 0,
       centerDistance: SPAWNER_REGIONS.centerDistances[1],
       localCap: 3,
       maxNearbyArchetypes: 2,
@@ -62,7 +58,6 @@ const sunflower: SpawnerPolicy = {
       ],
     },
     {
-      capitalEscorts: 0,
       centerDistance: SPAWNER_REGIONS.centerDistances[2],
       localCap: 4,
       maxNearbyArchetypes: 2,
@@ -80,11 +75,9 @@ function laterStages(
   galaxy: GalaxyNumber,
   maxNearbyArchetypes: number,
   localCaps: ByRegion,
-  capitalEscorts: ByRegion = [0, 0, 0],
 ): readonly SpawnerStage[] {
   const roster = encounterTable(galaxy);
   return SPAWNER_REGIONS.centerDistances.map((centerDistance, index) => ({
-    capitalEscorts: capitalEscorts[index]!,
     centerDistance,
     localCap: localCaps[index]!,
     maxNearbyArchetypes,
@@ -103,7 +96,7 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(2, 4, [5, 6, 7], [3, 4, 4]),
+    stages: laterStages(2, 4, [5, 6, 7]),
   },
   // Whirlpool
   3: {
@@ -117,21 +110,21 @@ export const SPAWNER_POLICIES: Readonly<Record<GalaxyNumber, SpawnerPolicy>> = {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 110,
-    stages: laterStages(4, 3, [4, 5, 6], [2, 3, 3]),
+    stages: laterStages(4, 3, [4, 5, 6]),
   },
   // Andromeda
   5: {
     localRadius: 900,
     maxNearbyCapitals: 1,
     memberSpacing: 100,
-    stages: laterStages(5, 3, [5, 6, 7], [2, 3, 3]),
+    stages: laterStages(5, 3, [5, 6, 7]),
   },
   // Phantom
   6: {
     localRadius: 900,
     maxNearbyCapitals: 2,
     memberSpacing: 100,
-    stages: laterStages(6, 4, [6, 7, 8], [3, 4, 4]),
+    stages: laterStages(6, 4, [6, 7, 8]),
   },
 };
 

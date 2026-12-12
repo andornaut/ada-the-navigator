@@ -29,7 +29,9 @@ const band: SpawnBand = {
   enemies: [
     {
       density: 1,
-      escorts: { archetype: "escort", kind: "escort", perLeader: [1, 3], radius: 8, ring: 70 },
+      escorts: [
+        { archetype: "escort", groupSize: [1, 3], kind: "escort", radius: 8, ring: 70, weight: 1 },
+      ],
       groupSize: [1, 2],
       kind: "heavy",
       radius: 40,
@@ -571,18 +573,11 @@ describe("planRegion", () => {
           const escorts = plan.placements.filter(
             (placement) => placement.group === group && placement.leader,
           );
-          const [least, most] = target.escorts?.perLeader ?? [0, 0];
-          for (const member of own) {
-            const count = escorts.filter((escort) => escort.leader === member.id).length;
-            expect(count).toBeGreaterThanOrEqual(least);
-            expect(count).toBeLessThanOrEqual(most);
-          }
+          const [least, most] = target.escorts?.[0]?.groupSize ?? [0, 0];
+          expect(escorts.length).toBeGreaterThanOrEqual(least);
+          expect(escorts.length).toBeLessThanOrEqual(most);
           for (const escort of escorts) {
-            const leader = own.find((member) => member.id === escort.leader)!;
-            // The test heavy's ring of 70 widens to its hull, the escort's and the gap: 88.
-            expect(Math.hypot(escort.x - leader.x, escort.y - leader.y)).toBeCloseTo(
-              Math.max(target.escorts!.ring, target.radius + escort.radius + rules.gap),
-            );
+            expect(own.some(({ id }) => id === escort.leader)).toBe(true);
           }
         }
         const report = plan.report.kinds[target.kind]!;
@@ -592,7 +587,7 @@ describe("planRegion", () => {
     expect(groups).toBeGreaterThan(40);
   });
 
-  describe("spaces members by their hulls or escort rings plus the gap", () => {
+  describe("spaces member hulls and their escort ring by the gap", () => {
     const pair = (target: EnemyTarget) =>
       planRegion(
         { ...rules, bands: [{ ...band, enemies: [target], moving: [], rocks: [] }], gap: 20 },
@@ -602,10 +597,19 @@ describe("planRegion", () => {
     const leaders = (plan: SpawnPlan) =>
       plan.placements.filter((placement) => placement.category === "enemy" && !placement.leader);
 
-    it("fits a two-frigate group exactly two escort rings plus the gap apart", () => {
+    it("centres one ring around both frigates and clears both hulls", () => {
       const plan = pair({
         density: 1,
-        escorts: { archetype: "escort", kind: "escort", perLeader: [2, 2], radius: 10, ring: 110 },
+        escorts: [
+          {
+            archetype: "escort",
+            groupSize: [2, 2],
+            kind: "escort",
+            radius: 10,
+            ring: 110,
+            weight: 1,
+          },
+        ],
         groupSize: [2, 2],
         kind: "frigate",
         radius: 50,
@@ -614,12 +618,15 @@ describe("planRegion", () => {
       });
       expect(plan.report.kinds.frigate).toMatchObject({ delivered: 1, requested: 1 });
       const [a, b] = leaders(plan);
-      // Each ring of 110 plus its escort's radius of 10, and the gap of 20.
-      expect(Math.abs(a!.x - b!.x)).toBeCloseTo(110 + 10 + 10 + 110 + 20);
-      for (const escort of plan.placements.filter((placement) => placement.leader)) {
-        const leader = plan.placements.find((placement) => placement.id === escort.leader)!;
-        // The ring of 110 already clears both hulls and the gap.
-        expect(Math.hypot(escort.x - leader.x, escort.y - leader.y)).toBeCloseTo(110);
+      expect(Math.abs(a!.x - b!.x)).toBeCloseTo(120);
+      const escorts = plan.placements.filter((placement) => placement.leader);
+      expect(escorts).toHaveLength(2);
+      for (const escort of escorts) {
+        for (const hull of [a!, b!]) {
+          expect(Math.hypot(escort.x - hull.x, escort.y - hull.y)).toBeGreaterThanOrEqual(80);
+        }
+        // Half the member spacing, the frigate's radius, the escort's radius and the gap.
+        expect(Math.hypot(escort.x - (a!.x + b!.x) / 2, escort.y - a!.y)).toBeCloseTo(140);
       }
     });
 
@@ -643,7 +650,16 @@ describe("planRegion", () => {
     it("widens an escort ring so escorts clear each other", () => {
       const plan = pair({
         density: 1,
-        escorts: { archetype: "escort", kind: "escort", perLeader: [6, 6], radius: 10, ring: 30 },
+        escorts: [
+          {
+            archetype: "escort",
+            groupSize: [6, 6],
+            kind: "escort",
+            radius: 10,
+            ring: 30,
+            weight: 1,
+          },
+        ],
         groupSize: [1, 1],
         kind: "capital",
         radius: 10,
@@ -805,13 +821,16 @@ describe("planRegion", () => {
 
     const capital: EnemyTarget = {
       density: 2,
-      escorts: {
-        archetype: "fighter",
-        kind: "capital-escort",
-        perLeader: [2, 2],
-        radius: 10,
-        ring: 120,
-      },
+      escorts: [
+        {
+          archetype: "fighter",
+          groupSize: [2, 2],
+          kind: "capital-escort",
+          radius: 10,
+          ring: 120,
+          weight: 1,
+        },
+      ],
       groupSize: [1, 1],
       kind: "capital",
       radius: 60,

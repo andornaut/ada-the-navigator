@@ -306,6 +306,8 @@ export interface SpawnSeeds {
  */
 export interface LatticeDraw {
   readonly cell: Vec;
+  /** Identity key used for the live group's member footprints. */
+  readonly memberKey?: string;
   readonly placed: readonly SpawnPlacement[];
   readonly random: Random;
 }
@@ -2101,15 +2103,21 @@ export function planRegion(
   ) => {
     const kind = target.kind;
     const members = randomInt(next, target.groupSize[0], target.groupSize[1] + 1);
-    // Each leader's escort count is a stable draw on its own stream.
-    const escortCount = (leader: string) => {
-      const range = target.escorts?.perLeader ?? [0, 0];
-      return randomInt(
-        stream(seeds.encounter, kind, chunk, `escorts:${leader}`),
-        range[0],
-        range[1] + 1,
-      );
-    };
+    const escorts = target.escorts ?? [];
+    const memberKey = target.escorts ? (draw?.memberKey ?? chunk.key) : chunk.key;
+    // Keep the complement fixed across anchor retries and independent of placement draws.
+    const escortRandom = stream(seeds.encounter, kind, chunk, `escorts:${group}:${memberKey}`);
+    const escort =
+      escorts.length > 1
+        ? weightedPick(
+            escortRandom,
+            escorts,
+            escorts.map(({ weight }) => weight),
+          )
+        : escorts[0];
+    const stations = escort
+      ? randomInt(escortRandom, escort.groupSize[0], escort.groupSize[1] + 1)
+      : 0;
     const rejected: string[] = [];
     let formation: SpawnPlacement[] | undefined;
     for (let attempt = 0; attempt < target.tries && !formation; attempt++) {
@@ -2121,9 +2129,11 @@ export function planRegion(
         const candidate = groupFormation(
           rules.gap,
           chunk.key,
+          memberKey,
           group,
           target,
-          escortCount,
+          escort,
+          stations,
           count,
           anchor,
           phase,
