@@ -172,40 +172,48 @@ export function ricochetRocks(
   tuning: RockRicochet,
   objects: readonly SpaceObject[],
 ): void {
-  const rocks = objects
+  const candidates = objects
     .filter(ricochetRock)
     .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-  if (!rocks.some((rock) => rock.velocity)) {
+  if (!candidates.some((rock) => rock.velocity)) {
     return;
   }
+  // Ricochets move the rocks and change their velocities, but keep their silhouettes.
+  let maximumReach = 0;
+  const rocks = candidates.map((rock) => {
+    const reach = reachOf(rock);
+    maximumReach = Math.max(maximumReach, reach);
+    return { reach, rock };
+  });
   const grid = periodicWorldGrid(context.world, context.chunkSize);
-  const maximumReach = Math.max(...rocks.map(reachOf));
   const halfSide = grid.worldSide === undefined ? undefined : grid.worldSide / 2;
   for (let pass = 0; pass < RICOCHET_PASSES; pass++) {
-    const cells = new Map<string, SpaceObject[]>();
-    for (const rock of rocks) {
-      const key = worldCellKey(grid, worldCellAt(grid, rock));
+    const cells = new Map<string, typeof rocks>();
+    const moving = new Set<SpaceObject>();
+    for (const entry of rocks) {
+      const key = worldCellKey(grid, worldCellAt(grid, entry.rock));
       const cell = cells.get(key);
       if (cell) {
-        cell.push(rock);
+        cell.push(entry);
       } else {
-        cells.set(key, [rock]);
+        cells.set(key, [entry]);
+      }
+      // A pair of rocks moving as the pass began is resolved once, from its lower id.
+      if (entry.rock.velocity) {
+        moving.add(entry.rock);
       }
     }
-    // A pair of rocks moving as the pass began is resolved once, from its lower id.
-    const moving = new Set(rocks.filter((rock) => rock.velocity));
     let touched = false;
-    for (const a of rocks) {
+    for (const { reach, rock: a } of rocks) {
       if (!a.velocity) {
         continue;
       }
-      const reach = reachOf(a);
       for (const at of worldCellsNear(grid, reach + maximumReach, a)) {
-        for (const b of cells.get(worldCellKey(grid, at)) ?? []) {
+        for (const { reach: otherReach, rock: b } of cells.get(worldCellKey(grid, at)) ?? []) {
           if (b === a || (moving.has(a) && moving.has(b) && b.id < a.id)) {
             continue;
           }
-          const combinedReach = reach + reachOf(b);
+          const combinedReach = reach + otherReach;
           // Leave floating-point boundary decisions and aliases to the original distance check.
           const limit = combinedReach * (1 + 4 * Number.EPSILON);
           if (
