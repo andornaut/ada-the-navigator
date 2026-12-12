@@ -151,7 +151,9 @@ length or activity before adding more mandatory steps.
 
 ### Dialogue navigation
 
-On Earth and in space, Next advances a linear page with a single forward choice.
+On Earth and in space, Next opens another dialogue page. Use Done for a
+generic final action that closes the conversation. Keep authored action labels
+such as Take the holodisk on the actions they describe.
 Show Previous only when a preceding page exists, including at topic lists and
 internal forks reached from that page. A topic list on a conversation's opening page
 never shows Previous, also when Ada returns to it from a topic, so it keeps
@@ -161,9 +163,9 @@ the last page shown. A topic answer's parent is its topic list; a topic list's
 parent is the page before the line that introduces it, so a list on the opening
 page has none. Where branches rejoin, the parent is the branch page Ada came
 through. After Ada returns to a topic list, Previous from it never reaches the
-topic answer she left. Previous leaves applied outcomes intact. The navigation row sits at the bottom. Next is
-primary and Previous is secondary. Previous sits at the row's left edge and Next
-at its right edge, alone or together.
+topic answer she left. Previous leaves applied outcomes intact. The navigation
+row sits at the bottom. Next or Done is primary at the right edge. Previous is
+secondary at the left edge.
 
 Show Skip separately at the top right only when both the current page and its
 immediate next page show Next. Skip can pass optional dialogue and stops at an
