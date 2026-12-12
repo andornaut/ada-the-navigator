@@ -7,11 +7,14 @@ import { GALAXY_MAP_STYLE } from "./galaxyMap.ts";
 
 it("ties the filled state cues to the marker labels and retains the unlock pulse", () => {
   for (const position of ["1", "2", "3", "4", "5", "6", "earth"]) {
-    for (const state of ["[data-selected]", ":active"]) {
+    for (const state of ["[data-selected]", "[data-ui-pressed]"]) {
       expect(GALAXY_MAP_STYLE).toContain(
         `[data-position="${position}"]${state}) > [data-route-label="${position}"]`,
       );
     }
+    expect(GALAXY_MAP_STYLE).not.toContain(
+      `[data-position="${position}"]:active) > [data-route-label="${position}"]`,
+    );
   }
   expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-ring");
   expect(GALAXY_MAP_STYLE).not.toContain(".ada-route-frame");

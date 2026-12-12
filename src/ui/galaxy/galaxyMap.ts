@@ -184,7 +184,8 @@ const labelCue = (state: string) =>
     )
     .join(",\n");
 const SELECTED_LABEL = labelCue("[data-selected]");
-const PRESSED_LABEL = labelCue(":active");
+// The Kit owns the marker press; the chart paints its feedback on the sibling label.
+const PRESSED_LABEL = labelCue("[data-ui-pressed]");
 
 // The kicker and name share the heading space. Move them together within the space
 // above the first prose line, leaving the preview and the text stack in normal flow.
@@ -627,7 +628,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      pressFeedback: "manual",
     });
     const button = kit.element;
     bindings.push(kit);
@@ -715,7 +715,6 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
           ? { kind: "disabled" }
           : { kind: "available" },
     }),
-    pressFeedback: "manual",
   });
   const earth = earthKit.element;
   bindings.push(earthKit);

@@ -1446,7 +1446,8 @@ export function buildScene(scene: UiContext): void {
     },
     onJumpRefused: () => apply(() => scene.model.refuseLockedJump()),
     onStep: (delta) => apply(() => scene.model.stepGalaxy(delta)),
-    onView: (position) => apply(() => scene.model.viewGalaxy(position)),
+    // A marker can gain focus during its own pointer press. Its panel change keeps that press.
+    onView: (position) => apply(() => scene.model.viewGalaxy(position), { preserveInput: true }),
     reducedMotion: () => scene.controls.reducedMotion(),
   });
   partial.push(() => scene.galaxies.dispose());
