@@ -214,7 +214,7 @@ rect's bottom-left corner.
 | `MAP_PANEL.textTop`   | 4     | Padding above and below the text block's 20 line pitch |
 | `MAP_PANEL.reasonGap` | 8     | Content block to the reason (`SPACING.gap`)            |
 
-The first row, left to right, with both parts vertically centred:
+The first row, left to right:
 
 1. The place's chip, 28, drawn with the field's resting face and glyph and
    without the tracked indicator.
@@ -223,6 +223,10 @@ The first row, left to right, with both parts vertically centred:
    "{type} · {distance}" (`TYPE.body`, supporting `#b8b3c9`), then, when the
    place is the held job's target, "Job: {objective}" (`TYPE.body`,
    supporting). A job's own spot shows its name only.
+
+When only the name is shown, vertically centre the chip and text block in
+the row. When a detail line is shown, align the chip's visible glyph to the
+name's visible label and leave the detail lines in place.
 
 Travel here, Quest and tracking share one left-aligned row below the chip and
 text. Each secondary `TEXT_BUTTON` is 48 high. Travel's label, Stardust icon
