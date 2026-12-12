@@ -36,3 +36,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0497 | Ramp frigates, add ambient capitals, wreck platforms and workers         | [ada-0497.md](../work/ada-0497.md) |
 | ada-0501 | Give enemies engine level 2 from Needle on                               | [ada-0501.md](../work/ada-0501.md) |
 | ada-0673 | Draw ambient escorts once per heavy spawn group                          | [ada-0673.md](../work/ada-0673.md) |
+| ada-0675 | Apply the approved encounter cell occupancy by galaxy                    | [ada-0675.md](../work/ada-0675.md) |
