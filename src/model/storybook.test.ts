@@ -402,7 +402,9 @@ describe("story runs", () => {
   it("shows Skip only across adjacent linear Next pages", () => {
     const model = started();
     const showsNext = (view: typeof model.storyView) =>
-      Boolean(view && !view.page.sleep && !view.page.action && !view.choices.length);
+      Boolean(
+        view && !view.terminal && !view.page.sleep && !view.page.action && !view.choices.length,
+      );
     const states = new Set<string>();
     for (let turns = 0; model.storyView && turns < 80; turns++) {
       const view = model.storyView;
@@ -426,6 +428,7 @@ describe("story runs", () => {
           states.add("before-fork");
         }
         if (!successor) {
+          expect(view.terminal ?? false).toBe(!view.page.action);
           states.add("final");
         }
       }

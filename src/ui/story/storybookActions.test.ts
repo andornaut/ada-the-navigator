@@ -255,7 +255,7 @@ function setup(
     );
   const unregister = actions.dispose;
   const options = {
-    labels: { next: "Next", previous: "Previous", skip: "Skip" },
+    labels: { done: "Done", next: "Next", previous: "Previous", skip: "Skip" },
     onChoose: vi.fn(),
     onNext: vi.fn(),
     onPrevious: vi.fn(),
@@ -867,6 +867,21 @@ it("preserves a moving primary joystick while the canonical Controls root handle
     f.use.dispose();
     f.actionRoot.dispose();
     f.story.dispose();
+  }
+});
+
+it("keeps the same forward control for Next, Done and an authored action", () => {
+  const f = setup();
+  try {
+    const next = f.button("story-next");
+    expect(next.textContent).toBe("Next");
+    f.story.show({ ...page, terminal: true });
+    expect(next.textContent).toBe("Done");
+    f.story.show({ ...page, action: "Take the holodisk", terminal: true });
+    expect(next.textContent).toBe("Take the holodisk");
+  } finally {
+    f.story.dispose();
+    f.unregister();
   }
 });
 

@@ -1004,7 +1004,7 @@ try {
     }
     assert.ok(remaining > 0, "Interaction should reach its outcome or close");
     const skip = card.locator('[data-action="dialogue-skip"]:visible');
-    const next = card.getByRole("button", { name: CONTENT.labels.next, exact: true });
+    const next = card.locator('[data-dialogue-edge="end"] button');
     if (await skip.isVisible()) {
       await skip.click();
     } else if (await next.isVisible()) {

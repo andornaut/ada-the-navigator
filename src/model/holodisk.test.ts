@@ -260,6 +260,7 @@ describe("galaxy one's handover", () => {
   it("is spoken by the workshop and resumes from a reload", () => {
     const model = partsAboard();
     deliverParts(model);
+    expect(model.dialogueContinues(model.state.dialogue!)).toBe(true);
     model.choose("continue");
     expect(model.state.dialogue).toMatchObject({
       context: "holodiskHandover",
@@ -269,7 +270,7 @@ describe("galaxy one's handover", () => {
     // A reload during the handover resumes it and continues to the insertion's first page aboard.
     const resumed = relaunch(CONTENT, model.save());
     resumed.continueGame();
-    expect(resumed.state.dialogue).not.toBeNull();
+    expect(resumed.dialogueContinues(resumed.state.dialogue!)).toBe(true);
     resumed.choose("continue");
     expect(resumed.storyView?.page).toMatchObject({ holodisk: true, id: "holodisk:0" });
     expect(resumed.storyView?.page.text).toBe(inserted[0]);
@@ -288,7 +289,11 @@ describe("galaxy one's handover", () => {
     expect(again.screen).toBe("story");
     expect(again.storyView?.page).toEqual(page);
     expect(again.saveDocument().flight).toEqual(beforeReload.flight);
-    expect(readStory(again).map(({ id }) => id)).toEqual(["holodisk:1", "holodisk:memory"]);
+    expect(again.storyView?.terminal).toBeUndefined();
+    again.storyNext();
+    expect(again.storyView).toMatchObject({ page: { id: "holodisk:memory" }, terminal: true });
+    again.storyNext();
+    expect(again.storyView).toBeNull();
     expect(again.state.progress).toEqual(progress);
     expect(again.state.dialogue).toBeNull();
   });

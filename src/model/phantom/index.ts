@@ -19,6 +19,7 @@ export {
   phantomObjective,
   phantomObjectiveIndex,
   type PhantomProgress,
+  phantomSalvageFollows,
   phantomWaypoint,
   prepareNextPhantomEncounter,
   settlePhantomSurrender,

@@ -1788,6 +1788,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   const f = stationWithTalk(() => ({
     choose,
     context: { galaxy: 5, progress: { stage: 0 } },
+    continues: live === arrival,
     panel: live,
     stationId: "station:0,0",
   }));
@@ -1823,7 +1824,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   // The same Previous and Next show on the topic's page.
   expect(f.button("Previous")).toBe(f.panel.paging.previous);
   expect(f.button("Next")).toBe(next);
-  expect(next.getAttribute("data-ui-button-role")).toBe("secondary");
+  expect(next.getAttribute("data-ui-button-role")).toBe("primary");
   expect([f.panel.paging.previous.hidden, next.hidden]).toEqual([false, false]);
   expect(f.button("Previous").getAttribute("data-ui-button-role")).toBe("secondary");
   expect(f.doc.activeElement).toBe(f.button("Next"));
@@ -1862,9 +1863,9 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   f.press(f.button("Previous"));
   expect(f.panel.showLine).toHaveBeenLastCalledWith("Ada", "I'll look at the beacon.", "story");
   f.press(f.button("Next"));
-  expect(choose).toHaveBeenCalledOnce();
-
-  const previousVisit = f.button("Next");
+  const previousVisit = f.button("Done");
+  f.press(previousVisit);
+  expect(choose).toHaveBeenCalledTimes(2);
   f.press(f.action("undock"));
   expect(f.undock).toHaveBeenCalledOnce();
   f.station.setOpen(false);
@@ -1876,7 +1877,7 @@ it("opens eligible Talk on the left and preserves the Wick page, history and rea
   // One stable Next serves every visit: the reopened visit's answer page now owns it.
   f.press(f.button("What do beacons do?"));
   expect(f.button("Next")).toBe(previousVisit);
-  expect(choose).toHaveBeenCalledOnce();
+  expect(choose).toHaveBeenCalledTimes(2);
 });
 
 it("keeps the keeper name on the Talk pane and removes Talk eligibility when the caller withdraws it", () => {

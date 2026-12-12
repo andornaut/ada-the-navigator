@@ -1301,6 +1301,7 @@ export function buildScene(scene: UiContext): void {
               galaxy: flight.galaxy,
               progress: progress[flight.galaxy],
             },
+            continues: visit.panel !== null && scene.model.dialogueContinues(visit.panel),
           }
         : null;
     },
@@ -1373,7 +1374,12 @@ export function buildScene(scene: UiContext): void {
   partial.push(() => scene.quantum?.dispose());
   // The home half: storybook pages, galaxy selection and Restart's confirm.
   scene.storybook = createStorybook(scene.controls.overlay, {
-    labels: { next: label("next"), previous: label("previous"), skip: label("skip") },
+    labels: {
+      done: label("done"),
+      next: label("next"),
+      previous: label("previous"),
+      skip: label("skip"),
+    },
     onChoose: (index) => apply(() => scene.model.storyChoose(index)),
     onNext: () => apply(() => scene.model.storyNext()),
     onPrevious: () => apply(() => scene.model.storyPrevious()),
@@ -2203,6 +2209,7 @@ export function refreshScene(
       progress: state.progress[interactionGalaxy],
     },
     interactionPanel,
+    interactionPanel !== null && scene.model.dialogueContinues(interactionPanel),
   );
   const flightGalaxy =
     (state.mode === "space" ? state.flight?.galaxy : undefined) ??
@@ -2217,7 +2224,7 @@ export function refreshScene(
   const selected = scene.model.galaxyMapSelection;
   scene.storybook.show(
     story && {
-      ...storyPageView(story.page, story.choices, story.canGoBack, story.canSkip),
+      ...storyPageView(story.page, story.choices, story.canGoBack, story.canSkip, story.terminal),
       run: story.run,
       ...(isAboard(story.page.background) && aboardShips.get(scene)
         ? {

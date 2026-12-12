@@ -19,6 +19,7 @@ import { matchingDialogueText } from "../dialogueText.ts";
 export interface StationTalkVisit {
   readonly stationId: string;
   readonly context: InteractionContext;
+  readonly continues?: boolean;
   readonly panel: DialogueState | null;
   readonly choose: (panel: DialogueState, id: string) => void;
 }
@@ -72,7 +73,7 @@ export function createStationTalk(
     }
     panel = visit.panel;
     if (panel) {
-      state.show(interactionCopy(visit.context, panel), panel);
+      state.show(interactionCopy(visit.context, panel), panel, visit.continues);
     } else {
       state.hide();
       clearActions();
@@ -181,7 +182,7 @@ export function createStationTalk(
     } else if (state.nextAction === "page") {
       add(CONTENT.labels.next ?? "", () => state.advance(), "end", true);
     } else if (state.nextAction === "continue") {
-      add(CONTENT.labels.next ?? "", () => choose("continue"), "end", true);
+      add(CONTENT.labels[state.forwardLabel!] ?? "", () => choose("continue"), "end", true);
     } else {
       for (const choice of state.choices) {
         add(

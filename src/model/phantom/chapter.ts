@@ -808,6 +808,13 @@ export function usePhantom(context: PhantomContext, id: string): ChapterResult |
   }
   return undefined;
 }
+export function phantomSalvageFollows(context: PhantomContext): boolean {
+  return (
+    !context.progress.holodisk &&
+    salvageTarget(context.content, context.flight)?.id === PHANTOM_FLAGSHIP
+  );
+}
+
 /** Only the offered Continue commits the settlement or holodisk outcome. */
 export function choosePhantom(
   context: PhantomContext,
@@ -842,8 +849,7 @@ export function choosePhantom(
   }
   if (
     key === "flagshipSalvage" &&
-    !context.progress.holodisk &&
-    salvageTarget(context.content, context.flight)?.id === PHANTOM_FLAGSHIP &&
+    phantomSalvageFollows(context) &&
     salvage(context.content, context.flight)
   ) {
     const state = stateOf(context)!;

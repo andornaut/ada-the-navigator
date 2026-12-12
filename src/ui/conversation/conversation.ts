@@ -771,7 +771,7 @@ export function createInteractionCard(
       } else if (state.nextAction === "page") {
         navigation.next = page(CONTENT.labels.next ?? "", () => state.advance());
       } else if (state.nextAction === "continue") {
-        navigation.next = page(CONTENT.labels.next ?? "", () =>
+        navigation.next = page(CONTENT.labels[state.forwardLabel!] ?? "", () =>
           state.choose("continue", () => options.choose("continue")),
         );
       } else {
@@ -864,7 +864,7 @@ export function createInteractionCard(
       modal.remove();
     },
     isOpen: () => !modal.hidden,
-    show(nextContext: InteractionContext, panel: DialogueState | null) {
+    show(nextContext: InteractionContext, panel: DialogueState | null, continues = false) {
       if (disposed) {
         return;
       }
@@ -891,7 +891,7 @@ export function createInteractionCard(
       context = nextContext;
       presentation = panel.presentation;
       const copy = interactionCopy(context, panel);
-      state.show(copy, panel);
+      state.show(copy, panel, continues);
       const next = JSON.stringify(panel);
       if (signature !== next) {
         signature = next;

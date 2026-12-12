@@ -244,6 +244,7 @@ import { clearNeedleEnemies, ensureNeedleDebris } from "../needle/contact/index.
 import { setNeedleActivity } from "../needle/index.ts";
 import {
   NEEDLE_CADENCE,
+  needleFollowUp,
   type NeedleTrackedObjective,
   needleTrackedObjective,
 } from "../needle/runtime/index.ts";
@@ -251,6 +252,7 @@ import type { MarkerDetails, PennyMarker, PennyPoint } from "../pennyMarkers.ts"
 import { campaignAllyRoster, type PhantomAllySpec } from "../phantom/allies/index.ts";
 import {
   type PhantomContext,
+  phantomSalvageFollows,
   phantomWaypoint,
   queuePhantomBlockadeCue,
   settlePhantomSurrender,
@@ -510,7 +512,12 @@ import {
   storyCardDue,
   travelStationSite,
 } from "./stationVisits.ts";
-import { projectStoryView, storyPageCanSkip, storyRoomPage } from "./storyView.ts";
+import {
+  projectStoryView,
+  storyPageCanSkip,
+  storyPageContinues,
+  storyRoomPage,
+} from "./storyView.ts";
 import {
   projectTargetMarkers,
   scanLeadAvailable,
@@ -580,6 +587,7 @@ export interface StoryRun {
 }
 export interface StoryView {
   readonly page: StoryPage;
+  readonly terminal?: true;
   /** The story run the page belongs to. */
   readonly run: StoryRun;
   readonly canGoBack: boolean;
@@ -2506,6 +2514,11 @@ export class GameModel {
       {
         canSkip: (page) => this.storyCanSkip(position, page),
         choosingReplay: () => this.choosingReplay,
+        continues: (page) =>
+          storyPageContinues(position.scene, page) ||
+          (position.scene.lead === "flight" &&
+            this.state.dialogue?.context === HOLODISK_MOMENT &&
+            this.phantomAfterDiskDue()),
         label: (key) => this.label(key),
         replayChoices: () =>
           this.replayChapters.map((galaxy) => ({
@@ -4908,6 +4921,10 @@ export class GameModel {
     this.complete();
     recordCombatDefeats(this.state.achievements, 1);
     this.achievementCelebrations.sync();
+  }
+
+  private phantomAfterDiskDue(): boolean {
+    return this.state.selectedGalaxy === 6 && this.current.holodisk && this.current.questComplete;
   }
 
   private showPhantomAftermath(): void {
@@ -7558,6 +7575,25 @@ export class GameModel {
   get jobScenery(): JobScenery {
     return projectJobScenery(this.jobNavigation, this.state);
   }
+  /** Whether an offered generic continuation opens another page in the current dialogue flow. */
+  dialogueContinues(panel: DialogueState): boolean {
+    const flight = this.state.flight;
+    const context = flight ? { content: this.content, flight, progress: this.current } : undefined;
+    if (context?.flight.galaxy === 4 && panel.context.startsWith("needle.")) {
+      return needleFollowUp(context, panel.context) !== undefined;
+    }
+    if (context?.flight.galaxy === 6 && panel.context === "phantom.flagshipSalvage") {
+      return phantomSalvageFollows(context);
+    }
+    return (
+      this.chapter.dialogue[panel.context]?.then !== undefined ||
+      panel.context === "holodiskHandover" ||
+      (context?.flight.galaxy === 5 &&
+        (panel.context === "andromeda:holodisk" || panel.context === "andromeda:repaired") &&
+        context.progress.holodisk)
+    );
+  }
+
   choose(id: string): void {
     this.followingQuestSteps(() => this.chooseDialogue(id));
   }
@@ -8240,11 +8276,7 @@ export class GameModel {
         ) {
           this.current.needleMemoryRead = true;
         }
-        if (
-          this.state.selectedGalaxy === 6 &&
-          this.current.holodisk &&
-          this.current.questComplete
-        ) {
+        if (this.phantomAfterDiskDue()) {
           this.showPhantomAftermath();
         }
       }

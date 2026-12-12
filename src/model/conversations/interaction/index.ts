@@ -48,6 +48,7 @@ type ResolvedTopicExit = { readonly index: number; readonly label: string };
 
 interface InteractionFrame {
   readonly copy: InteractionCopy;
+  readonly continues: boolean;
   /** The page whose outcome opened this panel, the parent of the panel's opening page. */
   readonly origin: InteractionFrame | undefined;
   readonly page: InteractionPage;
@@ -184,7 +185,7 @@ export class InteractionConversation {
   private readonly completed = new Set<string>();
   private docked: string | undefined;
 
-  show(copy: InteractionCopy, panel: InteractionFrame["panel"]): void {
+  show(copy: InteractionCopy, panel: InteractionFrame["panel"], continues = false): void {
     if (panel === this.live) {
       return;
     }
@@ -193,6 +194,7 @@ export class InteractionConversation {
     const origin =
       this.choosing && this.live && this.frame?.panel === this.live ? this.frame : undefined;
     const next: InteractionFrame = {
+      continues,
       copy,
       origin,
       page: interactionFirstPage(topicExit),
@@ -289,21 +291,36 @@ export class InteractionConversation {
     return this.frame ? interactionNextAction(this.frame) : undefined;
   }
 
+  get forwardLabel(): "done" | "next" | undefined {
+    return this.frame ? this.labelFor(this.frame) : undefined;
+  }
+
+  private labelFor(frame: InteractionFrame): "done" | "next" | undefined {
+    const action = interactionNextAction(frame);
+    if (action === "page") {
+      return "next";
+    }
+    if (action === "continue") {
+      return frame.continues || this.applied.get(frame.panel)?.id === "continue" ? "next" : "done";
+    }
+    return undefined;
+  }
+
   /** An unvisited model continuation has no known successor until the caller commits it. */
   get canSkip(): boolean {
     const frame = this.frame;
-    if (!frame) {
+    if (!frame || this.forwardLabel !== "next") {
       return false;
     }
     const page = interactionNextPage(frame);
     if (page) {
-      return interactionNextAction({ ...frame, page }) !== undefined;
+      return this.labelFor({ ...frame, page }) === "next";
     }
     const applied = this.applied.get(frame.panel);
     return (
       this.nextAction === "continue" &&
       applied?.id === "continue" &&
-      interactionNextAction(applied.next) !== undefined
+      this.labelFor(applied.next) === "next"
     );
   }
 

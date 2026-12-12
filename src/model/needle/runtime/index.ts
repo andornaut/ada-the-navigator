@@ -285,7 +285,7 @@ export function useNeedle(context: ChapterContext, id: string): ChapterResult | 
   return undefined;
 }
 function canCollect(context: ChapterContext): boolean {
-  if (context.progress.holodisk || progressOf(context).eyeLit !== NEEDLE.eyeGates) {
+  if (context.progress.holodisk || context.progress.needle?.eyeLit !== NEEDLE.eyeGates) {
     return false;
   }
   const disk = context.flight.objects.find(
@@ -296,6 +296,17 @@ function canCollect(context: ChapterContext): boolean {
     Math.hypot(context.flight.player.x - disk.x, context.flight.player.y - disk.y) <=
       context.content.tuning.talkRange,
   );
+}
+/** The next authored panel or memory reached by a generic continuation. */
+export function needleFollowUp(context: ChapterContext, id: string) {
+  const progress = context.progress.needle;
+  if (id === "needle.arrival" && !progress?.met) {
+    return "practice";
+  }
+  if (id === "needle.practice" && progress?.met && !progress.briefed) {
+    return "learning";
+  }
+  return id === "needle.collect" && canCollect(context) ? "holodisk" : undefined;
 }
 export function chooseNeedle(
   context: ChapterContext,
@@ -343,15 +354,16 @@ export function chooseNeedle(
   if (choice !== "continue") {
     return {};
   }
-  if (dialogue.context === "needle.collect") {
-    return canCollect(context) ? { complete: true, holodisk: {} } : {};
+  const next = needleFollowUp(context, dialogue.context);
+  if (next === "holodisk") {
+    return { complete: true, holodisk: {} };
   }
-  if (dialogue.context === "needle.arrival" && !progress.met) {
+  if (next === "practice") {
     progress.met = true;
     context.progress.introduced = true;
     return { dialogue: panel("practice") };
   }
-  if (dialogue.context === "needle.practice" && progress.met && !progress.briefed) {
+  if (next === "learning") {
     return { dialogue: learningPanel() };
   }
   if (

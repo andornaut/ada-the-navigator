@@ -67,12 +67,14 @@ import {
 import { createStoryOverlay } from "./storySceneView.ts";
 
 export interface StoryLabels {
+  readonly done: string;
   readonly next: string;
   readonly previous: string;
   readonly skip: string;
 }
 
 export interface StoryPageView {
+  readonly terminal?: true;
   readonly background: Background;
   /**
    * An aboard page's title ship, in the selected paint with its page's jets, drawn on the aboard
@@ -114,9 +116,11 @@ export function storyPageView(
   choices: readonly StoryChoice[],
   canGoBack: boolean,
   canSkip: boolean,
+  terminal?: true,
 ): StoryPageView {
   return {
     background: page.background,
+    ...(terminal ? { terminal } : {}),
     canGoBack,
     canSkip: canSkip && showsStoryNext(page) && choices.length === 0,
     ...(page.heading ? { heading: page.heading } : {}),
@@ -674,7 +678,10 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     const linear = page.next && !page.action;
     controls.classList.toggle("ada-story-linear", linear);
     next.hidden = !page.next;
-    nextAction.setContent({ kind: "text", label: page.action ?? labels.next });
+    nextAction.setContent({
+      kind: "text",
+      label: page.action ?? (page.terminal ? labels.done : labels.next),
+    });
     dialogue.fit();
     return buttons;
   };

@@ -514,7 +514,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   // The keeper's line and Talk's choices: the dialogue panel's content in the Station card's
   // body, which owns its close X.
   const talkPaging = createDialoguePaging(
-    { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
+    { appearance: ADA_FACED_TEXT_BUTTON, next: "primary" },
     parent,
   );
   const panel = createDialoguePanel({ paging: talkPaging, title: labels.station });

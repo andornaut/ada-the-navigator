@@ -13,6 +13,7 @@ import type { StoryRun, StoryView } from "./gameModel.ts";
 interface StoryViewContext {
   readonly canSkip: (page: StoryPage) => boolean;
   readonly choosingReplay: () => boolean;
+  readonly continues: (page: StoryPage) => boolean;
   readonly label: (key: string) => string;
   readonly replayChoices: () => readonly StoryChoice[];
   readonly roomHasReplays: () => boolean;
@@ -45,9 +46,22 @@ export function projectStoryView(context: StoryViewContext, position: StoryPosit
     choices: context.roomHasReplays()
       ? [{ label: context.label("replayChapter") }]
       : shownChoices(position),
+    ...(!page.action && !page.choices && !context.continues(page)
+      ? { terminal: true as const }
+      : {}),
     page,
     run: context.run(),
   };
+}
+
+/** Scene transitions that keep the dialogue open, including transitions to a fresh story run. */
+export function storyPageContinues(scene: Scene, page: StoryPage): boolean {
+  return (
+    page.next !== undefined ||
+    scene.lead === "home" ||
+    scene.lead === "visit" ||
+    scene.lead === "board"
+  );
 }
 
 export function storyPageCanSkip(
@@ -56,7 +70,7 @@ export function storyPageCanSkip(
   position: StoryPosition,
   page: StoryPage,
 ): boolean {
-  if (!showsStoryNext(page)) {
+  if (!showsStoryNext(page) || !storyPageContinues(position.scene, page)) {
     return false;
   }
   const { scene } = position;
@@ -64,12 +78,20 @@ export function storyPageCanSkip(
     const next = scene.pages.find(({ id }) => id === page.next);
     const following =
       next?.sleep && playedInterlude(scene) ? scene.pages.find(({ id }) => id === next.next) : next;
-    return following !== undefined && showsStoryNext(following);
+    return (
+      following !== undefined && showsStoryNext(following) && storyPageContinues(scene, following)
+    );
   }
   // The run preview is built through the same scene transitions as Next.
   const index = runScenes().findIndex(({ id }) => id === scene.id);
-  const following = index < 0 ? undefined : runScenes()[index + 1]?.pages[0];
-  return following !== undefined && showsStoryNext(following);
+  const nextScene = index < 0 ? undefined : runScenes()[index + 1];
+  const following = nextScene?.pages[0];
+  return (
+    nextScene !== undefined &&
+    following !== undefined &&
+    showsStoryNext(following) &&
+    storyPageContinues(nextScene, following)
+  );
 }
 
 export function storyRoomPage(

@@ -1875,17 +1875,33 @@ describe("Use conversation paging", () => {
     const run = new InteractionConversation();
     const linear = { ...panel, choices: [{ id: "continue", label: "Continue" }] };
     const singleLine = { ...copy, lines: [copy.lines[0]!], topics: [] };
-    run.show(singleLine, linear);
-    expect(run).toMatchObject({ canSkip: false, nextAction: "continue" });
+    run.show(singleLine, linear, true);
+    expect(run).toMatchObject({ canSkip: false, forwardLabel: "next", nextAction: "continue" });
 
-    const apply = vi.fn(() => run.show(singleLine, { ...linear, context: "successor" }));
+    const apply = vi.fn(() => run.show(singleLine, { ...linear, context: "successor" }, true));
     run.choose("continue", apply);
-    expect(run).toMatchObject({ canSkip: false, nextAction: "continue" });
+    expect(run).toMatchObject({ canSkip: false, forwardLabel: "next", nextAction: "continue" });
     run.previous();
-    expect(run).toMatchObject({ canSkip: true, nextAction: "continue" });
+    expect(run).toMatchObject({ canSkip: true, forwardLabel: "next", nextAction: "continue" });
     run.skip();
     expect(run.afterAppliedOutcome).toBe(false);
     expect(apply).toHaveBeenCalledOnce();
+  });
+
+  it("uses Next for another page, Done at a generic end, and preserves a named outcome", () => {
+    const run = new InteractionConversation();
+    const linear = { ...panel, choices: [{ id: "continue", label: "Continue" }] };
+    const twoPages = { ...copy, topics: [] };
+    run.show(twoPages, linear);
+    expect(run).toMatchObject({ canSkip: false, forwardLabel: "next" });
+    run.advance();
+    expect(run).toMatchObject({ canSkip: false, forwardLabel: "done" });
+
+    const named = { id: "continue", label: "Take the holodisk" };
+    run.show(twoPages, { ...panel, choices: [named] }, true);
+    run.advance();
+    expect(run.forwardLabel).toBeUndefined();
+    expect(run.choices).toEqual([named]);
   });
 
   it("puts a story panel's resume action and outcome choices on the quest route", () => {
