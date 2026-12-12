@@ -622,6 +622,20 @@ export function selectedPanelMaxHeight(fit: Rect, bottom: number): number {
   return Math.max(0, bottom - fit.y - 2 * MAP_SYMBOL.ring.reserve - SPACING.gap);
 }
 
+function focusRegion(fit: Rect, panelTop: number | null): Rect {
+  const reach = MAP_SYMBOL.ring.reserve;
+  const bottom = Math.min(
+    fit.y + fit.height,
+    panelTop === null ? Infinity : panelTop - SPACING.gap,
+  );
+  return {
+    height: Math.max(0, bottom - fit.y - 2 * reach),
+    width: Math.max(0, fit.width - 2 * reach),
+    x: fit.x + reach,
+    y: fit.y + reach,
+  };
+}
+
 /**
  * Keep clear: the least pan that puts a selected chip and its ring inside the fit region and at
  * least SPACING.gap above the panel's top (or the fit region's bottom without a panel), as far as
@@ -635,18 +649,79 @@ export function keepClear(
   place: Point,
   view: MapView,
 ): MapView {
-  const reach = MAP_SYMBOL.ring.reserve;
-  const bottom = Math.min(
-    fit.y + fit.height,
-    panelTop === null ? Infinity : panelTop - SPACING.gap,
+  return clampView(
+    inner,
+    field,
+    panInside(focusRegion(fit, panelTop), toScreen(inner, view, place), view),
   );
-  const clear: Rect = {
-    height: Math.max(0, bottom - fit.y - 2 * reach),
-    width: Math.max(0, fit.width - 2 * reach),
-    x: fit.x + reach,
-    y: fit.y + reach,
-  };
-  return clampView(inner, field, panInside(clear, toScreen(inner, view, place), view));
+}
+
+/** Keep the cue clear of the header when fitting the map or a chip. */
+export function keepTrackedIndicatorClear(
+  {
+    field,
+    fit,
+    header,
+    inner,
+    panelTop,
+  }: {
+    readonly field: Rect;
+    readonly fit: Rect;
+    readonly header: Rect;
+    readonly inner: MapRegion;
+    readonly panelTop: number | null;
+  },
+  tracked: Point,
+  view: MapView,
+  focus: Point | null,
+): MapView {
+  const { height, top, width } = MAP_SYMBOL.objective.box;
+  const half = width / 2;
+  const right = header.x + header.width;
+  const bottom = header.y + header.height;
+  const overlaps = ({ x, y }: Point) =>
+    x + half > header.x && x - half < right && y - top < bottom && y - top + height > header.y;
+  const start = toScreen(inner, view, tracked);
+  if (header.width <= 0 || header.height <= 0 || !overlaps(start)) {
+    return view;
+  }
+
+  // Move down or around the header. The cue should stay on-screen, and the existing chip fit
+  // still takes priority where the map bounds or place panel leave no room.
+  const gutter = 1;
+  const deltas = [
+    { x: 0, y: bottom + top + gutter - start.y },
+    { x: right + half + gutter - start.x, y: 0 },
+    { x: header.x - half - gutter - start.x, y: 0 },
+  ].sort((a, b) => Math.abs(a.x + a.y) - Math.abs(b.x + b.y));
+  const room = focusRegion(fit, panelTop);
+  for (const delta of deltas) {
+    const moved = panView(inner, field, delta, view);
+    const cue = toScreen(inner, moved, tracked);
+    if (
+      overlaps(cue) ||
+      cue.x - half < field.x ||
+      cue.x + half > field.x + field.width ||
+      cue.y - top < field.y ||
+      cue.y - top + height > field.y + field.height
+    ) {
+      continue;
+    }
+    if (focus) {
+      const at = toScreen(inner, moved, focus);
+      const tolerance = 0.001;
+      if (
+        at.x < room.x - tolerance ||
+        at.x > room.x + room.width + tolerance ||
+        at.y < room.y - tolerance ||
+        at.y > room.y + room.height + tolerance
+      ) {
+        continue;
+      }
+    }
+    return moved;
+  }
+  return view;
 }
 
 /** Places in reading order: drawn centre top to bottom, then left to right. */

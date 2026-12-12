@@ -10138,6 +10138,22 @@ export function batchCaptures(ctx) {
         const selector = `[data-dialog="map"] button[data-place="${growers.id}"]`;
         const chip = local.locator(selector);
         const indicator = map.locator(`.ada-map-tracked[data-place="${growers.id}"]`);
+        const cuePlacement = () =>
+          map.evaluate((node) => {
+            const triangle = node.querySelector(".ada-map-tracked").getBoundingClientRect();
+            const header = node.querySelector(".ada-map-header").getBoundingClientRect();
+            return {
+              overlaps:
+                triangle.right > header.left &&
+                triangle.left < header.right &&
+                triangle.bottom > header.top &&
+                triangle.top < header.bottom,
+              x: triangle.x,
+              y: triangle.y,
+            };
+          });
+        const initialCue = await cuePlacement();
+        assert.equal(initialCue.overlaps, false, `${name}: opening cue clears the header`);
         const resting = await face(chip);
         const restingBox = await chip.boundingBox();
         const tipOffset = async () =>
@@ -10163,7 +10179,42 @@ export function batchCaptures(ctx) {
         await local.locator(`${other}[aria-pressed="true"]`).waitFor();
         assert.equal(await indicator.getAttribute("data-selected"), null);
         await ctx.pageShot(`${name}-local-other-selected.png`);
-        faces.push({ kind: "local", name, resting, selected, trackOffset });
+        const remoteCue = await cuePlacement();
+        assert.equal(remoteCue.overlaps, false, `${name}: remote cue clears the header`);
+        // The user can drag the map under its chrome. Both places must follow the same delta.
+        const dragStart = { x: view.viewport.width * 0.85, y: view.viewport.height * 0.55 };
+        const beforeDrag = await chip.boundingBox();
+        const selectedBeforeDrag = await local.locator(other).boundingBox();
+        await local.mouse.move(dragStart.x, dragStart.y);
+        await local.mouse.down();
+        await local.mouse.move(dragStart.x - 210, dragStart.y - 65, { steps: 1 });
+        await local.mouse.up();
+        await local.evaluate(() => new Promise(requestAnimationFrame));
+        await local.evaluate(() => new Promise(requestAnimationFrame));
+        const afterDrag = await chip.boundingBox();
+        const selectedAfterDrag = await local.locator(other).boundingBox();
+        assert.ok(Math.abs(afterDrag.x - beforeDrag.x + 210) < 0.1);
+        assert.ok(Math.abs(afterDrag.y - beforeDrag.y + 65) < 0.1);
+        assert.ok(Math.abs(selectedAfterDrag.x - selectedBeforeDrag.x + 210) < 0.1);
+        assert.ok(Math.abs(selectedAfterDrag.y - selectedBeforeDrag.y + 65) < 0.1);
+        const draggedCue = await cuePlacement();
+        await ctx.pageShot(`${name}-local-panned.png`);
+        await keyboardFocus(local, selector);
+        const focusedCue = await cuePlacement();
+        assert.equal(focusedCue.overlaps, false, `${name}: focused cue clears the header`);
+        await ctx.pageShot(`${name}-local-panned-focus.png`);
+        assert.equal(await local.locator(other).getAttribute("aria-pressed"), "true");
+        faces.push({
+          draggedCue,
+          focusedCue,
+          initialCue,
+          kind: "local",
+          name,
+          remoteCue,
+          resting,
+          selected,
+          trackOffset,
+        });
       });
     });
     save("map-selected-faces.json", faces);

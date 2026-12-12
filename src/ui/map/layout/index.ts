@@ -10,6 +10,7 @@ export {
   fogReveal,
   innerRegion,
   keepClear,
+  keepTrackedIndicatorClear,
   MAP_COLORS,
   MAP_GLYPHS,
   MAP_PANEL,

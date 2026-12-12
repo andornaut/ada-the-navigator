@@ -80,6 +80,7 @@ import {
   fitRegion,
   innerRegion,
   keepClear,
+  keepTrackedIndicatorClear,
   MAP_COLORS,
   MAP_GLYPHS,
   MAP_PANEL,
@@ -1699,6 +1700,35 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     );
   };
 
+  const fitTrackedCue = (
+    { field, fit, inner, insets, size, unit }: ReturnType<typeof layout>,
+    current: MapView,
+    focus: MapPlace | null,
+  ): MapView => {
+    const tracked = places().find((place) => place.tracked);
+    if (!tracked) {
+      return current;
+    }
+    const measured = frameBoxIn(readFrameAxes(screen.ownerDocument), screen, header.element);
+    return keepTrackedIndicatorClear(
+      {
+        field,
+        fit,
+        header: {
+          height: measured.height / unit,
+          width: measured.width / unit,
+          x: measured.x / unit,
+          y: measured.y / unit,
+        },
+        inner,
+        panelTop: panelTop(size, insets, unit),
+      },
+      tracked,
+      current,
+      focus,
+    );
+  };
+
   const drawFog = (inner: Rect, unit: number, current: MapView) => {
     const map = state?.map;
     const context = fog.getContext("2d");
@@ -1759,9 +1789,18 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         chip.addEventListener("focus", () => {
           if (view && state) {
             const target = places().find((entry) => entry.id === id);
-            const { field, fit: region, inner: room, insets, size, unit } = layout();
+            const geometry = layout();
+            const { field, fit, inner, insets, size, unit } = geometry;
             if (target) {
-              view = keepClear(region, room, field, panelTop(size, insets, unit), target, view);
+              const fitted = keepClear(
+                fit,
+                inner,
+                field,
+                panelTop(size, insets, unit),
+                target,
+                view,
+              );
+              view = fitTrackedCue(geometry, fitted, target);
               render();
             }
           }
@@ -1792,10 +1831,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (!state || screen.hidden) {
       return;
     }
-    const { field, fit, inner, insets, size, unit } = layout();
-    if (!view) {
-      view = openingView(inner, field, worldSide(), places(), state.map.player);
-    }
+    const geometry = layout();
+    const { field, fit, inner, insets, size, unit } = geometry;
+    const opening = view === null;
+    view ??= openingView(inner, field, worldSide(), places(), state.map.player);
     if (mode === "full") {
       screen.style.setProperty("--map-field", state.field?.background ?? "");
       screen.dataset.light = String(state.field?.light === true);
@@ -1808,6 +1847,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (refittedPlace) {
       dressPanel();
       view = keepClear(fit, inner, field, panelTop(size, insets, unit), refittedPlace, view);
+    }
+    if (opening || refittedPlace) {
+      view = fitTrackedCue(geometry, view, refittedPlace);
     }
     const current = view;
     // Chips, kept by id and placed in reading order so Tab follows it.
