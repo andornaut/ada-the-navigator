@@ -107,6 +107,9 @@ class QuestNode extends EventTarget {
   getClientRects() {
     return [];
   }
+  getBoundingClientRect() {
+    return { height: this.tag === "h3" ? 20 : 48 };
+  }
   readonly classList = {
     add: (name: string) => this.classList.toggle(name, true),
     remove: (name: string) => this.classList.toggle(name, false),
@@ -275,6 +278,7 @@ const producer = vi.hoisted(() => ({
   disposeCard: vi.fn(),
   fit: vi.fn(),
   reveal: vi.fn(),
+  room: undefined as number | undefined,
 }));
 vi.mock("../modal.ts", async (load) => ({
   ...(await load<typeof import("../modal.ts")>()),
@@ -301,6 +305,7 @@ vi.mock("../kitCard.ts", async (load) => ({
     producer.card = { body, footer };
     return {
       body,
+      bodyRoom: () => producer.room,
       card,
       dispose: producer.disposeCard,
       fit: producer.fit,
@@ -323,6 +328,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   producer.disposeCard.mockClear();
   producer.reveal.mockClear();
+  producer.room = undefined;
 });
 function screenFixture(
   owned = true,
@@ -345,7 +351,7 @@ function screenFixture(
       setTimeout: (fn: () => void, delay: number) => setTimeout(fn, delay),
     },
   });
-  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "" }));
+  vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "", rowGap: "8px" }));
   const root = new QuestNode();
   if (owned) {
     fixtureActionRoot(root);
@@ -539,6 +545,52 @@ it("lists tracked projects under Community projects after Station jobs", () => {
   expect(root.querySelectorAll("h3").map(({ textContent }) => textContent)).toEqual([
     CONTENT.labels.questsJobsHeading,
   ]);
+  screen.dispose();
+});
+
+it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filtering", (room) => {
+  producer.room = room;
+  const jobs = Array.from({ length: 3 }, (_, index) => ({
+    ...trackableJob,
+    id: `job:${index}`,
+  }));
+  const project: QuestEntry = { ...trackableJob, id: "greenhouseRing", project: true };
+  const entries = [project, ...jobs, entry];
+  let tracked = true;
+  const { root, screen } = screenFixture(true, undefined, {
+    ...untracked(),
+    isTracked: (id) => tracked && id === project.id,
+  });
+  const buttons = () => root.querySelectorAll("button");
+  const rows = () => buttons().flatMap(({ dataset }) => dataset.questId ?? []);
+  const headings = () => root.querySelectorAll("h3").map(({ textContent }) => textContent);
+  const action = (name: string) => buttons().find(({ dataset }) => dataset.action === name);
+  screen.setState(entries, [], 1);
+  screen.open(null, "list", undefined, "pause");
+  const count = room === 228 ? 3 : 4;
+  const ordered = [entry.id, ...jobs.map(({ id }) => id), project.id];
+  expect(rows()).toEqual(ordered.slice(0, count));
+  expect(headings()).toEqual([CONTENT.labels.questsStoryHeading, CONTENT.labels.questsJobsHeading]);
+  clickQuestAction(action("quest-next")!);
+  expect(rows()).toEqual(ordered.slice(count));
+  expect(headings()).toEqual(
+    room === 228
+      ? [CONTENT.labels.questsJobsHeading, CONTENT.labels.communityProjects]
+      : [CONTENT.labels.communityProjects],
+  );
+  clickQuestAction(buttons().find(({ dataset }) => dataset.questId === project.id)!);
+  expect(rows()).toEqual([]);
+  expect(stopButton(root)).toBeDefined();
+  clickQuestAction(action("quest-back")!);
+  expect(rows()).toEqual(ordered.slice(count));
+  tracked = false;
+  screen.setState(
+    entries.filter(({ id }) => id !== jobs[2]!.id),
+    [],
+    1,
+  );
+  expect(rows()).toEqual(ordered.slice(0, 3));
+  expect(action("quest-next")).toBeUndefined();
   screen.dispose();
 });
 

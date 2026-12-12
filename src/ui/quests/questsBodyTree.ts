@@ -156,10 +156,10 @@ export function questsBodyTree(
       },
     });
   } else {
-    for (const [index, group] of data.groups.entries()) {
+    for (const group of data.groups) {
       content.push({
         component: "heading",
-        key: `heading:${index}`,
+        key: `heading:${group.category}`,
         kind: "component",
         props: { category: group.category, text: group.heading },
       });

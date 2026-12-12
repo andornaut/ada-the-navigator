@@ -244,6 +244,7 @@ export const QUESTS_SCREEN_STYLE = `
 }
 .ada-controls .ada-quests-screen .ada-quest-list .ada-button[data-quest-id]{
   padding-inline:calc(${units(inset)} - ${slice(BUTTON_SLICE.left)})}
+.ada-controls .ada-quest-list[data-pause-list] .ada-button[data-quest-id]{width:100%}
 /* The disc fits the chip slot and contributes one label line to the row height. */
 .ada-controls .ada-quest-list .ada-button>.ada-quest-icon{
   margin:${units((TYPE.label.lineHeight - QUEST_ICON) / 2)} ${units((chip - QUEST_ICON) / 2)}}

@@ -5283,14 +5283,14 @@ export function batchCaptures(ctx) {
   // Ada-0390 Kit modal frames: each migrated card family with the Kit header, its centred title
   // and its pinned footer, idle and with its primary footer action pressed.
   // Two delivery jobs from Sunflower's nearest station beside the story quest.
-  function twoJobs() {
+  function questJobs(slots) {
     const model = flightModel(1);
     const [issuer, target] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
       (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
     );
     model.state.progress[1].stations = [issuer.id];
     model.state.tasks = Object.fromEntries(
-      [1, 2].map((slot) => [
+      slots.map((slot) => [
         slot,
         {
           id: `job:capture-${slot}`,
@@ -5306,6 +5306,8 @@ export function batchCaptures(ctx) {
     );
     return model;
   }
+  const twoJobs = () => questJobs([1, 2]);
+  const pagedQuests = () => questJobs([1, 2, 3, 4]);
   // Docked at Sunflower's nearest station holding one of its delivery jobs: Drop asks first.
   function dropJob() {
     const model = stationModel(1);
@@ -5494,11 +5496,10 @@ export function batchCaptures(ctx) {
       open: openFromMenu("pause-achievements"),
       previous: '[data-action="achievements-previous"]',
     });
-    // Two delivery jobs from Sunflower's nearest station beside the story quest: the Quests list
-    // pages them two at a time.
+    // Four delivery jobs beside the story quest always need the pager.
     await pagerCard("ada-0390-pagers-quests", {
       flight: true,
-      model: twoJobs,
+      model: pagedQuests,
       next: '[data-action="quest-next"]',
       open: async (page) => {
         await page.locator('[data-ui-navigation="pause"]').click();
@@ -7044,7 +7045,7 @@ export function batchCaptures(ctx) {
     await pairFooter(pagers, "two-button-centre-pager-quests", {
       counted: true,
       flight: true,
-      model: twoJobs,
+      model: pagedQuests,
       open: async (page) => {
         await page.locator('[data-ui-navigation="pause"]').click();
         await page.locator('[data-action="pause-quests"]').click();

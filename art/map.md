@@ -277,9 +277,12 @@ The shared list has three groups, in this order:
 | “Station jobs”       | Job, lead, survey and activity rows                                     |
 | “Community projects” | Tracked [projects](projects.md), the heading in the `project` task tint |
 
-It shows `QUEST_LIST_PAGE_SIZE` (2) entries per page. Selecting a quest opens its
-detail in the shared card. An empty list shows “Explore to find something
-to do.”
+The Map opener shows two entries per page. Pause → Quests shows up to four
+full-width rows in one column, using the room left by the card header and
+pinned footer. Keep each section heading with its first row on every page and
+move a row to the next page if its full wrapped height does not fit. The existing
+touch targets and Game Kit pager remain in use. Selecting a quest opens its
+detail in the shared card. An empty list shows “Explore to find something to do.”
 
 The following geometry applies to shared list rows from every opener.
 Measure from the row's left edge in logical px. The horizontal inset uses

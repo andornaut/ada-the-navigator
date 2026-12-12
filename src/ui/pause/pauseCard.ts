@@ -672,7 +672,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     } else {
       hidePause(true);
     }
-    quests.open(null, "list", questParentDismissal);
+    quests.open(null, "list", questParentDismissal, opener === "quests" ? "pause" : "standard");
   }
   function openQuest(id: string, origin: QuestOrigin): void {
     questRoot = origin === "flight" ? "flight" : "map";

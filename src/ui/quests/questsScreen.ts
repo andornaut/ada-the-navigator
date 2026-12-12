@@ -26,7 +26,7 @@ import { matchingDialogueText, miningContractOreText, setDialogueText } from "..
 import { renderItemDetailHeader } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
 import { COLOURS, QUEST_LIST_PAGE_SIZE, QUEST_ROUTE_ARROW, units } from "../layout/index.ts";
-import { readViewUnit } from "../layoutDom/index.ts";
+import { readViewUnit, VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { chipFace, chipGlyph, chipGlyphInkTop, type MapScreenLabels } from "../map/index.ts";
 import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { setFooterAction } from "../modal.ts";
@@ -58,6 +58,54 @@ export type QuestOrigin = "flight" | "list" | "ship";
 const questCategory = (entry: QuestEntry) => (entry.project ? "project" : entry.line.kind);
 
 const FLIGHT_LOG_LABEL = "Flight log";
+const PAUSE_QUEST_LIST_PAGE_SIZE = 4;
+
+type QuestList = Extract<QuestsBodyData, { mode: "list" }>;
+type QuestPage = (QuestList["groups"][number] & { entries: QuestEntry[] })[];
+
+/** The measured list has a heading then its rows for each group. Repeat the heading whenever
+ * its rows continue on a new page. Keep one row even when it alone needs the body scroller. */
+function questPages(
+  groups: QuestList["groups"],
+  maxRows: number,
+  body?: HTMLElement,
+  room?: number,
+) {
+  const measure = body !== undefined && room !== undefined;
+  const limit = measure ? room * readViewUnit(body) : Infinity;
+  const gap = measure ? parseFloat(getComputedStyle(body).rowGap) || 0 : 0;
+  const children = measure ? Array.from(body.children) : [];
+  let index = 0;
+  let page: QuestPage = [];
+  let rows = 0;
+  let height = 0;
+  const pages = [page];
+  const childHeight = () => children[index++]?.getBoundingClientRect().height ?? 0;
+  for (const group of groups) {
+    const heading = childHeight();
+    for (const entry of group.entries) {
+      const row = childHeight();
+      const continued = page.at(-1)?.category === group.category;
+      const extra = gap + row + (continued ? 0 : heading + gap);
+      if (rows === maxRows || (rows > 0 && height + extra > limit)) {
+        page = [];
+        pages.push(page);
+        rows = 0;
+        height = 0;
+      }
+      let section = page.at(-1);
+      if (section?.category !== group.category) {
+        section = { ...group, entries: [] };
+        page.push(section);
+        height += (rows ? gap : 0) + heading;
+      }
+      section.entries.push(entry);
+      height += gap + row;
+      rows++;
+    }
+  }
+  return pages;
+}
 
 interface LocatedEndpoint {
   readonly kind: "source" | "target";
@@ -262,6 +310,7 @@ export function createQuestsScreen(
       entries.map(({ id }) => tracking?.isTracked(id) === true),
     ]);
   let listPage = 0;
+  let listLayout: "pause" | "standard" = "standard";
   // The tallest page of the paged list since the card opened, in logical px.
   let pagedListHeight = 0;
   let suspended: LocatedEndpoint | undefined;
@@ -351,6 +400,7 @@ export function createQuestsScreen(
   };
   function render(
     focus: {
+      close?: boolean;
       questId?: string;
       endpoint?: LocatedEndpoint;
       flightLog?: boolean;
@@ -402,6 +452,10 @@ export function createQuestsScreen(
       body.dataset.jobQuest = detail.id;
     }
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
+    const fitList = !entry && !showingFlightLog && listLayout === "pause";
+    if (fitList) {
+      body.dataset.pauseList = "";
+    }
     // The Kit's modal body is the scroller: it takes the tab stop while the log overflows it.
     if (showingFlightLog) {
       body.setAttribute("role", "region");
@@ -413,6 +467,26 @@ export function createQuestsScreen(
     let other: QuestFooterData["other"];
     let pager: QuestFooterData["pager"];
     let bodyData: QuestsBodyData;
+    const selectPage = (pages: readonly QuestPage[]) => {
+      const returnPage =
+        fitList && focus.questId
+          ? pages.findIndex((groups) =>
+              groups.some(({ entries }) => entries.some(({ id }) => id === focus.questId)),
+            )
+          : -1;
+      listPage = returnPage < 0 ? Math.min(listPage, pages.length - 1) : returnPage;
+      if (pages.length > 1) {
+        stepPage = (direction) => {
+          const target = listPage + direction;
+          if (target >= 0 && target < pages.length) {
+            listPage = target;
+            render({ pager: direction });
+          }
+        };
+        pager = { page: listPage, pages: pages.length };
+      }
+      return pages[listPage]!;
+    };
     const offersFlightLog =
       !showingFlightLog &&
       !entry &&
@@ -487,46 +561,30 @@ export function createQuestsScreen(
       }
       // Station jobs hold job, lead, survey and activity rows; tracked projects list after them.
       const categories = ["story", "job", "project"] as const;
-      const ordered = categories.flatMap((category) =>
-        visibleEntries.filter(
-          (entry) =>
-            questCategory(entry) === category &&
-            (category !== "project" || contextEntries !== null || tracking?.isTracked(entry.id)),
-        ),
-      );
-      const pages = Math.max(1, Math.ceil(ordered.length / QUEST_LIST_PAGE_SIZE));
-      listPage = Math.min(listPage, pages - 1);
-      const visible = ordered.slice(
-        listPage * QUEST_LIST_PAGE_SIZE,
-        (listPage + 1) * QUEST_LIST_PAGE_SIZE,
-      );
-      const groups: Extract<QuestsBodyData, { mode: "list" }>["groups"][number][] = [];
+      const groups: QuestList["groups"][number][] = [];
       const headings = {
         job: labels.questsJobsHeading,
         project: labels.communityProjects,
         story: labels.questsStoryHeading,
       };
       for (const category of categories) {
-        const group = visible.filter((entry) => questCategory(entry) === category);
+        const group = visibleEntries.filter(
+          (entry) =>
+            questCategory(entry) === category &&
+            (category !== "project" || contextEntries !== null || tracking?.isTracked(entry.id)),
+        );
         if (group.length) {
           groups.push({ category, entries: group, heading: headings[category] ?? "" });
         }
       }
-      if (pages > 1) {
-        stepPage = (direction) => {
-          const targetPage = listPage + direction;
-          if (targetPage < 0 || targetPage >= pages) {
-            return;
-          }
-          listPage = targetPage;
-          render({ pager: direction });
-        };
-        pager = { page: listPage, pages };
+      const rows = groups.reduce((count, group) => count + group.entries.length, 0);
+      if (fitList && rows > PAUSE_QUEST_LIST_PAGE_SIZE) {
+        pager = { page: 0, pages: Math.ceil(rows / PAUSE_QUEST_LIST_PAGE_SIZE) };
       }
       bodyData = {
-        groups,
+        groups: fitList ? groups : selectPage(questPages(groups, QUEST_LIST_PAGE_SIZE)),
         mode: "list",
-        ...(!ordered.length ? { emptyText: labels.questsEmpty } : {}),
+        ...(!rows ? { emptyText: labels.questsEmpty } : {}),
       };
     }
     bodyLayout = mountLayout<QuestsBodySchema>(
@@ -865,7 +923,6 @@ export function createQuestsScreen(
         : { actionId: "quest-close", ...rootDismissal },
       ...(offersFlightLog ? { flightLog: { label: FLIGHT_LOG_LABEL } } : {}),
       ...(other === undefined ? {} : { other }),
-      ...(pager === undefined ? {} : { pager }),
       ...(track === null
         ? {}
         : {
@@ -884,7 +941,7 @@ export function createQuestsScreen(
       useReason.hidden = !useReason.textContent;
       body.append(useReason);
     }
-    const footerTree = () => questsTree({ ...footerData, useLabel });
+    const footerTree = () => questsTree({ ...footerData, ...(pager && { pager }), useLabel });
     let useButton: HTMLButtonElement | undefined;
     if (use && useReason) {
       const updateUse = (label: string | null) => {
@@ -957,6 +1014,9 @@ export function createQuestsScreen(
               }
               if (initial.action === "dismiss") {
                 close = button;
+                if (focus.close) {
+                  questFocus = button;
+                }
               }
               if (initial.action === "flightLog" && focus.flightLog) {
                 questFocus = button;
@@ -1047,12 +1107,33 @@ export function createQuestsScreen(
     adaActions(root).assertBound(card.frame);
     modal.hidden = false;
     card.fit();
+    if (fitList && bodyData.mode === "list") {
+      const measurePages = () =>
+        questPages(bodyData.groups, PAUSE_QUEST_LIST_PAGE_SIZE, body, card.bodyRoom());
+      let pages = measurePages();
+      if (!pager && pages.length > 1) {
+        // Fitting the real pager can reduce the room left for the list.
+        pager = { page: 0, pages: pages.length };
+        footerLayout.update(footerTree());
+        card.fit();
+        pages = measurePages();
+      }
+      const groups = selectPage(pages);
+      if (pages.length > 1) {
+        bodyLayout.update(questsBodyTree({ ...bodyData, groups }));
+        footerLayout.update(footerTree());
+        card.fit();
+      }
+    }
     if (renderedPager) {
       // A paged list keeps its tallest page's height, so a shorter last page leaves the card's
       // size, and the footer's place, as they were.
       const height = (parseFloat(getComputedStyle(body).height) || 0) / readViewUnit(body);
-      if (height < pagedListHeight) {
-        body.style.minHeight = units(pagedListHeight);
+      const heldHeight = fitList
+        ? Math.min(pagedListHeight, card.bodyRoom() ?? Infinity)
+        : pagedListHeight;
+      if (height < heldHeight) {
+        body.style.minHeight = units(heldHeight);
         card.fit();
       }
       pagedListHeight = Math.max(pagedListHeight, height);
@@ -1074,6 +1155,23 @@ export function createQuestsScreen(
     }
     signature = stateSignature();
   }
+  const refitList = () => {
+    if (modal.hidden || selected !== null || showingFlightLog || listLayout !== "pause") {
+      return;
+    }
+    const active = document.activeElement as HTMLElement | null;
+    const action = active?.dataset.action;
+    pagedListHeight = 0;
+    render({
+      close: action === "quest-close",
+      flightLog: action === "quest-flight-log",
+      ...(action === "quest-next" || action === "quest-previous"
+        ? { pager: action === "quest-next" ? 1 : -1 }
+        : {}),
+      ...(active?.dataset.questId ? { questId: active.dataset.questId } : {}),
+    });
+  };
+  const view = root.ownerDocument.defaultView;
   function dispose(): void {
     disposed = true;
     headerClose.dispose();
@@ -1084,12 +1182,16 @@ export function createQuestsScreen(
     hide();
     footerLayout?.dispose();
     bodyLayout?.dispose();
+    view?.removeEventListener("resize", refitList);
+    view?.removeEventListener(VIEW_SCALE_EVENT, refitList);
     card.dispose();
     modal.remove();
   }
   try {
     adaActions(root).assertBound(card.frame);
     root.append(modal);
+    view?.addEventListener("resize", refitList);
+    view?.addEventListener(VIEW_SCALE_EVENT, refitList);
   } catch (error) {
     dispose();
     throw error;
@@ -1110,7 +1212,12 @@ export function createQuestsScreen(
       id: string | null = null,
       from: QuestOrigin = "list",
       dismissal?: Pick<QuestFooterData["dismiss"], "intent" | "label">,
+      nextListLayout: "pause" | "standard" = "standard",
     ): void {
+      if (listLayout !== nextListLayout) {
+        listPage = 0;
+      }
+      listLayout = nextListLayout;
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       contextEntries = null;
       contextUse = undefined;
@@ -1137,6 +1244,7 @@ export function createQuestsScreen(
       rootDismissal = dismissal ?? { intent: "close", label: labels.close };
       suspended = undefined;
       contextEntries = [...context.quests];
+      listLayout = "standard";
       contextUse = context.use;
       toggleContextTracking = context.toggleTracking;
       showingFlightLog = false;
