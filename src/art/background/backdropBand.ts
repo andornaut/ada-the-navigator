@@ -1,5 +1,12 @@
 import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
-import { isFiniteNumber, isFraction, isPositive } from "@andornaut/game-kit/runtime/json";
+import {
+  asRecord,
+  isFiniteNumber,
+  isFraction,
+  isHexColour,
+  isNonnegative,
+  isPositive,
+} from "@andornaut/game-kit/runtime/json";
 
 import { SCREEN } from "../../data/screen.ts";
 
@@ -39,9 +46,7 @@ export interface BackdropBand {
   readonly through: readonly [number, number];
 }
 
-const HEX = /^#[0-9a-f]{6}$/iu;
-const fields = (value: unknown): Record<string, unknown> =>
-  value && typeof value === "object" ? (value as Record<string, unknown>) : {};
+const fields = (value: unknown): Record<string, unknown> => asRecord(value) ?? {};
 
 /** A star row; `alpha` defaults to 1 and `color` to the band's. */
 function readStars(value: unknown, color: string): BandStars | undefined {
@@ -51,15 +56,13 @@ function readStars(value: unknown, color: string): BandStars | undefined {
   const offsets = data.offsets;
   if (
     !isPositive(data.pitch) ||
-    !isFiniteNumber(data.extent) ||
-    data.extent < 0 ||
+    !isNonnegative(data.extent) ||
     !Array.isArray(offsets) ||
     offsets.length === 0 ||
     !offsets.every(isFiniteNumber) ||
     !isPositive(data.size) ||
     !isFraction(alpha) ||
-    typeof starColor !== "string" ||
-    !HEX.test(starColor)
+    !isHexColour(starColor)
   ) {
     return undefined;
   }
@@ -86,8 +89,7 @@ export function readBackdropBand(value: unknown): BackdropBand | undefined {
     data.layer !== "backdrop" ||
     data.anchor !== "view" ||
     data.parallax !== 0 ||
-    typeof data.color !== "string" ||
-    !HEX.test(data.color) ||
+    !isHexColour(data.color) ||
     !isFiniteNumber(data.angle) ||
     !Array.isArray(through) ||
     through.length !== 2 ||

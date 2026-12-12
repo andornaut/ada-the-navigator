@@ -2,6 +2,7 @@ import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
 import {
   asRecord,
   isFiniteNumber,
+  isFinitePair,
   isFraction,
   isHexColour,
   isPositive,
@@ -167,7 +168,7 @@ export interface GalaxyBackdrop {
 }
 
 const fields = (value: unknown): Record<string, unknown> => asRecord(value) ?? {};
-const pair = (value: unknown, each = isFiniteNumber): value is Xy =>
+const pair = (value: unknown, each: (entry: unknown) => boolean): value is Xy =>
   Array.isArray(value) && value.length === 2 && value.every((entry) => each(entry));
 
 class Malformed extends Error {}
@@ -260,7 +261,7 @@ export function readBackdropRules(value: unknown): BackdropRules | undefined {
       planets: {
         ...readChunkLayer(planets),
         checker: must(flag, planets.checker),
-        light: must(pair, planets.light),
+        light: must(isFinitePair, planets.light),
         lit: {
           push: {
             crescent: must(isFiniteNumber, fields(lit.push).crescent),
@@ -286,7 +287,7 @@ export function readBackdropRules(value: unknown): BackdropRules | undefined {
         },
         lattice: must(
           (entry): entry is [Xy, Xy] =>
-            Array.isArray(entry) && entry.length === 2 && entry.every((node) => pair(node)),
+            Array.isArray(entry) && entry.length === 2 && entry.every(isFinitePair),
           plateData.lattice,
         ),
         parallax: must(isFraction, plateData.parallax),
@@ -298,7 +299,7 @@ export function readBackdropRules(value: unknown): BackdropRules | undefined {
         parallax: must(isFraction, specks.parallax),
       },
       stars: {
-        brightness: must(pair, starData.brightness),
+        brightness: must(isFinitePair, starData.brightness),
         chunk: must(isPositive, starData.chunk),
         large: {
           scale: must(isPositive, fields(starData.large).scale),
@@ -380,7 +381,7 @@ function readStep(value: unknown): PlateStep {
 
 /** A closed ring of at least three layer px points. */
 const closedRing = (entry: unknown): entry is Xy[] =>
-  Array.isArray(entry) && entry.length >= 3 && entry.every((point) => pair(point));
+  Array.isArray(entry) && entry.length >= 3 && entry.every(isFinitePair);
 
 /** A galaxy's backdrop, version 2; undefined if any part is missing or malformed. */
 export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
@@ -425,7 +426,7 @@ export function readGalaxyBackdrop(value: unknown): GalaxyBackdrop | undefined {
         from: must(isHexColour, sky.from),
         offset: must(isFiniteNumber, sky.offset),
         to: must(isHexColour, sky.to),
-        weights: must(pair, sky.weights),
+        weights: must(isFinitePair, sky.weights),
       },
       stars: {
         alpha: {
