@@ -71,3 +71,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0604 | Use a supported patched minimatch in the lint tooling                     | [ada-0604.md](../work/ada-0604.md) |
 | ada-0660 | Reduce intermittent flight and map slowdowns                              | [ada-0660.md](../work/ada-0660.md) |
 | ada-0661 | Reuse the Delivery Kit Docker setup in CI                                 | [ada-0661.md](../work/ada-0661.md) |
+| ada-0662 | Update the Node toolchain to 24.24.0                                      | [ada-0662.md](../work/ada-0662.md) |

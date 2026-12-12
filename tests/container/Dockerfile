@@ -1,6 +1,6 @@
 # The source toolchain provides Node, ShellCheck and the non-root check user.
 # The scheduled gate uses the prepared image ID in delivery-kit.json and runs its own npm ci.
-FROM node:24.23.0@sha256:9a870218441ce75f25e49dff2ab2a8eefd47004b77da810b4b51986adf4cffcc AS toolchain
+FROM node:24.24.0@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS toolchain
 
 # keep=true exempts the delivery gate image from the host's scheduled Docker image prune.
 LABEL keep=true

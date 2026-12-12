@@ -48,7 +48,7 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 The project launcher `tests/container/run` has SHA-256
 `6284cfd5252877bcc863fabcb8d2f68f7b5375e26f27717c7ed134a751b63968`.
 It builds the repository's custom dependency-cache image from the explicit
-`tests/container/context` inputs. The source Dockerfile uses Node.js 24.23.0 for
+`tests/container/context` inputs. The source Dockerfile uses Node.js 24.24.0 for
 local and CI checks.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs. Its writable parent permits atomic source-identity restoration without
@@ -109,7 +109,7 @@ review and verify that image before changing the pin. Keep the prepared image
 available on the delivery host. Config changes require separate operational
 approval and do not start or restart the runner.
 
-The source Dockerfile's `toolchain` stage pins `node:24.23.0` and ShellCheck
+The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
 0.11.0 by digest. Its empty entrypoint permits delivery-kit 4.0.0 to start
 `sleep infinity`. The default `check` stage adds the locked dependencies
 (`npm ci --ignore-scripts`)
@@ -140,7 +140,7 @@ pinning its package does not adopt that runner's producer or runtime binding.
 
 ## Detached receipt compatibility
 
-Use Node.js 24.23.0 (or supported Node.js 26.12.0+) and Docker. The orchestrator
+Use Node.js 24.24.0 (or supported Node.js 26.12.0+) and Docker. The orchestrator
 runs on the host; hook verification, lint, type checks, tests and builds run
 inside Docker.
 

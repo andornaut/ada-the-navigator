@@ -22,7 +22,7 @@ The delivery runner and detached receipt adapter keep their direct
 `tests/container/check` categories and their recipes. Hook and type
 checks belong to `lint`; tests use at most four workers; build writes the
 Build Output `.cloudflare/output/v1/`. Source checks build with Node.js
-24.23.0. The scheduled runner uses the immutable gate image ID in
+24.24.0. The scheduled runner uses the immutable gate image ID in
 `delivery-kit.json`.
 
 Hook proof uses an owned scratch Git repository and explicit container evidence
