@@ -1,6 +1,7 @@
 import {
   admitsShortcutEvent,
   admitsShortcutTarget,
+  TEXT_ENTRY_SELECTOR,
 } from "@andornaut/game-kit/runtime/input/shortcutKeys";
 import { refusalPose } from "@andornaut/game-kit/runtime/ui/refusal";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
@@ -257,8 +258,7 @@ export interface Controls {
 }
 
 // The controls Tab can reach, as the foreground router reads them.
-const FOCUSABLE =
-  'a[href], button, input, select, textarea, summary, [contenteditable]:not([contenteditable="false"]), [tabindex]';
+const FOCUSABLE = `a[href], button, ${TEXT_ENTRY_SELECTOR}, summary, [tabindex]`;
 
 function requireCanvasParent(canvas: HTMLCanvasElement): HTMLElement {
   const parent = canvas.parentElement;
