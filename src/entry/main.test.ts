@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 
 import { createLoadingAttempts } from "@andornaut/game-kit/runtime/load/loadingAttempts";
 import { type FrameTurn, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
+import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import type { AdaActionRootOptions } from "../ui/actions/index.ts";
@@ -127,7 +128,7 @@ vi.mock("phaser", () => ({
     }
   },
   Scale: { CENTER_HORIZONTALLY: 1, NONE: 0 },
-  Scenes: { Events: { CREATE: "create" } },
+  Scenes: { Events: { CREATE: PHASER_EVENTS.Scenes.Events.CREATE } },
   WEBGL: 2,
 }));
 vi.mock("../pwa/index.ts", () => ({

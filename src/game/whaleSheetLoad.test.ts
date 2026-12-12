@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
@@ -62,7 +63,7 @@ function fixture() {
   const loadSvg = vi.fn();
   const vectorSheetSource = vi.fn((_xml, _path, { id }: { id: string }) => `data:${id}`);
   const context = createContext({
-    Scenes: { Events: { SHUTDOWN: "shutdown" } },
+    Scenes: { Events: { SHUTDOWN: PHASER_EVENTS.Scenes.Events.SHUTDOWN } },
     console: { warn: vi.fn() },
     galaxyLoadsAtOnce,
     loadSvg,

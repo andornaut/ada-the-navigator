@@ -319,12 +319,7 @@ function headerRules(text) {
       continue;
     }
     if (!/^\s/.test(line)) {
-      const pattern = line
-        .trim()
-        .split("*")
-        .map((part) => part.replace(/[.+?^${}()|[\]\\]/g, "\\$&"))
-        .join(".*");
-      rules.push({ headers: [], test: new RegExp(`^${pattern}$`) });
+      rules.push({ headers: [], pattern: line.trim() });
       continue;
     }
     const colon = line.indexOf(":");
@@ -339,9 +334,9 @@ function headerRules(text) {
 // The headers for a path: every matching rule's, in file order, a repeated name joined with ", "
 // as Cloudflare joins them. Cache-Control is left out: the preview serves no-store, so each run
 // fetches the files under test.
-function headersFor(rules, pathname) {
+function headersFor(pathMatches, rules, pathname) {
   const headers = {};
-  for (const rule of rules.filter(({ test }) => test.test(pathname))) {
+  for (const rule of rules.filter(({ pattern }) => pathMatches(pattern, pathname))) {
     for (const [name, value] of rule.headers) {
       if (name.toLowerCase() !== "cache-control") {
         headers[name] = headers[name] === undefined ? value : `${headers[name]}, ${value}`;
@@ -351,7 +346,8 @@ function headersFor(rules, pathname) {
   return headers;
 }
 
-function serve() {
+async function serve() {
+  const { pathMatches } = await import("@andornaut/game-kit/build/securityHeaders");
   const rules = headerRules(readFileSync("/site/_headers", "utf8"));
   const types = {
     ".html": "text/html",
@@ -385,7 +381,7 @@ function serve() {
       }
       const type = Object.entries(types).find(([extension]) => path.endsWith(extension))?.[1];
       response.writeHead(200, {
-        ...headersFor(rules, url.pathname),
+        ...headersFor(pathMatches, rules, url.pathname),
         "Content-Type": type ?? "application/octet-stream",
         "Cache-Control": "no-store",
       });
@@ -416,7 +412,7 @@ try {
   } else if (command === "collect") {
     collect(argument);
   } else if (command === "serve") {
-    serve();
+    await serve();
   } else {
     throw new Error(
       "Usage: node tools/browser-check.mjs start <gate-evidence-directory> | " +

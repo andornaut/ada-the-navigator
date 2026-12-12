@@ -4,6 +4,7 @@ import { createContext, runInContext } from "node:vm";
 import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { NO_INSETS, safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
+import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import { storageFixture } from "@andornaut/game-kit/test/storageFixture";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -2323,7 +2324,12 @@ it.each(["shutdown", "destroy", "cancel"])(
     runInContext(
       code,
       createContext({
-        Scenes: { Events: { DESTROY: "destroy", SHUTDOWN: "shutdown" } },
+        Scenes: {
+          Events: {
+            DESTROY: PHASER_EVENTS.Scenes.Events.DESTROY,
+            SHUTDOWN: PHASER_EVENTS.Scenes.Events.SHUTDOWN,
+          },
+        },
         blockReturnInput,
         disposePartial,
         document,
