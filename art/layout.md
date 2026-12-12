@@ -1177,6 +1177,14 @@ panel's content in the body. The ordinary welcome shows services immediately
 with no Continue or Skip. Only the shown page lays out; the balances and the
 footer's faces move to it.
 
+Centre station row contents on the midline of the visible face in each
+state. Centre wells and their glyphs, the text block as a whole, trailing
+amounts and status, and inline actions on that same line. A wrapped block
+grows the row with equal clearance above and below. Use equal outer
+insets on the left and right while retaining each column's alignment.
+On tiled rows use the face of the current frame, including the pressed
+frame's lower midline. On a flat row use the row's own midline.
+
 | Part           | Value                                                                                                 | Rule                                                                                                                                                                                                                                   |
 | -------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Card           | Large: `min(688, content width)` by the [content rect](#modals)'s height, centred in the content rect | The card fills the content rect's height, so it sits at the content rect's top                                                                                                                                                         |
