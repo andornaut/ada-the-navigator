@@ -2102,13 +2102,13 @@ Every shield hit, including scenery contact, flashes the game area's
 perimeter red. The view kicks sideways and settles quickly. Another hit
 restarts the flash while an active shake finishes. See [Hit flash](../art/layout.md#hit-flash).
 
-| Value        | Setting                        | Used by         |
-| ------------ | ------------------------------ | --------------- |
-| 6 CSS pixels | Red border width               | Hit feedback    |
-| 200 ms       | Red flash including 40 ms peak | Hit feedback    |
-| 6 CSS pixels | Shake amplitude                | Hit feedback    |
-| 150 ms       | Shake duration                 | Hit feedback    |
-| 4 Stardust   | Discovery cache payout         | Discovery cache |
+| Value         | Setting                         | Used by         |
+| ------------- | ------------------------------- | --------------- |
+| 10 CSS pixels | Red border width                | Hit feedback    |
+| 360 ms        | Red flash including 100 ms peak | Hit feedback    |
+| 8 CSS pixels  | Shake amplitude                 | Hit feedback    |
+| 150 ms        | Shake duration                  | Hit feedback    |
+| 4 Stardust    | Discovery cache payout          | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in

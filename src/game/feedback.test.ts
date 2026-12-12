@@ -189,14 +189,14 @@ describe("model feedback", () => {
 describe("hit feedback", () => {
   it("flashes the threat red at full opacity on a hit and fades after a brief peak", () => {
     const palette = readSpacePalette(publicJson("/art/space-palette.json"))!;
-    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 200, peak: 40, width: 6 });
+    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 360, peak: 100, width: 10 });
     expect(HIT_FLASH_FILL).toBe(palette.threat);
     expect(hitFlashAlpha(false, 0)).toBe(1);
     for (const [since, opacity] of [
-      [40, 1],
-      [80, 0.84],
-      [120, 0.5],
-      [160, 0.16],
+      [100, 1],
+      [165, 0.84],
+      [230, 0.5],
+      [295, 0.16],
     ] as const) {
       expect(Math.abs(hitFlashAlpha(false, since) - opacity)).toBeLessThan(0.01);
     }
@@ -207,25 +207,25 @@ describe("hit feedback", () => {
       expect(alpha).toBeLessThan(previous);
       previous = alpha;
     }
-    expect(hitFlashAlpha(false, 200)).toBe(0);
-    expect(hitFlashAlpha(false, 260)).toBe(0);
+    expect(hitFlashAlpha(false, 360)).toBe(0);
+    expect(hitFlashAlpha(false, 420)).toBe(0);
     // Before any hit the latest hit time is -Infinity, so the time since it is Infinity.
     expect(hitFlashAlpha(false, Infinity)).toBe(0);
     expect(hitFlashAlpha(false, -1)).toBe(0);
   });
 
   it("draws no flash under reduced motion", () => {
-    for (const since of [0, 40, 120, 199]) {
+    for (const since of [0, 100, 230, 359]) {
       expect(hitFlashAlpha(true, since)).toBe(0);
     }
   });
 
-  it("bands the exact play viewport six CSS pixels inside with square corners and no overlap", () => {
+  it("bands the exact play viewport ten CSS pixels inside with square corners and no overlap", () => {
     const expected = [
-      { height: 6, width: 1280, x: 0, y: 0 },
-      { height: 6, width: 1280, x: 0, y: 633 },
-      { height: 627, width: 6, x: 0, y: 6 },
-      { height: 627, width: 6, x: 1274, y: 6 },
+      { height: 10, width: 1280, x: 0, y: 0 },
+      { height: 10, width: 1280, x: 0, y: 629 },
+      { height: 619, width: 10, x: 0, y: 10 },
+      { height: 619, width: 10, x: 1270, y: 10 },
     ];
     for (const zoom of [0.8, 1, 1280 / 720, 2.1667]) {
       const bands = hitFlashBands(zoom, { height: 639 / zoom, width: 1280 / zoom, x: 0, y: 0 });
@@ -305,18 +305,18 @@ describe("hit feedback", () => {
           moved = Math.max(moved, Math.abs(shaken.x - rest[index]!.x));
         });
       }
-      expect(moved).toBeCloseTo(6, 3);
+      expect(moved).toBeCloseTo(8, 3);
       expect(applyHitShake(zoom, shake)).toEqual({ x: 0, y: 0 });
     }
   });
 
   it("reverses the initial kick twice and settles even with 50 ms frames", () => {
-    expect(HIT_SHAKE).toEqual({ duration: 150, offset: 6 });
+    expect(HIT_SHAKE).toEqual({ duration: 150, offset: 8 });
     const shake = { _offsetX: 0, _offsetY: 0, isRunning: true, progress: 0 };
     for (const [time, offset] of [
-      [0, 6],
-      [50, -4],
-      [100, 2],
+      [0, 8],
+      [50, -16 / 3],
+      [100, 8 / 3],
       [150, 0],
     ] as const) {
       shake.progress = time / HIT_SHAKE.duration;

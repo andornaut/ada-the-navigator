@@ -561,8 +561,13 @@ export const USE_DISC = {
 
 // Hit feedback uses displayed CSS pixels and milliseconds. Each hit restarts the flash.
 // Reduced motion skips both the flash and the camera shake (art/layout.md "Hit flash").
-export const HIT_FLASH = { colour: COLOURS.refusalRed, duration: 200, peak: 40, width: 6 } as const;
-export const HIT_SHAKE = { duration: 150, offset: 6 } as const;
+export const HIT_FLASH = {
+  colour: COLOURS.refusalRed,
+  duration: 360,
+  peak: 100,
+  width: 10,
+} as const;
+export const HIT_SHAKE = { duration: 150, offset: 8 } as const;
 
 // stationCard (src/ui/layout/stationCard.ts)
 

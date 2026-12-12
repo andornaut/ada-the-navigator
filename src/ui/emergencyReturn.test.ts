@@ -523,10 +523,10 @@ describe("shield loss in a live frame", () => {
     expect(scene.feedbackSound.play.mock.calls[0]![0]).toContain("damage");
     expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
     expect(scene.hitFlashInk.fillRect.mock.calls).toEqual([
-      [-13, 8, 720, 6],
-      [-13, 362, 720, 6],
-      [-13, 14, 6, 348],
-      [701, 14, 6, 348],
+      [-13, 8, 720, 10],
+      [-13, 358, 720, 10],
+      [-13, 18, 10, 340],
+      [697, 18, 10, 340],
     ]);
     expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(150, 0);
     expect(scene.cameras.main.shakeEffect.isRunning).toBe(true);
@@ -538,10 +538,10 @@ describe("shield loss in a live frame", () => {
     flight.shield = model.shieldMax;
     scene.feedback.baseline(model.state);
     frame(20);
-    frame(80);
+    frame(120);
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
       HIT_FLASH_FILL,
-      hitFlashAlpha(false, 80),
+      hitFlashAlpha(false, 120),
     );
     scene.cameras.main.shakeEffect._offsetX = -1;
     flight.shots = [{ ...incoming, ...flight.player, id: "second-hit" }];
@@ -550,10 +550,10 @@ describe("shield loss in a live frame", () => {
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(HIT_FLASH_FILL, 1);
     expect(scene.cameras.main.shake).toHaveBeenCalledTimes(1);
     expect(scene.cameras.main.shakeEffect._offsetX).toBe(-1);
-    frame(199);
+    frame(359);
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
       HIT_FLASH_FILL,
-      hitFlashAlpha(false, 199),
+      hitFlashAlpha(false, 359),
     );
     const drawn = scene.hitFlashInk.fillRect.mock.calls.length;
     frame(1);

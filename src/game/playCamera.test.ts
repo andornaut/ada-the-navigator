@@ -133,12 +133,12 @@ describe("camera world view", () => {
   });
 });
 
-it("kicks six displayed pixels on phones and desktop regardless of the backing scale", () => {
+it("kicks eight displayed pixels on phones and desktop regardless of the backing scale", () => {
   for (const zoom of [0.8, 1, 1.0833, 2.1667, 3.5556]) {
     for (const scale of [1, 0.5]) {
       const shake = { _offsetX: 0, _offsetY: 0, isRunning: true, progress: 0 };
       applyHitShake(zoom * scale, shake);
-      expect(shake._offsetX * zoom * scale).toBeCloseTo(6);
+      expect(shake._offsetX * zoom * scale).toBeCloseTo(8);
     }
   }
 });
