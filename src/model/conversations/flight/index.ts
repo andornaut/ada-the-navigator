@@ -100,10 +100,8 @@ export interface ConversationFacts {
   /** Ada is inside a space current. */
   readonly inCurrent: boolean;
   readonly inDanger: boolean;
-  /** Whether a held-job moment's line may still show; every one may when absent. */
-  readonly jobMomentRelevant?: (moment: JobMoment) => boolean;
   /** Held-job moments this step; jobComplete asks Astra for a lore line. */
-  readonly jobMoments: readonly (JobMoment | "jobComplete")[];
+  readonly jobMoments: readonly (Exclude<JobMoment, "searchEntered"> | "jobComplete")[];
   /**
    * A held hunt's lost item within Penny's hunt range, as its point id: Penny senses it once,
    * whatever her rest.
@@ -761,6 +759,16 @@ export class ConversationDirector {
     }
   }
 
+  /** A Hunt entry fallback stays tied to the accepted Hunt until it can show. */
+  huntSearchEntered(relevant: () => boolean): void {
+    this.revalidate();
+    this.request(
+      (trigger) => trigger.kind === "job" && trigger.moment === "searchEntered",
+      always,
+      { relevant },
+    );
+  }
+
   /**
    * Actionable guidance (ore, ammunition and search cues) waits for the gap, ahead of lessons,
    * Penny and lore.
@@ -1332,12 +1340,7 @@ export class ConversationDirector {
   private observeJob(galaxy: GalaxyNumber, facts: ConversationFacts): void {
     for (const moment of facts.jobMoments) {
       if (moment !== "jobComplete") {
-        const relevant = facts.jobMomentRelevant;
-        this.request(
-          (trigger) => trigger.kind === "job" && trigger.moment === moment,
-          always,
-          relevant ? { relevant: () => relevant(moment) } : undefined,
-        );
+        this.request((trigger) => trigger.kind === "job" && trigger.moment === moment);
         continue;
       }
       // The first lore line neither seen nor waiting, so two quick jobs earn two lines.

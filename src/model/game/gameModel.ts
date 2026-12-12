@@ -29,7 +29,6 @@ import {
   type ConversationLine,
   CONVERSATIONS,
   INTERACTION_COPY,
-  type JobMoment,
   MAPPED_PLACE_RETURN_LINE,
   type Mood,
   type NoticeRank,
@@ -858,7 +857,7 @@ export class GameModel {
   /** The showing game notice's rank: a press refusal's, or an ordinary notice's. */
   private noticeRank: NoticeRank = "notice";
   /** Held-job moments since the last flight step, for the conversation director. */
-  private jobMoments: (JobMoment | "jobComplete")[] = [];
+  private jobMoments: "jobComplete"[] = [];
   /** A Scan added an unsold chart since the last flight step, for Astra's chart hint. */
   private chartedForSale = false;
   /** Whether Ada has docked this flight, which marks the dock lesson done. */
@@ -5380,7 +5379,6 @@ export class GameModel {
       holodisks: holodisksHeld(this.state.progress),
       inCurrent: inCurrent(f.galaxy, 0, f.player),
       inDanger: this.inDanger,
-      jobMomentRelevant: (moment) => moment !== "searchEntered" || !this.huntApproachHeard(f),
       jobMoments,
       lostItemNear: lostItemNear(this.jobNavigation, f),
       moved: Math.hypot(input.move.x, input.move.y) > 0,
@@ -7372,12 +7370,22 @@ export class GameModel {
         f.tow = wrapPoint(world.worldSide, f.tow);
       }
     } else if (held.type === "hunt") {
-      if (
-        !held.entered &&
-        worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.hunt.radius
-      ) {
+      const { spot, target } = held;
+      const insideSearchArea = () =>
+        worldDistance(flightWorldContext(f), target, f.player) <= JOB_TUNING.hunt.radius;
+      if (!held.entered && insideSearchArea()) {
         held.entered = true;
-        this.jobMoments.push("searchEntered");
+        if (spot) {
+          this.talk.huntSearchEntered(
+            () =>
+              this.state.flight === f &&
+              this.held === held &&
+              held.target === target &&
+              held.spot === spot &&
+              insideSearchArea() &&
+              !this.huntApproachHeard(f),
+          );
+        }
       }
       const { pickupRadius } = this.content.tuning.flight;
       // The lost item is touched as its glint is drawn, with the pickups' shared reach.

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import { randomStream } from "@andornaut/game-kit/runtime/random";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS, lineDuration } from "../data/conversations.ts";
@@ -32,6 +32,7 @@ import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice } from "./chartSales.ts";
+import { ConversationDirector, pennyInstance } from "./conversations/flight/index.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
@@ -1426,8 +1427,92 @@ describe("hunt guidance", () => {
     expect(model.state.seenConversations).not.toContain(approach);
     expect(model.dropJob()).toBe(true);
     expect(model.conversation?.text).not.toBe(FLIGHT_GUIDANCE_COPY.huntApproach.text);
-    expect(listen(model, ringPoint(held, radius - 1), 3)).not.toContain(approach);
+    const heard = listen(model, ringPoint(held, radius - 1), 2 * gapSeconds);
+    expect(heard).not.toContain(approach);
+    expect(heard).not.toContain("job:searchEntered");
     expect(model.state.seenConversations).not.toContain(approach);
+    expect(model.state.seenConversations).not.toContain("job:searchEntered");
+  });
+
+  it.each(["on entry", "while the entry lines are queued"] as const)(
+    "keeps the Hunt receipt and drops the fallback when the glint is collected %s",
+    (when) => {
+      const { model } = docked();
+      const held = take(model, "hunt");
+      if (when === "while the entry lines are queued") {
+        flyTo(model, ringPoint(held, radius - 1));
+        expect(model.state.tasks[1]).toMatchObject({ entered: true, id: held.id });
+        expect(model.state.seenConversations).not.toContain(`guidance:huntApproach:1:${held.id}`);
+      }
+      const stardust = model.state.economy.stardust;
+      flyTo(model, held.spot!);
+      expect(model.flightEvents).toContainEqual({
+        id: "hunt-glint",
+        lostItem: true,
+        type: "collected",
+        ...held.spot,
+      });
+      expect(model.state.tasks[1]).toBeUndefined();
+      expect(model.state.economy.stardust).toBe(stardust + held.reward);
+      expect(model.conversation?.quest?.category).toBe("job");
+      expect(listen(model, held.spot!, 2 * gapSeconds)).not.toContain("job:searchEntered");
+      expect(model.state.seenConversations).not.toContain("job:searchEntered");
+    },
+  );
+
+  it("drops the pending fallback when Ada leaves the ring before it shows", () => {
+    const { model } = docked();
+    const held = take(model, "hunt");
+    flyTo(model, ringPoint(held, radius - 1));
+    const outside = ringPoint(held, radius + FLIGHT_GUIDANCE_TUNING.huntApproach + 1);
+    expect(listen(model, outside, 2 * gapSeconds)).not.toContain("job:searchEntered");
+    expect(model.state.tasks[1]).toMatchObject({ id: held.id });
+    expect(model.state.seenConversations).not.toContain("job:searchEntered");
+  });
+
+  describe("Ada’s fallback without Astra’s approach cue", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it.each(["no replacement", "the same offer", "another offer"] as const)(
+      "checks the exact accepted Hunt before showing the line with %s",
+      (replacement) => {
+        // The normal approach cue outranks Ada's fallback. Isolate the fallback's own predicate.
+        vi.spyOn(ConversationDirector.prototype, "flightGuidance").mockImplementation(() => {});
+        const { model, station } = docked();
+        const held = take(model, "hunt");
+        const accepted = model.state.tasks[1];
+        const point = ringPoint(held, radius - 1);
+        model.state.seenConversations.push(pennyInstance(1, `job:${held.id}`));
+        flyTo(model, point);
+        expect(model.state.seenConversations).not.toContain("job:searchEntered");
+
+        if (replacement === "no replacement") {
+          expect(listen(model, point, gapSeconds + 1)).toContain("job:searchEntered");
+          expect(model.state.seenConversations).toContain("job:searchEntered");
+          return;
+        }
+
+        expect(model.dropJob()).toBe(true);
+        model.state.docked = station.id;
+        const replacementId = replacement === "the same offer" ? held.id : `${held.id}:replacement`;
+        if (replacementId !== held.id) {
+          const board = model.state.jobs.boards[1]![station.id]!;
+          const original = board.find(({ id }) => id === held.id)!;
+          board.push({ ...original, id: replacementId });
+          model.state.seenConversations.push(pennyInstance(1, `job:${replacementId}`));
+        }
+        expect(model.acceptJob(replacementId)).toBe("accepted");
+        expect(model.state.tasks[1]).not.toBe(accepted);
+        expect(model.state.tasks[1]).toMatchObject({ id: replacementId, target: held.target });
+        model.undock();
+        // Before another entry can be generated, the old request is no longer eligible.
+        expect(model.conversation?.key).not.toBe("job:searchEntered:0");
+        expect(model.state.seenConversations).not.toContain("job:searchEntered");
+        expect(listen(model, point, gapSeconds + 1)).toContain("job:searchEntered");
+      },
+    );
   });
 });
 
