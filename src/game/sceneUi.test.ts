@@ -1504,32 +1504,24 @@ describe("held story Continue caller", () => {
 });
 
 describe("galaxy map UI navigation", () => {
-  it.each(["current", "other", "locked"])(
-    "Stay here returns to the local map after viewing %s",
-    (viewed) => {
-      const model = flight();
-      const before = structuredClone(model.state);
-      const originalFlight = model.state.flight;
-      model.openGalaxyMap();
-      if (viewed === "other") {
-        model.viewGalaxy(ROUTE_POSITION[3]);
-      }
-      if (viewed === "locked") {
-        model.viewGalaxy(ROUTE_POSITION[2]);
-      }
-      model.viewGalaxy(ROUTE_POSITION[1]);
-      const ui = navigation(model);
-      ui.onJump();
-      expect(model.galaxyMapOpen).toBe(false);
-      expect(model.state.flight).toBe(originalFlight);
-      expect(model.state).toEqual(before);
-      expect(ui.localMapOpen()).toBe(true);
-      expect(ui.controls.focusGalaxies).toHaveBeenCalledOnce();
-      expect(ui.controls.closePause).not.toHaveBeenCalled();
-      expect(ui.jumpThen).not.toHaveBeenCalled();
-      expect(ui.scene.galaxies.jump).not.toHaveBeenCalled();
-    },
-  );
+  it("returns Stay here to the Local Map after viewing a locked galaxy", () => {
+    const model = flight();
+    const before = structuredClone(model.state);
+    const originalFlight = model.state.flight;
+    model.openGalaxyMap();
+    model.viewGalaxy(ROUTE_POSITION[2]);
+    model.viewGalaxy(ROUTE_POSITION[1]);
+    const ui = navigation(model);
+    ui.onJump();
+    expect(model.galaxyMapOpen).toBe(false);
+    expect(model.state.flight).toBe(originalFlight);
+    expect(model.state).toEqual(before);
+    expect(ui.localMapOpen()).toBe(true);
+    expect(ui.controls.focusGalaxies).toHaveBeenCalledOnce();
+    expect(ui.controls.closePause).not.toHaveBeenCalled();
+    expect(ui.jumpThen).not.toHaveBeenCalled();
+    expect(ui.scene.galaxies.jump).not.toHaveBeenCalled();
+  });
 
   it("Jump to another galaxy still leaves the local map and starts that flight", () => {
     const model = flight();

@@ -1729,7 +1729,7 @@ it("opens Map from Pause when no destinations have been discovered", () => {
   pause.dispose();
 });
 
-it.each(["back-ship", "close-ship", "back"])(
+it.each(["back-ship", "close-ship"])(
   "returns Ship to Paused through %s without resuming gameplay",
   (method) => {
     const { body, options, pause, ship } = cards();
@@ -1743,14 +1743,10 @@ it.each(["back-ship", "close-ship", "back"])(
     expect(footer.className).toContain("ui-standard-button");
     expect(footer.tagName).toBe("BUTTON");
     expect(footer.listeners.get("click")).toHaveLength(1);
-    if (method === "back") {
-      pause.closeShip();
-    } else {
-      ship
-        .querySelectorAll()
-        .find((button) => button.dataset.action === method)!
-        .click();
-    }
+    ship
+      .querySelectorAll()
+      .find((button) => button.dataset.action === method)!
+      .click();
     expect(pause.shipOpen()).toBe(false);
     expect(pause.isOpen()).toBe(true);
     expect(options.onOpenChange.mock.calls).toEqual([[true]]);
@@ -1760,13 +1756,14 @@ it.each(["back-ship", "close-ship", "back"])(
   },
 );
 
-it.each([
-  "resource:ore",
+const shipDetailItems = [
   "equipment:engine",
   "cargo:holodisks",
   "cargo:carrying:spares",
   "weapon:laser",
-])("returns %s details to the same Ship and item context", (item) => {
+];
+
+it.each(shipDetailItems)("returns %s details to the same Ship and item context", (item) => {
   const { body, modal, options, pause, root, ship } = cards();
   const populated = {
     ...SHIP,

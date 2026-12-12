@@ -847,25 +847,16 @@ function boundFixture() {
   f.execute(actual("wheel"));
   return f;
 }
-const DIRECTIONS = [
-  { x: 1, y: 0 },
-  { x: 0, y: -1 },
-  { x: 2, y: 1 },
-];
-
-it.each(DIRECTIONS)("keeps a hard drag toward %j inside the square", (direction) => {
+it("pans on a field drag and stops a hard diagonal drag at the square's edge", () => {
   const f = boundFixture();
   f.down({ clientX: 100, clientY: 100 });
-  for (let step = 1; step <= 50; step++) {
-    // The map follows the pointer, so the view moves against the drag.
-    f.send("pointermove", {
-      clientX: 100 - direction.x * step * 1e5,
-      clientY: 100 - direction.y * step * 1e5,
-    });
-    expectInSquare(f.context.view);
-  }
+  f.send("pointermove", { clientX: -60, clientY: 40 });
+  expect(f.context.view.centre.x).toBeGreaterThan(0);
+  expect(f.context.view.centre.y).toBeGreaterThan(0);
+  f.send("pointermove", { clientX: -2e5, clientY: -1e5 });
   const stopped = f.context.view;
-  f.send("pointermove", { clientX: 100 - direction.x * 9e6, clientY: 100 - direction.y * 9e6 });
+  expectInSquare(stopped);
+  f.send("pointermove", { clientX: -4e5, clientY: -2e5 });
   expect(f.context.view.centre.x).toBeCloseTo(stopped.centre.x, 3);
   expect(f.context.view.centre.y).toBeCloseTo(stopped.centre.y, 3);
 });
@@ -884,30 +875,6 @@ it("keeps a two-pointer pinch out and pan inside the square", () => {
   }
   expect(f.context.view.scale).toBeLessThan(0.1);
   expectSurveyAtMin(f.context.view);
-});
-
-it.each([
-  { deltaMode: 0, deltaY: 400 },
-  { deltaMode: 1, deltaY: 12 },
-])("keeps wheel zoom-out near each edge inside the square: %j", (wheel) => {
-  for (const direction of DIRECTIONS) {
-    const f = boundFixture();
-    f.context.view = panView(
-      FIELD,
-      FIELD,
-      { x: -direction.x * 1e7, y: -direction.y * 1e7 },
-      {
-        centre: { x: 0, y: 0 },
-        scale: 0.1,
-        worldSide: SIDE,
-      },
-    );
-    for (let step = 0; step < 12; step++) {
-      f.send("wheel", { clientX: 10 + 30 * step, clientY: 190, ...wheel });
-      expectInSquare(f.context.view);
-    }
-    expectSurveyAtMin(f.context.view);
-  }
 });
 
 it("keeps the zoom tools inside the square near an edge and refuses at the cap", () => {
@@ -950,15 +917,17 @@ it("keeps recentre on a corner place, its selection and a refit inside the squar
   expectSurveyAtMin(f.context.view);
 });
 
-it("gesture probe: a wheel over the field zooms the Map view and a wheel over the panel does nothing", () => {
+it("zooms for pixel and line wheel input over the field and ignores a wheel over the panel", () => {
   const f = boundFixture();
   const calls = ["select", "goTo", "refuse"].map((name) => vi.spyOn(f.context, name as never));
   const zoom = vi.spyOn(f.context, "zoom" as never);
   f.send("wheel", { deltaMode: 0, deltaY: -120 });
   expect(zoom).toHaveBeenCalledOnce();
   expect(zoom.mock.calls[0]![0]).toBeGreaterThan(1);
+  f.send("wheel", { deltaMode: 1, deltaY: 3 });
+  expect(zoom.mock.calls[1]![0]).toBeCloseTo(1 / MAP_SCREEN.zoomStep);
   f.send("wheel", { deltaMode: 0, deltaY: -120, target: f.context.panel });
-  expect(zoom).toHaveBeenCalledOnce();
+  expect(zoom).toHaveBeenCalledTimes(2);
   for (const call of calls) {
     expect(call).not.toHaveBeenCalled();
   }

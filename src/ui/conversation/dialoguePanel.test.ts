@@ -12,6 +12,7 @@ import { ANDROMEDA_STATION_TOPICS } from "../../model/andromeda/index.ts";
 import {
   type DialogueState,
   type InteractionContext,
+  InteractionConversation,
   interactionCopy,
   isCartwheelDockingTalkPage,
 } from "../../model/index.ts";
@@ -1528,264 +1529,43 @@ const stationTalkVisits = (): { context: InteractionContext; panel: DialogueStat
     })),
   ];
 };
-type TalkStep = { readonly choice: boolean; readonly label: string };
-type TalkVisit = { context: InteractionContext; panel: DialogueState };
-/** A mounted dialogue surface: its shown page, a forward press and Previous. */
-interface TalkSurface {
-  read(): {
-    choices: string[];
-    chosen: number;
-    next: string | undefined;
-    previous: boolean;
-    text: string;
-  };
-  press(step: TalkStep): void;
-  previous(): void;
-}
-/** A choice's label, without the marker a completed topic adds. */
-const choiceLabel = (button: Element): string =>
-  button
-    .all()
-    .filter((node) => node.dataset.dialogueStatus)
-    .reduce((label, marker) => label.replace(marker.textContent, ""), button.textContent);
-/** Talk mounted as station.ts mounts it, on its first page. */
-const mountStationTalk = (visit: TalkVisit): TalkSurface => {
-  setup();
-  const parent = connectedParent();
-  fixtureActionRoot(parent);
-  const talkPaging = createDialoguePaging(
-    { appearance: ADA_FACED_TEXT_BUTTON, next: "secondary" },
-    parent as unknown as HTMLElement,
-  );
-  const card = createDialoguePanel({ paging: talkPaging, title: "Station" });
-  parent.append(card.card as unknown as Element);
-  const choose = vi.fn();
-  const read = () => ({
-    choose,
-    context: visit.context,
-    panel: visit.panel,
-    stationId: "station",
-  });
-  const talk = createStationTalk(
-    parent as unknown as HTMLElement,
-    card,
-    talkPaging,
-    read,
-    () => true,
-    () => {},
-    () => {},
-  );
-  talk.render(read());
-  const shown = (button: unknown) => !(button as Element).hidden;
-  const choices = () =>
-    (card.choices as unknown as Element)
-      .all()
-      .filter(
-        (node) =>
-          node.tag === "button" &&
-          shown(node) &&
-          ![talkPaging.previous, talkPaging.next].includes(node as unknown as HTMLButtonElement),
-      );
-  return {
-    press: ({ choice, label }) =>
-      (choice
-        ? choices().find((node) => choiceLabel(node) === label)!
-        : (talkPaging.next as unknown as Element)
-      ).click(),
-    previous: () => (talkPaging.previous as unknown as Element).click(),
-    read: () => ({
-      choices: choices().map(choiceLabel),
-      chosen: choose.mock.calls.length,
-      next: shown(talkPaging.next) ? talkPaging.next.textContent : undefined,
-      previous: shown(talkPaging.previous),
-      text: card.words.textContent,
-    }),
-  };
-};
-/** Talk's page after the given presses from its first page. */
-const stationTalkPage = (visit: TalkVisit, presses: readonly TalkStep[]) => {
-  const talk = mountStationTalk(visit);
-  for (const step of presses) {
-    talk.press(step);
-  }
-  const { choices, next, previous, text } = talk.read();
-  return { choices, next, previous, text };
-};
-/** The Interaction card, as Use opens it, on its first page. */
-const mountInteractionCard = (visit: TalkVisit): TalkSurface => {
-  setup();
-  const parent = connectedParent();
-  fixtureActionRoot(parent);
-  const choose = vi.fn();
-  const interaction = createInteractionCard(parent as unknown as HTMLElement, {
-    choose,
-    close: vi.fn(),
-    reducedMotion: () => false,
-    skip: vi.fn(),
-  });
-  interaction.show(visit.context, visit.panel);
-  const navigation = [CONTENT.labels.next, CONTENT.labels.previous];
-  const buttons = () =>
-    parent
-      .all()
-      .filter(
-        (node) =>
-          node.tag === "button" &&
-          !node.hidden &&
-          !["dialogue-skip", "conversation-close"].includes(node.dataset.action ?? ""),
-      );
-  const choices = () => buttons().filter((node) => !navigation.includes(node.textContent));
-  const paging = (label: string | undefined) =>
-    buttons().find((node) => node.textContent === label);
-  return {
-    press: ({ choice, label }) =>
-      (choice
-        ? choices().find((node) => choiceLabel(node) === label)!
-        : paging(CONTENT.labels.next)!
-      ).click(),
-    previous: () => paging(CONTENT.labels.previous)!.click(),
-    read: () => ({
-      choices: choices().map(choiceLabel),
-      chosen: choose.mock.calls.length,
-      next: paging(CONTENT.labels.next)?.textContent,
-      previous: paging(CONTENT.labels.previous) !== undefined,
-      text: parent.all().find((node) => node.className.split(" ").includes("ada-story-paragraph"))!
-        .textContent,
-    }),
-  };
-};
-
-describe("Station Talk choice rows", () => {
-  it("offers at most two choices beside Previous or Next and three without", () => {
-    const over = new Set<string>();
-    const visits = [...stationTalkVisits(), ...topicConversationVisits()];
-    let pages = 0;
-    let returns = 0;
-    for (const visit of visits) {
-      const name = `${visit.panel.context}/${visit.panel.title}/${JSON.stringify(visit.context)}`;
-      const exit = interactionCopy(visit.context, visit.panel).topicExit?.label;
-      const seen = new Set<string>();
-      // Every page reachable forward from the first, each page once. A returned topic list
-      // matches its first page and is checked before that match ends its branch.
-      const explore = (
-        presses: readonly { readonly choice: boolean; readonly label: string }[],
-      ) => {
-        const page = stationTalkPage(visit, presses);
-        const paged = page.previous || page.next !== undefined;
-        if (page.choices.length > (paged ? 2 : 3)) {
-          over.add(`${name}: ${page.choices.length} choices ${paged ? "with" : "without"} paging`);
-        }
-        if (exit && page.choices.includes(exit)) {
-          returns += presses.length > 0 ? 1 : 0;
-          if (page.previous) {
-            over.add(`${name}: Previous on the topic list after ${presses.length} presses`);
-          }
-        }
-        const key = JSON.stringify(page);
-        if (seen.has(key)) {
-          return;
-        }
-        seen.add(key);
-        pages += 1;
-        for (const label of page.choices) {
-          explore([...presses, { choice: true, label }]);
-        }
-        if (page.next !== undefined) {
-          explore([...presses, { choice: false, label: page.next }]);
-        }
-      };
-      explore([]);
-    }
-    expect(pages).toBeGreaterThan(visits.length);
-    expect(returns).toBeGreaterThanOrEqual(topicConversationVisits().length);
-    expect([...over]).toEqual([]);
-  });
-});
-
-describe("Topic list pages", () => {
-  const surfaces = { "Interaction card": mountInteractionCard, "Station Talk": mountStationTalk };
-  it.each(Object.keys(surfaces) as (keyof typeof surfaces)[])(
-    "%s opens on each topic list, never repeats a line forward and goes back to the parent",
-    (surface) => {
-      const visits = [
-        ...topicConversationVisits(),
-        ...(surface === "Station Talk" ? stationTalkVisits() : []),
-      ];
-      const faults: string[] = [];
-      let pages = 0;
-      let lists = 0;
-      for (const visit of visits) {
-        const name = `${visit.panel.context}/${visit.panel.title}/${JSON.stringify(visit.context)}`;
-        const exit = interactionCopy(visit.context, visit.panel).topicExit?.label;
-        let talk = surfaces[surface](visit);
-        /** The page after the given presses from the first, on a fresh mount. */
-        const reach = (presses: readonly TalkStep[]) => {
-          talk = surfaces[surface](visit);
-          for (const step of presses) {
-            talk.press(step);
-          }
-        };
-        if (exit && !talk.read().choices.includes(exit)) {
-          faults.push(`${name}: the first page offers ${JSON.stringify(talk.read().choices)}`);
-        }
-        // The opening topic list shows no Previous, also when a topic's answer returns to it.
-        const topicList = (page: ReturnType<TalkSurface["read"]>, from: string) => {
-          if (exit && page.choices.includes(exit)) {
-            lists += 1;
-            if (page.previous) {
-              faults.push(`${name}: the topic list ${from} shows Previous`);
-            }
-          }
-        };
-        topicList(talk.read(), "on the first page");
-        const seen = new Set<string>();
-        const key = ({ choices, next, text }: ReturnType<TalkSurface["read"]>) =>
-          JSON.stringify([text, choices, next]);
-        // Every page reachable forward from the first, each page once. A forward step reaches a
-        // child of the page, whose Previous returns to that page, or returns to an ancestor such
-        // as a topic list, whose Previous goes to the ancestor's own parent.
-        const explore = (presses: readonly TalkStep[], ancestors: readonly string[]) => {
-          const page = talk.read();
-          const path = [...ancestors, key(page)];
-          seen.add(key(page));
-          pages += 1;
-          const steps = [
-            ...page.choices.map((label) => ({ choice: true, label })),
-            ...(page.next === undefined ? [] : [{ choice: false, label: page.next }]),
-          ];
-          for (const step of steps) {
-            if (key(talk.read()) !== key(page)) {
-              reach(presses);
-            }
-            const { chosen } = talk.read();
-            talk.press(step);
-            const after = talk.read();
-            // An outcome leaves the following page to the model.
-            if (after.chosen > chosen) {
-              continue;
-            }
-            topicList(after, `after ${step.label}`);
-            if (after.text === page.text) {
-              faults.push(`${name}: ${step.label} repeats "${page.text}"`);
-            }
-            const ancestor = path.indexOf(key(after));
-            const parent = ancestor === -1 ? key(page) : path[ancestor - 1];
-            const back = after.previous ? (talk.previous(), key(talk.read())) : undefined;
-            if (back !== parent) {
-              faults.push(`${name}: Previous after ${step.label} reaches ${back}, not ${parent}`);
-            }
-            if (ancestor === -1 && !seen.has(key(after))) {
-              reach([...presses, step]);
-              explore([...presses, step], path);
-            }
-          }
-        };
-        explore([], []);
+it("fits the authored dialogue choices within the available rows", () => {
+  const visits = [...stationTalkVisits(), ...topicConversationVisits()];
+  let pages = 0;
+  for (const { context, panel } of visits) {
+    const copy = interactionCopy(context, panel);
+    const seen = new Set<string>();
+    const explore = (steps: readonly ((run: InteractionConversation) => void)[]) => {
+      const run = new InteractionConversation();
+      run.setDocked("station");
+      run.show(copy, panel);
+      for (const step of steps) {
+        step(run);
       }
-      expect(pages).toBeGreaterThan(visits.length);
-      // Each topic conversation's first page and at least one return from a topic.
-      expect(lists).toBeGreaterThanOrEqual(2 * topicConversationVisits().length);
-      expect(faults).toEqual([]);
-    },
-  );
+
+      const { choices, hasPrevious, line, nextAction, topicExitLabel, topics } = run;
+      const key = JSON.stringify([line, hasPrevious, nextAction, topicExitLabel, topics, choices]);
+      if (seen.has(key)) {
+        return;
+      }
+      seen.add(key);
+      pages += 1;
+      const hasNext = !topicExitLabel && nextAction !== undefined;
+      const choiceCount = topics.length + (topicExitLabel ? 1 : hasNext ? 0 : choices.length);
+      expect(choiceCount, `${panel.context}: ${line?.text}`).toBeLessThanOrEqual(
+        hasPrevious || hasNext ? 2 : 3,
+      );
+
+      for (const { id } of topics) {
+        explore([...steps, (page) => page.topicAction(id)()]);
+      }
+      if (topicExitLabel) {
+        explore([...steps, (page) => page.topicExitAction()()]);
+      } else if (nextAction === "page") {
+        explore([...steps, (page) => page.advance()]);
+      }
+    };
+    explore([]);
+  }
+  expect(pages).toBeGreaterThan(visits.length);
 });

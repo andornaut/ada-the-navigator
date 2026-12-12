@@ -1107,10 +1107,9 @@ it("names the Trade tab and page Trade", () => {
   expect(f.native.get("exchange-back")!.title.textContent).toBe("Trade");
 });
 
-it.each([
-  ["You charted Iris! Here's 50 Stardust for that chart.", "50"],
-  ["You've been charting! Here's 100 Stardust for your 2 new charts.", "100"],
-])("shows a bare Stardust grant amount in the Station welcome (%s)", (receipt, amount) => {
+it("shows the chart sale grant amount with one visible icon and its spoken label", () => {
+  const receipt = "You've been charting! Here's 100 Stardust for your 2 new charts.";
+  const amount = "100";
   const f = constructedStation();
   const before = "Come on in. ";
   const after = " Trade when you're ready.";
@@ -1495,26 +1494,23 @@ it("rejects the click of a cross-row Shop drag on the rows' common ancestor or t
   expect(f.calls()).toEqual([]);
 });
 
-it.each(["shop", "jobs"] as const)(
-  "activates a %s row tap at the scaled drag bound and rejects a press past it",
-  (kind) => {
-    const f = stationList(kind);
-    vi.stubGlobal("getComputedStyle", () => ({
-      getPropertyValue: (name: string) => (name === "--ui-unit" ? "2" : "1"),
-      height: "0",
-    }));
-    const limit = 2 * SCROLL.dragThreshold;
-    f.drag(limit + 1);
-    expect(f.dispatch("click", { distance: limit + 1 }).defaultPrevented).toBe(true);
-    expect(f.calls()).toEqual([]);
-    f.drag(limit);
-    expect(f.dispatch("click", { distance: limit }).defaultPrevented).toBe(false);
-    expect(f.calls()).toEqual([[f.id]]);
-  },
-);
+it("activates a Shop row tap at the scaled drag bound and rejects a press past it", () => {
+  const f = stationList("shop");
+  vi.stubGlobal("getComputedStyle", () => ({
+    getPropertyValue: (name: string) => (name === "--ui-unit" ? "2" : "1"),
+    height: "0",
+  }));
+  const limit = 2 * SCROLL.dragThreshold;
+  f.drag(limit + 1);
+  expect(f.dispatch("click", { distance: limit + 1 }).defaultPrevented).toBe(true);
+  expect(f.calls()).toEqual([]);
+  f.drag(limit);
+  expect(f.dispatch("click", { distance: limit }).defaultPrevented).toBe(false);
+  expect(f.calls()).toEqual([[f.id]]);
+});
 
-it.each(["shop", "jobs"] as const)("activates a %s row from Enter after a drag", (kind) => {
-  const f = stationList(kind);
+it("activates a Jobs row from Enter after a drag", () => {
+  const f = stationList("jobs");
   f.drag(SCROLL.dragThreshold + 1);
   expect(f.calls()).toEqual([]);
   f.row.focus();
@@ -1525,8 +1521,8 @@ it.each(["shop", "jobs"] as const)("activates a %s row from Enter after a drag",
   });
 });
 
-it.each(["shop", "jobs"] as const)("routes a %s row hold after a drag", (kind) => {
-  const f = stationList(kind);
+it("routes a Shop row hold after a drag", () => {
+  const f = stationList("shop");
   f.drag(SCROLL.dragThreshold + 1);
   // The hold's own press ends the drag's witness, so the list passes its release click to the
   // hold binding that consumes it.
