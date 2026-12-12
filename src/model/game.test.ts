@@ -535,7 +535,7 @@ describe("Captain Tally in Sunflower", () => {
     expect(model.state.progress[1].capitalBoss).toMatchObject({ cacheClaimed: true });
     expect(model.map?.places.some((place) => place.id === routeId)).toBe(false);
     expect(model.targetMarkers(GAME_AREA).some((marker) => marker.id === routeId)).toBe(false);
-    expect(flightOf(model).track?.id).not.toBe(routeId);
+    expect(flightOf(model).track).not.toEqual(expect.objectContaining({ id: routeId }));
 
     const claimed = structuredClone(model.saveDocument());
     if (legacy) {
@@ -544,7 +544,7 @@ describe("Captain Tally in Sunflower", () => {
     model = relaunch(CONTENT, claimed);
     expect(model.map?.places.some((place) => place.id === routeId)).toBe(false);
     expect(model.targetMarkers(GAME_AREA).some((marker) => marker.id === routeId)).toBe(false);
-    expect(flightOf(model).track?.id).not.toBe(routeId);
+    expect(flightOf(model).track).not.toEqual(expect.objectContaining({ id: routeId }));
     expect(flightOf(model).cargo).toBe(cargo + 50);
     flyTo(model, home.x, home.y);
     flightOf(model).dangerFor = 0;
