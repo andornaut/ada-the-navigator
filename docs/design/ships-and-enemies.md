@@ -37,3 +37,5 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0501 | Give enemies engine level 2 from Needle on                               | [ada-0501.md](../work/ada-0501.md) |
 | ada-0673 | Draw ambient escorts once per heavy spawn group                          | [ada-0673.md](../work/ada-0673.md) |
 | ada-0675 | Apply the approved encounter cell occupancy by galaxy                    | [ada-0675.md](../work/ada-0675.md) |
+| ada-0681 | Admit and warn for nearby ambient enemy groups                           | [ada-0681.md](../work/ada-0681.md) |
+| ada-0682 | Recover enemy hull after complete disengagement                          | [ada-0682.md](../work/ada-0682.md) |
