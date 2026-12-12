@@ -1,10 +1,16 @@
 # Tooling
 
-The npm scripts call the check recipes in `tests/container/check`; every recipe but `typecheck`
-and `bundle` runs only inside the check container, which Make starts from the custom dependency
-image CI also uses. Containers start only when the one-minute load is below 20 and are capped at
-four CPUs and four test workers. The `Test` workflow runs lint and test-and-build jobs through
-Make; `AI attributions` is a separate required check. The Vite build reads `pages/` and
+The npm build, check, lint, test and typecheck scripts call `tests/container/check`.
+Only `typecheck` and `bundle` can run directly. Make starts the check container
+from the dependency image CI also uses. Containers start below a one-minute
+load of 20 and use at most four CPUs and four test workers.
+
+The `Test` workflow always runs lint. A verified change confined to `docs/`
+skips its test job. An admitted main push runs `make test` and delegates the
+production build to the protected delivery workflow. Other tested changes run
+`make test build`. `AI attributions` runs separately.
+
+The Vite build reads `pages/` and
 `public/`, compacts emitted JSON and writes the Cloudflare Build Output to
 `.cloudflare/output/v1/`, the only directory the hosted delivery deploys.
 `docs/` is never served or packaged.
