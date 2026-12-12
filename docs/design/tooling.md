@@ -73,3 +73,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0661 | Reuse the Delivery Kit Docker setup in CI                                 | [ada-0661.md](../work/ada-0661.md) |
 | ada-0662 | Update the Node toolchain to 24.24.0                                      | [ada-0662.md](../work/ada-0662.md) |
 | ada-0665 | Prefer unit coverage over repeated integration tests                      | [ada-0665.md](../work/ada-0665.md) |
+| ada-0678 | Pin published Delivery Kit 11.1.0                                         | [ada-0678.md](../work/ada-0678.md) |
