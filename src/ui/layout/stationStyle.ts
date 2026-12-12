@@ -59,6 +59,10 @@ const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const PANE_LINE = TYPE.body.lineHeight - SPACING.rowGap;
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
+const BOARD_ACTIVE_FACE =
+  `${TILE_ROW}:is(.ada-job-row[data-state=inUse]:not(:active),` +
+  ".ada-station-projects [data-state=owned])";
+const BOARD_ACTIVE_FILL = `color-mix(in srgb,${COLOURS.tileFace} 96%,${COLOURS.white})`;
 // The station footer's current page stripe along its bottom edge.
 const CURRENT_PAGE_STRIPE = 6;
 // A trimmed text line's ink beyond its cap-to-baseline box: the font's ascent above the cap top
@@ -530,8 +534,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   border-image-source:var(${buttonProperty("ui-button-tile", "disabled")});
   cursor:default
 }
-/* Colour the face for a held job or installed paint inside the slices. Keep the tile's edges, lip
-   and pressed art. */
+/* Keep the installed paint face inside the tile slices and retain the in-use text cue. */
 ${TILE_ROW}[data-state=inUse]{
   --ada-tile-state-face:${COLOURS.navy};
   --ada-tile-state-ink:${TEXT_TOKENS.label}
@@ -546,6 +549,13 @@ ${TILE_FACE}{
 ${TILE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
   color:var(--ada-tile-state-ink)
 }
+/* Active board rows fill their existing box. Jobs still use the shared tile art on press. */
+${BOARD_ACTIVE_FACE}{
+  /* Keep the Kit ring visible inside the board's clipped list. */
+  --ui-focus-ring-edge:${units(-FOCUS_RING.outset)};
+  background:${BOARD_ACTIVE_FILL};
+  border-image-source:none
+}
 ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
   color:inherit
 }
@@ -556,6 +566,13 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
   ${TILE_ROW}[data-state=inUse]{
     --ada-tile-state-face:ButtonText;
     --ada-tile-state-ink:ButtonFace
+  }
+  ${BOARD_ACTIVE_FACE}{
+    background:ButtonText;
+    forced-color-adjust:none
+  }
+  ${BOARD_ACTIVE_FACE} :is(.ada-shop-name,.ada-shop-level,.ada-owned){
+    color:ButtonFace
   }
 }
 
