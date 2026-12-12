@@ -69,11 +69,6 @@ export function over(target: RgbaImage, source: RgbaImage, x = 0, y = 0): void {
   composite({ x, y }, source, target);
 }
 
-// Region of an image, with pixels outside it clear.
-export function region(source: RgbaImage, x: number, y: number, width: number, height: number) {
-  return crop({ x, y, width, height }, source);
-}
-
 // Generator callers use finite positive sigma. Blur the expanded ROI with repeated edges;
 // replace its raw RGBA bytes in place and leave pixels outside it unchanged.
 export function blur(
@@ -91,7 +86,7 @@ export function blur(
   if (w <= 0 || h <= 0) {
     return;
   }
-  const out = gaussianBlur({ sigma }, region(image, x0, y0, w, h));
+  const out = gaussianBlur({ sigma }, crop({ x: x0, y: y0, width: w, height: h }, image));
   paste({ at: { x: x0, y: y0 } }, out, image);
 }
 
