@@ -36,15 +36,15 @@ side inset) where that is larger:
 | 720x360 | 16 to 704       | 16 to 344    |
 | 874x402 | 55.52 to 727.16 | 16 to 341.19 |
 
-| Part   | Anchor                                                                                                                        |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------- |
-| Field  | The whole logical view, with the galaxy's `background` and fog inside the playable boundary                                   |
-| Header | Top on the page rect's top; left `SPACING.gap` right of the pause press area while the pause button shows, as the status pill |
-| Tools  | Three `HUD_BUTTON` targets at the top of the page rect, immediately left of the shared Close X target                         |
-| Footer | Quests, Galaxies, then Close, the last's right and every button's bottom on the page rect's bottom-right corner               |
-| Panel  | Left and bottom on the page rect's bottom-left corner                                                                         |
-| Fit    | The region left for the map: see [Projection and fit](#projection-and-fit)                                                    |
-| Quests | The shared [Quests screen](#shared-quests) opens over the Map                                                                 |
+| Part   | Anchor                                                                                                                                     |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Field  | The whole logical view, with the galaxy's `background` and fog inside the playable boundary                                                |
+| Header | Top on the page rect's top; left `SPACING.gap` right of the pause press area while the pause button shows, as the status pill              |
+| Tools  | Three `HUD_BUTTON` targets at the top of the page rect, immediately left of the shared Close X target                                      |
+| Footer | Quests, Galaxies, then the [footer dismissal](#footer). Align the dismissal's right edge and each button's bottom edge with the page rect. |
+| Panel  | Left and bottom on the page rect's bottom-left corner                                                                                      |
+| Fit    | The region left for the map: see [Projection and fit](#projection-and-fit)                                                                 |
+| Quests | The shared [Quests screen](#shared-quests) opens over the Map                                                                              |
 
 The approved Local Map design uses near-black `#131119` beyond the full
 playable boundary, the diamond formed by projecting the wrapped galaxy square.
@@ -872,13 +872,13 @@ and take presses first; a chip under them takes no press there.
   recentre pans to Ada at the current scale.
 - Every zoom clamps to `minScale`..`maxScale`; every pan clamps to the pan
   limit.
-- Keyboard order follows screen order, with the Close X last: Tab moves
-  through the tools left to right (zoom out, zoom in, recentre), the places
-  in reading order (drawn centre top to bottom, then left to right), the
-  Place panel if it scrolls and holds no shown action, Travel here when shown, the footer left to
-  right (Quests, Galaxies, Close), then the Close X, and wraps at either
-  end. Enter or Space on a place selects it; focusing a place
-  pans it clear by the keep-clear rule. Focus starts on Close.
+- Keyboard: Tab visits the tools left to right (zoom out, zoom in, recentre),
+  places in reading order (drawn centre top to bottom, then left to right),
+  the focusable Place panel when present, then its visible actions (Travel
+  here, Quest, tracking). The footer follows with Quests, Galaxies and the
+  [footer dismissal](#footer), then the Close X. Tab wraps at either end.
+  Enter or Space selects a focused place. Focusing a place pans it clear by
+  the keep-clear rule. Initial focus goes to the footer dismissal.
 - Travel here: Gameplay's teleport. While Ada is in danger or towing it is
   unavailable, with the reason line; activation plays the refusal cue.
 - Quests and Galaxies: see [Footer](#footer).

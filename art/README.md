@@ -54,13 +54,12 @@ Gameplay supplies semantic requirements.
   capital, destructible hardpoints, aimed turrets and capped weapon mounts.
 - [Cartwheel claim jumpers and turret platform](heavies.md#cartwheel-claim-jumpers)
   and [Andromeda garnet drones](andromeda.md#garnet-drones) cover regional enemies.
-- The [enemy fleet redesign](enemy-redesign.md) plans the replacement fleet and
-  documents its producer.
-- The [friendly object redesign](friendly-redesign.md) plans the replacement
-  pickups, beacons, gate, friendly craft and whales and documents their
+- [Enemy fleet](enemy-redesign.md) documents ship models, weapon tops and their
   producer.
-- The [station redesign](station-redesign.md) plans the replacement stations,
-  outposts and hostile stations and documents their producer.
+- [Friendly objects](friendly-redesign.md) documents pickups, beacons, the ring
+  gate, friendly craft, whales and their producer.
+- [Station families](station-redesign.md) documents stations, outposts, hostile
+  stations and their producers.
 - [Whirlpool whales](friendly-redesign.md#stage-4-output-whales), [portrait provenance](portraits.md) and
   [conversation portraits](conversation.md) cover the cast.
 - [Finale allies](allies.md) covers the Phantom battle's allies, Marlo's song

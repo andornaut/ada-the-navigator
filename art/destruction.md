@@ -11,9 +11,10 @@ the effect from data; there are no animation frames.
 
 ## Shard files
 
-`{archetype}-shards.json`, version 1. All positions are frame px in that
-archetype's frame (pivot at its centre); scale them by the display size like the
-idle frame.
+Each `{key}-shards-packed.json` is a version 2 pack. Its version 1 `core`
+holds the coral shards described below, and `palettes` supplies the claim,
+garnet and needle colours. Positions are in frame px with a centre pivot.
+Scale them by the display size like the idle frame.
 
 - `halfSpan`: the hull's largest `|x|` in model units.
 - `shards[i]`: the fixed per-shard draw table, identical for every heading.
