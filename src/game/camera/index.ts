@@ -69,13 +69,6 @@ export function cameraWorldView(
   };
 }
 
-// The intensity to pass a camera at zoom so its shake moves the view by intensity of the logical
-// view's size. Phaser's shake offset is the intensity times the viewport's device-pixel size
-// times the zoom, applied inside the zoomed matrix, so it grows with the cube of the zoom.
-export function shakeIntensity(zoom: number, intensity: number): number {
-  return intensity / zoom ** 2;
-}
-
 type FitScene = Pick<Scene, "events" | "scale">;
 type FitCamera = Pick<
   Cameras.Scene2D.Camera,

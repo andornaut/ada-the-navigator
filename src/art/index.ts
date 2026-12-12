@@ -155,15 +155,14 @@ export {
   ringEmission,
 } from "./enemyWeaponsArt.ts";
 export {
+  applyHitShake,
   type CameraShake,
   type FeedbackKind,
   type FeedbackPulse,
   HIT_FLASH_FILL,
-  HIT_SHAKE_SHARE,
   hitFlashAlpha,
   hitFlashBands,
   ModelFeedback,
-  shakeCounter,
   TELEPORT_DISTANCE,
 } from "./feedback.ts";
 export {

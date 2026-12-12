@@ -648,16 +648,18 @@ panel size, anchor and hit areas stay unchanged.
 
 Whenever Ada's shield loses health from damage, including projectile hits
 and scenery collisions, a red band flashes around the game area's perimeter.
-The view shakes for 100 ms, starting with a 3 logical px horizontal offset.
+The view kicks 6 CSS px to the right on the first frame. It swings left
+by 4 CSS px at 50 ms and right by 2 CSS px at 100 ms, settling at 150 ms.
+Another hit during the shake restarts only the flash.
 
 - Colour `threat` `#E4574E` ([Space palette](space-palette.md)), the one red in
   space.
 - Draw a solid band with square corners just inside the play view rect. It
-  measures 3 CSS px at the viewport edge and leaves letterbox bars
+  measures 6 CSS px at the viewport edge and leaves letterbox bars
   unchanged.
-- Each actual hit restarts the same band at opacity 1. Fade smoothly to 0
-  by 120 ms, passing approximately 0.82, 0.58, 0.37, 0.20 and 0.08 at 20,
-  40, 60, 80 and 100 ms. Rapid hits replace the active fade at its peak.
+- Each actual hit flashes the band at full opacity for 40 ms. Fade smoothly
+  to 0 by 200 ms, passing approximately 0.84, 0.50 and 0.16 at 80, 120 and
+  160 ms. Rapid hits restart the same flash at its peak.
 - It stays fixed on the play view edge while the view shakes, so the band never
   leaves the edge or uncovers a strip.
 - Draws above the backdrop and the world and below the HUD, the sticks and the

@@ -5,14 +5,13 @@ import type { Point } from "@andornaut/game-kit/runtime/rect";
 import { describe, expect, it } from "vitest";
 
 import {
+  applyHitShake,
   type CameraShake,
   HIT_FLASH_FILL,
-  HIT_SHAKE_SHARE,
   hitFlashAlpha,
   hitFlashBands,
   ModelFeedback,
   readSpacePalette,
-  shakeCounter,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
@@ -24,7 +23,6 @@ import { syncFlightRegion } from "../model/geography.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { publicJson } from "../testing/publicArt.ts";
-import { shakeIntensity } from "./camera/index.ts";
 
 function launched() {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -189,28 +187,27 @@ describe("model feedback", () => {
 });
 
 describe("hit feedback", () => {
-  it("flashes the threat red at full opacity on a hit and follows the approved 120 ms fade", () => {
+  it("flashes the threat red at full opacity on a hit and fades after a brief peak", () => {
     const palette = readSpacePalette(publicJson("/art/space-palette.json"))!;
-    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 120, width: 3 });
+    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 200, peak: 40, width: 6 });
     expect(HIT_FLASH_FILL).toBe(palette.threat);
     expect(hitFlashAlpha(false, 0)).toBe(1);
     for (const [since, opacity] of [
-      [20, 0.82],
-      [40, 0.58],
-      [60, 0.37],
-      [80, 0.2],
-      [100, 0.08],
+      [40, 1],
+      [80, 0.84],
+      [120, 0.5],
+      [160, 0.16],
     ] as const) {
       expect(Math.abs(hitFlashAlpha(false, since) - opacity)).toBeLessThan(0.01);
     }
     let previous = 1;
-    for (let since = 1; since < HIT_FLASH.duration; since++) {
+    for (let since = HIT_FLASH.peak + 1; since < HIT_FLASH.duration; since++) {
       const alpha = hitFlashAlpha(false, since);
       expect(alpha).toBeGreaterThan(0);
       expect(alpha).toBeLessThan(previous);
       previous = alpha;
     }
-    expect(hitFlashAlpha(false, 120)).toBe(0);
+    expect(hitFlashAlpha(false, 200)).toBe(0);
     expect(hitFlashAlpha(false, 260)).toBe(0);
     // Before any hit the latest hit time is -Infinity, so the time since it is Infinity.
     expect(hitFlashAlpha(false, Infinity)).toBe(0);
@@ -218,17 +215,17 @@ describe("hit feedback", () => {
   });
 
   it("draws no flash under reduced motion", () => {
-    for (const since of [0, 60, 119]) {
+    for (const since of [0, 40, 120, 199]) {
       expect(hitFlashAlpha(true, since)).toBe(0);
     }
   });
 
-  it("bands the exact play viewport three CSS pixels inside with square corners and no overlap", () => {
+  it("bands the exact play viewport six CSS pixels inside with square corners and no overlap", () => {
     const expected = [
-      { height: 3, width: 1280, x: 0, y: 0 },
-      { height: 3, width: 1280, x: 0, y: 636 },
-      { height: 633, width: 3, x: 0, y: 3 },
-      { height: 633, width: 3, x: 1277, y: 3 },
+      { height: 6, width: 1280, x: 0, y: 0 },
+      { height: 6, width: 1280, x: 0, y: 633 },
+      { height: 627, width: 6, x: 0, y: 6 },
+      { height: 627, width: 6, x: 1274, y: 6 },
     ];
     for (const zoom of [0.8, 1, 1280 / 720, 2.1667]) {
       const bands = hitFlashBands(zoom, { height: 639 / zoom, width: 1280 / zoom, x: 0, y: 0 });
@@ -288,34 +285,43 @@ describe("hit feedback", () => {
         shake.preRender();
         return matrix.transformPoint(point.x + counter.x, point.y + counter.y, { x: 0, y: 0 });
       };
-      const rest = corners.map((corner) => screen(corner, shakeCounter(shake)));
+      const rest = corners.map((corner) => screen(corner, applyHitShake(zoom, shake)));
       expect(rest[0]).toMatchObject({
         x: expect.closeTo(viewport.x, 2),
         y: expect.closeTo(viewport.y, 2),
       });
-      shake.start(HIT_SHAKE.duration, shakeIntensity(zoom, HIT_SHAKE_SHARE));
-      shake._offsetX = HIT_SHAKE.offset;
+      shake.start(HIT_SHAKE.duration, 0);
       let moved = 0;
       for (let time = 0; shake.isRunning; time += 16) {
         if (time > 0) {
           shake.update(time, 16);
         }
         corners.forEach((corner, index) => {
-          const held = screen(corner, shakeCounter(shake));
+          const held = screen(corner, applyHitShake(zoom, shake));
           // Phaser's matrix is single precision: within a hundredth of a device pixel.
           expect(held.x).toBeCloseTo(rest[index]!.x, 2);
           expect(held.y).toBeCloseTo(rest[index]!.y, 2);
           const shaken = screen(corner, { x: 0, y: 0 });
-          moved = Math.max(moved, Math.abs(shaken.x - rest[index]!.x) / zoom);
+          moved = Math.max(moved, Math.abs(shaken.x - rest[index]!.x));
         });
       }
-      expect(moved).toBeCloseTo(3, 3);
-      expect(shakeCounter(shake)).toEqual({ x: 0, y: 0 });
+      expect(moved).toBeCloseTo(6, 3);
+      expect(applyHitShake(zoom, shake)).toEqual({ x: 0, y: 0 });
     }
   });
 
-  it("shakes the view 3 logical px of the 720 base width for 100 ms", () => {
-    expect(HIT_SHAKE).toEqual({ duration: 100, offset: 3 });
-    expect(HIT_SHAKE_SHARE * 720).toBeCloseTo(3, 9);
+  it("reverses the initial kick twice and settles even with 50 ms frames", () => {
+    expect(HIT_SHAKE).toEqual({ duration: 150, offset: 6 });
+    const shake = { _offsetX: 0, _offsetY: 0, isRunning: true, progress: 0 };
+    for (const [time, offset] of [
+      [0, 6],
+      [50, -4],
+      [100, 2],
+      [150, 0],
+    ] as const) {
+      shake.progress = time / HIT_SHAKE.duration;
+      applyHitShake(1, shake);
+      expect(shake._offsetX).toBeCloseTo(offset);
+    }
   });
 });

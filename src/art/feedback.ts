@@ -2,7 +2,6 @@ import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
-import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { activeProjectileImpacts, wreckId } from "../model/flight/index.ts";
 import { archivedObjectIds, type GameState } from "../model/index.ts";
@@ -181,16 +180,18 @@ export function hitFlashAlpha(reducedMotion: boolean, sinceMs: number): number {
   if (reducedMotion || !(sinceMs >= 0) || sinceMs >= HIT_FLASH.duration) {
     return 0;
   }
-  const progress = sinceMs / HIT_FLASH.duration;
-  const left = 1 - progress;
-  // Fit the approved opacity samples and approach zero with zero slope.
-  return left * left * (1 + progress * (1.56 + progress * (-3.57 + 4.71 * progress)));
+  if (sinceMs <= HIT_FLASH.peak) {
+    return 1;
+  }
+  // Smoothstep from the short full-brightness peak to clear.
+  const left = (HIT_FLASH.duration - sinceMs) / (HIT_FLASH.duration - HIT_FLASH.peak);
+  return left * left * (3 - 2 * left);
 }
 
 /** HIT_FLASH.colour as the number Phaser's fill style takes. */
 export const HIT_FLASH_FILL = hexColour(HIT_FLASH.colour);
 
-/** Four non-overlapping bands three CSS pixels wide, in the camera's logical coordinates. */
+/** Four non-overlapping bands six CSS pixels wide, in the camera's logical coordinates. */
 export function hitFlashBands(cssZoom: number, area: Rect): Rect[] {
   const band = HIT_FLASH.width / cssZoom;
   const { height, width, x, y } = area;
@@ -210,18 +211,19 @@ export interface CameraShake {
   _offsetX: number;
   readonly _offsetY: number;
   readonly isRunning: boolean;
+  readonly progress: number;
 }
 
 /**
- * Where to place an object, in world units, so the camera's shake leaves it fixed on screen: the
- * shake's offset reversed, or nothing while no shake runs.
+ * Phaser supplies the shake clock. Give the camera a full kick on the hit frame, then
+ * two smaller reversals. Counter the translation on the flash so it stays on the edge.
  */
-export function shakeCounter(shake: CameraShake): Point {
-  return shake.isRunning ? { x: -shake._offsetX, y: -shake._offsetY } : { x: 0, y: 0 };
+export function applyHitShake(cssZoom: number, shake: CameraShake): Point {
+  if (!shake.isRunning) {
+    return { x: 0, y: 0 };
+  }
+  const { progress } = shake;
+  const displacement = HIT_SHAKE.offset * (1 - progress) * Math.cos(3 * Math.PI * progress);
+  shake._offsetX = displacement / cssZoom;
+  return { x: -shake._offsetX, y: -shake._offsetY };
 }
-
-/**
- * The camera shake for a shield hit: HIT_SHAKE.offset logical px of the 720 base view's width,
- * as an intensity for shakeIntensity.
- */
-export const HIT_SHAKE_SHARE = HIT_SHAKE.offset / SCREEN.width;

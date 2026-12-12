@@ -2095,19 +2095,17 @@ weapons-and-ammunition or jobs specialties, at the density in
 Visual effects distinguish hits, shield damage, destroyed ships, pickups and
 deposits. Sound effects remain restrained. Reduced motion skips screen shakes and the hit flash.
 
-Hit feedback: every time Ada's shield takes damage, from any source including
-scenery bumps, the view gives a small shake and one flash of a thin red line
-around the game area's perimeter. Starting
-values are in the table below; Art and Tech pin the final values.
-Reduced motion disables both the shake and the red line.
+Every shield hit, including scenery contact, flashes the game area's
+perimeter red. The view kicks sideways and settles quickly. Another hit
+restarts the flash while an active shake finishes. See [Hit flash](../art/layout.md#hit-flash).
 
-| Value                  | Setting                         | Used by         |
-| ---------------------- | ------------------------------- | --------------- |
-| 3 logical pixels       | Red border width                | Hit feedback    |
-| about 200 ms           | Red border duration, shown once | Hit feedback    |
-| about 2 logical pixels | Shake amplitude                 | Hit feedback    |
-| about 100 ms           | Shake duration                  | Hit feedback    |
-| 4 Stardust             | Discovery cache payout          | Discovery cache |
+| Value        | Setting                        | Used by         |
+| ------------ | ------------------------------ | --------------- |
+| 6 CSS pixels | Red border width               | Hit feedback    |
+| 200 ms       | Red flash including 40 ms peak | Hit feedback    |
+| 6 CSS pixels | Shake amplitude                | Hit feedback    |
+| 150 ms       | Shake duration                 | Hit feedback    |
+| 4 Stardust   | Discovery cache payout         | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in

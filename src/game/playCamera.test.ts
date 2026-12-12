@@ -8,6 +8,7 @@ import { canvasSize, viewShift } from "@andornaut/game-kit/runtime/view/renderSc
 import { sceneStub } from "@andornaut/game-kit/test/phaser/sceneStub";
 import { describe, expect, it, vi } from "vitest";
 
+import { applyHitShake } from "../art/feedback.ts";
 import { SCREEN } from "../data/screen.ts";
 import { PLAY_AREA } from "../ui/layout/core/playView.ts";
 import {
@@ -16,7 +17,6 @@ import {
   fitPlayCamera,
   playViewport,
   sceneFit,
-  shakeIntensity,
 } from "./camera/index.ts";
 
 // A scale manager as followFrameTurn's deviceResolution leaves it for a canvas css big at r
@@ -133,15 +133,14 @@ describe("camera world view", () => {
   });
 });
 
-describe("camera shake", () => {
-  it("moves the view by the same logical share of 720 px at every zoom", () => {
-    for (const zoom of [1, 1.0833, 2.1667, 3.5556]) {
-      // Phaser's largest offset (Shake.update), applied inside the zoomed matrix, in device px.
-      const viewportWidth = 720 * zoom;
-      const device = shakeIntensity(zoom, 0.002) * viewportWidth * zoom * zoom;
-      expect(device / zoom).toBeCloseTo(0.002 * 720, 9);
+it("kicks six displayed pixels on phones and desktop regardless of the backing scale", () => {
+  for (const zoom of [0.8, 1, 1.0833, 2.1667, 3.5556]) {
+    for (const scale of [1, 0.5]) {
+      const shake = { _offsetX: 0, _offsetY: 0, isRunning: true, progress: 0 };
+      applyHitShake(zoom * scale, shake);
+      expect(shake._offsetX * zoom * scale).toBeCloseTo(6);
     }
-  });
+  }
 });
 
 it.each([1, 2])(

@@ -9,7 +9,6 @@ import { describe, expect, it, vi } from "vitest";
 
 import {
   HIT_FLASH_FILL,
-  HIT_SHAKE_SHARE,
   hitFlashAlpha,
   hitFlashBands,
   ModelFeedback,
@@ -20,7 +19,7 @@ import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
-import { cameraWorldView, playViewport, sceneFit, shakeIntensity } from "../game/camera/index.ts";
+import { cameraWorldView, playViewport, sceneFit } from "../game/camera/index.ts";
 import { requiredReady } from "../loading/required.ts";
 import { beginArrivalGrace, takeFlightAudio } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
@@ -178,7 +177,6 @@ function setup(quantum = true) {
     FLIGHT_FRAME_STEPS,
     HIT_FLASH_FILL,
     HIT_SHAKE,
-    HIT_SHAKE_SHARE,
     OVERNIGHT_SLEEP: { seconds: 1 },
     SAFE_AREA,
     SCREEN,
@@ -214,7 +212,6 @@ function setup(quantum = true) {
     screenToWorld: (v: unknown) => v,
     setJumpView,
     setRendering,
-    shakeIntensity,
     shipHeading,
     spaceJumpScene: snapshotSource,
     startRockBreaks: vi.fn(),
@@ -320,8 +317,8 @@ describe("emergency return presentation", () => {
         expect(scene.cameras.main.shake).not.toHaveBeenCalled();
         expect(scene.hitFlashInk.fillRect).not.toHaveBeenCalled();
       } else {
-        expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(100, 3 / 720 / 4);
-        expect(scene.cameras.main.shakeEffect._offsetX).toBe(3);
+        expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(150, 0);
+        expect(scene.cameras.main.shakeEffect.isRunning).toBe(true);
         expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
         expect(scene.hitFlashInk.fillRect).toHaveBeenCalledTimes(4);
       }
@@ -526,13 +523,13 @@ describe("shield loss in a live frame", () => {
     expect(scene.feedbackSound.play.mock.calls[0]![0]).toContain("damage");
     expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
     expect(scene.hitFlashInk.fillRect.mock.calls).toEqual([
-      [-13, 8, 720, 3],
-      [-13, 365, 720, 3],
-      [-13, 11, 3, 354],
-      [704, 11, 3, 354],
+      [-13, 8, 720, 6],
+      [-13, 362, 720, 6],
+      [-13, 14, 6, 348],
+      [701, 14, 6, 348],
     ]);
-    expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(100, 3 / 720 / 4);
-    expect(scene.cameras.main.shakeEffect._offsetX).toBe(3);
+    expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(150, 0);
+    expect(scene.cameras.main.shakeEffect.isRunning).toBe(true);
   });
 
   it("restores full flash opacity on a repeated hit without restarting a running shake", () => {
@@ -541,10 +538,10 @@ describe("shield loss in a live frame", () => {
     flight.shield = model.shieldMax;
     scene.feedback.baseline(model.state);
     frame(20);
-    frame(40);
+    frame(80);
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
       HIT_FLASH_FILL,
-      hitFlashAlpha(false, 40),
+      hitFlashAlpha(false, 80),
     );
     scene.cameras.main.shakeEffect._offsetX = -1;
     flight.shots = [{ ...incoming, ...flight.player, id: "second-hit" }];
@@ -553,10 +550,10 @@ describe("shield loss in a live frame", () => {
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(HIT_FLASH_FILL, 1);
     expect(scene.cameras.main.shake).toHaveBeenCalledTimes(1);
     expect(scene.cameras.main.shakeEffect._offsetX).toBe(-1);
-    frame(119);
+    frame(199);
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
       HIT_FLASH_FILL,
-      hitFlashAlpha(false, 119),
+      hitFlashAlpha(false, 199),
     );
     const drawn = scene.hitFlashInk.fillRect.mock.calls.length;
     frame(1);

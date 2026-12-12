@@ -15,6 +15,7 @@ import { Scale, type Scene, Scenes } from "phaser";
 import PROJECTS_FILE from "../../public/art/projects.json" with { type: "json" };
 import {
   AMMO_PACK_FRAMES,
+  applyHitShake,
   type CameraShake,
   type CoreManifest,
   EDGE_MARKER_DEPTH,
@@ -26,7 +27,6 @@ import {
   galaxyPalettes,
   hasShipHeadings,
   HIT_FLASH_DEPTH,
-  HIT_SHAKE_SHARE,
   HOLODISK_FRAMES,
   lightGalaxy,
   markerHue,
@@ -52,7 +52,6 @@ import {
   readUpgradePickup,
   readWeaponSolids,
   routePreviews,
-  shakeCounter,
   staticShipJets,
   TELEPORT_DISTANCE,
 } from "../art/index.ts";
@@ -139,7 +138,7 @@ import {
 } from "../ui/index.ts";
 import { SAFE_AREA, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
-import { fitPlayCamera, sceneFit, shakeIntensity } from "./camera/index.ts";
+import { fitPlayCamera, sceneFit } from "./camera/index.ts";
 import { createControls } from "./controls/index.ts";
 import type { GameScene } from "./scene.ts";
 import {
@@ -463,7 +462,9 @@ export function buildScene(scene: UiContext): void {
   // The hit flash stays on the play view's edge while the view shakes: just before the camera
   // applies each frame's shake, the band moves by that shake's offset reversed.
   const holdHitFlash = (): void => {
-    const counter = shakeCounter(scene.cameras.main.shakeEffect as unknown as CameraShake);
+    const camera = scene.cameras.main;
+    const shake = camera.shakeEffect as unknown as CameraShake;
+    const counter = applyHitShake(camera.zoom * scene.scale.zoom, shake);
     scene.hitFlashInk.setPosition(counter.x, counter.y);
   };
   scene.events.on(Scenes.Events.PRE_RENDER, holdHitFlash);
@@ -1961,11 +1962,8 @@ export function observeFeedback(scene: UiContext, shieldLost = false, audio?: Fl
   scene.hitAt = scene.time.now;
   const camera = scene.cameras.main;
   if (scene.screenShake && !camera.shakeEffect.isRunning) {
-    camera.shake(HIT_SHAKE.duration, shakeIntensity(camera.zoom, HIT_SHAKE_SHARE));
-    // The camera updated before this step. Start at full displacement, since Phaser's
-    // random sample can round to zero. Subsequent frames use its normal shake.
-    const shake = camera.shakeEffect as unknown as CameraShake;
-    shake._offsetX = HIT_SHAKE.offset;
+    // Use Phaser's clock with zero random jitter. The pre-render hook sets the displacement.
+    camera.shake(HIT_SHAKE.duration, 0);
   }
 }
 

@@ -1441,14 +1441,17 @@ export class GameScene extends Scene {
     drawBackdrop(this, flight, field?.zoom ?? null);
     // Dust specks, the debris layer's motion cue at its parallax and cell, in the galaxy's
     // backdropSide. Only specks the camera can show are drawn, its view grown past a hit shake's
-    // reach (about HIT_SHAKE.offset).
+    // reach, converted from CSS pixels to world units.
     this.specks = [];
     const specks = this.backdropRules?.specks;
     if (specks) {
       const field = speckField(
         specks,
         flight.player,
-        cameraWorldView(this.cameras.main, 2 * HIT_SHAKE.offset),
+        cameraWorldView(
+          this.cameras.main,
+          HIT_SHAKE.offset / (this.cameras.main.zoom * this.scale.zoom),
+        ),
       );
       this.specks = field.inScreen;
       const speckColor = hexColour(backdropTint(this.asteroidArt, flight.galaxy).backdropSide);

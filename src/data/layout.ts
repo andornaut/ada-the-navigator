@@ -559,12 +559,10 @@ export const USE_DISC = {
   radius: 63 + 37,
 } as const;
 
-// Each shield hit restarts the threat-red band just inside the play viewport at full opacity
-// (art/layout.md "Hit flash"). Width is in CSS pixels. Opacity decays smoothly to zero over
-// HIT_FLASH.duration ms. The view shakes by about HIT_SHAKE.offset logical px for
-// HIT_SHAKE.duration ms. Reduced motion skips both.
-export const HIT_FLASH = { colour: COLOURS.refusalRed, duration: 120, width: 3 } as const;
-export const HIT_SHAKE = { duration: 100, offset: 3 } as const;
+// Hit feedback uses displayed CSS pixels and milliseconds. Each hit restarts the flash.
+// Reduced motion skips both the flash and the camera shake (art/layout.md "Hit flash").
+export const HIT_FLASH = { colour: COLOURS.refusalRed, duration: 200, peak: 40, width: 6 } as const;
+export const HIT_SHAKE = { duration: 150, offset: 6 } as const;
 
 // stationCard (src/ui/layout/stationCard.ts)
 
