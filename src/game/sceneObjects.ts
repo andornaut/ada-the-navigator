@@ -1,8 +1,8 @@
 // Drawing flight objects: rocks, stations, outposts, destinations, pickups and wrecks.
 // Functions over the scene's ObjectsContext.
-import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
-import { Math as PhaserMath, type Scene } from "phaser";
+import { Math as PhaserMath, type Scene, type Textures } from "phaser";
 
 import {
   ammoPackFrame,
@@ -12,16 +12,20 @@ import {
   boundsOnScreen,
   cacheApproached,
   cacheRow,
+  composeEnemy,
   debrisFrame,
   debrisMarks,
   debrisPiece,
+  defeatBursts,
+  defeatMotion,
+  defeatShardPolygons,
   drawnFrameKey,
   drawnRockId,
   driftChips,
   type EffectShape,
   familyMembers,
-  flashKey,
   footprintOutline,
+  heavyDefeatSections,
   holodiskFrame,
   holodiskWaypoint,
   hubBayKey,
@@ -35,16 +39,15 @@ import {
   outpostParts,
   partKey,
   partsBounds,
+  type PartSprite,
   playDepth,
   PULL_STREAK,
   pullStreakWedges,
-  reducedAt,
   revealAlpha,
   rockArt,
   sceneryDetail,
   selectEnemyFrame,
   shardFamily,
-  shardPolygons,
   spaceObjectColor,
   stardustDrawn,
   stardustFrame,
@@ -59,15 +62,17 @@ import {
   type WhaleKind,
   whaleLoopFrame,
   whalePhase,
-  wreckFlashAt,
 } from "../art/index.ts";
 import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { destinationDrawn } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { enemyActorLoadout } from "../data/enemyActorDefinition.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
+import { type DefeatProfile, enemyDefeat } from "../data/enemyDefeat.ts";
 import { ENEMY_SIZE_RATIOS } from "../data/enemyDimensions.ts";
-import { wreckEnemyId } from "../data/enemyIdentity.ts";
+import { hullPosition, wreckEnemyId } from "../data/enemyIdentity.ts";
+import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex, toScreen } from "../lib/index.ts";
@@ -920,83 +925,223 @@ function drawPullStreak(
   drawEffect(scene, shapes, edges, scene.ink);
 }
 
-/**
- * Art's destruction: shards and a flash, or under reduced motion the idle frame tinting,
- * shrinking and fading. Frigates and capitals, without shard art, keep the placeholder.
- */
+/** Draw the last ship pose from the same clock that releases its pickups. */
 export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec): void {
   const wreck = object.wreck;
   if (!wreck) {
     return;
   }
-  const data = scene.destruction;
+  const profile = enemyDefeat(wreck.archetype);
+  if (!profile) {
+    drawWreckPlaceholder(scene, object.id, wreck, point);
+    return;
+  }
   const id = wreckEnemyId(object.id);
   const key = enemyArtKey(scene, wreck.archetype, id);
   const family = familyOf(scene, key);
-  const shards = family
-    ? scene.familyShards.get(family.family)?.get(drawnFrameKey(family, key))
-    : scene.shards?.get(drawnFrameKey(family, key));
-  const timing = data?.archetypes[wreck.archetype];
   const art = familyArt(scene, wreck.archetype, id);
-  if (!data || !shards || !timing || !art) {
-    drawWreckPlaceholder(scene, object.id, wreck, point);
+  if (!art) {
+    drawWreckPlaceholder(scene, object.id, wreck, point, profile);
     return;
   }
   const time = wreck.age * 1000;
   const frame = selectEnemyFrame(art, wreck.facing);
-  const width = frame.width ?? 96;
-  const height = frame.height ?? 96;
-  const scale = (frame.displayWidth ?? 42) / width;
-  if (scene.reducedMotion) {
-    const state = reducedAt(data, timing, time);
-    if (state) {
-      const sprite = objectSprite(scene, object.id, frame.id)
-        .setDisplaySize(
-          (frame.displayWidth ?? 42) * state.scale,
-          (frame.displayHeight ?? 42) * state.scale,
-        )
-        .setOrigin(frame.pivot.x, frame.pivot.y)
-        .setPosition(point.x, point.y)
-        .setDepth(playDepth(point.y))
-        .setAlpha(state.alpha)
-        .setTint(state.tint);
-      keylineSprite(scene, wreck.archetype, object.id, sprite);
-      scene.passes(sprite);
-    }
-    return;
-  }
-  const pivot = { x: frame.pivot.x * width, y: frame.pivot.y * height };
-  const pieces: EffectShape[] = [];
-  for (const polygon of shardPolygons(
-    data,
-    shardFamily(family?.family),
-    shards,
-    timing.durationMs,
-    frame.directionIndex ?? 0,
-    time,
-  )) {
-    if (polygon.alpha <= 0) {
-      continue;
-    }
-    const points: Vec[] = [];
-    for (let index = 0; index + 1 < polygon.points.length; index += 2) {
-      points.push({
-        x: point.x + (polygon.points[index]! - pivot.x) * scale,
-        y: point.y + (polygon.points[index + 1]! - pivot.y) * scale,
+  const width = frame.displayWidth ?? 42;
+  const heading = frame.directionIndex ?? headingIndex(16, wreck.facing);
+  const radians = (heading * 2 * Math.PI) / 16;
+  const facing = toScreen({ x: Math.cos(radians), y: Math.sin(radians) });
+  const angle = Math.atan2(facing.y, facing.x);
+  const data = scene.destruction;
+  const frameKey = drawnFrameKey(family, key);
+  const shards = family
+    ? scene.familyShards.get(family.family)?.get(frameKey)
+    : scene.shards?.get(frameKey);
+
+  if (
+    !scene.reducedMotion &&
+    data &&
+    shards &&
+    profile.sections < 11 &&
+    time >= profile.separateMs
+  ) {
+    const pivot = { x: frame.pivot.x * frame.width, y: frame.pivot.y * frame.height };
+    const scale = width / frame.width;
+    const polygons = defeatShardPolygons(
+      data,
+      shardFamily(family?.family),
+      shards,
+      profile,
+      { heading, pivot, scale, width },
+      time,
+    );
+    const pieces = polygons.flatMap<EffectShape>((polygon) => {
+      if (polygon.alpha <= 0) {
+        return [];
+      }
+      const points: Vec[] = [];
+      for (let index = 0; index + 1 < polygon.points.length; index += 2) {
+        points.push({
+          x: point.x + (polygon.points[index]! - pivot.x) * scale,
+          y: point.y + (polygon.points[index + 1]! - pivot.y) * scale,
+        });
+      }
+      return [{ alpha: polygon.alpha, colour: polygon.color, kind: "polygon", points }];
+    });
+    drawEffect(scene, pieces, keylineEdges(scene, ["destructionShards"], pieces));
+  } else {
+    const galaxy = scene.model.state.flight?.galaxy;
+    const position = galaxy === undefined ? 1 : ROUTE_POSITION[galaxy];
+    const loadout = enemyActorLoadout(wreck.archetype, position, id);
+    const mounts = wreck.mounts;
+    const sprites = composeEnemy(
+      art,
+      {
+        aim: (mount) =>
+          mounts?.find((entry) => entry.id === mount)?.aim ?? wreck.aim ?? wreck.facing,
+        intact: (mount) => mounts?.find((entry) => entry.id === mount)?.intact ?? true,
+        position: hullPosition({ archetype: wreck.archetype, id }, position),
+        weapon: (mount) => loadout?.get(mount),
+      },
+      frame,
+    );
+    if (scene.reducedMotion || time < profile.separateMs) {
+      const alpha = scene.reducedMotion ? Math.max(0, 1 - time / profile.durationMs) : 1;
+      sprites.forEach((part, index) => {
+        const spriteId = partKey(object.id, `hull:${index}`);
+        const sprite = wreckSprite(scene, spriteId, part, point, index).setAlpha(alpha);
+        keylineSprite(scene, wreck.archetype, spriteId, sprite);
+        scene.passes(sprite);
       });
+    } else {
+      drawHullSections(scene, object.id, point, frame, sprites, profile, time);
     }
-    pieces.push({ alpha: polygon.alpha, colour: polygon.color, kind: "polygon", points });
   }
-  drawEffect(scene, pieces, keylineEdges(scene, ["destructionShards"], pieces));
-  const flash = wreckFlashAt(data, timing, wreck);
-  if (flash && scene.textures.exists("destruction-flash")) {
-    const flashWidth = flash.width * scale;
-    objectSprite(scene, flashKey(object.id), "destruction-flash")
-      .setDisplaySize(flashWidth, (flashWidth * data.flash.height) / data.flash.width)
-      .setOrigin(0.5, 0.5)
-      .setPosition(point.x, point.y)
-      .setAlpha(flash.alpha)
-      .setDepth(4);
+  if (!scene.reducedMotion) {
+    drawEffect(scene, defeatBursts(profile, time, point, width, angle));
+  }
+}
+
+function wreckSprite(
+  scene: ObjectsContext,
+  id: string,
+  part: PartSprite<Asset>,
+  point: Vec,
+  layer: number,
+) {
+  return objectSprite(scene, id, part.frame.id)
+    .setDisplaySize(part.frame.displayWidth!, part.frame.displayHeight!)
+    .setOrigin(part.frame.pivot.x, part.frame.pivot.y)
+    .setPosition(point.x + part.offset.x, point.y + part.offset.y)
+    .setDepth(playDepth(point.y) + layer * 1e-7);
+}
+
+const HULL_SECTIONS = new WeakMap<
+  Textures.Frame,
+  Map<number, ReturnType<typeof heavyDefeatSections>>
+>();
+
+function hullSections(frame: Textures.Frame, count: number) {
+  let sections = HULL_SECTIONS.get(frame);
+  if (!sections) {
+    sections = new Map();
+    HULL_SECTIONS.set(frame, sections);
+  }
+  const known = sections.get(count);
+  if (known) {
+    return known;
+  }
+  const canvas = document.createElement("canvas");
+  canvas.width = frame.cutWidth;
+  canvas.height = frame.cutHeight;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  if (!context) {
+    return [];
+  }
+  context.drawImage(
+    frame.source.image as CanvasImageSource,
+    frame.cutX,
+    frame.cutY,
+    canvas.width,
+    canvas.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  const result = heavyDefeatSections(
+    context.getImageData(0, 0, canvas.width, canvas.height),
+    count,
+  );
+  sections.set(count, result);
+  return result;
+}
+
+function drawHullSections(
+  scene: ObjectsContext,
+  objectId: string,
+  point: Vec,
+  hull: Asset,
+  sprites: readonly PartSprite<Asset>[],
+  profile: DefeatProfile,
+  time: number,
+): void {
+  const width = hull.displayWidth ?? 42;
+  const height = hull.displayHeight ?? 42;
+  const state = defeatMotion(profile, time);
+  const travel = (profile.travel * width * state.drift) / profile.referenceWidth;
+  const tint = mixRgb(0xffffff, 0x8f8180, state.progress * 0.55);
+  const sections = hullSections(scene.textures.getFrame(hull.id), profile.sections);
+  sections.forEach((section, index) => {
+    const angle = Math.atan2(
+      (Math.min(section.bottom, 1) + Math.max(section.top, 0)) / 2 - hull.pivot.y,
+      (Math.min(section.right, 1) + Math.max(section.left, 0)) / 2 - hull.pivot.x,
+    );
+    const at = {
+      x: point.x + Math.cos(angle) * travel,
+      y: point.y + Math.sin(angle) * travel * 0.7,
+    };
+    sprites.forEach((part, layer) => {
+      const { frame, offset } = part;
+      const displayWidth = frame.displayWidth!;
+      const displayHeight = frame.displayHeight!;
+      const x = offset.x - frame.pivot.x * displayWidth;
+      const y = offset.y - frame.pivot.y * displayHeight;
+      const texture = scene.textures.getFrame(frame.id);
+      const cropX = (edge: number) =>
+        Math.max(
+          0,
+          Math.min(texture.width, Math.round(((edge - x) / displayWidth) * texture.width)),
+        );
+      const cropY = (edge: number) =>
+        Math.max(
+          0,
+          Math.min(texture.height, Math.round(((edge - y) / displayHeight) * texture.height)),
+        );
+      const left = cropX((section.left - hull.pivot.x) * width);
+      const right = cropX((section.right - hull.pivot.x) * width);
+      const top = cropY((section.top - hull.pivot.y) * height);
+      const bottom = cropY((section.bottom - hull.pivot.y) * height);
+      if (right > left && bottom > top) {
+        wreckSprite(scene, partKey(objectId, `section:${index}:${layer}`), part, at, layer)
+          .setCrop(left, top, right - left, bottom - top)
+          .setTint(tint)
+          .setAlpha(state.alpha);
+      }
+    });
+  });
+  const alpha = Math.max(0, 1 - state.progress / 0.6);
+  if (alpha > 0 && state.drift > 0) {
+    const flecks = [0.3, 1.8, 3.3, 5.1].map<EffectShape>((angle) => ({
+      alpha,
+      at: {
+        x: point.x + Math.cos(angle) * (width * 0.09 + travel * 1.5),
+        y: point.y + Math.sin(angle) * (height * 0.08 + travel),
+      },
+      colour: tint,
+      kind: "disc",
+      radius: width * 0.008,
+    }));
+    drawEffect(scene, flecks);
   }
 }
 
@@ -1006,10 +1151,22 @@ export function drawWreckPlaceholder(
   objectId: string,
   wreck: NonNullable<SpaceObject["wreck"]>,
   point: Vec,
+  profile?: DefeatProfile,
 ): void {
   const timing = ECONOMY.destruction[wreck.archetype];
   const progress = Math.min(1, wreck.age / timing.durationSeconds);
   const size = Math.max(6, enemyCatalog[wreck.archetype].sizeRatio * 10);
+  if (profile && scene.reducedMotion) {
+    const hull = enemyHull({ ...wreck, id: wreckEnemyId(objectId) });
+    const pieces = (hull ?? []).map<EffectShape>((vertices) => ({
+      alpha: 1 - progress,
+      colour: scene.palette.obstacle,
+      kind: "polygon",
+      points: vertices.map(({ x, y }) => ({ x: point.x + x, y: point.y + y })),
+    }));
+    drawEffect(scene, pieces);
+    return;
+  }
   let spreadX = 1;
   let spreadY = 1;
   if (wreck.hullProfile !== undefined) {
@@ -1025,8 +1182,9 @@ export function drawWreckPlaceholder(
     }
   }
   scene.ink.lineStyle(1.5, scene.palette.obstacle, 1 - progress);
-  for (let i = 0; i < 6; i++) {
-    const angle = (i * Math.PI) / 3 + Math.atan2(wreck.facing.y, wreck.facing.x);
+  const sections = profile?.sections ?? 6;
+  for (let i = 0; i < sections; i++) {
+    const angle = (i * Math.PI * 2) / sections + Math.atan2(wreck.facing.y, wreck.facing.x);
     const reach = size * (0.3 + progress * 1.4);
     const x = point.x + Math.cos(angle) * reach * spreadX;
     const y = point.y + Math.sin(angle) * reach * 0.5 * spreadY;
@@ -1040,14 +1198,17 @@ export function drawWreckPlaceholder(
 }
 
 export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
-  // A heavy anywhere in the loaded region starts loading its parts before it comes into view.
-  const assetKey = object.enemy && enemyArtKey(scene, object.enemy.archetype, object.enemy.id);
+  // A restored wreck can arrive without its live ship having loaded the mount textures.
+  const wreck = object.wreck && enemyDefeat(object.wreck.archetype) ? object.wreck : undefined;
+  const archetype = object.enemy?.archetype ?? wreck?.archetype;
+  const assetKey =
+    archetype && enemyArtKey(scene, archetype, wreck ? wreckEnemyId(object.id) : object.enemy?.id);
   const family = (assetKey && familyOf(scene, assetKey)?.family) ?? "coral";
   if (assetKey && !scene.partLoads.has(`${family}:${assetKey}`)) {
     loadEnemyParts(scene, assetKey);
   }
   const point = scene.project(object);
-  const ratio = object.enemy ? ENEMY_SIZE_RATIOS[object.enemy.archetype] : undefined;
+  const ratio = archetype ? ENEMY_SIZE_RATIOS[archetype] : undefined;
   const radius = ratio
     ? Math.max(object.radius, ratio * CONTENT.tuning.flight.shipRadius * 2)
     : object.radius;

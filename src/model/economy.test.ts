@@ -22,7 +22,6 @@ import {
   weaponUpgradePrices,
 } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
-import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
@@ -37,7 +36,7 @@ import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { planChunkCaches } from "./chunkCaches.ts";
 import { type Parts, worldParts } from "./convex.ts";
 import { enemyStardust, rollEnemyDrop, rollRockAmmoDrop, splitResourcePickup } from "./drops.ts";
-import { dropFromRock } from "./flight/destruction.ts";
+import { destroyEnemy, dropFromRock } from "./flight/destruction.ts";
 import { createFlight, pickupTouched, stepFlight, wreckId } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { HUNT_GLINT, orePickupSize, pickupOutline, stardustPickupSize } from "./pickupBody.ts";
@@ -646,8 +645,8 @@ describe("guaranteed destruction loot", () => {
     expect(
       beforeRelease!.flight!.objects.find((object) => object.kind === "wreck")?.wreck?.released,
     ).toBeFalsy();
-    stepFlight(CONTENT, 0.15, idle, beforeRelease!.flight!);
-    stepFlight(CONTENT, 0.15, idle, value);
+    stepFlight(CONTENT, 0.31, idle, beforeRelease!.flight!);
+    stepFlight(CONTENT, 0.31, idle, value);
     expect(pickups(beforeRelease!.flight!)).toEqual(pickups(value));
     expect(total(pickups(value))).toBe(
       enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
@@ -776,7 +775,7 @@ describe("Stardust drops", () => {
     value.objects.push(target);
     value.shots.push(killShot(target));
     stepFlight(CONTENT, 1 / 60, idle, value);
-    stepFlight(CONTENT, 0.6, idle, value);
+    stepFlight(CONTENT, 0.62, idle, value);
     const drop = rollEnemyDrop(
       ECONOMY,
       { id: target.id, seed: value.seed },
@@ -805,7 +804,7 @@ describe("Stardust drops", () => {
         id,
         type: "enemyDestroyed",
       });
-      stepFlight(CONTENT, 0.15, idle, value);
+      stepFlight(CONTENT, 0.31, idle, value);
       return {
         ammo: value.objects.filter(({ ammoPack }) => ammoPack),
         stardust: pickups(value),
@@ -836,8 +835,8 @@ describe("Stardust drops", () => {
     const wreck = value.objects.find((object) => object.kind === "wreck");
     expect(wreck?.wreck?.archetype).toBe("fighter");
     expect(pickups(value)).toEqual([]);
-    // Art's fighter timing: drops leave at 150 ms and the wreck is gone at 450 ms.
-    stepFlight(CONTENT, 0.15, idle, value);
+    // The fighter releases at 310 ms and the wreck ends at 540 ms.
+    stepFlight(CONTENT, 0.31, idle, value);
     expect(total(pickups(value))).toBe(
       enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
     );
@@ -848,36 +847,66 @@ describe("Stardust drops", () => {
       expect(offset).toBeGreaterThan(0);
       expect(offset).toBeLessThanOrEqual(19.2 * 1.6);
     }
-    stepFlight(CONTENT, 0.3, idle, value);
+    stepFlight(CONTENT, 0.23, idle, value);
     expect(value.objects.some((object) => object.kind === "wreck")).toBe(false);
     expect(total(pickups(value))).toBe(
       enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
     );
   });
 
-  it("times each shard-drawn destruction from Art's destruction data", () => {
-    interface Timing {
-      durationMs: number;
-      releaseMs: number;
-      spread: number;
+  it.each([
+    ["swarm", 310, 540],
+    ["fighter", 310, 540],
+    ["interceptor", 310, 540],
+    ["retaliator", 620, 930],
+    ["frigate", 1050, 1530],
+    ["capital", 1050, 1530],
+  ] as const)("releases a %s at %d ms and ends it at %d ms", (archetype, release, end) => {
+    for (const reducedMotion of [false, true]) {
+      const value = flight();
+      const target = enemy(archetype, `defeat:${archetype}`, 600, 0);
+      const input = { ...idle, reducedMotion };
+      destroyEnemy(target, value);
+      const wreck = value.objects.find((object) => object.id === wreckId(target.id))!;
+      stepFlight(CONTENT, (release - 1) / 1000, input, value);
+      expect(wreck.wreck?.age).toBeCloseTo((release - 1) / 1000);
+      expect(pickups(value)).toEqual([]);
+      stepFlight(CONTENT, 0.001, input, value);
+      expect(wreck.wreck?.released).toBe(true);
+      expect(total(pickups(value))).toBe(
+        enemyStardust({ id: target.id, seed: value.seed }, archetype),
+      );
+      expect(pickups(value).every(({ release }) => release?.at === value.time)).toBe(true);
+      stepFlight(CONTENT, (end - release - 1) / 1000, input, value);
+      expect(value.objects).toContain(wreck);
+      stepFlight(CONTENT, 0.001, input, value);
+      expect(value.objects).not.toContain(wreck);
     }
-    const art = JSON.parse(
-      readFileSync(new URL("../../public/art/enemies/destruction.json", import.meta.url), "utf8"),
-    ) as { archetypes: Record<string, Timing & { reduced: Timing }> };
-    const seconds = (timing: Timing) => ({
-      durationSeconds: timing.durationMs / 1000,
-      releaseSeconds: timing.releaseMs / 1000,
-      spread: timing.spread,
+  });
+
+  it("holds the defeated frigate's heading and hardpoint pose through a save", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.state.mode = "space";
+    const value = flight();
+    value.topology = CURRENT_FLIGHT_TOPOLOGY;
+    const target = enemy("frigate", "pose-proof", 600, 0);
+    const actor = target.enemy!;
+    const destroyed = actor.hardpoints[0]!;
+    destroyed.hp = 0;
+    destroyed.aim = { x: -1, y: 0 };
+    actor.facing = { x: 0, y: 1 };
+    destroyEnemy(target, value);
+    actor.facing.y = -1;
+    destroyed.aim.x = 1;
+    destroyed.hp = 1;
+    model.state.flight = value;
+    const restored = restoreSave(model.save());
+    expect(
+      restored?.flight?.objects.find((object) => object.id === wreckId(target.id))?.wreck,
+    ).toMatchObject({
+      facing: { x: 0, y: 1 },
+      mounts: expect.arrayContaining([{ aim: { x: -1, y: 0 }, id: destroyed.id, intact: false }]),
     });
-    for (const [archetype, timing] of Object.entries(art.archetypes)) {
-      const actor = INDUSTRIAL_BODY_KEYS.some((key) => key === archetype)
-        ? "retaliator"
-        : (archetype as EnemyArchetype);
-      expect(ECONOMY.destruction[actor]).toEqual({
-        ...seconds(timing),
-        reduced: seconds(timing.reduced),
-      });
-    }
   });
 
   it("under reduced motion releases a wreck's drops in place at Art's reduced release", () => {
@@ -891,7 +920,7 @@ describe("Stardust drops", () => {
     // Reduced drops keep their release time and separate full glints before appearing in place.
     stepFlight(CONTENT, 0.2, reduced, value);
     expect(pickups(value)).toEqual([]);
-    stepFlight(CONTENT, 0.05, reduced, value);
+    stepFlight(CONTENT, 0.11, reduced, value);
     expect(total(pickups(value))).toBe(
       enemyStardust({ id: target.id, seed: value.seed }, "fighter"),
     );
@@ -919,7 +948,7 @@ describe("Stardust drops", () => {
       expect(released[index]!.release?.from).toEqual({ x: wreck.x, y: wreck.y });
     }
     const positions = released.map(({ id, x, y }) => ({ id, x, y }));
-    stepFlight(CONTENT, 0.12, reduced, value);
+    stepFlight(CONTENT, 0.23, reduced, value);
     expect(value.objects.some((object) => object.kind === "wreck")).toBe(false);
     expect(pickups(value).map(({ id, x, y }) => ({ id, x, y }))).toEqual(positions);
   });
@@ -931,7 +960,7 @@ describe("Stardust drops", () => {
     value.objects.push(frigate);
     stepFlight(CONTENT, 1 / 60, idle, value);
     expect(value.objects.some((object) => object.id === "frigate")).toBe(false);
-    stepFlight(CONTENT, 0.6, idle, value);
+    stepFlight(CONTENT, 1.05, idle, value);
     expect(total(pickups(value))).toBe(
       enemyStardust({ id: frigate.id, seed: value.seed }, "frigate"),
     );

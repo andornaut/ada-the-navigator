@@ -117,6 +117,7 @@ export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
   if (flight.objects.some((other) => other.id === id)) {
     return;
   }
+  const enemy = object.enemy;
   flight.objects.push({
     hp: 1,
     id,
@@ -126,7 +127,17 @@ export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
       age: 0,
       archetype,
       facing: { ...(object.enemy?.facing ?? { x: 0, y: -1 }) },
-      ...(object.enemy?.hullProfile === undefined ? {} : { hullProfile: object.enemy.hullProfile }),
+      ...(enemy?.hullProfile === undefined ? {} : { hullProfile: enemy.hullProfile }),
+      ...(enemy && archetype !== "platform"
+        ? {
+            ...(enemy.aim ? { aim: { ...enemy.aim } } : {}),
+            mounts: enemy.hardpoints.map((part) => ({
+              aim: { ...(part.aim ?? enemy.aim ?? enemy.facing) },
+              id: part.id,
+              intact: part.hp > 0,
+            })),
+          }
+        : {}),
     },
     x: object.x,
     y: object.y,
@@ -136,7 +147,7 @@ export function destroyEnemy(object: SpaceObject, flight: FlightState): void {
 
 /**
  * A destroyed rock takes the generic reduced destruction at every motion setting
- * (art/asteroids.md "Destruction"), so the fighter's reduced timing stands in: its Stardust
+ * (art/asteroids.md "Destruction"): its Stardust
  * appears in place at 240 ms, spread over 7.68 * U(0.6, 1) world units.
  */
 const ROCK_RELEASE = ECONOMY.rockRelease;
@@ -298,7 +309,7 @@ function claimSalvage(
   return true;
 }
 
-/** Reduced motion uses Art's reduced timing: a shorter fade, a later release, a tighter spread. */
+/** Advance defeat and release from the same wreck clock. */
 export function stepWrecks(
   content: GameContent,
   dt: number,
@@ -312,10 +323,12 @@ export function stepWrecks(
     object.wreck.age += dt;
     const destruction = ECONOMY.destruction[object.wreck.archetype];
     const timing = reducedMotion ? destruction.reduced : destruction;
-    if (object.wreck.age >= timing.durationSeconds) {
+    // Absorb roundoff at the authored ship beats. The platform keeps its legacy clock.
+    const age = object.wreck.age + (object.wreck.archetype === "platform" ? 0 : 1e-9);
+    if (age >= timing.durationSeconds) {
       object.hp = 0;
     }
-    if (object.wreck.released || object.wreck.age < timing.releaseSeconds) {
+    if (object.wreck.released || age < timing.releaseSeconds) {
       continue;
     }
     object.wreck.released = true;

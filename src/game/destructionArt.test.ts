@@ -4,6 +4,12 @@ import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
 import { describe, expect, it } from "vitest";
 
 import {
+  defeatBursts,
+  defeatMotion,
+  defeatSections,
+  heavyDefeatSections,
+} from "../art/enemyDefeatArt.ts";
+import {
   flashAt,
   readDestruction,
   readShardPalettePack,
@@ -14,6 +20,7 @@ import {
   shardPolygons,
   wreckFlashAt,
 } from "../art/index.ts";
+import { ENEMY_DEFEAT } from "../data/enemyDefeat.ts";
 import { CORE_MANIFEST, publicJson } from "../testing/publicArt.ts";
 
 const read = (path: string): unknown =>
@@ -163,5 +170,107 @@ describe("enemy destruction art", () => {
     expect(half.scale).toBeCloseTo(0.9, 9);
     expect(half.tint).toBe(mixRgb(0xffffff, 0xc1b9b8, 0.5));
     expect(reducedAt(data, timing, timing.reduced.durationMs)).toBeNull();
+  });
+});
+
+describe("staged defeat presentation", () => {
+  it("uses the authored burst offsets, radii, lifetimes and start beats", () => {
+    const { large, medium, small } = ENEMY_DEFEAT;
+    const point = { x: 100, y: 100 };
+    expect(defeatBursts(small, 0, point, 35, 0)).toContainEqual({
+      alpha: 1,
+      at: point,
+      colour: 0xffbf86,
+      halfHeight: 6.3,
+      halfWidth: 6.3,
+      kind: "ellipse",
+      stroke: 2,
+    });
+    expect(defeatBursts(small, 130, point, 35, 0)).toEqual([]);
+    expect(defeatBursts(medium, 109, point, 70, 0)).toHaveLength(3);
+    expect(defeatBursts(medium, 110, point, 70, Math.PI / 2).at(-1)).toMatchObject({
+      alpha: 1,
+      at: { x: 100, y: 110 },
+      halfWidth: 11.4,
+    });
+    expect(defeatBursts(large, 125, point, 231, 0).at(-1)).toMatchObject({
+      alpha: 1,
+      at: { x: 154, y: 90 },
+      halfWidth: 12.6,
+    });
+    expect(defeatBursts(large, 265, point, 231, 0).at(-1)).toMatchObject({
+      alpha: 1,
+      at: { x: 110, y: 109 },
+      halfWidth: expect.closeTo(15.9),
+    });
+    expect(defeatBursts(large, 410, point, 231, 0).at(-1)).toMatchObject({
+      alpha: 1,
+      at: point,
+      halfWidth: 31.5,
+    });
+    expect(defeatBursts(large, 880, point, 231, 0)).toEqual([]);
+  });
+
+  it("separates and fades on the profile clock", () => {
+    for (const profile of Object.values(ENEMY_DEFEAT)) {
+      expect(defeatMotion(profile, profile.separateMs).drift).toBe(0);
+      expect(defeatMotion(profile, profile.separateMs + 1).drift).toBeGreaterThan(0);
+      expect(defeatMotion(profile, profile.durationMs * 0.63).alpha).toBe(1);
+      expect(defeatMotion(profile, profile.releaseMs).alpha).toBeGreaterThan(0);
+      expect(defeatMotion(profile, profile.durationMs)).toEqual({
+        alpha: 0,
+        drift: 1,
+        progress: 1,
+      });
+    }
+  });
+
+  it.each([
+    ["fleetSwarm", 4],
+    ["fleetFighter", 4],
+    ["fleetInterceptor", 4],
+    ["fleetRetaliator", 7],
+    ["fleetRetaliatorCargoHauler", 7],
+    ["fleetRetaliatorMiningFreighter", 7],
+  ] as const)(
+    "uses %s's packed faces for %d moving hull sections in every heading",
+    (key, count) => {
+      const core = (read(`${key}-shards-packed.json`) as { core: { frame: number } }).core;
+      const shards = readShards(core)!;
+      const pivot = { x: core.frame / 2, y: core.frame / 2 };
+      shards.headings.forEach((_, heading) => {
+        const sections = defeatSections(shards, heading, count, pivot).filter(
+          (entry) => shards.shards[entry.shard]?.kind === "hull" && entry.polygons.length,
+        );
+        expect(
+          new Set(
+            sections.map(({ centroid, drift, shard }) => JSON.stringify([centroid, drift, shard])),
+          ).size,
+        ).toBe(count);
+      });
+    },
+  );
+
+  it("cuts eleven large sections around the actual opaque hull coverage", () => {
+    const width = 36;
+    const height = 24;
+    const pixels = new Uint8ClampedArray(width * height * 4);
+    for (let y = 3; y < height - 3; y++) {
+      for (let x = 6; x < width - 6; x++) {
+        pixels[(y * width + x) * 4 + 3] = 255;
+      }
+    }
+    const sections = heavyDefeatSections({ colorSpace: "srgb", data: pixels, height, width }, 11);
+    expect(sections).toHaveLength(11);
+    for (let y = 3; y < height - 3; y++) {
+      for (let x = 6; x < width - 6; x++) {
+        expect(
+          sections.filter(
+            ({ bottom, left, right, top }) =>
+              x / width >= left && x / width < right && y / height >= top && y / height < bottom,
+          ),
+        ).toHaveLength(1);
+      }
+    }
   });
 });

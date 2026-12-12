@@ -527,6 +527,16 @@ function wreckState(id: string, value: unknown): boolean {
       )) &&
     isNonnegative(value.age) &&
     vector(value.facing) &&
+    (value.aim === undefined || vector(value.aim)) &&
+    (value.mounts === undefined ||
+      (Array.isArray(value.mounts) &&
+        value.mounts.every(
+          (mount) =>
+            isRecord(mount) &&
+            typeof mount.id === "string" &&
+            typeof mount.intact === "boolean" &&
+            vector(mount.aim),
+        ))) &&
     (value.released === undefined || typeof value.released === "boolean") &&
     (value.blasted === undefined || typeof value.blasted === "boolean")
   );

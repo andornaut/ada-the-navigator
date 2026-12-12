@@ -1,13 +1,60 @@
 # Enemy destruction
 
-A defeated enemy breaks into coral shards that drift, spin, shrink, cool and fade,
-behind a brief pale flash, and releases its Stardust from the wreck. Tech renders
-the effect from data; there are no animation frames.
+On defeat, the ship's last heading and hull variant hold at the wreck
+anchor. Hull-local flashes lead into a visible breakup. The fragments keep
+the hull's materials as they move apart, then dim and fade. Stardust appears
+at the wreck after the breakup is readable.
 
-- Rebuild with `node art/tools/destruction.ts`. It writes
-  `public/art/enemies/destruction.json` and `destruction-flash.svg`,
-  formatting the JSON with the project's Prettier settings. The shard files
-  are the [enemy fleet](enemy-redesign.md)'s `{key}-shards-packed.json`.
+## Profiles
+
+All times are in milliseconds from defeat. Burst positions follow the
+rendered hull, and the burst size and fragment travel scale to that hull.
+At the same game scale, an Arrowhead has a 35 logical px display frame,
+the Retaliator gunship has a 70 px frame, and the Hammer has a 231 px frame.
+
+| Size   | Ships                                                    | Flash beats                                              | Hull sections | Stardust |  End |
+| ------ | -------------------------------------------------------- | -------------------------------------------------------- | ------------: | -------: | ---: |
+| Small  | Swarms, fighters and interceptors                        | One sharp pop at 0                                       |             4 |      310 |  540 |
+| Medium | All Retaliator hulls                                     | Offset flashes at 0 and 110                              |             7 |      620 |  930 |
+| Large  | Frigates and capitals, including boss and flagship hulls | Local bursts at 0, 125 and 265, then a main burst at 410 |            11 |     1050 | 1530 |
+
+- Small: start separating the hull at 35 ms. The debris stays compact and
+  clears quickly.
+- Medium: start separating the center and outboard sections at 85 ms. The
+  second flash remains visible after the sections begin drifting.
+- Large: keep the hull legible through the three local bursts. The sections
+  start separating at 360 ms. The main burst sits over the center while
+  the larger hull pieces remain readable outside it. The last fragments
+  fade after the Stardust is on screen.
+
+## Reference geometry
+
+The flash tuples give start time, x and y offset from the wreck center,
+radius and lifetime at each reference size. Positions and radii are in
+logical px. Adapt the offsets to the ship heading so the flashes read
+across the drawn silhouette. The values describe the authored presentation.
+
+| Reference                  | Flash tuples `(start, x, y, radius, lifetime)`                                                      | Fragment travel reference |
+| -------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------: |
+| Arrowhead (35 px)          | `(0, 0, 0, 21, 130)`                                                                                |                     22 px |
+| Retaliator gunship (70 px) | `(0, -12, 0, 29, 170)`, `(110, 10, 0, 38, 220)`                                                     |                     38 px |
+| Hammer (231 px)            | `(0, -51, 1, 33, 230)`, `(125, 54, -10, 42, 250)`, `(265, 10, 9, 53, 320)`, `(410, 0, 0, 105, 470)` |                     66 px |
+
+Each burst has a pale core, warm envelope and outward ring. The ring expands
+from 30% to 105% of the reference radius with quadratic opacity decay.
+Small fragments start close to the hull and scatter along with the major
+sections. Start fading the major fragments at about 64% of the profile
+duration so the pickup remains easy to distinguish. Use the wreck clock
+for the animation and its pickup release.
+
+## Art sources
+
+The [enemy fleet](enemy-redesign.md) supplies the hull art, frame scale and
+heading. Existing `{key}-shards-packed.json` sidecars supply per-heading
+shard polygons for small and Retaliator hulls. Each shard carries its
+centroid, drift vector, spin and draw order. Large hull fragments retain the
+ship's last visible surfaces and mount states. The viewport and HUD stay
+steady while the local effect plays.
 
 ## Shard files
 
@@ -31,70 +78,11 @@ Scale them by the display size like the idle frame.
   draw order: `color` and flat `points` `[x0, y0, x1, y1, ...]`. Insignia
   pieces never move a shard's `centroid` or `drift`.
 
-## Timeline
+## Stardust and reduced motion
 
-For elapsed `t` and duration `T`, `u = min(1, t / T)` and the ease
-`e = 1 - (1 - u) ^ 2.4` (`shards.ease`).
+Gameplay owns the drop quantities and salvage rules. The Stardust starts
+at the wreck and spreads outward at the release beat. Its pickup art
+stays distinct from the hot debris.
 
-- Each shard point `p` draws at
-  `centroid + M(spin * e) * (p - centroid) * s + drift * e`, with shrink
-  `s = 1 - 0.35 u` (to 65%). `M(a) = [[cos a, -sqrt(3) sin a], [sin a / sqrt(3), cos a]]`
-  is a plan rotation seen through the projection.
-- Draw shards in ascending `nearness + nearnessDrift * e`.
-- Colour: every polygon colour moves linearly in sRGB toward its family's
-  darkest hull tone by `0.55 u` (`shards.cool`, [flat look](#flat-look)).
-- Alpha: hull and part shards hold 1 until `u = 0.55`, 0.6 until `u = 0.8`,
-  then 0.3 until the shard ends at `u = 1` (`shards.fade.steps`). Flecks fade
-  linearly to zero at `u = 0.6`.
-- Drift covers 0.45 to 0.75 half-spans for shards and 1.5 times that for flecks;
-  spin magnitudes are 0.7 to 1.6 rad. Four flecks per archetype.
-- Flash: `destruction-flash.svg` (80 by 64, pale `#ffe2c8` four-point star with
-  a white core) centred on the pivot, drawn over the shards. Width
-  `flashWidth * scale` frame px with alpha per phase: 0 to 20 ms scale 1 and
-  alpha 0.922, 20 to 80 ms scale 0.55 and alpha 0.588, then none.
-
-## Flat look
-
-Each family's shards cool toward its own darkest hull tone
-(`shards.cool.families`), and alpha holds in steps (`shards.fade.steps`).
-
-| Family | Cool target |
-| ------ | ----------- |
-| coral  | `#7f4b3d`   |
-| claim  | `#703921`   |
-| garnet | `#823643`   |
-| needle | `#75313a`   |
-
-## Stardust release
-
-At `releaseMs` the drop's pickups (counts are Gameplay's) appear at the pivot.
-Pickup `i` of `n` heads to angle `2 pi i / n` plus a jitter within ±0.3 rad and
-radius `spread * U(0.6, 1)` world units, with the screen-y offset squashed by
-0.8. Its distance follows `1 - exp(-(t - releaseMs) / 110)`. Each pickup starts
-its glint loop at a random phase.
-
-## Per archetype
-
-Duration, release and `spread` interpolate linearly by frame size from 450 ms,
-150 ms and 19.2 at frame 96 to 600 ms, 190 ms and 33.6 at frame 192, times
-rounded to 10 ms: the small craft at their fleet frames (56, 80 and 128; the
-interceptor's is its `minFrame`), the retaliators at 192. `flashWidth` is the
-fleet hull's half span times 1.98.
-
-| Archetype                   | Duration | Release | `flashWidth` | `spread` | Reduced duration | Reduced release | Reduced `spread` |
-| --------------------------- | -------: | ------: | -----------: | -------: | ---------------: | --------------: | ---------------: |
-| `swarm`                     |   390 ms |  130 ms |       33.961 |     13.2 |           320 ms |          210 ms |             5.28 |
-| `fighter`                   |   430 ms |  140 ms |       42.451 |     16.8 |           350 ms |          230 ms |             6.72 |
-| `interceptor`               |   500 ms |  160 ms |       42.451 |       24 |           390 ms |          260 ms |              9.6 |
-| `retaliator`                |   600 ms |  190 ms |      127.354 |     33.6 |           450 ms |          300 ms |            13.44 |
-| `retaliatorCargoHauler`     |   600 ms |  190 ms |      106.128 |     33.6 |           450 ms |          300 ms |            13.44 |
-| `retaliatorMiningFreighter` |   600 ms |  190 ms |      127.354 |     33.6 |           450 ms |          300 ms |            13.44 |
-
-## Reduced motion
-
-No flash and no shards. The idle frame stays in place, shrinks about its pivot
-to 80%, darkens and fades out linearly over the reduced duration. Darkening is a
-multiply tint from `#ffffff` to `#c1b9b8` (`reduced.tint`), which matches the
-coral hull cooling 60% toward `#7f4b3d`. At the reduced release the pickups
-appear already spread over `spread * U(0.6, 1)`, on their rest frame, with no
-burst or glint.
+Reduced Motion uses a stationary hull fade with no burst, ring or traveling
+debris. Stardust appears already spread, on its rest frame.

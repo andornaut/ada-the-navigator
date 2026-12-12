@@ -78,9 +78,12 @@ export interface WreckState {
   age: number;
   facing: Vec;
   readonly hullProfile?: HeavyHullProfile;
+  /** Last hull and mount aim, with the intact state of each mount. */
+  readonly aim?: Vec;
+  readonly mounts?: readonly { readonly aim: Vec; readonly id: string; readonly intact: boolean }[];
   /** Whether the wreck has released its drops; it stays until its destruction ends. */
   released?: boolean;
-  /** Whether a missile blast destroyed it, so the blast's flash stands in for its own. */
+  /** Whether a missile blast destroyed it. */
   blasted?: boolean;
 }
 /**

@@ -1,6 +1,7 @@
 import type { AsteroidSize } from "./asteroidCatalog.ts";
 import type { EnemyActorKind } from "./enemyActors.ts";
 import type { EnemyArchetype } from "./enemyCatalog.ts";
+import { type DefeatProfile, ENEMY_DEFEAT } from "./enemyDefeat.ts";
 import { ROUTE_POSITION, type RoutePosition } from "./galaxies.ts";
 import {
   STATION_DISCOVERY_RADIUS,
@@ -152,7 +153,7 @@ export interface EconomyCatalog {
   /** Stardust in a discovery cache. */
   discoveryStardust: number;
   /**
-   * Each archetype's destruction, from Art's destruction.json: the wreck releases its drops
+   * Each archetype's destruction, from Art's destruction guide: the wreck releases its drops
    * at `releaseSeconds`, spread up to `spread` world units, and is gone at `durationSeconds`.
    */
   destruction: Readonly<Record<EnemyArchetype, Destruction>>;
@@ -260,6 +261,18 @@ const SHOP_AMMO_PACK = {
 };
 
 // Provisional tuning from gameplay/economy.md; station geometry is Tech's provisional layout.
+function shipDestruction(
+  profile: DefeatProfile,
+  spread: number,
+  reducedSpread: number,
+): Destruction {
+  const timing = {
+    durationSeconds: profile.durationMs / 1000,
+    releaseSeconds: profile.releaseMs / 1000,
+  };
+  return { ...timing, reduced: { ...timing, spread: reducedSpread }, spread };
+}
+
 export const ECONOMY: EconomyCatalog = {
   ammo: {
     capacity: 9999,
@@ -287,52 +300,19 @@ export const ECONOMY: EconomyCatalog = {
     },
   },
   defaultPaint: "classic",
-  // Frigates and capitals have no shard art yet and keep a provisional 0.6 s break-apart,
-  // with Art's 40% reduced spread.
   destruction: {
-    capital: {
-      durationSeconds: 0.6,
-      reduced: { durationSeconds: 0.6, releaseSeconds: 0.6, spread: 16 },
-      releaseSeconds: 0.6,
-      spread: 40,
-    },
-    fighter: {
-      durationSeconds: 0.43,
-      reduced: { durationSeconds: 0.35, releaseSeconds: 0.23, spread: 6.72 },
-      releaseSeconds: 0.14,
-      spread: 16.8,
-    },
-    frigate: {
-      durationSeconds: 0.6,
-      reduced: { durationSeconds: 0.6, releaseSeconds: 0.6, spread: 12 },
-      releaseSeconds: 0.6,
-      spread: 30,
-    },
-    interceptor: {
-      durationSeconds: 0.5,
-      reduced: { durationSeconds: 0.39, releaseSeconds: 0.26, spread: 9.6 },
-      releaseSeconds: 0.16,
-      spread: 24,
-    },
-    // The platform breaks up like the frigate it is sized after.
+    capital: shipDestruction(ENEMY_DEFEAT.large, 40, 16),
+    fighter: shipDestruction(ENEMY_DEFEAT.small, 16.8, 6.72),
+    frigate: shipDestruction(ENEMY_DEFEAT.large, 30, 12),
+    interceptor: shipDestruction(ENEMY_DEFEAT.small, 24, 9.6),
     platform: {
       durationSeconds: 0.6,
       reduced: { durationSeconds: 0.6, releaseSeconds: 0.6, spread: 12 },
       releaseSeconds: 0.6,
       spread: 30,
     },
-    retaliator: {
-      durationSeconds: 0.6,
-      reduced: { durationSeconds: 0.45, releaseSeconds: 0.3, spread: 13.44 },
-      releaseSeconds: 0.19,
-      spread: 33.6,
-    },
-    swarm: {
-      durationSeconds: 0.39,
-      reduced: { durationSeconds: 0.32, releaseSeconds: 0.21, spread: 5.28 },
-      releaseSeconds: 0.13,
-      spread: 13.2,
-    },
+    retaliator: shipDestruction(ENEMY_DEFEAT.medium, 33.6, 13.44),
+    swarm: shipDestruction(ENEMY_DEFEAT.small, 13.2, 5.28),
   },
   discoveryStardust: 4,
   // Time to 90% is 1.10 / 1.00 / 0.90 s. Coasting from top speed to the 1% rest threshold

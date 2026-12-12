@@ -194,11 +194,7 @@ drifting rocks still move, with their chips drawn as a static direction mark.
 
 ## Destruction
 
-[Enemy destruction](destruction.md) defines its shards, flash and timings per
-enemy archetype from the craft models, and cools coral toward `#7f4b3d`; it has
-no asteroid entry. Until a stone break is authored, a destroyed rock at every
-motion setting uses the generic reduced-motion form at the fighter's reduced
-timing:
+Destroyed rocks use the same fade at every motion setting:
 
 - Over 360 ms the frame shrinks about the pivot to 80%, darkens by a multiply
   tint from `#ffffff` to `#c1b9b8` and fades out, all linearly.

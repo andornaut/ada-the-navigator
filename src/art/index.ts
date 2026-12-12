@@ -136,6 +136,12 @@ export {
   type Sidecars,
   turretMuzzles,
 } from "./enemyArt.ts";
+export {
+  defeatBursts,
+  defeatMotion,
+  defeatShardPolygons,
+  heavyDefeatSections,
+} from "./enemyDefeatArt.ts";
 export { drawCompactHullHud, drawnHullBounds, hasCompactHullHud } from "./enemyHullHud.ts";
 export { readEnemyJets, selectEnemyJetPalette } from "./enemyJetPalette.ts";
 export {
