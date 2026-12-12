@@ -1902,14 +1902,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       panel.scrollTop = 0;
     }
     selected = id;
-    const place = selectedPlace();
-    if (place && view) {
-      // The panel takes the new place's text first, so the pan clears its rendered height.
-      dressPanel();
-      const { field, fit, inner, insets, size, unit } = layout();
-      view = keepClear(fit, inner, field, panelTop(size, insets, unit), place, view);
-    }
-    render();
+    render(view !== null);
   };
 
   const zoom = (factor: number, anchor: Point, button?: HTMLButtonElement) => {
