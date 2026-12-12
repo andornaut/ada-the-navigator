@@ -181,13 +181,13 @@ export class FeedbackSound {
     }
     if (audio.enemyRelease && at - this.lastEnemyRelease >= 0.12) {
       this.lastEnemyRelease = at;
-      this.sweep(context, 245, 430, "triangle", 0.009 * level, {
+      this.sweep(context, 245, 430, "triangle", 0.0113 * level, {
         at,
         fade: 0.045,
         glide: 0.04,
         output,
       });
-      this.sweep(context, 350, 230, "triangle", 0.005 * level, {
+      this.sweep(context, 350, 230, "triangle", 0.0063 * level, {
         at: at + 0.045,
         fade: 0.04,
         glide: 0.03,

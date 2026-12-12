@@ -158,3 +158,23 @@ it("admits a new wreck when either an active defeat or the whole flight mix is c
   expect(beatTimes()).toEqual([0, 0.125, 0.265, 0.41, 0.1, 0.17]);
   expect(oldGroup.connect).toHaveBeenCalledOnce();
 });
+
+it("keeps the enemy answer quieter than player fire and the shield tone at its own level", () => {
+  const { advance, gains, sound, tones, unlock } = soundFixture();
+  const peak = (index: number) => gains.at(index)?.gain.linearRampToValueAtTime.mock.calls[0]?.[0];
+  unlock();
+  sound.playFlight([], { enemyRelease: true, playerRelease: true });
+  expect(peak(-4)).toBe(0.015);
+  expect(peak(-2)).toBe(0.0113);
+  expect(peak(-1)).toBe(0.0063);
+
+  advance(0.119);
+  sound.playFlight([], { enemyRelease: true });
+  expect(tones.map(({ pitch }) => pitch)).toEqual([850, 245, 350]);
+  advance(0.12);
+  sound.playFlight(["damage"], { enemyRelease: true, ordinaryDamage: true });
+  expect(tones.map(({ pitch }) => pitch)).toEqual([850, 245, 350, 110, 245, 350]);
+  expect(peak(-3)).toBe(0.025);
+  expect(peak(-2)).toBeCloseTo(0.0113 * 0.55, 8);
+  expect(peak(-1)).toBeCloseTo(0.0063 * 0.55, 8);
+});
