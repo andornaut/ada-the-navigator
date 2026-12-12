@@ -263,10 +263,12 @@ Needle's Avi portraits, `phantom-portraits.ts` Phantom's Blurb portraits, and
 conversation sheets. No generated kit source or assets
 from another game's build pipeline are required.
 
-The toolkit's `buildCommand(options, argv)` supports `check.paths`, optional
-`index: true`, and strict ordering and module checks. A future art build entry
-should expose `buildCommand` validation through `--check` and join the integrated
-gate. No executable art validation entry exists yet. Integration validation must
-check manifest paths, dimensions, named frame indices and idle/thrust geometry,
-then inspect both ship states at their actual display size. Run the project tests
-and build through the integrated gate before delivery.
+An aggregate art entry can use Art Kit's `buildCommand(options, argv)` with
+`--check`, `check.paths` and `check.outputs: true`. Declare generated paths in
+each set's `outputs` and handwritten files in `check.static`. The runner
+compares rebuild output and reports unclaimed files under the check paths.
+It also supports strict ordering and module checks.
+
+Integration validation checks manifest paths, dimensions, named frame indices
+and idle/thrust geometry. Inspect both ship states at their actual display
+size, then run the project tests and build through the integrated gate.
