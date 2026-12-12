@@ -25,6 +25,8 @@ function travel(model: GameModel, point: Vec): void {
   flight.player = { x: point.x, y: point.y };
   activateFlightRegion(CONTENT, flight.player, flight);
   model.step(0.000001, idle);
+  // Ada arrives having broken contact, so Talk opens the card (rules.md "Flight and combat").
+  flight.dangerFor = 0;
 }
 
 function represented(model: GameModel, id: string): SpaceObject | null | undefined {

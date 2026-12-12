@@ -118,6 +118,8 @@ function reachFlagship(initialModel: GameModel): GameModel {
     expect(model.state.progress[6].phantom!.broken).toContain(id);
     const destination = ensureDestination(CONTENT, id, model.state.flight!);
     travel(model, destination);
+    // Ada has broken contact, so Talk opens the card (rules.md "Flight and combat").
+    model.state.flight!.dangerFor = 0;
     model.interact();
     expect(model.state.dialogue?.context).toBe(`phantom.${id}`);
     model.choose("continue");

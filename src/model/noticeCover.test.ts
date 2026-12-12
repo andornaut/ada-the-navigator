@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { readCards, useAtSunflowerPlace } from "../testing/sunflowerStory.fixture.ts";
@@ -95,7 +96,7 @@ describe("game notices under cards and story moments", () => {
     flight.dangerFor = 3;
     model.returnHome();
     flight.dangerFor = 0;
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
     cover(model, surface);
     expect(model.noticeOpacity).toBe(1);
   });

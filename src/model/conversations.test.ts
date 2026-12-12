@@ -11,7 +11,9 @@ import {
   lineDuration,
 } from "../data/conversations.ts";
 import { type EnemyArchetype, enemyCatalog } from "../data/enemyCatalog.ts";
+import { visualNoticeTiming } from "../data/noticeTiming.ts";
 import { PHANTOM_SURRENDER_CHATTER } from "../data/phantom.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
@@ -1314,20 +1316,31 @@ describe("conversations in the game", () => {
     model.returnHome();
     // Danger ends at once, so no warning comes over the notice.
     model.state.flight!.dangerFor = 0;
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
-    expect(model.conversation).toBeNull();
+    const refusal = model.state.notice;
+    expect(REFUSAL_LINES.danger).toContain(refusal);
+    // Astra speaks the refusal for its reading time, then it fades.
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
     expect(model.noticeOpacity).toBe(1);
-    for (let i = 0; i < lineSteps(2); i++) {
+    const { fadeMs, holdMs } = visualNoticeTiming("reading", refusal);
+    for (let i = 0; i < lineSteps(holdMs / 1000); i++) {
       model.step(0.05, idle);
     }
     expect(model.noticeOpacity).toBe(1);
-    for (let i = 0; i < lineSteps(0.25); i++) {
+    for (let i = 0; i < lineSteps(fadeMs / 2000); i++) {
       model.step(0.05, idle);
     }
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+    expect(model.state.notice).toBe(refusal);
     expect(model.noticeOpacity).toBeCloseTo(0.5, 9);
-    expect(model.conversation).toBeNull();
-    for (let i = 0; i < lineSteps(0.25); i++) {
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
+    for (let i = 0; i < lineSteps(fadeMs / 2000); i++) {
       model.step(0.05, idle);
     }
     expect(model.state.notice).toBe("");
@@ -1350,8 +1363,12 @@ describe("conversations in the game", () => {
     model.returnHome();
     model.state.flight!.dangerFor = 0;
     model.step(0.05, idle);
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
-    expect(model.conversation).toBeNull();
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
     model.dismissNotice();
     expect(model.conversation?.key).toBe(key);
     expect(model.conversation?.elapsed).toBeCloseTo(elapsed, 9);
@@ -1365,8 +1382,12 @@ describe("conversations in the game", () => {
     model.returnHome();
     model.state.flight!.dangerFor = 0;
     model.step(0.05, idle);
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
-    expect(model.conversation).toBeNull();
+    expect(REFUSAL_LINES.danger).toContain(model.state.notice);
+    expect(model.conversation).toMatchObject({
+      refusal: true,
+      speaker: "astra",
+      text: model.state.notice,
+    });
     model.dismissNotice();
     expect(model.noticeOpacity).toBe(0);
     expect(model.state.notice).toBe("");
@@ -1463,14 +1484,20 @@ describe("conversations in the game", () => {
     });
     flight.shield = (model.shieldMax * CONVERSATION_TUNING.shieldLowFraction) / 2;
     model.returnHome();
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
-    // The shield-low warning waits under the refusal, which runs its full time.
-    for (let i = 0; i < noticeSteps - 2; i++) {
+    const refusal = model.state.notice;
+    expect(REFUSAL_LINES.danger).toContain(refusal);
+    // The shield-low warning waits under the refusal, which runs its full reading time.
+    const refusalSteps = lineSteps(lineDuration(refusal));
+    for (let i = 0; i < refusalSteps - 2; i++) {
       model.step(0.05, idle);
-      expect(model.conversation).toBeNull();
+      expect(model.conversation).toMatchObject({
+        refusal: true,
+        speaker: "astra",
+        text: model.state.notice,
+      });
       expect(model.warningShowing).toBe(false);
     }
-    expect(model.state.notice).toBe(CONTENT.labels.travelUnavailable);
+    expect(model.state.notice).toBe(refusal);
     model.step(0.05, idle);
     model.step(0.05, idle);
     expect(model.state.notice).toBe("");

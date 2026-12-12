@@ -398,7 +398,6 @@ export function buildScene(scene: UiContext): void {
         const offer = scene.model.markerUse(marker);
         const use = offer && {
           label: () => (jumpAvailable() && !document.hidden ? offer.label() : null),
-          reason: offer.reason,
           run: () => {
             if (
               jumpAvailable() &&
@@ -948,6 +947,8 @@ export function buildScene(scene: UiContext): void {
         }
       },
       onGalaxies: () => scene.openGalaxies(),
+      // Astra answers a refused Galaxies or Travel here press (rules.md "Flight and combat").
+      onGalaxiesRefused: () => apply(() => scene.model.openGalaxyMap()),
       onTravel: (id) => {
         if (scene.model.canTeleport(id)) {
           jumpThen(
@@ -969,6 +970,7 @@ export function buildScene(scene: UiContext): void {
           );
         }
       },
+      onTravelRefused: (id) => apply(() => scene.model.refuseMapTravel(id)),
       paint: {
         applyLabel: CONTENT.labels.shipPaintApply ?? "",
         current: () => scene.model.state.economy.paint,
@@ -1406,6 +1408,7 @@ export function buildScene(scene: UiContext): void {
         apply(() => scene.model.jump());
       }
     },
+    onJumpRefused: () => apply(() => scene.model.refuseLockedJump()),
     onStep: (delta) => apply(() => scene.model.stepGalaxy(delta)),
     onView: (position) => apply(() => scene.model.viewGalaxy(position)),
     reducedMotion: () => scene.controls.reducedMotion(),
@@ -1732,6 +1735,8 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
   const scan = scanViews.get(scene);
   let line: ConversationLineView | null =
     emergency ??
+    // Astra's press refusal shows at once over the maps and cards too.
+    scene.model.refusalLine ??
     paint.conversation(
       scene.model.state.flight ?? scene.model.state,
       scene.settingsOpen,

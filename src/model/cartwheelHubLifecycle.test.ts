@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { INTERACTION_COPY } from "../data/conversations.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   activateCartwheelHubFixture,
@@ -56,7 +57,7 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   const continuedFlight = resumed.state.flight!;
   continuedFlight.dangerFor = 1;
   resumed.interact();
-  expect(resumed.state.notice).toBe(CONTENT.labels.travelUnavailable);
+  expect(REFUSAL_LINES.danger).toContain(resumed.state.notice);
   expect(resumed.state.docked).toBeNull();
   expect(resumed.stationTalk).toBeNull();
   expect(resumed.state.progress[2]).toMatchObject(beforeTalk);

@@ -142,6 +142,8 @@ export interface GalaxyMapOptions {
   /** The unlock flight ended or was skipped. */
   readonly onFlightEnd: () => void;
   readonly onJump: () => void;
+  /** A refused Jump press on a locked galaxy, after the shared refusal feedback. */
+  readonly onJumpRefused?: () => void;
   /** Right (1) and Left (-1). */
   readonly onStep: (delta: 1 | -1) => void;
   /** A tap or focus on a marker. */
@@ -734,7 +736,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
           ? { kind: "available" }
           : { kind: "unavailable", reason: labels.lockedAction },
     }),
-    onUnavailable: () => refuse(jumpAction.element, reduced()),
+    onUnavailable: () => {
+      refuse(jumpAction.element, reduced());
+      options.onJumpRefused?.();
+    },
   });
   const jump = jumpAction.element;
   jump.classList.add("ada-route-action");

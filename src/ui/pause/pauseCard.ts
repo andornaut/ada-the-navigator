@@ -81,8 +81,12 @@ export interface PauseOptions {
   readonly onOpenChange: (open: boolean) => void;
   /** Return to Earth, from the Map. */
   readonly onGalaxies: () => void;
+  /** A refused Galaxies press, which Astra answers. */
+  readonly onGalaxiesRefused?: () => void;
   readonly onSettings: () => void;
   readonly onTravel: (destination: string) => void;
+  /** A refused Travel here press, which Astra answers. */
+  readonly onTravelRefused?: (destination: string) => void;
   readonly questTracking?: Parameters<typeof createQuestsScreen>[1]["tracking"];
   readonly mapTracking?: {
     readonly choose: (place: MapPlace, id: string) => boolean;
@@ -273,6 +277,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     onClose: () => closeMap(),
     // The galaxy map opens over the local map, which stays open beneath it.
     onGalaxies: () => options.onGalaxies(),
+    onGalaxiesRefused: () => options.onGalaxiesRefused?.(),
     onPlaceQuest: openPlaceQuest,
     ...(options.mapTracking && {
       placeTracking: {
@@ -290,6 +295,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       setOpen(false);
       options.onTravel(id);
     },
+    onTravelRefused: (id) => options.onTravelRefused?.(id),
     reducedMotion: options.reducedMotion,
     shipFrame: (heading) => options.shipFrame?.(heading),
   });

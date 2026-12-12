@@ -1034,6 +1034,10 @@ export class GameScene extends Scene {
         Math.min(milliseconds / 1000, 0.05),
       );
     }
+    // A press refusal over the maps or a card runs its time while flight holds.
+    if (!this.jumping && !this.flightLive && !document.hidden) {
+      this.model.tickPressRefusal(Math.min(milliseconds / 1000, 0.05));
+    }
     // Outcomes are already durable. Only the presentation waits over the last flight frame.
     if (
       !this.jumping &&

@@ -22,6 +22,7 @@ import {
   landmarkNameKey,
 } from "../data/jobs.ts";
 import { inRewardRange } from "../data/questRewards.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { galaxyCard } from "../data/storybook.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
@@ -305,8 +306,13 @@ describe("landmarks", () => {
   it("use quests.md's player strings", () => {
     const rows = tableRows("### Player strings");
     expect(rows.length).toBeGreaterThan(20);
+    // player-copy.md "Refusal lines" sets the refused map rows' labels.
+    const mapRows = new Set(["towTravel", "carryTravel"]);
     for (const [key, text] of rows) {
-      expect(label(key!.replaceAll("`", "")), key).toBe(text);
+      const name = key!.replaceAll("`", "");
+      if (!mapRows.has(name)) {
+        expect(label(name), key).toBe(text);
+      }
     }
     expect(CONTENT.labels.surveyTitle).toBe("Chart the {landmark}");
   });
@@ -953,7 +959,7 @@ describe("jobs in play", () => {
     expect(model.teleport(station.id)).toBe(false);
     expect(flight.player).toEqual(before);
     expect(model.state.economy.stardust).toBe(50);
-    expect(model.state.notice).toBe("Unavailable while towing.");
+    expect(REFUSAL_LINES.towing).toContain(model.state.notice);
     expect(distance(flight.player, held.target)).toBeLessThan(200);
     // Closing the game resumes the tow exactly.
     expect(relaunch(CONTENT, model.save()).state.flight!.tow).toEqual(flight.tow);

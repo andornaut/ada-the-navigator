@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
+import { REFUSAL_LINES } from "../data/refusalLines.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { enemyStardust, rollEnemyDrop } from "./drops.ts";
@@ -58,7 +59,7 @@ describe("job board review decisions", () => {
     expect(model.teleport(sites[1]!.id)).toBe(false);
     expect(model.state.flight!.player).toEqual(before);
     expect(model.state.economy.stardust).toBe(50);
-    expect(model.state.notice).toBe("Unavailable while carrying a delivery.");
+    expect(REFUSAL_LINES.carrying).toContain(model.state.notice);
   });
 
   it("re-rolls untaken offers at each new flight, keeping the held job", () => {
