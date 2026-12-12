@@ -1,30 +1,12 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
-import {
-  ANDROMEDA_REDACT,
-  CARTWHEEL_CLAIM,
-  NEEDLE_CADENCE,
-  SUNFLOWER_CAPITAL_BOSS,
-  WHIRLPOOL_CAPITAL_BOSS,
-} from "../data/capitalBosses.ts";
-import type { EnemyActorKind } from "../data/enemyActors.ts";
-import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
+import { hasCompactHullBar } from "../data/enemyHullBars.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { COLOURS } from "../data/uiColours.ts";
 import type { EnemyState } from "../model/ai/index.ts";
 import type { Parts } from "../model/index.ts";
-
-const COMPACT_HULLS = new Set<EnemyActorKind>(["platform", "frigate", "capital", "hostileStation"]);
-const NAMED_BOSSES = new Set<string>([
-  ANDROMEDA_REDACT.id,
-  CARTWHEEL_CLAIM.id,
-  NEEDLE_CADENCE.id,
-  PHANTOM_FLAGSHIP,
-  SUNFLOWER_CAPITAL_BOSS.id,
-  WHIRLPOOL_CAPITAL_BOSS.id,
-]);
 
 const WIDTH = 64;
 const HEIGHT = 8;
@@ -47,8 +29,7 @@ type HullState = Pick<
 
 export function hasCompactHullHud(id: string, enemy: HullState): boolean {
   return (
-    COMPACT_HULLS.has(enemy.archetype) &&
-    !NAMED_BOSSES.has(id) &&
+    hasCompactHullBar(id, enemy.archetype) &&
     enemy.engaged &&
     !enemy.disabled &&
     !enemy.fleeing &&

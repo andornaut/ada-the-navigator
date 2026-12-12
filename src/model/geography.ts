@@ -4,6 +4,7 @@ import { RESPAWN_RADIUS, SIMULATION_RADIUS } from "../data/ranges.ts";
 import { SLOT_ROCK_CLUMPS } from "../data/spawnTargets.ts";
 import type { GameContent, Vec } from "../data/types.ts";
 import { enemyDefeated } from "./ai/index.ts";
+import { disengageHull, recoverHull } from "./enemyHullRecovery.ts";
 import { markerActorTracked } from "./markerKnowledge.ts";
 import { stationGuardSite, worldStationById } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
@@ -270,6 +271,7 @@ function activate(
   account(context, content, indexWorld(context, content, flight), object, false);
   delete flight.world.notables[id];
   if (!flight.objects.some((active) => active.id === object.id)) {
+    recoverHull(content, flight, object);
     flight.objects.push(object);
   }
 }
@@ -509,6 +511,7 @@ export function worldSyncFlightRegion(
         if (object.kind === "enemy" && !persistentObject(object)) {
           object.persistent = true;
         }
+        disengageHull(content, flight, object);
         settleAtHome(context, flight, object);
         flight.world.notables[object.id] = object;
         account(context, content, index, object, true);

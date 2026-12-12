@@ -25,6 +25,7 @@ import {
   type EnemyAttackOpportunity,
   enemyIntegrity,
   recordVelocity,
+  retaliating,
   type StationGuardAnchor,
   stepEnemy,
   type VelocitySample,
@@ -43,6 +44,7 @@ import {
 import { EARLY_LANCE_MOUNT, earlyEncounterKind } from "../earlyEncounterRuntime.ts";
 import { enemyHull, enemyPhysicalBody } from "../enemyBody.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
+import { stepHullRecovery } from "../enemyHullRecovery.ts";
 import { planEnemyProjectile } from "../enemyProjectiles.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import {
@@ -356,6 +358,15 @@ export function enemies(
         ] as const,
     ),
   );
+  const targetableForRecovery = !adaProtected(flight);
+  for (const object of objects) {
+    stepHullRecovery(
+      content,
+      flight,
+      targetableForRecovery && (visibility.get(object.id) === true || retaliating(object.enemy!)),
+      object,
+    );
+  }
   const eligible = new Set(
     objects
       .filter((object) => {

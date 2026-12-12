@@ -30,6 +30,7 @@ export {
   leadPoint,
   nextVolleyAim,
   recordVelocity,
+  retaliating,
   type RetreatState,
   stepDebris,
   stepEnemy,

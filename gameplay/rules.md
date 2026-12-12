@@ -618,7 +618,7 @@ follow their existing steps regardless of the detour.
 
 Once placed, Broad Wing appears on the local map. The
 boss hull meter carries the "Captain Redact" badge. It clears on disengagement
-and restores the current hull on re-entry.
+and shows the recovered hull on re-entry.
 [Redact's exchange](player-copy.md#captain-redact-and-broad-wing) covers the
 approach and resolution.
 
@@ -723,9 +723,9 @@ resolution. Other ore fields remain available. The docking story and hub
 holodisk purchase follow their existing steps independently of the encounter.
 
 While the carrier is engaged, its hull meter carries the "Captain Claim"
-badge. It clears on disengagement and returns with current hull health on
-re-entry. [Claim's exchange](player-copy.md#captain-claim-and-outrigger-carrier)
-covers the approach. The carrier keeps its Mine Layers until destruction.
+badge. It clears on disengagement and shows the recovered hull on re-entry.
+[Claim's exchange](player-copy.md#captain-claim-and-outrigger-carrier) covers the
+approach. The carrier keeps its Mine Layers until destruction.
 Existing mines expire or can be cleared as usual.
 
 Destroy the carrier's hull to open the same seeded field for ordinary mining
@@ -921,8 +921,8 @@ space story runs in three acts:
    and its escorts hold back until the third wave is gone.
 3. **The flagship.** Archie's own capital ([Ships](ships.md#archies-flagship))
    then attacks. While engaged, the boss hull meter carries the "Admiral Archie"
-   badge. It clears on disengagement and returns with the current hull on
-   re-entry. Any damage, including a closing ram, that would leave the active
+   badge. It clears on disengagement and shows the recovered hull on re-entry.
+   Any damage, including a closing ram, that would leave the active
    flagship at or below the surrender threshold in the table pins it at that
    threshold. It surrenders,
    stops firing and stays damage-immune and noncombat. The large HUD reads
@@ -1492,6 +1492,14 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   [Economy](economy.md#earning-stardust). The active finale flagship surrenders
   at the surrender threshold in the
   [Phantom table](#galaxy-six-phantom-the-finale).
+- Surviving bosses and enemies with compact hull bars recover their single hull HP
+  pool after Ada fully disengages. The existing sight-loss grace must expire and
+  Ada must be outside the enemy's fighting range. Start Ada's shield recharge
+  delay at that boundary, then restore the same fraction of maximum HP per second,
+  up to full hull, without spending ore. Re-engaging stops recovery and the next
+  full disengagement starts a fresh delay. Teleporting out, including shield
+  depletion and deliberate travel, counts as disengagement. Defeated, surrendered
+  and salvaged enemies do not recover.
 - One rechargeable shield, with the capacity for its level in the shield table
   below. No hull resource.
 - At every shield level, recharge starts after the recharge delay in the shield

@@ -147,6 +147,7 @@ import { inCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
+import { rebaseHullRecovery } from "../enemyHullRecovery.ts";
 import {
   confirmExchange,
   type ExchangeOrder,
@@ -4619,6 +4620,7 @@ export class GameModel {
         const identity = flight.galaxy === 4 ? NEEDLE_CADENCE : SUNFLOWER_CAPITAL_BOSS;
         const actor = capitalBossActor(flight, identity.id);
         if (actor) {
+          rebaseHullRecovery(this.content, flight, actor);
           this.current.capitalBoss = { ...boss, actor, phase: "away" };
         }
       }
@@ -4626,6 +4628,9 @@ export class GameModel {
         const actors = stationPopulationObjects(flight).filter(
           (actor) => whirlpoolSounderActor(actor) && liveEnemy(actor),
         );
+        for (const actor of actors) {
+          rebaseHullRecovery(this.content, flight, actor);
+        }
         this.current.sounder = actors.some(({ id }) => id === WHIRLPOOL_CAPITAL_BOSS.id)
           ? { actors, phase: "away" }
           : { phase: "revealed" };
@@ -4634,6 +4639,7 @@ export class GameModel {
       if (flight.galaxy === 5 && redact?.phase === "active") {
         const actor = capitalBossActor(flight, ANDROMEDA_REDACT.id);
         if (actor) {
+          rebaseHullRecovery(this.content, flight, actor);
           this.current.redact = { ...redact, actor, phase: "away" };
         }
       }
@@ -4641,6 +4647,7 @@ export class GameModel {
       if (flight.galaxy === 2 && claim?.phase === "active") {
         const actor = capitalBossActor(flight, CARTWHEEL_CLAIM.id);
         if (actor) {
+          rebaseHullRecovery(this.content, flight, actor);
           this.current.claim = { ...claim, actor, phase: "away" };
         }
       }

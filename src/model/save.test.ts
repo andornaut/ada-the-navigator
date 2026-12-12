@@ -309,6 +309,16 @@ describe("combat save boundary", () => {
     }
   });
 
+  it("restores enemy hull recharge timing and rejects a malformed clock", () => {
+    const snapshot = combatSnapshot();
+    const enemy = snapshot.flight.objects[0]!.enemy!;
+    enemy.hullRecovery = { readyAt: 30, updatedAt: 15 };
+    enemy.hullGraceUntil = 15;
+    expect(restoreSave(JSON.stringify(snapshot))).toEqual(snapshot);
+    enemy.hullRecovery.updatedAt = -1;
+    expect(restoreSave(JSON.stringify(snapshot))).toBeNull();
+  });
+
   it.each(["hp", "phase", "returnSeconds"])("rejects nonfinite enemy %s", (field) => {
     const snapshot = combatSnapshot();
     Object.assign(snapshot.flight.objects[0]!.enemy!, { [field]: Infinity });

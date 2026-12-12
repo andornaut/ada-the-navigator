@@ -4,6 +4,7 @@ import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { damageEnemy, enemyDefeated } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
+import { interruptHullRecovery } from "../enemyHullRecovery.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { coveredContact } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
@@ -68,6 +69,7 @@ export function hit(
     }
     object.enemy = after;
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
+    interruptHullRecovery(flight.time, object);
     if (object.hp <= 0) {
       queueHostileStationReward(flight, events, object, content);
     }

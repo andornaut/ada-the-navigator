@@ -355,6 +355,13 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
       value.hitAt === undefined ||
       (isNonnegative(value.hitAt) && (value.hitAt as number) <= (value.age as number))
     ) ||
+    !(value.hullGraceUntil === undefined || isNonnegative(value.hullGraceUntil)) ||
+    !(
+      value.hullRecovery === undefined ||
+      (isRecord(value.hullRecovery) &&
+        isNonnegative(value.hullRecovery.readyAt) &&
+        isNonnegative(value.hullRecovery.updatedAt))
+    ) ||
     !(value.miner === undefined || minerState(value.age as number, value.miner)) ||
     !isFiniteNumber(value.phase) ||
     !vector(value.facing) ||
