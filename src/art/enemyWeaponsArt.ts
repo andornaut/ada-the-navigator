@@ -1,4 +1,10 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import {
+  isFiniteNumber,
+  isFinitePair,
+  isHexColour,
+  isNonEmptyString,
+} from "@andornaut/game-kit/runtime/json";
 import { lerp, modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -145,7 +151,7 @@ function at(value: unknown, path: string): unknown {
 
 function num(value: unknown, path: string): number {
   const found = at(value, path);
-  if (typeof found !== "number" || !Number.isFinite(found)) {
+  if (!isFiniteNumber(found)) {
     throw new Malformed(path);
   }
   return found;
@@ -153,14 +159,10 @@ function num(value: unknown, path: string): number {
 
 function pair(value: unknown, path: string): readonly [number, number] {
   const found = at(value, path);
-  if (
-    !Array.isArray(found) ||
-    found.length !== 2 ||
-    !found.every((entry) => typeof entry === "number" && Number.isFinite(entry))
-  ) {
+  if (!isFinitePair(found)) {
     throw new Malformed(path);
   }
-  return [found[0] as number, found[1] as number];
+  return [found[0], found[1]];
 }
 
 function list<T>(value: unknown, path: string, read: (entry: unknown) => T): T[] {
@@ -181,7 +183,7 @@ function bool(value: unknown, path: string): boolean {
 
 function text(value: unknown, path: string): string {
   const found = at(value, path);
-  if (typeof found !== "string" || found.length === 0) {
+  if (!isNonEmptyString(found)) {
     throw new Malformed(path);
   }
   return found;
@@ -190,8 +192,6 @@ function text(value: unknown, path: string): string {
 function points(value: unknown, path: string): Points {
   return list(value, path, (entry) => pair(entry, ""));
 }
-
-const HEX = /^#[0-9a-f]{6}$/iu;
 
 /**
  * Validate Art's enemy-weapons.json: version 1, every colour key a hex colour, and every timing,
@@ -206,7 +206,7 @@ export function readEnemyWeaponsArt(value: unknown): EnemyWeaponsArt | undefined
     const colours = Object.fromEntries(
       names.map((name) => {
         const hex = at(value, `colours.${name}`);
-        if (typeof hex !== "string" || !HEX.test(hex)) {
+        if (!isHexColour(hex)) {
           throw new Malformed(name);
         }
         return [name, hexColour(hex)];

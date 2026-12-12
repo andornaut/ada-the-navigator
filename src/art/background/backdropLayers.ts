@@ -1,5 +1,6 @@
 import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
 import {
+  asRecord,
   isFiniteNumber,
   isFraction,
   isHexColour,
@@ -165,9 +166,7 @@ export interface GalaxyBackdrop {
   readonly streaks: { readonly alpha: number; readonly angle: number; readonly color: string };
 }
 
-type Fields = Record<string, unknown>;
-const fields = (value: unknown): Fields =>
-  value && typeof value === "object" && !Array.isArray(value) ? (value as Fields) : {};
+const fields = (value: unknown): Record<string, unknown> => asRecord(value) ?? {};
 const pair = (value: unknown, each = isFiniteNumber): value is Xy =>
   Array.isArray(value) && value.length === 2 && value.every((entry) => each(entry));
 

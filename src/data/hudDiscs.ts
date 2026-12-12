@@ -1,3 +1,4 @@
+import { asRecord } from "@andornaut/game-kit/runtime/json";
 import { pressedStripTiming } from "@andornaut/game-kit/runtime/ui/hudDisc";
 
 import index from "../../public/art/ui/hud-discs.json" with { type: "json" };
@@ -34,9 +35,7 @@ export function readHudDiscs(value: unknown): Readonly<Record<string, HudDiscFac
     throw new TypeError(`Invalid HUD disc index: ${path}`);
   };
   const record = (field: unknown, path: string): Record<string, unknown> =>
-    typeof field === "object" && field !== null && !Array.isArray(field)
-      ? (field as Record<string, unknown>)
-      : fail(path);
+    asRecord(field) ?? fail(path);
   const url = (field: unknown, path: string): string =>
     typeof field === "string" && FACE_URL.test(field) ? field : fail(path);
   const optional = (field: unknown, path: string): string | null =>
