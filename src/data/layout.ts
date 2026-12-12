@@ -564,8 +564,18 @@ export const USE_DISC = {
 export const HIT_FLASH = {
   colour: COLOURS.refusalRed,
   duration: 360,
-  peak: 100,
-  width: 10,
+  fadeExponent: 1.2,
+  peak: 195,
+  poses: [
+    { inset: 0, ms: 0, x: 0, y: 0 },
+    { inset: 0, ms: 36, x: 0, y: 0 },
+    { inset: 2, ms: 62, x: 2, y: -1 },
+    { inset: 2, ms: 88, x: -2, y: 1 },
+    { inset: 2, ms: 114, x: 1, y: 2 },
+    { inset: 1, ms: 140, x: -1, y: -1 },
+    { inset: 0, ms: 166, x: 0, y: 0 },
+  ],
+  width: 6,
 } as const;
 export const HIT_SHAKE = { duration: 150, offset: 8 } as const;
 

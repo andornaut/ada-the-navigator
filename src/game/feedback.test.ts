@@ -187,18 +187,19 @@ describe("model feedback", () => {
 });
 
 describe("hit feedback", () => {
-  it("flashes the threat red at full opacity on a hit and fades after a brief peak", () => {
+  it("holds threat red through the settle and fades from 195 to 360 ms", () => {
     const palette = readSpacePalette(publicJson("/art/space-palette.json"))!;
-    expect(HIT_FLASH).toEqual({ colour: "#e4574e", duration: 360, peak: 100, width: 10 });
+    expect(HIT_FLASH).toMatchObject({ colour: "#e4574e", duration: 360, peak: 195, width: 6 });
     expect(HIT_FLASH_FILL).toBe(palette.threat);
     expect(hitFlashAlpha(false, 0)).toBe(1);
     for (const [since, opacity] of [
-      [100, 1],
-      [165, 0.84],
-      [230, 0.5],
-      [295, 0.16],
+      [166, 1],
+      [195, 1],
+      [236.25, 1 - 0.25 ** 1.2],
+      [277.5, 1 - 0.5 ** 1.2],
+      [318.75, 1 - 0.75 ** 1.2],
     ] as const) {
-      expect(Math.abs(hitFlashAlpha(false, since) - opacity)).toBeLessThan(0.01);
+      expect(hitFlashAlpha(false, since)).toBeCloseTo(opacity, 8);
     }
     let previous = 1;
     for (let since = HIT_FLASH.peak + 1; since < HIT_FLASH.duration; since++) {
@@ -220,27 +221,44 @@ describe("hit feedback", () => {
     }
   });
 
-  it("bands the exact play viewport ten CSS pixels inside with square corners and no overlap", () => {
-    const expected = [
-      { height: 10, width: 1280, x: 0, y: 0 },
-      { height: 10, width: 1280, x: 0, y: 629 },
-      { height: 619, width: 10, x: 0, y: 10 },
-      { height: 619, width: 10, x: 1270, y: 10 },
-    ];
+  it("keeps the six CSS pixel sides square and disjoint through each pose and the fade", () => {
     for (const zoom of [0.8, 1, 1280 / 720, 2.1667]) {
-      const bands = hitFlashBands(zoom, { height: 639 / zoom, width: 1280 / zoom, x: 0, y: 0 });
-      expect(
-        bands.map(({ height, width, x, y }) => ({
-          height: Math.round(height * zoom),
-          width: Math.round(width * zoom),
-          x: Math.round(x * zoom),
-          y: Math.round(y * zoom),
-        })),
-      ).toEqual(expected);
+      const area = { height: 639 / zoom, width: 1280 / zoom, x: -16, y: 21 };
+      // Time and the four clearances from the play view in displayed CSS pixels.
+      for (const [ms, left, top, right, bottom] of [
+        [0, 0, 0, 0, 0],
+        [36, 0, 0, 0, 0],
+        [49, 2, 0.5, 0, 1.5],
+        [62, 4, 1, 0, 3],
+        [88, 0, 3, 4, 1],
+        [114, 3, 4, 1, 0],
+        [140, 0, 0, 2, 2],
+        [166, 0, 0, 0, 0],
+        [278, 0, 0, 0, 0],
+      ] as const) {
+        const width = 1280 - left - right;
+        const height = 639 - top - bottom;
+        const bands = hitFlashBands(zoom, ms, area);
+        expect(
+          bands.map(({ height, width, x, y }) => [
+            (x - area.x) * zoom,
+            (y - area.y) * zoom,
+            width * zoom,
+            height * zoom,
+          ]),
+        ).toEqual(
+          [
+            [left, top, width, 6],
+            [left, top + height - 6, width, 6],
+            [left, top + 6, 6, height - 12],
+            [left + width - 6, top + 6, 6, height - 12],
+          ].map((rect) => rect.map((value) => expect.closeTo(value, 6))),
+        );
+      }
     }
   });
 
-  it("holds the band fixed on the play view's edge through installed Phaser's shake", () => {
+  it("cancels installed Phaser's shake independently of the border pose", () => {
     // Phaser's own Shake and TransformMatrix, as Camera.preRender applies them: the zoomed view
     // matrix, then the shake's translate inside it.
     const phaser = dirname(createRequire(import.meta.url).resolve("phaser/package.json"));
@@ -273,7 +291,7 @@ describe("hit feedback", () => {
       const shake = new Shake(camera);
       const scroll = { x: -16, y: 21 };
       const viewport = { x: 37, y: 23 };
-      const corners = hitFlashBands(zoom, { height: 360, width: 720, ...scroll }).flatMap(
+      const corners = hitFlashBands(zoom, 0, { height: 360, width: 720, ...scroll }).flatMap(
         (band) => [
           { x: band.x, y: band.y },
           { x: band.x + band.width, y: band.y + band.height },

@@ -2109,16 +2109,20 @@ Visual effects distinguish hits, shield damage, destroyed ships, pickups and
 deposits. Sound effects remain restrained. Reduced motion skips screen shakes and the hit flash.
 
 Every shield hit, including scenery contact, flashes the game area's
-perimeter red. The view kicks sideways and settles quickly. Another hit
-restarts the flash while an active shake finishes. See [Hit flash](../art/layout.md#hit-flash).
+perimeter red. The border moves independently of the sideways camera kick
+and settles flush before fading. Another hit restarts the border at full
+opacity in its initial pose while an active shake finishes.
+See [Hit flash](../art/layout.md#hit-flash).
 
-| Value         | Setting                         | Used by         |
-| ------------- | ------------------------------- | --------------- |
-| 10 CSS pixels | Red border width                | Hit feedback    |
-| 360 ms        | Red flash including 100 ms peak | Hit feedback    |
-| 8 CSS pixels  | Shake amplitude                 | Hit feedback    |
-| 150 ms        | Shake duration                  | Hit feedback    |
-| 4 Stardust    | Discovery cache payout          | Discovery cache |
+| Value        | Setting                         | Used by         |
+| ------------ | ------------------------------- | --------------- |
+| 6 CSS pixels | Red border width                | Hit feedback    |
+| 36 ms        | Initial border hold             | Hit feedback    |
+| 166 ms       | Border settles at the edge      | Hit feedback    |
+| 360 ms       | Red flash including 195 ms peak | Hit feedback    |
+| 8 CSS pixels | Shake amplitude                 | Hit feedback    |
+| 150 ms       | Shake duration                  | Hit feedback    |
+| 4 Stardust   | Discovery cache payout          | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in

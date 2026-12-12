@@ -1,4 +1,5 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
@@ -183,18 +184,37 @@ export function hitFlashAlpha(reducedMotion: boolean, sinceMs: number): number {
   if (sinceMs <= HIT_FLASH.peak) {
     return 1;
   }
-  // Smoothstep from the short full-brightness peak to clear.
-  const left = (HIT_FLASH.duration - sinceMs) / (HIT_FLASH.duration - HIT_FLASH.peak);
-  return left * left * (3 - 2 * left);
+  const u = (sinceMs - HIT_FLASH.peak) / (HIT_FLASH.duration - HIT_FLASH.peak);
+  return 1 - u ** HIT_FLASH.fadeExponent;
 }
 
 /** HIT_FLASH.colour as the number Phaser's fill style takes. */
 export const HIT_FLASH_FILL = hexColour(HIT_FLASH.colour);
 
+/** Move the border within the play view, independently of the camera kick. */
+function hitFlashFrame(cssZoom: number, sinceMs: number, area: Rect): Rect {
+  const { poses } = HIT_FLASH;
+  for (let i = 1; i < poses.length; i++) {
+    const to = poses[i]!;
+    if (sinceMs <= to.ms) {
+      const from = poses[i - 1]!;
+      const t = (sinceMs - from.ms) / (to.ms - from.ms);
+      const inset = lerp(from.inset, to.inset, t) / cssZoom;
+      return {
+        height: area.height - 2 * inset,
+        width: area.width - 2 * inset,
+        x: area.x + inset + lerp(from.x, to.x, t) / cssZoom,
+        y: area.y + inset + lerp(from.y, to.y, t) / cssZoom,
+      };
+    }
+  }
+  return area;
+}
+
 /** Four non-overlapping bands measured in CSS pixels, in the camera's logical coordinates. */
-export function hitFlashBands(cssZoom: number, area: Rect): Rect[] {
+export function hitFlashBands(cssZoom: number, sinceMs: number, area: Rect): Rect[] {
   const band = HIT_FLASH.width / cssZoom;
-  const { height, width, x, y } = area;
+  const { height, width, x, y } = hitFlashFrame(cssZoom, sinceMs, area);
   return [
     { height: band, width, x, y },
     { height: band, width, x, y: y + height - band },
@@ -216,7 +236,7 @@ export interface CameraShake {
 
 /**
  * Phaser supplies the shake clock. Give the camera a full kick on the hit frame, then
- * two smaller reversals. Counter the translation on the flash so it stays on the edge.
+ * two smaller reversals. Cancel the camera translation on the independently moving border.
  */
 export function applyHitShake(cssZoom: number, shake: CameraShake): Point {
   if (!shake.isRunning) {

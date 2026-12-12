@@ -1163,7 +1163,8 @@ export class GameScene extends Scene {
   /** The hit flash over the game area in flight, fading from the latest shield hit. */
   private drawHitFlash(visible: boolean): void {
     this.hitFlashInk.clear();
-    const alpha = visible ? hitFlashAlpha(this.reducedMotion, this.time.now - this.hitAt) : 0;
+    const sinceMs = this.time.now - this.hitAt;
+    const alpha = visible ? hitFlashAlpha(this.reducedMotion, sinceMs) : 0;
     if (alpha <= 0) {
       return;
     }
@@ -1171,7 +1172,7 @@ export class GameScene extends Scene {
     const camera = this.cameras.main;
     // Scale Manager shrinks the high-density backing to its displayed CSS size.
     const cssZoom = camera.zoom * this.scale.zoom;
-    for (const band of hitFlashBands(cssZoom, cameraWorldView(camera, 0))) {
+    for (const band of hitFlashBands(cssZoom, sinceMs, cameraWorldView(camera, 0))) {
       this.hitFlashInk.fillRect(band.x, band.y, band.width, band.height);
     }
   }

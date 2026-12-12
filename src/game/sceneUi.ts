@@ -463,8 +463,7 @@ export function buildScene(scene: UiContext): void {
   scene.indicatorInk = scene.add.graphics().setDepth(3 - 1e-6);
   scene.edgeMarkerInk = scene.add.graphics().setDepth(EDGE_MARKER_DEPTH);
   scene.hitFlashInk = scene.add.graphics().setDepth(HIT_FLASH_DEPTH);
-  // The hit flash stays on the play view's edge while the view shakes: just before the camera
-  // applies each frame's shake, the band moves by that shake's offset reversed.
+  // Cancel the camera shake just before rendering so the band follows only its own poses.
   const holdHitFlash = (): void => {
     const camera = scene.cameras.main;
     const shake = camera.shakeEffect as unknown as CameraShake;

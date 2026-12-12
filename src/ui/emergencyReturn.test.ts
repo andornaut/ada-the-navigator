@@ -523,30 +523,29 @@ describe("shield loss in a live frame", () => {
     expect(scene.feedbackSound.play.mock.calls[0]![0]).toContain("damage");
     expect(scene.hitFlashInk.fillStyle).toHaveBeenCalledExactlyOnceWith(HIT_FLASH_FILL, 1);
     expect(scene.hitFlashInk.fillRect.mock.calls).toEqual([
-      [-13, 8, 720, 10],
-      [-13, 358, 720, 10],
-      [-13, 18, 10, 340],
-      [697, 18, 10, 340],
+      [-13, 8, 720, 6],
+      [-13, 362, 720, 6],
+      [-13, 14, 6, 348],
+      [701, 14, 6, 348],
     ]);
     expect(scene.cameras.main.shake).toHaveBeenCalledExactlyOnceWith(150, 0);
     expect(scene.cameras.main.shakeEffect.isRunning).toBe(true);
   });
 
-  it("restores full flash opacity on a repeated hit without restarting a running shake", () => {
+  it("restarts the border pose on a repeated hit without restarting a running shake", () => {
     const { flight, frame, model, scene } = setup();
     const incoming = structuredClone(flight.shots[0]!);
     flight.shield = model.shieldMax;
     scene.feedback.baseline(model.state);
     frame(20);
-    frame(120);
-    expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(
-      HIT_FLASH_FILL,
-      hitFlashAlpha(false, 120),
-    );
+    const initial = scene.hitFlashInk.fillRect.mock.calls.slice(-4);
+    frame(88);
+    expect(scene.hitFlashInk.fillRect.mock.calls.slice(-4)).not.toEqual(initial);
     scene.cameras.main.shakeEffect._offsetX = -1;
     flight.shots = [{ ...incoming, ...flight.player, id: "second-hit" }];
     frame(20);
     expect(flight.shield).toBe(model.shieldMax - 2);
+    expect(scene.hitFlashInk.fillRect.mock.calls.slice(-4)).toEqual(initial);
     expect(scene.hitFlashInk.fillStyle).toHaveBeenLastCalledWith(HIT_FLASH_FILL, 1);
     expect(scene.cameras.main.shake).toHaveBeenCalledTimes(1);
     expect(scene.cameras.main.shakeEffect._offsetX).toBe(-1);

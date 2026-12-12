@@ -654,14 +654,29 @@ Another hit during the shake restarts only the flash.
 
 - Colour `threat` `#E4574E` ([Space palette](space-palette.md)), the one red in
   space.
-- Draw a solid band with square corners just inside the play view rect. It
-  measures 10 CSS px at the viewport edge and leaves letterbox bars
-  unchanged.
-- Each actual hit flashes the band at full opacity for 100 ms. Fade smoothly
-  to 0 by 360 ms, passing approximately 0.84, 0.50 and 0.16 at 165, 230 and
-  295 ms. Rapid hits restart the same flash at its peak.
-- It stays fixed on the play view edge while the view shakes, so the band never
-  leaves the edge or uncovers a strip.
+- Draw a continuous 6 CSS px band with square corners. It starts flush with
+  the play view edge, with no inset. Letterbox bars stay clear.
+- Hold the first pose for 36 ms, then move the band horizontally and
+  vertically by up to 2 CSS px per axis. The band moves independently of
+  the camera. Inset it by up to 2 CSS px during the motion so all four
+  sides remain visible.
+- Return the band flush at 166 ms. Keep full opacity through 195 ms, then
+  fade it in place to zero at 360 ms. Use opacity `1 - u ^ 1.2`, where `u`
+  is the fraction of the 165 ms fade elapsed. Rapid hits restart the
+  band from its initial pose at full opacity.
+- Interpolate these poses on the play view. Positive offsets move right
+  and down.
+
+| Time (ms) | X (CSS px) | Y (CSS px) | Inset (CSS px) |
+| --------: | ---------: | ---------: | -------------: |
+|         0 |          0 |          0 |              0 |
+|        36 |          0 |          0 |              0 |
+|        62 |          2 |         -1 |              2 |
+|        88 |         -2 |          1 |              2 |
+|       114 |          1 |          2 |              2 |
+|       140 |         -1 |         -1 |              1 |
+|       166 |          0 |          0 |              0 |
+
 - Draws above the backdrop and the world and below the HUD, the sticks and the
   [edge markers](#edge-markers), so the markers stay readable over it.
 - Reduced motion: not drawn.
