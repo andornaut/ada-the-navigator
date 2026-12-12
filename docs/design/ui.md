@@ -176,5 +176,6 @@ The same 48-pixel press target handles dismissal.
 | ada-0664 | Show clear feedback on every shield hit                                         | [ada-0664.md](../work/ada-0664.md) |
 | ada-0666 | Restore visible shield-hit feedback in the live game                            | [ada-0666.md](../work/ada-0666.md) |
 | ada-0667 | Add distinct sound cues for missing player feedback                             | [ada-0667.md](../work/ada-0667.md) |
+| ada-0671 | Make shield-hit feedback easier to see on phones                                | [ada-0671.md](../work/ada-0671.md) |
 | ada-0668 | Apply the approved Local and Galaxy Map marker styling                          | [ada-0668.md](../work/ada-0668.md) |
 | ada-0670 | Add flight sounds for weapons, scenery contact and defeat                       | [ada-0670.md](../work/ada-0670.md) |
