@@ -93,6 +93,9 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   const docked = relaunch(CONTENT, resumed.save());
   expect(docked.state.docked).toBe("hub");
   expect(docked.stationTalk?.panel).toEqual(intro);
+  expect(docked.canDepositAtStation).toBe(false);
+  docked.depositAtStation();
+  expect(docked.state.flight!.cargo).toBe(flight.cargo);
   docked.chooseStationTalk(intro, "continue");
   expect(docked.state.progress[2]).toMatchObject(beforeTalk);
   const current = docked.stationTalk!.panel!;
@@ -101,7 +104,26 @@ it("admits the guarded Hub and resolves its hosted introduction before Deposit",
   expect(docked.state.progress[2]).toMatchObject({ deposited: 0, introduced: true, stage: 1 });
   expect(docked.stationTalk?.panel).toBeNull();
   expect(docked.state.flight!.cargo).toBe(flight.cargo);
+  expect(docked.state.docked).toBe("hub");
+  expect(docked.canDepositAtStation).toBe(true);
   const introduced = relaunch(CONTENT, docked.save());
+  expect(introduced.canDepositAtStation).toBe(true);
+
+  docked.depositAtStation();
+  expect(docked.state.docked).toBe("hub");
+  expect(docked.state.flight!.cargo).toBe(0);
+  expect(docked.state.progress[2]).toMatchObject({ deposited: flight.cargo, stage: 2 });
+  expect(docked.state.dialogue?.context).toBe("deposit");
+  expect(docked.state.flight?.storyScene).toMatchObject({ id: "blocked", lineDue: true });
+  docked.depositAtStation();
+  const afterDeposit = relaunch(CONTENT, docked.save());
+  expect(afterDeposit.state.docked).toBe("hub");
+  expect(afterDeposit.state.progress[2].deposited).toBe(flight.cargo);
+  expect(afterDeposit.canDepositAtStation).toBe(false);
+  expect(afterDeposit.state.dialogue?.context).toBe("deposit");
+  afterDeposit.choose("continue");
+  expect(afterDeposit.state.docked).toBe("hub");
+  expect(afterDeposit.shopGroups()).toBeDefined();
   expect(introduced.stationTalk?.panel).toBeNull();
   introduced.undock();
   expect(introduced.contextAction).toBe("deposit");

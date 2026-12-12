@@ -270,6 +270,7 @@ export interface StationOptions {
   readonly busyLine: () => string;
   readonly balance: () => { readonly ore: number; readonly stardust: number };
   readonly buy: (key: string) => void;
+  readonly deposit?: { readonly available: () => boolean; readonly run: () => void };
   readonly exchange: ExchangePort;
   readonly dropJob: () => void;
   /** The docked station keeper's line on show, or null for the generic welcome. */
@@ -526,6 +527,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   // The services and Undock; the shown page's Kit footer holds their faces in screen order.
   const menuFaces = document.createElement("div");
   const menuActions: Record<StationMenuButton, () => void> = {
+    deposit: () => {
+      options.deposit?.run();
+      if (open && deposit) {
+        deposit.hidden = !options.deposit?.available();
+        placeMenu(stationCard);
+        renderBalances();
+        stationCard.fit();
+      }
+    },
     exchange: () => showExchange(),
     jobs: () => showJobs(),
     projects: () => showProjects(),
@@ -584,6 +594,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     },
     stationMenuTree({
       ...labels,
+      ...(options.deposit && { deposit: CONTENT.labels.deposit ?? "" }),
       exchange: EXCHANGE_COPY.title,
       ...(talk && { talk: CONTENT.labels.talk ?? "" }),
     }),
@@ -594,6 +605,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const openProjects = menuButtons.get("projects")!;
   const openExchange = menuButtons.get("exchange")!;
   const openTalk = menuButtons.get("talk");
+  const deposit = menuButtons.get("deposit");
   const focusWelcome = () =>
     focusDefault(
       openTalk && !openTalk.hidden
@@ -1182,6 +1194,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       closeConfirm();
       view = "card";
     }
+    if (deposit) {
+      deposit.hidden = view !== "card" || !options.deposit?.available();
+    }
     refreshTalk();
     renderBalances();
     for (const [id, parts] of Object.entries(views)) {
@@ -1663,10 +1678,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       card: { back, isOpen: () => open && view === "card" && confirm === null },
       inner: { back, isOpen: () => open && (view !== "card" || confirm !== null) },
     },
-    /** Refreshes the caller's Talk projection after a model change. Hidden tabs keep their cursor. */
+    /** Refreshes station actions and the current page after a Talk choice. */
     refreshTalk(): void {
-      if (open && !disposed && talk) {
-        refreshTalk();
+      if (open && !disposed) {
+        render();
       }
     },
     /** Opens on the station card when docking and closes on undocking. */

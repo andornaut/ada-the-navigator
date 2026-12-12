@@ -2,8 +2,10 @@ import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { StationLabels } from "./station.ts";
 
-export type StationMenuButton = "talk" | "shop" | "jobs" | "projects" | "exchange" | "undock";
+export type StationMenuButton =
+  "deposit" | "talk" | "shop" | "jobs" | "projects" | "exchange" | "undock";
 export type StationMenuLabels = Pick<StationLabels, "jobs" | "projects" | "shop" | "undock"> & {
+  readonly deposit?: string;
   readonly exchange: string;
   readonly talk?: string;
 };
@@ -11,7 +13,13 @@ export type StationMenuSchema = {
   button: {
     props: {
       readonly actionId:
-        "open-talk" | "open-jobs" | "open-projects" | "open-shop" | "open-exchange" | "undock";
+        | "deposit"
+        | "open-talk"
+        | "open-jobs"
+        | "open-projects"
+        | "open-shop"
+        | "open-exchange"
+        | "undock";
       readonly id: StationMenuButton;
       readonly label: string;
       readonly role: "primary" | "secondary";
@@ -32,6 +40,21 @@ export function stationMenuTree(
     props: {},
     slots: {
       controls: [
+        ...(labels.deposit === undefined
+          ? []
+          : [
+              {
+                component: "button",
+                key: "deposit",
+                kind: "component",
+                props: {
+                  actionId: "deposit",
+                  id: "deposit",
+                  label: labels.deposit,
+                  role: "secondary",
+                },
+              } as const,
+            ]),
         ...(labels.talk === undefined
           ? []
           : [

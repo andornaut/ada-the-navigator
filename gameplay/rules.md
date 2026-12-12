@@ -660,7 +660,9 @@ held-job actions take priority over Talk, and Talk takes priority
 over ordinary ore Deposit while the welcome is due. A docking refusal or an
 early Undock leaves the unfinished welcome due. Continue restores the docked
 visit with any unfinished welcome still available. Finishing the welcome keeps
-Ada's ore aboard and makes Deposit available after Undock if she carries ore.
+Ada's ore aboard and makes Deposit available in the same docked visit if she
+carries eligible ore. Deposit uses the same ore and quest rules as the flight
+action and keeps Ada docked.
 
 Cartwheel's story ships are the miner, two regular visitors and the blocking
 pilot: non-hostile small craft drawn with 16 headings and thrust jets, which

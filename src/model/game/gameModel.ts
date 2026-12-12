@@ -3574,6 +3574,32 @@ export class GameModel {
       shop: stationShop(flight.galaxy, id),
     };
   }
+  get canDepositAtStation(): boolean {
+    const { dialogue, docked, flight } = this.state;
+    const job = this.held;
+    return (
+      this.screen === "space" &&
+      flight?.galaxy === 2 &&
+      docked === HUB_STATION &&
+      !dialogue &&
+      !hubSceneDue(this.state) &&
+      !(job?.type === "delivery" && job.carrying && job.target.id === docked) &&
+      this.availablePlaceAction(docked) === "deposit"
+    );
+  }
+
+  depositAtStation(): void {
+    const flight = this.state.flight;
+    if (!flight || !this.canDepositAtStation) {
+      return;
+    }
+    this.followingQuestSteps(() => {
+      this.withTaskGuidance(flight, { object: HUB_STATION }, () => {
+        this.usePlace(flight, HUB_STATION, "deposit");
+      });
+    });
+  }
+
   private shopSupply() {
     return dockedShopSupply(this.stationServices, this.shopPosition, this.state);
   }

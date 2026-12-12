@@ -1151,6 +1151,10 @@ export function buildScene(scene: UiContext): void {
           scene.model.buy(item(key));
         }
       }),
+    deposit: {
+      available: () => scene.model.canDepositAtStation,
+      run: () => apply(() => scene.model.depositAtStation()),
+    },
     dropJob: () => apply(() => scene.model.dropJob()),
     exchange: {
       exchangeImmediately: (order) => confirmStationExchange(scene, order),
@@ -1315,7 +1319,7 @@ export function buildScene(scene: UiContext): void {
   const stationLayers = [card, inner].map((layer) =>
     scene.controls.registerBack({
       back: layer.back,
-      isOpen: () => layer.isOpen() && !scene.settingsOpen,
+      isOpen: () => layer.isOpen() && !interaction.isOpen() && !scene.settingsOpen,
     }),
   );
   const unregisterStation = () => stationLayers.forEach((unregister) => unregister());
