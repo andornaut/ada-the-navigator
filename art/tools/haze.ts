@@ -3,12 +3,12 @@
 // Usage: node art/tools/haze.ts writes public/art/{galaxy}/haze.png and haze.json, replaces the
 // `{galaxy}-haze` entry and links `backdropHaze` in that galaxy's manifest. Contract:
 // art/galaxies.md (Backdrop haze).
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
-import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
+import { easeProgress } from "@andornaut/game-kit/runtime/motion";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { unit } from "./backdrop-field.ts";
 import { type GALAXIES, linkData, replaceEntries } from "./manifest.ts";
@@ -116,12 +116,6 @@ function noise(seed: number, x: number, y: number, grain: number, salt: string) 
   );
 }
 
-function segmentDistance(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
-  const [ex, ey] = [bx - ax, by - ay];
-  const t = clamp01(((px - ax) * ex + (py - ay) * ey) / (ex * ex + ey * ey));
-  return Math.hypot(px - ax - t * ex, py - ay - t * ey);
-}
-
 /**
  * Each arm's distance over its half width at the texel corners, (tw + 1) by (th + 1): under 1
  * inside an arm `width` px wide at its core end. Bilinear between corners gives the field at any
@@ -130,28 +124,31 @@ function segmentDistance(px: number, py: number, ax: number, ay: number, bx: num
 function armField(haze: Haze, { width, turn, phase }: Step["arm"]): Float64Array {
   const [ox, oy] = haze.centre;
   const spines = haze.phases.map((start) => {
-    const points: [number, number, number][] = [];
+    const points: { half: number; x: number; y: number }[] = [];
     for (let t = 0; t <= turn + 1e-9; t += 0.05) {
       const radius = haze.r0 * Math.exp(haze.growth * t);
       const angle = t + start + phase;
       const half = (width / 2) * (1 - (1 - haze.taper) * (t / haze.turn));
-      points.push([
-        ox + radius * Math.cos(angle),
-        oy + haze.squash * radius * Math.sin(angle),
+      points.push({
         half,
-      ]);
+        x: ox + radius * Math.cos(angle),
+        y: oy + haze.squash * radius * Math.sin(angle),
+      });
     }
     return points;
   });
   const out = new Float64Array((tw + 1) * (th + 1));
+  const sample = { x: 0, y: 0 };
   for (let j = 0; j <= th; j++) {
+    sample.y = j * SCALE;
     for (let i = 0; i <= tw; i++) {
-      const [x, y] = [i * SCALE, j * SCALE];
+      sample.x = i * SCALE;
       let best = Infinity;
       for (const points of spines) {
         for (let k = 1; k < points.length; k++) {
-          const [a, b] = [points[k - 1]!, points[k]!];
-          const d = segmentDistance(x, y, a[0], a[1], b[0], b[1]) / ((a[2] + b[2]) / 2);
+          const a = points[k - 1]!;
+          const b = points[k]!;
+          const d = segmentDistance(a, b, sample) / ((a.half + b.half) / 2);
           best = Math.min(best, d);
         }
       }
