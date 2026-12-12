@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { composeSheet } from "@andornaut/art-kit/build/raster";
+import { composeSheet, filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 import { encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 import { format, resolveConfig } from "prettier";
@@ -12,16 +12,7 @@ import {
   cinematicWarpSheet,
 } from "./cinematic-warp-current.ts";
 import { linkData, mergeEntries } from "./manifest.ts";
-import {
-  blend,
-  disc,
-  filled,
-  fillPolygon,
-  resize,
-  rgba,
-  type RgbaImage,
-  writePng,
-} from "./paint.ts";
+import { blend, disc, fillPolygon, rgba, type RgbaImage, writePng } from "./paint.ts";
 import { IN_BETWEEN, SHIMMER, SPACE_BG } from "./palette.ts";
 import { SHIP_HEADING_CONTRACT } from "./projection.ts";
 import { LOGICAL_PER_DESIGN } from "./shimmer.ts";
@@ -43,7 +34,7 @@ const RED = "e43b44";
 const RED_WASH = 0.15;
 
 const toward = (image: RgbaImage, colour: string, t: number) =>
-  blend(image, filled(rgba(colour), image.width, image.height), t);
+  blend(image, filledImage(rgba(colour), image.width, image.height), t);
 const mix = (from: string, to: string, t: number) => {
   const [a, b] = [rgba(from), rgba(to)];
   return [0, 1, 2].map((c) => Math.round(a[c]! + (b[c]! - a[c]!) * t)) as [number, number, number];
@@ -79,7 +70,7 @@ const TUNNEL = {
 
 function tunnel(phase: number, bright = false): RgbaImage {
   const { height, width } = CANVAS;
-  const out = filled(rgba(IN_BETWEEN[2]), width * SS, height * SS);
+  const out = filledImage(rgba(IN_BETWEEN[2]), width * SS, height * SS);
   const [cx, cy] = [(width * SS) / 2, (height * SS) / 2];
   const reach = Math.hypot(width / 2, height / 2) * TUNNEL.reach * SS;
   const corner = 180 / TUNNEL.sides;
@@ -140,7 +131,7 @@ function tunnel(phase: number, bright = false): RgbaImage {
       rgba(i % 2 === 1 ? SHIMMER : IN_BETWEEN[4]),
     );
   }
-  return resize(out, width, height);
+  return resizeLanczos3(width, height, out);
 }
 
 // The field frames of the renderer in use: the flat tunnel at one phase per hold. Reduced
@@ -189,7 +180,7 @@ function glow(level: number, colour: string): RgbaImage {
     outer * GLOW_DISCS.inner,
     rgba(colour, Math.round(255 * (1 - (1 - far) * (1 - near)))),
   );
-  return resize(image, GLOW_SIZE, GLOW_SIZE);
+  return resizeLanczos3(GLOW_SIZE, GLOW_SIZE, image);
 }
 
 // The jump frame's star: a four-point lilac burst 18 px to its points, a white four-point burst
@@ -216,7 +207,7 @@ function star(): RgbaImage {
     );
   }
   disc(image, [c, c], STAR_CORE * scale, rgba("ffffff"));
-  return resize(image, STAR, STAR);
+  return resizeLanczos3(STAR, STAR, image);
 }
 
 const fieldSheet = composeSheet(

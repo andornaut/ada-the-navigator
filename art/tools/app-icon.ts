@@ -2,8 +2,9 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { encodeIco } from "@andornaut/art-kit/build/ico";
+import { filledImage, resizeLanczos3 } from "@andornaut/art-kit/build/raster";
 
-import { filled, fillPolygon, over, resize, rgba, writePng, type Xy } from "./paint.ts";
+import { fillPolygon, over, rgba, writePng, type Xy } from "./paint.ts";
 import { SPACE_BG } from "./palette.ts";
 import { JET_LENGTH, JET_LEVELS, JET_PROFILE, jetLayers, plumeReach } from "./ship-jet-layers.ts";
 import { classic, drawn, forwardJetMouths, FRAME } from "./ship-model.ts";
@@ -53,7 +54,7 @@ function raster(fit = 1) {
     (SIZE / 2 + (x - centreX) * scale * fit) * DENSITY,
     (SIZE / 2 + (y - centreY) * scale * fit) * DENSITY,
   ];
-  const master = filled(background, SIZE * DENSITY, SIZE * DENSITY);
+  const master = filledImage(background, SIZE * DENSITY, SIZE * DENSITY);
   paintShip(
     master,
     hull.map(({ color, outline }) => ({ color, outline: outline.map(project) })),
@@ -62,7 +63,7 @@ function raster(fit = 1) {
   for (const { color, points } of plumes) fillPolygon(master, points.map(project), rgba(color));
 
   // The plumes lie in the exhaust plane: the hull nearer than it draws over them.
-  const mask = filled([0, 0, 0, 0], master.width, master.height);
+  const mask = filledImage([0, 0, 0, 0], master.width, master.height);
   for (const region of mouths.flatMap(({ occluders }) => occluders)) {
     fillPolygon(mask, region.map(project), [255, 255, 255, 255]);
   }
@@ -73,9 +74,9 @@ function raster(fit = 1) {
 }
 
 const master = raster();
-const images = new Map<number, ReturnType<typeof resize>>();
+const images = new Map<number, ReturnType<typeof resizeLanczos3>>();
 for (const size of [16, 32, 180, 192, 512]) {
-  images.set(size, resize(master, size, size));
+  images.set(size, resizeLanczos3(size, size, master));
 }
 for (const [name, size] of [
   ["icon-192", 192],
@@ -86,11 +87,11 @@ for (const [name, size] of [
 ] as const)
   writePng(`${output}${name}.png`, images.get(size)!, true);
 
-writePng(`${output}icon-maskable-512.png`, resize(raster(SAFE_ZONE), SIZE, SIZE), true);
+writePng(`${output}icon-maskable-512.png`, resizeLanczos3(SIZE, SIZE, raster(SAFE_ZONE)), true);
 
 // The ICO holds the 16 and 32 px favicon images as PNG entries.
 writeFileSync(`${output}favicon.ico`, encodeIco([16, 32].map((size) => images.get(size)!)));
-const contact = filled(background, 576, 192);
+const contact = filledImage(background, 576, 192);
 over(contact, images.get(192)!);
 for (const [column, size] of [
   [1, 16],

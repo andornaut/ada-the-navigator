@@ -4,11 +4,11 @@
 // The optional earlier ship-materials.json and ship-paint.json add a before-and-after sheet.
 import { mkdirSync, readFileSync } from "node:fs";
 
-import { fill, paste, resizeNearest } from "@andornaut/art-kit/build/raster";
+import { fill, filledImage, paste, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
 
 import { rgb } from "./oklab.ts";
-import { filled, rgba, type RgbaImage, writePng } from "./paint.ts";
+import { rgba, type RgbaImage, writePng } from "./paint.ts";
 import { JET_PROFILE } from "./ship-jet-layers.ts";
 import {
   jetLength,
@@ -225,7 +225,7 @@ function sprite(
 }
 
 function sheet(name: string, width: number, height: number, draw: (image: RgbaImage) => void) {
-  const image = filled([243, 243, 241, 255], width, height);
+  const image = filledImage([243, 243, 241, 255], width, height);
   draw(image);
   writePng(`${out}/${name}.png`, image, true);
 }
@@ -348,7 +348,7 @@ sheet("canopy-strip", 16 * 80, 8 * 80, (image) => {
         const values = points.map((p) => p[axis]!);
         return ((Math.min(...values) + Math.max(...values)) / 2 - FRAME / 2) * DISPLAY * 4 + 96;
       });
-      const whole = filled([0, 0, 0, 255], 192, 192);
+      const whole = filledImage([0, 0, 0, 255], 192, 192);
       cell.draw(whole, 0, 0, field.field);
       const [left, top] = centre.map((c) => Math.max(0, Math.min(112, Math.round(c!) - 40)));
       for (let y = 0; y < 78; y++) {

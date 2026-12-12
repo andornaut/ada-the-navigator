@@ -4,12 +4,13 @@
 // Writes public/art/ui/title-wordmark.svg, public/art/title-field.png and
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
+import { filledImage } from "@andornaut/art-kit/build/raster";
 import { clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-import { filled, rgba, type RgbaImage, writePng } from "./paint.ts";
+import { rgba, type RgbaImage, writePng } from "./paint.ts";
 import { svgText } from "./svg-text.ts";
 import { INK, SPACE_BG } from "./palette.ts";
 import { linkData, replaceEntries } from "./manifest.ts";
@@ -234,7 +235,7 @@ function cover(discs: readonly (readonly number[])[], x: number, y: number, pixe
 
 function field(): RgbaImage {
   const d = FIELD.density;
-  const image = filled(rgba(SPACE_BG), FIELD.width * d, FIELD.height * d);
+  const image = filledImage(rgba(SPACE_BG), FIELD.width * d, FIELD.height * d);
   for (let py = 0; py < image.height; py++) {
     const y = FIELD.y + (py + 0.5) / d;
     for (let px = 0; px < image.width; px++) {

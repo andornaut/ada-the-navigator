@@ -1,19 +1,12 @@
 // Smooth-raster helpers for painted backgrounds and effects: supersampled shapes drawn with
-// art-kit's Pillow-compatible primitives, Lanczos resampling, Gaussian blur and blends.
+// art-kit's Pillow-compatible primitives, Gaussian blur and blends.
 import { writeFileSync } from "node:fs";
 
 import { rgb } from "@andornaut/art-kit/build/colour";
 import { ellipse, line, polygon } from "@andornaut/art-kit/build/draw";
 import { encodeRgbaPng, encodeRgbPng } from "@andornaut/art-kit/build/png";
 import type { Rgba } from "@andornaut/art-kit/build/raster";
-import {
-  composite,
-  crop,
-  filledImage,
-  gaussianBlur,
-  paste,
-  resizeLanczos3,
-} from "@andornaut/art-kit/build/raster";
+import { composite, crop, gaussianBlur, paste } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 export type { RgbaImage };
@@ -22,10 +15,6 @@ export type Xy = readonly [number, number];
 // Generator palettes provide six-digit hexadecimal colours, optionally prefixed with #.
 export function rgba(hex: string, alpha = 255): Rgba {
   return [...rgb(hex.replace("#", "")), alpha];
-}
-
-export function filled(colour: Rgba, width: number, height: number): RgbaImage {
-  return filledImage(colour, width, height);
 }
 
 const at = (points: readonly Xy[]) => points.map(([x, y]) => ({ x, y }));
@@ -83,11 +72,6 @@ export function over(target: RgbaImage, source: RgbaImage, x = 0, y = 0): void {
 // Region of an image, with pixels outside it clear.
 export function region(source: RgbaImage, x: number, y: number, width: number, height: number) {
   return crop({ x, y, width, height }, source);
-}
-
-// Generator callers provide positive integer image sizes.
-export function resize(source: RgbaImage, width: number, height: number): RgbaImage {
-  return resizeLanczos3(width, height, source);
 }
 
 // Generator callers use finite positive sigma. Blur the expanded ROI with repeated edges;
