@@ -1803,8 +1803,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       chips.set(id, chip);
     }
   };
-  const renderQueue = createMapRenderQueue(window, () => render());
-  const render = (refitSelection = false) => {
+  const renderQueue = createMapRenderQueue(window, () => render(false, "projection"));
+  const render = (refitSelection = false, mode: "full" | "projection" = "full") => {
     renderQueue.cancel();
     if (!state || screen.hidden) {
       return;
@@ -1813,12 +1813,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     if (!view) {
       view = openingView(inner, field, worldSide(), places(), state.map.player);
     }
-    screen.style.setProperty("--map-field", state.field?.background ?? "");
-    screen.dataset.light = String(state.field?.light === true);
-    header.paint(
-      { insets, size, unit },
-      { mapped: state.map.mapped, name: state.field?.name ?? "", surveyed: state.map.surveyed },
-    );
+    if (mode === "full") {
+      screen.style.setProperty("--map-field", state.field?.background ?? "");
+      screen.dataset.light = String(state.field?.light === true);
+      header.paint(
+        { insets, size, unit },
+        { mapped: state.map.mapped, name: state.field?.name ?? "", surveyed: state.map.surveyed },
+      );
+    }
     const refittedPlace = refitSelection ? selectedPlace() : null;
     if (refittedPlace) {
       dressPanel();
@@ -1830,55 +1832,78 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       place,
       ...toScreen(inner, current, place),
     }));
-    const ids = new Set(shown.map(({ place }) => place.id));
-    for (const [id, chip] of chips) {
-      if (!ids.has(id)) {
-        if (fieldAction?.target === chip) {
-          cancelFieldAction();
+    // Pan and zoom only translate and scale the canonical projection. The chip content, the
+    // panel and the top-to-bottom order stay the same until a state, selection or layout change.
+    if (mode === "full") {
+      const ids = new Set(shown.map(({ place }) => place.id));
+      for (const [id, chip] of chips) {
+        if (!ids.has(id)) {
+          if (fieldAction?.target === chip) {
+            cancelFieldAction();
+          }
+          forgetAction(chipBindings.get(id));
+          chipBindings.delete(id);
+          chip.remove();
+          chips.delete(id);
+          indicators.get(id)?.remove();
+          indicators.delete(id);
         }
-        forgetAction(chipBindings.get(id));
-        chipBindings.delete(id);
-        chip.remove();
-        chips.delete(id);
-        indicators.get(id)?.remove();
-        indicators.delete(id);
+      }
+      for (const { place } of shown) {
+        const chip = chips.get(place.id)!;
+        dressChip(chip, place);
+        chip.setAttribute("aria-label", chipLabel(place));
+        chip.setAttribute("aria-pressed", String(place.id === selected));
+        let indicator = indicators.get(place.id);
+        if (!place.tracked) {
+          indicator?.remove();
+          indicators.delete(place.id);
+          continue;
+        }
+        if (indicator?.dataset.face !== place.tracked) {
+          indicator?.remove();
+          indicator = trackedIndicator(place.tracked);
+          indicator.dataset.place = place.id;
+          indicators.set(place.id, indicator);
+          placesLayer.append(indicator);
+        }
+        indicator.toggleAttribute("data-selected", place.id === selected);
+      }
+      const reading = readingOrder(shown).map(({ place }) => place.id);
+      if (reading.join("\n") !== order) {
+        order = reading.join("\n");
+        // Keep a focused chip attached even where the browser only supports insertBefore.
+        const focused = placesLayer.ownerDocument.activeElement;
+        const ordered = [...reading.map((id) => chips.get(id)!), ...indicators.values()];
+        let next: Element | null = null;
+        for (const child of ordered.reverse()) {
+          if (child !== focused && child.nextElementSibling !== next) {
+            if (placesLayer.moveBefore) {
+              placesLayer.moveBefore(child, next);
+            } else {
+              placesLayer.insertBefore(child, next);
+            }
+          }
+          next = child;
+        }
       }
     }
     for (const { place, x, y } of shown) {
       const chip = chips.get(place.id)!;
-      dressChip(chip, place);
-      chip.setAttribute("aria-label", chipLabel(place));
-      chip.setAttribute("aria-pressed", String(place.id === selected));
       chip.style.left = units(x - MAP_SYMBOL.chip / 2);
       chip.style.top = units(y - MAP_SYMBOL.chip / 2);
-      let indicator = indicators.get(place.id);
-      if (!place.tracked) {
-        indicator?.remove();
-        indicators.delete(place.id);
-        continue;
+      const indicator = indicators.get(place.id);
+      if (indicator) {
+        indicator.style.left = units(x);
+        indicator.style.top = units(y);
       }
-      if (indicator?.dataset.face !== place.tracked) {
-        indicator?.remove();
-        indicator = trackedIndicator(place.tracked);
-        indicator.dataset.place = place.id;
-        indicators.set(place.id, indicator);
-        placesLayer.append(indicator);
-      }
-      indicator.toggleAttribute("data-selected", place.id === selected);
-      indicator.style.left = units(x);
-      indicator.style.top = units(y);
-    }
-    const reading = readingOrder(shown).map(({ place }) => place.id);
-    if (reading.join("\n") !== order) {
-      order = reading.join("\n");
-      placesLayer.replaceChildren(...reading.map((id) => chips.get(id)!), ...indicators.values());
     }
     // Ada.
     const at = toScreen(inner, current, state.map.player);
     ada.style.left = units(at.x - MAP_SYMBOL.ada.size / 2);
     ada.style.top = units(at.y - MAP_SYMBOL.ada.size / 2);
     shipMarker.setFacing(state.map.facing);
-    if (!refittedPlace) {
+    if (mode === "full" && !refittedPlace) {
       dressPanel();
     }
     drawFog(inner, unit, current);
