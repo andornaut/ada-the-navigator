@@ -464,6 +464,7 @@ export function placeCartwheelClaim(
 export function sunflowerBossCache(content: GameContent, site: Vec): SpaceObject {
   return {
     ...site,
+    amount: SUNFLOWER_CAPITAL_BOSS.cacheOre,
     hp: 1,
     id: SUNFLOWER_CAPITAL_BOSS.cacheId,
     kind: "pickup",

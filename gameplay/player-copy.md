@@ -1405,8 +1405,7 @@ conversation box.
 
 - Approach, Captain Tally: "Food, parts, repairs. I counted three outposts. I
   didn't count on them working together."
-- Resolved, Astra: "The patrol's clear. I marked a supply cache and a safer
-  route between the outposts."
+- Resolved, Astra: "Head back to Hammer's patrol point for a cache of 50 Ore."
 
 ## Encounter timing cues
 

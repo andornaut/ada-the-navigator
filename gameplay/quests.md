@@ -465,7 +465,8 @@ are shown once each.
 
 Destroying Hammer resolves the encounter once with the [ordinary heavy reward](economy.md#earning-stardust).
 It also reveals a normal-flight waypoint labeled "Safer route and supply cache"
-and a single Ore pickup. Collecting the Ore once changes the waypoint label to
+and one pickup of 50 Ore at the patrol waypoint. Astra directs Ada there after
+the fight. Collecting the Ore changes the waypoint label to
 "Safer route".
 
 The encounter retains its actor, damage and shown cues through Continue and

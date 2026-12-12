@@ -252,13 +252,14 @@ export function prepareSunflowerBoss(
     return;
   }
   if (saved) {
-    if (
-      saved.phase === "resolved" &&
-      !saved.cacheClaimed &&
-      capitalBossActor(flight, SUNFLOWER_CAPITAL_BOSS.cacheId) === undefined
-    ) {
-      flight.objects.push(sunflowerBossCache(capital.content, saved.site));
-      worldSyncFlightRegion(flightWorldContext(flight), capital.content, flight);
+    if (saved.phase === "resolved" && !saved.cacheClaimed) {
+      const cache = capitalBossActor(flight, SUNFLOWER_CAPITAL_BOSS.cacheId);
+      if (cache === undefined) {
+        flight.objects.push(sunflowerBossCache(capital.content, saved.site));
+        worldSyncFlightRegion(flightWorldContext(flight), capital.content, flight);
+      } else if (cache?.kind === "pickup" && cache.amount === undefined) {
+        cache.amount = SUNFLOWER_CAPITAL_BOSS.cacheOre;
+      }
     }
     return;
   }

@@ -14,6 +14,7 @@ export interface CapitalBossHud {
 
 export const SUNFLOWER_CAPITAL_BOSS = {
   cacheId: "boss:sunflower:repair-cache",
+  cacheOre: 50,
   captain: CAPITAL_CAPTAINS.captainTally.name,
   chartLabel: { cache: "Safer route and supply cache", route: "Safer route" },
   id: "boss:sunflower:hammer",
@@ -28,7 +29,7 @@ export const SUNFLOWER_BOSS_CUES = {
   },
   resolved: {
     speaker: "astra",
-    text: "The patrol's clear. I marked a supply cache and a safer route between the outposts.",
+    text: `Head back to Hammer's patrol point for a cache of ${SUNFLOWER_CAPITAL_BOSS.cacheOre} Ore.`,
   },
 } as const satisfies Record<string, ConversationLine>;
 

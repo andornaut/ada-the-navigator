@@ -704,7 +704,7 @@ function bossFlightConsistent(
             cache.role === "cargo" &&
             cache.persistent === true &&
             cache.hp > 0 &&
-            cache.amount === undefined))
+            (cache.amount === undefined || cache.amount === SUNFLOWER_CAPITAL_BOSS.cacheOre)))
     );
   }
   return !boss && actor === undefined && cache === undefined;

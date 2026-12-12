@@ -476,7 +476,7 @@ describe("Captain Tally in Sunflower", () => {
     ).toEqual([beam()]);
   });
 
-  it("marks a flight route after defeat and allows exactly one Ore claim across flights", () => {
+  it.each([false, true])("allows one 50 Ore claim across flights (legacy cache: %s)", (legacy) => {
     let model = traded();
     model.state.achievements.defeats = 99;
     approach(model);
@@ -494,7 +494,20 @@ describe("Captain Tally in Sunflower", () => {
     expect(model.state.achievements.unlocked).toContain("seasonedPilot");
     model.step(1 / 60, idle);
     expect(model.flightEvents).not.toContainEqual({ id, type: "enemyDestroyed" });
-    model = relaunch(CONTENT, model.save());
+    const saved = structuredClone(model.saveDocument());
+    const savedFlight = saved.flight!;
+    expect(capitalBossActor(savedFlight, cacheId)).toMatchObject({ amount: 50 });
+    if (legacy) {
+      for (const cache of [
+        savedFlight.objects.find((object) => object.id === cacheId),
+        savedFlight.world.notables[cacheId],
+      ]) {
+        if (cache) {
+          delete cache.amount;
+        }
+      }
+    }
+    model = relaunch(CONTENT, saved);
     expect(model.state.achievements.defeats).toBe(100);
     const waypoint = model.map!.places.find((place) => place.id === routeId)!;
     expect(waypoint).toMatchObject({ label: "Safer route and supply cache", travel: false });
@@ -509,22 +522,22 @@ describe("Captain Tally in Sunflower", () => {
     const cargo = flightOf(model).cargo;
     model.step(1 / 60, idle);
     expect(model.flightEvents).toContainEqual(
-      expect.objectContaining({ id: cacheId, type: "collected" }),
+      expect.objectContaining({ id: cacheId, ore: 50, type: "collected" }),
     );
-    expect(flightOf(model).cargo).toBe(cargo + 1);
+    expect(flightOf(model).cargo).toBe(cargo + 50);
     expect(model.conversation).toMatchObject(SUNFLOWER_BOSS_CUES.resolved);
     expect(model.state.progress[1].capitalBoss).toMatchObject({ cacheClaimed: true });
     expect(model.map?.places.find((place) => place.id === routeId)?.label).toBe("Safer route");
 
     model = relaunch(CONTENT, model.save());
-    expect(flightOf(model).cargo).toBe(cargo + 1);
+    expect(flightOf(model).cargo).toBe(cargo + 50);
     flyTo(model, home.x, home.y);
     flightOf(model).dangerFor = 0;
     model.returnHome();
     launch(model);
     flyTo(model, waypoint.x, waypoint.y);
     model.step(1 / 60, idle);
-    expect(flightOf(model).cargo).toBe(cargo + 1);
+    expect(flightOf(model).cargo).toBe(cargo + 50);
     expect(capitalBossActor(flightOf(model), cacheId)).toBeUndefined();
     expect(capitalBossActor(flightOf(model), id)).toBeUndefined();
     expect(model.conversation?.text).not.toBe(SUNFLOWER_BOSS_CUES.resolved.text);

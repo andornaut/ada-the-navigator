@@ -59,3 +59,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0581 | Remove the duplicate Achievements summary gap                                | [ada-0581.md](../work/ada-0581.md) |
 | ada-0593 | Use enabled Shop detail icons for owned items                                | [ada-0593.md](../work/ada-0593.md) |
 | ada-0594 | Show upgrade levels consistently in Shop details                             | [ada-0594.md](../work/ada-0594.md) |
+| ada-0663 | Make Hammer's Ore cache clear and worthwhile                                 | [ada-0663.md](../work/ada-0663.md) |
