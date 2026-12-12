@@ -2,19 +2,64 @@ import { FLAGSHIP_SURRENDER_HP } from "../../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { damageEnemy, enemyDefeated } from "../ai/index.ts";
+import { damageEnemy, enemyDefeated, type EnemyState } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { interruptHullRecovery } from "../enemyHullRecovery.ts";
+import { liveEnemy } from "../geography.ts";
 import { queueHostileStationReward } from "../hostileStations/reward/index.ts";
 import { coveredContact } from "../rockPassage.ts";
 import { MOVING_ROCK_PREFIX } from "../rockRicochet.ts";
 import type { FlightEvent, FlightState, Shot, SpaceObject } from "../types.ts";
 import { destroyEnemy, dropFromRock, isExplorationWreck, markBlasted } from "./destruction.ts";
 import { blastCover, enemyTouched, hitPart, partReach, screenGap } from "./enemyHitGeometry.ts";
-import { recordBlastFlash, recordProjectileImpact } from "./impactFeedback.ts";
+import {
+  recordBlastFlash,
+  recordProjectileImpact,
+  recordProvocationPulse,
+} from "./impactFeedback.ts";
 import { armed } from "./mines.ts";
 import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 import { blastCoversRock } from "./rockBlastCoverage.ts";
+
+/** Shows one pulse for the first attack on a neutral retaliator spawn group. */
+function cueRetaliatorGroup(flight: FlightState, struck: SpaceObject, before: EnemyState): void {
+  if (
+    before.archetype !== "retaliator" ||
+    before.provocationCued ||
+    before.hitAt !== undefined ||
+    before.engaged
+  ) {
+    return;
+  }
+  const peers =
+    before.packId === null
+      ? []
+      : [...flight.objects, ...Object.values(flight.world.notables)].filter(
+          (member): member is SpaceObject & { enemy: EnemyState } =>
+            member !== null &&
+            member.id !== struck.id &&
+            member.enemy?.archetype === "retaliator" &&
+            member.enemy.packId === before.packId &&
+            liveEnemy(member),
+        );
+  if (
+    peers.some(({ enemy }) => enemy.provocationCued || enemy.hitAt !== undefined || enemy.engaged)
+  ) {
+    return;
+  }
+
+  const anchor = struck.hp > 0 ? struck : peers[0];
+  if (!anchor) {
+    return;
+  }
+  if (struck.hp > 0) {
+    struck.enemy!.provocationCued = true;
+  }
+  for (const { enemy } of peers) {
+    enemy.provocationCued = true;
+  }
+  recordProvocationPulse(flight, anchor);
+}
 
 /** Damages a hull or scenery, then resolves the shared combat outcome. */
 export function hit(
@@ -24,6 +69,7 @@ export function hit(
   object: SpaceObject,
   flight: FlightState,
   events: FlightEvent[],
+  source: "attack" | "collision" = "attack",
 ): void {
   if (object.hp <= 0) {
     return;
@@ -70,6 +116,9 @@ export function hit(
     object.enemy = after;
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
     interruptHullRecovery(flight.time, object);
+    if (source === "attack") {
+      cueRetaliatorGroup(flight, object, before);
+    }
     if (object.hp <= 0) {
       queueHostileStationReward(flight, events, object, content);
     }

@@ -315,6 +315,8 @@ function enemyState(galaxy: GalaxyNumber, value: unknown): boolean {
     (value.platformWeapon !== undefined &&
       !(value.archetype === "platform" && isPlatformWeapon(value.platformWeapon))) ||
     !(value.secondCooldown === undefined || isNonnegative(value.secondCooldown)) ||
+    (value.provocationCued !== undefined &&
+      !(value.archetype === "retaliator" && value.provocationCued === true)) ||
     !(value.packId === null || typeof value.packId === "string") ||
     !["disabled", "engaged", "fleeing", "returning", "salvaged"].every(
       (key) => typeof value[key] === "boolean",

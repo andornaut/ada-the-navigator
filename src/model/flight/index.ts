@@ -200,12 +200,14 @@ export {
   activeBeamFlashes,
   activeBlastFlashes,
   activeProjectileImpacts,
+  activeProvocationPulses,
   activeWeaponImpacts,
   type BeamFlash,
   BLAST_FLASH_SECONDS,
   type BlastFlash,
   drawnBeamFlash,
   type ProjectileImpact,
+  type ProvocationPulse,
 } from "./impactFeedback.ts";
 
 const debrisMotion = { ...projectileScenery, bumpAda };

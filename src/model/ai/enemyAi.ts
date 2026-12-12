@@ -122,6 +122,8 @@ export interface EnemyState {
    * ENEMY_AVOIDANCE.sideHoldSeconds that side is tried first (steerAroundObstacles).
    */
   avoidSide?: { at: number; side: -1 | 1 };
+  /** This retaliator's spawn group has already shown its visual cue. */
+  provocationCued?: true;
   /** The ship's age at its last hit; absent until one lands. */
   hitAt?: number;
   /**

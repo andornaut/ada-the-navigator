@@ -756,7 +756,7 @@ export function enemies(
     ) {
       flight.lastShipImpact = flight.time;
       damage(SHIP_IMPACT_DAMAGE, flight);
-      hit(content, SHIP_IMPACT_DAMAGE, null, object, flight, events);
+      hit(content, SHIP_IMPACT_DAMAGE, null, object, flight, events, "collision");
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;
       }

@@ -20,7 +20,12 @@ import {
 import { EMERGENCY_RETURN } from "../data/emergencyReturn.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
-import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
+import {
+  activeProvocationPulses,
+  explorationWreckId,
+  explorationWreckSite,
+  type ProvocationPulse,
+} from "../model/flight/index.ts";
 import type { FlightState } from "../model/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/index.ts";
 import { createUseCallout } from "./chrome/index.ts";
@@ -548,9 +553,11 @@ export function drawIndicators(scene: HudContext): void {
  * path, its 1 px ink edge.
  */
 export function drawFeedback(scene: HudContext): void {
+  const flight = scene.model.state.flight;
+  const provocation = flight ? activeProvocationPulses(flight) : [];
   const grow = scene.light ? LIGHT_FIELD.keyline : 0;
   for (const edge of grow ? [true, false] : [false]) {
-    for (const pulse of scene.feedback.pulses) {
+    for (const pulse of [...scene.feedback.pulses, ...provocation]) {
       // Player travel uses the quantum jump. Local quest handoffs may still draw the pulse.
       if (pulse.kind !== "teleport" || !scene.quantum) {
         drawPulse(scene, edge ? grow : 0, pulse);
@@ -591,12 +598,13 @@ export function drawCompromisedShield(
 export function drawPulse(
   scene: HudContext,
   grow: number,
-  pulse: FeedbackPulse,
+  pulse: FeedbackPulse | (ProvocationPulse & { compromised?: never }),
   appearance?: { readonly opacity: number; readonly scale: number },
 ): void {
   const at = scene.project(pulse);
   const scale = appearance?.scale ?? 1;
-  const radius = (12 + pulse.age * (pulse.kind === "teleport" ? 140 : 55)) * scale;
+  const age = pulse.kind === "provocation" && scene.reducedMotion ? 0 : pulse.age;
+  const radius = (12 + age * (pulse.kind === "teleport" ? 140 : 55)) * scale;
   const opacity =
     appearance?.opacity ?? (pulse.compromised ? 1 : Math.max(0, 1 - pulse.age / 0.65));
   scene.overlay.lineStyle(

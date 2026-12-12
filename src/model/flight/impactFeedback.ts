@@ -39,6 +39,22 @@ export interface ProjectileImpact extends Vec {
   readonly targetId: string;
   age: number;
 }
+export interface ProvocationPulse extends Vec {
+  age: number;
+  kind: "provocation";
+}
+const provocationPulses = new WeakMap<FlightState, ProvocationPulse[]>();
+
+export function activeProvocationPulses(flight: FlightState): readonly ProvocationPulse[] {
+  return provocationPulses.get(flight) ?? [];
+}
+
+export function recordProvocationPulse(flight: FlightState, { x, y }: Vec): void {
+  const pulses = provocationPulses.get(flight) ?? [];
+  pulses.push({ age: 0, kind: "provocation", x, y });
+  provocationPulses.set(flight, pulses);
+}
+
 const projectileImpacts = new WeakMap<FlightState, ProjectileImpact[]>();
 /** Short-lived contact records survive consumed shots so feedback retains the actual hit point. */
 export function activeProjectileImpacts(flight: FlightState): readonly ProjectileImpact[] {
@@ -95,6 +111,16 @@ export function activeBlastFlashes(flight: FlightState): readonly BlastFlash[] {
 }
 
 export function ageFlashes(dt: number, flight: FlightState): void {
+  const provocation = provocationPulses.get(flight);
+  if (provocation) {
+    for (const pulse of provocation) {
+      pulse.age += dt;
+    }
+    provocationPulses.set(
+      flight,
+      provocation.filter((pulse) => pulse.age < 0.65),
+    );
+  }
   const impacts = projectileImpacts.get(flight) ?? [];
   for (const impact of impacts) {
     impact.age += dt;
