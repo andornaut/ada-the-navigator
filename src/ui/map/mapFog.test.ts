@@ -65,6 +65,7 @@ it("fills the fog, then cuts every covered sample's diamond from it in one blurr
   drawMapFog(context, INNER, VIEW, { explored }, 1, "#c2b37f", 720, 360);
   expect(commands[0]).toEqual({ args: [0, 0, 720, 360], name: "fillRect" });
   expect(commands.filter(({ name }) => name === "moveTo")).toHaveLength(2);
+  expect(commands.some(({ name }) => name === "closePath")).toBe(false);
   const pad = Math.ceil(8 * fogReveal(VIEW.scale).sigma + 2);
   const first = toScreen(INNER, VIEW, explored[0]!);
   const last = toScreen(INNER, VIEW, explored[1]!);

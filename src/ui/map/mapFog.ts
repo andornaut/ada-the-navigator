@@ -36,6 +36,7 @@ export function drawMapFog(
   let right = -Infinity;
   let top = Infinity;
   let bottom = -Infinity;
+  // The fill closes each diamond implicitly, avoiding a closePath call for every cell.
   context.beginPath();
   for (const cell of map.explored) {
     const at = toScreen(inner, current, cell);
@@ -52,7 +53,6 @@ export function drawMapFog(
     context.lineTo(x + halfAcross, y);
     context.lineTo(x, y + halfDown);
     context.lineTo(x - halfAcross, y);
-    context.closePath();
   }
   if (left >= right || top >= bottom) {
     return;
