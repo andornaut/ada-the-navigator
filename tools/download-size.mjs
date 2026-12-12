@@ -4,6 +4,8 @@ import { extname, join, relative, resolve } from "node:path";
 import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
 
+import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
+
 const gzipBytes = promisify(gzip);
 const brotliBytes = promisify(brotliCompress);
 const [directory, output] = process.argv.slice(2);
@@ -17,28 +19,24 @@ const paths = entries
   .map((entry) => relative(root, join(entry.parentPath, entry.name)))
   .sort();
 const files = [];
-let next = 0;
-await Promise.all(
-  Array.from({ length: 4 }, async () => {
-    while (next < paths.length) {
-      const path = paths[next++];
-      // Four workers bound simultaneous compression buffers.
-      // eslint-disable-next-line no-await-in-loop
-      const bytes = await readFile(join(root, path));
-      // eslint-disable-next-line no-await-in-loop
-      const [gz, br] = await Promise.all([
-        gzipBytes(bytes, { level: 9 }),
-        brotliBytes(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }),
-      ]);
-      files.push({
-        path,
-        raw: bytes.length,
-        gzip: gz.length,
-        brotli: br.length,
-        sha256: createHash("sha256").update(bytes).digest("hex"),
-      });
-    }
-  }),
+// Four workers bound simultaneous compression buffers.
+await mapBounded(
+  4,
+  async (path) => {
+    const bytes = await readFile(join(root, path));
+    const [gz, br] = await Promise.all([
+      gzipBytes(bytes, { level: 9 }),
+      brotliBytes(bytes, { params: { [constants.BROTLI_PARAM_QUALITY]: 6 } }),
+    ]);
+    files.push({
+      path,
+      raw: bytes.length,
+      gzip: gz.length,
+      brotli: br.length,
+      sha256: createHash("sha256").update(bytes).digest("hex"),
+    });
+  },
+  paths,
 );
 files.sort((a, b) => a.path.localeCompare(b.path));
 const sum = (items) =>
