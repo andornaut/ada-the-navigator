@@ -285,8 +285,12 @@ ${TILE_ROW} .ada-job-title-label{
 ${TILE_ROW} :is(.ada-shop-name > span,.ada-job-title-label,.ada-repeatable > span,.ada-shop-slot > span > span){
   text-box:trim-both cap alphabetic
 }
-/* A project row grows by a line for each wrapped line rather than cut its name or second line
-   (art/layout.md "Job board row"). */
+/* Keep the intrinsic height of wrapped project tiles when the pane runs out of room.
+   Both boards still use the shared compact tile and its centred face. */
+${FITTED_LIST}.ada-station-projects{
+  grid-auto-rows:max-content
+}
+/* A project row grows by one line for each wrap (art/layout.md "Job board row"). */
 ${BOARD} .ada-station-projects .ada-shop-row{
   height:auto;
   min-height:${units(PANE_ROW_HEIGHT)}
