@@ -20,7 +20,7 @@
  */
 import { pathToFileURL } from "node:url";
 
-import { randomStream, streamSeed } from "@andornaut/game-kit/runtime/random";
+import { randomInt, randomStream, streamSeed } from "@andornaut/game-kit/runtime/random";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { ASTEROID_SIZES, type AsteroidSize } from "../src/data/asteroidCatalog.ts";
@@ -982,7 +982,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
       return;
     }
     const board = stationBoard(boardContext(), book, site);
-    const offer = board[Math.floor(rng() * board.length)];
+    const offer = board[randomInt(rng, 0, board.length)];
     if (!offer) {
       emptyBoards.add(site.id);
       return;
