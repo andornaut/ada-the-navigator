@@ -1,7 +1,7 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
-import { isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+import { isFiniteNumber, readPoint as decodePoint } from "@andornaut/game-kit/runtime/json";
 
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
@@ -19,12 +19,9 @@ export interface ShipNose {
 }
 
 function readPoint(frame: number, value: unknown): Vec | undefined {
-  if (!Array.isArray(value) || value.length !== 2) {
-    return undefined;
-  }
-  const [x, y] = value as unknown[];
-  return isFiniteNumber(x) && isFiniteNumber(y) && x >= 0 && y >= 0 && x <= frame && y <= frame
-    ? { x, y }
+  const point = decodePoint(value);
+  return point && point.x >= 0 && point.y >= 0 && point.x <= frame && point.y <= frame
+    ? point
     : undefined;
 }
 
