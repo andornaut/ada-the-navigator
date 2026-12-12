@@ -698,16 +698,20 @@ On saves created before Cartwheel's price increase, keep previously completed
 projects funded. Apply existing partial donations at face value toward the
 new price.
 
-Activating a row opens the “Donate to {name}?” confirmation with the project’s
+Keep Jobs and Projects rows consistent in height, insets, typography, icon
+alignment and action states. Keep their own labels and the distinction between
+earning and donating Stardust.
+
+An unfunded project’s donation row is disabled when Ada has less Stardust
+than the remaining cost. Show the required amount and keep project tracking
+available independently. Existing donations count toward the remaining cost.
+
+Activating an affordable row opens “Donate to {name}?” with the project’s
 description. Its primary action reads “Donate [Stardust icon] {amount}
-Stardust” and speaks “Donate {amount} Stardust”. The amount is the current
-quoted payment. The donation pays
-`min(balance, remaining)`, so a short balance makes a part payment that
-persists across flights. A row is unaffordable only at a balance of 0. Its
-details then show a donation amount of 0 with the
-[zero-balance note](player-copy.md#shared-interface-text), and Donate refuses
-with the shared refusal feedback. Funding the last part closes the card
-and plays the thank-you line in the conversation card. A world change is Art's
+Stardust” and speaks “Donate {amount} Stardust”. The amount is the full
+remaining cost. Recheck affordability on confirmation, then pay that amount
+in one transaction. Funding closes the card and plays the thank-you line in
+the conversation card. A world change is Art's
 sprite placed at its site and shows on every later flight; until its art lands,
 funding changes nothing in the world. World changes are passable decoration:
 they never block Ada or shots, Ada is drawn in front of them while she overlaps
