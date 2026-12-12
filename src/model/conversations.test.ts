@@ -917,10 +917,61 @@ describe("conversation triggers", () => {
     expect(talk.showing).toBeNull();
   });
 
+  it.each(["timed", "advanced"] as const)(
+    "keeps Penny's visible bark and drops its stale %s answer for the exact point",
+    (advance) => {
+      const { heard, talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
+      run(talk, 0.05, { pennyPoints: ["a"] });
+      const barkTime = lineTime(talk);
+      run(talk, 0.05, { pennyPoints: ["b"] });
+      expect(showing(talk)).toBe("penny:1:a:0");
+      if (advance === "timed") {
+        run(talk, barkTime, { pennyPoints: ["b"] });
+      } else {
+        talk.advance();
+      }
+      expect(talk.showing).toBeNull();
+      expect(heard).toContain("penny:1:a");
+      expect(talk.heardPennyPoint("a")).toBe(true);
+      run(talk, gapSeconds + 0.05, { pennyPoints: ["a", "b"] });
+      expect(talk.showing).toBeNull();
+      expect(heard).not.toContain("penny:1:b");
+      expect(talk.takeSensed()).toEqual(["penny:1:a"]);
+    },
+  );
+
+  it("does not expose a pending Penny answer if the target leaves before the next display", () => {
+    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+    let near = true;
+    run(talk, 0.05, { pennyPoints: ["a"], pennyTargetInRange: () => near });
+    talk.advance();
+    near = false;
+    expect(talk.showing).toBeNull();
+  });
+
+  it.each([null, "job:another"] as const)(
+    "skips Penny's pending Hunt answer when the sensed item is replaced by %s",
+    (lostItemNear) => {
+      const { heard, talk } = director(1, [...lessonsHeard, "arrival:1"]);
+      run(talk, 0.05, { lostItemNear: "job:lost" });
+      expect(showing(talk)).toBe("penny:1:job:lost:0");
+      run(talk, 0.05, { lostItemNear });
+      expect(showing(talk)).toBe("penny:1:job:lost:0");
+      talk.advance();
+      expect(talk.showing).toBeNull();
+      expect(heard).toContain("penny:1:job:lost");
+      expect(heard).not.toContain("penny:1:job:another");
+    },
+  );
+
   it("let Penny sense each point of interest once, while it is still near", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);
     run(talk, 0.05, { pennyPoints: ["a"] });
-    expect(tapThrough(talk)).toEqual(["penny:1:a:0", "penny:1:a:1"]);
+    run(talk, lineTime(talk), { pennyPoints: ["a"] });
+    expect(showing(talk)).toBe("penny:1:a:1");
+    run(talk, 0.05);
+    expect(showing(talk)).toBe("penny:1:a:1");
+    talk.advance();
     run(talk, pennyIntervalSeconds + 0.05, { pennyPoints: ["a"] });
     expect(talk.showing).toBeNull();
     expect(heard.filter((entry) => entry === "penny:1:a")).toHaveLength(1);

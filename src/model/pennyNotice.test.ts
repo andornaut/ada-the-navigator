@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATIONS } from "../data/conversations.ts";
+import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
@@ -97,6 +97,30 @@ describe("Penny's actual presentation acknowledgement", () => {
     expect(model.state.progress[1].stations).not.toContain(site.id);
     expect(model.state.achievements.finds).toBe(0);
   });
+
+  it.each(["known", "out of range", "removed"] as const)(
+    "checks the live target for Penny's next line when it is %s",
+    (state) => {
+      const { flight, model, site, talk } = fixture();
+      flight.player = { x: site.x - 400, y: site.y };
+      model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+      expect(model.conversation?.key).toBe(`penny:1:${site.id}:0`);
+      if (state === "known") {
+        model.state.progress[1].stations.push(site.id);
+      } else if (state === "out of range") {
+        flight.player.x = site.x - CONVERSATION_TUNING.pennyRange - 1;
+      } else {
+        flight.objects.find(({ id }) => id === site.id)!.hp = 0;
+      }
+      // The state changed after the last step, while the first line was visible.
+      expect(model.conversation?.key).toBe(`penny:1:${site.id}:0`);
+      talk.advance();
+      expect(model.conversation?.key ?? null).toBe(
+        state === "known" ? `penny:1:${site.id}:1` : null,
+      );
+      expect(talk.heardPennyPoint(site.id)).toBe(true);
+    },
+  );
 
   it("rejects acknowledgement when another notice covers the conversation", () => {
     const { model, site, talk } = fixture();

@@ -115,6 +115,8 @@ export interface ConversationFacts {
   readonly newStation: boolean;
   /** Undiscovered points of interest within Penny's range, nearest first. */
   readonly pennyPoints: readonly string[];
+  /** Live range and presence of an exact Penny target, even after it becomes known. */
+  readonly pennyTargetInRange?: (id: string, kind: "hunt" | "poi") => boolean;
   /** Ada's world position, which the repeat memory measures from. */
   readonly position: Vec;
   readonly poiAmbient?: () => Conversation | undefined;
@@ -176,6 +178,7 @@ interface Request {
    */
   readonly immediate?: true;
   readonly instance: string;
+  readonly nextLineHolds?: Holds;
   readonly onFinished?: () => void;
   readonly onFirstShowing?: () => void;
   /** Penny's point of interest; one waits at a time. */
@@ -186,7 +189,12 @@ interface Request {
   readonly ready?: () => boolean;
   readonly relevant?: () => boolean;
   /** Where a conversation set aside for an immediate one resumes. */
-  readonly resume?: { readonly elapsed: number; readonly exposed: boolean; readonly line: number };
+  readonly resume?: {
+    readonly elapsed: number;
+    readonly exposed: boolean;
+    readonly line: number;
+    readonly lineExposed: boolean;
+  };
   /**
    * An answer to Ada's own press (a scan receipt or a Use answer), which ranks as a game-state
    * notice: below warnings, above every other line. Each press gets its answer, so the repeat memory skips it.
@@ -210,6 +218,7 @@ interface Active extends Request {
   elapsed: number;
   exposed: boolean;
   line: number;
+  lineExposed: boolean;
 }
 
 const fundingOrAchievement = (request: Request): boolean =>
@@ -455,6 +464,7 @@ export class ConversationDirector {
       this.active &&
       (!this.eligible(this.active.conversation) ||
         this.active.relevant?.() === false ||
+        (this.active.line > 0 && !this.active.lineExposed && !this.nextLineValid(this.active)) ||
         (this.active.optional === "ambient" && this.latestFacts?.inDanger))
     ) {
       this.close();
@@ -504,6 +514,9 @@ export class ConversationDirector {
       return null;
     }
     const line = active?.conversation.lines[active.line];
+    if (active && line) {
+      active.lineExposed = true;
+    }
     if (active && line && !active.exposed) {
       active.exposed = true;
       this.markSeen(active);
@@ -1308,6 +1321,8 @@ export class ConversationDirector {
         conversation: penny,
         holds: (now) => now.pennyPoints.includes(point),
         instance: pennyInstance(galaxy, point),
+        nextLineHolds: (now) =>
+          now.pennyTargetInRange?.(point, "poi") ?? now.pennyPoints.includes(point),
         point,
       });
     }
@@ -1363,6 +1378,7 @@ export class ConversationDirector {
         conversation: penny,
         holds: (now) => now.lostItemNear === item,
         instance: pennyInstance(galaxy, item),
+        nextLineHolds: (now) => now.pennyTargetInRange?.(item, "hunt") ?? now.lostItemNear === item,
       });
     }
   }
@@ -1543,8 +1559,8 @@ export class ConversationDirector {
     const interrupted = this.active;
     this.queue = this.queue.filter((entry) => entry !== request);
     if (interrupted) {
-      const { elapsed, exposed, line, ...waiting } = interrupted;
-      this.queue.unshift({ ...waiting, resume: { elapsed, exposed, line } });
+      const { elapsed, exposed, line, lineExposed, ...waiting } = interrupted;
+      this.queue.unshift({ ...waiting, resume: { elapsed, exposed, line, lineExposed } });
     }
     if (request.resume === undefined && request.conversation.trigger.kind === "penny") {
       this.pennyWait = CONVERSATION_TUNING.pennyIntervalSeconds;
@@ -1560,6 +1576,7 @@ export class ConversationDirector {
       elapsed: resume?.elapsed ?? 0,
       exposed: resume?.exposed ?? false,
       line: resume?.line ?? 0,
+      lineExposed: resume?.lineExposed ?? false,
     };
   }
 
@@ -1596,6 +1613,10 @@ export class ConversationDirector {
     }
   }
 
+  private nextLineValid(request: Request): boolean {
+    return !this.latestFacts || request.nextLineHolds?.(this.latestFacts) !== false;
+  }
+
   private nextLine(): void {
     this.revalidate();
     const active = this.active;
@@ -1603,7 +1624,12 @@ export class ConversationDirector {
       return;
     }
     if (active.line + 1 < active.conversation.lines.length) {
+      if (!this.nextLineValid(active)) {
+        this.close();
+        return;
+      }
       active.line += 1;
+      active.lineExposed = false;
       active.elapsed = 0;
       return;
     }

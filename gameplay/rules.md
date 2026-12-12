@@ -2051,6 +2051,9 @@ shared point of interest sensing range ([Ranges](#ranges)). Her conversation is 
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
 ordinary narration interval in the speech box table; hunt narration retains its own exception.
+Before each pending line, recheck the exact sensed target. If it was collected
+or is outside sensing range, skip the pending line. A visible line can finish,
+and the heard record and cooldown from the bark still apply.
 Target knowledge, real icons versus
 `?`, persistence and placement follow [Unified target markers](quests.md#unified-target-markers).
 Exact narration lines are in

@@ -5433,6 +5433,20 @@ export class GameModel {
       newStation: stationsDiscovered.some((id) => id !== HUB_STATION),
       newlyMapped: mapped,
       pennyPoints: unknownPoi,
+      pennyTargetInRange: (id, kind) => {
+        if (this.state.flight !== f) {
+          return false;
+        }
+        if (kind === "hunt") {
+          return lostItemNear(this.jobNavigation, f) === id;
+        }
+        const point = this.markerPoint(f, id);
+        return (
+          point !== null &&
+          (id !== "holodisk" || this.holodiskWaypoint) &&
+          worldDistance(flightWorldContext(f), f.player, point) <= CONVERSATION_TUNING.pennyRange
+        );
+      },
       position: f.player,
       ...(approach ? { poiApproach: approach } : {}),
       poiAmbient: () => {

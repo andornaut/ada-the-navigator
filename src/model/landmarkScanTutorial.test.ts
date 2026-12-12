@@ -87,9 +87,9 @@ describe("visible landmark Scan tutorial", () => {
     expect(talk.showing?.instance).toContain("penny:1:landmark:1:0");
     expect(heard).not.toContain("lesson:scan");
     expect(heard).not.toContain(scanExposure);
-    for (let i = 0; i < 8 && talk.showing?.instance.startsWith("penny:"); i++) {
-      talk.advance();
-    }
+    expect(talk.showing?.lineIndex).toBe(0);
+    talk.advance();
+    expect(talk.showing).toBeNull();
     talk.step(CONVERSATION_TUNING.gapSeconds + 0.01, null, calm);
     expect(talk.showing?.line.text).toBe(LANDMARK_SCAN_COPY.instruction);
     expect(heard.filter((id) => id === "lesson:scan" || id === scanExposure)).toEqual([
