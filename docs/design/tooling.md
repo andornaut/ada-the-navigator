@@ -76,6 +76,7 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0592 | Qualify the Delivery Kit 8.10.1 app pin                                   | [ada-0592.md](../work/ada-0592.md) |
 | ada-0604 | Use a supported patched minimatch in the lint tooling                     | [ada-0604.md](../work/ada-0604.md) |
 | ada-0660 | Reduce intermittent flight and map slowdowns                              | [ada-0660.md](../work/ada-0660.md) |
+| ada-0699 | Audit hidden flight rendering under full-screen overlays                  | [ada-0699.md](../work/ada-0699.md) |
 | ada-0661 | Reuse the Delivery Kit Docker setup in CI                                 | [ada-0661.md](../work/ada-0661.md) |
 | ada-0662 | Update the Node toolchain to 24.24.0                                      | [ada-0662.md](../work/ada-0662.md) |
 | ada-0665 | Prefer unit coverage over repeated integration tests                      | [ada-0665.md](../work/ada-0665.md) |
