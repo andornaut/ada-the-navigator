@@ -193,3 +193,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0704 | Lift the item pickup notice above the conversation                              | [ada-0704.md](../work/ada-0704.md) |
 | ada-0705 | Offer Dock on held activity cards at docking places                             | [ada-0705.md](../work/ada-0705.md) |
 | ada-0706 | Complete local station travel with a suspended conversation                     | [ada-0706.md](../work/ada-0706.md) |
+| ada-0707 | Put Cancel first in Details confirmation footers                                | [ada-0707.md](../work/ada-0707.md) |
