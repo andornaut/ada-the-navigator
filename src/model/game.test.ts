@@ -22,6 +22,7 @@ import { worldNearestSettlerStation } from "./andromeda/places/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
 import { capitalBossActor } from "./capitalBossEncounter.ts";
 import { enemyStardust, rollHeavyDefeatUpgrade } from "./drops.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { enemyEquipmentDefinition } from "./enemyEquipment.ts";
 import { hit } from "./flight/hitResolution.ts";
 import {
@@ -510,7 +511,7 @@ describe("Captain Tally in Sunflower", () => {
     model = relaunch(CONTENT, saved);
     expect(model.state.achievements.defeats).toBe(100);
     const waypoint = model.map!.places.find((place) => place.id === routeId)!;
-    expect(waypoint).toMatchObject({ label: "Safer route and supply cache", travel: false });
+    expect(waypoint).toMatchObject({ label: "Ore cache", travel: false });
     expect(model.map?.places.some((place) => place.id === id)).toBe(false);
 
     const home = flightOf(model).objects.find(({ id }) => id === "growers")!;
@@ -519,6 +520,11 @@ describe("Captain Tally in Sunflower", () => {
     model.returnHome();
     launch(model);
     flyTo(model, waypoint.x, waypoint.y);
+    const cacheMarker = model.map!.places.find((place) => place.id === routeId)!;
+    expect(model.toggleMapTracking(cacheMarker)).toBe(true);
+    expect(model.targetMarkers(GAME_AREA)).toContainEqual(
+      expect.objectContaining({ id: routeId, trackedLabel: "Ore cache" }),
+    );
     const cargo = flightOf(model).cargo;
     model.step(1 / 60, idle);
     expect(model.flightEvents).toContainEqual(
@@ -527,9 +533,18 @@ describe("Captain Tally in Sunflower", () => {
     expect(flightOf(model).cargo).toBe(cargo + 50);
     expect(model.conversation).toMatchObject(SUNFLOWER_BOSS_CUES.resolved);
     expect(model.state.progress[1].capitalBoss).toMatchObject({ cacheClaimed: true });
-    expect(model.map?.places.find((place) => place.id === routeId)?.label).toBe("Safer route");
+    expect(model.map?.places.some((place) => place.id === routeId)).toBe(false);
+    expect(model.targetMarkers(GAME_AREA).some((marker) => marker.id === routeId)).toBe(false);
+    expect(flightOf(model).track?.id).not.toBe(routeId);
 
-    model = relaunch(CONTENT, model.save());
+    const claimed = structuredClone(model.saveDocument());
+    if (legacy) {
+      claimed.flight!.track = { id: routeId, kind: "point", waypoint: true };
+    }
+    model = relaunch(CONTENT, claimed);
+    expect(model.map?.places.some((place) => place.id === routeId)).toBe(false);
+    expect(model.targetMarkers(GAME_AREA).some((marker) => marker.id === routeId)).toBe(false);
+    expect(flightOf(model).track?.id).not.toBe(routeId);
     expect(flightOf(model).cargo).toBe(cargo + 50);
     flyTo(model, home.x, home.y);
     flightOf(model).dangerFor = 0;

@@ -14,9 +14,9 @@ export interface CapitalBossHud {
 
 export const SUNFLOWER_CAPITAL_BOSS = {
   cacheId: "boss:sunflower:repair-cache",
+  cacheLabel: "Ore cache",
   cacheOre: 50,
   captain: CAPITAL_CAPTAINS.captainTally.name,
-  chartLabel: { cache: "Safer route and supply cache", route: "Safer route" },
   id: "boss:sunflower:hammer",
   routeId: "boss:sunflower:detour",
   ship: "Hammer",

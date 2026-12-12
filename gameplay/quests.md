@@ -464,10 +464,9 @@ It clears on disengagement and restores the current hull on re-entry.
 are shown once each.
 
 Destroying Hammer resolves the encounter once with the [ordinary heavy reward](economy.md#earning-stardust).
-It also reveals a normal-flight waypoint labeled "Safer route and supply cache"
-and one pickup of 50 Ore at the patrol waypoint. Astra directs Ada there after
-the fight. Collecting the Ore changes the waypoint label to
-"Safer route".
+It also reveals a waypoint labeled "Ore cache" and one pickup of 50 Ore at
+the patrol waypoint. Astra directs Ada there after the fight. Collecting
+the Ore removes the waypoint and ends any tracking of it.
 
 The encounter retains its actor, damage and shown cues through Continue and
 leaving and returning to Sunflower. The resolved encounter stays resolved, and

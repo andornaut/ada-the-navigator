@@ -204,13 +204,11 @@ function mapChapterWaypoint(
   const waypoint = chapter && f.galaxy === 6 ? phantomWaypoint(chapter) : null;
   const boss = f.galaxy === 1 ? context.current().capitalBoss : undefined;
   const sunflowerWaypoint =
-    boss?.phase === "resolved"
+    boss?.phase === "resolved" && !boss.cacheClaimed
       ? {
           ...boss.site,
           id: SUNFLOWER_CAPITAL_BOSS.routeId,
-          label: boss.cacheClaimed
-            ? SUNFLOWER_CAPITAL_BOSS.chartLabel.route
-            : SUNFLOWER_CAPITAL_BOSS.chartLabel.cache,
+          label: SUNFLOWER_CAPITAL_BOSS.cacheLabel,
           objective: false,
           symbol: "destination" as const,
         }

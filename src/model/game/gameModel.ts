@@ -5016,6 +5016,9 @@ export class GameModel {
           const boss = this.current.capitalBoss;
           if (boss?.phase === "resolved") {
             boss.cacheClaimed = true;
+            if (this.pointTracked(f, SUNFLOWER_CAPITAL_BOSS.routeId)) {
+              delete f.track;
+            }
           }
           break;
         }
