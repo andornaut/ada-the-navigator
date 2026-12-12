@@ -13,7 +13,7 @@ import {
   measureFormRowPaint,
 } from "@andornaut/game-kit/runtime/web/ui/dom/formRowInk";
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
-import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { UI_FONT_FACE } from "./layout/index.ts";
 
@@ -50,7 +50,7 @@ function measurePaint(
   const contentTop = parseFloat(style.borderTopWidth) + parseFloat(style.paddingTop);
   // The Kit takes signed optical insets in CSS px.
   const origin = frameGridOrigin(
-    readFrameTurn(element.ownerDocument),
+    readFrameTurn(element.ownerDocument.documentElement),
     element.getBoundingClientRect(),
   ).y;
   const ratio = renderScale(Infinity, window.devicePixelRatio);

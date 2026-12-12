@@ -33,31 +33,21 @@ describe("actual marker avoidance footprints", () => {
     expect(markerFootprints(f.doc, f.host)).toEqual([{ height: 10, width: 20, x: 20, y: 8 }]);
     expect(markerFootprints(f.doc, null)).toEqual([]);
   });
-  it("measures in the turned frame's axes, which the page's boxes swap", () => {
+  it.each([
+    { left: 300, top: 200, turn: 90 },
+    { left: 76, top: 746, turn: -90 },
+  ])("measures in the frame axes at $turn degrees", ({ left, top, turn }) => {
     const f = fixture();
-    f.node.getBoundingClientRect = () => ({
-      height: 40,
-      left: 300,
-      top: 200,
-      width: 20,
-      x: 300,
-      y: 200,
-    });
-    // <body> drawn turned by 90 (game-kit readFrameTurn).
-    const body = {};
+    f.node.getBoundingClientRect = () => ({ height: 40, left, top, width: 20, x: left, y: top });
     const host = {
       getBoundingClientRect: () => ({ height: 744, left: 0, top: 121, width: 396, x: 0, y: 121 }),
       ownerDocument: {
-        body,
-        defaultView: {
-          getComputedStyle: (element: unknown) =>
-            element === body
-              ? { transform: "matrix(6.12323e-17, 1, -1, 6.12323e-17, 396, 0)" }
-              : getComputedStyle(element as Element),
+        defaultView: { getComputedStyle },
+        documentElement: {
+          getAttribute: (name: string) => (name === "data-frame-turn" ? String(turn) : null),
         },
       },
     } as unknown as HTMLElement;
-    // Frame x runs down the page from the host's top, frame y leftward from its right edge.
     expect(markerFootprints(f.doc, host)).toEqual([{ height: 10, width: 20, x: 34.5, y: 36 }]);
   });
   it("avoids the rendered game notice box, #game-status", () => {

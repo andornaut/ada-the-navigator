@@ -25,11 +25,8 @@ import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/
 import { layoutBorderBoxSize } from "@andornaut/game-kit/runtime/web/ui/dom/layoutSize";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { clearScroller, markScroller } from "@andornaut/game-kit/runtime/web/ui/dom/scroller";
-import {
-  readFrameAxes,
-  readFrameInsets,
-  readFrameTurn,
-} from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameAxes, readFrameInsets } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import JOBS from "../../../public/art/jobs.json" with { type: "json" };
 import { DARK_FIELD, readMapArea } from "../../art/index.ts";
@@ -2038,7 +2035,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   };
   const local = (event: PointerEvent | WheelEvent): Point => {
     const unit = readViewUnit(screen);
-    const turn = readFrameTurn(screen.ownerDocument);
+    const turn = readFrameTurn(screen.ownerDocument.documentElement);
     const box = screen.getBoundingClientRect();
     const client = { x: event.clientX, y: event.clientY };
     // Hidden or detached frames still use the unscaled offsets when a page span is zero.

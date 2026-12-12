@@ -6,6 +6,7 @@ import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import { HIT_RULE, hitAround, pressedArea } from "@andornaut/game-kit/runtime/ui/hitAreas";
 import { pageRectToFrame, pageToGame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 import ts from "typescript";
 import { afterEach, expect, it, vi } from "vitest";
 
@@ -207,6 +208,7 @@ class Element extends EventTarget {
   }
 }
 class FixtureDocument extends EventTarget {
+  readonly documentElement = new Element(this);
   hitTarget: Element | null = null;
   createElement() {
     return new Element(this);
@@ -552,7 +554,7 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     presentation: { clear: vi.fn() },
     press: null,
     pressedArea,
-    readFrameTurn: () => 0,
+    readFrameTurn,
     refit: vi.fn(),
     registerForegroundSurface,
     renderQueue: { cancel: vi.fn(), dispose: vi.fn(), schedule },
@@ -613,7 +615,7 @@ it.each([0, 90, -90] as const)(
     const f = spatialFixture();
     const unit = 1.375;
     const client = { x: 83.375, y: 401.25 };
-    f.context.readFrameTurn = () => turn;
+    f.document.documentElement.setAttribute("data-frame-turn", String(turn));
     f.context.client = { clientX: client.x, clientY: client.y };
     f.context.readViewUnit = () => unit;
     const box = { height: 372.625, left: 17.25, top: 32.125, width: 323.75, x: 17.25, y: 32.125 };

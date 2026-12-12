@@ -25,8 +25,6 @@ class PhysicalElement {
   css = { display: "block", overflowX: "visible", overflowY: "visible", visibility: "visible" };
   rect = { height: 40, left: 30, top: 40, width: 100 };
   ownerDocument = {
-    // An unturned <body> (game-kit readFrameTurn).
-    body: { css: { transform: "none" } },
     createRange: () => ({
       detach() {},
       getClientRects: () => this.lines.map(pageBox),
@@ -45,6 +43,7 @@ class PhysicalElement {
       };
     },
     defaultView: { getComputedStyle: (node: PhysicalElement) => node.css },
+    documentElement: { getAttribute: () => null },
   };
   contains(node: PhysicalElement): boolean {
     return node === this || this.children.some((child) => child.contains(node));

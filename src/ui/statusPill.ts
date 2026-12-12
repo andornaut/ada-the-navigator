@@ -8,7 +8,7 @@ import {
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { frameGridOrigin } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import type { StatusAboardKind } from "../data/hudIconBearings.ts";
@@ -956,7 +956,7 @@ export function createStatusPill(
           readViewUnit(shieldRoot),
           density,
           frameGridOrigin(
-            readFrameTurn(shieldRoot.ownerDocument),
+            readFrameTurn(shieldRoot.ownerDocument.documentElement),
             shieldRoot.getBoundingClientRect(),
           ),
           Number(level),

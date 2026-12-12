@@ -11,7 +11,7 @@ import type {
   LayoutMeasureContext,
   MountedLayout,
 } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
-import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 interface PhysicalNode {
   readonly element: HTMLElement;
@@ -49,7 +49,7 @@ export function measurePhysicalLayout(
   if (!win || !doc.createRange || !doc.createTreeWalker) {
     return null;
   }
-  const turn = readFrameTurn(doc);
+  const turn = readFrameTurn(doc.documentElement);
   const origin = host.getBoundingClientRect();
   // Every box in the frame's own axes, CSS px from the host's top-left corner, so a quarter turn
   // of the page frame neither swaps sizes nor moves boxes.

@@ -2,7 +2,7 @@ import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import { type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import { frameGridOrigin, pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
-import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { LIGHT_FIELD } from "../art/index.ts";
 import { EDGE_MARKER_GLYPHS } from "../data/edgeMarkers.ts";
@@ -560,7 +560,7 @@ export function createPennyMarkerLayer(
       const layerStyle = getComputedStyle(layer);
       const areaLeft = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;
       const areaTop = parseFloat(layerStyle.getPropertyValue(VIEW_PROPERTIES.areaTop)) || 0;
-      const turn = readFrameTurn(layer.ownerDocument);
+      const turn = readFrameTurn(layer.ownerDocument.documentElement);
       const layerBounds = layer.getBoundingClientRect();
       // The Kit grid origin is in CSS px; the marker raster takes device px.
       const cssGrid = frameGridOrigin(turn, layerBounds);

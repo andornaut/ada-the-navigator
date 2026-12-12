@@ -1,6 +1,6 @@
 import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { pageRectToFrame } from "@andornaut/game-kit/runtime/view/pagePoint";
-import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/frameAxes";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { VIEW_PROPERTIES } from "./layout/index.ts";
 import { readViewUnit } from "./layoutDom/index.ts";
@@ -35,7 +35,7 @@ export function markerFootprints(
     return [];
   }
   const origin = host.getBoundingClientRect();
-  const turn = readFrameTurn(host.ownerDocument);
+  const turn = readFrameTurn(host.ownerDocument.documentElement);
   const unit = readViewUnit(host);
   const hostStyle = getComputedStyle(host);
   const left = parseFloat(hostStyle.getPropertyValue(VIEW_PROPERTIES.areaLeft)) || 0;
