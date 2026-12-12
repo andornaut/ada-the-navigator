@@ -121,6 +121,7 @@ function setup(quantum = true) {
         insets: { bottom: 0, left: 0, right: 0, top: 0 },
         view: { height: 360, width: 720 },
       }),
+      localMapOpen: vi.fn(() => false),
       overlay: { inert: false },
       reset: vi.fn(),
       sample,
@@ -227,6 +228,7 @@ function setup(quantum = true) {
     coverEmergencyShip: runInContext(projectionCode("coverEmergencyShip"), context),
     drawHitFlash: runInContext(projectionCode("drawHitFlash"), context),
     finishEmergencyJump: runInContext(projectionCode("finishEmergencyJump"), context),
+    mapCoversFlight: runInContext(projectionCode("mapCoversFlight"), context),
     playEmergencyJump: runInContext(projectionCode("playEmergencyJump"), context),
     project: runInContext(projectionCode("project"), context),
     projectLayer: runInContext(projectionCode("projectLayer"), context),
@@ -263,7 +265,7 @@ describe("emergency return presentation", () => {
     frame(300);
     expect(flight.time - started).toBeCloseTo(0.2);
     expect(scene.draw).toHaveBeenCalledOnce();
-    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, scene, true);
     frame(10);
     expect(flight.time - started).toBeCloseTo(0.2);
     frame(10);
@@ -675,7 +677,7 @@ describe("failure visual rendering clock", () => {
   );
 });
 
-describe("storybook pages over the flight", () => {
+describe("pages over the flight", () => {
   type Page = { readonly background: string; readonly holodisk?: boolean };
   // Shows a page over the paused flight, as the holodisk moment does, or none.
   const show = (model: GameModel, page: Page | null) =>
@@ -691,6 +693,25 @@ describe("storybook pages over the flight", () => {
     return fixture;
   };
 
+  it("keeps map UI and conversation live while the opaque map hides paused flight", () => {
+    const { flight, frame, refreshScene, renderConversation, scene } = calm();
+    const started = flight.time;
+    scene.settingsOpen = true;
+    scene.controls.localMapOpen.mockReturnValue(true);
+    frame();
+    expect(scene.draw).not.toHaveBeenCalled();
+    expect(refreshScene).toHaveBeenLastCalledWith(scene, false, "frame");
+    expect(renderConversation).toHaveBeenCalledOnce();
+    scene.controls.localMapOpen.mockReturnValue(false);
+    frame();
+    expect(scene.draw).toHaveBeenCalledOnce();
+    expect(flight.time).toBe(started);
+    scene.controls.localMapOpen.mockReturnValue(true);
+    scene.jumping = true;
+    frame();
+    expect(scene.draw).toHaveBeenCalledTimes(2);
+  });
+
   it("neither draws nor renders the scene under a covering page and resumes once it closes", () => {
     const { flushScene, frame, model, refreshScene, renderConversation, scene, setRendering } =
       calm();
@@ -701,7 +722,7 @@ describe("storybook pages over the flight", () => {
     expect(scene.draw).not.toHaveBeenCalled();
     // The box settles once as the page covers it, then is left under the page.
     expect(renderConversation).toHaveBeenCalledOnce();
-    expect(setRendering).toHaveBeenLastCalledWith(scene.game, false);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, scene, false);
     // The page itself, its story clock and the save keep running; the hidden HUD does not.
     expect(refreshScene).toHaveBeenCalledTimes(2);
     expect(refreshScene).toHaveBeenLastCalledWith(scene, true, "frame");
@@ -711,7 +732,7 @@ describe("storybook pages over the flight", () => {
     frame();
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledTimes(2);
-    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, scene, true);
     expect(refreshScene).toHaveBeenLastCalledWith(scene, false, "frame");
   });
 
@@ -725,6 +746,6 @@ describe("storybook pages over the flight", () => {
     frame();
     expect(scene.draw).toHaveBeenCalledOnce();
     expect(renderConversation).toHaveBeenCalledOnce();
-    expect(setRendering).toHaveBeenLastCalledWith(scene.game, true);
+    expect(setRendering).toHaveBeenLastCalledWith(scene.game, scene, true);
   });
 });

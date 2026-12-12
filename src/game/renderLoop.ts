@@ -9,19 +9,37 @@ export interface RenderLoopGame {
   headlessStep(time: number, delta: number): void;
 }
 
+interface RenderLoopScene {
+  mapCoversFlight(): boolean;
+}
+
 const steps = new WeakMap<
   RenderLoopGame,
   {
     readonly headless: (time: number, delta: number) => void;
     readonly render: (time: number, delta: number) => void;
+    readonly scene: RenderLoopScene;
   }
 >();
 
 /** Runs the game's frames with rendering, or with updates only. */
-export function setRendering(game: RenderLoopGame, render: boolean): void {
+export function setRendering(game: RenderLoopGame, scene: RenderLoopScene, render: boolean): void {
   let pair = steps.get(game);
-  if (!pair) {
-    pair = { headless: game.headlessStep.bind(game), render: game.step.bind(game) };
+  if (pair?.scene !== scene) {
+    const headless = game.headlessStep.bind(game);
+    // A tap can uncover flight between frames. Choose the step before Phaser updates so that
+    // the very first uncovered frame presents the canvas, including a jump's departure.
+    pair = {
+      headless,
+      render: (time, delta) => {
+        if (scene.mapCoversFlight()) {
+          headless(time, delta);
+        } else {
+          game.step(time, delta);
+        }
+      },
+      scene,
+    };
     steps.set(game, pair);
   }
   const callback = render ? pair.render : pair.headless;

@@ -862,6 +862,19 @@ export class GameScene extends Scene {
     return cancel;
   }
 
+  /** The opaque Local Map stays mounted beneath in-flight Quests and Galaxies. */
+  mapCoversFlight(): boolean {
+    return (
+      this.settingsOpen &&
+      !this.jumping &&
+      !this.holdSource &&
+      !this.arrivalDraw &&
+      this.model.state.mode === "space" &&
+      this.model.state.flight !== null &&
+      this.controls.localMapOpen()
+    );
+  }
+
   private canStepFlight(flight: FlightState | null): flight is FlightState {
     const state = this.model.state;
     return (
@@ -1100,7 +1113,7 @@ export class GameScene extends Scene {
     // rendered, so the canvas is not presented again until the page closes. The story clock above
     // and the save below keep running, and refreshScene keeps showing the page and navigation.
     const covered = !this.jumping && storyCoversScene(this.model.state, this.model.storyView?.page);
-    setRendering(this.game, !covered);
+    setRendering(this.game, this, !covered);
     this.drawHitFlash(!covered && (this.holdSource || state.mode === "space"));
     if (this.holdSource && this.displayedFlight && this.warpZoom !== null) {
       // The model has committed Home; render the expanded field from the retained flight.
@@ -1112,7 +1125,7 @@ export class GameScene extends Scene {
     }
     if (!this.holdSource) {
       refreshScene(this, covered, "frame");
-      if (!covered) {
+      if (!covered && !this.mapCoversFlight()) {
         this.draw();
         rasterDrawn(this);
         const arrival = this.arrivalDraw;
