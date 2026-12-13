@@ -195,7 +195,6 @@ export interface StationRow {
   /** A community project's row, whose owned state reads Funded (art/projects.md). */
   readonly project?: boolean;
   readonly projectDetails?: string;
-  /** Undefined while the project has no tracking action. */
   readonly glyph: ItemGlyph;
   /** The source row group, independent of the station’s pane assignment. */
   readonly group: "ammo" | "items" | "paint";
