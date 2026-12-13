@@ -25,9 +25,9 @@ owns admission, artifact retention, CI verification and the protected upload.
 
 ## Admission and operations
 
-The uncredentialed callable installs Docker 29.9.3 and Buildx 0.38.2 with
-the Docker driver. This matches Ada's existing CI tools for the canonical
-launcher's `--resource` and `--ulimit` flags.
+The uncredentialed callable installs Docker 29.10.2 and Buildx 0.39.1 with
+the Docker driver. Ada's test and lint jobs use the same setup action for the
+canonical launcher's `--resource` and `--ulimit` flags.
 
 The build depends on the shared admission action's eligibility result,
 and deploy depends on build. Confirmed absent admission skips both jobs.
