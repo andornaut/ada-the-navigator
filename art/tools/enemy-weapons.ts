@@ -3,7 +3,7 @@
 // aim line and beam: the shapes, widths, alpha keys and timings Tech draws in code, written to
 // public/art/enemy-weapons.json and linked from the core manifest as `enemyWeapons`. The mine's
 // collision is the union of its weapon-solids frames as convex parts, checked against them.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -227,11 +227,11 @@ const collision = [...body, ...frames.flatMap((solids) => solids.slice(2, -2))].
   const edges = collision.flatMap((part) =>
     part.map((a, i) => [a, part[(i + 1) % part.length]!] as const),
   );
-  const segmentDistance = ([a, b]: readonly [V2, V2], x: number, y: number) => {
-    const dx = b[0] - a[0];
-    const dy = b[1] - a[1];
-    const t = clamp01(((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy));
-    return Math.hypot(x - a[0] - t * dx, y - a[1] - t * dy);
+  const mineEdgeDistance = ([[ax, ay], [bx, by]]: readonly [V2, V2], x: number, y: number) => {
+    // Keep a collapsed rounded edge visible to the proof as NaN.
+    return ax === bx && ay === by
+      ? NaN
+      : segmentDistance({ x: ax, y: ay }, { x: bx, y: by }, { x, y });
   };
   let both = 0;
   let either = 0;
@@ -244,7 +244,7 @@ const collision = [...body, ...frames.flatMap((solids) => solids.slice(2, -2))].
     if (d !== t) {
       const x = x0 + ((cell % columns) + 0.5) * step;
       const y = y0 + (Math.floor(cell / columns) + 0.5) * step;
-      const edge = Math.min(...edges.map((segment) => segmentDistance(segment, x, y)));
+      const edge = Math.min(...edges.map((segment) => mineEdgeDistance(segment, x, y)));
       if (d && edge > step) uncovered++;
       worst = Math.max(worst, edge);
     }
