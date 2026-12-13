@@ -1,4 +1,5 @@
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
 import { hasCompactHullBar } from "../data/enemyHullBars.ts";
@@ -76,8 +77,7 @@ export function drawCompactHullHud(
     hull.bottom <= 0 ||
     hull.left >= SCREEN.width ||
     hull.top >= SCREEN.height ||
-    !Number.isFinite(max) ||
-    max <= 0
+    !isPositive(max)
   ) {
     return;
   }

@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { viewScale } from "@andornaut/game-kit/runtime/view/playView";
 import {
   type LoadingFailurePresentationView,
@@ -17,7 +18,7 @@ function recoveryUnit(root: HTMLElement): number {
     height: viewport?.innerHeight ?? root.clientHeight,
     width: viewport?.innerWidth ?? root.clientWidth,
   });
-  return Number.isFinite(scale) && scale > 0 ? scale : 1;
+  return isPositive(scale) ? scale : 1;
 }
 
 function styleLoadingFailureFrame(frame: HTMLDivElement): void {

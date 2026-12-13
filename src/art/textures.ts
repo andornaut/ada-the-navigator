@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { densityTexels } from "@andornaut/game-kit/runtime/view/renderScale";
 
 // How textures sample and at what density (art/layout.md "Coordinates and scale"). The game's
@@ -29,7 +30,7 @@ export const RASTER_STEP = 1.25;
 // The SVG raster scale for a camera at zoom device px per logical px (r times the fit): the
 // on-screen device size, at most RASTER_CAP. A zoom that is not positive gives 1.
 export function rasterScale(zoom: number): number {
-  return Number.isFinite(zoom) && zoom > 0 ? Math.min(zoom, RASTER_CAP) : 1;
+  return isPositive(zoom) ? Math.min(zoom, RASTER_CAP) : 1;
 }
 
 // Whether SVGs rasterised at scale must rasterise again for wanted: when either is more than

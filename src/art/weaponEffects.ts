@@ -1,3 +1,4 @@
+import { isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
@@ -1116,7 +1117,7 @@ export function impactEffect(
 ): EffectShape[] {
   const { at, reducedMotion, ripple } = context;
   const t = impact.age * 1000;
-  if (!Number.isFinite(t) || t < 0) {
+  if (!isNonnegative(t)) {
     return [];
   }
   if (impact.family === "missile") {

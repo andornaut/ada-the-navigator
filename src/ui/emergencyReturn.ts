@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 
 import { SPEAKERS } from "../data/conversations.ts";
@@ -68,7 +69,7 @@ export class EmergencyReturn {
 
   /** Hidden time, including a large first frame after resume, cannot consume the warning. */
   advance(visible: boolean, seconds: number): JumpScene | null {
-    if (!this.source || !visible || !Number.isFinite(seconds) || seconds <= 0) {
+    if (!this.source || !visible || !isPositive(seconds)) {
       return null;
     }
     this.elapsed += Math.min(seconds, 0.05);

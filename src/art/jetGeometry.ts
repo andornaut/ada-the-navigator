@@ -1,3 +1,4 @@
+import { isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 /** Model-unit outer length for authored static warp and map thrust cues. */
@@ -59,8 +60,7 @@ export function validJetProfile(profile: JetProfile): boolean {
     profile[0]![0] === 0 &&
     profile[profile.length - 1]![0] === 1 &&
     profile.every(
-      ([t, w], i) =>
-        Number.isFinite(t) && Number.isFinite(w) && w >= 0 && (i === 0 || t > profile[i - 1]![0]),
+      ([t, w], i) => Number.isFinite(t) && isNonnegative(w) && (i === 0 || t > profile[i - 1]![0]),
     )
   );
 }

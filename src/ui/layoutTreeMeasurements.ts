@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { insetRect, type Rect, rectContains, rectsOverlap } from "@andornaut/game-kit/runtime/rect";
 import {
   type LayoutMeasurement,
@@ -41,7 +42,7 @@ export function measurePhysicalLayout(
   element: HTMLElement,
 ): LayoutMeasurement | null {
   const { host, nodes, unit } = context;
-  if (!Number.isFinite(unit) || unit <= 0 || !element.isConnected || !host.contains(element)) {
+  if (!isPositive(unit) || !element.isConnected || !host.contains(element)) {
     return null;
   }
   const doc = element.ownerDocument;

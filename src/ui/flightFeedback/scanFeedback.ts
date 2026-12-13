@@ -1,3 +1,5 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
+
 import { visualNoticeTiming } from "../../data/noticeTiming.ts";
 import type { ScanOutcome, ScanQuestIdentity } from "../../model/index.ts";
 import { chipGlyph } from "../map/index.ts";
@@ -126,7 +128,7 @@ export class ScanFeedbackQueue {
       next.sampledAt = context.time;
       next.sampledElapsed = elapsed;
     }
-    if (!sameTime && Number.isFinite(milliseconds) && milliseconds > 0) {
+    if (!sameTime && isPositive(milliseconds)) {
       next.elapsed += milliseconds;
     }
     return { content: next.content, opacity };

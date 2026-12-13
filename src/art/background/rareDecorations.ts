@@ -1,4 +1,9 @@
-import { isFinitePair, isNonEmptyString, isPositive } from "@andornaut/game-kit/runtime/json";
+import {
+  isFinitePair,
+  isNonEmptyString,
+  isNonnegative,
+  isPositive,
+} from "@andornaut/game-kit/runtime/json";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
@@ -92,15 +97,11 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
   const data = object(value);
   const { chance, chunk, parallax, rotation, salt, scale, sizes, sprites } = data;
   if (
-    typeof chance !== "number" ||
-    !Number.isFinite(chance) ||
-    chance < 0 ||
+    !isNonnegative(chance) ||
     chance > 1 ||
     !isFinitePair(chunk) ||
     !chunk.every(isPositive) ||
-    typeof parallax !== "number" ||
-    !Number.isFinite(parallax) ||
-    parallax < 0 ||
+    !isNonnegative(parallax) ||
     parallax > 1 ||
     !isNonEmptyString(salt) ||
     !isFinitePair(scale) ||
