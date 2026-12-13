@@ -1,7 +1,7 @@
 import art from "../../public/art/ship-nose.json" with { type: "json" };
 import { readShipHeadingContract, SHIP_HEADINGS } from "./shipHeadingContract.ts";
 export { SHIP_HEADINGS } from "./shipHeadingContract.ts";
-import { isPositive, readPoint as decodePoint } from "@andornaut/game-kit/runtime/json";
+import { isPositive, isRecord, readPoint as decodePoint } from "@andornaut/game-kit/runtime/json";
 
 import type { Vec } from "../data/types.ts";
 import { headingIndex } from "../lib/index.ts";
@@ -46,13 +46,10 @@ function readParts(frame: number, value: unknown): Vec[][] | undefined {
  * headings.
  */
 export function readShipNose(value: unknown): ShipNose | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return undefined;
   }
-  const { collision, displayScale, frame, noses, shipHeadings, version } = value as Record<
-    string,
-    unknown
-  >;
+  const { collision, displayScale, frame, noses, shipHeadings, version } = value;
   if (
     version !== 1 ||
     !readShipHeadingContract(shipHeadings) ||
