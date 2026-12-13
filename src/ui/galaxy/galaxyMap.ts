@@ -338,11 +338,17 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
     ${UNLISTED_COLOURS.earthOcean}
 }
 /* Selection switches instantly while the unlocked hue can still fade beneath it. */
+.ada-controls .ada-route-marker[data-selected]{
+  --route-selection-face:${UNLISTED_COLOURS.mapSelection}
+}
+.ada-controls .ada-route-marker[data-selected] > .ada-route-backing{
+  background:var(--route-selection-face)
+}
 .ada-controls .ada-route-marker[data-selected] > .ada-route-disc{
-  --route-selection-face:${UNLISTED_COLOURS.mapSelection};
+  border-color:var(--route-selection-face);
   background-image:linear-gradient(var(--route-selection-face),var(--route-selection-face))
 }
-/* Leave part of the resting face visible around the centred Earth artwork. */
+/* Show the selection fill around the centred Earth artwork. */
 .ada-controls .ada-route-marker[data-earth][data-selected] > .ada-route-disc::before{
   inset:${units(marker.earthArtworkInset)}
 }
@@ -388,10 +394,11 @@ ${PRESSED_LABEL}{
   .ada-controls .ada-route-disc{
     forced-color-adjust:none
   }
+  .ada-controls .ada-route-marker[data-selected]{
+    --route-selection-face:SelectedItem
+  }
   .ada-controls .ada-route-marker[data-selected] > .ada-route-disc{
-    --route-selection-face:SelectedItem;
-    color:SelectedItemText;
-    border-color:SelectedItemText
+    color:SelectedItemText
   }
   ${SELECTED_LABEL}{
     forced-color-adjust:none;

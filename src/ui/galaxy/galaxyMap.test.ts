@@ -26,7 +26,10 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
     "background-image:linear-gradient(var(--route-selection-face),var(--route-selection-face))",
   );
   expect(disc).not.toMatch(/width|height|box-shadow/u);
-  expect(disc).not.toContain("border");
+  expect(disc).toContain("border-color:var(--route-selection-face)");
+  expect(GALAXY_MAP_STYLE).toMatch(
+    /\.ada-route-marker\[data-selected\] > \.ada-route-backing\{\s*background:var\(--route-selection-face\)\s*\}/u,
+  );
   // A pressed label pill takes the shared pressed face under a white label.
   expect(GALAXY_MAP_STYLE).toMatch(
     /\[data-route-label="earth"\]\{\s*background-color:#3a4466;\s*color:#ffffff\s*\}/u,
@@ -60,9 +63,11 @@ it("rings a focused marker's backing and keeps the forced-colour selection, pres
   expect(rules(".ada-route-marker:focus-visible > .ada-route-backing::after")).toEqual([
     "outline-color:Highlight;box-shadow:none",
   ]);
-  expect(rules(".ada-route-marker[data-selected] > .ada-route-disc")[0]).toBe(
-    "--route-selection-face:SelectedItem;color:SelectedItemText;border-color:SelectedItemText",
-  );
+  expect(rules(".ada-route-marker[data-selected] > .ada-route-disc")).toEqual([
+    "color:SelectedItemText",
+  ]);
+  const selection = rules(".ada-route-marker[data-selected]");
+  expect(selection).toEqual(["--route-selection-face:SelectedItem"]);
 });
 
 // The destination actions as the scene reads them from content.
