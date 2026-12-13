@@ -1777,7 +1777,7 @@ or replay rewards.
   owned scheme's swatch and name, including Classic. Other schemes show
   “Apply”, the selected scheme shows “In use”, and “Back” returns to Ship.
   Existing icons and detail return paths remain.
-- Pause: Pause (button label), Paused, Cheats, Map, Quests, Ship, Achievements,
+- Pause: Pause (button label), Paused, Cheats, Map, Quests / Jobs, Ship, Achievements,
   Settings, Back to title, Resume. Pause is used only during active pausable gameplay.
 - Quests: Flight log (button and page title when entries exist), Back to return
   to the main Quests list.
@@ -1816,8 +1816,8 @@ or replay rewards.
   - Cartwheel: "A busy mining hub where every rock is worth something."
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies.
-- Quests list: Quests; Story quests; Jobs; and, when there is nothing
-  to list, Explore to find something to do. Pause → Quests lists unresolved
+- Quests / Jobs list: Quests / Jobs; Story quests; Jobs; and, when there is nothing
+  to list, Explore to find something to do. Pause → Quests / Jobs lists unresolved
   story quests and accepted station jobs or repeatable activities in the current
   galaxy. Unaccepted job offers, unsold charts and projects stay in their own flows.
 - Repeatable: the label on every activity's offer card, board row and Quests

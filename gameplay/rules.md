@@ -1104,7 +1104,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   when that surface shows an eligible Skip action.
 - Pause is visible at the top left during active pausable flight. It opens a
   card titled "Paused" over the dimmed game without advancing story or dialogue.
-  The left column lists Cheats, Map, Quests and Ship in label order. The right
+  The left column lists Cheats, Map, Quests / Jobs and Ship in label order. The right
   column lists Achievements, Settings, Back to title and primary Resume. Map
   always opens the local map from Pause. Resume takes focus when the card opens.
   Ship opens a card titled "Ship" with Back and X returning to Pause.
