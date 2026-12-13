@@ -5703,38 +5703,25 @@ export class GameModel {
     return this.togglePointTrack(flight, current, this.mapTrackingQuest(flight, current), waypoint);
   }
 
-  /** Select the same active quest as the contextual Details action, or keep the point action. */
+  /** Resolve tracking by the selected point's live objective, independently of Details links. */
   private mapTrackingQuest(flight: FlightState, place: MapPlace): string | undefined {
     const { id, identified, symbol } = place;
     if (!identified || this.pointTracked(flight, id)) {
       return undefined;
     }
 
-    const { galaxy } = flight;
     const tracked = this.trackedQuestTrack(flight);
+    if (tracked && this.questStepTarget(flight, tracked.id, tracked.story) === id) {
+      return tracked.id;
+    }
+    if (symbol !== "station" && symbol !== "hostileStation") {
+      return undefined;
+    }
+
+    const { galaxy } = flight;
     const story = this.storyQuest(galaxy);
     const task = this.state.tasks[galaxy];
     const held = task && taskQuestId(galaxy, task);
-    const linked = place.questLinks?.filter((link) => link.id === story || link.id === held) ?? [];
-    if (linked.length === 1) {
-      return linked[0]?.id;
-    }
-    if (tracked && linked.some((link) => link.id === tracked.id)) {
-      return tracked.id;
-    }
-    const station = symbol === "station" || symbol === "hostileStation";
-    if (
-      station &&
-      tracked &&
-      (tracked.id !== chartsQuestId(galaxy) || linked.length === 0) &&
-      this.questStepTarget(flight, tracked.id, tracked.story) === id
-    ) {
-      return tracked.id;
-    }
-    // Shared stops and stations without a contextual link retain the exact-hop fallback.
-    if (!station) {
-      return undefined;
-    }
     const atStation = [
       story && story !== tracked?.id && this.questStepTarget(flight, story, true) === id && story,
       held && held !== tracked?.id && this.questStepTarget(flight, held, false) === id && held,

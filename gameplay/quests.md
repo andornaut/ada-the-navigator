@@ -843,14 +843,15 @@ same handoff for the Eye once it becomes the current step.
 
 ### Track a point from the local map
 
-The selected point's details card shows Track or Untrack beside any Travel
-action. At a station that is the current objective of exactly one active
-quest or accepted job, Track selects that task. If several active tasks point
-there and none is tracked, Track selects the location. An ordinary station
-or other point also tracks the location. If the current selection is that
-location or an active task whose current objective is at that station, show
-Untrack and let it clear the selection. Both actions stay on the Map and
-update the button and its accessible label immediately.
+The selected point's Map card applies Track or Untrack only to that point.
+Show Untrack when the current selection points there, whether it is a location
+pin or a tracked task's current objective. At a station that is the current
+objective of exactly one active quest or accepted job, Track can select that
+task. If several active tasks point there and none is tracked, Track selects
+the location. Other eligible points also track the location. A link to a task
+whose current objective is elsewhere cannot select or clear that task from
+this card. Both actions stay on the Map and update the button and its
+accessible label immediately.
 
 Show Quest for a linked active story quest and Job for a linked accepted job.
 Each opens its corresponding Details modal. The Galaxy Map also shows one
