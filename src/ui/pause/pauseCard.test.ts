@@ -1182,7 +1182,7 @@ describe("Paused card", () => {
     expect(buttonsOf(actions).map((node) => node.textContent)).toEqual([
       "Cheats",
       "Map",
-      "Quests",
+      "Quests / Jobs",
       "Ship",
       "Achievements",
       "Settings",
@@ -1455,7 +1455,9 @@ it("opens Quests from the pause menu and keeps pause through both back layers un
     const { body, options, pause, root } = cards();
     pause.setState(state({ map: { ...MAP, quests: [] } }));
     pause.open();
-    button(body.children[0]!, "pause-quests").click();
+    const tasks = button(body.children[0]!, "pause-quests");
+    expect(tasks.textContent).toBe("Quests / Jobs");
+    tasks.click();
     expect(
       root.querySelectorAll().find((node) => node.dataset.action === "quest-close")!.textContent,
     ).toBe("Back");

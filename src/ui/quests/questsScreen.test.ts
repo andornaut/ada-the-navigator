@@ -485,6 +485,8 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
   const action = (name: string) => buttons().find(({ dataset }) => dataset.action === name);
   screen.setState(entries, [], 1);
   screen.open(null, "list", undefined, "pause");
+  const title = () => root.querySelectorAll("h2")[0]?.textContent;
+  expect(title()).toBe("Quests / Jobs");
   const count = room === 228 ? 3 : 4;
   const ordered = [entry.id, ...jobs.map(({ id }) => id)];
   expect(rows()).toEqual(ordered.slice(0, count));
@@ -496,6 +498,7 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
   expect(rows()).toEqual([]);
   expect(trackButton(root)).toBeDefined();
   clickQuestAction(action("quest-back")!);
+  expect(title()).toBe("Quests / Jobs");
   expect(rows()).toEqual(ordered.slice(count));
   screen.setState(
     entries.filter(({ id }) => id !== jobs[2]!.id && id !== jobs[3]!.id),

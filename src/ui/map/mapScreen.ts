@@ -146,6 +146,7 @@ export interface MapScreenLabels {
   readonly mapSurveyInfo?: string;
   readonly optionalEncounter: string;
   readonly quests: string;
+  readonly questsJobs: string;
   readonly previous: string;
   readonly next: string;
   readonly page: string;
@@ -225,6 +226,7 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
 
     quests: label("quests"),
     questsEmpty: label("questsEmpty"),
+    questsJobs: label("questsJobs"),
     towTravel: label("towTravel"),
     travelCost: label("stardustAmount").replace("{amount}", String(MAP_JUMP_COST)),
     travelEmpty: label("travelEmpty"),

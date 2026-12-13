@@ -449,7 +449,8 @@ export function createQuestsScreen(
         card.title.append(titleBadge);
       }
     } else {
-      card.setTitle(showingFlightLog ? FLIGHT_LOG_LABEL : labels.quests);
+      const listTitle = listLayout === "pause" ? labels.questsJobs : labels.quests;
+      card.setTitle(showingFlightLog ? FLIGHT_LOG_LABEL : listTitle);
       card.title.classList.remove("ada-detail-header");
       card.title.removeAttribute("aria-label");
     }

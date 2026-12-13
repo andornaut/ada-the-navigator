@@ -158,7 +158,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     cheats: labels.cheats,
     close: labels.close,
     map: labels.map,
-    quests: labels.mapScreen.quests,
+    quests: labels.mapScreen.questsJobs,
     resume: labels.resume,
     settings: labels.settings,
     ship: labels.ship,
