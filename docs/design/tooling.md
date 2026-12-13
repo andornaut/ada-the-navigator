@@ -82,3 +82,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0665 | Prefer unit coverage over repeated integration tests                      | [ada-0665.md](../work/ada-0665.md) |
 | ada-0678 | Pin published Delivery Kit 11.1.0                                         | [ada-0678.md](../work/ada-0678.md) |
 | ada-0687 | Pin published Delivery Kit 11.2.0                                         | [ada-0687.md](../work/ada-0687.md) |
+| ada-0718 | Pin published Delivery Kit 12.2.0                                         | [ada-0718.md](../work/ada-0718.md) |

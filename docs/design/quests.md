@@ -71,3 +71,5 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0713 | Open the tracked task from the Galaxy Map                                    | [ada-0713.md](../work/ada-0713.md) |
 | ada-0715 | Name the Pause task list Quests and Jobs                                     | [ada-0715.md](../work/ada-0715.md) |
 | ada-0716 | Share tracking between Local Map points and linked task details              | [ada-0716.md](../work/ada-0716.md) |
+| ada-0719 | Track a held contract from Station Jobs                                      | [ada-0719.md](../work/ada-0719.md) |
+| ada-0720 | Limit Local Map tracking to the selected stop                                | [ada-0720.md](../work/ada-0720.md) |
