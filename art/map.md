@@ -429,10 +429,11 @@ ring for the keep-clear calculation.
   (the board row's [job icons](shop-icons.md#job-icons)). A hunt also draws its
   [search area](#search-area).
 - Selection keeps the resting marker diameter and centre in both maps.
-  Fill the selected face with solid `mapSelection` `#DAFB66` and centre the
-  ink symbol or number on it (15.42:1). The face has no cream keyline or
-  selection band. Earth keeps its artwork centred on the lime face.
-  Keyboard focus has its own ring outside the marker.
+  The Local Map fills the selected face with solid `mapSelection` `#DAFB66`
+  and centres the ink symbol on it. The Galaxy Map fills the face, disc edge
+  and backing continuously with that lime, keeping the ink numeral (15.42:1)
+  or Earth's centred artwork. Keyboard focus has its own ring outside the
+  marker.
 - In forced colors resting Local Map chips use `ButtonFace` and
   `ButtonText`. Selected chips use `SelectedItem` for the face and
   `SelectedItemText` for the glyph. Use `Highlight` for

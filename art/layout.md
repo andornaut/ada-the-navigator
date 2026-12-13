@@ -2059,7 +2059,7 @@ Chart (`GALAXY_MAP`):
 | Rules          | 1 px `#6B6685` on the available rect, and 1 px `#4A4660` 3 inside it, as Chibi's paper's inset rules (`GALAXY_MAP.rules`), over the sky and under the ground                                                                                                                                                                                                                                  |
 | Marker centres | On one circular arc through route positions 1 (96, 122) and 6 (624, 122) whose top is (360, 46): radius `(264² + 76²) / 152` = 496.53 about (360, 542.53), the six centres at equal angles from -32.12° to 32.12° off vertical, 12.85° apart: 1 (96, 122), 2 (196.12, 73.82), 3 (304.45, 49.12), 4 (415.55, 49.12), 5 (523.88, 73.82), 6 (624, 122), left to right in route order (`centres`) |
 | Marker         | 36 frame: disc radius 12 with a 1.5 ink edge, the route number in `TYPE.label` ink centred on it, over an ink backing disc radius 15 at 0.85 (`marker`)                                                                                                                                                                                                                                       |
-| Selected disc  | The numbered disc takes the shared [map selection treatment](map.md#symbols): a solid lime face with an ink number at its resting diameter. Earth keeps its artwork centred on the lime face.                                                                                                                                                                                                 |
+| Selected disc  | [Map selection](map.md#symbols) fills the existing face, disc edge and backing with solid lime at the resting outer diameter and centre. The number stays ink and Earth keeps its centred artwork.                                                                                                                                                                                            |
 | Route line     | Antialiased circular SVG paths follow the arc between consecutive markers. Each full leg measures 111.34 logical px along the arc. The stroke stops 15 logical px from each marker centre (`path`).                                                                                                                                                                                           |
 | Line looks     | By the leg's destination: open 4 px solid cream; locked 2 px `#B8B3C9` dashes, 6 on and 4 off                                                                                                                                                                                                                                                                                                 |
 | Label          | Name in `TYPE.label` on an ink pill at 0.85: 20 high, label + 8 wide, radius 4, top at centre + 21 (`label`); the pill covers the 3 to 4 leg under it                                                                                                                                                                                                                                         |
@@ -2114,10 +2114,11 @@ from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 
 Galaxy and Earth markers use native buttons with accessible names. Keyboard
 focus draws the circular [focus ring](controls.md#focus-ring) around the
-ink backing in every state. The label pill provides the press cue: it fills with the pressed
+marker backing in every state. The label pill provides the press cue: it fills with the pressed
 face `#3a4466` under a white label (9.55:1).
 In forced colors, keep the unselected marker artwork. Use `SelectedItem`
-for the selected face and `SelectedItemText` for its number. Earth keeps its artwork within that face. Keep the selected label
+across the selected face, edge and backing and `SelectedItemText` for its
+number. Earth keeps its centred artwork. Keep the selected label
 pill in `SelectedItem` with `SelectedItemText`, the pressed pill in
 `ButtonText` with `ButtonFace`, and the focus band in `Highlight`.
 
@@ -2125,7 +2126,7 @@ pill in `SelectedItem` with `SelectedItemText`, the pressed pill in
 | -------- | ------------------------------------------------------ | --------------------------------------------- | ------------------------- | ----------------------- |
 | Unlocked | The galaxy's `marker`                                  | Ink                                           | Ink                       | Name, cream on ink      |
 | Locked   | Shared grey `#8B8B8B`                                  | Ink                                           | Ink, 5.29:1               | "...", `#B8B3C9` on ink |
-| Selected | Lime fill at resting diameter; Earth keeps its artwork | Ink                                           | Ink on selection, 15.42:1 | Ink on cream            |
+| Selected | Lime fill at resting diameter; Earth keeps its artwork | Lime                                          | Ink on selection, 15.42:1 | Ink on cream            |
 | Focused  | The face it has                                        | The current outer edge, inside the focus ring | The number colour it has  | The label it has        |
 
 A placeholder galaxy's marker is unlocked, in its galaxy's hue. Locked is
