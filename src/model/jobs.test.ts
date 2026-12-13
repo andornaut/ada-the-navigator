@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { randomStream } from "@andornaut/game-kit/runtime/random";
+import * as random from "@andornaut/game-kit/runtime/random";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -13,6 +13,7 @@ import {
   GALAXY_LANDMARK_KINDS,
   JOB_REWARDS,
   JOB_TUNING,
+  JOB_TYPES,
   type JobRewardKind,
   type JobType,
   LANDMARK_GALAXIES,
@@ -543,6 +544,45 @@ describe("job boards", () => {
     expect(fresh.some(({ type }) => type === "survey")).toBe(false);
   });
 
+  it("keeps the seeded delivery and reward after a depleted survey pool", () => {
+    const station = firstStation();
+    const made = 5;
+    const stream = `job:1:${station.id}`;
+    expect(random.shuffled(random.randomStream(made, stream), JOB_TYPES)).toEqual([
+      "survey",
+      "delivery",
+      "rescue",
+      "hunt",
+    ]);
+    const charted = landmarkSites(1).map(({ id }) => id);
+    const outpost = { id: "growers", x: station.x + 4000, y: station.y };
+    const next = random.randomStream(made, stream);
+    const draw = vi.fn(next);
+    const streams = vi.spyOn(random, "randomStream").mockReturnValueOnce(draw);
+    try {
+      const board = stationBoard(
+        { ...context(1, charted, []), outposts: [outpost] },
+        emptyBook(made),
+        station,
+      );
+      expect(streams).toHaveBeenNthCalledWith(1, made, stream);
+      expect(board[0]).toEqual({
+        id: "job:5",
+        item: "seeds",
+        reward: 40,
+        rewardIsFinal: true,
+        station: station.id,
+        target: outpost,
+        type: "delivery",
+      });
+      // Three shuffle draws, then the empty survey, delivery item and reward.
+      expect(draw).toHaveBeenCalledTimes(6);
+      expect(next()).toBe(0.8035436521749943);
+    } finally {
+      streams.mockRestore();
+    }
+  });
+
   it("hold one job per galaxy, refuse others while held and return a dropped job", () => {
     const station = firstStation();
     const book = emptyBook();
@@ -557,7 +597,7 @@ describe("job boards", () => {
   it("uses wrapped clearance and seeded order for hunt leads across the seam", () => {
     const seed = 125;
     const site = { id: "poi:1:0,-1:0", x: 0, y: 0 };
-    const next = randomStream(seed, `lead:${site.id}`);
+    const next = random.randomStream(seed, `lead:${site.id}`);
     const { max, min } = JOB_TUNING.hunt;
     const offsets = Array.from({ length: 24 }, () => {
       const reach = min + next() * (max - min);

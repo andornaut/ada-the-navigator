@@ -1,4 +1,4 @@
-import { randomInt, randomStream, shuffled } from "@andornaut/game-kit/runtime/random";
+import { randomPick, randomStream, shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { deliveryDestination } from "../data/destinations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -80,8 +80,14 @@ function rewardKind(type: JobType, length: number): JobRewardKind {
 
 const without = <T>(items: readonly T[], index: number): T[] =>
   items.filter((_, at) => at !== index);
-const pick = <T>(next: () => number, items: readonly T[]): T | undefined =>
-  items[randomInt(next, 0, items.length)];
+function pick<T>(next: () => number, items: readonly T[]): T | undefined {
+  if (items.length === 0) {
+    // Keep later board candidates and their rewards on the same seeded stream.
+    next();
+    return undefined;
+  }
+  return randomPick(next, items);
+}
 
 /** Survey landmarks already named by a board offer or the held job in the galaxy. */
 function surveyed(galaxy: GalaxyNumber, book: JobBook): Set<string> {
