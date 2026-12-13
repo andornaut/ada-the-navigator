@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 /** Ada's visual heading samples. Enemy craft retain their independent heading count. */
 export const SHIP_HEADINGS = 64;
 export const SHIP_HEADING_VERSION = 2;
@@ -15,11 +17,10 @@ export const SHIP_HEADING_CONTRACT: ShipHeadingContract = {
 
 /** Rejects stale or mismatched player metadata before interpreting direction indices. */
 export function readShipHeadingContract(value: unknown): ShipHeadingContract | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return undefined;
   }
-  const record = value as Record<string, unknown>;
-  return record.count === SHIP_HEADINGS && record.version === SHIP_HEADING_VERSION
+  return value.count === SHIP_HEADINGS && value.version === SHIP_HEADING_VERSION
     ? SHIP_HEADING_CONTRACT
     : undefined;
 }

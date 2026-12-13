@@ -42,10 +42,10 @@ export interface AndromedaProgress {
 
 /** Only real seeded destination ids enter saved story targets. */
 export function validAndromedaProgress(value: unknown): value is AndromedaProgress {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const state = value as Record<string, unknown>;
+  const state = value;
   return (
     Object.keys(state).every(
       (key) => key === "station" || key === "settlement" || key === "courierAmbush",

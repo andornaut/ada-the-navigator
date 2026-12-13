@@ -1,4 +1,4 @@
-import { hasFiniteFields } from "@andornaut/game-kit/runtime/json";
+import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import jumpData from "../../../../public/art/quantum-jump.json" with { type: "json" };
 import {
@@ -100,7 +100,7 @@ function validBlockadePhases(state: PhantomFlight): boolean {
   if (phases === undefined) {
     return true;
   }
-  if (!phases || typeof phases !== "object" || Array.isArray(phases)) {
+  if (!isRecord(phases)) {
     return false;
   }
   return Object.entries(phases).every(([id, phase]) => {

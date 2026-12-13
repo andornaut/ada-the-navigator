@@ -1,3 +1,5 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import type { GalaxyNumber } from "./types.ts";
 
 // The galaxies' route (gameplay/rules.md): each galaxy's position along it, by the numeric
@@ -29,10 +31,10 @@ export function byGalaxy<T>(
   read: (entry: unknown) => T | undefined,
   value: unknown,
 ): ReadonlyMap<GalaxyNumber, T> | undefined {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return undefined;
   }
-  const map = value as Record<string, unknown>;
+  const map = value;
   const entries = new Map<GalaxyNumber, T>();
   for (const galaxy of GALAXY_NUMBERS) {
     if (!Object.hasOwn(map, GALAXY_ID[galaxy])) {

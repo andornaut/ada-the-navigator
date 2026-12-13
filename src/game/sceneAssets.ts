@@ -1,5 +1,6 @@
 // The scene's art loading: galaxy, rock, enemy, whale and ship textures and SVG rasters.
 // Functions over the scene's AssetsContext.
+import { isRecord } from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { setTextureFilters } from "@andornaut/game-kit/runtime/view/phaser/textureFilter";
 import { MAX_RENDER_SCALE } from "@andornaut/game-kit/runtime/view/renderScale";
@@ -598,10 +599,10 @@ function queuePhantomCraftJets(scene: AssetsContext, craft: readonly string[]): 
   scene.load.once(
     `filecomplete-json-${PHANTOM_CRAFT_JETS_KEY}`,
     (_key: string, _type: string, value: unknown) => {
-      if (value === null || typeof value !== "object" || Array.isArray(value)) {
+      if (!isRecord(value)) {
         return;
       }
-      const records = value as Readonly<Record<string, unknown>>;
+      const records = value;
       if (
         Object.keys(records).length !== craft.length ||
         !craft.every(

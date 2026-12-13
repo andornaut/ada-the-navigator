@@ -1,11 +1,13 @@
+import { isRecord } from "@andornaut/game-kit/runtime/json";
+
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 
 /** Validates every declared directional player frame group before loading a player art package. */
 export function hasPlayerHeadingPackage(paints: readonly string[], value: unknown): boolean {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
+  if (!isRecord(value)) {
     return false;
   }
-  const root = value as Record<string, unknown>;
+  const root = value;
   if (
     root.version !== 1 ||
     !readShipHeadingContract(root.shipHeadings) ||
@@ -17,10 +19,10 @@ export function hasPlayerHeadingPackage(paints: readonly string[], value: unknow
   let legacyThrustAlias = false;
   let classicAlias = false;
   for (const asset of root.assets as unknown[]) {
-    if (!asset || typeof asset !== "object" || Array.isArray(asset)) {
+    if (!isRecord(asset)) {
       return false;
     }
-    const frame = asset as Record<string, unknown>;
+    const frame = asset;
     if (typeof frame.id !== "string") {
       return false;
     }

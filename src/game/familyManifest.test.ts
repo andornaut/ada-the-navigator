@@ -2,6 +2,7 @@ import { EventEmitter } from "node:events";
 import { readFileSync } from "node:fs";
 import { createContext, runInContext } from "node:vm";
 
+import { isRecord } from "@andornaut/game-kit/runtime/json";
 import { PHASER_EVENTS } from "@andornaut/game-kit/test/phaser/loaderStub";
 import ts from "typescript";
 import { describe, expect, it, vi } from "vitest";
@@ -221,6 +222,7 @@ function fixture(family: EnemyFamily | undefined = claim, useRealSvg = false) {
     galaxyTowKey,
     hullDesign,
     hullDesignClass,
+    isRecord,
     materialShipHeading: () => undefined,
     mergeEnemyAssets,
     queueBackdrop: backdrop,
