@@ -15,7 +15,7 @@ import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice, chartsPrice, chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
-import { ensureDestinationAt, ensureStation } from "./flight/index.ts";
+import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { postExplorationLead } from "./jobs.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
