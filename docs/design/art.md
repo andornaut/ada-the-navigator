@@ -131,3 +131,4 @@ Reference: [art](../../art/README.md).
 | ada-0684 | Stage enemy ship defeat effects by hull size                              | [ada-0684.md](../work/ada-0684.md) |
 | ada-0685 | Reuse published runtime RGB byte conversion in backdrops                  | [ada-0685.md](../work/ada-0685.md) |
 | ada-0708 | Verify generated production art in the normal release gate                | [ada-0708.md](../work/ada-0708.md) |
+| ada-0717 | Adopt Art Kit 0.39.0 for Ada's production art tools                       | [ada-0717.md](../work/ada-0717.md) |
