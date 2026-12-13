@@ -19,7 +19,6 @@ import { ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { postExplorationLead } from "./jobs.ts";
 import { landmarkLabel, landmarkSites } from "./landmarks.ts";
-import { leadQuestId } from "./questDetails.ts";
 import {
   flightStationContext,
   stationDisplayName,
@@ -343,7 +342,7 @@ describe("chart sales", () => {
       const place = model.map!.places.find(({ id }) => id === iris.id)!;
       expect(place.label).toBe(marker.trackedLabel);
       expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: true });
-      expect(model.mapPlaceQuests(place).map(({ id }) => id)).toContain(chart);
+      expect(model.mapPlaceQuests(place).some(({ id }) => id === chart)).toBe(false);
       const knowledge = structuredClone(progress.markerKnowledge);
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
       expect(flight.track).toBeUndefined();
@@ -442,7 +441,7 @@ describe("chart sales", () => {
     expect(resumed.drainScanOutcomes()).toEqual([]);
   });
 
-  it("follows the selected job track when revisiting a different sold landmark", () => {
+  it("keeps chart guidance and ignores an unaccepted posted job when revisiting landmarks", () => {
     const model = flying();
     const station = nearestStation(model);
     const sold = landmarkSites(1)[0]!;
@@ -477,13 +476,10 @@ describe("chart sales", () => {
 
     expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);
     checkScan(sold, `Let’s dock at ${name} to sell our charts.`);
-    const lead = leadQuestId(1, station.id);
-    expect(resumed.trackQuest(lead)).toBe(true);
-    checkScan(sold, `A job is waiting at ${name}. Look for its marker on the map.`);
-    expect(resumed.stopTrackingQuest(lead)).toBe(true);
+    expect(resumed.trackQuest(`lead:1:${station.id}`)).toBe(false);
+    expect(resumed.stopTrackingQuest(chartsQuestId(1))).toBe(true);
     checkScan(sold, "Let’s keep exploring.");
 
-    expect(resumed.trackQuest(lead)).toBe(true);
     at(resumed, unsold);
     const before = resumed.save();
     resumed.interact();

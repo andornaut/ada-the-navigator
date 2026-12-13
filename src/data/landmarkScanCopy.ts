@@ -2,7 +2,7 @@
 export const LANDMARK_SCAN_COPY = {
   action: "Scan",
   instruction: "Fly closer, then press {useIcon} to scan it.",
-  outcomeLead: "A job is waiting at {station}. Look for its marker on the map.",
+  outcomeLead: "A job is waiting at {station}.",
   outcomePatrol: "Drones are patrolling nearby. Give them room.",
   outcomeQuest: "Quest complete: {quest}.",
   outcomeRecoveredWreck: "I recovered supplies from the wreck.",

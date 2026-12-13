@@ -8,6 +8,7 @@ export type MapPanelLeaf =
   | "detail1"
   | "travel"
   | "quest"
+  | "job"
   | "track"
   | "danger"
   | "towing"
@@ -45,7 +46,7 @@ export function mapPanelTree(): LayoutNode<MapPanelSchema> {
         leaf("chip"),
         group("text", [leaf("name"), leaf("detail0"), leaf("detail1")]),
       ]),
-      group("actions", [leaf("travel"), leaf("quest"), leaf("track")]),
+      group("actions", [leaf("travel"), leaf("quest"), leaf("job"), leaf("track")]),
     ]),
     // With no places the empty note comes first and the danger line follows it (art/map.md).
     leaf("empty"),

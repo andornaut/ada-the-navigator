@@ -11,7 +11,6 @@ import { GALAXY_SIDE } from "../data/world.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { exploreAround } from "../testing/explored.ts";
 import { seedLaunches, supportEntropy } from "../testing/launchSeeds.ts";
-import { chipFace } from "../ui/map/index.ts";
 import { stationJobsRows } from "../ui/station/index.ts";
 import { createEnemy } from "./ai/index.ts";
 import { enemyStardust } from "./drops.ts";
@@ -443,7 +442,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     const [outcome] = model.drainScanOutcomes();
     expect(outcome).toMatchObject({ completions: [], targetId: site.id });
     expect(scanOutcomeLines(outcome!).at(-1)?.text).toBe(
-      `A job is waiting at ${outcome!.leadStation}. Look for its marker on the map.`,
+      `A job is waiting at ${outcome!.leadStation}.`,
     );
     const [offer] = model.state.jobs.boards[1]![issuer.id]!;
     expect(offer).toMatchObject({ id, station: issuer.id, type: "hunt" });
@@ -453,57 +452,33 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       game.map!.places.find((place) => place.id === issuer.id);
     const expectedMarker = {
       label: outcome!.leadStation,
-      pendingJobLead: true,
-      taskCategory: "job",
+      taskCategory: "generic",
       travel: true,
     };
-    expect(issuerMarker(model)).toMatchObject(expectedMarker);
-    expect(chipFace(issuerMarker(model)!)).toBe("#feae34");
-    expect(model.map!.places.filter((place) => place.pendingJobLead).map(({ id }) => id)).toEqual([
-      issuer.id,
-    ]);
-    // The Quests list's Station jobs row names the issuer and tracks it; the lead adds no edge
-    // marker until it is tracked.
     const leadQuest = `lead:1:${issuer.id}`;
     const postedMarker = issuerMarker(model)!;
-    expect(model.mapPlaceQuests(postedMarker).map(({ id }) => id)).toContain(leadQuest);
-    expect(model.quests.find((entry) => entry.id === leadQuest)).toMatchObject({
-      galaxy: 1,
-      line: {
-        kind: "job",
-        // The posted job's Stardust reward, not story progress.
-        reward: `${offer!.reward} Stardust`,
-        target: issuer.id,
-        text: `Lead posted at ${outcome!.leadStation}`,
-      },
-      locations: [{ id: issuer.id, label: outcome!.leadStation, symbol: "station" }],
-    });
-    const area = { height: 360, width: 720, x: 0, y: 0 };
-    const trackedIssuer = () =>
-      model.targetMarkers(area).find((marker) => marker.id === issuer.id)?.trackedLabel;
-    expect(trackedIssuer()).toBeUndefined();
-    expect(issuerMarker(model)?.tracked).toBeUndefined();
+    expect(postedMarker).toMatchObject(expectedMarker);
+    expect(model.mapPlaceQuests(postedMarker)).toEqual([]);
+    expect(model.quests.some(({ id }) => id === leadQuest)).toBe(false);
+    expect(model.canTrackQuest(leadQuest)).toBe(false);
+    expect(model.trackQuest(leadQuest)).toBe(false);
     expect(model.toggleMapTracking(postedMarker)).toBe(true);
-    expect(model.state.flight?.track).toMatchObject({ id: issuer.id, kind: "point" });
+    expect(flight.track).toMatchObject({ id: issuer.id, kind: "point" });
     expect(model.toggleMapTracking(postedMarker)).toBe(true);
-    expect(model.state.flight?.track).toBeUndefined();
-    expect(model.canTrackQuest(leadQuest)).toBe(true);
-    expect(model.trackQuest(leadQuest)).toBe(true);
-    expect(model.trackedQuest).toBe(leadQuest);
-    // The edge label is the issuer's map name without its galaxy word.
-    expect(trackedIssuer()).toBe(outcome!.leadStation!.replace(/^Sunflower /u, ""));
-    expect(issuerMarker(model)?.tracked).toBe("job");
-    expect(model.mapTracking(postedMarker)?.tracked).toBe(true);
-    expect(model.toggleMapTracking(postedMarker)).toBe(true);
-    expect(model.state.flight?.track).toBeUndefined();
-    expect(model.trackQuest(leadQuest)).toBe(true);
+    expect(flight.track).toBeUndefined();
+
+    flight.track = { id: leadQuest, kind: "quest", station: issuer.id };
+    const legacy = restoreSave(model.save());
+    expect(legacy?.flight).toBeDefined();
+    expect(legacy?.flight?.track).toBeUndefined();
+    expect(legacy?.jobs.boards[1]?.[issuer.id]).toEqual([offer]);
+    delete flight.track;
     expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
     expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);
     expect(restoreSave(model.save())?.jobs.boards[1]![issuer.id]).toEqual([offer]);
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     resumed.continueGame();
     expect(issuerMarker(resumed)).toMatchObject(expectedMarker);
-    expect(chipFace(issuerMarker(resumed)!)).toBe("#feae34");
     rerollBoards(1, model.state);
     expect(model.state.jobs.boards[1]![issuer.id]).toEqual([offer]);
 
@@ -528,10 +503,11 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       ).map((row) => `${row.id}:${row.state}`);
     expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map((row) => `${row.id}:offer`)]);
     expect(model.acceptJob(id)).toBe("accepted");
-    // Taking the lead marks its board row Active and clears the issuer's pending lead quest.
+    // Accepting the posted offer creates a normal active job with the same reward.
     expect(model.quests.some((entry) => entry.id === leadQuest)).toBe(false);
     expect(model.mapPlaceQuests(postedMarker)).toEqual([]);
     expect(model.canTrackQuest(leadQuest)).toBe(false);
+    expect(model.quests.some((entry) => entry.id === `job:1:${id}`)).toBe(true);
     expect(displayed()).toEqual([`${id}:held`, ...ordinary.map((row) => `${row.id}:busy`)]);
     expect(model.acceptJob(ordinary[0]!.id)).toBe("busy");
     const nextLead = "lead:poi:1:1,0:0";
@@ -550,7 +526,6 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(displayed()).toEqual([`${id}:offer`, ...ordinary.map(({ id }) => `${id}:offer`)]);
     expect(model.acceptJob(id)).toBe("accepted");
     model.undock();
-    expect(issuerMarker(model)?.pendingJobLead).toBeUndefined();
     const balance = model.state.economy.stardust;
     flight.player = { ...offer!.spot! };
     flight.velocity = { x: 0, y: 0 };
@@ -684,7 +659,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   const [receipt] = model.drainScanOutcomes();
   expect(receipt).toMatchObject({ completions: [], targetId: site.id });
   expect(scanOutcomeLines(receipt!).at(-1)?.text).toBe(
-    `A job is waiting at ${receipt!.leadStation}. Look for its marker on the map.`,
+    `A job is waiting at ${receipt!.leadStation}.`,
   );
   const posted = [{ id, station: issuer!.id, target: { id: "", ...centres[17]! }, type: "hunt" }];
   expect(model.state.jobs.boards[1]?.[issuer!.id]).toMatchObject(posted);

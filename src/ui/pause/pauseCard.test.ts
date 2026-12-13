@@ -663,7 +663,6 @@ function standaloneMap(root = mountedRoot()) {
     labels: LABELS.mapScreen,
     onClose,
     onGalaxies: () => {},
-    onQuests: () => {},
     onTravel: () => {},
     reducedMotion: () => true,
   });
@@ -855,44 +854,40 @@ it.each([
     expect(chip.getAttribute("aria-pressed")).toBe("true");
     const travel = button(map, "map-travel");
     const quest = button(map, "map-quest");
+    const job = button(map, "map-job");
     const track = button(map, "map-track");
     const actions = map.querySelector(".ada-map-place-actions")!;
-    // Each action sits in its own face on the Kit action group, in reading order.
-    expect(actions.children.map((face) => face.children[0])).toEqual([travel, quest, track]);
+    expect(actions.children.map((face) => face.children[0])).toEqual([travel, quest, job, track]);
     expect(actions.children.map(({ hidden }) => hidden)).toEqual([
-      travel.hidden,
-      quest.hidden,
-      track.hidden,
+      !travelOffered,
+      false,
+      count !== 2,
+      false,
     ]);
-    expect(track.hidden).toBe(false);
-    expect(travel.hidden).toBe(!travelOffered);
-    expect(quest.hidden).toBe(false);
-    expect(quest.getAttribute("aria-label")).toBe(count === 1 ? "Quest: Bring food" : "Quest");
+    expect(quest.getAttribute("aria-label")).toBe("Quest: Bring food");
     const dialog = root.children.find((node) => node.className.includes("ada-quests-screen"))!;
+    expect(buttonsOf(map).some(({ dataset }) => dataset.action === "map-quests")).toBe(false);
     track.click();
     expect(toggle).toHaveBeenCalledExactlyOnceWith(site);
     expect(openLinked).not.toHaveBeenCalled();
     expect(dialog.hidden).toBe(true);
-    quest.focus();
-    quest.click();
-    expect(openLinked).toHaveBeenCalledExactlyOnceWith(site);
-    expect(dialog.hidden).toBe(false);
-    if (count === 2) {
-      const rows = buttonsOf(dialog).filter((node) => node.dataset.questId);
-      expect(rows.map(({ dataset }) => dataset.questId)).toEqual(
-        entries.slice(0, 2).map(({ id }) => id),
-      );
-      rows[1]!.click();
-      expect(texts(dialog)).toContain("Deliver a parcel");
-      button(dialog, "quest-back").click();
-    } else {
-      expect(texts(dialog)).toContain("Bring food");
+    for (const [opener, title] of [
+      [quest, "Bring food"],
+      [job, "Deliver a parcel"],
+    ] as const) {
+      if (opener.hidden) {
+        continue;
+      }
+      opener.click();
+      expect(dialog.hidden).toBe(false);
+      expect(texts(dialog)).toContain(title);
+      expect(buttonsOf(dialog).some(({ dataset }) => dataset.questId)).toBe(false);
+      button(dialog, dismiss).click();
+      expect(dialog.hidden).toBe(true);
+      expect(pause.mapOpen()).toBe(true);
+      expect(chip.getAttribute("aria-pressed")).toBe("true");
+      expect(focused()).toBe(opener);
     }
-    button(dialog, dismiss).click();
-    expect(dialog.hidden).toBe(true);
-    expect(pause.mapOpen()).toBe(true);
-    expect(chip.getAttribute("aria-pressed")).toBe("true");
-    expect(focused()).toBe(quest);
     pause.setState(
       state({
         galaxy: 1,
@@ -901,6 +896,7 @@ it.each([
       }),
     );
     expect(quest.hidden).toBe(true);
+    expect(job.hidden).toBe(true);
     pause.dispose();
   },
 );
@@ -954,8 +950,8 @@ it("publishes the hidden Local Map field and all ten chrome nodes already bound"
         "map-close",
         "map-close-x",
         "map-galaxies",
+        "map-job",
         "map-quest",
-        "map-quests",
         "map-recentre",
         "map-track",
         "map-travel",
@@ -1066,18 +1062,11 @@ it.each(["open", "update"] as const)(
   },
 );
 
-it("badges a posted lead's issuer chip until the lead is taken, and names an unknown place", () => {
+it("names an unknown place without offering quest or job details", () => {
   mapMeasurement();
   const { map } = standaloneMap();
   try {
-    map.setState(mapState([{ ...STATION, pendingJobLead: true }]));
     map.open();
-    const chip = map.element.querySelector<HTMLElement>(".ada-map-place")!;
-    const badge = chip.querySelector(".ada-map-lead");
-    expect(badge).not.toBeNull();
-    expect(badge!.getAttribute("aria-hidden")).toBe("true");
-    map.setState(mapState([STATION]));
-    expect(chip.querySelector(".ada-map-lead")).toBeNull();
     map.setState(mapState([{ ...STATION, identified: false, label: "", travel: false }]));
     const unknown = map.element.querySelector<HTMLElement>(".ada-map-place")!;
     expect(unknown.style.setProperty).toHaveBeenLastCalledWith(

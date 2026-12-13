@@ -8397,9 +8397,8 @@ export function batchCaptures(ctx) {
     };
   }
 
-  // A posted lead (ada-0475) at 800x360: its issuer's chip badged on the map, then selected, the
-  // Quests list's Station jobs row, then the lead tracked: the issuer's edge marker with its quest
-  // badge and short label. Then the flight and the map in forced colours.
+  // A station with a scan-posted job at 800x360, shown on the map and in flight.
+  // Capture the same views in forced colours.
   async function mapLeads() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     const model = flightModel(1);
@@ -8457,33 +8456,6 @@ export function batchCaptures(ctx) {
       await page.waitForTimeout(300);
       await ctx.pageShot("map-leads-2-selected.png");
     }
-    await page.locator('[data-action="map-quests"]').click();
-    const quests = page.locator('[data-dialog="quests"]');
-    await quests.waitFor({ state: "visible" });
-    await page.waitForTimeout(300);
-    await ctx.pageShot("map-leads-3-quests.png");
-    const row = quests.locator(`[data-quest-id="lead:1:${site.id}"]`);
-    if (await row.count()) {
-      await row.first().click();
-      const track = page.locator('[data-action="quest-track"]');
-      await track.waitFor({ state: "visible" });
-      await ctx.pageShot("map-leads-4-quest.png");
-      await track.click();
-      await page.waitForTimeout(300);
-    }
-    // Back out of Quests and the map to flight.
-    const leaveQuests = async (turns) => {
-      if (turns === 0 || !(await quests.isVisible())) {
-        return;
-      }
-      await page
-        .locator('[data-action="quest-back"]:visible, [data-action="quest-close"]:visible')
-        .first()
-        .click();
-      await page.waitForTimeout(250);
-      await leaveQuests(turns - 1);
-    };
-    await leaveQuests(4);
     if (await map.isVisible()) {
       await page.locator('[data-action="map-close"]').click();
     }
@@ -8492,7 +8464,7 @@ export function batchCaptures(ctx) {
       await resume.click();
     }
     await page.waitForTimeout(600);
-    await ctx.pageShot("map-leads-5-tracked.png");
+    await ctx.pageShot("map-leads-5-flight.png");
     await page.emulateMedia({ forcedColors: "active" });
     await page.waitForTimeout(300);
     await ctx.pageShot("map-leads-6-forced-flight.png");
@@ -10528,9 +10500,7 @@ export function batchCaptures(ctx) {
     const quests = ctx.page();
     await quests.clock.resume();
     await quests.locator('[data-ui-navigation="pause"]').click();
-    await quests.locator('[data-action="pause-map"]').click();
-    await quests.locator('[data-dialog="map"]').waitFor({ state: "visible" });
-    await quests.locator('[data-action="map-quests"]').click();
+    await quests.locator('[data-action="pause-quests"]').click();
     await quests.locator('[data-dialog="quests"]').waitFor({ state: "visible" });
     await quests.waitForTimeout(300);
     await ctx.pageShot("repeatable-labels-3-quests.png");

@@ -26,13 +26,7 @@ import {
 import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
-import {
-  leadIssuer,
-  questDetails,
-  type QuestEntry,
-  storyQuestId,
-  taskQuestId,
-} from "../questDetails.ts";
+import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
 import { flightStationContext } from "../stations/index.ts";
 import type { TargetKnowledgeStore } from "../targetMarkers.ts";
@@ -47,12 +41,6 @@ export interface MarkerTaskContext {
   readonly objectiveId: (galaxy: GalaxyNumber) => string | null;
   readonly questLines: (galaxy: GalaxyNumber) => Omit<QuestEntry, "locations">[];
   readonly state: () => GameState;
-}
-
-/** A quest that can be opened from a known Map place. */
-export interface MapQuestLink {
-  readonly id: string;
-  readonly label: string;
 }
 
 /** What the Local Map reads from GameModel. */
@@ -75,12 +63,10 @@ export interface LocalMapContext
   /** The index of a galaxy's current story objective in its chapter's objectives. */
   readonly objectiveIndex: (galaxy: GalaxyNumber) => number;
   readonly placeLabel: (id: string) => string;
-  readonly postedLeadIssuer: (galaxy: GalaxyNumber, id: string) => boolean;
   readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
   readonly revealedPlaces: (flight: FlightState) => RevealedMapPlace[];
   readonly scannableSites: (flight: FlightState) => readonly (LandmarkSite | ProceduralPoi)[];
   readonly scannedSite: (id: string) => boolean;
-  readonly questLinks: (flight: FlightState, place: MapPlace) => readonly MapQuestLink[];
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
 
@@ -292,7 +278,7 @@ export function mapTrackingWaypoint(
 /**
  * The tracked indicator's face on the tracked Local Map point (art/map.md "Symbols"), where the
  * tracked highlight marks it in flight: the story objective; a held job's
- * target, a lead's issuer or a chart sale's station in the job face; or the tracked point.
+ * target or a chart sale's station in the job face; or the tracked point.
  */
 function mapTrackFace(
   context: LocalMapContext,
@@ -305,7 +291,7 @@ function mapTrackFace(
   if (quest) {
     const task = context.state().tasks[f.galaxy];
     const held = task !== undefined && taskQuestId(f.galaxy, task) === quest.id;
-    const point = leadIssuer(f.galaxy, quest.id) ?? chartTrackStation(f);
+    const point = chartTrackStation(f);
     return (place) => (place.id === point || (held && place.job) ? "job" : null);
   }
   const point = f.track?.kind === "point" ? f.track.id : null;
@@ -415,10 +401,6 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
   const projectedMap: LocalMap = {
     ...map,
     places: map.places.map((place) => {
-      const pendingJobLead =
-        place.kind === "station" &&
-        place.identified &&
-        context.postedLeadIssuer(f.galaxy, place.id);
       const links = tasks.links(place.id);
       const questLinks = links.flatMap(({ line }) => {
         const id =
@@ -434,22 +416,17 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         place.job,
       );
       const tracked = trackFace(place);
-      const projected = {
+      return {
         ...place,
-        ...(pendingJobLead ? { pendingJobLead: true as const } : {}),
         ...(questLinks.length ? { questLinks } : {}),
         ...(repeatable.has(place.id) ? { repeatable: true as const } : {}),
         ...(tracked ? { tracked } : {}),
         taskCategory: storyBoss(f.galaxy, place.id)
           ? "story"
-          : (pendingJobLead || place.id === chartStation) && category === "generic"
+          : place.id === chartStation && category === "generic"
             ? "job"
             : category,
       } satisfies MapPlace;
-      const additional = context.questLinks(f, projected);
-      return additional.length
-        ? { ...projected, questLinks: [...questLinks, ...additional] }
-        : projected;
     }),
   };
   return { map: projectedMap, revealed, storyTargets: tasks.storyTargets };

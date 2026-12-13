@@ -11,7 +11,6 @@ export type MapChromeLeaf =
   | "percent"
   | "pips"
   | "surveyInfo"
-  | "quests"
   | "galaxies"
   | "close";
 export type MapChromeSchema = {
@@ -49,6 +48,6 @@ export function mapChromeTrees(tools: readonly MapTool[]): readonly LayoutNode<M
       leaf("surveyInfo"),
     ]),
     group("tools", tools.map(leaf)),
-    group("navigation", [leaf("quests"), leaf("galaxies"), leaf("close")]),
+    group("navigation", [leaf("galaxies"), leaf("close")]),
   ];
 }

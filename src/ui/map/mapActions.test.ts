@@ -569,7 +569,6 @@ function spatialFixture(places = [{ id: "a", x: 0, y: 0 }]) {
     zoomView,
   });
   for (const name of [
-    "chipLabel",
     "createMapChip",
     "local",
     "onChrome",

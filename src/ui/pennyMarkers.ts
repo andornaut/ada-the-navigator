@@ -70,10 +70,7 @@ button.ada-penny-marker{appearance:none;padding:0;overflow:visible;pointer-event
 .ada-penny-shape{position:absolute;left:${units(RADIUS - PENNY_MARKER.pointer.apex)};
 top:${units(RADIUS - PENNY_MARKER.pointer.apex)};width:${units(2 * PENNY_MARKER.pointer.apex)};
 height:${units(2 * PENNY_MARKER.pointer.apex)};overflow:visible;pointer-events:none}
-${chipBadgeStyle({
-  lead: ".ada-penny-marker>.ada-penny-lead",
-  repeat: ".ada-penny-marker>.ada-penny-repeat",
-})}
+${chipBadgeStyle(".ada-penny-marker>.ada-penny-repeat")}
 /* The pointer outside the disc's rim draws again over the chip badges, so it stays whole. */
 .ada-penny-pointer{z-index:2;
 -webkit-mask:radial-gradient(circle at 50% 50%,transparent ${units(RADIUS)},${MAP_COLORS.ink} ${units(RADIUS)});
@@ -200,9 +197,8 @@ export function pennyMarkerInkExtent(marker: PennyMarker, bearing = 0) {
   return chipBadgeExtent(chipBadges(marker), bearing);
 }
 /** The chip badges a target badge carries: none on a threat disc. */
-function chipBadges(marker: PennyMarker): { lead: boolean; repeat: boolean } {
-  const disc = threatDisc(marker);
-  return { lead: !disc && marker.lead === true, repeat: !disc && marker.repeat === true };
+function chipBadges(marker: PennyMarker): { repeat: boolean } {
+  return { repeat: !threatDisc(marker) && marker.repeat === true };
 }
 type PresentedPennyMarker = PennyMarker & Pick<PresentedTargetMarker, "onScreen" | "trackedLabel">;
 
@@ -420,10 +416,7 @@ export function createPennyMarkerLayer(
   // placement.
   const turns = new WeakMap<HTMLElement, readonly Element[]>();
   // Each badge's chip badges, shown as its marker carries them.
-  const badges = new WeakMap<
-    HTMLElement,
-    { readonly lead: HTMLElement; readonly repeat: HTMLElement }
-  >();
+  const badges = new WeakMap<HTMLElement, HTMLElement>();
   function createActionEntry({ available, open }: MarkerActions, marker: PennyMarker): Entry {
     const kit = adaActions(layer).button({
       appearance: { layout: "caller" },
@@ -493,16 +486,13 @@ export function createPennyMarkerLayer(
             glyph.className = "ada-penny-glyph";
             const shape = badgeShape(doc);
             // The chip badges in their fixed corners, then the pointer outside the rim over them.
-            const [repeat, lead] = (["repeat", "lead"] as const).map((kind) => {
-              const badge = doc.createElement("span");
-              badge.className = `ada-penny-${kind}`;
-              badge.hidden = true;
-              return badge;
-            }) as [HTMLElement, HTMLElement];
+            const repeat = doc.createElement("span");
+            repeat.className = "ada-penny-repeat";
+            repeat.hidden = true;
             const pointer = badgeShape(doc, "ada-penny-shape ada-penny-pointer");
             turns.set(node, [shape.turn, pointer.turn]);
-            badges.set(node, { lead, repeat });
-            node.replaceChildren(shape.svg, glyph, repeat, lead, pointer.svg);
+            badges.set(node, repeat);
+            node.replaceChildren(shape.svg, glyph, repeat, pointer.svg);
             layer.append(node);
             if (actions) {
               adaActions(layer).assertBound(node);
@@ -537,9 +527,9 @@ export function createPennyMarkerLayer(
         for (const turn of turns.get(node) ?? []) {
           turn.setAttribute("transform", rotation);
         }
-        const shownBadges = chipBadges(marker);
-        for (const [kind, badge] of Object.entries(badges.get(node) ?? {})) {
-          badge.hidden = !shownBadges[kind as keyof typeof shownBadges];
+        const badge = badges.get(node);
+        if (badge) {
+          badge.hidden = !chipBadges(marker).repeat;
         }
         if (marker.identified) {
           node.dataset.target = marker.id;

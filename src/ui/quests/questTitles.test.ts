@@ -7,7 +7,6 @@ import { GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { JOB_POOL } from "../../data/jobs.ts";
 import { TYPE } from "../../data/layout.ts";
 import { PHANTOM_DESTINATIONS } from "../../data/phantom.ts";
-import { STATION_NAME_WORDS } from "../../data/stationCopy.ts";
 import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
@@ -46,9 +45,6 @@ const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
   landmarkSites(galaxy).map((site) => landmarkLabel(label, site)),
 );
 const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites(galaxy).length));
-const stations = STATION_NAME_WORDS.flatMap((column) =>
-  STATION_NAME_WORDS.map((row) => `${column === row ? column : `${column} ${row}`} Station`),
-);
 
 /** Each generated title template, filled with its widest values. */
 const GENERATED: readonly (readonly [string, string])[] = [
@@ -72,7 +68,6 @@ const GENERATED: readonly (readonly [string, string])[] = [
     ["chartTitle", fill(label("chartTitle"), { galaxy })],
     ["chartsTitle", fill(label("chartsTitle"), { count: chartCount, galaxy })],
   ]),
-  ["questLeadPosted", fill(label("questLeadPosted"), { station: widest(stations) })],
   ...Object.values(SUPPLY_ITEMS).flatMap((item) =>
     places(1).map((destination) => [
       "supplyObjective",

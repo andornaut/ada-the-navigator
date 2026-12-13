@@ -987,16 +987,16 @@ it("shows the Explore the galaxy description alone, with no route or repeated ti
   screen.dispose();
 });
 
-it("lists no objective row that repeats the title, whatever its icon, and shows a lead's reward", () => {
+it("lists no objective row that repeats the title, whatever its icon, and shows an accepted job's reward", () => {
   const { root, screen } = screenFixture();
-  const lead: QuestEntry = {
+  const job: QuestEntry = {
     galaxy: 1,
-    id: "lead:1:growers",
+    id: "job:1:delivery",
     line: {
       kind: "job",
       reward: "120 Stardust",
       target: "growers",
-      text: "Lead posted at Sunflower Growers",
+      text: "Deliver supplies to Sunflower Growers",
     },
     locations: [{ id: "growers", label: "Sunflower Growers", symbol: "station" }],
   };
@@ -1006,8 +1006,8 @@ it("lists no objective row that repeats the title, whatever its icon, and shows 
     line: { currentItemKind: "holodisk", kind: "story", target: null, text: "Find the holodisk" },
     locations: [],
   };
-  screen.setState([lead, holodisk], [place("growers")], 1);
-  screen.open(lead.id, "list");
+  screen.setState([job, holodisk], [place("growers")], 1);
+  screen.open(job.id, "list");
   expect(root.querySelector(".ada-quest-objectives")).toBeNull();
   const reward = root.querySelector(".ada-quest-reward")?.querySelector("p");
   expect(reward?.textContent).toBe("120 Stardust");

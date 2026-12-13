@@ -55,19 +55,19 @@ describe("explored places and posted leads on the map", () => {
     expect(chipFace({ ...unknown, taskCategory: "story" })).toBe(TASK_COLORS.story);
   });
 
-  it("draws a posted lead's badge above its chip and ring, never pressable, in forced colours", () => {
-    expect(MAP_SYMBOL.lead).toMatchObject({ offset: { x: 9, y: -9 }, rim: 1, size: 12 });
+  it("draws the repeat badge above its chip and ring, never pressable, in forced colours", () => {
+    expect(MAP_SYMBOL.repeat).toMatchObject({ offset: { x: -9, y: -9 }, rim: 1, size: 12 });
     // Its reach stays inside the chip's 19 keep-clear.
     expect(Math.hypot(9, 9) + 6).toBeCloseTo(18.73, 2);
-    expect(MAP_SCREEN_STYLE).toContain("url('/art/ui/icons/map-lead-badge.svg')");
+    expect(MAP_SCREEN_STYLE).toContain("url('/art/ui/icons/map-repeat-badge.svg')");
     expect(
-      existsSync(new URL("../../../public/art/ui/icons/map-lead-badge.svg", import.meta.url)),
+      existsSync(new URL("../../../public/art/ui/icons/map-repeat-badge.svg", import.meta.url)),
     ).toBe(true);
-    const badge = /\.ada-map-screen \.ada-map-lead\{([^}]*)\}/u.exec(MAP_SCREEN_STYLE)![1]!;
+    const badge = /\.ada-map-screen \.ada-map-repeat\{([^}]*)\}/u.exec(MAP_SCREEN_STYLE)![1]!;
     expect(badge).toContain("pointer-events:none");
     expect(badge).toContain("z-index:1");
     expect(MAP_SCREEN_STYLE).toContain("background:ButtonText");
-    expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-lead::before[^}]*background:ButtonFace/u);
+    expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-repeat::before[^}]*background:ButtonFace/u);
   });
 
   it("fills the tracked indicator in its track's face over the ink and lavender strokes", () => {
@@ -166,13 +166,10 @@ describe("map place type lines", () => {
     expect(placeLines(LABELS, ADA, "Find a lost toolbox", GALAXY_SIDE, spot)).toEqual([]);
   });
 
-  it("labels a pending lead and an optional boss without replacing the place name", () => {
-    const lead = place("station", { pendingJobLead: true });
-    expect(placeLines(LABELS, ADA, null, GALAXY_SIDE, lead)).toEqual(["Station · 4K km", "Jobs"]);
-    expect(chipFace(lead)).toBe("#feae34");
+  it("labels a held job and an optional boss without replacing the place name", () => {
     expect(
-      placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, { ...lead, job: true }),
-    ).toEqual(["Station · 4K km", "Job: Deliver a seed pod · Jobs"]);
+      placeLines(LABELS, ADA, "Deliver a seed pod", GALAXY_SIDE, place("station", { job: true })),
+    ).toEqual(["Station · 4K km", "Job: Deliver a seed pod"]);
     expect(
       placeLines(
         LABELS,

@@ -139,8 +139,6 @@ export interface MapScreenLabels {
   readonly distance: string;
   /** "Job: {objective}", under the held job's target's type line. */
   readonly jobObjective: string;
-  /** The Station's Jobs tab, the cue on a station holding a posted job lead. */
-  readonly jobs: string;
   readonly map: string;
   /** "{percent}% mapped". */
   readonly galaxies: string;
@@ -217,7 +215,6 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     distance: label("mapDistance"),
     galaxies: label("galaxies"),
     jobObjective: label("jobObjective"),
-    jobs: label("jobs"),
     map: label("map"),
     mapPercent: label("mapPercent"),
     ...(strings.mapSurveyInfo ? { mapSurveyInfo: strings.mapSurveyInfo } : {}),
@@ -294,8 +291,7 @@ export interface MapScreenOptions {
   /** Caller-owned dismissal label; standalone maps retain Close. */
   readonly closeLabel?: string;
   /** Quests: the caller opens the shared Quests list (quests/questsScreen.ts) over the map. */
-  readonly onQuests: () => void;
-  readonly onPlaceQuest?: (place: MapPlace) => void;
+  readonly onPlaceQuest?: (place: MapPlace, id: string, action: "quest" | "job") => void;
   readonly placeTracking?: {
     label(place: MapPlace): string | null;
     toggle(place: MapPlace): void;
@@ -332,7 +328,7 @@ export function mapDistance(
 export function placeLines(
   labels: Pick<
     MapScreenLabels,
-    "distance" | "jobObjective" | "jobs" | "optionalEncounter" | "typeLine" | "types"
+    "distance" | "jobObjective" | "optionalEncounter" | "typeLine" | "types"
   >,
   from: Vec,
   job: string | null,
@@ -354,9 +350,6 @@ export function placeLines(
   const cues: string[] = [];
   if (place.job && job !== null) {
     cues.push(labels.jobObjective.replace("{objective}", job));
-  }
-  if (place.pendingJobLead) {
-    cues.push(labels.jobs);
   }
   if (place.optionalEncounter) {
     cues.push(labels.optionalEncounter.replace("{ship}", place.label));
@@ -391,62 +384,29 @@ export function panelHeight(reason: boolean, lines = 2, hasActions = false): num
 
 /** The accessible and panel name of a place or marker not yet identified. */
 export const UNKNOWN_SIGNAL = "Unknown signal";
-/**
- * The chip badges, each in its own colours (art/map.md "Symbols"): a posted lead's upper right
- * and an offered or active activity's repeat badge upper left.
- */
-const CHIP_BADGE_ART = {
-  lead: "/art/ui/icons/map-lead-badge.svg",
-  repeat: "/art/ui/icons/map-repeat-badge.svg",
-} as const;
-
-/**
- * The lead and repeat badges' rules for their element selectors, each inside a 28 chip box: the
- * badge in its fixed corner, above the chip and its selection ring and never a press target. In
- * forced colours each draws a ButtonText disc with a ButtonFace rim and mark, the "!" or the
- * repeat arrow, in every chip state.
- */
-export function chipBadgeStyle(selectors: { readonly lead: string; readonly repeat: string }) {
-  const { lead, repeat } = MAP_SYMBOL;
-  const placed = (key: keyof typeof selectors) => {
-    const { offset, size } = MAP_SYMBOL[key];
-    return `
-${selectors[key]}{
+/** The repeat badge above the chip and selection ring, including in forced colours. */
+export function chipBadgeStyle(selector: string) {
+  const { repeat } = MAP_SYMBOL;
+  const { offset, size } = repeat;
+  return `
+${selector}{
   position:absolute;
   left:calc(50% + ${units(offset.x - size / 2)});
   top:calc(50% + ${units(offset.y - size / 2)});
   width:${units(size)};
   height:${units(size)};
   z-index:1;
-  background:url('${CHIP_BADGE_ART[key]}') center / 100% 100% no-repeat;
+  background:url('/art/ui/icons/map-repeat-badge.svg') center / 100% 100% no-repeat;
   pointer-events:none
-}`;
-  };
-  return `${placed("lead")}${placed("repeat")}
+}
 @media (forced-colors:active){
-  ${selectors.lead},${selectors.repeat}{
+  ${selector}{
     forced-color-adjust:none;
     border-radius:50%;
     background:ButtonText;
-    box-shadow:inset 0 0 0 ${units(lead.rim)} ButtonFace
+    box-shadow:inset 0 0 0 ${units(repeat.rim)} ButtonFace
   }
-  ${selectors.lead}::before,
-  ${selectors.lead}::after{
-    content:"";
-    position:absolute;
-    left:${units(lead.mark.left)};
-    width:${units(lead.mark.width)};
-    background:ButtonFace
-  }
-  ${selectors.lead}::before{
-    top:${units(lead.mark.bar.top)};
-    height:${units(lead.mark.bar.height)}
-  }
-  ${selectors.lead}::after{
-    top:${units(lead.mark.dot.top)};
-    height:${units(lead.mark.dot.height)}
-  }
-  ${selectors.repeat}::before{
+  ${selector}::before{
     content:"";
     position:absolute;
     left:${units((repeat.size - repeat.arrow) / 2)};
@@ -557,12 +517,9 @@ export const MAP_SCREEN_STYLE = `
 .ada-controls .ada-map-screen .ada-map-place[data-kind="job"]:not([data-job-type])::before{
   content:none
 }
-${chipBadgeStyle({
-  lead: ".ada-controls .ada-map-screen .ada-map-lead",
-  repeat: ".ada-controls .ada-map-screen .ada-map-repeat",
-})}
+${chipBadgeStyle(".ada-controls .ada-map-screen .ada-map-repeat")}
 /* The place panel's chip names the place; its badges stay on the map. */
-.ada-controls .ada-map-row :is(.ada-map-lead,.ada-map-repeat){
+.ada-controls .ada-map-row .ada-map-repeat{
   display:none
 }
 /* Landmarks draw under their peers. Selection raises one chip inside the places layer. */
@@ -1021,16 +978,14 @@ export function createMapShipMarker(
 // A place's chip node: its face, glyph, kind and marks.
 /**
  * A chip's face: its task tint, the same as its edge marker's (art/map.md "Symbols"), a held job's
- * target, own spot or lead issuer taking the job tint when it has no other, else `generic`; a
+ * target or own spot taking the job tint when it has no other, else `generic`; a
  * hostile station's is the threat red.
  */
-export function chipFace(
-  place: Pick<MapPlace, "job" | "pendingJobLead" | "taskCategory" | "symbol">,
-): string {
+export function chipFace(place: Pick<MapPlace, "job" | "taskCategory" | "symbol">): string {
   if (place.symbol === "hostileStation") {
     return MAP_THREAT_FACE;
   }
-  return TASK_COLORS[place.taskCategory ?? (place.job || place.pendingJobLead ? "job" : "generic")];
+  return TASK_COLORS[place.taskCategory ?? (place.job ? "job" : "generic")];
 }
 
 /**
@@ -1071,10 +1026,8 @@ function dressChip(chip: HTMLElement, place: MapPlace): string | null {
   } else {
     delete chip.dataset.tracked;
   }
-  // A posted lead's badge rides its issuer's chip while the lead is untaken, and the repeat badge
-  // an offering place's chip while its activity is offered or active, each in its own corner.
+  // An offering place keeps the repeat badge while its activity is offered or active.
   dressChipBadge("ada-map-repeat", place.repeatable === true, chip);
-  dressChipBadge("ada-map-lead", place.pendingJobLead === true, chip);
   return glyph;
 }
 
@@ -1161,7 +1114,12 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   let selected: string | null = null;
   const places = () => state?.map.places ?? [];
   const selectedPlace = () => places().find(({ id }) => id === selected) ?? null;
-  const selectedQuests = () => (options.onPlaceQuest ? (selectedPlace()?.questLinks ?? []) : []);
+  const selectedTask = (action: "quest" | "job") => {
+    const place = selectedPlace();
+    return options.onPlaceQuest && place?.identified
+      ? place.questLinks?.find(({ id }) => id.startsWith(action === "quest" ? "story:" : "job:"))
+      : undefined;
+  };
   const trackingLabel = (place: MapPlace | null) =>
     place === null ? null : (placeTracking?.label(place) ?? null);
   const travelNow = () => {
@@ -1188,8 +1146,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       : { kind: "available" };
   const actionCurrent = (element: HTMLElement) =>
     !disposed && !screen.hidden && inCurrentView(root, element);
-  const chipLabel = (place: MapPlace) =>
-    place.pendingJobLead ? `${placeName(place)}. ${labels.jobs}` : placeName(place);
   const createMapChip = (place: MapPlace) => {
     const { id } = place;
     const kit = actionRoot.button({
@@ -1207,7 +1163,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
         return true;
       },
       appearance: { layout: "caller" },
-      content: { kind: "icon", name: chipLabel(place) },
+      content: { kind: "icon", name: placeName(place) },
       getAction: (button) =>
         buttonAvailability(button).kind === "available" && actionCurrent(button)
           ? { activate: () => select(id) }
@@ -1378,29 +1334,36 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   travel.setAttribute("aria-label", `${labels.travelHere}, ${labels.travelCost}`);
   setButtonRole("secondary", travel);
   actionBindings.add(travelAction);
-  const questLabel = "Quest";
-  const questAction = actionRoot.button({
-    appearance: ADA_TEXT_BUTTON,
-    content: { kind: "text", label: questLabel },
-    getAction: (button) =>
-      actionCurrent(button)
-        ? {
-            activate: () => {
-              const place = selectedPlace();
-              if (place?.questLinks?.length) {
-                options.onPlaceQuest?.(place);
-              }
-            },
-          }
-        : null,
-    getState: () => ({
-      availability: { kind: selectedQuests().length ? "available" : "omitted" },
-    }),
-  });
+  const taskAction = (action: "quest" | "job", label: string) => {
+    const binding = actionRoot.button({
+      appearance: ADA_TEXT_BUTTON,
+      content: { kind: "text", label },
+      getAction: (button) =>
+        actionCurrent(button)
+          ? {
+              activate: () => {
+                const place = selectedPlace();
+                const link = selectedTask(action);
+                if (place && link) {
+                  options.onPlaceQuest?.(place, link.id, action);
+                }
+              },
+            }
+          : null,
+      getState: () => ({
+        availability: { kind: selectedTask(action) ? "available" : "omitted" },
+      }),
+    });
+    binding.element.dataset.action = `map-${action}`;
+    binding.element.setAttribute("aria-haspopup", "dialog");
+    setButtonRole("secondary", binding.element);
+    actionBindings.add(binding);
+    return binding;
+  };
+  const questAction = taskAction("quest", "Quest");
+  const jobAction = taskAction("job", "Job");
   const quest = questAction.element;
-  quest.dataset.action = "map-quest";
-  setButtonRole("secondary", quest);
-  actionBindings.add(questAction);
+  const job = jobAction.element;
   let shownTrackingLabel: string | null = null;
   const trackAction = actionRoot.button({
     appearance: ADA_TEXT_BUTTON,
@@ -1428,9 +1391,10 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
   setButtonRole("secondary", track);
   actionBindings.add(trackAction);
 
-  // Keep Travel here, Quest and Track on one row. The panel scrolls if the row exceeds its cap.
+  // Keep Travel here, Quest, Job and Track on one row. The panel scrolls if the row exceeds its cap.
   const travelFace = createFooterFace(travel);
   const questFace = createFooterFace(quest);
+  const jobFace = createFooterFace(job);
   const trackFace = createFooterFace(track);
   const placeGroup = createFooterGroup(document, "ada-map-place-actions");
   const placeFooter = fittedFooter(
@@ -1446,6 +1410,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       () => [
         { element: travelFace, measure: travel, role: "secondary" },
         { element: questFace, measure: quest, role: "secondary" },
+        { element: jobFace, measure: job, role: "secondary" },
         { element: trackFace, measure: track, role: "secondary" },
       ],
     ),
@@ -1468,6 +1433,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     detail0: detail[0]!,
     detail1: detail[1]!,
     empty,
+    job: jobFace,
     name,
     quest: questFace,
     track: trackFace,
@@ -1522,10 +1488,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     actionBindings.add(action);
     return button;
   };
-  const questsButton = navigationAction("map-quests", labels.quests, "secondary", () =>
-    options.onQuests(),
-  );
-  questsButton.setAttribute("aria-haspopup", "dialog");
   const galaxiesAction = actionRoot.button({
     appearance: ADA_TEXT_BUTTON,
     content: { kind: "text", label: labels.galaxies },
@@ -1552,8 +1514,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     "primary",
     () => options.onClose(),
   );
-  // Quests, Galaxies and the primary Close on the shared action footer.
-  const navigationFaces = [questsButton, galaxies, closeButton].map(createFooterFace);
+  // Galaxies and the primary Close on the shared action footer.
+  const navigationFaces = [galaxies, closeButton].map(createFooterFace);
   const navigationGroup = createFooterGroup(document, "ada-map-hud-row ada-map-navigation");
   const navigationFooter = fittedFooter(
     navigationGroup,
@@ -1567,9 +1529,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       },
       navigationGroup,
       () => [
-        { element: navigationFaces[0]!, measure: questsButton, role: "secondary" },
-        { element: navigationFaces[1]!, measure: galaxies, role: "secondary" },
-        { element: navigationFaces[2]!, measure: closeButton, role: "primary" },
+        { element: navigationFaces[0]!, measure: galaxies, role: "secondary" },
+        { element: navigationFaces[1]!, measure: closeButton, role: "primary" },
       ],
     ),
   );
@@ -1587,10 +1548,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     tools: toolGroup.element,
   };
   const chromeLeaves: Readonly<Record<MapChromeLeaf, HTMLElement>> = {
-    close: navigationFaces[2]!,
-    galaxies: navigationFaces[1]!,
+    close: navigationFaces[1]!,
+    galaxies: navigationFaces[0]!,
     ...header.leaves,
-    quests: navigationFaces[0]!,
     recentre: toolButtons.get("recentre")!,
     zoomIn: toolButtons.get("zoomIn")!,
     zoomOut: toolButtons.get("zoomOut")!,
@@ -1701,7 +1661,9 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       panelHeight(
         reason,
         place ? 1 + detailLines(place).length : 0,
-        offered || selectedQuests().length > 0 || shownTrackingLabel !== null,
+        offered ||
+          Boolean(selectedTask("quest") || selectedTask("job")) ||
+          shownTrackingLabel !== null,
       )
     );
   };
@@ -1883,7 +1845,7 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       for (const { place } of shown) {
         const chip = chips.get(place.id)!;
         dressChip(chip, place);
-        chip.setAttribute("aria-label", chipLabel(place));
+        chip.setAttribute("aria-label", placeName(place));
         chip.setAttribute("aria-pressed", String(place.id === selected));
         let indicator = indicators.get(place.id);
         if (!place.tracked) {
@@ -1967,21 +1929,22 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       });
     }
     travelAction.refresh();
-    const links = selectedQuests();
+    const storyLink = selectedTask("quest");
+    const jobLink = selectedTask("job");
     const trackLabel = trackingLabel(place);
     if (trackLabel !== null && trackLabel !== shownTrackingLabel) {
       trackAction.setContent({ kind: "text", label: trackLabel });
     }
     shownTrackingLabel = trackLabel;
-    actions.hidden = !travelling.offered && !links.length && trackLabel === null;
-    quest.setAttribute(
-      "aria-label",
-      links.length === 1 ? `${questLabel}: ${links[0]!.label}` : questLabel,
-    );
+    actions.hidden = !travelling.offered && !storyLink && !jobLink && trackLabel === null;
+    quest.setAttribute("aria-label", storyLink ? `Quest: ${storyLink.label}` : "Quest");
+    job.setAttribute("aria-label", jobLink ? `Job: ${jobLink.label}` : "Job");
     questAction.refresh();
+    jobAction.refresh();
     trackAction.refresh();
     travelFace.hidden = travel.hidden;
     questFace.hidden = quest.hidden;
+    jobFace.hidden = job.hidden;
     trackFace.hidden = track.hidden;
     placeFooter.fit();
     for (const key of reasonKeys) {
@@ -2232,8 +2195,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     ...(panel.tabIndex === 0 ? [panel] : []),
     travel,
     quest,
+    job,
     track,
-    questsButton,
     galaxies,
     closeButton,
     closeX,
@@ -2309,9 +2272,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
     focusGalaxies(): void {
       focusTarget(galaxies);
     },
-    focusQuests(): void {
-      focusTarget(questsButton);
-    },
     isOpen: () => !screen.hidden,
     locate(id: string): void {
       const place = places().find((place) => place.id === id);
@@ -2335,7 +2295,8 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       focusDefault(closeButton);
     },
     /** Return from a selected place's quest, including after browsing another Locate endpoint. */
-    questReturn(): () => void {
+    questReturn(action: "quest" | "job"): () => void {
+      const opener = action === "quest" ? quest : job;
       const origin = selected;
       const position = view;
       const side = state?.map.worldSide;
@@ -2352,14 +2313,14 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
             cancelFieldAction();
             selected = origin;
             view = position;
-            render();
           }
-          if (!quest.hidden) {
-            focusTarget(quest);
+          render();
+          if (!opener.hidden) {
+            focusTarget(opener);
             return;
           }
         }
-        focusTarget(questsButton);
+        focusTarget(galaxies);
       };
     },
     setState(next: MapScreenState): void {

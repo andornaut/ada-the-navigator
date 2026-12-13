@@ -2160,7 +2160,8 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       const { track } = restored.flight;
       if (
         track?.kind === "quest" &&
-        GALAXY_NUMBERS.some((galaxy) => galaxyProjects(galaxy).some(({ id }) => id === track.id))
+        (/^lead:[1-6]:.+$/u.test(track.id) ||
+          GALAXY_NUMBERS.some((galaxy) => galaxyProjects(galaxy).some(({ id }) => id === track.id)))
       ) {
         delete restored.flight.track;
       }

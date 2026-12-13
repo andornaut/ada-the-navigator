@@ -237,7 +237,7 @@ describe("chart sale tracking", () => {
     expect(model.trackQuest(CHARTS)).toBe(true);
     const id = chartTrackStation(flight)!;
     const station = mapPlace(model, id)!;
-    expect(model.mapPlaceQuests(station).map((entry) => entry.id)).toContain(CHARTS);
+    expect(model.mapPlaceQuests(station).map((entry) => entry.id)).not.toContain(CHARTS);
     expect(model.mapTracking(station)).toEqual({ kind: "station", tracked: true });
     expect(model.toggleMapTracking(station)).toBe(true);
     expect(flight.track).toBeUndefined();
@@ -250,7 +250,7 @@ describe("chart sale tracking", () => {
     expect(resumed.state.flight?.track).toEqual(flight.track);
     const pinned = mapPlace(resumed, id)!;
     expect(resumed.mapTracking(pinned)).toEqual({ kind: "station", tracked: true });
-    expect(resumed.mapPlaceQuests(pinned).map((entry) => entry.id)).toContain(CHARTS);
+    expect(resumed.mapPlaceQuests(pinned).map((entry) => entry.id)).not.toContain(CHARTS);
     expect(resumed.toggleMapTracking(pinned)).toBe(true);
     expect(resumed.state.flight?.track).toBeUndefined();
     expect(resumed.mapPlaceQuests(pinned)).toEqual([]);

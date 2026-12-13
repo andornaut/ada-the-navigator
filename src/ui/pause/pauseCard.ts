@@ -285,7 +285,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         toggle: options.mapTracking.toggle,
       },
     }),
-    onQuests: () => openQuests(),
     onTravel: (id) => {
       setOpen(false);
       options.onTravel(id);
@@ -314,7 +313,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         if (restore) {
           restore();
         } else {
-          mapScreen.focusQuests();
+          mapScreen.focusGalaxies();
         }
       } else {
         show("paused");
@@ -630,13 +629,14 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     modal.hidden = true;
     mapScreen.close();
   }
-  function openPlaceQuest(place: MapPlace): void {
+  function openPlaceQuest(place: MapPlace, id: string, action: "quest" | "job"): void {
     const linked =
       options.mapTracking?.quests(place) ??
       (state.questEntries ?? []).filter(({ id }) =>
         place.questLinks?.some((quest) => quest.id === id),
       );
-    if (!linked.length) {
+    const entry = linked.find((quest) => quest.id === id);
+    if (!entry) {
       return;
     }
     if (quests.isSuspended()) {
@@ -644,8 +644,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       return;
     }
     questRoot = "map";
-    returnToPlace = mapScreen.questReturn();
-    quests.openContext({ quests: linked, targetId: place.id }, questParentDismissal);
+    returnToPlace = mapScreen.questReturn(action);
+    quests.openContext({ quests: [entry], targetId: place.id }, questParentDismissal);
   }
   function openQuests(opener: "map" | "quests" = "map"): void {
     if (opener === "map" && quests.isSuspended()) {

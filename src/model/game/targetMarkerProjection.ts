@@ -7,7 +7,7 @@ import type { Rect } from "@andornaut/game-kit/runtime/rect";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
 import { ENEMY_MARKER_RANGE, TARGET_MARKER_RANGE } from "../../data/ranges.ts";
-import type { GalaxyNumber, Vec } from "../../data/types.ts";
+import type { Vec } from "../../data/types.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
 import type { IndicatorTarget } from "../indicators.ts";
 import type { RevealedMapPlace } from "../map.ts";
@@ -48,7 +48,6 @@ export interface TargetMarkerContext {
   readonly markerSensingContext: MarkerSensingContext;
   readonly markerStore: (flight: FlightState) => TargetKnowledgeStore;
   readonly needleMarkerObjective: (flight: FlightState) => NeedleTrackedObjective | null;
-  readonly postedLeadIssuer: (galaxy: GalaxyNumber, id: string) => boolean;
   /** The running projection's loaded objects by id, when one is indexing them. */
   readonly projection: () => { readonly objects?: ReadonlyMap<string, SpaceObject> } | null;
   readonly repeatablePlaces: (flight: FlightState) => ReadonlySet<string>;
@@ -208,16 +207,7 @@ export function projectTargetMarkers(
       indicator === "objective" || indicator === "questItem" || indicator === "holodisk",
       indicator === "job",
     );
-    // A posted lead's issuer takes the job tint on its edge marker, as on its Map chip.
-    // A boss takes the story tint; a posted lead's issuer the job tint, as on their Map chips.
-    categories.set(
-      id,
-      storyBoss(f.galaxy, id)
-        ? "story"
-        : category === "generic" && model.postedLeadIssuer(f.galaxy, id)
-          ? "job"
-          : category,
-    );
+    categories.set(id, storyBoss(f.galaxy, id) ? "story" : category);
     if (links.length > 0) {
       contributions.push({ id, source: "quest" });
     }
@@ -310,10 +300,6 @@ export function projectTargetMarkers(
       if (!point) {
         return [];
       }
-      // An edge marker carries its Map chip's badges (art/space-palette.md "Chip badges on
-      // edge markers"): the lead badge on an identified issuer, the repeat badge on an offering
-      // place whose activity is offered or active.
-      const lead = marker.identified && model.postedLeadIssuer(f.galaxy, marker.id);
       if (!marker.identified && marker.trackedLabel !== undefined) {
         return [{ ...marker, category: "objective" as const, known: false }];
       }
@@ -321,7 +307,6 @@ export function projectTargetMarkers(
         {
           ...point,
           ...marker,
-          ...(lead ? { lead: true as const } : {}),
           ...(repeatable.has(marker.id) ? { repeat: true as const } : {}),
         },
       ];

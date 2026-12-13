@@ -681,7 +681,6 @@ export const CONTENT: GameContent = {
     questFoodDetail: "The growers need repairs. Take their food to the workshop and ask for help.",
     questFrom: "From",
     questHuntDetail: "Find the {item} in the marked area with Penny.",
-    questLeadPosted: "Lead posted at {station}",
     questLocate: "Show on map",
     questNextAction: "Next action",
     questObjective: "Objective",

@@ -133,7 +133,6 @@ export interface MapPlace {
    */
   readonly objective: boolean;
   readonly optionalEncounter?: true;
-  readonly pendingJobLead?: true;
   readonly questLinks?: readonly { readonly id: string; readonly label: string }[];
   /**
    * Its activity is offered or active (gameplay/quests.md "Repeatable activities"): its chip

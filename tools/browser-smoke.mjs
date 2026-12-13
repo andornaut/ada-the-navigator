@@ -2954,7 +2954,7 @@ try {
     ["mapZoomOut", "mapZoomIn", "mapCenterOnAda"].map((key) => CONTENT.labels[key]),
     "The map's tools carry Gameplay's accessible labels",
   );
-  // Galaxies in the footer with Quests and Close, the header capped SPACING.gap short of the tools.
+  // Galaxies in the footer with Close, the header capped SPACING.gap short of the tools.
   // In danger it refuses, and the reason-only panel shows the danger line with nothing selected.
   const mapEarth = mapScreen.locator('[data-action="map-galaxies"]');
   assert.equal(
@@ -2963,7 +2963,7 @@ try {
     "The local map offers Galaxies",
   );
   await assertNoTapFlash(
-    ['[data-action="map-galaxies"]', '[data-action="map-quests"]', ".ada-map-tools [data-action]"],
+    ['[data-action="map-galaxies"]', ".ada-map-tools [data-action]"],
     "The Map",
   );
   const hudRow = await mapScreen.evaluate((screen) => {
@@ -3007,23 +3007,18 @@ try {
       galaxies: box('[data-action="map-galaxies"]'),
       header: box(".ada-map-header"),
       screen: screen.getBoundingClientRect(),
-      quests: box('[data-action="map-quests"]'),
       tools: box(".ada-map-tools"),
       closeX: pressBox('[data-action="map-close-x"]'),
-      labels: [
-        label('[data-action="map-quests"]'),
-        label('[data-action="map-galaxies"]'),
-        label('[data-action="map-close"]'),
-      ],
+      labels: [label('[data-action="map-galaxies"]'), label('[data-action="map-close"]')],
       unit,
     };
   });
   const logical = (px) => Math.round((px / hudRow.unit) * 10) / 10;
-  // The footer (art/map.md "Footer"): Quests, Galaxies, then Close, each its label plus 16 on
+  // The footer (art/map.md "Footer"): Galaxies, then Close, each its label plus 16 on
   // each side and 48 high, BUTTON_GAP (16) apart face to face on one row, Back's right under the
   // X. The shared action footer rounds each face up to a whole logical px, and device-pixel
   // snapping moves a drawn edge by up to half a logical px.
-  const footer = [hudRow.quests, hudRow.galaxies, hudRow.close];
+  const footer = [hudRow.galaxies, hudRow.close];
   assert.ok(
     footer.every(
       (button, index) =>
@@ -3032,10 +3027,9 @@ try {
         Math.abs(button.height / hudRow.unit - 48) <= 0.1 &&
         Math.abs(button.top - hudRow.close.top) <= 0.5,
     ) &&
-      Math.abs(logical(hudRow.galaxies.left - hudRow.quests.right) - 16) <= 0.1 &&
       Math.abs(logical(hudRow.close.left - hudRow.galaxies.right) - 16) <= 0.1 &&
       Math.abs(hudRow.close.right - hudRow.closeX.right) <= 0.5,
-    "Quests, Galaxies and Close are their labels plus 32, up to a whole px, by 48, 16 apart, " +
+    "Galaxies and Close are their labels plus 32, up to a whole px, by 48, 16 apart, " +
       `Back under the X: ${JSON.stringify(hudRow)}`,
   );
   // The three zoom tools keep their spacing with the X at the right edge.
@@ -3147,7 +3141,6 @@ try {
     "recentre",
     ...shownPlaces,
     ...(travelTabbable ? ["map-travel"] : []),
-    "map-quests",
     "map-galaxies",
     "map-close",
     "map-close-x",
@@ -3156,26 +3149,7 @@ try {
   assert.deepEqual(
     tabbed,
     tabOrder,
-    `Tab moves through the tools, the places, Quests, Galaxies, Close and back to the X: ${tabbed}`,
-  );
-  // Quests: the shared Quests list over the map (src/ui/quests/questsScreen.ts). Opened from the
-  // map by the keyboard, its footer's primary is Back to the map and takes focus; Escape returns
-  // to the map as Back does.
-  const questsCard = page.locator(".ada-quests-screen");
-  await mapScreen.locator('[data-action="map-quests"]').focus();
-  await page.keyboard.press("Enter");
-  await questsCard.waitFor({ state: "visible" });
-  assert.deepEqual(
-    await page.evaluate(() => {
-      const active = document.activeElement;
-      return {
-        inCard: Boolean(active?.closest(".ada-quests-screen")),
-        primary: active?.getAttribute("data-ui-button-role") === "primary",
-        text: active?.textContent?.trim(),
-      };
-    }),
-    { inCard: true, primary: true, text: CONTENT.labels.questBack },
-    "Quests opened from the map focuses its primary Back",
+    `Tab moves through the tools, the places, Galaxies, Close and back to the X: ${tabbed}`,
   );
   // Each quest line's 24 disc centres in the 28 chip slot from the face's inset, so its label
   // starts on the text column (art/map.md "Quests modal").
@@ -3221,24 +3195,9 @@ try {
       )}`,
     );
   }
-  await proofsAt("map-quests", async (insets, view, name) => {
-    await checkMapHeader(insets, view, name);
-    await checkQuestColumn(insets, view, name);
-  });
+  await proofsAt("local-map-header", checkMapHeader);
   save("map-header-proof.json", mapHeaders);
-  save("quest-column-proof.json", questColumns);
-  events.checks.push(
-    "Each quest line's disc centres in its chip slot and its label starts on the text column " +
-      "at 1280x720 and on the notched phone",
-  );
-  events.checks.push(
-    "The map header starts SPACING.gap right of the pause press area and stays in its cap at " +
-      "1280x720 and on the notched phone, behind Quests too, with ten unscaled survey " +
-      "pips filled by tenths and the widest galaxy name at 100% inside the cap",
-  );
-  await page.keyboard.press("Escape");
-  await questsCard.waitFor({ state: "hidden" });
-  assert.ok(await mapScreen.isVisible(), "Escape closes Quests back to the map");
+  assert.equal(await mapScreen.locator('[data-action="map-quests"]').count(), 0);
   await mapScreen.locator('[data-action="map-close"]').focus();
   // A refused action stays pressable (aria-disabled), which Playwright treats as disabled.
   await mapEarth.click({ force: true });
@@ -3374,7 +3333,7 @@ try {
       jobText: jobLine?.textContent ?? "",
       lineHeight: jobLine ? parseFloat(getComputedStyle(jobLine).lineHeight) : 0,
       panel: box(screen.querySelector(".ada-map-panel")),
-      quests: box(screen.querySelector('[data-action="map-quests"]')),
+      galaxies: box(screen.querySelector('[data-action="map-galaxies"]')),
       header: box(screen.querySelector(".ada-map-header")),
       unit: Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")),
       devicePixel: 1 / devicePixelRatio,
@@ -3400,7 +3359,7 @@ try {
   assert.ok(
     headerShift >= -0.01 &&
       headerShift < jobPanel.devicePixel &&
-      jobPanel.panel.right <= jobPanel.quests.left - 8 * jobPanel.unit + 0.5,
+      jobPanel.panel.right <= jobPanel.galaxies.left - 8 * jobPanel.unit + 0.5,
     `The selection panel clears the footer: ${JSON.stringify(jobPanel)}`,
   );
   assert.ok(
@@ -3501,10 +3460,7 @@ try {
   const unmappedJob = "job:1:job:smoke-unmapped";
   await seedOnce(questsInput.save(), "ada-browser.quests-proofs.v1");
   await openPause();
-  await page.locator('[data-action="pause-map"]').click();
-  const questsMap = page.locator('[data-dialog="map"]');
-  await questsMap.waitFor({ state: "visible" });
-  await questsMap.locator('[data-action="map-quests"]').click();
+  await page.locator('[data-action="pause-quests"]').click();
   const questsList = page.locator(".ada-quests-screen");
   await questsList.waitFor({ state: "visible" });
   const questsShown = () =>
@@ -3548,16 +3504,12 @@ try {
       `${name}: the Quests list shows ${JSON.stringify(expected)}: ${JSON.stringify(shown)}`,
     );
   }
-  const footerButton = (label) =>
-    questsList.locator(".ada-quest-footer").getByRole("button", { exact: true, name: label });
-  // One proofsAt pass walks all three states at each size, so the page resizes twice, not six
-  // times, inside the browser container's memory ceiling.
   await proofsAt("quests-list-unmapped", async (insets, view, name) => {
     const size = name.slice("quests-list-unmapped-".length);
-    // Page one: the story and the job whose target is unmapped, Previous refused, Next available.
+    // The current galaxy shows the story and the job whose target is unmapped.
     await checkQuestList(insets, view, name, {
       lines: ["story:1:1", unmappedJob],
-      pager: [1, 0],
+      pager: [-1, -1],
     });
     await checkQuestColumn(insets, view, name);
     // The job's detail page: From its mapped station, To its unmapped target, refused.
@@ -3576,22 +3528,11 @@ try {
     );
     await questsList.locator('[data-action="quest-back"]').click();
     await questsList.locator(".ada-quest-list").waitFor({ state: "visible" });
-    // Page two: the other galaxy's job, Previous available and Next refused.
-    await footerButton(CONTENT.labels.next).click();
-    await questsList.locator('.ada-quest-list [data-quest-id="job:2:job:smoke-far"]').waitFor();
-    await capturePage(page, { path: `${output}/quests-list-paged-${size}.png` });
-    await checkQuestList(insets, view, `quests-list-paged-${size}`, {
-      lines: ["job:2:job:smoke-far"],
-      pager: [0, 1],
-    });
-    await footerButton(CONTENT.labels.previous).click();
-    await questsList.locator(`.ada-quest-list [data-quest-id="${unmappedJob}"]`).waitFor();
   });
   save("quests-proof.json", questProofs);
+  save("quest-column-proof.json", questColumns);
   events.checks.push(
-    "The shared Quests list pages three quests two at a time with Previous and Next, keeps a " +
-      "line whose target is unmapped, and its detail page refuses the unmapped To endpoint, " +
-      "at 1280x720 and on the notched phone",
+    "Pause Quests shows the current galaxy's job with an unmapped target and refuses its To endpoint",
   );
   // Back to title from a flight in danger: the start screen with the flight kept and saved, no
   // sleep scene; Continue resumes that flight exactly (rules.md "What each event keeps").

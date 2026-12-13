@@ -20,7 +20,7 @@ import { needleCourses } from "../needle/index.ts";
 import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { PennyPoint } from "../pennyMarkers.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
-import { leadIssuer, taskQuestId } from "../questDetails.ts";
+import { taskQuestId } from "../questDetails.ts";
 import { HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
@@ -145,7 +145,7 @@ function trackedPlace(
   return undefined;
 }
 
-/** Where a tracked task sends Ada: a lead's issuer, a chart sale's station, an activity's step or the job's. */
+/** Where a tracked task sends Ada: a chart sale's station, an activity's step or the job's. */
 function taskTrackTarget(
   model: TrackedTargetContext,
   f: FlightState,
@@ -154,11 +154,6 @@ function taskTrackTarget(
   job: IndicatorTarget | null,
   revealed: readonly RevealedMapPlace[],
 ): TrackedTrackTarget | undefined {
-  // A tracked lead marks its issuer, a station Ada has docked at.
-  const issuer = leadIssuer(f.galaxy, quest);
-  if (issuer !== null) {
-    return { id: issuer, label: trackedStationName(issuer) };
-  }
   // A tracked chart sale marks its held station, revealed until Ada discovers it.
   if (quest === chartsQuestId(f.galaxy)) {
     const chartStation = chartTrackStation(f);
