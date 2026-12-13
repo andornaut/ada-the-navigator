@@ -459,22 +459,20 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
 
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
-    expect(flight.track).toMatchObject({ id: workshop.id, kind: "point" });
+    expect(flight.track).toEqual({ kind: "story" });
     expect(model.toggleMapTracking(mapPlace(model, salvagers.id))).toBe(true);
-    expect(flight.track).toMatchObject({ id: salvagers.id, kind: "point" });
+    expect(flight.track).toEqual({ id: "job:1:delivery", kind: "quest" });
     expect(model.mapTracking(mapPlace(model, growers.id))).toEqual({
       kind: "other",
-      tracked: false,
+      tracked: true,
     });
-    expect(model.toggleMapTracking(mapPlace(model, growers.id))).toBe(true);
-    expect(flight.track).toMatchObject({ id: growers.id, kind: "point" });
     expect(model.toggleMapTracking(mapPlace(model, growers.id))).toBe(true);
     expect(flight.track).toBeUndefined();
     expect(tracked(model)).toEqual([]);
     expect(model.state.tasks[1]).toMatchObject({ id: "delivery" });
   });
 
-  it("keeps a point that becomes a quest target a neutral point track until Ada tracks the quest", () => {
+  it("keeps a point that becomes a quest target neutral until the existing pin is cleared", () => {
     const { model, progress, workshop } = fixture();
     // Before the story is introduced, this is an ordinary unknown signal.
     progress.introduced = false;
@@ -496,7 +494,7 @@ describe("Map tracking", () => {
       tracked: false,
     });
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
-    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
   });
 
   it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit on the story", () => {
@@ -541,7 +539,7 @@ describe("Map tracking", () => {
     expect(restoreSave(bad)).toBeNull();
   });
 
-  it("keeps the Map location separate from explicit quest tracking", () => {
+  it("shares an off-hop delivery link with Job Details while rejecting copied places", () => {
     const { flight, growers, model, progress, salvagers } = fixture();
     const project = galaxyProjects(1).find(({ site }) => site === growers.id)!;
     progress.resolved = true;
@@ -555,12 +553,54 @@ describe("Map tracking", () => {
     expect(model.trackQuest(project.id)).toBe(false);
     expect(model.quests.map(({ id }) => id)).not.toContain(project.id);
     expect(model.toggleMapTracking(place)).toBe(true);
-    expect(flight.track).toMatchObject({ id: growers.id, kind: "point" });
-    expect(model.isTrackedQuest(project.id)).toBe(false);
+    expect(flight.track).toEqual({ id: "job:1:delivery", kind: "quest" });
+    expect(model.isTrackedQuest("job:1:delivery")).toBe(true);
+    expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+    expect(model.stopTrackingQuest("job:1:delivery")).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(false);
+    expect(model.trackQuest("job:1:delivery")).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
     expect(model.toggleMapTracking(place)).toBe(true);
     expect(flight.track).toBeUndefined();
-    expect(model.trackQuest("job:1:delivery")).toBe(true);
-    expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+    expect(tracked(model)).toEqual([]);
+  });
+
+  it("shares an off-hop story link with Quest Details", () => {
+    const { growers, model, progress, workshop } = fixture();
+    exploreAround(progress, [growers, workshop]);
+    const id = "story:1:1";
+    const place = mapPlace(model, growers.id);
+    expect(model.mapPlaceQuests(place).map((entry) => entry.id)).toEqual([id]);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.isTrackedQuest(id)).toBe(false);
+    expect(tracked(model)).toEqual([]);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.isTrackedQuest(id)).toBe(true);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
+    expect(model.stopTrackingQuest(id)).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(false);
+    expect(model.trackQuest(id)).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+  });
+
+  it("keeps a shared non-station stop neutral until a linked quest is selected", () => {
+    const { flight, model, progress, workshop } = fixture();
+    exploreAround(progress, [workshop]);
+    const story = "story:1:1";
+    const job = "job:1:delivery";
+    model.state.tasks[1] = delivery(workshop);
+    const place = mapPlace(model, workshop.id);
+    expect(model.mapPlaceQuests(place).map(({ id }) => id)).toEqual([story, job]);
+    expect(model.stopTrackingQuest(story)).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toMatchObject({ id: place.id, kind: "point" });
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.trackQuest(job)).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toBeUndefined();
   });
 
   it("follows the job that advances from a pinned pickup location", () => {
@@ -570,8 +610,8 @@ describe("Map tracking", () => {
     model.state.tasks[1] = { ...delivery(salvagers), carrying: false };
     const place = mapPlace(model, growers.id);
     expect(model.mapPlaceQuests(place).map(({ id }) => id)).toEqual(["job:1:delivery"]);
-    expect(model.toggleMapTracking(place)).toBe(true);
-    expect(flight.track).toMatchObject({ id: growers.id, kind: "point" });
+    flight.track = { id: growers.id, kind: "point" };
+    look(model);
 
     model.state.tasks[1] = delivery(salvagers);
     look(model);
@@ -600,7 +640,7 @@ describe("Map tracking", () => {
 
     model.state.tasks[1] = delivery(salvagers);
     look(model);
-    expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(false);
+    expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(true);
     expect(model.trackedQuest).toBe("job:1:delivery");
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
   });
@@ -635,8 +675,16 @@ describe("Map tracking", () => {
     model.interact();
     expect(model.state.tasks[1]).toMatchObject({ carrying: true });
     expect(flight.track).toEqual(quest);
-    expect(model.mapTracking(mapPlace(model, station.id))?.tracked).toBe(false);
+    const pickup = mapPlace(model, station.id);
+    expect(model.mapPlaceQuests(pickup).map(({ id }) => id)).toEqual([quest.id]);
+    expect(model.mapTracking(pickup)?.tracked).toBe(true);
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+    expect(model.map?.places.filter(({ tracked }) => tracked).map(({ id }) => id)).toEqual([
+      salvagers.id,
+    ]);
+    expect(model.toggleMapTracking(pickup)).toBe(true);
+    expect(model.isTrackedQuest(quest.id)).toBe(false);
+    expect(model.trackQuest(quest.id)).toBe(true);
     model.undock();
     flight.player = { x: salvagers.x, y: salvagers.y };
     expect(model.contextAction).toBe("deliver");
@@ -652,6 +700,7 @@ describe("Map tracking", () => {
       x: 0,
       y: 0,
     });
+    const salvagers = ensureDestinationAt(CONTENT, "salvagers", { x: 6000, y: 0 }, flight);
     const chartStation = stations[0]!;
     const pickup = stations[1]!;
     ensureStation(CONTENT, chartStation.id, flight);
@@ -660,7 +709,7 @@ describe("Map tracking", () => {
     exploreAround(progress, [chartStation, pickup]);
     flight.player = { x: chartStation.x, y: chartStation.y };
     progress.unsoldCharts = [landmarkSites(1)[0]!.id];
-    model.state.tasks[1] = { ...delivery(chartStation), carrying: false, station: pickup.id };
+    model.state.tasks[1] = { ...delivery(salvagers), carrying: false, station: pickup.id };
     const place = mapPlace(model, chartStation.id);
     expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
     expect(model.toggleMapTracking(place)).toBe(true);
@@ -671,7 +720,15 @@ describe("Map tracking", () => {
 
     expect(model.trackQuest(chartsQuestId(1))).toBe(true);
     expect(model.mapTracking(place)?.tracked).toBe(true);
-    expect(model.toggleMapTracking(mapPlace(model, pickup.id))).toBe(true);
+
+    // The chart station is also the job's eventual drop-off, while its pickup is elsewhere.
+    model.state.tasks[1] = { ...delivery(chartStation), carrying: false, station: pickup.id };
+    const linked = mapPlace(model, chartStation.id);
+    expect(model.mapPlaceQuests(linked).map(({ id }) => id)).toEqual(["job:1:delivery"]);
+    expect(model.mapTracking(linked)?.tracked).toBe(false);
+    expect(model.toggleMapTracking(linked)).toBe(true);
+    expect(model.isTrackedQuest("job:1:delivery")).toBe(true);
+    expect(tracked(model)).toEqual([{ id: pickup.id, taskCategory: "job" }]);
     expect(flight.track).toEqual({ id: "job:1:delivery", kind: "quest" });
   });
 
@@ -684,7 +741,8 @@ describe("Map tracking", () => {
       const next = same ? growers : salvagers;
       model.state.tasks[1] = { ...delivery(next), carrying: false };
       const pin = same ? growers : salvagers;
-      expect(model.toggleMapTracking(mapPlace(model, pin.id))).toBe(true);
+      flight.track = { id: pin.id, kind: "point" };
+      look(model);
 
       model.state.tasks[1] = delivery(next);
       look(model);
@@ -703,7 +761,7 @@ describe("Map tracking", () => {
     if (selection === "quest") {
       expect(model.trackQuest("job:1:delivery")).toBe(true);
     } else {
-      expect(model.toggleMapTracking(mapPlace(model, salvagers.id))).toBe(true);
+      flight.track = { id: salvagers.id, kind: "point" };
     }
     const before = flight.track;
     flight.player = { x: salvagers.x, y: salvagers.y };
@@ -721,7 +779,7 @@ describe("Map tracking", () => {
     Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
     const place = mapPlace(model, "workshop");
     expect(model.mapPlaceQuests(place).map(({ id }) => id)).toContain("story:1:1");
-    expect(model.toggleMapTracking(place)).toBe(true);
+    model.state.flight!.track = { id: place.id, kind: "point" };
     const save = model.save();
     const point = restoreSave(save)?.flight?.track;
     expect(point).toMatchObject({ id: place.id, kind: "point" });

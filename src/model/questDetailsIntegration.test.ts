@@ -179,8 +179,9 @@ describe("GameModel map quest detail integration", () => {
     expect(model.mapTracking(place)?.tracked).toBe(true);
     expect(model.toggleMapTracking(place)).toBe(true);
     expect(model.trackQuest("job:2:hub-delivery")).toBe(true);
-    expect(model.mapTracking(place)?.tracked).toBe(true);
-    expect(model.toggleMapTracking(place)).toBe(true);
+    const sharedStop = model.map!.places.find(({ id }) => id === hub.id)!;
+    expect(model.mapTracking(sharedStop)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(sharedStop)).toBe(true);
     expect(model.state.flight?.track).toBeUndefined();
     expect(
       model.jobText({
