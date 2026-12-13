@@ -17,7 +17,7 @@ import { linkData } from "./manifest.ts";
 import { svgText } from "./svg-text.ts";
 import { ORE_RAMP } from "./ore.ts";
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
-import { depth, facesViewer, json, type Point, projectAt } from "./projection.ts";
+import { depth, facesViewer, json, type Point, polygonNormal, projectAt } from "./projection.ts";
 import {
   area,
   check,
@@ -213,19 +213,6 @@ function unit([x, y, z]: Point): Point {
 
 const dot = (a: Point, b: Point) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 
-function normal(points: readonly Point[]): Point {
-  let nx = 0;
-  let ny = 0;
-  let nz = 0;
-  for (const [i, a] of points.entries()) {
-    const b = points[(i + 1) % points.length]!;
-    nx += (a[1] - b[1]) * (a[2] + b[2]);
-    ny += (a[2] - b[2]) * (a[0] + b[0]);
-    nz += (a[0] - b[0]) * (a[1] + b[1]);
-  }
-  return [nx, ny, nz];
-}
-
 function oklch(L: number, C: number, h: number): string {
   const r = (h * Math.PI) / 180;
   return hex(fromOklab(L, C * Math.cos(r), C * Math.sin(r))).toUpperCase();
@@ -380,7 +367,7 @@ function crystalParts(
   const seatRamp = seatOf(ore);
   const stone: Painted[] = faces.map((face) => ({ face, ramp: STONE }));
   const tops = faces
-    .map((face, i) => ({ c: centroid(face), face, i, n: unit(normal(face)) }))
+    .map((face, i) => ({ c: centroid(face), face, i, n: unit(polygonNormal(face)) }))
     .filter(({ c, n }) => n[2] > 0.6 && c[2] > spec.height * 0.8)
     .sort((a, b) => b.c[2] - a.c[2]);
   // The crown facets nearest the yaw axis turn least across the frames.
@@ -428,7 +415,9 @@ function crystalParts(
       const outward = (f: Face): Face => {
         const fc = centroid(f);
         const o = axisAt(fc);
-        return dot(normal(f), [fc[0] - o[0], fc[1] - o[1], fc[2] - o[2]]) >= 0 ? f : f.toReversed();
+        return dot(polygonNormal(f), [fc[0] - o[0], fc[1] - o[1], fc[2] - o[2]]) >= 0
+          ? f
+          : f.toReversed();
       };
       return Array.from({ length: 6 }, (_, i) => {
         const j = (i + 1) % 6;
@@ -500,7 +489,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 const r5 = (v: number) => Math.round(v * 1e5) / 1e5;
 
 function tone(face: Face, ramp: readonly string[]): string {
-  const l = dot(unit(normal(face)), LIGHT);
+  const l = dot(unit(polygonNormal(face)), LIGHT);
   // Lit facets spread over the upper tones; facets turned from the light take the deepest.
   const steps = [0.9, 0.78, 0.6, 0.3];
   const i = steps.findIndex((s) => l >= s);
@@ -831,10 +820,10 @@ const VEIN_INSET = 0.22;
 function vein(faces: readonly Face[], seed: number, cluster: Cluster) {
   const rnd = seededRandom(seed * 29 + 11);
   const key = (p: Point) => p.map((v) => v.toFixed(6)).join(",");
-  const area3 = (f: Face) => Math.hypot(...normal(f)) / 2;
+  const area3 = (f: Face) => Math.hypot(...polygonNormal(f)) / 2;
   const info = faces.map((face, i) => {
     const c = centroid(face);
-    const n = unit(normal(face));
+    const n = unit(polygonNormal(face));
     const edges = face.map((p, k) => [key(p), key(face[(k + 1) % face.length]!)].sort().join("|"));
     const longest = Math.max(
       ...face.map((p, k) => {

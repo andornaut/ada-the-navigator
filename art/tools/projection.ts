@@ -13,10 +13,8 @@ export function rotate(headings: number, yaw: number, [x, y, z]: Point): Point {
   return [x * Math.cos(angle) - y * Math.sin(angle), x * Math.sin(angle) + y * Math.cos(angle), z];
 }
 
-// The view direction is (1, 1, 1): the projection collapses it to one screen point and
-// raises +z. A face is visible when its outward normal points toward that viewer.
-// A full polygon normal also handles concave outlines.
-export function facesViewer(points: readonly Point[]): boolean {
+// Newell normal of a polygon, without normalization.
+export function polygonNormal(points: readonly Point[]): Point {
   let nx = 0;
   let ny = 0;
   let nz = 0;
@@ -26,6 +24,14 @@ export function facesViewer(points: readonly Point[]): boolean {
     ny += (a[2] - b[2]) * (a[0] + b[0]);
     nz += (a[0] - b[0]) * (a[1] + b[1]);
   }
+  return [nx, ny, nz];
+}
+
+// The view direction is (1, 1, 1): the projection collapses it to one screen point and
+// raises +z. A face is visible when its outward normal points toward that viewer.
+// A full polygon normal also handles concave outlines.
+export function facesViewer(points: readonly Point[]): boolean {
+  const [nx, ny, nz] = polygonNormal(points);
   return nx + ny + nz > 0.00001;
 }
 

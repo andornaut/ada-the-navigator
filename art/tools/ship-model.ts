@@ -11,7 +11,15 @@ import {
 } from "@andornaut/art-kit/build/colour";
 
 import { fromOklab, hex, rgb, toOklab } from "./oklab.ts";
-import { facesViewer, type Point, projectAt, rotate, round, SHIP_HEADINGS } from "./projection.ts";
+import {
+  facesViewer,
+  type Point,
+  polygonNormal,
+  projectAt,
+  rotate,
+  round,
+  SHIP_HEADINGS,
+} from "./projection.ts";
 import { paintRegions } from "./ship-paths.ts";
 import type { V2 } from "./silhouette.ts";
 import {
@@ -340,22 +348,9 @@ const add = (a: Point, b: Point, t = 1): Point => [
   a[2] + b[2] * t,
 ];
 
-// Newell normal of a polygon, unnormalized.
-function normal(points: readonly Point[]): Point {
-  let nx = 0;
-  let ny = 0;
-  let nz = 0;
-  for (const [i, a] of points.entries()) {
-    const b = points[(i + 1) % points.length]!;
-    nx += (a[1] - b[1]) * (a[2] + b[2]);
-    ny += (a[2] - b[2]) * (a[0] + b[0]);
-    nz += (a[0] - b[0]) * (a[1] + b[1]);
-  }
-  return [nx, ny, nz];
-}
 // The polygon wound so its normal points along the hint.
 const facing = (hint: Point, points: Point[]) =>
-  dot(normal(points), hint) < 0 ? points.toReversed() : points;
+  dot(polygonNormal(points), hint) < 0 ? points.toReversed() : points;
 
 // A face's material. The three shells take a tone from the light per view; glass takes its
 // bands from the smooth canopy surface; the skirt and the mouths are flat.
@@ -838,7 +833,7 @@ function toned(pose: Pose, surface: Surface): { points: readonly Point[]; slot: 
   if (material === "skirt" || material === "engineOpening") {
     return [{ points: surface.points, slot: material }];
   }
-  const world = unit(normal(turned(pose, surface.points)));
+  const world = unit(polygonNormal(turned(pose, surface.points)));
   return [{ points: surface.points, slot: shellSlot(material, world) }];
 }
 
