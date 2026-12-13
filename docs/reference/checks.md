@@ -2,10 +2,11 @@
 
 ## Native commands and Make
 
-The npm scripts call the check recipes in `tests/container/check` directly and
-never enter Make; every recipe but `typecheck` and `bundle` refuses outside the
-check container. Choose the execution environment for the task. Preserve resource admission,
-load below 20, four CPUs, four test workers and the configured memory ceilings.
+Most npm scripts call the check recipes in `tests/container/check` directly.
+`npm run test:game-kit` launches the isolated profile through
+`tests/container/run`. Only `typecheck` and `bundle` can run outside the check
+container. Local admission requires load below 20. The container limits are
+four CPUs, four test workers and 4 GiB of memory.
 
 | Command                                | Work                                                                   |
 | -------------------------------------- | ---------------------------------------------------------------------- |
@@ -13,7 +14,7 @@ load below 20, four CPUs, four test workers and the configured memory ceilings.
 | `npm run typecheck`                    | `typecheck`: TypeScript alone, runnable in a plain Node container      |
 | `npm run lint`                         | `lint-only`: ShellCheck 0.11.0, Prettier, ESLint and Markdown lint     |
 | `npm test`                             | `test`: Vitest once with at most four workers, then the art tool tests |
-| `npm run test:game-kit`                | The game-owned game-kit consumer tests, run directly by Vitest         |
+| `npm run test:game-kit`                | Five Game Kit consumer suites in the isolated container                |
 | `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`      |
 | `make check`                           | Complete container profile, the default Make target                    |
 | `make lint`, `make test`, `make build` | Optional aliases for this repository's categories                      |
@@ -46,7 +47,7 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 ## Container profile and CI
 
 The project launcher `tests/container/run` has SHA-256
-`6284cfd5252877bcc863fabcb8d2f68f7b5375e26f27717c7ed134a751b63968`.
+`bbb59fca736bbffc1b73b27c9ce3e29b9b8b2e1a42350bda8da4353480aad1c3`.
 It builds the repository's custom dependency-cache image from the explicit
 `tests/container/context` inputs. The source Dockerfile uses Node.js 24.24.0 for
 local and CI checks.
@@ -58,6 +59,7 @@ Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
 category start, with a five-second limit. It preserves revision, source hash,
 dirty inventory and `SOURCE_DATE_EPOCH` provenance, and rejects changed source.
+`CHECK_MEMORY` can lower the 4 GiB limit for the image build and check container.
 `make check` exports no artifacts. Explicit `make build` exports `.cloudflare/output/v1/`;
 explicit `make test` exports only configured
 `TEST_OUTPUTS`, empty by default. Exports validate and replace ignored generated

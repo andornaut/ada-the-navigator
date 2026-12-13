@@ -3,18 +3,18 @@
 ## Check entry points
 
 `make check` is the standard container entry. The optional `lint`, `test` and
-`build` aliases support this repository's CI split. Native npm commands execute
-directly in the calling environment, without Make. CI uses the Make profile
+`build` aliases support this repository's CI split. Most npm commands execute
+directly in the calling environment. `npm run test:game-kit` invokes the capped
+launcher for the five consumer suites. CI uses the Make profile
 because the repository has a custom Dockerfile with its required dependency
 cache and inner dispatcher.
 
 `tests/container/run` has SHA-256
-`6284cfd5252877bcc863fabcb8d2f68f7b5375e26f27717c7ed134a751b63968`.
-The image build, dependency installation, literal command handling, exports,
-network profile, resource admission callback and provenance rules are unchanged.
+`bbb59fca736bbffc1b73b27c9ce3e29b9b8b2e1a42350bda8da4353480aad1c3`.
+The launcher enforces a 4 GiB ceiling for image builds and containers.
 Read-only Make categories use `/work/source` inside the existing writable `/work`
 tmpfs, so identity staging remains on that filesystem. Writable exec retains
-`/work`. There is no separate native-command container interface.
+`/work`.
 
 ## Runner and hook compatibility
 

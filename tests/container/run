@@ -5,7 +5,7 @@ checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 action=${1:-check}
 if (( $# )); then shift; fi
 read -r -a tasks <<< "${CHECK_TASKS:-}"
-if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != command ]]; then
+if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != command && ${action} != test:game-kit ]]; then
     printf '%s\n' 'CHECK_TASKS must declare at least one of lint, test or build.' >&2
     exit 2
 fi
@@ -17,6 +17,7 @@ for task in "${tasks[@]}"; do
 done
 case "${action}" in
     check|exec|command) ;;
+    test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
     lint|test|build)
         if [[ -z ${declared[${action}]:-} ]]; then printf 'This project does not declare a %s check.\n' "${action}" >&2; exit 2; fi
         ;;
@@ -34,9 +35,24 @@ scratch_size=${CHECK_SCRATCH_SIZE:-1g}
 work_size=${CHECK_WORK_SIZE:-2g}
 tmp_size=${CHECK_TMP_SIZE:-1g}
 memory_limit=${CHECK_MEMORY:-4g}
-for size in "${scratch_size}" "${work_size}" "${tmp_size}" "${memory_limit}"; do
+for size in "${scratch_size}" "${work_size}" "${tmp_size}"; do
     if [[ ! ${size} =~ ^[1-9][0-9]*[kKmMgG]?$ ]]; then printf 'Invalid container scratch size: %s\n' "${size}" >&2; exit 2; fi
 done
+if [[ ! ${memory_limit} =~ ^([1-9][0-9]*)([kKmMgG]?)$ ]]; then
+    printf '%s\n' 'CHECK_MEMORY must be a positive integer with an optional k, m or g suffix.' >&2
+    exit 2
+fi
+memory_amount=${BASH_REMATCH[1]}
+case "${BASH_REMATCH[2],,}" in
+    k) memory_max=4194304 ;;
+    m) memory_max=4096 ;;
+    g) memory_max=4 ;;
+    *) memory_max=4294967296 ;;
+esac
+if (( ${#memory_amount} > 10 )) || (( memory_amount > memory_max )); then
+    printf '%s\n' 'CHECK_MEMORY must not exceed 4 GiB.' >&2
+    exit 2
+fi
 container_user=19001:19001
 if [[ ${action} == exec ]]; then
     if [[ $(id -u) == 0 ]]; then printf '%s\n' 'Writable exec requires a non-root host user.' >&2; exit 2; fi
@@ -251,6 +267,7 @@ run_category() {
         mounts+=(--mount "type=bind,source=${scratch}/identity,target=/source-identity,readonly")
     fi
     if [[ ${category} == command ]]; then dispatcher='exec'; phase='exec'; fi
+    if [[ ${category} == test:game-kit ]]; then phase='test'; fi
     run_admission "${phase}"
     if [[ ${category} == exec ]]; then
         printf 'CLEANUP (added %s): Remove only after the owned container is absent.\nrun=%s\nscratch=%s\ncidfile=%s\n' \

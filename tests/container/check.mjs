@@ -93,6 +93,22 @@ const RECIPES = {
       "art/tools/character-check.ts",
     ],
   ],
+  "test:game-kit": [
+    node(
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--maxWorkers=4",
+      "--configLoader",
+      "runner",
+      "--no-cache",
+      "--no-fsModuleCache",
+      "src/input/state.test.ts",
+      "src/loading/progress.test.ts",
+      "src/pwa/updateOffer.test.ts",
+      "src/build/phaserBuild.test.ts",
+      "src/ui/layout/core/tokens.test.ts",
+    ),
+  ],
   typecheck: [
     node("node_modules/typescript/bin/tsc", "--noEmit"),
     node("node_modules/typescript/bin/tsc", "--noEmit", "--project", "tsconfig.node.json"),
