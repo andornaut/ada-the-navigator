@@ -531,7 +531,7 @@ function galaxyConstructionOptions(): Parameters<typeof createGalaxyMap>[1] {
   };
 }
 
-it.each(["1", "galaxy-jump", "galaxy-close-x"])(
+it.each(["1", "galaxy-jump", "galaxy-quest", "galaxy-close-x"])(
   "rejects unbound Galaxy Map control %s before the hidden screen is mounted",
   (id) => {
     const fixture = dom();
@@ -568,7 +568,7 @@ it.each(["1", "galaxy-jump", "galaxy-close-x"])(
     expect(mount).not.toHaveBeenCalled();
     expect(fixture.host.children.length).toBe(0);
     const actions = fixture.nodes.filter((node) => node.tag === "button");
-    expect(actions).toHaveLength(9);
+    expect(actions).toHaveLength(10);
     for (const element of actions) {
       expect(element.isConnected).toBe(false);
       expect(element.listeners.get("click") ?? []).toEqual([]);
@@ -610,9 +610,12 @@ it("checks all Galaxy Map controls in the attached hidden screen without reading
     const primary = screen
       .querySelectorAll("button")
       .find((node) => node.dataset.action === "galaxy-jump")!;
-    // The chart before the Jump leaf joins it, the leaf, then the mounted screen.
-    expect(audit.mock.calls).toEqual([[screen], [primary], [screen]]);
-    expect(screen.querySelectorAll("button")).toHaveLength(9);
+    const quest = screen
+      .querySelectorAll("button")
+      .find((node) => node.dataset.action === "galaxy-quest")!;
+    // The chart and each footer leaf are audited before auditing the mounted screen.
+    expect(audit.mock.calls).toEqual([[screen], [primary], [quest], [screen]]);
+    expect(screen.querySelectorAll("button")).toHaveLength(10);
     const view = mapView(null);
     map.show({
       ...view,
@@ -622,7 +625,7 @@ it("checks all Galaxy Map controls in the attached hidden screen without reading
     map.jump();
     map.show(null);
     expect(primary.isConnected).toBe(true);
-    expect(audit).toHaveBeenCalledTimes(3);
+    expect(audit).toHaveBeenCalledTimes(4);
     expect(policy).not.toHaveBeenCalled();
   } finally {
     map.dispose();

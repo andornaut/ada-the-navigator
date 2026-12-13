@@ -1375,6 +1375,7 @@ export function buildScene(scene: UiContext): void {
       earthTitle: label("galaxyEarthTitle"),
       galaxies: label("galaxies"),
       home: label("homeButton"),
+      job: label("job"),
       jump: label("jump"),
       jumpEarth: label("galaxyJumpEarth"),
       jumpTo: label("galaxyJumpTo"),
@@ -1423,6 +1424,12 @@ export function buildScene(scene: UiContext): void {
       }
     },
     onJumpRefused: () => apply(() => scene.model.refuseLockedJump()),
+    onQuest: (id, restore) =>
+      scene.model.galaxyMapQuest?.id === id &&
+      scene.controls.openGalaxyQuest(id, () => {
+        refreshScene(scene);
+        restore();
+      }),
     onStep: (delta) => apply(() => scene.model.stepGalaxy(delta)),
     // A marker can gain focus during its own pointer press. Its panel change keeps that press.
     onView: (position) => apply(() => scene.model.viewGalaxy(position), { preserveInput: true }),
@@ -1539,7 +1546,7 @@ export function buildScene(scene: UiContext): void {
     scene.controls.registerBack({
       back: closeGalaxyMap,
       isOpen: () =>
-        scene.galaxies.isOpen() &&
+        scene.galaxies.isVisible() &&
         !scene.controls.navigationCovered() &&
         (scene.model.galaxyMapShownInFlight || !scene.settingsOpen),
     }),
@@ -2222,6 +2229,7 @@ export function refreshScene(
   );
   const panel = scene.model.selectedPosition;
   const ship = scene.model.shipPosition;
+  const quest = scene.model.galaxyMapQuest;
   scene.galaxies.show(
     selected !== null && panel !== null && ship !== null
       ? {
@@ -2231,6 +2239,7 @@ export function refreshScene(
           panel,
           ship,
           stay: scene.model.galaxyMapStays,
+          ...(quest && scene.controls.canOpenGalaxyQuest() && { quest }),
         }
       : null,
   );

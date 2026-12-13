@@ -109,6 +109,55 @@ describe("quest tracking", () => {
     expect(model.trackQuest(chartsQuestId(1))).toBe(false);
   });
 
+  it("offers the Galaxy shortcut for the current tracked story or accepted job only", () => {
+    const { flight, model, progress } = fixture();
+    model.state.unlocked.push(3);
+    expect(model.galaxyMapQuest).toBeNull();
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyMapQuest).toEqual({ id: "story:1:1", kind: "story" });
+    Object.assign(progress, { questItem: "toolkit", stage: 2 });
+    expect(model.galaxyMapQuest).toEqual({ id: "story:1:2", kind: "story" });
+    model.stepGalaxy(1);
+    expect(model.galaxyMapQuest).toBeNull();
+    model.stepGalaxy(-1);
+    expect(model.galaxyMapQuest).toEqual({ id: "story:1:2", kind: "story" });
+    progress.resolved = true;
+    expect(model.galaxyMapQuest).toBeNull();
+    model.closeGalaxyMap();
+
+    const job = acceptJob(model, flight);
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyMapQuest).toEqual({ id: job, kind: "job" });
+    expect(model.stopTrackingQuest(job)).toBe(true);
+    expect(model.galaxyMapQuest).toBeNull();
+    expect(model.trackQuest(job)).toBe(true);
+    expect(model.galaxyMapQuest).toEqual({ id: job, kind: "job" });
+  });
+
+  it("keeps tracked posted leads and unsold charts out of the Galaxy footer", () => {
+    const { growers, model, progress } = fixture();
+    model.state.jobs.boards[1] = {
+      [growers.id]: [
+        {
+          id: "lead:poi:search",
+          item: "a watering can",
+          reward: 17,
+          rewardIsFinal: true,
+          station: growers.id,
+          target: { id: "search", x: 200, y: 200 },
+          type: "hunt",
+        },
+      ],
+    };
+    progress.unsoldCharts = ["charted"];
+    expect(model.openGalaxyMap()).toBe(true);
+    for (const id of [`lead:1:${growers.id}`, chartsQuestId(1)]) {
+      expect(model.trackQuest(id)).toBe(true);
+      expect(model.trackedQuest).toBe(id);
+      expect(model.galaxyMapQuest).toBeNull();
+    }
+  });
+
   it("tracks an accepted job, replacing the story", () => {
     const { flight, model } = fixture();
     expect(model.trackedQuest).toBe("story:1:1");

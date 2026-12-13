@@ -6,7 +6,7 @@ import { foregroundDirection } from "@andornaut/game-kit/runtime/ui/focusKeys";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { bindActionGroupFit } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
-import { focusDefault } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
+import { focusDefault, focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
@@ -87,6 +87,7 @@ export interface GalaxyMapLabels {
   /** The dialog's accessible name. */
   readonly galaxies: string;
   readonly home: string;
+  readonly job?: string;
   readonly jump: string;
   /** The destination action on Earth when Ada is away from it. */
   readonly jumpEarth: string;
@@ -125,6 +126,7 @@ export interface GalaxyMapView {
   readonly galaxies: readonly GalaxyMapEntry[];
   /** The route position the panel shows: the ship's, or a locked galaxy viewed. */
   readonly panel: RoutePosition;
+  readonly quest?: { readonly id: string; readonly kind: "story" | "job" };
   /** The route position the ship is on. */
   readonly ship: RoutePosition;
   /** Whether Jump reads Stay here: in flight, the panel on the galaxy Ada is flying in. */
@@ -146,6 +148,7 @@ export interface GalaxyMapOptions {
   readonly onJump: () => void;
   /** A refused Jump press on a locked galaxy, after the shared refusal feedback. */
   readonly onJumpRefused?: () => void;
+  readonly onQuest?: (id: string, restore: () => void) => boolean;
   /** Right (1) and Left (-1). */
   readonly onStep: (delta: 1 | -1) => void;
   /** A tap or focus on a marker. */
@@ -562,9 +565,18 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   let viewingEarth = false;
   let view: GalaxyMapView | null = null;
   let disposed = false;
+  let questCovered = false;
   const bindings: { dispose(): void }[] = [];
   const current = () =>
-    !disposed && view !== null && unlock === null && !("jumping" in screen.dataset);
+    !disposed &&
+    !questCovered &&
+    view !== null &&
+    unlock === null &&
+    !("jumping" in screen.dataset);
+  const selectedQuest = () =>
+    view?.stay && !view.atEarth && !view.flight && !viewingEarth && options.onQuest
+      ? view.quest
+      : undefined;
   const leaveFocus: (() => void)[] = [];
   const screen = document.createElement("div");
   screen.className = "ada-route";
@@ -773,9 +785,39 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   setButtonRole("primary", jump);
   bindings.push(jumpAction);
   jump.dataset.action = "galaxy-jump";
-  // Jump is the shared action footer's sole action, centred on the view across, its label
-  // wrapping at the panel's width.
+  const questAction = actions.button({
+    appearance: ADA_TEXT_BUTTON,
+    content: { kind: "text", label: "Quest" },
+    getAction: () => {
+      const quest = selectedQuest();
+      return current() && quest ? { activate: () => openQuest(quest.id) } : null;
+    },
+    getState: () => ({
+      availability: selectedQuest() ? { kind: "available" } : { kind: "omitted" },
+    }),
+  });
+  const quest = questAction.element;
+  quest.classList.add("ada-route-action");
+  setButtonRole("secondary", quest);
+  quest.dataset.action = "galaxy-quest";
+  bindings.push(questAction);
   const jumpFace = createFooterFace(jump);
+  const questFace = createFooterFace(quest);
+  function openQuest(id: string): void {
+    questCovered = shell.hidden = true;
+    const restore = () => {
+      questCovered = false;
+      if (!disposed && view) {
+        shell.hidden = false;
+        frame.fit();
+        jumpFooter.fit();
+        focusTarget(quest.hidden ? jump : quest);
+      }
+    };
+    if (!options.onQuest?.(id, restore)) {
+      restore();
+    }
+  }
   const jumpGroup = createFooterGroup(document);
   const jumpFooter = fittedFooter(
     jumpGroup,
@@ -784,12 +826,17 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         context: () => FOOTER_ROW,
         events: [VIEW_SCALE_EVENT],
         room: () => GALAXY_MAP_PANEL.width,
-        shown: () => screen.isConnected && !screen.hidden,
+        shown: () => screen.isConnected && !shell.hidden,
         width: "row",
         wrap: true,
       },
       jumpGroup,
-      () => [{ element: jumpFace, measure: jump, role: "primary" }],
+      () => [
+        { element: jumpFace, measure: jump, role: "primary" },
+        ...(quest.hidden
+          ? []
+          : [{ element: questFace, measure: quest, role: "secondary" as const }]),
+      ],
     ),
   );
   bindings.push(jumpFooter);
@@ -811,6 +858,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     jump: jumpFace,
     name,
     number,
+    quest: questFace,
     shot,
   };
 
@@ -926,6 +974,12 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     jumpAction.setContent({ kind: "text", label: destinationAction(labels, viewingEarth, view) });
     jumpAction.refresh();
     jumpFace.hidden = jump.hidden;
+    questAction.setContent({
+      kind: "text",
+      label: selectedQuest()?.kind === "job" ? (labels.job ?? "Job") : "Quest",
+    });
+    questAction.refresh();
+    questFace.hidden = quest.hidden;
     jumpFooter.fit();
     if (viewingEarth) {
       number.textContent = labels.earthKicker;
@@ -1178,9 +1232,10 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   };
   let panelLayout: ReturnType<typeof mountLayout<GalaxyPanelSchema>> | undefined;
   try {
-    // The native chart already contains its markers. The Jump leaf joins the screen at mount.
+    // The native chart already contains its markers. The footer leaves join the screen at mount.
     actions.assertBound(frame.card);
     actions.assertBound(jump);
+    actions.assertBound(quest);
     panelLayout = mountLayout<GalaxyPanelSchema>(
       {
         components: {
@@ -1217,9 +1272,9 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     shell.remove();
     throw error;
   }
-  // Keyboard order: the markers in route order, Earth, the destination action, then the close X.
+  // Keyboard order: the markers in route order, Earth, the footer actions, then the close X.
   // Tab and the arrow keys both step through it; Left and Right stay with the chart.
-  const focusOrder = () => [...markers.map(({ button }) => button), earth, jump, closeX];
+  const focusOrder = () => [...markers.map(({ button }) => button), earth, jump, quest, closeX];
   const leaveForeground = registerForegroundSurface({
     dismiss: () => ({
       activate: options.onClose,
@@ -1248,6 +1303,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       panelLayout.dispose();
     },
     isOpen: () => view !== null,
+    isVisible: () => !shell.hidden,
     /** A quantum jump begins: the panel and the destination action hide until the map closes. */
     jump(): void {
       invalidatePressScope(root);
@@ -1297,9 +1353,11 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
         invalidatePressScope(root);
       }
       view = next;
-      screen.hidden = shell.hidden = view === null;
+      screen.hidden = view === null;
+      shell.hidden = screen.hidden || questCovered;
       frame.fit();
       if (!view) {
+        questCovered = false;
         viewingEarth = false;
         skippedPointer = null;
         skippedSpace = false;

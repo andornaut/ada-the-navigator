@@ -2601,6 +2601,23 @@ export class GameModel {
   get galaxyMapStays(): boolean {
     return this.galaxyMapShownInFlight && this.galaxyMapSelection === this.state.selectedGalaxy;
   }
+  get galaxyMapQuest(): { readonly id: string; readonly kind: "story" | "job" } | null {
+    const flight = this.trackingFlight;
+    if (!this.galaxyMapStays || !flight) {
+      return null;
+    }
+    const tracked = this.trackedQuestTrack(flight);
+    if (!tracked) {
+      return null;
+    }
+    if (tracked.story) {
+      return { id: tracked.id, kind: "story" };
+    }
+    const task = this.state.tasks[flight.galaxy];
+    return task?.kind === "job" && taskQuestId(flight.galaxy, task) === tracked.id
+      ? { id: tracked.id, kind: "job" }
+      : null;
+  }
   /** The galaxy on show in the galaxy map's panel: the ship's, or a locked one viewed. */
   get galaxyMapSelection(): GalaxyNumber | null {
     const position = this.selectedPosition;

@@ -214,6 +214,8 @@ export interface Controls {
   dispose(): void;
   openSettings(): void;
   openContextQuests(context: ContextQuestDetails): boolean;
+  openGalaxyQuest(id: string, restore: () => void): boolean;
+  canOpenGalaxyQuest(): boolean;
   openMarkerDetails(
     details: {
       readonly title: string;
@@ -1010,6 +1012,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
   canvas.addEventListener("webglcontextlost", settings.refreshGraphics);
   canvas.addEventListener("webglcontextrestored", settings.refreshGraphics);
   const controls: Controls = {
+    canOpenGalaxyQuest: () => pause.canOpenGalaxyQuest(),
     closePause: () => pause.close(),
     closeSettings: () => {
       if (cheats.isOpen()) {
@@ -1081,6 +1084,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     navigationCovered,
     openAchievements: () => achievements.open(),
     openContextQuests,
+    openGalaxyQuest: (id, restore) =>
+      !disposed &&
+      requiredReady() &&
+      !document.hidden &&
+      !navigationCovered() &&
+      pause.openGalaxyQuest(id, restore),
     openMarkerDetails(details, origin, use) {
       if (!state.accepts() || modalOpen()) {
         return;

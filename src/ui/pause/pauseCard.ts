@@ -293,7 +293,8 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     reducedMotion: options.reducedMotion,
     shipFrame: (heading) => options.shipFrame?.(heading),
   });
-  let questRoot: "map" | "flight" | "pause" | "ship" = "map";
+  let questRoot: "map" | "flight" | "pause" | "ship" | "galaxy" = "map";
+  let returnToGalaxy: (() => void) | undefined;
   let returnToPlace: (() => void) | undefined;
   let shipDetailOrigin: HTMLElement | undefined;
   const questParentDismissal = {
@@ -307,6 +308,10 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         restoreShip();
       } else if (questRoot === "flight") {
         setOpen(false);
+      } else if (questRoot === "galaxy") {
+        const restore = returnToGalaxy;
+        returnToGalaxy = undefined;
+        restore?.();
       } else if (questRoot === "map") {
         const restore = returnToPlace;
         returnToPlace = undefined;
@@ -349,6 +354,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   let leaveLayer: (() => void) | undefined;
   let releaseUnderlay: (() => void) | undefined;
   const mapOpen = () => open && mapScreen.isOpen();
+  const canOpenGalaxyQuest = () => mapOpen() && !quests.isOpen() && !quests.isSuspended();
   const shipOpen = () => open && !ship.frame.hidden;
   // The map shows in the cards' and the dim's place; the Ship card in the Paused card's.
   const show = (view: "map" | "paused" | "ship", retainPause = false) => {
@@ -570,6 +576,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       layer?.dispose();
       layer = undefined;
       quests.close();
+      returnToGalaxy = undefined;
       returnToPlace = undefined;
       shipResource.close();
       shipWeapon.close();
@@ -740,7 +747,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       if (quests.isSuspended()) {
         if (questRoot === "pause") {
           show("paused", true);
-        } else if (questRoot !== "map") {
+        } else if (questRoot !== "map" && questRoot !== "galaxy") {
           mapScreen.close();
         }
         quests.resume();
@@ -754,6 +761,7 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
     }
   }
   return {
+    canOpenGalaxyQuest,
     close: () => {
       if (quests.isOpen()) {
         quests.back();
@@ -807,6 +815,15 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       setOpen(true);
       hidePause();
       return quests.openContext({ ...context, ...(use && { use }) });
+    },
+    openGalaxyQuest(id: string, restore: () => void): boolean {
+      const entry = state.questEntries?.find((quest) => quest.id === id);
+      if (!entry || !canOpenGalaxyQuest()) {
+        return false;
+      }
+      questRoot = "galaxy";
+      returnToGalaxy = restore;
+      return quests.openContext({ quests: [entry], targetId: id }, questParentDismissal);
     },
     /** Opens the modal as Menu in the state's context; Close returns focus to opener. */
     openMenu(opener?: HTMLElement): void {

@@ -1,7 +1,8 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 export type GalaxyPanelGroup = "screen" | "panel" | "text" | "footer";
-export type GalaxyPanelLeaf = "shot" | "number" | "name" | "flavor" | "development" | "jump";
+export type GalaxyPanelLeaf =
+  "shot" | "number" | "name" | "flavor" | "development" | "jump" | "quest";
 export type GalaxyPanelSchema = {
   group: { props: GalaxyPanelGroup; slots: "content" };
   leaf: { props: GalaxyPanelLeaf; slots: never };
@@ -30,6 +31,6 @@ export function galaxyPanelTree(): LayoutNode<GalaxyPanelSchema> {
       leaf("shot"),
       group("text", [leaf("number"), leaf("name"), leaf("flavor"), leaf("development")]),
     ]),
-    group("footer", [leaf("jump")]),
+    group("footer", [leaf("jump"), leaf("quest")]),
   ]);
 }
