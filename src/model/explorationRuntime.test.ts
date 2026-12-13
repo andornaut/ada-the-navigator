@@ -483,12 +483,20 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       model.targetMarkers(area).find((marker) => marker.id === issuer.id)?.trackedLabel;
     expect(trackedIssuer()).toBeUndefined();
     expect(issuerMarker(model)?.tracked).toBeUndefined();
+    expect(model.toggleMapTracking(postedMarker)).toBe(true);
+    expect(model.state.flight?.track).toMatchObject({ id: issuer.id, kind: "point" });
+    expect(model.toggleMapTracking(postedMarker)).toBe(true);
+    expect(model.state.flight?.track).toBeUndefined();
     expect(model.canTrackQuest(leadQuest)).toBe(true);
     expect(model.trackQuest(leadQuest)).toBe(true);
     expect(model.trackedQuest).toBe(leadQuest);
     // The edge label is the issuer's map name without its galaxy word.
     expect(trackedIssuer()).toBe(outcome!.leadStation!.replace(/^Sunflower /u, ""));
     expect(issuerMarker(model)?.tracked).toBe("job");
+    expect(model.mapTracking(postedMarker)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(postedMarker)).toBe(true);
+    expect(model.state.flight?.track).toBeUndefined();
+    expect(model.trackQuest(leadQuest)).toBe(true);
     expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
     expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);
     expect(restoreSave(model.save())?.jobs.boards[1]![issuer.id]).toEqual([offer]);

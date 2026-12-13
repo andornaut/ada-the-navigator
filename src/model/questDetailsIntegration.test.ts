@@ -152,6 +152,36 @@ describe("GameModel map quest detail integration", () => {
     expect(questRoute(quest, map.places)).toEqual([
       { kind: "target", location: { id: hub.id, label: name, symbol: "station" }, place },
     ]);
+    if (model.isTrackedQuest(quest.id)) {
+      expect(model.stopTrackingQuest(quest.id)).toBe(true);
+    }
+    expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.state.flight?.track).toEqual({ kind: "story" });
+    expect(model.trackedQuest).toBe(quest.id);
+    expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: true });
+    model.state.tasks[2] = {
+      carrying: true,
+      id: "hub-delivery",
+      item: "a parcel",
+      kind: "job",
+      reward: 17,
+      rewardIsFinal: true,
+      station: "station:0,0",
+      target: { id: hub.id, x: hub.x, y: hub.y },
+      type: "delivery",
+    };
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.trackedQuest).toBeNull();
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.state.flight?.track).toMatchObject({ id: hub.id, kind: "point" });
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.trackQuest("job:2:hub-delivery")).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(model.state.flight?.track).toBeUndefined();
     expect(
       model.jobText({
         id: "hub-delivery",

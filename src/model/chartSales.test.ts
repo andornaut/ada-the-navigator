@@ -342,7 +342,7 @@ describe("chart sales", () => {
       const stale = markerAtIris()!;
       const place = model.map!.places.find(({ id }) => id === iris.id)!;
       expect(place.label).toBe(marker.trackedLabel);
-      expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
+      expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: true });
       expect(model.mapPlaceQuests(place).map(({ id }) => id)).toContain(chart);
       const knowledge = structuredClone(progress.markerKnowledge);
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);

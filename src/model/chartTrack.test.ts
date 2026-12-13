@@ -230,7 +230,7 @@ describe("chart sale tracking", () => {
     });
   });
 
-  it("opens a chart quest from the revealed waypoint and pins that station across Continue", () => {
+  it("untracks a chart quest from its revealed station and preserves a saved legacy pin", () => {
     const model = flying();
     const flight = model.state.flight!;
     unsold(model);
@@ -238,15 +238,18 @@ describe("chart sale tracking", () => {
     const id = chartTrackStation(flight)!;
     const station = mapPlace(model, id)!;
     expect(model.mapPlaceQuests(station).map((entry) => entry.id)).toContain(CHARTS);
+    expect(model.mapTracking(station)).toEqual({ kind: "station", tracked: true });
     expect(model.toggleMapTracking(station)).toBe(true);
-    expect(flight.track).toEqual({ id, kind: "point", waypoint: true });
-    expect(mapPlace(model, id)).toMatchObject({ identified: true, tracked: "manual" });
+    expect(flight.track).toBeUndefined();
+    expect(model.toggleMapTracking(station)).toBe(false);
     expect(model.state.progress[1].stations).not.toContain(id);
 
+    flight.track = { id, kind: "point", waypoint: true };
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     resumed.continueGame();
     expect(resumed.state.flight?.track).toEqual(flight.track);
     const pinned = mapPlace(resumed, id)!;
+    expect(resumed.mapTracking(pinned)).toEqual({ kind: "station", tracked: true });
     expect(resumed.mapPlaceQuests(pinned).map((entry) => entry.id)).toContain(CHARTS);
     expect(resumed.toggleMapTracking(pinned)).toBe(true);
     expect(resumed.state.flight?.track).toBeUndefined();

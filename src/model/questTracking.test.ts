@@ -548,7 +548,7 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
   });
 
-  it("follows a location track when docking fills the missing delivery cargo", () => {
+  it("tracks a station's current delivery quest, follows pickup and clears on delivery", () => {
     const { flight, model, progress, salvagers } = fixture();
     progress.resolved = true;
     const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
@@ -559,12 +559,62 @@ describe("Map tracking", () => {
     progress.stations.push(station.id);
     exploreAround(progress, [station, salvagers]);
     model.state.tasks[1] = { ...delivery(salvagers), carrying: false, station: station.id };
-    expect(model.toggleMapTracking(mapPlace(model, station.id))).toBe(true);
+    const place = mapPlace(model, station.id);
+    const quest = { id: "job:1:delivery", kind: "quest" };
+    expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toEqual(quest);
+    expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: true });
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toBeUndefined();
+    expect(model.trackQuest(quest.id)).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toBeUndefined();
+    expect(model.toggleMapTracking(place)).toBe(true);
 
     flight.player = { x: station.x, y: station.y };
     expect(model.contextAction).toBe("dock");
     model.interact();
     expect(model.state.tasks[1]).toMatchObject({ carrying: true });
+    expect(flight.track).toEqual(quest);
+    expect(model.mapTracking(mapPlace(model, station.id))?.tracked).toBe(false);
+    expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
+    model.undock();
+    flight.player = { x: salvagers.x, y: salvagers.y };
+    expect(model.contextAction).toBe("deliver");
+    model.interact();
+    expect(model.state.tasks[1]).toBeUndefined();
+    expect(flight.track).toBeUndefined();
+  });
+
+  it("keeps an untracked chart sale contextual and can replace it with a delivery", () => {
+    const { flight, model, progress } = fixture();
+    progress.resolved = true;
+    const stations = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
+      x: 0,
+      y: 0,
+    });
+    const chartStation = stations[0]!;
+    const pickup = stations[1]!;
+    ensureStation(CONTENT, chartStation.id, flight);
+    ensureStation(CONTENT, pickup.id, flight);
+    progress.stations.push(chartStation.id, pickup.id);
+    exploreAround(progress, [chartStation, pickup]);
+    flight.player = { x: chartStation.x, y: chartStation.y };
+    progress.unsoldCharts = [landmarkSites(1)[0]!.id];
+    model.state.tasks[1] = { ...delivery(chartStation), carrying: false, station: pickup.id };
+    const place = mapPlace(model, chartStation.id);
+    expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: false });
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toMatchObject({ id: chartStation.id, kind: "point" });
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(place)).toBe(true);
+    expect(flight.track).toBeUndefined();
+
+    expect(model.trackQuest(chartsQuestId(1))).toBe(true);
+    expect(model.mapTracking(place)?.tracked).toBe(true);
+    expect(model.toggleMapTracking(mapPlace(model, pickup.id))).toBe(true);
     expect(flight.track).toEqual({ id: "job:1:delivery", kind: "quest" });
   });
 

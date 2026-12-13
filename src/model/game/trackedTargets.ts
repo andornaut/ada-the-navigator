@@ -11,6 +11,7 @@ import {
   CARTWHEEL_APPROACH_TARGET,
   cartwheelApproachWaypoint,
 } from "../cartwheel/approach/index.ts";
+import { chartsQuestId } from "../chartSales.ts";
 import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
 import { landmarkById, landmarkLabel } from "../landmarks.ts";
 import type { RevealedMapPlace } from "../map.ts";
@@ -159,9 +160,11 @@ function taskTrackTarget(
     return { id: issuer, label: trackedStationName(issuer) };
   }
   // A tracked chart sale marks its held station, revealed until Ada discovers it.
-  const chartStation = chartTrackStation(f);
-  if (chartStation !== null) {
-    return trackedPlace(model, f, known, () => revealed, chartStation);
+  if (quest === chartsQuestId(f.galaxy)) {
+    const chartStation = chartTrackStation(f);
+    return chartStation === null
+      ? undefined
+      : trackedPlace(model, f, known, () => revealed, chartStation);
   }
   const task = model.state().tasks[f.galaxy];
   if (!task || taskQuestId(f.galaxy, task) !== quest) {

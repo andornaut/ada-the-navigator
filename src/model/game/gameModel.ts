@@ -5645,13 +5645,13 @@ export class GameModel {
     });
   }
 
-  /** The selected place's location tracking action, using its projected disclosure. */
+  /** The selected place's tracking action, using its projected disclosure. */
   mapTracking(place: MapPlace): MapTracking | null {
     const flight = this.trackingFlight;
     return flight &&
       this.mapPlaceViews.get(place) === flight &&
       place.hostileStationStatus !== "removed"
-      ? this.pointTrackingAction(flight, place)
+      ? this.pointTrackingAction(flight, place, this.mapStationQuest(flight, place))
       : null;
   }
 
@@ -5687,7 +5687,7 @@ export class GameModel {
     );
   }
 
-  /** Toggle a live Map location without selecting an associated quest. */
+  /** Toggle the tracking action for a live Map place. */
   toggleMapTracking(place: MapPlace): boolean {
     const flight = this.trackingFlight;
     const current = flight ? this.currentMapPlace(flight, place) : undefined;
@@ -5701,7 +5701,33 @@ export class GameModel {
         Boolean(current.optionalEncounter) ||
         current.kind === "holodisk" ||
         current.kind === "hostileStation");
-    return this.togglePointTrack(flight, current, undefined, waypoint);
+    return this.togglePointTrack(flight, current, this.mapStationQuest(flight, current), waypoint);
+  }
+
+  /** A station tracks its exact current quest hop, with a point fallback for shared stops. */
+  private mapStationQuest(flight: FlightState, place: MapPlace): string | undefined {
+    const { id, identified, symbol } = place;
+    if (
+      !identified ||
+      (symbol !== "station" && symbol !== "hostileStation") ||
+      this.pointTracked(flight, id)
+    ) {
+      return undefined;
+    }
+    const tracked = this.trackedQuestTrack(flight);
+    if (tracked && this.questStepTarget(flight, tracked.id, tracked.story) === id) {
+      return tracked.id;
+    }
+
+    const { galaxy } = flight;
+    const story = this.storyQuest(galaxy);
+    const task = this.state.tasks[galaxy];
+    const held = task && taskQuestId(galaxy, task);
+    const atStation = [
+      story && story !== tracked?.id && this.questStepTarget(flight, story, true) === id && story,
+      held && held !== tracked?.id && this.questStepTarget(flight, held, false) === id && held,
+    ].filter((quest): quest is string => typeof quest === "string");
+    return atStation.length === 1 ? atStation[0] : undefined;
   }
 
   private pointTrackingAction(
