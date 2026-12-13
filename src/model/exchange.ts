@@ -1,3 +1,5 @@
+import { isNonnegativeSafeInteger } from "@andornaut/game-kit/runtime/json";
+
 import { type ExchangeRates, IMMEDIATE_EXCHANGE_UNIT_COST } from "../data/exchange.ts";
 
 export interface ExchangeBalances {
@@ -32,8 +34,6 @@ export type ExchangeRefusal = {
 };
 export type ExchangePreview = ExchangeQuote | ExchangeRefusal;
 
-const whole = (amount: number): boolean => Number.isSafeInteger(amount) && amount >= 0;
-
 /** Quotes an exact integer exchange without mutating the balances. */
 export function quoteExchange(
   rates: ExchangeRates,
@@ -41,22 +41,26 @@ export function quoteExchange(
   order: ExchangeOrder,
 ): ExchangePreview {
   if (
-    !whole(rates.buyOre) ||
-    !whole(rates.sellOre) ||
+    !isNonnegativeSafeInteger(rates.buyOre) ||
+    !isNonnegativeSafeInteger(rates.sellOre) ||
     rates.sellOre === 0 ||
     rates.buyOre <= rates.sellOre
   ) {
     return { kind: "refused", reason: "invalidRates" };
   }
-  if (!whole(balances.ore) || !whole(balances.stardust)) {
+  if (!isNonnegativeSafeInteger(balances.ore) || !isNonnegativeSafeInteger(balances.stardust)) {
     return { kind: "refused", reason: "invalidBalances" };
   }
-  if (!whole(order.amount) || order.amount === 0 || !["buy", "sell"].includes(order.direction)) {
+  if (
+    !isNonnegativeSafeInteger(order.amount) ||
+    order.amount === 0 ||
+    !["buy", "sell"].includes(order.direction)
+  ) {
     return { kind: "refused", reason: "invalidAmount" };
   }
   const unitPrice = order.direction === "buy" ? rates.buyOre : rates.sellOre;
   const totalPrice = order.amount * unitPrice;
-  if (!whole(totalPrice)) {
+  if (!isNonnegativeSafeInteger(totalPrice)) {
     return { kind: "refused", reason: "overflow" };
   }
   if (order.direction === "buy" && totalPrice > balances.stardust) {
@@ -69,7 +73,7 @@ export function quoteExchange(
     order.direction === "buy"
       ? { ore: balances.ore + order.amount, stardust: balances.stardust - totalPrice }
       : { ore: balances.ore - order.amount, stardust: balances.stardust + totalPrice };
-  if (!whole(after.ore) || !whole(after.stardust)) {
+  if (!isNonnegativeSafeInteger(after.ore) || !isNonnegativeSafeInteger(after.stardust)) {
     return { kind: "refused", reason: "overflow" };
   }
   return {
@@ -134,7 +138,7 @@ export function previewImmediateExchange(
   if (!EXCHANGE_AMOUNTS.includes(amount) || (resource !== "ore" && resource !== "stardust")) {
     return { kind: "refused", reason: "invalidAmount" };
   }
-  if (!whole(balances.ore) || !whole(balances.stardust)) {
+  if (!isNonnegativeSafeInteger(balances.ore) || !isNonnegativeSafeInteger(balances.stardust)) {
     return { kind: "refused", reason: "invalidBalances" };
   }
   const payment = resource === "ore" ? "stardust" : "ore";
@@ -143,7 +147,7 @@ export function previewImmediateExchange(
     return { kind: "refused", reason: payment === "ore" ? "notEnoughOre" : "cantAfford" };
   }
   const received = balances[resource] + amount;
-  if (!whole(received)) {
+  if (!isNonnegativeSafeInteger(received)) {
     return { kind: "refused", reason: "overflow" };
   }
   const after = { ...balances, [payment]: balances[payment] - totalPrice, [resource]: received };

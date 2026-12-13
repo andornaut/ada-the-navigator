@@ -1,4 +1,9 @@
-import { isFiniteNumber, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
+import {
+  isFiniteNumber,
+  isNonnegative,
+  isNonnegativeSafeInteger,
+  isRecord,
+} from "@andornaut/game-kit/runtime/json";
 
 import { DEFERRED_FLIGHT_ACHIEVEMENTS } from "../data/achievements.ts";
 import { ACTIVITIES } from "../data/activities.ts";
@@ -74,10 +79,8 @@ export function achievementState(value: unknown): boolean {
       (Array.isArray(value.hostileStationsDefeated) &&
         new Set(value.hostileStationsDefeated).size === value.hostileStationsDefeated.length &&
         value.hostileStationsDefeated.every(isHostileStationSiteId))) &&
-    (value.oreCollected === undefined ||
-      (isNonnegative(value.oreCollected) && Number.isSafeInteger(value.oreCollected))) &&
-    (value.emergencyReturns === undefined ||
-      (isNonnegative(value.emergencyReturns) && Number.isSafeInteger(value.emergencyReturns))) &&
+    (value.oreCollected === undefined || isNonnegativeSafeInteger(value.oreCollected)) &&
+    (value.emergencyReturns === undefined || isNonnegativeSafeInteger(value.emergencyReturns)) &&
     (value.pendingFlightCelebrations === undefined ||
       (Array.isArray(value.pendingFlightCelebrations) &&
         new Set(value.pendingFlightCelebrations).size === value.pendingFlightCelebrations.length &&
@@ -87,8 +90,7 @@ export function achievementState(value: unknown): boolean {
             Array.isArray(value.unlocked) &&
             value.unlocked.includes(id),
         ))) &&
-    (value.defeats === undefined ||
-      (isNonnegative(value.defeats) && Number.isSafeInteger(value.defeats))) &&
+    (value.defeats === undefined || isNonnegativeSafeInteger(value.defeats)) &&
     achievementQuantities(value.earnedTrackLevels, (id) =>
       Object.hasOwn(ECONOMY.trackPrices, id)
         ? ECONOMY.trackPrices[id as UpgradeTrack].length + 1
