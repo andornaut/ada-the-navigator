@@ -334,6 +334,13 @@ text and a dark leading icon. Keyboard focus draws the
 track and knob keep their on or off art. In forced colors a pressed row uses
 `ButtonText` with `ButtonFace` text and retains the authored icon colours.
 
+Settings draws the switch and visible status together when the row has a
+verified opaque backdrop. Target an 8 logical pixel gap from the painted
+switch to the status glyphs, rounded to the nearest device pixel at the
+rendered scale. Use native rendering in forced colors and when the backdrop
+or fit cannot be verified. The native button provides the hit area, focus,
+accessible name and checked state in either rendering mode.
+
 | Frame          | Source                                           | Track                            | Knob                    | Mark                                       |
 | -------------- | ------------------------------------------------ | -------------------------------- | ----------------------- | ------------------------------------------ |
 | `on`           | `public/art/ui/icons/ui-switch-on.svg`           | Switch on, with its edge         | Switch knob, shaded     | Tick on the track, `#ffffff`               |
