@@ -61,6 +61,17 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 
 const node = (script, ...rest) => ["node", script, ...rest];
 const artRebuildCheck = node("art/build.ts", "--check");
+const unitTests = [
+  node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
+  [
+    "node",
+    "--test",
+    "--test-concurrency=4",
+    "art/tools/**/*.test.ts",
+    "art/tools/ship-check.ts",
+    "art/tools/character-check.ts",
+  ],
+];
 const RECIPES = {
   build: [["bundle"]],
   bundle: [node("node_modules/vite/bin/vite.js", "build")],
@@ -81,18 +92,9 @@ const RECIPES = {
     node("node_modules/eslint/bin/eslint.js", "--max-warnings", "0", "."),
     node("node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs"),
   ],
-  test: [
-    ...(args.length === 0 ? [artRebuildCheck] : []),
-    node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
-    [
-      "node",
-      "--test",
-      "--test-concurrency=4",
-      "art/tools/**/*.test.ts",
-      "art/tools/ship-check.ts",
-      "art/tools/character-check.ts",
-    ],
-  ],
+  test: args.length === 0 ? [artRebuildCheck, ...unitTests] : unitTests,
+  "test:art": [artRebuildCheck],
+  "test:unit": unitTests,
   "test:game-kit": [
     node(
       "node_modules/vitest/vitest.mjs",

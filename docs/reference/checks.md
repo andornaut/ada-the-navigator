@@ -47,7 +47,7 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 ## Container profile and CI
 
 The project launcher `tests/container/run` has SHA-256
-`bbb59fca736bbffc1b73b27c9ce3e29b9b8b2e1a42350bda8da4353480aad1c3`.
+`7109193f5c52089d85bf5794e0d068f3e5ac9b5f68133bbe20fe4c91b9e48084`.
 It builds the repository's custom dependency-cache image from the explicit
 `tests/container/context` inputs. The source Dockerfile uses Node.js 24.24.0 for
 local and CI checks.
@@ -59,6 +59,10 @@ Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
 category start, with a five-second limit. It preserves revision, source hash,
 dirty inventory and `SOURCE_DATE_EPOCH` provenance, and rejects changed source.
+For unfiltered `make test` and `make check`, the aggregate art rebuild runs
+before the unit and art tool suites. The two sequential containers use the same
+source snapshot and each gets the standard 900-second timeout. Focused runs use
+one container and skip the aggregate rebuild.
 `CHECK_MEMORY` can lower the 4 GiB limit for the image build and check container.
 `make check` exports no artifacts. Explicit `make build` exports `.cloudflare/output/v1/`;
 explicit `make test` exports only configured

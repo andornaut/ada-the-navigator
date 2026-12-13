@@ -10,8 +10,10 @@ because the repository has a custom Dockerfile with its required dependency
 cache and inner dispatcher.
 
 `tests/container/run` has SHA-256
-`bbb59fca736bbffc1b73b27c9ce3e29b9b8b2e1a42350bda8da4353480aad1c3`.
+`7109193f5c52089d85bf5794e0d068f3e5ac9b5f68133bbe20fe4c91b9e48084`.
 The launcher enforces a 4 GiB ceiling for image builds and containers.
+Unfiltered Make test runs give the art rebuild and the test suites separate
+container timeouts against one source snapshot.
 Read-only Make categories use `/work/source` inside the existing writable `/work`
 tmpfs, so identity staging remains on that filesystem. Writable exec retains
 `/work`.

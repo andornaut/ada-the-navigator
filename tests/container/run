@@ -247,6 +247,7 @@ for output in "${outputs[@]}"; do
 done
 run_category() {
     local category=$1 network=none status dispatcher=${1} phase=${1}
+    local export_category=${export_requested}
     shift
     if [[ ${category} == exec ]]; then network=bridge; fi
     if [[ ${category} == lint ]]; then network=${CHECK_NETWORK_LINT:-none}; fi
@@ -267,7 +268,8 @@ run_category() {
         mounts+=(--mount "type=bind,source=${scratch}/identity,target=/source-identity,readonly")
     fi
     if [[ ${category} == command ]]; then dispatcher='exec'; phase='exec'; fi
-    if [[ ${category} == test:game-kit ]]; then phase='test'; fi
+    if [[ ${category} == test:* ]]; then phase='test'; fi
+    if [[ ${category} == test:art ]]; then export_category=0; fi
     run_admission "${phase}"
     if [[ ${category} == exec ]]; then
         printf 'CLEANUP (added %s): Remove only after the owned container is absent.\nrun=%s\nscratch=%s\ncidfile=%s\n' \
@@ -294,7 +296,7 @@ run_category() {
         --env "CHECK_TASKS=${CHECK_TASKS:-}" --env "COMMAND=${COMMAND:-}" \
         --env "CHECK_REVISION=${revision}" --env "CHECK_SOURCE_SHA256=${source_hash}" --env "CHECK_SOURCE_DIRTY=${source_dirty}" \
         --env "SOURCE_DATE_EPOCH=${source_epoch}" \
-        --env "BUILD_OUTPUTS=${BUILD_OUTPUTS:-}" --env "TEST_OUTPUTS=${TEST_OUTPUTS:-}" --env "CHECK_EXPORT=${export_requested}" \
+        --env "BUILD_OUTPUTS=${BUILD_OUTPUTS:-}" --env "TEST_OUTPUTS=${TEST_OUTPUTS:-}" --env "CHECK_EXPORT=${export_category}" \
         --env "CHECK_WRITABLE=$([[ ${category} == exec ]] && printf 1 || printf 0)" \
         --entrypoint /bin/sh "${image}" -ec '
             mkdir -p /scratch/home
@@ -308,7 +310,7 @@ run_category() {
             if [ "$CHECK_WRITABLE" = 1 ]; then export HUSKY=0; fi
             if [ "$CHECK_EXPORT" = 1 ]; then
                 /opt/check/run "$@" >&2
-                if [ "$1" = test ]; then set -- $TEST_OUTPUTS; else set -- $BUILD_OUTPUTS; fi
+                case "$1" in test|test:unit) set -- $TEST_OUTPUTS ;; *) set -- $BUILD_OUTPUTS ;; esac
                 for output in "$@"; do
                     case "$(realpath -e "$output")" in "$workspace"/*) ;; *) printf "Build output escapes work directory: %s\n" "$output" >&2; exit 2 ;; esac
                     if [ -n "$(find "$output" ! -type f ! -type d -print -quit)" ]; then
@@ -325,20 +327,36 @@ run_category() {
     set -e
     return "${status}"
 }
+retire_container() {
+    timeout --signal=TERM --kill-after=2 10 docker rm "$(cat "${cidfile}")" >/dev/null
+    unlink "${cidfile}"
+}
+run_check_phase() {
+    if [[ $1 == test && $# == 1 ]]; then
+        if [[ ${export_requested} == 1 ]]; then
+            run_category test:art >&2
+        else
+            run_category test:art
+        fi
+        retire_container
+        run_category test:unit
+    else
+        run_category "$@"
+    fi
+}
 if [[ ${action} == check ]]; then
     for task in "${tasks[@]}"; do
-        run_category "${task}"
-        timeout --signal=TERM --kill-after=2 10 docker rm "$(cat "${cidfile}")" >/dev/null
-        unlink "${cidfile}"
+        run_check_phase "${task}"
+        retire_container
     done
-elif [[ ${export_requested} == 1 ]]; then
-    focused=()
-    if [[ ${action} == test && -n ${TEST_ARGS:-} ]]; then read -r -a focused <<< "${TEST_ARGS}"; fi
-    run_category "${action}" "${focused[@]}" "$@" > "${scratch}/artifacts.tar"
 else
     focused=()
     if [[ ${action} == test && -n ${TEST_ARGS:-} ]]; then read -r -a focused <<< "${TEST_ARGS}"; fi
-    run_category "${action}" "${focused[@]}" "$@"
+    if [[ ${export_requested} == 1 ]]; then
+        run_check_phase "${action}" "${focused[@]}" "$@" > "${scratch}/artifacts.tar"
+    else
+        run_check_phase "${action}" "${focused[@]}" "$@"
+    fi
 fi
 if [[ ${action} != exec ]]; then
     if [[ -e ${marker_path} || -L ${marker_path} ]]; then printf 'Source has active writable execution: %s\n' "${marker_path}" >&2; exit 125; fi
