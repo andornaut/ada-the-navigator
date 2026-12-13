@@ -1,3 +1,4 @@
+import { isNonEmptyString } from "@andornaut/game-kit/runtime/json";
 import { LOADER_CONFIG } from "@andornaut/game-kit/runtime/load/loaderConfig";
 import {
   createLoadingAttempts,
@@ -30,7 +31,7 @@ function record(entry: unknown): Record<string, unknown> {
 
 function bitmapPath(entry: unknown): string {
   const { png } = record(entry);
-  if (typeof png !== "string" || !png) {
+  if (!isNonEmptyString(png)) {
     throw new Error("Required UI bitmap path is missing");
   }
   return png;
@@ -38,7 +39,7 @@ function bitmapPath(entry: unknown): string {
 
 function iconPath(entry: unknown): string {
   const { key, svg } = record(entry);
-  if (typeof key !== "string" || !key || typeof svg !== "string" || !svg.endsWith(".svg")) {
+  if (!isNonEmptyString(key) || typeof svg !== "string" || !svg.endsWith(".svg")) {
     throw new Error("Required UI icon needs a key and an .svg path");
   }
   return svg;

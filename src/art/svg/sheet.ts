@@ -1,3 +1,5 @@
+import { isNonEmptyString } from "@andornaut/game-kit/runtime/json";
+
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 const XMLNS_NAMESPACE = "http://www.w3.org/2000/xmlns/";
@@ -83,7 +85,7 @@ export function vectorSheetSource(
     throw new Error(`Invalid vector sheet: ${path}`);
   }
   const member = svgSheetMember === undefined ? id : svgSheetMember;
-  if (typeof member !== "string" || member.length === 0) {
+  if (!isNonEmptyString(member)) {
     throw new Error(`Invalid frame ${id} in vector sheet: ${path}`);
   }
   const matches = Array.from(root.children).filter((child) => child.id === member);

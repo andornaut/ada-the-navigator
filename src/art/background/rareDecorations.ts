@@ -1,4 +1,4 @@
-import { isFinitePair, isPositive } from "@andornaut/game-kit/runtime/json";
+import { isFinitePair, isNonEmptyString, isPositive } from "@andornaut/game-kit/runtime/json";
 import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { weightedPick } from "@andornaut/game-kit/runtime/random";
 
@@ -62,8 +62,7 @@ function readBodies(value: unknown): DecorationBody[] | undefined {
   for (const entry of value) {
     const { id, polygons } = object(entry);
     if (
-      typeof id !== "string" ||
-      !id.length ||
+      !isNonEmptyString(id) ||
       bodies.some((body) => body.id === id) ||
       !Array.isArray(polygons) ||
       !polygons.length
@@ -103,8 +102,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
     !Number.isFinite(parallax) ||
     parallax < 0 ||
     parallax > 1 ||
-    typeof salt !== "string" ||
-    !salt.length ||
+    !isNonEmptyString(salt) ||
     !isFinitePair(scale) ||
     !scale.every(isPositive) ||
     scale[0] > scale[1] ||
@@ -135,7 +133,7 @@ export function readDecorations(value: unknown): DecorationLayer | undefined {
   const parsed: DecorationSprite[] = [];
   for (const entry of sprites) {
     const { asset, bodies, height, width } = object(entry);
-    if (typeof asset !== "string" || !asset.length || !isPositive(width) || !isPositive(height)) {
+    if (!isNonEmptyString(asset) || !isPositive(width) || !isPositive(height)) {
       return undefined;
     }
     const parsedBodies = bodies === undefined ? undefined : readBodies(bodies);

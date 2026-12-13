@@ -1,4 +1,4 @@
-import { isRecord } from "@andornaut/game-kit/runtime/json";
+import { isNonEmptyString, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import {
   pagesLeadingTo,
@@ -94,7 +94,7 @@ function list(value: unknown): readonly unknown[] | null {
 
 function reference(value: unknown): StorySceneReference | null {
   const ref = record(value, ["id"], ["variant", "background"]);
-  if (!ref || typeof ref.id !== "string" || !ref.id) {
+  if (!ref || !isNonEmptyString(ref.id)) {
     return null;
   }
   const variant = ref.variant;
