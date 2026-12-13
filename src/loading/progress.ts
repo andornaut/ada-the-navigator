@@ -18,13 +18,6 @@ import {
 // idle.
 
 /**
- * The loads reported in the foreground: the boot preload
- * before the first screen, and the progress reported while a galaxy starts streaming. On-demand art during
- * play (scenery, rocks, ship parts, paint) loads silently.
- */
-export type WaitedLoad = "boot" | "galaxy";
-
-/**
  * The launch and the waited-for loads: one determinate value over the first install's download
  * and the boot reads, then each load the player waits for.
  */

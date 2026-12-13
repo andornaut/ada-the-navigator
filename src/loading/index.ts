@@ -15,6 +15,5 @@ export {
   requiredUpdateActivity,
   subscribeLoadingProgress,
   updateProgressActivity,
-  type WaitedLoad,
   waitedProgress,
 } from "./progress.ts";

@@ -502,7 +502,7 @@ export function loadGalaxyArt(scene: AssetsContext, galaxy: GalaxyNumber): void 
   }
   scene.load.once(Loader.Events.COMPLETE, () => readGalaxyArt(scene));
   // Report the optional batch while it streams into the flight.
-  scene.loads?.waitFor("galaxy");
+  scene.loads?.waitFor();
   scene.load.start();
 }
 

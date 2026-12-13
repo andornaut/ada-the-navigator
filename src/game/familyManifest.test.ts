@@ -567,7 +567,7 @@ describe("source-family manifest readiness", () => {
     // A later own flight still queues Cartwheel's world through its unchanged foreground path.
     f.loadWorld(f.scene, 2);
     expect(f.backdrop).toHaveBeenCalledOnce();
-    expect(f.scene.loads.waitFor).toHaveBeenCalledExactlyOnceWith("galaxy");
+    expect(f.scene.loads.waitFor).toHaveBeenCalledExactlyOnceWith();
   });
 
   it("materializes metadata already in the canonical cache without requesting the manifest again", () => {

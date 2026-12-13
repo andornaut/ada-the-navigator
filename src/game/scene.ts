@@ -128,7 +128,7 @@ import { OVERNIGHT_SLEEP } from "../data/storybook.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredSceneFile } from "../loading/game/index.ts";
-import { requiredReady, type WaitedLoad, waitedProgress } from "../loading/index.ts";
+import { requiredReady, waitedProgress } from "../loading/index.ts";
 import {
   activeBeamFlashes,
   activeWeaponImpacts,
@@ -528,7 +528,7 @@ export class GameScene extends Scene {
   conversationBox!: ConversationBox;
   // The loader runs the player waits for show the loading bar; on-demand art loads silently. The
   // kit's watch also gives every file the loader's timeout and retries failed loads in rounds.
-  loads: LoaderWatch<WaitedLoad> | undefined;
+  loads: LoaderWatch | undefined;
 
   entryCurrent: () => boolean = () => true;
   entryFailure: ((error: unknown) => void) | undefined;
@@ -569,7 +569,7 @@ export class GameScene extends Scene {
 
   private preloadEntry(): void {
     // Each time the scene starts, before its files queue; scene shutdown disposes it.
-    this.loads = watchLoader<WaitedLoad>(
+    this.loads = watchLoader(
       {
         console,
         progress: waitedProgress,
@@ -578,7 +578,7 @@ export class GameScene extends Scene {
       },
       this,
     );
-    this.loads.waitFor("boot");
+    this.loads.waitFor();
     // Preload runs before followFrameTurn sizes the canvas, so the raster scale starts from the
     // fit the canvas's parent will give.
     const parent = this.game.canvas.parentElement;
