@@ -847,12 +847,15 @@ same handoff for the Eye once it becomes the current step.
 ### Track a point from the local map
 
 The selected point's details card shows Track or Untrack beside any Travel
-here and Quest actions. Track selects the location, including when one or
-more quests link to it. Untrack clears that location's track. Both actions
-stay on the Map and update the button and its accessible label immediately.
-Quest opens the linked quest display, or the filtered list when several
-quests link to the location. Selecting Track in Quest Details follows the
-selected quest.
+here and Quest actions. At a station that is the current objective of exactly
+one active quest, Track selects that quest. If several active quests point
+there and none is tracked, Track selects the location. An ordinary station
+or other point also tracks the location. If the current selection is that
+location or an active quest whose current objective is at that station, show
+Untrack and let it clear the selection. Both actions stay on the Map and
+update the button and its accessible label immediately. Quest opens the linked
+quest Details, or the filtered list when several quests link to the location.
+Track in Quest Details follows the selected quest.
 
 Identifying a tracked signal updates its icon and label in place. It stays
 tracked as a location until Ada selects a quest or completes an active
