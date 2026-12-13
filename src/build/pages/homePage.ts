@@ -1,6 +1,5 @@
 import { readFile } from "node:fs/promises";
 
-import { webManifestPlugin as kitWebManifestPlugin } from "@andornaut/game-kit/build/webManifestPlugin";
 import { installStepsDialogHtml } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { Plugin } from "vite";
 
@@ -99,12 +98,4 @@ export function homePagePlugin(): Plugin {
       order: "pre",
     },
   };
-}
-
-// The web app manifest (public/manifest.webmanifest) with the landing page's description in
-// place of its "%HOME_DESCRIPTION%" string, in dev and in the build output. In a build it runs
-// after the kit's hashedIconsPlugin writes the manifest and before precachePlugin reads it, so
-// vite.config.ts lists it between them.
-export function webManifestPlugin(): Plugin {
-  return kitWebManifestPlugin({ value: HOME_COPY.description });
 }

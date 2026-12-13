@@ -3,10 +3,11 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
+import { webManifestPlugin } from "@andornaut/game-kit/build/webManifestPlugin";
 import { expect, it } from "vitest";
 
 import { HOME_COPY } from "../../data/homeCopy.ts";
-import { homePageHtml, webManifestPlugin } from "./homePage.ts";
+import { homePageHtml } from "./homePage.ts";
 
 const root = fileURLToPath(new URL("../../..", import.meta.url));
 
@@ -25,7 +26,8 @@ function manifestJson() {
       type: "asset" as const,
     },
   };
-  const generateBundle = webManifestPlugin().generateBundle as GenerateBundle;
+  const plugin = webManifestPlugin({ value: HOME_COPY.description });
+  const generateBundle = plugin.generateBundle as GenerateBundle;
   generateBundle.call(
     {
       error(message) {

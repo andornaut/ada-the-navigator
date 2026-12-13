@@ -2,10 +2,12 @@
 /// <reference types="node" />
 
 import { gameViteConfig } from "@andornaut/game-kit/build/gameConfig";
+import { webManifestPlugin } from "@andornaut/game-kit/build/webManifestPlugin";
 import type { ConfigEnv } from "vite";
 
 import { authoredGeometryChunk } from "./src/build/authoredGeometry.ts";
 import type * as ConfigModules from "./src/build/index.ts";
+import { HOME_COPY } from "./src/data/homeCopy.ts";
 
 // The landing page at / and the game at /play/, from pages/.
 // authoredGeometryChunk keeps the authored geometry JSON in its own chunk (src/build/authoredGeometry.ts).
@@ -62,7 +64,7 @@ export default ({ command }: ConfigEnv) =>
         stubStylesheetImports: true,
       }),
       modules.hashedIconsPlugin({ icons: modules.ICONS }),
-      modules.webManifestPlugin(),
+      webManifestPlugin({ value: HOME_COPY.description }),
       ...modules.precachePlugin({
         ...(command === "build" ? { buildId: metadata.buildId } : {}),
         pageHtmlFile: "play/index.html",
