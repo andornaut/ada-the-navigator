@@ -86,7 +86,7 @@ export function precachePlugin({
       boot: (files) => bootUrls(readJson, files),
       buildId,
       groupedFirstInstall: {
-        archiveOnly: (url) => url.startsWith("/art/") && !DIRECT_ART.has(url),
+        archiveOnly: (_classification, url) => url.startsWith("/art/") && !DIRECT_ART.has(url),
         deferDynamicImports: true,
       },
       hashedFiles: (bundleFile) => {
@@ -102,7 +102,7 @@ export function precachePlugin({
           ),
         ),
       serviceWorkerSource,
-      updateGroup,
+      updateGroup: (_classification, url) => updateGroup(url),
     }),
   ];
 }

@@ -27,7 +27,8 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(Object.hasOwn(options, "wholeBuild")).toBe(false);
   expect(options.omitDecodedGroupCopies).toBeUndefined();
   expect(options.groupedFirstInstall!.deferDynamicImports).toBe(true);
-  const archiveOnly = options.groupedFirstInstall!.archiveOnly!;
+  const archiveOnly = (url: string) =>
+    options.groupedFirstInstall!.archiveOnly!({ isEmittedOutsideStaticClosure: () => false }, url);
   expect(archiveOnly("/art/manifest.json")).toBe(true);
   expect(archiveOnly("/art/previews/card-sunflower.png")).toBe(true);
   for (const direct of [
@@ -42,7 +43,7 @@ it("forwards the build identity, boot files and grouped first install to the kit
   ]) {
     expect(archiveOnly(direct)).toBe(false);
   }
-  const updateGroup = options.updateGroup!;
+  const updateGroup = (url: string) => options.updateGroup!({ isDynamicOnly: () => false }, url);
   const playGroup = updateGroup("/play/");
   expect(updateGroup("/assets/play-Abc012_-.js")).toBe(playGroup);
   expect(updateGroup("/assets/play-wxy98745.js")).toBe(playGroup);
