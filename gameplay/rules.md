@@ -1217,10 +1217,9 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   item, and refuses with the shared refusal feedback.
   An otherwise allowed local jump leaves a suspended conversation at its
   origin. Discard that conversation when Ada leaves its Talk range.
-  Selecting a known place with current linked quests shows "Quest" to the right
-  of "Travel", or by itself when "Travel" is absent. Quest stays
-  available when travel is blocked. One linked quest opens its details directly.
-  Several open a chooser filtered to that place. Returning to the map with
+  The selected place shows Quest for a linked active quest and Job for a
+  linked active job. Each opens its corresponding Details modal and stays
+  available when Travel is blocked. Returning to the map with
   Back or X restores the selected place, map viewport and focus on Quest. The local
   map also has "Galaxies", a labelled secondary button on its top row beside
   the header, on every galaxy's local map, which opens the galaxy map with no
