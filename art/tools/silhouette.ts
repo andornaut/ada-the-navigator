@@ -4,7 +4,8 @@
 // outline and merge the triangles into convex parts (Hertel-Mehlhorn). `check` fails unless every
 // part is strictly convex, the parts' union matches the drawing with intersection over union
 // MIN_IOU or more, and no boundary lies more than MAX_DISTANCE frame px from the drawing.
-import { clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import type { RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 
 export type V2 = [number, number];
@@ -29,10 +30,7 @@ export const cross = (o: V2, a: V2, b: V2) =>
   (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
 
 export function segDist(p: V2, a: V2, b: V2): number {
-  const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-  const l = dx * dx + dy * dy;
-  const t = l ? clamp01(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l) : 0;
-  return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
+  return segmentDistance({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: p[0], y: p[1] });
 }
 
 export function area(poly: readonly V2[]): number {
