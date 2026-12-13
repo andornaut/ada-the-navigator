@@ -57,6 +57,7 @@ const BANK: Readonly<Record<string, Tint>> = {
 // dark galaxy's takes Oklab L `lightness` at its tint hue with `chromaScale` times its chroma.
 // Every locked marker is one grey, so it gives away no hue. Ink numbers sit on every face.
 const MARKER = { lightness: 0.83, chromaScale: 2, locked: "#8B8B8B" } as const;
+const DARK_FIELD = { markerOutline: "#FFFFFF" } as const;
 const MIN_MARKER_INK = 4.5;
 const MIN_MARKER_DISTANCE = 0.055;
 const MIN_LOCKED_DISTANCE = 0.15;
@@ -276,6 +277,7 @@ writeFileSync(
       preview: PREVIEW,
       marker: MARKER,
       lightField: LIGHT_FIELD,
+      darkField: DARK_FIELD,
       galaxies,
       bank,
     }),
