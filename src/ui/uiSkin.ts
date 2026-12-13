@@ -5,7 +5,7 @@ import {
 
 import { BUTTON_SHEETS, type ButtonTag } from "./layoutDom/index.ts";
 
-export { BUTTON_SHEETS, buttonProperty } from "./layoutDom/index.ts";
+export { BUTTON_SHEETS } from "./layoutDom/index.ts";
 
 const BUTTON_TAGS: readonly ButtonTag[] = ["normal", "pressed", "disabled"];
 const UI_ROOT = "/art/ui/";

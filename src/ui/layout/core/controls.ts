@@ -1,5 +1,4 @@
 import type { ButtonMetrics } from "@andornaut/game-kit/runtime/ui/buttonLayout";
-import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 
 import {
   BUTTON_SLICE,
@@ -38,11 +37,6 @@ export const BUTTON_SHEETS = [
   "ui-button-story",
   "ui-button-tile",
 ] as const;
-
-// The custom property a sheet's tag sets.
-export function buttonProperty(sheet: (typeof BUTTON_SHEETS)[number], tag: ButtonTag): string {
-  return buttonSkinProperty(sheet, tag);
-}
 
 // Control geometry (art/layout.md "Controls and targets"), in logical px. Faces, content insets,
 // nine-slice margins and press areas are separate measurements.

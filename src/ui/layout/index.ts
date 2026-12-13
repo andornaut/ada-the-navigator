@@ -6,7 +6,6 @@ export {
   BUTTON_METRICS,
   BUTTON_SHEETS,
   BUTTON_SLICE,
-  buttonProperty,
   type ButtonTag,
   CARD_CLOSE,
   CARD_CONTENT,

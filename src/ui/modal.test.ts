@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 
 import { type AsepriteSheet, sheetTags } from "@andornaut/game-kit/runtime/art/aseprite";
+import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 import { MODAL_COVERED_ATTRIBUTE } from "@andornaut/game-kit/runtime/web/ui/dom/modalLayer";
 import { describe, expect, it } from "vitest";
 
@@ -23,7 +24,6 @@ import {
   UI_SCOPE,
 } from "./modal.ts";
 import { mapCloseStyle } from "./modalClose.ts";
-import { buttonProperty } from "./uiSkin.ts";
 
 const json = (path: string): unknown =>
   JSON.parse(readFileSync(new URL(`../../public/art/ui/${path}`, import.meta.url), "utf8"));
@@ -111,9 +111,9 @@ describe("modal buttons", () => {
     expect(frames.normal).toEqual({ h: 28, w: 16, x: 0, y: 0 });
     expect(frames.pressed?.x).toBe(16);
     expect(frames.disabled?.x).toBe(32);
-    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "normal")})`);
-    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "pressed")})`);
-    expect(MODAL_STYLE).toContain(`var(${buttonProperty(key, "disabled")})`);
+    expect(MODAL_STYLE).toContain(`var(${buttonSkinProperty(key, "normal")})`);
+    expect(MODAL_STYLE).toContain(`var(${buttonSkinProperty(key, "pressed")})`);
+    expect(MODAL_STYLE).toContain(`var(${buttonSkinProperty(key, "disabled")})`);
   });
 
   it("is an action high with its label centred on each frame's face, sinking when pressed", () => {

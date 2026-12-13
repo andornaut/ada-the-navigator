@@ -22,7 +22,6 @@ export {
   BUTTON_METRICS,
   BUTTON_SHEETS,
   BUTTON_SLICE,
-  buttonProperty,
   type ButtonTag,
   CARD_SLICE,
   CHEAT_GRANT_ICON,

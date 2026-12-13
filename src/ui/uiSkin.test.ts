@@ -1,6 +1,7 @@
+import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { applyButtonSkin, BUTTON_SHEETS, buttonProperty } from "./uiSkin.ts";
+import { applyButtonSkin, BUTTON_SHEETS } from "./uiSkin.ts";
 
 // Exercise the published kit with a minimal document, including its canvas encoding boundary.
 function fixture() {
@@ -77,7 +78,7 @@ describe("Ada's published button skin adapter", () => {
     for (const sheet of BUTTON_SHEETS) {
       for (const tag of ["normal", "pressed", "disabled"] as const) {
         expect(first.style.setProperty).toHaveBeenCalledWith(
-          buttonProperty(sheet, tag),
+          buttonSkinProperty(sheet, tag),
           expect.stringMatching(/^url\("blob:skin-/),
         );
       }

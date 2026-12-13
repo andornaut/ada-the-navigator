@@ -2,13 +2,13 @@ import {
   DIVIDER_CLEARANCE,
   dividerBandSize,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/buttonSkin";
 
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
   BUTTON_GAP,
   BUTTON_SLICE,
-  buttonProperty,
   COLOURS,
   FOCUS_RING,
   font,
@@ -508,7 +508,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   background:${COLOURS.tileFace};
   border:0 solid;
   border-radius:0;
-  border-image:var(${buttonProperty("ui-button-tile", "normal")}) ${TILE_SLICE} fill / ${TILE_WIDTHS};
+  border-image:var(${buttonSkinProperty("ui-button-tile", "normal")}) ${TILE_SLICE} fill / ${TILE_WIDTHS};
   image-rendering:pixelated;
   cursor:pointer;
   pointer-events:auto;
@@ -520,7 +520,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   cursor:default
 }
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
-  border-image-source:var(${buttonProperty("ui-button-tile", "pressed")})
+  border-image-source:var(${buttonSkinProperty("ui-button-tile", "pressed")})
 }
 .ada-controls .ada-shop-row:active:not([data-state=unaffordable]) > *{
   translate:0 ${units(TEXT_BUTTON.pressedSink)}
@@ -531,7 +531,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   color:${TEXT_TOKENS.rowDisabled};
   background:${COLOURS.disabledFace};
   border-color:${COLOURS.disabledFace};
-  border-image-source:var(${buttonProperty("ui-button-tile", "disabled")});
+  border-image-source:var(${buttonSkinProperty("ui-button-tile", "disabled")});
   cursor:default
 }
 /* Keep the installed paint face inside the tile slices and retain the in-use text cue. */
