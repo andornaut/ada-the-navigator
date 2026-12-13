@@ -1,3 +1,4 @@
+import { srgbToLinear } from "@andornaut/art-kit/build/colour";
 import { describe, expect, it } from "vitest";
 
 import SPACE_PALETTE from "../../public/art/space-palette.json" with { type: "json" };
@@ -12,10 +13,9 @@ const MINIMUM = 15;
 
 function lab(hex: string): readonly [number, number, number] {
   const value = Number.parseInt(hex.slice(1, 7), 16);
-  const [r, g, b] = [value >> 16, value >> 8, value].map((channel) => {
-    const c = (channel & 255) / 255;
-    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  }) as [number, number, number];
+  const [r, g, b] = [value >> 16, value >> 8, value].map((channel) =>
+    srgbToLinear({ range: "byte" }, channel & 255),
+  ) as [number, number, number];
   const x = (0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047;
   const y = 0.2126729 * r + 0.7151522 * g + 0.072175 * b;
   const z = (0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883;
