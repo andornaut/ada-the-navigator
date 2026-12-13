@@ -1,6 +1,7 @@
 // What vite.config.ts's plugins take from the repository's code, in one module so the kit's
 // gameViteConfig loads it through a single Vite module runner, which resolves @andornaut/game-kit
 // as the app does.
+export { HOME_COPY } from "../data/homeCopy.ts";
 export { downloadSizeAssetsPlugin } from "./downloadSizeAssets.ts";
 export { bootProgressPlugin } from "./pages/bootProgress.ts";
 export { homePagePlugin } from "./pages/homePage.ts";
