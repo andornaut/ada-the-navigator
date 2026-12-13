@@ -134,8 +134,8 @@ describe("quest tracking", () => {
     expect(model.galaxyMapQuest).toEqual({ id: job, kind: "job" });
   });
 
-  it("keeps tracked posted leads and unsold charts out of the Galaxy footer", () => {
-    const { growers, model, progress } = fixture();
+  it("rejects tracking a posted lead and keeps it out of the Galaxy footer", () => {
+    const { growers, model } = fixture();
     model.state.jobs.boards[1] = {
       [growers.id]: [
         {
@@ -149,13 +149,21 @@ describe("quest tracking", () => {
         },
       ],
     };
+    expect(model.stopTrackingQuest("story:1:1")).toBe(true);
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.trackQuest(`lead:1:${growers.id}`)).toBe(false);
+    expect(model.trackedQuest).toBeNull();
+    expect(model.galaxyMapQuest).toBeNull();
+  });
+
+  it("keeps tracked unsold charts out of the Galaxy footer", () => {
+    const { model, progress } = fixture();
     progress.unsoldCharts = ["charted"];
     expect(model.openGalaxyMap()).toBe(true);
-    for (const id of [`lead:1:${growers.id}`, chartsQuestId(1)]) {
-      expect(model.trackQuest(id)).toBe(true);
-      expect(model.trackedQuest).toBe(id);
-      expect(model.galaxyMapQuest).toBeNull();
-    }
+    const charts = chartsQuestId(1);
+    expect(model.trackQuest(charts)).toBe(true);
+    expect(model.trackedQuest).toBe(charts);
+    expect(model.galaxyMapQuest).toBeNull();
   });
 
   it("tracks an accepted job, replacing the story", () => {
