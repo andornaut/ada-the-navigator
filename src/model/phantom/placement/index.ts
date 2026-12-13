@@ -1,3 +1,5 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
+
 import { ROUTE_POSITION } from "../../../data/galaxies.ts";
 import { PHANTOM_TUNING } from "../../../data/phantom.ts";
 import type { Vec } from "../../../data/types.ts";
@@ -121,7 +123,7 @@ export function placePhantomEncounter(
       continue;
     }
     const stride = 2 * Math.min(...group.map((actor) => reaches.get(actor)!));
-    if (!Number.isFinite(stride) || stride <= 0) {
+    if (!isPositive(stride)) {
       return null;
     }
     for (const offset of offsets(Math.ceil(PHANTOM_TUNING.battleReach / stride))) {

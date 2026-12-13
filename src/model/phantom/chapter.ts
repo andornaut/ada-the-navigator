@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import jumpData from "../../../public/art/quantum-jump.json" with { type: "json" };
@@ -684,13 +685,7 @@ export function afterStepPhantom(
   for (const [id, ids] of Object.entries(state.blockades)) {
     const settlement = retained(context, id);
     if (settlement && !progress.broken.includes(id)) {
-      if (
-        blockadeSite(id) &&
-        previous &&
-        seconds !== undefined &&
-        Number.isFinite(seconds) &&
-        seconds > 0
-      ) {
+      if (blockadeSite(id) && previous && isPositive(seconds)) {
         stepBlockade(context, seconds, previous, settlement, id, ids);
       }
       if (finished(context, ids, settlement, T.blockadeReach)) {

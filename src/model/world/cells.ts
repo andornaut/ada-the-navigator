@@ -1,3 +1,5 @@
+import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../../data/types.ts";
 import { canonicalCell, wrapCoordinate, wrapPoint } from "./geometry.ts";
 
@@ -14,7 +16,7 @@ export interface WorldGrid extends WorldCellContext {
 }
 
 function pitchSize(pitch: number): void {
-  if (!Number.isFinite(pitch) || pitch <= 0) {
+  if (!isPositive(pitch)) {
     throw new RangeError("Invalid placement cell pitch");
   }
 }
@@ -52,7 +54,7 @@ export function periodicWorldGrid(context: WorldCellContext, nominalPitch: numbe
 
 /** Occupancy is derived from the configured area density, not the galaxy's total population. */
 export function worldCellChance(grid: WorldGrid, nominalChance: number): number {
-  if (!Number.isFinite(nominalChance) || nominalChance < 0 || nominalChance > 1) {
+  if (!isNonnegative(nominalChance) || nominalChance > 1) {
     throw new RangeError("Invalid placement density");
   }
   const chance = nominalChance * (grid.pitch / grid.nominalPitch) ** 2;
@@ -106,7 +108,7 @@ export function worldCellCenter(grid: WorldGrid, cell: Vec): Vec {
 
 /** Lazy local candidates, with each canonical cell yielded once even across both seams. */
 export function* worldCellsNear(grid: WorldGrid, radius: number, point: Vec): Iterable<Vec> {
-  if (!Number.isFinite(radius) || radius < 0) {
+  if (!isNonnegative(radius)) {
     throw new RangeError("Invalid placement query radius");
   }
   const at = grid.worldSide === undefined ? point : wrapPoint(grid.worldSide, point);

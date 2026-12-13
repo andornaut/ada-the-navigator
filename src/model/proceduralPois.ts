@@ -1,3 +1,4 @@
+import { isNonnegative } from "@andornaut/game-kit/runtime/json";
 import { randomPick, randomStream, weightedPick } from "@andornaut/game-kit/runtime/random";
 
 import { GALAXY_NUMBERS } from "../data/galaxies.ts";
@@ -135,7 +136,7 @@ function candidate(
 }
 
 function queryCenter(worldSide: number, range: number, point: Vec): Vec {
-  if (!Number.isFinite(range) || range < 0 || range > T.maxQueryRadius) {
+  if (!isNonnegative(range) || range > T.maxQueryRadius) {
     throw new RangeError("POI query exceeds the local radius budget");
   }
   return wrapPoint(worldSide, point);

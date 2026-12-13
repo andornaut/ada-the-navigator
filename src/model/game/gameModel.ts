@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
@@ -1131,7 +1132,7 @@ export class GameModel {
    * its time there too, as it shows over them.
    */
   tickPressRefusal(seconds: number): void {
-    if (!this.refusalShowing || !Number.isFinite(seconds) || seconds <= 0) {
+    if (!this.refusalShowing || !isPositive(seconds)) {
       return;
     }
     const clock = this.noticeClock;
@@ -5007,8 +5008,7 @@ export class GameModel {
       this.state.mode !== "space" ||
       this.state.dialogue ||
       this.state.docked ||
-      !Number.isFinite(dt) ||
-      dt <= 0
+      !isPositive(dt)
     ) {
       return false;
     }
@@ -8172,7 +8172,7 @@ export class GameModel {
   }
   /** Plays the sleep scene on, moving to morning once its `sleepSeconds` are up. */
   storyTick(sleepSeconds: number, seconds: number): void {
-    if (!this.sleeping || !Number.isFinite(seconds) || seconds <= 0) {
+    if (!this.sleeping || !isPositive(seconds)) {
       return;
     }
     this.slept += seconds;

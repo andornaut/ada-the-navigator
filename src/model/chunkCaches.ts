@@ -1,3 +1,4 @@
+import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
 import {
   chance,
   randomInt,
@@ -87,16 +88,14 @@ function validate(options: ChunkCacheOptions): void {
   if (
     ![options.seed, options.x, options.y, options.objectsPerChunk].every(Number.isSafeInteger) ||
     options.objectsPerChunk < 0 ||
-    ![options.size, options.shipRadius, options.radius, options.clearance].every(
-      (value) => Number.isFinite(value) && value > 0,
-    ) ||
+    ![options.size, options.shipRadius, options.radius, options.clearance].every(isPositive) ||
     2 * (options.shipRadius + options.clearance) >= options.size
   ) {
     throw new RangeError("Invalid chunk geometry or identity");
   }
   const weights = Object.values(options.spawnWeights);
   if (
-    weights.some((value) => !Number.isFinite(value) || value < 0) ||
+    weights.some((value) => !isNonnegative(value)) ||
     !Number.isFinite(weights.reduce((sum, value) => sum + value, 0)) ||
     weights.reduce((sum, value) => sum + value, 0) <= 0
   ) {

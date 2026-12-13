@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
@@ -2113,7 +2114,7 @@ export interface BallisticDebris {
 
 /** Debris has no perception, steering, targeting or firing state. */
 export function stepDebris(dt: number, debris: BallisticDebris): BallisticDebris {
-  if (!Number.isFinite(dt) || dt <= 0) {
+  if (!isPositive(dt)) {
     return debris;
   }
   return {

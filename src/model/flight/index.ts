@@ -1,3 +1,5 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
+
 import {
   ANDROMEDA_REDACT,
   NEEDLE_CADENCE,
@@ -826,7 +828,7 @@ export function stepFlight(
   takeFlightAudio(flight);
   reducedMotions.set(flight, input.reducedMotion ?? false);
   const events: FlightEvent[] = [];
-  if (!Number.isFinite(dt) || dt <= 0 || flight.shield <= 0) {
+  if (!isPositive(dt) || flight.shield <= 0) {
     return events;
   }
   worldSyncFlightRegion(flightWorldContext(flight), content, flight);

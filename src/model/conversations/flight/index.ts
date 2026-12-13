@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { type Random, seededRandom, shuffled } from "@andornaut/game-kit/runtime/random";
 
 import { CAST, SPEAKER_CAST } from "../../../data/cast.ts";
@@ -1068,7 +1069,7 @@ export class ConversationDirector {
    */
   step(dt: number, notice: NoticeRank | null, facts: ConversationFacts): void {
     const galaxy = this.galaxy;
-    if (galaxy === null || !Number.isFinite(dt) || dt <= 0) {
+    if (galaxy === null || !isPositive(dt)) {
       return;
     }
     this.latestFacts = facts;

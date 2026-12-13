@@ -1,4 +1,4 @@
-import { isPositive } from "@andornaut/game-kit/runtime/json";
+import { isNonnegative, isPositive } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -85,7 +85,7 @@ export function planPlayerVolley(
     (definition.pelletDelays !== undefined &&
       (definition.projectileKind !== "dot" ||
         definition.pelletDelays.length !== definition.anglesDegrees.length ||
-        !definition.pelletDelays.every((delay) => Number.isFinite(delay) && delay >= 0))) ||
+        !definition.pelletDelays.every(isNonnegative))) ||
     (definition.rangeWorld !== null && !isPositive(definition.rangeWorld)) ||
     (definition.fadeStartFraction !== null &&
       (!Number.isFinite(definition.fadeStartFraction) ||

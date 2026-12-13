@@ -1,3 +1,4 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import { ECONOMY } from "../data/economy.ts";
@@ -38,7 +39,7 @@ export function rechargeShield(
   seconds: number,
   state: RechargeState,
 ): number {
-  if (!canRechargeShield(ship, state) || !Number.isFinite(seconds) || seconds <= 0) {
+  if (!canRechargeShield(ship, state) || !isPositive(seconds)) {
     return 0;
   }
   const active = clamp(0, seconds, state.sinceDamage - ship.shieldRechargeDelay);
