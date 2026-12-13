@@ -1,4 +1,5 @@
 // Review fixture for the 42 px flight ship. Set PLAYWRIGHT_MODULE to the cached Playwright module.
+import { cssHex } from "@andornaut/game-kit/runtime/colour";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { opaqueBounds } from "@andornaut/game-kit/runtime/opaqueBounds";
 import assert from "node:assert/strict";
@@ -778,6 +779,7 @@ for (const [mode, file] of [
 // Chromium rasterizes the existing material SVG and plume paths. Keep the keyline reach
 // integral on the sample grid even in the 1x crop.
 async function render({
+  cssHex,
   opaqueBounds,
   ink,
   growth,
@@ -803,9 +805,6 @@ async function render({
     for (const { x, y } of points.slice(1)) path.lineTo(x, y);
     path.closePath();
     return path;
-  }
-  function hex(color) {
-    return "#" + color.toString(16).padStart(6, "0");
   }
   async function load(url) {
     const image = new Image();
@@ -995,7 +994,7 @@ async function render({
     const exhaust = () => {
       for (const { alpha, color, points } of sprite.plumes) {
         base.globalAlpha = alpha;
-        base.fillStyle = hex(color);
+        base.fillStyle = cssHex(color);
         base.fill(polygon(points));
       }
       base.globalAlpha = 1;
@@ -1060,7 +1059,7 @@ async function render({
       stroke.setTransform(matrix);
       plumeMask.setTransform(matrix);
       const [a, b] = sprite.tailSegment;
-      stroke.strokeStyle = hex(ink);
+      stroke.strokeStyle = cssHex(ink);
       stroke.lineWidth = 2 * (sprite.edgeGrowth ?? growth);
       stroke.lineCap = "butt";
       stroke.beginPath();
@@ -1692,9 +1691,11 @@ const browser = await chromium.launch({
 const bytes = (png) => Buffer.from(png.split(",")[1], "base64");
 try {
   const page = await browser.newPage();
-  // Playwright serializes render without its imports. The Kit helper must stay self-contained.
+  // Playwright serializes render without its imports. The Kit helpers must stay self-contained.
   const bounds = await page.evaluateHandle(`(${opaqueBounds})`);
+  const colour = await page.evaluateHandle(`(${cssHex})`);
   const results = await page.evaluate(render, {
+    cssHex: colour,
     opaqueBounds: bounds,
     backgrounds,
     comparison,
