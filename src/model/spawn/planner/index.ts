@@ -957,7 +957,10 @@ function clumpRequests(
     .flatMap(([size, count]) => {
       const variants = target.shapes.filter((shape) => shape.size === size);
       return Array.from({ length: count }, () => ({
-        shape: variantOf(variants[randomInt(next, 0, variants.length)]!),
+        // Preserve the indexed draw for an empty custom size group.
+        shape: variantOf(
+          variants.length ? randomPick(next, variants) : variants[randomInt(next, 0, 0)]!,
+        ),
         spawn: spawn++,
       }));
     })
