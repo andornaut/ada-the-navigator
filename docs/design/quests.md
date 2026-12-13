@@ -66,3 +66,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0690 | Track Community projects explicitly from the station                         | [ada-0690.md](../work/ada-0690.md) |
 | ada-0691 | Fit up to four full-width rows in Pause Quests                               | [ada-0691.md](../work/ada-0691.md) |
 | ada-0703 | Separate tracking from opening quest details                                 | [ada-0703.md](../work/ada-0703.md) |
+| ada-0711 | Track active quests at Local Map stations                                    | [ada-0711.md](../work/ada-0711.md) |
