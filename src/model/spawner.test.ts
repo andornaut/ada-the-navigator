@@ -1,3 +1,4 @@
+import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
@@ -8,7 +9,11 @@ import { SPAWNER_POLICIES, spawnerStage } from "../data/spawnerCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { GALAXY_SIDE } from "../data/world.ts";
 import { createEnemy } from "./ai/index.ts";
+import { enemies } from "./flight/enemyStep.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
+import { pinnedEncounterRandoms } from "./flight/placement.ts";
+import { generate } from "./flight/worldGeneration.ts";
+import { ambientPackId, escortPackId } from "./geography.ts";
 import {
   engagementAdmissions,
   groupReach,
@@ -205,6 +210,25 @@ describe("spawner admission", () => {
     }
   });
 
+  it("admits an ambient group atomically, without charging its escorts a slot", () => {
+    const stage = spawnerStage(1, 0);
+    const old = occupant("old", centre);
+    old.enemy!.engaged = true;
+    const pack = ambientPackId("new");
+    const first = occupant("first", { x: centre.x + 40, y: 0 });
+    const second = occupant("second", { x: centre.x + 160, y: 0 });
+    const escort = occupant("escort", { x: centre.x + 180, y: 0 });
+    first.enemy!.packId = second.enemy!.packId = pack;
+    escort.enemy!.packId = escortPackId(pack);
+    const eligible = new Set([first.id, escort.id]);
+    expect(
+      engagementAdmissions(policy, stage, [old, first, second, escort], eligible, centre),
+    ).toEqual(new Set([old.id]));
+    expect(engagementAdmissions(policy, stage, [first, second, escort], eligible, centre)).toEqual(
+      new Set([first.id, second.id, escort.id]),
+    );
+  });
+
   it("counts a chasing adjacent pack using its live location, including a required guard", () => {
     const stage = spawnerStage(1, 0);
     const objects = Array.from({ length: 3 }, (_, i) =>
@@ -327,6 +351,97 @@ describe("actual flight engagement path", () => {
     ).toBe(true);
     expect(flight.objects.filter((object) => object.kind === "enemy")).toHaveLength(5);
   });
+});
+
+it("places an ordinary lattice pack even when a separate nearby pack fills sight capacity", () => {
+  const content = structuredClone(CONTENT);
+  content.tuning.flight.objectsPerChunk = 0;
+  const flight = createFlight(content, 1, 19, { known: [] });
+  flight.player = { x: 4500, y: 4500 };
+  const control = structuredClone(flight);
+  for (const snapshot of [control, flight]) {
+    pinnedEncounterRandoms.set(snapshot, randomStream(0, "separate-cells"));
+  }
+  generate(content, control.player, false, control);
+  const cell = "3,3";
+  const pack = control.encounterCells?.[cell];
+  expect(flight.encounterCells?.[cell]).toBeUndefined();
+  expect(pack).toBe("pack:3,3#0");
+  const position = control.objects.find((object) => object.enemy?.packId === pack)!;
+  const oldPack = ambientPackId("4,3#99");
+  const stage = worldSpawnerStage({}, policy, position);
+  const old = Array.from({ length: stage.localCap }, (_, index) => {
+    const ship = occupant(`old:${index}`, { x: position.x + 1000, y: position.y + index * 100 });
+    ship.enemy!.packId = oldPack;
+    ship.enemy!.engaged = true;
+    return ship;
+  });
+  flight.objects.push(...old);
+  generate(content, flight.player, false, flight);
+  expect(flight.encounterCells?.[cell]).toBe(pack);
+  const members = flight.objects.filter((object) => object.enemy?.packId === pack);
+  expect(members.map(({ x, y }) => ({ x, y }))).toEqual(
+    control.objects.filter((object) => object.enemy?.packId === pack).map(({ x, y }) => ({ x, y })),
+  );
+  const admitted = worldRegionalEngagementAdmissions(
+    {},
+    policy,
+    [...old, ...members],
+    new Set(members.map(({ id }) => id)),
+    position,
+  );
+  expect(admitted).toEqual(new Set(old.map(({ id }) => id)));
+});
+
+it("holds first fire offscreen and releases it only after 1.5 seconds on the flight clock", () => {
+  const flight = createFlight(CONTENT, 1, 19, { known: [] });
+  flight.player = { x: 0, y: 0 };
+  flight.time = 10;
+  const pack = ambientPackId("0,0#9");
+  const point = { x: 140, y: 140 };
+  const actor = occupant("joining", point);
+  actor.enemy!.packId = pack;
+  actor.enemy!.engaged = true;
+  const diagonal = -Math.SQRT1_2;
+  flight.objects = [actor];
+  flight.world.notables = {};
+  flight.combat = {
+    ambientFireAt: { [pack]: null },
+    initialPackSizes: { [pack]: 1 },
+    routeEncounters: [],
+  };
+  const step = (at: number, narrow = false) => {
+    const dt = 0.01;
+    flight.time = at;
+    Object.assign(actor, point);
+    actor.enemy!.facing = { x: diagonal, y: diagonal };
+    actor.enemy!.primaryCooldown = 0;
+    const delays = new Map<string, number>();
+    enemies(
+      {
+        ...(narrow ? { safeArea: { height: 200, width: 720, x: 0, y: 0 } } : {}),
+        viewportHeight: 360,
+        viewportWidth: 720,
+      },
+      CONTENT,
+      dt,
+      { x: 0, y: 0 },
+      undefined,
+      flight,
+      [],
+      delays,
+    );
+    return [...delays.values()];
+  };
+  expect(step(10, true)).toEqual([]);
+  expect(flight.combat.ambientFireAt?.[pack]).toBeNull();
+  expect(step(20)).toEqual([]);
+  expect(flight.combat.ambientFireAt?.[pack]).toBe(21.5);
+  expect(step(20, true)).toEqual([]);
+  expect(step(21.499)).toEqual([]);
+  const [release] = step(21.505, true);
+  expect(release).toBeCloseTo(0.005, 9);
+  expect(flight.combat.ambientFireAt?.[pack]).toBe(21.5);
 });
 
 it("uses encounter locations rather than fresh history in actual seeded generation", () => {

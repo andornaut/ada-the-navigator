@@ -24,6 +24,7 @@ import { enemyActorDefinition } from "../data/enemyActorDefinition.ts";
 import { enemyActorAvailable, isEnemyActorKind } from "../data/enemyActors.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import {
+  AMBIENT_PACK_PREFIX,
   FLAGSHIP_SURRENDER_HP,
   type HeavyHullProfile,
   isHeavyHullProfile,
@@ -496,6 +497,11 @@ function combatState(
         !["__proto__", "prototype", "constructor"].includes(id) &&
         isNonnegativeSafeInteger(size),
     ) &&
+    (value.ambientFireAt === undefined ||
+      (isRecord(value.ambientFireAt) &&
+        Object.entries(value.ambientFireAt).every(
+          ([id, at]) => id.startsWith(AMBIENT_PACK_PREFIX) && (at === null || isNonnegative(at)),
+        ))) &&
     (value.profiledPacks === undefined ||
       validProfiledPacks(flight, content, value.initialPackSizes, value.profiledPacks)) &&
     (value.unloadedPackMembers === undefined ||

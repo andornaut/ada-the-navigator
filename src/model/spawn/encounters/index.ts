@@ -5,6 +5,7 @@ import {
   type EnemyArchetype,
   escortTuning,
 } from "../../../data/enemyCatalog.ts";
+import { AMBIENT_PACK_PREFIX } from "../../../data/enemyIdentity.ts";
 import { classSpacingRadius } from "../../../data/enemySpacing.ts";
 import type { RoutePosition } from "../../../data/galaxies.ts";
 import {
@@ -340,6 +341,17 @@ function admittedAt(
     (object) => object.routeId !== undefined || object.persistent || object.enemy?.engaged,
   );
   const admitted = new Set(reserved.map((object) => object.id));
+  const reservedHulls = budgetOccupants(reserved);
+  const joiningPacks = new Map<string, SpaceObject[]>();
+  for (const object of live) {
+    const pack = object.enemy?.packId;
+    if (!admitted.has(object.id) && pack?.startsWith(AMBIENT_PACK_PREFIX)) {
+      const encounter = encounterOf(pack);
+      const members = joiningPacks.get(encounter) ?? [];
+      members.push(object);
+      joiningPacks.set(encounter, members);
+    }
+  }
   const candidates = live
     .filter((object) => !admitted.has(object.id) && eligible.has(object.id))
     .sort(
@@ -347,27 +359,42 @@ function admittedAt(
         distance(context, a, player) - distance(context, b, player) || a.id.localeCompare(b.id),
     );
   for (const object of candidates) {
+    const pack = object.enemy?.packId;
+    const encounter = pack?.startsWith(AMBIENT_PACK_PREFIX) ? encounterOf(pack) : undefined;
+    const group = encounter === undefined ? [object] : joiningPacks.get(encounter);
+    if (!group) {
+      continue;
+    }
+    // Each joining encounter gets one decision, ordered by its nearest sighted member.
+    if (encounter !== undefined) {
+      joiningPacks.delete(encounter);
+    }
     const stage = stageAt(object);
-    const nearby = neighbours(context, policy, object.radius, object, reserved);
-    const types = new Set(nearby.map((other) => other.enemy?.archetype ?? "fighter"));
-    types.add(object.enemy?.archetype ?? "fighter");
-    const capitals =
-      nearby.filter((other) => other.enemy?.archetype === "capital").length +
-      (object.enemy?.archetype === "capital" ? 1 : 0);
+    // The formation footprint includes its escort positions. Only hulls consume slots.
+    const reach = Math.max(
+      ...group.map((member) => distance(context, object, member) + member.radius),
+    );
+    const hulls = budgetOccupants(group);
+    const nearby = neighbours(context, policy, reach, object, reservedHulls);
+    const occupants = [...nearby, ...hulls];
+    const types = new Set(occupants.map((other) => other.enemy?.archetype ?? "fighter"));
+    const capitals = occupants.filter((other) => other.enemy?.archetype === "capital").length;
     const withinLocalCap =
-      nearby.length <
+      nearby.length + hulls.length - 1 <
       worldLocalCap(
         context,
         policy,
         stage,
-        object.radius,
+        reach,
         object,
-        object.enemy?.archetype === "capital",
+        hulls.some((member) => member.enemy?.archetype === "capital"),
         objects,
       );
     if (populationLimitRefusal(policy, stage, withinLocalCap, types, capitals) === undefined) {
-      admitted.add(object.id);
-      reserved.push(object);
+      for (const member of group) {
+        admitted.add(member.id);
+      }
+      reservedHulls.push(...hulls);
     }
   }
   return admitted;

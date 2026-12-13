@@ -239,6 +239,8 @@ export interface FlightState {
   world: PersistentWorldState;
   visited: Record<string, string>;
   combat?: {
+    /** A fresh ambient encounter's first-fire deadline, or null before entering view. */
+    ambientFireAt?: Record<string, number | null>;
     initialPackSizes: Record<string, number>;
     /** New ordinary leader packs use stable profiles. Older count-only packs stay stock. */
     profiledPacks?: Record<string, OrdinaryHeavy>;

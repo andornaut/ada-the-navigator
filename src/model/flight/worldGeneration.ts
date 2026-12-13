@@ -634,6 +634,10 @@ function placeAmbientGroup(
   } else {
     placeGroup(content, pack, group, existing, flight);
   }
+  const state = combat(flight);
+  if (state.initialPackSizes[pack]) {
+    (state.ambientFireAt ??= {})[pack] = null;
+  }
   return pack;
 }
 

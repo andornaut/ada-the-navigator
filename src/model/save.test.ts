@@ -8,7 +8,9 @@ import { restoreSave, SAVE_RESTORE, SAVE_VERSION } from "../saving/index.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { createEnemy, stepDebris, stepEnemy } from "./ai/index.ts";
 import { ASTEROID_SHAPES } from "./asteroids.ts";
+import { stepFlight } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
+import { ambientPackId, packMemberId } from "./geography.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, PickupRelease, SpaceObject } from "./types.ts";
 
@@ -33,6 +35,46 @@ describe("save boundary", () => {
     original.flight!.topology = { kind: "torus", side: GALAXY_SIDE + 1, version: 1 };
     expect(restoreSave(original)).toBeNull();
   });
+  it.each([null, 12.5])("continues an ambient encounter with its first-fire deadline %s", (at) => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    playOpening(model);
+    const flight = model.state.flight!;
+    const pack = ambientPackId("0,0#9");
+    const id = packMemberId(pack, 0);
+    const point = { x: flight.player.x + 120, y: flight.player.y };
+    flight.objects.push({
+      ...point,
+      enemy: createEnemy(
+        enemyCatalog.fighter,
+        { archetype: "fighter", id, packId: pack, phase: 0 },
+        point,
+      ),
+      hp: enemyCatalog.fighter.hp,
+      id,
+      kind: "enemy",
+      radius: 15,
+    });
+    flight.combat ??= { initialPackSizes: {}, routeEncounters: [] };
+    flight.combat.initialPackSizes[pack] = 1;
+    flight.combat.ambientFireAt = { [pack]: at };
+    flight.time = 12;
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.flight?.time).toBe(12);
+    expect(resumed.state.flight?.combat?.ambientFireAt?.[pack]).toBe(at);
+    if (at !== null) {
+      const continued = resumed.state.flight!;
+      stepFlight(
+        CONTENT,
+        0.25,
+        { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false },
+        continued,
+      );
+      expect(continued.time).toBeCloseTo(12.25);
+      expect(continued.combat?.ambientFireAt?.[pack]).toBe(at);
+    }
+  });
+
   it("rejects truncated, corrupt and unsupported data without throwing", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);

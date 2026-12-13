@@ -18,7 +18,7 @@ import { PACK_ALERT_RADIUS, SIGHT_CHECK_SECONDS } from "../../data/ranges.ts";
 import { SPAWNER_POLICIES } from "../../data/spawnerCatalog.ts";
 import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { weaponAt } from "../../data/weaponCatalog.ts";
-import { magnitude } from "../../lib/index.ts";
+import { magnitude, toScreen } from "../../lib/index.ts";
 import {
   circlingSide,
   createEnemy,
@@ -29,6 +29,7 @@ import {
   type StationGuardAnchor,
   stepEnemy,
   type VelocitySample,
+  type ViewExtent,
   viewExtent,
   windowVelocity,
 } from "../ai/index.ts";
@@ -270,6 +271,37 @@ function offscreenStepDue(flight: FlightState, sliceDt: number, id: string): boo
   return tick(flight.time) !== tick(flight.time - sliceDt);
 }
 
+/** Running flight seconds between first view of a joining ambient group and its first fire. */
+const AMBIENT_ENTRY_GRACE = 1.5;
+
+function startAmbientEntryGrace(
+  view: ViewExtent,
+  flight: FlightState,
+  objects: readonly SpaceObject[],
+): void {
+  const entry = flight.combat?.ambientFireAt;
+  if (!entry) {
+    return;
+  }
+  const world = flightWorldContext(flight);
+  for (const object of objects) {
+    const pack = object.enemy?.packId;
+    if (!pack || entry[encounterOf(pack)] !== null) {
+      continue;
+    }
+    const { x, y } = toScreen(worldDelta(world, flight.player, object));
+    const { radius } = object;
+    if (
+      x >= -view.left - radius &&
+      x <= view.right + radius &&
+      y >= -view.top - radius &&
+      y <= view.bottom + radius
+    ) {
+      entry[encounterOf(pack)] = flight.time + AMBIENT_ENTRY_GRACE;
+    }
+  }
+}
+
 export function enemies(
   viewport: {
     readonly safeArea?: FlightInput["safeArea"];
@@ -336,6 +368,7 @@ export function enemies(
       content.tuning.flight.shipRadius * ENEMY_SIZE_RATIOS[object.enemy.archetype],
     );
   }
+  startAmbientEntryGrace(gameArea, flight, objects);
   const loadedPeers = objects.flatMap((object) => (object.enemy ? [object.enemy] : []));
   const loadedPackMembers: Record<string, number> = Object.create(null);
   for (const peer of loadedPeers) {
@@ -383,7 +416,7 @@ export function enemies(
   const admissions = worldRegionalEngagementAdmissions(
     hostileStationContext(flight),
     SPAWNER_POLICIES[flight.galaxy],
-    requiredPopulation(flight),
+    requiredPopulation(flight).filter((object) => !isExplorationWreck(flight, object)),
     eligible,
     flight.player,
   );
@@ -577,6 +610,13 @@ export function enemies(
             ? (attack: EnemyAttackOpportunity) =>
                 mantaEscortMayFire(mantaState.elapsed + attack.delay, escort)
             : undefined;
+    const fireAt = pack === null ? undefined : flight.combat?.ambientFireAt?.[encounterOf(pack)];
+    const fireDelay =
+      fireAt === null
+        ? Infinity
+        : fireAt === undefined
+          ? 0
+          : Math.max(0, fireAt - (flight.time - dt));
     const intent = stepEnemy(
       definition,
       {
@@ -588,6 +628,7 @@ export function enemies(
         dt,
         enemyDrift: drift,
         engagementAdmitted: admissions.has(object.id),
+        fireDelay,
         ...(command ? { escortTarget: command.target } : {}),
         initialPackSizes: combat(flight).initialPackSizes,
         loadedPackMembers,
@@ -846,7 +887,7 @@ export function enemies(
       );
     }
   }
-  alertPacks(flight, objects, spotters, withheld);
+  alertPacks(flight, objects, spotters, admissions, withheld);
   return withheld;
 }
 
@@ -858,6 +899,7 @@ function alertPacks(
   flight: FlightState,
   objects: readonly SpaceObject[],
   spotters: readonly SpaceObject[],
+  admissions: ReadonlySet<string>,
   withheld: ReadonlySet<SpaceObject> | undefined,
 ): void {
   const world = flightWorldContext(flight);
@@ -878,6 +920,7 @@ function alertPacks(
         state.fleeing ||
         state.packId === null ||
         encounterOf(state.packId) !== encounterOf(pack) ||
+        (pack.startsWith(AMBIENT_PACK_PREFIX) && !admissions.has(member.id)) ||
         withheld?.has(member) ||
         enemyEquipmentDefinition(flight.galaxy, state).aggression !== "sight" ||
         worldDistance(world, member, spotter) > PACK_ALERT_RADIUS

@@ -217,6 +217,8 @@ export interface EnemyAttackOpportunity {
 export interface EnemyContext extends WorldContext {
   /** An authored encounter can withhold a due attack without changing its cadence. */
   allowAttack?: (opportunity: EnemyAttackOpportunity) => boolean;
+  /** Time from the start of this step before an arriving group may begin firing. */
+  fireDelay?: number;
   /** A living escort follows its authored course with ordinary movement and avoidance. */
   escortTarget?: Point;
   /** Validated exact route-site frame for local guard home patrol and return only. */
@@ -1868,7 +1870,9 @@ export function stepEnemy(
   }
   const fire: FireIntent[] = [];
   // An engaged ship fires on or off screen, each weapon once its reach covers Ada.
+  const fireDelay = context.fireDelay ?? 0;
   const engagedFire =
+    fireDelay < context.dt &&
     !summoned &&
     !effects.defeated &&
     !effects.disabled &&
@@ -1989,7 +1993,7 @@ export function stepEnemy(
         ? { burst, cooldown }
         : { burst: 0, cooldown: Math.max(0, cooldown - context.dt) };
     }
-    let delay = Math.max(0, cooldown);
+    let delay = Math.max(fireDelay, cooldown);
     let bolt = Math.min(burst, count - 1);
     while (delay < context.dt) {
       const volley = Math.floor((state.age + delay) / interval) * count + bolt;

@@ -600,6 +600,16 @@ export function worldPrunePackState(context: GeographyContext, flight: FlightSta
         }
       }
     }
+    if (flight.combat.ambientFireAt) {
+      for (const id of Object.keys(flight.combat.ambientFireAt)) {
+        if (!encounters.has(id) && !context.retainedEncounters?.has(id)) {
+          delete flight.combat.ambientFireAt[id];
+        }
+      }
+      if (!Object.keys(flight.combat.ambientFireAt).length) {
+        delete flight.combat.ambientFireAt;
+      }
+    }
     if (flight.combat.profiledPacks && !Object.keys(flight.combat.profiledPacks).length) {
       delete flight.combat.profiledPacks;
     }
