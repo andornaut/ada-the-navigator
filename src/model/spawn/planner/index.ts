@@ -1,4 +1,8 @@
-import { isFraction, isNonnegative } from "@andornaut/game-kit/runtime/json";
+import {
+  isFraction,
+  isNonnegative,
+  isNonnegativeSafeInteger,
+} from "@andornaut/game-kit/runtime/json";
 import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import {
   chance,
@@ -640,11 +644,8 @@ function validate(rules: SpawnRules, region: SpawnRegion): void {
             counts.some((count) => !Number.isSafeInteger(count) || count < 3 || count > 8) ||
             !isNonnegative(gap) ||
             !isNonnegative(radius) ||
-            !(
-              Number.isSafeInteger(spillNeighbours) &&
-              spillNeighbours >= 0 &&
-              spillNeighbours <= 8
-            ) ||
+            !isNonnegativeSafeInteger(spillNeighbours) ||
+            spillNeighbours > 8 ||
             !weights.every(isFraction) ||
             Math.abs(weights.reduce((sum, weight) => sum + weight, 0) - 1) > EPSILON ||
             sizes.small + sizes.medium <= 0 ||

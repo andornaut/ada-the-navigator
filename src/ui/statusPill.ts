@@ -1,4 +1,5 @@
 import { cssHex, hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
+import { isNonnegativeSafeInteger } from "@andornaut/game-kit/runtime/json";
 import {
   compactCount,
   type CompactCountOptions,
@@ -192,18 +193,18 @@ export class ShieldOreSpendCounter {
   private pending = 0;
 
   reset(total?: number): void {
-    this.previous = Number.isSafeInteger(total) && total! >= 0 ? total : undefined;
+    this.previous = isNonnegativeSafeInteger(total) ? total : undefined;
     this.pending = 0;
   }
 
   update(total?: number, recharging = true): number {
     const previous = this.previous;
-    if (!Number.isSafeInteger(total) || total! < 0 || previous === undefined || total! < previous) {
+    if (!isNonnegativeSafeInteger(total) || previous === undefined || total < previous) {
       this.reset(total);
       return 0;
     }
     this.previous = total;
-    this.pending += total! - previous;
+    this.pending += total - previous;
     const batch = STATUS_PILL.ore.oreSpendBatch;
     const paid = recharging ? Math.floor(this.pending / batch) * batch : this.pending;
     this.pending -= paid;

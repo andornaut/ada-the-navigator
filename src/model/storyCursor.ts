@@ -1,4 +1,8 @@
-import { isNonEmptyString, isRecord } from "@andornaut/game-kit/runtime/json";
+import {
+  isNonEmptyString,
+  isNonnegativeSafeInteger,
+  isRecord,
+} from "@andornaut/game-kit/runtime/json";
 
 import {
   pagesLeadingTo,
@@ -78,7 +82,7 @@ function list(value: unknown): readonly unknown[] | null {
     return null;
   }
   const length = Object.getOwnPropertyDescriptor(value, "length")?.value;
-  if (!Number.isSafeInteger(length) || length < 0 || Reflect.ownKeys(value).length !== length + 1) {
+  if (!isNonnegativeSafeInteger(length) || Reflect.ownKeys(value).length !== length + 1) {
     return null;
   }
   const result: unknown[] = [];
