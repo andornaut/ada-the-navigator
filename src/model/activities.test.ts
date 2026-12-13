@@ -523,13 +523,21 @@ describe("repeatable activities", () => {
 
   it("refuses the hub board's contract while a job holds the slot, and job offers while an activity does", () => {
     const model = atPlace(2, "hub");
+    const stations = worldStationsNear(
+      flightStationContext(model.state.flight!),
+      ECONOMY,
+      2,
+      100000,
+      { x: 0, y: 0 },
+    );
+    const issuer = stations.find(({ id }) => id !== "hub")!;
     model.state.tasks[2] = {
       id: "job:0",
       item: "an ore pod",
       kind: "job",
       reward: 35,
       rewardIsFinal: true,
-      station: "s",
+      station: issuer.id,
       target: { id: "", x: 0, y: 0 },
       type: "rescue",
     };
@@ -554,13 +562,7 @@ describe("repeatable activities", () => {
     };
     expect(model.jobBusyLine).toBe("Finish your activity first.");
     model.state.dialogue = null;
-    const jobStation = worldStationsNear(
-      flightStationContext(model.state.flight!),
-      ECONOMY,
-      2,
-      100000,
-      { x: 0, y: 0 },
-    ).find(({ id }) => {
+    const jobStation = stations.find(({ id }) => {
       model.state.docked = id;
       return model.stationServices!.jobs;
     });
@@ -1048,6 +1050,9 @@ describe("Guide a calf", () => {
     const start = { x: FAMILY.x + held.start!.x, y: FAMILY.y + held.start!.y };
     // Placed at its start; a current there may already have drifted it a little.
     expect(flight.calf).toMatchObject({ following: false });
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyDepartureWarns(true)).toBe(false);
+    model.closeGalaxyMap();
     expect(Math.hypot(flight.calf!.x - start.x, flight.calf!.y - start.y)).toBeLessThan(5);
     expect(model.jobObjective).toBe("Find the whale calf");
     expectJobIndicatorRange(model, { id: "activity:calf", x: flight.calf!.x, y: flight.calf!.y });
@@ -1067,6 +1072,9 @@ describe("Guide a calf", () => {
     model.state.dialogue = null;
     model.step(0.05, idle);
     expect(flight.calf!.following).toBe(true);
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyDepartureWarns(true)).toBe(true);
+    model.closeGalaxyMap();
     expect(model.jobObjective).toBe("Guide the calf home");
     expectJobIndicatorRange(model, family);
     // It keeps following out to 340, then waits.

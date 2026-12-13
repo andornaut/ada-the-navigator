@@ -977,7 +977,17 @@ describe("mounted Needle interactions", () => {
     model.interact();
     model.choose("drop");
     expect(model.state.dialogue?.context).toBe("activityDrop");
-    expect(model.state.tasks[4]).toBeDefined();
+    expect(model.activityDropWarning).toBeUndefined();
+    model.choose("cancel");
+    const held = model.state.tasks[4];
+    expect(held?.kind).toBe("activity");
+    if (held?.kind === "activity") {
+      held.lit = 2;
+    }
+    model.interact();
+    model.choose("drop");
+    expect(model.activityDropWarning).toBe("Dropping this will erase your progress on it.");
+    expect(model.state.tasks[4]).toBe(held);
     model.choose("confirmDrop");
     expect(model.state.tasks[4]).toBeUndefined();
     expect(model.state.progress[4].needle).toEqual(progress);

@@ -51,6 +51,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { trackingLabel } from "../trackingLabel.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -84,8 +85,6 @@ export interface StationLabels {
   readonly jobDrop: string;
   readonly jobDropCancel: string;
   readonly jobDropTitle: string;
-  readonly jobTrackContract: string;
-  readonly jobUntrackContract: string;
   readonly jobs: string;
   /** The keeper block's name while it shows the next line. */
   readonly continue: string;
@@ -689,7 +688,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     },
   );
   const trackContract = textAction(
-    labels.jobTrackContract,
+    trackingLabel(false),
     "secondary",
     () => toggleContractTracking(),
     "drop-track-contract",
@@ -1473,7 +1472,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   const refreshContractLabel = (id: string): void => {
     trackContract.setContent({
       kind: "text",
-      label: options.isJobTracked(id) ? labels.jobUntrackContract : labels.jobTrackContract,
+      label: trackingLabel(options.isJobTracked(id)),
     });
     trackContract.refresh();
   };

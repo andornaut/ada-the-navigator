@@ -12,11 +12,14 @@ export interface RestartLabels {
   readonly close: string;
   readonly restart: string;
   readonly title: string;
+  readonly warning?: string;
 }
 
 // A confirm covers the start screen's panel, which sits above the controls layer.
 export const RESTART_STYLE =
   ".ada-controls.ada-restart-open,.ada-controls.ada-rewind-quests-open,.ada-controls.ada-exit-prompt-open{z-index:30}";
+
+let nextWarningId = 0;
 
 /**
  * Start and campaign rewind confirmations put Cancel on the left and the primary action on
@@ -147,6 +150,12 @@ export function createRestartCard(
   );
   const frame = modal.querySelector<HTMLElement>('[role="dialog"]')!;
   frame.dataset.dialog = kind;
+  const warning = frame.querySelector<HTMLElement>(".ada-confirm-warning");
+  if (warning) {
+    const id = `ada-restart-warning-${nextWarningId++}`;
+    warning.setAttribute("id", id);
+    frame.setAttribute("aria-describedby", id);
+  }
   const cancel = modal.querySelector<HTMLButtonElement>(`[data-action="${kind}-cancel"]`)!;
   return {
     close: cancelRestart,

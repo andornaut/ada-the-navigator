@@ -1180,8 +1180,6 @@ export function buildScene(scene: UiContext): void {
       jobDrop: label("jobDrop"),
       jobDropCancel: label("jobDropCancel"),
       jobDropTitle: label("jobDropTitle"),
-      jobTrackContract: label("jobTrackContract"),
-      jobUntrackContract: label("jobUntrackContract"),
       jobs: label("jobs"),
       owned: label("owned"),
       projectFunded: label("projectFunded"),
@@ -1386,6 +1384,10 @@ export function buildScene(scene: UiContext): void {
   });
   partial.push(() => scene.storybook.dispose());
   scene.galaxies = createGalaxyMap(scene.controls.overlay, {
+    departureWarning: (earth) =>
+      jumpAvailable() && scene.model.galaxyDepartureWarns(earth)
+        ? label("galaxyDepartureWarning")
+        : "",
     labels: {
       back: label("questBack"),
       close: label("close"),
@@ -1516,6 +1518,7 @@ export function buildScene(scene: UiContext): void {
       close: label("close"),
       restart: label("restart"),
       title: label("restartTitle"),
+      warning: label("restartWarning"),
     },
     onRestart: () => apply(() => scene.model.restart()),
   });
@@ -2220,6 +2223,7 @@ export function refreshScene(
     },
     interactionPanel,
     interactionPanel !== null && scene.model.dialogueContinues(interactionPanel),
+    scene.model.activityDropWarning,
   );
   const flightGalaxy =
     (state.mode === "space" ? state.flight?.galaxy : undefined) ??

@@ -248,6 +248,53 @@ describe("quantum jump home", () => {
     },
   );
 
+  it.each(["Earth", "Jump"] as const)(
+    "warns only on available voluntary %s with a connected tow and keeps the held rescue",
+    (destination) => {
+      const model = launched();
+      seenHome(model);
+      model.state.unlocked = [1, 3];
+      model.state.progress[3].opened = true;
+      model.state.dialogue = null;
+      const flight = model.state.flight!;
+      const rescue = {
+        id: "rescue",
+        item: "Stranded craft",
+        kind: "job",
+        reward: 100,
+        rewardIsFinal: true,
+        station: "hub",
+        target: { id: "stranded", x: 10, y: 20 },
+        type: "rescue",
+      } as const;
+      model.state.tasks[1] = rescue;
+      expect(model.galaxyDepartureWarns(true)).toBe(false);
+      expect(model.openGalaxyMap()).toBe(true);
+      expect(model.galaxyDepartureWarns(true)).toBe(false);
+      flight.tow = { x: 30, y: 40 };
+      expect(model.galaxyDepartureWarns(false)).toBe(false);
+      model.viewGalaxy(ROUTE_POSITION[2]);
+      expect(model.galaxyDepartureWarns(false)).toBe(false);
+      model.viewGalaxy(ROUTE_POSITION[3]);
+      expect(model.galaxyDepartureWarns(false)).toBe(true);
+      flight.dangerFor = 1;
+      expect(model.galaxyDepartureWarns(true)).toBe(false);
+      flight.dangerFor = 0;
+      expect(model.galaxyDepartureWarns(true)).toBe(true);
+
+      if (destination === "Earth") {
+        model.leaveCockpit();
+        expect(model.state.mode).toBe("home");
+      } else {
+        expect(model.jump()).toBe(true);
+        expect(model.state.flight?.galaxy).toBe(3);
+      }
+      expect(model.state.tasks[1]).toEqual(rescue);
+      expect(model.state.flight?.tow).toBeUndefined();
+      expect(model.galaxyDepartureWarns(true)).toBe(false);
+    },
+  );
+
   it("says the jump-home line on its page only, never at the next boarding or flight", () => {
     const model = launched();
     model.state.flight!.cargo = 2;

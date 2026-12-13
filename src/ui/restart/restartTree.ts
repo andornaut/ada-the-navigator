@@ -14,12 +14,14 @@ export function restartTree<K extends ConfirmKind = "restart">(
   labels: RestartLabels,
   kind: K = "restart" as K,
 ): LayoutNode<AdaLayoutSchema<ConfirmAction<K>>> {
+  const warning = kind === "restart" ? labels.warning : undefined;
+  const body = warning ?? labels.body;
   return {
     component: "card",
     key: kind,
     kind: "component",
     props: {
-      body: Boolean(labels.body),
+      body: Boolean(body),
       closeAction: `close-${kind}`,
       closeLabel: labels.close,
       footerAction: "close",
@@ -27,10 +29,15 @@ export function restartTree<K extends ConfirmKind = "restart">(
       title: labels.title,
     },
     slots: {
-      ...(labels.body
+      ...(body
         ? {
             body: [
-              { component: "text", key: "body", kind: "component", props: { text: labels.body } },
+              {
+                component: "text",
+                key: "body",
+                kind: "component",
+                props: { ...(warning ? { className: "ada-confirm-warning" } : {}), text: body },
+              },
             ],
           }
         : {}),

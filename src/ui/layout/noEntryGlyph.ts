@@ -1,6 +1,8 @@
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import { COLOURS, SPACING, units } from "./core/index.ts";
 
+const ACTION_WARNING_COLOUR = COLOURS.needleGateCaution;
+
 /**
  * The no-entry glyph (art/controls.md "Refusal notice"): the guard's no-entry sign as a 14 UI
  * icon, `public/art/ui/icons/ui-no-entry.svg`, drawn in its own colours beside text in its
@@ -41,7 +43,7 @@ ${noticeGlyphBox(lineHeight)}
   border:${units(1)} solid currentColor;
   border-radius:50%;
   color:${COLOURS.ink};
-  background-color:${COLOURS.actionWarning};
+  background-color:${ACTION_WARNING_COLOUR};
   background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
   background-size:${units(2)} ${units(5)},${units(2)} ${units(2)};
   background-position:center top ${units(2)},center top ${units(8)};

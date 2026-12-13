@@ -829,6 +829,57 @@ it.each([false, true])(
   },
 );
 
+it("describes only the available departure and keeps single-press activation", () => {
+  const fixture = dom();
+  const options = galaxyConstructionOptions();
+  const warningText = CONTENT.labels.galaxyDepartureWarning!;
+  let eligible = true;
+  const map = createGalaxyMap(fixture.host, {
+    ...options,
+    departureWarning: () => (eligible ? warningText : ""),
+  });
+  const view = mapView(null);
+  const stay = { ...view, panel: view.ship, stay: true };
+  map.show(stay);
+  const warning = fixture.nodes.find((node) => node.className === "ada-route-departure-warning")!;
+  const jump = fixture.nodes.find((node) => node.dataset.action === "galaxy-jump")!;
+  const earth = fixture.nodes.find((node) => node.dataset.position === "earth")!;
+  expect(warning.hidden).toBe(true);
+  jump.click();
+  expect(options.onClose).toHaveBeenCalledOnce();
+
+  earth.click();
+  expect(warning.hidden).toBe(false);
+  expect(warning.textContent).toBe(warningText);
+  expect(jump.attributes.get("aria-describedby")).toBe(warning.attributes.get("id"));
+  jump.click();
+  expect(options.onEarth).toHaveBeenCalledOnce();
+  map.show({ ...stay, atEarth: true });
+  expect(warning.hidden).toBe(true);
+  expect(jump.attributes.has("aria-describedby")).toBe(false);
+
+  map.show(null);
+  map.show({ ...view, panel: 3 });
+  expect(warning.hidden).toBe(false);
+  jump.click();
+  expect(options.onJump).toHaveBeenCalledOnce();
+  eligible = false;
+  map.show({ ...view, panel: 3 });
+  expect(warning.hidden).toBe(true);
+  eligible = true;
+  map.show({
+    ...view,
+    galaxies: view.galaxies.map((galaxy, index) =>
+      index === 2 ? { ...galaxy, unlocked: false } : galaxy,
+    ),
+    panel: 3,
+  });
+  expect(warning.hidden).toBe(true);
+  jump.click();
+  expect(options.onJump).toHaveBeenCalledOnce();
+  map.dispose();
+});
+
 it.each(["mouse", "hold"])(
   "dispatches Galaxy Map selection once for %s and preserves navigation",
   (gesture) => {

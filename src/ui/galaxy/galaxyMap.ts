@@ -19,6 +19,7 @@ import { adaActions, invalidatePressScope } from "../actions/index.ts";
 import { ADA_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { registerForegroundSurface } from "../foregroundInput.ts";
 import {
+  actionWarningGlyphStyle,
   cardTitleInkOffset,
   COLOURS,
   COMPACT_VIEWPORT,
@@ -136,6 +137,7 @@ export interface GalaxyMapView {
 export type { GalaxyMapArt } from "../../art/index.ts";
 
 export interface GalaxyMapOptions {
+  readonly departureWarning?: (earth: boolean) => string;
   readonly labels: GalaxyMapLabels;
   /** The clock the unlock flight starts on, in milliseconds. */
   readonly now: () => number;
@@ -172,6 +174,7 @@ export function destinationAction(
 }
 
 const { colors, label, marker, path, ship: SHIP } = GALAXY_MAP;
+const DEPARTURE_WARNING_ID = "ada-galaxy-departure-warning";
 const POSITIONS = Array.from({ length: GALAXY_COUNT }, (_, i) => (i + 1) as RoutePosition);
 
 // The labels stay below the route controls in paint order and outside their hit areas.
@@ -496,10 +499,25 @@ ${PRESSED_LABEL}{
   transform:translateX(-50%);
   bottom:${safeEdge("bottom", SAFE_MARGIN.page)};
   display:flex;
-  gap:${units(SPACING.panelPadding)};
+  flex-direction:column;
+  align-items:center;
+  gap:${units(SPACING.gap)};
   width:max-content;
   max-width:${units(GALAXY_MAP_PANEL.width)}
 }
+.ada-controls .ada-route:has(.ada-route-departure-warning:not([hidden])) .ada-route-panel{
+  bottom:calc(${safeEdge("bottom", SAFE_MARGIN.page)} + ${units(
+    GALAXY_MAP_ACTIONS.height + 2 * SPACING.gap + TYPE.body.lineHeight,
+  )})
+}
+.ada-controls .ada-route-departure-warning{
+  margin:0;
+  padding-inline:${units(SPACING.gap)};
+  font:${font(TYPE.body)};
+  color:${GALAXY_MAP_PANEL.colors.name};
+  background:${COLOURS.cardFace}
+}
+${actionWarningGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-route-departure-warning")}
 ${noEntryGlyphStyle(
   TEXT_BUTTON.label.lineHeight,
   '.ada-controls .ada-route-action[aria-disabled="true"] .ui-control-label',
@@ -842,7 +860,11 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
   bindings.push(jumpFooter);
   const flightActions = document.createElement("div");
   flightActions.className = "ada-route-flight-actions";
-  flightActions.append(jumpFooter.element);
+  const departureWarning = document.createElement("p");
+  departureWarning.className = "ada-route-departure-warning";
+  departureWarning.setAttribute("id", DEPARTURE_WARNING_ID);
+  departureWarning.hidden = true;
+  flightActions.append(departureWarning, jumpFooter.element);
   backdrop.append(sky, ground);
   world.append(backdrop, rules, chart);
   screen.append(world);
@@ -967,12 +989,32 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     }
   }
 
+  function drawDepartureWarning(): void {
+    const text =
+      current() &&
+      !view?.atEarth &&
+      (viewingEarth || (!view?.stay && view?.galaxies[view.panel - 1]?.unlocked))
+        ? (options.departureWarning?.(viewingEarth) ?? "")
+        : "";
+    if (departureWarning.textContent === text) {
+      return;
+    }
+    departureWarning.textContent = text;
+    departureWarning.hidden = !text;
+    if (text) {
+      jump.setAttribute("aria-describedby", DEPARTURE_WARNING_ID);
+    } else {
+      jump.removeAttribute("aria-describedby");
+    }
+  }
+
   function drawPanel(): void {
     if (!view) {
       return;
     }
     jumpAction.setContent({ kind: "text", label: destinationAction(labels, viewingEarth, view) });
     jumpAction.refresh();
+    drawDepartureWarning();
     jumpFace.hidden = jump.hidden;
     questAction.setContent({
       kind: "text",
@@ -1093,6 +1135,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     invalidatePressScope(root);
     unlock = { flight, start: options.now() };
     screen.dataset.flight = "";
+    drawDepartureWarning();
     closeX.hidden = true;
     drawnLocked = new Set(flight.opened);
     restShip(flight.from);
@@ -1136,6 +1179,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     restShip(flight.to);
     drawChart();
     options.onFlightEnd();
+    drawDepartureWarning();
     panel.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: GALAXY_MAP_MOVE.arrival.panel });
     focusDefault(jump);
   }
@@ -1308,6 +1352,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     jump(): void {
       invalidatePressScope(root);
       screen.dataset.jumping = "";
+      drawDepartureWarning();
       closeX.hidden = true;
     },
     /** The sky, ground, figures and ship frames, once loaded. */
@@ -1345,6 +1390,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     show(next: GalaxyMapView | null): void {
       const signature = JSON.stringify(next);
       if (signature === shown) {
+        drawDepartureWarning();
         return;
       }
       shown = signature;
@@ -1357,6 +1403,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       shell.hidden = screen.hidden || questCovered;
       frame.fit();
       if (!view) {
+        drawDepartureWarning();
         questCovered = false;
         viewingEarth = false;
         skippedPointer = null;

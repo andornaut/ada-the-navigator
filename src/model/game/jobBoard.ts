@@ -31,6 +31,7 @@ interface JobBoardViewContext {
   }> | null;
   readonly busy: boolean;
   readonly droppedRemote?: JobRow;
+  readonly dropLosesProgress?: boolean;
   readonly galaxy: GalaxyNumber;
   readonly held: JobOffer | undefined;
   readonly remoteIssuer?: string;
@@ -44,8 +45,10 @@ interface JobBoardViewContext {
  */
 export function dockedJobRows(context: JobBoardViewContext, board: readonly JobOffer[]): JobRow[] {
   const { activity, busy, galaxy, held, jobText, label } = context;
+  const progressWarning = context.dropLosesProgress ? label("jobDropProgressWarning") : "";
   const row = (job: JobOffer, state: JobRow["state"]): JobRow => ({
     ...jobText(job),
+    ...(state === "held" && progressWarning ? { dropWarning: progressWarning } : {}),
     id: job.id,
     kind: "job",
     reward: job.reward,
@@ -60,6 +63,7 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
             (activity.id === "miningContract" && activity.shipmentOre !== undefined
               ? fill(label("contractShipmentGoal"), { need: activity.shipmentOre })
               : sentence(label(ACTIVITIES[galaxy]?.goal ?? ""))),
+          ...(activity.held && progressWarning ? { dropWarning: progressWarning } : {}),
           id: activity.id,
           kind: "activity",
           reward: activity.reward,
@@ -94,7 +98,9 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
       station
         ? {
             ...active,
-            dropWarning: fill(label("jobDropRemoteWarning"), { station }),
+            dropWarning: [progressWarning, fill(label("jobDropRemoteWarning"), { station })]
+              .filter(Boolean)
+              .join(" "),
             stationNotice: fill(label("jobAcceptedAt"), { station }),
           }
         : active,

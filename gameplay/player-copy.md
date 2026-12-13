@@ -1923,8 +1923,21 @@ Use a yellow circle with an exclamation mark before a text notice about the
 consequence of an available action. Place it in the same notice slot as the
 red blocked-action icon. The warning text identifies the consequence.
 
-For Drop on a job accepted at another station, show “To accept this job again,
-return to {station}.” Use the issuing station's display name.
+## Contextual cautions
+
+Show these warnings with the shared yellow warning icon on the existing
+confirmation or departure surface. Keep the action's normal eligibility
+and refusal feedback.
+
+| Action        | When to show                                                                       | Text                                                                                                     |
+| ------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| Restart       | Ordinary Restart confirmation                                                      | “Restart clears your run progress, unlocked galaxies and gear. Your settings and achievements are kept.” |
+| Drop          | The held job or activity has progress that Drop would discard                      | “Dropping this will erase your progress on it.”                                                          |
+| Earth or Jump | The action is available and departure returns an active tow or escort to its start | “The craft you're helping will return to where it started.”                                              |
+
+On a cross-station job Drop, keep “To accept this job again, return to
+{station}.” Show it whether or not the job has made progress. Keep both
+consequences when both apply.
 
 ## Refusal lines
 

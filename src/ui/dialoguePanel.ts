@@ -24,6 +24,7 @@ import {
 import { DIALOGUE_TEXT_STYLE, setDialogueText } from "./dialogueText.ts";
 import { kitUnits } from "./layout/core/index.ts";
 import {
+  actionWarningGlyphStyle,
   CARD_CONTENT,
   CARD_SLICE,
   dialogueChoiceWidth,
@@ -40,6 +41,10 @@ import { fitModalTitle } from "./modalTitle.ts";
 
 export const DIALOGUE_PANEL_STYLE = `
 ${DIALOGUE_TEXT_STYLE}
+${actionWarningGlyphStyle(TYPE.story.lineHeight, ".ada-controls .ada-dialogue-warning")}
+.ada-controls .ada-story-panel .ada-story-paragraph.ada-dialogue-warning{
+  margin-block-start:${units(SPACING.gap)}
+}
 :is(.ada-conversation,.ada-dialogue-panel)[data-quest="story"]{
   --ada-dialogue-accent:${TASK_COLORS.story};
   --ada-dialogue-glyph:url('${uiIconUrl("map-destination")}')
@@ -304,6 +309,9 @@ export function createDialoguePanel(options: {
   portrait.append(face);
   speaker.classList.add("ada-story-tab");
   words.classList.add("ada-story-paragraph");
+  const warning = document.createElement("p");
+  warning.className = "ada-story-paragraph ada-dialogue-warning";
+  warning.setAttribute("role", "status");
   choices.classList.add("ada-story-choices");
   const controls = view.paging.element;
   controls.classList.add("ada-action-footer", "ada-dialogue-controls");
@@ -418,6 +426,7 @@ export function createDialoguePanel(options: {
       name: DialogueSpeaker | undefined,
       text: DialogueText,
       category?: DialogueCategory,
+      warningText?: string,
     ): void {
       if (category) {
         card.dataset.quest = category;
@@ -434,6 +443,12 @@ export function createDialoguePanel(options: {
       speaker.style.background = portraitName ? storyTabColour(portraitName) : "";
       setDialogueText(words, text);
       words.hidden = (typeof text === "string" ? text : text.text) === "";
+      if (warningText) {
+        warning.textContent = warningText;
+        copy.append(warning);
+      } else {
+        warning.remove();
+      }
       view.setSide(resolved?.side === "left" ? "start" : "end");
       const sheet = resolved ? STORY_PORTRAITS[resolved.speaker] : undefined;
       selectPortraitCrop(face, sheet);

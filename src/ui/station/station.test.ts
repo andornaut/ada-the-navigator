@@ -860,8 +860,6 @@ function constructedStation(
       "jobDrop",
       "jobDropCancel",
       "jobDropTitle",
-      "jobTrackContract",
-      "jobUntrackContract",
       "jobs",
       "continue",
       "owned",
@@ -1719,12 +1717,12 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(card.footer.querySelectorAll("button")).toEqual([f.action("drop-cancel"), track, drop]);
   expect(f.doc.activeElement).toBe(f.action("drop-cancel"));
   track.focus();
-  expect(track.textContent).toBe(f.labels.jobTrackContract);
+  expect(track.textContent).toBe("Track");
   f.activate(track);
-  expect(track.textContent).toBe(f.labels.jobUntrackContract);
+  expect(track.textContent).toBe("Untrack");
   expect(f.doc.activeElement).toBe(track);
   f.activate(track);
-  expect(track.textContent).toBe(f.labels.jobTrackContract);
+  expect(track.textContent).toBe("Track");
   expect(f.doc.activeElement).toBe(track);
   expect(f.toggleJobTracking.mock.calls).toEqual([["job-1"], ["job-1"]]);
   expect(f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!.hidden).toBe(
@@ -1817,22 +1815,26 @@ it("keeps the held Activity confirmation to Cancel and Drop", () => {
     undefined,
     () => [
       {
-        detail: "Deliver ore.",
-        id: "miningContract",
+        detail: "Guide the calf.",
+        dropWarning: "Dropping this will erase your progress on it.",
+        id: "guideCalf",
         kind: "activity",
         reward: 10,
         rewardText: "10 Stardust",
         state: "held",
-        title: "Mining Contract",
+        title: "Guide a calf",
         type: "activity",
       },
     ],
   );
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
-  f.activate(f.parent.querySelector('[data-job="miningContract"]')!);
+  f.activate(f.parent.querySelector('[data-job="guideCalf"]')!);
   const card = f.native.get("confirm-cancel-x")!;
   expect(card.title.textContent).toBe(f.labels.activityDrop);
+  const warning = card.body.querySelector(".ada-confirm-warning");
+  expect(warning?.textContent).toBe("Dropping this will erase your progress on it.");
+  expect(warning?.getAttribute("role")).toBe("status");
   expect(card.footer.querySelectorAll("button")).toEqual([
     f.action("drop-cancel"),
     f.action("drop-confirm"),

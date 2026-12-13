@@ -193,6 +193,26 @@ describe("activity completion eligibility and run lifecycle", () => {
     },
   );
 
+  it.each(["escort", "scout"] as const)("warns once Pip's %s route is underway", (approach) => {
+    const model = atPip();
+    const held = acceptCourier(model, approach);
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyDepartureWarns(true)).toBe(false);
+    model.closeGalaxyMap();
+
+    const courier = held.courier!;
+    if (approach === "scout") {
+      courier.scout = "patrol";
+    } else {
+      courier.position.x += 100;
+    }
+    expect(model.openGalaxyMap()).toBe(true);
+    expect(model.galaxyDepartureWarns(true)).toBe(true);
+    model.leaveCockpit();
+    expect(model.state.tasks[5]).toBe(held);
+    expect(held.courier?.position).toEqual(held.start);
+  });
+
   it("offers the same real route and pay for either choice and declining takes no slot", () => {
     const scout = atPip();
     scout.interact();

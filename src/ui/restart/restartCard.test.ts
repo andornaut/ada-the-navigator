@@ -1,6 +1,7 @@
 import { actionRootOf } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CONTENT } from "../../data/content.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { createRestartCard } from "./restartCard.ts";
@@ -306,7 +307,13 @@ function fixture(
       root as unknown as HTMLElement,
     ).dispose,
   );
-  const labels = { cancel: "Cancel", close: "Close", restart: "Restart", title: "Restart?" };
+  const labels = {
+    cancel: "Cancel",
+    close: "Close",
+    restart: "Restart",
+    title: "Restart?",
+    warning: CONTENT.labels.restartWarning!,
+  };
   const card = createRestartCard(
     root as unknown as HTMLElement,
     requestExit
@@ -338,6 +345,7 @@ it("confirms platform Exit once, keeps a declined request open, and lets Cancel 
   const exit = f.action("exit-prompt-confirm");
   const close = f.action("close-exit-prompt");
   f.card.open();
+  expect(f.modal.querySelector(".ada-confirm-warning")).toBeNull();
   expect(native.present).toHaveBeenCalledWith(
     expect.objectContaining({ actionId: "exit-prompt-cancel", label: "Cancel" }),
   );
@@ -410,7 +418,7 @@ describe("Restart's configured production binding", () => {
     expect(published.dispose).toHaveBeenCalledOnce();
   });
 
-  it("retains the native dialog, hidden empty body, keyed controls and Cancel focus across reopen", async () => {
+  it("retains the accessible warning, keyed controls and Cancel focus across reopen", async () => {
     const f = fixture(),
       cancel = f.action("restart-cancel"),
       frame = f.modal.querySelector('[role="dialog"]')!;
@@ -419,7 +427,10 @@ describe("Restart's configured production binding", () => {
     expect(f.modal.hidden).toBe(true);
     expect(f.modal.querySelector(".ada-card")?.dataset.dialog).toBe("restart");
     const body = f.modal.querySelector(".ui-modal-content")!;
-    expect(body.children[0]!.hidden).toBe(true);
+    const warning = body.querySelector(".ada-confirm-warning")!;
+    expect(warning.textContent).toBe(CONTENT.labels.restartWarning);
+    expect(warning.getAttribute("id")).toMatch(/^ada-restart-warning-\d+$/u);
+    expect(frame.getAttribute("aria-describedby")).toBe(warning.getAttribute("id"));
     f.card.open();
     expect(doc.activeElement).toBe(cancel);
     expect(focusTarget).toHaveBeenLastCalledWith(cancel);
@@ -431,6 +442,8 @@ describe("Restart's configured production binding", () => {
     f.card.open();
     expect(f.action("restart-cancel")).toBe(cancel);
     expect(f.modal.querySelector('[role="dialog"]')).toBe(frame);
+    expect(body.querySelector(".ada-confirm-warning")).toBe(warning);
+    expect(frame.getAttribute("aria-describedby")).toBe(warning.getAttribute("id"));
     expect(doc.activeElement).toBe(cancel);
     expect(focusTarget).toHaveBeenCalledTimes(2);
     f.card.dispose();
@@ -542,6 +555,7 @@ it("keeps rewind confirmation open on failed commit and accepts a successful ret
   // The confirm opens on the Kit modal stack, which draws it over Cheats; it does not pause play.
   expect(published.open.mock.calls.at(-1)![0]).toMatchObject({ pausesPlay: false });
   const reset = f.action("rewind-quests-confirm");
+  expect(f.modal.querySelector(".ada-confirm-warning")).toBeNull();
   reset.dispatchEvent(new Event("click"));
   reset.dispatchEvent(new Event("click"));
   expect(commit).toHaveBeenCalledOnce();

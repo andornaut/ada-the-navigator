@@ -627,6 +627,46 @@ describe("shared Earth and space dialogue presentation", () => {
     interaction.dispose();
   });
 
+  it("shows a Drop warning in the dialogue copy without changing its choices", () => {
+    setup();
+    const parent = connectedParent();
+    fixtureActionRoot(parent);
+    const choose = vi.fn();
+    const interaction = createInteractionCard(parent as unknown as HTMLElement, {
+      choose,
+      close: vi.fn(),
+      reducedMotion: () => false,
+      skip: vi.fn(),
+    });
+    const panel = {
+      choices: [
+        { id: "confirmDrop", label: "Drop" },
+        { id: "cancel", label: "Cancel" },
+      ],
+      context: "activityDrop",
+      text: "Thread the needle.",
+      title: "Drop this activity?",
+    };
+    const warning = "Dropping this will erase your progress on it.";
+    const notice = () =>
+      parent.all().find((node) => node.className.includes("ada-dialogue-warning"));
+    interaction.show(4, panel);
+    expect(notice()).toBeUndefined();
+    interaction.show(4, panel, false, warning);
+    expect(notice()?.textContent).toBe(warning);
+    expect(notice()?.getAttribute("role")).toBe("status");
+    expect(choose).not.toHaveBeenCalled();
+    expect(
+      parent
+        .all()
+        .filter((node) => node.tag === "button" && !node.hidden)
+        .map((node) => node.textContent),
+    ).toEqual(expect.arrayContaining(["Drop", "Cancel"]));
+    interaction.show(4, panel);
+    expect(notice()).toBeUndefined();
+    interaction.dispose();
+  });
+
   it("keeps a story Interaction card's tint off its topic answers", () => {
     setup();
     const parent = connectedParent();
