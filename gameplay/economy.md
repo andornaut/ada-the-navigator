@@ -706,7 +706,7 @@ earning and donating Stardust.
 
 An unfunded project's row uses the unaffordable state when Ada has less Stardust
 than the remaining cost. Show the required amount. Ada can open the details to
-read the description and Track or Untrack a known site. Donate is disabled.
+read the description. Donate is disabled.
 Existing donations count toward the remaining cost.
 
 Activating an affordable row opens “Donate to {name}?” with the project’s

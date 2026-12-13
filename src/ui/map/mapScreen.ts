@@ -135,8 +135,6 @@ export interface MapScreenLabels {
   /** The recentre tool's accessible label. */
   readonly centerOnAda: string;
   readonly close: string;
-  /** The Quests list's heading for tracked projects, the Station's Projects page title. */
-  readonly communityProjects: string;
   /** "{distance} km". */
   readonly distance: string;
   /** "Job: {objective}", under the held job's target's type line. */
@@ -216,7 +214,6 @@ export function mapScreenLabels(strings: Readonly<Record<string, string>>): MapS
     carryTravel: label("carryTravel"),
     centerOnAda: label("mapCenterOnAda"),
     close: label("close"),
-    communityProjects: label("communityProjects"),
     distance: label("mapDistance"),
     galaxies: label("galaxies"),
     jobObjective: label("jobObjective"),
@@ -914,7 +911,6 @@ ${noEntryGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-map-reason > span"
 export const MAP_TRACK_FACES: Readonly<Record<MapTrackFace, string>> = {
   job: TASK_COLORS.job,
   manual: MAP_COLORS.ink,
-  project: TASK_COLORS.project,
   story: TASK_COLORS.story,
 };
 

@@ -471,102 +471,14 @@ const untracked = (canTrack: (id: string) => boolean = () => true) => ({
   track: vi.fn(() => true),
 });
 
-it("tracks the selected project in quest context without replacing the button", () => {
-  const project: QuestEntry = {
-    ...entry,
-    id: "greenhouseRing",
-    line: { kind: "job", target: "station", text: "Greenhouse ring" },
-    project: true,
-  };
-  let tracked = false;
-  const tracking = {
-    ...untracked(),
-    isTracked: () => tracked,
-    stop: vi.fn(() => {
-      tracked = false;
-      return true;
-    }),
-    track: vi.fn(() => {
-      tracked = true;
-      return true;
-    }),
-  };
-  const { root, screen } = screenFixture(true, undefined, tracking);
-  screen.setState([entry, project], [], 1);
-  screen.openContext({ quests: [entry, project], targetId: "station" });
-  const row = root.querySelectorAll("button").find(({ dataset }) => dataset.questId === project.id);
-  expect(row?.querySelectorAll("img")[0]?.src).toBe(uiIconUrl("icon-project-greenhouse-ring"));
-  clickQuestAction(row!);
-  const button = trackButton(root)!;
-  expect(button.textContent).toBe("Track");
-  expect(root.querySelectorAll(".ada-quest-reward")).toHaveLength(0);
-  clickQuestAction(button);
-  expect(tracking.track).toHaveBeenCalledExactlyOnceWith(project.id);
-  expect(stopButton(root)).toBe(button);
-  const badge = root.querySelectorAll(".ada-tracked-badge")[0]!;
-  expect(badge.style.setProperty).toHaveBeenCalledWith("--tracked-face", TASK_COLORS.project);
-  clickQuestAction(button);
-  expect(tracking.stop).toHaveBeenCalledExactlyOnceWith(project.id);
-  expect(trackButton(root)).toBe(button);
-  expect(screen.isOpen()).toBe(true);
-  screen.dispose();
-});
-
-it("lists tracked projects under Community projects after Station jobs", () => {
-  let tracked = false;
-  const { root, screen } = screenFixture(true, undefined, {
-    canTrack: () => true,
-    isTracked: (id) => tracked && id === "greenhouseRing",
-    stop: () => false,
-    track: () => false,
-  });
-  const project: QuestEntry = {
-    ...trackableJob,
-    id: "greenhouseRing",
-    line: { kind: "job", target: "station", text: "Greenhouse ring" },
-    project: true,
-  };
-  screen.setState([project, trackableJob], [], 1);
-  screen.open();
-  expect(root.querySelectorAll("h3").map(({ textContent }) => textContent)).toEqual([
-    CONTENT.labels.questsJobsHeading,
-  ]);
-  tracked = true;
-  screen.setState([project, trackableJob], [], 1);
-  const headings = root.querySelectorAll("h3");
-  expect(headings.map(({ textContent }) => textContent)).toEqual([
-    CONTENT.labels.questsJobsHeading,
-    CONTENT.labels.communityProjects,
-  ]);
-  expect(headings.map(({ style }) => style)).toMatchObject([
-    { color: TASK_COLORS.job },
-    { color: TASK_COLORS.project },
-  ]);
-  expect(root.querySelectorAll("button").flatMap(({ dataset }) => dataset.questId ?? [])).toEqual([
-    trackableJob.id,
-    project.id,
-  ]);
-  tracked = false;
-  screen.setState([project, trackableJob], [], 1);
-  expect(root.querySelectorAll("h3").map(({ textContent }) => textContent)).toEqual([
-    CONTENT.labels.questsJobsHeading,
-  ]);
-  screen.dispose();
-});
-
 it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filtering", (room) => {
   producer.room = room;
-  const jobs = Array.from({ length: 3 }, (_, index) => ({
+  const jobs = Array.from({ length: 4 }, (_, index) => ({
     ...trackableJob,
     id: `job:${index}`,
   }));
-  const project: QuestEntry = { ...trackableJob, id: "greenhouseRing", project: true };
-  const entries = [project, ...jobs, entry];
-  let tracked = true;
-  const { root, screen } = screenFixture(true, undefined, {
-    ...untracked(),
-    isTracked: (id) => tracked && id === project.id,
-  });
+  const entries = [...jobs, entry];
+  const { root, screen } = screenFixture(true, undefined, untracked());
   const buttons = () => root.querySelectorAll("button");
   const rows = () => buttons().flatMap(({ dataset }) => dataset.questId ?? []);
   const headings = () => root.querySelectorAll("h3").map(({ textContent }) => textContent);
@@ -574,24 +486,19 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
   screen.setState(entries, [], 1);
   screen.open(null, "list", undefined, "pause");
   const count = room === 228 ? 3 : 4;
-  const ordered = [entry.id, ...jobs.map(({ id }) => id), project.id];
+  const ordered = [entry.id, ...jobs.map(({ id }) => id)];
   expect(rows()).toEqual(ordered.slice(0, count));
   expect(headings()).toEqual([CONTENT.labels.questsStoryHeading, CONTENT.labels.questsJobsHeading]);
   clickQuestAction(action("quest-next")!);
   expect(rows()).toEqual(ordered.slice(count));
-  expect(headings()).toEqual(
-    room === 228
-      ? [CONTENT.labels.questsJobsHeading, CONTENT.labels.communityProjects]
-      : [CONTENT.labels.communityProjects],
-  );
-  clickQuestAction(buttons().find(({ dataset }) => dataset.questId === project.id)!);
+  expect(headings()).toEqual([CONTENT.labels.questsJobsHeading]);
+  clickQuestAction(buttons().find(({ dataset }) => dataset.questId === jobs[3]!.id)!);
   expect(rows()).toEqual([]);
-  expect(stopButton(root)).toBeDefined();
+  expect(trackButton(root)).toBeDefined();
   clickQuestAction(action("quest-back")!);
   expect(rows()).toEqual(ordered.slice(count));
-  tracked = false;
   screen.setState(
-    entries.filter(({ id }) => id !== jobs[2]!.id),
+    entries.filter(({ id }) => id !== jobs[2]!.id && id !== jobs[3]!.id),
     [],
     1,
   );

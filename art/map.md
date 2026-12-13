@@ -273,13 +273,12 @@ the Map's Quests button and keeps the Map's view and selection. It is the
 [footer rule](layout.md#modals), and its pager is the Game Kit pager in
 [Cards and modals](controls.md#cards-and-modals).
 
-The shared list has three groups, in this order:
+The shared list has two groups, in this order:
 
-| Group                | Rows                                                                    |
-| -------------------- | ----------------------------------------------------------------------- |
-| “Story quests”       | Story quests                                                            |
-| “Station jobs”       | Job, lead, survey and activity rows                                     |
-| “Community projects” | Tracked [projects](projects.md), the heading in the `project` task tint |
+| Group          | Rows                                |
+| -------------- | ----------------------------------- |
+| “Story quests” | Story quests                        |
+| “Station jobs” | Job, lead, survey and activity rows |
 
 The Map opener shows two entries per page. Pause → Quests shows up to four
 full-width rows in one column, using the room left by the card header and
@@ -312,7 +311,7 @@ carry the tracked badge (`TRACKED_BADGE`, `src/ui/trackedBadge.ts`):
 | Face  | Task tint | The quest's `TASK_COLORS` tint, else `generic` cream `#EAD4AA` (ink 12.43:1) |
 
 The ink glyph keeps the [selected chip glyph](#symbols) figures on each
-tint: 9.71:1 on `job`, 9.14:1 on `story` and 7.01:1 on `project`.
+tint: 9.71:1 on `job` and 9.14:1 on `story`.
 
 An activity's row (under “Station jobs”) adds the
 [Repeatable mark](shop.md#repeatable-mark) as its own line under the label,
@@ -442,7 +441,8 @@ ring for the keep-clear calculation.
   The one tracked point carries it and no other point does; with nothing
   tracked, no point carries it. Its face follows the tracked item's kind: a
   story quest, a job (a lead's issuer and a chart sale's held station
-  included), a project's site, or any other station or point. Keep it visible
+  included), or neutral ink for a station or other point with no known task. A
+  project site can still be tracked as a map point. Keep the indicator visible
   when the POI is unselected or another POI is selected. When the tracked POI
   is selected, keep the triangle and switch its fill to `mapSelection`
   (`SelectedItem` in forced colors).
@@ -454,19 +454,16 @@ ring for the keep-clear calculation.
   the stroke's inner half, so the triangle shows its face, a 1 px lavender
   rim and a 1 px ink edge on every field.
 
-  | Tracked kind             | Face      | Token                 |
-  | ------------------------ | --------- | --------------------- |
-  | Story                    | `#65C9BF` | `TASK_COLORS.story`   |
-  | Job, lead and chart sale | `#FEAE34` | `TASK_COLORS.job`     |
-  | Project                  | `#8F9CF0` | `TASK_COLORS.project` |
-  | Other station or point   | `#181425` | `MAP_COLORS.ink`      |
+  | Tracked kind             | Face      | Token               |
+  | ------------------------ | --------- | ------------------- |
+  | Story                    | `#65C9BF` | `TASK_COLORS.story` |
+  | Job, lead and chart sale | `#FEAE34` | `TASK_COLORS.job`   |
+  | Other station or point   | `#181425` | `MAP_COLORS.ink`    |
 
 - The ink edge carries every face on the light fields (10.89:1 on Sunflower,
   7.17:1 on Cartwheel). On Phantom a task face carries it at 3.36:1 or more
-  and the ink face's lavender rim at 4.25:1; see
-  [Contrast per field](#contrast-per-field). Against the lavender rim the
-  task faces are 1.02:1 (story) to 1.26:1 (project), so the rim parts only the
-  ink face; against the ink edge they are 7.01:1 (project) to 9.71:1 (job).
+  and the ink face's lavender rim at 4.25:1. Against the ink edge, story
+  and job faces reach 9.14:1 and 9.71:1. See [Contrast per field](#contrast-per-field).
   The ink edge's round tip reaches `y - 21` in either selection state.
 - The indicator draws at its chip's place whatever lies there: chips stay at
   their world positions, and an indicator may overlap a neighbouring chip.
@@ -665,7 +662,7 @@ Whirlpool are light fields (`tint.light`); Phantom is dark.
 
 | Mark                                          | Colour    | Sunflower `#D8C994` | Cartwheel `#BC9D90` | Whirlpool `#B8CEC4` | Phantom `#514955` |
 | --------------------------------------------- | --------- | ------------------- | ------------------- | ------------------- | ----------------- |
-| Project face, chip and indicator              | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
+| Project chip face                             | `#8F9CF0` | 1.55                | 1.02                | 1.54                | 3.36              |
 | Story face, chip and indicator                | `#65C9BF` | 1.19                | 1.27                | 1.18                | 4.37              |
 | Generic tint face                             | `#EAD4AA` | 1.14                | 1.73                | 1.14                | 5.95              |
 | Job face, chip and indicator                  | `#FEAE34` | 1.12                | 1.35                | 1.11                | 4.64              |

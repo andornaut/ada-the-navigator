@@ -74,7 +74,6 @@ describe("explored places and posted leads on the map", () => {
     for (const [face, fill] of [
       ["story", TASK_COLORS.story],
       ["job", TASK_COLORS.job],
-      ["project", TASK_COLORS.project],
       ["manual", MAP_COLORS.ink],
     ] as const) {
       expect(trackedIndicatorShape(face).layers).toEqual([

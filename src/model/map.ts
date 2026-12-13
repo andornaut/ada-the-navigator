@@ -103,7 +103,7 @@ export type HostileStationMapStatus = "present" | "disabled" | "removed" | "unre
  * The tracked item's kind, whose face fills the tracked indicator on the tracked Local Map point
  * (art/map.md "Symbols"): a task tint's kind, or a manual point with no known task.
  */
-export type MapTrackFace = "job" | "manual" | "project" | "story";
+export type MapTrackFace = "job" | "manual" | "story";
 
 /** A tracking action based on the current map's disclosure. */
 export interface MapTracking {

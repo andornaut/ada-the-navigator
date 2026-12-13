@@ -9,7 +9,6 @@ import { frameBox, readFrameAxes } from "@andornaut/game-kit/runtime/web/view/do
 import { authoredDialogue } from "../../data/authoredDialogue.ts";
 import type { MapSymbol } from "../../data/destinations.ts";
 import { STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
-import { galaxyProjects } from "../../data/projects.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
@@ -56,7 +55,7 @@ import {
 
 export type QuestOrigin = "flight" | "list" | "ship";
 
-const questCategory = (entry: QuestEntry) => (entry.project ? "project" : entry.line.kind);
+const questCategory = (entry: QuestEntry) => entry.line.kind;
 
 const FLIGHT_LOG_LABEL = "Flight log";
 const PAUSE_QUEST_LIST_PAGE_SIZE = 4;
@@ -211,12 +210,6 @@ export function questContextIcon(
   }
   const [entry] = context.quests;
   if (context.quests.length === 1 && entry) {
-    if (entry.project) {
-      const icon = galaxyProjects(entry.galaxy).find(({ id }) => id === entry.id)?.icon;
-      if (icon) {
-        return uiIconUrl(icon);
-      }
-    }
     if (entry.jobType) {
       return uiIconUrl(chipGlyph({ jobType: entry.jobType, symbol: "job" })!);
     }
@@ -451,7 +444,7 @@ export function createQuestsScreen(
       card.title.removeAttribute("aria-label");
     }
     const body = document.createElement("div");
-    if (detail && detail.line.kind === "job" && !detail.project) {
+    if (detail && detail.line.kind === "job") {
       body.dataset.jobQuest = detail.id;
     }
     body.className = entry ? "ada-quest-content" : "ada-quest-list";
@@ -536,17 +529,13 @@ export function createQuestsScreen(
         endpoints.some(({ place }) => place !== null)
           ? { route: endpoints.map((endpoint) => ({ endpoint, entry })) }
           : {}),
-        ...(!entry.project || line.reward || line.outcome
-          ? {
-              reward: {
-                name: line.outcome && !line.reward ? labels.questOutcome : labels.questReward,
-                text:
-                  line.reward && /^\d+ Stardust$/u.test(line.reward)
-                    ? authoredDialogue({ icon: "stardust", text: line.reward }).inlineText
-                    : (line.reward ?? line.outcome ?? labels.questStoryProgress),
-              },
-            }
-          : {}),
+        reward: {
+          name: line.outcome && !line.reward ? labels.questOutcome : labels.questReward,
+          text:
+            line.reward && /^\d+ Stardust$/u.test(line.reward)
+              ? authoredDialogue({ icon: "stardust", text: line.reward }).inlineText
+              : (line.reward ?? line.outcome ?? labels.questStoryProgress),
+        },
       };
       if (origin === "flight" && contextEntries === null) {
         other = { label: labels.questOtherQuests ?? "" };
@@ -562,20 +551,15 @@ export function createQuestsScreen(
           render();
         });
       }
-      // Station jobs hold job, lead, survey and activity rows; tracked projects list after them.
-      const categories = ["story", "job", "project"] as const;
+      // Station jobs hold job, lead, survey and activity rows.
+      const categories = ["story", "job"] as const;
       const groups: QuestList["groups"][number][] = [];
       const headings = {
         job: labels.questsJobsHeading,
-        project: labels.communityProjects,
         story: labels.questsStoryHeading,
       };
       for (const category of categories) {
-        const group = visibleEntries.filter(
-          (entry) =>
-            questCategory(entry) === category &&
-            (category !== "project" || contextEntries !== null || tracking?.isTracked(entry.id)),
-        );
+        const group = visibleEntries.filter((entry) => questCategory(entry) === category);
         if (group.length) {
           groups.push({ category, entries: group, heading: headings[category] ?? "" });
         }

@@ -53,7 +53,6 @@ export interface TrackedTargetContext {
     flight: FlightState,
     revealed: readonly RevealedMapPlace[],
   ) => ProjectedTrackedTarget | undefined;
-  readonly projectSite: (flight: FlightState, id: string) => string | null;
   readonly markerPoint: (flight: FlightState, id: string) => PennyPoint | null;
   readonly state: () => GameState;
   /** The tracked quest while it is active, and whether it is the story; null otherwise. */
@@ -89,11 +88,8 @@ export function trackedMarkers(
     const target = storyTrackTarget(model, f, known, storyTargets, needle, () => revealed);
     return target ? [{ ...target, category: "story", questId: quest.id }] : [];
   }
-  const project = model.projectSite(f, quest.id);
-  const target = project
-    ? trackedPlace(model, f, known, () => revealed, project)
-    : taskTrackTarget(model, f, quest.id, known, job, revealed);
-  return target ? [{ ...target, category: project ? "project" : "job", questId: quest.id }] : [];
+  const target = taskTrackTarget(model, f, quest.id, known, job, revealed);
+  return target ? [{ ...target, category: "job", questId: quest.id }] : [];
 }
 
 /** A tracked target set at a waypoint rather than a world object. */

@@ -57,7 +57,7 @@ export interface MapQuestLink {
 
 /** What the Local Map reads from GameModel. */
 export interface LocalMapContext
-  extends MarkerTaskContext, Pick<TrackedTargetContext, "projectSite" | "trackedQuest"> {
+  extends MarkerTaskContext, Pick<TrackedTargetContext, "trackedQuest"> {
   readonly chapterContext: () => PhantomContext | undefined;
   readonly content: GameContent;
   /** The selected galaxy's progress. */
@@ -291,7 +291,7 @@ export function mapTrackingWaypoint(
 
 /**
  * The tracked indicator's face on the tracked Local Map point (art/map.md "Symbols"), where the
- * tracked highlight marks it in flight: the story objective; a project's site; a held job's
+ * tracked highlight marks it in flight: the story objective; a held job's
  * target, a lead's issuer or a chart sale's station in the job face; or the tracked point.
  */
 function mapTrackFace(
@@ -303,10 +303,6 @@ function mapTrackFace(
     return (place) => (place.objective ? "story" : null);
   }
   if (quest) {
-    const project = context.projectSite(f, quest.id);
-    if (project) {
-      return (place) => (place.id === project ? "project" : null);
-    }
     const task = context.state().tasks[f.galaxy];
     const held = task !== undefined && taskQuestId(f.galaxy, task) === quest.id;
     const point = leadIssuer(f.galaxy, quest.id) ?? chartTrackStation(f);

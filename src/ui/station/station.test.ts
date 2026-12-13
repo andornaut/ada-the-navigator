@@ -917,17 +917,6 @@ function constructedStation(
     jobs = jobs.filter((job) => job.state !== "held");
   });
   const balance = vi.fn(() => ({ ore: 25, stardust: 100 }));
-  let projectTracked: boolean | undefined;
-  const setProjectTracked = (tracked: boolean | undefined) => {
-    projectTracked = tracked;
-  };
-  const toggleProjectTracking = vi.fn(() => {
-    if (projectTracked === undefined) {
-      return false;
-    }
-    projectTracked = !projectTracked;
-    return true;
-  });
   const options: stationSource.StationOptions = {
     acceptJob,
     balance,
@@ -954,7 +943,6 @@ function constructedStation(
         ...rows[0]!,
         key: "project:orchard",
         project: true,
-        projectTracked,
         state: balance().stardust >= 10 ? "forSale" : "unaffordable",
       },
     ],
@@ -976,7 +964,6 @@ function constructedStation(
       ]),
     stationTitle: () => "Actual Station",
     ...(talk && { talk }),
-    toggleProjectTracking,
     undock,
   };
   beforeCreate?.(parent);
@@ -1107,10 +1094,8 @@ function constructedStation(
     request,
     rows,
     select,
-    setProjectTracked,
     state,
     station,
-    toggleProjectTracking,
     undock,
   };
 }
@@ -2141,43 +2126,15 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expectDonation(confirmation.body, 10);
   expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
   const button = f.action("confirm-buy");
+  expect(confirmation.footer.querySelectorAll("button")).toEqual([
+    f.action("confirm-cancel"),
+    button,
+  ]);
   expect(button.textContent).toBe("Donate");
   expect(button.getAttribute("aria-label")).toBe("Donate 10 Stardust");
   f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
-});
-
-it("tracks and untracks a known project from its details without donating", () => {
-  const f = constructedStation("", true, true, undefined, true);
-  f.station.setOpen(true);
-  f.activate(f.action("open-projects"));
-  const project = () => f.parent.querySelector('[data-item="project:orchard"]')!;
-  f.activate(project());
-  expect(f.action("project-track")).toBeNull();
-  f.activate(f.action("confirm-cancel"));
-
-  f.setProjectTracked(false);
-  f.balance.mockReturnValue({ ore: 25, stardust: 0 });
-  f.request.mockReturnValue({ kind: "refused" });
-  f.activate(project());
-  const confirmation = f.native.get("confirm-cancel-x")!;
-  const track = f.action("project-track");
-  const cancel = f.action("confirm-cancel");
-  const donate = f.action("confirm-buy");
-  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
-  expect(confirmation.body.querySelectorAll("button")).toEqual([]);
-  expect(donate.disabled).toBe(true);
-  expect(f.doc.activeElement).toBe(cancel);
-  expect(track.textContent).toBe("Track");
-  f.activate(track);
-  expect(confirmation.footer.querySelectorAll("button")).toEqual([cancel, track, donate]);
-  expect(track.textContent).toBe("Untrack");
-  expect(f.doc.activeElement).toBe(track);
-  f.activate(track);
-  expect(track.textContent).toBe("Track");
-  expect(f.toggleProjectTracking.mock.calls).toEqual([["project:orchard"], ["project:orchard"]]);
-  expect(f.buy).not.toHaveBeenCalled();
 });
 
 it.each([0, 9])(

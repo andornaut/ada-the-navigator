@@ -799,14 +799,12 @@ tracked objective below has its own range.
 
 ### Tracked quest objective
 
-Ada has one track. Tracking anything, whether a quest, job, project, activity,
+Ada has one track. Tracking anything, whether a quest, job, activity,
 chart sale, station or other point, replaces whatever was tracked. Accepting a
 job or activity, or a quest in dialogue, tracks it and replaces the current
-track. Projects have no accept step. Station → Projects offers Track on a
-project with a known site and Untrack when it is tracked. Pause → Quests lists
-only the explicitly tracked project. Unlocking a project, discovering its site
-or donating to it never adds a row. Untracking, replacing the track or fully
-funding the project removes the row. Arriving in a galaxy, for the first time or returning, tracks the
+track. Community projects stay in Station → Projects for browsing and
+funding. They have no tracking action or row in Quests. Ada can track the
+project location as a map point. Arriving in a galaxy tracks the
 next step of that galaxy's story quest; with that story complete, nothing is
 tracked. Leaving a galaxy clears the track.
 
@@ -819,8 +817,8 @@ while it remains targetable.
 
 When nothing is tracked, completing an objective tracks that quest's next
 objective. Progress on an unrelated quest leaves the current track in place.
-An explicitly tracked quest that ends leaves nothing tracked. Tracking a
-project guides to its known site. Untrack clears the current selection.
+An explicitly tracked quest that ends leaves nothing tracked. Untrack clears
+the current selection.
 
 The tracked badge uses the destination flag glyph on a disc. It marks a
 tracked task at the right end of its Quests row and beside its Details title,
@@ -830,7 +828,7 @@ neutral badge for a point with no known task.
 
 On the Local Map, the tracked point carries the down-pointing tracked
 indicator, its face in the tracked item's tint: story; job, lead or chart sale;
-project; or neutral ink for a point with no known task. Untracked points carry
+or neutral ink for a point with no known task. Untracked points carry
 none. The indicator may overlap neighbouring chips; chips stay at their world
 positions.
 

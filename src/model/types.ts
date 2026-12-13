@@ -215,8 +215,8 @@ export interface FlightTaskGuidance {
 
 /**
  * The one track (gameplay/quests.md "Tracked quest objective"): the galaxy's story quest at its
- * current step; another quest by id, with the station a chart sale holds or a station project
- * guides to; or a point by identity, `waypoint` when it is a Map waypoint with no world object.
+ * current step; another quest by id, with the station a chart sale holds; or a point by identity.
+ * A Map waypoint with no world object carries the `waypoint` flag.
  */
 export type FlightTrack =
   | { readonly kind: "story" }

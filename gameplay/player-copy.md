@@ -1816,10 +1816,8 @@ or replay rewards.
   - Cartwheel: "A busy mining hub where every rock is worth something."
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies; Quests.
-- Quests list: Quests; Story quests; Station jobs; Community projects; and, when
-  there is nothing to list, Explore to find something to do. Show the Community
-  projects heading after Station jobs only while a project is explicitly
-  tracked. Station → Projects uses Track and Untrack.
+- Quests list: Quests; Story quests; Station jobs; and, when there is nothing
+  to list, Explore to find something to do.
 - Repeatable: the label on every activity's offer card, board row and Quests
   row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.

@@ -2163,6 +2163,13 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
     if (restored.flight) {
       restored.flight.ammo = clampAmmo(ECONOMY, restored.flight.ammo);
+      const { track } = restored.flight;
+      if (
+        track?.kind === "quest" &&
+        GALAXY_NUMBERS.some((galaxy) => galaxyProjects(galaxy).some(({ id }) => id === track.id))
+      ) {
+        delete restored.flight.track;
+      }
     }
     return restored;
   } catch {

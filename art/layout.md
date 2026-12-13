@@ -238,8 +238,7 @@ below.
   height and first body ink for compound titles. Keep the confirmation actions
   in one pinned footer so they stay visible when the body scrolls. Put Cancel
   first, followed by optional actions and then the primary action. Project
-  quotes follow Cancel with Track or Untrack when available, then Donate,
-  including when Donate is unavailable. The button shows Donate. Its accessible
+  quotes place Cancel before Donate, including when Donate is unavailable. The button shows Donate. Its accessible
   name and the body quote include the full Stardust charge. Match visual and
   keyboard order. Use a row when the padded faces and standard gaps fit, with
   the primary at the right. Use the shared stack otherwise. Controls tied to a

@@ -267,7 +267,6 @@ import {
   donationRequest,
   type DonationResult,
   projectAllies,
-  projectFunded,
   projectsOffered,
   type ProjectView,
   projectViews,
@@ -933,7 +932,6 @@ export class GameModel {
       label: (key) => this.label(key),
       manualTrack: (flight, revealed) => this.manualTrack(flight, revealed),
       markerPoint: (flight, id) => this.markerPoint(flight, id),
-      projectSite: (flight, id) => this.projectTrackSite(flight, id),
       state: () => this.state,
       trackedQuest: (flight) => this.trackedQuestTrack(flight),
       whirlpoolDiskWaypoint: (flight) => this.whirlpoolDiskWaypoint(flight),
@@ -956,7 +954,6 @@ export class GameModel {
       objectiveIndex: (galaxy) => this.objectiveIndex(galaxy),
       placeLabel: (id) => this.placeLabel(id),
       postedLeadIssuer: (galaxy, id) => this.postedLeadIssuer(galaxy, id),
-      projectSite: (flight, id) => this.projectTrackSite(flight, id),
       questLines: (galaxy) => this.questLines(galaxy),
       questLinks: (flight, place) => this.mapQuestLinks(flight, place),
       repeatablePlaces: (flight) => this.repeatablePlaces(flight),
@@ -3187,12 +3184,6 @@ export class GameModel {
           station: this.keeperStationName(flight.galaxy, issuer),
         });
       }
-      const project = this.projectTrackSite(flight, track);
-      if (project) {
-        return fill(TASK_GUIDANCE_COPY.visit, {
-          destination: this.guidancePlaceLabel(flight.galaxy, project),
-        });
-      }
     }
     const storyStep =
       this.current.introduced && !this.current.resolved ? this.objectiveFor(flight.galaxy) : "";
@@ -3769,20 +3760,6 @@ export class GameModel {
     }
     return projectViews(galaxyProjects(galaxy), this.state.progress[galaxy]);
   }
-  /** The station project detail's Track or Untrack action, when its site is known. */
-  stationProjectTracked(id: string): boolean | undefined {
-    const flight = this.trackingFlight;
-    if (!this.state.docked || !flight || !this.projectTrackSite(flight, id)) {
-      return undefined;
-    }
-    return this.isTrackedQuest(id);
-  }
-
-  toggleStationProjectTrack(id: string): boolean {
-    const tracked = this.stationProjectTracked(id);
-    return tracked === true ? this.stopTrackingQuest(id) : tracked === false && this.trackQuest(id);
-  }
-
   /** The donation confirm for a docked galaxy's project (projects.ts). */
   donationRequest(id: string): DonationRequest {
     const galaxy = this.state.flight?.galaxy;
@@ -3813,10 +3790,6 @@ export class GameModel {
     );
     if (result.kind === "paid") {
       economy.stardust -= result.amount;
-      const flight = this.state.flight;
-      if (flight) {
-        this.endQuestTrack(flight, id);
-      }
       this.undock();
       this.talk.thank(id);
       this.recordAchievement({ id, kind: "projectFunded" });
@@ -5797,16 +5770,6 @@ export class GameModel {
         links.push({ id, label: charts.line.text });
       }
     }
-    if (this.projectsUnlocked(f.galaxy)) {
-      for (const { id, name, site } of galaxyProjects(f.galaxy)) {
-        if (
-          (site === place.id || (site === "station" && place.kind === "station")) &&
-          this.projectTrackSite(f, id, place.kind === "station" ? place.id : undefined)
-        ) {
-          links.push({ id, label: name });
-        }
-      }
-    }
     return links;
   }
 
@@ -6543,7 +6506,7 @@ export class GameModel {
   /**
    * Makes a quest the track, replacing whatever was tracked. The story quest is tracked by its
    * galaxy so the track follows its steps. A chart sale takes the station it guides to now and
-   * holds it until the charts sell (quests.md "Chart sales"); a station project, its station.
+   * holds it until the charts sell (quests.md "Chart sales").
    */
   private setQuestTrack(f: FlightState, id: string, station?: string): void {
     if (id === this.storyQuest(f.galaxy)) {
@@ -6611,49 +6574,6 @@ export class GameModel {
       ? storyQuestId(galaxy, progress.stage)
       : null;
   }
-  /** The galaxy's unlocked, outstanding project with this id. */
-  private trackableProject(galaxy: GalaxyNumber, id: string) {
-    const progress = this.state.progress[galaxy];
-    return this.projectsUnlocked(galaxy)
-      ? galaxyProjects(galaxy).find(
-          (project) => project.id === id && !projectFunded(project, progress),
-        )
-      : undefined;
-  }
-
-  private projectTrackSite(f: FlightState, id: string, station?: string): string | null {
-    const project = this.trackableProject(f.galaxy, id);
-    if (!project) {
-      return null;
-    }
-    const known = (site: string) => {
-      const point = this.markerPoint(f, site);
-      return (
-        (point && (point.known || this.markerStore(f).get(site) === "identified")) ||
-        (this.held?.type !== "hunt" &&
-          this.jobMapTarget(f)?.id === site &&
-          this.revealedPlace(f, site) !== null)
-      );
-    };
-    if (project.site !== "station") {
-      return known(project.site) ? project.site : null;
-    }
-    const preferred =
-      station ?? (f.track?.kind === "quest" && f.track.id === id ? f.track.station : undefined);
-    if (preferred) {
-      return known(preferred) ? preferred : null;
-    }
-    const docked = this.state.docked;
-    if (docked && known(docked)) {
-      return docked;
-    }
-    const progress = this.state.progress[f.galaxy];
-    const stations = [
-      ...new Set([...progress.stations, ...Object.keys(progress.markerKnowledge ?? {})]),
-    ].filter((id) => stationSite(f, id) && known(id));
-    return stations.length ? nearestChartStation(stations, f) : null;
-  }
-
   /** The galaxy's jobs, activities, posted leads and chart sales Ada can track. */
   private taskTrackQuests(galaxy: GalaxyNumber): string[] {
     const task = this.state.tasks[galaxy];
@@ -6676,8 +6596,7 @@ export class GameModel {
       const story = this.storyQuest(f.galaxy);
       return story === null ? null : { id: story, story: true };
     }
-    return track?.kind === "quest" &&
-      (this.taskTrackQuests(f.galaxy).includes(track.id) || this.projectTrackSite(f, track.id))
+    return track?.kind === "quest" && this.taskTrackQuests(f.galaxy).includes(track.id)
       ? { id: track.id, story: false }
       : null;
   }
@@ -6700,9 +6619,7 @@ export class GameModel {
     return Boolean(
       f &&
       !this.isTrackedQuest(id) &&
-      (id === this.storyQuest(f.galaxy) ||
-        this.taskTrackQuests(f.galaxy).includes(id) ||
-        this.projectTrackSite(f, id)),
+      (id === this.storyQuest(f.galaxy) || this.taskTrackQuests(f.galaxy).includes(id)),
     );
   }
   /** Tracks a quest, replacing whatever was tracked; an already tracked one stays. */
@@ -6712,21 +6629,11 @@ export class GameModel {
   }
 
   private startQuestTrack(f: FlightState, id: string, station?: string): boolean {
-    const projectSite = this.projectTrackSite(f, id, station);
-    if (!projectSite && !this.canTrackQuest(id) && !this.isTrackedQuest(id)) {
+    if (!this.canTrackQuest(id) && !this.isTrackedQuest(id)) {
       return false;
     }
     if (this.trackedQuestTrack(f)?.id !== id) {
-      const project = this.trackableProject(f.galaxy, id);
-      this.setQuestTrack(
-        f,
-        id,
-        id === chartsQuestId(f.galaxy)
-          ? station
-          : project?.site === "station"
-            ? (projectSite ?? undefined)
-            : undefined,
-      );
+      this.setQuestTrack(f, id, id === chartsQuestId(f.galaxy) ? station : undefined);
     }
     return true;
   }
@@ -6803,10 +6710,8 @@ export class GameModel {
       ) as Record<GalaxyNumber, GalaxyProgress>,
     );
     const label = (key: string) => this.label(key);
-    const flight = this.trackingFlight;
     return [
       ...entries,
-      ...(flight ? this.projectQuestEntries(flight) : []),
       ...GALAXY_NUMBERS.flatMap((galaxy) => this.leadEntries(galaxy)),
       ...GALAXY_NUMBERS.flatMap(
         (galaxy) =>
@@ -6814,34 +6719,6 @@ export class GameModel {
       ),
     ];
   }
-  /** Project entries for known sites, also available to the Map's filtered chooser. */
-  private projectQuestEntries(f: FlightState): QuestEntry[] {
-    if (!this.projectsUnlocked(f.galaxy)) {
-      return [];
-    }
-    return galaxyProjects(f.galaxy).flatMap(({ copy, id, name }) => {
-      const site = this.projectTrackSite(f, id);
-      if (!site) {
-        return [];
-      }
-      const label = this.placeLabel(site);
-      return [
-        {
-          galaxy: f.galaxy,
-          id,
-          line: {
-            description: this.label(`projectAbout${copy}`),
-            kind: "job",
-            target: site,
-            text: name,
-          },
-          locations: [{ id: site, label }],
-          project: true,
-        },
-      ];
-    });
-  }
-
   /**
    * Each untaken posted lead's Quests row: "Lead posted at {station}", tracking its issuer, with
    * the posted job's Stardust reward.

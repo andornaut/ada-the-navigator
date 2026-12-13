@@ -60,7 +60,7 @@ const [
   { SHIP_REACH },
   { currentsNear, pointOnCurrent },
   { JOB_POOL },
-  { PROJECT_INTRODUCTIONS, PROJECTS, galaxyProjects },
+  { PROJECT_INTRODUCTIONS, PROJECTS },
   { GALAXY_ID, ROUTE_POSITION },
   { ASTEROID_ART, readAsteroidCatalog },
   { ORE_FIELD_ROLE, oreFieldInCell },
@@ -10306,8 +10306,8 @@ export function batchCaptures(ctx) {
   // in forced colours.
   // The single track (gameplay/quests.md "Tracking"): the HUD and the Local Map with one track of
   // each kind and with nothing tracked, in each policy view. Each map asserts the one chip
-  // carrying the tracked indicator and its fill (art/map.md "Symbols"). The job and project both
-  // guide to the growers, as does the manual point, so their faces compare at one chip.
+  // carrying the tracked indicator and its fill (art/map.md "Symbols"). The job and manual point
+  // guide to the growers, so their faces compare at one chip.
   async function mapTracked() {
     const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
     /**
@@ -10360,16 +10360,6 @@ export function batchCaptures(ctx) {
           assert.equal(s.model.acceptJob(offer.id), "accepted", "Ada takes the job");
           s.model.undock();
           assert.equal(s.model.trackedQuest, `job:1:${offer.id}`, "Accepting tracks the job");
-          return { ...s, point: s.places.growers.id };
-        },
-      ],
-      [
-        "project",
-        () => {
-          const s = scene(true);
-          const project = galaxyProjects(1).find(({ site }) => site === s.places.growers.id);
-          assert.ok(project, "Sunflower has a project at the growers");
-          assert.ok(s.model.trackQuest(project.id), "The project takes the track");
           return { ...s, point: s.places.growers.id };
         },
       ],

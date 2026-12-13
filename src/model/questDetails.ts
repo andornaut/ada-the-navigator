@@ -57,7 +57,6 @@ export interface QuestEntry {
   readonly id: string;
   readonly galaxy: GalaxyNumber;
   readonly jobType?: JobType;
-  readonly project?: true;
   readonly line: Extract<QuestLine, { kind: "story" | "job" }> & QuestObjectiveFacts;
   readonly locations: readonly {
     readonly id: string;
