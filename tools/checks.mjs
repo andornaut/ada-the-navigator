@@ -185,17 +185,28 @@ async function prepareSourceIdentity(context, source) {
     "19001:19001",
     "--network",
     "none",
+    "--pull",
+    "never",
+    "--read-only",
+    "--workdir",
+    "/opt/check",
     "--entrypoint",
     "node",
     context.image,
-    "--version",
+    "--input-type=module",
+    "--eval",
+    'import { fileURLToPath } from "node:url"; ' +
+      'process.stdout.write(fileURLToPath(import.meta.resolve("@andornaut/delivery-kit/build/source-identity")));',
   ]);
   try {
-    run("docker", [
-      "cp",
-      `${container}:/opt/check/node_modules/@andornaut/delivery-kit/dist/source-identity.js`,
-      sdkModule,
-    ]);
+    const resolved = run("docker", ["start", "--attach", container]);
+    if (
+      !resolved.startsWith("/opt/check/node_modules/@andornaut/delivery-kit/") ||
+      resolved.includes("\n")
+    ) {
+      throw new Error("Public source identity export resolved outside the installed Delivery Kit");
+    }
+    run("docker", ["cp", `${container}:${resolved}`, sdkModule]);
   } finally {
     run("docker", ["rm", container]);
   }

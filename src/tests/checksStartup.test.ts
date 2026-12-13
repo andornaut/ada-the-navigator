@@ -10,6 +10,7 @@ const root = fileURLToPath(new URL("../..", import.meta.url));
 const containerId = "c".repeat(64);
 const imageId = "d".repeat(64);
 const sdkId = "e".repeat(64);
+const resolvedSdk = "/opt/check/node_modules/@andornaut/delivery-kit/resolved/public-export.js";
 const fakeDocker = `#!${process.execPath}
 const { appendFileSync, copyFileSync, readFileSync, writeFileSync } = require('node:fs');
 const args = process.argv.slice(2);
@@ -23,7 +24,16 @@ if (sdk) entry.sdk = true;
 if (command === 'create') {
   entry.image = sdk ? args[args.indexOf('--entrypoint') + 2] : args.at(-5);
   entry.network = args[args.indexOf('--network') + 1];
+  if (sdk) {
+    entry.user = args[args.indexOf('--user') + 1];
+    entry.workdir = args[args.indexOf('--workdir') + 1];
+    entry.pull = args[args.indexOf('--pull') + 1];
+    entry.readOnly = args.includes('--read-only');
+    entry.eval = args.at(-1);
+  }
 }
+if (command === 'cp') entry.source = args[1];
+if (command === 'start' && sdk) entry.attached = args.includes('--attach');
 appendFileSync(process.env.PROOF_COMMANDS, JSON.stringify(entry) + '\\n');
 if (command === 'build') {
   readFileSync(0);
@@ -35,6 +45,9 @@ if (command === 'build') {
 } else if (command === 'cp') {
   if (scenario === 'identity-fails') { console.error('fixture SDK transfer failure'); process.exit(44); }
   copyFileSync(process.env.PROOF_IDENTITY_MODULE, args.at(-1));
+} else if (command === 'start' && sdk) {
+  if (scenario === 'resolution-fails') { console.error('fixture export resolution failure'); process.exit(45); }
+  console.log(scenario === 'resolution-outside-package' ? '/tmp/unexpected.js' : '${resolvedSdk}');
 } else if (command === 'start') {
   if (scenario !== 'success') { console.error('fixture start failure'); process.exit(23); }
   console.log('${containerId}');
@@ -148,18 +161,48 @@ describe("isolated check startup ownership", () => {
     expect(receipt.sourceIdentity.commit).toMatch(/^[a-f0-9]{40}$/);
     expect(receipt.sourceIdentity.tree).toMatch(/^[a-f0-9]{40}$/);
     expect(receipt.sourceIdentity.digest).toMatch(/^[a-f0-9]{64}$/);
-    expect(commands.filter((command) => command.sdk).map((command) => command.command)).toEqual([
-      "create",
-      "cp",
-      "rm",
-    ]);
-    expect(commands.filter((command) => command.sdk).at(-1)?.target).toBe(sdkId);
+    const sdkCommands = commands.filter((command) => command.sdk);
+    expect(sdkCommands.map(({ command }) => command)).toEqual(["create", "start", "cp", "rm"]);
+    expect(sdkCommands[0]).toMatchObject({
+      eval: expect.stringContaining(
+        'import.meta.resolve("@andornaut/delivery-kit/build/source-identity")',
+      ),
+      image: `sha256:${imageId}`,
+      network: "none",
+      pull: "never",
+      readOnly: true,
+      user: "19001:19001",
+      workdir: "/opt/check",
+    });
+    expect(sdkCommands[1]).toMatchObject({ attached: true, target: sdkId });
+    expect(sdkCommands[2]).toMatchObject({ source: `${sdkId}:${resolvedSdk}` });
+    expect(sdkCommands.at(-1)?.target).toBe(sdkId);
     expect(commands.filter((command) => !command.sdk)).toEqual([
       { command: "build", target: "-" },
       { command: "create", image: `sha256:${imageId}`, network: "none", target: null },
       { command: "start", target: containerId },
     ]);
   });
+
+  it.each([
+    ["resolution-fails", 45, "fixture export resolution failure"],
+    ["resolution-outside-package", 1, "resolved outside the installed Delivery Kit"],
+  ])(
+    "starts no check container when SDK resolution is rejected (%s)",
+    (scenario, code, message) => {
+      const { commands, receipt, result } = attempt(scenario);
+      expect(result.status).toBe(code);
+      expect(result.stderr).toContain(message);
+      expect(receipt.stage).toBe("identity");
+      expect(receipt.cleanup).toBe("not-created");
+      expect(containerCommands(commands)).toEqual([]);
+      expect(commands.filter(({ sdk }) => sdk).map(({ command }) => command)).toEqual([
+        "create",
+        "start",
+        "rm",
+      ]);
+    },
+  );
 
   it("starts no check container when the public SDK transfer fails", () => {
     const { commands, receipt, result } = attempt("identity-fails");
