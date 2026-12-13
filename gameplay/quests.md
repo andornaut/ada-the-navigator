@@ -853,8 +853,12 @@ Untrack and let it clear the selection. Both actions stay on the Map and
 update the button and its accessible label immediately.
 
 Show Quest for a linked active story quest and Job for a linked accepted job.
-Each opens its corresponding Details modal. Track and Untrack there use the
-same selection as the Local Map. Tracking follows that task to its next stop.
+Each opens its corresponding Details modal. The Galaxy Map also shows one
+Quest or Job action when the selected galaxy has an eligible tracked task.
+
+Details opened from either map use Ada's single tracking selection. Track
+follows the quest or job to its next stop. If the task is already tracked,
+show Untrack and let it clear the selection immediately.
 
 Identifying a tracked signal updates its icon and label in place. It stays
 tracked as a location until Ada selects a quest or completes an active
