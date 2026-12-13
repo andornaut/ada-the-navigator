@@ -1,3 +1,5 @@
+import { removeItem } from "@andornaut/game-kit/runtime/arrays";
+
 // What back does in the game, as in Chibi: it closes the innermost open card; during flight with
 // nothing open it pauses (opens Settings), and with Settings open it resumes by closing it. Cards
 // join the stack as they are created, innermost last, and leave it with the function register
@@ -32,12 +34,7 @@ export function createBackStack(): BackStack {
     },
     register(layer) {
       layers.push(layer);
-      return () => {
-        const index = layers.indexOf(layer);
-        if (index >= 0) {
-          layers.splice(index, 1);
-        }
-      };
+      return () => removeItem(layer, layers);
     },
   };
 }

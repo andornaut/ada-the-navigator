@@ -67,6 +67,19 @@ describe("back", () => {
     expect(pause).not.toHaveBeenCalled();
   });
 
+  it("keeps the other layers when a layer is disposed twice", () => {
+    const stack = createBackStack();
+    const outer = card(true);
+    const inner = card(true);
+    stack.register(outer);
+    const leave = stack.register(inner);
+    leave();
+    leave();
+    expect(stack.back()).toBe(true);
+    expect(outer.back).toHaveBeenCalledOnce();
+    expect(inner.back).not.toHaveBeenCalled();
+  });
+
   it("lets a later card join as the innermost and leave again", () => {
     const { cards, stack } = game();
     const station = card(true);
