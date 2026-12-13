@@ -20,7 +20,7 @@
     "clean": "rm -rf .cloudflare .wrangler"
   },
   "dependencies": {
-    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.171.0/game-kit-0.171.0.tgz",
+    "@andornaut/game-kit": "https://github.com/andornaut/game-kit/releases/download/v0.172.0/game-kit-0.172.0.tgz",
     "phaser": "^4.2.1"
   },
   "devDependencies": {
