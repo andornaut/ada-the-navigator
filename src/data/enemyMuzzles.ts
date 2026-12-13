@@ -1,3 +1,5 @@
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
+
 import ring from "../../public/art/andromeda/enemies/hostileStationGarnet-hardpoints.json" with { type: "json" };
 import station from "../../public/art/cartwheel/enemies/hostileStationClaim-hardpoints.json" with { type: "json" };
 import platform from "../../public/art/cartwheel/enemies/platformWheel-hardpoints.json" with { type: "json" };
@@ -235,7 +237,7 @@ export function muzzleLayout(
         })[0]
       : undefined;
   const layout = { frame: art.frame, ...(primary ? { primary } : {}), turrets };
-  const byArt = LAYOUTS.get(definition) ?? new Map<MuzzleArt, MuzzleLayout>();
-  LAYOUTS.set(definition, byArt.set(art, layout));
+  const byArt = getOrInsertComputed(definition, () => new Map<MuzzleArt, MuzzleLayout>(), LAYOUTS);
+  byArt.set(art, layout);
   return layout;
 }

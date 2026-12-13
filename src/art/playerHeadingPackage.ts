@@ -1,4 +1,5 @@
 import { isRecord } from "@andornaut/game-kit/runtime/json";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 
 import { readShipHeadingContract, SHIP_HEADINGS } from "../model/index.ts";
 
@@ -48,12 +49,11 @@ export function hasPlayerHeadingPackage(paints: readonly string[], value: unknow
     ) {
       return false;
     }
-    const indices = groups.get(group) ?? new Set<number>();
+    const indices = getOrInsertComputed(group, () => new Set<number>(), groups);
     if (indices.has(index as number)) {
       return false;
     }
     indices.add(index as number);
-    groups.set(group, indices);
   }
   // A package can omit the retired thrust family, but cannot contain a partial family.
   const thrust = groups.get("thrust");
