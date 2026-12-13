@@ -3,6 +3,7 @@
  * clearance from scenery, exclusion zones and the required world's occupants, the generated chunk
  * record, the spawn rules and the pinned encounter randoms.
  */
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 
 import { ANDROMEDA_REDACT, CARTWHEEL_CLAIM, NEEDLE_CADENCE } from "../../data/capitalBosses.ts";
@@ -244,15 +245,16 @@ export function flightSpawnRules(flight: FlightState): SpawnRules {
   const { worldSide } = flightWorldContext(flight);
   const quiet = flight.galaxy === 6 && flight.phantom?.phase === "salvaged";
   const key = `${flight.galaxy}:${worldSide}:${quiet}`;
-  let rules = ambientRules.get(key);
-  if (!rules) {
-    const catalog = spawnRules(flight.galaxy, worldSide);
-    rules = quiet
-      ? { ...catalog, bands: catalog.bands.map((band) => ({ ...band, enemies: [] })) }
-      : catalog;
-    ambientRules.set(key, rules);
-  }
-  return rules;
+  return getOrInsertComputed(
+    key,
+    () => {
+      const catalog = spawnRules(flight.galaxy, worldSide);
+      return quiet
+        ? { ...catalog, bands: catalog.bands.map((band) => ({ ...band, enemies: [] })) }
+        : catalog;
+    },
+    ambientRules,
+  );
 }
 
 /** A required actor's footprint: an enemy's spacing radius, else its placement radius. */

@@ -1,3 +1,5 @@
+import { isPositive } from "@andornaut/game-kit/runtime/json";
+
 import type { GalaxyNumber } from "../../../data/types.ts";
 import type { ShopItem, ShopRow } from "../../shop.ts";
 import type { StationStockCategory } from "./services.ts";
@@ -32,7 +34,7 @@ export function newStationRestock(): StationRestockState {
 
 /** Call only for elapsed active flight simulation, in seconds. */
 export function advanceStationRestock(state: StationRestockState, seconds: number): void {
-  if (Number.isFinite(seconds) && seconds > 0) {
+  if (isPositive(seconds)) {
     state.flightSeconds += seconds;
   }
 }

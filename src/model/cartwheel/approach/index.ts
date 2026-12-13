@@ -1,4 +1,4 @@
-import { isRecord } from "@andornaut/game-kit/runtime/json";
+import { isFraction, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import { APPROACH_RADIUS, TALK_RANGE } from "../../../data/ranges.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
@@ -32,10 +32,7 @@ export function validCartwheelApproach(value: unknown): value is CartwheelApproa
   return (
     isRecord(value) &&
     (value.phase === "arrived" ||
-      ((value.phase === "meet" || value.phase === "return") &&
-        typeof value.fraction === "number" &&
-        value.fraction >= 0 &&
-        value.fraction <= 1))
+      ((value.phase === "meet" || value.phase === "return") && isFraction(value.fraction)))
   );
 }
 

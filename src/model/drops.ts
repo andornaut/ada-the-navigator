@@ -62,7 +62,10 @@ export function rollHeavyDefeatUpgrade(
   { id, seed }: EnemyPayoutIdentity,
   archetype: EnemyActorKind,
 ): boolean {
-  return randomStream(seed, `salvage:${wreckEnemyId(id)}`)() < catalog.upgradeDropChance[archetype];
+  return chance(
+    randomStream(seed, `salvage:${wreckEnemyId(id)}`),
+    catalog.upgradeDropChance[archetype],
+  );
 }
 
 /** A destroyed enemy's payout, with an exclusive upgrade outcome for heavies. */

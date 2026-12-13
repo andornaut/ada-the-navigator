@@ -1,4 +1,4 @@
-import { isRecord } from "@andornaut/game-kit/runtime/json";
+import { hasFiniteFields, isRecord } from "@andornaut/game-kit/runtime/json";
 
 import { ECONOMY } from "../../../data/economy.ts";
 import type { Vec } from "../../../data/types.ts";
@@ -63,10 +63,9 @@ export function validAndromedaProgress(value: unknown): value is AndromedaProgre
 
 function point(value: unknown): value is Vec {
   return (
-    isRecord(value) &&
-    [value.x, value.y].every(
-      (axis) => typeof axis === "number" && Math.abs(axis) <= Number.MAX_SAFE_INTEGER / 2,
-    )
+    hasFiniteFields(["x", "y"], value) &&
+    Math.abs(value.x) <= Number.MAX_SAFE_INTEGER / 2 &&
+    Math.abs(value.y) <= Number.MAX_SAFE_INTEGER / 2
   );
 }
 

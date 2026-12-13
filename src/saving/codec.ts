@@ -1,4 +1,5 @@
 import {
+  hasFiniteFields,
   isFiniteNumber,
   isNonEmptyString,
   isNonnegative,
@@ -146,11 +147,9 @@ function validEarthChoices(content: GameContent, galaxy: GalaxyNumber, value: un
   });
 }
 
-function vector(value: unknown): boolean {
+function vector(value: unknown): value is Vec {
   return (
-    isRecord(value) &&
-    isFiniteNumber(value.x) &&
-    isFiniteNumber(value.y) &&
+    hasFiniteFields(["x", "y"], value) &&
     Math.abs(value.x) <= Number.MAX_SAFE_INTEGER / 2 &&
     Math.abs(value.y) <= Number.MAX_SAFE_INTEGER / 2
   );
@@ -265,9 +264,7 @@ function pendingEarlyLance(value: unknown): boolean {
     isNonnegative(value.damage) &&
     Number.isSafeInteger(value.volley) &&
     isNonnegative(value.volley) &&
-    isRecord(value.direction) &&
-    isFiniteNumber(value.direction.x) &&
-    isFiniteNumber(value.direction.y) &&
+    hasFiniteFields(["x", "y"], value.direction) &&
     Math.abs(Math.hypot(value.direction.x, value.direction.y) - 1) < 1e-6 &&
     vector(value.muzzle) &&
     vector(value.offset)
@@ -435,10 +432,7 @@ function retreatState(age: number, value: unknown): boolean {
     isRecord(value) &&
     ["morale", "hitAndRun"].includes(String(value.kind)) &&
     vector(value.origin) &&
-    isRecord(value.away) &&
     vector(value.away) &&
-    isFiniteNumber(value.away.x) &&
-    isFiniteNumber(value.away.y) &&
     Math.abs(Math.hypot(value.away.x, value.away.y) - 1) < 1e-6 &&
     isFiniteNumber(value.startedAt) &&
     value.startedAt >= 0 &&
