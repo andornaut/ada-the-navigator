@@ -22,6 +22,8 @@ const PAGE_BOX_USES: Readonly<Record<string, string>> = {
   "ui/markerFootprints.ts": "Turns each footprint into the host's frame axes with pageRectToFrame",
   "ui/pennyMarkers.ts":
     "Turns each marker box into the frame axes with pageRectToFrame and frameGridOrigin",
+  "ui/settings/settings.ts":
+    "Checks row containment within the card skin in shared page axes without placing either box",
   "ui/statusPill.ts": "Places the device pixel grid along the frame axes with frameGridOrigin",
 };
 

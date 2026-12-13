@@ -1,3 +1,4 @@
+import { hexColour, rgbBytes } from "@andornaut/game-kit/runtime/colour";
 import {
   FORM_ROW_MIN_TARGET_CSS_PX,
   FORM_ROW_SPACING,
@@ -35,6 +36,7 @@ import { placeFormRows } from "../formRowPlacement.ts";
 import { type InstallPort, startInstall, watchInstallRow } from "../installRow.ts";
 import { createKitCard, presentedFooterActions } from "../kitCard.ts";
 import {
+  COLOURS,
   FOCUS_RING,
   font,
   fromHudEdge,
@@ -354,6 +356,9 @@ ${MODAL_STYLE}
 
 `;
 
+const CARD_FACE_RGB = `rgb(${rgbBytes(hexColour(COLOURS.cardFace)).join(", ")})`;
+const TRANSPARENT_COMPUTED_COLOUR = /^rgba\([^)]*,\s*0(?:\.0+)?\)$/u;
+
 // Intrinsic browser text measurement keeps the card centred without shrinking its fonts.
 export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const textMeasure = document.createElement("canvas").getContext?.("2d");
@@ -482,7 +487,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
             if (colour.startsWith("rgb(")) {
               return colour;
             }
-            if (colour !== "rgba(0, 0, 0, 0)") {
+            if (!TRANSPARENT_COMPUTED_COLOUR.test(colour)) {
               return undefined;
             }
             if (node === cardDialog) {
@@ -496,6 +501,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
             return undefined;
           }
           const style = window.getComputedStyle(skin);
+          // Both boxes already share page axes, including when the frame is turned.
+          // The largest rim inset is conservative on either axis.
           const skinBox = skin.getBoundingClientRect();
           const rowBox = row.getBoundingClientRect();
           const rim = Math.max(
@@ -505,7 +512,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
             parseFloat(style.borderLeftWidth),
           );
           if (
-            style.backgroundColor === "rgb(59, 56, 80)" &&
+            style.backgroundColor === CARD_FACE_RGB &&
             style.backgroundImage === "none" &&
             style.opacity === "1" &&
             style.filter === "none" &&
