@@ -5,6 +5,7 @@ import {
   chanceRound,
   type Random,
   randomInt,
+  randomPick,
   randomStream,
   shuffled,
   weightedPick,
@@ -930,7 +931,7 @@ function clumpCentre(
   key: string,
 ): Vec | undefined {
   const seeded = randomStream(world, `spawn:${clump.kind}:${key}:clump`);
-  const holds = seeded() < clump.chance;
+  const holds = chance(seeded, clump.chance);
   const centre = { x: seeded() * size, y: seeded() * size };
   return holds ? centre : undefined;
 }
@@ -1547,8 +1548,7 @@ export function planRegion(
       return undefined;
     }
     const kind = clump.kind;
-    const count =
-      clump.counts[randomInt(stream(seeds.world, kind, chunk, "count"), 0, clump.counts.length)]!;
+    const count = randomPick(stream(seeds.world, kind, chunk, "count"), clump.counts);
     const result = {
       clump,
       count,

@@ -2,7 +2,7 @@
  * Exploration offers: the stations that can post a lead, the lead an exploration site posts, and
  * admitting a site as Ada explores, as functions of content, progress and the flight.
  */
-import { randomInt, randomStream } from "@andornaut/game-kit/runtime/random";
+import { randomPick, randomStream } from "@andornaut/game-kit/runtime/random";
 
 import type { GameContent, Vec } from "../../data/types.ts";
 import { commitExplorationOpportunity, type ExplorationSiteRegion } from "../explorationPacing.ts";
@@ -97,7 +97,7 @@ export function admitExplorationSite(
     admitted,
     canPostLead: (candidate) => {
       const next = randomStream(flight.seed, `exploration-lead-kind:${candidate.id}`);
-      const kind = jobTemplates[randomInt(next, 0, jobTemplates.length)]!;
+      const kind = randomPick(next, jobTemplates);
       kinds.set(candidate.id, kind);
       return explorationOffer(context, flight, "placement", candidate, kind, stations) !== null;
     },
