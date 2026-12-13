@@ -436,9 +436,24 @@ export function dropJob(galaxy: GalaxyNumber, book: JobBook): boolean {
   if (!held) {
     return false;
   }
-  const boards = book.jobs.boards[galaxy];
-  const board = boards?.[held.station];
-  if (isPostedLead(held) && boards && board) {
+  const boards = (book.jobs.boards[galaxy] ??= {});
+  const board = (boards[held.station] ??= []);
+  if (!board.some(({ id }) => id === held.id)) {
+    const { id, item, reward, rewardIsFinal, spot, station, target, type } = held;
+    board.push(
+      structuredClone({
+        id,
+        item,
+        reward,
+        rewardIsFinal,
+        station,
+        target,
+        type,
+        ...(spot ? { spot } : {}),
+      }),
+    );
+  }
+  if (isPostedLead(held)) {
     boards[held.station] = board.filter((offer) => !isPostedLead(offer) || offer.id === held.id);
   }
   delete book.tasks[galaxy];

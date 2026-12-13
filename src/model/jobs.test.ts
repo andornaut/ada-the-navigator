@@ -594,6 +594,17 @@ describe("job boards", () => {
     expect(acceptJob(1, station.id, second!.id, book)).toBe("accepted");
   });
 
+  it("recreates an absent issuing offer without carrying held progress back to the board", () => {
+    const station = firstStation();
+    const book = emptyBook();
+    const offer = stationBoard(context(), book, station)[0]!;
+    expect(acceptJob(1, station.id, offer.id, book)).toBe("accepted");
+    Object.assign(book.tasks[1]!, { carrying: true, entered: true });
+    delete book.jobs.boards[1];
+    expect(dropJob(1, book)).toBe(true);
+    expect(book.jobs.boards[1]?.[station.id]).toEqual([offer]);
+  });
+
   it("uses wrapped clearance and seeded order for hunt leads across the seam", () => {
     const seed = 125;
     const site = { id: "poi:1:0,-1:0", x: 0, y: 0 };
@@ -842,16 +853,54 @@ describe("jobs in play", () => {
       model.state.docked = site.id;
       expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
-      expect(rows[0]).toMatchObject({ id: held.id, state: "held" });
+      expect(rows[0]).toMatchObject({
+        dropWarning: `To accept this job again, return to ${stationDisplayName(held.station)}.`,
+        id: held.id,
+        state: "held",
+        stationNotice: `Accepted at ${stationDisplayName(held.station)}`,
+      });
       expect(rows.length).toBeGreaterThan(1);
       expect(rows.slice(1).every(({ state }) => state === "busy")).toBe(true);
       expect(model.acceptJob(rows[1]!.id)).toBe("busy");
       expect(model.jobObjective).toBe(model.jobText(held).title);
     }
-    model.state.docked = sites.at(-1)!.id;
-    // Dropping at another station returns it to the board that offered it.
+    const visiting = sites.at(-1)!;
+    expect(model.trackedQuest).toBe(taskQuestId(1, held));
     expect(model.dropJob()).toBe(true);
+    expect(model.trackedQuest).toBeNull();
+    const rows = model.jobBoard();
+    expect(rows[0]).toMatchObject({
+      id: held.id,
+      state: "dropped",
+      stationNotice: `Dropped · Available at ${stationDisplayName(held.station)}`,
+    });
+    expect(rows[0]).not.toHaveProperty("dropWarning");
+    expect(rows.slice(1).every(({ state }) => state === "offer")).toBe(true);
+    expect(model.jobBoard()).toEqual(rows);
+    expect(model.acceptJob(held.id)).toBe("missing");
+    expect(model.state.jobs.boards[1]?.[held.station]).toContainEqual(
+      expect.objectContaining({ id: held.id }),
+    );
+
+    model.undock();
+    expect(model.jobBoard()).toEqual([]);
+    model.state.progress[1].stations.push(visiting.id);
+    flight.player = { x: visiting.x + 100, y: visiting.y };
+    calm(flight);
+    model.state.dialogue = null;
+    expect(model.contextAction).toBe("dock");
+    model.interact();
+    expect(model.state.docked).toBe(visiting.id);
+    expect(model.jobBoard().some(({ id }) => id === held.id)).toBe(false);
+
+    model.undock();
     model.state.docked = held.station;
+    expect(model.jobBoard()).toEqual(issuerRows);
+    expect(model.acceptJob(held.id)).toBe("accepted");
+    const local = model.jobBoard().find(({ id }) => id === held.id)!;
+    expect(local).not.toHaveProperty("dropWarning");
+    expect(local).not.toHaveProperty("stationNotice");
+    expect(model.dropJob()).toBe(true);
     expect(model.jobBoard()).toEqual(issuerRows);
   });
 

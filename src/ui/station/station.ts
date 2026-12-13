@@ -145,6 +145,7 @@ interface StationDetail {
   readonly brief?: string | undefined;
   readonly amount?: StationDetailAmount;
   readonly reason?: string | undefined;
+  readonly warning?: string | undefined;
   readonly action: string;
 }
 
@@ -182,7 +183,9 @@ export interface StationJob {
   readonly reward: number;
   /** The reward's words for assistive technology, such as "15 Stardust". */
   readonly rewardText: string;
-  readonly state: "held" | "offer" | "busy";
+  readonly state: "held" | "offer" | "busy" | "dropped";
+  readonly stationNotice?: string;
+  readonly dropWarning?: string;
   readonly title: string;
   readonly type: JobType | "activity";
 }
@@ -303,11 +306,6 @@ export function stationBack(view: StationView, confirming: boolean): StationView
     return view;
   }
   return view === "card" ? "undock" : "card";
-}
-
-/** Which decision the selected job details present. */
-export function jobAction(state: StationJob["state"]): "accept" | "drop" {
-  return state === "held" ? "drop" : "accept";
 }
 
 /**
@@ -1062,13 +1060,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         render();
         return;
       }
-      if (jobAction(liveJob.state) === "drop") {
+      if (liveJob.state === "held") {
         openDrop(liveJob, node);
-      } else {
+      } else if (liveJob.state !== "dropped") {
         openJob(liveJob, node);
       }
     });
     const node = control.button;
+    node.disabled = job.state === "dropped";
     jobBindings.push(control);
     const host = document.createElement("div");
     jobLayouts.push(
@@ -1332,8 +1331,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         content.push(price);
       }
     }
-    if (detail.reason) {
-      const notice = prose("ada-confirm-about ada-confirm-reason", detail.reason);
+    const actionNotice = detail.reason ?? detail.warning;
+    if (actionNotice) {
+      const notice = prose(
+        detail.reason
+          ? "ada-confirm-about ada-confirm-reason"
+          : "ada-confirm-about ada-confirm-warning",
+        actionNotice,
+      );
       notice.setAttribute("role", "status");
       content.push(notice);
     }
@@ -1495,6 +1500,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
         subject: job.title,
         title: job.kind === "activity" ? labels.activityDrop : labels.jobDropTitle,
+        warning: job.dropWarning,
       },
     );
   };
@@ -1600,7 +1606,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     if ("job" in pending) {
       const live = stationJobsRows(options.services(), options.jobs()).find(
-        (row) => row.id === pending.job && row.state !== "held",
+        (row) => row.id === pending.job && (row.state === "offer" || row.state === "busy"),
       );
       if (live && (live.state === "busy" || !options.acceptJob(live.id))) {
         if (open && view === "jobs") {

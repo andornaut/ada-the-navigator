@@ -23,7 +23,7 @@ import {
   units,
   UNLISTED_COLOURS,
 } from "./core/index.ts";
-import { noEntryGlyphStyle } from "./noEntryGlyph.ts";
+import { actionWarningGlyphStyle, noEntryGlyphStyle } from "./noEntryGlyph.ts";
 import { BALANCE, CONFIRM_ITEM, SHOP_ROW } from "./shopCard.ts";
 import { STATION_FOOTER } from "./stationCard.ts";
 
@@ -471,11 +471,12 @@ ${EXCHANGE_DISABLED}{
 .ada-controls .ada-card .ada-confirm-emphasis{
   color:${TEXT_TOKENS.label}
 }
-/* An unavailable reason: body cream after the no-entry glyph (art/controls.md "Refusal notice"). */
-.ada-controls .ada-card .ada-confirm-reason{
+/* The confirmation notice slot shares its text style and inline glyph footprint. */
+.ada-controls .ada-card :is(.ada-confirm-reason,.ada-confirm-warning){
   color:${COLOURS.cream}
 }
 ${noEntryGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-card .ada-confirm-reason")}
+${actionWarningGlyphStyle(TYPE.body.lineHeight, ".ada-controls .ada-card .ada-confirm-warning")}
 /* Keep the label gray between refusal flashes. */
 ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   color:${TEXT_TOKENS.disabledLabel}
@@ -519,14 +520,14 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
-.ada-controls .ada-shop-row:active:not([data-state=unaffordable]){
+.ada-controls .ada-shop-row:active:not([data-state=unaffordable],:disabled){
   border-image-source:var(${buttonSkinProperty("ui-button-tile", "pressed")})
 }
-.ada-controls .ada-shop-row:active:not([data-state=unaffordable]) > *{
+.ada-controls .ada-shop-row:active:not([data-state=unaffordable],:disabled) > *{
   translate:0 ${units(TEXT_BUTTON.pressedSink)}
 }
-/* Unaffordable: the flat disabled frame over the full height, still focusable and pressable. */
-.ada-controls .ada-shop-row[data-state=unaffordable]{
+/* The shared flat frame for unaffordable actions and the inactive visit receipt. */
+.ada-controls .ada-shop-row:is([data-state=unaffordable],[data-state=dropped]){
   --ada-tile-inset:${slice(bottom)};
   color:${TEXT_TOKENS.rowDisabled};
   background:${COLOURS.disabledFace};

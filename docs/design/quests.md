@@ -73,3 +73,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0716 | Share tracking between Local Map points and linked task details              | [ada-0716.md](../work/ada-0716.md) |
 | ada-0719 | Track a held contract from Station Jobs                                      | [ada-0719.md](../work/ada-0719.md) |
 | ada-0720 | Limit Local Map tracking to the selected stop                                | [ada-0720.md](../work/ada-0720.md) |
+| ada-0721 | Warn before dropping a job from another station                              | [ada-0721.md](../work/ada-0721.md) |

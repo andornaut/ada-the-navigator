@@ -1917,6 +1917,15 @@ item's sentence form, never its display name:
 | Lost-item hunts                    | "the" and the lowercase name          | Collect the watering can        |
 | Mining contract ore                | "ore", with the count when it has one | Collect ore, Deliver 7 ore      |
 
+## Action warnings
+
+Use a yellow circle with an exclamation mark before a text notice about the
+consequence of an available action. Place it in the same notice slot as the
+red blocked-action icon. The warning text identifies the consequence.
+
+For Drop on a job accepted at another station, show “To accept this job again,
+return to {station}.” Use the issuing station's display name.
+
 ## Refusal lines
 
 Use the shared blocked-action icon before the reason in a notice that explains

@@ -871,6 +871,11 @@ export class GameModel {
   // screen shows so nothing in flight runs or shows; save() writes it back unchanged and
   // Continue restores it.
   private heldFlight: HeldFlight | null = null;
+  private droppedStationJob: {
+    readonly flight: FlightState;
+    readonly station: string;
+    readonly row: JobRow;
+  } | null = null;
   private stationTalkVisit: {
     readonly flight: FlightState;
     readonly stationId: string;
@@ -3969,6 +3974,7 @@ export class GameModel {
       delete this.state.flight.stationWelcome;
     }
     this.state.docked = null;
+    this.droppedStationJob = null;
     this.greeting = null;
     this.stationTalkVisit = null;
   }
@@ -4088,6 +4094,7 @@ export class GameModel {
       return;
     }
     this.state.docked = id;
+    this.droppedStationJob = null;
     this.recordAchievement({ galaxy: f.galaxy, id, kind: "dockedStation" });
     this.stationTalkVisit = null;
     if (this.state.stationRestock) {
@@ -6436,6 +6443,7 @@ export class GameModel {
     const busy = Boolean(this.state.tasks[f.galaxy]);
     const activity = this.activity;
     const featured = activity ?? this.boardActivity(f, site.id);
+    const dropped = this.droppedStationJob;
     return dockedJobRows(
       {
         activity: featured
@@ -6450,10 +6458,16 @@ export class GameModel {
             }
           : null,
         busy,
+        ...(dropped?.flight === f && dropped.station === site.id
+          ? { droppedRemote: dropped.row }
+          : {}),
         galaxy: f.galaxy,
         held,
         jobText: (job) => this.jobText(job),
         label: (key) => this.label(key),
+        ...(held && held.station !== site.id
+          ? { remoteIssuer: this.keeperStationName(f.galaxy, held.station) }
+          : {}),
       },
       board,
     );
@@ -6540,15 +6554,30 @@ export class GameModel {
     }
     const held = this.held;
     const dropped = dropJob(this.state.selectedGalaxy, this.state);
-    if (dropped && this.state.flight) {
-      if (held && this.state.flight.galaxy === this.state.selectedGalaxy) {
-        this.endQuestTrack(this.state.flight, taskQuestId(this.state.flight.galaxy, held));
-        this.markerRegistry.forget(
-          { store: this.markerStore(this.state.flight) },
-          `job:${held.id}`,
-        );
+    const { docked, flight } = this.state;
+    if (dropped && flight) {
+      if (held && flight.galaxy === this.state.selectedGalaxy) {
+        this.endQuestTrack(flight, taskQuestId(flight.galaxy, held));
+        if (docked && docked !== held.station) {
+          this.droppedStationJob = {
+            flight,
+            row: {
+              ...this.jobText(held),
+              id: held.id,
+              kind: "job",
+              reward: held.reward,
+              state: "dropped",
+              stationNotice: fill(this.label("jobDroppedAt"), {
+                station: this.keeperStationName(flight.galaxy, held.station),
+              }),
+              type: held.type,
+            },
+            station: docked,
+          };
+        }
+        this.markerRegistry.forget({ store: this.markerStore(flight) }, `job:${held.id}`);
       }
-      delete this.state.flight.tow;
+      delete flight.tow;
     }
     return dropped;
   }

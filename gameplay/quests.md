@@ -54,7 +54,12 @@ return one layer to the Station welcome. Projects follow
   and Drop in that order. If Ada already tracks this job, show Untrack contract
   in the same position. Tracking toggles Ada's single selection and keeps the
   modal open. Dropping loses the job's progress and returns it to the board
-  that offered it.
+  that offered it. For a job accepted at another station, show
+  “Accepted at {station}” on the active row. Before Drop, show the shared
+  warning icon and “To accept this job again, return to {station}.”
+  After Drop, keep the row in place for the rest of that docked visit with
+  “Dropped · Available at {station}”. Remove it when Ada undocks. At the issuing
+  station, the dropped job becomes an ordinary offer immediately.
 - Untaken offers other than posted leads re-roll at the start of each new
   flight. A slot refills with a new job from the pool when its job is completed.
   When every landmark in a galaxy is charted, its boards stop offering surveys.

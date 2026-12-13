@@ -39,6 +39,7 @@ export function stationJobRowTree(
   job: StationJob,
 ): Extract<ComponentNode<StationJobRowSchema>, { component: "row" }> {
   const held = job.state === "held";
+  const dropped = job.state === "dropped";
   const lead = stationJobTypeLabel(job);
   const repeatable = job.kind === "activity" ? labels.repeatable : undefined;
   const description = [lead, job.detail].filter(Boolean).join(" · ");
@@ -47,11 +48,22 @@ export function stationJobRowTree(
     key: job.id,
     kind: "component",
     props: {
-      ariaLabel: [job.title, repeatable, description, held ? labels.jobActive : job.rewardText]
+      ariaLabel: [
+        job.title,
+        repeatable,
+        dropped ? undefined : description,
+        job.stationNotice,
+        held ? labels.jobActive : dropped ? undefined : job.rewardText,
+      ]
         .filter(Boolean)
         .join(", "),
       id: job.id,
-      state: { busy: "unaffordable", held: "inUse", offer: "forSale" }[job.state],
+      state: {
+        busy: "unaffordable",
+        dropped: "dropped",
+        held: "inUse",
+        offer: "forSale",
+      }[job.state],
     },
     slots: {
       parts: [
@@ -66,21 +78,25 @@ export function stationJobRowTree(
           key: "name",
           kind: "component",
           props: {
-            detail: job.detail,
-            ...(lead ? { lead } : {}),
+            detail: job.stationNotice ?? job.detail,
+            ...(lead && !job.stationNotice ? { lead } : {}),
             ...(repeatable ? { repeatable } : {}),
             title: job.title,
           },
         },
-        {
-          component: "mark",
-          key: "mark",
-          kind: "component",
-          props: {
-            className: held ? "ada-owned" : "ada-price",
-            text: held ? labels.jobActive : `+${job.reward}`,
-          },
-        },
+        ...(dropped
+          ? []
+          : [
+              {
+                component: "mark" as const,
+                key: "mark",
+                kind: "component" as const,
+                props: {
+                  className: held ? "ada-owned" : "ada-price",
+                  text: held ? labels.jobActive : `+${job.reward}`,
+                },
+              },
+            ]),
       ],
     },
   };

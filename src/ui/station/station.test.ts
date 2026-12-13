@@ -1742,6 +1742,68 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(f.acceptJob).toHaveBeenCalledOnce();
 });
 
+it("shows a remote warning in the notice slot and keeps the dropped row non-accepting", () => {
+  const active: stationSource.StationJob = {
+    detail: "Collect the parcel.",
+    dropWarning: "To accept this job again, return to Iris Haven Station.",
+    id: "remote-job",
+    kind: "job",
+    reward: 10,
+    rewardText: "10 Stardust",
+    state: "held",
+    stationNotice: "Accepted at Iris Haven Station",
+    title: "Parcel",
+    type: "delivery",
+  };
+  const didDrop = (): boolean => f.dropJob.mock.calls.length > 0;
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    () =>
+      didDrop()
+        ? [
+            {
+              ...active,
+              state: "dropped",
+              stationNotice: "Dropped · Available at Iris Haven Station",
+            },
+          ]
+        : [active],
+  );
+  f.station.setOpen(true);
+  f.activate(f.action("open-jobs"));
+  const row = () => f.parent.querySelector('[data-job="remote-job"]')!;
+  expect(row().getAttribute("aria-label")).toContain(active.stationNotice);
+  expect(row().querySelector(".ada-shop-level")?.textContent).toBe(active.stationNotice);
+  f.activate(row());
+  const card = f.native.get("confirm-cancel-x")!;
+  const warning = card.body.querySelector(".ada-confirm-warning")!;
+  expect(warning.textContent).toBe(active.dropWarning);
+  expect(warning.getAttribute("role")).toBe("status");
+  expect(card.body.querySelector(".ada-confirm-reason")).toBeNull();
+  const drop = f.action("drop-confirm");
+  expect(card.footer.querySelectorAll("button")).toEqual([
+    f.action("drop-cancel"),
+    f.action("drop-track-contract"),
+    drop,
+  ]);
+  expect(drop.disabled).toBe(false);
+  f.activate(drop);
+  expect(f.dropJob).toHaveBeenCalledOnce();
+  expect(row().getAttribute("aria-label")).toContain("Dropped · Available at Iris Haven Station");
+  expect(row().disabled).toBe(true);
+  expect(row().querySelector(".ada-price")).toBeNull();
+  row().dispatchEvent(new Event("click"));
+  expect(f.acceptJob).not.toHaveBeenCalled();
+});
+
 it("keeps the held Activity confirmation to Cancel and Drop", () => {
   const f = constructedStation(
     "",

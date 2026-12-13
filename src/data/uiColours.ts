@@ -34,7 +34,11 @@ export const WARP_COLOURS = {
   ice: "#a3d8ff",
 } as const;
 
+const CAUTION_YELLOW = "#f2d15a";
+
 export const COLOURS = {
+  /** The glyph for the consequence of an available action. */
+  actionWarning: CAUTION_YELLOW,
   /** Ada's ship blue: the shield fill and icon, her name tab and the map's ship canopy. */
   adaBlue: "#70ace8",
   /** Admiral Archie's name tab once he is named. */
@@ -79,7 +83,7 @@ export const COLOURS = {
   /** HUD disc faces, the Laser disc face and the quest route panel. */
   navy: "#262b44",
   /** Needle's next ring gate near the speed limit. */
-  needleGateCaution: "#f2d15a",
+  needleGateCaution: CAUTION_YELLOW,
   /** Needle's next ring gate at a passing speed. */
   needleGateGo: "#9fd98a",
   /** The ore +N tick. */

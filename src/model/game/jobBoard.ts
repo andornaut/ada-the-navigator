@@ -16,7 +16,9 @@ export interface JobRow {
   readonly title: string;
   readonly detail: string;
   readonly reward: number;
-  readonly state: "held" | "offer" | "busy";
+  readonly state: "held" | "offer" | "busy" | "dropped";
+  readonly stationNotice?: string;
+  readonly dropWarning?: string;
 }
 
 interface JobBoardViewContext {
@@ -28,8 +30,10 @@ interface JobBoardViewContext {
     shipmentOre?: number;
   }> | null;
   readonly busy: boolean;
+  readonly droppedRemote?: JobRow;
   readonly galaxy: GalaxyNumber;
   readonly held: JobOffer | undefined;
+  readonly remoteIssuer?: string;
   readonly jobText: (job: JobOffer) => { readonly detail: string; readonly title: string };
   readonly label: (key: string) => string;
 }
@@ -73,6 +77,7 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
     ...offers.filter((offer) => !isPostedLead(offer)),
   ];
   const rows = [
+    ...(context.droppedRemote ? [context.droppedRemote] : []),
     ...activityRow,
     ...posted.map((offer) =>
       held && offer === local ? row(held, "held") : row(offer, offerState),
@@ -83,7 +88,18 @@ export function dockedJobRows(context: JobBoardViewContext, board: readonly JobO
   }
   const activeIndex = rows.findIndex(({ kind, state }) => kind === "job" && state === "held");
   if (activeIndex < 0) {
-    return [row(held, "held"), ...rows];
+    const active = row(held, "held");
+    const station = context.remoteIssuer;
+    return [
+      station
+        ? {
+            ...active,
+            dropWarning: fill(label("jobDropRemoteWarning"), { station }),
+            stationNotice: fill(label("jobAcceptedAt"), { station }),
+          }
+        : active,
+      ...rows,
+    ];
   }
   if (activeIndex >= JOB_TUNING.paneRows) {
     // A later posting can fill the visible rows. Keep Drop reachable in the last visible slot.
