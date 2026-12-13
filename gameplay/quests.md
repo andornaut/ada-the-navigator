@@ -439,12 +439,8 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
 - A job lead posts at most once. Scan remains available at the scanned point
   for the same repeat guidance as other scanned landmarks.
 - While a posted lead is untaken, its issuer carries a lead badge on the local
-  map, and the Quests list shows a row under "Station jobs": "Lead posted at
-  {station}", where `{station}` is the issuer's map name. Its details show
-  Reward with the posted job's Stardust amount. The row offers "Track", which
-  tracks the issuer as the objective. A lead adds no edge marker
-  until it is tracked. Taking or replacing the lead removes its badge and row.
-  Runtime key `questLeadPosted`.
+  map and lists the offer on its job board. Taking or replacing the lead removes
+  its badge. Pause → Quests lists the job after Ada accepts it.
 
 | Parameter                              | Value            |
 | -------------------------------------- | ---------------- |
@@ -601,16 +597,9 @@ They are provisional until the pacing simulation runs.
 | ---------------------: |
 |                  20–30 |
 
-While a galaxy has unsold charts, the Quests list shows one row for it under
-"Station jobs", with the Survey job icon. The row takes no task slot and has no
-Drop. “Track” makes the chart sale the track. Its target is the
-nearest station Ada has discovered, chosen when tracking starts and held until
-the charts sell; with no discovered station, tracking reveals the nearest
-station as a quest-revealed destination, shown on the map's fog with its edge
-marker. The
-tracked station keeps its station icon, and the row links no place in Quest
-Details. A survey payout that removes the last unsold chart ends the track. Any station there still buys: docking at any station sells the charts
-and ends the track.
+Ada sells unsold charts by docking at any station in their galaxy. Unsold
+charts do not add a row to Pause → Quests. Selling the last chart clears any
+active chart-sale guidance.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."
 conversation ([In-flight conversations](player-copy.md#in-flight-conversations)).

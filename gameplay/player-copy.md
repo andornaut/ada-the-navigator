@@ -1817,7 +1817,9 @@ or replay rewards.
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies; Quests.
 - Quests list: Quests; Story quests; Station jobs; and, when there is nothing
-  to list, Explore to find something to do.
+  to list, Explore to find something to do. Pause → Quests lists unresolved
+  story quests and accepted station jobs or repeatable activities in the current
+  galaxy. Posted leads, unsold charts and projects stay in their own flows.
 - Repeatable: the label on every activity's offer card, board row and Quests
   row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.

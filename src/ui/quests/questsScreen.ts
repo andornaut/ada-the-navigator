@@ -420,7 +420,17 @@ export function createQuestsScreen(
     }
     footerLayout?.dispose();
     bodyLayout?.dispose();
-    const visibleEntries = contextEntries ?? entries;
+    const visibleEntries =
+      contextEntries ??
+      (listLayout === "pause"
+        ? entries.filter(
+            (entry) =>
+              entry.galaxy === galaxy &&
+              (entry.line.kind === "story" ||
+                entry.id.startsWith("job:") ||
+                activityQuestId(entry.id)),
+          )
+        : entries);
     const entry = visibleEntries.find((entry) => entry.id === selected);
     const miningContract = entry?.id === "activity:2:miningContract";
     if (!entry) {
@@ -1256,6 +1266,10 @@ export function createQuestsScreen(
       flightLog = nextFlightLog;
       if (!flightLog.length) {
         showingFlightLog = false;
+      }
+      if (listLayout === "pause" && galaxy !== currentGalaxy) {
+        listPage = 0;
+        pagedListHeight = 0;
       }
       galaxy = currentGalaxy;
       entries = next;

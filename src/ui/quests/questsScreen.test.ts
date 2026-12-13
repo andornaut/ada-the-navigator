@@ -475,7 +475,7 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
   producer.room = room;
   const jobs = Array.from({ length: 4 }, (_, index) => ({
     ...trackableJob,
-    id: `job:${index}`,
+    id: `job:1:delivery-${index}`,
   }));
   const entries = [...jobs, entry];
   const { root, screen } = screenFixture(true, undefined, untracked());
@@ -504,6 +504,40 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
   );
   expect(rows()).toEqual(ordered.slice(0, 3));
   expect(action("quest-next")).toBeUndefined();
+  screen.dispose();
+});
+
+it("lists current galaxy active objectives in Pause and retains other quest routes", () => {
+  const { root, screen } = screenFixture();
+  const job = { ...trackableJob, id: "job:1:survey" };
+  const activity: QuestEntry = { ...trackableJob, galaxy: 2, id: "activity:2:miningContract" };
+  const otherStory: QuestEntry = { ...entry, galaxy: 2, id: "story:2:1" };
+  const lead = { ...trackableJob, id: "lead:1:growers" };
+  const charts = chartsQuestEntry((key) => CONTENT.labels[key] ?? "", 1, ["chart"])!;
+  const all = [lead, activity, otherStory, entry, charts, job];
+  const rows = () =>
+    root.querySelectorAll("button").flatMap(({ dataset }) => dataset.questId ?? []);
+
+  screen.setState(all, [], 1);
+  screen.open(null, "list", undefined, "pause");
+  expect(rows()).toEqual([entry.id, job.id]);
+  screen.setState(all, [], 2);
+  expect(rows()).toEqual([otherStory.id, activity.id]);
+  screen.setState(all, [], 3);
+  expect(rows()).toEqual([]);
+  expect(root.textContent).toContain(CONTENT.labels.questsEmpty);
+  expect(root.querySelectorAll("h3")).toEqual([]);
+  screen.setState(all, [], 1);
+  expect(rows()).toEqual([entry.id, job.id]);
+
+  screen.openContext({ quests: [lead, charts], targetId: "growers" });
+  expect(rows()).toEqual([lead.id, charts.id]);
+  screen.open();
+  expect(rows()).toEqual([otherStory.id, entry.id]);
+  clickQuestAction(
+    root.querySelectorAll("button").find(({ dataset }) => dataset.action === "quest-next")!,
+  );
+  expect(rows()).toContain(lead.id);
   screen.dispose();
 });
 
