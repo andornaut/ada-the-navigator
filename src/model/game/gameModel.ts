@@ -6458,6 +6458,14 @@ export class GameModel {
       board,
     );
   }
+  /** The canonical quest ID of the exact job held at a docked Station Jobs board. */
+  stationJobQuest(id: string): string | null {
+    const flight = this.trackingFlight;
+    const held = this.held;
+    return flight && this.state.docked !== null && held?.id === id
+      ? taskQuestId(flight.galaxy, held)
+      : null;
+  }
   /** Why a board's Accept refuses while the slot is taken: an activity, else a held job. */
   get jobBusyLine(): string {
     return this.label(this.activity ? "activityBusy" : "jobBusy");

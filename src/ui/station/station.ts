@@ -84,6 +84,8 @@ export interface StationLabels {
   readonly jobDrop: string;
   readonly jobDropCancel: string;
   readonly jobDropTitle: string;
+  readonly jobTrackContract: string;
+  readonly jobUntrackContract: string;
   readonly jobs: string;
   /** The keeper block's name while it shows the next line. */
   readonly continue: string;
@@ -113,7 +115,7 @@ type StationConfirmation =
       readonly projectAmount?: number;
     }
   | { readonly job: string; readonly origin: HTMLElement }
-  | { readonly drop: string; readonly origin: HTMLElement };
+  | { readonly drop: string; readonly origin: HTMLElement; readonly trackable: boolean };
 
 type StationDetailAmount =
   | { readonly kind: "price"; readonly value: number }
@@ -274,6 +276,7 @@ export interface StationOptions {
   readonly dropJob: () => void;
   /** The docked station keeper's line on show, or null for the generic welcome. */
   readonly greeting: () => StationGreeting | null;
+  readonly isJobTracked: (id: string) => boolean;
   readonly jobs: () => readonly StationJob[];
   readonly labels: StationLabels;
   readonly reducedMotion: () => boolean;
@@ -287,6 +290,7 @@ export interface StationOptions {
   readonly stationTitle: () => string | undefined;
   /** Supplies the eligible current dock visit, including any due dialogue. */
   readonly talk?: () => StationTalkVisit | null;
+  readonly toggleJobTracking: (id: string) => void;
   readonly undock: () => void;
 }
 
@@ -686,15 +690,28 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       return pending && "drop" in pending && canDrop(pending.drop) ? undefined : options.busyLine();
     },
   );
+  const trackContract = textAction(
+    labels.jobTrackContract,
+    "secondary",
+    () => toggleContractTracking(),
+    "drop-track-contract",
+  );
   const cancelFace = createFooterFace(cancel);
   const buyFace = createFooterFace(buy);
   const buyFaces = [cancelFace, buyFace];
-  const dropFaces = [createFooterFace(dropCancel), createFooterFace(dropAction.element)];
+  const dropCancelFace = createFooterFace(dropCancel);
+  const dropFace = createFooterFace(dropAction.element);
+  const dropFaces = [dropCancelFace, dropFace];
+  const contractDropFaces = [dropCancelFace, createFooterFace(trackContract.element), dropFace];
   let confirmationFaces = buyFaces;
   const confirmCard = createKitCard(
     document,
     confirmClose,
     {
+      footerRowGap: (context, visible) =>
+        confirm && "drop" in confirm && confirm.trackable
+          ? fitStationFooterGap(context, visible)
+          : undefined,
       id: "ada-station-confirm",
       size: "small",
       title: "",
@@ -1250,7 +1267,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
 
   const showConfirmation = (pending: StationConfirmation, detail: StationDetail): void => {
     const drop = "drop" in pending;
-    const faces = drop ? dropFaces : buyFaces;
+    const faces = drop ? (pending.trackable ? contractDropFaces : dropFaces) : buyFaces;
     if (faces !== confirmationFaces) {
       confirmActions.replaceChildren(...faces);
       confirmationFaces = faces;
@@ -1260,6 +1277,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmCard.card.dataset.job = pending.job;
     } else if ("drop" in pending) {
       confirmCard.card.dataset.job = pending.drop;
+      if (pending.trackable) {
+        refreshContractLabel(pending.drop);
+      }
     } else {
       delete confirmCard.card.dataset.job;
     }
@@ -1445,9 +1465,29 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     stationJobsShown(options.services()) &&
     options.jobs().some((job) => job.id === id && job.state === "held");
 
+  const refreshContractLabel = (id: string): void => {
+    trackContract.setContent({
+      kind: "text",
+      label: options.isJobTracked(id) ? labels.jobUntrackContract : labels.jobTrackContract,
+    });
+    trackContract.refresh();
+  };
+
+  const toggleContractTracking = (): void => {
+    const pending = confirm;
+    if (!pending || !("drop" in pending) || !pending.trackable || !canDrop(pending.drop)) {
+      return;
+    }
+    options.toggleJobTracking(pending.drop);
+    if (confirm === pending) {
+      refreshContractLabel(pending.drop);
+      fitConfirmation();
+    }
+  };
+
   const openDrop = (job: StationJob, origin: HTMLElement): void => {
     showConfirmation(
-      { drop: job.id, origin },
+      { drop: job.id, origin, trackable: job.kind === "job" },
       {
         action: labels.jobDrop,
         brief: job.brief,

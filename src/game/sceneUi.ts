@@ -1150,6 +1150,10 @@ export function buildScene(scene: UiContext): void {
       preview: (order) => scene.model.previewImmediateExchange(order),
     },
     greeting: () => scene.model.dockWelcome(),
+    isJobTracked: (id) => {
+      const quest = scene.model.stationJobQuest(id);
+      return quest !== null && scene.model.isTrackedQuest(quest);
+    },
     jobs: () => {
       const galaxy = scene.model.state.flight?.galaxy;
       return scene.model.jobBoard().map((job) => ({
@@ -1176,6 +1180,8 @@ export function buildScene(scene: UiContext): void {
       jobDrop: label("jobDrop"),
       jobDropCancel: label("jobDropCancel"),
       jobDropTitle: label("jobDropTitle"),
+      jobTrackContract: label("jobTrackContract"),
+      jobUntrackContract: label("jobUntrackContract"),
       jobs: label("jobs"),
       owned: label("owned"),
       projectFunded: label("projectFunded"),
@@ -1293,6 +1299,20 @@ export function buildScene(scene: UiContext): void {
           }
         : null;
     },
+    toggleJobTracking: (id) =>
+      apply(
+        () => {
+          const quest = scene.model.stationJobQuest(id);
+          if (quest !== null) {
+            if (scene.model.isTrackedQuest(quest)) {
+              scene.model.stopTrackingQuest(quest);
+            } else {
+              scene.model.trackQuest(quest);
+            }
+          }
+        },
+        { preserveInput: true },
+      ),
     undock: () =>
       apply(() => {
         const { docked, flight, mode } = scene.model.state;

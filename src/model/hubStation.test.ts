@@ -233,6 +233,25 @@ describe("the mining hub as a station", () => {
     ]);
   });
 
+  it("resolves only the docked board's exact held job to the shared tracking selection", () => {
+    const model = atHub(true);
+    model.interact();
+    const offer = model.jobBoard().find(({ kind }) => kind === "job")!;
+    expect(model.stationJobQuest(offer.id)).toBeNull();
+    expect(model.acceptJob(offer.id)).toBe("accepted");
+    const quest = model.stationJobQuest(offer.id)!;
+    expect(quest).toBe(model.trackedQuest);
+    expect(model.stationJobQuest("stale-job")).toBeNull();
+    expect(model.stopTrackingQuest(quest)).toBe(true);
+    expect(model.trackedQuest).toBeNull();
+    model.state.flight!.track = { id: HUB_STATION, kind: "point" };
+    expect(model.trackQuest(quest)).toBe(true);
+    expect(model.state.flight!.track).toEqual({ id: quest, kind: "quest" });
+    expect(model.dropJob()).toBe(true);
+    expect(model.stationJobQuest(offer.id)).toBeNull();
+    expect(model.trackedQuest).toBeNull();
+  });
+
   it("saves and restores while docked at the hub with its board", () => {
     const model = atHub(true);
     model.interact();

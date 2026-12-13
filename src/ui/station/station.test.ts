@@ -860,6 +860,8 @@ function constructedStation(
       "jobDrop",
       "jobDropCancel",
       "jobDropTitle",
+      "jobTrackContract",
+      "jobUntrackContract",
       "jobs",
       "continue",
       "owned",
@@ -913,6 +915,10 @@ function constructedStation(
       jobs = jobs.map((job) => (job.id === id ? { ...job, state: "held" } : job));
       return true;
     });
+  let trackedJob: string | undefined;
+  const toggleJobTracking = vi.fn((id: string) => {
+    trackedJob = trackedJob === id ? undefined : id;
+  });
   const dropJob = vi.fn(() => {
     jobs = jobs.filter((job) => job.state !== "held");
   });
@@ -934,6 +940,7 @@ function constructedStation(
       keeper: "slate",
       line: "Greeting",
     }),
+    isJobTracked: (id) => id === trackedJob,
     jobs: board ?? (() => jobs),
     labels,
     reducedMotion: () => true,
@@ -964,6 +971,7 @@ function constructedStation(
       ]),
     stationTitle: () => "Actual Station",
     ...(talk && { talk }),
+    toggleJobTracking,
     undock,
   };
   beforeCreate?.(parent);
@@ -1096,6 +1104,7 @@ function constructedStation(
     select,
     state,
     station,
+    toggleJobTracking,
     undock,
   };
 }
@@ -1706,8 +1715,21 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(card.body.querySelectorAll(".ada-well")).toHaveLength(0);
   expect(card.body.contains(offerAction)).toBe(false);
   const drop = f.action("drop-confirm");
-  expect(card.footer.querySelectorAll("button")).toEqual([f.action("drop-cancel"), drop]);
+  const track = f.action("drop-track-contract");
+  expect(card.footer.querySelectorAll("button")).toEqual([f.action("drop-cancel"), track, drop]);
   expect(f.doc.activeElement).toBe(f.action("drop-cancel"));
+  track.focus();
+  expect(track.textContent).toBe(f.labels.jobTrackContract);
+  f.activate(track);
+  expect(track.textContent).toBe(f.labels.jobUntrackContract);
+  expect(f.doc.activeElement).toBe(track);
+  f.activate(track);
+  expect(track.textContent).toBe(f.labels.jobTrackContract);
+  expect(f.doc.activeElement).toBe(track);
+  expect(f.toggleJobTracking.mock.calls).toEqual([["job-1"], ["job-1"]]);
+  expect(f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!.hidden).toBe(
+    false,
+  );
   close.dispatchEvent(new Event("click"));
   expect(f.doc.activeElement).toBe(held);
   drop.dispatchEvent(new Event("click"));
@@ -1718,6 +1740,41 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(f.dropJob).toHaveBeenCalledOnce();
   expect(f.jobs()).toEqual([]);
   expect(f.acceptJob).toHaveBeenCalledOnce();
+});
+
+it("keeps the held Activity confirmation to Cancel and Drop", () => {
+  const f = constructedStation(
+    "",
+    true,
+    true,
+    undefined,
+    false,
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+    () => [
+      {
+        detail: "Deliver ore.",
+        id: "miningContract",
+        kind: "activity",
+        reward: 10,
+        rewardText: "10 Stardust",
+        state: "held",
+        title: "Mining Contract",
+        type: "activity",
+      },
+    ],
+  );
+  f.station.setOpen(true);
+  f.activate(f.action("open-jobs"));
+  f.activate(f.parent.querySelector('[data-job="miningContract"]')!);
+  const card = f.native.get("confirm-cancel-x")!;
+  expect(card.title.textContent).toBe(f.labels.activityDrop);
+  expect(card.footer.querySelectorAll("button")).toEqual([
+    f.action("drop-cancel"),
+    f.action("drop-confirm"),
+  ]);
 });
 
 it("audits rebuilt purchase confirmation before strict-dialog focus", () => {
