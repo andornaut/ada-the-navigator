@@ -1122,7 +1122,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   no cargo concurrency, capacity, reward or HUD rules. Source is integrated;
   source presence alone is not rendered or device acceptance.
   The local map's header shows the galaxy name with its landmark pips and
-  "{percent}% mapped" below them, then a "Quests" button and "Galaxies".
+  "{percent}% mapped" below them, then a "Galaxies" button.
   Quests opens an icon-and-summary list of all accepted story quests, station
   jobs and activities, grouped as "Story quests" and "Station jobs". When the
   flight log has entries, the main Quests list offers "Flight log". Back returns

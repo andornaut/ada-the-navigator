@@ -221,9 +221,6 @@ targets undisclosed. Use [Astra’s next-step lines](player-copy.md#astras-next-
 
 ### Optional quest guidance
 
-- After a job lead is posted, mark the known issuing station on the local map
-  with its Jobs tab cue. Astra says “A job is waiting at {station}.
-  Look for its marker on the map.” Keep the cue while that lead awaits acceptance.
 - Label each revealed detour boss “Optional encounter: {ship}” in its Map
   details. Keep the actual ship name on the marker. The chapter continues
   while the detour remains unresolved.
@@ -438,9 +435,9 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
   Astra gives a brief retry line in flight. Scan stays available to retry.
 - A job lead posts at most once. Scan remains available at the scanned point
   for the same repeat guidance as other scanned landmarks.
-- While a posted lead is untaken, its issuer carries a lead badge on the local
-  map and lists the offer on its job board. Taking or replacing the lead removes
-  its badge. Pause → Quests lists the job after Ada accepts it.
+- A scan-posted job appears as an ordinary offer on its issuer's board.
+  Pause → Quests lists it after acceptance. Map markers provide their normal
+  station and location actions.
 
 | Parameter                              | Value            |
 | -------------------------------------- | ---------------- |
@@ -1074,11 +1071,11 @@ accepted activity keeps the amount it was offered at.
   shows no badge. Work out each place's offer when a flight starts, and again
   when the galaxy's chapter completes, its task slot changes or Ada learns of a
   station, not every frame. The chip's own glyph, state and tint are unchanged.
-  The repeat badge always sits upper left and the lead badge upper right, on map
-  chips and edge markers alike; neither moves for space or the edge marker's
+  The repeat badge sits upper left on map chips and edge markers, and stays
+  clear of the edge marker's
   pointer, which draws above them. The Talk offer page's heading is the
   activity's name from the table below, with the Repeatable mark after it.
-  Station jobs and posted leads carry no repeat mark.
+  Station jobs carry no repeat mark.
 - On a board, put the Repeatable mark beside the activity name above the
   description. The description uses the full text column and fits its goal
   in at most two lines. An active activity keeps its activity icon and

@@ -1636,7 +1636,7 @@ Runtime strings are in `src/data/landmarkScanCopy.ts`.
 | `outcomeRemembered` | `We've already scanned {target}.`                                | `ScanOutcome.target.name`                          |
 | `outcomeTask`       | `Task complete: {task}.`                                         | `ScanCompletion.task.text`, only for kind `task`   |
 | `outcomeQuest`      | `Quest complete: {quest}.`                                       | `ScanCompletion.quest.name`, only for kind `quest` |
-| `outcomeLead`       | `A job is waiting at {station}. Look for its marker on the map.` | The posted lead's issuing station display name     |
+| `outcomeLead`       | `A job is waiting at {station}.` | The posted lead's issuing station display name     |
 | `outcomePatrol`     | `Drones are patrolling nearby. Give them room.`                  | None                                               |
 
 Astra receives one dialogue receipt per actual outcome. Select exactly one intro
@@ -1815,11 +1815,11 @@ or replay rewards.
     neighbor."
   - Cartwheel: "A busy mining hub where every rock is worth something."
   - Phantom: "Faint and ghostly, and something in it is watching."
-- Local map: Map; {percent}% mapped; Travel; Galaxies; Quests.
+- Local map: Map; {percent}% mapped; Travel; Galaxies.
 - Quests list: Quests; Story quests; Jobs; and, when there is nothing
   to list, Explore to find something to do. Pause → Quests lists unresolved
   story quests and accepted station jobs or repeatable activities in the current
-  galaxy. Posted leads, unsold charts and projects stay in their own flows.
+  galaxy. Unaccepted job offers, unsold charts and projects stay in their own flows.
 - Repeatable: the label on every activity's offer card, board row and Quests
   row, beside the repeat-arrow icon.
 - Map with nothing discovered yet: No destinations mapped yet.
