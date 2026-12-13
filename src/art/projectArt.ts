@@ -1,4 +1,4 @@
-import { asRecord, isFiniteNumber } from "@andornaut/game-kit/runtime/json";
+import { asRecord, isFiniteNumber, readPoint } from "@andornaut/game-kit/runtime/json";
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -91,19 +91,16 @@ export function readPlacedProject<
 >(assets: readonly T[], value: unknown): PlacedProjectArt<T> | undefined {
   const entry = asRecord(value);
   const frames = framePair(assets, entry?.frames);
-  const offset = entry?.offset;
+  const offset = readPoint(entry?.offset);
   if (
     !frames?.every((frame) => isFiniteNumber(frame.displayHeight) && frame.displayHeight > 0) ||
     !isFiniteNumber(entry?.frameMs) ||
     entry.frameMs <= 0 ||
-    !Array.isArray(offset) ||
-    offset.length !== 2 ||
-    !isFiniteNumber(offset[0]) ||
-    !isFiniteNumber(offset[1])
+    !offset
   ) {
     return undefined;
   }
-  return { frameMs: entry.frameMs, frames, offset: { x: offset[0], y: offset[1] } };
+  return { frameMs: entry.frameMs, frames, offset };
 }
 
 function readAnchor(value: unknown): OverlayAnchor | undefined {

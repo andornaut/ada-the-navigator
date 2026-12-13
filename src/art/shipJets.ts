@@ -1,5 +1,10 @@
 import { hexColour, mixRgb } from "@andornaut/game-kit/runtime/colour";
-import { asRecord, isFiniteNumber, readPoint } from "@andornaut/game-kit/runtime/json";
+import {
+  asRecord,
+  isFiniteNumber,
+  isFinitePair,
+  readPoint,
+} from "@andornaut/game-kit/runtime/json";
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
 
 import type { Vec } from "../data/types.ts";
@@ -265,12 +270,7 @@ function readProfile(value: unknown): JetProfile | undefined {
   }
   const samples: (readonly [number, number])[] = [];
   for (const sample of value as unknown[]) {
-    if (
-      !Array.isArray(sample) ||
-      sample.length !== 2 ||
-      !isFiniteNumber(sample[0]) ||
-      !isFiniteNumber(sample[1])
-    ) {
+    if (!isFinitePair(sample)) {
       return undefined;
     }
     samples.push([sample[0], sample[1]]);

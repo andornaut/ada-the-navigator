@@ -1,3 +1,5 @@
+import { readPoint } from "@andornaut/game-kit/runtime/json";
+
 import type { Vec } from "../data/types.ts";
 import { SHIP_HEADINGS } from "../model/index.ts";
 import { jetShapePolygons, layerAlpha } from "./jetGeometry.ts";
@@ -45,9 +47,9 @@ function point(value: unknown): Vec | undefined {
 
 function readMouth(value: unknown): ForwardMouth | undefined {
   const mouth = fields(value);
-  const anchor = point(mouth?.anchor);
-  const half = point(mouth?.half);
-  const capCenter = point(mouth?.capCenter);
+  const anchor = readPoint(mouth?.anchor);
+  const half = readPoint(mouth?.half);
+  const capCenter = readPoint(mouth?.capCenter);
   if (!anchor || !half || (!half.x && !half.y) || (mouth?.capCenter !== undefined && !capCenter)) {
     return undefined;
   }
