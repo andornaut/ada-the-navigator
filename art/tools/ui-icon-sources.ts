@@ -144,7 +144,10 @@ if (mode !== "loose" && mode !== "sheets") {
 
 const publicIcons = new URL("../../public/art/ui/icons/", import.meta.url);
 const authoredIcons = new URL("../../art/ui/icons/", import.meta.url);
-const generatedIcons = new URL("../../.check-results/ui-icon-sources/", import.meta.url);
+const uiScratch = process.env.ADA_ART_UI_SCRATCH;
+const generatedIcons = uiScratch
+  ? new URL("ui-icon-sources/", uiScratch)
+  : new URL("../../.check-results/ui-icon-sources/", import.meta.url);
 export function usesUiIconSheet(id: string): boolean {
   return mode === "sheets" && sheetIds.has(id);
 }

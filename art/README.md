@@ -208,8 +208,9 @@ names each exception:
 | Job landmarks                                                |        3 | The beacon arcs, authored to 3 decimals, shift along their length    |
 | Start screen nav glyphs (`achievements`, `exit`, `settings`) |        3 | The trophy handles, authored to 3 decimals, shift along their length |
 
-Hand-authored SVGs that no generator writes (the Pause poses, `shield.svg` and
-`weapon-scattershot.svg`) keep their own text.
+The hand-authored Pause poses and `shield.svg` in `art/ui/icons/` keep their
+original SVG text. `weapon-icons.ts` generates the Scattershot glyph in scratch
+before `ui-icon-sheets.ts` packs it into the installed sheet.
 
 Each asset has a stable semantic `id`, public `path`, intrinsic `width` and `height`,
 `facing`, and normalized `pivot`. Portrait sheets also define `frameWidth`,
@@ -263,11 +264,18 @@ Needle's Avi portraits, `phantom-portraits.ts` Phantom's Blurb portraits, and
 conversation sheets. No generated kit source or assets
 from another game's build pipeline are required.
 
-An aggregate art entry can use Art Kit's `buildCommand(options, argv)` with
-`--check`, `check.paths` and `check.outputs: true`. Declare generated paths in
-each set's `outputs` and handwritten files in `check.static`. The runner
-compares rebuild output and reports unclaimed files under the check paths.
-It also supports strict ordering and module checks.
+Run `node art/build.ts --check` in a clean checkout with the locked
+dependencies to verify the tracked art rebuild. [The path list](build-paths.json)
+claims each physical output and each retained static file individually.
+Manifests and project metadata are seeded by the checkout because their
+producers preserve authored rows, installed packing selections and row order.
+The check also covers the app-icon review sheet, fleet tops and staged icon rows.
+
+The controls producer reads the four Chibi input pairs in
+`art/sources/chibi-controls/`. They come from `public/art/sprites/` at source
+commit `04720cc115c6db655e4b25a9cfa6630e54ce10c7`. The PNGs retain their original
+bytes and the timing JSON uses Ada's formatting. The control outputs reproduce
+the shipped Ada bytes.
 
 Integration validation checks manifest paths, dimensions, named frame indices
 and idle/thrust geometry. Inspect both ship states at their actual display

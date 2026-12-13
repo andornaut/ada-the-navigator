@@ -10,7 +10,10 @@ import { BAYER, IN_BETWEEN, INK } from "./palette.ts";
 import { prettify, writePng } from "./sprite-sheet.ts";
 
 const sprites = fileURLToPath(new URL("../../public/art/ui/sprites/", import.meta.url));
-const authorData = fileURLToPath(new URL("../.check-results/rock/", import.meta.url));
+const uiScratch = process.env.ADA_ART_UI_SCRATCH;
+const authorData = fileURLToPath(
+  uiScratch ? new URL("rock/", uiScratch) : new URL("../.check-results/rock/", import.meta.url),
+);
 const uiManifest = fileURLToPath(new URL("../../public/art/ui/manifest.json", import.meta.url));
 type Sprite = { key: string; png: string; json?: string; once: string[] };
 const manifest = JSON.parse(readFileSync(uiManifest, "utf8")) as { sprites: Sprite[] };
