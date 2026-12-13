@@ -1,4 +1,9 @@
-import { isFiniteNumber, isNonnegative, isRecord } from "@andornaut/game-kit/runtime/json";
+import {
+  isFiniteNumber,
+  isNonEmptyString,
+  isNonnegative,
+  isRecord,
+} from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
 
 import { ANDROMEDA_PLACES } from "../data/andromeda.ts";
@@ -188,7 +193,7 @@ function validTrack(value: unknown): boolean {
   if (!isRecord(value)) {
     return false;
   }
-  const id = typeof value.id === "string" && value.id.length > 0;
+  const id = isNonEmptyString(value.id);
   const keys = Object.keys(value);
   switch (value.kind) {
     case "story":
@@ -561,8 +566,7 @@ function spaceObject(
   return (
     isRecord(value) &&
     vector(value) &&
-    typeof value.id === "string" &&
-    value.id.length > 0 &&
+    isNonEmptyString(value.id) &&
     !["__proto__", "prototype", "constructor"].includes(value.id) &&
     OBJECT_KINDS.includes(String(value.kind)) &&
     (value.kind !== "station" ||
@@ -1059,20 +1063,19 @@ function upgradeLevels(value: unknown): value is UpgradeLevels {
 
 /** Optional prototype fields preserve ordinary saves without a migration. */
 function validTaskGuidance(value: unknown): boolean {
-  const identity = (value: unknown): value is string =>
-    typeof value === "string" && value.length > 0;
   return (
     isRecord(value) &&
     Array.isArray(value.completed) &&
     value.completed.every(
-      (entry: unknown) => isRecord(entry) && identity(entry.object) && identity(entry.task),
+      (entry: unknown) =>
+        isRecord(entry) && isNonEmptyString(entry.object) && isNonEmptyString(entry.task),
     ) &&
     Array.isArray(value.pending) &&
     value.pending.every(
       (entry: unknown) =>
         isRecord(entry) &&
-        identity(entry.key) &&
-        identity(entry.task) &&
+        isNonEmptyString(entry.key) &&
+        isNonEmptyString(entry.task) &&
         (entry.confirmation === undefined || entry.confirmation === "pending"),
     )
   );
@@ -1718,9 +1721,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
             Array.isArray(f.stationWelcome.lines) &&
             f.stationWelcome.lines.length >= 1 &&
             f.stationWelcome.lines.length <= 3 &&
-            f.stationWelcome.lines.every(
-              (line) => typeof line === "string" && line.length > 0 && line.length <= 256,
-            )
+            f.stationWelcome.lines.every((line) => isNonEmptyString(line) && line.length <= 256)
           )) ||
         !Number.isSafeInteger(f.cargo) ||
         !ammoCounts(f.ammo) ||
@@ -1829,7 +1830,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
               ([id, at]) =>
                 Array.isArray(f.guardCues) &&
                 f.guardCues.includes(id) &&
-                (at === null || (typeof at === "number" && Number.isFinite(at) && at >= 0)),
+                (at === null || isNonnegative(at)),
             )
           )) ||
         (f.encounterCells !== undefined &&
