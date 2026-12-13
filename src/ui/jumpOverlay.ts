@@ -1,3 +1,4 @@
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { streamSeed } from "@andornaut/game-kit/runtime/random";
 import { renderScale } from "@andornaut/game-kit/runtime/view/renderScale";
 import { createDecodedImageCache } from "@andornaut/game-kit/runtime/web/ui/dom/imageReady";
@@ -861,7 +862,7 @@ export function createJumpOverlay(
         const fullSize = titleArriving ? frame.reveal : 1 - frame.enter;
         const from = 42 / START_SCREEN.ship.size;
         titleLayer.style.transformOrigin = `${(anchor.x / view.width) * 100}% ${(anchor.y / view.height) * 100}%`;
-        titleLayer.style.transform = `scale(${from + (1 - from) * fullSize})`;
+        titleLayer.style.transform = `scale(${lerp(from, 1, fullSize)})`;
       }
       const heading = frame.arrival ? target : sourceHeading;
       if (!titleLayer && frame.hullVisible && heading !== null) {

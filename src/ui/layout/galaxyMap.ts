@@ -1,5 +1,5 @@
 import { partitionPoint } from "@andornaut/game-kit/runtime/arrays";
-import { clamp, clamp01 } from "@andornaut/game-kit/runtime/numbers";
+import { clamp, clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
 import type { EdgeBox, Rect, Size } from "@andornaut/game-kit/runtime/rect";
 import { NO_INSETS, playView, safeRect } from "@andornaut/game-kit/runtime/view/playView";
 
@@ -142,7 +142,7 @@ export interface Curve {
 const SAMPLES = 1024;
 
 function pointAt({ centre, fromAngle, radius, toAngle }: Curve, t: number): Point {
-  const angle = fromAngle + (toAngle - fromAngle) * t;
+  const angle = lerp(fromAngle, toAngle, t);
   return {
     x: centre.x + radius * Math.sin(angle),
     y: centre.y - radius * Math.cos(angle),
@@ -179,7 +179,7 @@ function along({ lengths, points }: Arc, s: number): { point: Point; tangent: Po
   const span = (lengths[low] ?? start) - start;
   const k = span === 0 ? 0 : clamp01((s - start) / span);
   return {
-    point: { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k },
+    point: { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k) },
     tangent: { x: b.x - a.x, y: b.y - a.y },
   };
 }

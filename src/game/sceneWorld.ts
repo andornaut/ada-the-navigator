@@ -1,6 +1,7 @@
 // Drawing story ships, currents, Whirlpool projects, landmarks, tows and jobs.
 // Functions over the scene's WorldContext.
 import { hexColour } from "@andornaut/game-kit/runtime/colour";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 import { Math as PhaserMath, type Scene } from "phaser";
 
 import {
@@ -793,8 +794,8 @@ export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDispla
   if (age < GLIDE_SECONDS) {
     const fraction = Math.min(1, age / GLIDE_SECONDS);
     const point: Vec = {
-      x: from.x + (to.x - from.x) * fraction,
-      y: from.y + (to.y - from.y) * fraction,
+      x: lerp(from.x, to.x, fraction),
+      y: lerp(from.y, to.y, fraction),
     };
     drawTow(scene, { ...point, item: handoff.craft.item }, false);
     return;

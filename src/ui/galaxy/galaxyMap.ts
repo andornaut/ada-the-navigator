@@ -987,7 +987,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
     const from = routeDistance(flight.from);
     const to = routeDistance(flight.to);
     // The new legs draw along the route from the ship's marker.
-    const drawn = from + (to - from) * Math.min(1, elapsed / fade);
+    const drawn = lerp(from, to, Math.min(1, elapsed / fade));
     for (const [index, { length, start: legStart }] of LEG_PATHS.entries()) {
       if (!flight.opened.includes((index + 2) as RoutePosition)) {
         continue;
@@ -1008,7 +1008,7 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       }
     }
     const p = Math.min(1, elapsed / depart);
-    const radius = ring.from + (ring.to - ring.from) * p;
+    const radius = lerp(ring.from, ring.to, p);
     const centre = GALAXY_MAP.centres[flight.to - 1]!;
     pulse.hidden = p >= 1;
     pulse.style.left = units(centre.x - radius);
