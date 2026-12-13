@@ -60,7 +60,7 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 }
 
 const node = (script, ...rest) => ["node", script, ...rest];
-const artRebuildCheck = node("art/tools/build.ts", "--check");
+const artRebuildCheck = node("art/build.ts", "--check");
 const RECIPES = {
   build: [["bundle"]],
   bundle: [node("node_modules/vite/bin/vite.js", "build")],
