@@ -420,6 +420,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const settings = { ...readDeviceSettings(storage, prefersReducedMotion(window)) };
   const visibility = () => ({ aim: settings.aim, move: settings.move });
   const feedback = () => ({ reducedMotion: settings.reducedMotion, sound: settings.sound });
+  const switchImages = new Map<string, HTMLImageElement>();
   const switchRow = (setting: DeviceSetting, label: string, note?: string) => {
     const icon = settingsIcon(SETTING_ICONS[setting]);
     const kit = actionRoot.formRow({
@@ -460,6 +461,79 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       // The controls' pointer release presses the row (setPressed).
       pressFeedback: "manual",
       switch: true,
+      switchStatusCanvas: {
+        backdrop({ forcedColors }) {
+          // Forced-colour rest uses a separate browser text backing.
+          if (forcedColors && !row.hasAttribute("data-ui-pressed")) {
+            return undefined;
+          }
+          for (let node: HTMLElement | null = row; node; node = node.parentElement) {
+            const style = window.getComputedStyle(node);
+            if (
+              style.backgroundImage !== "none" ||
+              style.opacity !== "1" ||
+              style.filter !== "none" ||
+              style.backdropFilter !== "none" ||
+              style.mixBlendMode !== "normal"
+            ) {
+              return undefined;
+            }
+            const colour = style.backgroundColor;
+            if (colour.startsWith("rgb(")) {
+              return colour;
+            }
+            if (colour !== "rgba(0, 0, 0, 0)") {
+              return undefined;
+            }
+            if (node === cardDialog) {
+              break;
+            }
+          }
+          // The skin is separate from the body. The authored nine-slice centre
+          // is uniform and opaque.
+          const skin = cardDialog.querySelector<HTMLElement>(":scope > .ada-card-skin");
+          if (!skin) {
+            return undefined;
+          }
+          const style = window.getComputedStyle(skin);
+          const skinBox = skin.getBoundingClientRect();
+          const rowBox = row.getBoundingClientRect();
+          const rim = Math.max(
+            parseFloat(style.borderTopWidth),
+            parseFloat(style.borderRightWidth),
+            parseFloat(style.borderBottomWidth),
+            parseFloat(style.borderLeftWidth),
+          );
+          if (
+            style.backgroundColor === "rgb(59, 56, 80)" &&
+            style.backgroundImage === "none" &&
+            style.opacity === "1" &&
+            style.filter === "none" &&
+            style.mixBlendMode === "normal" &&
+            /\/art\/ui\/sprites\/ui-settings-card\.png["']?\)$/u.test(style.borderImageSource) &&
+            style.borderImageSlice === "2 fill" &&
+            style.borderImageOutset === "0" &&
+            style.borderImageRepeat === "stretch" &&
+            rowBox.left >= skinBox.left + rim &&
+            rowBox.right <= skinBox.right - rim &&
+            rowBox.top >= skinBox.top + rim &&
+            rowBox.bottom <= skinBox.bottom - rim
+          ) {
+            return style.backgroundColor;
+          }
+          return undefined;
+        },
+        trackImage({ checked, disabled }) {
+          const key = `ui-switch-${checked ? "on" : "off"}${disabled ? "-disabled" : ""}`;
+          let image = switchImages.get(key);
+          if (!image) {
+            image = document.createElement("img");
+            image.src = uiIconUrl(key);
+            switchImages.set(key, image);
+          }
+          return image;
+        },
+      },
     });
     const row = kit.element;
     row.dataset.setting = setting;
@@ -713,6 +787,9 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
       );
     }
     settingsCard.fit();
+    for (const { kit } of formRows) {
+      kit.refreshSwitchStatusCanvas?.();
+    }
   }
   const graphicsSize =
     graphics && typeof ResizeObserver !== "undefined" ? new ResizeObserver(fitSettings) : undefined;
