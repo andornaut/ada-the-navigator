@@ -3,6 +3,7 @@ import {
   isFiniteNumber,
   isNonEmptyString,
   isNonnegative,
+  isNonnegativeSafeInteger,
   isRecord,
 } from "@andornaut/game-kit/runtime/json";
 import { keysOf } from "@andornaut/game-kit/runtime/records";
@@ -493,8 +494,7 @@ function combatState(
       ([id, size]) =>
         id.length > 0 &&
         !["__proto__", "prototype", "constructor"].includes(id) &&
-        Number.isSafeInteger(size) &&
-        isNonnegative(size),
+        isNonnegativeSafeInteger(size),
     ) &&
     (value.profiledPacks === undefined ||
       validProfiledPacks(flight, content, value.initialPackSizes, value.profiledPacks)) &&
@@ -504,8 +504,7 @@ function combatState(
           ([id, count]) =>
             id.length > 0 &&
             !["__proto__", "prototype", "constructor"].includes(id) &&
-            Number.isSafeInteger(count) &&
-            isNonnegative(count),
+            isNonnegativeSafeInteger(count),
         ))) &&
     strings(value.routeEncounters) &&
     (value.routeEncounters as string[]).every((id) => routes.includes(id)) &&
@@ -572,9 +571,7 @@ function spaceObject(
         isNonnegative(value.release.at) &&
         (value.release.from === undefined || vector(value.release.from)))) &&
     (value.amount === undefined ||
-      (value.kind === "pickup" &&
-        Number.isSafeInteger(value.amount) &&
-        isNonnegative(value.amount))) &&
+      (value.kind === "pickup" && isNonnegativeSafeInteger(value.amount))) &&
     (value.routeId === undefined ||
       (typeof value.routeId === "string" && routes.includes(value.routeId))) &&
     (value.velocity === undefined || vector(value.velocity)) &&
@@ -1036,9 +1033,7 @@ function ammoCounts(value: unknown): value is AmmoCounts {
   return (
     isRecord(value) &&
     Object.keys(value).length === UPGRADE_WEAPONS.length &&
-    UPGRADE_WEAPONS.every(
-      (weapon) => Number.isSafeInteger(value[weapon]) && isNonnegative(value[weapon]),
-    )
+    UPGRADE_WEAPONS.every((weapon) => isNonnegativeSafeInteger(value[weapon]))
   );
 }
 function upgradeLevels(value: unknown): value is UpgradeLevels {
@@ -1080,8 +1075,7 @@ function rechargeState(value: Record<string, unknown>): boolean {
     (value.shieldRechargeCredit === undefined ||
       (isNonnegative(value.shieldRechargeCredit) &&
         (value.shieldRechargeCredit as number) <= ECONOMY.shieldRecharge.capacityPerOre)) &&
-    (value.shieldOreSpent === undefined ||
-      (Number.isSafeInteger(value.shieldOreSpent) && isNonnegative(value.shieldOreSpent)))
+    (value.shieldOreSpent === undefined || isNonnegativeSafeInteger(value.shieldOreSpent))
   );
 }
 
@@ -1089,8 +1083,7 @@ function economyState(value: unknown): value is EconomyState {
   return (
     isRecord(value) &&
     rechargeState(value) &&
-    Number.isSafeInteger(value.stardust) &&
-    isNonnegative(value.stardust) &&
+    isNonnegativeSafeInteger(value.stardust) &&
     Object.hasOwn(WEAPON_CATALOG, String(value.weapon)) &&
     weaponOwnership(value.ownedWeapons, value.weapon) &&
     upgradeLevels(value.levels) &&
@@ -1101,7 +1094,7 @@ function economyState(value: unknown): value is EconomyState {
     value.paints.includes(ECONOMY.defaultPaint) &&
     value.paints.every((scheme) => Object.hasOwn(ECONOMY.paints, scheme)) &&
     value.paints.includes(value.paint) &&
-    (value.cargo === undefined || (Number.isSafeInteger(value.cargo) && isNonnegative(value.cargo)))
+    (value.cargo === undefined || isNonnegativeSafeInteger(value.cargo))
   );
 }
 /** Each paid amount is a whole number of Stardust toward one of the galaxy's projects, at most its cost. */
@@ -1614,7 +1607,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
         ) ||
         !validExploredRecord(p.explored) ||
         (p.activityCompleted !== undefined && typeof p.activityCompleted !== "boolean") ||
-        (p.guides !== undefined && !(Number.isSafeInteger(p.guides) && isNonnegative(p.guides))) ||
+        (p.guides !== undefined && !isNonnegativeSafeInteger(p.guides)) ||
         (p.replayScene !== undefined &&
           !(
             typeof p.replayScene === "string" &&
