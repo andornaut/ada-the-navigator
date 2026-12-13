@@ -67,3 +67,6 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0691 | Fit up to four full-width rows in Pause Quests                               | [ada-0691.md](../work/ada-0691.md) |
 | ada-0703 | Separate tracking from opening quest details                                 | [ada-0703.md](../work/ada-0703.md) |
 | ada-0711 | Track active quests at Local Map stations                                    | [ada-0711.md](../work/ada-0711.md) |
+| ada-0712 | Open active Local Map quests and jobs directly                               | [ada-0712.md](../work/ada-0712.md) |
+| ada-0713 | Open the tracked task from the Galaxy Map                                    | [ada-0713.md](../work/ada-0713.md) |
+| ada-0715 | Name the Pause task list Quests and Jobs                                     | [ada-0715.md](../work/ada-0715.md) |

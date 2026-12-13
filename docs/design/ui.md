@@ -196,3 +196,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0707 | Put Cancel first in Details confirmation footers                                | [ada-0707.md](../work/ada-0707.md) |
 | ada-0709 | Remove project tracking                                                         | [ada-0709.md](../work/ada-0709.md) |
 | ada-0710 | Show only active quests in the current galaxy                                   | [ada-0710.md](../work/ada-0710.md) |
+| ada-0714 | Fill the selected Galaxy Map marker silhouette                                  | [ada-0714.md](../work/ada-0714.md) |
