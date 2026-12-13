@@ -2,7 +2,6 @@
 // shared nebula, wreck and beacon. Each is one model of connected solids in view space (the
 // projection's x, y and up z), drawn by the friendly object producer (art/tools/friendly.ts) in
 // its galaxy's field tones with lavender pointOfInterest accents, into its galaxy's manifest.
-import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import { glow, mat, type FriendlyObject } from "./friendly-models.ts";
@@ -196,16 +195,8 @@ function seedCloud(): { motes: Mesh; seeds: Mesh } {
       [x + 0.95 * r * c, up + 0.95 * r * s],
     ];
   };
-  const toSegment = (p: Flat, [a, b]: readonly [Flat, Flat]) => {
-    const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const length = dx * dx + dy * dy;
-    if (length > 0 && Number.isFinite(length)) {
-      return segmentDistance({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: p[0], y: p[1] });
-    }
-    // Preserve the unchecked projection for degenerate or nonfinite spans.
-    const t = clamp01(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length);
-    return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
-  };
+  const toSegment = (p: Flat, [a, b]: readonly [Flat, Flat]) =>
+    segmentDistance({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: p[0], y: p[1] });
   // The gap between two seeds' capsules, less a margin: the least end-to-segment distance, as
   // the segments are too short to cross while their capsules stay apart.
   const clearance = (a: Seed, b: Seed) => {
