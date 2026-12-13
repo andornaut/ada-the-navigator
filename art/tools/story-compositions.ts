@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
-import { composite, resizeNearest } from "@andornaut/art-kit/build/raster";
+import { composeSheet, composite, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
@@ -294,15 +294,10 @@ export async function buildStoryCompositions(output: string) {
     // Separate padded cells avoid cross-state sampling through the cropped overlay boxes.
     const width = Math.max(...cells.map(({ image }) => image.width));
     const height = Math.max(...cells.map(({ image }) => image.height));
-    const sheet = blankImage(width * 4, height);
-    for (const [index, { image }] of cells.entries()) {
-      for (let y = 0; y < image.height; y++) {
-        sheet.data.set(
-          image.data.subarray(y * image.width * 4, (y + 1) * image.width * 4),
-          (y * sheet.width + index * width) * 4,
-        );
-      }
-    }
+    const sheet = composeSheet(
+      { cellHeight: height, cellWidth: width, columns: 4 },
+      cells.map(({ image }) => image),
+    );
     const asset = await publish(`prop-${prop}`, sheet, true);
     for (const [stage, { image, rect }] of cells.entries()) {
       addScene(`story-ada-room-${prop}${stage === 0 ? "" : `-glow-${stage}`}`, day, [
