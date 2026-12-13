@@ -20,7 +20,8 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 // - typecheck: TypeScript alone, with no project code run, so it also runs in a plain Node
 //   container: the game (tsconfig.json), then the art tools with Node types (tsconfig.node.json).
 // - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
-// - test: Vitest with at most four workers, once in the default launch-seed world, then the art
+// - test: For unfiltered runs, verify the aggregate art rebuild first. Then run Vitest with at
+//   most four workers, once in the default launch-seed world, followed by the art
 //   tools' node:test suites (art/tools/**/*.test.ts, ship-check.ts and character-check.ts) with at
 //   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
 //   the ship geometry.
@@ -59,6 +60,7 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 }
 
 const node = (script, ...rest) => ["node", script, ...rest];
+const artRebuildCheck = node("art/tools/build.ts", "--check");
 const RECIPES = {
   build: [["bundle"]],
   bundle: [node("node_modules/vite/bin/vite.js", "build")],
@@ -80,6 +82,7 @@ const RECIPES = {
     node("node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs"),
   ],
   test: [
+    ...(args.length === 0 ? [artRebuildCheck] : []),
     node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
     [
       "node",
@@ -172,7 +175,19 @@ function run(name) {
       continue;
     }
     const [command, ...rest] = step;
+    const started = step === artRebuildCheck ? performance.now() : null;
     const result = spawnSync(command, rest, { stdio: "inherit" });
+    if (started !== null) {
+      console.error(
+        JSON.stringify({
+          event: "art-rebuild-check",
+          elapsedMs: Math.round(performance.now() - started),
+          exitCode: result.status,
+          signal: result.signal,
+          spawnError: result.error?.code ?? null,
+        }),
+      );
+    }
     if (result.error || result.status !== 0) {
       console.error(
         result.error?.message ?? `${step.join(" ")} failed: ${result.signal ?? result.status}`,
