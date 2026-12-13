@@ -4,6 +4,7 @@
 // its galaxy's field tones with lavender pointOfInterest accents, into its galaxy's manifest.
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
+import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 import { glow, mat, type FriendlyObject } from "./friendly-models.ts";
 import type { Point } from "./projection.ts";
 import {
@@ -197,7 +198,12 @@ function seedCloud(): { motes: Mesh; seeds: Mesh } {
   };
   const toSegment = (p: Flat, [a, b]: readonly [Flat, Flat]) => {
     const [dx, dy] = [b[0] - a[0], b[1] - a[1]];
-    const t = clamp01(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy));
+    const length = dx * dx + dy * dy;
+    if (length > 0 && Number.isFinite(length)) {
+      return segmentDistance({ x: a[0], y: a[1] }, { x: b[0], y: b[1] }, { x: p[0], y: p[1] });
+    }
+    // Preserve the unchecked projection for degenerate or nonfinite spans.
+    const t = clamp01(((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / length);
     return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy);
   };
   // The gap between two seeds' capsules, less a margin: the least end-to-segment distance, as
