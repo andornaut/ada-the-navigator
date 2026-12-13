@@ -31,20 +31,6 @@ export type ForwardFlightJets = readonly ForwardHeading[];
 const fields = (value: unknown) =>
   value !== null && typeof value === "object" ? (value as Record<string, unknown>) : undefined;
 
-function point(value: unknown): Vec | undefined {
-  if (
-    Array.isArray(value) &&
-    value.length === 2 &&
-    typeof value[0] === "number" &&
-    typeof value[1] === "number" &&
-    Number.isFinite(value[0]) &&
-    Number.isFinite(value[1])
-  ) {
-    return { x: value[0], y: value[1] };
-  }
-  return undefined;
-}
-
 function readMouth(value: unknown): ForwardMouth | undefined {
   const mouth = fields(value);
   const anchor = readPoint(mouth?.anchor);
@@ -91,8 +77,8 @@ export function readForwardFlightJets(value: unknown): ForwardFlightJets | undef
     const edge = heading?.tailEdge;
     let tailEdge: ForwardHeading["tailEdge"];
     if (edge !== undefined) {
-      const a = Array.isArray(edge) && edge.length === 2 ? point(edge[0]) : undefined;
-      const b = Array.isArray(edge) && edge.length === 2 ? point(edge[1]) : undefined;
+      const a = Array.isArray(edge) && edge.length === 2 ? readPoint(edge[0]) : undefined;
+      const b = Array.isArray(edge) && edge.length === 2 ? readPoint(edge[1]) : undefined;
       if (farMouth === undefined || !a || !b || (a.x === b.x && a.y === b.y)) {
         return undefined;
       }
