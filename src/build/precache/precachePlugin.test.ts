@@ -24,7 +24,7 @@ it("forwards the build identity, boot files and grouped first install to the kit
   const options = captured.options!;
   expect(options.buildId).toBe(full);
   expect(options.packs).toBeUndefined();
-  expect(options.wholeBuild).toBeUndefined();
+  expect(Object.hasOwn(options, "wholeBuild")).toBe(false);
   expect(options.omitDecodedGroupCopies).toBeUndefined();
   expect(options.groupedFirstInstall!.deferDynamicImports).toBe(true);
   const archiveOnly = options.groupedFirstInstall!.archiveOnly!;
@@ -64,7 +64,7 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(updateGroup("/art/previews/card-sunflower.png")).toBe("art:previews:0");
   expect(updateGroup("/art/manifest.json")).toMatch(/^art:core:[0-2]$/u);
   expect(updateGroup("/art/whales/whale-0.svg")).toMatch(/^art:whales:[0-3]$/u);
-  expect(options.verifiedJsonBodies).toBeUndefined();
+  expect(Object.hasOwn(options, "verifiedJsonBodies")).toBe(false);
   const files = vi.fn(async () => ["/art/app-icon/mask.svg", "/art/z.svg", "/art/a.svg"]);
   expect(await options.publicFiles!({ files, read: vi.fn() })).toEqual([
     "/art/a.svg",
