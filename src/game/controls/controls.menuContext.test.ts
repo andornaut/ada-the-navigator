@@ -36,17 +36,21 @@ function mapBackEligibility(): string {
 }
 
 describe("Menu ancestry on the actual galaxy-map caller", () => {
-  it.each([false, true])(
-    "blocks the parent back handler while an inner Menu/card is open (%s)",
-    (covered) => {
+  it.each([
+    { covered: false, visible: true },
+    { covered: true, visible: true },
+    { covered: false, visible: false },
+  ])(
+    "only handles Back for a visible, uncovered Galaxy Map ($visible, $covered)",
+    ({ covered, visible }) => {
       const scene = {
         controls: { navigationCovered: () => covered },
-        galaxies: { isOpen: () => true },
+        galaxies: { isVisible: () => visible },
         model: { galaxyMapShownInFlight: true },
         settingsOpen: true,
       };
       const read = runInContext(mapBackEligibility(), createContext({ scene })) as () => boolean;
-      expect(read()).toBe(!covered);
+      expect(read()).toBe(visible && !covered);
       expect(scene.model.galaxyMapShownInFlight).toBe(true);
     },
   );
