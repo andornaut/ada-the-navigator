@@ -1,4 +1,5 @@
 import { isFraction, isRecord } from "@andornaut/game-kit/runtime/json";
+import { lerp } from "@andornaut/game-kit/runtime/numbers";
 
 import { APPROACH_RADIUS, TALK_RANGE } from "../../../data/ranges.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../../../data/storyShips.ts";
@@ -47,7 +48,7 @@ export function cartwheelApproachElapsed(scene: StorySceneState, time: number): 
     case "meet":
       return meetAt * approach.fraction;
     case "return":
-      return meetAt + (docking.duration - meetAt) * approach.fraction;
+      return lerp(meetAt, docking.duration, approach.fraction);
     case "arrived":
       return docking.duration;
     default:
