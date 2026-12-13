@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 import { contrast } from "@andornaut/art-kit/build/colour";
-import { seededRandom } from "@andornaut/game-kit/runtime/random";
+import { randomInt, seededRandom } from "@andornaut/game-kit/runtime/random";
 import { format, resolveConfig } from "prettier";
 
 import { linkData } from "./manifest.ts";
@@ -231,12 +231,12 @@ function rockModel(
   aspect: number,
 ): { base: Point[]; faces: Face[] } {
   const rnd = seededRandom(seed);
-  const range = ([a, b]: [number, number]) => a + Math.floor(rnd() * (b - a + 1));
+  const range = ([a, b]: [number, number]) => randomInt(rnd, a, b + 1);
   const n = range(spec.vertices);
   const phase = [rnd() * 6.283, rnd() * 6.283, rnd() * 6.283];
   const notchAt = new Set<number>();
   const notches = range(spec.notches);
-  while (notchAt.size < notches) notchAt.add(Math.floor(rnd() * n));
+  while (notchAt.size < notches) notchAt.add(randomInt(rnd, 0, n));
   const turn = rnd() * Math.PI;
   const plan: [number, number][] = [];
   for (let i = 0; i < n; i++) {

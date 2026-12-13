@@ -12,7 +12,12 @@ import { fileURLToPath } from "node:url";
 
 import { polygon } from "@andornaut/art-kit/build/draw";
 import { blankImage } from "@andornaut/art-kit/build/rgbaImage";
-import { seededRandom, streamSeed } from "@andornaut/game-kit/runtime/random";
+import {
+  randomInt,
+  randomPick,
+  seededRandom,
+  streamSeed,
+} from "@andornaut/game-kit/runtime/random";
 
 import {
   type Cluster,
@@ -199,7 +204,7 @@ function fieldSample(galaxy: (typeof FIELDS)[number]): {
     placed.every((p) => Math.hypot(p.x - x, (p.y - y) * 2) > p.r + r + 16);
   let picked = 0;
   for (let n = 0; placed.length < 32 && n < 4000; n++) {
-    const plain = pool[Math.floor(rnd() * pool.length)]!;
+    const plain = randomPick(rnd, pool);
     const row = look(plain);
     const r = (row.frame.width * DISPLAY) / 2;
     const x = 30 + rnd() * (W - 60);
@@ -212,7 +217,7 @@ function fieldSample(galaxy: (typeof FIELDS)[number]): {
       unit(seed, placementId, salt) < share;
     picked += small ? 1 : 0;
     const id = small ? catalog.crystals.variants[plain]!.small! : plain;
-    placed.push({ id, k: Math.floor(rnd() * row.frames.length), x, y, r: r * 0.8 });
+    placed.push({ id, k: randomInt(rnd, 0, row.frames.length), x, y, r: r * 0.8 });
   }
   const drawn = placed.toSorted((a, b) => a.y - b.y).map((p) => rock(p.id, p.k, p.x, p.y, 1));
   const caption = `${galaxy.id}: ${picked} of ${placed.length} ordinary rocks carry the small cluster (medium and larger only)${except.includes(galaxy.id) ? " (none outside ore fields here)" : ""}`;
