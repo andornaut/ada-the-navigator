@@ -130,3 +130,4 @@ Reference: [art](../../art/README.md).
 | ada-0677 | Reuse Art Kit raster operations in art producers                          | [ada-0677.md](../work/ada-0677.md) |
 | ada-0684 | Stage enemy ship defeat effects by hull size                              | [ada-0684.md](../work/ada-0684.md) |
 | ada-0685 | Reuse published runtime RGB byte conversion in backdrops                  | [ada-0685.md](../work/ada-0685.md) |
+| ada-0708 | Verify generated production art in the normal release gate                | [ada-0708.md](../work/ada-0708.md) |
