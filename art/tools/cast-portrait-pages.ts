@@ -7,8 +7,8 @@ import { constants } from "node:zlib";
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 import { encodeIndexedPng } from "@andornaut/art-kit/build/indexedPng";
 import { decodePng, encodeRgbaPng } from "@andornaut/art-kit/build/png";
-import type { RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
-import { filledImage, paste } from "@andornaut/art-kit/build/raster";
+import { paste } from "@andornaut/art-kit/build/raster";
+import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { spriteSheet } from "@andornaut/art-kit/build/spriteSheet";
 
 import { CAST, type CastKey, castFrames, castSheet } from "../../src/data/cast.ts";
@@ -81,7 +81,7 @@ export function packCastStrips(strips: readonly Strip[]) {
     }));
     const usedWidth = Math.max(...placements.map(({ image, origin }) => origin.x + image.width));
     const usedHeight = Math.max(...placements.map(({ image, origin }) => origin.y + image.height));
-    const page = filledImage([0, 0, 0, 0], usedWidth, usedHeight);
+    const page = blankImage(usedWidth, usedHeight);
     for (const { image, origin } of placements) paste({ at: origin }, image, page);
     const indexed = encodeIndexedPng({ level: 9, memLevel: 9 }, page);
     const rgba = encodeRgbaPng(
