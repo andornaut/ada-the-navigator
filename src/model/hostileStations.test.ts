@@ -114,29 +114,71 @@ it("uses the same nonstacking station allowance for whole-plan spawn and sight e
   occupied(f, 6);
   const stage = worldSpawnerStage(flightWorldContext(f), SPAWNER_POLICIES[5], plan.point);
   expect(stage.localCap + HOSTILE_LOCAL_ALLOWANCE).toBe(7);
-  create(f);
+  const { defenders, station } = create(f);
   expect(f.objects).toHaveLength(7 + plan.defenders.length);
   const context = hostileStationContext(f);
   expect(context.hostileStationIds).toEqual(new Set([plan.id]));
   const eligible = new Set(f.objects.map(({ id }) => id));
-  expect(
-    worldRegionalEngagementAdmissions(context, SPAWNER_POLICIES[5], f.objects, eligible, plan.point)
-      .size,
-  ).toBe(7);
-  expect(
-    worldRegionalEngagementAdmissions(
-      { ...context, hostileStationIds: new Set() },
+  const defenderIds = new Set(defenders.map(({ id }) => id));
+  for (const [admissionContext, slots] of [
+    [context, 7],
+    [{ ...context, hostileStationIds: new Set<string>() }, 5],
+  ] as const) {
+    const admitted = worldRegionalEngagementAdmissions(
+      admissionContext,
       SPAWNER_POLICIES[5],
       f.objects,
       eligible,
       plan.point,
-    ).size,
-  ).toBe(5);
+    );
+    expect([...admitted].filter((id) => !defenderIds.has(id))).toHaveLength(slots);
+    expect(admitted.has(station.id)).toBe(true);
+    expect(defenders.every(({ id }) => admitted.has(id))).toBe(true);
+  }
   const over = flight();
   occupied(over, 7);
   const before = structuredClone(over);
   expect(spawnPlannedHostileStation(CONTENT, over, plan).status).toBe("rejected");
   expect(over).toEqual(before);
+});
+
+it("withholds new defender engagement when its station body cannot fit", () => {
+  const f = flight();
+  const { defenders, station } = create(f);
+  station.persistent = false;
+  occupied(f, 7);
+  for (const object of f.objects.slice(1 + defenders.length)) {
+    object.enemy!.engaged = true;
+  }
+  // Only the defenders have sight. Their lack of slot cost cannot waive the body's slot.
+  const eligible = new Set(defenders.map(({ id }) => id));
+  const admitted = worldRegionalEngagementAdmissions(
+    hostileStationContext(f),
+    SPAWNER_POLICIES[5],
+    f.objects,
+    eligible,
+    plan.point,
+  );
+  expect(admitted.has(station.id)).toBe(false);
+  expect(defenders.every(({ id }) => !admitted.has(id))).toBe(true);
+});
+
+it("allows a surviving defender to engage after its body is gone", () => {
+  const f = flight();
+  const { defenders, station } = create(f);
+  const [survivor] = defenders;
+  expect(survivor).toBeDefined();
+  station.hp = 0;
+  survivor!.persistent = false;
+  const admitted = worldRegionalEngagementAdmissions(
+    hostileStationContext(f),
+    SPAWNER_POLICIES[5],
+    f.objects,
+    new Set([survivor!.id]),
+    plan.point,
+  );
+  expect(admitted.has(station.id)).toBe(false);
+  expect(admitted.has(survivor!.id)).toBe(true);
 });
 
 it("rejects whole footprints at friendly protection, outer hulls and overlapping members", () => {

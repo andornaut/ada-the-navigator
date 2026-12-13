@@ -337,16 +337,37 @@ function admittedAt(
   player: Vec,
 ): Set<string> {
   const live = liveOccupants(objects);
-  const reserved = live.filter(
-    (object) => object.routeId !== undefined || object.persistent || object.enemy?.engaged,
-  );
+  const reserves = (object: SpaceObject): boolean =>
+    object.routeId !== undefined || object.persistent === true || object.enemy?.engaged === true;
+  const hulls = budgetOccupants(live);
+  const rootOf = (object: SpaceObject): string => object.enemy?.packId ?? object.id;
+  const liveRoots = new Set(hulls.map(rootOf));
+  const reservedRoots = new Set(hulls.filter(reserves).map(rootOf));
+  const supportEncounter = ({ enemy }: SpaceObject): string | undefined => {
+    const pack = enemy?.packId;
+    return pack && encounterOf(pack) !== pack ? encounterOf(pack) : undefined;
+  };
+  // Live leaders reserve their support. A surviving follower keeps its own legacy fallback.
+  const reserved = live.filter((object) => {
+    const encounter = supportEncounter(object);
+    return encounter !== undefined && liveRoots.has(encounter)
+      ? object.enemy?.engaged || reservedRoots.has(encounter)
+      : reserves(object);
+  });
   const admitted = new Set(reserved.map((object) => object.id));
   const reservedHulls = budgetOccupants(reserved);
+  const supportedEncounters = new Set(live.map(supportEncounter));
+  const joiningEncounter = (object: SpaceObject): string | undefined => {
+    const pack = object.enemy?.packId ?? object.id;
+    const encounter = encounterOf(pack);
+    return pack.startsWith(AMBIENT_PACK_PREFIX) || supportedEncounters.has(encounter)
+      ? encounter
+      : undefined;
+  };
   const joiningPacks = new Map<string, SpaceObject[]>();
   for (const object of live) {
-    const pack = object.enemy?.packId;
-    if (!admitted.has(object.id) && pack?.startsWith(AMBIENT_PACK_PREFIX)) {
-      const encounter = encounterOf(pack);
+    const encounter = joiningEncounter(object);
+    if (!admitted.has(object.id) && encounter !== undefined) {
       const members = joiningPacks.get(encounter) ?? [];
       members.push(object);
       joiningPacks.set(encounter, members);
@@ -359,8 +380,7 @@ function admittedAt(
         distance(context, a, player) - distance(context, b, player) || a.id.localeCompare(b.id),
     );
   for (const object of candidates) {
-    const pack = object.enemy?.packId;
-    const encounter = pack?.startsWith(AMBIENT_PACK_PREFIX) ? encounterOf(pack) : undefined;
+    const encounter = joiningEncounter(object);
     const group = encounter === undefined ? [object] : joiningPacks.get(encounter);
     if (!group) {
       continue;
@@ -379,17 +399,18 @@ function admittedAt(
     const occupants = [...nearby, ...hulls];
     const types = new Set(occupants.map((other) => other.enemy?.archetype ?? "fighter"));
     const capitals = occupants.filter((other) => other.enemy?.archetype === "capital").length;
+    const localCap = worldLocalCap(
+      context,
+      policy,
+      stage,
+      reach,
+      object,
+      hulls.some((member) => member.enemy?.archetype === "capital"),
+      objects,
+    );
+    // Standalone sight engagements retain the strict reserved-neighbour comparison.
     const withinLocalCap =
-      nearby.length + hulls.length - 1 <
-      worldLocalCap(
-        context,
-        policy,
-        stage,
-        reach,
-        object,
-        hulls.some((member) => member.enemy?.archetype === "capital"),
-        objects,
-      );
+      encounter === undefined ? nearby.length < localCap : nearby.length + hulls.length <= localCap;
     if (populationLimitRefusal(policy, stage, withinLocalCap, types, capitals) === undefined) {
       for (const member of group) {
         admitted.add(member.id);

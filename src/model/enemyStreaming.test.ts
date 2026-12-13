@@ -12,6 +12,7 @@ import {
   TALK_RANGE,
 } from "../data/ranges.ts";
 import { SCREEN } from "../data/screen.ts";
+import { SPAWNER_POLICIES } from "../data/spawnerCatalog.ts";
 import type { Vec } from "../data/types.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { protectAda } from "../testing/arrivalGrace.ts";
@@ -34,6 +35,7 @@ import {
   worldRecordObjectRemoval,
   worldSyncFlightRegion,
 } from "./geography.ts";
+import { worldSpawnerStage } from "./spawn/encounters/index.ts";
 import type { FlightInput, FlightState, SpaceObject } from "./types.ts";
 import {
   flightEncounterSeed,
@@ -46,13 +48,13 @@ import {
 
 const idle: FlightInput = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
-/** An emptied galaxy one flight at the origin, with no scenery to block sight. */
-function emptyFlight(): FlightState {
+/** An emptied galaxy one flight with no scenery to block sight. */
+function emptyFlight(player: Vec = { x: 0, y: 0 }): FlightState {
   const flight = createFlight(CONTENT, 1, 7, { known: [] });
   flight.objects = [];
   flight.world = { notables: {}, version: 1 };
-  flight.player = { x: 0, y: 0 };
-  // The chunks around the origin count as generated, so no rock loads there.
+  flight.player = player;
+  // The chunks around Ada count as generated, so no rock loads there.
   const grid = periodicWorldGrid(flightWorldContext(flight), CONTENT.tuning.chunkSize);
   flight.chunks = [...worldCellsNear(grid, SIMULATION_RADIUS, flight.player)].map((cell) =>
     worldCellKey(grid, cell),
@@ -403,11 +405,15 @@ describe("sight, packs and off-screen stepping", () => {
   });
 
   it("wakes pack members within 600 of the member that spots Ada", () => {
-    const flight = emptyFlight();
-    const spotter = ambient(flight, "pack:d:0", { x: 800, y: 0 }, "pack:d");
+    const flight = emptyFlight({ x: 20_000, y: 0 });
+    const x = flight.player.x + 800;
+    const spotter = ambient(flight, "pack:d:0", { x, y: 0 }, "pack:d");
+    expect(
+      worldSpawnerStage(flightWorldContext(flight), SPAWNER_POLICIES[1], spotter).localCap,
+    ).toBe(3);
     // Beyond its own perception, but near the spotter.
-    const near = ambient(flight, "pack:d:1", { x: 800 + PACK_ALERT_RADIUS - 20, y: 0 }, "pack:d");
-    const far = ambient(flight, "pack:d:2", { x: 800, y: PACK_ALERT_RADIUS + 50 }, "pack:d");
+    const near = ambient(flight, "pack:d:1", { x: x + PACK_ALERT_RADIUS - 20, y: 0 }, "pack:d");
+    const far = ambient(flight, "pack:d:2", { x, y: PACK_ALERT_RADIUS + 50 }, "pack:d");
     expect(worldDistance({}, near, flight.player)).toBeGreaterThan(ENEMY_PERCEPTION);
     stepFlight(CONTENT, 1 / 60, idle, flight);
     expect(spotter.enemy!.engaged).toBe(true);

@@ -920,7 +920,8 @@ function alertPacks(
         state.fleeing ||
         state.packId === null ||
         encounterOf(state.packId) !== encounterOf(pack) ||
-        (pack.startsWith(AMBIENT_PACK_PREFIX) && !admissions.has(member.id)) ||
+        ((pack.startsWith(AMBIENT_PACK_PREFIX) || encounterOf(state.packId) !== state.packId) &&
+          !admissions.has(member.id)) ||
         withheld?.has(member) ||
         enemyEquipmentDefinition(flight.galaxy, state).aggression !== "sight" ||
         worldDistance(world, member, spotter) > PACK_ALERT_RADIUS
