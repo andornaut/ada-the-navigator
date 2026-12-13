@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdirSync, writeFileSync } from "node:fs";
 
+import { logicalView } from "@andornaut/game-kit/runtime/view/playView";
+
 import { SCREEN } from "../src/data/screen.ts";
 
 // Shared by the browser smoke and the Art review captures, which run in the same container.
@@ -15,9 +17,12 @@ export function save(name, value) {
 
 // A canvas's size in logical px: its CSS size over the fit of the 720x360 base view. Its backing
 // is in device pixels.
-export function logicalSize(canvas, screen) {
-  const fit = Math.min(canvas.offsetWidth / screen.width, canvas.offsetHeight / screen.height);
-  return { width: canvas.offsetWidth / fit, height: canvas.offsetHeight / fit };
+export async function logicalSize(canvas) {
+  const css = await canvas.evaluate((element) => ({
+    height: element.offsetHeight,
+    width: element.offsetWidth,
+  }));
+  return logicalView(SCREEN, css);
 }
 
 // Hides the HTML that draws over the canvas while its pixels are sampled, and returns the call

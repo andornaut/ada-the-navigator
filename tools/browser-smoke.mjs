@@ -6,6 +6,10 @@ import { createRequire } from "node:module";
 import { rgb } from "@andornaut/art-kit/build/colour";
 import { decodePng } from "@andornaut/art-kit/build/png";
 import { crop } from "@andornaut/art-kit/build/raster";
+import {
+  BUILD_POINTER_URL,
+  buildManifestUrl,
+} from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 
 import { CONVERSATION_TUNING } from "../src/data/conversations.ts";
 import { hudDiscFaces } from "../src/data/hudDiscs.ts";
@@ -3927,17 +3931,18 @@ try {
         if (view.cssInsets) {
           await setFrameInsets(page, view.cssInsets);
         }
-        const pointer = await page.evaluate(async () =>
-          (await fetch("/.game-kit/build.json", { cache: "no-store" })).json(),
+        const pointer = await page.evaluate(
+          async (url) => (await fetch(url, { cache: "no-store" })).json(),
+          BUILD_POINTER_URL,
         );
         const pointerManifest = await page.evaluate(
           async (url) => (await fetch(url, { cache: "no-store" })).json(),
           pointer.manifest,
         );
         const version = [...pointer.version].reverse().join("");
-        const manifest = `/.game-kit/manifest-${version}.json`;
+        const manifest = buildManifestUrl(version);
         const json = (body) => ({ body: JSON.stringify(body), contentType: "application/json" });
-        await context.route("**/.game-kit/build.json", (route) =>
+        await context.route(`**${BUILD_POINTER_URL}`, (route) =>
           route.fulfill(json({ ...pointer, manifest, version })),
         );
         await context.route(`**${manifest}`, (route) =>
@@ -6025,7 +6030,7 @@ try {
     await canvas.waitFor({ state: "visible" });
     // The pixel regions sample the canvas alone; the conversation box and notices draw over it.
     const showOverCanvas = await hideOverCanvas(page);
-    const intrinsic = await canvas.evaluate(logicalSize, SCREEN);
+    const intrinsic = await logicalSize(canvas);
     // A heavy's part frames load once it is in flight, so sample until its turret tops show.
     async function sampleUntilComposed(remaining) {
       const sampled = await sampleCombatView(view, canvas, intrinsic);

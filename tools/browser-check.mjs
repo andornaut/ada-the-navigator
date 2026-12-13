@@ -348,7 +348,8 @@ function headersFor(pathMatches, rules, pathname) {
 
 async function serve() {
   const { pathMatches } = await import("@andornaut/game-kit/build/securityHeaders");
-  const rules = headerRules(readFileSync("/site/_headers", "utf8"));
+  const { HEADERS_FILE_NAME } = await import("@andornaut/game-kit/build/securityHeadersPlugin");
+  const rules = headerRules(readFileSync(resolve("/site", HEADERS_FILE_NAME), "utf8"));
   const types = {
     ".html": "text/html",
     ".js": "text/javascript",

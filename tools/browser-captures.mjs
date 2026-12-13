@@ -425,7 +425,7 @@ async function captureRocks() {
         id: object.asteroid,
       };
     });
-  const intrinsic = await canvas.evaluate(logicalSize, SCREEN);
+  const intrinsic = await logicalSize(canvas);
   const overlay = await page.evaluate(
     async ({ baseHeight, baseWidth, encoded, intrinsic: size, outlines: drawn }) => {
       const bytes = Uint8Array.from(atob(encoded), (character) => character.charCodeAt(0));

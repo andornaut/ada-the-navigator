@@ -5,6 +5,7 @@ import { promisify } from "node:util";
 import { brotliCompress, constants, gzip } from "node:zlib";
 
 import { mapBounded } from "@andornaut/game-kit/build/mapBounded";
+import { BUILD_POINTER_URL } from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 
 const gzipBytes = promisify(gzip);
 const brotliBytes = promisify(brotliCompress);
@@ -59,7 +60,7 @@ for (const file of files) {
   (families[family] ??= []).push(file);
 }
 // The build manifest the pointer names lists every file the complete build installs.
-const pointer = JSON.parse(await readFile(join(root, ".game-kit/build.json"), "utf8"));
+const pointer = JSON.parse(await readFile(join(root, BUILD_POINTER_URL.slice(1)), "utf8"));
 const manifest = JSON.parse(
   await readFile(join(root, pointer.manifest.replace(/^\//, "")), "utf8"),
 );

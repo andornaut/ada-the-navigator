@@ -6,6 +6,10 @@ import {
   DIVIDER_CLEARANCE,
   dividerBandSize,
 } from "@andornaut/game-kit/runtime/ui/controlPresentation";
+import {
+  BUILD_POINTER_URL,
+  buildManifestUrl,
+} from "@andornaut/game-kit/runtime/web/pwa/buildContract";
 
 import { CHEAT_COPY } from "../src/data/cheatCopy.ts";
 import { CARD_CONTENT, FRAME_LINE, SPACING } from "../src/data/layout.ts";
@@ -9473,10 +9477,10 @@ export function batchCaptures(ctx) {
         await ctx.phoneInsets();
         await page.clock.resume();
       }
-      const pointer = await page.evaluate(async () => {
-        const response = await fetch("/.game-kit/build.json", { cache: "no-store" });
+      const pointer = await page.evaluate(async (url) => {
+        const response = await fetch(url, { cache: "no-store" });
         return response.json();
-      });
+      }, BUILD_POINTER_URL);
       const manifest = await page.evaluate(async (url) => {
         const response = await fetch(url, { cache: "no-store" });
         return response.json();
@@ -9484,12 +9488,12 @@ export function batchCaptures(ctx) {
       // A version the device has not seen, of the same 16 hex digits.
       const version = [...pointer.version].reverse().join("");
       assert.notEqual(version, pointer.version, "The staged version differs from the active one");
-      const manifestUrl = `/.game-kit/manifest-${version}.json`;
+      const manifestUrl = buildManifestUrl(version);
       const json = (body) => ({ body: JSON.stringify(body), contentType: "application/json" });
       // Routed on the context, so the service worker's requests take them too.
       await page
         .context()
-        .route("**/.game-kit/build.json", (route) =>
+        .route(`**${BUILD_POINTER_URL}`, (route) =>
           route.fulfill(json({ ...pointer, manifest: manifestUrl, version })),
         );
       await page
