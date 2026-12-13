@@ -5,7 +5,7 @@ import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { decodePng } from "@andornaut/art-kit/build/png";
-import { composeSheet, composite, resizeNearest } from "@andornaut/art-kit/build/raster";
+import { composeSheet, composite, crop, resizeNearest } from "@andornaut/art-kit/build/raster";
 import { blankImage, type RgbaImage } from "@andornaut/art-kit/build/rgbaImage";
 import { decodeWebp, encodeLosslessWebp, encodeLossyWebp } from "@andornaut/art-kit/build/webp";
 
@@ -88,7 +88,7 @@ const figureScenes = {
 } as const;
 /** A sprite under a room's lighting grade, as the room's own pixels take it. */
 function graded(image: RgbaImage, grade: (rgb: Rgb) => Rgb): RgbaImage {
-  const data = new Uint8Array(image.data);
+  const { data } = crop({ x: 0, y: 0, width: image.width, height: image.height }, image);
   for (let at = 0; at < data.length; at += 4)
     if (data[at + 3]) data.set(grade([data[at]!, data[at + 1]!, data[at + 2]!]), at);
   return { ...image, data };
@@ -163,7 +163,7 @@ function compose(
   scene: { base: string; layers: readonly Layer[] },
 ): Uint8Array {
   const base = pieces.get(scene.base)!;
-  const data = new Uint8Array(base.data);
+  const { data } = crop({ x: 0, y: 0, width: base.width, height: base.height }, base);
   for (const layer of scene.layers) {
     const image = pieces.get(layer.asset)!;
     const rect = layer.sourceRect ?? { x: 0, y: 0, width: image.width, height: image.height };
