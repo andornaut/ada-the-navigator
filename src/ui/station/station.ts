@@ -831,6 +831,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const rows = [...shopStock.querySelectorAll<HTMLButtonElement>("button")].filter(
       (row) => !row.disabled,
     );
+    if (rows.length === 0) {
+      focusTarget(openShop);
+      return;
+    }
     const next =
       rows.find((row) => row.dataset.item === key) ?? rows[clampIndex(rows.length, index)];
     focusTarget(next ?? openShop);

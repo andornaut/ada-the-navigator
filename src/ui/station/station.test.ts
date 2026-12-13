@@ -2287,6 +2287,28 @@ it("renders all eight ordered fixed Shop offers, using the same guarded Buy and 
   expect(f.doc.activeElement?.dataset.item).toBe("equipment2");
 });
 
+it.each(["empty", "all disabled"])("returns Shop focus to its opener when rows are %s", (state) => {
+  const f = stockFixture(() => approvedGroups([], [stockOffer("origin"), stockOffer("other")]));
+  const clamp = vi.fn(clampIndex);
+  f.context.clampIndex = clamp;
+  f.station.setOpen(true);
+  const openShop = f.action("open-shop");
+  f.activate(openShop);
+  const [origin, other] = f.native.get("shop-back")!.body.querySelectorAll("button");
+  f.activate(origin!);
+  origin!.remove();
+  if (state === "empty") {
+    other!.remove();
+  } else {
+    other!.disabled = true;
+  }
+
+  f.activate(f.action("confirm-cancel"));
+
+  expect(clamp).not.toHaveBeenCalled();
+  expect(f.doc.activeElement).toBe(openShop);
+});
+
 it("keeps the owned Shop glyph enabled while a reused confirmation still refuses Buy", () => {
   const owned = {
     ...stockOffer("owned"),
