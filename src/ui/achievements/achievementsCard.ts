@@ -1,4 +1,5 @@
 import { clampIndex } from "@andornaut/game-kit/runtime/arrays";
+import { fillNames } from "@andornaut/game-kit/runtime/lines";
 import { pagerState } from "@andornaut/game-kit/runtime/ui/pager";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
@@ -208,8 +209,8 @@ function entryNode(
     const { have, need } = entry.progress;
     count.textContent =
       entry.id === "fullCircle"
-        ? labels.mapped.replace("{percent}", String(have))
-        : fillCount(labels.progress, have, need);
+        ? fillNames(labels.mapped, { percent: String(have) })
+        : fillNames(labels.progress, { have: String(have), need: String(need) });
   }
   const condition = document.createElement("span");
   condition.className = "ada-achievement-condition";
@@ -307,7 +308,8 @@ export function createAchievementsCard(
     active: () => !disposed && !modal.hidden,
     appearance: ADA_FACED_TEXT_BUTTON,
     className: "ada-pager ada-achievement-pager",
-    countText: (state) => fillPage(labels.page, state.page + 1, state.pages),
+    countText: (state) =>
+      fillNames(labels.page, { page: String(state.page + 1), pages: String(state.pages) }),
     labels: { next: labels.next, previous: labels.previous },
     state: () => pagerState(page, achievementPages(entries.length, perPage)),
     step: (direction) => {
@@ -383,7 +385,7 @@ export function createAchievementsCard(
     if (!modal.hidden) {
       measure();
     }
-    const subtitle = labels.summary.replace("{percent}", String(unlockedPercent));
+    const subtitle = fillNames(labels.summary, { percent: String(unlockedPercent) });
     if (summary.textContent !== subtitle) {
       summary.textContent = subtitle;
     }

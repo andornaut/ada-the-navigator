@@ -21,6 +21,7 @@
 import { pathToFileURL } from "node:url";
 
 import { randomInt, randomStream, streamSeed } from "@andornaut/game-kit/runtime/random";
+import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { ASTEROID_SIZES, type AsteroidSize } from "../src/data/asteroidCatalog.ts";
@@ -555,7 +556,7 @@ export interface WeaponStanding {
  */
 export function weaponStandings(behaviour: Behaviour, galaxy: GalaxyNumber = 1): WeaponStanding[] {
   const archetypes = [...SMALL, "frigate", "capital"] as const;
-  return (Object.keys(ON_TARGET) as Weapon[]).flatMap((weapon) =>
+  return keysOf(ON_TARGET).flatMap((weapon) =>
     [1, 2, 3].map((level) => {
       const definition = weaponAt(weapon, level);
       return {
@@ -1387,7 +1388,7 @@ export function summarise(
         record[key as EnemyArchetype] = (record[key as EnemyArchetype] ?? 0) + value;
       }
     }
-    for (const key of Object.keys(record) as EnemyArchetype[]) {
+    for (const key of keysOf(record)) {
       record[key] = perMinute(record[key]!);
     }
     return record;
@@ -1876,7 +1877,7 @@ function main(argv: readonly string[]): void {
         engaged[key as EnemyArchetype] = (engaged[key as EnemyArchetype] ?? 0) + value;
       }
     }
-    for (const key of Object.keys(engaged) as EnemyArchetype[]) {
+    for (const key of keysOf(engaged)) {
       engaged[key] = engaged[key]! / (results.length * options.minutes);
     }
     const summary = {
