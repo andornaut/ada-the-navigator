@@ -266,7 +266,7 @@ unavailable. Inactive reasons take no space.
 ### Shared Quests
 
 The Map footer's Quests action delegates from `src/ui/map/mapScreen.ts` through
-`src/ui/pauseCard.ts` to the shared screen in `src/ui/questsScreen.ts`.
+`src/ui/pause/pauseCard.ts` to the shared screen in `src/ui/quests/questsScreen.ts`.
 The list opens over the dimmed Map. Dismissing the list restores focus to
 the Map's Quests button and keeps the Map's view and selection. It is the
 [Quest detail](layout.md#quest-detail) card: its pinned footer follows the
@@ -278,11 +278,12 @@ The shared list has two groups, in this order:
 | Group          | Rows                                |
 | -------------- | ----------------------------------- |
 | “Story quests” | Story quests                        |
-| “Station jobs” | Job, lead, survey and activity rows |
+| “Jobs”         | Job, lead, survey and activity rows |
 
-The Map opener shows two entries per page. Pause → Quests shows up to four
-full-width rows in one column, using the room left by the card header and
-pinned footer. Keep each section heading with its first row on every page and
+The Map opener shows two entries per page. Pause → Quests shows only the
+current galaxy's active story quests, accepted jobs and repeatable activities.
+It fits up to four full-width rows in one column between the header and pinned
+footer. Keep each section heading with its first row on every page and
 move a row to the next page if its full wrapped height does not fit. The existing
 touch targets and Game Kit pager remain in use. Selecting a quest opens its
 detail in the shared card. An empty list shows “Explore to find something to do.”
@@ -313,7 +314,7 @@ carry the tracked badge (`TRACKED_BADGE`, `src/ui/trackedBadge.ts`):
 The ink glyph keeps the [selected chip glyph](#symbols) figures on each
 tint: 9.71:1 on `job` and 9.14:1 on `story`.
 
-An activity's row (under “Station jobs”) adds the
+An activity's row (under “Jobs”) adds the
 [Repeatable mark](shop.md#repeatable-mark) as its own line under the label,
 in the text column: `SPACING.rowGap` (4) below the label's last line, the 12
 `icon-repeat-12` centred on the 20 line box, `SPACING.markGap` (6) to

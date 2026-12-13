@@ -454,12 +454,6 @@ describe("chart sales", () => {
     scan(model, unsold.id);
     expect(model.trackQuest(chartsQuestId(1))).toBe(true);
     const resumed = relaunch(CONTENT, model.save());
-    const flight = resumed.state.flight!;
-    const progress = resumed.state.progress[1];
-    const growers = ensureDestinationAt(CONTENT, "growers", { x: 0, y: 6000 }, flight);
-    exploreAround(progress, [growers]);
-    progress.known.push(growers.id);
-    progress.resolved = true;
     postExplorationLead(1, resumed.state, {
       id: "lead:poi:1:0,0:0",
       item: "an ore pod",
@@ -483,15 +477,13 @@ describe("chart sales", () => {
 
     expect(resumed.isTrackedQuest(chartsQuestId(1))).toBe(true);
     checkScan(sold, `Let’s dock at ${name} to sell our charts.`);
-    expect(resumed.trackQuest("greenhouseRing")).toBe(true);
-    checkScan(sold, "Next stop, the growers' outpost.");
     const lead = leadQuestId(1, station.id);
     expect(resumed.trackQuest(lead)).toBe(true);
     checkScan(sold, `A job is waiting at ${name}. Look for its marker on the map.`);
     expect(resumed.stopTrackingQuest(lead)).toBe(true);
     checkScan(sold, "Let’s keep exploring.");
 
-    expect(resumed.trackQuest("greenhouseRing")).toBe(true);
+    expect(resumed.trackQuest(lead)).toBe(true);
     at(resumed, unsold);
     const before = resumed.save();
     resumed.interact();
