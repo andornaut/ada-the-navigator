@@ -1816,7 +1816,7 @@ or replay rewards.
   - Cartwheel: "A busy mining hub where every rock is worth something."
   - Phantom: "Faint and ghostly, and something in it is watching."
 - Local map: Map; {percent}% mapped; Travel; Galaxies; Quests.
-- Quests list: Quests; Story quests; Station jobs; and, when there is nothing
+- Quests list: Quests; Story quests; Jobs; and, when there is nothing
   to list, Explore to find something to do. Pause → Quests lists unresolved
   story quests and accepted station jobs or repeatable activities in the current
   galaxy. Posted leads, unsold charts and projects stay in their own flows.

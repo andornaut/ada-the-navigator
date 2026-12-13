@@ -58,7 +58,7 @@ return one layer to the Station welcome. Projects follow
 - An offer whose target becomes invalid, such as a survey landmark charted
   meanwhile or a target another offer already uses, is replaced with a new job
   from the pool.
-- The held job shows in the Quests list under "Station jobs". Its target uses
+- The held job shows in the Quests list under "Jobs". Its target uses
   the direction indicator for quest events and is marked on the local map.
 - A job pays at completion wherever Ada is: a notice shows "Job complete: +{amount}
   Stardust", then Astra says one unseen lore line from the galaxy's job pool.

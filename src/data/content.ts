@@ -708,7 +708,7 @@ export const CONTENT: GameContent = {
     questTowLineAttached: "Tow line attached",
     quests: "Quests",
     questsEmpty: "Explore to find something to do.",
-    questsJobsHeading: "Station jobs",
+    questsJobsHeading: "Jobs",
     questsStoryHeading: "Story quests",
     reducedMotion: "Reduced motion",
     repeatable: "Repeatable",

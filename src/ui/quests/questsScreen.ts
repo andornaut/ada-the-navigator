@@ -561,7 +561,6 @@ export function createQuestsScreen(
           render();
         });
       }
-      // Station jobs hold job, lead, survey and activity rows.
       const categories = ["story", "job"] as const;
       const groups: QuestList["groups"][number][] = [];
       const headings = {
