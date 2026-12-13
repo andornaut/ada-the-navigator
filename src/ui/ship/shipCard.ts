@@ -1,3 +1,4 @@
+import { uniqueBy } from "@andornaut/game-kit/runtime/arrays";
 import { clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import {
@@ -156,14 +157,7 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
   const carrying = view.carrying ?? (view.aboard?.kind === "carrying" && legacy ? [legacy] : []);
   const towing =
     view.towing === undefined ? (view.aboard?.kind === "towing" ? legacy : null) : view.towing;
-  const seen = new Set<string>();
-  const carried = carrying.filter(({ id }) => {
-    if (seen.has(id)) {
-      return false;
-    }
-    seen.add(id);
-    return true;
-  });
+  const carried = uniqueBy(({ id }) => id, carrying);
   // An empty status row is disabled and shows its icon's disabled counterpart.
   const statusIcon = (kind: Aboard["kind"], fact: ShipItemFact | null) => {
     const icon = kind === "towing" ? "icon-tow-20" : "icon-cargo-20";
