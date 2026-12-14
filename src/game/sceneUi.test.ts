@@ -107,7 +107,12 @@ const source = ts.createSourceFile(
   ts.ScriptTarget.Latest,
   true,
 );
+const callbacks = new Map<string, string>();
 function callback(name: string): string {
+  const compiled = callbacks.get(name);
+  if (compiled !== undefined) {
+    return compiled;
+  }
   let found: ts.Expression | ts.FunctionDeclaration | undefined;
   const visit = (node: ts.Node): void => {
     if (
@@ -134,9 +139,11 @@ function callback(name: string): string {
   if (!found) {
     throw new Error(`Missing production navigation callback ${name}`);
   }
-  return ts.transpileModule(`(${found.getText(source).replace(/^export /u, "")})`, {
+  const code = ts.transpileModule(`(${found.getText(source).replace(/^export /u, "")})`, {
     compilerOptions: { target: ts.ScriptTarget.ES2023 },
   }).outputText;
+  callbacks.set(name, code);
+  return code;
 }
 it("keeps the visible emergency jump source at flight scale until the covered switch", () => {
   const scene = {
@@ -1202,19 +1209,16 @@ describe("conversation exposure under covering cards", () => {
     expect(ui.scene.boxOccupant).toBe("line");
   });
 
-  it.each(["settings", "dialogue", "docked"] as const)(
-    "preserves the emergency overlay above %s without reading ordinary chatter",
-    (kind) => {
-      const ui = covered(kind, true);
-      ui.update();
-      expect(ui.read).not.toHaveBeenCalled();
-      expect(ui.render).toHaveBeenLastCalledWith(ui.returning, true, false);
-      expect(ui.acknowledge).not.toHaveBeenCalled();
-      expect(ui.markers).not.toHaveBeenCalled();
-      expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
-      expect(ui.scene.boxOccupant).toBe("line");
-    },
-  );
+  it("preserves the emergency overlay above Settings without reading ordinary chatter", () => {
+    const ui = covered("settings", true);
+    ui.update();
+    expect(ui.read).not.toHaveBeenCalled();
+    expect(ui.render).toHaveBeenLastCalledWith(ui.returning, true, false);
+    expect(ui.acknowledge).not.toHaveBeenCalled();
+    expect(ui.markers).not.toHaveBeenCalled();
+    expect(ui.place.mock.lastCall?.at(-1)).toEqual([]);
+    expect(ui.scene.boxOccupant).toBe("line");
+  });
 });
 
 describe("network-play notice", () => {

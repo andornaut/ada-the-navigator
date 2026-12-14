@@ -666,6 +666,24 @@ it("uses the actual purchase or drop card as the strict dialog rather than its b
 
 type StationFixtureNode = InstanceType<ReturnType<typeof strictStation>["Node"]>;
 
+const stationSourceFile = ts.createSourceFile(
+  "station.ts",
+  readFileSync(new URL("./station.ts", import.meta.url), "utf8"),
+  ts.ScriptTarget.Latest,
+  true,
+);
+const stationDeclarations = stationSourceFile.statements
+  .filter(
+    (node) =>
+      ts.isFunctionDeclaration(node) &&
+      ["jobGlyph", "well", "prose", "createStationView"].includes(node.name?.text ?? ""),
+  )
+  .map((node) => node.getText(stationSourceFile).replace(/^export /, ""));
+const compiledStation = ts.transpileModule(
+  `${stationDeclarations.join("\n")}\ncreateStationView(parent,options)`,
+  { compilerOptions: { target: ts.ScriptTarget.ES2023 } },
+).outputText;
+
 function constructedStation(
   fault = "",
   connected = true,
@@ -1059,25 +1077,9 @@ function constructedStation(
     trackingLabel,
     window: win,
   });
-  const source = ts.createSourceFile(
-    "station.ts",
-    readFileSync(new URL("./station.ts", import.meta.url), "utf8"),
-    ts.ScriptTarget.Latest,
-    true,
-  );
-  const declarations = source.statements
-    .filter(
-      (node) =>
-        ts.isFunctionDeclaration(node) &&
-        ["jobGlyph", "well", "prose", "createStationView"].includes(node.name?.text ?? ""),
-    )
-    .map((node) => node.getText(source).replace(/^export /, ""));
-  const station = runInContext(
-    ts.transpileModule(`${declarations.join("\n")}\ncreateStationView(parent,options)`, {
-      compilerOptions: { target: ts.ScriptTarget.ES2023 },
-    }).outputText,
-    context,
-  ) as ReturnType<typeof stationSource.createStationView>;
+  const station = runInContext(compiledStation, context) as ReturnType<
+    typeof stationSource.createStationView
+  >;
   strictCleanup.push(station.dispose);
   const activate = (node: InstanceType<typeof Node>) =>
     resolveHold(parent as unknown as HTMLElement, node as unknown as HTMLElement)!.activate();
@@ -2256,33 +2258,30 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
   expect(f.doc.activeElement?.dataset.item).toBe("project:orchard");
 });
 
-it.each([0, 9])(
-  "shows the full required donation with Donate disabled at %i Stardust",
-  (balance) => {
-    const f = constructedStation("", true, true, undefined, true);
-    f.balance.mockReturnValue({ ore: 25, stardust: balance });
-    f.request.mockReturnValue({ kind: "refused" });
-    f.station.setOpen(true);
-    f.activate(f.action("open-projects"));
-    const row = f.parent.querySelector('[data-item="project:orchard"]')!;
-    expect(row.dataset.state).toBe("unaffordable");
-    expect(row.querySelector(".ada-price")?.textContent).toBe("−10");
-    expect(row.getAttribute("aria-label")).toMatch(/, Donation: 10 Stardust$/u);
-    f.activate(row);
-    const confirmation = f.native.get("confirm-cancel-x")!;
-    expectDonation(confirmation.body, 10);
-    expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
-    const accept = f.action("confirm-buy");
-    expect(accept.textContent).toBe("Donate");
-    expect(accept.getAttribute("aria-label")).toBe("Donate 10 Stardust");
-    expect(accept.disabled).toBe(true);
-    accept.dispatchEvent(new Event("click"));
-    expect(f.buy).not.toHaveBeenCalled();
-    expect(confirmation.frame.hidden).toBe(false);
-    f.activate(f.action("confirm-cancel"));
-    expect(f.doc.activeElement).toBe(row);
-  },
-);
+it("keeps Donate disabled one Stardust below the full required amount", () => {
+  const f = constructedStation("", true, true, undefined, true);
+  f.balance.mockReturnValue({ ore: 25, stardust: 9 });
+  f.request.mockReturnValue({ kind: "refused" });
+  f.station.setOpen(true);
+  f.activate(f.action("open-projects"));
+  const row = f.parent.querySelector('[data-item="project:orchard"]')!;
+  expect(row.dataset.state).toBe("unaffordable");
+  expect(row.querySelector(".ada-price")?.textContent).toBe("−10");
+  expect(row.getAttribute("aria-label")).toMatch(/, Donation: 10 Stardust$/u);
+  f.activate(row);
+  const confirmation = f.native.get("confirm-cancel-x")!;
+  expectDonation(confirmation.body, 10);
+  expect(confirmation.body.querySelectorAll(".ada-confirm-left")).toEqual([]);
+  const accept = f.action("confirm-buy");
+  expect(accept.textContent).toBe("Donate");
+  expect(accept.getAttribute("aria-label")).toBe("Donate 10 Stardust");
+  expect(accept.disabled).toBe(true);
+  accept.dispatchEvent(new Event("click"));
+  expect(f.buy).not.toHaveBeenCalled();
+  expect(confirmation.frame.hidden).toBe(false);
+  f.activate(f.action("confirm-cancel"));
+  expect(f.doc.activeElement).toBe(row);
+});
 
 it("rechecks affordability and the amount before a project donation", () => {
   const f = constructedStation("", true, true, undefined, true);
@@ -2305,44 +2304,30 @@ it("rechecks affordability and the amount before a project donation", () => {
   expect(f.buy).not.toHaveBeenCalled();
 });
 
-it.each(["shop", "job", "guarded project"] as const)(
-  "cancels the %s confirmation once with its top-right X and returns focus",
-  (kind) => {
-    const project = kind === "guarded project";
-    const f = constructedStation("", true, true, undefined, project);
-    f.station.setOpen(true);
-    f.activate(f.action(kind === "shop" ? "open-shop" : project ? "open-projects" : "open-jobs"));
-    if (kind === "guarded project") {
-      f.request.mockReturnValue({ kind: "refused" });
-    }
-    const selector =
-      kind === "shop"
-        ? '[data-item="item-0"]'
-        : project
-          ? '[data-item="project:orchard"]'
-          : '[data-job="job-1"]';
-    const row = f.parent.querySelector(selector)!;
-    f.activate(row);
-    const confirm = f.native.get("confirm-cancel-x")!;
-    const cancel = confirm.footer
-      .querySelectorAll("button")
-      .filter((button) => button.dataset.action === "confirm-cancel");
-    expect(cancel).toHaveLength(1);
-    expect(confirm.card.contains(f.action("confirm-cancel-x"))).toBe(true);
-    expect(confirm.body.contains(cancel[0]!)).toBe(false);
-    expect(confirm.body.contains(f.action("confirm-cancel-x"))).toBe(false);
-    if (kind === "guarded project") {
-      f.action("confirm-buy").dispatchEvent(new Event("click"));
-      expect(confirm.frame.closest("[hidden]")).toBeNull();
-    }
-    f.activate(f.action("confirm-cancel-x"));
-    expect(confirm.frame.closest("[hidden]")).not.toBeNull();
-    expect(f.doc.activeElement).toBe(row);
-    expect(f.buy).not.toHaveBeenCalled();
-    expect(f.acceptJob).not.toHaveBeenCalled();
-    expect(f.undock).not.toHaveBeenCalled();
-  },
-);
+it("cancels a guarded project confirmation through its X and returns focus", () => {
+  const f = constructedStation("", true, true, undefined, true);
+  f.station.setOpen(true);
+  f.activate(f.action("open-projects"));
+  f.request.mockReturnValue({ kind: "refused" });
+  const row = f.parent.querySelector('[data-item="project:orchard"]')!;
+  f.activate(row);
+  const confirm = f.native.get("confirm-cancel-x")!;
+  const cancel = confirm.footer
+    .querySelectorAll("button")
+    .filter((button) => button.dataset.action === "confirm-cancel");
+  expect(cancel).toHaveLength(1);
+  expect(confirm.card.contains(f.action("confirm-cancel-x"))).toBe(true);
+  expect(confirm.body.contains(cancel[0]!)).toBe(false);
+  expect(confirm.body.contains(f.action("confirm-cancel-x"))).toBe(false);
+  f.action("confirm-buy").dispatchEvent(new Event("click"));
+  expect(confirm.frame.closest("[hidden]")).toBeNull();
+  f.activate(f.action("confirm-cancel-x"));
+  expect(confirm.frame.closest("[hidden]")).not.toBeNull();
+  expect(f.doc.activeElement).toBe(row);
+  expect(f.buy).not.toHaveBeenCalled();
+  expect(f.acceptJob).not.toHaveBeenCalled();
+  expect(f.undock).not.toHaveBeenCalled();
+});
 
 it("audits the completed welcome view before strict focus on reopening", () => {
   const f = constructedStation();

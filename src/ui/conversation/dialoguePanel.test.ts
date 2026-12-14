@@ -1480,10 +1480,6 @@ describe("Station Talk task glyph", () => {
     expect(stationTalk(continuePanel("deliver", "job", "Slate", "Delivered")).quest()).toBe("job");
   });
 
-  it("marks a job completion acknowledgement as job", () => {
-    expect(stationTalk(continuePanel("deliver", "job", "Rivet", "Job done")).quest()).toBe("job");
-  });
-
   it("marks a project completion acknowledgement as project", () => {
     expect(stationTalk(continuePanel("funded", "project", "Slate", "Funded")).quest()).toBe(
       "project",

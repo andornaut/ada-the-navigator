@@ -46,38 +46,58 @@ const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
 );
 const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites(galaxy).length));
 
-/** Each generated title template, filled with its widest values. */
+/** The width model sums character advances, so the widest independent fields bound a template. */
 const GENERATED: readonly (readonly [string, string])[] = [
   ...GALAXY_NUMBERS.flatMap((galaxy) => {
     const pool = JOB_POOL[galaxy];
-    return pool
-      ? [
-          ...pool.delivery.flatMap((item) =>
-            places(galaxy).map((place) => [
-              "deliveryTitle",
-              fill(label("deliveryTitle"), { item, place }),
-            ]),
-          ),
-          ...pool.lost.map((item) => ["huntTitle", fill(label("huntTitle"), { item })]),
-          ...pool.craft.map((craft) => ["rescueTitle", fill(label("rescueTitle"), { craft })]),
-        ]
-      : [];
+    if (!pool) {
+      return [];
+    }
+    const cases: (readonly [string, string])[] = [];
+    if (pool.delivery.length > 0) {
+      cases.push([
+        `deliveryTitle (galaxy ${galaxy})`,
+        fill(label("deliveryTitle"), {
+          item: widest(pool.delivery),
+          place: widest(places(galaxy)),
+        }),
+      ]);
+    }
+    if (pool.lost.length > 0) {
+      cases.push([
+        `huntTitle (galaxy ${galaxy})`,
+        fill(label("huntTitle"), {
+          item: widest(pool.lost),
+        }),
+      ]);
+    }
+    if (pool.craft.length > 0) {
+      cases.push([
+        `rescueTitle (galaxy ${galaxy})`,
+        fill(label("rescueTitle"), {
+          craft: widest(pool.craft),
+        }),
+      ]);
+    }
+    return cases;
   }),
   ["surveyTitle", fill(label("surveyTitle"), { landmark: widest(landmarks) })],
-  ...GALAXIES.flatMap(({ name: galaxy }) => [
-    ["chartTitle", fill(label("chartTitle"), { galaxy })],
-    ["chartsTitle", fill(label("chartsTitle"), { count: chartCount, galaxy })],
-  ]),
-  ...Object.values(SUPPLY_ITEMS).flatMap((item) =>
-    places(1).map((destination) => [
-      "supplyObjective",
-      fill(label("supplyObjective"), { destination, item }),
-    ]),
-  ),
-  ...settlements.map((destination) => [
-    "dockRepairGoal",
-    fill(label("dockRepairGoal"), { destination }),
-  ]),
+  ["chartTitle", fill(label("chartTitle"), { galaxy: widest(GALAXIES.map(({ name }) => name)) })],
+  [
+    "chartsTitle",
+    fill(label("chartsTitle"), {
+      count: chartCount,
+      galaxy: widest(GALAXIES.map(({ name }) => name)),
+    }),
+  ],
+  [
+    "supplyObjective",
+    fill(label("supplyObjective"), {
+      destination: widest(places(1)),
+      item: widest(Object.values(SUPPLY_ITEMS)),
+    }),
+  ],
+  ["dockRepairGoal", fill(label("dockRepairGoal"), { destination: widest(settlements) })],
   [
     "contractShipmentObjective",
     fill(label("contractShipmentObjective"), {
@@ -85,7 +105,7 @@ const GENERATED: readonly (readonly [string, string])[] = [
       need: MINING_CONTRACT_SHIPMENT,
     }),
   ],
-].map(([source, text]) => [source!, text!] as const);
+];
 
 /** Each authored Quest details title. */
 const AUTHORED: readonly (readonly [string, string])[] = [

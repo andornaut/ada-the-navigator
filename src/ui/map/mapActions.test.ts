@@ -32,6 +32,19 @@ import {
 } from "./layout/mapScreen.ts";
 import { placeName } from "./mapScreen.ts";
 
+const compiledMapProbes = new Map<string, string>();
+function compileMapProbe(code: string): string {
+  const existing = compiledMapProbes.get(code);
+  if (existing !== undefined) {
+    return existing;
+  }
+  const compiled = ts.transpileModule(code, {
+    compilerOptions: { target: ts.ScriptTarget.ES2023 },
+  }).outputText;
+  compiledMapProbes.set(code, compiled);
+  return compiled;
+}
+
 const source = ts.createSourceFile(
   "mapScreen.ts",
   readFileSync(new URL("./mapScreen.ts", import.meta.url), "utf8"),
@@ -282,11 +295,7 @@ function fixture(spatial = false) {
     root,
     screen,
   });
-  const execute = (code: string) =>
-    runInContext(
-      ts.transpileModule(code, { compilerOptions: { target: ts.ScriptTarget.ES2023 } }).outputText,
-      context,
-    );
+  const execute = (code: string) => runInContext(compileMapProbe(code), context);
   for (const name of ["buttonAvailability", "actionCurrent", "forgetAction"]) {
     execute(`const ${name} = ${actual(name)};`);
   }
