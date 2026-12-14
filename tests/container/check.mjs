@@ -20,16 +20,19 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 // - typecheck: TypeScript alone, with no project code run, so it also runs in a plain Node
 //   container: the game (tsconfig.json), then the art tools with Node types (tsconfig.node.json).
 // - lint-only: ShellCheck, Prettier, ESLint and markdownlint.
-// - test: For unfiltered runs, verify the aggregate art rebuild first. Then run Vitest with at
+// - test: For unfiltered runs, check the art inventory first. Then run Vitest with at
 //   most four workers, once in the default launch-seed world, followed by the art
 //   tools' node:test suites (art/tools/**/*.test.ts, ship-check.ts and character-check.ts) with at
 //   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
 //   the ship geometry.
+// - test:art: Compare regenerated output bytes for all sets or the named sets and their dependants.
 // - build: bundle.
 // - bundle: the Vite build, naming the checked commit, which writes the Cloudflare Build Output
 //   to .cloudflare/output/v1/.
 const [category = "check", ...args] = process.argv.slice(2);
 const evidence = "/tmp/evidence";
+const checkStarted = performance.now();
+const routineTest = category === "test" && args.length === 0;
 
 // The checks run only inside the isolated check container. typecheck (TypeScript reads the
 // sources and runs none) and bundle (the Vite build, which npm run build and preview use) run
@@ -60,7 +63,8 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 }
 
 const node = (script, ...rest) => ["node", script, ...rest];
-const artRebuildCheck = node("art/build.ts", "--check");
+const artInventoryCheck = node("art/build.ts", "--check-inventory");
+const artRebuildCheck = node("art/build.ts", "--check", ...args);
 const unitTests = [
   node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
   [
@@ -92,7 +96,7 @@ const RECIPES = {
     node("node_modules/eslint/bin/eslint.js", "--max-warnings", "0", "."),
     node("node_modules/markdownlint-cli2/markdownlint-cli2-bin.mjs"),
   ],
-  test: args.length === 0 ? [artRebuildCheck, ...unitTests] : unitTests,
+  test: routineTest ? [artInventoryCheck, ...unitTests] : unitTests,
   "test:art": [artRebuildCheck],
   "test:unit": unitTests,
   "test:game-kit": [
@@ -116,12 +120,17 @@ const RECIPES = {
     node("node_modules/typescript/bin/tsc", "--noEmit", "--project", "tsconfig.node.json"),
   ],
 };
-if (!Object.hasOwn(RECIPES, category) || (category !== "test" && args.length)) {
+if (
+  !Object.hasOwn(RECIPES, category) ||
+  (!["test", "test:art"].includes(category) && args.length)
+) {
   console.error(
     `Usage: tests/container/check <${Object.keys(RECIPES).sort().join("|")}> [test arguments]`,
   );
   process.exit(2);
 }
+
+if (routineTest) console.error(JSON.stringify({ event: "routine-test-start" }));
 
 if (contained) {
   mkdirSync(evidence, { recursive: true });
@@ -193,12 +202,21 @@ function run(name) {
       continue;
     }
     const [command, ...rest] = step;
-    const started = step === artRebuildCheck ? performance.now() : null;
+    const event =
+      step === artRebuildCheck
+        ? "art-rebuild-check"
+        : step === artInventoryCheck
+          ? "art-inventory-check"
+          : unitTests.includes(step)
+            ? "test-runner"
+            : undefined;
+    const started = event === undefined ? null : performance.now();
     const result = spawnSync(command, rest, { stdio: "inherit" });
     if (started !== null) {
       console.error(
         JSON.stringify({
-          event: "art-rebuild-check",
+          event,
+          command: step,
           elapsedMs: Math.round(performance.now() - started),
           exitCode: result.status,
           signal: result.signal,
@@ -227,3 +245,11 @@ function run(name) {
   }
 }
 run(category);
+if (routineTest) {
+  console.error(
+    JSON.stringify({
+      event: "routine-test-complete",
+      elapsedMs: Math.round(performance.now() - checkStarted),
+    }),
+  );
+}

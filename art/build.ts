@@ -1,10 +1,18 @@
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import {
+  copyFileSync,
+  lstatSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
-import { buildCommand, type BuildSets } from "@andornaut/art-kit/build/build";
+import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/build/build";
 
 import paths from "./build-paths.json" with { type: "json" };
 
@@ -166,16 +174,78 @@ const sets = {
   },
 } satisfies BuildSets;
 
-process.exitCode = await buildCommand(
-  {
-    sets,
-    strictOrder: true,
-    check: {
-      paths: ["public/art", "art/review", "art/fleet-tops.json", "art/polish-rows.json"],
-      outputs: true,
-      static: paths.static,
+const checkPaths = ["public/art", "art/review", "art/fleet-tops.json", "art/polish-rows.json"];
+
+function checkInventory() {
+  const claimed = new Set<string>();
+  for (const file of [...Object.values(sets).flatMap(({ outputs }) => outputs), ...paths.static]) {
+    if (claimed.has(file)) throw new Error(`Art inventory has multiple claims for ${file}`);
+    claimed.add(file);
+  }
+
+  const actual = new Set<string>();
+  for (const path of checkPaths) {
+    const stat = lstatSync(path);
+    if (stat.isFile()) {
+      actual.add(path);
+      continue;
+    }
+    if (!stat.isDirectory())
+      throw new Error(`Art inventory expected a regular file or directory: ${path}`);
+    for (const entry of readdirSync(path, {
+      recursive: true,
+      withFileTypes: true,
+    })) {
+      if (entry.isDirectory()) continue;
+      const file = join(entry.parentPath, entry.name);
+      if (!entry.isFile()) throw new Error(`Art inventory expected a regular file: ${file}`);
+      actual.add(file);
+    }
+  }
+
+  const problems = [
+    ...[...claimed]
+      .filter((file) => !actual.has(file))
+      .sort()
+      .map((file) => `missing ${file}`),
+    ...[...actual]
+      .filter((file) => !claimed.has(file))
+      .sort()
+      .map((file) => `unclaimed ${file}`),
+  ];
+  if (problems.length)
+    throw new Error(`Art inventory differs from build-paths.json:\n${problems.join("\n")}`);
+  for (const file of actual) {
+    if (lstatSync(file).size === 0)
+      throw new Error(`Art inventory contains an empty file: ${file}`);
+    if (file.endsWith(".json")) {
+      try {
+        JSON.parse(readFileSync(file, "utf8"));
+      } catch (cause) {
+        throw new Error(`Invalid shipped art JSON: ${file}`, { cause });
+      }
+    }
+  }
+  console.log(`Art inventory: ${actual.size} nonempty files claimed once; JSON parses`);
+}
+
+const args = process.argv.slice(2);
+const inventoryOnly = args.length === 1 && args[0] === "--check-inventory";
+if (inventoryOnly) buildOrder(sets);
+if (inventoryOnly || args[0] === "--check") checkInventory();
+
+if (!inventoryOnly) {
+  process.exitCode = await buildCommand(
+    {
+      sets,
+      strictOrder: true,
+      check: {
+        paths: checkPaths,
+        outputs: true,
+        static: paths.static,
+      },
+      usage: "Usage: node art/build.ts [--check] [SET...] | --check-inventory",
     },
-    usage: "Usage: node art/build.ts [--check] [SET...]",
-  },
-  process.argv.slice(2),
-);
+    args,
+  );
+}

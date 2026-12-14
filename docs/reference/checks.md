@@ -59,10 +59,15 @@ Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
 category start, with a five-second limit. It preserves revision, source hash,
 dirty inventory and `SOURCE_DATE_EPOCH` provenance, and rejects changed source.
-For unfiltered `make test` and `make check`, the aggregate art rebuild runs
-before the unit and art tool suites. The two sequential containers use the same
-source snapshot and each gets the standard 900-second timeout. Focused runs use
-one container and skip the aggregate rebuild.
+Unfiltered `make test` and the test phase of `make check` use one container
+for the shipped art inventory and the unit and art tool suites. The inventory
+checks exclusive ownership, missing and extra files, nonempty regular files and
+JSON syntax. The test suites check runtime art contracts and font coverage.
+Focused runs execute the named tests without the aggregate inventory.
+
+Use `tests/container/run test:art SET...` for deterministic verification of
+[affected art sets](../../art/README.md#rebuild-and-verification). Omit the sets
+for an explicit full rebuild comparison.
 `CHECK_MEMORY` can lower the 4 GiB limit for the image build and check container.
 `make check` exports no artifacts. Explicit `make build` exports `.cloudflare/output/v1/`;
 explicit `make test` exports only configured

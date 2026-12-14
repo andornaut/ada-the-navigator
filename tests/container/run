@@ -5,7 +5,7 @@ checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 action=${1:-check}
 if (( $# )); then shift; fi
 read -r -a tasks <<< "${CHECK_TASKS:-}"
-if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != command && ${action} != test:game-kit ]]; then
+if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != command && ${action} != test:game-kit && ${action} != test:art ]]; then
     printf '%s\n' 'CHECK_TASKS must declare at least one of lint, test or build.' >&2
     exit 2
 fi
@@ -18,6 +18,10 @@ done
 case "${action}" in
     check|exec|command) ;;
     test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
+    test:art)
+        CHECK_ADMISSION=tests/container/admit
+        CHECK_SOURCE_IDENTITY=${CHECK_SOURCE_IDENTITY:-tools/checks.mjs}
+        ;;
     lint|test|build)
         if [[ -z ${declared[${action}]:-} ]]; then printf 'This project does not declare a %s check.\n' "${action}" >&2; exit 2; fi
         ;;
@@ -269,7 +273,6 @@ run_category() {
     fi
     if [[ ${category} == command ]]; then dispatcher='exec'; phase='exec'; fi
     if [[ ${category} == test:* ]]; then phase='test'; fi
-    if [[ ${category} == test:art ]]; then export_category=0; fi
     run_admission "${phase}"
     if [[ ${category} == exec ]]; then
         printf 'CLEANUP (added %s): Remove only after the owned container is absent.\nrun=%s\nscratch=%s\ncidfile=%s\n' \
@@ -331,31 +334,18 @@ retire_container() {
     timeout --signal=TERM --kill-after=2 10 docker rm "$(cat "${cidfile}")" >/dev/null
     unlink "${cidfile}"
 }
-run_check_phase() {
-    if [[ $1 == test && $# == 1 ]]; then
-        if [[ ${export_requested} == 1 ]]; then
-            run_category test:art >&2
-        else
-            run_category test:art
-        fi
-        retire_container
-        run_category test:unit
-    else
-        run_category "$@"
-    fi
-}
 if [[ ${action} == check ]]; then
     for task in "${tasks[@]}"; do
-        run_check_phase "${task}"
+        run_category "${task}"
         retire_container
     done
 else
     focused=()
     if [[ ${action} == test && -n ${TEST_ARGS:-} ]]; then read -r -a focused <<< "${TEST_ARGS}"; fi
     if [[ ${export_requested} == 1 ]]; then
-        run_check_phase "${action}" "${focused[@]}" "$@" > "${scratch}/artifacts.tar"
+        run_category "${action}" "${focused[@]}" "$@" > "${scratch}/artifacts.tar"
     else
-        run_check_phase "${action}" "${focused[@]}" "$@"
+        run_category "${action}" "${focused[@]}" "$@"
     fi
 fi
 if [[ ${action} != exec ]]; then

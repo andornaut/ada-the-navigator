@@ -264,12 +264,34 @@ Needle's Avi portraits, `phantom-portraits.ts` Phantom's Blurb portraits, and
 conversation sheets. No generated kit source or assets
 from another game's build pipeline are required.
 
-Run `node art/build.ts --check` in a clean checkout with the locked
-dependencies to verify the tracked art rebuild. [The path list](build-paths.json)
-claims each physical output and each retained static file individually.
-Manifests and project metadata are seeded by the checkout because their
-producers preserve authored rows, installed packing selections and row order.
-The check also covers the app-icon review sheet, fleet tops and staged icon rows.
+### Rebuild and verification
+
+Routine unfiltered tests check the shipped files against [build-paths.json](build-paths.json)
+and verify art and font consumer contracts. The path list claims each physical
+output and each retained static file individually. Manifests and project
+metadata seed regeneration because their producers preserve authored rows,
+installed packing selections and row order.
+
+For a producer or asset input change, identify the affected sets in
+[build.ts](build.ts) and run `tests/container/run test:art SET...`. The build
+table names each producer and declares its downstream relationships. The
+path list maps each set to its physical outputs. Art Kit checks the named
+sets and every declared downstream set against the shipped bytes.
+
+| Changed input                                                    | Starting set                                  |
+| ---------------------------------------------------------------- | --------------------------------------------- |
+| Ship hull, material geometry or shared ship pose inputs          | `ship jump`                                   |
+| Galaxy layout or palette data published by the galaxies producer | `galaxies`                                    |
+| Rock or ore inputs                                               | `asteroids`                                   |
+| Station, friendly craft or job art inputs                        | `world`                                       |
+| Story scene source frames, or only composition rules             | `story` or `story-compositions`, respectively |
+| Packed UI icon inputs                                            | `ui`                                          |
+| AdaUI font sources or its subset producer                        | `fonts`                                       |
+
+Ordinary source edits still run glyph coverage. Run the `fonts` set when a
+change requires regenerated subsets. When shared producer code affects
+several sets, name every consumer. Use `tests/container/run test:art` for a
+full deterministic comparison when the affected sets cannot be bounded.
 
 The controls producer reads the four Chibi input pairs in
 `art/sources/chibi-controls/`. They come from `public/art/sprites/` at source
