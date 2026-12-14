@@ -475,7 +475,7 @@ describe("Captain Cadence admission and outcome", () => {
       model = completeEye(173);
       flight = model.state.flight!;
       // Admit Crossbow beyond every mount's reach, so its first opportunity survives the warning.
-      boss = nearCrossbow(model, 460);
+      boss = nearCrossbow(model, 540);
       definition = enemyEquipmentDefinition(4, boss.enemy!);
       world = flightWorldContext(flight);
       const weapon = definition.hardpoints.find(
@@ -488,6 +488,7 @@ describe("Captain Cadence admission and outcome", () => {
       placement = questGuardPlacementContext(CONTENT, flight);
       model.step(SIMULATION_STEP_SECONDS, idle);
       expect(activeCrossbowSector(flight)?.phase).toBe("warning");
+      expect(boss.enemy?.firePhasesInitialized).toBeUndefined();
       expect(model.conversation).toMatchObject({
         speaker: "astra",
         text: "Crossbow fires to one side at a time. Look for the marked lane.",

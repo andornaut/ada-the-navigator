@@ -278,7 +278,7 @@ Provisional parameters:
 
 | Parameter                   | Setting                                           |
 | --------------------------- | ------------------------------------------------- |
-| Fighting range              | 350 world units                                   |
+| Fighting range              | Longest fixed reach among mounted enemy weapons   |
 | `hitAndRun` retreat trigger | 3 volleys or a hit                                |
 | `siege` advance speed       | Half of top speed                                 |
 | `escort` station ring       | 60 world units beyond the leader's spacing radius |
@@ -921,7 +921,7 @@ Archie's defence grid. It uses `stationary`, like a hostile station.
 | Draw chance            | 40% each time a guarded site loads                           |
 | Distance from the site | 160 world units beyond both its own and the site's footprint |
 | Turrets                | 2, or 3 in Phantom                                           |
-| Fire reach             | 350 world units                                              |
+| Fire reach             | Fixed reach of the turret weapon                             |
 
 ## Phantom roster
 

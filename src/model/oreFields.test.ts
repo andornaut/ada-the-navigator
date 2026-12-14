@@ -353,9 +353,9 @@ describe("platform", () => {
     }
   });
 
-  it("fires only within its 350 engagement range and never pursues", () => {
-    expect(fly(340, 2).shots.length).toBeGreaterThan(0);
-    const far = fly(360, 2);
+  it("fires only within its 400 engagement range and never pursues", () => {
+    expect(fly(385, 2).shots.length).toBeGreaterThan(0);
+    const far = fly(420, 2);
     expect(far.shots).toEqual([]);
     expect(far.state.position).toEqual({ x: 0, y: 0 });
   });

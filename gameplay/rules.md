@@ -1419,12 +1419,12 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
 
   | Weapon        | Ada | Enemy                    |
   | ------------- | --: | ------------------------ |
-  | Laser         | 300 | 350                      |
-  | Multi-Laser   | 300 | 350                      |
-  | Phaser        | 300 | 350                      |
+  | Laser         | 300 | 400                      |
+  | Multi-Laser   | 300 | 400                      |
+  | Phaser        | 300 | 400                      |
   | Rapid Missile | 220 | 350                      |
   | Heavy Missile | 220 | 350                      |
-  | Scattershot   | 125 | 125                      |
+  | Scattershot   | 125 | 200                      |
   | Ring burst    |   – | 200                      |
   | Charged Lance |   – | The game area's width    |
   | Mine layer    |   – | Contact with a laid mine |

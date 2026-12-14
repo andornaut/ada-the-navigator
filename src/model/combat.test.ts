@@ -329,7 +329,7 @@ describe("integrated combat", () => {
     }
     stepFlight(CONTENT, 0.01, wide, flight);
     expect({ x: target.x, y: target.y }).not.toEqual(before);
-    // The Scattershots' 125 reach does not cover Ada at 250.
+    // The Scattershots' 200 reach does not cover Ada at 250.
     const standing = definition.hardpoints.flatMap((part) => {
       if (part.kind !== "weapon" || part.fixed || part.fire.weapon === "scattershot") {
         return [];
@@ -576,7 +576,7 @@ describe("integrated combat", () => {
     expect(beam!.fired).toBe(false);
     expect(flight.shield).toBe(shield);
     stepFlight(CONTENT, 0.15, idle, flight);
-    expect(beam).toMatchObject({ fired: true, stopped: false });
+    expect(beam).toMatchObject({ fired: true, range: 400, stopped: false });
     expect(flight.shield).toBeCloseTo(
       shield - weaponAt("phaser", 3).damageRatio * CONTENT.tuning.flight.playerShotDamage,
       9,
@@ -716,7 +716,7 @@ describe("integrated combat", () => {
 
   it("releases a capital mount's three Scattershot rows at its shared weapon level", () => {
     const flight = emptyIn(6);
-    // Within the Scattershot's 125 reach from its muzzle on the bow's claw, nose on to Ada.
+    // Within the Scattershot's 200 reach from its muzzle on the bow's claw, nose on to Ada.
     const { mount, target } = armedWith("capital", 6, "scattershot", { x: 160, y: 0 });
     const definition = enemyEquipmentDefinition(6, target.enemy!);
     const part = definition.hardpoints.find((part) => part.id === mount);
@@ -745,7 +745,7 @@ describe("integrated combat", () => {
       expect(shot.damage).toBeCloseTo(
         CONTENT.tuning.flight.playerShotDamage * fireDamageRatio(profile),
       );
-      expect(shot.life * profile.projectileSpeed).toBeCloseTo(125, 12);
+      expect(shot.life * profile.projectileSpeed).toBeCloseTo(200, 12);
       expect(shot.fade?.fadeStartFraction).toBe(0.65);
     }
     const middle = queued.slice(0, second).map(({ shot }) => shot.id);
@@ -1403,11 +1403,10 @@ describe("combat admission and subframe firing", () => {
       stepFlight(CONTENT, 1 / 60, input, flight);
       return flight.shots.filter((shot) => shot.enemy).length;
     };
-    // (220, 220) projects below the 720x360 view, within the Laser's 350 reach; (260, 260)
-    // lies beyond it.
+    // (270, 270) projects below the 720x360 view and lies between the old and new reaches.
     expect(shots({ x: 150, y: 150 })).toBe(1);
-    expect(shots({ x: 220, y: 220 })).toBe(1);
-    expect(shots({ x: 260, y: 260 })).toBe(0);
+    expect(shots({ x: 270, y: 270 })).toBe(1);
+    expect(shots({ x: 295, y: 295 })).toBe(0);
   });
 
   it("does not hit Ada before a delayed bolt can reach her collision boundary", () => {

@@ -119,7 +119,7 @@ it("chases an opening target across the seam using actual motion instead of aim 
   };
   const context: EnemyContext = {
     ...observation(state),
-    player: { x: -119700, y: 0 },
+    player: { x: -119690, y: 0 },
     playerDisplacement: { x: 2, y: 0 },
     playerTrend: { x: -200, y: 0 },
     playerVelocity: { x: -200, y: 0 },
@@ -343,20 +343,20 @@ describe("enemy rules", () => {
     }
   });
 
-  it("fights within 350, its longest weapon reach, and only within it, for every enemy", () => {
+  it("fights within 400, its longest weapon reach, and only within it, for every enemy", () => {
     for (const archetype of ["swarm", "fighter", "interceptor", "frigate", "capital"] as const) {
       const definition = enemyCatalog[archetype];
-      expect(fightingRange(definition)).toBe(350);
+      expect(fightingRange(definition)).toBe(400);
       const state = { ...spawn(archetype, definition), engaged: true, pursuitSeconds: 5 };
       const inside = stepEnemy(
         definition,
-        { ...observation(state), player: { x: 349, y: 0 } },
+        { ...observation(state), player: { x: 399, y: 0 } },
         state,
       );
       expect(inside.state.pursuitSeconds, archetype).toBe(0);
       const outside = stepEnemy(
         definition,
-        { ...observation(state), player: { x: 351, y: 0 } },
+        { ...observation(state), player: { x: 401, y: 0 } },
         state,
       );
       expect(outside.state.pursuitSeconds, archetype).toBeGreaterThan(5);
@@ -874,7 +874,7 @@ describe("enemy rules", () => {
       disabled: true,
       hardpoints: original.hardpoints.map((part) => ({ ...part, hp: 0 })),
     };
-    // Ahead of the hull, within the front-most Scattershots' 125 reach and every other turret's.
+    // Ahead of the hull, within the front-most Scattershots' 200 reach and every other turret's.
     const ahead = (ship: EnemyState) => ({ ...observation(ship), player: { x: 0, y: -90 } });
     const healthy = stepEnemy(definition, ahead(original), original);
     const result = stepEnemy(definition, ahead(state), state);
@@ -959,19 +959,19 @@ describe("enemy ship physics and hull rotation", () => {
     };
     expect(pick("swarm")).toEqual({
       behaviour: "swarm",
-      engagement: 350,
+      engagement: 400,
       hp: 2,
       sizeRatio: ENEMY_SIZE_RATIOS.swarm,
     });
     expect(pick("fighter")).toEqual({
       behaviour: "hitAndRun",
-      engagement: 350,
+      engagement: 400,
       hp: 4,
       sizeRatio: ENEMY_SIZE_RATIOS.fighter,
     });
     expect(pick("interceptor")).toEqual({
       behaviour: "strafe",
-      engagement: 350,
+      engagement: 400,
       hp: 3,
       sizeRatio: ENEMY_SIZE_RATIOS.interceptor,
     });
@@ -983,13 +983,13 @@ describe("enemy ship physics and hull rotation", () => {
     });
     expect(pick("frigate")).toEqual({
       behaviour: "siege",
-      engagement: 350,
+      engagement: 400,
       hp: 10,
       sizeRatio: ENEMY_SIZE_RATIOS.frigate,
     });
     expect(pick("capital")).toEqual({
       behaviour: "siege",
-      engagement: 350,
+      engagement: 400,
       hp: 18,
       sizeRatio: ENEMY_SIZE_RATIOS.capital,
     });
