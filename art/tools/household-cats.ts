@@ -26,4 +26,9 @@ for (const name of ["gadget", "kiwi"] as const) {
     });
   }
 }
-replaceEntries("core", (id) => id.startsWith("household-"), entries);
+replaceEntries(
+  "core",
+  (id) => id.startsWith("household-"),
+  entries,
+  (id) => id === "enemy-retaliatorCargoHauler-0",
+);

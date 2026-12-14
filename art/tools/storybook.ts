@@ -5,7 +5,7 @@ import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { adaSkywatch, pennySitting, type Sprite } from "./family-sprites.ts";
-import { editManifest } from "./manifest.ts";
+import { replaceEntries } from "./manifest.ts";
 import { type RgbaImage, writePng } from "./paint.ts";
 import { json } from "./projection.ts";
 import { FIGURES as ROUTE_FIGURES } from "./route-sky.ts";
@@ -95,11 +95,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   for (const [id, { image }] of Object.entries(sprites)) {
     writePng(`${art}${storyPath(id).slice("/art/".length)}`, image);
   }
-  // Each sprite's row keeps its place among the story rows.
-  editManifest("core", (manifest) => {
-    manifest.assets = manifest.assets.map((asset) =>
-      sprites[asset.id] ? spriteEntry(asset.id, sprites[asset.id]!) : asset,
-    );
-  });
+  replaceEntries(
+    "core",
+    (id) => Object.hasOwn(sprites, id),
+    Object.entries(sprites).map(([id, sprite]) => spriteEntry(id, sprite)),
+    (id) => id === "title-field",
+  );
   writeFileSync(`${art}story-transition.json`, json(TRANSITION));
 }
