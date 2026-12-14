@@ -268,12 +268,12 @@ from another game's build pipeline are required.
 
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
-committed input and output fingerprints for app icons, controls and AdaUI fonts. It runs
+committed input and output fingerprints for app icons and AdaUI fonts. It runs
 zero producers. Other groups retain inventory and consumer checks and need the
 deterministic rebuild check for freshness after relevant changes.
 
-Use `node art/build.ts --plan app-icon`, `--plan controls` or `--plan fonts`
-to identify affected outputs. In a writable
+For app icons or fonts, use `node art/build.ts --plan app-icon` or
+`node art/build.ts --plan fonts` to identify affected outputs. In a writable
 isolated build checkout, use `--regenerate` with the same phase to rebuild
 affected outputs and update its receipt. Review and version the receipt with
 the source and produced bytes. Use `--regenerate-all` with the phase if its

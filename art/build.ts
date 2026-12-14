@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   copyFileSync,
+  existsSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -16,6 +17,7 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
+import { GALAXIES, manifestUrl } from "./tools/manifest.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -43,6 +45,7 @@ function buildStoryCompositions() {
   const candidate = mkdtempSync(join(tmpdir(), "ada-story-"));
   try {
     run("art/tools/story-compositions.ts", candidate);
+    run("art/tools/story-composition-rows.ts", join(candidate, "story-compositions.json"));
     for (const file of paths["story-compositions"]) {
       mkdirSync(dirname(file), { recursive: true });
       copyFileSync(join(candidate, file.slice("public/art/".length)), file);
@@ -103,12 +106,30 @@ function buildFonts() {
   }
 }
 
+let freshManifests = false;
+
+function buildGalaxies() {
+  if ((["core", ...GALAXIES] as const).some((id) => !existsSync(`public${manifestUrl(id)}`))) {
+    run("art/tools/core-manifest-seed.ts", "--initialize");
+    run("art/tools/retained-portrait-seed.ts");
+    freshManifests = true;
+  }
+  run("art/tools/galaxies.ts");
+}
+
+function buildFleet() {
+  run("art/tools/fleet.ts");
+  run("art/tools/core-manifest-seed.ts", "--ore-nugget");
+  run("art/tools/heavies.ts");
+  run("art/tools/hostile-stations.ts");
+}
+
 const sets = {
-  galaxies: { build: tools("galaxies"), outputs: paths.galaxies },
+  galaxies: { build: buildGalaxies, outputs: paths.galaxies },
   ship: { build: tools("ship", "ship-retro-jets"), outputs: paths.ship },
   jump: { build: tools("quantum-jump"), outputs: paths.jump },
   "app-icon": { build: tools("app-icon"), outputs: paths["app-icon"] },
-  fleet: { build: tools("fleet", "heavies", "hostile-stations"), outputs: paths.fleet },
+  fleet: { build: buildFleet, outputs: paths.fleet },
   asteroids: {
     build: tools("asteroids", "ore-field"),
     needs: ["galaxies"],
@@ -153,6 +174,7 @@ const sets = {
   portraits: {
     build: tools(
       "portraits",
+      "packed-cast-seed",
       "sunflower-portraits",
       "cartwheel-portraits",
       "whirlpool-portraits",
@@ -169,7 +191,10 @@ const sets = {
   },
   ui: { build: buildUi, needs: ["world"], outputs: paths.ui },
   fonts: {
-    build: buildFonts,
+    build: () => {
+      if (freshManifests && fullBuild) run("art/tools/finalize-manifests.ts");
+      buildFonts();
+    },
     needs: ["backdrop", "controls", "jump", "portraits", "previews", "story-compositions", "ui"],
     outputs: paths.fonts,
   },
@@ -326,6 +351,7 @@ const usage = [
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
+const fullBuild = args.length === 0 || (mode === "--check" && args.length === 1);
 if (mode === "--check-inventory" && args.length === 1) {
   buildOrder(sets);
   checkInventory();
@@ -361,4 +387,7 @@ if (mode === "--check-inventory" && args.length === 1) {
     },
     args,
   );
+  if (process.exitCode === 0 && fullBuild) {
+    run("art/tools/core-manifest-seed.ts", "--check");
+  }
 }

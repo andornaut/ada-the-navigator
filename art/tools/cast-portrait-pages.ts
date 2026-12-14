@@ -13,7 +13,7 @@ import { spriteSheet } from "@andornaut/art-kit/build/spriteSheet";
 
 import { CAST, type CastKey, castFrames, castSheet } from "../../src/data/cast.ts";
 import { type Portrait, portraitSheets, writePortraits } from "./bust-sheets.ts";
-import { readManifest } from "./manifest.ts";
+import { mergeEntries, readManifest } from "./manifest.ts";
 
 type Point = { x: number; y: number };
 type SheetRow = {
@@ -170,24 +170,43 @@ export function writePackedCastIfSelected(
   const placed = home === "andromeda" || home === "needle";
   if (rows.length !== legacyPaths.size) throw new Error(`Incomplete ${home} portrait selection`);
   const pages = authoredCastPages(home, portraits);
-  for (const { file, height, members, size, width } of pages) {
-    const displaySize = size === "compact" ? 44 : undefined;
-    for (const { crop, frames, frameSize, id } of members) {
-      const row = rows.find((entry) => entry.id === id);
-      if (
-        !row ||
-        row.path !== prefix + file ||
-        row.width !== width ||
-        row.height !== height ||
-        (!placed && (crop.x !== 0 || !isDeepStrictEqual(frames, { neutral: 0 }))) ||
-        row.frameWidth !== (placed ? frameSize : undefined) ||
-        row.frameHeight !== (placed ? frameSize : undefined) ||
-        row.displayWidth !== displaySize ||
-        row.displayHeight !== displaySize ||
-        !isDeepStrictEqual(row.frames, frames) ||
-        !isDeepStrictEqual(row.portraitCrop, crop)
-      ) {
-        throw new Error(`Invalid packed ${home} portrait selection: ${id}`);
+  const fresh = rows.every((row) => row.path === undefined);
+  if (fresh) {
+    const entries = pages.flatMap(({ file, height, width, size, members }) =>
+      members.map(({ crop, id, frames, frameSize }) => ({
+        id,
+        path: prefix + file,
+        width,
+        height,
+        ...(size === "compact" ? { displayWidth: 44, displayHeight: 44 } : {}),
+        facing: "front",
+        pivot: { x: 0.5, y: 0.5 },
+        ...(placed ? { frameWidth: frameSize, frameHeight: frameSize } : {}),
+        frames,
+        portraitCrop: { x: crop.x, y: crop.y, width: crop.width, height: crop.height },
+      })),
+    );
+    mergeEntries(home, (id) => legacyPaths.has(id), entries);
+  } else {
+    for (const { file, height, members, size, width } of pages) {
+      const displaySize = size === "compact" ? 44 : undefined;
+      for (const { crop, frames, frameSize, id } of members) {
+        const row = rows.find((entry) => entry.id === id);
+        if (
+          !row ||
+          row.path !== prefix + file ||
+          row.width !== width ||
+          row.height !== height ||
+          (!placed && (crop.x !== 0 || !isDeepStrictEqual(frames, { neutral: 0 }))) ||
+          row.frameWidth !== (placed ? frameSize : undefined) ||
+          row.frameHeight !== (placed ? frameSize : undefined) ||
+          row.displayWidth !== displaySize ||
+          row.displayHeight !== displaySize ||
+          !isDeepStrictEqual(row.frames, frames) ||
+          !isDeepStrictEqual(row.portraitCrop, crop)
+        ) {
+          throw new Error(`Invalid packed ${home} portrait selection: ${id}`);
+        }
       }
     }
   }

@@ -1,0 +1,53 @@
+[
+  {
+    "before": "ore-nugget",
+    "groups": [
+      "enemy-archie",
+      "enemy-archie-command-intact",
+      "enemy-archie-command-destroyed",
+      "enemy-archie-engine-left-intact",
+      "enemy-archie-engine-left-destroyed",
+      "enemy-archie-engine-right-intact",
+      "enemy-archie-engine-right-destroyed",
+      "enemy-archie-weapon-left-intact",
+      "enemy-archie-weapon-left-destroyed",
+      "enemy-archie-weapon-right-intact",
+      "enemy-archie-weapon-right-destroyed",
+      "enemy-archie-weapon-rear-left-intact",
+      "enemy-archie-weapon-rear-left-destroyed",
+      "enemy-archie-weapon-rear-right-intact",
+      "enemy-archie-weapon-rear-right-destroyed",
+      "enemy-archie-claw-left-intact",
+      "enemy-archie-claw-left-destroyed",
+      "enemy-archie-claw-left-capped",
+      "enemy-archie-claw-right-intact",
+      "enemy-archie-claw-right-destroyed",
+      "enemy-archie-claw-right-capped",
+      "enemy-archie-stern-left-intact",
+      "enemy-archie-stern-left-destroyed",
+      "enemy-archie-stern-left-capped",
+      "enemy-archie-stern-right-intact",
+      "enemy-archie-stern-right-destroyed",
+      "enemy-archie-stern-right-capped",
+      "enemy-archie-hopper-top",
+      "enemy-archie-triple-top"
+    ]
+  },
+  {
+    "before": "enemy-capital-gun-top-0",
+    "groups": ["enemy-archie-lance-top"]
+  },
+  {
+    "before": "enemy-retaliator-turret-intact-0",
+    "groups": ["enemy-archie-rail-top"]
+  },
+  {
+    "before": null,
+    "groups": [
+      "enemy-archie-prow-left-intact",
+      "enemy-archie-prow-left-destroyed",
+      "enemy-archie-prow-right-intact",
+      "enemy-archie-prow-right-destroyed"
+    ]
+  }
+]

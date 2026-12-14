@@ -27,7 +27,7 @@ import {
 } from "./bust.ts";
 import { type Portrait, portraitSheets, writePortraits } from "./bust-sheets.ts";
 import { packCastStrips } from "./cast-portrait-pages.ts";
-import { readManifest } from "./manifest.ts";
+import { mergeEntries, readManifest } from "./manifest.ts";
 
 type Goo = { base: string; shade: string; light: string };
 const ORCHID: Goo = { base: "e48fd4", light: "ffd6f4", shade: "b05aa6" };
@@ -213,7 +213,24 @@ if (process.argv.length === 3 && process.argv[2] === "--packed-candidate") {
     )
   ) {
     const pages = packedPages();
-    validatePackedRows(rows, pages);
+    if (rows.length === legacyPaths.size && rows.every((row) => row.path === undefined)) {
+      const entries = pages.flatMap(({ file, height, width, members }) =>
+        members.map(({ id, crop }) => ({
+          id,
+          path: "/art/" + folder + "/" + file,
+          width,
+          height,
+          ...(id.endsWith("-compact") ? { displayWidth: 44, displayHeight: 44 } : {}),
+          facing: "front",
+          pivot: { x: 0.5, y: 0.5 },
+          frames: { neutral: 0 },
+          portraitCrop: crop,
+        })),
+      );
+      mergeEntries("phantom", (id) => legacyPaths.has(id), entries);
+    } else {
+      validatePackedRows(rows, pages);
+    }
     writePacked(new URL(`../../public/art/${folder}/`, import.meta.url), pages);
     console.log("wrote the selected Phantom portrait pages");
   } else {

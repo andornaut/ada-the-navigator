@@ -21,6 +21,7 @@ import {
   platformSignatureTiers,
   type SignatureTier,
 } from "../../src/data/enemySignatures.ts";
+import archiePacking from "../sources/archie-heavy-packing.json" with { type: "json" };
 
 import { CAPITAL_TOPS, capitalWeapons } from "./capital-tops.ts";
 import {
@@ -55,6 +56,7 @@ import { restrainHeavyHull } from "./heavy-restraint.ts";
 import { svgText } from "./svg-text.ts";
 import { ADA_MODEL_SPAN, enemySizeRatio, normalizeHeavy, sizeReceipts } from "./enemy-size.ts";
 import {
+  editManifest,
   GALAXIES,
   mergeEntries,
   mergeSidecars,
@@ -2083,6 +2085,8 @@ function heavyHeadingSheets(
   selection: HeadingSelection,
   text: (file: string) => string | undefined,
   entries: readonly Entry[],
+  installed: readonly Entry[],
+  fresh: boolean,
 ) {
   const { manifest, prefix, directory } = target;
   const { craft, section } = selection;
@@ -2093,17 +2097,17 @@ function heavyHeadingSheets(
       : 1;
   const part = (entry: Entry) => entry.hardpoint !== undefined || entry.top !== undefined;
   const owns = (entry: Entry) => entry.archetype === craft && part(entry) === (section === "part");
-  const installed: Entry[] = readManifest(manifest).assets;
   const current = installed.filter(owns);
   const currentById = new Map(current.map((entry) => [entry.id, entry]));
   const packed = current.filter(({ svgSheet }) => svgSheet === true).length;
   const batch =
     section === "part" &&
-    installed.some(
-      ({ path }) =>
-        typeof path === "string" && path.startsWith(directory + batchSheetPrefix(craft)),
-    );
-  if (!batch && packed === 0) return undefined;
+    (fresh ||
+      installed.some(
+        ({ path }) =>
+          typeof path === "string" && path.startsWith(directory + batchSheetPrefix(craft)),
+      ));
+  if (!fresh && !batch && packed === 0) return undefined;
 
   const selected = entries.filter(owns);
   const groups = new Map<string, Entry[]>();
@@ -2122,7 +2126,7 @@ function heavyHeadingSheets(
   if (
     groups.size !== expectedGroups ||
     selected.length !== expectedGroups * ENEMY_HEADINGS ||
-    (!batch && current.length !== selected.length) ||
+    (!fresh && !batch && current.length !== selected.length) ||
     currentById.size !== current.length ||
     (packed !== 0 && packed !== current.length)
   ) {
@@ -2197,7 +2201,9 @@ function heavyHeadingSheets(
           row.path !== directory + file ||
           !standalone?.startsWith(root) ||
           !standalone.endsWith("</svg>") ||
-          (row.top === undefined && !isDeepStrictEqual(currentById.get(row.id), replacement))
+          (!fresh &&
+            row.top === undefined &&
+            !isDeepStrictEqual(currentById.get(row.id), replacement))
         ) {
           throw new Error(`Invalid ${manifest} ${craft} part batch selection or source: ${row.id}`);
         }
@@ -2253,10 +2259,11 @@ function heavyHeadingSheets(
         const oldPath = directory + file;
         const currentRow = currentById.get(id);
         if (
-          !currentRow ||
           row.path !== (row.svgSheet === true ? path : oldPath) ||
-          currentRow.path !== (packed ? path : oldPath) ||
-          (!packed && !isDeepStrictEqual(currentRow, row))
+          (!fresh &&
+            (!currentRow ||
+              currentRow.path !== (packed ? path : oldPath) ||
+              (!packed && !isDeepStrictEqual(currentRow, row))))
         ) {
           throw new Error(`${manifest} does not own the expected frame: ${id}`);
         }
@@ -2288,22 +2295,53 @@ function applyHeavySheets(
   return entries.map((entry) => pack.replacements.get(entry.id) ?? entry);
 }
 
-/** Keep installed part and hull sheets and exclude their loose frames from an ordinary export. */
-function packInstalledHeavyParts(files: Map<string, string>, entries: readonly Entry[]) {
+/** Keep installed packing or use the shipped layout when Core has no Archie rows. */
+function packHeavyParts(
+  files: Map<string, string>,
+  entries: readonly Entry[],
+  installed: readonly Entry[],
+  fresh: boolean,
+) {
   const text = (file: string) => files.get(file);
   const parts = heavyHeadingSheets(
     corePartTarget,
     { craft: "archie", section: "part" },
     text,
     entries,
+    installed,
+    fresh,
   );
   const hull = heavyHeadingSheets(
     corePartTarget,
     { craft: "archie", section: "hull" },
     text,
     entries,
+    installed,
+    fresh,
   );
   return applyHeavySheets(files, applyHeavySheets(files, entries, parts), hull);
+}
+
+/** Insert only Archie rows. The rest of Core supplies the three placement anchors. */
+function placeFreshArchie(installed: readonly Entry[], entries: readonly Entry[]): Entry[] {
+  const assets = [...installed];
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  for (const { before, groups } of archiePacking) {
+    const at = before === null ? assets.length : assets.findIndex(({ id }) => id === before);
+    if (at < 0) throw new Error(`Core is missing the Archie packing anchor: ${before}`);
+    const rows = groups.flatMap((group) =>
+      Array.from({ length: ENEMY_HEADINGS }, (_, heading) => {
+        const id = `${group}-${heading}`;
+        const row = byId.get(id);
+        if (!row) throw new Error(`No generated Archie packing row for ${id}`);
+        byId.delete(id);
+        return row;
+      }),
+    );
+    assets.splice(at, 0, ...rows);
+  }
+  if (byId.size) throw new Error(`No Archie packing slot for ${[...byId.keys()].join(", ")}`);
+  return assets;
 }
 
 async function main() {
@@ -2322,7 +2360,6 @@ async function main() {
     const styled = restrainHeavyHull(craft);
     return build(styled, place(offsets, styled));
   });
-  mkdirSync(dir, { recursive: true });
   const files = new Map<string, string>();
   const entries: Entry[] = [];
   for (const result of results) {
@@ -2340,15 +2377,24 @@ async function main() {
     entries.push(...result.entries);
   }
   if (out === undefined) {
-    const outputEntries = packInstalledHeavyParts(files, entries);
+    const installed = readManifest("core").assets;
+    const fresh = !installed.some(({ id }) => owns(id));
+    const outputEntries = packHeavyParts(files, entries, installed, fresh);
+    const freshAssets = fresh ? placeFreshArchie(installed, outputEntries) : undefined;
+    mkdirSync(dir, { recursive: true });
     const paths = writeOnce("/art/enemies/", new Map(), files);
-    mergeEntries(
-      "core",
-      owns,
-      outputEntries.map((entry) => storedAt(paths, entry)),
-    );
+    const stored = outputEntries.map((entry) => storedAt(paths, entry));
+    if (freshAssets) {
+      const byId = new Map(stored.map((entry) => [entry.id, entry]));
+      editManifest("core", (manifest) => {
+        manifest.assets = freshAssets.map((entry) => byId.get(entry.id) ?? entry);
+      });
+    } else {
+      mergeEntries("core", owns, stored);
+    }
     mergeSidecars("core", ownsSidecar, sidecarsIn(paths));
   } else {
+    mkdirSync(dir, { recursive: true });
     for (const [file, text] of files) {
       writeFileSync(`${dir}${file}`, text);
     }

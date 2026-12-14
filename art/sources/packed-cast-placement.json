@@ -1,0 +1,105 @@
+{
+  "sunflower": [
+    {
+      "before": "craft-stranded-seed-pod-0-a",
+      "ids": [
+        "bramble-portrait",
+        "clover-portrait",
+        "nectar-portrait",
+        "patch-portrait",
+        "rivet-portrait",
+        "saffron-portrait",
+        "bramble-portrait-compact",
+        "clover-portrait-compact",
+        "nectar-portrait-compact",
+        "patch-portrait-compact",
+        "rivet-portrait-compact",
+        "saffron-portrait-compact"
+      ]
+    }
+  ],
+  "cartwheel": [
+    {
+      "before": "backdrop-decoration-cartwheel-1",
+      "ids": [
+        "garnet-portrait",
+        "jasper-portrait",
+        "mica-portrait",
+        "opal-portrait",
+        "quartz-portrait",
+        "slate-portrait",
+        "garnet-portrait-compact",
+        "jasper-portrait-compact",
+        "mica-portrait-compact",
+        "opal-portrait-compact",
+        "quartz-portrait-compact",
+        "slate-portrait-compact"
+      ]
+    }
+  ],
+  "whirlpool": [
+    {
+      "before": "nebula-whirlpool-1",
+      "ids": [
+        "brine-portrait",
+        "coral-portrait",
+        "family-portrait",
+        "marlo-portrait",
+        "ripple-portrait",
+        "brine-portrait-compact",
+        "coral-portrait-compact",
+        "family-portrait-compact",
+        "marlo-portrait-compact",
+        "ripple-portrait-compact"
+      ]
+    }
+  ],
+  "andromeda": [
+    {
+      "before": "settler-greeter-portrait",
+      "ids": [
+        "pip-portrait",
+        "settler-portrait",
+        "pip-portrait-compact",
+        "settler-portrait-compact",
+        "cog-portrait",
+        "dial-portrait",
+        "lumen-portrait"
+      ]
+    },
+    {
+      "before": "settler-greeter-portrait-compact",
+      "ids": ["cog-portrait-compact", "dial-portrait-compact", "lumen-portrait-compact"]
+    }
+  ],
+  "needle": [
+    {
+      "before": "needle-lamp-a",
+      "ids": ["loom-portrait", "loom-portrait-compact"]
+    },
+    {
+      "before": "craft-stranded-glider-0",
+      "ids": [
+        "marsh-portrait",
+        "reed-portrait",
+        "sedge-portrait",
+        "willow-portrait",
+        "marsh-portrait-compact",
+        "reed-portrait-compact",
+        "sedge-portrait-compact",
+        "willow-portrait-compact"
+      ]
+    }
+  ],
+  "phantom": [
+    {
+      "before": "landmark-ghost-light-a",
+      "ids": [
+        "blurb-settler-portrait",
+        "dollop-portrait",
+        "blurb-settler-portrait-compact",
+        "dollop-portrait-compact"
+      ]
+    }
+  ]
+}
