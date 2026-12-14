@@ -469,8 +469,12 @@ them. All values are provisional tuning:
 - Pickups drift with the flow until they leave the current; the tractor beam
   pulls them as usual.
 - A debris river is traveling debris that follows its current's centre line at
-  the peak flow speed, entering at one end and leaving at the other. Its path is
-  fixed, like every moving obstacle's, and never steers toward Ada. The share of
+  the peak flow speed. At the downstream end, each piece coasts along the exit
+  tangent with its solid silhouette and normal collision. Recycle the piece
+  only once its full bounds are outside the view and its margin. A recycled
+  piece enters from outside the view. If an exit must be visible, the piece
+  breaks apart and stops colliding at the break. Only the visual fragments
+  fade. Its path never steers toward Ada. The share of
   currents in the table carry one.
 - Currents show as flowing teal streaks whose direction reads at a glance,
   drawn as a placeholder until Art's streak art lands.
