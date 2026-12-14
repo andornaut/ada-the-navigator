@@ -32,11 +32,11 @@ import {
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { mountDetailContent } from "../detailCardFrame.ts";
+import { renderDetailQuantity } from "../detailQuantity.ts";
 import { createDialoguePaging, DIALOGUE_PANEL_STYLE } from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
   createItemLevelSubtitle,
-  itemDetailName,
   itemDetailProse,
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
@@ -1055,7 +1055,6 @@ function constructedStation(
     focusTarget: (node: InstanceType<typeof Node>) => node.focus(),
     getComputedStyle,
     inCurrentView,
-    itemDetailName,
     itemDetailProse,
     jobArtKind,
     miningContractOreText,
@@ -1067,6 +1066,7 @@ function constructedStation(
     readFrameTurn: () => 0,
     readViewUnit,
     refuse: vi.fn(),
+    renderDetailQuantity,
     renderItemDetailHeader,
     renderUpgradeableItemDetail,
     setButtonRole,
@@ -1288,7 +1288,23 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.buy).not.toHaveBeenCalled();
   const retry = f.parent.querySelector('[data-item="item-0"]')!;
   expect(f.doc.activeElement).toBe(retry);
+  f.request.mockReturnValueOnce({
+    action: f.labels.confirmBuy,
+    item: upgradeableItemDetail({ id: "shield", kind: "equipment" }, 4, {
+      shieldHealth: { capacity: 15, shield: 8 },
+    }),
+    kind: "confirm",
+    price: 10,
+    title: "Buy Shield [4]?",
+  });
   f.activate(retry);
+  const [description, status, quantity, price] = detail.children[0]!.children;
+  expect(description?.children[0]?.textContent).toContain("Absorbs damage and recharges");
+  expect(description?.children[1]?.textContent).toContain("Recharges after");
+  expect(description?.children).toHaveLength(2);
+  expect(status?.textContent).toBe("Fully upgraded.");
+  expect(quantity?.textContent).toBe("8 / 15 HP");
+  expect(price?.textContent).toBe("10");
   expect(detail.querySelectorAll(".ada-confirm-left")).toEqual([]);
   expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe("10");
   f.activate(f.action("confirm-buy"));
@@ -1473,7 +1489,7 @@ it.each([
   expect(row.disabled).toBe(false);
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
-    item: { description: "", name: "Offer" },
+    item: { description: "", name: "Offer", ...(id === "ammo-0" ? { quantity: "×180" } : {}) },
     kind: "inspect",
     price,
     reason,
@@ -1491,6 +1507,14 @@ it.each([
   );
   if (id === "ammo-0") {
     expect(row.querySelector(".ada-price")?.textContent).toBe(String(price));
+    expect(details.title.textContent).toBe("Offer");
+    expect(details.body.children.map((node) => node.textContent)).toEqual([
+      "×180",
+      String(price),
+      reason,
+    ]);
+    expect(details.body.querySelector(".ada-detail-level")).toBeNull();
+    expect(details.body.querySelector(".ada-detail-maxed")).toBeNull();
   }
   const buy = f.parent.querySelector('[data-action="confirm-buy"]')!;
   expect(buy.getAttribute("aria-disabled")).toBe("true");

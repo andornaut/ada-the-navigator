@@ -21,6 +21,7 @@ import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
 import { mountDetailContent } from "../detailCardFrame.ts";
+import { renderDetailQuantity } from "../detailQuantity.ts";
 import {
   createDialoguePaging,
   createDialoguePanel,
@@ -31,7 +32,6 @@ import { createExchangeView, type ExchangePort } from "../exchange/index.ts";
 import {
   createItemLevelSubtitle,
   type ItemDetail,
-  itemDetailName,
   itemDetailProse,
   renderItemDetailHeader,
 } from "../itemDetailContent.ts";
@@ -150,6 +150,7 @@ interface StationDetail {
         readonly emphasis?: boolean;
       };
   readonly brief?: string | undefined;
+  readonly quantity?: string;
   readonly amount?: StationDetailAmount;
   readonly reason?: string | undefined;
   readonly warning?: string | undefined;
@@ -1330,7 +1331,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         { description, maxed, quantity, title: confirmCard.title },
         detail.upgrade,
       );
-      content.push(description, quantity, maxed);
+      content.push(description, maxed, quantity);
     }
     if (detail.description) {
       const description = detail.description;
@@ -1346,6 +1347,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     if (detail.brief) {
       content.push(prose("ada-confirm-about", detail.brief));
+    }
+    if (detail.quantity) {
+      const quantity = document.createElement("div");
+      renderDetailQuantity(quantity, undefined, detail.quantity);
+      content.push(quantity);
     }
     if (detail.amount) {
       if (detail.amount.kind === "stardust") {
@@ -1415,11 +1421,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const requested = catalog === "shop" ? request.item : undefined;
     const upgrade = requested && "identity" in requested ? requested : undefined;
     const item = requested && !("identity" in requested) ? requested : undefined;
-    const title = upgrade
-      ? upgradeDetailTitle(upgrade)
-      : item
-        ? itemDetailName(item)
-        : request.title;
+    const title = upgrade ? upgradeDetailTitle(upgrade) : (item?.name ?? request.title);
     const donation =
       catalog === "projects" && request.kind === "confirm" ? request.price : undefined;
     showConfirmation(
@@ -1436,7 +1438,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title,
         ...(upgrade ? { upgrade } : {}),
-        ...(item?.quantity ? { size: "medium" } : {}),
+        ...(item?.quantity ? { quantity: item.quantity, size: "medium" } : {}),
         levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
         ...(item

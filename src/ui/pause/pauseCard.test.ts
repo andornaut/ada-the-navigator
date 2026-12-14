@@ -1399,28 +1399,45 @@ function createControlsStatements() {
 }
 
 describe("Ship card", () => {
-  it("shows the installed Shield tier, live HP and warning, then restores the Ship row", () => {
-    const { body, pause, root, ship } = cards();
-    pause.setState(
-      state({
-        ship: { ...SHIP, shieldHealth: { capacity: 15, rechargeDelay: 3, shield: 8.2 } },
-      }),
-    );
-    pause.open();
-    button(body.children[0]!, "pause-ship").click();
-    const shield = buttonsOf(ship).find((node) => node.dataset.item === "equipment:shield")!;
-    shield.click();
+  it.each([2, 4])(
+    "keeps level %s Shield prose and status above HP and restores the Ship row",
+    (level) => {
+      const { body, pause, root, ship } = cards();
+      pause.setState(
+        state({
+          ship: {
+            ...SHIP,
+            shield: level,
+            shieldHealth: { capacity: 5 * (level + 1), rechargeDelay: 3, shield: 8.2 },
+          },
+        }),
+      );
+      pause.open();
+      button(body.children[0]!, "pause-ship").click();
+      const shield = buttonsOf(ship).find((node) => node.dataset.item === "equipment:shield")!;
+      shield.click();
 
-    const dismiss = button(root, "dismiss-weapon-detail");
-    expect(dismiss.textContent).toBe("Back");
-    const shown = texts(root);
-    expect(shown).toContain("8 / 15 HP");
-    expect(shown.some((text) => text.includes("Absorbs damage and recharges"))).toBe(true);
-    expect(shown.some((text) => text.includes("you lose all carried ore"))).toBe(true);
-    expect(focused()).toBe(dismiss);
-    dismiss.click();
-    expect(focused()).toBe(shield);
-  });
+      const dismiss = button(root, "dismiss-weapon-detail");
+      expect(dismiss.textContent).toBe("Back");
+      const maxed = root.querySelector(".ada-detail-maxed")!;
+      const [, description, status, quantity] = maxed.parentElement!.children;
+      expect(description?.children[0]?.textContent).toBe(
+        "Absorbs damage and recharges after a quiet stretch.",
+      );
+      expect(description?.children[1]?.textContent).toContain("you lose all carried ore");
+      expect(description?.children[2]?.textContent).toBe(
+        level === 2 ? "Each level adds 5 shield HP." : undefined,
+      );
+      expect(status).toMatchObject({
+        hidden: level === 2,
+        textContent: level === 4 ? "Fully upgraded." : "",
+      });
+      expect(quantity?.textContent).toBe(`8 / ${5 * (level + 1)} HP`);
+      expect(focused()).toBe(dismiss);
+      dismiss.click();
+      expect(focused()).toBe(shield);
+    },
+  );
 
   it("moves focus with no focus ring after a touch and the ring after a key", () => {
     const { body, pause, ship } = cards();

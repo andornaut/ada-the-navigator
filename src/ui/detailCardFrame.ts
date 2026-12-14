@@ -65,8 +65,8 @@ export function createDetailCardFrame(
   const content = mountDetailContent(card.body, [
     levelSubtitle,
     description,
-    quantity,
     ...(dialog === "weapon-detail" ? [maxed] : []),
+    quantity,
   ]);
   const actions = card.footer;
   setFooterAction(footerAction, actions);

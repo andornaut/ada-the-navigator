@@ -277,7 +277,7 @@ function attach(root: InstanceType<typeof fixture.Node>) {
 }
 function detailParts() {
   // The description and quantity follow the optional subtitle in the body stack.
-  const [, description, quantity] = fixture.card.body.children[0]!.children;
+  const [, description, , quantity] = fixture.card.body.children[0]!.children;
   return [description!, quantity!, fixture.card.footer];
 }
 
@@ -365,19 +365,28 @@ it("keeps a separate maximum-level note and clears it when the modal is reused",
     onOpenChange: vi.fn(),
   });
   const origin = new fixture.Node() as unknown as HTMLElement;
-  detail.open(upgradeableItemDetail({ id: "tractor", kind: "equipment" }, 4), origin);
-  const [subtitle, description, quantity, maxed] = fixture.card.body.children[0]!.children;
-  expect(fixture.card.title.textContent).toBe("Tractor beam [4]");
+  detail.open(
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 4, { ammo: 120 }),
+    origin,
+  );
+  const [subtitle, description, maxed, quantity] = fixture.card.body.children[0]!.children;
+  expect(fixture.card.title.textContent).toBe("Rapid Missile [4]");
   expect(subtitle?.hidden).toBe(true);
-  expect(description!.textContent).toBe("Pulls nearby pickups toward your ship.");
-  expect(quantity?.hidden).toBe(true);
+  expect(description!.children.map((line) => line.textContent)).toEqual([
+    "Fires small missiles quickly.",
+    "Explodes on impact or after a short distance.",
+  ]);
   expect(maxed).toMatchObject({ hidden: false, textContent: "Fully upgraded." });
+  expect(quantity).toMatchObject({ hidden: false, textContent: "120" });
   detail.close();
   detail.open(
     upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 3, { ammo: 0 }),
     origin,
   );
   expect(fixture.card.title.textContent).toBe("Rapid Missile [3]");
+  expect(description!.children.at(-1)?.textContent).toBe(
+    "Each level fires faster and hits harder.",
+  );
   expect(quantity!.textContent).toBe("0");
   expect(maxed).toMatchObject({ hidden: true, textContent: "" });
   detail.dispose();
