@@ -46,11 +46,9 @@ for the font producer) and fails on a character the shipped WOFF2 files do not m
 
 ## Container profile and CI
 
-The project launcher `tests/container/run` has SHA-256
-`7109193f5c52089d85bf5794e0d068f3e5ac9b5f68133bbe20fe4c91b9e48084`.
-It builds the repository's custom dependency-cache image from the explicit
-`tests/container/context` inputs. The source Dockerfile uses Node.js 24.24.0 for
-local and CI checks.
+The launcher `tests/container/run` builds the repository's custom
+dependency-cache image from the explicit `tests/container/context` inputs.
+The source Dockerfile uses Node.js 24.24.0 for local and CI checks.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs. Its writable parent permits atomic source-identity restoration without
 writing to the read-only container root. Writable exec retains `/work`.
@@ -64,6 +62,12 @@ for the shipped art inventory and the unit and art tool suites. The inventory
 checks exclusive ownership, missing and extra files, nonempty regular files and
 JSON syntax. The test suites check runtime art contracts and font coverage.
 Focused runs execute the named tests without the aggregate inventory.
+
+The unfiltered test stage has a 600-second wall-clock deadline after
+dependency provisioning. It covers container setup, the inventory, and all
+routine tests in both local and hosted checks. A timeout fails the test
+stage. The launcher logs its monotonic elapsed time and preserves any
+lower configured limit. Lint and the production build are separate stages.
 
 Use `tests/container/run test:art SET...` for deterministic verification of
 [affected art sets](../../art/README.md#rebuild-and-verification). Omit the sets
