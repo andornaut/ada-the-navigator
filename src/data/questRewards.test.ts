@@ -6,7 +6,7 @@ import { drawReward, inRewardRange } from "./questRewards.ts";
 
 describe("quest rewards", () => {
   it.each([
-    [1, ["deliveryLong", "deliveryShort", "hunt", "rescue", "survey"]],
+    [1, ["deliveryLong", "deliveryShort", "rescue", "search", "survey"]],
     [6, ["rescue", "survey"]],
   ] as const)(
     "draws position %i's job quotes from their ranges in steps of 5",

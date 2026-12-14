@@ -10,7 +10,7 @@ export const STORY_ITEM_NAMES: Readonly<Record<string, string>> = {
   toolkit: "Tool kit",
 };
 
-/** Supply-run, delivery, hunt and towed-craft items by the name the jobs and activities use. */
+/** Supply-run, delivery, search and towed-craft items by the name the jobs and activities use. */
 export const CARRIED_ITEM_NAMES: Readonly<Record<string, string>> = {
   "a current skimmer": "Current skimmer",
   "a drifting lamp buoy": "Drifting lamp buoy",

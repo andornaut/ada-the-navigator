@@ -158,13 +158,13 @@ export const STATION_KEEPER_COPY = {
       "We heard your delivery made it through.",
       "The crew at the other end sends their thanks.",
     ],
-    hunt: [
-      "The person who lost that item came by to thank us.",
-      "Word is Ada found what they were missing.",
-    ],
     rescue: [
       "Word got back that you brought a stranded crew to safety.",
       "The rescue crews were glad to hear you got there in time.",
+    ],
+    search: [
+      "The person who lost that item came by to thank us.",
+      "Word is Ada found what they were missing.",
     ],
     survey: [
       "That survey helped us update the local chart.",

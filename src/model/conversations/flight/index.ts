@@ -247,9 +247,8 @@ const rank = (
 
 /**
  * Whether a data trigger is story or quest dialogue that Ada's own action or arrival brings: a
- * chapter event, or her tow attaching to a held job's craft. A hunt's search entry line waits for
- * the gap, so the approach instruction on direct entry shows first and replaces it. Arrival and
- * meeting lines rank as lore and wait for the gap.
+ * chapter event, or her tow attaching to a held job's craft. Arrival and meeting lines rank as
+ * lore and wait for the gap.
  */
 function immediateTrigger(trigger: Conversation["trigger"]): boolean {
   return trigger.kind === "chapter" || (trigger.kind === "job" && trigger.moment === "towAttached");

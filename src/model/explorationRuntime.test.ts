@@ -382,7 +382,7 @@ it("credits fresh far travel at half rate and saves the earned region until a ne
   expect(resumed.state.progress[1].explorationSites).toBeUndefined();
 });
 
-it("posts an admitted near-route hunt on Scan, then accepts and pays through the issuer's board", () => {
+it("posts an admitted near-route search on Scan, then accepts and pays through the issuer's board", () => {
   const world = { worldSide: GALAXY_SIDE };
   for (let seed = 1; seed <= 128; seed++) {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -398,7 +398,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
       continue;
     }
     const site = proceduralPoisNear(
-      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
+      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
       1,
       seed,
       TARGET_MARKER_RANGE,
@@ -423,7 +423,7 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     };
     pilotAt(model, flight, { x: site.x - 250, y: site.y });
     const entry = progress.explorationSites?.[site.id];
-    if (typeof entry !== "object" || entry.kind !== "hunt") {
+    if (typeof entry !== "object" || entry.kind !== "search") {
       continue;
     }
     const issuer = stations.sort(
@@ -438,14 +438,14 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(model.acceptJob(id)).toBe("missing");
     expect(model.state.tasks[1]).toBeUndefined();
     expect(progress.charted).toEqual([]);
-    expect(progress.explorationSites?.[site.id]).toEqual({ kind: "hunt", scanned: true });
+    expect(progress.explorationSites?.[site.id]).toEqual({ kind: "search", scanned: true });
     const [outcome] = model.drainScanOutcomes();
     expect(outcome).toMatchObject({ completions: [], targetId: site.id });
     expect(scanOutcomeLines(outcome!).at(-1)?.text).toBe(
       `A job is waiting at ${outcome!.leadStation}.`,
     );
     const [offer] = model.state.jobs.boards[1]![issuer.id]!;
-    expect(offer).toMatchObject({ id, station: issuer.id, type: "hunt" });
+    expect(offer).toMatchObject({ id, station: issuer.id, type: "search" });
     // Ada has flown past the issuer, so the map shows it.
     exploreAround(progress, [issuer]);
     const issuerMarker = (game: GameModel) =>
@@ -468,13 +468,39 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(flight.track).toBeUndefined();
 
     flight.track = { id: leadQuest, kind: "quest", station: issuer.id };
-    const legacy = restoreSave(model.save());
+    const saved = model.saveDocument();
+    const legacy = restoreSave({
+      ...saved,
+      jobs: {
+        ...saved.jobs,
+        boards: {
+          ...saved.jobs.boards,
+          1: { [issuer.id]: [{ ...offer, type: "hunt" }] },
+        },
+      },
+      progress: {
+        ...saved.progress,
+        1: {
+          ...saved.progress[1],
+          explorationSites: {
+            ...saved.progress[1].explorationSites,
+            [site.id]: { kind: "hunt", scanned: true },
+          },
+        },
+      },
+    });
+    expect(legacy?.progress[1].explorationSites?.[site.id]).toEqual({
+      kind: "search",
+      scanned: true,
+    });
     expect(legacy?.flight).toBeDefined();
     expect(legacy?.flight?.track).toBeUndefined();
     expect(legacy?.jobs.boards[1]?.[issuer.id]).toEqual([offer]);
     delete flight.track;
-    expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(JOB_TUNING.hunt.min);
-    expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.hunt.max);
+    expect(worldDistance(world, issuer, offer!.target)).toBeGreaterThanOrEqual(
+      JOB_TUNING.search.min,
+    );
+    expect(worldDistance(world, issuer, offer!.target)).toBeLessThanOrEqual(JOB_TUNING.search.max);
     expect(restoreSave(model.save())?.jobs.boards[1]![issuer.id]).toEqual([offer]);
     const resumed = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, model.save());
     resumed.continueGame();
@@ -539,10 +565,10 @@ it("posts an admitted near-route hunt on Scan, then accepts and pays through the
     expect(model.state.economy.stardust).toBe(balance + offer!.reward);
     return;
   }
-  throw new Error("No near-route hunt fixture admitted");
+  throw new Error("No near-route search fixture admitted");
 });
 
-it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fallback", async () => {
+it("keeps an unsuccessful Search scan available to retry, then posts the seeded fallback", async () => {
   const seed = 14;
   const world = { worldSide: GALAXY_SIDE };
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -555,7 +581,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
     y: 0,
   }).slice(0, 2);
   const site = proceduralPoisNear(
-    { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
+    { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
     1,
     seed,
     20_000,
@@ -577,14 +603,14 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   progress.stations.push(issuer!.id, other!.id);
   const id = `lead:${site.id}`;
   const next = randomStream(seed, id);
-  const { max, min } = JOB_TUNING.hunt;
+  const { max, min } = JOB_TUNING.search;
   const centres = Array.from({ length: 24 }, () => {
     const reach = min + next() * (max - min);
     const angle = next() * Math.PI * 2;
     return { x: issuer!.x + Math.cos(angle) * reach, y: issuer!.y + Math.sin(angle) * reach };
   });
   const blockers = centres.map((point, index): SpaceObject => {
-    const blockerId = `hunt-clearance:${index}`;
+    const blockerId = `search-clearance:${index}`;
     const archetype = (["frigate", "capital", "platform"] as const)[index % 3]!;
     const definition = enemyDefinition(1, archetype, blockerId);
     return {
@@ -614,7 +640,7 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   };
   expect(centres.every((point) => score(point) < JOB_TUNING.hostileClearance)).toBe(true);
   pilotAt(model, flight, { x: site.x - 250, y: site.y });
-  expect(progress.explorationSites?.[site.id]).toEqual({ kind: "hunt", scanned: false });
+  expect(progress.explorationSites?.[site.id]).toEqual({ kind: "search", scanned: false });
   expect(flight.exploration.pacing?.nextOpportunity).toBe(1);
   expect(model.state.jobs.boards[1]).toBeUndefined();
 
@@ -638,16 +664,16 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
       seed,
       expect.objectContaining({ id: issuer!.id }),
       expect.objectContaining({ id: site.id, x: site.x, y: site.y }),
-      "hunt",
+      "search",
       "scan",
     );
     expect(model.state.notice).toBe("");
     expect(model.conversation).toMatchObject({
       speaker: "astra",
-      text: CONTENT.labels.huntScanRetry,
+      text: CONTENT.labels.searchScanRetry,
     });
     expect(model.contextAction).toBe("scan");
-    expect(progress.explorationSites?.[site.id]).toEqual({ kind: "hunt", scanned: false });
+    expect(progress.explorationSites?.[site.id]).toEqual({ kind: "search", scanned: false });
     expect(model.state.jobs.boards[1]).toBeUndefined();
     expect(model.drainScanOutcomes()).toEqual([]);
   } finally {
@@ -655,13 +681,13 @@ it("keeps an unsuccessful Hunt scan available to retry, then posts the seeded fa
   }
 
   model.interact();
-  expect(progress.explorationSites?.[site.id]).toEqual({ kind: "hunt", scanned: true });
+  expect(progress.explorationSites?.[site.id]).toEqual({ kind: "search", scanned: true });
   const [receipt] = model.drainScanOutcomes();
   expect(receipt).toMatchObject({ completions: [], targetId: site.id });
   expect(scanOutcomeLines(receipt!).at(-1)?.text).toBe(
     `A job is waiting at ${receipt!.leadStation}.`,
   );
-  const posted = [{ id, station: issuer!.id, target: { id: "", ...centres[17]! }, type: "hunt" }];
+  const posted = [{ id, station: issuer!.id, target: { id: "", ...centres[17]! }, type: "search" }];
   expect(model.state.jobs.boards[1]?.[issuer!.id]).toMatchObject(posted);
   expect(model.state.jobs.boards[1]?.[other!.id]).toBeUndefined();
   expect(model.state.tasks[1]).toBeUndefined();
@@ -810,7 +836,7 @@ describe("a posted lead's issuer", () => {
     model.startGalaxy(1);
     const flight = model.state.flight!;
     const site = proceduralPoisNear(
-      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "hunt"] } },
+      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
       1,
       seed,
       20_000,

@@ -616,7 +616,7 @@ describe("emitted primitive marker geometry", () => {
       expect(lesson).toHaveBeenCalledWith("target");
     },
   );
-  it("preserves the primitive Hunt glint art bounds", () => {
+  it("preserves the primitive Search glint art bounds", () => {
     const f = fixture();
     Object.defineProperty(f.model, "jobScenery", {
       value: { glint: { id: "job:lost", x: -2, y: 100 }, landmarks: [] },

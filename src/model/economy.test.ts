@@ -40,7 +40,7 @@ import { enemyStardust, rollEnemyDrop, rollRockAmmoDrop, splitResourcePickup } f
 import { destroyEnemy, dropFromRock } from "./flight/destruction.ts";
 import { createFlight, pickupTouched, stepFlight, wreckId } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { HUNT_GLINT, orePickupSize, pickupOutline, stardustPickupSize } from "./pickupBody.ts";
+import { orePickupSize, pickupOutline, SEARCH_GLINT, stardustPickupSize } from "./pickupBody.ts";
 import { seededRockOre } from "./rockLoot.ts";
 import { MOVING_ROCK_PREFIX } from "./rockRicochet.ts";
 import { shipBody } from "./shipBody.ts";
@@ -1425,7 +1425,7 @@ describe("tractor beam and pickup reach", () => {
     expect(pickupOutline(inside)).toEqual(drawn);
   });
 
-  it("collects a hunt's lost item within 20 world units of Ada's drawn ship, as its glint", () => {
+  it("collects a search's lost item within 20 world units of Ada's drawn ship, as its glint", () => {
     // One pickup rule: every kind reaches 20 past the drawn ship.
     expect(CONTENT.tuning.flight.pickupMargin).toBe(20);
     const value = flight();
@@ -1435,7 +1435,7 @@ describe("tractor beam and pickup reach", () => {
     while (high - low > 1e-3) {
       const middle = (low + high) / 2;
       const at = { x: value.player.x + middle, y: value.player.y };
-      if (outlineGap(HUNT_GLINT!, at, body, value.player) <= 20) {
+      if (outlineGap(SEARCH_GLINT!, at, body, value.player) <= 20) {
         low = middle;
       } else {
         high = middle;
@@ -1443,8 +1443,8 @@ describe("tractor beam and pickup reach", () => {
     }
     const at = (x: number) => ({ x: value.player.x + x, y: value.player.y });
     const { pickupRadius } = CONTENT.tuning.flight;
-    expect(pickupTouched(CONTENT, value, at(high - 0.3), pickupRadius, HUNT_GLINT)).toBe(true);
-    expect(pickupTouched(CONTENT, value, at(high + 1), pickupRadius, HUNT_GLINT)).toBe(false);
+    expect(pickupTouched(CONTENT, value, at(high - 0.3), pickupRadius, SEARCH_GLINT)).toBe(true);
+    expect(pickupTouched(CONTENT, value, at(high + 1), pickupRadius, SEARCH_GLINT)).toBe(false);
   });
 
   it.each(TRACTOR)(

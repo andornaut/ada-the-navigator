@@ -12,7 +12,7 @@ import { GALAXY_ID } from "../../data/galaxies.ts";
 import { JOB_TYPES } from "../../data/jobs.ts";
 import { PROJECTS } from "../../data/projects.ts";
 import { GALAXIES } from "../../data/storybook.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import { SHIP_HEADINGS } from "../../model/nose.ts";
 import { CACHE_POLICY } from "../../pwa/cache/index.ts";
 import { SHIPPED_SHIP_SOURCES } from "../../testing/shippedShipSources.ts";
@@ -105,7 +105,7 @@ describe("artUrls", () => {
     const urls = artUrls(artFiles);
     const ui = read("/art/ui/manifest.json") as { sprites: { png: string }[] };
     const pairs = [
-      ...["activity", ...JOB_TYPES].map((type) => `icon-job-${type}`),
+      ...["activity", ...JOB_TYPES].map((type) => `icon-job-${jobArtKind(type)}`),
       ...Object.values(PROJECTS).flatMap((projects) => projects?.map(({ icon }) => icon) ?? []),
     ];
     const masks = [

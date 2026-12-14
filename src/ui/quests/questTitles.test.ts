@@ -65,8 +65,8 @@ const GENERATED: readonly (readonly [string, string])[] = [
     }
     if (pool.lost.length > 0) {
       cases.push([
-        `huntTitle (galaxy ${galaxy})`,
-        fill(label("huntTitle"), {
+        `searchTitle (galaxy ${galaxy})`,
+        fill(label("searchTitle"), {
           item: widest(pool.lost),
         }),
       ]);

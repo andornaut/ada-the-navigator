@@ -336,7 +336,7 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
       const flight = withJobs.runs[0]!;
       const bound = (end: 0 | 1) =>
         rewards.survey![end] * (flight.jobs.survey ?? 0) +
-        rewards.hunt![end] * (flight.jobs.hunt ?? 0) +
+        rewards.search![end] * (flight.jobs.search ?? 0) +
         rewards.rescue![end] * (flight.jobs.rescue ?? 0) +
         (end ? rewards.deliveryLong![1] : rewards.deliveryShort![0]) * (flight.jobs.delivery ?? 0);
       expect(flight.stardust.jobs).toBeGreaterThanOrEqual(bound(0));
@@ -347,9 +347,9 @@ describe.runIf(import.meta.env.MODE === "pacing-review")("pacing simulation revi
 
     afterAll(() => {
       const results = completeSamples(seeds, samples);
-      const completed = (type: "survey" | "delivery" | "rescue" | "hunt") =>
+      const completed = (type: "survey" | "delivery" | "rescue" | "search") =>
         results.reduce((sum, { withJobs }) => sum + (withJobs.runs[0]!.jobs[type] ?? 0), 0);
-      for (const type of ["survey", "delivery", "rescue", "hunt"] as const) {
+      for (const type of ["survey", "delivery", "rescue", "search"] as const) {
         expect(completed(type), type).toBeGreaterThan(0);
       }
       const withJobs = summaryOf(results.map((sample) => sample.withJobs));

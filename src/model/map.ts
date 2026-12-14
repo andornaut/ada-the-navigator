@@ -209,7 +209,7 @@ export interface LocalMap {
   readonly player: Vec;
   /** The Quests modal's lines; empty with nothing to do. */
   readonly quests: readonly QuestLine[];
-  /** A held hunt's search area: its centre and world radius. */
+  /** The held Search area’s centre and world radius. */
   readonly searchArea: (Vec & { readonly radius: number }) | null;
 }
 

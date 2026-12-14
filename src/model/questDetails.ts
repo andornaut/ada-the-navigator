@@ -264,8 +264,8 @@ export function questDetails(
     if (task.kind === "job") {
       const key = {
         delivery: "questDeliveryDetail",
-        hunt: "questHuntDetail",
         rescue: "questRescueDetail",
+        search: "questSearchDetail",
         survey: "questSurveyDetail",
       }[task.type];
       const landmark =
@@ -298,7 +298,7 @@ export function questDetails(
           : {}),
         reward,
       };
-      if (task.type === "hunt") {
+      if (task.type === "search") {
         jobDetails = {
           ...jobDetails,
           objectives: [
@@ -306,7 +306,7 @@ export function questDetails(
             {
               checked: false,
               itemKind: "carrying",
-              // The lost item takes "the", as in questHuntDetail.
+              // The lost item takes "the", as in questSearchDetail.
               label: text("questCollect", { item: `the ${task.item}` }),
             },
           ],

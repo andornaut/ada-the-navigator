@@ -177,7 +177,7 @@ function taskTrackTarget(
       gate && trackedWaypoint(NEEDLE_ACTIVITY_TARGET, gate.point, "destination", `Ring ${ring + 1}`)
     );
   }
-  if (task.kind === "job" && task.type === "hunt") {
+  if (task.kind === "job" && task.type === "search") {
     const search = `job:${task.id}:search`;
     return trackedWaypoint(search, task.target, "job", "Search area", task.type);
   }

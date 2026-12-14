@@ -378,7 +378,7 @@ export class GameScene extends Scene {
   // by buoy, and the whales' current with the family position it was found from.
   whirlpoolProjects: WhirlpoolProjects<Asset> | undefined;
   // The station jobs' art (jobArt.ts): the landmarks' layer sprites by landmark and layer, those
-  // drawn this frame, and the hunt's lost-item glint.
+  // drawn this frame, and the search's lost-item glint.
   jobArt: JobArt<Asset> | undefined;
   landmarkSprites = new Map<string, GameObjects.Image>();
   landmarksDrawn = new Set<string>();

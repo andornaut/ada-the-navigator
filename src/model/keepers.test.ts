@@ -300,7 +300,7 @@ describe("a keeper's greeting at the station card", () => {
     Object.assign(model.state.progress[3], {
       donated: { nurseryBeacon: 999 },
       holodisk: true,
-      lastCompletedStationJob: "hunt",
+      lastCompletedStationJob: "search",
       questComplete: true,
     });
     Object.assign(local, { donated: { greenhouseRing: 299 }, questComplete: true, resolved: true });
@@ -336,10 +336,16 @@ describe("a keeper's greeting at the station card", () => {
     ).toBe(true);
     const savedModel = beside().model;
     savedModel.state.progress[1].lastCompletedStationJob = "delivery";
-    savedModel.state.progress[3].lastCompletedStationJob = "hunt";
-    const restored = restoreSave(savedModel.save());
+    const saved = savedModel.saveDocument();
+    const restored = restoreSave({
+      ...saved,
+      progress: {
+        ...saved.progress,
+        3: { ...saved.progress[3], lastCompletedStationJob: "hunt" },
+      },
+    });
     expect(restored?.progress[1].lastCompletedStationJob).toBe("delivery");
-    expect(restored?.progress[3].lastCompletedStationJob).toBe("hunt");
+    expect(restored?.progress[3].lastCompletedStationJob).toBe("search");
     const malformed = savedModel.saveDocument();
     const invalid = { ...malformed.progress[1], lastCompletedStationJob: "activity" };
     expect(

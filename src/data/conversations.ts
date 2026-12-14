@@ -85,7 +85,7 @@ export type ConversationTrigger =
   /** Astra's relayed message on the galaxy's first flight after its projects unlock. */
   | { readonly kind: "projects"; readonly galaxy: GalaxyNumber }
   | { readonly kind: "penny" }
-  /** A held job's moment: the tow line attaching or Ada entering a search area. */
+  /** A held job's moment: the tow line attaching. */
   | { readonly kind: "job"; readonly moment: JobMoment }
   /** Astra's lore line after a job completes, one unseen line per job. */
   | { readonly kind: "jobLore"; readonly galaxy: GalaxyNumber };

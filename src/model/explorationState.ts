@@ -132,7 +132,7 @@ export function validExplorationState(
 }
 
 /** Boolean entries are saved sites from before opportunity kinds were recorded. */
-export type ExplorationSiteKind = "salvage" | "rescue" | "hunt";
+export type ExplorationSiteKind = "salvage" | "rescue" | "search";
 export type ExplorationSite =
   boolean | { readonly kind: ExplorationSiteKind; readonly scanned: boolean };
 export type ExplorationSites = Readonly<Record<string, ExplorationSite>>;
@@ -167,7 +167,7 @@ export function admittedExplorationSites(
     // Regenerate the original placement and visual name, but use the admitted opportunity kind.
     // A boolean entry redraws its kind, and one that draws None no longer exists.
     const opportunityEligibility =
-      kind === "rescue" || kind === "hunt"
+      kind === "rescue" || kind === "search"
         ? { jobTemplates: [kind], none: false, salvage: false }
         : { ...noOffers, none: kind === undefined };
     const site = proceduralPoiById({ opportunityEligibility, worldSide }, galaxy, seed, id);
@@ -215,7 +215,7 @@ export function validExplorationSites(
           typeof entry.scanned === "boolean" &&
           (entry.kind === "salvage" ||
             entry.kind === "rescue" ||
-            (entry.kind === "hunt" && galaxy !== 6))),
+            (entry.kind === "search" && galaxy !== 6))),
     )
   ) {
     return false;

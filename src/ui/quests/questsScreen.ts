@@ -11,7 +11,7 @@ import type { MapSymbol } from "../../data/destinations.ts";
 import { STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
 import { TASK_COLORS, type TaskCategory } from "../../data/taskCategories.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   activityQuestId,
   type MapPlace,
@@ -182,7 +182,7 @@ export function questObjectiveIcon(entry: QuestEntry, objective: QuestObjective)
     return glyph ? uiIconUrl(glyph) : null;
   }
   if (objective.location === undefined && entry.jobType) {
-    return uiIconUrl(`map-job-${entry.jobType}`);
+    return uiIconUrl(`map-job-${jobArtKind(entry.jobType)}`);
   }
   return null;
 }

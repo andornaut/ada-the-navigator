@@ -1361,7 +1361,7 @@ function unsoldCharts(charted: readonly string[], value: unknown): boolean {
 }
 /**
  * A saved job offer: a station of the galaxy issues it, and its target is a landmark for a
- * survey, a station or outpost for a delivery, or a spot for a rescue or hunt.
+ * survey, a station or outpost for a delivery, or a spot for a rescue or search.
  */
 function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
   if (
@@ -1384,7 +1384,7 @@ function jobOffer(galaxy: GalaxyNumber, value: unknown): boolean {
     value.id.startsWith("lead:") &&
     (!/^lead:poi:[1-6]:-?\d+,-?\d+:0$/.test(value.id) ||
       !value.id.startsWith(`lead:poi:${galaxy}:`) ||
-      (value.type !== "rescue" && (value.type !== "hunt" || galaxy === 6)))
+      (value.type !== "rescue" && (value.type !== "search" || galaxy === 6)))
   ) {
     return false;
   }
@@ -1448,6 +1448,60 @@ function optionalTasks(value: unknown): boolean {
   );
 }
 
+/** Normalize the previous Search job names on the cloned save before validating it. */
+function normalizeSearchJobs(value: Record<string, unknown>): void {
+  const normalizeOffer = (offer: unknown) => {
+    if (isRecord(offer) && offer.type === "hunt") {
+      offer.type = "search";
+    }
+  };
+  if (isRecord(value.tasks)) {
+    for (const task of Object.values(value.tasks)) {
+      if (isRecord(task) && task.kind === "job") {
+        normalizeOffer(task);
+      }
+    }
+  }
+  if (isRecord(value.jobs) && isRecord(value.jobs.boards)) {
+    for (const stations of Object.values(value.jobs.boards)) {
+      if (!isRecord(stations)) {
+        continue;
+      }
+      for (const offers of Object.values(stations)) {
+        if (Array.isArray(offers)) {
+          offers.forEach(normalizeOffer);
+        }
+      }
+    }
+  }
+  if (isRecord(value.progress)) {
+    for (const progress of Object.values(value.progress)) {
+      if (!isRecord(progress)) {
+        continue;
+      }
+      if (progress.lastCompletedStationJob === "hunt") {
+        progress.lastCompletedStationJob = "search";
+      }
+      if (isRecord(progress.explorationSites)) {
+        for (const site of Object.values(progress.explorationSites)) {
+          if (isRecord(site) && site.kind === "hunt") {
+            site.kind = "search";
+          }
+        }
+      }
+    }
+  }
+  if (Array.isArray(value.seenConversations)) {
+    value.seenConversations = value.seenConversations.map((id: unknown) =>
+      typeof id === "string"
+        ? id
+            .replace(/^guidance:huntApproach:/u, "guidance:searchApproach:")
+            .replace(/^guidance:huntSearch:/u, "guidance:searchArea:")
+        : id,
+    );
+  }
+}
+
 /**
  * Restores the current format only; before version 1 an older save is not migrated. Other
  * versions and missing or malformed fields are rejected whole, so the store resets them: a partial
@@ -1470,6 +1524,7 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
       return null;
     }
     dropRetiredWorldContent(value);
+    normalizeSearchJobs(value);
     if (
       !Array.isArray(value.unlocked) ||
       !value.unlocked.includes(1) ||

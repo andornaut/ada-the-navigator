@@ -227,7 +227,7 @@ export function projectTargetMarkers(
     }
   }
   const points = new Map<string, PennyPoint>();
-  // The hunt spot and the holodisk's waypoint move without a load or a knowledge write.
+  // The Search waypoint and the holodisk’s waypoint move without a load or a knowledge write.
   const moving = (id: string) => id === "holodisk" || id.startsWith("job:");
   const place = (point: Vec | null, keep: boolean, id: string) => {
     if (sensing) {

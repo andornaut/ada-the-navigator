@@ -158,15 +158,15 @@ function copyBoard(galaxy, model, issuer, sites) {
   if (rescue && pool.craft.length) {
     offers.push({ ...rescue, item: longest(pool.craft) });
   }
-  const hunt = withType("hunt")[0];
-  if (hunt && pool.lost.length) {
-    offers.push({ ...hunt, item: longest(pool.lost) });
+  const search = withType("search")[0];
+  if (search && pool.lost.length) {
+    offers.push({ ...search, item: longest(pool.lost) });
   }
   const given = [
     "survey",
     ...(pool.delivery.length ? ["delivery"] : []),
     ...(pool.craft.length ? ["rescue"] : []),
-    ...(pool.lost.length ? ["hunt"] : []),
+    ...(pool.lost.length ? ["search"] : []),
   ];
   assert.deepEqual(
     offers.map(({ type }) => type),

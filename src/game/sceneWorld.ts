@@ -432,7 +432,7 @@ export function pruneBuoys(scene: WorldContext, drawn: ReadonlySet<string>): voi
 }
 
 /**
- * Landmarks, a rescue's craft on its tow line, a hunt's search area and its lost item's glint
+ * Landmarks, a rescue's craft on its tow line, the marked Search area and its lost item's glint
  * (gameplay/quests.md, art/jobs.md). Landmarks and the search rim lie on the ground layer under
  * play objects, and Ada flies through the landmarks; a part whose art is missing keeps its
  * placeholder. Exploration wrecks draw under the rocks from the admitted site itself.

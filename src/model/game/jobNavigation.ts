@@ -21,7 +21,7 @@ export interface JobNavigationContext {
   readonly towPlaces: (flight: FlightState) => readonly JobTarget[];
 }
 
-/** What the scene draws for jobs: landmarks, a rescue's craft and a hunt's area and glint. */
+/** What the scene draws for jobs: landmarks, a rescue's craft and a search's area and glint. */
 export interface JobScenery {
   readonly landmarks: readonly (Vec & {
     readonly charted: boolean;
@@ -33,9 +33,9 @@ export interface JobScenery {
   /** A rescue's stranded or towed craft, with the pool item it is. */
   readonly craft: (JobTarget & { readonly item: string }) | null;
   readonly towing: boolean;
-  /** A hunt's search area. */
+  /** The marked Search area. */
   readonly area: (Vec & { readonly radius: number }) | null;
-  /** A hunt's lost item while it glints, within glint range of Ada. */
+  /** A search's lost item while it glints, within glint range of Ada. */
   readonly glint: JobTarget | null;
 }
 
@@ -51,17 +51,19 @@ export function projectJobScenery(
   if (!f || state.mode !== "space") {
     return { area: null, craft: null, glint: null, landmarks: [], towing: false };
   }
-  const hunt = held?.type === "hunt" ? held : undefined;
+  const search = held?.type === "search" ? held : undefined;
   return {
-    area: hunt ? { radius: JOB_TUNING.hunt.radius, x: hunt.target.x, y: hunt.target.y } : null,
+    area: search
+      ? { radius: JOB_TUNING.search.radius, x: search.target.x, y: search.target.y }
+      : null,
     craft:
       held?.type === "rescue"
         ? { ...(f.tow ?? held.target), id: jobPointId(held, held.target.id), item: held.item }
         : null,
     glint:
-      hunt?.spot &&
-      worldDistance(flightWorldContext(f), hunt.spot, f.player) <= JOB_TUNING.hunt.glint
-        ? { ...hunt.spot, id: jobPointId(hunt) }
+      search?.spot &&
+      worldDistance(flightWorldContext(f), search.spot, f.player) <= JOB_TUNING.search.glint
+        ? { ...search.spot, id: jobPointId(search) }
         : null,
     landmarks: context.scannableSites(f).map((site) => ({
       ...site,
@@ -75,7 +77,7 @@ export function projectJobScenery(
 /**
  * Where the held job sends Ada now: a survey's landmark; a delivery's destination, or the
  * issuing station to replace a lost item; a stranded craft, then the nearest safe place while
- * towing; a hunt's area centre while Ada is outside it.
+ * towing; a search's area centre while Ada is outside it.
  */
 export function jobIndicator(
   context: JobNavigationContext,
@@ -83,9 +85,9 @@ export function jobIndicator(
 ): IndicatorTarget | null {
   const held = context.held();
   const target = jobTarget(context, f);
-  // A hunt's indicator hides while Ada is inside its search area.
-  return held?.type === "hunt" &&
-    worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.hunt.radius
+  // A search's indicator hides while Ada is inside its search area.
+  return held?.type === "search" &&
+    worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.search.radius
     ? null
     : target;
 }
@@ -94,10 +96,10 @@ export function jobMapTarget(context: JobNavigationContext, f: FlightState): Map
   const target = jobTarget(context, f);
   const title = context.jobObjective();
   const held = context.held();
-  // A hunt's target is its search area's centre, which the Map rings.
+  // A search's target is its search area's centre, which the Map rings.
   return target && title !== null
     ? {
-        area: held?.type === "hunt" ? JOB_TUNING.hunt.radius : null,
+        area: held?.type === "search" ? JOB_TUNING.search.radius : null,
         id: target.id,
         label: title,
         type: held?.type ?? null,

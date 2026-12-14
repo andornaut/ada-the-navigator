@@ -14,7 +14,7 @@ import { loopFrame } from "./worldArt.ts";
 
 // The station jobs' art in flight (art/jobs.md, art/landmarks.md), from public/art/jobs.json, the
 // core manifest's landmark-* and hunt-glint entries and each galaxy manifest's own landmarks: the
-// shared landmark kinds, each galaxy's own two, a hunt's search area rim and its lost item's
+// shared landmark kinds, each galaxy's own two, the marked Search area rim and its lost item's
 // glint with its ping.
 
 export interface JobFrame {

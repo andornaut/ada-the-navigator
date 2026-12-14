@@ -219,19 +219,19 @@ describe("production unified marker facade", () => {
         spot: { x: target.x, y: target.y + 100 },
         station: "station:issuer",
         target: { ...target, id: "" },
-        type: "hunt",
+        type: "search",
       };
       expect(model.trackQuest("job:4:needle-hunt")).toBe(true);
-      // The hunt replaces the story as the one track: its search area alone is highlighted.
+      // The search replaces the story as the one track: its search area alone is highlighted.
       expect(markers().some(({ trackedLabel }) => trackedLabel === "Ring 2")).toBe(false);
-      const huntMarker = current().find((marker) => marker.id === "job:needle-hunt:search");
-      expect(huntMarker).toMatchObject({ taskCategory: "job", trackedLabel: "Search area" });
-      expect(model.markerDetails(huntMarker!)).toMatchObject({
+      const searchMarker = current().find((marker) => marker.id === "job:needle-hunt:search");
+      expect(searchMarker).toMatchObject({ taskCategory: "job", trackedLabel: "Search area" });
+      expect(model.markerDetails(searchMarker!)).toMatchObject({
         details: { quests: [{ id: "job:4:needle-hunt" }], targetId: "job:needle-hunt:search" },
         kind: "quest",
       });
       expect(model.dropJob()).toBe(true);
-      expect(model.markerDetails(huntMarker!)).toBeNull();
+      expect(model.markerDetails(searchMarker!)).toBeNull();
       expect(model.trackedQuest).toBeNull();
       expect(model.trackQuest(`story:4:${progress.stage}`)).toBe(true);
       expect(current()).toMatchObject([{ ...second!.point, id, trackedLabel: "Ring 2" }]);
@@ -333,11 +333,11 @@ describe("production unified marker facade", () => {
     expect(tracked()).toEqual([]);
   });
 
-  it("guides to a tracked hunt's disclosed area and never to its hidden pickup", () => {
+  it("guides to a tracked search's disclosed area and never to its hidden pickup", () => {
     const { flight, model, progress, store } = fixture();
     flight.objects = [];
     model.state.tasks[1] = {
-      id: "hunt",
+      id: "search",
       item: "a ring",
       kind: "job",
       reward: 17,
@@ -345,14 +345,14 @@ describe("production unified marker facade", () => {
       spot: { x: 8700, y: 0 },
       station: "station:unknown",
       target: { id: "", x: 8200, y: 0 },
-      type: "hunt",
+      type: "search",
     };
     const before = structuredClone(progress);
-    expect(model.trackQuest("job:1:hunt")).toBe(true);
+    expect(model.trackQuest("job:1:search")).toBe(true);
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
       {
-        id: "job:hunt:search",
-        jobType: "hunt",
+        id: "job:search:search",
+        jobType: "search",
         onScreen: false,
         symbol: "job",
         taskCategory: "job",
@@ -360,22 +360,22 @@ describe("production unified marker facade", () => {
         x: 8200,
       },
     ]);
-    expect(store.get("job:hunt")).toBeUndefined();
-    expect(store.get("job:hunt:search")).toBeUndefined();
+    expect(store.get("job:search")).toBeUndefined();
+    expect(store.get("job:search:search")).toBeUndefined();
     expect(progress).toEqual(before);
-    expect(model.stopTrackingQuest("job:1:hunt")).toBe(true);
+    expect(model.stopTrackingQuest("job:1:search")).toBe(true);
     expect(model.targetMarkers(GAME_AREA, { readOnly: true }).map(({ id }) => id)).not.toContain(
-      "job:hunt:search",
+      "job:search:search",
     );
-    expect(model.trackQuest("job:1:hunt")).toBe(true);
+    expect(model.trackQuest("job:1:search")).toBe(true);
     expect(model.targetMarkers(GAME_AREA, { readOnly: true })).toMatchObject([
-      { id: "job:hunt:search", trackedLabel: "Search area" },
+      { id: "job:search:search", trackedLabel: "Search area" },
     ]);
-    expect(store.get("job:hunt:search")).toBeUndefined();
+    expect(store.get("job:search:search")).toBeUndefined();
     expect(progress).toEqual(before);
     flight.player = { x: 8200, y: 0 };
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: "job:hunt:search", onScreen: true, x: 8200 },
+      { id: "job:search:search", onScreen: true, x: 8200 },
     ]);
   });
   it.each([false, true])(

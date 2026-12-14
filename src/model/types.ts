@@ -421,7 +421,7 @@ export interface JobOffer extends TaskReward {
   /** The pool item it names: a delivery's cargo, a stranded craft or a lost item. */
   item: string;
   /**
-   * A survey's landmark, a delivery's destination, a rescue's stranded craft or a hunt's search
+   * A survey's landmark, a delivery's destination, a rescue's stranded craft or a Search
    * area centre.
    */
   target: JobTarget;
@@ -462,7 +462,7 @@ export interface HeldJob extends JobOffer {
   kind: "job";
   /** A delivery's item is aboard; a lost one is replaced at the issuing station. */
   carrying?: boolean;
-  /** Ada has entered a hunt's search area. */
+  /** Ada has entered the marked Search area. */
   entered?: boolean;
 }
 /** An accepted repeatable activity (data/activities.ts) and how far it has come. */

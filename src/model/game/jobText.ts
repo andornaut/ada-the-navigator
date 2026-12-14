@@ -40,8 +40,8 @@ export function projectJobText(
       item: job.item,
       place: placeLabel(job.target.id),
     }),
-    hunt: fill(label("huntTitle"), { item: job.item }),
     rescue: fill(label("rescueTitle"), { craft: job.item }),
+    search: fill(label("searchTitle"), { item: job.item }),
     survey: fill(label("surveyTitle"), {
       landmark: landmark ? landmarkLabel((key) => label(key), landmark) : "",
     }),

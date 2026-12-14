@@ -145,7 +145,7 @@ describe("quest tracking", () => {
           rewardIsFinal: true,
           station: growers.id,
           target: { id: "search", x: 200, y: 200 },
-          type: "hunt",
+          type: "search",
         },
       ],
     };
@@ -421,15 +421,15 @@ describe("edge marker point tracking", () => {
 });
 
 describe("Map tracking", () => {
-  it("tracks the held Whirlpool whistle Hunt from its Map search marker, inside or outside", () => {
+  it("tracks the held Whirlpool whistle Search from its Map search marker, inside or outside", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     const flight = createFlight(CONTENT, 3, 7, { known: [] });
     Object.assign(model.state, { flight, mode: "space", selectedGalaxy: 3 });
-    const hunt = "whistle";
+    const search = "whistle";
     const id = "job:3:whistle";
     const target = { id: "", x: 5000, y: 0 };
     model.state.tasks[3] = {
-      id: hunt,
+      id: search,
       item: "whale-call whistle",
       kind: "job",
       reward: 35,
@@ -437,14 +437,14 @@ describe("Map tracking", () => {
       spot: { x: 5100, y: 0 },
       station: "station:0,0",
       target,
-      type: "hunt",
+      type: "search",
     };
 
     for (const point of [{ x: target.x - 2000, y: target.y }, target]) {
       flight.player = { x: point.x, y: point.y };
       expect(model.indicatorTargets.some(({ kind }) => kind === "job")).toBe(point !== target);
       const place = mapPlace(model, "job:whistle");
-      expect(place).toMatchObject({ identified: true, jobType: "hunt", kind: "job" });
+      expect(place).toMatchObject({ identified: true, jobType: "search", kind: "job" });
       const [details] = model.mapPlaceQuests(place);
       expect(details?.id).toBe(id);
       expect(model.mapTracking(place)).toEqual({ kind: "other", tracked: false });

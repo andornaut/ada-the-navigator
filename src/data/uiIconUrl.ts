@@ -128,6 +128,11 @@ export const UI_ICON_SHEETS: Readonly<Record<string, string>> = {
 
 const UI_ICON_DIRECTORY = "/art/ui/icons";
 
+/** Search reuses the published job SVG fragment names. */
+export function jobArtKind(type: string): string {
+  return type === "search" ? "hunt" : type;
+}
+
 export function uiIconUrl(key: string): string {
   const sheet = Object.hasOwn(UI_ICON_SHEETS, key) ? UI_ICON_SHEETS[key] : undefined;
   return sheet ? `${UI_ICON_DIRECTORY}/${sheet}#${key}` : `${UI_ICON_DIRECTORY}/${key}.svg`;

@@ -91,7 +91,7 @@ export function admitExplorationSite(
     ? []
     : region === "far" || flight.galaxy === 6
       ? ["rescue"]
-      : ["rescue", "hunt"];
+      : ["rescue", "search"];
   const kinds = new Map<string, ExplorationSiteKind>();
   const site = placeExplorationSite(context.content, flight, {
     admitted,

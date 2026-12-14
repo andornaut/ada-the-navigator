@@ -349,8 +349,8 @@ describe("job boards", () => {
     const full = {
       deliveryLong: [50, 60],
       deliveryShort: [35, 45],
-      hunt: [35, 45],
       rescue: [50, 60],
+      search: [35, 45],
       survey: [20, 30],
     };
     expect(JOB_REWARDS).toEqual({
@@ -364,8 +364,8 @@ describe("job boards", () => {
     const rows: Readonly<Record<string, JobRewardKind>> = {
       "Delivery, long": "deliveryLong",
       "Delivery, short": "deliveryShort",
-      "Lost-item hunt": "hunt",
       "Rescue and tow": "rescue",
+      Search: "search",
       Survey: "survey",
     };
     const documented = Object.fromEntries(
@@ -459,8 +459,8 @@ describe("job boards", () => {
         expect(reach).toBeLessThanOrEqual(7000);
         expect(inRewardRange(JOB_REWARDS[1]![offer.type]!, offer.reward)).toBe(true);
       }
-      if (offer.type === "hunt") {
-        expect(distance(offer.spot!, offer.target)).toBeLessThan(JOB_TUNING.hunt.radius);
+      if (offer.type === "search") {
+        expect(distance(offer.spot!, offer.target)).toBeLessThan(JOB_TUNING.search.radius);
       }
     }
     // Offers stay until taken.
@@ -499,7 +499,7 @@ describe("job boards", () => {
     expect(deliveryTo([station.id, other!.id], [far])?.target.id).toBe(other!.id);
   });
 
-  it("keep rescue and hunt targets 1000 from frigates and capitals", () => {
+  it("keep rescue and search targets 1000 from frigates and capitals", () => {
     const station = firstStation();
     const hostiles = Array.from({ length: 36 }, (_, index) => ({
       x: station.x + Math.cos(index / 6) * 5000,
@@ -508,7 +508,7 @@ describe("job boards", () => {
     for (let made = 0; made < 20; made++) {
       const book = emptyBook(made);
       for (const offer of stationBoard({ ...context(), hostiles }, book, station)) {
-        if (offer.type === "rescue" || offer.type === "hunt") {
+        if (offer.type === "rescue" || offer.type === "search") {
           for (const hostile of hostiles) {
             expect(distance(hostile, offer.target)).toBeGreaterThanOrEqual(1000);
           }
@@ -555,7 +555,7 @@ describe("job boards", () => {
       "survey",
       "delivery",
       "rescue",
-      "hunt",
+      "search",
     ]);
     const charted = landmarkSites(1).map(({ id }) => id);
     const outpost = { id: "growers", x: station.x + 4000, y: station.y };
@@ -608,11 +608,11 @@ describe("job boards", () => {
     expect(book.jobs.boards[1]?.[station.id]).toEqual([offer]);
   });
 
-  it("uses wrapped clearance and seeded order for hunt leads across the seam", () => {
+  it("uses wrapped clearance and seeded order for search leads across the seam", () => {
     const seed = 125;
     const site = { id: "poi:1:0,-1:0", x: 0, y: 0 };
     const next = random.randomStream(seed, `lead:${site.id}`);
-    const { max, min } = JOB_TUNING.hunt;
+    const { max, min } = JOB_TUNING.search;
     const offsets = Array.from({ length: 24 }, () => {
       const reach = min + next() * (max - min);
       const angle = next() * Math.PI * 2;
@@ -637,7 +637,7 @@ describe("job boards", () => {
       seed,
       station,
       site,
-      "hunt",
+      "search",
     );
     expect(blocked?.target).toEqual({ id: "", ...wrapped[0]! });
 
@@ -652,13 +652,13 @@ describe("job boards", () => {
       seed,
       station,
       site,
-      "hunt",
+      "search",
       "scan",
     );
     expect(clear?.target).toEqual({ id: "", ...firstClear });
   });
 
-  it("still omits ordinary board hunts and rescues when every centre is blocked", () => {
+  it("still omits ordinary board Search jobs and rescues when every centre is blocked", () => {
     const station = firstStation();
     const hostiles = Array.from({ length: 225 }, (_, index) => ({
       x: station.x + ((index % 15) - 7) * 1_000,
@@ -666,7 +666,7 @@ describe("job boards", () => {
     }));
     const ordinary = stationBoard({ ...context(), hostiles }, emptyBook(), station);
     expect(ordinary.some(({ type }) => type === "survey")).toBe(true);
-    expect(ordinary.some(({ type }) => type === "hunt" || type === "rescue")).toBe(false);
+    expect(ordinary.some(({ type }) => type === "search" || type === "rescue")).toBe(false);
   });
 
   it("keeps one untaken lead beyond the ordinary board and restores a dropped lead", () => {
@@ -798,9 +798,9 @@ describe("jobs in play", () => {
     expect(model.noticeInlineText).toBeUndefined();
   });
 
-  it("forgets only a successfully dropped hunt's synthetic marker without a render read", () => {
+  it("forgets only a successfully dropped search's synthetic marker without a render read", () => {
     const { flight, model } = docked();
-    const held = take(model, "hunt");
+    const held = take(model, "search");
     const store = markerKnowledgeStore(
       model.state.progress[1],
       flight,
@@ -827,7 +827,7 @@ describe("jobs in play", () => {
 
   it("does not forget matching flight knowledge when dropping another galaxy's task", () => {
     const { flight, model } = docked();
-    const held = take(model, "hunt");
+    const held = take(model, "search");
     model.state.tasks[3] = { ...held, id: "other-galaxy-job" };
     const store = markerKnowledgeStore(model.state.progress[1], flight, () => false);
     const id = "job:other-galaxy-job";
@@ -1247,7 +1247,7 @@ describe("jobs in play", () => {
 
   it("find a lost item: the area's indicator shows outside it and contact collects the item", () => {
     const { model } = docked();
-    const held = take(model, "hunt");
+    const held = take(model, "search");
     const spot = held.spot!;
     expectJobIndicatorRange(model, { ...held.target, id: `job:${held.id}` });
     expect(model.jobScenery.area).toEqual({ radius: 900, x: held.target.x, y: held.target.y });
@@ -1285,7 +1285,7 @@ describe("jobs in play", () => {
     "pulls a lost item at tractor level %i from within %i at %i a second, as every pickup",
     (level, radius, speed) => {
       const { model } = docked();
-      const held = take(model, "hunt");
+      const held = take(model, "search");
       const spot = { ...held.spot! };
       model.state.flight!.levels = { ...noLevels(), tractor: level };
       flyTo(model, { x: spot.x + radius - 1, y: spot.y });
@@ -1414,8 +1414,8 @@ describe("jobs in play", () => {
   });
 });
 
-describe("hunt guidance", () => {
-  const { radius } = JOB_TUNING.hunt;
+describe("search guidance", () => {
+  const { radius } = JOB_TUNING.search;
   /** A point at distance from the ring's centre, on the side away from the lost item. */
   function ringPoint(held: HeldJob, distance: number): Vec {
     const spot = held.spot!;
@@ -1428,7 +1428,7 @@ describe("hunt guidance", () => {
 
   it("keeps a saved sensed item and its direct point pin off the map and flight markers", () => {
     const { model } = docked();
-    const held = take(model, "hunt");
+    const held = take(model, "search");
     const id = `job:${held.id}`;
     const flight = model.state.flight!;
     flight.track = { id, kind: "point" };
@@ -1444,12 +1444,55 @@ describe("hunt guidance", () => {
     expect(resumed.targetMarkers(GAME_AREA).map((marker) => marker.id)).not.toContain(id);
   });
 
+  it("normalizes saved Search jobs and cue history while keeping the tracked job's identity", () => {
+    const { model } = docked();
+    const held = take(model, "search");
+    const quest = taskQuestId(1, held);
+    const approach = `guidance:searchApproach:1:${held.id}`;
+    const area = `guidance:searchArea:1:${held.id}`;
+    const oldApproach = `guidance:huntApproach:1:${held.id}`;
+    const oldArea = `guidance:huntSearch:1:${held.id}`;
+    const save = model.saveDocument();
+    const offers = save.jobs.boards[1]![held.station]!;
+    const legacy = {
+      ...save,
+      jobs: {
+        ...save.jobs,
+        boards: {
+          ...save.jobs.boards,
+          1: {
+            ...save.jobs.boards[1],
+            [held.station]: offers.map((offer) =>
+              offer.type === "search" ? { ...offer, type: "hunt" } : offer,
+            ),
+          },
+        },
+      },
+      seenConversations: [...save.seenConversations, oldApproach, oldArea],
+      tasks: { ...save.tasks, 1: { ...held, type: "hunt" } },
+    };
+    const resumed = relaunch(CONTENT, legacy);
+    const output = JSON.parse(resumed.save()) as typeof save;
+    expect(output.tasks[1]).toEqual(held);
+    expect(output.jobs.boards[1]![held.station]).toEqual(offers);
+    expect(output.flight?.track).toEqual({ id: quest, kind: "quest" });
+    expect(output.seenConversations).toEqual([...save.seenConversations, approach, area]);
+    expect(legacy.tasks[1].type).toBe("hunt");
+    expect(resumed.trackedQuest).toBe(quest);
+    expect(resumed.targetMarkers(GAME_AREA)).toContainEqual(
+      expect.objectContaining({ id: `job:${held.id}:search`, jobType: "search" }),
+    );
+    const heard = listen(resumed, ringPoint(held, radius - 1), 8 + gapSeconds);
+    expect(heard).not.toContain(approach);
+    expect(heard).not.toContain(area);
+  });
+
   it("gives Astra's instruction and the one-time Penny and Ada exchange in the approach band", () => {
     const { model } = docked();
-    const held = take(model, "hunt");
-    const approach = `guidance:huntApproach:1:${held.id}`;
-    const search = `guidance:huntSearch:1:${held.id}`;
-    const outside = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
+    const held = take(model, "search");
+    const approach = `guidance:searchApproach:1:${held.id}`;
+    const search = `guidance:searchArea:1:${held.id}`;
+    const outside = radius + FLIGHT_GUIDANCE_TUNING.searchApproach;
     const beyondBand = listen(model, ringPoint(held, outside + 1), 3);
     expect(beyondBand).not.toContain(approach);
     expect(beyondBand).not.toContain(search);
@@ -1459,7 +1502,7 @@ describe("hunt guidance", () => {
     );
     expect(model.state.seenConversations).toContain(approach);
     const point = ringPoint(held, outside - 1);
-    expect(distance(point, held.spot!)).toBeGreaterThan(JOB_TUNING.hunt.glint);
+    expect(distance(point, held.spot!)).toBeGreaterThan(JOB_TUNING.search.glint);
     const flight = model.state.flight!;
     const item = `job:${held.id}`;
     expect(model.stopTrackingQuest(taskQuestId(flight.galaxy, held))).toBe(true);
@@ -1495,18 +1538,18 @@ describe("hunt guidance", () => {
 
   it("gives the same instruction on direct entry before the sniff, in place of the entry line", () => {
     const { model } = docked();
-    const held = take(model, "hunt");
+    const held = take(model, "search");
     const heard = listen(model, ringPoint(held, radius - 1), 8 + gapSeconds).filter(
       (instance) => !instance.startsWith("penny:") && !instance.startsWith("task:"),
     );
     expect(heard).toEqual(
       expect.arrayContaining([
-        `guidance:huntApproach:1:${held.id}`,
-        `guidance:huntSearch:1:${held.id}`,
+        `guidance:searchApproach:1:${held.id}`,
+        `guidance:searchArea:1:${held.id}`,
       ]),
     );
-    expect(heard.indexOf(`guidance:huntApproach:1:${held.id}`)).toBeLessThan(
-      heard.indexOf(`guidance:huntSearch:1:${held.id}`),
+    expect(heard.indexOf(`guidance:searchApproach:1:${held.id}`)).toBeLessThan(
+      heard.indexOf(`guidance:searchArea:1:${held.id}`),
     );
     expect(heard).not.toContain("job:searchEntered");
   });
@@ -1515,15 +1558,15 @@ describe("hunt guidance", () => {
     "drops Ada's pending reply after Penny sniffs if Ada %s",
     (action) => {
       const { model } = docked();
-      const held = take(model, "hunt");
-      const search = `guidance:huntSearch:1:${held.id}`;
+      const held = take(model, "search");
+      const search = `guidance:searchArea:1:${held.id}`;
       const point = ringPoint(held, radius - 1);
       listen(model, point, 8 + gapSeconds, search, ({ key }) => key === `${search}:0`);
       expect(model.conversation?.key).toBe(`${search}:0`);
       const next =
         action === "collects the item"
           ? held.spot!
-          : ringPoint(held, radius + FLIGHT_GUIDANCE_TUNING.huntApproach + 1);
+          : ringPoint(held, radius + FLIGHT_GUIDANCE_TUNING.searchApproach + 1);
       const heard = listen(model, next, 5 + gapSeconds);
       expect(heard).not.toContain(search);
       expect(model.state.tasks[1] === undefined).toBe(action === "collects the item");
@@ -1532,8 +1575,8 @@ describe("hunt guidance", () => {
 
   it("replays the area cue for a new acceptance of the same offer", () => {
     const { model, station } = docked();
-    const held = take(model, "hunt");
-    const search = `guidance:huntSearch:1:${held.id}`;
+    const held = take(model, "search");
+    const search = `guidance:searchArea:1:${held.id}`;
     const point = ringPoint(held, radius - 1);
     expect(listen(model, point, 8 + gapSeconds)).toContain(search);
     expect(model.dropJob()).toBe(true);
@@ -1544,15 +1587,15 @@ describe("hunt guidance", () => {
     expect(listen(model, point, 24 + gapSeconds)).toContain(search);
   });
 
-  it("drops a waiting instruction when the hunt is dropped before it shows", () => {
+  it("drops a waiting instruction when the search is dropped before it shows", () => {
     const { model } = docked();
-    const held = take(model, "hunt");
-    const approach = `guidance:huntApproach:1:${held.id}`;
+    const held = take(model, "search");
+    const approach = `guidance:searchApproach:1:${held.id}`;
     // The step queues the instruction; it is marked heard only when it first shows.
     flyTo(model, ringPoint(held, radius - 1));
     expect(model.state.seenConversations).not.toContain(approach);
     expect(model.dropJob()).toBe(true);
-    expect(model.conversation?.text).not.toBe(FLIGHT_GUIDANCE_COPY.huntApproach.text);
+    expect(model.conversation?.text).not.toBe(FLIGHT_GUIDANCE_COPY.searchApproach.text);
     const heard = listen(model, ringPoint(held, radius - 1), 2 * gapSeconds);
     expect(heard).not.toContain(approach);
     expect(heard).not.toContain("job:searchEntered");
@@ -1561,14 +1604,14 @@ describe("hunt guidance", () => {
   });
 
   it.each(["on entry", "while the entry lines are queued"] as const)(
-    "keeps the Hunt receipt and drops pending search guidance when the glint is collected %s",
+    "keeps the Search receipt and drops pending search guidance when the glint is collected %s",
     (when) => {
       const { model } = docked();
-      const held = take(model, "hunt");
+      const held = take(model, "search");
       if (when === "while the entry lines are queued") {
         flyTo(model, ringPoint(held, radius - 1));
         expect(model.state.tasks[1]).toMatchObject({ entered: true, id: held.id });
-        expect(model.state.seenConversations).not.toContain(`guidance:huntApproach:1:${held.id}`);
+        expect(model.state.seenConversations).not.toContain(`guidance:searchApproach:1:${held.id}`);
       }
       const stardust = model.state.economy.stardust;
       flyTo(model, held.spot!);
@@ -1589,7 +1632,7 @@ describe("hunt guidance", () => {
       const flight = model.state.flight!;
       expect(model.drainCompletionCues(flight)).toEqual([{ amount: held.reward, kind: "job" }]);
       expect(listen(model, held.spot!, 2 * gapSeconds)).not.toContain(
-        `guidance:huntSearch:1:${held.id}`,
+        `guidance:searchArea:1:${held.id}`,
       );
       expect(model.drainCompletionCues(flight)).toEqual([]);
       expect(model.state.economy.stardust).toBe(stardust + held.reward);

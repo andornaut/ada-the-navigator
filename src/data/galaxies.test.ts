@@ -80,8 +80,8 @@ describe("tuning by route position", () => {
     const full = {
       deliveryLong: [50, 60],
       deliveryShort: [35, 45],
-      hunt: [35, 45],
       rescue: [50, 60],
+      search: [35, 45],
       survey: [20, 30],
     };
     expect([1, 2, 3, 4, 5].map((position) => JOB_REWARDS[position as RoutePosition])).toEqual([

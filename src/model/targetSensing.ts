@@ -15,7 +15,7 @@ export interface TargetSensing {
   readonly lengths: number[];
   /** Targets at a fixed position, by it. */
   readonly grid: TargetGrid;
-  /** Targets read every time: waypoints, hunt spots and the holodisk, wherever they are. */
+  /** Targets read every time: waypoints and the holodisk, wherever they are. */
   readonly moving: Set<string>;
   /**
    * The ids of the objects loaded at the last projection or at any flight step since, to read

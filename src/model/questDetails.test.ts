@@ -36,9 +36,9 @@ const templates: Readonly<Record<string, string>> = {
   questCollect: "collect:{item}",
   questDeliver: "deliver:{item}",
   questDeliveryDetail: "{item}|{place}",
-  questHuntDetail: "{item}",
   questProgress: "{current}/{required}",
   questRescueDetail: "{craft}",
+  questSearchDetail: "{item}",
   questSupplyDetail: "{item}|{source}|{destination}",
   questSurveyDetail: "{landmark}",
 };
@@ -467,13 +467,13 @@ describe("revealed objective checklist facts", () => {
     ]);
   });
 
-  it("derives hunt search completion from entered state and never invents a return", () => {
-    const state = snapshot(flight(), job("hunt"));
+  it("derives search search completion from entered state and never invents a return", () => {
+    const state = snapshot(flight(), job("search"));
     const before = structuredClone(state);
     expect(
       questDetails(context(), state).jobDetails!.objectives!.map((row) => row.checked),
     ).toEqual([false, false]);
-    const entered = questDetails(context(), { ...state, task: { ...job("hunt"), entered: true } })
+    const entered = questDetails(context(), { ...state, task: { ...job("search"), entered: true } })
       .jobDetails!.objectives!;
     expect(entered).toEqual([
       { checked: true, label: "Find the search area" },

@@ -748,7 +748,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
   const stations = new Set<string>();
   let guard = 0;
   // Station jobs: the game's boards and the galaxy's one optional task slot, charted landmarks,
-  // discovered stations, the flight's known outposts, a towed craft and a hunt's search point.
+  // discovered stations, the flight's known outposts, a towed craft and a Search job’s area centre.
   const book: JobBook = { jobs: { boards: {}, made: 0 }, tasks: {} };
   const progress = { charted: [] as string[], stations: [] as string[] };
   const known = new Map<string, StationSite>();
@@ -1028,16 +1028,16 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
       const place = nearestSafePlace(outposts, stationById(catalog, galaxy, held.station), tow)!;
       return { reach: 0, x: place.x, y: place.y };
     }
-    const { hunt } = JOB_TUNING;
+    const { glint, radius } = JOB_TUNING.search;
     if (!held.entered) {
-      return { reach: hunt.radius, x: held.target.x, y: held.target.y };
+      return { reach: radius, x: held.target.x, y: held.target.y };
     }
-    if (distance(held.spot!, position) <= hunt.glint) {
+    if (distance(held.spot!, position) <= glint) {
       return { reach: 0, x: held.spot!.x, y: held.spot!.y };
     }
     // Searching the marked area: wander between random points in it until the item glints.
     if (!search || distance(search, position) < 1) {
-      const reach = Math.sqrt(rng()) * hunt.radius;
+      const reach = Math.sqrt(rng()) * radius;
       const angle = rng() * Math.PI * 2;
       search = {
         x: held.target.x + Math.cos(angle) * reach,
@@ -1046,7 +1046,7 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
     }
     return { reach: 0, ...search };
   };
-  /** The held job's progress after a move: charting, docking, Use, the tow line and the hunt. */
+  /** The held job's progress after a move: charting, docking, Use, the tow line and the search area. */
   const stepJob = (goal: ReturnType<typeof jobGoal>) => {
     chartLandmarks(galaxy, progress, position);
     const held = heldJob(galaxy, book);
@@ -1085,8 +1085,8 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
       } else if (distance(held.target, position) <= JOB_TUNING.tow.attach) {
         tow = { x: held.target.x, y: held.target.y };
       }
-    } else if (held.type === "hunt") {
-      if (distance(held.target, position) <= JOB_TUNING.hunt.radius) {
+    } else if (held.type === "search") {
+      if (distance(held.target, position) <= JOB_TUNING.search.radius) {
         held.entered = true;
       }
       // The tractor beam draws the lost item in like every pickup.

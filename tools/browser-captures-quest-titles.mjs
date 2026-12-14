@@ -111,7 +111,7 @@ function storyModel({ galaxy, index, progress }) {
 }
 
 /**
- * Sunflower's flight with a posted, untaken lead: a seeded station's hunt or rescue offer under a
+ * Sunflower's flight with a posted, untaken lead: a seeded station's search or rescue offer under a
  * point-of-interest lead id, as an exploration discovery posts it.
  */
 function leadModel() {
@@ -127,8 +127,8 @@ function leadModel() {
   model.state.docked = null;
   const offer = Object.values(model.state.jobs.boards[galaxy] ?? {})
     .flat()
-    .find(({ type }) => type === "hunt" || type === "rescue");
-  assert.ok(offer, "A Sunflower board offers a hunt or rescue to post as a lead");
+    .find(({ type }) => type === "search" || type === "rescue");
+  assert.ok(offer, "A Sunflower board offers a search or rescue to post as a lead");
   model.state.progress[galaxy].stations = sites.map(({ id }) => id);
   model.state.jobs.boards[galaxy] = {
     [offer.station]: [{ ...structuredClone(offer), id: `lead:poi:${galaxy}:0,0:0` }],

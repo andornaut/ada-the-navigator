@@ -82,8 +82,8 @@ const LARGE_STARDUST = scaleOutline(STARDUST, stardustPickupSize(5) / stardustPi
 const LARGE_STARDUST_REACH = LARGE_STARDUST && partsReach(worldParts(LARGE_STARDUST));
 /** A discovery cache, lit: Ada comes within its approach range before she can reach it. */
 const CACHE = vectorOutline(["discovery-cache-lit-a", "discovery-cache-lit-b"]);
-/** A hunt's lost item as its glint (art/jobs.md "Lost item glint"). */
-export const HUNT_GLINT = vectorOutline(["hunt-glint"]);
+/** A search's lost item as its glint (art/jobs.md "Lost item glint"). */
+export const SEARCH_GLINT = vectorOutline(["hunt-glint"]);
 /** A cargo piece, Art's ore nugget. */
 const ORE = sheetOutline("ore-nugget");
 const LARGE_ORE = scaleOutline(ORE, orePickupSize(5) / orePickupSize());

@@ -258,7 +258,7 @@ import {
   queuePhantomBlockadeCue,
   settlePhantomSurrender,
 } from "../phantom/index.ts";
-import { HUNT_GLINT } from "../pickupBody.ts";
+import { SEARCH_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { holodisksHeld } from "../progress.ts";
@@ -1886,7 +1886,7 @@ export class GameModel {
     const station = object
       ? undefined
       : worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
-    // A Hunt's glint is scenery, even if an old save still knows its point ID.
+    // A Search's glint is scenery, even if an old save still knows its point ID.
     const point =
       object ?? station ?? landmark ?? (id === "holodisk" ? this.whirlpoolDiskWaypoint(f) : null);
     if (!point || (object && object.hp <= 0)) {
@@ -1927,7 +1927,7 @@ export class GameModel {
   /**
    * The places the current quest steps name, at their places with their real icons
    * (gameplay/quests.md "Marker eligibility"): the story step's destination unless the step
-   * explores or searches, and where the held job or activity sends Ada. A hunt reveals only its
+   * explores or searches, and where the held job or activity sends Ada. A search reveals only its
    * search area, which the map already rings; a stranded craft and the holodisk keep their own
    * waypoints.
    */
@@ -1940,7 +1940,7 @@ export class GameModel {
       !UNNAMED_OBJECTIVES[f.galaxy].includes(this.objectiveIndex(f.galaxy))
         ? [this.objectiveId(f.galaxy), questItemDestination(progress)]
         : [];
-    const job = this.held?.type === "hunt" ? undefined : this.jobMapTarget(f)?.id;
+    const job = this.held?.type === "search" ? undefined : this.jobMapTarget(f)?.id;
     // A chart sale track's station before Ada discovers it (quests.md "Chart sales").
     const chartStation = chartTrackStation(f);
     const chart =
@@ -5460,7 +5460,7 @@ export class GameModel {
     if (!achievementPresentationCovered) {
       this.achievementCelebrations.offer(this.talk);
     }
-    this.offerHuntGuidance(f);
+    this.offerSearchGuidance(f);
     this.offerLowAmmoGuidance(f, armed);
     const ship = shipTuning(ECONOMY, this.content, f.levels);
     this.offerShieldOreGuidance(ship, events, f);
@@ -5733,9 +5733,9 @@ export class GameModel {
     const { galaxy } = flight;
     const task = this.state.tasks[galaxy];
     const held = task && taskQuestId(galaxy, task);
-    // The Map keeps the Hunt's search-area marker even when its flight indicator is hidden.
+    // The Map keeps the Search's search-area marker even when its flight indicator is hidden.
     const target = (quest: string, story: boolean) =>
-      quest === held && task?.kind === "job" && task.type === "hunt"
+      quest === held && task?.kind === "job" && task.type === "search"
         ? this.jobMapTarget(flight)?.id
         : this.questStepTarget(flight, quest, story);
     const tracked = this.trackedQuestTrack(flight);
@@ -5933,7 +5933,7 @@ export class GameModel {
     if (
       other &&
       (this.targetObject(f, other.id).state === "removed" ||
-        (held?.type === "hunt" && other.id === `job:${held.id}`) ||
+        (held?.type === "search" && other.id === `job:${held.id}`) ||
         (other.waypoint &&
           !this.markerPoint(f, other.id) &&
           !mapTrackingWaypoint(this.localMap, f, other.id) &&
@@ -5971,7 +5971,7 @@ export class GameModel {
     return holodiskTouched(this.state, this.content, f);
   }
   /**
-   * The pickups the model holds outside the flight's objects, the floating holodisk and a hunt's
+   * The pickups the model holds outside the flight's objects, the floating holodisk and a search's
    * lost item, move as every pickup does: a current drifts them and the tractor beam pulls them.
    */
   private carryStoryPickups(dt: number, f: FlightState): void {
@@ -5981,7 +5981,7 @@ export class GameModel {
       carryPickup(ship, dt, f, disk);
     }
     const held = this.held;
-    if (held?.type === "hunt" && held.spot) {
+    if (held?.type === "search" && held.spot) {
       carryPickup(ship, dt, f, held.spot);
     }
   }
@@ -6135,7 +6135,7 @@ export class GameModel {
     const site = sites?.[scan.id];
     if (sites && site !== undefined) {
       let leadStation: string | undefined;
-      if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "hunt")) {
+      if (typeof site !== "boolean" && (site.kind === "rescue" || site.kind === "search")) {
         const stations = discoveredJobStations(this.current, flight);
         const lead = explorationOffer(
           this.explorationOffers,
@@ -6146,7 +6146,7 @@ export class GameModel {
           stations,
         );
         if (!lead) {
-          this.sayUseAnswer({ speaker: "astra", text: this.label("huntScanRetry") });
+          this.sayUseAnswer({ speaker: "astra", text: this.label("searchScanRetry") });
           return;
         }
         postExplorationLead(flight.galaxy, this.state, lead);
@@ -6520,9 +6520,9 @@ export class GameModel {
     if (accepted === "accepted") {
       // A dropped offer can be accepted again with the same ID. Re-arm its area guidance while
       // keeping saved beats for jobs that simply resume.
-      if (heldJob(f.galaxy, this.state)?.type === "hunt") {
+      if (heldJob(f.galaxy, this.state)?.type === "search") {
         const seen = this.state.seenConversations;
-        for (const cue of ["huntApproach", "huntSearch"]) {
+        for (const cue of ["searchApproach", "searchArea"]) {
           const index = seen.indexOf(`guidance:${cue}:${f.galaxy}:${id}`);
           if (index !== -1) {
             seen.splice(index, 1);
@@ -6953,7 +6953,7 @@ export class GameModel {
       return guidance;
     }
     const task = taskQuestId(flight.galaxy, held);
-    if (held.kind === "job" && held.type === "hunt") {
+    if (held.kind === "job" && held.type === "search") {
       guidance.push(taskGuidance(task, "search", `job:${held.id}`));
       return guidance;
     }
@@ -7327,15 +7327,15 @@ export class GameModel {
     return reward;
   }
   /** Astra's approach instruction, followed by Penny and Ada near the marked search area. */
-  private offerHuntGuidance(f: FlightState): void {
+  private offerSearchGuidance(f: FlightState): void {
     const held = heldJob(f.galaxy, this.state);
-    if (held?.type !== "hunt" || !held.spot) {
+    if (held?.type !== "search" || !held.spot) {
       return;
     }
     const area = held.target;
-    const approachId = `guidance:huntApproach:${f.galaxy}:${held.id}`;
-    const searchId = `guidance:huntSearch:${f.galaxy}:${held.id}`;
-    const approach = JOB_TUNING.hunt.radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
+    const approachId = `guidance:searchApproach:${f.galaxy}:${held.id}`;
+    const searchId = `guidance:searchArea:${f.galaxy}:${held.id}`;
+    const approach = JOB_TUNING.search.radius + FLIGHT_GUIDANCE_TUNING.searchApproach;
     const inRange = () => worldDistance(flightWorldContext(f), area, f.player) <= approach;
     if (!inRange()) {
       return;
@@ -7352,13 +7352,13 @@ export class GameModel {
     };
     this.talk.flightGuidance(
       { id: approachId, once: true, relevant },
-      FLIGHT_GUIDANCE_COPY.huntApproach,
+      FLIGHT_GUIDANCE_COPY.searchApproach,
     );
     if (this.state.seenConversations.includes(approachId) && !this.talk.pending(approachId)) {
       this.talk.flightGuidance(
         { id: searchId, once: true, relevant },
-        FLIGHT_GUIDANCE_COPY.huntSearch,
-        FLIGHT_GUIDANCE_COPY.huntSearchReply,
+        FLIGHT_GUIDANCE_COPY.searchArea,
+        FLIGHT_GUIDANCE_COPY.searchAreaReply,
       );
     }
   }
@@ -7390,7 +7390,7 @@ export class GameModel {
       },
     );
   }
-  /** One flight step of the held job: surveys, the tow line and the hunt. */
+  /** One flight step of the held job: surveys, the tow line and the search. */
   private stepJob(f: FlightState): void {
     const held = this.held;
     if (!held) {
@@ -7405,10 +7405,10 @@ export class GameModel {
       if (world.worldSide !== undefined) {
         f.tow = wrapPoint(world.worldSide, f.tow);
       }
-    } else if (held.type === "hunt") {
+    } else if (held.type === "search") {
       if (
         !held.entered &&
-        worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.hunt.radius
+        worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.search.radius
       ) {
         held.entered = true;
       }
@@ -7416,7 +7416,7 @@ export class GameModel {
       // The lost item is touched as its glint is drawn, with the pickups' shared reach.
       if (
         held.spot &&
-        pickupTouched(this.content, f, held.spot, pickupRadius, HUNT_GLINT ?? null)
+        pickupTouched(this.content, f, held.spot, pickupRadius, SEARCH_GLINT ?? null)
       ) {
         this.flightEvents.push({
           id: "hunt-glint",

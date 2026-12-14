@@ -11,7 +11,7 @@ import {
   readJobArt,
   readMapArea,
 } from "../art/index.ts";
-import { HUNT_GLINT } from "../model/pickupBody.ts";
+import { SEARCH_GLINT } from "../model/pickupBody.ts";
 import { CORE_MANIFEST, GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 
 const FILE = publicJson("/art/jobs.json") as Record<string, unknown>;
@@ -124,8 +124,8 @@ describe("the station jobs' art in flight", () => {
   });
 
   it("collects the lost item where its glint's core is drawn, every frame alike", () => {
-    expect(HUNT_GLINT).toBeDefined();
-    const xs = HUNT_GLINT!.flat().map(({ x }) => x);
+    expect(SEARCH_GLINT).toBeDefined();
+    const xs = SEARCH_GLINT!.flat().map(({ x }) => x);
     // The core's traced parts lie inside the 15 frame, centred on the pivot.
     expect(Math.min(...xs)).toBeGreaterThanOrEqual(-7.5);
     expect(Math.max(...xs)).toBeLessThanOrEqual(7.5);

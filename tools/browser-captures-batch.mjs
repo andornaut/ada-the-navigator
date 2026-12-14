@@ -2923,16 +2923,16 @@ export function batchCaptures(ctx) {
       type: "rescue",
     });
     await still("effects-tow", tow);
-    const hunt = flightModel(2);
-    const huntFlight = hunt.state.flight;
-    withoutEnemies(huntFlight);
-    job(hunt, {
+    const search = flightModel(2);
+    const searchFlight = search.state.flight;
+    withoutEnemies(searchFlight);
+    job(search, {
       item: JOB_POOL[2].lost[0],
-      spot: at(huntFlight, { x: 0, y: -80 }),
-      target: { id: "", ...at(huntFlight, { x: 0, y: -40 }) },
-      type: "hunt",
+      spot: at(searchFlight, { x: 0, y: -80 }),
+      target: { id: "", ...at(searchFlight, { x: 0, y: -40 }) },
+      type: "search",
     });
-    await open(canonical(hunt, "effects-ping"));
+    await open(canonical(search, "effects-ping"));
     await ctx.frames("effects-ping", { every: 300, shots: 4 });
   }
 
@@ -8583,7 +8583,7 @@ export function batchCaptures(ctx) {
       const model = flightModel(1);
       const { flight } = model.state;
       const [issuer] = stationsNear(ECONOMY, 1, 40000, flight.player);
-      assert.ok(issuer, "A Sunflower station issues the tracked hunt");
+      assert.ok(issuer, "A Sunflower station issues the tracked search");
       // The second target must be in the play area, away from the HUD and both sticks.
       const target = at(flight, placement === "edge" ? { x: 2400, y: 180 } : { x: 190, y: 30 });
       model.state.tasks[1] = {
@@ -8595,7 +8595,7 @@ export function batchCaptures(ctx) {
         spot: { x: target.x + 100, y: target.y + 100 },
         station: issuer.id,
         target: { ...target, id: "" },
-        type: "hunt",
+        type: "search",
       };
       assert.equal(model.trackQuest("job:1:capture-search"), true);
       withoutEnemies(flight);

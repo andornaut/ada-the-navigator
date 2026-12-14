@@ -7,18 +7,18 @@ import type { GalaxyNumber } from "./types.ts";
 // provisional tuning.
 
 /** A station job's type. */
-export type JobType = "survey" | "delivery" | "rescue" | "hunt";
+export type JobType = "survey" | "delivery" | "rescue" | "search";
 /** The order a board draws types in, and the rewards table's rows. */
-export const JOB_TYPES: readonly JobType[] = ["survey", "delivery", "rescue", "hunt"];
+export const JOB_TYPES: readonly JobType[] = ["survey", "delivery", "rescue", "search"];
 /** Player-facing station-job labels. */
 export const STATION_JOB_TYPE_LABELS = {
   delivery: "Delivery",
-  hunt: "Hunt",
   rescue: "Rescue",
+  search: "Search",
   survey: "Survey",
 } as const satisfies Readonly<Record<JobType, string>>;
 /** A rewards row: a delivery pays by its length. */
-export type JobRewardKind = "survey" | "hunt" | "deliveryShort" | "deliveryLong" | "rescue";
+export type JobRewardKind = "survey" | "search" | "deliveryShort" | "deliveryLong" | "rescue";
 
 export const JOB_TUNING = {
   /** Offers on each board. */
@@ -31,17 +31,17 @@ export const JOB_TUNING = {
   /** Job targets keep this far from retained frigates, capitals and platforms. */
   hostileClearance: 1000,
   /**
-   * A lost item's search area: its centre's distance from the station, its radius, and the
-   * range at which the item glints.
-   */
-  hunt: { glint: 160, max: 7000, min: 3000, radius: 900 },
-  /**
    * Rows the station Jobs pane shows (quests.md "Job board"); an offer beyond them stays on the
    * board and shows when a row frees up.
    */
   paneRows: 4,
   /** A stranded craft's distance from the issuing station, in world units. */
   rescue: { max: 7000, min: 3000 },
+  /**
+   * A lost item's search area: its centre's distance from the station, its radius, and the
+   * range at which the item glints.
+   */
+  search: { glint: 160, max: 7000, min: 3000, radius: 900 },
   /** Tow handling: attach reach, line length, the safe-place radius and Ada's handling. */
   tow: {
     attach: TALK_RANGE,
@@ -60,8 +60,8 @@ export const JOB_TUNING = {
 const STATION_JOB_REWARDS = {
   deliveryLong: [50, 60],
   deliveryShort: [35, 45],
-  hunt: [35, 45],
   rescue: [50, 60],
+  search: [35, 45],
   survey: [20, 30],
 } as const satisfies Readonly<Record<JobRewardKind, RewardRange>>;
 

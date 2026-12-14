@@ -145,7 +145,7 @@ describe("stations in Needle, Andromeda and Phantom", () => {
           ? pool.delivery
           : offer.type === "rescue"
             ? pool.craft
-            : offer.type === "hunt"
+            : offer.type === "search"
               ? pool.lost
               : null;
       if (items) {

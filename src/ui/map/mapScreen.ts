@@ -34,7 +34,7 @@ import { BALANCE, HUD_BUTTON } from "../../data/layout.ts";
 import { canAffordMapJump, MAP_JUMP_COST, travelState } from "../../data/mapJump.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
 import type { Vec } from "../../data/types.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   type LocalMap,
   type MapPlace,
@@ -1000,7 +1000,7 @@ export function chipGlyph(
   if (place.identified === false) {
     return MAP_UNKNOWN_GLYPH;
   }
-  return place.jobType ? `map-job-${place.jobType}` : MAP_GLYPHS[place.symbol];
+  return place.jobType ? `map-job-${jobArtKind(place.jobType)}` : MAP_GLYPHS[place.symbol];
 }
 
 function dressChip(chip: HTMLElement, place: MapPlace): string | null {
@@ -1055,7 +1055,7 @@ export function placeName(place: Pick<MapPlace, "identified" | "label">): string
 const MAP_AREA = readMapArea(JOBS);
 
 /**
- * A held hunt's search area: the 900-unit world circle projected to an ellipse, an orange dash over
+ * The held Search area: the 900-unit world circle projected to an ellipse, an orange dash over
  * an ink dash on the same path, over the fog and under every chip, hidden while it is smaller than
  * the selection ring. Sizes are logical px, `px` canvas px each.
  */

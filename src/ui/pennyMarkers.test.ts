@@ -85,10 +85,10 @@ describe("Penny's existing marker art", () => {
     const job: PennyMarker = { ...marker, category: "objective", symbol: "job" };
     expect(pennyGlyph({ ...job, identified: true })).toBe(uiIconUrl("map-job"));
     expect(pennyGlyph(job)).toBe(uiIconUrl("map-unknown"));
-    expect(pennyGlyph({ ...job, identified: true, jobType: "hunt" })).toBe(
+    expect(pennyGlyph({ ...job, identified: true, jobType: "search" })).toBe(
       uiIconUrl("map-job-hunt"),
     );
-    expect(pennyGlyph({ ...job, jobType: "hunt" })).toBe(uiIconUrl("map-unknown"));
+    expect(pennyGlyph({ ...job, jobType: "search" })).toBe(uiIconUrl("map-unknown"));
     // The font atlas's ? is retired for the shared map-unknown glyph.
     expect(PENNY_MARKERS_STYLE).not.toContain("font-body.png");
   });

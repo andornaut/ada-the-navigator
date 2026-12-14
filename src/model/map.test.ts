@@ -456,19 +456,19 @@ describe("galaxy map", () => {
         area: 900,
         id: "job:7",
         label: "Find a lost toolbox",
-        type: "hunt",
+        type: "search",
         x: 5000,
         y: 0,
       }),
     );
-    // A hunt's own spot carries its job type's glyph and the search area around it.
+    // A search's own spot carries its job type's glyph and the search area around it.
     expect(spot.searchArea).toEqual({ radius: 900, x: 5000, y: 0 });
     expect(onPlace.searchArea).toBeNull();
     expect(spot.places.at(-1)).toEqual({
       id: "job:7",
       identified: true,
       job: true,
-      jobType: "hunt",
+      jobType: "search",
       kind: "job",
       label: "Find a lost toolbox",
       objective: false,
@@ -515,7 +515,7 @@ describe("galaxy map", () => {
       area: 900,
       id: "job:7",
       label: "Find a lost toolbox",
-      type: "hunt",
+      type: "search",
       x: 5000,
       y: 0,
     } as const;

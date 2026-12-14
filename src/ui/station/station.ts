@@ -14,6 +14,7 @@ import type { UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING, type JobType } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
+import { jobArtKind } from "../../data/uiIconUrl.ts";
 import { fill, type StationGreeting } from "../../model/index.ts";
 import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
@@ -321,7 +322,7 @@ export function stationJobsRows(
 }
 
 function jobGlyph(type: string): ItemGlyph {
-  return { key: `icon-job-${type}`, kind: "stateVector" };
+  return { key: `icon-job-${jobArtKind(type)}`, kind: "stateVector" };
 }
 
 function well(glyph: ItemGlyph, { tier }: { tier?: number | undefined } = {}): HTMLElement {

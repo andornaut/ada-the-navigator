@@ -199,7 +199,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(marker(model, "family")).toBeUndefined();
   });
 
-  it("reveals a station job's and a supply run's undiscovered station, not the hunt's item", () => {
+  it("reveals a station job's and a supply run's undiscovered station, not the search's item", () => {
     const model = flying();
     const flight = model.state.flight!;
     const [issuer, target] = worldStationsNear(
@@ -249,7 +249,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     const before = model.map!.places;
     expect(before.some(({ id }) => id === target!.id)).toBe(false);
     model.state.tasks[1] = {
-      id: "reveal-hunt",
+      id: "reveal-search",
       item: "Locket",
       kind: "job",
       reward: 40,
@@ -257,7 +257,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
       spot: { x: target!.x + 100, y: target!.y },
       station: issuer!.id,
       target: { id: "", x: target!.x, y: target!.y },
-      type: "hunt",
+      type: "search",
     };
     expect(model.map!.searchArea).toMatchObject({ x: target!.x, y: target!.y });
     expect(model.map!.places.filter(({ kind }) => kind !== "job")).toEqual(before);

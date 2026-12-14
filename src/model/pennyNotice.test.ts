@@ -128,7 +128,7 @@ describe("Penny's actual presentation acknowledgement", () => {
     expect(model.pennyMarkers(GAME_AREA)).toEqual([]);
   });
 
-  it("senses the ordinary range across a seam and shares the approved hunt range", () => {
+  it("senses points within the ordinary range across a seam", () => {
     const { flight, site } = fixture();
     flight.player = { x: 4900, y: 0 };
     flight.objects[0]!.x = -3600;

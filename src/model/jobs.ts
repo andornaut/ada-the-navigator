@@ -192,23 +192,23 @@ function jobTarget(
     const item = pick(next, pool.craft);
     return spot && item ? { item, target: { id: "", ...spot } } : null;
   }
-  return huntTarget(context, next, station);
+  return searchTarget(context, next, station);
 }
 
-function huntTarget(
+function searchTarget(
   context: BoardContext,
   next: () => number,
   station: StationSite,
   placement?: SpotPlacement,
 ): Pick<JobOffer, "item" | "spot" | "target"> | null {
-  const { hunt } = JOB_TUNING;
-  const centre = spotNear(context, next, hunt, station, placement);
+  const { search } = JOB_TUNING;
+  const centre = spotNear(context, next, search, station, placement);
   const item = pick(next, JOB_POOL[context.galaxy]!.lost);
   if (!centre || !item) {
     return null;
   }
   // The item lies well inside the search area, so the glint is never at its rim.
-  const reach = Math.sqrt(next()) * hunt.radius * 0.8;
+  const reach = Math.sqrt(next()) * search.radius * 0.8;
   const angle = next() * Math.PI * 2;
   const spot = { x: centre.x + Math.cos(angle) * reach, y: centre.y + Math.sin(angle) * reach };
   const side = placement?.world?.worldSide;
@@ -219,7 +219,7 @@ function huntTarget(
   };
 }
 
-export type LeadJobType = Extract<JobType, "rescue" | "hunt">;
+export type LeadJobType = Extract<JobType, "rescue" | "search">;
 export type ExplorationLeadPhase = "placement" | "scan";
 export const isPostedLead = (offer: JobOffer): boolean => offer.id.startsWith("lead:poi:");
 
@@ -239,7 +239,7 @@ export function explorationLeadOffer(
   }
   const id = `lead:${site.id}`;
   const next = randomStream(seed, id);
-  let target: ReturnType<typeof huntTarget>;
+  let target: ReturnType<typeof searchTarget>;
   if (type === "rescue") {
     const item = pick(next, JOB_POOL[context.galaxy]!.craft);
     if (
@@ -253,7 +253,7 @@ export function explorationLeadOffer(
     }
     target = { item, target: { id: "", x: site.x, y: site.y } };
   } else {
-    target = huntTarget(context, next, station, { allowFallback: true, world });
+    target = searchTarget(context, next, station, { allowFallback: true, world });
   }
   return (
     target && {
