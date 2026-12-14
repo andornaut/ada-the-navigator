@@ -1939,6 +1939,12 @@ On a cross-station job Drop, keep “If you drop this job, you can only accept i
 
 ## Refusal lines
 
+In flight marker Details, show Dock for places that support docking. Outside
+docking range, disable it and show the blocked-action icon with “Fly closer
+to dock.” above the action row. In range, use the normal docking checks.
+Quest, Job and Track keep their own eligibility. Places without docking omit
+Dock.
+
 Use the shared blocked-action icon before the reason in a notice that explains
 why a specific action is unavailable. In a map card, place it before the reason
 above the action row, including Deliver your cargo first. Use the same
