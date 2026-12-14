@@ -408,9 +408,11 @@ export async function buildStoryCompositions(output: string) {
     decodedScenes[id] = difference;
   }
   const document = { version: 1, canvas: { width: 960, height: 540 }, assets, scenes };
-  // The overnight sequence places the sleep overlay at its new anchor.
-  const overnight = JSON.parse(readFileSync(`${source}story-overnight.json`, "utf8")) as {
-    overnight: { overlays: Record<string, { at: { x: number; y: number } }> };
+  // Keep the authored sequence and fill only the anchor computed from the sleep overlay.
+  const overnight = JSON.parse(
+    readFileSync(new URL("../sources/story-overnight.json", import.meta.url), "utf8"),
+  ) as {
+    overnight: { overlays: Record<string, { at?: { x: number; y: number } }> };
   };
   overnight.overnight.overlays[sleepGlow]!.at = sleepAt;
   writeFileSync(`${directory}/story-overnight.json`, `${JSON.stringify(overnight, null, 2)}\n`);

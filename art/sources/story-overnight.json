@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "overnight": {
+    "from": "story-ada-room-night",
+    "sleep": "story-ada-room-sleep",
+    "to": "story-ada-room-morning-cats",
+    "overlays": {
+      "story-ada-room-sleep-glow": {}
+    },
+    "steps": [
+      {
+        "background": "story-ada-room-night",
+        "fadeMs": 0,
+        "holdMs": 400
+      },
+      {
+        "breath": "story-ada-room-sleep-glow",
+        "ms": 1500
+      },
+      {
+        "background": "story-ada-room-morning-cats",
+        "fadeMs": 600,
+        "holdMs": 0
+      }
+    ],
+    "durationMs": 2500,
+    "reducedMotion": [
+      {
+        "background": "story-ada-room-night",
+        "fadeMs": 0,
+        "holdMs": 2000
+      },
+      {
+        "background": "story-ada-room-morning-cats",
+        "fadeMs": 400,
+        "holdMs": 0
+      }
+    ],
+    "reducedMotionMs": 2400
+  }
+}
