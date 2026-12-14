@@ -1,5 +1,5 @@
-// Packs a galaxy's eight debris tumble frames into one sheet of nested roots once its manifest
-// rows select the sheet, for the debris producers (cartwheel-props.ts, whirlpool.ts).
+// Packs each piece's eight debris tumble frames into the shipped sheet of nested roots.
+// A manifest with installed standalone frames keeps that selection.
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { GALAXIES, readManifest, writeOnce } from "./manifest.ts";
@@ -24,9 +24,13 @@ function planSheets(
     const stem = galaxy === "needle" ? `debris${suffix}` : id;
     const names = Array.from({ length: 8 }, (_, index) => `${stem}-${index}.svg`);
     const ids = names.map((_, index) => `${id}-${index}`);
+    const fresh = ids.every((name) => {
+      const row = current.get(name);
+      return row?.path === undefined && row?.svgSheet === undefined;
+    });
     const packed = ids.filter((name) => current.get(name)?.svgSheet === true).length;
-    if (packed === 0) continue;
-    if (packed !== ids.length) throw new Error(`Unexpected selection for ${id}`);
+    if (!fresh && packed === 0) continue;
+    if (!fresh && packed !== ids.length) throw new Error(`Unexpected selection for ${id}`);
     const sheet = `${stem}-sheet.svg`;
     const path = directory + sheet;
     const raw = input.get(ids[0]!);
@@ -71,7 +75,7 @@ function planSheets(
         row.height !== height ||
         typeof row.displayWidth !== "number" ||
         typeof row.displayHeight !== "number" ||
-        current.get(id)?.path !== path
+        (!fresh && current.get(id)?.path !== path)
       ) {
         throw new Error(`Invalid registration for ${id}`);
       }
