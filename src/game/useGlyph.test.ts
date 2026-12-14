@@ -417,7 +417,7 @@ describe("the Use disc and the in-world Use icon", () => {
     expect(pinned).toEqual(expect.arrayContaining(["Deposit ore at the mining hub"]));
   });
 
-  it("shows Repeat next step over the towed craft with the Use glyph", () => {
+  it("shows Tow before hookup, hides its Use controls while attached, and offers Deliver at the station", () => {
     const { model, station } = jobFlight();
     model.state.flight!.player = { x: station.x + 2000, y: station.y };
     const flight = model.state.flight!;
@@ -426,15 +426,31 @@ describe("the Use disc and the in-world Use icon", () => {
       { id: "", x: flight.player.x + 60, y: flight.player.y },
       station.id,
     );
-    model.interact();
+    const craft = "job:glyph-rescue";
+    expect(presented(model)).toMatchObject({
+      callout: { glyph: "tow", id: craft },
+      disc: { glyph: "tow" },
+    });
+    expect(tap(model, craft, true).requestUse).toHaveBeenCalledOnce();
+    pressUse(model);
     expect(model.state.dialogue?.context).toBe("tow");
     model.choose("continue");
     model.step(0.05, idle);
-    expect(model.useView).toMatchObject({ glyph: "use", targetId: "job:glyph-rescue" });
-    const { callout, disc } = presented(model);
-    expect(callout).toMatchObject({ glyph: disc!.glyph, label: disc!.label });
-    const { marker, requestUse } = tap(model, "job:glyph-rescue", true);
-    expect(marker).toMatchObject({ useCalloutOnly: true });
-    expect(requestUse).toHaveBeenCalledOnce();
+    expect(presented(model)).toMatchObject({ callout: undefined, disc: undefined });
+    const { marker, requestUse } = tap(model, craft, true);
+    expect(marker).toBeUndefined();
+    expect(requestUse).not.toHaveBeenCalled();
+    expect(model.jobScenery.craft?.id).toBe(craft);
+
+    flight.player = { x: station.x + 80, y: station.y };
+    flight.tow = { x: station.x + 235, y: station.y };
+    expect(presented(model)).toMatchObject({
+      callout: { glyph: "deliver", id: station.id },
+      disc: { glyph: "deliver" },
+    });
+    expect(tap(model, station.id, true).requestUse).toHaveBeenCalledOnce();
+    pressUse(model);
+    expect(model.towing).toBe(false);
+    expect(model.state.tasks[1]).toBeUndefined();
   });
 });

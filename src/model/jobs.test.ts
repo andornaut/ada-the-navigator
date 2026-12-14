@@ -1062,6 +1062,8 @@ describe("jobs in play", () => {
       craft: { x: held.target.x, y: held.target.y },
       towing: false,
     });
+    flyTo(model, held.target);
+    expect(model.useTarget).toEqual({ action: "tow", id: held.target.id || `job:${held.id}` });
   });
 
   it("launch a mid-flight save on the start screen; Continue resumes that flight exactly", () => {
@@ -1135,7 +1137,7 @@ describe("jobs in play", () => {
     });
     const key = resumed.conversation!.key;
     expect(flight.taskGuidance?.pending).toEqual([]);
-    expect(resumed.contextLabel).toBe("Repeat next step");
+    expect(resumed.useView).toBeUndefined();
     resumed.interact();
     resumed.step(0.05, idle);
     expect(resumed.conversation?.key).toBe(key);
@@ -1145,10 +1147,11 @@ describe("jobs in play", () => {
     calm(afterFlight);
     after.step(0.05, idle);
     expect(after.conversation?.text).not.toBe(instruction);
-    expect(after.contextLabel).toBe("Repeat next step");
+    expect(after.useView).toBeUndefined();
     after.interact();
     after.step(0.05, idle);
-    expect(after.conversation?.text).toBe(`The tow line’s already attached. ${instruction}`);
+    expect(after.conversation?.text).not.toBe(instruction);
+    expect(afterFlight.tow).toEqual(flight.tow);
     expect(afterFlight.track).toEqual(tracked);
     expect(after.state.tasks[1]).toEqual(task);
     expect(after.state.economy.stardust).toBe(stardust);

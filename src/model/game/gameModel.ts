@@ -2106,7 +2106,7 @@ export class GameModel {
 
   /**
    * A Use target that is no marker target of its own, for the in-world Use icon's hit target: a
-   * rescue's stranded craft (Tow, then Repeat next step while towing) or the guided calf.
+   * rescue's stranded craft before hookup or the guided calf.
    */
   private useCalloutPoint(f: FlightState, id: string): PennyPoint | null {
     const craft = this.jobScenery.craft;
@@ -3144,17 +3144,6 @@ export class GameModel {
       return undefined;
     }
     const world = flightWorldContext(flight);
-    const craft = this.rescueCraftId();
-    if (
-      craft &&
-      flight.tow &&
-      worldDistance(world, flight.player, flight.tow) <= JOB_TUNING.tow.attach
-    ) {
-      const offer = this.taskGuidanceAt(flight, craft);
-      if (offer) {
-        return offer;
-      }
-    }
     if (
       flight.calf?.following &&
       this.activity?.id === "guideCalf" &&
@@ -7200,9 +7189,6 @@ export class GameModel {
   private repeatTaskAcknowledgement(object: string): string {
     if (this.scannedSite(object)) {
       return TASK_REPEAT_ACKNOWLEDGEMENT.scan;
-    }
-    if (object === this.rescueCraftId()) {
-      return TASK_REPEAT_ACKNOWLEDGEMENT.tow;
     }
     if (object === "activity:calf") {
       return TASK_REPEAT_ACKNOWLEDGEMENT.calf;
