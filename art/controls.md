@@ -953,8 +953,8 @@ Pause disc's ring.
 
 Every selected weapon has an opaque cream `#ead4aa` face on every field.
 Inactive weapons use these distinct opaque dark faces. Selection changes
-the face to cream and the glyph to navy `#262b44`; the annulus keeps its idle
-geometry and band. In forced colors the selected face fills `SelectedItem`
+the face to cream, the glyph to navy `#262b44`, and the annulus band to the
+map's lime `#dafb66`. In forced colors the selected face fills `SelectedItem`
 with a `SelectedItemText` glyph. Selection follows the selected weapon,
 including the automatic fallback to Laser.
 
@@ -970,7 +970,7 @@ including the automatic fallback to Laser.
 | Weapon state | Annulus                                                                    | Glyph, all fields                  | Minimum glyph contrast on its face |
 | ------------ | -------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------- |
 | Idle         | Annulus r12.5 to 16.5: ink 1, `#b8b3c9` 2, ink 1                           | `#b8b3c9`, full opacity            | 6.83:1                             |
-| Selected     | The idle annulus around the cream face                                     | Navy `#262b44`, full opacity       | 9.59:1                             |
+| Selected     | The same annulus geometry with a lime `#dafb66` band                       | Navy `#262b44`, full opacity       | 9.59:1                             |
 | Refused      | The current state's annulus                                                | `#e4574e`, full opacity during cue | 3.82:1                             |
 | Empty        | The idle annulus with a `#75748c` band                                     | `#75748c`, full opacity            | 3.07:1                             |
 | Pressed      | The current state's annulus, on a `#3a4466` face                           | White `#ffffff`, full opacity      | 9.55:1                             |
@@ -1033,7 +1033,7 @@ and other unlevelled items have no pips.
 |     4 | Four, purple `#a66bff`  |
 
 - The level changes only the pips. The annulus band is the same at every
-  level: `#b8b3c9` idle and selected, `#75748c` empty and disabled. There is
+  level: `#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled. There is
   no exterior level halo or light-field outline.
 - Pips: discs of radius 2 in the level's pip colour, each inside a 1 px ink
   outline (6 across), centres 7 apart on the weapon disc. Centre the pips
@@ -1089,14 +1089,14 @@ on the disc's lower edge; Laser shows none. Geometry is `HUD_AMMO_COUNT` in
 Draw the chrome in CSS at logical units so it stays sharp at any scale
 (`u` is `var(--ada-unit)`):
 
-| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                    |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                              |
-| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle and selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled |
-| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                 |
-| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                     |
-| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                            |
-| Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                |
+| Part       | CSS                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disc       | `width` and `height` `calc(u * 33)`, `border-radius: 50%`, the weapon's solid face, cream when selected; no outer shadow or outline except the focus ring                                                                                                                                                                                                                     |
+| Annulus    | In every state, a pseudo-element inset `calc(u * 1)` with a 2 px border in the band colour (`#b8b3c9` idle, `#dafb66` selected, `#75748c` empty and disabled, at every level), a 1 px outer ink shadow and a 1 px inset ink shadow (33 across, band r13.5 to 15.5); in forced colors the band takes the system colour (`forced-color-adjust: auto`), `GrayText` when disabled |
+| Focus      | The Kit focus ring on the disc button's `::after` (`:focus-visible`), r16.5 to 20.5; no focus fill, so face, annulus and glyph keep their state, and a focused selected weapon keeps its cream face; a full-depth `Highlight` outline in forced colors                                                                                                                        |
+| Pips       | A child of the button: `position: absolute`, centred at `top: calc(u * 38.5)` (14.5 below the disc centre at 24), `left: 50%`; each pip `calc(u * 4)` round in the pip colour with `box-shadow: 0 0 0 calc(u * 1)` ink, `gap: calc(u * 3)`, `pointer-events: none`                                                                                                            |
+| Glyph      | `calc(u * 20)` square, `background` the glyph colour, `mask: url(<glyph>.svg) center / 100% 100% no-repeat`                                                                                                                                                                                                                                                                   |
+| Count pill | A child of the button: `position: absolute`, `top: calc(u * 43)`, `left: 50%`, `transform: translateX(-50%)`, `height` and `line-height` `calc(u * 14)`, `padding: 0 calc(u * 4)`, `border-radius: calc(u * 4)`, `background` navy `#262b44`, a 1 px inset ink shadow, `TYPE.count` text, `white-space: nowrap`, `pointer-events: none`                                       |
 
 Weapon glyphs and the Settings gear are single-colour SVGs
 (`weapon-<id>.svg`, `settings.svg`), so the mask takes each state's colour and
