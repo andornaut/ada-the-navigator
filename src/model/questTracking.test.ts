@@ -444,7 +444,7 @@ describe("Map tracking", () => {
       flight.player = { x: point.x, y: point.y };
       expect(model.indicatorTargets.some(({ kind }) => kind === "job")).toBe(point !== target);
       const place = mapPlace(model, "job:whistle");
-      expect(place).toMatchObject({ identified: true, kind: "job", jobType: "hunt" });
+      expect(place).toMatchObject({ identified: true, jobType: "hunt", kind: "job" });
       const [details] = model.mapPlaceQuests(place);
       expect(details?.id).toBe(id);
       expect(model.mapTracking(place)).toEqual({ kind: "other", tracked: false });
