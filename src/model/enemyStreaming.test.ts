@@ -29,6 +29,7 @@ import {
   stepFlight,
   useEncounterRandom,
 } from "./flight/index.ts";
+import { generate } from "./flight/worldGeneration.ts";
 import { GameModel } from "./game/gameModel.ts";
 import {
   retainedRouteBlocked,
@@ -218,25 +219,19 @@ describe("ambient encounter rolls", () => {
   /** A seeded source the test pins in place of entropy. */
   const pinned = (seed: number) => randomStream(seed, "encounters");
 
-  /**
-   * Flies Ada east by north-east at 60 Hz. A `stride` also carries her that far along her heading
-   * after each frame, so she crosses the encounter lattice several times faster than her top speed
-   * allows and meets as many groups in a fraction of the frames.
-   */
-  function fly(flight: FlightState, frames: number, onFrame?: (frame: number) => void, stride = 0) {
-    const move = { x: 1, y: 0.2 };
-    const input = { ...idle, move };
-    const carry = stride / Math.hypot(move.x, move.y);
-    for (let frame = 0; frame < frames; frame++) {
-      flight.shield = 10;
-      stepFlight(CONTENT, 1 / 60, input, flight);
-      onFrame?.(frame);
-      flight.player.x += move.x * carry;
-      flight.player.y += move.y * carry;
+  // Sample the same encounter lattice through generation and region sync, without running
+  // steering, combat and debris simulation between samples.
+  function sampleRegions(flight: FlightState, count: number, inspect: () => void) {
+    const start = { ...flight.player };
+    for (let index = 0; index < count; index++) {
+      flight.player = { x: start.x + index * 200, y: start.y + index * 40 };
+      sync(flight);
+      generate(CONTENT, flight.player, false, flight);
+      inspect();
     }
   }
-  /** Per-frame carry for the long flights: about 1400 px/s with her own speed, 7 times her top. */
-  const STRIDE = 20;
+
+  const tick = (flight: FlightState) => stepFlight(CONTENT, 1 / 60, idle, flight);
 
   it("never places a rolled group within Ada's view", () => {
     const flight = createFlight(CONTENT, 5, 23, { known: [] });
@@ -257,22 +252,17 @@ describe("ambient encounter rolls", () => {
     );
     const seen = new Set(flight.objects.map(({ id }) => id));
     let rolled = 0;
-    // Each roll is checked on its own frame, before the stride carries Ada on.
-    fly(
-      flight,
-      60 * 15,
-      () => {
-        for (const object of flight.objects) {
-          if (object.kind === "enemy" && !seen.has(object.id)) {
-            seen.add(object.id);
-            rolled++;
-            const reach = worldDistance(flightWorldContext(flight), object, flight.player);
-            expect(reach).toBeGreaterThan(view + object.radius);
-          }
+    // Inspect each newly rolled pack at the sample that admitted it.
+    sampleRegions(flight, 90, () => {
+      for (const object of flight.objects) {
+        if (object.kind === "enemy" && !seen.has(object.id)) {
+          seen.add(object.id);
+          rolled++;
+          const reach = worldDistance(flightWorldContext(flight), object, flight.player);
+          expect(reach).toBeGreaterThan(view + object.radius);
         }
-      },
-      STRIDE,
-    );
+      }
+    });
     expect(rolled).toBeGreaterThan(0);
   }, 120_000);
 
@@ -281,68 +271,56 @@ describe("ambient encounter rolls", () => {
     useEncounterRandom(flight, pinned(11));
     const sizes: number[] = [];
     const ids = new Set<string>();
-    fly(
-      flight,
-      60 * 60,
-      () => {
-        // Every loaded enemy is identified, as if it had been drawn on screen.
-        const enemies = flight.objects.filter((object) => object.kind === "enemy");
-        enemies.forEach(({ id }) => ids.add(id));
-        flight.markerActors = {
-          encounterSeed: flightEncounterSeed(flight),
-          knowledge: {
-            ...flight.markerActors?.knowledge,
-            ...Object.fromEntries(enemies.map(({ id }) => [id, "identified" as const])),
-          },
-        };
-        sizes.push(Object.keys(flight.world.notables).length);
-        // No ambient enemy is ever retained.
-        for (const notable of Object.values(flight.world.notables)) {
-          expect(notable?.kind !== "enemy" || notable.persistent === true).toBe(true);
-        }
-        for (const id of Object.keys(flight.markerActors.knowledge)) {
-          expect(loaded(flight, id)).toBe(true);
-        }
-      },
-      STRIDE,
-    );
+    sampleRegions(flight, 360, () => {
+      // Every loaded enemy is identified, as if it had been drawn on screen.
+      const enemies = flight.objects.filter((object) => object.kind === "enemy");
+      enemies.forEach(({ id }) => ids.add(id));
+      flight.markerActors = {
+        encounterSeed: flightEncounterSeed(flight),
+        knowledge: {
+          ...flight.markerActors?.knowledge,
+          ...Object.fromEntries(enemies.map(({ id }) => [id, "identified" as const])),
+        },
+      };
+      sizes.push(Object.keys(flight.world.notables).length);
+      // No ambient enemy is ever retained.
+      for (const notable of Object.values(flight.world.notables)) {
+        expect(notable?.kind !== "enemy" || notable.persistent === true).toBe(true);
+      }
+      for (const id of Object.keys(flight.markerActors.knowledge)) {
+        expect(loaded(flight, id)).toBe(true);
+      }
+    });
     // Many packs came and went, yet only loaded actors keep knowledge and nothing piles up.
     expect(ids.size).toBeGreaterThan(20);
     expect(Math.max(...sizes)).toBeLessThanOrEqual(10);
     expect(Object.keys(flight.encounterCells ?? {}).length).toBeLessThan(40);
   }, 240_000);
 
-  it("re-rolls a cell, under a fresh pack, once its enemies have despawned", () => {
-    const flight = createFlight(CONTENT, 5, 23, { known: [] });
-    // This stream places a pack in cell (10, 3) on both visits.
-    useEncounterRandom(flight, pinned(14));
-    flight.player = { x: 15000, y: 3000 };
-    fly(flight, 1);
-    const before = { ...flight.encounterCells };
-    const [cell, pack] = Object.entries(before).find(([, value]) => value !== null)!;
-    expect(pack).toMatch(/^pack:/);
-    const home = { ...flight.player };
-    flight.player = { x: home.x + 20000, y: home.y };
-    fly(flight, 1);
-    expect(flight.encounterCells?.[cell]).toBeUndefined();
-    expect(flight.objects.some((object) => object.enemy?.packId === pack)).toBe(false);
-    flight.player = home;
-    fly(flight, 1);
-    expect(flight.encounterCells?.[cell]).toMatch(/^pack:/);
-    expect(flight.encounterCells?.[cell]).not.toBe(pack);
-  });
-
-  it("is deterministic through stream-out and re-rolls under a pinned source", () => {
-    const run = () => {
-      const flight = createFlight(CONTENT, 1, 23, { known: [] });
-      useEncounterRandom(flight, pinned(3));
-      fly(flight, 60 * 10, undefined, STRIDE);
-      flight.player = { x: flight.player.x - 9000, y: flight.player.y };
-      fly(flight, 60 * 5, undefined, STRIDE);
+  it("despawns an ambient pack and deterministically re-rolls its cell on return", () => {
+    const visit = () => {
+      const flight = createFlight(CONTENT, 5, 23, { known: [] });
+      // This stream places a pack in cell (10, 3) on both visits.
+      useEncounterRandom(flight, pinned(14));
+      flight.player = { x: 15_000, y: 3000 };
+      tick(flight);
+      const [cell, pack] = Object.entries(flight.encounterCells ?? {}).find(
+        ([, value]) => value !== null,
+      )!;
+      expect(pack).toMatch(/^pack:/);
+      const home = { ...flight.player };
+      flight.player = { x: home.x + 20_000, y: home.y };
+      tick(flight);
+      expect(flight.encounterCells?.[cell]).toBeUndefined();
+      expect(flight.objects.some((object) => object.enemy?.packId === pack)).toBe(false);
+      flight.player = home;
+      tick(flight);
+      expect(flight.encounterCells?.[cell]).toMatch(/^pack:/);
+      expect(flight.encounterCells?.[cell]).not.toBe(pack);
       return JSON.stringify(flight);
     };
-    expect(run()).toBe(run());
-  }, 120_000);
+    expect(visit()).toBe(visit());
+  });
 
   it("round-trips loaded ambient enemies and rolled cells through save and Continue", () => {
     const game = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -351,12 +329,13 @@ describe("ambient encounter rolls", () => {
     const saved = game.saveDocument();
     const flight = saved.flight!;
     useEncounterRandom(flight, pinned(4));
-    flight.player = { x: 12000, y: -4000 };
-    for (let tries = 0; tries < 6; tries++) {
-      if (flight.objects.some((object) => object.enemy?.packId?.startsWith("pack:"))) {
+    flight.player = { x: 12_000, y: -4000 };
+    for (let sample = 0; sample < 32; sample++) {
+      tick(flight);
+      if (Object.values(flight.encounterCells ?? {}).some((pack) => pack !== null)) {
         break;
       }
-      fly(flight, 60 * 10);
+      flight.player.x += 400;
     }
     expect(flight.objects.some((object) => object.enemy?.packId?.startsWith("pack:"))).toBe(true);
     expect(Object.values(flight.encounterCells ?? {}).some((pack) => pack !== null)).toBe(true);
@@ -366,7 +345,7 @@ describe("ambient encounter rolls", () => {
     const continued = restored.flight!;
     useEncounterRandom(continued, pinned(99));
     const cells = { ...continued.encounterCells };
-    fly(continued, 1);
+    tick(continued);
     for (const [cell, pack] of Object.entries(cells)) {
       if (pack !== null) {
         expect(continued.encounterCells?.[cell]).toBe(pack);

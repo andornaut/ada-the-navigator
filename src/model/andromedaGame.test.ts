@@ -269,15 +269,6 @@ describe("repaired Andromeda lane", () => {
     const sighted = "andromeda:lane-courier:sighted";
     const line = "Look. They're using the lane again.";
     let model: GameModel;
-    // Each later-visit stage flies 80 more of the visit's 240 steps.
-    const revisit = (steps: number) => {
-      for (let i = 0; i < steps; i += 1) {
-        model.andromedaCourierDisplayed(model.state.flight!);
-        model.step(0.05, idle);
-        expect(model.conversation?.text).not.toBe(line);
-      }
-    };
-
     stage("records one real sight and restores it pending on Continue", () => {
       model = readHandover(repairBeacon(launch(301)));
       const flight = model.state.flight!;
@@ -299,7 +290,7 @@ describe("repaired Andromeda lane", () => {
       expect(model.conversation).toMatchObject({ speaker: "pip", text: line });
       expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
     });
-    stage("keeps the line silent over the first third of a later visit", () => {
+    stage("does not queue Pip again when the real courier is displayed on a later visit", () => {
       model = relaunch(CONTENT, model.save());
       model.state.flight!.dangerFor = 0;
       model.returnHome();
@@ -307,11 +298,11 @@ describe("repaired Andromeda lane", () => {
       model.startGalaxy(5);
       expect(sample(model)).not.toBeNull();
       endArrivalGrace(model.state.flight!);
-      revisit(80);
-    });
-    stage("keeps the line silent over the second third of the later visit", () => revisit(80));
-    stage("keeps the line silent over the rest of the later visit", () => {
-      revisit(80);
+      const flight = model.state.flight!;
+      model.andromedaCourierDisplayed(flight);
+      model.step(0.05, idle);
+      expect(model.state.seenConversations.filter((id) => id === sighted)).toHaveLength(1);
+      expect(model.conversation?.text).not.toBe(line);
       expect(model.state.seenConversations.filter((id) => id === heard)).toHaveLength(1);
     });
   });

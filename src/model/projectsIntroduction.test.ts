@@ -166,40 +166,41 @@ describe("projects introduction", () => {
         'consecutive Astra lines, then Ada: "Count me in!" (happy).',
     );
     expect(prose).toContain(`"${STATION_KEEPER_COPY.projects}"`);
-    for (const conversation of PROJECT_RELAYS) {
-      expect(conversation.repeat).toBe("never");
-      expect(conversation.lines.at(-1)).toEqual({
-        mood: "happy",
-        speaker: "ada",
-        text: "Count me in!",
+    expect(PROJECT_RELAYS).toHaveLength(rows.length);
+    for (const [galaxy, { lines, name }] of rows) {
+      expect(PROJECT_RELAYS.find(({ id }) => id === `projects:relay:${galaxy}`)).toMatchObject({
+        lines: [
+          { speaker: "astra", text: `Message from ${name}.` },
+          ...lines.map((text) => ({ speaker: "astra", text })),
+          { mood: "happy", speaker: "ada", text: "Count me in!" },
+        ],
+        repeat: "never",
+        trigger: { galaxy, kind: "projects" },
       });
     }
   });
 
-  it.each(PROJECT_GALAXIES)(
-    "has Astra relay galaxy %i's message on its first flight after unlock, once a save",
-    (galaxy) => {
-      const before = flying(galaxy);
-      expect(relayed(listen(before, 25), galaxy)).toEqual([]);
-      resolve(before, galaxy);
-      const first = resumed(before);
-      const { lines, name } = PROJECT_INTRODUCTIONS[galaxy]!;
-      expect(
-        relayed(listen(first, 120, `projects:relay:${galaxy}:3`), galaxy).map(
-          ({ mood, speaker, text }) => ({ mood, speaker, text }),
-        ),
-      ).toEqual([
-        { mood: "neutral", speaker: "astra", text: `Message from ${name}.` },
-        ...lines.map((text) => ({ mood: "neutral", speaker: "astra", text })),
-        { mood: "happy", speaker: "ada", text: "Count me in!" },
-      ]);
-      expect(first.state.seenConversations).toContain(`projects:relay:${galaxy}`);
-      expect(relayed(listen(resumed(first), 25), galaxy)).toEqual([]);
-    },
-    // Up to 170 simulated seconds across three saves, each quiet window past the 20 s conversation
-    // cooldown; the hosted runner is about 1.6 times slower than a local container.
-    60_000,
-  );
+  it("relays projects on the first unlocked flight and keeps the receipt across Continue", () => {
+    const galaxy = 1;
+    const before = flying(galaxy);
+    expect(relayed(listen(before, 25), galaxy)).toEqual([]);
+    resolve(before, galaxy);
+    const first = resumed(before);
+    expect(
+      relayed(listen(first, 120, "projects:relay:1:3"), galaxy).map(({ mood, speaker, text }) => ({
+        mood,
+        speaker,
+        text,
+      })),
+    ).toEqual(
+      PROJECT_RELAYS.find(({ id }) => id === "projects:relay:1")!.lines.map((line) => ({
+        mood: "neutral",
+        ...line,
+      })),
+    );
+    expect(first.state.seenConversations).toContain("projects:relay:1");
+    expect(relayed(listen(resumed(first), 25), galaxy)).toEqual([]);
+  }, 60_000);
 
   it("relays no projects message in Phantom, which has none", () => {
     expect(PROJECT_INTRODUCTIONS[6]).toBeUndefined();

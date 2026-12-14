@@ -654,25 +654,53 @@ describe("mounted Needle interactions", () => {
     ).toMatchObject(needleCourses(current)!.eye.holodisk);
   });
 
-  it.each(["clean", "speed", "order"] as const)(
+  function startRace() {
+    const model = launch(173);
+    learn(model);
+    model.choose("independent");
+    Object.assign(model.state.progress[4], {
+      holodisk: true,
+      questComplete: true,
+      resolved: true,
+    });
+    Object.assign(model.state.progress[4].needle!, {
+      eyeLit: 10,
+      practiceLit: 4,
+      practiceThanked: true,
+    });
+    visit(model, "elderLoom");
+    model.interact();
+    model.choose("take");
+    return model;
+  }
+
+  function crossRaceGate(model: GameModel, gate: NeedleGate, speed = 20) {
+    const flight = model.state.flight!;
+    flight.player = {
+      x: gate.point.x - gate.tangent.x * 0.1,
+      y: gate.point.y - gate.tangent.y * 0.1,
+    };
+    flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
+    model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
+  }
+
+  it("keeps the first race ring tracked when Ada crosses the second ring out of order", () => {
+    const model = startRace();
+    const race = needleCourses(model.state.flight!)!.activity;
+    expect(model.conversation?.speaker).toBe("elderLoom");
+    model.dismissConversation();
+    crossRaceGate(model, race.gates[1]!);
+    expect(model.state.tasks[4]).toMatchObject({ cleanRun: false, lit: 0 });
+    expect(model.targetMarkers(GAME_AREA)).toContainEqual(
+      expect.objectContaining({ id: NEEDLE_ACTIVITY_TARGET, trackedLabel: "Ring 1" }),
+    );
+    expect(model.conversation?.text).not.toBe(NEEDLE_LEARNING.tooFast);
+  });
+
+  it.each(["clean", "speed"] as const)(
     "handles %s crossings in the 10-ring race through Use and Continue",
     (run) => {
-      let model = launch(173);
-      learn(model);
-      model.choose("independent");
-      Object.assign(model.state.progress[4], {
-        holodisk: true,
-        questComplete: true,
-        resolved: true,
-      });
-      Object.assign(model.state.progress[4].needle!, {
-        eyeLit: 10,
-        practiceLit: 4,
-        practiceThanked: true,
-      });
-      visit(model, "elderLoom");
-      model.interact();
-      model.choose("take");
+      let model = startRace();
       const story = structuredClone(model.state.progress[4].needle);
       const reward = model.state.economy.stardust + ACTIVITIES[4]!.reward!;
       const race = needleCourses(model.state.flight!)!.activity;
@@ -682,35 +710,22 @@ describe("mounted Needle interactions", () => {
         stationPopulationObjects(model.state.flight!).filter(
           ({ id, kind }) => id.startsWith("needle:activity:patrol:") && kind === "enemy",
         );
-      const cross = (gate: NeedleGate, speed = 20) => {
-        const flight = model.state.flight!;
-        flight.player = {
-          x: gate.point.x - gate.tangent.x * 0.1,
-          y: gate.point.y - gate.tangent.y * 0.1,
-        };
-        flight.velocity = { x: gate.tangent.x * speed, y: gate.tangent.y * speed };
-        model.step(0.05, { ...idle, move: { x: gate.tangent.x * 0.25, y: gate.tangent.y * 0.25 } });
-      };
       expect(model.trackedQuest).toBe("activity:4:threadNeedle");
       expect(marker()).toMatchObject({ ...race.gates[0]!.point, trackedLabel: "Ring 1" });
-      if (run !== "clean") {
+      if (run === "speed") {
         expect(model.conversation?.speaker).toBe("elderLoom");
         model.dismissConversation();
-        cross(race.gates[run === "speed" ? 0 : 1]!, run === "speed" ? 150 : 20);
+        crossRaceGate(model, race.gates[0]!, 150);
         expect(model.state.tasks[4]).toMatchObject({ cleanRun: false, lit: 0 });
         expect(marker()).toMatchObject({ trackedLabel: "Ring 1" });
-        if (run === "speed") {
-          expect(model.conversation).toMatchObject({
-            speaker: "elderLoom",
-            text: NEEDLE_LEARNING.tooFast,
-          });
-        } else {
-          expect(model.conversation?.text).not.toBe(NEEDLE_LEARNING.tooFast);
-        }
+        expect(model.conversation).toMatchObject({
+          speaker: "elderLoom",
+          text: NEEDLE_LEARNING.tooFast,
+        });
       }
       const admitted = new Set<string>();
       for (const [index, gate] of race.gates.entries()) {
-        cross(gate);
+        crossRaceGate(model, gate);
         for (const actor of patrols()) {
           if (admitted.has(actor.id)) {
             continue;

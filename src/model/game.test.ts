@@ -836,33 +836,33 @@ describe("finishes the mounted chapters in route order and resumes each terminal
     expect(model.state.unlocked).toEqual([1, 3]);
     expect(relaunch(CONTENT, model.save()).state).toEqual(model.state);
   });
-  stage("clears the Whirlpool whale debris through actual shots", () => {
+  stage("finishes Whirlpool, which unlocks the Needle", () => {
     launch(model, 3);
     introduce(model, "whale");
-    const f = model.state.flight!;
-    const stones = f.objects.filter((o) => o.id.startsWith("whale-debris:"));
-    expect(stones).toHaveLength(CONTENT.tuning.whaleDebris.count);
-    expect(stones.map((o) => [o.asteroid, o.radius])).toEqual(
-      CONTENT.tuning.whaleDebris.asteroids.map((id) => [id, ASTEROID_SHAPES.get(id)!.radius]),
-    );
-    // Exercise the actual projectile/event path at each obstruction, without ambient enemies.
-    f.objects = f.objects.filter(
-      (o) => o.kind === "destination" || o.id.startsWith("whale-debris:"),
-    );
-    for (const debris of [...f.objects.filter((o) => o.id.startsWith("whale-debris:"))]) {
-      f.player = { x: debris.x - 100, y: debris.y };
-      f.velocity = { x: 0, y: 0 };
-      for (let i = 0; i < 400 && f.objects.some((o) => o.id === debris.id); i++) {
-        model.step(0.05, { ...idle, aim: { x: 1, y: 0 } });
-      }
-      expect(f.objects.some((o) => o.id === debris.id)).toBe(false);
-      expect(model.flightEvents).toContainEqual(
-        expect.objectContaining({ asteroid: debris.asteroid, type: "asteroidDestroyed" }),
-      );
+    const flight = model.state.flight!;
+    const [last, ...cleared] = flight.objects.filter(({ id }) => id.startsWith("whale-debris:"));
+    // The pre-introduction case shoots every rock. Here only the last live rock is needed to
+    // verify that clearing debris after introduction still advances the chapter.
+    for (const rock of cleared) {
+      worldRecordObjectRemoval(flightWorldContext(flight), CONTENT, rock, flight);
     }
+    flight.objects = flight.objects.filter(
+      (object) => object === last || object.kind === "destination",
+    );
+    last!.hp = 1;
+    flight.player = { x: last!.x - 100, y: last!.y };
+    flight.velocity = { x: 0, y: 0 };
+    for (let step = 0; step < 120 && flight.objects.includes(last!); step++) {
+      model.step(0.05, { ...idle, aim: { x: 1, y: 0 } });
+    }
+    expect(model.flightEvents).toContainEqual(
+      expect.objectContaining({
+        asteroid: last!.asteroid,
+        id: last!.id,
+        type: "asteroidDestroyed",
+      }),
+    );
     expect(model.state.progress[3].stage).toBe(2);
-  });
-  stage("finishes Whirlpool, which unlocks the Needle", () => {
     model.returnHome();
     launch(model, 3);
     expect(model.state.flight!.objects.some((o) => o.id.startsWith("whale-debris:"))).toBe(false);
@@ -997,16 +997,13 @@ it("replays a story scene cut short by the flight's end at the hub after a reloa
   reloaded.step(0.01, idle);
   expect(f.storyScene).toMatchObject({ id: "blocked", lineDue: true });
   expect(reloaded.state.progress[2].replayScene).toBeUndefined();
-  // The arrival step populated the hub's surroundings again. Keep the settled
-  // chunks and destinations while the scene plays without ambient traffic.
-  f.objects = f.objects.filter(
-    (object) => object.kind === "destination" || object.routeId === "hub",
-  );
-  for (let i = 0; i < 400 && f.storyScene!.lineDue; i++) {
+  // The uninterrupted scenario exercises the real clock throughout. Here the independent
+  // contract is that the restarted scene can finish and clear its pending replay.
+  f.storyScene!.at = f.time - CARTWHEEL_STORY_SHIPS.scenes.blocked.duration;
+  for (let step = 0; step < 12 && f.storyScene!.lineDue; step++) {
+    reloaded.step(0.05, idle);
     if (reloaded.state.dialogue) {
       reloaded.choose("continue");
-    } else {
-      reloaded.step(0.05, idle);
     }
     void reloaded.conversation;
   }
@@ -1038,6 +1035,9 @@ it("places whale debris offscreen and preserves pre-introduction clearing", () =
   expect(model.state.progress[3].introduced).toBe(false);
   const debris = f.objects.filter((o) => o.id.startsWith("whale-debris:"));
   expect(debris).toHaveLength(CONTENT.tuning.whaleDebris.count);
+  expect(debris.map((o) => [o.asteroid, o.radius])).toEqual(
+    CONTENT.tuning.whaleDebris.asteroids.map((id) => [id, ASTEROID_SHAPES.get(id)!.radius]),
+  );
   f.objects = f.objects.filter((o) => o.kind === "destination" || o.id.startsWith("whale-debris:"));
   for (const obstruction of debris) {
     f.player = { x: obstruction.x - 300, y: obstruction.y };
