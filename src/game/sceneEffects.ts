@@ -4,6 +4,7 @@ import { type GameObjects, Math as PhaserMath, type Scene } from "phaser";
 
 import {
   drawnRockId,
+  heavyDefeatSections,
   playDepth,
   QUEST_CONSTELLATION,
   questConstellation,
@@ -13,9 +14,13 @@ import {
 } from "../art/index.ts";
 import type { AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
+import { ENEMY_DEFEAT } from "../data/enemyDefeat.ts";
+import type { Vec } from "../data/types.ts";
 import { rockFrame } from "../model/index.ts";
+import type { FlightEvent } from "../model/types.ts";
+import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
-import { rockFrameTexture } from "./sceneAssets.ts";
+import { filterTexture, rockFrameTexture } from "./sceneAssets.ts";
 import { keylineSprite } from "./sceneHud.ts";
 
 /** The scene state and methods this module's functions use. */
@@ -149,34 +154,118 @@ export function drawZips(scene: EffectsContext): void {
   });
 }
 
-type RockBreakSource =
-  | {
-      readonly texture: string;
-      readonly frame: string | number;
-      readonly originX: number;
-      readonly originY: number;
-      readonly width: number;
-      readonly height: number;
-    }
-  | { readonly art: AsteroidArt; readonly frame: number };
+interface SpriteBreakSource {
+  readonly texture: string;
+  readonly frame: string | number;
+  readonly originX: number;
+  readonly originY: number;
+  readonly width: number;
+  readonly height: number;
+}
 
-export interface RockBreak {
-  readonly source: RockBreakSource;
-  readonly at: { readonly x: number; readonly y: number };
+type RockBreakSource = SpriteBreakSource | { readonly art: AsteroidArt; readonly frame: number };
+
+interface BreakAt {
+  readonly at: Vec;
   readonly id: string;
   readonly startedMs: number;
   sprite?: GameObjects.Image;
+}
+
+interface RiverBreak extends BreakAt {
+  readonly offset: Vec;
+  readonly velocity: Vec;
+  readonly source: SpriteBreakSource;
+  sprite: GameObjects.Image;
+}
+
+export type RockBreak = RiverBreak | (BreakAt & { readonly source: RockBreakSource });
+
+/** Clip a few pieces from the last sprite, keeping its lit material and coral outline. */
+function startRiverBreak(
+  scene: EffectsContext,
+  event: Extract<FlightEvent, { type: "riverDebrisRetired" }>,
+  nowMs: number,
+): void {
+  const live = scene.enemySprites.get(event.id);
+  const contour = scene.debrisArt.get(3)?.contour.width;
+  if (!live?.visible || contour === undefined) {
+    return;
+  }
+  const frame = live.frame;
+  const width = frame.cutWidth;
+  const height = frame.cutHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const ink = canvas.getContext("2d", { willReadFrequently: true });
+  if (!ink) {
+    return;
+  }
+  ink.drawImage(
+    frame.source.image as CanvasImageSource,
+    frame.cutX,
+    frame.cutY,
+    width,
+    height,
+    0,
+    0,
+    width,
+    height,
+  );
+  const center = { x: width * live.originX, y: height * live.originY };
+  const reach = 2 * Math.hypot(width, height);
+  const sections = heavyDefeatSections(ink.getImageData(0, 0, width, height), center, 3);
+  for (const [index, { from, to }] of sections.entries()) {
+    const id = `river-break:${event.id}:${nowMs}:${index}`;
+    const texture = scene.textures.createCanvas(id, width, height);
+    if (!texture) {
+      continue;
+    }
+    const fragment = texture.getContext();
+    fragment.beginPath();
+    fragment.moveTo(center.x, center.y);
+    fragment.arc(center.x, center.y, reach, from, to);
+    fragment.closePath();
+    fragment.clip();
+    fragment.drawImage(canvas, 0, 0);
+    texture.refresh();
+    filterTexture(scene, id, "linear");
+    const sprite = scene.add.image(0, 0, id).setVisible(false);
+    sprite.once("destroy", () => scene.textures.remove(id));
+    const angle = (from + to) / 2;
+    scene.rockBreaks.push({
+      at: { x: event.x, y: event.y },
+      id,
+      offset: { x: Math.cos(angle) * contour, y: Math.sin(angle) * contour },
+      velocity: event.velocity,
+      source: {
+        texture: id,
+        frame: sprite.frame.name,
+        originX: live.originX,
+        originY: live.originY,
+        width: live.displayWidth,
+        height: live.displayHeight,
+      },
+      sprite,
+      startedMs: nowMs,
+    });
+  }
 }
 
 /** Snapshot the last live sprite before the next draw retires it. */
 export function startRockBreaks(scene: EffectsContext, nowMs: number): void {
   const flight = scene.model.state.flight;
   const catalog = scene.asteroidArt;
-  if (!flight || !catalog) {
+  if (!flight) {
     return;
   }
   for (const event of scene.model.flightEvents) {
-    if (event.type !== "asteroidDestroyed") {
+    if (event.type === "riverDebrisRetired") {
+      startRiverBreak(scene, event, nowMs);
+      continue;
+    }
+    if (event.type !== "asteroidDestroyed" || !catalog) {
       continue;
     }
     const sprite = scene.enemySprites.get(event.id);
@@ -209,6 +298,35 @@ export function startRockBreaks(scene: EffectsContext, nowMs: number): void {
   }
 }
 
+/** Drift along the inherited tangent, with a small separation between the cut faces. */
+function drawRiverBreak(scene: EffectsContext, rock: RiverBreak): boolean {
+  const age = Math.max(0, scene.time.now - rock.startedMs);
+  const progress = age / ENEMY_DEFEAT.small.durationMs;
+  const flight = scene.model.state.flight;
+  if (progress >= 1 || !flight) {
+    rock.sprite.destroy();
+    return false;
+  }
+  const { offset, source, sprite, velocity } = rock;
+  const drift = scene.reducedMotion ? 0 : age / 1000;
+  const separation = scene.reducedMotion ? 1 : 1 + progress;
+  const point = scene.project(
+    worldPoint(flightWorldContext(flight), flight.player, {
+      x: rock.at.x + velocity.x * drift,
+      y: rock.at.y + velocity.y * drift,
+    }),
+  );
+  sprite
+    .setOrigin(source.originX, source.originY)
+    .setDisplaySize(source.width, source.height)
+    .setPosition(point.x + offset.x * separation, point.y + offset.y * separation)
+    .setDepth(playDepth(point.y))
+    .setAlpha(scene.reducedMotion ? 1 - progress : Math.min(1, (1 - progress) / 0.36))
+    .setVisible(true);
+  keylineSprite(scene, "debris", rock.id, sprite, undefined, null);
+  return true;
+}
+
 /**
  * Destroyed rocks take the archetype-independent destruction (art/asteroids.md
  * "Destruction"): shrink about the pivot, multiply darken and fade linearly, at every motion
@@ -218,6 +336,9 @@ export function drawRockBreaks(scene: EffectsContext): void {
   const data = scene.destruction;
   const timing = data?.archetypes.fighter;
   scene.rockBreaks = scene.rockBreaks.filter((rock) => {
+    if ("velocity" in rock) {
+      return drawRiverBreak(scene, rock);
+    }
     const state = data && timing ? reducedAt(data, timing, scene.time.now - rock.startedMs) : null;
     const source = rock.source;
     const pose =

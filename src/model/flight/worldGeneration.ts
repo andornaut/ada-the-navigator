@@ -162,6 +162,7 @@ export function generate(
   point: Vec,
   cartwheelHubKnown: boolean,
   flight: FlightState,
+  view?: { viewportHeight?: number; viewportWidth?: number },
 ): void {
   if (
     planningRequiredWorld.has(flight) ||
@@ -172,7 +173,7 @@ export function generate(
   }
   worldActivateFlightRegion(flightWorldContext(flight), content, point, flight);
   ensureStations(point, flight);
-  ensureDebrisRivers(canonicalObject, content, point, flight);
+  ensureDebrisRivers(canonicalObject, content, point, flight, view);
   ensureNeedleDebris(content, flight);
   clearNeedleEnemies(flight);
   ensureWreckGuards(content, flight);

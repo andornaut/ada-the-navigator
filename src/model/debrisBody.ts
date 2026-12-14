@@ -81,6 +81,22 @@ function readOutlines(file: DebrisFile): DebrisOutlines | undefined {
     : undefined;
 }
 
+/** Conservative display reach over all Whirlpool frames, pivots and trailing marks. */
+export const WHIRLPOOL_DEBRIS_VIEW_REACH =
+  Math.max(
+    ...whirlpool.debris.map(({ display, pivot }) =>
+      Math.hypot(
+        display.width * Math.max(pivot[0]!, 1 - pivot[0]!),
+        display.height * Math.max(pivot[1]!, 1 - pivot[1]!),
+      ),
+    ),
+  ) +
+  Math.max(
+    ...whirlpool.marks.dashes.map(
+      ({ behind, length, side }) => Math.hypot(behind + length / 2, side) + whirlpool.marks.width,
+    ),
+  );
+
 const OUTLINES = new Map<GalaxyNumber, DebrisOutlines>();
 for (const [galaxy, file] of [
   [2, cartwheel],

@@ -107,8 +107,8 @@ export interface SpaceObject extends Vec {
   crystals?: CrystalFlag;
   /** Seeded drift path of an asteroid around its anchor `x`, `y`. */
   orbit?: Vec & { phase: number; radius: number; rate: number };
-  /** A debris river rock's current and its arc position along the centre line at time 0. */
-  river?: { arc: number; current: string };
+  /** A river piece's seed phase and its current distance along the path and exit tangent. */
+  river?: { arc: number; current: string; distance?: number };
   /** The spin frame an ore field rock starts on (art/cartwheel-props.md "Ore field"). */
   spinStart?: number;
   radius: number;
@@ -612,6 +612,8 @@ export type FlightEvent =
   /** The Outrigger lost a working Mine Layer and is still armed. */
   | { hardpointId: string; id: string; type: "enemyMineLayerDisabled" }
   | { type: "debrisCleared"; id: string }
+  /** Visible river retirement. Only the view draws what remains. */
+  | { type: "riverDebrisRetired"; id: string; x: number; y: number; velocity: Vec }
   /** A destroyed rock, for the view's break at its pivot; it changes no state. */
   | {
       type: "asteroidDestroyed";

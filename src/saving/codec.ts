@@ -610,7 +610,9 @@ function spaceObject(
       (value.kind === "debris" &&
         isRecord(value.river) &&
         typeof value.river.current === "string" &&
-        isFiniteNumber(value.river.arc))) &&
+        isFiniteNumber(value.river.arc) &&
+        (value.river.distance === undefined ||
+          (isFiniteNumber(value.river.distance) && value.river.distance >= 0)))) &&
     (value.enemy === undefined ||
       (value.kind === "enemy" &&
         enemyState(galaxy, value.enemy) &&

@@ -3,6 +3,7 @@ import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { segmentDistance } from "@andornaut/game-kit/runtime/rect";
 
 import { CURRENTS } from "../../data/galaxyFeatures.ts";
+import { WIDEST_VIEW } from "../../data/screen.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { stepDebris } from "../ai/index.ts";
 import {
@@ -11,13 +12,20 @@ import {
   silhouetteWorldReach,
   worldSceneryBodyContact,
 } from "../asteroids.ts";
-import { pointOnCurrent, worldCurrentInCell, worldCurrentsNear } from "../currents.ts";
+import {
+  type Current,
+  pointOnCurrent,
+  worldCurrentInCell,
+  worldCurrentsNear,
+} from "../currents.ts";
+import { WHIRLPOOL_DEBRIS_VIEW_REACH } from "../debrisBody.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
 import { coveredContact, passableRock } from "../rockPassage.ts";
 import { ricochetRocks } from "../rockRicochet.ts";
 import { SHIP_REACH, shipBody, shipNearSegment } from "../shipBody.ts";
-import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
+import type { FlightEvent, FlightInput, FlightState, SpaceObject } from "../types.ts";
+import { onScreen } from "../viewport.ts";
 import {
   canonicalPosition,
   flightWorldContext,
@@ -37,28 +45,54 @@ interface DebrisMotion {
   readonly frameOf: (flight: FlightState, object: SpaceObject) => number;
 }
 
-/**
- * A debris river's rocks for each current within the active region that carries one: evenly
- * spaced along the current, each at a seeded offset across it.
- */
+// Match the play object's off-view draw margin (sceneObjects drawObject).
+const RIVER_VIEW_MARGIN = 60;
+type RiverView = Pick<FlightInput, "viewportHeight" | "viewportWidth">;
+
+function riverInView(
+  world: WorldContext,
+  view: RiverView,
+  player: Vec,
+  position: Vec,
+  margin = RIVER_VIEW_MARGIN,
+): boolean {
+  return onScreen(
+    {
+      height: view.viewportHeight ?? WIDEST_VIEW.height,
+      width: view.viewportWidth ?? WIDEST_VIEW.width,
+    },
+    player,
+    {
+      ...worldPoint(world, player, position),
+      radius: WHIRLPOOL_DEBRIS_VIEW_REACH + margin,
+    },
+  );
+}
+
+function riverRecycleView(view: RiverView): RiverView {
+  return {
+    viewportHeight: Math.max(WIDEST_VIEW.height, view.viewportHeight ?? 0),
+    viewportWidth: Math.max(WIDEST_VIEW.width, view.viewportWidth ?? 0),
+  };
+}
+
+/** Seed evenly spaced debris on the centre line, with a stable offset for each piece. */
 export function ensureDebrisRivers(
   canonicalObject: (flight: FlightState, object: SpaceObject) => void,
   content: GameContent,
   point: Vec,
   flight: FlightState,
+  view: RiverView = {},
 ): void {
   if (!CURRENTS.galaxies.includes(flight.galaxy)) {
     return;
   }
-  const grid = periodicWorldGrid(flightWorldContext(flight), content.tuning.chunkSize);
+  const world = flightWorldContext(flight);
+  const grid = periodicWorldGrid(world, content.tuning.chunkSize);
   const reach = (ACTIVE_CHUNK_RADIUS + 1) * grid.pitch;
   const ids = new Set(flight.objects.map((object) => object.id));
-  for (const current of worldCurrentsNear(
-    flightWorldContext(flight),
-    flight.galaxy,
-    reach,
-    point,
-  )) {
+  const recycleView = riverRecycleView(view);
+  for (const current of worldCurrentsNear(world, flight.galaxy, reach, point)) {
     if (!current.debris) {
       continue;
     }
@@ -66,12 +100,14 @@ export function ensureDebrisRivers(
     const next = randomStream(flight.seed, `debris-river:${current.id}`);
     for (let index = 0; index < count; index++) {
       const id = `river:${current.id}:${index}`;
+      const arc = ((index + next() * 0.6) / count) * current.length;
       if (ids.has(id) || Object.hasOwn(flight.world.notables, id)) {
         continue;
       }
       const river = {
-        arc: ((index + next() * 0.6) / count) * current.length,
+        arc,
         current: current.id,
+        distance: modulo(current.length, arc + CURRENTS.peakFlow * flight.time),
       };
       const object: SpaceObject = {
         hp: content.tuning.flight.rockHp,
@@ -82,7 +118,10 @@ export function ensureDebrisRivers(
         x: 0,
         y: 0,
       };
-      placeRiverRock(flight, object);
+      placeRiverRock(current, river.distance, object);
+      if (flight.time > 0 && riverInView(world, recycleView, point, object)) {
+        continue;
+      }
       canonicalObject(flight, object);
       flight.objects.push(object);
       ids.add(id);
@@ -90,32 +129,75 @@ export function ensureDebrisRivers(
   }
 }
 
-/**
- * A debris river rock's place: it follows its current's centre line at the peak flow speed,
- * entering at one end and leaving at the other, then re-entering at the start.
- */
-function placeRiverRock(flight: FlightState, object: SpaceObject): void {
+/** Continue the final segment as a straight tangent once the current ends. */
+function placeRiverRock(current: Current, distance: number, object: SpaceObject): void {
+  const { point, tangent } = pointOnCurrent(current, distance);
+  const coast = Math.max(0, distance - current.length);
+  // Adding 0 turns -0 into 0, so a saved and restored rock compares equal.
+  object.x = point.x + tangent.x * coast + 0;
+  object.y = point.y + tangent.y * coast + 0;
+  object.velocity = {
+    x: tangent.x * CURRENTS.peakFlow + 0,
+    y: tangent.y * CURRENTS.peakFlow + 0,
+  };
+}
+
+function moveRiverRock(
+  motion: DebrisMotion,
+  content: GameContent,
+  world: WorldContext,
+  view: RiverView,
+  dt: number,
+  events: FlightEvent[],
+  flight: FlightState,
+  object: SpaceObject,
+): void {
   const river = object.river!;
   const match = /^current:(-?\d+),(-?\d+)$/.exec(river.current);
   const current = match
-    ? worldCurrentInCell(flightWorldContext(flight), flight.galaxy, {
-        x: Number(match[1]),
-        y: Number(match[2]),
-      })
+    ? worldCurrentInCell(world, flight.galaxy, { x: Number(match[1]), y: Number(match[2]) })
     : null;
   if (!current) {
     object.hp = 0;
     return;
   }
-  const arc = modulo(current.length, river.arc + CURRENTS.peakFlow * flight.time);
-  const { point, tangent } = pointOnCurrent(current, arc);
-  // Adding 0 turns -0 into 0, so a saved and restored rock compares equal.
-  object.x = point.x + 0;
-  object.y = point.y + 0;
-  object.velocity = {
-    x: tangent.x * CURRENTS.peakFlow + 0,
-    y: tangent.y * CURRENTS.peakFlow + 0,
-  };
+  // Saves before the coast stored only the seed phase. Resume their last wrapped arc,
+  // then advance normally, including on the slice that crosses the downstream end.
+  const fromDistance =
+    river.distance ?? modulo(current.length, river.arc + CURRENTS.peakFlow * (flight.time - dt));
+  const distance = fromDistance + CURRENTS.peakFlow * dt;
+  const from = { x: object.x, y: object.y };
+  placeRiverRock(current, distance, object);
+  if (debrisTouchesAda(motion, world, flight, from, object, object)) {
+    motion.bumpAda(content, flight, events, object);
+  }
+  river.distance = distance;
+  if (distance >= current.length) {
+    const recycleView = riverRecycleView(view);
+    // Never sweep collision across the river when returning to its upstream end.
+    if (
+      !riverInView(world, recycleView, flight.player, object) &&
+      !riverInView(world, recycleView, flight.player, current.points[0]!)
+    ) {
+      river.distance = 0;
+      placeRiverRock(current, 0, object);
+    } else if (
+      // A piece has coasted a full exit once it would clear the view for Ada at the endpoint.
+      // If she followed it and can still see it, break it at the end of that coast.
+      !riverInView(world, recycleView, current.points.at(-1)!, object) &&
+      riverInView(world, view, flight.player, object, 0)
+    ) {
+      object.hp = 0;
+      events.push({
+        id: object.id,
+        type: "riverDebrisRetired",
+        velocity: object.velocity!,
+        x: object.x,
+        y: object.y,
+      });
+    }
+  }
+  canonicalPosition(flight, object);
 }
 
 /**
@@ -167,17 +249,13 @@ export function moveDebris(
   dt: number,
   events: FlightEvent[],
   flight: FlightState,
+  view: RiverView,
 ): void {
   const world = flightWorldContext(flight);
   let exclusionZones: { area: Vec; radius: number }[] | undefined;
   for (const object of flight.objects) {
     if (object.river) {
-      // River debris follows its current and bumps Ada on contact like other traveling debris.
-      const from = { x: object.x, y: object.y };
-      placeRiverRock(flight, object);
-      if (debrisTouchesAda(motion, world, flight, from, object, object)) {
-        motion.bumpAda(content, flight, events, object);
-      }
+      moveRiverRock(motion, content, world, view, dt, events, flight, object);
       continue;
     }
     if (object.orbit && object.kind === "rock") {
