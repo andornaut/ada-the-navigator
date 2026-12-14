@@ -8,7 +8,7 @@ export interface ExchangeActionData {
   readonly resource: ExchangeResource;
 }
 export type ExchangeSchema = {
-  container: { props: { readonly id: "root" | ExchangeResource }; slots: "content" };
+  container: { props: { readonly id: "root" | "rows" | ExchangeResource }; slots: "content" };
   action: { props: ExchangeActionData; slots: never };
   native: { props: { readonly id: "status" }; slots: never };
 };
@@ -25,29 +25,37 @@ export function exchangeTree(data: {
     props: { id: "root" },
     slots: {
       content: [
-        ...(["stardust", "ore"] as const).map<LayoutNode<ExchangeSchema>>((resource) => ({
+        {
           component: "container",
-          key: resource,
+          key: "rows",
           kind: "component",
-          props: { id: resource },
+          props: { id: "rows" },
           slots: {
-            content: [
-              {
-                children: data[resource].map((action) => ({
-                  component: "action",
-                  key: `${action.resource}-${action.amount}`,
-                  kind: "component",
-                  props: action,
-                })),
-                gap: BUTTON_GAP,
-                key: "quantities",
-                kind: "columns",
-                padding: 0,
-                sizing: { mode: "intrinsic" },
+            content: (["stardust", "ore"] as const).map<LayoutNode<ExchangeSchema>>((resource) => ({
+              component: "container",
+              key: resource,
+              kind: "component",
+              props: { id: resource },
+              slots: {
+                content: [
+                  {
+                    children: data[resource].map((action) => ({
+                      component: "action",
+                      key: `${action.resource}-${action.amount}`,
+                      kind: "component",
+                      props: action,
+                    })),
+                    gap: BUTTON_GAP,
+                    key: "quantities",
+                    kind: "columns",
+                    padding: 0,
+                    sizing: { mode: "intrinsic" },
+                  },
+                ],
               },
-            ],
+            })),
           },
-        })),
+        },
         { component: "native", key: "status", kind: "component", props: { id: "status" } },
       ],
     },

@@ -147,7 +147,9 @@ describe("shop style", () => {
     expect(STATION_STYLE).not.toContain(":focus-visible");
     expect(STATION_STYLE).not.toContain("outline:none");
     // The tile draws its nine-slice with no border, so the Kit ring starts at the art's edge.
-    expect(STATION_STYLE).toMatch(/\.ada-controls \.ada-shop-row\{[^}]*border:0 solid;/u);
+    expect(STATION_STYLE).toMatch(
+      /\.ada-controls :is\(\.ada-shop-row,\.ada-exchange-row\)\{[^}]*border:0 solid;/u,
+    );
     // A held job fills the face inside the slices.
     expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:not(:active){`);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);

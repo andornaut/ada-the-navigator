@@ -164,6 +164,11 @@ export function createExchangeView(
             if (data.id === "root") {
               return { dispose() {}, element: root, slots: { content: root }, update() {} };
             }
+            if (data.id === "rows") {
+              const rows = document.createElement("div");
+              rows.className = "ada-exchange-rows";
+              return { dispose() {}, element: rows, slots: { content: rows }, update() {} };
+            }
             const receive = data.id;
             const give = paymentFor(receive);
             const row = document.createElement("section");

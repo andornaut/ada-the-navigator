@@ -7,7 +7,6 @@ import { buttonSkinProperty } from "@andornaut/game-kit/runtime/web/ui/dom/butto
 import { uiIconUrl } from "../../data/uiIconUrl.ts";
 import {
   BUTTON_FACE,
-  BUTTON_GAP,
   BUTTON_SLICE,
   COLOURS,
   FOCUS_RING,
@@ -57,6 +56,8 @@ const FITTED_LIST = `${FITTED} :is(.ada-job-list,.ada-station-projects,.ada-stoc
 const PANE_ROW_HEIGHT = SHOP_ROW.height - SPACING.gap;
 const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const PANE_LINE = TYPE.body.lineHeight - SPACING.rowGap;
+// Match the compact Shop and Jobs gap, snapped like the tile edges.
+const STATION_ROW_GAP = slice(WHOLE_PX);
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
 const BOARD_ACTIVE_FACE =
@@ -201,9 +202,8 @@ ${PANES} h3{
   margin:0 0 ${units(SPACING.gap)};
   font:${font(TYPE.label)}
 }
-/* Shop, Jobs and Projects rows keep their full height; the room left sets the heading line, the
-   heading gap and the row gaps. The Shop uses its longer pane's count for both panes, so the rows
-   align and the shorter pane keeps its spare space. */
+/* Fit the heading to the room above the list. The Shop uses its longer pane's count so its
+   headings align. List rows keep their own spacing and scroll when the room runs out. */
 ${FITTED}{
   container-type:size
 }
@@ -233,10 +233,7 @@ ${FITTED_LIST}{
   flex:1 1 auto;
   min-height:0;
   overflow-y:auto;
-  overscroll-behavior:contain;
-  row-gap:clamp(${units(WHOLE_PX)},
-    calc((var(--pane-decoration) - var(--pane-heading-line) - var(--pane-heading-gap)) / var(--pane-intervals)),
-    ${units(SPACING.rowGap)})
+  overscroll-behavior:contain
 }
 .ada-controls .ada-station-pane-hint{
   display:inline-flex;
@@ -343,43 +340,42 @@ ${PANES} .ada-well{
   display:grid;
   grid-template-columns:minmax(0,1fr) auto;
   align-items:center;
-  column-gap:${units(BUTTON_GAP)};
-  padding-inline:${units(BUTTON_GAP)};
-  background:${UNLISTED_COLOURS.panelFace};
-  border:${slice(FRAME_LINE)} solid ${COLOURS.cardRim}
+  column-gap:${units(SHOP_ROW.nameGap)};
+  min-height:${units(PANE_ROW_HEIGHT)}
 }
 .ada-controls .ada-exchange-summary{
   container:ada-exchange-summary / inline-size;
   display:grid;
   grid-template-columns:minmax(0,1fr) max-content;
   align-items:center;
-  column-gap:${units(SPACING.gap)};
+  column-gap:${units(SHOP_ROW.nameGap)};
   font-size:${units(TYPE.body.size)}
 }
 .ada-controls .ada-exchange-summary > h3{
   grid-column:1/-1;
   margin:0;
-  font:${font(TYPE.label)};
-  text-align:center
+  font:${font({ ...TYPE.body, lineHeight: PANE_LINE })};
+  text-align:start
 }
 .ada-controls .ada-exchange-rate{
   grid-column:1/-1;
   display:flex;
-  justify-content:center;
-  font:${font(TYPE.body)}
+  margin:0;
+  font:${font({ ...TYPE.body, lineHeight: PANE_LINE })}
+}
+.ada-controls .ada-exchange-summary :is(h3,.ada-exchange-rate-visual > span){
+  text-box:trim-both cap alphabetic
 }
 .ada-controls .ada-exchange-rate-visual{
   display:inline-flex;
   flex-wrap:wrap;
   align-items:center;
-  justify-content:center;
-  column-gap:${units(BALANCE.markGap)}
+  column-gap:${units(SHOP_ROW.markGap)}
 }
 /* At 226 logical px both summaries fit their heading, icons, rate and one gap. */
 @container ada-exchange-summary (width >= 14.125em){
   .ada-controls .ada-exchange-summary > h3{
-    grid-column:1;
-    text-align:start
+    grid-column:1
   }
   .ada-controls .ada-exchange-rate{
     grid-column:2;
@@ -488,29 +484,31 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
   }
 }
 
-/* Normal and flat faces share the tile midline. The pressed frame sinks its face and all
-   three content columns together. The nine-slice paints over the padding. */
-.ada-controls .ada-shop-row{
+/* Every Station row uses the same tile edges and insets. Trade frames its quantity buttons
+   without becoming a button itself. */
+.ada-controls :is(.ada-shop-row,.ada-exchange-row){
   --ada-tile-inset:${slice(top)};
   position:relative;
   box-sizing:border-box;
-  width:max-content;
-  height:${units(SHOP_ROW.height)};
   min-width:0;
-  min-height:${units(SHOP_ROW.height)};
-  margin:0;
   padding:var(--ada-tile-inset) ${ROW_SIDE};
-  display:flex;
-  align-items:center;
-  gap:${units(SHOP_ROW.nameGap)};
-  font:${font(TYPE.body)};
-  text-align:left;
   color:${TEXT_TOKENS.label};
   background:${COLOURS.tileFace};
   border:0 solid;
   border-radius:0;
   border-image:var(${buttonSkinProperty("ui-button-tile", "normal")}) ${TILE_SLICE} fill / ${TILE_WIDTHS};
-  image-rendering:pixelated;
+  image-rendering:pixelated
+}
+.ada-controls .ada-shop-row{
+  width:max-content;
+  height:${units(SHOP_ROW.height)};
+  min-height:${units(SHOP_ROW.height)};
+  margin:0;
+  display:flex;
+  align-items:center;
+  gap:${units(SHOP_ROW.nameGap)};
+  font:${font(TYPE.body)};
+  text-align:left;
   cursor:pointer;
   pointer-events:auto;
   scroll-margin:${units(FOCUS_RING.outset)}
@@ -770,9 +768,10 @@ ${TILE_FACE} .ada-job-title>.ada-repeatable{
   image-rendering:auto
 }
 
-.ada-controls :is(.ada-job-list,.ada-station-projects,.ada-stock-rows){
+.ada-controls :is(.ada-job-list,.ada-station-projects,.ada-stock-rows,.ada-exchange-rows){
   display:grid;
-  gap:${units(SPACING.rowGap)}
+  align-content:start;
+  row-gap:${STATION_ROW_GAP}
 }
 
 `;
