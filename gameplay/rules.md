@@ -2237,10 +2237,10 @@ where it settles.
 
 | Size   | Resource-yield cap | Slot request weight | Moving speed, world units per second |
 | ------ | -----------------: | ------------------: | ------------------------------------ |
-| Small  |                  4 |                 40% | 50 to 150                            |
-| Medium |                  6 |                 35% | 40 to 120                            |
-| Large  |                  8 |                 20% | 30 to 90                             |
-| Huge   |                 10 |                  5% | 20 to 60                             |
+| Small  |                  4 |                 40% | 60 to 150                            |
+| Medium |                  6 |                 35% | 50 to 120                            |
+| Large  |                  8 |                 20% | 40 to 90                             |
+| Huge   |                 10 |                  5% | 30 to 60                             |
 
 Small enemy ships move and fire on their own, with solo, erratic circling,
 swarming and pack behaviors. Ships with fixed forward guns (swarm, fighter,
@@ -2428,7 +2428,7 @@ Count individual rocks in a moving cluster toward that request.
 
 | Value     | Setting                                                                   | Used by                    |
 | --------- | ------------------------------------------------------------------------- | -------------------------- |
-| 40%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
+| 50%       | Moving-rock request as a share of ordinary slot rocks actually placed     | Moving rocks, every galaxy |
 | 20        | Placement gap from every placed footprint (Ada's diameter), world units   | All spawns                 |
 | 48        | Seeded positions or attempts per slot, feature or clump rock              | Rocks                      |
 | 24        | Anchors a blocked enemy group retries within its cell                     | Enemy groups               |
