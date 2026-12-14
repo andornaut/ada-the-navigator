@@ -20,8 +20,7 @@ import type { AsteroidArt } from "../data/asteroidCatalog.ts";
 import { CONTENT } from "../data/content.ts";
 import { ENEMY_DEFEAT } from "../data/enemyDefeat.ts";
 import type { Vec } from "../data/types.ts";
-import { rockFrame } from "../model/index.ts";
-import type { FlightEvent } from "../model/types.ts";
+import { type FlightEvent, rockFrame } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture, rockFrameTexture } from "./sceneAssets.ts";
@@ -271,17 +270,17 @@ function startRiverBreak(
       at: { x: event.x, y: event.y },
       id,
       offset: { x: Math.cos(angle) * contour, y: Math.sin(angle) * contour },
-      velocity: event.velocity,
       source: {
-        texture: id,
         frame: sprite.frame.name,
+        height: paddedHeight * scaleY,
         originX: (center.x + padX) / paddedWidth,
         originY: (center.y + padY) / paddedHeight,
+        texture: id,
         width: paddedWidth * scaleX,
-        height: paddedHeight * scaleY,
       },
       sprite,
       startedMs: nowMs,
+      velocity: event.velocity,
     });
   }
 }

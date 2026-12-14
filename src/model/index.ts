@@ -166,6 +166,7 @@ export {
   type AnyRequiredEncounterPlan,
   type DialogueState,
   type EconomyState,
+  type FlightEvent,
   type FlightInput,
   type FlightState,
   type GalaxyProgress,
