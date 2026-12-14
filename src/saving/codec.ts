@@ -612,7 +612,9 @@ function spaceObject(
         typeof value.river.current === "string" &&
         isFiniteNumber(value.river.arc) &&
         (value.river.distance === undefined ||
-          (isFiniteNumber(value.river.distance) && value.river.distance >= 0)))) &&
+          (isFiniteNumber(value.river.distance) && value.river.distance >= 0)) &&
+        (value.river.maxHp === undefined ||
+          (isNonnegativeSafeInteger(value.river.maxHp) && value.river.maxHp > 0)))) &&
     (value.enemy === undefined ||
       (value.kind === "enemy" &&
         enemyState(galaxy, value.enemy) &&

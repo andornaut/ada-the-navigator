@@ -14,11 +14,13 @@ import {
 } from "../asteroids.ts";
 import {
   type Current,
+  flowFraction,
   pointOnCurrent,
   worldCurrentInCell,
   worldCurrentsNear,
+  worldFlowAt,
 } from "../currents.ts";
-import { WHIRLPOOL_DEBRIS_VIEW_REACH } from "../debrisBody.ts";
+import { whirlpoolDebrisHp, WHIRLPOOL_DEBRIS_VIEW_REACH } from "../debrisBody.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
 import { coveredContact, passableRock } from "../rockPassage.ts";
@@ -104,13 +106,15 @@ export function ensureDebrisRivers(
       if (ids.has(id) || Object.hasOwn(flight.world.notables, id)) {
         continue;
       }
+      const maxHp = whirlpoolDebrisHp(id);
       const river = {
         arc,
         current: current.id,
         distance: modulo(current.length, arc + CURRENTS.peakFlow * flight.time),
+        maxHp,
       };
       const object: SpaceObject = {
-        hp: content.tuning.flight.rockHp,
+        hp: maxHp,
         id,
         kind: "debris",
         radius: content.tuning.flight.rockRadius,
@@ -130,15 +134,20 @@ export function ensureDebrisRivers(
 }
 
 /** Continue the final segment as a straight tangent once the current ends. */
-function placeRiverRock(current: Current, distance: number, object: SpaceObject): void {
+function placeRiverRock(
+  current: Current,
+  distance: number,
+  object: SpaceObject,
+  speed: number = CURRENTS.peakFlow,
+): void {
   const { point, tangent } = pointOnCurrent(current, distance);
   const coast = Math.max(0, distance - current.length);
   // Adding 0 turns -0 into 0, so a saved and restored rock compares equal.
   object.x = point.x + tangent.x * coast + 0;
   object.y = point.y + tangent.y * coast + 0;
   object.velocity = {
-    x: tangent.x * CURRENTS.peakFlow + 0,
-    y: tangent.y * CURRENTS.peakFlow + 0,
+    x: tangent.x * speed + 0,
+    y: tangent.y * speed + 0,
   };
 }
 
@@ -147,12 +156,21 @@ function moveRiverRock(
   content: GameContent,
   world: WorldContext,
   view: RiverView,
+  currentScale: number,
   dt: number,
   events: FlightEvent[],
   flight: FlightState,
   object: SpaceObject,
 ): void {
   const river = object.river!;
+  if (object.hp <= 0) {
+    return;
+  }
+  if (river.maxHp === undefined) {
+    // Legacy active debris used the generic rock HP. Preserve damage already taken.
+    river.maxHp = whirlpoolDebrisHp(object.id);
+    object.hp += river.maxHp - content.tuning.flight.rockHp;
+  }
   const match = /^current:(-?\d+),(-?\d+)$/.exec(river.current);
   const current = match
     ? worldCurrentInCell(world, flight.galaxy, { x: Number(match[1]), y: Number(match[2]) })
@@ -165,14 +183,16 @@ function moveRiverRock(
   // then advance normally, including on the slice that crosses the downstream end.
   const fromDistance =
     river.distance ?? modulo(current.length, river.arc + CURRENTS.peakFlow * (flight.time - dt));
-  const distance = fromDistance + CURRENTS.peakFlow * dt;
+  const speed =
+    CURRENTS.peakFlow + CURRENTS.peakFlow * flowFraction(current, fromDistance, 0) * currentScale;
+  const distance = fromDistance + speed * dt;
   const from = { x: object.x, y: object.y };
-  placeRiverRock(current, distance, object);
+  placeRiverRock(current, distance, object, distance < current.length ? speed : CURRENTS.peakFlow);
   if (debrisTouchesAda(motion, world, flight, from, object, object)) {
     motion.bumpAda(content, flight, events, object);
   }
   river.distance = distance;
-  if (distance >= current.length) {
+  if (object.hp > 0 && distance >= current.length) {
     const recycleView = riverRecycleView(view);
     // Never sweep collision across the river when returning to its upstream end.
     if (
@@ -240,8 +260,8 @@ function debrisTouchesAda(
 }
 
 /**
- * Ballistic debris keeps constant velocity, struck static rocks settle and other asteroids hold
- * their centres; then moving rocks ricochet off the asteroids they touch.
+ * Add local current drift to ordinary rock movement without changing intrinsic velocity.
+ * Ballistic debris keeps its velocity, and struck static rocks settle before ricochet checks.
  */
 export function moveDebris(
   motion: DebrisMotion,
@@ -250,12 +270,14 @@ export function moveDebris(
   events: FlightEvent[],
   flight: FlightState,
   view: RiverView,
+  currentScale: number,
 ): void {
   const world = flightWorldContext(flight);
+  const hasCurrent = CURRENTS.galaxies.includes(flight.galaxy);
   let exclusionZones: { area: Vec; radius: number }[] | undefined;
   for (const object of flight.objects) {
     if (object.river) {
-      moveRiverRock(motion, content, world, view, dt, events, flight, object);
+      moveRiverRock(motion, content, world, view, currentScale, dt, events, flight, object);
       continue;
     }
     if (object.orbit && object.kind === "rock") {
@@ -265,12 +287,25 @@ export function moveDebris(
       continue;
     }
     const settling = object.kind === "rock" && object.settle !== undefined;
-    if (!object.velocity || (object.kind !== "debris" && !settling)) {
+    const velocity = object.velocity;
+    const moving = velocity && (object.kind === "debris" || settling);
+    if (!hasCurrent && !moving) {
       continue;
     }
-    const next = settling
-      ? settleRock(dt, object)
-      : stepDebris(dt, { id: object.id, position: object, velocity: object.velocity });
+    const rock = passableRock(object);
+    const flow = rock && hasCurrent ? worldFlowAt(world, flight.galaxy, object) : undefined;
+    if (!moving && (!flow || (flow.x === 0 && flow.y === 0))) {
+      continue;
+    }
+    const position = moving
+      ? settling
+        ? settleRock(dt, object).position
+        : stepDebris(dt, { id: object.id, position: object, velocity }).position
+      : object;
+    const next =
+      flow && (flow.x !== 0 || flow.y !== 0)
+        ? { x: position.x + flow.x * currentScale * dt, y: position.y + flow.y * currentScale * dt }
+        : position;
     // Stations and destinations absorb moving debris other than rocks. Zones gate only placement
     // and launch for rocks, which keep moving and pass beneath them (rockPassage.ts).
     if (!exclusionZones) {
@@ -284,17 +319,17 @@ export function moveDebris(
     }
     const reach = placementRadius(object);
     const crosses = ({ area, radius }: { area: Vec; radius: number }): boolean =>
-      segmentDistance(object, next.position, worldPoint(world, object, area)) < radius + reach;
-    if (!passableRock(object) && exclusionZones.some(crosses)) {
+      segmentDistance(object, next, worldPoint(world, object, area)) < radius + reach;
+    if (!rock && exclusionZones.some(crosses)) {
       object.hp = 0;
       continue;
     }
     // A bump, though the debris may pass through her between frames (rules.md: 1 a bump).
-    if (debrisTouchesAda(motion, world, flight, object, next.position, object)) {
+    if (debrisTouchesAda(motion, world, flight, object, next, object)) {
       motion.bumpAda(content, flight, events, object);
     }
-    object.x = next.position.x;
-    object.y = next.position.y;
+    object.x = next.x;
+    object.y = next.y;
     canonicalPosition(flight, object);
   }
   ricochetRocks(

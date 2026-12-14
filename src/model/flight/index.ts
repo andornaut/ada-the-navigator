@@ -16,6 +16,7 @@ import type { GalaxyNumber, GameContent, Vec } from "../../data/types.ts";
 import { BEAM, weaponAt } from "../../data/weaponCatalog.ts";
 import { viewExtent } from "../ai/index.ts";
 import { cartwheelPatrolAdmits, warnCartwheelPatrol } from "../cartwheel/patrol/index.ts";
+import { currentSpeedScale } from "../currents.ts";
 import { earlyEncounterCueDue } from "../earlyEncounterRuntime.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { disengageHull } from "../enemyHullRecovery.ts";
@@ -841,6 +842,7 @@ export function stepFlight(
       : input.admitEnemy;
   clearLocalGuardSummons(admitEnemy, flight);
   const ship = shipTuning(ECONOMY, content, flight.levels);
+  const currentScale = currentSpeedScale(ship.physics.maxSpeed);
   const oreBefore = flight.shieldOreSpent ?? 0;
   let remaining = dt;
   while (remaining > 1e-9 && flight.shield > 0) {
@@ -857,7 +859,7 @@ export function stepFlight(
       input.pointsOfInterest ?? [],
       flight,
     );
-    moveDebris(debrisMotion, content, slice, events, flight, input);
+    moveDebris(debrisMotion, content, slice, events, flight, input, currentScale);
     const playerBeforeMove = movePilot(
       pilotScenery,
       content,

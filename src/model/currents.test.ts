@@ -358,7 +358,7 @@ describe("space currents", () => {
     }
   });
 
-  it("carry debris rivers along their centre line at the peak flow, re-entering at the start", () => {
+  it("carry debris rivers along their centre line with the local current contribution", () => {
     const current = currents.find((entry) => entry.debris)!;
     const flight = emptyFlight({ x: current.points[0]!.x + 900, y: current.points[0]!.y + 900 });
     stepFlight(CONTENT, 0.001, idle, flight);
@@ -366,13 +366,13 @@ describe("space currents", () => {
     expect(rock.kind).toBe("debris");
     const start = nearestOnCurrent(current, rock).arc;
     expect(nearestOnCurrent(current, rock).distance).toBeLessThan(1e-6);
-    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeCloseTo(CURRENTS.peakFlow, 9);
+    expect(Math.hypot(rock.velocity!.x, rock.velocity!.y)).toBeGreaterThan(CURRENTS.peakFlow);
     for (let step = 0; step < 60; step++) {
       stepFlight(CONTENT, 1 / 60, idle, flight);
     }
     const travelled = nearestOnCurrent(current, rock).arc - start;
     const wrapped = travelled < 0 ? travelled + current.length : travelled;
-    expect(wrapped).toBeCloseTo(CURRENTS.peakFlow, -1);
+    expect(wrapped).toBeGreaterThan(CURRENTS.peakFlow);
   });
 
   it("keep story destinations clear", () => {

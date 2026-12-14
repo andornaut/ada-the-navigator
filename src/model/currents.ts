@@ -236,6 +236,11 @@ export function nearestOnCurrent(
   return best;
 }
 
+/** Scales world flow to the equipped ship's normal-speed current contribution. */
+export function currentSpeedScale(normalTop: number): number {
+  return (0.25 * normalTop) / CURRENTS.peakFlow;
+}
+
 /**
  * The flow at a point: strongest at the centre line, zero at the edges, fading over the last
  * `fade` units at each end, along the path's direction.

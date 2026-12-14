@@ -108,7 +108,7 @@ export interface SpaceObject extends Vec {
   /** Seeded drift path of an asteroid around its anchor `x`, `y`. */
   orbit?: Vec & { phase: number; radius: number; rate: number };
   /** A river piece's seed phase and its current distance along the path and exit tangent. */
-  river?: { arc: number; current: string; distance?: number };
+  river?: { arc: number; current: string; distance?: number; maxHp?: number };
   /** The spin frame an ore field rock starts on (art/cartwheel-props.md "Ore field"). */
   spinStart?: number;
   radius: number;

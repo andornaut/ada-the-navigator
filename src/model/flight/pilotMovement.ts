@@ -1,11 +1,10 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import { ECONOMY } from "../../data/economy.ts";
-import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
-import { worldFlowAt } from "../currents.ts";
+import { currentSpeedScale, worldFlowAt } from "../currents.ts";
 import { needleRims } from "../needle/contact/index.ts";
 import { stepShipMotion, turnToward } from "../shipPhysics.ts";
 import type { FlightEvent, FlightInput, FlightState, SpaceObject } from "../types.ts";
@@ -39,7 +38,7 @@ function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): 
     return flow;
   }
 
-  const scale = (0.25 * normalTop) / CURRENTS.peakFlow;
+  const scale = currentSpeedScale(normalTop);
   // A steady change settles 95% in one second, at any simulation step size.
   const blend = -Math.expm1(-3 * dt);
   const x = previous?.x ?? 0;

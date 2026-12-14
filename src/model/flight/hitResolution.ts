@@ -142,6 +142,16 @@ export function hit(
       y: object.y,
     });
   }
+  if (object.river && flight.galaxy === 3) {
+    flight.world.notables[object.id] = null;
+    events.push({
+      id: object.id,
+      type: "riverDebrisRetired",
+      velocity: object.velocity ?? { x: 0, y: 0 },
+      x: object.x,
+      y: object.y,
+    });
+  }
   if (object.kind === "debris") {
     events.push({ id: object.id, type: "debrisCleared" });
   }
@@ -250,7 +260,9 @@ export function createHitResolution(
       }
       if (object.kind !== "enemy") {
         if (
-          (object.kind === "rock" || (object.kind === "debris" && object.asteroid)) &&
+          (object.kind === "rock" ||
+            (object.kind === "debris" &&
+              (object.asteroid || (flight.galaxy === 3 && object.river)))) &&
           !coveredContact(at, object) &&
           blastCoversRock(frameOf, flight, radius, at, object)
         ) {

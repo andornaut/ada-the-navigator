@@ -3,6 +3,9 @@ import { randomInt, streamSeed } from "@andornaut/game-kit/runtime/random";
 
 import cartwheel from "../../public/art/cartwheel/debris.json" with { type: "json" };
 import whirlpool from "../../public/art/whirlpool/debris.json" with { type: "json" };
+import { ASTEROID_ART } from "../data/asteroidCatalog.ts";
+import { ASTEROID_FIELDS } from "../data/chunkCatalog.ts";
+import { byPosition } from "../data/galaxies.ts";
 import type { GalaxyNumber } from "../data/types.ts";
 import type { Silhouette } from "./asteroids.ts";
 import { partsReach } from "./convex.ts";
@@ -17,6 +20,21 @@ const unit = (id: string, salt: number): number => streamSeed(salt, id) / 2 ** 3
 /** The piece of `count` a debris object draws, chosen from its id. */
 export function debrisPieceIndex(count: number, id: string): number {
   return randomInt(() => unit(id, 0x2d6e), 0, count);
+}
+
+const WHIRLPOOL_PIECE_HP = whirlpool.debris.map(({ radius }) => {
+  const displayRadius = radius * whirlpool.displayScale;
+  const closest = ASTEROID_ART.asteroids.reduce((best, candidate) =>
+    Math.abs(candidate.footprintRadius - displayRadius) <
+    Math.abs(best.footprintRadius - displayRadius)
+      ? candidate
+      : best,
+  );
+  return byPosition(ASTEROID_FIELDS, 3).hp[closest.size];
+});
+
+export function whirlpoolDebrisHp(id: string): number {
+  return WHIRLPOOL_PIECE_HP[debrisPieceIndex(WHIRLPOOL_PIECE_HP.length, id)]!;
 }
 
 /**
