@@ -260,16 +260,16 @@ export function drawQuestConstellation(
   if (!frame) {
     return;
   }
-  const { cream, gold, ink: edge } = QUEST_CONSTELLATION;
+  const { cream, gold, ink: edge, stroke } = QUEST_CONSTELLATION;
   const { alpha, path, stars } = frame;
   if (path.length > 1) {
     const points = path.map(({ x, y }) => new PhaserMath.Vector2(x, y));
-    ink.lineStyle(2.8, edge, alpha).strokePoints(points);
-    ink.lineStyle(1.2, gold, alpha).strokePoints(points);
+    ink.lineStyle(stroke.keyline, edge, alpha).strokePoints(points);
+    ink.lineStyle(stroke.inset, gold, alpha).strokePoints(points);
   }
   for (const star of stars) {
     const points = star.map(({ x, y }) => new PhaserMath.Vector2(x, y));
-    ink.lineStyle(1.4, edge, alpha).strokePoints(points, true);
+    ink.lineStyle(stroke.starKeyline, edge, alpha).strokePoints(points, true);
     ink.fillStyle(cream, alpha).fillPoints(points, true);
   }
 }

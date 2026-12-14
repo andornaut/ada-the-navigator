@@ -1885,7 +1885,11 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       rescue.celebrated = true;
       scan.questPending = (scan.questPending ?? 0) + 1;
     }
-    if (scan.questStarted !== undefined && now - scan.questStarted >= QUEST_CONSTELLATION.labelMs) {
+    if (
+      scan.questStarted !== undefined &&
+      now - scan.questStarted >=
+        (scene.reducedMotion ? QUEST_CONSTELLATION.reducedLabelMs : QUEST_CONSTELLATION.labelMs)
+    ) {
       delete scan.questStarted;
     }
     if (!scanCovered && scan.questStarted === undefined && scan.questPending) {

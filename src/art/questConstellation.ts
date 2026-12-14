@@ -21,13 +21,25 @@ const TIPS = [
   [-0.23, -0.23],
 ] as const;
 
+const HORIZONTAL_SCALE = 1.5;
+const VERTICAL_SCALE = 1.15;
+const VERTICAL_LIFT = 5;
+const STAR_SCALE = 1.5;
+const TIMELINE_SCALE = 1.5;
+const LABEL_MS = 2400;
+const STAR_DELAY_MS = 75;
+const STAR_GROW_MS = 80;
+const FADE_MS = 450;
+
 export const QUEST_CONSTELLATION = {
   cream: 0xfff3d1,
   gold: 0xf4d98a,
   ink: 0x181425,
-  labelMs: 2400,
-  lineMs: 400,
-  starsMs: 1250,
+  labelMs: LABEL_MS * TIMELINE_SCALE,
+  lineMs: 400 * TIMELINE_SCALE,
+  reducedLabelMs: LABEL_MS,
+  starsMs: 1250 * TIMELINE_SCALE,
+  stroke: { inset: 1.8, keyline: 4.8, starKeyline: 3.2 },
 } as const;
 
 /** The approved star path in logical screen space, relative to Ada's rendered pivot. */
@@ -39,20 +51,30 @@ export function questConstellation(age: number, pivot: Vec) {
   const end = clamp01(age / lineMs) * (STARS.length - 1);
   const whole = Math.floor(end);
   const fraction = end - whole;
-  const path = STARS.slice(0, whole + 1).map(({ x, y }) => ({ x: pivot.x + x, y: pivot.y + y }));
+  const place = (x: number, y: number): Vec => ({
+    x: pivot.x + x * HORIZONTAL_SCALE,
+    y: pivot.y + y * VERTICAL_SCALE - VERTICAL_LIFT,
+  });
+  const path = STARS.slice(0, whole + 1).map(({ x, y }) => place(x, y));
   const start = STARS[whole]!;
   const next = STARS[whole + 1];
   if (next && fraction > 0) {
-    path.push({
-      x: pivot.x + start.x + (next.x - start.x) * fraction,
-      y: pivot.y + start.y + (next.y - start.y) * fraction,
-    });
+    path.push(
+      place(start.x + (next.x - start.x) * fraction, start.y + (next.y - start.y) * fraction),
+    );
   }
   const stars = STARS.flatMap(({ radius, x, y }, index) => {
-    const size = radius * clamp01((age - index * 75) / 80);
-    return size < 0.55
-      ? []
-      : [TIPS.map(([dx, dy]) => ({ x: pivot.x + x + dx * size, y: pivot.y + y + dy * size }))];
+    const size = radius * clamp01((age / TIMELINE_SCALE - index * STAR_DELAY_MS) / STAR_GROW_MS);
+    if (size < 0.55) {
+      return [];
+    }
+    const centre = place(x, y);
+    return [
+      TIPS.map(([dx, dy]) => ({
+        x: centre.x + dx * size * STAR_SCALE,
+        y: centre.y + dy * size * STAR_SCALE,
+      })),
+    ];
   });
-  return { alpha: clamp01((starsMs - age) / 450), path, stars };
+  return { alpha: clamp01((starsMs - age) / (FADE_MS * TIMELINE_SCALE)), path, stars };
 }
