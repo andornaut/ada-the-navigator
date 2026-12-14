@@ -248,6 +248,12 @@ const appIconInputs = [
   "public/art/space-palette.json",
   "src/model/shipHeadingContract.ts",
 ];
+const controlInputs = [
+  ".prettierrc",
+  "art/sources/chibi-controls",
+  "art/tools/controls.ts",
+  "art/tools/sprite-sheet.ts",
+];
 const fontInputs = [
   "art/sources/fonts/liberation",
   "art/tools/ui-fonts.ts",
@@ -286,6 +292,15 @@ const phases = {
       sharedInputs,
     },
   },
+  controls: {
+    check: { paths: paths.controls },
+    sets: { controls: { ...sets.controls, inputs: controlInputs } },
+    validation: {
+      inputPaths: [...sharedInputs, ...controlInputs],
+      manifest: "art/control-fingerprints.json",
+      sharedInputs,
+    },
+  },
   fonts: {
     check: { paths: paths.fonts },
     // Finish all Art changes before this phase reads their finished metadata.
@@ -307,7 +322,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -325,7 +340,7 @@ if (mode === "--check-inventory" && args.length === 1) {
     }
   }
 } else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
-  if (args.length !== 2 || (phase !== "app-icon" && phase !== "fonts")) {
+  if (args.length !== 2 || (phase !== "app-icon" && phase !== "controls" && phase !== "fonts")) {
     console.error(usage);
     process.exitCode = 2;
   } else {

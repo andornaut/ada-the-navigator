@@ -1,0 +1,37 @@
+{
+  "contract": "8d0b445772c9a6020b68b40520b67d4b762d05addd31486af7729199d27112e1",
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
+    "art/build.ts": "3b0ed22d435b2b9742a17150aa982ac328732025a8b07928b6b5b171c65e6f0a",
+    "art/sources/chibi-controls/ui-button-primary.json": "0c0a0463c8f68e5793a177d929689ef1beb64f01eb25a2dfc668811b2c0feb5a",
+    "art/sources/chibi-controls/ui-button-primary.png": "6e43d89b48641b1f25d1b0da9d29726d630ba1a741f65dc51945bf4a385837a0",
+    "art/sources/chibi-controls/ui-button.json": "3d966361993c51f0b86e2250d3c62b6e837e4c04870864977b1920e18efaddfe",
+    "art/sources/chibi-controls/ui-button.png": "4a682b1bbd3031940b8edd1ee5456a89c1caacd673235e5661a48bae861cfa79",
+    "art/sources/chibi-controls/ui-focus.json": "7834056c978e42e737ff6949ca6a694e0e9d76c56852bcac84c75a8b24547f89",
+    "art/sources/chibi-controls/ui-focus.png": "890594014cd3c7bd2b5b43a726cc0d816ff1614362a3c6cbfa1f97f9bdf95af9",
+    "art/sources/chibi-controls/ui-settings-card.json": "b69c50ac204b47a975ba378ddce7aa803e33f92ca86698d20fe12a6ac0b2cd01",
+    "art/sources/chibi-controls/ui-settings-card.png": "ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a",
+    "art/tools/controls.ts": "f94dcc7747cdc578b6b61a696e972d1aa82011b68ba98a56ee560fca0b9b99de",
+    "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400"
+  },
+  "outputs": {
+    "public/art/ui/sprites/ui-button-primary.json": "a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473",
+    "public/art/ui/sprites/ui-button-primary.png": "db0a13e4df00be07232b42ff4c4c4a3376b4d16b4aa090721a6c3d71171b88e0",
+    "public/art/ui/sprites/ui-button-story.json": "d95e79fef88b8402b656c75f82687c01753dd6ec42a85466a88ca8505e09409e",
+    "public/art/ui/sprites/ui-button-story.png": "0a3983c4324520433593a2cf1914cd9696ac73c69a3fb72e031eab0a762886f9",
+    "public/art/ui/sprites/ui-button-tile.json": "41d218761d8c4723a68a69c815badd2a5269f4b3dba08c10f28cd48e9c544b22",
+    "public/art/ui/sprites/ui-button-tile.png": "53f8fd1418e4f6a98a870c1d41f252e466d9b9dc6d6b757a600f9a3b34aaf110",
+    "public/art/ui/sprites/ui-button.json": "7fb970ee0a1f7f9fc67a0d139d46ed3290140b962abc6bb48197c6d8d50195af",
+    "public/art/ui/sprites/ui-button.png": "e8f2d5ec58049fed85031111ae9c10d30e3afb8148226696760f1de2d3dd65c6",
+    "public/art/ui/sprites/ui-focus.json": "7834056c978e42e737ff6949ca6a694e0e9d76c56852bcac84c75a8b24547f89",
+    "public/art/ui/sprites/ui-focus.png": "e85a9738efcd6382709051e6cd9b32960af7e0fd6732029e7032866b2f225ad6",
+    "public/art/ui/sprites/ui-settings-card.json": "b69c50ac204b47a975ba378ddce7aa803e33f92ca86698d20fe12a6ac0b2cd01",
+    "public/art/ui/sprites/ui-settings-card.png": "56d449aa9ca155a2556b1ff54f54fb1af2edd939962dfb7c2c7420417b62ef23"
+  },
+  "schema": 1,
+  "sets": {
+    "controls": "dfcb2524c0b212f271321805f1ebb8aa68253dc05b1723a91a5e038a6f64ca49"
+  }
+}
