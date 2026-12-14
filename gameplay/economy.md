@@ -620,8 +620,9 @@ applicable.
 | Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level hits harder."                |
 
 Show the offered level for an upgrade offer and the current level for owned
-items elsewhere. Every upgradeable item includes its level summary even at
-maximum level. Show `detailMaxed` separately when applicable.
+items elsewhere. Show the level summary when the displayed level has a further
+upgrade. At maximum level, keep the item description and show `detailMaxed`
+("Fully upgraded.") in place of the level summary.
 
 | Equipment     | Level summary                                                          |
 | ------------- | ---------------------------------------------------------------------- |
