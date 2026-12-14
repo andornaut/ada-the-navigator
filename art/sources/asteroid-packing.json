@@ -1,0 +1,58 @@
+[
+  {
+    "id": "asteroid-s1",
+    "svgSheet": "/art/asteroids/asteroid-s1-sheet.svg"
+  },
+  {
+    "id": "asteroid-s2",
+    "svgSheet": "/art/asteroids/asteroid-s2-sheet.svg"
+  },
+  {
+    "id": "asteroid-s3",
+    "svgSheet": "/art/asteroids/asteroid-s3-sheet.svg"
+  },
+  {
+    "id": "asteroid-s4",
+    "svgSheet": "/art/asteroids/asteroid-s4-sheet.svg"
+  },
+  {
+    "id": "asteroid-m1",
+    "svgSheet": "/art/asteroids/asteroid-m1-sheet.svg"
+  },
+  {
+    "id": "asteroid-m2",
+    "svgSheet": "/art/asteroids/asteroid-m2-sheet.svg"
+  },
+  {
+    "id": "asteroid-m3",
+    "svgSheet": "/art/asteroids/asteroid-m3-sheet.svg"
+  },
+  {
+    "id": "asteroid-m4",
+    "svgSheet": "/art/asteroids/asteroid-m4-sheet.svg"
+  },
+  {
+    "id": "asteroid-l1",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  },
+  {
+    "id": "asteroid-l2",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  },
+  {
+    "id": "asteroid-l3",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  },
+  {
+    "id": "asteroid-h1",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  },
+  {
+    "id": "asteroid-h2",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  },
+  {
+    "id": "asteroid-h3",
+    "svgSheet": "/art/asteroids/asteroid-static-sheet.svg"
+  }
+]

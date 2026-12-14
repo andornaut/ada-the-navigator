@@ -13,6 +13,7 @@ import { contrast } from "@andornaut/art-kit/build/colour";
 import { randomInt, seededRandom } from "@andornaut/game-kit/runtime/random";
 import { format, resolveConfig } from "prettier";
 
+import packing from "../sources/asteroid-packing.json" with { type: "json" };
 import { linkData } from "./manifest.ts";
 import { svgText } from "./svg-text.ts";
 import { ORE_RAMP } from "./ore.ts";
@@ -1005,6 +1006,18 @@ function writeChanged(path: string, text: string) {
 type CatalogRow = { id: string; svgSheet?: string };
 type Catalog = { asteroids: CatalogRow[]; crystals?: unknown };
 
+/** The shipped packing choices for an ordinary build without an installed catalog. */
+function initialCatalog(): Catalog {
+  const staticSheet = sheetUrl(STATIC_PLAIN);
+  const asteroids = packing.map((row) => {
+    if (row.svgSheet !== staticSheet) return row;
+    const shape = STATIC_SHAPES.find(({ id }) => id === row.id);
+    if (!shape) throw new Error(`Unexpected static rock selection: ${row.id}`);
+    return { ...JSON.parse(json(rockFrames(shape, PLAIN).entry)), svgSheet: row.svgSheet };
+  });
+  return { asteroids };
+}
+
 async function catalogText(data: unknown, path = catalogPath) {
   return format(json(data), { ...(await resolveConfig(path)), filepath: path });
 }
@@ -1276,7 +1289,7 @@ if (import.meta.main) {
     const catalog =
       m1Only || rotatingOnly || backdropOnly || existsSync(catalogPath)
         ? (JSON.parse(readFileSync(catalogPath, "utf8")) as Catalog)
-        : { asteroids: [] };
+        : initialCatalog();
     if (m1Only || rotatingOnly) {
       const shapes = SHAPES.filter(({ id, size }) =>
         m1Only ? id === M1_ID : id !== M1_ID && Boolean(CLASSES[size].spin),
