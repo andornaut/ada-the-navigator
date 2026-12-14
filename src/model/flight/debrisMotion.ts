@@ -20,7 +20,7 @@ import {
   worldCurrentsNear,
   worldFlowAt,
 } from "../currents.ts";
-import { whirlpoolDebrisHp, WHIRLPOOL_DEBRIS_VIEW_REACH } from "../debrisBody.ts";
+import { WHIRLPOOL_DEBRIS_VIEW_REACH, whirlpoolDebrisHp } from "../debrisBody.ts";
 import { exclusionZoneRadius } from "../exclusionZones.ts";
 import { ACTIVE_CHUNK_RADIUS } from "../geography.ts";
 import { coveredContact, passableRock } from "../rockPassage.ts";
