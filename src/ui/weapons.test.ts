@@ -205,9 +205,11 @@ describe("HUD weapon buttons", () => {
   });
 
   it("backs muted light-field glyphs and bands with ink while retaining other states", () => {
-    const selector =
-      '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > ' +
-      '.ada-weapon:is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+    const lightWeapon =
+      '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > .ada-weapon';
+    const inactiveMark =
+      ':is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+    const selector = `${lightWeapon}${inactiveMark}`;
     expect(WEAPON_STYLE).toContain(`@media (forced-colors:none){
   ${selector}{
     color:#a6a2b8
@@ -217,6 +219,9 @@ describe("HUD weapon buttons", () => {
   }
   ${selector} .ada-disc::after{
     border-color:#a6a2b8
+  }
+  ${lightWeapon}[data-state=empty]:not(:active,[data-weapon-pressed],:disabled){
+    --disc-glyph:#b8b3c9
   }
 }`);
     expect(contrast("a6a2b8", "181425")).toBeGreaterThan(7);

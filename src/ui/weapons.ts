@@ -132,9 +132,11 @@ const INK = COLOURS.ink;
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
 // An enabled disc without a press.
 const ENABLED_AT_REST = ":not(:active,[data-weapon-pressed],:disabled)";
-const LIGHT_INACTIVE_MARK =
-  '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > ' +
-  '.ada-weapon:is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+const LIGHT_WEAPON =
+  '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > .ada-weapon';
+const INACTIVE_MARK =
+  ':is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+const LIGHT_INACTIVE_MARK = `${LIGHT_WEAPON}${INACTIVE_MARK}`;
 const PRESSED_WEAPON =
   ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
 
@@ -409,6 +411,9 @@ ${PRESSED_WEAPON}{
   }
   ${LIGHT_INACTIVE_MARK} .ada-disc::after{
     border-color:${COLOURS.rowDisabled}
+  }
+  ${LIGHT_WEAPON}[data-state=empty]${ENABLED_AT_REST}{
+    --disc-glyph:${COLOURS.supporting}
   }
 }
 /* In forced colours the enabled selected disc's face is SelectedItem under a SelectedItemText
