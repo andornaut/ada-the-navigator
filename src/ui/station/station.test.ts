@@ -1743,7 +1743,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
 it("shows a remote warning in the notice slot and keeps the dropped row non-accepting", () => {
   const active: stationSource.StationJob = {
     detail: "Collect the parcel.",
-    dropWarning: "To accept this job again, return to Iris Haven Station.",
+    dropWarning: "If you drop this job, you can only accept it again at Iris Haven Station.",
     id: "remote-job",
     kind: "job",
     reward: 10,

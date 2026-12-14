@@ -56,9 +56,9 @@ return one layer to the Station welcome. Projects follow
   modal open. Dropping loses the job's progress and returns it to the board
   that offered it. For a job accepted at another station, show
   “Accepted at {station}” on the active row. Before Drop, show the shared
-  warning icon and “To accept this job again, return to {station}.”
+  warning icon and “If you drop this job, you can only accept it again at {station}.”
   After Drop, keep the row in place for the rest of that docked visit with
-  “Dropped · Available at {station}”. Remove it when Ada undocks. At the issuing
+  the shared yellow warning icon before “Dropped · Available at {station}”. Remove it when Ada undocks. At the issuing
   station, the dropped job becomes an ordinary offer immediately.
 - Untaken offers other than posted leads re-roll at the start of each new
   flight. A slot refills with a new job from the pool when its job is completed.

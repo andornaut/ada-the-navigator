@@ -1935,8 +1935,7 @@ and refusal feedback.
 | Drop          | The held job or activity has progress that Drop would discard                      | “Dropping this will erase your progress on it.”                                                          |
 | Earth or Jump | The action is available and departure returns an active tow or escort to its start | “The craft you're helping will return to where it started.”                                              |
 
-On a cross-station job Drop, keep “To accept this job again, return to
-{station}.” Show it whether or not the job has made progress. Keep both
+On a cross-station job Drop, keep “If you drop this job, you can only accept it again at {station}.” Show it whether or not the job has made progress. Keep both
 consequences when both apply.
 
 ## Refusal lines

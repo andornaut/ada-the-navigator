@@ -77,7 +77,7 @@ it("projects progress and issuing-station consequences independently on held row
     jobText: () => ({ detail: "Deliver cargo.", title: "Parcel" }),
     label: (key: string) => CONTENT.labels[key] ?? "",
   } as const;
-  const remote = "To accept this job again, return to Iris Station.";
+  const remote = "If you drop this job, you can only accept it again at Iris Station.";
   expect(dockedJobRows(board, [job])[0]?.dropWarning).toBeUndefined();
   expect(dockedJobRows({ ...board, dropLosesProgress: true }, [job])[0]?.dropWarning).toBe(warning);
   expect(dockedJobRows({ ...board, remoteIssuer: "Iris Station" }, [])[0]?.dropWarning).toBe(

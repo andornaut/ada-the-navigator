@@ -854,7 +854,7 @@ describe("jobs in play", () => {
       expect(model.stationServices).toMatchObject({ heldTask: true, jobs: true });
       const rows = model.jobBoard();
       expect(rows[0]).toMatchObject({
-        dropWarning: `To accept this job again, return to ${stationDisplayName(held.station)}.`,
+        dropWarning: `If you drop this job, you can only accept it again at ${stationDisplayName(held.station)}.`,
         id: held.id,
         state: "held",
         stationNotice: `Accepted at ${stationDisplayName(held.station)}`,

@@ -686,6 +686,7 @@ ${TILE_ROW}[data-ui-refusal-red] :is(.ada-shop-name,.ada-shop-level){
   color:${TEXT_TOKENS.rowSupporting}
 }
 ${noEntryGlyphStyle(PANE_LINE, `${STOCK} .ada-shop-reason`)}
+${actionWarningGlyphStyle(PANE_LINE, ".ada-controls .ada-job-row[data-state=dropped] .ada-shop-level")}
 .ada-controls [data-state=unaffordable] .ada-shop-level{
   color:${TEXT_TOKENS.rowDisabled}
 }
