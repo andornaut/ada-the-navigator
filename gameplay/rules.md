@@ -1679,7 +1679,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   Needle is the one bump without damage. Attacks and marked hazards also damage
   the shield.
 - A closing hull impact between Ada and an enemy deals the closing impact damage in the combat table to Ada's
-  shield and to the enemy hull, at most once per the impact interval on one
+  shield and to the enemy hull regardless of which ship initiated contact,
+  at most once per the impact interval on one
   clock shared by all enemies and separate from scenery bumps. Arrival protection still protects Ada,
   and a closing ram can trigger the active finale flagship's surrender.
   Separating or placement contacts
@@ -1689,7 +1690,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- | -------------------- |
   | 1                                                             | Shield damage per scenery bump (asteroids, debris, traveling debris)                   | Scenery bumps        |
   | 0.5 seconds                                                   | Minimum time between scenery bumps                                                     | Scenery bumps        |
-  | 1 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                        | Closing hull impacts |
+  | 2 and 1                                                       | Damage to Ada's shield and to the enemy hull per closing impact                        | Closing hull impacts |
   | 0.5 seconds                                                   | Minimum time between closing impacts, one clock for all enemies                        | Closing hull impacts |
   | 0.75 times                                                    | Enemy projectile speed relative to Ada's for that weapon at the enemy's equipped level | Enemy projectiles    |
   | Half the game area's width plus 64 (424 on the 720-wide view) | Battle square half-extent along each axis, world units                                 | Battle and danger    |
