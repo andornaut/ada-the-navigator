@@ -80,7 +80,7 @@ with the hull. An enemy's facing is saved with its other state.
 
 | Ship          | Span (Ada widths) | `maxSpeed` | `accelerationSeconds` | `brakingSeconds` | `turnSeconds` | `aimTurnSeconds` |
 | ------------- | ----------------: | ---------: | --------------------: | ---------------: | ------------: | ---------------: |
-| Ada           |                 1 |        175 |                 0.521 |            1.039 |          0.20 |             0.08 |
+| Ada           |                 1 |        175 |                 0.521 | 1.443 |          0.20 |             0.08 |
 | `swarm`       |               0.8 |        175 |                  0.20 |             0.25 |          0.10 |             0.10 |
 | `fighter`     |                 1 |        150 |                 0.521 |            1.039 |          0.20 |             0.15 |
 | `interceptor` |                 1 |        200 |                  0.70 |             1.20 |          0.50 |             0.20 |
@@ -93,10 +93,10 @@ Ada's values by engine level:
 
 | Engine level | Top speed | Time to 90% speed (s) | Coast distance (about) | Time to rest (s, about) | `aimTurnSeconds` | `turnSeconds` |
 | ------------ | --------- | --------------------- | ---------------------- | ----------------------- | ---------------- | ------------- |
-| 1            | 175       | 1.20                  | 180                    | 4.78                    | 0.08             | 0.20          |
-| 2            | 200       | 1.10                  | 180                    | 4.19                    | 0.07             | 0.18          |
-| 3            | 225       | 1.00                  | 180                    | 3.72                    | 0.06             | 0.16          |
-| 4            | 250       | 0.90                  | 180                    | 3.35                    | 0.05             | 0.14          |
+| 1            | 175       | 1.20                  | 250 | 6.65 | 0.08             | 0.20          |
+| 2            | 200       | 1.10                  | 250 | 5.81 | 0.07             | 0.18          |
+| 3            | 225       | 1.00                  | 250 | 5.17 | 0.06             | 0.16          |
+| 4            | 250       | 0.90                  | 250 | 4.65 | 0.05             | 0.14          |
 
 Top speed is in world units per second. Time to 90% speed is from rest with full
 throttle in a straight line. Releasing movement from full speed coasts the
