@@ -69,7 +69,6 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
   const panel = createShortFlightPanel(parent, "ada-scan-feedback");
   const equip = createShortFlightPanel(parent, "ada-weapon-equip-notice");
   const completion = createShortFlightPanel(parent, "ada-quest-complete");
-  completion.textContent = "Quest complete";
   Object.assign(completion.style, {
     backgroundColor: COLOURS.ink,
     color: UNLISTED_COLOURS.questCompletionText,
@@ -364,6 +363,28 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
         fit();
       }
     },
+    renderCompletion(label: string | undefined, nextLine?: string): void {
+      if (label === undefined) {
+        const refit = !completion.hidden && !achievement.hidden;
+        hide(completion);
+        completionLine = undefined;
+        if (refit) {
+          fit();
+        }
+      } else if (
+        completion.hidden ||
+        nextLine !== completionLine ||
+        completion.textContent !== label
+      ) {
+        if (completion.textContent !== label) {
+          completion.textContent = label;
+        }
+        completionLine = nextLine;
+        completion.hidden = false;
+        completion.style.display = "flex";
+        fit();
+      }
+    },
     renderEquip(covered: boolean, time: number, nextLine?: string): void {
       if (!equipped) {
         return;
@@ -400,21 +421,6 @@ export function createScanFeedbackView(parent: HTMLElement, controls: HTMLElemen
       const nextOpacity = String(1 - Math.max(0, equipped.elapsed - holdMs) / fadeMs);
       if (equip.style.opacity !== nextOpacity) {
         equip.style.opacity = nextOpacity;
-      }
-    },
-    renderQuestCompletion(show: boolean, nextLine?: string): void {
-      if (!show) {
-        const refit = !completion.hidden && !achievement.hidden;
-        hide(completion);
-        completionLine = undefined;
-        if (refit) {
-          fit();
-        }
-      } else if (completion.hidden || nextLine !== completionLine) {
-        completionLine = nextLine;
-        completion.hidden = false;
-        completion.style.display = "flex";
-        fit();
       }
     },
     reset(): void {

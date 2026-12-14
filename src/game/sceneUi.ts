@@ -67,7 +67,7 @@ import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.t
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
-import { GameModel, openRewoundCampaign } from "../model/game/index.ts";
+import { type CompletionCue, GameModel, openRewoundCampaign } from "../model/game/index.ts";
 import {
   canFundProject,
   fill,
@@ -164,7 +164,8 @@ const scanViews = new WeakMap<
   {
     equipFlight?: FlightState;
     questFlight?: FlightState;
-    questPending?: number;
+    completionPending?: CompletionCue[];
+    completionLabel?: string;
     questStarted?: number;
     view: ReturnType<typeof createScanFeedbackView>;
     state: GameModel["state"];
@@ -1591,7 +1592,7 @@ export function buildScene(scene: UiContext): void {
     if (scan) {
       scan.time = undefined;
       scan.view.renderEquip(true, scene.time.now);
-      scan.view.renderQuestCompletion(false);
+      scan.view.renderCompletion(undefined);
       scan.view.renderAchievement(undefined);
     }
     pauseNetworkPlayClock(scene);
@@ -1864,16 +1865,17 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
     scan.view.renderEquip(scanCovered, now, line?.key);
     if (flight !== scan.questFlight) {
       delete scan.questStarted;
-      delete scan.questPending;
+      delete scan.completionLabel;
+      delete scan.completionPending;
       if (flight) {
         scan.questFlight = flight;
       } else {
         delete scan.questFlight;
       }
     }
-    const questCompletions = scene.model.drainQuestCompletions(flight);
-    if (questCompletions) {
-      scan.questPending = (scan.questPending ?? 0) + questCompletions;
+    const completionCues = scene.model.drainCompletionCues(flight);
+    if (completionCues.length) {
+      (scan.completionPending ??= []).push(...completionCues);
     }
     const rescue = scene.rescueHandoff;
     if (
@@ -1883,7 +1885,7 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
       line?.key === `rescue:${rescue.handoff.quest.id}:${rescue.started}`
     ) {
       rescue.celebrated = true;
-      scan.questPending = (scan.questPending ?? 0) + 1;
+      (scan.completionPending ??= []).push({ amount: rescue.handoff.reward.amount, kind: "job" });
     }
     if (
       scan.questStarted !== undefined &&
@@ -1891,12 +1893,19 @@ export function renderConversation(scene: UiContext, refreshTracking = false): v
         (scene.reducedMotion ? QUEST_CONSTELLATION.reducedLabelMs : QUEST_CONSTELLATION.labelMs)
     ) {
       delete scan.questStarted;
+      delete scan.completionLabel;
     }
-    if (!scanCovered && scan.questStarted === undefined && scan.questPending) {
-      scan.questPending--;
-      scan.questStarted = now;
+    if (!scanCovered && scan.questStarted === undefined) {
+      const cue = scan.completionPending?.shift();
+      if (cue) {
+        scan.questStarted = now;
+        scan.completionLabel =
+          cue.kind === "job"
+            ? fill(CONTENT.labels.jobComplete ?? "", { amount: cue.amount })
+            : "Quest complete";
+      }
     }
-    scan.view.renderQuestCompletion(!scanCovered && scan.questStarted !== undefined, line?.key);
+    scan.view.renderCompletion(scanCovered ? undefined : scan.completionLabel, line?.key);
     scan.view.renderAchievement(
       line?.achievement ? scene.model.achievementNotice?.name : undefined,
       line?.key,

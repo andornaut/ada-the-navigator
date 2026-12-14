@@ -445,12 +445,12 @@ it.each([false, true])("uses 200 deposited Ore and zero cargo (prior line due: %
     id: "docking",
     lineDue: true,
   });
-  expect(model.drainQuestCompletions(resumed)).toBe(1);
+  expect(model.drainCompletionCues(resumed)).toEqual([{ kind: "quest" }]);
   model.step(0.001, idle);
-  expect(model.drainQuestCompletions(resumed)).toBe(0);
+  expect(model.drainCompletionCues(resumed)).toEqual([]);
   const continued = relaunch(CONTENT, model.save());
   expect(continued.state.flight!.storyScene).toEqual(resumed.storyScene);
-  expect(continued.drainQuestCompletions(continued.state.flight)).toBe(0);
+  expect(continued.drainCompletionCues(continued.state.flight)).toEqual([]);
 });
 
 it("starts the approach on Continue from an existing qualified save docked with zero cargo", () => {

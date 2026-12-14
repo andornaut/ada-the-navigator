@@ -38,7 +38,7 @@ describe("explicit landmark Scan", () => {
     expect(model.contextLabel).toBe("Scan");
     model.interact();
     expect(model.state.progress[1].charted).toEqual([site.id]);
-    expect(model.drainQuestCompletions(model.state.flight)).toBe(0);
+    expect(model.drainCompletionCues(model.state.flight)).toEqual([]);
     expect(model.state.achievements.charted[1]).toEqual([site.id]);
     expect(model.map!.places.find(({ id }) => id === site.id)).toMatchObject({ symbol: "wreck" });
     model.interact();
@@ -48,7 +48,7 @@ describe("explicit landmark Scan", () => {
     restored.continueGame();
     restored.interact();
     expect(restored.state.progress[1].charted).toEqual([site.id]);
-    expect(restored.drainQuestCompletions(restored.state.flight)).toBe(0);
+    expect(restored.drainCompletionCues(restored.state.flight)).toEqual([]);
     expect(restored.state.economy.stardust).toBe(before);
   });
 
@@ -93,8 +93,8 @@ describe("explicit landmark Scan", () => {
     expect(model.state.progress[1].charted).toContain(target.target.id);
     expect(model.state.economy.stardust - before).toBe(offer.reward);
     expect(model.state.achievements.jobs).toBe(1);
-    expect(model.drainQuestCompletions(flight)).toBe(1);
-    expect(model.drainQuestCompletions(flight)).toBe(0);
+    expect(model.drainCompletionCues(flight)).toEqual([{ amount: offer.reward, kind: "job" }]);
+    expect(model.drainCompletionCues(flight)).toEqual([]);
     model.interact();
     model.step(0.01, idle);
     expect(model.state.economy.stardust - before).toBe(offer.reward);

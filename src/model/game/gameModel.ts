@@ -710,6 +710,11 @@ export interface ConversationView {
   readonly refusal?: true;
 }
 
+export type CompletionCue =
+  { readonly kind: "quest" } | { readonly kind: "job"; readonly amount: number };
+
+const NO_COMPLETION_CUES: readonly CompletionCue[] = [];
+
 export type PickupFeedback = Extract<ItemGain, { readonly kind: "ammo" }>;
 
 /** The detached facts of one paid rescue handoff, consumed by presentation only. */
@@ -804,7 +809,7 @@ export class GameModel {
   private scannedLandmarks: string[] = [];
   private scanOutcomes: ScanOutcome[] = [];
   private rescueHandoffs: RescueHandoff[] = [];
-  private questCompletions: FlightState[] = [];
+  private completionCues: { readonly flight: FlightState; readonly cue: CompletionCue }[] = [];
   state: GameState;
   /** The last flight step's events, for view effects; empty when no step ran. */
   flightEvents: FlightEvent[] = [];
@@ -838,6 +843,7 @@ export class GameModel {
   private spokenNotice:
     | {
         readonly clock: object;
+        readonly completionBadge?: true;
         readonly text: string;
         readonly contact: RescueHandoff["contact"];
         readonly sequence: number;
@@ -1172,6 +1178,10 @@ export class GameModel {
   get textNoticeOpacity(): number {
     return this.spokenNoticeShowing ? 0 : this.noticeOpacity;
   }
+  /** Badge-backed payouts leave the conversation slot free for other lines. */
+  private get foregroundNoticeShowing(): boolean {
+    return this.noticeShowing && !this.spokenNoticeShowing?.completionBadge;
+  }
   private get noticeShowing(): boolean {
     return this.state.notice !== "";
   }
@@ -1195,7 +1205,7 @@ export class GameModel {
   }
   /** The trophy notice follows exactly the currently shown Astra unlock line. */
   get achievementNotice(): { readonly name: string } | undefined {
-    if (this.achievementPresentationCovered || this.noticeShowing) {
+    if (this.achievementPresentationCovered || this.foregroundNoticeShowing) {
       return undefined;
     }
     const name = this.talk.achievementName;
@@ -1262,7 +1272,7 @@ export class GameModel {
         progress: this.current,
       });
     }
-    if (this.noticeShowing && !this.talk.showsOver(this.noticeRank)) {
+    if (this.foregroundNoticeShowing && !this.talk.showsOver(this.noticeRank)) {
       const spoken = this.spokenNoticeShowing;
       return spoken ? this.spokenNoticeView(spoken) : null;
     }
@@ -2426,7 +2436,11 @@ export class GameModel {
   }
   /** A tap on the conversation box dismisses the whole conversation, skipping its remaining lines. */
   dismissConversation(): void {
-    if (this.spokenNoticeShowing && !this.talk.showsOver(this.noticeRank)) {
+    if (
+      this.foregroundNoticeShowing &&
+      this.spokenNoticeShowing &&
+      !this.talk.showsOver(this.noticeRank)
+    ) {
       this.dismissNotice();
       return;
     }
@@ -3461,14 +3475,14 @@ export class GameModel {
     return outcomes;
   }
 
-  /** Newly completed non-rescue quests, for the local flight presentation only. */
-  drainQuestCompletions(flight: FlightState | null): number {
-    if (this.questCompletions.length === 0) {
-      return 0;
+  /** Completion badges belong to the flight that earned them. */
+  drainCompletionCues(flight: FlightState | null): readonly CompletionCue[] {
+    const cues = this.completionCues;
+    if (cues.length === 0) {
+      return NO_COMPLETION_CUES;
     }
-    const count = this.questCompletions.filter((owner) => owner === flight).length;
-    this.questCompletions.length = 0;
-    return count;
+    this.completionCues = [];
+    return cues.filter((entry) => entry.flight === flight).map(({ cue }) => cue);
   }
 
   /** Paid rescue handoffs are transient and leave the model exactly once. */
@@ -4882,7 +4896,7 @@ export class GameModel {
   private complete(): void {
     const flight = this.state.flight;
     if (flight && !this.current.questComplete) {
-      this.questCompletions.push(flight);
+      this.completionCues.push({ cue: { kind: "quest" }, flight });
     }
     this.current.questComplete = true;
     if (this.current.holodisk) {
@@ -5364,6 +5378,7 @@ export class GameModel {
     const near = (range: number) => (object: { x: number; y: number }) =>
       Math.hypot(object.x - f.player.x, object.y - f.player.y) <= range;
     const held = this.noticeShowing ? this.noticeRank : null;
+    const foreground = this.foregroundNoticeShowing ? held : null;
     // Count the step only for a notice that was already present and is still uncovered.
     const clock = this.noticeClock;
     if (
@@ -5468,7 +5483,7 @@ export class GameModel {
     const ship = shipTuning(ECONOMY, this.content, f.levels);
     this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
-    this.talk.step(dt, held, {
+    this.talk.step(dt, foreground, {
       achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
       capitalInSight: heavyInSight(SCREEN, f, "capital", NAMED_CAPITAL_IDS[f.galaxy]),
@@ -7269,6 +7284,7 @@ export class GameModel {
     giver: string | undefined,
     amount: number,
     completionNote?: string,
+    completedJob = false,
   ): void {
     const line = payoutDialogue(this.label("jobComplete"), amount);
     const suffix = completionNote ? ` ${completionNote}` : "";
@@ -7277,11 +7293,16 @@ export class GameModel {
       "reading",
     );
     const flight = this.state.flight;
+    const showJobBadge = completedJob && flight?.galaxy === galaxy;
     if (flight?.galaxy === galaxy) {
-      this.questCompletions.push(flight);
+      this.completionCues.push({
+        cue: showJobBadge ? { amount, kind: "job" } : { kind: "quest" },
+        flight,
+      });
     }
     this.spokenNotice = {
       clock: this.noticeClock,
+      ...(showJobBadge ? { completionBadge: true } : {}),
       contact: giver
         ? this.taskContact(galaxy, giver)
         : { name: SPEAKERS.astra.name, speaker: "astra" },
@@ -7305,8 +7326,8 @@ export class GameModel {
     }
     delete flight.tow;
     this.state.economy.stardust += reward;
-    if (held.type !== "rescue") {
-      this.notifyJobCompletion(flight.galaxy, held.station, reward);
+    if (completed && held.type !== "rescue") {
+      this.notifyJobCompletion(flight.galaxy, held.station, reward, undefined, true);
       this.jobMoments.push("jobComplete");
     }
     if (completed) {
@@ -7785,13 +7806,14 @@ export class GameModel {
           this.resolvePhantomSurrender(chapter);
         }
       }
+      // Restoring legacy outcomes does not celebrate them again. A survey still
+      // waiting for its first payout can complete during reconciliation.
+      this.completionCues = [];
       if (flight) {
         this.restoreCourierPosition(flight);
         this.reconcileScannedSurvey(flight, "remembered");
         this.clearRemovedTracking(flight);
       }
-      // Restoring legacy outcomes does not celebrate them again.
-      this.questCompletions = [];
       if (flight) {
         this.startCartwheelApproachIfDue(flight);
       }
@@ -8323,7 +8345,7 @@ export class GameModel {
         pendingInteraction: this.suspendedInteraction,
         story: this.story ? { position: this.story, slept: this.slept } : this.heldStory,
       },
-      this.state,
+      this.spokenNoticeShowing?.completionBadge ? { ...this.state, notice: "" } : this.state,
     );
   }
   save(): string {

@@ -4,7 +4,7 @@ import * as random from "@andornaut/game-kit/runtime/random";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
-import { CONVERSATION_TUNING, CONVERSATIONS, lineDuration } from "../data/conversations.ts";
+import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { FLIGHT_GUIDANCE_COPY, FLIGHT_GUIDANCE_TUNING } from "../data/flightGuidance.ts";
 import { ROUTE } from "../data/galaxies.ts";
@@ -929,46 +929,18 @@ describe("jobs in play", () => {
     expect(model.state.flight!.track).toBeUndefined();
     expect(model.state.economy.stardust).toBe(stardust + held.reward);
     expect(model.state.notice).toBe(`Job complete: +${held.reward} Stardust`);
-    const portrait = worldStationKeeper(
-      flightStationContext(model.state.flight!),
-      ECONOMY,
-      1,
-      held.station,
-    )?.key;
-    expect(portrait).toBeDefined();
-    // The scan receipt keeps priority. The issuing keeper shows when it is dismissed.
+    // Keep the scan receipt while the independent badge carries the reward.
     expect(model.conversation?.text).toMatch(/^Scan complete:/u);
-    model.dismissConversation();
-    const start = "Job complete: ".length;
-    expect(model.noticeInlineText).toEqual({
-      icons: [{ end: model.state.notice.length, icon: "stardust", start }],
-      text: model.state.notice,
-    });
-    expect(model.conversation).toMatchObject({
-      inlineText: model.noticeInlineText,
-      name: stationKeeperPersonalName(1, held.station),
-      portrait,
-      quest: { category: "job" },
-      text: model.state.notice,
-    });
-    expect(model.textNoticeOpacity).toBe(0);
     const completionText = model.state.notice;
-    const readingTime = lineDuration(completionText);
-    const fadeStart = readingTime - 0.5;
-    for (let i = 0; i < Math.round(fadeStart / 0.05); i++) {
-      model.step(0.05, idle);
-    }
-    expect(model.conversation).toMatchObject({ opacity: 1, text: completionText });
-    model.step(0.05, idle);
-    expect(model.conversation?.text).toBe(completionText);
-    expect(model.conversation?.opacity).toBeCloseTo(0.9);
+    expect(model.drainCompletionCues(model.state.flight)).toEqual([
+      { amount: held.reward, kind: "job" },
+    ]);
+    model.dismissConversation();
+    expect(model.conversation?.text).not.toBe(completionText);
+    expect(model.textNoticeOpacity).toBe(0);
     const board = model.state.jobs.boards[1]![held.station]!;
     expect(board).toHaveLength(3);
     expect(board.some(({ id }) => id === held.id)).toBe(false);
-    // The lore line waits under the notice, then shows after the new place's reaction, which was
-    // asked for first; a world's drone warning and Penny may each come before both.
-    model.dismissConversation();
-    expect(model.state.notice).toBe("");
     const heard = listen(model, held.target, 120, "jobLore:1:0");
     expect(heard).toContain("jobLore:1:0");
     const discovery = heard.findIndex((instance) =>
@@ -1546,9 +1518,18 @@ describe("hunt guidance", () => {
       });
       expect(model.state.tasks[1]).toBeUndefined();
       expect(model.state.economy.stardust).toBe(stardust + held.reward);
-      expect(model.conversation?.quest?.category).toBe("job");
+      expect(model.conversation?.text).not.toBe(model.state.notice);
+      expect(model.textNoticeOpacity).toBe(0);
+      const resumed = relaunch(CONTENT, model.save());
+      expect(resumed.state.notice).toBe("");
+      expect(resumed.drainCompletionCues(resumed.state.flight)).toEqual([]);
+      expect(resumed.state.economy.stardust).toBe(stardust + held.reward);
+      const flight = model.state.flight!;
+      expect(model.drainCompletionCues(flight)).toEqual([{ amount: held.reward, kind: "job" }]);
       expect(listen(model, held.spot!, 2 * gapSeconds)).not.toContain("job:searchEntered");
       expect(model.state.seenConversations).not.toContain("job:searchEntered");
+      expect(model.drainCompletionCues(flight)).toEqual([]);
+      expect(model.state.economy.stardust).toBe(stardust + held.reward);
     },
   );
 
