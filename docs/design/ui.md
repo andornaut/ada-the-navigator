@@ -201,3 +201,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0725 | Keep the Settings footer divider stable                                         | [ada-0725.md](../work/ada-0725.md) |
 | ada-0727 | Put travel refusal reasons above map actions                                    | [ada-0727.md](../work/ada-0727.md) |
 | ada-0728 | Tighten Galaxy Map labels and distinguish the current galaxy                    | [ada-0728.md](../work/ada-0728.md) |
+| ada-0730 | Use a single focus band on dark Settings switches                               | [ada-0730.md](../work/ada-0730.md) |

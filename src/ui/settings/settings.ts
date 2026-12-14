@@ -5,6 +5,7 @@ import {
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/ui/fpsCounter";
 import { TOUCH_RING_OUTER_RADIUS } from "@andornaut/game-kit/runtime/ui/touchChrome";
+import { focusRingProperties } from "@andornaut/game-kit/runtime/ui/uiTheme";
 import type { InstallStepsText } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -230,6 +231,13 @@ ${viewStyle(WHOLE_PX_EDGES)}
   min-width:${pixels(FORM_ROW_MIN_TARGET_CSS_PX)};
   min-height:max(${pixels(FORM_ROW_MIN_TARGET_CSS_PX)},calc(var(--ui-form-row-height) * var(--ui-form-length)));
   padding-block:calc(var(--ui-form-row-padding-top) * var(--ui-form-length))
+}
+@media (forced-colors: none){
+  .ada-controls [data-dialog=settings] .ada-row.ui-form-row[role=switch]{
+    ${Object.entries(focusRingProperties([{ colour: COLOURS.cream, width: FOCUS_RING.band }]))
+      .map(([name, value]) => `${name}:${value};`)
+      .join("\n    ")}
+  }
 }
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
   font:${font(TYPE.body)}
