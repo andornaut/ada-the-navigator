@@ -579,6 +579,12 @@ close X, an outside tap, Back and Escape close it and resume play.
 
 Shop rows use the same action for a tap or a hold.
 
+Use the same detail modal for an item from the Shop, Ship and flight icons.
+Share the title format, icon, description, level summary and layout. Use the
+item's displayed level for any values in the description. The Shop may add
+the price, purchase availability and purchase actions. Quantity and dismissal
+reflect the item and the opening context.
+
 A weapon card's header shows its canonical weapon glyph and compact name.
 Level 1 has no suffix. Levels 2 through 4 use `[2]`, `[3]` and `[4]`. The body
 contains only the description lines below, with no separate level or ammunition
@@ -613,21 +619,15 @@ applicable.
 | Scattershot   | "Fires {count} short-range pellets in three rows." "Each level adds three pellets and fires faster."                        |
 | Phaser        | "Fires an instant beam through targets in its path." "Fires slowly but hits hard." "Each level hits harder."                |
 
-An upgrade offer shows the shop name and offered level in the title, with
-the upgrade effect below. Details without an upgrade offer show Ada's current
-level. At the maximum level, the description includes `detailMaxed`.
+Show the offered level for an upgrade offer and the current level for owned
+items elsewhere. Every upgradeable item includes its level summary even at
+maximum level. Show `detailMaxed` separately when applicable.
 
-| Upgrade       | Level 2 adds                           | Level 3 adds    |
-| ------------- | -------------------------------------- | --------------- |
-| Laser         | "Bolts travel faster and hit harder."  | Same as level 2 |
-| Multi-Laser   | "Two more bolts."                      | Same as level 2 |
-| Rapid Missile | "Fires faster and hits harder."        | Same as level 2 |
-| Heavy Missile | "Hits harder."                         | Same as level 2 |
-| Scattershot   | "Three more pellets and faster fire."  | Same as level 2 |
-| Phaser        | "Hits harder."                         | Same as level 2 |
-| Shield        | "A bigger shield that refills faster." | Same as level 2 |
-| Engine tuning | "Fly faster and turn more quickly."    | Same as level 2 |
-| Tractor beam  | "Pulls from farther away, and faster." | Same as level 2 |
+| Equipment     | Level summary                                                          |
+| ------------- | ---------------------------------------------------------------------- |
+| Shield        | "Each level adds 5 shield HP."                                         |
+| Engine tuning | "Each level raises top speed and improves acceleration and turning."   |
+| Tractor beam  | "Each level pulls pickups from farther away and draws them in faster." |
 
 ## Donations
 
