@@ -12,8 +12,14 @@ it("draws outward to five stars and clears before the label expires", () => {
   expect(complete.path).toHaveLength(5);
   expect(complete.stars).toHaveLength(5);
   expect(complete.alpha).toBe(1);
-  expect(complete.path[0]).toEqual({ x: 292.5, y: 209.5 });
-  expect(complete.path.at(-1)).toEqual({ x: 481.5, y: 143.95 });
+  const starX = complete.stars.flat().map(({ x }) => x);
+  const strokeRadius = QUEST_CONSTELLATION.stroke.starKeyline / 2;
+  const left = Math.min(...starX) - strokeRadius;
+  const right = Math.max(...starX) + strokeRadius;
+  expect((left + right) / 2).toBeCloseTo(pivot.x, 10);
+  expect(right - left).toBeCloseTo(211.55, 10);
+  expect(complete.path[0]?.y).toBe(209.5);
+  expect(complete.path.at(-1)?.y).toBe(143.95);
   expect(complete.stars[4]?.[0]?.y).toBeCloseTo(132.85);
   expect(QUEST_CONSTELLATION.labelMs).toBe(3600);
   expect(QUEST_CONSTELLATION.reducedLabelMs).toBe(2400);

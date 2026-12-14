@@ -25,6 +25,11 @@ const HORIZONTAL_SCALE = 1.5;
 const VERTICAL_SCALE = 1.15;
 const VERTICAL_LIFT = 5;
 const STAR_SCALE = 1.5;
+// The symmetric keylines preserve the center of the complete star silhouettes.
+const HORIZONTAL_CENTRE =
+  (Math.min(...STARS.map(({ radius, x }) => x * HORIZONTAL_SCALE - radius * STAR_SCALE)) +
+    Math.max(...STARS.map(({ radius, x }) => x * HORIZONTAL_SCALE + radius * STAR_SCALE))) /
+  2;
 const TIMELINE_SCALE = 1.5;
 const LABEL_MS = 2400;
 const STAR_DELAY_MS = 75;
@@ -52,7 +57,7 @@ export function questConstellation(age: number, pivot: Vec) {
   const whole = Math.floor(end);
   const fraction = end - whole;
   const place = (x: number, y: number): Vec => ({
-    x: pivot.x + x * HORIZONTAL_SCALE,
+    x: pivot.x + x * HORIZONTAL_SCALE - HORIZONTAL_CENTRE,
     y: pivot.y + y * VERTICAL_SCALE - VERTICAL_LIFT,
   });
   const path = STARS.slice(0, whole + 1).map(({ x, y }) => place(x, y));
