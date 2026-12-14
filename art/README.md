@@ -266,11 +266,21 @@ from another game's build pipeline are required.
 
 ### Rebuild and verification
 
-Routine unfiltered tests check the shipped files against [build-paths.json](build-paths.json)
-and verify art and font consumer contracts. The path list claims each physical
-output and each retained static file individually. Manifests and project
-metadata seed regeneration because their producers preserve authored rows,
-installed packing selections and row order.
+Routine unfiltered tests run `node art/build.ts --validate`. This checks the
+whole shipped inventory against [build-paths.json](build-paths.json), then checks
+committed input and output fingerprints for app icons and AdaUI fonts. It runs
+zero producers. Other groups retain inventory and consumer checks and need the
+deterministic rebuild check for freshness after relevant changes.
+
+For app icons or fonts, use `node art/build.ts --plan app-icon` or
+`node art/build.ts --plan fonts` to identify affected outputs. In a writable
+isolated build checkout, use `--regenerate` with the same phase to rebuild
+affected outputs and update its receipt. Review and version the receipt with
+the source and produced bytes. Use `--regenerate-all` with the phase if its
+declarations change. Run fonts after the Art outputs: the required character
+set comes from the finished Art JSON, the shipped game source, the play page
+and imported Game Kit strings. Wording that preserves the set of code points
+does not require regenerating the subsets.
 
 For a producer or asset input change, identify the affected sets in
 [build.ts](build.ts) and run `tests/container/run test:art SET...`. The build
@@ -288,8 +298,7 @@ sets and every declared downstream set against the shipped bytes.
 | Packed UI icon inputs                                            | `ui`                                          |
 | AdaUI font sources or its subset producer                        | `fonts`                                       |
 
-Ordinary source edits still run glyph coverage. Run the `fonts` set when a
-change requires regenerated subsets. When shared producer code affects
+Ordinary source edits still run glyph coverage. When shared producer code affects
 several sets, name every consumer. Use `tests/container/run test:art` for a
 full deterministic comparison when the affected sets cannot be bounded.
 

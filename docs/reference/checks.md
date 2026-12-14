@@ -64,8 +64,8 @@ JSON syntax. The test suites check runtime art contracts and font coverage.
 Focused runs execute the named tests without the aggregate inventory.
 
 The unfiltered test stage has a 600-second wall-clock deadline after
-dependency provisioning. It covers container setup, the inventory, and all
-routine tests in both local and hosted checks. A timeout fails the test
+dependency provisioning. It covers container setup, shipped Art validation,
+and all routine tests in both local and hosted checks. A timeout fails the test
 stage. The launcher logs its monotonic elapsed time and preserves any
 lower configured limit. Lint and the production build are separate stages.
 

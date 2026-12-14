@@ -14,6 +14,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/build/build";
 
+import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -229,12 +230,108 @@ function checkInventory() {
   console.log(`Art inventory: ${actual.size} nonempty files claimed once; JSON parses`);
 }
 
-const args = process.argv.slice(2);
-const inventoryOnly = args.length === 1 && args[0] === "--check-inventory";
-if (inventoryOnly) buildOrder(sets);
-if (inventoryOnly || args[0] === "--check") checkInventory();
+// Commit a receipt only for groups with verified fresh output parity. Each phase has
+// separate scan roots so the font collector can read the finished Art JSON from other phases.
+const appIconInputs = [
+  "art/tools/app-icon.ts",
+  "art/tools/oklab.ts",
+  "art/tools/paint.ts",
+  "art/tools/palette.ts",
+  "art/tools/projection.ts",
+  "art/tools/ship-jet-layers.ts",
+  "art/tools/ship-model.ts",
+  "art/tools/ship-paths.ts",
+  "art/tools/ship-plume.ts",
+  "art/tools/ship-raster.ts",
+  "art/tools/ship-surface.ts",
+  "art/tools/silhouette.ts",
+  "public/art/space-palette.json",
+  "src/model/shipHeadingContract.ts",
+];
+const fontInputs = [
+  "art/sources/fonts/liberation",
+  "art/tools/ui-fonts.ts",
+  "tools/ui-strings-collect.ts",
+  "tools/ui-strings.ts",
+];
+const fontTextInputs = [
+  "src",
+  "pages/play/index.html",
+  ...Object.values(paths)
+    .flat()
+    .filter((path) => path.startsWith("public/art/") && path.endsWith(".json")),
+];
+const sharedInputs = [".nvmrc", "art/build.ts", "package-lock.json"];
 
-if (!inventoryOnly) {
+function fontGlyphs(): string {
+  // Match the font producer's safety characters and Art Kit's control filtering.
+  const wanted = new Set([...Array.from({ length: 95 }, (_, index) => index + 0x20), 0xa0]);
+  for (const { text } of uiStringsExport(collectUiStrings(root)).strings) {
+    for (const character of text) {
+      const code = character.codePointAt(0)!;
+      if (code >= 0x20 && (code < 0x7f || code >= 0xa0)) wanted.add(code);
+    }
+  }
+  return JSON.stringify([...wanted].sort((a, b) => a - b));
+}
+
+const phases = {
+  "app-icon": {
+    check: { paths: ["public/art/app-icon", "art/review/app-icon-contact-sheet.png"] },
+    sets: { "app-icon": { ...sets["app-icon"], inputs: appIconInputs } },
+    validation: {
+      inputPaths: [...sharedInputs, ...appIconInputs],
+      manifest: "art/app-icon-fingerprints.json",
+      sharedInputs,
+    },
+  },
+  fonts: {
+    check: { paths: paths.fonts },
+    // Finish all Art changes before this phase reads their finished metadata.
+    sets: {
+      fonts: {
+        build: sets.fonts.build,
+        derivedInput: { paths: fontTextInputs, read: fontGlyphs },
+        inputs: fontInputs,
+        outputs: paths.fonts,
+      },
+    },
+    validation: {
+      inputPaths: [...sharedInputs, ...fontInputs, ...fontTextInputs],
+      manifest: "art/font-fingerprints.json",
+      sharedInputs,
+    },
+  },
+} as const;
+
+const usage = [
+  "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | fonts)",
+].join("\n");
+const args = process.argv.slice(2);
+const [mode, phase] = args;
+if (mode === "--check-inventory" && args.length === 1) {
+  buildOrder(sets);
+  checkInventory();
+} else if (mode === "--validate" && args.length === 1) {
+  buildOrder(sets);
+  checkInventory();
+  for (const options of Object.values(phases)) {
+    const status = await buildCommand(options, [mode]);
+    if (status !== 0) {
+      process.exitCode = status;
+      break;
+    }
+  }
+} else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
+  if (args.length !== 2 || (phase !== "app-icon" && phase !== "fonts")) {
+    console.error(usage);
+    process.exitCode = 2;
+  } else {
+    process.exitCode = await buildCommand(phases[phase], [mode]);
+  }
+} else {
+  if (mode === "--check") checkInventory();
   process.exitCode = await buildCommand(
     {
       sets,
@@ -244,7 +341,7 @@ if (!inventoryOnly) {
         outputs: true,
         static: paths.static,
       },
-      usage: "Usage: node art/build.ts [--check] [SET...] | --check-inventory",
+      usage,
     },
     args,
   );

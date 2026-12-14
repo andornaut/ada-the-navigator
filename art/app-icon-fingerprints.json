@@ -1,0 +1,36 @@
+{
+  "contract": "2dbfc6fd0371e8481d8fe370aa444aa17254f470cbf5488d4b458d5e4486f8de",
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "art/build.ts": "27e5684435c21a001dd08450d7864f64a62be4478f200b2670ddb9dbd46d34f5",
+    "art/tools/app-icon.ts": "4af1ff524ec06431d4e0f9a2141cafdce89a8526af816deaec1dccbe51eefb6b",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
+    "art/tools/palette.ts": "63e9acc68a3702b6b189d2fb299bb108ae988e2d408ea5212bd077be601e4bbd",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/ship-jet-layers.ts": "2b55796b923f5f1f2617f14ac19a988f873f00b4d02f4189a26c2226c8552094",
+    "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
+    "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
+    "art/tools/ship-plume.ts": "d77c6e2334a49d20cfd37b0a43795047d51eaecae164ecae2b590bf9cda5a5ba",
+    "art/tools/ship-raster.ts": "b416aff264087840fb4e00923e931ab53877b891e76de2c1ce29181eeb67cf49",
+    "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
+    "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
+    "package-lock.json": "860404948e17ba6528d90e2eda728c3e3122fc33ec1f689fa0c6a3bb02377f31",
+    "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "art/review/app-icon-contact-sheet.png": "65f1e06644784020dbe3de638a2acbf797daca9f43ece961245784f53ffb97a7",
+    "public/art/app-icon/apple-touch-icon.png": "b38565a93493ad8d0e6a97905c1004a774828a0cf88f6a21215f57b3050184fb",
+    "public/art/app-icon/favicon-16.png": "fbe1f6e441b6ac4decfbeee93493a890d30da3b09438be305e5e2b48a2114996",
+    "public/art/app-icon/favicon-32.png": "652e5c6b4a409bb4f39d17bd6b5d58f505c35bcdafbbedec2edcafe37d20190e",
+    "public/art/app-icon/favicon.ico": "2e0060ff7d9f09a109ad4469c547858127b9135458363285ef7fa94661b23a90",
+    "public/art/app-icon/icon-192.png": "45e2d2df2935ea3850d02be1e7f32a38cf12d5cfe55d57c57b5a2a0de06a2784",
+    "public/art/app-icon/icon-512.png": "6c8eba4ae3be621692425ea3c941e00aef83cacc9cadf35449333f0ae6b81ed0",
+    "public/art/app-icon/icon-maskable-512.png": "36910e137727f60f734433e7fb0a992602209e6120cf3709e5cfa26a8fc536cb"
+  },
+  "schema": 1,
+  "sets": {
+    "app-icon": "dc9c14b1cd56ed3d930df7fc3a4bb6e7b11d8bc335cf1ca75bb676714e896ff9"
+  }
+}

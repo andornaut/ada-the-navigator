@@ -63,7 +63,7 @@ if (process.env.CHECK_REVISION && process.env.CHECK_SOURCE_DIRTY) {
 }
 
 const node = (script, ...rest) => ["node", script, ...rest];
-const artInventoryCheck = node("art/build.ts", "--check-inventory");
+const artInventoryCheck = node("art/build.ts", "--validate");
 const artRebuildCheck = node("art/build.ts", "--check", ...args);
 const unitTests = [
   node("node_modules/vitest/vitest.mjs", "run", "--maxWorkers=4", ...args),
