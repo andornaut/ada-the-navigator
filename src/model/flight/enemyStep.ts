@@ -206,7 +206,8 @@ function keepClear(
         : other.kind === "enemy" &&
           other.hp > 0 &&
           !other.enemy?.salvaged &&
-          touches(other, enemySpacing(object, other));
+          touches(other, enemySpacing(object, other)) &&
+          !isExplorationWreck(flight, other);
     if (!contact) {
       return [];
     }
@@ -721,7 +722,8 @@ export function enemies(
             !other.enemy?.salvaged &&
             worldDistance(flightWorldContext(flight), other, point) < enemySpacing(object, other) &&
             worldDistance(flightWorldContext(flight), other, point) <=
-              worldDistance(flightWorldContext(flight), other, object),
+              worldDistance(flightWorldContext(flight), other, object) &&
+            !isExplorationWreck(flight, other),
         );
       // A powered ship sliding along a contact moves on both axes at once, since one axis of a
       // slide alone closes on the peer.

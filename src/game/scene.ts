@@ -267,6 +267,7 @@ export class GameScene extends Scene {
   shell!: StoryShell;
   controls!: ReturnType<typeof createControls>;
   ink!: GameObjects.Graphics;
+  explorationWreckInk!: GameObjects.Graphics;
   ship!: GameObjects.Image;
   shipAssets: readonly Asset[] = [];
   // What Ada held last frame in this flight, for the item notices' gains.
@@ -1380,6 +1381,7 @@ export class GameScene extends Scene {
       this.needleFlight = flight ?? undefined;
     }
     this.ink.clear();
+    this.explorationWreckInk.clear();
     beginPoiArtFrame(this, flight);
     this.destinationPlaceholderTops.clear();
     clearPhantomSong(this);

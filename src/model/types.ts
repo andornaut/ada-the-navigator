@@ -62,10 +62,10 @@ export interface FlightInput {
   };
   /** The device's reduced-motion setting, which times and places destruction drops. */
   reducedMotion?: boolean;
-  /** The landmarks and exploration sites drawn in flight, which rocks pass beneath. */
+  /** The drawn landmarks and exploration sites used for rock passage. */
   pointsOfInterest?: readonly PassageSite[];
 }
-/** A drawn landmark or exploration site at its point; a salvage site draws none. */
+/** A drawn landmark or exploration site. Wreck sites draw below passing rocks. */
 export interface PassageSite extends Vec {
   readonly kind: LandmarkKind;
   readonly wreck?: boolean;

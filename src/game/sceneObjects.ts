@@ -79,6 +79,7 @@ import { ROUTE_POSITION } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
 import { headingIndex, toScreen } from "../lib/index.ts";
+import { explorationWreckSite } from "../model/flight/index.ts";
 import {
   carriesStardust,
   debrisPieceIndex,
@@ -1249,6 +1250,13 @@ export function drawWreckPlaceholder(
 }
 
 export function drawObject(scene: ObjectsContext, object: SpaceObject): void {
+  // The admitted site draws the ground wreck, including when a legacy defeat replaced its hull.
+  if (
+    (object.kind === "enemy" && object.enemy?.disabled && explorationWreckSite(object.id)) ||
+    (object.kind === "wreck" && explorationWreckSite(wreckEnemyId(object.id)))
+  ) {
+    return;
+  }
   // A restored wreck can arrive without its live ship having loaded the mount textures.
   const wreck = object.wreck && enemyDefeat(object.wreck.archetype) ? object.wreck : undefined;
   const archetype = object.enemy?.archetype ?? wreck?.archetype;

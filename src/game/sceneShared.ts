@@ -62,6 +62,7 @@ export function projectId(key: string): string | null {
 // The landmarks' ground layer (art/jobs.md): above the backdrop rocks (-1), under the field ink
 // (0), which draws the specks, streaks and the search rim over them, and under every play object.
 export const LANDMARK_DEPTH = -0.5;
+export const EXPLORATION_WRECK_DEPTH = -0.7;
 
 /** The world y a passing rock's depth spans, so passing rocks still draw back to front. */
 const PASSING_ROCK_REACH = 1e7;

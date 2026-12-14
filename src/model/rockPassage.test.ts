@@ -84,7 +84,6 @@ const POINTS: Record<string, { objects: SpaceObject[]; sites: PassageSite[] }> =
     objects: [{ ...at, hp: 1, id: "holodisk", kind: "destination", radius: 30 }],
     sites: [],
   },
-  "exploration wreck": { objects: [frigate], sites: [] },
   "landmark beacon": { objects: [], sites: [{ ...at, kind: "beacon" }] },
   "landmark nebula": { objects: [], sites: [{ ...at, kind: "nebula" }] },
   "landmark wreck": { objects: [], sites: [{ ...at, kind: "wreck" }] },
@@ -99,6 +98,15 @@ const POINTS: Record<string, { objects: SpaceObject[]; sites: PassageSite[] }> =
 };
 
 describe("rocks under points of interest", () => {
+  it("leaves a rock solid when it overlaps an exploration wreck", () => {
+    const flight = empty();
+    const over = rock("over", smallest, at);
+    flight.objects = [frigate, over];
+    updateRockPassage(GAP, RANGE, [{ ...at, kind: "wreck", wreck: true }], flight);
+    expect(rockPassing(over)).toBe(false);
+    expect(coveredContact(at, over)).toBe(false);
+  });
+
   it.each(Object.keys(POINTS))("pass beneath a %s only while they overlap it", (kind) => {
     const { objects, sites } = POINTS[kind]!;
     const flight = empty();

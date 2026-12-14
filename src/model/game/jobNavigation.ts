@@ -27,7 +27,7 @@ export interface JobScenery {
     readonly charted: boolean;
     readonly id: string;
     readonly kind: string;
-    /** An exploration wreck site: its frigate wreck is the site, so no landmark draws. */
+    /** A salvage site draws a ground wreck regardless of its seeded landmark kind. */
     readonly wreck: boolean;
   })[];
   /** A rescue's stranded or towed craft, with the pool item it is. */

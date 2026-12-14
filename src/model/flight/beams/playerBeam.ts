@@ -8,6 +8,7 @@ import { MINE_PARTS } from "../../mineShape.ts";
 import { direction } from "../../shipPhysics.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldPoint } from "../../world/index.ts";
+import { isExplorationWreck } from "../destruction.ts";
 import { liveParts, partReach } from "../enemyHitGeometry.ts";
 import { flightAudio } from "../flightAudio.ts";
 import { recordBeamFlash } from "../impactFeedback.ts";
@@ -83,7 +84,12 @@ export function fireBeam(
         const point = projectileContact(projectileScenery, flight, object, sample, halfWidth);
         strikes.push({ at, object, part: null, point });
       }
-    } else if (object.kind === "enemy" && object.enemy && !object.enemy.salvaged) {
+    } else if (
+      object.kind === "enemy" &&
+      object.enemy &&
+      !object.enemy.salvaged &&
+      !isExplorationWreck(flight, object)
+    ) {
       const position = ROUTE_POSITION[flight.galaxy];
       const hull = enemyHull(object.enemy, position);
       const body = hull ? outlineStrike(object, hull) : circleStrike(object, object.radius);

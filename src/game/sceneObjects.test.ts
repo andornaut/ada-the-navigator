@@ -8,9 +8,11 @@ import { describe, expect, it, vi } from "vitest";
 import { drawnRockId, footprintOutline, playDepth, rockArt } from "../art/asteroidArt.ts";
 import { debrisFrame, debrisMarks, debrisPiece, readDebrisArt } from "../art/debrisArt.ts";
 import { ASTEROID_ART, type AsteroidArt } from "../data/asteroidCatalog.ts";
+import { wreckEnemyId } from "../data/enemyIdentity.ts";
 import { rockFrame } from "../model/asteroids.ts";
 import { debrisPieceIndex } from "../model/debrisBody.ts";
 import { carriesStardust } from "../model/drops.ts";
+import { explorationWreckSite } from "../model/explorationWrecks.ts";
 import { ORE_FIELD_ROLE } from "../model/oreFields.ts";
 import { orePickupFrameSize } from "../model/pickupBody.ts";
 import { seededRockOre } from "../model/rockLoot.ts";
@@ -143,6 +145,7 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     debrisPieceIndex,
     drawStardust,
     drawnRockId,
+    explorationWreckSite,
     footprintOutline,
     hexColour,
     keylineSprite: vi.fn(),
@@ -157,6 +160,7 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     scenerySilhouette: () => undefined,
     seededRockOre,
     spaceObjectColor: () => 0xe4574e,
+    wreckEnemyId,
   });
   runInContext(
     ts.transpileModule(`${renderCode}\n${startBreak}`, {
@@ -175,6 +179,16 @@ const debris = (id = "ballistic:0,0:1"): SpaceObject => ({
   velocity: { x: 40, y: -12 },
   x: 40,
   y: 80,
+});
+
+it("leaves live and legacy destroyed exploration hulls to the ground renderer", () => {
+  const f = fixture();
+  const id = "poi:1:0,0:0:salvage";
+  const base = { hp: 1, radius: 50, x: 40, y: 80 };
+  f.context.drawObject(f.scene, { ...base, enemy: { disabled: true }, id, kind: "enemy" });
+  f.context.drawObject(f.scene, { ...base, id: `wreck:${id}`, kind: "wreck" });
+  expect(f.objectSprite).not.toHaveBeenCalled();
+  expect(f.ink.lineStyle).not.toHaveBeenCalled();
 });
 
 function plannedMover(ore: boolean): SpaceObject {

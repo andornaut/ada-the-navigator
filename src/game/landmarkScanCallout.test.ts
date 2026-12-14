@@ -9,7 +9,7 @@ import { craftArt, partKey, selectEnemyFrame, spriteOwner, storyCraftSets } from
 import { explorationWreckId, explorationWreckSite } from "../model/flight/index.ts";
 import { flightWorldContext, worldDelta } from "../model/world/index.ts";
 import { USE_CALLOUT_FADE_MS, useCalloutAlpha, useCalloutLift } from "../ui/touchChrome.ts";
-import type { Asset } from "./sceneShared.ts";
+import { type Asset, EXPLORATION_WRECK_DEPTH, passingRockDepth } from "./sceneShared.ts";
 import { beginPoiArtFrame, poiArtTops, recordPoiArtTop } from "./sceneTargetMarkers.ts";
 
 function functions(file: string, names: readonly string[]): string {
@@ -255,12 +255,13 @@ it("acknowledges only a visible, uncovered landmark and preserves its foreground
   expect(ack).not.toHaveBeenCalled();
 });
 
-it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", () => {
+it("draws ground wrecks for empty sites and lifts Scan above their art", () => {
   const id = "poi:1:0,0:0";
   const ack = vi.fn();
   const layer = vi.fn();
   const primitive = vi.fn();
   const ink = { fillCircle: vi.fn(), fillEllipse: vi.fn(), strokePoints: vi.fn() };
+  const explorationWreckInk = { lineStyle: vi.fn(), strokePoints: vi.fn() };
   const callout = {
     setAlpha: vi.fn().mockReturnThis(),
     setFrame: vi.fn().mockReturnThis(),
@@ -271,12 +272,8 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     calloutState: { at: { x: 0, y: 0 }, edge: 0, id: "", label: "", showing: false },
     destinationPlaceholderTops: new Map(),
     drawnTops: new Map(),
-    enemySprites: new Map([
-      [
-        partKey(`${id}:salvage`, "hull"),
-        { displayHeight: 60, frame: {}, originY: 0.5, visible: true, y: 100 },
-      ],
-    ]),
+    enemySprites: new Map(),
+    explorationWreckInk,
     ink,
     jobArt: {
       beacon: { frames: [{ id: "landmark-beacon" }] },
@@ -295,6 +292,7 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
       state: { flight: { galaxy: 1 } },
       useView: { action: "scan", glyph: "scan", label: "Scan", targetId: id },
     },
+    palette: { environmentDetail: 0 },
     project: (point: unknown) => point,
     reducedMotion: true,
     settingsOpen: false,
@@ -302,6 +300,17 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     useCallout: callout,
   };
   const context = createContext({
+    EXPLORATION_WRECK_DEPTH,
+    PhaserMath: {
+      Vector2: class {
+        readonly x: number;
+        readonly y: number;
+        constructor(x: number, y: number) {
+          this.x = x;
+          this.y = y;
+        }
+      },
+    },
     SCREEN: { height: 360, width: 720 },
     USE_CALLOUT_FADE_MS,
     acknowledgePrimitiveTarget: primitive,
@@ -323,18 +332,29 @@ it("draws no landmark at a wreck site and lifts Scan above its frigate wreck", (
     context,
   );
   render.drawJobs(scene);
-  expect(layer).not.toHaveBeenCalled();
+  expect(layer).toHaveBeenCalledTimes(2);
+  expect(layer.mock.calls.map((call) => [call[1], call[2].id, call[5]])).toEqual([
+    [partKey(id, "0"), "landmark-wreck", { depth: EXPLORATION_WRECK_DEPTH, keyline: "wreck" }],
+    [
+      partKey("poi:1:1,0:0", "0"),
+      "landmark-wreck",
+      { depth: EXPLORATION_WRECK_DEPTH, keyline: "wreck" },
+    ],
+  ]);
+  expect(EXPLORATION_WRECK_DEPTH).toBeLessThan(passingRockDepth(-1e7));
   expect(primitive).not.toHaveBeenCalled();
   Object.values(ink).forEach((draw) => expect(draw).not.toHaveBeenCalled());
-  // The scan lesson still follows the site's point on screen.
   expect(ack.mock.calls).toEqual([[id], ["poi:1:1,0:0"]]);
-  render.drawUseCallout(scene, { objects: [] });
-  expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(15));
 
-  scene.enemySprites.clear();
-  scene.drawnTops.clear();
-  // A salvaged wreck draws as one group, which records its drawn top (drawSalvaged).
-  scene.drawnTops.set(`${id}:salvage`, 28);
+  scene.drawnTops.set(id, 28);
   render.drawUseCallout(scene, { objects: [] });
   expect(callout.setPosition).toHaveBeenLastCalledWith(100, 100 - useCalloutLift(28));
+
+  delete (scene.jobArt as { wreck?: unknown }).wreck;
+  render.drawJobs(scene);
+  expect(explorationWreckInk.strokePoints).toHaveBeenCalledTimes(2);
+  expect(primitive.mock.calls.map((call) => call[1])).toEqual([
+    explorationWreckInk,
+    explorationWreckInk,
+  ]);
 });

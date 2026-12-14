@@ -69,7 +69,7 @@ import {
   type RescueHandoffDisplay,
   rescueHandoffSeconds,
 } from "./sceneRescueHandoff.ts";
-import { LANDMARK_DEPTH, STORY_SHIP } from "./sceneShared.ts";
+import { EXPLORATION_WRECK_DEPTH, LANDMARK_DEPTH, STORY_SHIP } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
 import { acknowledgePrimitiveTarget, recordPoiArtTop } from "./sceneTargetMarkers.ts";
 
@@ -115,6 +115,7 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "hubArt"
     | "indicatorInk"
     | "ink"
+    | "explorationWreckInk"
     | "jobArt"
     | "keyed"
     | "keylines"
@@ -434,7 +435,7 @@ export function pruneBuoys(scene: WorldContext, drawn: ReadonlySet<string>): voi
  * Landmarks, a rescue's craft on its tow line, a hunt's search area and its lost item's glint
  * (gameplay/quests.md, art/jobs.md). Landmarks and the search rim lie on the ground layer under
  * play objects, and Ada flies through the landmarks; a part whose art is missing keeps its
- * placeholder. A wreck site draws no landmark: its frigate wreck stands at the site's point.
+ * placeholder. Exploration wrecks draw under the rocks from the admitted site itself.
  */
 export function drawJobs(scene: WorldContext): void {
   const scenery = scene.model.jobScenery;
@@ -453,26 +454,26 @@ export function drawJobs(scene: WorldContext): void {
       continue;
     }
     const key = landmark.id;
-    if (landmark.wreck) {
-      // A wreck site's frigate wreck is the site, drawn with the enemies at the same point.
-    } else if (landmark.kind === "nebula" && art?.nebula && galaxy) {
+    const kind = landmark.wreck ? "wreck" : landmark.kind;
+    if (kind === "nebula" && art?.nebula && galaxy) {
       art.nebula.forEach((layer, index) =>
         drawLandmarkLayer(scene, partKey(key, String(index)), layer.frame, point, index, {
           ...(layer.keyline ? { keyline: layer.keyline } : {}),
           ...(layer.tint ? { tint: nebulaTint(art, galaxy, layer.tint) } : {}),
         }),
       );
-    } else if (landmark.kind === "wreck" && art?.wreck) {
+    } else if (kind === "wreck" && art?.wreck?.length) {
       art.wreck.forEach((layer, index) =>
         drawLandmarkLayer(scene, partKey(key, String(index)), layer.frame, point, index, {
           ...(layer.keyline ? { keyline: layer.keyline } : {}),
+          ...(landmark.wreck ? { depth: EXPLORATION_WRECK_DEPTH } : {}),
         }),
       );
-    } else if (landmark.kind === "beacon" && art?.beacon) {
+    } else if (kind === "beacon" && art?.beacon) {
       drawLandmarkMotion(scene, key, art.beacon, point);
-    } else if (art?.kinds && Object.hasOwn(art.kinds, landmark.kind)) {
+    } else if (art?.kinds && Object.hasOwn(art.kinds, kind)) {
       // A galaxy's own kind (art/landmarks.md): still layers bottom first, or looping frames.
-      const own = art.kinds[landmark.kind as GalaxyLandmarkKind]!;
+      const own = art.kinds[kind as GalaxyLandmarkKind]!;
       if ("motion" in own) {
         drawLandmarkMotion(scene, key, own.motion, point);
       } else {
@@ -482,7 +483,7 @@ export function drawJobs(scene: WorldContext): void {
           }),
         );
       }
-    } else if (landmark.kind === "nebula") {
+    } else if (kind === "nebula") {
       scene.ink.fillStyle(scene.palette.environmentDetail, 0.22);
       scene.ink.fillEllipse(point.x, point.y, 220, 110);
       scene.ink.fillEllipse(point.x + 46, point.y - 16, 130, 64);
@@ -506,8 +507,9 @@ export function drawJobs(scene: WorldContext): void {
           true,
         );
       }
-    } else if (landmark.kind === "wreck") {
-      scene.ink.lineStyle(2, scene.palette.environmentDetail, 0.9);
+    } else if (kind === "wreck") {
+      const ink = landmark.wreck ? scene.explorationWreckInk : scene.ink;
+      ink.lineStyle(2, scene.palette.environmentDetail, 0.9);
       const hull = [
         [-34, 4],
         [-10, -12],
@@ -516,10 +518,10 @@ export function drawJobs(scene: WorldContext): void {
         [30, 12],
         [-6, 16],
       ].map(([x, y]) => new PhaserMath.Vector2(point.x + x!, point.y + y!));
-      scene.ink.strokePoints(hull, true);
+      ink.strokePoints(hull, true);
       acknowledgePrimitiveTarget(
         scene,
-        scene.ink,
+        ink,
         { closed: true, filled: false, kind: "path", points: hull, strokeWidth: 2 },
         key,
         true,
@@ -671,7 +673,7 @@ export function drawLandmarkLayer(
   frame: JobFrame,
   point: Vec,
   layer: number,
-  style: { keyline?: string; tint?: number },
+  style: { depth?: number; keyline?: string; tint?: number },
 ): void {
   let sprite = scene.landmarkSprites.get(key);
   if (!sprite) {
@@ -683,7 +685,7 @@ export function drawLandmarkLayer(
     .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
     .setOrigin(frame.pivot.x, frame.pivot.y)
     .setPosition(point.x, point.y)
-    .setDepth(LANDMARK_DEPTH + layer * 1e-7)
+    .setDepth((style.depth ?? LANDMARK_DEPTH) + layer * 1e-7)
     .setVisible(true);
   if (style.tint === undefined) {
     sprite.clearTint();

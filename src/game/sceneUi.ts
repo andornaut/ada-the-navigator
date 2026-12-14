@@ -156,7 +156,13 @@ import {
 } from "./sceneAssets.ts";
 import { coverShip, endJump, jumpScene, setJumpView } from "./sceneJump.ts";
 import { finishRescueReceipt, rescueHandoffLine } from "./sceneRescueHandoff.ts";
-import { ABOARD_KEY, type Asset, projectId, TITLE_SCREEN_KEY } from "./sceneShared.ts";
+import {
+  ABOARD_KEY,
+  type Asset,
+  EXPLORATION_WRECK_DEPTH,
+  projectId,
+  TITLE_SCREEN_KEY,
+} from "./sceneShared.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 const scanViews = new WeakMap<
@@ -226,6 +232,7 @@ export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
     | "disposeEntryResources"
     | "enemyArt"
     | "enemyJets"
+    | "explorationWreckInk"
     | "enemyWeaponsArt"
     | "events"
     | "familyArts"
@@ -459,6 +466,7 @@ export function buildScene(scene: UiContext): void {
     });
   }
   scene.ink = scene.add.graphics();
+  scene.explorationWreckInk = scene.add.graphics().setDepth(EXPLORATION_WRECK_DEPTH);
   // Enemy jets draw behind enemy sprites; shots and feedback draw above both.
   scene.enemyJets = scene.add.graphics().setDepth(1);
   scene.overlay = scene.add.graphics().setDepth(3);

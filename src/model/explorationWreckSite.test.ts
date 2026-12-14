@@ -47,7 +47,7 @@ function admittedSite(seed: number, kind: "rescue" | "salvage") {
 }
 
 describe("exploration wreck sites", () => {
-  it("draw no landmark, while other sites keep theirs", () => {
+  it("projects salvage sites as ground wrecks regardless of their landmark kind", () => {
     const wreck = admittedSite(2, "salvage")!;
     const entry = wreck.model.jobScenery.landmarks.find(({ id }) => id === wreck.site.id);
     expect(entry).toMatchObject({ kind: wreck.site.kind, wreck: true, x: wreck.site.x });
@@ -62,7 +62,7 @@ describe("exploration wreck sites", () => {
     ).toBe(true);
   });
 
-  it("keeps the frigate as the only drawable through recovery", () => {
+  it("keeps the admitted site and exact recovery actor through recovery", () => {
     const { flight, model, site } = admittedSite(2, "salvage")!;
     const world = flightWorldContext(flight);
     const frigate = flight.objects.find(({ id }) => id === `${site.id}:salvage`)!;

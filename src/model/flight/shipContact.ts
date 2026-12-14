@@ -11,6 +11,7 @@ import { sceneryImpact } from "../sceneryImpact.ts";
 import { shipBody, shipCircleContact } from "../shipBody.ts";
 import type { FlightEvent, FlightState, SpaceObject } from "../types.ts";
 import { flightWorldContext, worldPoint } from "../world/index.ts";
+import { isExplorationWreck } from "./destruction.ts";
 import { flightAudio } from "./flightAudio.ts";
 import { hit } from "./hitResolution.ts";
 import { arrivalGraceActive as adaProtected } from "./lifecycle.ts";
@@ -147,6 +148,9 @@ export function bounceShips(
   flight: FlightState,
   object: SpaceObject,
 ): boolean {
+  if (isExplorationWreck(flight, object)) {
+    return false;
+  }
   const closing = bounceShipContact(reflectPilotHeading, content.tuning.flight, flight, object);
   if (closing === null) {
     return false;

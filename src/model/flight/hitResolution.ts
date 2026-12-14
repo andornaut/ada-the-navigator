@@ -187,6 +187,7 @@ export function createHitResolution(
         !["enemy", ...SCENERY].includes(object.kind) ||
         object.hp <= 0 ||
         object.enemy?.salvaged ||
+        isExplorationWreck(flight, object) ||
         shot.hitIds.includes(object.id) ||
         (object.kind === "enemy"
           ? !enemyTouched(flight, ROUTE_POSITION[flight.galaxy], object, shot, shotRadius(shot))
@@ -255,7 +256,12 @@ export function createHitResolution(
       }
     }
     for (const object of [...flight.objects]) {
-      if (object === struck || object.hp <= 0 || object.enemy?.salvaged) {
+      if (
+        object === struck ||
+        object.hp <= 0 ||
+        object.enemy?.salvaged ||
+        isExplorationWreck(flight, object)
+      ) {
         continue;
       }
       if (object.kind !== "enemy") {

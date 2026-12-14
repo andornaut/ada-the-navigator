@@ -45,8 +45,7 @@ export function chapterEnemyAdmission(
 }
 
 /**
- * The drawn landmarks and exploration sites, which rocks pass beneath; a salvage site's frigate
- * stands for it.
+ * The drawn landmarks and exploration sites. Rocks pass beneath these except for salvage sites.
  */
 export function drawnPointsOfInterest(sites: readonly (LandmarkSite | ProceduralPoi)[]) {
   return sites.map(({ kind, x, y, ...site }) => ({
