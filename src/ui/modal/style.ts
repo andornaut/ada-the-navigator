@@ -28,7 +28,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/core/index.ts";
-import { noEntryGlyphStyle } from "../layout/noEntryGlyph.ts";
+import { noEntryGlyphStyle } from "../layout/index.ts";
 import { closeButtonStyle } from "../modalClose.ts";
 
 export { FOCUS_STYLE } from "../layout/core/index.ts";
