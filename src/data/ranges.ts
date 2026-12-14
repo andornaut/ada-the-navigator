@@ -31,7 +31,7 @@ export const RESPAWN_RADIUS = 2048;
 /** Off-screen markers for every enemy other than required route guards and bosses. */
 export const ENEMY_MARKER_RANGE = 2560;
 /**
- * The one shared sensing range: Penny's ordinary and hunt sensing, the map's reveal radius,
+ * The one shared sensing range: Penny's point-of-interest sensing, the map's reveal radius,
  * ordinary off-screen markers, required route guard and boss markers, the station indicator,
  * the tracked-visit discard and the lead-pacing route envelope and site search.
  */

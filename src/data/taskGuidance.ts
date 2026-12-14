@@ -5,7 +5,7 @@ export const TASK_GUIDANCE_COPY = {
   explore: "Let’s keep exploring.",
   repeat: "Repeat next step",
   scan: "Let’s go to {destination} and scan {target}.",
-  search: "Let’s check the marked search area. Penny can help us look.",
+  search: "Let’s check the marked search area for a glint.",
   talk: "Let’s go to {destination} and talk to {contact}.",
   tow: "Let’s tow {item} to {destination}. Use Deliver when we get there.",
   visit: "Next stop, {destination}.",

@@ -31,8 +31,8 @@ export const JOB_TUNING = {
   /** Job targets keep this far from retained frigates, capitals and platforms. */
   hostileClearance: 1000,
   /**
-   * A lost item's search area: its centre's distance from the station and its radius; Penny
-   * senses the item and it glints within their ranges.
+   * A lost item's search area: its centre's distance from the station, its radius, and the
+   * range at which the item glints.
    */
   hunt: { glint: 160, max: 7000, min: 3000, radius: 900 },
   /**

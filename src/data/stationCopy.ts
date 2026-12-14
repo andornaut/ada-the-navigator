@@ -160,7 +160,7 @@ export const STATION_KEEPER_COPY = {
     ],
     hunt: [
       "The person who lost that item came by to thank us.",
-      "Word is Penny has a good nose for missing things.",
+      "Word is Ada found what they were missing.",
     ],
     rescue: [
       "Word got back that you brought a stranded crew to safety.",

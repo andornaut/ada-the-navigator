@@ -1444,52 +1444,51 @@ describe("hunt guidance", () => {
     expect(resumed.targetMarkers(GAME_AREA).map((marker) => marker.id)).not.toContain(id);
   });
 
-  it("gives the approach instruction near the ring, then Penny's sniff inside it, once each", () => {
+  it("gives Astra's instruction and the one-time Penny and Ada exchange in the approach band", () => {
     const { model } = docked();
     const held = take(model, "hunt");
     const approach = `guidance:huntApproach:1:${held.id}`;
     const search = `guidance:huntSearch:1:${held.id}`;
     const outside = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
-    expect(listen(model, ringPoint(held, outside + 1), 3)).not.toContain(approach);
+    const beyondBand = listen(model, ringPoint(held, outside + 1), 3);
+    expect(beyondBand).not.toContain(approach);
+    expect(beyondBand).not.toContain(search);
     // Each line waits out the conversation gap after the one before it.
     expect(listen(model, ringPoint(held, outside - 1), 3 + gapSeconds, approach)).toContain(
       approach,
     );
     expect(model.state.seenConversations).toContain(approach);
-    const point = ringPoint(held, radius - 1);
+    const point = ringPoint(held, outside - 1);
+    expect(distance(point, held.spot!)).toBeGreaterThan(JOB_TUNING.hunt.glint);
     const flight = model.state.flight!;
-    const quest = taskQuestId(flight.galaxy, held);
     const item = `job:${held.id}`;
-    const angle = Math.atan2(held.spot!.y - held.target.y, held.spot!.x - held.target.x);
-    const nearItemOutside = {
-      x: held.target.x + Math.cos(angle) * (radius + 1),
-      y: held.target.y + Math.sin(angle) * (radius + 1),
-    };
-    const bark = `penny:1:${item}`;
-    expect(listen(model, nearItemOutside, gapSeconds + 1)).not.toContain(bark);
-    expect(model.state.seenConversations).not.toContain(search);
-    expect(model.trackedQuest).toBe(quest);
+    expect(model.stopTrackingQuest(taskQuestId(flight.galaxy, held))).toBe(true);
     const beat: string[] = [];
-    const inside = listen(model, point, 5 + gapSeconds, undefined, (line) => {
+    const nearby = listen(model, point, 5 + gapSeconds, undefined, (line) => {
       if (!line.key.startsWith(`${search}:`)) {
         return false;
       }
-      if (beat.at(-1) !== line.speaker) {
-        beat.push(line.speaker);
+      const spoken = `${line.speaker}: ${line.text}`;
+      if (beat.at(-1) !== spoken) {
+        beat.push(spoken);
       }
       return true;
     });
-    expect(beat).toEqual(["penny", "ada"]);
+    expect(beat).toEqual([
+      "penny: Sniff, sniff.",
+      "ada: This is the area, Penny. Let’s look for a glint.",
+    ]);
     expect(model.jobScenery.glint).toBeNull();
-    expect(model.targetMarkers(GAME_AREA).map((marker) => marker.id)).toContain(`${item}:search`);
     const nearItem = { x: held.spot!.x + 300, y: held.spot!.y };
-    expect(listen(model, nearItem, gapSeconds + 1)).not.toContain(bark);
+    expect(model.trackQuest(taskQuestId(flight.galaxy, held))).toBe(true);
+    expect(listen(model, nearItem, gapSeconds + 1)).not.toContain(`penny:1:${item}`);
+    expect(model.targetMarkers(GAME_AREA).map((marker) => marker.id)).toContain(`${item}:search`);
     expect(model.targetMarkers(GAME_AREA).map((marker) => marker.id)).not.toContain(item);
     const store = markerKnowledgeStore(model.state.progress[1], flight, () => false);
     expect(store.get(item)).toBeUndefined();
-    expect(inside).toContain(search);
-    expect(inside).not.toContain(approach);
-    expect(inside).not.toContain("job:searchEntered");
+    expect(nearby).toContain(search);
+    expect(nearby).not.toContain(approach);
+    expect(nearby).not.toContain("job:searchEntered");
     expect(listen(model, ringPoint(held, outside - 1), 1)).not.toContain(approach);
     expect(listen(model, ringPoint(held, radius - 1), 3)).not.toContain(search);
   });
@@ -1510,6 +1509,39 @@ describe("hunt guidance", () => {
       heard.indexOf(`guidance:huntSearch:1:${held.id}`),
     );
     expect(heard).not.toContain("job:searchEntered");
+  });
+
+  it.each(["leaves the approach band", "collects the item"] as const)(
+    "drops Ada's pending reply after Penny sniffs if Ada %s",
+    (action) => {
+      const { model } = docked();
+      const held = take(model, "hunt");
+      const search = `guidance:huntSearch:1:${held.id}`;
+      const point = ringPoint(held, radius - 1);
+      listen(model, point, 8 + gapSeconds, search, ({ key }) => key === `${search}:0`);
+      expect(model.conversation?.key).toBe(`${search}:0`);
+      const next =
+        action === "collects the item"
+          ? held.spot!
+          : ringPoint(held, radius + FLIGHT_GUIDANCE_TUNING.huntApproach + 1);
+      const heard = listen(model, next, 5 + gapSeconds);
+      expect(heard).not.toContain(search);
+      expect(model.state.tasks[1] === undefined).toBe(action === "collects the item");
+    },
+  );
+
+  it("replays the area cue for a new acceptance of the same offer", () => {
+    const { model, station } = docked();
+    const held = take(model, "hunt");
+    const search = `guidance:huntSearch:1:${held.id}`;
+    const point = ringPoint(held, radius - 1);
+    expect(listen(model, point, 8 + gapSeconds)).toContain(search);
+    expect(model.dropJob()).toBe(true);
+    model.state.docked = station.id;
+    expect(model.acceptJob(held.id)).toBe("accepted");
+    model.undock();
+    expect(model.state.seenConversations).not.toContain(search);
+    expect(listen(model, point, 24 + gapSeconds)).toContain(search);
   });
 
   it("drops a waiting instruction when the hunt is dropped before it shows", () => {

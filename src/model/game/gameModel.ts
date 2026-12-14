@@ -6518,6 +6518,17 @@ export class GameModel {
     }
     const accepted = acceptJob(f.galaxy, station, id, this.state);
     if (accepted === "accepted") {
+      // A dropped offer can be accepted again with the same ID. Re-arm its area guidance while
+      // keeping saved beats for jobs that simply resume.
+      if (heldJob(f.galaxy, this.state)?.type === "hunt") {
+        const seen = this.state.seenConversations;
+        for (const cue of ["huntApproach", "huntSearch"]) {
+          const index = seen.indexOf(`guidance:${cue}:${f.galaxy}:${id}`);
+          if (index !== -1) {
+            seen.splice(index, 1);
+          }
+        }
+      }
       this.trackAccepted(f);
       this.reconcileScannedSurvey(f, "remembered");
     }
@@ -7315,49 +7326,37 @@ export class GameModel {
     }
     return reward;
   }
-  private huntGuidanceId(f: FlightState, cue: "huntApproach" | "huntSearch"): string | undefined {
-    const held = this.held;
-    return held?.type === "hunt" && held.spot
-      ? `guidance:${cue}:${f.galaxy}:${held.id}`
-      : undefined;
-  }
-  /** Whether Astra's approach or entry instruction has shown for the held hunt. */
-  private huntApproachHeard(f: FlightState): boolean {
-    const id = this.huntGuidanceId(f, "huntApproach");
-    return id !== undefined && this.state.seenConversations.includes(id);
-  }
-  /** Astra's approach or entry instruction for a held hunt, then Penny's search sniff inside it. */
+  /** Astra's approach instruction, followed by Penny and Ada near the marked search area. */
   private offerHuntGuidance(f: FlightState): void {
-    const held = this.held;
-    const approachId = this.huntGuidanceId(f, "huntApproach");
-    const searchId = this.huntGuidanceId(f, "huntSearch");
-    if (held?.type !== "hunt" || approachId === undefined || searchId === undefined) {
+    const held = heldJob(f.galaxy, this.state);
+    if (held?.type !== "hunt" || !held.spot) {
       return;
     }
-    const { radius } = JOB_TUNING.hunt;
-    const approach = radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
-    const within = (range: number) =>
-      worldDistance(flightWorldContext(f), held.target, f.player) <= range;
-    const holds = (range: number) => () =>
-      this.state.flight === f &&
-      this.huntGuidanceId(f, "huntApproach") === approachId &&
-      within(range);
-    if (within(approach)) {
-      this.talk.flightGuidance(
-        { id: approachId, once: true, relevant: holds(approach) },
-        FLIGHT_GUIDANCE_COPY.huntApproach,
-      );
+    const area = held.target;
+    const approachId = `guidance:huntApproach:${f.galaxy}:${held.id}`;
+    const searchId = `guidance:huntSearch:${f.galaxy}:${held.id}`;
+    const approach = JOB_TUNING.hunt.radius + FLIGHT_GUIDANCE_TUNING.huntApproach;
+    const inRange = () => worldDistance(flightWorldContext(f), area, f.player) <= approach;
+    if (!inRange()) {
+      return;
     }
-    const searchRelevant = holds(radius);
-    const trackingSearch = () => this.trackedQuestTrack(f)?.id === taskQuestId(f.galaxy, held);
-    if (
-      within(radius) &&
-      trackingSearch() &&
-      this.huntApproachHeard(f) &&
-      !this.talk.pending(approachId)
-    ) {
+    const relevant = () => {
+      const current = heldJob(f.galaxy, this.state);
+      return (
+        this.state.flight === f &&
+        current === held &&
+        current.target === area &&
+        current.spot !== undefined &&
+        inRange()
+      );
+    };
+    this.talk.flightGuidance(
+      { id: approachId, once: true, relevant },
+      FLIGHT_GUIDANCE_COPY.huntApproach,
+    );
+    if (this.state.seenConversations.includes(approachId) && !this.talk.pending(approachId)) {
       this.talk.flightGuidance(
-        { id: searchId, once: true, relevant: () => searchRelevant() && trackingSearch() },
+        { id: searchId, once: true, relevant },
         FLIGHT_GUIDANCE_COPY.huntSearch,
         FLIGHT_GUIDANCE_COPY.huntSearchReply,
       );
