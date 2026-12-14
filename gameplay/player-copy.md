@@ -1151,9 +1151,9 @@ Penny senses a point of interest (Penny's line is always the same, so players
 learn it). The displayed notice identifies the exact target for the direction
 marker: a question mark until actual on-screen identification, then that
 target's matching real map, location or item glyph. Sensing alone grants no
-discovery or quest progress. Ordinary and hunt sensing both use the sensing
+discovery or quest progress. Ordinary and Search sensing both use the sensing
 range in the in-flight values table. Ordinary sensing keeps its cooldown from
-the table; hunt sensing keeps its existing once-per-target and cooldown rules.
+the table; Search sensing keeps its existing once-per-target and cooldown rules.
 Marker retention, wrapped direction and HUD clearance follow
 [Rules](rules.md#astra-and-penny-in-flight):
 
@@ -1353,13 +1353,13 @@ queued line when its job, weapon or shield condition no longer applies.
 
 | Cue                       | Trigger and repetition                                                                                                                                                                                                                                                                                                                                                                                   | Copy                                                                           |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Hunt approach             | An active Hunt remains uncollected, and Ada is approaching its marked search ring from within 360 world units of its boundary. Give the instruction once per accepted Hunt. If she enters before hearing it, use the same instruction on entry.                                                                                                                                                          | Astra: “That's our search area. Look for a glint inside the ring.”             |
-| Hunt area                 | Once per accepted Hunt, while the item is uncollected and Ada is inside or within the existing 360-unit approach distance of its search ring. Recheck the same Hunt and area just before showing either line.                                                                                                                                                                                            | Penny: “Sniff, sniff.” Ada: “This is the area, Penny. Let’s look for a glint.” |
+| Search approach           | An active Search remains uncollected, and Ada is approaching its marked search ring from within 360 world units of its boundary. Give the instruction once per accepted Search. If she enters before hearing it, use the same instruction on entry.                                                                                                                                                      | Astra: “That's our search area. Look for a glint inside the ring.”             |
+| Search area               | Once per accepted Search, while the item is uncollected and Ada is inside or within the existing 360-unit approach distance of its search ring. Recheck the same Search and area just before showing either line.                                                                                                                                                                                        | Penny: “Sniff, sniff.” Ada: “This is the area, Penny. Let’s look for a glint.” |
 | Low ammunition            | A fired attack crosses down to ten seconds of sustained fire or less on the equipped finite-ammo weapon, using its current level's attack interval and ammo per attack. Ammo must remain above zero. Warn once per crossing. Re-arm for that weapon after a refill takes it above the threshold. Discard the warning if Ada switches, empties or refills the weapon above the threshold before it shows. | Astra: “{weapon} ammo's low. The Laser's ready.”                               |
 | Ammunition empty          | The equipped finite-ammo weapon runs out and the existing fallback equips Laser. Report the actual depleted weapon in the existing game notice.                                                                                                                                                                                                                                                          | “{weapon} empty. Laser equipped.”                                              |
 | Shield recharge needs ore | The recharge delay has elapsed, the shield is damaged, and zero ore plus exhausted recharge credit is the actual blocker. The free recharge floor has already been reached. Give the line once per uninterrupted ore shortage. Drop it if ore becomes available, another hit restarts the delay or the flight ends before it shows.                                                                      | Astra: “We need ore to recharge the shield. Try breaking an asteroid.”         |
 
-Search guidance uses the accepted Hunt's ring and existing search steps.
+Search guidance uses the accepted Search's ring and existing search steps.
 Preserve Penny's two-bark sensing cue and never use it for another purpose.
 The sniff does not announce the target's exact location. Keep the existing
 approach, entry and item detection ranges for gameplay, tracking and pickup.
@@ -1506,7 +1506,7 @@ projects invitation requires unlocked community projects at that station.
 | Survey                | That survey helped us update the local chart.             | We've been using your survey to show pilots where to look. |
 | Delivery              | We heard your delivery made it through.                   | The crew at the other end sends their thanks.              |
 | Rescue and tow        | Word got back that you brought a stranded crew to safety. | The rescue crews were glad to hear you got there in time.  |
-| Lost-item hunt        | The person who lost that item came by to thank us.        | Word is Ada found what they were missing.                  |
+| Search                | The person who lost that item came by to thank us.        | Word is Ada found what they were missing.                  |
 
 | Available board    | Invitation                                               | Alternate                                                  |
 | ------------------ | -------------------------------------------------------- | ---------------------------------------------------------- |
@@ -1657,9 +1657,9 @@ after the intro when an identified drone patrol is within the known-target
 range of both the site and Ada
 ([Actionable scan results](quests.md#actionable-scan-results)).
 
-A Scan at a job-lead site that cannot post its lead, such as a lost-item hunt
+A Scan at a job-lead site that cannot post its lead, such as a Search
 with no safe search area, gives Astra's in-flight line "I couldn't find a safe
-search area. Try scanning again later." (runtime key `huntScanRetry`). The site
+search area. Try scanning again later." (runtime key `searchScanRetry`). The site
 records nothing, and Scan stays available to retry
 ([Posted leads](quests.md#posted-leads)).
 
@@ -1902,7 +1902,7 @@ without an article, starting with a capital.
 | Delivery jobs, Needle    | Thread spools, Glass beads, Message                                                                                                 |
 | Delivery jobs, Andromeda | Beacon parts, Mail, Message                                                                                                         |
 | Delivery jobs, Cartwheel | Ore samples, Drill bits, Message                                                                                                    |
-| Lost-item hunts          | Toolbox, Watering can, Music shell, Whale-call whistle, Weaving shuttle, Silver bell, Courier's badge, Lantern, Lucky charm, Helmet |
+| Search jobs              | Toolbox, Watering can, Music shell, Whale-call whistle, Weaving shuttle, Silver bell, Courier's badge, Lantern, Lucky charm, Helmet |
 | Towed craft              | Seed pod, Scrap barge, Current skimmer, Pod, Stuck glider, Lost courier, Drifting lamp buoy, Ore pod, Stuck hauler, Traveler's pod  |
 
 Whirlpool, Needle and Cartwheel have no carried story item; Cartwheel's ore is
@@ -1915,7 +1915,7 @@ item's sentence form, never its display name:
 | ---------------------------------- | ------------------------------------- | ------------------------------- |
 | Story items                        | "the" and the lowercase name          | Deliver the tool kit            |
 | Delivery jobs, supply, Dock repair | The job's item as offered             | Collect a crate of repair parts |
-| Lost-item hunts                    | "the" and the lowercase name          | Collect the watering can        |
+| Search jobs                        | "the" and the lowercase name          | Collect the watering can        |
 | Mining contract ore                | "ore", with the count when it has one | Collect ore, Deliver 7 ore      |
 
 ## Action warnings

@@ -49,7 +49,7 @@ asteroids release either an eligible ammo pack alone or a size-weighted resource
 yield. On the resource branch, only small asteroids can yield zero units.
 Ada's ship has a tractor beam, with no visual of its own, that draws every
 pickup (Stardust, ore nuggets, discovery caches, weapons, ammo packs, a floating
-holodisk and a hunt job's lost item) within its pull radius toward her at its
+holodisk and a Search job's lost item) within its pull radius toward her at its
 pull speed, all kinds alike. A pickup collects within the collection distance
 of Ada's drawn ship, the one pickup rule (see [Rules](rules.md)). The pickup and
 drop values table below gives that distance. Pull radius and pull speed rise

@@ -67,7 +67,7 @@ return one layer to the Station welcome. Projects follow
   meanwhile or a target another offer already uses, is replaced with a new job
   from the pool.
 - Completing an accepted job shows a Job complete notification with its reward
-  once, using the same presentation as quest completion. A Hunt completes on
+  once, using the same presentation as quest completion. A Search job completes on
   item pickup and shows the notification then.
 - The held job shows in the Quests list under "Jobs". Its target uses
   the direction indicator for quest events and is marked on the local map.
@@ -117,11 +117,11 @@ visible and preserve existing quest and job identities.
   from the issuing station and tow it to safety at any known station or outpost
   in the galaxy. A rescue posted by an exploration lead is the one exception:
   its craft waits at the lead site. See [Tow handling](#tow-handling).
-- **Lost-item hunt**: search a marked area for a lost item. The area has the
-  hunt radius and is centred at the hunt distance from the issuing station. The
+- **Search**: search a marked area for a lost item. The area has the
+  search radius and is centred at the search distance from the issuing station. The
   indicator points to the area's centre while Ada is outside it and hides while
-  she is inside. The search area is the Hunt navigation cue. Near the area,
-  Penny sniffs once per accepted Hunt and Ada responds. Use the area's
+  she is inside. The search area is the Search navigation cue. Near the area,
+  Penny sniffs once per accepted Search and Ada responds. Use the area's
   boundary for proximity. Keep the exact
   item hidden until it glints within the glint range, like a
   discovery cache, and is collected as a pickup by the one pickup rule, and the
@@ -133,8 +133,8 @@ visible and preserve existing quest and job identities.
 | Short delivery distance                  | under 6000 world units   |
 | Long delivery distance                   | 6000 world units or more |
 | Rescue distance from the issuing station | 3000 to 7000 world units |
-| Hunt radius                              | 900 world units          |
-| Hunt distance from the issuing station   | 3000 to 7000 world units |
+| Search radius                            | 900 world units          |
+| Search distance from the issuing station | 3000 to 7000 world units |
 | Glint range                              | 160 world units          |
 
 ### Tow handling
@@ -249,7 +249,7 @@ current table. Preserve paid balances and once-only completion guards.
 | Job             | Typical minutes | Stardust |
 | --------------- | --------------: | -------: |
 | Survey          |               2 |    20–30 |
-| Lost-item hunt  |               3 |    35–45 |
+| Search          |               3 |    35–45 |
 | Delivery, short |               3 |    35–45 |
 | Delivery, long  |               4 |    50–60 |
 | Rescue and tow  |               4 |    50–60 |
@@ -298,11 +298,11 @@ job's action and target in its title.
 | Cartwheel | Rescue   | A pilot's ship stopped. We've got a berth for them here.        |
 | Whirlpool | Survey   | Pilots only know this spot from afar. Can you chart it?         |
 | Whirlpool | Rescue   | A pilot called for a tow. Good call, with these currents.       |
-| Whirlpool | Hunt     | A rider lost something on the way in. They marked the area.     |
+| Whirlpool | Search   | A rider lost something on the way in. They marked the area.     |
 | Needle    | Survey   | An instructor needs a better chart to teach this route.         |
 | Needle    | Rescue   | A pilot called before taking a risk. Can you tow them in?       |
-| Needle    | Hunt     | A pilot retraced their route with an instructor. Try this area. |
-| Andromeda | Hunt     | A courier left a note. It narrows down where to look.           |
+| Needle    | Search   | A pilot retraced their route with an instructor. Try this area. |
+| Andromeda | Search   | A courier left a note. It narrows down where to look.           |
 | Phantom   | Survey   | Two settlements charted from both sides. The middle is blank.   |
 | Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?   |
 
@@ -323,7 +323,7 @@ linked details and checklist visible in their existing views.
 | `jobObjective`        | Job: {objective}                              |
 | `job`                 | Job                                           |
 | `jobTypeSurvey`       | Survey                                        |
-| `jobTypeHunt`         | Hunt                                          |
+| `jobTypeSearch`       | Search                                        |
 | `jobTypeDelivery`     | Delivery                                      |
 | `jobTypeRescue`       | Rescue                                        |
 | `jobAccept`           | Accept                                        |
@@ -344,9 +344,9 @@ linked details and checklist visible in their existing views.
 | `questDeliveryDetail` | Take {item} to {place}.                       |
 | `rescueTitle`         | Tow {craft} to safety                         |
 | `rescueAbout`         | Tow to safety.                                |
-| `huntTitle`           | Find a lost {item}                            |
-| `huntAbout`           | Look for a glint.                             |
-| `questHuntDetail`     | Find the {item} in the marked area.           |
+| `searchTitle`         | Find a lost {item}                            |
+| `searchAbout`         | Look for a glint.                             |
+| `questSearchDetail`   | Find the {item} in the marked area.           |
 | `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety. |
 
 In-flight lines, each played once per save:
@@ -419,7 +419,7 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
 - None places no site and resets the counter, as a placed site does.
 - A wreck site holds one environmental frigate wreck from the galaxy. Its
   existing loot uses Scan and takes no job or task slot.
-- A job lead is a rescue or a lost-item hunt from the galaxy's job pool. Near
+- A job lead is a rescue or a Search job from the galaxy's job pool. Near
   routes offer both; outside the envelope only rescue. Phantom offers only
   rescue. A site becomes a job lead only while Ada has discovered a station with
   jobs in the galaxy; otherwise it draws among the other kinds by their weights.
@@ -441,13 +441,13 @@ ordinary scan receipt. Scan exposes no hidden target and accepts no job.
 - A rescue lead's stranded craft waits at the lead site, not at the rescue
   distance from the issuer. Tow handling and completion at any known station or
   outpost are unchanged.
-- A lost-item lead's search area lies at the hunt distance from the issuer, as
-  for a board hunt. When placing the lead and again on Scan, use the first of
+- A lost-item lead's search area lies at the search distance from the issuer, as
+  for a Search job on the board. When placing the lead and again on Scan, use the first of
   the seeded candidates at least the minimum heavy distance from every frigate,
   capital and platform present. If all fall short, use the candidate farthest
   from its nearest qualifying heavy, breaking ties by seeded order. Measure
   the shortest wrapped distance. Heavy proximity cannot prevent placement
-  or posting of the Hunt lead. If Hunt Scan cannot place a safe target,
+  or posting of the Search lead. If Search Scan cannot place a safe target,
   Astra gives a brief retry line in flight. Scan stays available to retry.
 - A job lead posts at most once. Scan remains available at the scanned point
   for the same repeat guidance as other scanned landmarks.
@@ -761,7 +761,7 @@ leaving that range lets the next approach speak again. Going beyond the marker
 range discards the visit, and a later visible marker can start a new one.
 Target knowledge persists independently.
 
-Pickups, discovery caches, Hunt glints and navigation-only waypoints keep their
+Pickups, discovery caches, Search glints and navigation-only waypoints keep their
 existing cues and actions. A discovery cache gets no marker or map chip. The arrival line requires a live, identified or known
 place with applicable copy. See [in-flight narration](rules.md#astra-and-penny-in-flight).
 
@@ -863,7 +863,7 @@ The selected point's Map card applies Track or Untrack only to that point.
 Show Untrack when the current selection points there, whether it is a location
 pin or a tracked task's current objective. If the selected map point is the
 exact current objective of one active quest or accepted job, Track selects
-that task. This applies to stations and to objective markers such as a Hunt
+that task. This applies to stations and to objective markers such as a Search
 search area. If several active tasks point there and none is tracked, Track
 selects the location. Other eligible points also track the location. A link to a task
 whose current objective is elsewhere cannot select or clear that task from

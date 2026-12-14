@@ -1667,7 +1667,7 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   silhouette over all its frames, so a turning or spinning object stays clear
   on every frame; margins and centre-to-centre spacings stay as stated. Pickups
   are deliberately forgiving: every pickup (Stardust, ore nugget, discovery
-  cache, weapon, ammo pack, a holodisk floating in space and a hunt job's lost item)
+  cache, weapon, ammo pack, a holodisk floating in space and a Search job's lost item)
   follows one rule: it collects within the pickup distance in the combat table of Ada's drawn
   ship, about half the ship's length, measured to its own drawn outline, and
   zips into the ship over the table's zip time as it collects. The tractor beam pulls every pickup the
@@ -2071,7 +2071,7 @@ Penny rides in the second seat and never barks aloud. Sensing uses the approved
 shared point of interest sensing range ([Ranges](#ranges)). Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
-ordinary narration interval in the speech box table. Hunt items use the marked
+ordinary narration interval in the speech box table. Search items use the marked
 search area and close-range glint.
 Before each pending line, recheck the exact sensed target. If it was collected
 or is outside sensing range, skip the pending line. A visible line can finish,
