@@ -229,7 +229,7 @@ describe("HUD weapon buttons", () => {
   });
 
   it("offsets the count pill and its gain below the disc by translation, keeping a half px", () => {
-    // A laid-out top at a half px paints at a whole px; the translation keeps the pill 2.5 below
+    // A laid-out top at a half px paints at a whole px; the translation keeps the pill 3.5 below
     // the disc at every scale.
     const rule = (selector: string) =>
       WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`))!;
@@ -246,7 +246,7 @@ describe("HUD weapon buttons", () => {
   });
 
   it("shares the status panel fill across inactive discs and counts, with clear pill spacing", () => {
-    expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
+    expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 44 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });
     const counts = WEAPON_STYLE.split("}").find((part) =>
       part.includes(".ada-controls .ada-ammo{"),
@@ -264,8 +264,8 @@ describe("HUD weapon buttons", () => {
     expect(WEAPON_STYLE).not.toContain(".ada-controls .ada-weapon[data-state=empty] .ada-ammo{");
     const selected = ".ada-controls .ada-weapon[data-state=selected] .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
-    // The pill starts 2.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top.
-    expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(2.5);
+    // The pill starts 3.5 below the disc's lower edge, 7.5 + 33 = 40.5 below the target's top.
+    expect(HUD_AMMO_COUNT.top - (HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(3.5);
     // In the view, the conversation box's top sits clearance (5) below the pill.
     const cases: readonly (readonly [Size, EdgeBox])[] = [
       [{ height: 360, width: 720 }, NO_INSETS],
@@ -299,7 +299,7 @@ describe("HUD weapon buttons", () => {
       HUD_WEAPON_LEVEL.below +
       HUD_WEAPON_LEVEL.pip.size / 2 +
       HUD_WEAPON_LEVEL.pip.outline;
-    expect(HUD_AMMO_COUNT.top - bottom).toBe(1.5);
+    expect(HUD_AMMO_COUNT.top - bottom).toBe(2.5);
   });
 
   it.each(Object.entries(WEAPON_FILLS))(

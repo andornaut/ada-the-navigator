@@ -586,15 +586,15 @@ describe("touch controls", () => {
     }
   });
 
-  it("reaches the conversation box's lower right by 33.5 regardless of phone insets", () => {
+  it("reaches the conversation box's lower right by 34.5 regardless of phone insets", () => {
     for (const [insets, size, depth] of [
-      [NO_INSETS, view, 33.5],
-      [NOTCH.insets, NOTCH.view, 33.5],
+      [NO_INSETS, view, 34.5],
+      [NOTCH.insets, NOTCH.view, 34.5],
     ] as const) {
       const disc = useDiscLayout(size, insets);
       const box = conversationBoxRect(insets, size);
       const boxBottom = box.y + box.height;
-      expect(boxBottom).toBe(126.5);
+      expect(boxBottom).toBe(127.5);
       expect(boxBottom - (disc.centre.y - USE_DISC.radius)).toBe(depth);
       // The circle does take the overlap's points: only the box, over the canvas, keeps them.
       expect(usePressed(disc, { x: disc.centre.x, y: boxBottom - 1 })).toBe(true);

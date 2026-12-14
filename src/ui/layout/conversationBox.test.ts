@@ -52,38 +52,38 @@ describe("conversation box", () => {
       const pillBottom = hud.y + hudButtonTarget(0).y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height;
       expect(HUD_AMMO_COUNT.clearance).toBe(5);
       expect(box.y).toBe(pillBottom + HUD_AMMO_COUNT.clearance);
-      expect(box.y).toBe(hud.y + 54.5);
+      expect(box.y).toBe(hud.y + 55.5);
       expect(box.width).toBeLessThanOrEqual(480);
       expect(box.x + box.width / 2).toBeCloseTo(view.width / 2);
       expect(box.x).toBeGreaterThanOrEqual(Math.max(SAFE_MARGIN.page, insets.left));
     },
   );
 
-  it("spans 120, 66.5 to 600, 126.5 on the base view, its tab from 56.5", () => {
+  it("spans 120, 67.5 to 600, 127.5 on the base view, its tab from 57.5", () => {
     expect(conversationBoxRect(NO_INSETS, BASE)).toEqual({
       height: 60,
       width: 480,
       x: 120,
-      y: 66.5,
+      y: 67.5,
     });
-    expect(conversationTabTop(NO_INSETS, BASE)).toBe(56.5);
+    expect(conversationTabTop(NO_INSETS, BASE)).toBe(57.5);
   });
 
-  it("puts the tab top below the pill by 14, the discs by 11.5, targets by 4", () => {
+  it("puts the tab top below the pill by 15, the discs by 12.5, targets by 5", () => {
     const hud = hudRect(HUD_AREA, NO_INSETS, BASE);
     const tabTop = conversationTabTop(NO_INSETS, BASE) - hud.y;
-    expect(tabTop).toBe(44.5);
-    expect(tabTop - (STATUS_PILL.y + STATUS_PILL.pill.height)).toBe(14);
+    expect(tabTop).toBe(45.5);
+    expect(tabTop - (STATUS_PILL.y + STATUS_PILL.pill.height)).toBe(15);
     // The +N labels sit under their counts and draw over the tab and the box.
     expect(STATUS_PILL.y + (PILL.height - TYPE.label.lineHeight) / 2 + STATUS_PILL.tick.top).toBe(
       33.5,
     );
     const target = hudButtonTarget(0);
-    expect(tabTop - (target.y + HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(11.5);
-    expect(tabTop - (target.y + HUD_BUTTON.target)).toBe(4);
+    expect(tabTop - (target.y + HUD_BUTTON_INSET.disc + HUD_BUTTON.disc)).toBe(12.5);
+    expect(tabTop - (target.y + HUD_BUTTON.target)).toBe(5);
     // The tab shares rows with count pills, and clears the pause press area below it.
     expect(target.y + HUD_AMMO_COUNT.top + HUD_AMMO_COUNT.height).toBeGreaterThan(tabTop);
-    expect(tabTop - (PAUSE_BUTTON.hit.y + PAUSE_BUTTON.hit.height)).toBe(1.75);
+    expect(tabTop - (PAUSE_BUTTON.hit.y + PAUSE_BUTTON.hit.height)).toBe(2.75);
   });
 
   it("takes the page width when that is narrower than 480", () => {
