@@ -58,6 +58,9 @@ const PANE_WELL = SHOP_ROW.well - SPACING.rowGap;
 const PANE_LINE = TYPE.body.lineHeight - SPACING.rowGap;
 // Match the compact Shop and Jobs gap, snapped like the tile edges.
 const STATION_ROW_GAP = slice(WHOLE_PX);
+const STATION_ROW_LIST =
+  ".ada-controls :is(.ada-job-list,.ada-station-projects,.ada-stock-rows,.ada-exchange-rows)";
+const STATION_ROW = ":is(.ada-shop-row,.ada-exchange-row)";
 const TILE_ROW = ".ada-controls .ada-shop-row";
 const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
 const BOARD_ACTIVE_FACE =
@@ -486,7 +489,7 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
 
 /* Every Station row uses the same tile edges and insets. Trade frames its quantity buttons
    without becoming a button itself. */
-.ada-controls :is(.ada-shop-row,.ada-exchange-row){
+.ada-controls ${STATION_ROW}{
   --ada-tile-inset:${slice(top)};
   position:relative;
   box-sizing:border-box;
@@ -768,10 +771,14 @@ ${TILE_FACE} .ada-job-title>.ada-repeatable{
   image-rendering:auto
 }
 
-.ada-controls :is(.ada-job-list,.ada-station-projects,.ada-stock-rows,.ada-exchange-rows){
+${STATION_ROW_LIST}{
   display:grid;
   align-content:start;
   row-gap:${STATION_ROW_GAP}
+}
+/* Mark only the shared gap so the raised tile lip and flat face keep distinct edges. */
+${STATION_ROW_LIST} > ${STATION_ROW} + ${STATION_ROW}{
+  box-shadow:0 calc(-1 * ${STATION_ROW_GAP}) ${COLOURS.cardRim}
 }
 
 `;
