@@ -1594,7 +1594,8 @@ in Dollop's line is flavour: smoke banks near the waypoint, scenery only.
   while she carries a job or story item or tows a craft, a divider and its icon
   follow last. Each segment leaves when empty. Stardust and ore gains show "+N"
   ticks just below their counts, with the gain in the same at most five
-  character format as the count ("+44.4k"). Ore spent on shield recharge shows
+  character format as the count ("+44.4k"). Gain ticks last 1.2 seconds,
+  including the hold and fade. Ore spent on shield recharge shows
   a "−10" tick under the ore count for each 10 ore paid, mirroring the gain
   ticks.
 - Visible engaged ordinary platforms, frigates, capitals and hostile stations
@@ -2134,7 +2135,7 @@ See [Hit flash](../art/layout.md#hit-flash).
 | 360 ms       | Red flash including 195 ms peak | Hit feedback    |
 | 8 CSS pixels | Shake amplitude                 | Hit feedback    |
 | 150 ms       | Shake duration                  | Hit feedback    |
-| 4 Stardust   | Discovery cache payout          | Discovery cache |
+| 10 Stardust  | Discovery cache payout          | Discovery cache |
 
 Asteroids come in more sizes, including much larger ones, with irregular shapes
 and variety. Ambient rock size requests, densities and flight lanes are in
