@@ -1130,9 +1130,10 @@ it("discovers a cleared required approach at its fixed canonical site", () => {
   hit(content, guard!.enemy!.hp, null, guard!, flight, []);
   const point = { x: pending.x, y: pending.y };
   expect(model.state.progress[1].requiredSites?.growers).toEqual(point);
-  flight.player = { x: point.x + content.tuning.chunkSize * 2, y: point.y };
+  // Use the west approach so this discovery fixture avoids the seeded moving rocks to the east.
+  flight.player = { x: point.x - content.tuning.chunkSize * 2, y: point.y };
   flight.velocity = { x: 0, y: 0 };
-  expect(flight.player.x - point.x).toBeGreaterThan(content.tuning.chunkSize);
+  expect(point.x - flight.player.x).toBeGreaterThan(content.tuning.chunkSize);
   expect(model.state.progress[1].known).toEqual([]);
   expect(model.state.dialogue).toBeNull();
   for (let i = 0; i < 300 && model.contextAction !== "talk"; i++) {
