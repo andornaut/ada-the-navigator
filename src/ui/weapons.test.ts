@@ -12,6 +12,7 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Weapon } from "../data/types.ts";
+import { UNLISTED_COLOURS } from "../data/uiColours.ts";
 import { NOTCH_VIEW } from "../testing/deviceViews.ts";
 import { conversationBoxRect } from "./layout/conversationBox.ts";
 import { units } from "./layout/core/css.ts";
@@ -123,9 +124,18 @@ describe("HUD weapon buttons", () => {
         .filter((part) => part.includes(`${selector}{`))
         .map((part) => part.slice(part.indexOf(`${selector}{`) + selector.length + 1));
 
-    it("keeps the idle ring: 33 across, its band and both ink fringes", () => {
-      // No selected ring, outset or outline: the one annulus rule draws every state's ring.
-      expect(WEAPON_STYLE).not.toContain(`${selected} .ada-disc::after`);
+    it("colors only the selected annulus band lime outside forced colors", () => {
+      const selectedBand = `${selected} .ada-disc::after`;
+      expect(rules(selectedBand)).toEqual([
+        `
+    border-color:${UNLISTED_COLOURS.mapSelection}
+  `,
+      ]);
+      expect(WEAPON_STYLE).toContain(`@media (forced-colors:none){
+  ${selectedBand}{`);
+      expect(WEAPON_STYLE.indexOf(selectedBand)).toBeLessThan(
+        WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"),
+      );
       expect(WEAPON_STYLE).not.toMatch(/#65c9bf/iu);
       expect(rules(selected)).toEqual([`\n  color:${HUD_DISC_STATES.selected.glyph}\n`]);
       const [ring] = rules(".ada-controls .ada-weapon .ada-disc::after");
@@ -165,8 +175,7 @@ describe("HUD weapon buttons", () => {
     });
   });
 
-  it("leaves focus to the Kit ring and shows selection by its face alone", () => {
-    // gc-0062: focus never fills or recolours; the selected state's cream face is no ring.
+  it("leaves focus to the Kit ring and keeps the selected cream face", () => {
     expect(WEAPON_STYLE).not.toContain(":focus-visible");
     expect(WEAPON_STYLE).not.toMatch(/outline(?:-[a-z]+)?:/u);
     expect(WEAPON_STYLE).toContain(

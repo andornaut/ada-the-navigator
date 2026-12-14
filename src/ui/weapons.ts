@@ -9,6 +9,7 @@ import { keysOf } from "@andornaut/game-kit/runtime/records";
 import { createActionGroup } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 
 import type { Weapon } from "../data/types.ts";
+import { UNLISTED_COLOURS } from "../data/uiColours.ts";
 import { WEAPON_LEVEL_COUNT } from "../data/weaponCatalog.ts";
 import { weaponGlyphPath } from "../data/weaponGlyphs.ts";
 import { adaActions, invalidatePressScope } from "./actions/index.ts";
@@ -357,6 +358,11 @@ ${PRESSED_WEAPON}{
   box-shadow:0 0 0 ${units(HUD_BUTTON.edge)} ${INK},
     inset 0 0 0 ${units(HUD_BUTTON.edge)} ${INK};
   pointer-events:none
+}
+@media (forced-colors:none){
+  .ada-controls .ada-weapon[data-state=selected] .ada-disc::after{
+    border-color:${UNLISTED_COLOURS.mapSelection}
+  }
 }
 .ada-controls .ada-weapon[data-state=empty] .ada-disc::after{
   border-color:${HUD_DISC_STATES.empty.glyph}
