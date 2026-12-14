@@ -15,21 +15,16 @@ lists the cheats, which act on the real save.
 
 The [cross-game policies](https://github.com/andornaut/game-coordinator/blob/main/docs/design/game-policies.md) define shared settings, updates,
 product consistency, saves, cheats and proposal handling. The documents here
-retain Ada's specific rules, copy and lifecycle.
+specify Ada's rules and player copy.
 
-## Ownership
+## Ownership and handoffs
 
-Gameplay owns this directory, game rules, gameplay data and values, and player
-strings. Tech owns implementation, tooling and integration. Art owns art direction
-and assets in `art/` and `public/art/`.
+Gameplay owns rules, game data and player copy. Hand approved changes to Tech
+with the source branch, base commit and exact commit to integrate. Gameplay and
+Tech agree on implementation interfaces. Tech owns implementation, tooling and
+integration.
 
-## Handoff interface
-
-Gameplay hands approved rules, data definitions and player text to Tech with the
-source branch, base commit and exact commit to integrate. Tech and Gameplay agree
-on implementation interfaces as requirements become defined.
-
-Gameplay supplies Art with approved presentation requirements and references to
-the corresponding rules and text. Art supplies asset references and usage details
-for Tech to integrate. Recording the design does not authorize code or production
-asset work.
+Art owns art direction and assets in `art/` and `public/art/`. Gameplay supplies
+approved presentation requirements and links to the relevant rules and copy. Art
+supplies asset references and usage details for Tech. Design documentation alone
+grants no implementation or asset production authority.
