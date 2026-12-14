@@ -5,7 +5,7 @@ import {
 } from "@andornaut/game-kit/runtime/ui/formRow";
 import { FPS_COUNTER_TEXT } from "@andornaut/game-kit/runtime/ui/fpsCounter";
 import { TOUCH_RING_OUTER_RADIUS } from "@andornaut/game-kit/runtime/ui/touchChrome";
-import { focusRingProperties } from "@andornaut/game-kit/runtime/ui/uiTheme";
+import { focusRingDepth, focusRingProperties } from "@andornaut/game-kit/runtime/ui/uiTheme";
 import type { InstallStepsText } from "@andornaut/game-kit/runtime/web/pwa/installSteps";
 import type { ActionRoot } from "@andornaut/game-kit/runtime/web/ui/dom/actionRoot";
 import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayout";
@@ -131,6 +131,8 @@ const navPlace = (index: number): string => {
 // the sides, where the Kit list's whole-pixel row placement can overrun a column by under 1 px.
 const ROW_PLACEMENT_SLACK = 1;
 const RING_DEPTH = units(FOCUS_RING.outset);
+const OUTLINE_PIXEL_STEP = pixels(1);
+const FORCED_RING_DEPTH = `round(down, ${focusRingDepth()}, ${OUTLINE_PIXEL_STEP})`;
 const SETTINGS_RING_SIDE = units(FOCUS_RING.outset + ROW_PLACEMENT_SLACK);
 
 export const SETTINGS_STYLE = `
@@ -237,6 +239,19 @@ ${viewStyle(WHOLE_PX_EDGES)}
     ${Object.entries(focusRingProperties([{ colour: COLOURS.cream, width: FOCUS_RING.band }]))
       .map(([name, value]) => `${name}:${value};`)
       .join("\n    ")}
+  }
+}
+@media (forced-colors: active){
+  @supports (width:round(down, ${pixels(FOCUS_RING.outset)}, ${OUTLINE_PIXEL_STEP})){
+    /* Pair the system ink with its canvas on both sides of the ring over the card art. */
+    .ada-controls [data-dialog=settings] .ada-row.ui-form-row[role=switch]:focus-visible::after{
+      forced-color-adjust:none;
+      outline-color:transparent;
+      box-shadow:
+        0 0 0 ${units(FOCUS_RING.fringe)} Canvas,
+        0 0 0 calc(${FORCED_RING_DEPTH} - ${units(FOCUS_RING.fringe)}) CanvasText,
+        0 0 0 ${FORCED_RING_DEPTH} Canvas
+    }
   }
 }
 .ada-controls [data-dialog=settings] .ui-form-row :is(.ui-form-row-label,.ada-setting-note,.ada-setting-state){
