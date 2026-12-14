@@ -9,3 +9,6 @@ package-lock.json
 .worktrees/
 .check-results/
 .cloudflare/
+
+# Preserve the qualified authored UI seed bytes.
+art/sources/ui-manifest-seed.json

@@ -1,8 +1,9 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import type { Frame } from "@andornaut/art-kit/build/grid";
 import { EXIT_PATH, exitDisc } from "./exit-disc.ts";
+import seed from "../sources/ui-manifest-seed.json" with { type: "json" };
 import { prettify, writeSprites } from "./sprite-sheet.ts";
 import { SVG_DECIMALS, svgText } from "./svg-text.ts";
 import { readUiIcon, writeUiIcon } from "./ui-icon-sources.ts";
@@ -122,10 +123,16 @@ for (const suffix of ["", "-press", "-held"]) {
 }
 
 // The UI manifest's entries for these sheets, in the existing sprite schema, sorted by key.
-type Sprite = { json: string; key: string; once: string[]; png: string };
 const manifestPath = `${ui}manifest.json`;
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as { sprites: Sprite[] };
-const keys = Object.keys(ICONS);
+const manifest = existsSync(manifestPath)
+  ? (JSON.parse(readFileSync(manifestPath, "utf8")) as typeof seed)
+  : structuredClone(seed);
+// World supplies the two files before the UI group registers the sprite.
+const holodisk = "icon-holodisk-24";
+if (!existsSync(`${output}${holodisk}.png`) || !existsSync(`${output}${holodisk}.json`)) {
+  throw new Error("Generate the world holodisk sprite before the UI manifest");
+}
+const keys = [holodisk, ...Object.keys(ICONS)];
 manifest.sprites = [
   ...manifest.sprites.filter(({ key }) => !keys.includes(key)),
   ...keys.map((key) => ({ key, png: `sprites/${key}.png`, json: `sprites/${key}.json`, once: [] })),

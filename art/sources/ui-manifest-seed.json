@@ -1,0 +1,152 @@
+{
+  "fonts": [
+    {
+      "key": "font-body",
+      "png": "fonts/font-body.png"
+    }
+  ],
+  "icons": [
+    {
+      "key": "ui-close",
+      "svg": "icons/ui-close.svg"
+    },
+    {
+      "key": "ui-no-entry",
+      "svg": "icons/ui-no-entry.svg"
+    },
+    {
+      "key": "ui-switch-off",
+      "svg": "icons/ui-switch-off.svg"
+    },
+    {
+      "key": "ui-switch-off-disabled",
+      "svg": "icons/ui-switch-off-disabled.svg"
+    },
+    {
+      "key": "ui-switch-on",
+      "svg": "icons/ui-switch-on.svg"
+    },
+    {
+      "key": "ui-switch-on-disabled",
+      "svg": "icons/ui-switch-on-disabled.svg"
+    }
+  ],
+  "sprites": [
+    {
+      "key": "icon-rock"
+    },
+    {
+      "key": "icon-rock-24"
+    },
+    {
+      "key": "icon-rock-32"
+    },
+    {
+      "key": "icon-settings-nav",
+      "png": "sprites/icon-settings-nav.png",
+      "json": "sprites/icon-settings-nav.json",
+      "once": []
+    },
+    {
+      "key": "icon-shop-weapon-upgrade",
+      "png": "sprites/icon-shop-weapon-upgrade.png",
+      "json": "sprites/icon-shop-weapon-upgrade.json",
+      "once": []
+    },
+    {
+      "key": "rock-closeup"
+    },
+    {
+      "key": "ui-button",
+      "png": "sprites/ui-button.png",
+      "json": "sprites/ui-button.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 4,
+        "right": 2,
+        "bottom": 4
+      }
+    },
+    {
+      "key": "ui-button-primary",
+      "png": "sprites/ui-button-primary.png",
+      "json": "sprites/ui-button-primary.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 4,
+        "right": 2,
+        "bottom": 4
+      }
+    },
+    {
+      "key": "ui-button-story",
+      "png": "sprites/ui-button-story.png",
+      "json": "sprites/ui-button-story.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 4,
+        "right": 2,
+        "bottom": 4
+      }
+    },
+    {
+      "key": "ui-button-tile",
+      "png": "sprites/ui-button-tile.png",
+      "json": "sprites/ui-button-tile.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 4,
+        "right": 2,
+        "bottom": 4
+      }
+    },
+    {
+      "key": "ui-focus",
+      "png": "sprites/ui-focus.png",
+      "json": "sprites/ui-focus.json",
+      "once": [],
+      "slice": {
+        "left": 4,
+        "top": 4,
+        "right": 4,
+        "bottom": 4
+      }
+    },
+    {
+      "key": "ui-move-hint",
+      "png": "sprites/ui-move-hint.png",
+      "json": "sprites/ui-move-hint.json",
+      "once": []
+    },
+    {
+      "key": "ui-move-knob",
+      "png": "sprites/ui-move-knob.png",
+      "json": "sprites/ui-move-knob.json",
+      "once": []
+    },
+    {
+      "key": "ui-pause",
+      "png": "sprites/ui-pause.png",
+      "json": "sprites/ui-pause.json",
+      "once": [
+        "press"
+      ]
+    },
+    {
+      "key": "ui-settings-card",
+      "png": "sprites/ui-settings-card.png",
+      "json": "sprites/ui-settings-card.json",
+      "once": [],
+      "slice": {
+        "left": 2,
+        "top": 2,
+        "right": 2,
+        "bottom": 2
+      }
+    }
+  ]
+}

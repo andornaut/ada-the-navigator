@@ -3,7 +3,7 @@
 // nested roots, the whales as sheets of their loop frames, their data files, their manifest rows,
 // data links and sidecars, and where the project sprites stand (art/tools/friendly-projects.ts).
 import { modulo } from "@andornaut/game-kit/runtime/numbers";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { contrast } from "@andornaut/art-kit/build/colour";
@@ -67,7 +67,7 @@ import { json, type Point, projectAt, round } from "./projection.ts";
 import { type Fill, TOLERANCES } from "./silhouette.ts";
 import type { Mesh } from "./solid.ts";
 import { shelves } from "./sheet-grid.ts";
-import { prettify, writeSprites } from "./sprite-sheet.ts";
+import { writeSprites } from "./sprite-sheet.ts";
 import { svgText } from "./svg-text.ts";
 import { type Fragment, type V2, visibleFragments } from "./visible.ts";
 
@@ -617,7 +617,7 @@ export function holodiskIcon(size: number): Frame {
   );
 }
 
-// Writes icon-holodisk-24 and keeps its UI subset entry, sorted by key.
+// The UI producer registers this world-generated sprite in its manifest.
 async function writeHolodiskIcon() {
   const key = `icon-holodisk-${HOLODISK_ICON}`;
   const ui = fileURLToPath(new URL("../../public/art/ui/", import.meta.url));
@@ -626,18 +626,6 @@ async function writeHolodiskIcon() {
     { key },
     [["rest", [holodiskIcon(HOLODISK_ICON)], 100]],
   );
-  const path = `${ui}manifest.json`;
-  const before = readFileSync(path, "utf8");
-  const manifest = JSON.parse(before) as { sprites: { key: string }[] };
-  manifest.sprites = [
-    ...manifest.sprites.filter((entry) => entry.key !== key),
-    { key, png: `sprites/${key}.png`, json: `sprites/${key}.json`, once: [] },
-  ].toSorted((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-  const text = `${JSON.stringify(manifest, null, 2)}\n`;
-  if (text !== before) {
-    writeFileSync(path, text);
-    await prettify(path);
-  }
 }
 
 // The nursery beacon's and current-map buoys' lit lamp and cream arm meet Whirlpool's contrast
