@@ -43,7 +43,6 @@ import {
 } from "./friendly-models.ts";
 import {
   drawnWhales,
-  type ShippedWhales,
   WHALE_DATA_FILE,
   WHALE_MANIFEST,
   whaleData,
@@ -541,16 +540,10 @@ function whaleFiles(live: Record<string, Rows>) {
       entry.assets.push(...whaleRows(whale, yaw, paths.get(whaleSheetFile(whale.kind, sheet))!));
     }
   }
-  const shipped = JSON.parse(
-    readFileSync(
-      fileURLToPath(new URL(`../../public/art/${WHALE_DATA_FILE}`, import.meta.url)),
-      "utf8",
-    ),
-  ) as ShippedWhales;
   const data = writeOnce(
     "/art/",
     new Map(),
-    new Map([[WHALE_DATA_FILE, json(whaleData(whales, shipped))]]),
+    new Map([[WHALE_DATA_FILE, json(whaleData(whales))]]),
   ).get(WHALE_DATA_FILE)!;
   for (const manifest of ["whirlpool", "phantom"]) {
     const entry = (live[manifest] ??= { assets: [] });

@@ -1,5 +1,6 @@
 // The whales of the friendly object producer (art/friendly-redesign.md): each kind's 16
 // headings by 8 swim loop frames, drawn in one square frame per kind.
+import metadata from "../sources/whale-metadata.json" with { type: "json" };
 import { DISPLAY_SCALE } from "./crafts.ts";
 import { tonePaths } from "./fleet.ts";
 import {
@@ -177,18 +178,8 @@ export function whaleRows({ kind, frame, headings }: DrawnWhale, yaw: number, pa
   }));
 }
 
-type ShippedKind = {
-  kind: WhaleKind;
-  title: string;
-  loop: { frames: number; idleMs: number; swimMs: number };
-  stationaryHeading: number;
-};
-export type ShippedWhales = { reducedMotion: unknown; family: unknown; kinds: ShippedKind[] };
-
-// The whale data in the shape of the shipped whales.json. The loop timings, the heading each
-// kind holds while still, the reduced motion frame and the family's offsets are the shipped
-// file's.
-export function whaleData(whales: readonly DrawnWhale[], shipped: ShippedWhales) {
+/** Combines authored timing and family metadata with generated whale geometry. */
+export function whaleData(whales: readonly DrawnWhale[]) {
   return {
     version: 1,
     displayScale: DISPLAY_SCALE,
@@ -205,20 +196,22 @@ export function whaleData(whales: readonly DrawnWhale[], shipped: ShippedWhales)
       calfFin: CALF.fin,
       calfSpots: CALF.glow[0],
     },
-    reducedMotion: shipped.reducedMotion,
-    family: shipped.family,
+    reducedMotion: metadata.reducedMotion,
+    family: metadata.family,
     kinds: whales.map(({ kind, frame, headings }) => {
-      const was = shipped.kinds.find((entry) => entry.kind === kind)!;
-      if (was.loop.frames !== WHALE_LOOP_FRAMES) throw new Error(`${kind} loop length differs`);
+      const selection = metadata.kinds.find((entry) => entry.kind === kind);
+      if (!selection) throw new Error(`Missing whale metadata: ${kind}`);
+      if (selection.loop.frames !== WHALE_LOOP_FRAMES)
+        throw new Error(`${kind} loop length differs`);
       const { length, spots, pairs } = WHALES[kind];
       return {
         kind,
-        title: was.title,
+        title: selection.title,
         // Display px from the fluke's tips to the snout.
         length,
         spots: { count: spots.length * (pairs ? 2 : 1), pattern: pairs ? "pairs" : "row" },
-        loop: was.loop,
-        stationaryHeading: was.stationaryHeading,
+        loop: selection.loop,
+        stationaryHeading: selection.stationaryHeading,
         headingsPerSheet: whaleLayout(frame).headings,
         headings: headings.map(({ footprintRadius }, index) => ({
           index,

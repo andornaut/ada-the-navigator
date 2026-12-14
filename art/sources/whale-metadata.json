@@ -1,0 +1,61 @@
+{
+  "reducedMotion": {
+    "frame": 0
+  },
+  "family": [
+    {
+      "kind": "adult",
+      "offset": [0, 0]
+    },
+    {
+      "kind": "calf",
+      "offset": [38, 40]
+    },
+    {
+      "kind": "youngCalf",
+      "offset": [-18, 58]
+    }
+  ],
+  "kinds": [
+    {
+      "kind": "whale",
+      "title": "Whale",
+      "loop": {
+        "frames": 8,
+        "idleMs": 300,
+        "swimMs": 150
+      },
+      "stationaryHeading": 4
+    },
+    {
+      "kind": "adult",
+      "title": "Smaller adult",
+      "loop": {
+        "frames": 8,
+        "idleMs": 300,
+        "swimMs": 150
+      },
+      "stationaryHeading": 6
+    },
+    {
+      "kind": "calf",
+      "title": "Calf",
+      "loop": {
+        "frames": 8,
+        "idleMs": 200,
+        "swimMs": 100
+      },
+      "stationaryHeading": 6
+    },
+    {
+      "kind": "youngCalf",
+      "title": "Younger calf",
+      "loop": {
+        "frames": 8,
+        "idleMs": 200,
+        "swimMs": 100
+      },
+      "stationaryHeading": 7
+    }
+  ]
+}
