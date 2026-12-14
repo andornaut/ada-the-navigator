@@ -255,7 +255,8 @@ ${viewStyle(WHOLE_PX_EDGES)}
 /* The rows scroll, so they clip. A pad of each row's ring room, cancelled by an equal negative
    margin, keeps each row's outset ring inside the clip without moving or narrowing the rows: the
    box stretches across the margins, an auto width in place of the Kit columns' 100%, and its cap
-   above is the card content's width plus both side pads. */
+   above is the card content's width plus both side pads. Only scroll vertically, as the card
+   body does, so incidental inline overflow cannot draw a scrollbar above the footer. */
 .ada-controls [data-dialog=settings] .ada-settings-rows{
   box-sizing:border-box;
   width:auto;
@@ -264,6 +265,7 @@ ${viewStyle(WHOLE_PX_EDGES)}
   min-height:0;
   margin:calc(-1 * ${RING_DEPTH}) calc(-1 * ${SETTINGS_RING_SIDE});
   padding:${RING_DEPTH} ${SETTINGS_RING_SIDE};
+  overflow-x:hidden;
   overflow-y:auto;
   overscroll-behavior:contain
 }

@@ -975,6 +975,7 @@ it("keeps each row's outset focus ring inside the scrolling rows and body withou
   expect(SETTINGS_STYLE).toContain(
     `.ui-modal-content >\n  .ada-settings-rows{\n  max-width:calc(100% + 2 * ${side})\n}`,
   );
+  expect(rule).toContain("overflow-x:hidden");
   expect(rule).toContain("overflow-y:auto");
   // The card body clips too: its top rises by the ring's depth over an equal pad.
   const body = SETTINGS_STYLE.split("[data-dialog=settings] > .ui-modal-body{")[1]!;
