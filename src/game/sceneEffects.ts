@@ -5,11 +5,15 @@ import { type GameObjects, Math as PhaserMath, type Scene } from "phaser";
 import {
   drawnRockId,
   heavyDefeatSections,
+  KEYLINE_ALPHA,
+  keylineOffsets,
+  LIGHT_FIELD,
   playDepth,
   QUEST_CONSTELLATION,
   questConstellation,
   reducedAt,
   rockArt,
+  thresholdSilhouette,
   zipAt,
 } from "../art/index.ts";
 import type { AsteroidArt } from "../data/asteroidCatalog.ts";
@@ -21,7 +25,7 @@ import type { FlightEvent } from "../model/types.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
 import { filterTexture, rockFrameTexture } from "./sceneAssets.ts";
-import { keylineSprite } from "./sceneHud.ts";
+import { keylineReach, keylineSprite } from "./sceneHud.ts";
 
 /** The scene state and methods this module's functions use. */
 export type EffectsContext = Scene &
@@ -216,19 +220,48 @@ function startRiverBreak(
   const center = { x: width * live.originX, y: height * live.originY };
   const reach = 2 * Math.hypot(width, height);
   const sections = heavyDefeatSections(ink.getImageData(0, 0, width, height), center, 3);
+  const section = document.createElement("canvas");
+  section.width = width;
+  section.height = height;
+  const clipped = section.getContext("2d", { willReadFrequently: true });
+  if (!clipped) {
+    return;
+  }
+  const keyline = keylineReach(scene, "debris");
+  const scaleX = live.displayWidth / width;
+  const scaleY = live.displayHeight / height;
+  const padX = Math.ceil(keyline / scaleX);
+  const padY = Math.ceil(keyline / scaleY);
+  const paddedWidth = width + 2 * padX;
+  const paddedHeight = height + 2 * padY;
   for (const [index, { from, to }] of sections.entries()) {
     const id = `river-break:${event.id}:${nowMs}:${index}`;
-    const texture = scene.textures.createCanvas(id, width, height);
+    const texture = scene.textures.createCanvas(id, paddedWidth, paddedHeight);
     if (!texture) {
       continue;
     }
+    clipped.clearRect(0, 0, width, height);
+    clipped.save();
+    clipped.beginPath();
+    clipped.moveTo(center.x, center.y);
+    clipped.arc(center.x, center.y, reach, from, to);
+    clipped.closePath();
+    clipped.clip();
+    clipped.drawImage(canvas, 0, 0);
+    clipped.restore();
     const fragment = texture.getContext();
-    fragment.beginPath();
-    fragment.moveTo(center.x, center.y);
-    fragment.arc(center.x, center.y, reach, from, to);
-    fragment.closePath();
-    fragment.clip();
-    fragment.drawImage(canvas, 0, 0);
+    fragment.drawImage(section, padX, padY);
+    // Bake the ink behind the fill so the sprite's fade applies once to the composed piece.
+    if (keyline > 0) {
+      const mask = clipped.getImageData(0, 0, width, height);
+      thresholdSilhouette(LIGHT_FIELD.ink, KEYLINE_ALPHA, mask);
+      clipped.putImageData(mask, 0, 0);
+      fragment.globalCompositeOperation = "destination-over";
+      for (const { x, y } of keylineOffsets(keyline)) {
+        fragment.drawImage(section, padX + x / scaleX, padY + y / scaleY);
+      }
+      fragment.globalCompositeOperation = "source-over";
+    }
     texture.refresh();
     filterTexture(scene, id, "linear");
     const sprite = scene.add.image(0, 0, id).setVisible(false);
@@ -242,10 +275,10 @@ function startRiverBreak(
       source: {
         texture: id,
         frame: sprite.frame.name,
-        originX: live.originX,
-        originY: live.originY,
-        width: live.displayWidth,
-        height: live.displayHeight,
+        originX: (center.x + padX) / paddedWidth,
+        originY: (center.y + padY) / paddedHeight,
+        width: paddedWidth * scaleX,
+        height: paddedHeight * scaleY,
       },
       sprite,
       startedMs: nowMs,
@@ -323,7 +356,6 @@ function drawRiverBreak(scene: EffectsContext, rock: RiverBreak): boolean {
     .setDepth(playDepth(point.y))
     .setAlpha(scene.reducedMotion ? 1 - progress : Math.min(1, (1 - progress) / 0.36))
     .setVisible(true);
-  keylineSprite(scene, "debris", rock.id, sprite, undefined, null);
   return true;
 }
 
