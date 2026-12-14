@@ -468,6 +468,13 @@ them. All values are provisional tuning:
   chosen by the seed with the rest. The Map shows no currents.
 - Pickups drift with the flow until they leave the current; the tractor beam
   pulls them as usual.
+- Apply Ada's local current velocity to asteroid motion inside the current.
+  The flow carries a stationary asteroid, speeds up downstream motion, slows
+  upstream motion and adds sideways drift to a crossing. River debris also
+  gains this push along its route.
+- Whirlpool's floating station pieces take weapon damage and can be destroyed.
+  Give each piece the HP of a similar-sized ordinary asteroid and keep its
+  normal hazard collision while intact.
 - A debris river is traveling debris that follows its current's centre line at
   the peak flow speed. At the downstream end, each piece coasts along the exit
   tangent with its solid silhouette and normal collision. Recycle the piece
