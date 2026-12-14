@@ -33,7 +33,6 @@ import { supportEntropy } from "../testing/launchSeeds.ts";
 import {
   acknowledgeCachePrimitive,
   acknowledgeCacheSprite,
-  acknowledgePrimitiveGlint,
   acknowledgePrimitiveTarget,
   beginPoiArtFrame,
   poiArtTops,
@@ -68,7 +67,6 @@ function fixture() {
   const target: SpaceObject = { hp: 1, id: "target", kind: "destination", radius: 20, x: 0, y: 0 };
   model.state.flight!.objects = [target];
   const displayed = vi.spyOn(model, "markerTargetDisplayed").mockImplementation(() => {});
-  const glint = vi.spyOn(model, "markerGlintDisplayed").mockImplementation(() => {});
   const ink = {
     alpha: 1,
     fillCircle: vi.fn(),
@@ -121,7 +119,6 @@ function fixture() {
     SCREEN,
     acknowledgeCachePrimitive,
     acknowledgeCacheSprite,
-    acknowledgePrimitiveGlint,
     acknowledgePrimitiveTarget,
     clamp,
     destinationDrawn: () => true,
@@ -136,7 +133,7 @@ function fixture() {
     scenerySilhouette: () => undefined,
     stardustShown: (release?: { at: number }) => !release,
   };
-  return { displayed, glint, globals, ink, model, scene, target };
+  return { displayed, globals, ink, model, scene, target };
 }
 
 describe("emitted primitive marker geometry", () => {
@@ -619,7 +616,7 @@ describe("emitted primitive marker geometry", () => {
       expect(lesson).toHaveBeenCalledWith("target");
     },
   );
-  it("acknowledges the actual hunt cross through the canonical glint facade", () => {
+  it("preserves the primitive Hunt glint art bounds", () => {
     const f = fixture();
     Object.defineProperty(f.model, "jobScenery", {
       value: { glint: { id: "job:lost", x: -2, y: 100 }, landmarks: [] },
@@ -628,7 +625,6 @@ describe("emitted primitive marker geometry", () => {
     beginPoiArtFrame(f.scene, flight);
     const code = production("./sceneWorld.ts", ["drawJobs"], f.globals);
     code.drawJobs(f.scene);
-    expect(f.glint).toHaveBeenCalled();
     expect(poiArtTops(f.scene, flight)?.get("job:lost")).toBe(95);
   });
   it.each(["hidden", "transparent", "masked", "covered"])(

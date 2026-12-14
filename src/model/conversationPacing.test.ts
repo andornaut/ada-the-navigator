@@ -31,7 +31,6 @@ const calm: ConversationFacts = {
   inCurrent: false,
   inDanger: false,
   jobMoments: [],
-  lostItemNear: null,
   moved: false,
   newStation: false,
   newlyMapped: [],

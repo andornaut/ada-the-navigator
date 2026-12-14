@@ -41,16 +41,6 @@ export interface JobScenery {
 
 const jobPointId = (job: HeldJob, id?: string): string => id || `job:${job.id}`;
 
-/** A held hunt's lost item within Penny's hunt range, as its point id. */
-export function lostItemNear(context: JobNavigationContext, f: FlightState): string | null {
-  const held = context.held();
-  return held?.type === "hunt" &&
-    held.spot &&
-    worldDistance(flightWorldContext(f), held.spot, f.player) <= JOB_TUNING.hunt.penny
-    ? jobPointId(held)
-    : null;
-}
-
 /** Project the scene's landmarks and held-job geometry without changing job or scan state. */
 export function projectJobScenery(
   context: JobNavigationContext,

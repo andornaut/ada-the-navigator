@@ -1,6 +1,6 @@
 import type { RoutePosition } from "./galaxies.ts";
 import type { RewardRange } from "./questRewards.ts";
-import { TALK_RANGE, TARGET_MARKER_RANGE } from "./ranges.ts";
+import { TALK_RANGE } from "./ranges.ts";
 import type { GalaxyNumber } from "./types.ts";
 
 // Station jobs and the landmarks surveys chart (gameplay/quests.md). Every number is Gameplay's
@@ -34,7 +34,7 @@ export const JOB_TUNING = {
    * A lost item's search area: its centre's distance from the station and its radius; Penny
    * senses the item and it glints within their ranges.
    */
-  hunt: { glint: 160, max: 7000, min: 3000, penny: TARGET_MARKER_RANGE, radius: 900 },
+  hunt: { glint: 160, max: 7000, min: 3000, radius: 900 },
   /**
    * Rows the station Jobs pane shows (quests.md "Job board"); an offer beyond them stays on the
    * board and shows when a row frees up.

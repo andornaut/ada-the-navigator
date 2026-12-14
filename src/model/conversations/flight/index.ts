@@ -102,12 +102,7 @@ export interface ConversationFacts {
   readonly inCurrent: boolean;
   readonly inDanger: boolean;
   /** Held-job moments this step; jobComplete asks Astra for a lore line. */
-  readonly jobMoments: readonly (Exclude<JobMoment, "searchEntered"> | "jobComplete")[];
-  /**
-   * A held hunt's lost item within Penny's hunt range, as its point id: Penny senses it once,
-   * whatever her rest.
-   */
-  readonly lostItemNear: string | null;
+  readonly jobMoments: readonly (JobMoment | "jobComplete")[];
   readonly moved: boolean;
   /** Destinations and stations mapped this step, destinations by id. */
   readonly newlyMapped: readonly string[];
@@ -117,7 +112,7 @@ export interface ConversationFacts {
   /** Undiscovered points of interest within Penny's range, nearest first. */
   readonly pennyPoints: readonly string[];
   /** Live range and presence of an exact Penny target, even after it becomes known. */
-  readonly pennyTargetInRange?: (id: string, kind: "hunt" | "poi") => boolean;
+  readonly pennyTargetInRange?: (id: string) => boolean;
   /** Ada's world position, which the repeat memory measures from. */
   readonly position: Vec;
   readonly poiAmbient?: () => Conversation | undefined;
@@ -773,23 +768,13 @@ export class ConversationDirector {
     }
   }
 
-  /** A Hunt entry fallback stays tied to the accepted Hunt until it can show. */
-  huntSearchEntered(relevant: () => boolean): void {
-    this.revalidate();
-    this.request(
-      (trigger) => trigger.kind === "job" && trigger.moment === "searchEntered",
-      always,
-      { relevant },
-    );
-  }
-
   /**
    * Actionable guidance (ore, ammunition and search cues) waits for the gap, ahead of lessons,
    * Penny and lore.
    */
   flightGuidance(
     cue: { readonly id: string; readonly relevant: () => boolean; readonly once?: boolean },
-    line: ConversationLine,
+    ...lines: readonly ConversationLine[]
   ): void {
     const galaxy = this.galaxy;
     if (galaxy === null) {
@@ -799,7 +784,7 @@ export class ConversationDirector {
     this.enqueue({
       conversation: {
         id: cue.id,
-        lines: [line],
+        lines,
         priority: "lore",
         repeat: cue.once ? "never" : "always",
         trigger: { galaxy, id: cue.id, kind: "chapter" },
@@ -1322,8 +1307,7 @@ export class ConversationDirector {
         conversation: penny,
         holds: (now) => now.pennyPoints.includes(point),
         instance: pennyInstance(galaxy, point),
-        nextLineHolds: (now) =>
-          now.pennyTargetInRange?.(point, "poi") ?? now.pennyPoints.includes(point),
+        nextLineHolds: (now) => now.pennyTargetInRange?.(point) ?? now.pennyPoints.includes(point),
         point,
       });
     }
@@ -1371,16 +1355,6 @@ export class ConversationDirector {
       if (lore) {
         this.enqueue({ conversation: lore, holds: always, instance: lore.id });
       }
-    }
-    const penny = this.conversations.find((conversation) => conversation.trigger.kind === "penny");
-    const item = facts.lostItemNear;
-    if (item !== null && penny) {
-      this.enqueue({
-        conversation: penny,
-        holds: (now) => now.lostItemNear === item,
-        instance: pennyInstance(galaxy, item),
-        nextLineHolds: (now) => now.pennyTargetInRange?.(item, "hunt") ?? now.lostItemNear === item,
-      });
     }
   }
 

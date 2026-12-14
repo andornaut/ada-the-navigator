@@ -51,7 +51,6 @@ const calm: ConversationFacts = {
   inCurrent: false,
   inDanger: false,
   jobMoments: [],
-  lostItemNear: null,
   moved: false,
   newStation: false,
   newlyMapped: [],
@@ -860,26 +859,6 @@ describe("conversation triggers", () => {
     }
   });
 
-  it.each([
-    ["drop", null, "arrival:1:0"],
-    ["play", "job:lost", "penny:1:job:lost:0"],
-  ] as const)(
-    "%s a queued line when its turn comes, as its trigger has lapsed or holds",
-    (_, after, shown) => {
-      const { heard, talk } = director(1, [], { aim: true });
-      run(talk, 0.05);
-      expect(talk.showing?.instance).toBe("lesson:move");
-      // Penny senses the lost item under the higher lesson, so her line waits its turn.
-      run(talk, 0.05, { lostItemNear: "job:lost" });
-      expect(talk.showing?.instance).toBe("lesson:move");
-      tapThrough(talk);
-      // Ada has left the item's range, or stays in it, when the cooldown ends.
-      run(talk, gapSeconds + 0.1, { lostItemNear: after });
-      expect(showing(talk)).toBe(shown);
-      expect(heard.includes("penny:1:job:lost")).toBe(after !== null);
-    },
-  );
-
   it("draw an unseen lore line from the galaxy's pool after a quiet minute", () => {
     const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
     run(talk, quietSeconds - 1);
@@ -948,21 +927,6 @@ describe("conversation triggers", () => {
     near = false;
     expect(talk.showing).toBeNull();
   });
-
-  it.each([null, "job:another"] as const)(
-    "skips Penny's pending Hunt answer when the sensed item is replaced by %s",
-    (lostItemNear) => {
-      const { heard, talk } = director(1, [...lessonsHeard, "arrival:1"]);
-      run(talk, 0.05, { lostItemNear: "job:lost" });
-      expect(showing(talk)).toBe("penny:1:job:lost:0");
-      run(talk, 0.05, { lostItemNear });
-      expect(showing(talk)).toBe("penny:1:job:lost:0");
-      talk.advance();
-      expect(talk.showing).toBeNull();
-      expect(heard).toContain("penny:1:job:lost");
-      expect(heard).not.toContain("penny:1:job:another");
-    },
-  );
 
   it("let Penny sense each point of interest once, while it is still near", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1", ...quietHeard]);

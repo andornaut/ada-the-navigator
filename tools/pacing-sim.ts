@@ -1032,10 +1032,10 @@ export function simulate(input: SimulationInput, plansForWorld?: PlansForWorld):
     if (!held.entered) {
       return { reach: hunt.radius, x: held.target.x, y: held.target.y };
     }
-    if (distance(held.spot!, position) <= hunt.penny) {
+    if (distance(held.spot!, position) <= hunt.glint) {
       return { reach: 0, x: held.spot!.x, y: held.spot!.y };
     }
-    // Searching the marked area: wander between random points in it until Penny senses the item.
+    // Searching the marked area: wander between random points in it until the item glints.
     if (!search || distance(search, position) < 1) {
       const reach = Math.sqrt(rng()) * hunt.radius;
       const angle = rng() * Math.PI * 2;

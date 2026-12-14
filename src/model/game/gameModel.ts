@@ -456,7 +456,6 @@ import {
   type JobNavigationContext,
   type JobScenery,
   jobTarget,
-  lostItemNear,
   projectJobScenery,
 } from "./jobNavigation.ts";
 import { projectJobText, projectPlaceLabel } from "./jobText.ts";
@@ -1847,14 +1846,6 @@ export class GameModel {
     }
   }
 
-  /** The active hunt's actual glint uses the same stable target as its sensed contribution. */
-  markerGlintDisplayed(): void {
-    const glint = this.jobScenery.glint;
-    if (glint) {
-      this.markerTargetDisplayed(glint.id);
-    }
-  }
-
   private markerStore(f: FlightState): TargetKnowledgeStore {
     const progress = this.state.progress[f.galaxy];
     return markerKnowledgeStore(progress, f, (id) => {
@@ -1895,14 +1886,9 @@ export class GameModel {
     const station = object
       ? undefined
       : worldStationById(this.stationContext(f), ECONOMY, f.galaxy, id);
-    const held = this.held;
-    const hunt = held?.type === "hunt" && `job:${held.id}` === id ? held.spot : null;
+    // A Hunt's glint is scenery, even if an old save still knows its point ID.
     const point =
-      object ??
-      station ??
-      landmark ??
-      hunt ??
-      (id === "holodisk" ? this.whirlpoolDiskWaypoint(f) : null);
+      object ?? station ?? landmark ?? (id === "holodisk" ? this.whirlpoolDiskWaypoint(f) : null);
     if (!point || (object && object.hp <= 0)) {
       return null;
     }
@@ -1916,16 +1902,13 @@ export class GameModel {
             ? "discovery"
             : "objective",
       id,
-      identifiable: hunt
-        ? worldDistance(flightWorldContext(f), hunt, f.player) <= JOB_TUNING.hunt.glint
-        : true,
+      identifiable: true,
       known:
         firstIndex(progress.known, id) !== undefined ||
         firstIndex(progress.stations, id) !== undefined ||
         this.scannedSite(id),
-      symbol: hunt
-        ? "job"
-        : object?.kind === "enemy"
+      symbol:
+        object?.kind === "enemy"
           ? storyBoss(f.galaxy, id)
             ? "destination"
             : (edgeMarkerKind(object) ?? "enemy")
@@ -1938,7 +1921,6 @@ export class GameModel {
                 : (DESTINATIONS[id]?.mapKind ?? "destination"),
       x: point.x,
       y: point.y,
-      ...(hunt ? { jobType: "hunt" as const } : {}),
     };
   }
 
@@ -5513,18 +5495,14 @@ export class GameModel {
       inCurrent: inCurrent(f.galaxy, 0, f.player),
       inDanger: this.inDanger,
       jobMoments,
-      lostItemNear: lostItemNear(this.jobNavigation, f),
       moved: Math.hypot(input.move.x, input.move.y) > 0,
       // The hub counts as a station for returns, but its mapping is a new place's.
       newStation: stationsDiscovered.some((id) => id !== HUB_STATION),
       newlyMapped: mapped,
       pennyPoints: unknownPoi,
-      pennyTargetInRange: (id, kind) => {
+      pennyTargetInRange: (id) => {
         if (this.state.flight !== f) {
           return false;
-        }
-        if (kind === "hunt") {
-          return lostItemNear(this.jobNavigation, f) === id;
         }
         const point = this.markerPoint(f, id);
         return (
@@ -5951,9 +5929,11 @@ export class GameModel {
 
   private clearRemovedTracking(f: FlightState): void {
     const other = f.track?.kind === "point" ? f.track : undefined;
+    const held = other && !other.waypoint ? heldJob(f.galaxy, this.state) : undefined;
     if (
       other &&
       (this.targetObject(f, other.id).state === "removed" ||
+        (held?.type === "hunt" && other.id === `job:${held.id}`) ||
         (other.waypoint &&
           !this.markerPoint(f, other.id) &&
           !mapTrackingWaypoint(this.localMap, f, other.id) &&
@@ -7368,10 +7348,18 @@ export class GameModel {
         FLIGHT_GUIDANCE_COPY.huntApproach,
       );
     }
-    if (within(radius) && this.huntApproachHeard(f) && !this.talk.pending(approachId)) {
+    const searchRelevant = holds(radius);
+    const trackingSearch = () => this.trackedQuestTrack(f)?.id === taskQuestId(f.galaxy, held);
+    if (
+      within(radius) &&
+      trackingSearch() &&
+      this.huntApproachHeard(f) &&
+      !this.talk.pending(approachId)
+    ) {
       this.talk.flightGuidance(
-        { id: searchId, once: true, relevant: holds(radius) },
+        { id: searchId, once: true, relevant: () => searchRelevant() && trackingSearch() },
         FLIGHT_GUIDANCE_COPY.huntSearch,
+        FLIGHT_GUIDANCE_COPY.huntSearchReply,
       );
     }
   }
@@ -7419,22 +7407,11 @@ export class GameModel {
         f.tow = wrapPoint(world.worldSide, f.tow);
       }
     } else if (held.type === "hunt") {
-      const { spot, target } = held;
-      const insideSearchArea = () =>
-        worldDistance(flightWorldContext(f), target, f.player) <= JOB_TUNING.hunt.radius;
-      if (!held.entered && insideSearchArea()) {
+      if (
+        !held.entered &&
+        worldDistance(flightWorldContext(f), held.target, f.player) <= JOB_TUNING.hunt.radius
+      ) {
         held.entered = true;
-        if (spot) {
-          this.talk.huntSearchEntered(
-            () =>
-              this.state.flight === f &&
-              this.held === held &&
-              held.target === target &&
-              held.spot === spot &&
-              insideSearchArea() &&
-              !this.huntApproachHeard(f),
-          );
-        }
       }
       const { pickupRadius } = this.content.tuning.flight;
       // The lost item is touched as its glint is drawn, with the pickups' shared reach.

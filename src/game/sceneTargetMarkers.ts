@@ -78,15 +78,10 @@ interface DrawnTarget {
 }
 interface TargetDrawContext {
   readonly enemySprites: ReadonlyMap<string, DrawnTarget>;
-  readonly glintSprite?: DrawnTarget | undefined;
   readonly landmarkSprites: ReadonlyMap<string, DrawnTarget>;
   readonly model: Pick<
     GameModel,
-    | "discoveryCacheDisplayed"
-    | "markerGlintDisplayed"
-    | "markerTargetDisplayed"
-    | "screen"
-    | "state"
+    "discoveryCacheDisplayed" | "markerTargetDisplayed" | "screen" | "state"
   >;
   readonly revealGroups: ReadonlyMap<string, DrawnTarget>;
   readonly salvagedGroups: ReadonlyMap<string, DrawnTarget>;
@@ -154,9 +149,6 @@ export function acknowledgeTargetDraws(context: TargetDrawContext): void {
       seen.add(id);
       model.markerTargetDisplayed(id);
     }
-  }
-  if (context.glintSprite && displayed(context.glintSprite)) {
-    model.markerGlintDisplayed();
   }
 }
 
@@ -439,16 +431,5 @@ export function acknowledgeCachePrimitive(
 ): void {
   if (primitiveDisplayed(context, ink, shape)) {
     context.model.discoveryCacheDisplayed(id);
-  }
-}
-
-/** The hunt's emitted cross shares its existing canonical job identity. */
-export function acknowledgePrimitiveGlint(
-  context: PrimitiveDrawContext,
-  ink: DrawVisibility,
-  shape: PrimitiveTargetShape,
-): void {
-  if (primitiveDisplayed(context, ink, shape)) {
-    context.model.markerGlintDisplayed();
   }
 }

@@ -35,7 +35,6 @@ describe("shared ranges", () => {
     expect(EDGE_MARKERS.range).toBe(TARGET_MARKER_RANGE);
     // One shared range: sensing, the map's reveal, markers and the station indicator.
     expect(CONVERSATION_TUNING.pennyRange).toBe(TARGET_MARKER_RANGE);
-    expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
     expect(EXPLORED_RADIUS).toBe(TARGET_MARKER_RANGE);
     expect(ECONOMY.station.indicatorRange).toBe(TARGET_MARKER_RANGE);
     expect(ACTIVE_CHUNK_RADIUS * CONTENT.tuning.chunkSize).toBe(SIMULATION_RADIUS);

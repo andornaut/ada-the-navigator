@@ -71,11 +71,7 @@ import {
 } from "./sceneRescueHandoff.ts";
 import { LANDMARK_DEPTH, STORY_SHIP } from "./sceneShared.ts";
 import { objectSprite } from "./sceneSprites.ts";
-import {
-  acknowledgePrimitiveGlint,
-  acknowledgePrimitiveTarget,
-  recordPoiArtTop,
-} from "./sceneTargetMarkers.ts";
+import { acknowledgePrimitiveTarget, recordPoiArtTop } from "./sceneTargetMarkers.ts";
 
 /** The scene state and methods this module's functions use. */
 export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
@@ -647,27 +643,7 @@ export function drawJobs(scene: WorldContext): void {
       scene.overlay.lineStyle(2, scene.palette.active, 1 - pulse * 0.5);
       scene.overlay.lineBetween(glint.x - size, glint.y, glint.x + size, glint.y);
       scene.overlay.lineBetween(glint.x, glint.y - size, glint.x, glint.y + size);
-      acknowledgePrimitiveGlint(scene, scene.overlay, {
-        closed: false,
-        filled: false,
-        kind: "path",
-        points: [
-          { x: glint.x - size, y: glint.y },
-          { x: glint.x + size, y: glint.y },
-        ],
-        strokeWidth: 2,
-      });
       recordPoiArtTop(scene, scenery.glint.id, glint.y - size - 1);
-      acknowledgePrimitiveGlint(scene, scene.overlay, {
-        closed: false,
-        filled: false,
-        kind: "path",
-        points: [
-          { x: glint.x, y: glint.y - size },
-          { x: glint.x, y: glint.y + size },
-        ],
-        strokeWidth: 2,
-      });
     }
   }
 }

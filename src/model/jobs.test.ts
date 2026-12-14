@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import * as random from "@andornaut/game-kit/runtime/random";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
@@ -33,8 +33,8 @@ import { exploreAround } from "../testing/explored.ts";
 import { relaunch, supportEntropy } from "../testing/launch.ts";
 import { markdownTable } from "../testing/markdownTable.ts";
 import { chartPrice } from "./chartSales.ts";
-import { ConversationDirector, pennyInstance } from "./conversations/flight/index.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestination, ensureStation, stepFlight, towing } from "./flight/index.ts";
 import { GameModel, newGameState } from "./game/gameModel.ts";
 import {
@@ -185,6 +185,7 @@ function listen(
   point: Vec,
   seconds: number,
   terminalInstance?: string,
+  keepShowing?: (line: NonNullable<GameModel["conversation"]>) => boolean,
 ): string[] {
   const flight = model.state.flight!;
   flight.player = { ...point };
@@ -200,7 +201,9 @@ function listen(
       if (!heard.includes(instance)) {
         heard.push(instance);
       }
-      model.dismissConversation();
+      if (!keepShowing?.(line)) {
+        model.dismissConversation();
+      }
       if (instance === terminalInstance) {
         break;
       }
@@ -1409,27 +1412,6 @@ describe("jobs in play", () => {
     (badJob.tasks[1] as HeldJob).station = "station:nowhere";
     expect(restoreSave(badJob)).toBeNull();
   });
-
-  it("let Penny sense a lost item within 1500 during her usual rest", () => {
-    const { model } = docked();
-    const held = take(model, "hunt");
-    const spot = held.spot!;
-    // Near an uncharted landmark Penny senses an ordinary point (it or a cache beside it), which
-    // starts her 60 s rest.
-    const landmark = landmarkSites(1).find(
-      (site) => distance(site, spot) > 5000 && distance(site, held.target) > 5000,
-    )!;
-    const sensed = listen(model, { x: landmark.x + 600, y: landmark.y }, 2);
-    expect(sensed.filter((instance) => instance.startsWith("penny:1:"))).toHaveLength(1);
-    const instance = `penny:1:job:${held.id}`;
-    expect(listen(model, { x: spot.x + 1501, y: spot.y }, 0.05)).not.toContain(instance);
-    // Listening stops at the sensed line, so the next 30 s follow it directly. The approach
-    // instruction near the ring plays first, the conversation gap before Penny.
-    expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30 + gapSeconds, instance)).toContain(
-      instance,
-    );
-    expect(listen(model, { x: spot.x + 1500, y: spot.y }, 30)).not.toContain(instance);
-  });
 });
 
 describe("hunt guidance", () => {
@@ -1444,6 +1426,24 @@ describe("hunt guidance", () => {
     };
   }
 
+  it("keeps a saved sensed item and its direct point pin off the map and flight markers", () => {
+    const { model } = docked();
+    const held = take(model, "hunt");
+    const id = `job:${held.id}`;
+    const flight = model.state.flight!;
+    flight.track = { id, kind: "point" };
+    flight.player = { x: held.spot!.x + 300, y: held.spot!.y };
+    model.state.progress[1].markerKnowledge = { [id]: "sensed" };
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.flight!.track).toBeUndefined();
+    expect(resumed.map?.searchArea).toEqual({ radius, x: held.target.x, y: held.target.y });
+    expect(resumed.map?.places.find((marker) => marker.id === id)).toMatchObject({
+      x: held.target.x,
+      y: held.target.y,
+    });
+    expect(resumed.targetMarkers(GAME_AREA).map((marker) => marker.id)).not.toContain(id);
+  });
+
   it("gives the approach instruction near the ring, then Penny's sniff inside it, once each", () => {
     const { model } = docked();
     const held = take(model, "hunt");
@@ -1456,7 +1456,37 @@ describe("hunt guidance", () => {
       approach,
     );
     expect(model.state.seenConversations).toContain(approach);
-    const inside = listen(model, ringPoint(held, radius - 1), 5 + gapSeconds);
+    const point = ringPoint(held, radius - 1);
+    const flight = model.state.flight!;
+    const quest = taskQuestId(flight.galaxy, held);
+    const item = `job:${held.id}`;
+    const angle = Math.atan2(held.spot!.y - held.target.y, held.spot!.x - held.target.x);
+    const nearItemOutside = {
+      x: held.target.x + Math.cos(angle) * (radius + 1),
+      y: held.target.y + Math.sin(angle) * (radius + 1),
+    };
+    const bark = `penny:1:${item}`;
+    expect(listen(model, nearItemOutside, gapSeconds + 1)).not.toContain(bark);
+    expect(model.state.seenConversations).not.toContain(search);
+    expect(model.trackedQuest).toBe(quest);
+    const beat: string[] = [];
+    const inside = listen(model, point, 5 + gapSeconds, undefined, (line) => {
+      if (!line.key.startsWith(`${search}:`)) {
+        return false;
+      }
+      if (beat.at(-1) !== line.speaker) {
+        beat.push(line.speaker);
+      }
+      return true;
+    });
+    expect(beat).toEqual(["penny", "ada"]);
+    expect(model.jobScenery.glint).toBeNull();
+    expect(model.targetMarkers(GAME_AREA).map((marker) => marker.id)).toContain(`${item}:search`);
+    const nearItem = { x: held.spot!.x + 300, y: held.spot!.y };
+    expect(listen(model, nearItem, gapSeconds + 1)).not.toContain(bark);
+    expect(model.targetMarkers(GAME_AREA).map((marker) => marker.id)).not.toContain(item);
+    const store = markerKnowledgeStore(model.state.progress[1], flight, () => false);
+    expect(store.get(item)).toBeUndefined();
     expect(inside).toContain(search);
     expect(inside).not.toContain(approach);
     expect(inside).not.toContain("job:searchEntered");
@@ -1499,7 +1529,7 @@ describe("hunt guidance", () => {
   });
 
   it.each(["on entry", "while the entry lines are queued"] as const)(
-    "keeps the Hunt receipt and drops the fallback when the glint is collected %s",
+    "keeps the Hunt receipt and drops pending search guidance when the glint is collected %s",
     (when) => {
       const { model } = docked();
       const held = take(model, "hunt");
@@ -1526,75 +1556,20 @@ describe("hunt guidance", () => {
       expect(resumed.state.economy.stardust).toBe(stardust + held.reward);
       const flight = model.state.flight!;
       expect(model.drainCompletionCues(flight)).toEqual([{ amount: held.reward, kind: "job" }]);
-      expect(listen(model, held.spot!, 2 * gapSeconds)).not.toContain("job:searchEntered");
-      expect(model.state.seenConversations).not.toContain("job:searchEntered");
+      expect(listen(model, held.spot!, 2 * gapSeconds)).not.toContain(
+        `guidance:huntSearch:1:${held.id}`,
+      );
       expect(model.drainCompletionCues(flight)).toEqual([]);
       expect(model.state.economy.stardust).toBe(stardust + held.reward);
     },
   );
-
-  it("drops the pending fallback when Ada leaves the ring before it shows", () => {
-    const { model } = docked();
-    const held = take(model, "hunt");
-    flyTo(model, ringPoint(held, radius - 1));
-    const outside = ringPoint(held, radius + FLIGHT_GUIDANCE_TUNING.huntApproach + 1);
-    expect(listen(model, outside, 2 * gapSeconds)).not.toContain("job:searchEntered");
-    expect(model.state.tasks[1]).toMatchObject({ id: held.id });
-    expect(model.state.seenConversations).not.toContain("job:searchEntered");
-  });
-
-  describe("Ada’s fallback without Astra’s approach cue", () => {
-    afterEach(() => {
-      vi.restoreAllMocks();
-    });
-
-    it.each(["no replacement", "the same offer", "another offer"] as const)(
-      "checks the exact accepted Hunt before showing the line with %s",
-      (replacement) => {
-        // The normal approach cue outranks Ada's fallback. Isolate the fallback's own predicate.
-        vi.spyOn(ConversationDirector.prototype, "flightGuidance").mockImplementation(() => {});
-        const { model, station } = docked();
-        const held = take(model, "hunt");
-        const accepted = model.state.tasks[1];
-        const point = ringPoint(held, radius - 1);
-        model.state.seenConversations.push(pennyInstance(1, `job:${held.id}`));
-        flyTo(model, point);
-        expect(model.state.seenConversations).not.toContain("job:searchEntered");
-
-        if (replacement === "no replacement") {
-          expect(listen(model, point, gapSeconds + 1)).toContain("job:searchEntered");
-          expect(model.state.seenConversations).toContain("job:searchEntered");
-          return;
-        }
-
-        expect(model.dropJob()).toBe(true);
-        model.state.docked = station.id;
-        const replacementId = replacement === "the same offer" ? held.id : `${held.id}:replacement`;
-        if (replacementId !== held.id) {
-          const board = model.state.jobs.boards[1]![station.id]!;
-          const original = board.find(({ id }) => id === held.id)!;
-          board.push({ ...original, id: replacementId });
-          model.state.seenConversations.push(pennyInstance(1, `job:${replacementId}`));
-        }
-        expect(model.acceptJob(replacementId)).toBe("accepted");
-        expect(model.state.tasks[1]).not.toBe(accepted);
-        expect(model.state.tasks[1]).toMatchObject({ id: replacementId, target: held.target });
-        model.undock();
-        // Before another entry can be generated, the old request is no longer eligible.
-        expect(model.conversation?.key).not.toBe("job:searchEntered:0");
-        expect(model.state.seenConversations).not.toContain("job:searchEntered");
-        expect(listen(model, point, gapSeconds + 1)).toContain("job:searchEntered");
-      },
-    );
-  });
 });
 
 describe("job conversations", () => {
-  it("include the tow, search and every galaxy's lore lines", () => {
+  it("include the tow and every galaxy's lore lines", () => {
     expect(CONVERSATIONS.map(({ id }) => id)).toEqual(
       expect.arrayContaining([
         "job:towAttached",
-        "job:searchEntered",
         "jobLore:1:0",
         "jobLore:1:1",
         "jobLore:2:0",

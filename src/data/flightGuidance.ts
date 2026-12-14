@@ -7,6 +7,7 @@ export const FLIGHT_GUIDANCE_COPY = {
     text: "That's our search area. Look for a glint inside the ring.",
   },
   huntSearch: { speaker: "penny", text: "Sniff, sniff." },
+  huntSearchReply: { speaker: "ada", text: "It's around here somewhere." },
   lowAmmo: { speaker: "astra", text: "{weapon} ammo's low. The Laser's ready." },
   shieldOre: {
     speaker: "astra",

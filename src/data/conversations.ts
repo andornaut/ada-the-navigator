@@ -97,7 +97,7 @@ export type ConversationTrigger =
 export type EncounterCue = "familyInSight" | "hubNear" | "stationNear";
 
 /** Held-job moments with their own lines. */
-export type JobMoment = "searchEntered" | "towAttached";
+export type JobMoment = "towAttached";
 
 /** Ada's and Penny's portrait moods; a line that names none shows neutral. */
 export type Mood = "happy" | "neutral" | "upset";
@@ -795,13 +795,6 @@ export const CONVERSATIONS: readonly Conversation[] = [
     priority: "lore",
     repeat: "never",
     trigger: { kind: "job", moment: "towAttached" },
-  },
-  {
-    id: "job:searchEntered",
-    lines: [line("ada", "It's around here somewhere. Penny, can you help?")],
-    priority: "lore",
-    repeat: "never",
-    trigger: { kind: "job", moment: "searchEntered" },
   },
   ...GALAXY_NUMBERS.flatMap((galaxy) =>
     (JOB_LORE[galaxy] ?? []).map((text, index): Conversation => ({

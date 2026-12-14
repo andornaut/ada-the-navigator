@@ -24,7 +24,6 @@ function fixture() {
     { hp: 1, id: "target", kind: "destination", radius: 20, x: 0, y: 0 },
   ];
   const displayed = vi.spyOn(model, "markerTargetDisplayed").mockImplementation(() => {});
-  const glint = vi.spyOn(model, "markerGlintDisplayed").mockImplementation(() => {});
   const node = {
     alpha: 1,
     getBounds: () => ({ bottom: 20, left: -5, right: 15, top: 0 }),
@@ -39,7 +38,7 @@ function fixture() {
     settingsOpen: false,
     warpCover: false,
   };
-  return { context, displayed, glint, node };
+  return { context, displayed, node };
 }
 
 describe("actual target render acknowledgment", () => {

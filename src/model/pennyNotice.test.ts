@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
-import { JOB_TUNING } from "../data/jobs.ts";
-import { TARGET_MARKER_RANGE } from "../data/ranges.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import {
@@ -31,7 +29,6 @@ const facts: ConversationFacts = {
   inCurrent: false,
   inDanger: false,
   jobMoments: [],
-  lostItemNear: null,
   moved: false,
   newStation: false,
   newlyMapped: [],
@@ -150,7 +147,6 @@ describe("Penny's actual presentation acknowledgement", () => {
     expect(
       pennyPoints({ flight, holodiskWaypoint: false, progress: { known: [], stations: [] } }, []),
     ).toEqual([]);
-    expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
 });
 

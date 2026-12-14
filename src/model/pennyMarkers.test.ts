@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { SUNFLOWER_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { enemyDefinition } from "../data/enemyCatalog.ts";
-import { JOB_TUNING } from "../data/jobs.ts";
 import { isNeedleCourseStart, NEEDLE } from "../data/needle.ts";
 import { PHANTOM_FLAGSHIP } from "../data/phantom.ts";
 import { TARGET_MARKER_RANGE } from "../data/targetMarkers.ts";
@@ -475,7 +474,6 @@ describe("production unified marker facade", () => {
     place.x = 1450;
     model.state.notice = "Another notice";
     expect(model.targetMarkers(GAME_AREA).map(({ id }) => id)).toEqual([place.id]);
-    expect(JOB_TUNING.hunt.penny).toBe(TARGET_MARKER_RANGE);
   });
   it("does not replace an existing marker with a nearer target and represents both sensed IDs", () => {
     const { flight, model, place, store } = fixture();
