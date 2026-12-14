@@ -123,8 +123,7 @@ export const WEAPON_FILLS: Readonly<Record<Weapon, string>> = {
   scattershot: COLOURS.scattershotFace,
 };
 
-// The count follows selection: cream when selected, otherwise grey, including zero.
-// Refill labels stay cream and refusal tints only the glyph.
+// Inactive counts use grey and refill labels use cream, including when the weapon is inactive.
 export const AMMO_COUNT_TEXT = { inactive: COLOURS.inactiveCount, normal: COLOURS.cream } as const;
 
 const INK = COLOURS.ink;
@@ -316,7 +315,8 @@ ${keysOf(WEAPON_FILLS)
   color:${HUD_DISC_STATES.empty.glyph}
 }
 .ada-controls .ada-weapon[data-state=selected] .ada-ammo{
-  color:${AMMO_COUNT_TEXT.normal}
+  background:${HUD_DISC_STATES.selected.face};
+  color:${HUD_DISC_STATES.selected.glyph}
 }
 .ada-controls .ada-weapon[data-state=selected]{
   color:${HUD_DISC_STATES.selected.glyph}

@@ -104,15 +104,15 @@ describe("HUD weapon buttons", () => {
     expect(contrast(WEAPON_DISABLED_MARK.slice(1), face.slice(1))).toBeCloseTo(3.13, 2);
     // The cream face inside the idle ring's inner ink is 25 across, to r12.5.
     expect(HUD_BUTTON.disc - 2 * HUD_BUTTON.annulus).toBe(25);
-    // Active counts and refill labels use cream; inactive counts use grey.
     expect(WEAPON_STYLE).not.toMatch(/#f0bd68|pixelated/u);
-    for (const selector of [
-      ".ada-controls .ada-weapon[data-state=selected] .ada-ammo",
-      ".ada-controls .ada-ammo-gain",
-    ]) {
-      const rule = WEAPON_STYLE.split("}").find((part) => part.includes(`${selector}{`));
-      expect(rule).toContain(`color:${AMMO_COUNT_TEXT.normal}`);
-    }
+    const rules = WEAPON_STYLE.split("}");
+    const selectedCount = rules.find((part) =>
+      part.includes(".ada-controls .ada-weapon[data-state=selected] .ada-ammo{"),
+    );
+    expect(selectedCount).toContain(`background:${face};`);
+    expect(selectedCount).toContain(`color:${glyph}`);
+    const gain = rules.find((part) => part.includes(".ada-controls .ada-ammo-gain{"));
+    expect(gain).toContain(`color:${AMMO_COUNT_TEXT.normal}`);
   });
 
   describe("the selected weapon's face", () => {
@@ -220,7 +220,7 @@ describe("HUD weapon buttons", () => {
     );
   });
 
-  it("draws each count in a navy pill below the disc, clear of the name tab", () => {
+  it("draws inactive counts in a navy pill below the disc, clear of the name tab", () => {
     expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });
     const counts = WEAPON_STYLE.split("}").find((part) =>
