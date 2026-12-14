@@ -26,16 +26,6 @@ export const WEAPON_DETAIL_LINES = {
   ],
 } as const satisfies Readonly<Record<Weapon, readonly string[]>>;
 
-/** What the next weapon level adds, for the upgrade detail card. */
-export const WEAPON_UPGRADE_LINES = {
-  heavyMissile: ["Hits harder."],
-  laser: ["Bolts travel faster and hit harder."],
-  multiLaser: ["Two more bolts."],
-  phaser: ["Hits harder."],
-  rapidMissile: ["Fires faster and hits harder."],
-  scattershot: ["Three more pellets and faster fire."],
-} as const satisfies Readonly<Record<Weapon, readonly string[]>>;
-
 export const WEAPON_DETAIL_LABELS = {
   detailAmmoLeft: "Ammo: {count} left",
   detailIncludesAmmo: "Comes with 3 ammo packs.",

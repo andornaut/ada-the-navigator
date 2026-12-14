@@ -72,5 +72,6 @@ export {
 } from "./touchChrome.ts";
 export { trackingLabel } from "./trackingLabel.ts";
 export { createUpdateCard, type UpdateCardOptions } from "./updateCard.ts";
+export { upgradeableItemDetail, upgradeDetailTitle } from "./upgradeableItemDetail.ts";
 export { createUseDisc } from "./useDisc.ts";
 export { createWeaponSelector, type WeaponChoice, type WeaponLabels } from "./weapons.ts";

@@ -31,6 +31,7 @@ import {
 } from "../actions/index.ts";
 import { currentView, inCurrentView, rootPressGuard } from "../actions/pressScope.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
+import { mountDetailContent } from "../detailCardFrame.ts";
 import { createDialoguePaging, DIALOGUE_PANEL_STYLE } from "../dialoguePanel.ts";
 import { miningContractOreText, setDialogueText } from "../dialogueText.ts";
 import {
@@ -51,6 +52,11 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { trackingLabel } from "../trackingLabel.ts";
+import {
+  renderUpgradeableItemDetail,
+  upgradeableItemDetail,
+  upgradeDetailTitle,
+} from "../upgradeableItemDetail.ts";
 import * as stationSource from "./station.ts";
 import { stationBack, stationJobsRows, stationJobsShown, stationProjectsShown } from "./station.ts";
 import { stationJobRowTree, stationJobTypeLabel } from "./stationJobsTree.ts";
@@ -1053,6 +1059,7 @@ function constructedStation(
     itemDetailProse,
     jobArtKind,
     miningContractOreText,
+    mountDetailContent,
     mountLayout,
     options,
     parent,
@@ -1061,6 +1068,7 @@ function constructedStation(
     readViewUnit,
     refuse: vi.fn(),
     renderItemDetailHeader,
+    renderUpgradeableItemDetail,
     setButtonRole,
     setDialogueText,
     setFocusRingInset: vi.fn(),
@@ -1076,6 +1084,7 @@ function constructedStation(
     stationMenuTree,
     stationShopRowTree,
     trackingLabel,
+    upgradeDetailTitle,
     window: win,
   });
   const station = runInContext(compiledStation, context) as ReturnType<
@@ -1253,15 +1262,10 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   const row = f.parent.querySelector('[data-item="item-0"]')!;
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
-    item: {
-      description: "Absorbs damage.",
-      level: 3,
-      levelSubtitle: "Level 3 of 4",
-      name: "Shield",
-    },
+    item: upgradeableItemDetail({ id: "tractor", kind: "equipment" }, 3),
     kind: "confirm",
     price: 10,
-    title: "Buy Shield?",
+    title: "Buy Tractor beam [3]?",
   });
   expect(
     resolveHold(f.parent as unknown as HTMLElement, row as unknown as HTMLElement),
@@ -1269,19 +1273,15 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   f.activate(row);
   expect(f.request).toHaveBeenCalledExactlyOnceWith("item-0");
   const confirmation = f.native.get("confirm-cancel-x")!;
-  expect(confirmation.title.textContent).toBe("Shield");
-  expect(confirmation.card.getAttribute("aria-label")).toBe("Buy Shield?");
+  expect(confirmation.title.textContent).toBe("Tractor beam [3]");
+  expect(confirmation.card.getAttribute("aria-label")).toBe("Buy Tractor beam [3]?");
   expect(confirmation.card.hasAttribute("aria-labelledby")).toBe(false);
   expect(confirmation.title.children).toHaveLength(2);
-  expect(confirmation.title.querySelector(".ada-shop-tier-pips")?.children).toHaveLength(3);
+  expect(confirmation.title.querySelector(".ada-level-pips")?.children).toHaveLength(3);
   expect(f.doc.activeElement).toBe(f.action("confirm-buy"));
   const detail = confirmation.body;
-  expect(detail.children.slice(0, 3).map((node) => node.textContent)).toEqual([
-    "Level 3 of 4",
-    "Absorbs damage.",
-    "10",
-  ]);
-  expect(detail.children[0]!.classList.contains("ada-detail-level")).toBe(true);
+  expect(detail.textContent).toContain("Each level pulls pickups from farther away");
+  expect(f.action("confirm-cancel").textContent).toContain("Back");
   expect(detail.querySelectorAll(".ada-confirm-left")).toEqual([]);
   expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe("10");
   f.activate(f.action("confirm-cancel"));

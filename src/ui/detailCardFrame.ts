@@ -10,6 +10,33 @@ type DetailContentSchema = {
   field: { props: HTMLElement; slots: never };
 };
 
+export function mountDetailContent(host: HTMLElement, fields: readonly HTMLElement[]) {
+  host.classList.add("ada-detail-body");
+  return mountLayout<DetailContentSchema>(
+    {
+      components: {
+        field: {
+          create: (element) => ({ dispose() {}, element, slots: {}, update() {} }),
+          slots: [],
+        },
+      },
+      host,
+    },
+    {
+      children: fields.map((element, index) => ({
+        component: "field",
+        key: String(index),
+        kind: "component",
+        props: element,
+      })),
+      gap: CARD_CONTENT.gap,
+      key: "detail-content",
+      kind: "stack",
+      padding: 0,
+    },
+  );
+}
+
 /**
  * The static layout owns the body structure on a Kit card. Each detail tree mounts its keyed
  * actions in the card's pinned footer.
@@ -19,44 +46,28 @@ export function createDetailCardFrame(
   close: HTMLButtonElement,
   dialog: "resource" | "weapon-detail",
   footerAction: "back" | "close",
+  id = `ada-card-${dialog}`,
 ) {
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
-  const card = createKitCard(
-    document,
-    close,
-    { id: `ada-card-${dialog}`, size: "small", title: "" },
-    () => presentedFooterActions(card.footer),
+  const card = createKitCard(document, close, { id, size: "small", title: "" }, () =>
+    presentedFooterActions(card.footer),
   );
   card.card.dataset.dialog = dialog;
   const levelSubtitle = createItemLevelSubtitle();
   const description = createCardNote();
+  const maxed = createCardNote();
+  maxed.classList.add("ada-detail-maxed");
+  maxed.hidden = true;
   const quantity = document.createElement("div");
   quantity.hidden = true;
-  const content = mountLayout<DetailContentSchema>(
-    {
-      components: {
-        field: {
-          create: (element) => ({ dispose() {}, element, slots: {}, update() {} }),
-          slots: [],
-        },
-      },
-      host: card.body,
-    },
-    {
-      children: [
-        { component: "field", key: "level", kind: "component", props: levelSubtitle },
-        { component: "field", key: "description", kind: "component", props: description },
-        { component: "field", key: "quantity", kind: "component", props: quantity },
-      ],
-      gap: CARD_CONTENT.gap,
-      key: "detail-content",
-      kind: "stack",
-      padding: 0,
-    },
-  );
-  card.body.classList.add("ada-detail-body");
+  const content = mountDetailContent(card.body, [
+    levelSubtitle,
+    description,
+    quantity,
+    ...(dialog === "weapon-detail" ? [maxed] : []),
+  ]);
   const actions = card.footer;
   setFooterAction(footerAction, actions);
   modal.append(card.frame);
@@ -70,6 +81,7 @@ export function createDetailCardFrame(
       card.dispose();
     },
     levelSubtitle,
+    maxed,
     modal,
     quantity,
   };

@@ -135,6 +135,7 @@ import {
   stationRow,
   storyPageView,
   trackingLabel,
+  upgradeDetailTitle,
 } from "../ui/index.ts";
 import { SAFE_AREA, VIEW_HOST_ID } from "../ui/layout/index.ts";
 import { readTitleScreen, StoryShell, type TitleScreenArt } from "../ui/start/index.ts";
@@ -1228,11 +1229,19 @@ export function buildScene(scene: UiContext): void {
         return { kind: "refused" };
       }
       const request = scene.model.requestPurchase(offer.item);
-      const detail = shopItemDetail(ECONOMY, labels, offer);
+      const flight = scene.model.state.flight;
+      const detail = shopItemDetail(ECONOMY, labels, offer, {
+        ownedWeapon: (weapon) => scene.model.weapons().find(({ id }) => id === weapon),
+        ...(flight && offer.item.kind === "track" && offer.item.track === "shield"
+          ? { shieldHealth: { capacity: scene.model.shieldMax, shield: flight.shield } }
+          : {}),
+      });
+      const detailTitle =
+        "identity" in detail ? upgradeDetailTitle(detail) : itemDetailName(detail);
       const details = {
         action: label("confirmBuy"),
         item: detail,
-        title: fill(label("confirmTitle"), { name: itemDetailName(detail) }),
+        title: fill(label("confirmTitle"), { name: detailTitle }),
       };
       if (request.kind === "confirm") {
         return { ...details, kind: "confirm", price: request.price };

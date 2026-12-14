@@ -1,13 +1,13 @@
 import type { LayoutNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import type { AdaLayoutSchema } from "../layoutTree.ts";
+import type { UpgradeableItemDetail } from "../upgradeableItemDetail.ts";
 
 export type WeaponDetailAction = "close-weapon-detail" | "dismiss-weapon-detail";
 
 export interface WeaponDetailData {
   readonly closeLabel: string;
-  readonly lines: readonly string[];
-  readonly title: string;
+  readonly detail?: UpgradeableItemDetail;
 }
 
 export type WeaponDetailSchema = AdaLayoutSchema<WeaponDetailAction> & {

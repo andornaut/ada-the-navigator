@@ -7,6 +7,7 @@ import { adaActions } from "../actions/index.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
 import { compactLevelName } from "../compactLevelName.ts";
 import { HUD_BUTTON, units } from "../layout/index.ts";
+import { upgradeableItemDetail } from "../upgradeableItemDetail.ts";
 import { createWeaponDetailCard } from "./weaponDetailCard.ts";
 
 const fixture = vi.hoisted(() => {
@@ -276,7 +277,8 @@ function attach(root: InstanceType<typeof fixture.Node>) {
 }
 function detailParts() {
   // The description and quantity follow the optional subtitle in the body stack.
-  return [...fixture.card.body.children[0]!.children.slice(1), fixture.card.footer];
+  const [, description, quantity] = fixture.card.body.children[0]!.children;
+  return [description!, quantity!, fixture.card.footer];
 }
 
 function attachedActionRoot(root = new fixture.Node()) {
@@ -299,10 +301,13 @@ it("uses the shared card and reports exactly one pause/close transition, restori
     onOpenChange,
   });
   expect(resource.isOpen()).toBe(false);
-  resource.open("Ore", ["Approved description"], origin as unknown as HTMLElement);
+  resource.open(
+    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
+    origin as unknown as HTMLElement,
+  );
   expect(resource.isOpen()).toBe(true);
-  expect(fixture.card.title.textContent).toBe("Ore");
-  expect(detailParts()[0]!.children[0]!.textContent).toBe("Approved description");
+  expect(fixture.card.title.textContent).toBe("Laser");
+  expect(detailParts()[0]!.children[0]!.textContent).toBe(weaponDetailLines("laser", 1)[0]);
   expect(onOpenChange).toHaveBeenLastCalledWith(true);
   expect(fixture.card.fit).toHaveBeenCalledOnce();
   detailParts()
@@ -329,9 +334,15 @@ it("reopens with current content and traps Tab on the close control", () => {
     closeLabel: "Close",
     onOpenChange: vi.fn(),
   });
-  resource.open("Ore", ["First"], origin as unknown as HTMLElement);
+  resource.open(
+    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
+    origin as unknown as HTMLElement,
+  );
   resource.close();
-  resource.open("Stardust", ["Second"], origin as unknown as HTMLElement);
+  resource.open(
+    upgradeableItemDetail({ id: "phaser", kind: "weapon" }, 1),
+    origin as unknown as HTMLElement,
+  );
   const target = document.activeElement;
   const event = Object.assign(new Event("keydown", { cancelable: true }), {
     composedPath: () => [target, document, document.defaultView],
@@ -339,12 +350,12 @@ it("reopens with current content and traps Tab on the close control", () => {
   });
   document.defaultView!.dispatchEvent(event);
   expect(event.defaultPrevented).toBe(true);
-  expect(fixture.card.title.textContent).toBe("Stardust");
-  expect(detailParts()[0]!.children[0]!.textContent).toBe("Second");
+  expect(fixture.card.title.textContent).toBe("Phaser");
+  expect(detailParts()[0]!.children[0]!.textContent).toBe(weaponDetailLines("phaser", 1)[0]);
   resource.dispose();
 });
 
-it("puts a Ship level subtitle before the description and clears it on reuse", () => {
+it("keeps a separate maximum-level note and clears it when the modal is reused", () => {
   vi.stubGlobal("document", {
     createElement: (tag: string) =>
       Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
@@ -354,21 +365,21 @@ it("puts a Ship level subtitle before the description and clears it on reuse", (
     onOpenChange: vi.fn(),
   });
   const origin = new fixture.Node() as unknown as HTMLElement;
-  const identity = { ammo: 0, id: "rapidMissile", level: 3 } as const;
-  detail.open("Rapid Missile", ["Description"], origin, {
-    ...identity,
-    levelSubtitle: "Level 3 of 4",
-  });
-  const [subtitle, description, amount] = fixture.card.body.children[0]!.children;
-  expect(fixture.card.title.textContent).toBe("Rapid Missile");
-  expect(fixture.card.title.children[0]!.children[1]!.children).toHaveLength(3);
-  expect(subtitle).toMatchObject({ hidden: false, textContent: "Level 3 of 4" });
-  expect(description!.textContent).toBe("Description");
-  expect(amount!.textContent).toBe("0");
+  detail.open(upgradeableItemDetail({ id: "tractor", kind: "equipment" }, 4), origin);
+  const [subtitle, description, quantity, maxed] = fixture.card.body.children[0]!.children;
+  expect(fixture.card.title.textContent).toBe("Tractor beam [4]");
+  expect(subtitle?.hidden).toBe(true);
+  expect(description!.textContent).toBe("Pulls nearby pickups toward your ship.");
+  expect(quantity?.hidden).toBe(true);
+  expect(maxed).toMatchObject({ hidden: false, textContent: "Fully upgraded." });
   detail.close();
-  detail.open("Rapid Missile", ["Description"], origin, identity);
+  detail.open(
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 3, { ammo: 0 }),
+    origin,
+  );
   expect(fixture.card.title.textContent).toBe("Rapid Missile [3]");
-  expect(subtitle).toMatchObject({ hidden: true, textContent: "" });
+  expect(quantity!.textContent).toBe("0");
+  expect(maxed).toMatchObject({ hidden: true, textContent: "" });
   detail.dispose();
 });
 
@@ -384,10 +395,8 @@ it.each([1, 3])(
       onOpenChange: vi.fn(),
     });
     detail.open(
-      "Rapid Missile",
-      weaponDetailLines("rapidMissile", level),
+      upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, level, { ammo: 0 }),
       new fixture.Node() as unknown as HTMLElement,
-      { ammo: 0, ammoLabel: "Ammo", id: "rapidMissile", level },
     );
     const [icon, label] = fixture.card.title.children;
     expect(label!.textContent).toBe(compactLevelName(level, "Rapid Missile"));
@@ -422,16 +431,14 @@ it("keeps an unowned preview unnumbered without inventing owned level metadata",
     onOpenChange: vi.fn(),
   });
   detail.open(
-    "Rapid Missile",
-    [WEAPON_DETAIL_LABELS.detailIncludesAmmo],
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 1, { includesAmmo: true }),
     new fixture.Node() as unknown as HTMLElement,
-    { id: "rapidMissile" },
   );
   const [icon, label] = fixture.card.title.children;
   expect(label!.textContent).toBe("Rapid Missile");
-  expect(icon!.dataset).not.toHaveProperty("level");
+  expect(icon!.dataset.level).toBe("1");
   expect(icon!.children[1]!.children).toHaveLength(0);
-  expect(detailParts()[0]!.children[0]!.textContent).toBe(WEAPON_DETAIL_LABELS.detailIncludesAmmo);
+  expect(detailParts()[1]!.textContent).toBe(WEAPON_DETAIL_LABELS.detailIncludesAmmo);
   detail.dispose();
 });
 
@@ -445,10 +452,8 @@ it("renders basic Laser's existing glyph and Unlimited row without a level-one s
     onOpenChange: vi.fn(),
   });
   detail.open(
-    "Laser",
-    weaponDetailLines("laser", 1),
+    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1, { ammo: null }),
     new fixture.Node() as unknown as HTMLElement,
-    { ammo: null, ammoLabel: "Ammo", id: "laser", level: 1 },
   );
   const [icon, label] = fixture.card.title.children;
   expect(label!.textContent).toBe("Laser");
@@ -462,10 +467,8 @@ it("renders basic Laser's existing glyph and Unlimited row without a level-one s
   );
   detail.close();
   detail.open(
-    "Rapid Missile",
-    [WEAPON_DETAIL_LABELS.detailIncludesAmmo],
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 1),
     new fixture.Node() as unknown as HTMLElement,
-    { id: "rapidMissile" },
   );
   expect(row.hidden).toBe(true);
   expect(row.children).toEqual([]);
@@ -489,10 +492,8 @@ it("retains native content nodes and original close actions across current view,
   });
   const [description, quantity, footer] = detailParts();
   detail.open(
-    "Rapid Missile",
-    weaponDetailLines("rapidMissile", 3),
+    upgradeableItemDetail({ id: "rapidMissile", kind: "weapon" }, 3, { ammo: 0 }),
     origin as unknown as HTMLElement,
-    { ammo: 0, ammoLabel: "Ammo", id: "rapidMissile", level: 3 },
   );
   expect(beforeOpen()).toBe(false);
   const dismiss = footer!.querySelector('[data-action="dismiss-weapon-detail"]')!;
@@ -506,12 +507,10 @@ it("retains native content nodes and original close actions across current view,
   expect(onOpenChange.mock.calls).toEqual([[true], [false]]);
   expect(origin.focus).toHaveBeenCalledOnce();
   expect(openCapture()).toBe(false);
-  detail.open("Laser", weaponDetailLines("laser", 1), origin as unknown as HTMLElement, {
-    ammo: null,
-    ammoLabel: "Ammo",
-    id: "laser",
-    level: 1,
-  });
+  detail.open(
+    upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1, { ammo: null }),
+    origin as unknown as HTMLElement,
+  );
   expect(detailParts()).toEqual([description, quantity, footer]);
   expect(footer!.querySelector('[data-action="dismiss-weapon-detail"]')).toBe(dismiss);
   expect(quantity!.children[1]!.textContent).toBe("Unlimited");
@@ -562,7 +561,10 @@ it("audits the completed dynamic tree before opening or focusing an unbound cont
   modal.append(rogue);
   try {
     expect(() =>
-      detail.open("Laser", ["Approved description"], new fixture.Node() as unknown as HTMLElement),
+      detail.open(
+        upgradeableItemDetail({ id: "laser", kind: "weapon" }, 1),
+        new fixture.Node() as unknown as HTMLElement,
+      ),
     ).toThrow("has no action binding");
     expect(modal.hidden).toBe(true);
     expect(fixture.card.fit).not.toHaveBeenCalled();

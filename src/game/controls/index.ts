@@ -22,8 +22,6 @@ import { BUILD_LABEL } from "../../buildLabel.ts";
 import { CONTENT } from "../../data/content.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { Weapon } from "../../data/types.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
-import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import {
   coarsePointer,
   type ControlSample,
@@ -36,12 +34,7 @@ import {
   useDiscShown,
 } from "../../input/index.ts";
 import type { RequiredReady } from "../../loading/index.ts";
-import {
-  type ContextQuestDetails,
-  type ItemGain,
-  type UseAction,
-  weaponName,
-} from "../../model/index.ts";
+import type { ContextQuestDetails, ItemGain, UseAction } from "../../model/index.ts";
 import type { UpdateOffer } from "../../pwa/index.ts";
 import {
   type AchievementEntry,
@@ -83,11 +76,11 @@ import {
   REFUSAL_CUE,
   registerForegroundSurface,
   registerGameEscape,
-  shieldDetails,
   type StatusView,
   STICK_DEPTHS,
   stickViews,
   type UpdateCardOptions,
+  upgradeableItemDetail,
   type WeaponChoice,
   type WeaponLabels,
 } from "../../ui/index.ts";
@@ -627,16 +620,12 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
       if (!state.accepts() || !statusView) {
         return;
       }
-      const details = shieldDetails(options.shieldLabel, statusView);
-      const icon = document.createElement("span");
-      icon.className = "ada-detail-unlimited-icon";
-      icon.style.setProperty("--glyph", `url('${uiIconUrl("shield")}')`);
-      icon.setAttribute("aria-hidden", "true");
-      resource.open(details.title, details.text, origin, {
-        icon,
-        level: statusView.level,
-        quantity: details.quantity,
-      });
+      weaponDetail.open(
+        upgradeableItemDetail({ id: "shield", kind: "equipment" }, statusView.level, {
+          shieldHealth: statusView,
+        }),
+        origin,
+      );
     },
     reducedMotion: () => reducedMotion,
     shieldLabel: options.shieldLabel,
@@ -651,15 +640,10 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
         return;
       }
       weaponDetail.open(
-        weaponName(CONTENT.labels, choice.id),
-        weaponDetailLines(choice.id, choice.level),
-        origin,
-        {
+        upgradeableItemDetail({ id: choice.id, kind: "weapon" }, choice.level, {
           ammo: choice.ammo,
-          ammoLabel: CONTENT.labels.ammo ?? "",
-          id: choice.id,
-          level: choice.level,
-        },
+        }),
+        origin,
       );
     },
     onSelect: (weapon) => state.accepts() && options.onWeaponSelect(weapon),

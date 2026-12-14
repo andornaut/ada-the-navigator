@@ -10,6 +10,7 @@ import { newEconomy } from "../model/upgrades.ts";
 import { SHIPPED_SHIP_SOURCES } from "../testing/shippedShipSources.ts";
 import { itemDetailName } from "./itemDetailContent.ts";
 import { itemGlyph, shopDisplayPrice, shopItemDetail, stationRow } from "./shopView.ts";
+import { upgradeableItemDetail, upgradeDetailTitle } from "./upgradeableItemDetail.ts";
 
 const publicFile = (path: string) => new URL(`../../public${path}`, import.meta.url);
 
@@ -97,10 +98,10 @@ describe("shop rows on the station view", () => {
       owned: false,
       price: 900,
     } as const;
-    expect(shopItemDetail(ECONOMY, labels, shield)).toEqual({
-      description: ["A bigger shield that refills faster."],
+    expect(shopItemDetail(ECONOMY, labels, shield)).toMatchObject({
+      description: expect.arrayContaining(["Each level adds 5 shield HP."]),
+      identity: { id: "shield", kind: "equipment" },
       level: 3,
-      levelSubtitle: "Level 3 of 4",
       name: "Shield",
     });
     expect(stationRow(ECONOMY, labels, 900, shield)).toMatchObject({ level: "Level 3", tier: 3 });
@@ -112,6 +113,9 @@ describe("shop rows on the station view", () => {
     } as const;
     const pack = shopItemDetail(ECONOMY, labels, ammo);
     expect(pack).toEqual({ description: "", name: "Heavy Missile ammo", quantity: "×75" });
+    if ("identity" in pack) {
+      throw new Error("Ammo packs are not upgrades");
+    }
     expect(itemDetailName(pack)).toBe("Heavy Missile ammo [×75]");
     expect(stationRow(ECONOMY, labels, 900, ammo)).toMatchObject({ level: "×75" });
     expect(stationRow(ECONOMY, labels, 900, ammo).tier).toBeUndefined();
@@ -177,9 +181,11 @@ describe("shop rows on the station view", () => {
       const list = stationRow(ECONOMY, labels, 0, row);
       const detail = shopItemDetail(ECONOMY, labels, row);
       expect(list.level).toBe("Level 2");
-      expect(itemDetailName(detail)).toBe(list.name);
-      expect(detail.levelSubtitle).toBe("Level 2 of 4");
-      expect(detail.description).not.toContain(detail.levelSubtitle);
+      if (!("identity" in detail)) {
+        throw new Error("Expected an upgrade");
+      }
+      expect(upgradeDetailTitle(detail)).toBe(`${list.name} [2]`);
+      expect(detail.description).toEqual(upgradeableItemDetail(detail.identity, 2).description);
     }
   });
 
@@ -189,22 +195,72 @@ describe("shop rows on the station view", () => {
     const item = { kind: "track", track: "engine" } as const;
     economy.levels.engine = 3;
     const early = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 4));
-    expect(early).toMatchObject({
-      description: ["Raises your top speed and helps you accelerate and turn faster."],
-      levelSubtitle: "Level 3 of 4",
-    });
     const available = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 5));
-    expect(available).toMatchObject({
-      description: ["Raises top speed and shortens acceleration."],
-      level: 4,
-      levelSubtitle: "Level 4 of 4",
-    });
     economy.levels.engine = 4;
     const retained = shopItemDetail(ECONOMY, labels, shopRow(ECONOMY, economy, item, 1));
-    expect(retained).toMatchObject({
-      description: ["Fully upgraded."],
+    const description = [
+      "Raises your top speed and helps you accelerate and turn faster.",
+      "Each level raises top speed and improves acceleration and turning.",
+    ];
+    expect(early).toMatchObject({ description, level: 3 });
+    expect(available).toMatchObject({
+      description: description.slice(0, 1),
       level: 4,
-      levelSubtitle: "Level 4 of 4",
+      maxed: "Fully upgraded.",
+    });
+    expect(retained).toEqual(available);
+  });
+
+  it.each(["multiLaser", "scattershot"] as const)(
+    "uses the offered %s projectile count with the weapon's actual ammunition",
+    (weapon) => {
+      const economy = newEconomy(ECONOMY);
+      economy.ownedWeapons.push(weapon);
+      economy.levels.weapons[weapon] = 2;
+      const offer = shopRow(ECONOMY, economy, { kind: "weaponUpgrade", weapon }, 5);
+      const shop = shopItemDetail(ECONOMY, CONTENT.labels, offer, {
+        ownedWeapon: () => ({ ammo: 123, level: 2 }),
+      });
+      const ship = upgradeableItemDetail({ id: weapon, kind: "weapon" }, 3, { ammo: 123 });
+      expect(shop).toEqual(ship);
+      expect(shop.description[0]).toContain(
+        weapon === "multiLaser" ? "7 laser bolts" : "17 short-range pellets",
+      );
+      expect(shop).toMatchObject({ amount: { value: "123" } });
+    },
+  );
+
+  it("keeps the offered max-level weapon description and replaces only its level summary", () => {
+    const weapon = "multiLaser";
+    const economy = newEconomy(ECONOMY);
+    economy.ownedWeapons.push(weapon);
+    economy.levels.weapons[weapon] = 3;
+    const detail = shopItemDetail(
+      ECONOMY,
+      CONTENT.labels,
+      shopRow(ECONOMY, economy, { kind: "weaponUpgrade", weapon }, 5),
+    );
+    expect(detail).toMatchObject({
+      description: ["Fires a fan of 9 laser bolts."],
+      level: 4,
+      maxed: "Fully upgraded.",
+    });
+  });
+
+  it("keeps the actual tier and ammunition when inspecting an owned weapon row", () => {
+    const weapon = "multiLaser";
+    const economy = newEconomy(ECONOMY);
+    economy.ownedWeapons.push(weapon);
+    const row = shopRow(ECONOMY, economy, { kind: "weapon", weapon }, 5);
+    expect(
+      shopItemDetail(ECONOMY, CONTENT.labels, row, {
+        ownedWeapon: () => ({ ammo: 0, level: 4 }),
+      }),
+    ).toMatchObject({
+      amount: { value: "0" },
+      description: ["Fires a fan of 9 laser bolts."],
+      level: 4,
+      maxed: "Fully upgraded.",
     });
   });
 

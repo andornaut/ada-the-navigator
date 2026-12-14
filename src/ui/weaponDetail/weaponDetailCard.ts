@@ -1,21 +1,16 @@
-import { groupedCount } from "@andornaut/game-kit/runtime/lines";
 import type { ControlAvailability } from "@andornaut/game-kit/runtime/ui/controlPresentation";
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 
-import type { Weapon } from "../../data/types.ts";
-import { WEAPON_DETAIL_LABELS } from "../../data/weaponDetails.ts";
-import { ammoGlyphPath, weaponGlyphPath } from "../../data/weaponGlyphs.ts";
 import { adaActions, inCurrentView } from "../actions/index.ts";
-import { compactLevelName } from "../compactLevelName.ts";
 import { createDetailCardFrame } from "../detailCardFrame.ts";
-import { renderDetailQuantity } from "../detailQuantity.ts";
-import { renderItemDetailDescription, renderItemDetailHeader } from "../itemDetailContent.ts";
-import { HUD_BUTTON, units } from "../layout/index.ts";
 import { createAdaLayoutPorts } from "../layoutTree.ts";
-import { createLevelPips } from "../levelPips.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
+import {
+  renderUpgradeableItemDetail,
+  type UpgradeableItemDetail,
+} from "../upgradeableItemDetail.ts";
 import {
   type WeaponDetailAction,
   type WeaponDetailData,
@@ -23,15 +18,7 @@ import {
   weaponDetailTree,
 } from "./weaponDetailTree.ts";
 
-type WeaponDetailIdentity = {
-  readonly id: Weapon;
-  readonly level?: number;
-  readonly levelSubtitle?: string | undefined;
-  readonly ammo?: number | null;
-  readonly ammoLabel?: string;
-};
-
-/** Weapon details use the shared card frame and modal pause lifecycle. */
+/** Owns the modal lifecycle for upgradeable weapons and equipment. */
 export function createWeaponDetailCard(
   root: HTMLElement,
   options: {
@@ -55,12 +42,12 @@ export function createWeaponDetailCard(
     headerBinding.element,
     "weapon-detail",
     options.backLabel === undefined ? "close" : "back",
+    options.backLabel === undefined ? undefined : "ada-card-ship-item-detail",
   );
-  const { actions, card, description, levelSubtitle, modal, quantity } = frame;
+  const { actions, card, description, maxed, modal, quantity } = frame;
   let visible = false;
   const layer = createModalLayer(modal);
   let leaveView: (() => void) | undefined;
-  let currentIdentity: WeaponDetailIdentity | undefined;
   let returnFocus: HTMLElement | null = null;
   const close = () => {
     if (modal.hidden) {
@@ -89,48 +76,9 @@ export function createWeaponDetailCard(
     availability,
   });
   const renderContent = (data: WeaponDetailData) => {
-    const { lines, title } = data;
-    const identity = currentIdentity;
-    const name = identity?.levelSubtitle ? title : compactLevelName(identity?.level, title);
-    card.title.textContent = name;
-    if (identity) {
-      const icon = document.createElement("span");
-      icon.className = "ada-weapon";
-      icon.dataset.weapon = identity.id;
-      icon.dataset.state = "idle";
-      if (identity.level !== undefined) {
-        icon.dataset.level = String(identity.level);
-      }
-      icon.setAttribute("aria-hidden", "true");
-      icon.style.pointerEvents = "none";
-      // Fit the decorative disc without the HUD target's unused horizontal space.
-      icon.style.setProperty("width", units(HUD_BUTTON.disc));
-      icon.style.setProperty("flex-shrink", "0");
-      const disc = document.createElement("span");
-      disc.className = "ada-disc";
-      disc.style.setProperty("--glyph", `url('${weaponGlyphPath(identity.id)}')`);
-      const pips = createLevelPips(document, "regular", identity.level);
-      pips.classList.add("ada-pips");
-      icon.append(disc, pips);
-      renderItemDetailHeader(card.title, name, icon);
+    if (data.detail) {
+      renderUpgradeableItemDetail({ description, maxed, quantity, title: card.title }, data.detail);
     }
-    let ammoIcon: HTMLElement | undefined;
-    let amount: string | undefined;
-    if (identity?.ammo !== undefined) {
-      ammoIcon = document.createElement("span");
-      if (identity.id === "laser") {
-        ammoIcon.className = "ada-detail-unlimited-icon";
-        ammoIcon.style.setProperty("--glyph", `url('${weaponGlyphPath(identity.id)}')`);
-      } else {
-        ammoIcon.className = "ada-detail-ammo-icon";
-        ammoIcon.style.setProperty("--glyph", `url('${ammoGlyphPath(identity.id)}')`);
-      }
-      amount =
-        identity.ammo === null ? WEAPON_DETAIL_LABELS.detailUnlimited : groupedCount(identity.ammo);
-    }
-    renderDetailQuantity(quantity, ammoIcon, amount, identity?.ammoLabel);
-    renderItemDetailDescription(levelSubtitle, identity?.levelSubtitle ?? "");
-    renderItemDetailDescription(description, lines);
   };
   const mounted = mountLayout<WeaponDetailSchema>(
     {
@@ -151,7 +99,7 @@ export function createWeaponDetailCard(
       },
       host: modal,
     },
-    weaponDetailTree({ closeLabel: dismissLabel, lines: [], title: "" }),
+    weaponDetailTree({ closeLabel: dismissLabel }),
   );
   adaActions(root).assertBound(modal);
   const dismiss = actions.querySelector<HTMLButtonElement>(
@@ -169,17 +117,10 @@ export function createWeaponDetailCard(
       returnFocus = null;
     },
     isOpen: () => !modal.hidden,
-    open(
-      title: string,
-      lines: readonly string[],
-      origin: HTMLElement,
-      identity?: WeaponDetailIdentity,
-    ) {
+    open(detail: UpgradeableItemDetail, origin: HTMLElement) {
       returnFocus = origin;
-      currentIdentity = identity;
       visible = true;
-      mounted.update(weaponDetailTree({ closeLabel: dismissLabel, lines, title }));
-      adaActions(root).assertBound(modal);
+      mounted.update(weaponDetailTree({ closeLabel: dismissLabel, detail }));
       adaActions(root).assertBound(modal);
       modal.hidden = false;
       card.fit();

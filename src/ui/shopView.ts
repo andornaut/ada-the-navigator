@@ -1,9 +1,5 @@
-import type { EconomyCatalog, UpgradeTrack } from "../data/economy.ts";
-import {
-  EQUIPMENT_DESCRIPTIONS,
-  EQUIPMENT_UPGRADE_DESCRIPTIONS,
-} from "../data/equipmentDetails.ts";
-import { WEAPON_UPGRADE_LINES, weaponDetailLines } from "../data/weaponDetails.ts";
+import type { EconomyCatalog } from "../data/economy.ts";
+import type { Weapon } from "../data/types.ts";
 import { ammoGlyphPath } from "../data/weaponGlyphs.ts";
 import {
   fill,
@@ -13,18 +9,17 @@ import {
   type ShopItem,
   type ShopRow,
   shopRowState,
-  weaponName,
 } from "../model/index.ts";
-import { type ItemDetail, itemLevelSubtitle } from "./itemDetailContent.ts";
+import type { ItemDetail } from "./itemDetailContent.ts";
 import { type ItemGlyph, type StationRow, weaponItemGlyph } from "./station/index.ts";
+import {
+  type DetailShieldHealth,
+  EQUIPMENT_DETAIL_ICONS,
+  type UpgradeableItemDetail,
+  upgradeableItemDetail,
+} from "./upgradeableItemDetail.ts";
 
 // Maps the model's shop rows to the station view's rows (art/shop.md, art/shop-icons.md).
-
-const TRACK_ICONS: Readonly<Record<UpgradeTrack, string>> = {
-  engine: "icon-shop-engine-tuning",
-  shield: "icon-shop-shield",
-  tractor: "icon-shop-tractor-beam",
-};
 
 export function itemGlyph(
   catalog: EconomyCatalog,
@@ -40,7 +35,7 @@ export function itemGlyph(
     case "ammo":
       return { kind: "mask", path: ammoGlyphPath(item.weapon) };
     case "track":
-      return { key: TRACK_ICONS[item.track], kind: "stateVector" };
+      return { key: EQUIPMENT_DETAIL_ICONS[item.track], kind: "stateVector" };
     case "holodisk":
       return { key: "icon-holodisk", kind: "vector" };
     default:
@@ -61,7 +56,13 @@ export function shopItemDetail(
   catalog: EconomyCatalog,
   labels: Readonly<Record<string, string>>,
   row: ShopRow,
-): ItemDetail {
+  context?: {
+    readonly ownedWeapon: (
+      weapon: Weapon,
+    ) => { readonly ammo: number | null; readonly level: number } | undefined;
+    readonly shieldHealth?: DetailShieldHealth;
+  },
+): ItemDetail | UpgradeableItemDetail {
   const { item, level } = row;
   const offered = offeredLevel(row);
   if (item.kind === "ammo") {
@@ -71,44 +72,28 @@ export function shopItemDetail(
       quantity: packCount(catalog, labels, item.weapon),
     };
   }
-  if (item.kind === "weapon") {
-    return {
-      description: weaponDetailLines(item.weapon, 1),
-      levelSubtitle: itemLevelSubtitle(
-        labels.level,
-        1,
-        catalog.weaponUpgradePrices[item.weapon].length + 1,
-      ),
-      name: weaponName(labels, item.weapon),
-    };
+  if (item.kind === "weapon" || item.kind === "weaponUpgrade") {
+    const owned = context?.ownedWeapon(item.weapon);
+    const levelShown = offered ?? level?.current ?? owned?.level ?? 1;
+    return upgradeableItemDetail(
+      { id: item.weapon, kind: "weapon" },
+      levelShown,
+      {
+        ammo: owned?.ammo,
+        includesAmmo: item.kind === "weapon" && !row.owned,
+      },
+      catalog,
+      labels,
+    );
   }
-  if (level && (item.kind === "weaponUpgrade" || item.kind === "track")) {
-    const prices =
-      item.kind === "weaponUpgrade"
-        ? catalog.weaponUpgradePrices[item.weapon]
-        : catalog.trackPrices[item.track];
-    const max = prices.length + 1;
-    const displayedLevel = offered ?? level.current;
-    const levelSubtitle = itemLevelSubtitle(labels.level, displayedLevel, max);
-    const name =
-      item.kind === "weaponUpgrade"
-        ? weaponName(labels, item.weapon)
-        : itemName(catalog, labels, item);
-    const effect =
-      item.kind === "weaponUpgrade"
-        ? WEAPON_UPGRADE_LINES[item.weapon]
-        : [
-            item.track === "engine" && offered === 4
-              ? EQUIPMENT_UPGRADE_DESCRIPTIONS.engineLevelFour
-              : EQUIPMENT_UPGRADE_DESCRIPTIONS[item.track],
-          ];
-    const overview =
-      item.kind === "weaponUpgrade"
-        ? weaponDetailLines(item.weapon, level.current)
-        : [EQUIPMENT_DESCRIPTIONS[item.track]];
-    const details =
-      level.current >= max ? [labels.detailMaxed ?? ""] : offered === undefined ? overview : effect;
-    return { description: details, level: displayedLevel, levelSubtitle, name };
+  if (level && item.kind === "track") {
+    return upgradeableItemDetail(
+      { id: item.track, kind: "equipment" },
+      offered ?? level.current,
+      { shieldHealth: context?.shieldHealth },
+      catalog,
+      labels,
+    );
   }
   return {
     description: itemAbout(catalog, labels, item),

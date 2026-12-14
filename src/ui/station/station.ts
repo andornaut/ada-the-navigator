@@ -20,6 +20,7 @@ import type { StationServices } from "../../model/stations/commerce/index.ts";
 import { createFooterFace, type FooterAction } from "../actionFooter.ts";
 import { ADA_LEGACY_CLICK_MS, adaActions, inCurrentView } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
+import { mountDetailContent } from "../detailCardFrame.ts";
 import {
   createDialoguePaging,
   createDialoguePanel,
@@ -53,6 +54,11 @@ import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { trackingLabel } from "../trackingLabel.ts";
+import {
+  renderUpgradeableItemDetail,
+  type UpgradeableItemDetail,
+  upgradeDetailTitle,
+} from "../upgradeableItemDetail.ts";
 import { createStationItemIcon, type ItemGlyph } from "./stationItemIcon.ts";
 import {
   type StationJobRowSchema,
@@ -134,6 +140,7 @@ interface StationDetail {
   readonly tier?: number | undefined;
   readonly size?: CardSize;
   readonly subject?: string;
+  readonly upgrade?: UpgradeableItemDetail;
   readonly levelSubtitle?: string | undefined;
   readonly description?:
     | { readonly item: ItemDetail["description"] }
@@ -218,7 +225,7 @@ export type StationRequest =
       readonly about?: string;
       /** The primary action's label: Buy, or Accept for a project. */
       readonly action: string;
-      readonly item?: ItemDetail;
+      readonly item?: ItemDetail | UpgradeableItemDetail;
       readonly title: string;
     } & (
       | { readonly kind: "confirm"; readonly price: number }
@@ -658,12 +665,13 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   let confirm: StationConfirmation | null = null;
   const confirmClose = closeControl("confirm-cancel-x");
   let confirmationRefusal: string | undefined;
-  const cancel = textAction(
+  const cancelAction = textAction(
     labels.confirmCancel,
     "secondary",
     () => back(),
     "confirm-cancel",
-  ).element;
+  );
+  const cancel = cancelAction.element;
   const buyAction = textAction(
     labels.confirmBuy,
     "primary",
@@ -1264,6 +1272,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     return line;
   };
 
+  let upgradeContent: ReturnType<typeof mountDetailContent> | undefined;
   const showConfirmation = (pending: StationConfirmation, detail: StationDetail): void => {
     const drop = "drop" in pending;
     const faces = drop ? (pending.trackable ? contractDropFaces : dropFaces) : buyFaces;
@@ -1287,9 +1296,18 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
     confirmCard.frame.hidden = false;
     confirmCard.setSize(detail.size ?? "small");
-    const icon = well(detail.glyph, { tier: detail.tier });
-    icon.setAttribute("aria-hidden", "true");
-    renderItemDetailHeader(confirmCard.title, detail.title, icon);
+    confirmCard.body.classList.toggle("ada-detail-body", detail.upgrade !== undefined);
+    cancelAction.setContent({
+      kind: "text",
+      label: detail.upgrade
+        ? (CONTENT.labels.questBack ?? labels.confirmCancel)
+        : labels.confirmCancel,
+    });
+    if (!detail.upgrade) {
+      const icon = well(detail.glyph, { tier: detail.tier });
+      icon.setAttribute("aria-hidden", "true");
+      renderItemDetailHeader(confirmCard.title, detail.title, icon);
+    }
     if (detail.iconDisabled ?? detail.reason !== undefined) {
       confirmCard.title.dataset.state = "unaffordable";
     } else {
@@ -1303,6 +1321,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     }
     if (detail.levelSubtitle) {
       content.push(createItemLevelSubtitle(detail.levelSubtitle));
+    }
+    if (detail.upgrade) {
+      const description = prose("ada-card-note", "");
+      const maxed = prose("ada-detail-maxed", "");
+      const quantity = document.createElement("div");
+      renderUpgradeableItemDetail(
+        { description, maxed, quantity, title: confirmCard.title },
+        detail.upgrade,
+      );
+      content.push(description, quantity, maxed);
     }
     if (detail.description) {
       const description = detail.description;
@@ -1354,8 +1382,16 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         fill(CONTENT.labels.donateAmount ?? "", { amount: detail.amount.value }),
       );
     }
-    confirmCard.body.replaceChildren(...content);
+    upgradeContent?.dispose();
+    upgradeContent = undefined;
+    if (detail.upgrade) {
+      confirmCard.body.replaceChildren();
+      upgradeContent = mountDetailContent(confirmCard.body, content);
+    } else {
+      confirmCard.body.replaceChildren(...content);
+    }
     action.refresh();
+    cancelAction.refresh();
     audit(confirmCard.card);
     confirmModal.hidden = false;
     syncPressView();
@@ -1376,8 +1412,14 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     catalog: RowCatalogue,
     origin: HTMLElement,
   ) => {
-    const item = catalog === "shop" ? request.item : undefined;
-    const title = item ? itemDetailName(item) : request.title;
+    const requested = catalog === "shop" ? request.item : undefined;
+    const upgrade = requested && "identity" in requested ? requested : undefined;
+    const item = requested && !("identity" in requested) ? requested : undefined;
+    const title = upgrade
+      ? upgradeDetailTitle(upgrade)
+      : item
+        ? itemDetailName(item)
+        : request.title;
     const donation =
       catalog === "projects" && request.kind === "confirm" ? request.price : undefined;
     showConfirmation(
@@ -1393,6 +1435,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         glyph: row.glyph,
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title,
+        ...(upgrade ? { upgrade } : {}),
         ...(item?.quantity ? { size: "medium" } : {}),
         levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
@@ -1716,6 +1759,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       jobsCard.dispose();
       projectsCard.dispose();
       exchangeCard.dispose();
+      upgradeContent?.dispose();
       confirmCard.dispose();
       modal.remove();
       confirmModal.remove();

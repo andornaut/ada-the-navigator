@@ -2,16 +2,12 @@ import { setButtonRole } from "@andornaut/game-kit/runtime/web/ui/dom/buttonLayo
 import { focusTarget } from "@andornaut/game-kit/runtime/web/ui/dom/focusModality";
 
 import { CONTENT } from "../../data/content.ts";
-import { ECONOMY } from "../../data/economy.ts";
-import { EQUIPMENT_DESCRIPTIONS } from "../../data/equipmentDetails.ts";
 import { RESOURCE_DESCRIPTIONS } from "../../data/resourceDescriptions.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
-import { weaponDetailLines } from "../../data/weaponDetails.ts";
 import type { ContextQuestDetails, LocalMap, MapPlace, QuestEntry } from "../../model/index.ts";
 import { createFooterFace } from "../actionFooter.ts";
 import { adaActions } from "../actions/index.ts";
 import { ADA_FACED_TEXT_BUTTON } from "../buttonPresentation.ts";
-import { itemLevelSubtitle } from "../itemDetailContent.ts";
 import { createKitCard } from "../kitCard.ts";
 import { VIEW_SCALE_EVENT } from "../layoutDom/index.ts";
 import { createMapScreen, type MapField, type MapScreenLabels } from "../map/index.ts";
@@ -30,7 +26,6 @@ import {
 import { createQuestsScreen, type QuestFlightLogEntry, type QuestOrigin } from "../quests/index.ts";
 import { refuse } from "../refusal.ts";
 import { createResourceCard } from "../resource/index.ts";
-import { shieldDetails } from "../shieldDetails.ts";
 import {
   createShipPaintCard,
   disposeShipSections,
@@ -42,6 +37,7 @@ import {
   shipSections,
   type ShipView,
 } from "../ship/index.ts";
+import { upgradeableItemDetail } from "../upgradeableItemDetail.ts";
 import { createWeaponDetailCard } from "../weaponDetail/index.ts";
 import { createPauseLayout, type PauseLayoutAction } from "./pauseLayout.ts";
 
@@ -434,17 +430,18 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
         restoreShip();
         return;
       }
-      shipWeapon.open(row.label, weaponDetailLines(weapon.id, weapon.level), origin, {
-        ammo: weapon.ammo,
-        ammoLabel: labels.shipHeadings.ammo,
-        id: weapon.id,
-        level: weapon.level,
-        levelSubtitle: itemLevelSubtitle(
-          labels.shipRows.level,
-          weapon.level,
-          ECONOMY.weaponUpgradePrices[weapon.id].length + 1,
-        ),
-      });
+      shipWeapon.open(
+        upgradeableItemDetail({ id, kind: "weapon" }, weapon.level, { ammo: weapon.ammo }),
+        origin,
+      );
+    } else if (row.item.kind === "equipment" && row.item.id !== "paint") {
+      const id = row.item.id;
+      shipWeapon.open(
+        upgradeableItemDetail({ id, kind: "equipment" }, view[id], {
+          shieldHealth: view.shieldHealth,
+        }),
+        origin,
+      );
     } else if (
       row.item.kind === "cargo" &&
       row.questId &&
@@ -454,7 +451,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       quests.open(row.questId, "ship", questParentDismissal);
     } else {
       let title = row.label;
-      let levelSubtitle: string | undefined;
       let text = row.level ?? "";
       let quantity = row.count;
       if (row.item.kind === "resource") {
@@ -466,23 +462,10 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
           title = row.count ?? row.label;
           quantity = undefined;
         }
-      } else if (row.item.kind === "equipment" && row.item.id !== "paint") {
-        text = EQUIPMENT_DESCRIPTIONS[row.item.id];
-        levelSubtitle = itemLevelSubtitle(
-          labels.shipRows.level,
-          row.tier,
-          ECONOMY.trackPrices[row.item.id].length + 1,
-        );
-        if (row.item.id === "shield" && view.shieldHealth) {
-          const shield = shieldDetails(row.label, { ...view.shieldHealth, level: view.shield });
-          text = `${text} ${shield.text}`;
-          quantity = shield.quantity;
-        }
       }
       shipResource.open(title, text, origin, {
         icon: shipIconNode(row.icon),
         level: row.tier,
-        levelSubtitle,
         ...(quantity ? { quantity } : {}),
       });
     }

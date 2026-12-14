@@ -1411,7 +1411,7 @@ describe("Ship card", () => {
     const shield = buttonsOf(ship).find((node) => node.dataset.item === "equipment:shield")!;
     shield.click();
 
-    const dismiss = button(root, "dismiss-resource");
+    const dismiss = button(root, "dismiss-weapon-detail");
     expect(dismiss.textContent).toBe("Back");
     const shown = texts(root);
     expect(shown).toContain("8 / 15 HP");
@@ -1816,6 +1816,7 @@ it.each(["back-ship", "close-ship"])(
 
 const shipDetailItems = [
   "equipment:engine",
+  "equipment:tractor",
   "cargo:holodisks",
   "cargo:carrying:spares",
   "weapon:laser",
@@ -1840,18 +1841,17 @@ it.each(shipDetailItems)("returns %s details to the same Ship and item context",
   const detail = root.children.find(
     (node) => node !== modal && node.className === "ada-modal" && !node.hidden,
   )!;
-  const kind = item.startsWith("weapon:") ? "weapon-detail" : "resource";
-  const subtitle = detail.querySelector(".ada-detail-level")!;
-  if (item === "equipment:engine" || item === "weapon:laser") {
+  const upgrade = item.startsWith("weapon:") || item.startsWith("equipment:");
+  const kind = upgrade ? "weapon-detail" : "resource";
+  expect(detail.querySelector(".ada-detail-level")?.hidden).toBe(true);
+  if (upgrade) {
     const header = detail.querySelector(".ada-detail-header")!;
-    const engine = item === "equipment:engine";
-    expect(header.children.at(-1)?.textContent).toBe(engine ? "Engine" : "Laser");
-    expect(subtitle.hidden).toBe(false);
-    expect(subtitle.textContent).toBe(
-      `Level ${engine ? SHIP.engine : SHIP.weapons[0]!.level} of 4`,
-    );
-  } else {
-    expect(subtitle.hidden).toBe(true);
+    const name =
+      item === "weapon:laser" ? "Laser" : item === "equipment:tractor" ? "Tractor beam" : "Engine";
+    expect(header.children.at(-1)?.textContent).toBe(name);
+    if (item === "equipment:tractor") {
+      expect(detail.textContent).toContain("Each level pulls pickups from farther away");
+    }
   }
   if (item === "cargo:holodisks") {
     const header = detail.querySelector(".ada-detail-header")!;

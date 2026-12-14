@@ -1,4 +1,3 @@
-import { fill } from "../model/index.ts";
 import { createCardNote } from "./prose.ts";
 
 export interface ItemDetail {
@@ -37,24 +36,6 @@ export function renderItemDetailDescription(
 
 export function itemDetailName(item: ItemDetail): string {
   return item.quantity ? `${item.name} [${item.quantity}]` : item.name;
-}
-
-export function itemLevelSubtitle(
-  template: string | undefined,
-  level: number | undefined,
-  max: number,
-): string | undefined {
-  if (
-    !template ||
-    level === undefined ||
-    !Number.isInteger(level) ||
-    max < 2 ||
-    level < 1 ||
-    level > max
-  ) {
-    return undefined;
-  }
-  return fill(template, { level, max });
 }
 
 export function createItemLevelSubtitle(text = ""): HTMLParagraphElement {
