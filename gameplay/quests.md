@@ -120,9 +120,10 @@ visible and preserve existing quest and job identities.
 - **Lost-item hunt**: search a marked area for a lost item. The area has the
   hunt radius and is centred at the hunt distance from the issuing station. The
   indicator points to the area's centre while Ada is outside it and hides while
-  she is inside. Penny's sense helps: when the item is within Penny's sense
-  range, Penny's "Woof! Woof!" conversation plays once for that item, ignoring
-  its usual conversation limit. The item glints within the glint range, like a
+  she is inside. The search area is the Hunt navigation cue. Near the area,
+  Penny sniffs once per accepted Hunt and Ada responds. Use the area's
+  boundary for proximity. Keep the exact
+  item hidden until it glints within the glint range, like a
   discovery cache, and is collected as a pickup by the one pickup rule, and the
   tractor beam pulls it. Collecting the item completes the job, which pays then.
 
@@ -134,8 +135,6 @@ visible and preserve existing quest and job identities.
 | Rescue distance from the issuing station | 3000 to 7000 world units |
 | Hunt radius                              | 900 world units          |
 | Hunt distance from the issuing station   | 3000 to 7000 world units |
-| Penny's sense range for a hunt item      | 3000 world units         |
-| Penny's usual conversation limit         | 60 seconds               |
 | Glint range                              | 160 world units          |
 
 ### Tow handling
@@ -308,7 +307,7 @@ job's action and target in its title.
 | Phantom   | Rescue   | The neighbors have room at the dock. Can you tow the ship in?   |
 
 The compact board descriptions are “Scan nearby.”, “Tow to safety.” and
-“Ask Penny.” for Survey, Rescue and Hunt. Use the existing job-type labels.
+“Look for a glint.” for Survey, Rescue and Hunt. Use the existing job-type labels.
 Place status marks alongside the row title so the description uses the full
 text column beneath it. Show the mining contract's shipment rule as
 “Deliver {need} ore in one load.” Keep the offer title, actual quantities,
@@ -316,45 +315,44 @@ linked details and checklist visible in their existing views.
 
 ### Player strings
 
-| Key                   | Text                                           |
-| --------------------- | ---------------------------------------------- |
-| `jobs`                | Jobs                                           |
-| `jobBoard`            | Job board                                      |
-| `jobBoardIntro`       | People here could use some help.               |
-| `jobObjective`        | Job: {objective}                               |
-| `job`                 | Job                                            |
-| `jobTypeSurvey`       | Survey                                         |
-| `jobTypeHunt`         | Hunt                                           |
-| `jobTypeDelivery`     | Delivery                                       |
-| `jobTypeRescue`       | Rescue                                         |
-| `jobAccept`           | Accept                                         |
-| `jobActive`           | Active                                         |
-| `jobDrop`             | Drop                                           |
-| `jobDropTitle`        | Drop this job?                                 |
-| `jobDropCancel`       | Cancel                                         |
-| `jobBusy`             | Finish or drop your current job first.         |
-| `jobReward`           | {amount} Stardust                              |
-| `jobComplete`         | Job complete: +{amount} Stardust               |
-| `tow`                 | Tow                                            |
-| `towTravel`           | Unavailable while towing.                      |
-| `carryTravel`         | Unavailable while carrying a delivery.         |
-| `surveyTitle`         | Chart the {landmark}                           |
-| `surveyAbout`         | Scan nearby.                                   |
-| `deliveryTitle`       | Deliver {item} to {place}                      |
-| `deliveryAbout`       | They're waiting for it.                        |
-| `questDeliveryDetail` | Take {item} to {place}.                        |
-| `rescueTitle`         | Tow {craft} to safety                          |
-| `rescueAbout`         | Tow to safety.                                 |
-| `huntTitle`           | Find a lost {item}                             |
-| `huntAbout`           | Ask Penny.                                     |
-| `questHuntDetail`     | Find the {item} in the marked area with Penny. |
-| `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety.  |
+| Key                   | Text                                          |
+| --------------------- | --------------------------------------------- |
+| `jobs`                | Jobs                                          |
+| `jobBoard`            | Job board                                     |
+| `jobBoardIntro`       | People here could use some help.              |
+| `jobObjective`        | Job: {objective}                              |
+| `job`                 | Job                                           |
+| `jobTypeSurvey`       | Survey                                        |
+| `jobTypeHunt`         | Hunt                                          |
+| `jobTypeDelivery`     | Delivery                                      |
+| `jobTypeRescue`       | Rescue                                        |
+| `jobAccept`           | Accept                                        |
+| `jobActive`           | Active                                        |
+| `jobDrop`             | Drop                                          |
+| `jobDropTitle`        | Drop this job?                                |
+| `jobDropCancel`       | Cancel                                        |
+| `jobBusy`             | Finish or drop your current job first.        |
+| `jobReward`           | {amount} Stardust                             |
+| `jobComplete`         | Job complete: +{amount} Stardust              |
+| `tow`                 | Tow                                           |
+| `towTravel`           | Unavailable while towing.                     |
+| `carryTravel`         | Unavailable while carrying a delivery.        |
+| `surveyTitle`         | Chart the {landmark}                          |
+| `surveyAbout`         | Scan nearby.                                  |
+| `deliveryTitle`       | Deliver {item} to {place}                     |
+| `deliveryAbout`       | They're waiting for it.                       |
+| `questDeliveryDetail` | Take {item} to {place}.                       |
+| `rescueTitle`         | Tow {craft} to safety                         |
+| `rescueAbout`         | Tow to safety.                                |
+| `huntTitle`           | Find a lost {item}                            |
+| `huntAbout`           | Look for a glint.                             |
+| `questHuntDetail`     | Find the {item} in the marked area.           |
+| `questRescueDetail`   | You'll fly slower. Tow the {craft} to safety. |
 
 In-flight lines, each played once per save:
 
 - Tow attached: Astra: "Tow line attached. We'll be slow and heavy." Ada: "Hold
   on, we've got you!" (happy)
-- Search area entered: Ada: "It's around here somewhere. Penny, can you help?"
 
 ## Exploration leads
 

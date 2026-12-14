@@ -2010,8 +2010,7 @@ another:
   tow-attached line. An exempt line can set aside another by priority; the one
   set aside resumes if still relevant. Gap-paced, like lore: first arrival in a
   galaxy, meeting an alien group, encounter sightings, point-of-interest lore,
-  achievements and the hunt's search-area line, which waits so the approach
-  instruction can replace it on direct entry. The shield-failure warning is
+  and achievements. The shield-failure warning is
   part of the emergency jump, not a conversation.
 - **Repeat memory:** every repeatable line has a key; a pool of variants on one
   theme shares one key. A key plays again only when Ada is at least the repeat
@@ -2064,7 +2063,8 @@ Penny rides in the second seat and never barks aloud. Sensing uses the approved
 shared point of interest sensing range ([Ranges](#ranges)). Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
 reaction remain once per sensed point of interest, with the existing provisional
-ordinary narration interval in the speech box table; hunt narration retains its own exception.
+ordinary narration interval in the speech box table. Hunt items use the marked
+search area and close-range glint.
 Before each pending line, recheck the exact sensed target. If it was collected
 or is outside sensing range, skip the pending line. A visible line can finish,
 and the heard record and cooldown from the bark still apply.
