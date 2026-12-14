@@ -63,8 +63,8 @@ export const MOVING_ROCKS: {
   readonly speed: Readonly<Record<AsteroidSize, readonly [number, number]>>;
 } = {
   cluster: { radius: 300, share: 0.5, size: [1, 3] },
-  share: 0.4,
-  speed: { huge: [20, 60], large: [30, 90], medium: [40, 120], small: [50, 150] },
+  share: 0.5,
+  speed: { huge: [30, 60], large: [40, 90], medium: [50, 120], small: [60, 150] },
 };
 /** The fastest any rock launches or leaves a ricochet, in world units per second. */
 export const MOVING_ROCK_TOP_SPEED = Math.max(

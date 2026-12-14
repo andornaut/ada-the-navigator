@@ -308,10 +308,10 @@ describe("ordinary slot density and moving-rock demand", () => {
   });
 
   it.each(GALAXY_NUMBERS)(
-    "budgets galaxy %i movers at 40% of placed ordinary rocks and admits clump movers",
+    "budgets galaxy %i movers at 50% of placed ordinary rocks and admits clump movers",
     (galaxy) => {
       const local = spawnRules(galaxy, GALAXY_SIDE);
-      expect(MOVING_ROCKS.share).toBe(0.4);
+      expect(MOVING_ROCKS.share).toBe(0.5);
       const point = Array.from({ length: 16 }, (_, i) => ({
         x: -half + i * local.chunkSize,
         y: 0,
@@ -322,14 +322,18 @@ describe("ordinary slot density and moving-rock demand", () => {
       )!;
       expect(point).toBeDefined();
       const key = worldCellKey(grid, worldCellAt(grid, point));
-      const open = cellPlan(point, [], local).report.kinds;
+      const plan = cellPlan(point, [], local);
+      const open = plan.report.kinds;
       const expected = chanceRound(
         randomStream(seed, `spawn:moving-rock:${key}:count`),
         (open.rock!.delivered + open[CLUMP_KIND]!.delivered + (open[SPILL_KIND]?.delivered ?? 0)) *
-          0.4,
+          0.5,
       );
       expect(expected).toBeGreaterThan(0);
       expect(open["moving-rock"]).toMatchObject({ delivered: expected, requested: expected });
+      expect(plan.placements.filter(({ chunk, moving }) => chunk === key && moving)).toHaveLength(
+        expected,
+      );
 
       const restricted = cellPlan(
         point,
@@ -361,6 +365,7 @@ describe("ordinary slot density and moving-rock demand", () => {
         ],
         local,
       );
+      expect(blockedSlots.report.kinds["moving-rock"]?.requested ?? 0).toBe(0);
       expect(blockedSlots.placements.some(({ moving }) => moving)).toBe(false);
     },
   );
@@ -375,10 +380,10 @@ describe("moving rock values", () => {
       }
     }
     expect(MOVING_ROCKS.speed).toEqual({
-      huge: [20, 60],
-      large: [30, 90],
-      medium: [40, 120],
-      small: [50, 150],
+      huge: [30, 60],
+      large: [40, 90],
+      medium: [50, 120],
+      small: [60, 150],
     });
     expect(MOVING_ROCK_TOP_SPEED).toBe(150);
     expect(CONTENT.tuning.flight.rockRicochet.maxSpeed).toBe(MOVING_ROCK_TOP_SPEED);
