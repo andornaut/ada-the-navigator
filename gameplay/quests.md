@@ -66,6 +66,9 @@ return one layer to the Station welcome. Projects follow
 - An offer whose target becomes invalid, such as a survey landmark charted
   meanwhile or a target another offer already uses, is replaced with a new job
   from the pool.
+- Completing an accepted job shows a Job complete notification with its reward
+  once, using the same presentation as quest completion. A Hunt completes on
+  item pickup and shows the notification then.
 - The held job shows in the Quests list under "Jobs". Its target uses
   the direction indicator for quest events and is marked on the local map.
 - A job pays at completion wherever Ada is: a notice shows "Job complete: +{amount}
