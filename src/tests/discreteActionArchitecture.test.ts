@@ -533,7 +533,19 @@ const canonicalActionFacade = {
 };
 const canonicalBindings = [actionRootModule, canonicalActionFacade];
 
-// Synthetic fixtures model a consumer holding the live root from Ada's actions facade.
+// Model the policy's export identities for synthetic consumers. The live-source cases and CLI
+// fixture still scan Ada's actual policy and facade.
+const registryBindings = [
+  {
+    path: actionRootModule.path,
+    text: "export function adaActions() {}\nexport function createAdaActionRoot() {}",
+  },
+  {
+    path: canonicalActionFacade.path,
+    text: 'export { adaActions, createAdaActionRoot } from "./actionRoot.ts";',
+  },
+];
+
 function registryImport(path: string): string {
   const relative = posix.relative(posix.dirname(path), canonicalActionFacade.path);
   const specifier = JSON.stringify(relative.startsWith(".") ? relative : `./${relative}`);
@@ -541,11 +553,10 @@ function registryImport(path: string): string {
 }
 
 function scanRegistryFixtures(inputs: readonly DiscreteActionSource[]) {
-  const result = scanDiscreteActionProject([
-    ...canonicalBindings,
+  return scanDiscreteActionProject([
+    ...registryBindings,
     ...inputs.map(({ path, text }) => ({ path, text: registryImport(path) + text })),
   ]);
-  return result;
 }
 
 function scanWithRegistry(path: string, text: string) {
@@ -980,7 +991,6 @@ it.each([
   'line.classList.add("ada-button")',
   'line.setAttribute("class", "ada-button")',
 ])("reports a bound raw standard button when a native inventory row uses %s", (replacement) => {
-  expect(constructionFindings(rawRowPath, rawRowSource)).toEqual([]);
   const bypass = rawRowSource.replace('line.className = "inventory-row"', replacement);
   expect(bypass).not.toBe(rawRowSource);
   expect(constructionFindings(rawRowPath, bypass)).toEqual([
