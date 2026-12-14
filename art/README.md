@@ -268,19 +268,24 @@ from another game's build pipeline are required.
 
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
-committed input and output fingerprints for app icons and AdaUI fonts. It runs
+committed input and output fingerprints for app icons, controls, galaxy previews and AdaUI fonts. It runs
 zero producers. Other groups retain inventory and consumer checks and need the
 deterministic rebuild check for freshness after relevant changes.
 
-For app icons or fonts, use `node art/build.ts --plan app-icon` or
-`node art/build.ts --plan fonts` to identify affected outputs. In a writable
-isolated build checkout, use `--regenerate` with the same phase to rebuild
+Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews` or `fonts`
+to identify affected outputs. In a writable isolated build checkout, use
+`--regenerate` with the same phase to rebuild
 affected outputs and update its receipt. Review and version the receipt with
 the source and produced bytes. Use `--regenerate-all` with the phase if its
 declarations change. Run fonts after the Art outputs: the required character
 set comes from the finished Art JSON, the shipped game source, the play page
 and imported Game Kit strings. Wording that preserves the set of code points
 does not require regenerating the subsets.
+
+Run previews after station and galaxy Art. Each galaxy owns a normal and a
+locked card. The preview plan compares the galaxy's effective palette and
+layout inputs plus the selected station frame. Changes elsewhere in a station
+sheet do not invalidate its cards.
 
 For a producer or asset input change, identify the affected sets in
 [build.ts](build.ts) and run `tests/container/run test:art SET...`. The build

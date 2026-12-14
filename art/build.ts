@@ -307,6 +307,55 @@ function fontGlyphs(): string {
   return JSON.stringify([...wanted].sort((a, b) => a - b));
 }
 
+const previewSources = [
+  "art/tools/galaxy-previews.ts",
+  "art/tools/manifest.ts",
+  "art/tools/oklab.ts",
+  "art/tools/paint.ts",
+  "art/tools/projection.ts",
+  "art/tools/ship-model.ts",
+  "art/tools/ship-paths.ts",
+  "art/tools/ship-surface.ts",
+  "art/tools/silhouette.ts",
+  "src/model/shipHeadingContract.ts",
+];
+async function previewPhase() {
+  const { previewInput } = await import("./tools/galaxy-previews.ts");
+  const previewSets = Object.fromEntries(
+    GALAXIES.map(
+      (galaxy) =>
+        [
+          galaxy,
+          {
+            build: () => run("art/tools/galaxy-previews.ts", galaxy),
+            derivedInput: previewInput(galaxy),
+            inputs: previewSources,
+            outputs: paths.previews.filter(
+              (path) =>
+                path.endsWith(`/card-${galaxy}.png`) || path.endsWith(`/card-${galaxy}-locked.png`),
+            ),
+          },
+        ] as const,
+    ),
+  ) satisfies BuildSets;
+
+  return {
+    check: { paths: ["public/art/previews"] },
+    sets: previewSets,
+    validation: {
+      inputPaths: [
+        ...new Set([
+          ...sharedInputs,
+          ...previewSources,
+          ...Object.values(previewSets).flatMap(({ derivedInput }) => derivedInput.paths),
+        ]),
+      ],
+      manifest: "art/preview-fingerprints.json",
+      sharedInputs,
+    },
+  };
+}
+
 const phases = {
   "app-icon": {
     check: { paths: ["public/art/app-icon", "art/review/app-icon-contact-sheet.png"] },
@@ -347,7 +396,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -365,12 +414,19 @@ if (mode === "--check-inventory" && args.length === 1) {
       break;
     }
   }
+  if (!process.exitCode) process.exitCode = await buildCommand(await previewPhase(), [mode]);
 } else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
-  if (args.length !== 2 || (phase !== "app-icon" && phase !== "controls" && phase !== "fonts")) {
+  if (
+    args.length !== 2 ||
+    (phase !== "app-icon" && phase !== "controls" && phase !== "previews" && phase !== "fonts")
+  ) {
     console.error(usage);
     process.exitCode = 2;
   } else {
-    process.exitCode = await buildCommand(phases[phase], [mode]);
+    process.exitCode = await buildCommand(
+      phase === "previews" ? await previewPhase() : phases[phase],
+      [mode],
+    );
   }
 } else {
   if (mode === "--check") checkInventory();

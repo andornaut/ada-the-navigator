@@ -18,16 +18,15 @@ type V2 = readonly [number, number];
 type Shape = { color: string; loops: V2[][] };
 
 const art = fileURLToPath(new URL("../../public/art/", import.meta.url));
-const fields = JSON.parse(readFileSync(`${art}galaxies.json`, "utf8")) as {
-  galaxies: Record<string, { colors: { background: string } }>;
-  lightField: { ink: string };
-  preview: { width: number; height: number; locked: { offset: number; scale: number } };
-};
+const readFields = () =>
+  JSON.parse(readFileSync(`${art}galaxies.json`, "utf8")) as {
+    galaxies: Record<string, { colors: { background: string } }>;
+    lightField: { ink: string };
+    preview: { width: number; height: number; locked: { offset: number; scale: number } };
+  };
 
-const { width: WIDTH, height: HEIGHT } = fields.preview;
 // Samples per card px on each axis.
 const SS = 4;
-const INK = fields.lightField.ink;
 // The plates: the field 10% toward white and 7% toward ink.
 const PLATES = { lighter: 0.1, darker: 0.07 } as const;
 // The station: its box, its centre and the most of its game size it may draw at.
@@ -97,7 +96,7 @@ const mix = (from: string, to: string, t: number) => {
 };
 
 // A canvas of SS by SS samples per card px.
-function canvas(background: readonly number[]) {
+function canvas(background: readonly number[], WIDTH: number, HEIGHT: number) {
   const [w, h] = [WIDTH * SS, HEIGHT * SS];
   const data = new Uint8Array(w * h * 3);
   for (let i = 0; i < w * h; i++) data.set(background, i * 3);
@@ -191,11 +190,39 @@ function fitted(
   }));
 }
 
-function card(galaxy: GalaxyId): RgbaImage {
-  const field = fields.galaxies[galaxy]!;
-  const background = field.colors.background;
+function cardInputs(galaxy: GalaxyId, fields: ReturnType<typeof readFields>) {
+  const {
+    height,
+    locked: { offset, scale },
+    width,
+  } = fields.preview;
+  return {
+    background: fields.galaxies[galaxy]!.colors.background,
+    height,
+    ink: fields.lightField.ink,
+    locked: { offset, scale },
+    station: stationShapes(MAIN[galaxy]),
+    width,
+  };
+}
+
+/** The same effective input the renderer uses, excluding unrelated data and SVG frames. */
+export function previewInput(galaxy: GalaxyId) {
+  return {
+    paths: ["public/art/galaxies.json", `public/art/${MAIN[galaxy].sheet}`],
+    read: () => JSON.stringify(cardInputs(galaxy, readFields())),
+  };
+}
+
+function card({
+  background,
+  height: HEIGHT,
+  ink: INK,
+  station,
+  width: WIDTH,
+}: ReturnType<typeof cardInputs>): RgbaImage {
   const edge = rgba(INK).slice(0, 3);
-  const c = canvas(rgba(background).slice(0, 3));
+  const c = canvas(rgba(background).slice(0, 3), WIDTH, HEIGHT);
   c.paint(
     c.cover([
       [
@@ -219,7 +246,7 @@ function card(galaxy: GalaxyId): RgbaImage {
     mix(background, INK, PLATES.darker),
   );
   for (const [shapes, width] of [
-    [fitted(stationShapes(MAIN[galaxy]), STATION), EDGE],
+    [fitted(station, STATION), EDGE],
     [fitted(adaShapes(), ADA), ADA_EDGE],
   ] as const) {
     const masks = shapes.map(({ loops }) => c.cover(loops));
@@ -232,9 +259,11 @@ function card(galaxy: GalaxyId): RgbaImage {
 }
 
 // The locked rule: each pixel offset + scale * Y, Y the ITU-R 601 luma, truncated.
-function locked(image: RgbaImage): RgbaImage {
+function locked(
+  image: RgbaImage,
+  { offset, scale }: ReturnType<typeof cardInputs>["locked"],
+): RgbaImage {
   const out = planeToRgba(grayscale(image));
-  const { offset, scale } = fields.preview.locked;
   for (let i = 0; i < out.width * out.height; i++) {
     const v = Math.trunc(offset + scale * out.data[i * 4]!);
     out.data.set([v, v, v, 255], i * 4);
@@ -242,10 +271,18 @@ function locked(image: RgbaImage): RgbaImage {
   return out;
 }
 
-const directory = `${art}previews/`;
-mkdirSync(directory, { recursive: true });
-for (const galaxy of GALAXIES) {
-  const image = card(galaxy);
-  writePng(`${directory}card-${galaxy}.png`, image, true);
-  writePng(`${directory}card-${galaxy}-locked.png`, locked(image), true);
+if (import.meta.main) {
+  const [selected, ...rest] = process.argv.slice(2);
+  if (rest.length || (selected !== undefined && !GALAXIES.some((id) => id === selected))) {
+    throw new Error("Choose one galaxy ID or omit it to generate all previews");
+  }
+  const fields = readFields();
+  const directory = `${art}previews/`;
+  mkdirSync(directory, { recursive: true });
+  for (const galaxy of GALAXIES.filter((id) => selected === undefined || id === selected)) {
+    const inputs = cardInputs(galaxy, fields);
+    const image = card(inputs);
+    writePng(`${directory}card-${galaxy}.png`, image, true);
+    writePng(`${directory}card-${galaxy}-locked.png`, locked(image, inputs.locked), true);
+  }
 }

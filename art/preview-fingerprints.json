@@ -1,0 +1,56 @@
+{
+  "contract": "f4b06bd37c5860c673bf2b04c134008cae28e369c94566b182ebadd1d53b728d",
+  "derivedInputs": {
+    "andromeda": "5e2481a0f7a76284dbbf7bbce2e3418ff8a4a1d841380dd7794b63512580f975",
+    "cartwheel": "4eff827a6d146448bfbd994cfb8122a58a210a14c20bdfd01091c41c94a9b0c0",
+    "needle": "62e79628fc666ef5b31999ee095bf617064020ad854938266bc4770aa5959933",
+    "phantom": "f755ee3300934648e382a1fec4e3b74366cb5c00944765b4aa3527088abc194b",
+    "sunflower": "af336eba61d6e05b414bc4c041d3759b5c71d95135f51846c994dad532cfdedb",
+    "whirlpool": "36f295e6c2232a4d6e4f3e79412fcf8888b693cc6bc4ae659353f69ec65d8916"
+  },
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "art/build.ts": "ccd266c05d02edd8ee86f05b8fc47748c32c3abd03c492485356ce25c2854356",
+    "art/tools/galaxy-previews.ts": "332e9b93ef356bc7a14f5602dc613ed2894392b4b5255cbc54f012a4810b432f",
+    "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
+    "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
+    "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
+    "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
+    "public/art/andromeda/saucer-station-sheet.svg": "2c1617d0225701ab7443d109236f4289279c09979382fe2c386d3aad44bfaba4",
+    "public/art/cartwheel/wheel-hub-sheet.svg": "eb92e94851f6b0630c22970628ee1a1d3a17272393d86046291be0fbefb74089",
+    "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
+    "public/art/needle/eye-station-sheet.svg": "1d904032339d0cf112543390e402178fd363b9d3476b0db0cf146636934d60b3",
+    "public/art/phantom/triarm-station-sheet.svg": "e649b8654c66ac4a9ac057acbaede2f8d1cb316c65cf3ef5e1aad00dd7cba9e8",
+    "public/art/station-bloom-sheet.svg": "10be34e3fe796ffc0dcf96c6c46cfec73496915fb171777b8c1b49c693d95389",
+    "public/art/whirlpool/ramp-station-sheet.svg": "1535aa939cfab76d1ded0e91da46f1c96343edeb6de0d4cf80512156ebaa775d",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "public/art/previews/card-andromeda-locked.png": "3b040159f52528ce2a8b4a859af584d66ba82368b401707bd2ab8ca86886f146",
+    "public/art/previews/card-andromeda.png": "97df2415d19ef5e58b0803825c95c3fbf581229c3d470d336e3b3c0f0fe0aad5",
+    "public/art/previews/card-cartwheel-locked.png": "4d3ff2d819ef92bf952189ee0d17d697f30face48c8b7d84075ffc5f511b6889",
+    "public/art/previews/card-cartwheel.png": "02f92e95d6d1cdfea2769d206c4d23250464004567c30c1ab99a0df8b422148a",
+    "public/art/previews/card-needle-locked.png": "b5c767f78e488b3cb6df2286904d49bde44b61e1391e1a08f15e4d4e442363df",
+    "public/art/previews/card-needle.png": "5adbad73d4dbdbfce403df98d01a9c4b7b80f4d0dfc02367845f6f60a08e401c",
+    "public/art/previews/card-phantom-locked.png": "dad52a3289ccd29fb05c1b04f073eb2df3b56275cdfe7a48053e2b0ababde3e3",
+    "public/art/previews/card-phantom.png": "a2991cd9fd7ca7db5a401b63dae4648cb2df1000da4daa8ad34ddb4261f725ce",
+    "public/art/previews/card-sunflower-locked.png": "fe6720ca26d0f9b99673048ebf1cbfaf51f1f035f99a5a3d5429bdf692a9c32d",
+    "public/art/previews/card-sunflower.png": "ff0f698bf15b8ddb351461849180e51afbfd6880b11789a26d01eeff88128ea5",
+    "public/art/previews/card-whirlpool-locked.png": "b61b1fefff9e896b86c2044c3d9315106096670577b4162efed14a0a8d971c82",
+    "public/art/previews/card-whirlpool.png": "e9c3d2538449f584b9df2bee0ab58d546dfe1d8b5c8b86cd41e6a3e5bb45e1a5"
+  },
+  "schema": 1,
+  "sets": {
+    "andromeda": "e2237d274ec95a6cd89e0b2a9141fa8a32bb9bff0c49f27ae1fe7f89c609f2e9",
+    "cartwheel": "fadf2f277881294f1d3744fac7426532671c12126ec723f6a68fedac2a3dd5a6",
+    "needle": "3f1a2a2319cadedc4b8e0378ea19292837e34b34489a35a2f0b9c5f1d053c27c",
+    "phantom": "a4188fc9b7357107814549a9babf46102423e0d7df3efa1bae1a1d7f53dc093e",
+    "sunflower": "17254836042275d4d5e451aacfa0681047828ebe66f21685d05a27a8aae2f4f5",
+    "whirlpool": "ae375794786a5a5c19aaac06fef5540181f55cbebd485bc93c8bc3dca435701a"
+  }
+}
