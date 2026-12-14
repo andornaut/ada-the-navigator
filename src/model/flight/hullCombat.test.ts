@@ -1,7 +1,7 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { expect, it } from "vitest";
 
-import { SHIP_IMPACT_DAMAGE } from "../../data/collisionDamage.ts";
+import { SHIP_IMPACT_HULL_DAMAGE } from "../../data/collisionDamage.ts";
 import { CONTENT } from "../../data/content.ts";
 import { ECONOMY } from "../../data/economy.ts";
 import { enemyDefinition } from "../../data/enemyCatalog.ts";
@@ -157,7 +157,7 @@ it("keeps Ada's ram damage and collision motion while suppressing the surrendere
   const hull = flagship.enemy!;
   hull.engaged = true;
   hull.firePhasesInitialized = true;
-  hull.hp = flagship.hp = FLAGSHIP_SURRENDER_HP + SHIP_IMPACT_DAMAGE;
+  hull.hp = flagship.hp = FLAGSHIP_SURRENDER_HP + SHIP_IMPACT_HULL_DAMAGE;
   const closing = (test: FlightState) =>
     bounceShips(
       CONTENT,
@@ -178,7 +178,7 @@ it("keeps Ada's ram damage and collision motion while suppressing the surrendere
   const velocity = { ...flight.velocity };
   const events = stepFlight(CONTENT, 0.001, idle, flight);
   expect(events).toContainEqual({ id: flagship.id, type: "enemySurrendered" });
-  expect(flight.shield).toBe(shield - SHIP_IMPACT_DAMAGE);
+  expect(flight.shield).toBe(shield - 2);
   expect(flight.velocity).not.toEqual(velocity);
   expect(flight.shots.some(({ enemy }) => enemy)).toBe(false);
   expect(flight.enemyBeams ?? []).toEqual([]);

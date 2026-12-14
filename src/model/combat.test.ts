@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import spearArt from "../../public/art/enemies/fleetInterceptor-jets.json";
-import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
+import { SHIP_IMPACT_HULL_DAMAGE, SHIP_IMPACT_SECONDS } from "../data/collisionDamage.ts";
 import { CONTENT } from "../data/content.ts";
 import { type EnemyActorKind, shipCatalogEntry } from "../data/enemyActors.ts";
 import * as enemyCatalogModule from "../data/enemyCatalog.ts";
@@ -1979,7 +1979,7 @@ describe("ship contact", () => {
   });
 
   it.each(["fighter", "retaliator"] as const)(
-    "bounces Ada off a %s and deals one HP to each ship on impact",
+    "bounces Ada off a %s and deals two shield damage and one hull damage on impact",
     (archetype) => {
       // Small craft hold a preferred range, so Ada, faster than these two, closes the gap herself.
       const flight = empty();
@@ -2006,16 +2006,30 @@ describe("ship contact", () => {
       }
       expect(touches).toBeGreaterThan(0);
       expect(overlap).toBeLessThan(0.5);
-      expect(flight.shield).toBe(shield - 1);
+      expect(flight.shield).toBe(shield - 2);
       expect(flight.sinceDamage).toBeLessThanOrEqual(1 / 60);
       expect(chaser.hp).toBe(hull - 1);
       expect(chaser.enemy!.hp).toBe(hull - 1);
 
       stepFlight(CONTENT, 1 / 60, idle, flight);
-      expect(flight.shield).toBe(shield - 1);
+      expect(flight.shield).toBe(shield - 2);
       expect(chaser.hp).toBe(hull - 1);
     },
   );
+
+  it("takes two shield damage when the enemy closes on stationary Ada", () => {
+    const { flight, object } = contact("fighter", 0, -50);
+    const shield = flight.shield;
+    const hull = object.hp;
+    object.enemy!.primaryCooldown = 999;
+    silence(object);
+
+    stepFlight(CONTENT, 0.001, idle, flight);
+
+    expect(flight.shield).toBe(shield - 2);
+    expect(object.hp).toBe(hull - 1);
+    expect(object.enemy!.hp).toBe(hull - 1);
+  });
 
   it("deals hull impact damage at most once per 0.5 seconds, as scenery bumps do", () => {
     const { flight, object } = contact("fighter", 50, 0);
@@ -2034,16 +2048,16 @@ describe("ship contact", () => {
       stepFlight(CONTENT, 0.001, idle, flight);
     };
     ram(10);
-    expect(flight.shield).toBe(shield - SHIP_IMPACT_DAMAGE);
-    expect(object.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
+    expect(flight.shield).toBe(shield - 2);
+    expect(object.hp).toBe(hull - SHIP_IMPACT_HULL_DAMAGE);
     ram(10.2);
     ram(10.45);
-    expect(flight.shield).toBe(shield - SHIP_IMPACT_DAMAGE);
-    expect(object.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
-    expect(object.enemy!.hp).toBe(hull - SHIP_IMPACT_DAMAGE);
+    expect(flight.shield).toBe(shield - 2);
+    expect(object.hp).toBe(hull - SHIP_IMPACT_HULL_DAMAGE);
+    expect(object.enemy!.hp).toBe(hull - SHIP_IMPACT_HULL_DAMAGE);
     ram(10.6);
     expect(SHIP_IMPACT_SECONDS).toBe(0.5);
-    expect(flight.shield).toBe(shield - 2 * SHIP_IMPACT_DAMAGE);
-    expect(object.hp).toBe(hull - 2 * SHIP_IMPACT_DAMAGE);
+    expect(flight.shield).toBe(shield - 4);
+    expect(object.hp).toBe(hull - 2 * SHIP_IMPACT_HULL_DAMAGE);
   });
 });

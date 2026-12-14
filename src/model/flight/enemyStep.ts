@@ -5,7 +5,11 @@ import { FNV_BASIS, fnv1a } from "@andornaut/game-kit/runtime/random";
  * of scenery and one another, off-screen stepping, guard patrols and alerting packs.
  */
 import { WHIRLPOOL_CAPITAL_BOSS } from "../../data/capitalBosses.ts";
-import { SHIP_IMPACT_DAMAGE, SHIP_IMPACT_SECONDS } from "../../data/collisionDamage.ts";
+import {
+  SHIP_IMPACT_HULL_DAMAGE,
+  SHIP_IMPACT_SECONDS,
+  SHIP_IMPACT_SHIELD_DAMAGE,
+} from "../../data/collisionDamage.ts";
 import type { EnemyActorKind } from "../../data/enemyActors.ts";
 import { ENEMY_AIM, enemyCatalog, enemyOnly, enemyWeaponReach } from "../../data/enemyCatalog.ts";
 import { ENEMY_SIZE_RATIOS } from "../../data/enemyDimensions.ts";
@@ -796,8 +800,8 @@ export function enemies(
       flight.time - (flight.lastShipImpact ?? -Infinity) >= SHIP_IMPACT_SECONDS - 1e-9
     ) {
       flight.lastShipImpact = flight.time;
-      damage(SHIP_IMPACT_DAMAGE, flight);
-      hit(content, SHIP_IMPACT_DAMAGE, null, object, flight, events, "collision");
+      damage(SHIP_IMPACT_SHIELD_DAMAGE, flight);
+      hit(content, SHIP_IMPACT_HULL_DAMAGE, null, object, flight, events, "collision");
       if (object.hp <= 0 || object.enemy.surrendered) {
         continue;
       }
