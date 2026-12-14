@@ -101,6 +101,12 @@ function frame(rows: readonly string[]): Frame {
   return rows.map((row) => [...row].map((cell) => (cell === "#" ? INK : null)));
 }
 
+// World supplies the two files before the UI group registers the sprite.
+const holodisk = "icon-holodisk-24";
+if (!existsSync(`${output}${holodisk}.png`) || !existsSync(`${output}${holodisk}.json`)) {
+  throw new Error("Generate the world holodisk sprite before the UI manifest");
+}
+
 for (const [key, rows] of Object.entries(ICONS)) {
   await writeSprites({ data: `${output}${key}.json`, sheet: `${output}${key}.png` }, { key }, [
     ["rest", [frame(rows)], 100],
@@ -127,11 +133,6 @@ const manifestPath = `${ui}manifest.json`;
 const manifest = existsSync(manifestPath)
   ? (JSON.parse(readFileSync(manifestPath, "utf8")) as typeof seed)
   : structuredClone(seed);
-// World supplies the two files before the UI group registers the sprite.
-const holodisk = "icon-holodisk-24";
-if (!existsSync(`${output}${holodisk}.png`) || !existsSync(`${output}${holodisk}.json`)) {
-  throw new Error("Generate the world holodisk sprite before the UI manifest");
-}
 const keys = [holodisk, ...Object.keys(ICONS)];
 manifest.sprites = [
   ...manifest.sprites.filter(({ key }) => !keys.includes(key)),
