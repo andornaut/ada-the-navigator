@@ -1,7 +1,13 @@
 import { lineDuration } from "./conversations.ts";
 
-/** Short numeric resource and ammunition feedback, in milliseconds. */
-export const HUD_TICK_TIMING = {
+/** Positive numeric resource and ammunition feedback, in milliseconds. */
+export const HUD_GAIN_TICK_TIMING = {
+  normal: { fadeMs: 300, holdMs: 900 },
+  reduced: { fadeMs: 150, holdMs: 1050 },
+} as const;
+
+/** The paid Ore batches keep their original cadence. */
+export const HUD_SPEND_TICK_TIMING = {
   normal: { fadeMs: 300, holdMs: 600 },
   reduced: { fadeMs: 150, holdMs: 750 },
 } as const;

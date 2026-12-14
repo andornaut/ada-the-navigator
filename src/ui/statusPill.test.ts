@@ -846,10 +846,10 @@ describe("status pill count", () => {
   });
 
   it.each([
-    [9999, "+9999", false, 600],
-    [10_000_000, "+10m", true, 750],
+    [9999, "+9999", false, 900],
+    [10_000_000, "+10m", true, 1050],
   ] as const)(
-    "shows gain %d as %s for 900 ms with reduced motion %s",
+    "shows gain %d as %s for 1200 ms with reduced motion %s",
     (gain, text, reduced, hold) => {
       const { slot, status } = pill(reduced);
       const view = (amount: number) => ({
@@ -872,9 +872,9 @@ describe("status pill count", () => {
         const tick = slot(kind).children.find((node) => node.className === "ada-status-tick");
         expect(tick?.textContent).toBe(text);
         expect(tick?.getAttribute("aria-hidden")).toBe("true");
-        expect(tick?.animations[0]?.options).toEqual({ duration: 900, fill: "forwards" });
+        expect(tick?.animations[0]?.options).toEqual({ duration: 1200, fill: "forwards" });
         expect(tick?.animations[0]?.frames).toContainEqual(
-          expect.objectContaining({ offset: hold / 900, opacity: 1 }),
+          expect.objectContaining({ offset: hold / 1200, opacity: 1 }),
         );
       }
     },

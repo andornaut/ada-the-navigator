@@ -3,9 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { toScreen } from "../lib/index.ts";
+import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import * as asteroidLoot from "./asteroidLoot.ts";
 import { isDiscoveryCache } from "./drops.ts";
 import { createFlight, stepFlight } from "./flight/index.ts";
+import { GameModel } from "./game/gameModel.ts";
 import { discoveryCacheReach, orePickupSize, stardustPickupSize } from "./pickupBody.ts";
 import { pickupSpacingRadius, stardustDropOffsets } from "./stardustPlacement.ts";
 import type { SpaceObject } from "./types.ts";
@@ -29,7 +31,7 @@ describe("ordinary Stardust placement", () => {
     const caches = (objects: readonly SpaceObject[]) => objects.filter(isDiscoveryCache);
     const placed = caches(flight.objects);
     expect(placed.length).toBeGreaterThan(0);
-    expect(ECONOMY.discoveryStardust).toBe(4);
+    expect(ECONOMY.discoveryStardust).toBe(10);
     for (const cache of placed) {
       expect(cache.id).toMatch(/^chunk:-?\d+,-?\d+:\d+$/u);
       expect(cache).toMatchObject({
@@ -42,6 +44,43 @@ describe("ordinary Stardust placement", () => {
     }
     // The same seed places the same caches.
     expect(caches(createFlight(cacheContent, 1, 173, { known: [] }).objects)).toEqual(placed);
+  });
+
+  it("updates only uncollected legacy discovery caches when restoring a flight", () => {
+    const model = new GameModel(CONTENT, () => 5, SAVE_RESTORE);
+    model.startGalaxy(1);
+    model.state.economy.stardust = 30;
+    const saved = model.saveDocument();
+    const flight = saved.flight!;
+    const cache = flight.objects.find(isDiscoveryCache)!;
+    expect(cache).toBeDefined();
+    cache.amount = 4;
+    const retained = { ...cache, id: "chunk:99,99:0", persistent: true, x: cache.x + 10_000 };
+    const collected = "chunk:99,99:1";
+    const custom = { ...cache, amount: 3, id: "chunk:99,99:2" };
+    const ordinary = { ...cache, amount: 5, id: "drop:27", role: "stardust" } as const;
+    flight.world.notables[retained.id] = retained;
+    flight.world.notables[collected] = null;
+    flight.objects.push(custom, ordinary);
+
+    const restored = restoreSave(saved)!;
+    expect(restored.economy.stardust).toBe(30);
+    const live = restored.flight!;
+    expect(live.world.notables[retained.id]?.amount).toBe(10);
+    expect(live.world.notables[collected]).toBeNull();
+    const amount = (id: string) => live.objects.find((object) => object.id === id)?.amount;
+    expect(amount(cache.id)).toBe(10);
+    expect(amount(custom.id)).toBe(3);
+    expect(amount(ordinary.id)).toBe(5);
+    expect(cache.amount).toBe(4);
+
+    const active = live.objects.find((object) => object.id === cache.id)!;
+    live.objects = [active];
+    live.player = { x: active.x, y: active.y };
+    const pickup = () =>
+      stepFlight(CONTENT, 0.001, idle, live).filter(({ type }) => type === "stardust");
+    expect(pickup()).toEqual([{ amount: 10, type: "stardust" }]);
+    expect(pickup()).toEqual([]);
   });
 
   it("preserves distant random drop candidates and separates close candidates without extra randomness", () => {

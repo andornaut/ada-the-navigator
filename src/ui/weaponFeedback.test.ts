@@ -108,8 +108,8 @@ afterEach(() => vi.unstubAllGlobals());
 
 describe("weapon refill presentation", () => {
   it.each([
-    [false, 600, 750],
-    [true, 750, 825],
+    [false, 900, 1050],
+    [true, 1050, 1125],
   ])(
     "shows the actual gain, pauses and fades with reduced motion %s",
     (reduced, hold, halfFade) => {
@@ -147,10 +147,10 @@ describe("weapon refill presentation", () => {
       expect(gain.style.opacity).toBe("1");
       selector.updateFeedback(10000 + halfFade, true);
       expect(gain.style.opacity).toBe("0.5");
-      selector.updateFeedback(10900, true);
+      selector.updateFeedback(11200, true);
       expect(gain.hidden).toBe(true);
       selector.showAmmoGain("rapidMissile", 4);
-      selector.updateFeedback(10900, true);
+      selector.updateFeedback(11200, true);
       expect(other.textContent).toBe("+4");
       selector.clearFeedback();
       expect(other.hidden).toBe(true);

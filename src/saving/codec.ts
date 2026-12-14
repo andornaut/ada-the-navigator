@@ -72,6 +72,7 @@ import {
   type GameState,
   holodisksHeld,
   isCartwheelDockingTalkPage,
+  isDiscoveryCache,
   isLandmark,
   liveEnemy,
   markerObjectTracked,
@@ -2156,6 +2157,15 @@ export function restoreGameSave(content: GameContent, saved: unknown): GameState
     restored.economy.ammo = clampAmmo(ECONOMY, restored.economy.ammo);
     if (restored.flight) {
       restored.flight.ammo = clampAmmo(ECONOMY, restored.flight.ammo);
+      // Earlier generated caches saved a payout of four. Collected sites are null tombstones.
+      for (const object of [
+        ...restored.flight.objects,
+        ...Object.values(restored.flight.world.notables),
+      ]) {
+        if (object && object.hp > 0 && object.amount === 4 && isDiscoveryCache(object)) {
+          object.amount = ECONOMY.discoveryStardust;
+        }
+      }
       const { track } = restored.flight;
       if (
         track?.kind === "quest" &&

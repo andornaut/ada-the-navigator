@@ -316,7 +316,7 @@ export const ECONOMY: EconomyCatalog = {
     retaliator: shipDestruction(ENEMY_DEFEAT.medium, 33.6, 13.44),
     swarm: shipDestruction(ENEMY_DEFEAT.small, 13.2, 5.28),
   },
-  discoveryStardust: 4,
+  discoveryStardust: 10,
   // Time to 90% is 1.10 / 1.00 / 0.90 s. All levels share Ada's clear-space coast distance.
   engineLevels: {
     accelerationSeconds: [1.1 / Math.log(10), 1 / Math.log(10), 0.9 / Math.log(10)],

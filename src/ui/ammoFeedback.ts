@@ -1,4 +1,4 @@
-import { HUD_TICK_TIMING } from "../data/noticeTiming.ts";
+import { HUD_GAIN_TICK_TIMING } from "../data/noticeTiming.ts";
 import type { Weapon } from "../data/types.ts";
 
 export interface AmmoFeedback {
@@ -23,7 +23,7 @@ export class AmmoFeedbackQueue {
   }
 
   advance(ms: number, running: boolean, reducedMotion = false): ReadonlyMap<Weapon, AmmoFeedback> {
-    const { fadeMs, holdMs } = HUD_TICK_TIMING[reducedMotion ? "reduced" : "normal"];
+    const { fadeMs, holdMs } = HUD_GAIN_TICK_TIMING[reducedMotion ? "reduced" : "normal"];
     const duration = holdMs + fadeMs;
     const frames = new Map<Weapon, AmmoFeedback>();
     for (const [weapon, entry] of this.entries) {

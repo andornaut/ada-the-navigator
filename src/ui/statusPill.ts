@@ -14,7 +14,7 @@ import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFra
 import { LIGHT_FIELD } from "../art/index.ts";
 import type { StatusAboardKind } from "../data/hudIconBearings.ts";
 import { COMPACT_LEVEL_PIPS } from "../data/layout.ts";
-import { HUD_TICK_TIMING } from "../data/noticeTiming.ts";
+import { HUD_GAIN_TICK_TIMING, HUD_SPEND_TICK_TIMING } from "../data/noticeTiming.ts";
 import { uiIconUrl } from "../data/uiIconUrl.ts";
 import { adaActions } from "./actions/index.ts";
 import {
@@ -623,7 +623,8 @@ function createCounter(
     node.setAttribute("aria-hidden", "true");
     node.textContent = signedText(total, pillCount(Math.abs(total)));
     slot.append(node);
-    const { fadeMs, holdMs } = HUD_TICK_TIMING[reduced ? "reduced" : "normal"];
+    const timing = amount > 0 ? HUD_GAIN_TICK_TIMING : HUD_SPEND_TICK_TIMING;
+    const { fadeMs, holdMs } = timing[reduced ? "reduced" : "normal"];
     const duration = holdMs + fadeMs;
     const hold = holdMs / duration;
     const rise = reduced ? "0px" : units(-STATUS_PILL.tick.rise);

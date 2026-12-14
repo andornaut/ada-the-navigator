@@ -26,18 +26,21 @@ describe("grant-time ammo feedback", () => {
   });
 
   it.each([
-    [false, 600, 300],
-    [true, 750, 150],
-  ])("pauses under a cover and expires at 900 ms with reduced motion %s", (reduced, hold, fade) => {
-    const queue = new AmmoFeedbackQueue();
-    queue.push("phaser", 4);
-    expect(queue.advance(hold, true, reduced).get("phaser")?.opacity).toBe(1);
-    expect(queue.advance(fade / 2, true, reduced).get("phaser")?.opacity).toBe(0.5);
-    expect(queue.advance(10000, false, reduced).get("phaser")?.opacity).toBe(0.5);
-    expect(queue.advance(fade / 2, true, reduced).size).toBe(0);
-    queue.push("phaser", 2);
-    expect(queue.advance(0, true, reduced).get("phaser")?.added).toBe(2);
-    queue.clear();
-    expect(queue.advance(0, true, reduced).size).toBe(0);
-  });
+    [false, 900, 300],
+    [true, 1050, 150],
+  ])(
+    "pauses under a cover and expires at 1200 ms with reduced motion %s",
+    (reduced, hold, fade) => {
+      const queue = new AmmoFeedbackQueue();
+      queue.push("phaser", 4);
+      expect(queue.advance(hold, true, reduced).get("phaser")?.opacity).toBe(1);
+      expect(queue.advance(fade / 2, true, reduced).get("phaser")?.opacity).toBe(0.5);
+      expect(queue.advance(10000, false, reduced).get("phaser")?.opacity).toBe(0.5);
+      expect(queue.advance(fade / 2, true, reduced).size).toBe(0);
+      queue.push("phaser", 2);
+      expect(queue.advance(0, true, reduced).get("phaser")?.added).toBe(2);
+      queue.clear();
+      expect(queue.advance(0, true, reduced).size).toBe(0);
+    },
+  );
 });
