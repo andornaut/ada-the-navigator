@@ -953,8 +953,9 @@ Pause disc's ring.
 
 Every selected weapon has an opaque cream `#ead4aa` face on every field.
 Inactive weapons use these distinct opaque dark faces. Selection changes
-the face to cream, the glyph to navy `#262b44`, and the annulus band to the
-map's lime `#dafb66`. In forced colors the selected face fills `SelectedItem`
+the face to cream and the glyph to navy `#262b44`. In ordinary colors an
+enabled selected weapon uses the map's lime `#dafb66` annulus band. In
+forced colors the selected face fills `SelectedItem`
 with a `SelectedItemText` glyph. Selection follows the selected weapon,
 including the automatic fallback to Laser.
 
