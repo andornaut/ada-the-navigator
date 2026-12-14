@@ -382,7 +382,7 @@ it("retains nonzero movement-facing through released coasting and rest before pl
   stepFlight(CONTENT, 0.1, idle, flight);
   expect(flight.velocity.x).toBeGreaterThan(0);
   expect(flight.facing).toEqual({ x: 1, y: 0 });
-  stepFlight(CONTENT, 5, idle, flight);
+  stepFlight(CONTENT, 7, idle, flight);
   expect(flight.velocity).toEqual({ x: 0, y: 0 });
   expect(flight.facing).toEqual({ x: 1, y: 0 });
   const before = { ...flight.player };
@@ -541,8 +541,8 @@ describe("directional handling", () => {
     stepFlight(CONTENT, physics.brakingSeconds, idle, damped);
     stepFlight(vectorOnly, physics.brakingSeconds, idle, reference);
     expect(damped.velocity).toEqual(reference.velocity);
-    stepFlight(CONTENT, 4, idle, damped);
-    stepFlight(vectorOnly, 4, idle, reference);
+    stepFlight(CONTENT, 6, idle, damped);
+    stepFlight(vectorOnly, 6, idle, reference);
     expect(damped.facing).toEqual(east);
     expect(damped.velocity).toEqual({ x: 0, y: 0 });
     expect(damped.player).toEqual(reference.player);
@@ -755,12 +755,12 @@ describe("analog movement speed", () => {
   });
 
   it.each([
-    [1, 175, 1.2, 4.78],
-    [2, 200, 1.1, 4.19],
-    [3, 225, 1, 3.72],
-    [4, 250, 0.9, 3.35],
+    [1, 175, 1.2, 6.65],
+    [2, 200, 1.1, 5.82],
+    [3, 225, 1, 5.18],
+    [4, 250, 0.9, 4.67],
   ])(
-    "reaches 90%% speed on schedule and coasts about 180 units at engine level %i",
+    "reaches 90%% speed on schedule and coasts about 250 units at engine level %i",
     (level, top, t90, stop) => {
       const dt = SIMULATION_STEP_SECONDS;
       const flight = empty();
@@ -780,16 +780,16 @@ describe("analog movement speed", () => {
       const start = { ...flight.player };
       let ticks = 0;
       let lastSpeed = top;
-      while (speed(flight) > 0 && ticks * dt < 6) {
+      while (speed(flight) > 0 && ticks * dt < 8) {
         lastSpeed = speed(flight);
         stepFlight(CONTENT, dt, idle, flight);
         ticks++;
       }
       const distance = flight.player.x - start.x;
       expect(ticks * dt).toBeCloseTo(stop, 1);
-      // The 60 Hz step lands up to 1.2% short of the continuous 180 at the shortest braking time.
-      expect(distance).toBeGreaterThanOrEqual(180 * 0.985);
-      expect(distance).toBeLessThanOrEqual(180);
+      // The 60 Hz step lands slightly short of the continuous coast distance.
+      expect(distance).toBeGreaterThanOrEqual(250 * 0.985);
+      expect(distance).toBeLessThanOrEqual(250);
       expect(flight.player.y).toBe(start.y);
       expect(lastSpeed).toBeGreaterThanOrEqual(0.01 * top);
       expect(lastSpeed).toBeLessThan(0.011 * top);
