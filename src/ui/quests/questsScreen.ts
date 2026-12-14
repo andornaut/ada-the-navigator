@@ -930,6 +930,7 @@ export function createQuestsScreen(
     const useReason = use && createCardNote();
     if (useReason) {
       useReason.id = "ada-quest-use-reason";
+      useReason.classList.add("ada-marker-use-reason");
       useReason.textContent = (useLabel && use?.reason?.()) || "";
       useReason.hidden = !useReason.textContent;
       body.append(useReason);

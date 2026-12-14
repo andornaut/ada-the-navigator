@@ -411,6 +411,7 @@ export function buildScene(scene: UiContext): void {
         const offer = scene.model.markerUse(marker);
         const use = offer && {
           label: () => (jumpAvailable() && !document.hidden ? offer.label() : null),
+          ...(offer.reason && { reason: offer.reason }),
           run: () => {
             if (
               jumpAvailable() &&

@@ -219,7 +219,7 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
 });
 
 it("restores flight admission before running a quest marker's targeted Use", () => {
-  const offer = { label: () => "Talk", run: vi.fn() };
+  const offer = { label: () => "Talk", reason: vi.fn(() => null), run: vi.fn() };
   const openMarkerDetails = vi.fn();
   const scene = {
     controls: { navigationCovered: () => false, openMarkerDetails },
@@ -252,6 +252,7 @@ it("restores flight admission before running a quest marker's targeted Use", () 
   expect(openMarkerDetails).not.toHaveBeenCalled();
   open({}, { hasAttribute: () => false });
   const use = openMarkerDetails.mock.lastCall![2];
+  expect(use.reason).toBe(offer.reason);
   expect(offer.run).not.toHaveBeenCalled();
   scene.settingsOpen = true;
   expect(use.label()).toBe("Talk");

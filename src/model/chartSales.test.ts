@@ -169,13 +169,15 @@ describe("in-world Use marker details", () => {
     const distant = model.markerUse(edge!);
     expect(distant?.label()).toBe("Dock");
     expect(dock?.label()).toBe("Dock");
+    expect(distant?.reason?.()).toBe("Fly closer to dock.");
+    expect(dock?.reason?.()).toBe("Fly closer to dock.");
+    const refusals = model.useRefusals;
+    model.state.flight!.dangerFor = 2;
     distant!.run();
-    expect(REFUSAL_LINES.range).toContain(model.state.notice);
-    expect(model.state.economy.stardust).toBe(balance);
     dock!.run();
+    expect(model.state.economy.stardust).toBe(balance);
     expect(model.state.docked).toBeNull();
-    expect(REFUSAL_LINES.range).toContain(model.state.notice);
-    model.dismissNotice();
+    expect(model.useRefusals).toBe(refusals);
     expect(model.markerDetails(edge!)).toMatchObject({
       kind: "point",
       point: { label: details?.kind === "point" && details.point.label },
@@ -188,6 +190,11 @@ describe("in-world Use marker details", () => {
     expect(tracker).toMatchObject({ identified: true, onScreen: true });
     const trackerDock = model.markerUse(tracker)!;
     expect(trackerDock.label()).toBe("Dock");
+    const range = CONTENT.tuning.talkRange;
+    at(model, { x: station.x + range + 1, y: station.y });
+    expect(trackerDock.reason?.()).toBe("Fly closer to dock.");
+    at(model, { x: station.x + range, y: station.y });
+    expect(trackerDock.reason?.()).toBeNull();
     trackerDock.run();
     expect(model.state.docked).toBe(station.id);
   });

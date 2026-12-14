@@ -71,6 +71,7 @@ export function createResourceCard(
   let use: MarkerDetailUse | undefined;
   let useLabel: string | null = null;
   const useReason = createCardNote();
+  useReason.classList.add("ada-marker-use-reason");
   useReason.id = `ada-resource-use-reason-${nextResourceCardId++}`;
   useReason.hidden = true;
   card.body.append(useReason);

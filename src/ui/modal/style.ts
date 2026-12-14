@@ -28,6 +28,7 @@ import {
   units,
   VIEW_PROPERTIES,
 } from "../layout/core/index.ts";
+import { noEntryGlyphStyle } from "../layout/noEntryGlyph.ts";
 import { closeButtonStyle } from "../modalClose.ts";
 
 export { FOCUS_STYLE } from "../layout/core/index.ts";
@@ -372,6 +373,7 @@ ${UI_SCOPE} .ui-hud-disc > .ui-hud-disc-face{
 ${UI_SCOPE} .ada-card .ada-card-note{
   text-align:center
 }
+${noEntryGlyphStyle(TYPE.body.lineHeight, `${UI_SCOPE} .ada-card .ada-marker-use-reason`)}
 
 /* Chibi's pause button: the 35 frame on the HUD rect's top-left corner, in its hitAround press
    area. It is a Game Kit HUD disc with Art's faces (navigationButton.ts). */

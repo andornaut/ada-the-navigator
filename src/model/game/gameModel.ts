@@ -2228,7 +2228,8 @@ export class GameModel {
           !this.state.dialogue &&
           this.availablePlaceAction(marker.id) === "dock" &&
           canTravelToStation(flight, this.current, marker.id);
-        // A refused Dock stays pressable, and Astra answers the press (rules.md).
+        const inRange = () => inDockRange(this.content, marker.id, flight);
+        // In range, Astra still answers refused presses in the usual order.
         const refusal = (): RefusalCase | null => {
           const blocked = this.dockRefusal(marker.id, flight);
           if (blocked) {
@@ -2241,8 +2242,9 @@ export class GameModel {
         };
         return {
           label: () => (applicable() ? this.label("dock") : null),
+          reason: () => (applicable() && !inRange() ? this.label("dockOutOfRange") : null),
           run: () => {
-            if (!applicable()) {
+            if (!applicable() || !inRange()) {
               return;
             }
             const refused = refusal();
