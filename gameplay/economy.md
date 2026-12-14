@@ -101,7 +101,7 @@ pays its cache payout.
 | Pickup and drop value                       |                 Amount |
 | ------------------------------------------- | ---------------------: |
 | Pickup collection distance                  |         20 world units |
-| Discovery cache payout                      |             10 Stardust |
+| Discovery cache payout                      |            10 Stardust |
 | Finale flagship payout (with last holodisk) |           100 Stardust |
 | Asteroid drop delay after destruction       |                 240 ms |
 | Asteroid drop spread from the rock's centre | up to 7.68 world units |
