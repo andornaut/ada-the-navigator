@@ -40,8 +40,14 @@ export const SHARED_SHIP_PHYSICS: SharedShipPhysics = {
   restSpeedFraction: 0.01,
 };
 
-/** Ada's base engine: 1.2 s to 90% speed and a 180-unit coast (gameplay/ships.md "Values"). */
-const ada = physics(175, 1.2 / Math.log(10), 180 / (0.99 * 175), 0.2, 0.08);
+/** Time constant for Ada's 250-unit coast from top speed to the existing rest threshold. */
+export function adaBrakingSeconds(topSpeed: number): number {
+  return 250 / ((1 - SHARED_SHIP_PHYSICS.restSpeedFraction) * topSpeed);
+}
+
+/** Ada's base engine: 1.2 s to 90% speed (gameplay/ships.md "Values"). */
+const adaBaseSpeed = 175;
+const ada = physics(adaBaseSpeed, 1.2 / Math.log(10), adaBrakingSeconds(adaBaseSpeed), 0.2, 0.08);
 
 /**
  * Provisional tuning for Ada's ship and every enemy archetype (gameplay/ships.md "Values"). Ada's
@@ -50,8 +56,8 @@ const ada = physics(175, 1.2 / Math.log(10), 180 / (0.99 * 175), 0.2, 0.08);
 export const SHIP_PHYSICS = {
   ada,
   capital: physics(80, 2.5, 3, 1.2, 0.5),
-  // Accelerates and brakes like Ada at the same engine level; its speed, turn and aim are its own.
-  fighter: physics(150, ada.accelerationSeconds, ada.brakingSeconds, 0.2, 0.15),
+  // Keep the fighter's original braking while Ada's coast is tuned separately.
+  fighter: physics(150, ada.accelerationSeconds, 180 / (0.99 * 175), 0.2, 0.15),
   frigate: physics(100, 1.5, 2, 0.8, 0.4),
   interceptor: physics(200, 0.7, 1.2, 0.5, 0.2),
   // Fixed in place: only its turrets turn. The movement constants never act at speed 0.

@@ -28,10 +28,10 @@ export const ENEMY_ENGINE_LEVEL_TWO_SCALE: Readonly<ShipPhysics> = {
   turnSeconds: 0.875,
 };
 
-/** Ada's engine level 2 acceleration and braking, the first row of her engine upgrade table. */
-const ADA_LEVEL_TWO_THRUST = {
+/** Fighter thrust at level 2, with its original braking independent of Ada's coast. */
+const FIGHTER_LEVEL_TWO_THRUST = {
   accelerationSeconds: ECONOMY.engineLevels.accelerationSeconds[0],
-  brakingSeconds: ECONOMY.engineLevels.brakingSeconds[0],
+  brakingSeconds: 180 / (0.99 * 200),
 } satisfies Partial<ShipPhysics>;
 
 /** The engine level of every mobile enemy at a route position. */
@@ -56,6 +56,5 @@ export function enemyEnginePhysics(position: RoutePosition, ship: EnemyShip): Sh
     maxSpeed: physics.maxSpeed * scale.maxSpeed,
     turnSeconds: physics.turnSeconds * scale.turnSeconds,
   };
-  // A fighter accelerates and brakes like Ada at the same engine level.
-  return ship === "fighter" ? { ...scaled, ...ADA_LEVEL_TWO_THRUST } : scaled;
+  return ship === "fighter" ? { ...scaled, ...FIGHTER_LEVEL_TWO_THRUST } : scaled;
 }

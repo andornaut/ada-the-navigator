@@ -24,6 +24,7 @@ import {
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
+import { SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import type { Vec } from "../data/types.ts";
 import { WEAPON_CATALOG, WEAPON_REACH } from "../data/weaponCatalog.ts";
 import { toScreen } from "../lib/index.ts";
@@ -1504,13 +1505,13 @@ describe("tractor beam and pickup reach", () => {
 
 describe("upgrade effects", () => {
   it.each([
-    [1, 10, 15, 20, 175, 0.52115, 1.03896, 0.08, 0.2],
-    [2, 15, 15, 20, 200, 0.47772, 0.90909, 0.07, 0.18],
-    [3, 20, 15, 20, 225, 0.43429, 0.80808, 0.06, 0.16],
-    [4, 25, 15, 20, 250, 0.39087, 0.72727, 0.05, 0.14],
+    [1, 10, 15, 20, 175, 0.52115, 0.08, 0.2],
+    [2, 15, 15, 20, 200, 0.47772, 0.07, 0.18],
+    [3, 20, 15, 20, 225, 0.43429, 0.06, 0.16],
+    [4, 25, 15, 20, 250, 0.39087, 0.05, 0.14],
   ])(
     "applies shield, recharge and engine level %i",
-    (level, shield, delay, fill, speed, acceleration, braking, aimTurn, turn) => {
+    (level, shield, delay, fill, speed, acceleration, aimTurn, turn) => {
       const levels = { ...noLevels(), engine: level, shield: level };
       const tuning = shipTuning(ECONOMY, CONTENT, levels);
       expect(tuning.shieldMax).toBe(shield);
@@ -1519,11 +1520,35 @@ describe("upgrade effects", () => {
       expect(tuning.shieldMax / tuning.shieldRechargeRate).toBeCloseTo(fill, 9);
       expect(tuning.physics.maxSpeed).toBe(speed);
       expect(tuning.physics.accelerationSeconds).toBeCloseTo(acceleration, 5);
-      expect(tuning.physics.brakingSeconds).toBeCloseTo(braking, 5);
+      expect(tuning.physics.brakingSeconds).toBe(250 / (0.99 * speed));
       expect(tuning.physics.aimTurnSeconds).toBe(aimTurn);
       expect(tuning.physics.turnSeconds).toBe(turn);
     },
   );
+
+  it.each([
+    [1, 175],
+    [2, 200],
+    [3, 225],
+    [4, 250],
+  ])("coasts about 250 units from engine level %i's top speed in clear space", (engine, top) => {
+    const value = flight();
+    value.levels.engine = engine;
+    value.velocity = { x: top, y: 0 };
+    const start = value.player.x;
+    const step = SIMULATION_STEP_SECONDS;
+    const timeToThreshold = (250 / (0.99 * top)) * Math.log(100);
+    const finalTick = Math.floor(timeToThreshold / step) + 1;
+    for (let tick = 1; tick < finalTick; tick++) {
+      stepFlight(CONTENT, step, idle, value);
+    }
+    expect(value.velocity.x).toBeGreaterThanOrEqual(0.01 * top);
+    stepFlight(CONTENT, step, idle, value);
+    expect(value.velocity).toEqual({ x: 0, y: 0 });
+    // The pilot advances using each slice's ending velocity, rounding the coast down.
+    expect(value.player.x - start).toBeGreaterThan(250 - top * step);
+    expect(value.player.x - start).toBeLessThanOrEqual(250);
+  });
 
   it.each([
     [0, 10, 20],

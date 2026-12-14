@@ -8,9 +8,11 @@ import {
   STATION_EXCLUSION_RADIUS,
   TARGET_MARKER_RANGE,
 } from "./ranges.ts";
-import type { ShipPhysics } from "./shipPhysics.ts";
+import { adaBrakingSeconds, type ShipPhysics } from "./shipPhysics.ts";
 import type { GalaxyNumber, Weapon } from "./types.ts";
 import { CHARTING_RADIUS } from "./world.ts";
+
+const [engineTwoSpeed, engineThreeSpeed, engineFourSpeed] = [200, 225, 250];
 
 const STATION_CELL_SIZE = 12000;
 const STATION_JITTER = 4000;
@@ -315,13 +317,16 @@ export const ECONOMY: EconomyCatalog = {
     swarm: shipDestruction(ENEMY_DEFEAT.small, 13.2, 5.28),
   },
   discoveryStardust: 4,
-  // Time to 90% is 1.10 / 1.00 / 0.90 s. Coasting from top speed to the 1% rest threshold
-  // travels 180 world units at every level (gameplay/ships.md).
+  // Time to 90% is 1.10 / 1.00 / 0.90 s. All levels share Ada's clear-space coast distance.
   engineLevels: {
     accelerationSeconds: [1.1 / Math.log(10), 1 / Math.log(10), 0.9 / Math.log(10)],
     aimTurnSeconds: [0.07, 0.06, 0.05],
-    brakingSeconds: [180 / (0.99 * 200), 180 / (0.99 * 225), 180 / (0.99 * 250)],
-    maxSpeed: [200, 225, 250],
+    brakingSeconds: [
+      adaBrakingSeconds(engineTwoSpeed),
+      adaBrakingSeconds(engineThreeSpeed),
+      adaBrakingSeconds(engineFourSpeed),
+    ],
+    maxSpeed: [engineTwoSpeed, engineThreeSpeed, engineFourSpeed],
     turnSeconds: [0.18, 0.16, 0.14],
   },
   paintOrder: ["classic", "cobalt", "seafoam", "graphite", "iris", "amber"],

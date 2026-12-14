@@ -24,7 +24,7 @@ describe("ship physics data", () => {
         ]),
       ),
     ).toEqual({
-      ada: [175, 1.2 / Math.log(10), 180 / (0.99 * 175), 0.2, 0.08],
+      ada: [175, 1.2 / Math.log(10), 250 / (0.99 * 175), 0.2, 0.08],
       capital: [80, 2.5, 3, 1.2, 0.5],
       fighter: [150, 1.2 / Math.log(10), 180 / (0.99 * 175), 0.2, 0.15],
       frigate: [100, 1.5, 2, 0.8, 0.4],
@@ -115,6 +115,10 @@ describe("shared movement model", () => {
     expect(next.velocity.x).toBeCloseTo(100 * Math.exp(-0.2 / physics.brakingSeconds), 9);
     const coasting = { heading: null, velocity: { x: 1.62, y: 0 } };
     expect(stepShipMotion(physics, 0, limits, stop, coasting).velocity).toEqual({ x: 1.62, y: 0 });
+    const threshold = { heading: null, velocity: { x: 1.6, y: 0 } };
+    expect(stepShipMotion(physics, 0, limits, stop, threshold).velocity).toEqual(
+      threshold.velocity,
+    );
     const slow = { heading: null, velocity: { x: 1.59, y: 0 } };
     expect(stepShipMotion(physics, 0, limits, stop, slow).velocity).toEqual({ x: 0, y: 0 });
     // A moving request never snaps to rest.

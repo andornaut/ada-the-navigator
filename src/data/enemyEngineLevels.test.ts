@@ -64,22 +64,13 @@ describe("enemy engine levels (gameplay/ships.md Values)", () => {
     expect(physics.aimTurnSeconds).toBeCloseTo(aim, 6);
   });
 
-  it("gives fighters Ada's acceleration and braking at the same engine level", () => {
-    // Galaxy 1 flies engine level 1 and galaxy 4 engine level 2.
-    for (const [galaxy, ada] of [
-      [1, SHIP_PHYSICS.ada],
-      [
-        4,
-        {
-          accelerationSeconds: ECONOMY.engineLevels.accelerationSeconds[0],
-          brakingSeconds: ECONOMY.engineLevels.brakingSeconds[0],
-        },
-      ],
-    ] as const) {
-      const fighter = physicsOf(galaxy, "fighter");
-      expect(fighter.accelerationSeconds).toBe(ada.accelerationSeconds);
-      expect(fighter.brakingSeconds).toBe(ada.brakingSeconds);
-    }
+  it("shares Ada's acceleration but keeps the original fighter braking at both levels", () => {
+    const first = physicsOf(1, "fighter");
+    const second = physicsOf(4, "fighter");
+    expect(first.accelerationSeconds).toBe(SHIP_PHYSICS.ada.accelerationSeconds);
+    expect(second.accelerationSeconds).toBe(ECONOMY.engineLevels.accelerationSeconds[0]);
+    expect(first.brakingSeconds).toBe(180 / (0.99 * 175));
+    expect(second.brakingSeconds).toBe(180 / (0.99 * 200));
   });
 
   it("keeps every ship's coast distance at both levels, as Ada's engine levels do", () => {
