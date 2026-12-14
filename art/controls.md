@@ -173,7 +173,7 @@ is its full width.
 
 | Overlap         | Rule                                                                                                          |
 | --------------- | ------------------------------------------------------------------------------------------------------------- |
-| Weapon disc     | The level pips and count pill draw over the ring; its lower arc reaches target y 44.5, under the pill from 43 |
+| Weapon disc     | The level pips and count pill draw over the ring; its lower arc reaches target y 44.5, under the pill from 44 |
 | Use disc        | The ring reaches 3 past the 75 frame and draws at full opacity, outside the faces' 0.85                       |
 | Map place chip  | The chip's badges and the tracked indicator draw over the ring                                                |
 | Galaxy marker   | Keep the keyboard focus ring 1 logical px clear of the label pill                                             |
@@ -1043,7 +1043,7 @@ and other unlevelled items have no pips.
   Compact icon housings fit the row to their
   available width.
 - The dots' ink bounds end 17.5 below the disc centre, at target y 41.5,
-  1.5 logical px above the ammo pill at target y 43. Dot colours and dimensions
+  2.5 logical px above the ammo pill at target y 44. Dot colours and dimensions
   do not vary by selected, idle or empty state.
 - Reduced motion: nothing animates.
 
