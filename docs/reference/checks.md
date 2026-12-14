@@ -13,7 +13,7 @@ four CPUs, four test workers and 4 GiB of memory.
 | `npm run check`                        | `check`: `lint`, `test` and `build`, in `CHECK_TASKS` order            |
 | `npm run typecheck`                    | `typecheck`: TypeScript alone, runnable in a plain Node container      |
 | `npm run lint`                         | `lint-only`: ShellCheck 0.11.0, Prettier, ESLint and Markdown lint     |
-| `npm test`                             | `test`: Vitest once with at most four workers, then the art tool tests |
+| `npm test`                             | `test`: Art inventory, Vitest (up to four workers), and art tool tests |
 | `npm run test:game-kit`                | Five Game Kit consumer suites in the isolated container                |
 | `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`      |
 | `make check`                           | Complete container profile, the default Make target                    |
@@ -125,7 +125,7 @@ available on the delivery host. Config changes require separate operational
 approval and do not start or restart the runner.
 
 The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
-0.11.0 by digest. Its empty entrypoint permits delivery-kit 4.0.0 to start
+0.11.0 by digest. Its empty entrypoint permits Delivery Kit to start
 `sleep infinity`. The default `check` stage adds the locked dependencies
 (`npm ci --ignore-scripts`)
 and the inner dispatcher; Make and `tools/checks.mjs` build it on demand, and
@@ -225,19 +225,19 @@ Game Kit's `gameViteConfig` builds the site with `@cloudflare/vite-plugin` from
 that file into the Cloudflare Build Output `.cloudflare/output/v1/`: `config.json`,
 `workers/default/worker.config.json` and the site files in
 `workers/default/assets/`. The [hosted delivery workflow](delivery-artifact.md)
-validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with
-`cf` 1.0.0; the container's `build` category runs only `bundle`.
+validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with its
+own locked `cf` version. The container's `build` category runs only `bundle`.
 
 The existing Delivery Kit runner uses the same gate and push path for the exact
-local `main` commit on scheduled and user-authorized ad hoc departures. It
-deploys the admitted artifact after required exact-commit CI passes and the
+local `main` commit on scheduled and user-authorized ad hoc departures. The hosted
+workflow deploys the admitted artifact after required exact-commit CI passes and the
 remote commit matches.
 The game coordinator submits approved ad hoc departures with
 `delivery-kit request --game ada-the-navigator --id SAFE_ID`. Persisted desired
 control governs admission to both kinds of departure.
 
 `delivery-kit.json` schedules hourly departures at :00 America/Toronto with
-`deploy.mode` set to `cloudflare` (Delivery Kit 10). A pushed range that changes only Markdown, `art/`
+`deploy.mode` set to `cloudflare`. A pushed range that changes only Markdown, `art/`
 or `gameplay/` files (`deploy.skipPattern`) does not deploy. When all changed paths
 are under `docs/` and no deployment is pending, the runner pushes the exact
 commit and starts CI without a local gate or deployment. Reports route to

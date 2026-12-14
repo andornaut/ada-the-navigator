@@ -1,7 +1,8 @@
 # Hosted delivery workflow
 
 [The caller](../../.github/workflows/delivery-artifact.yml) pins
-Delivery Kit 10.0.0 at `4a56f4e748cd9fdf4f7b8fd15a10aef6190697d1`.
+the reusable workflow to the commit for the Delivery Kit release in
+[`package.json`](../../package.json).
 Its `Protected delivery` job supplies Ada's inputs and the shared workflow
 owns admission, artifact retention, CI verification and the protected upload.
 
@@ -13,7 +14,7 @@ owns admission, artifact retention, CI verification and the protected upload.
   `workers/default/assets/`. `worker_name` is `ada-the-navigator`, the name
   [`cloudflare.config.ts`](../../cloudflare.config.ts) declares for the
   assets-only Worker, which has no entrypoint. The deploy job validates the
-  Build Output and deploys it with the callable's `cf` 1.0.0 lock.
+  Build Output and deploys it with the shared workflow's own `cf` lock.
 - The required checks are `AI attributions` from `ai-attributions.yml` and
   `Changes`, `Lint`, and `Test` from `test.yml`. They match
   `delivery-kit.json`. The shared job verifies the newest eligible push
@@ -49,9 +50,6 @@ The coordinator owns qualification of the numeric `DELIVERY_ADMISSION_ACTOR_ID`,
 the protected tag namespace, repository permissions, and the
 `production` environment. The caller maps `CLOUDFLARE_API_TOKEN` by name.
 The credential stays in the caller repository's protected `production`
-environment and is available only to the protected upload. Preserve pending 8.x inputs on their original path and use the
-existing idle, drained adoption boundary. The first authorized hosted
-departure must establish the exact admission, build, producing attempt,
-protected upload, and observed receipt.
+environment and is available only to the protected upload.
 
-The app package pin matches the reusable workflow release.
+Adopt runner changes only at the approved idle, drained boundary.
