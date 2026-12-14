@@ -1,15 +1,16 @@
 {
-  "contract": "10b386028a5190bba8834a6812e07c7e3480f57eed5c4059fd4cac11374cfe34",
+  "contract": "2532ef5362bb317208f948cc7b8f7a1985b9587b387b19685e542ea821b2018a",
   "derivedInputs": {
     "fonts": "0c065c71bde092c831803a7d602ca5cc37b80a7bbf3c56711c8a792824d2d406"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "27e5684435c21a001dd08450d7864f64a62be4478f200b2670ddb9dbd46d34f5",
+    "art/build.ts": "cc160e2cbc23c0414b3823e82b97aa607dd2240556cfc04db014dc45320e9f90",
     "art/sources/fonts/liberation/LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
     "art/sources/fonts/liberation/LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
     "art/tools/ui-fonts.ts": "ca371df46ed5bc9072ebfcdfde822de8ccb5cdb8acf6bdd01bdf01c5a4ec9757",
     "package-lock.json": "860404948e17ba6528d90e2eda728c3e3122fc33ec1f689fa0c6a3bb02377f31",
+    "package.json": "79d70fa9ebc65a0f5d6a812741422b4463ea67a28a60587587557a1a36c3754a",
     "pages/play/index.html": "bc96636fed8303056615d36bad3d104e946ce0fb4fa6acd88a9b3ec5924ef858",
     "public/art/aboard.json": "e555cb40cad62fc2ae5f5f65224651dfca328d006bd40fb294fb94e8adc8fb10",
     "public/art/andromeda/backdrop-lattice.json": "d67503114ef248dac391cd2756014e40459bf780b8b4f3f0fb5bcc1834d076fb",
@@ -1425,6 +1426,6 @@
   },
   "schema": 1,
   "sets": {
-    "fonts": "5062694fb1625f8631e6e26fc384e4c2c4b6fa4707ab5ac1d85ffaf0ca8c1359"
+    "fonts": "24ae560e8dced576a53a8a7f0a5e77144147208217e0304e7c6fa0b42a7edc9b"
   }
 }

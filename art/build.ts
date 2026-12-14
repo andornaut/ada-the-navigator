@@ -257,6 +257,7 @@ const fontInputs = [
 const fontTextInputs = [
   "src",
   "pages/play/index.html",
+  "package.json",
   ...Object.values(paths)
     .flat()
     .filter((path) => path.startsWith("public/art/") && path.endsWith(".json")),
