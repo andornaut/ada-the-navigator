@@ -7,8 +7,8 @@ import { fromScreen } from "../../lib/index.ts";
 import { restoreSave, SAVE_RESTORE } from "../../saving/index.ts";
 import { playOpening, supportEntropy } from "../../testing/launch.ts";
 import {
-  currentSpeedScale,
   currentsNear,
+  currentSpeedScale,
   flowAt,
   pointOnCurrent,
   worldCurrentsNear,
@@ -244,8 +244,6 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
       });
       for (let n = 1; n <= maxHp; n++) {
         flight.shots.push({
-          x: rock.x + offset.x,
-          y: rock.y + offset.y,
           damage: 1,
           enemy: false,
           hitIds: [],
@@ -253,6 +251,8 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
           life: 1,
           piercing: false,
           velocity: { x: 0, y: 0 },
+          x: rock.x + offset.x,
+          y: rock.y + offset.y,
         });
         const events = stepFlight(CONTENT, 0.001, idle, flight);
         expect(rock.hp).toBe(maxHp - n);
