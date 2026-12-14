@@ -17,7 +17,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import { EXCHANGE_COPY } from "../../data/exchangeCopy.ts";
 import { JOB_TUNING } from "../../data/jobs.ts";
 import { TASK_COLORS } from "../../data/taskCategories.ts";
-import { uiIconUrl } from "../../data/uiIconUrl.ts";
+import { jobArtKind, uiIconUrl } from "../../data/uiIconUrl.ts";
 import { chartSalePayoutRange } from "../../model/chartSales.ts";
 import { dockedJobRows } from "../../model/game/jobBoard.ts";
 import { fill } from "../../model/shop.ts";
@@ -1051,6 +1051,7 @@ function constructedStation(
     inCurrentView,
     itemDetailName,
     itemDetailProse,
+    jobArtKind,
     miningContractOreText,
     mountLayout,
     options,
