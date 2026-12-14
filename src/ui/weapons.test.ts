@@ -26,7 +26,7 @@ import {
   hudButtonTarget,
 } from "./layout/core/playView.ts";
 import { LEVEL_PIPS } from "./levelPips.ts";
-import { STATUS_COLOURS } from "./statusPill.ts";
+import { STATUS_COLOURS, STATUS_ICON_OUTLINE } from "./statusPill.ts";
 import {
   AMMO_COUNT_TEXT,
   ammoCount,
@@ -202,6 +202,25 @@ describe("HUD weapon buttons", () => {
     expect(WEAPON_STYLE.indexOf(".ada-weapon[data-state=empty] .ada-disc::after{")).toBeLessThan(
       WEAPON_STYLE.indexOf(".ada-weapon:disabled .ada-disc::after{"),
     );
+  });
+
+  it("backs muted light-field glyphs and bands with ink while retaining other states", () => {
+    const selector =
+      '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > ' +
+      '.ada-weapon:is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+    expect(WEAPON_STYLE).toContain(`@media (forced-colors:none){
+  ${selector}{
+    color:#a6a2b8
+  }
+  ${selector} .ui-hud-disc-icon{
+    filter:${STATUS_ICON_OUTLINE}
+  }
+  ${selector} .ada-disc::after{
+    border-color:#a6a2b8
+  }
+}`);
+    expect(contrast("a6a2b8", "181425")).toBeGreaterThan(7);
+    expect(contrast("b8b3c9", "181425")).toBeGreaterThan(contrast("a6a2b8", "181425"));
   });
 
   it("offsets the count pill and its gain below the disc by translation, keeping a half px", () => {

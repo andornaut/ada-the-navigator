@@ -256,7 +256,7 @@ const OUTLINE_SHADOW = [
   .join(",");
 // The icon mask grown by the outline in all eight directions: chained shadows compound into a
 // square kernel.
-const ICON_OUTLINE = [
+export const STATUS_ICON_OUTLINE = [
   `${units(LIGHT_OUTLINE.width)} 0`,
   `${units(-LIGHT_OUTLINE.width)} 0`,
   `0 ${units(LIGHT_OUTLINE.width)}`,
@@ -382,7 +382,7 @@ ${SHIELD_PILL.bars
   margin-right:${units(SHIELD_PILL.iconGap)}
 }
 .ada-controls .ada-shield[data-field=light] .ada-status-mark{
-  filter:${ICON_OUTLINE}
+  filter:${STATUS_ICON_OUTLINE}
 }
 .ada-controls .ada-status-shield{
   width:${units(SHIELD_PILL.icon)};
