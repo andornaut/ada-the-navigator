@@ -1,6 +1,7 @@
 import { clamp01 } from "@andornaut/game-kit/runtime/numbers";
 
 import { ECONOMY } from "../../data/economy.ts";
+import { CURRENTS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
@@ -27,6 +28,34 @@ import { resolveScenery, type SceneryContactOf } from "./sceneryResolution.ts";
  */
 const movementHeadings = new WeakMap<FlightState, Vec>();
 
+/** Current drift is transient and separate from the engine velocity and heading. */
+const currentDrifts = new WeakMap<FlightState, Vec>();
+
+function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): Vec {
+  const flow = worldFlowAt(flightWorldContext(flight), flight.galaxy, flight.player);
+  const previous = currentDrifts.get(flight);
+  const still = flow.x === 0 && flow.y === 0;
+  if (still && !previous) {
+    return flow;
+  }
+
+  const scale = (0.25 * normalTop) / CURRENTS.peakFlow;
+  // A steady change settles 95% in one second, at any simulation step size.
+  const blend = -Math.expm1(-3 * dt);
+  const x = previous?.x ?? 0;
+  const y = previous?.y ?? 0;
+  const drift = {
+    x: x + (flow.x * scale - x) * blend,
+    y: y + (flow.y * scale - y) * blend,
+  };
+  if (still && magnitude(drift) < 0.001) {
+    currentDrifts.delete(flight);
+    return flow;
+  }
+  currentDrifts.set(flight, drift);
+  return drift;
+}
+
 export function reflectPilotHeading(flight: FlightState, normal: Vec): void {
   const heading = movementHeadings.get(flight);
   if (heading) {
@@ -38,6 +67,7 @@ export function stopPilot(flight: FlightState): void {
   flight.velocity = { x: 0, y: 0 };
   delete flight.thrust;
   movementHeadings.delete(flight);
+  currentDrifts.delete(flight);
 }
 
 export function flightChunkKey(content: GameContent, flight: FlightState, point: Vec): string {
@@ -76,7 +106,8 @@ export function movePilot(
   freshTravel?: FreshTravel,
 ): Vec {
   const stick = Math.min(1, magnitude(input.move));
-  const physics = towing(flight, shipTuning(ECONOMY, content, flight.levels).physics);
+  const normalPhysics = shipTuning(ECONOMY, content, flight.levels).physics;
+  const physics = towing(flight, normalPhysics);
   const top = physics.maxSpeed;
   const speedFraction =
     input.throttle === undefined
@@ -120,7 +151,7 @@ export function movePilot(
     needleRims(flight),
   );
   // A current's flow adds drift outside Ada's physics and speed cap.
-  const drift = worldFlowAt(flightWorldContext(flight), flight.galaxy, flight.player);
+  const drift = pilotCurrentDrift(flight, normalPhysics.maxSpeed, dt);
   const travel = { x: flight.velocity.x + drift.x, y: flight.velocity.y + drift.y };
   const steps = Math.max(1, Math.ceil((magnitude(travel) * dt) / 4));
   for (let i = 0; i < steps; i++) {

@@ -4,6 +4,7 @@ import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
+import { JOB_TUNING } from "../data/jobs.ts";
 import type { Vec } from "../data/types.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
@@ -17,8 +18,10 @@ import {
   streakFrame,
 } from "./currents.ts";
 import { createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
+import { stopPilot } from "./flight/pilotMovement.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
+import { shipTuning } from "./upgrades.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const grid = (galaxy: 1 | 2 | 3, span: number): Current[] => {
@@ -181,22 +184,108 @@ describe("space currents", () => {
     expect(pointOnCurrent(current, vertex + 1e-6).tangent.x).toBeCloseTo(direction(4).x, 9);
   });
 
-  it("drift Ada with the flow outside her own velocity and speed cap", () => {
-    // A current without a river, so no river rock on the centre line meets the ship.
+  describe("Ada's current drift", () => {
     const current = currents.find((entry) => entry.length > 3500 && !entry.debris)!;
     const { point, tangent } = middle(current);
-    const top = CONTENT.tuning.physics.maxSpeed;
-    for (const sense of [0, 1, -1]) {
-      const flight = emptyFlight(point);
-      flight.velocity = { x: tangent.x * top * sense, y: tangent.y * top * sense };
+    const normal = { x: -tangent.y, y: tangent.x };
+    const dot = (a: Vec, b: Vec) => a.x * b.x + a.y * b.y;
+    const normalTop = (flight: FlightState) =>
+      shipTuning(ECONOMY, CONTENT, flight.levels).physics.maxSpeed;
+    const dt = 1 / 60;
+    const tick = (flight: FlightState, move = idle.move) => {
       const before = { ...flight.player };
-      stepFlight(CONTENT, 1 / 600, idle, flight);
-      // Riding the centre line makes 160 + 70 = 230, pushing against it 160 - 70 = 90.
-      const along =
-        ((flight.player.x - before.x) * tangent.x + (flight.player.y - before.y) * tangent.y) * 600;
-      expect(along).toBeCloseTo(top * sense + CURRENTS.peakFlow, -1);
-      expect(Math.hypot(flight.velocity.x, flight.velocity.y)).toBeLessThanOrEqual(top + 1e-9);
-    }
+      stepFlight(CONTENT, dt, { ...idle, move }, flight);
+      return {
+        x: (flight.player.x - before.x) / dt - flight.velocity.x,
+        y: (flight.player.y - before.y) / dt - flight.velocity.y,
+      };
+    };
+
+    it.each([1, 3])("eases level %i drift from rest and keeps drifting in the band", (engine) => {
+      const flight = emptyFlight(point);
+      flight.levels = { ...flight.levels, engine };
+      stopPilot(flight);
+      const peak = normalTop(flight) * 0.25;
+      const first = tick(flight);
+      expect(speed(first)).toBeGreaterThan(0);
+      expect(speed(first)).toBeLessThan(peak * 0.1);
+      let warm = first;
+      for (let frame = 1; frame < 60; frame++) {
+        warm = tick(flight);
+      }
+      expect(speed(warm)).toBeGreaterThan(peak * 0.9);
+      expect(speed(warm)).toBeLessThan(peak);
+      for (let frame = 60; frame < 360; frame++) {
+        warm = tick(flight);
+      }
+      const local = flowAt(3, flight.player);
+      expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.9);
+      expect(speed(warm)).toBeCloseTo((speed(local) / CURRENTS.peakFlow) * peak, 0);
+      expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
+      expect(flight.velocity).toEqual({ x: 0, y: 0 });
+      expect(flight.thrust).toBeUndefined();
+    });
+
+    it("adds the warm current vector to downstream, upstream and across-band engine motion", () => {
+      for (const move of [tangent, { x: -tangent.x, y: -tangent.y }, normal]) {
+        const flight = emptyFlight(point);
+        for (let frame = 0; frame < 60; frame++) {
+          tick(flight);
+        }
+        const top = normalTop(flight);
+        flight.velocity = { x: move.x * top, y: move.y * top };
+        flight.facing = move;
+        const drift = tick(flight, move);
+        expect(dot(flight.velocity, move)).toBeCloseTo(top, 6);
+        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.22);
+        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.25 + 1e-6);
+        expect(dot(drift, normal)).toBeCloseTo(0, 0);
+      }
+    });
+
+    it("slows at the natural downstream taper with engines off", () => {
+      const start = current.length - CURRENTS.fade / 2;
+      const flight = emptyFlight(pointOnCurrent(current, start).point);
+      for (let frame = 0; frame < 120; frame++) {
+        tick(flight);
+      }
+      const initial = speed(tick(flight));
+      for (let frame = 0; frame < 600; frame++) {
+        tick(flight);
+      }
+      const later = speed(tick(flight));
+      expect(initial).toBeGreaterThan(normalTop(flight) * 0.08);
+      expect(later).toBeGreaterThan(0);
+      expect(later).toBeLessThan(initial * 0.8);
+      const { arc } = nearestOnCurrent(current, flight.player);
+      expect(arc).toBeGreaterThan(start);
+      expect(arc).toBeLessThan(current.length);
+      expect(flight.velocity).toEqual({ x: 0, y: 0 });
+    });
+
+    it("keeps the normal-engine drift scale under tow, and eases out as Ada steers clear", () => {
+      const flight = emptyFlight(point);
+      flight.tow = { x: point.x - tangent.x * 40, y: point.y - tangent.y * 40 };
+      const top = normalTop(flight);
+      for (let frame = 0; frame < 60; frame++) {
+        tick(flight);
+      }
+      expect(speed(tick(flight))).toBeCloseTo(top * 0.25, -1);
+      let outside = false;
+      for (let frame = 0; frame < 360 && !outside; frame++) {
+        tick(flight, normal);
+        outside = speed(flowAt(3, flight.player)) === 0;
+      }
+      expect(outside).toBe(true);
+      expect(flight.tow).toBeDefined();
+      const exit = speed(tick(flight, normal));
+      expect(exit).toBeGreaterThan(0);
+      expect(speed(flight.velocity)).toBeLessThanOrEqual(top * JOB_TUNING.tow.topSpeedScale + 1e-6);
+      for (let frame = 0; frame < 60; frame++) {
+        tick(flight, normal);
+      }
+      expect(speed(tick(flight, normal))).toBeLessThan(exit * 0.1);
+    });
   });
 
   it("adds flow to active small craft and pickups while frigates use only their own velocity", () => {
