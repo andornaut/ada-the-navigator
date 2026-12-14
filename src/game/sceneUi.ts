@@ -60,7 +60,7 @@ import { CONTENT } from "../data/content.ts";
 import { lineDuration } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
 import { INDUSTRIAL_BODY_KEYS } from "../data/enemyIdentity.ts";
-import { BUILT, ROUTE } from "../data/galaxies.ts";
+import { BUILT, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
@@ -2257,6 +2257,9 @@ export function refreshScene(
     selected !== null && panel !== null && ship !== null
       ? {
           atEarth: !scene.model.galaxyMapShownInFlight,
+          ...(scene.model.galaxyMapShownInFlight && state.flight
+            ? { currentFlightPosition: ROUTE_POSITION[state.flight.galaxy] }
+            : {}),
           flight: scene.model.routeFlight,
           galaxies: scene.routeGalaxies(),
           panel,

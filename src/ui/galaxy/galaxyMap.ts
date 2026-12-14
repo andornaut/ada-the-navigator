@@ -12,6 +12,7 @@ import { mountLayout } from "@andornaut/game-kit/runtime/web/ui/dom/layoutTree";
 import { type GalaxyMapArt, jetOccluderRegions, jetsInFront } from "../../art/index.ts";
 import { GALAXY_COUNT, type RoutePosition } from "../../data/galaxies.ts";
 import { SCREEN } from "../../data/screen.ts";
+import { TASK_COLORS } from "../../data/taskCategories.ts";
 import { WARP_BEND_FILTER_ID } from "../../data/warpView.ts";
 import type { RouteFlight } from "../../model/game/index.ts";
 import { createFooterFace, createFooterGroup, fittedFooter, FOOTER_ROW } from "../actionFooter.ts";
@@ -122,6 +123,8 @@ export interface GalaxyMapEntry {
 export interface GalaxyMapView {
   /** The existing boarding selector is at Earth; an in-flight selector is not. */
   readonly atEarth?: boolean;
+  /** The actual flight position, independent of the chart ship that previews selection. */
+  readonly currentFlightPosition?: RoutePosition;
   readonly flight: RouteFlight | null;
   /** Every galaxy, in route order. */
   readonly galaxies: readonly GalaxyMapEntry[];
@@ -968,14 +971,17 @@ export function createGalaxyMap(root: HTMLElement, options: GalaxyMapOptions) {
       const position = (index + 1) as RoutePosition;
       const galaxy = view.galaxies[index]!;
       const open = galaxy.unlocked && !drawnLocked.has(position);
-      button.style.setProperty("--hue", open ? galaxy.hue : (art?.locked ?? colors.grey));
+      const selected = !unlock && !viewingEarth && position === view.panel;
+      const currentUnselected = position === view.currentFlightPosition && !selected;
+      const hue = currentUnselected ? TASK_COLORS.story : galaxy.hue;
+      button.style.setProperty("--hue", open ? hue : (art?.locked ?? colors.grey));
       tag.textContent = open ? galaxy.name : labels.locked;
       tag.toggleAttribute("data-locked", !open);
       button.setAttribute(
         "aria-label",
         `${labels.number.replace("{number}", String(position))}, ${open ? galaxy.name : labels.locked}`,
       );
-      button.toggleAttribute("data-selected", !unlock && !viewingEarth && position === view.panel);
+      button.toggleAttribute("data-selected", selected);
     }
     earth.toggleAttribute("data-selected", viewingEarth);
     for (const [index, group] of legGroups.entries()) {
