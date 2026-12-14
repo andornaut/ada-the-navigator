@@ -393,6 +393,11 @@ resumes the flight's pacing counter, and a fresh entry starts it at zero.
 
 ### Actionable scan results
 
+Environmental wrecks have damaged silhouettes and render beneath flight
+objects. Ships and weapons pass through them. If an existing save has a wreck
+site without a visible wreck hull, restore the hull and preserve the site's
+salvage state.
+
 Astra gives one actionable cue per scan. At an existing environmental wreck,
 one Scan recovers that site's existing loot and shows Astra's brief in-flight
 receipt, “I recovered supplies from the wreck.” There is no modal. A repeat
