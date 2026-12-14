@@ -1,3 +1,9 @@
 #!/bin/sh
 set -eu
-exec node "$(dirname -- "$0")/check.mjs" "$@"
+
+directory=$(dirname -- "$0")
+if [ "$#" -eq 1 ] && [ "$1" = test ] && [ "${CHECK_ROUTINE_TEST_HOST_BOUNDED:-}" != 1 ]; then
+    exec node "$directory/routine-test-budget.mjs" "${CHECK_TIMEOUT_SECONDS:-600}" \
+        node "$directory/check.mjs" "$@"
+fi
+exec node "$directory/check.mjs" "$@"

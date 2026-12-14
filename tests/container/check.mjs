@@ -82,7 +82,7 @@ const RECIPES = {
   check: (process.env.CHECK_TASKS || "lint test build")
     .split(/\s+/)
     .filter(Boolean)
-    .map((task) => [task]),
+    .map((task) => (task === "test" ? ["tests/container/check", task] : [task])),
   lint: [
     ["typecheck"],
     node("tools/hooks-smoke.mjs", "--output", `${evidence}/hooks.json`),
