@@ -436,11 +436,13 @@ follow the shield icon's current HUD-relative centre.
 Timed notices count only visible time. A cover pauses the current phase until
 the notice is visible again.
 
-- **Short.** Stardust and Ore gain and debit labels (`+N` and `-N`) and ammo
-  gain labels (`+N`) hold for 600 ms and fade for 300 ms. With reduced motion
-  they hold for 750 ms and fade for 150 ms. Either mode takes 900 ms. Resource
-  labels rise 4 px during the normal ease-out fade and fade in place with
-  reduced motion. Ammo labels fade in place by their weapon in both modes.
+- **Short.** Stardust, Ore, and ammo gain labels (`+N`) hold for 900 ms and
+  fade for 300 ms. With reduced motion they hold for 1050 ms and fade for
+  150 ms. Either mode takes 1200 ms. Stardust and Ore debit labels (`-N`)
+  hold for 600 ms and fade for 300 ms, or hold for 750 ms and fade for
+  150 ms with reduced motion. Resource labels rise 4 px during the normal
+  ease-out fade and fade in place with reduced motion. Ammo labels fade
+  in place by their weapon in both modes.
 - **Medium.** Brief flight notices and scan receipts hold for 2000 ms and fade
   for 500 ms.
 - **Dynamic.** Longer text-bearing notices use dialogue's `lineDuration(text)`
