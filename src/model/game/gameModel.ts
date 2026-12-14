@@ -5732,28 +5732,30 @@ export class GameModel {
 
   /** Resolve tracking by the selected point's live objective, independently of Details links. */
   private mapTrackingQuest(flight: FlightState, place: MapPlace): string | undefined {
-    const { id, identified, symbol } = place;
+    const { id, identified } = place;
     if (!identified || this.pointTracked(flight, id)) {
       return undefined;
     }
 
-    const tracked = this.trackedQuestTrack(flight);
-    if (tracked && this.questStepTarget(flight, tracked.id, tracked.story) === id) {
-      return tracked.id;
-    }
-    if (symbol !== "station" && symbol !== "hostileStation") {
-      return undefined;
-    }
-
     const { galaxy } = flight;
-    const story = this.storyQuest(galaxy);
     const task = this.state.tasks[galaxy];
     const held = task && taskQuestId(galaxy, task);
-    const atStation = [
-      story && story !== tracked?.id && this.questStepTarget(flight, story, true) === id && story,
-      held && held !== tracked?.id && this.questStepTarget(flight, held, false) === id && held,
+    // The Map keeps the Hunt's search-area marker even when its flight indicator is hidden.
+    const target = (quest: string, story: boolean) =>
+      quest === held && task?.kind === "job" && task.type === "hunt"
+        ? this.jobMapTarget(flight)?.id
+        : this.questStepTarget(flight, quest, story);
+    const tracked = this.trackedQuestTrack(flight);
+    if (tracked && target(tracked.id, tracked.story) === id) {
+      return tracked.id;
+    }
+
+    const story = this.storyQuest(galaxy);
+    const atStop = [
+      story && story !== tracked?.id && target(story, true) === id && story,
+      held && held !== tracked?.id && target(held, false) === id && held,
     ].filter((quest): quest is string => typeof quest === "string");
-    return atStation.length === 1 ? atStation[0] : undefined;
+    return atStop.length === 1 ? atStop[0] : undefined;
   }
 
   private pointTrackingAction(

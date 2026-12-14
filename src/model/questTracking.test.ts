@@ -421,6 +421,43 @@ describe("edge marker point tracking", () => {
 });
 
 describe("Map tracking", () => {
+  it("tracks the held Whirlpool whistle Hunt from its Map search marker, inside or outside", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const flight = createFlight(CONTENT, 3, 7, { known: [] });
+    Object.assign(model.state, { flight, mode: "space", selectedGalaxy: 3 });
+    const hunt = "whistle";
+    const id = "job:3:whistle";
+    const target = { id: "", x: 5000, y: 0 };
+    model.state.tasks[3] = {
+      id: hunt,
+      item: "whale-call whistle",
+      kind: "job",
+      reward: 35,
+      rewardIsFinal: true,
+      spot: { x: 5100, y: 0 },
+      station: "station:0,0",
+      target,
+      type: "hunt",
+    };
+
+    for (const point of [{ x: target.x - 2000, y: target.y }, target]) {
+      flight.player = { x: point.x, y: point.y };
+      expect(model.indicatorTargets.some(({ kind }) => kind === "job")).toBe(point !== target);
+      const place = mapPlace(model, "job:whistle");
+      expect(place).toMatchObject({ identified: true, kind: "job", jobType: "hunt" });
+      const [details] = model.mapPlaceQuests(place);
+      expect(details?.id).toBe(id);
+      expect(model.mapTracking(place)).toEqual({ kind: "other", tracked: false });
+      expect(model.toggleMapTracking(place)).toBe(true);
+      expect(flight.track).toEqual({ id, kind: "quest" });
+      expect(model.isTrackedQuest(details!.id)).toBe(true);
+      expect(model.mapTracking(place)).toEqual({ kind: "other", tracked: true });
+      expect(model.toggleMapTracking(place)).toBe(true);
+      expect(flight.track).toBeUndefined();
+      expect(model.isTrackedQuest(details!.id)).toBe(false);
+    }
+  });
+
   it("keeps a signal a point track after identification, and each Map Track replaces the track", () => {
     const { flight, growers, model, progress, salvagers, workshop } = fixture();
     progress.known = progress.known.filter((id) => id !== growers.id);
@@ -459,9 +496,9 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: growers.id, taskCategory: "generic" }]);
 
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
-    expect(flight.track).toMatchObject({ id: workshop.id, kind: "point" });
+    expect(flight.track).toEqual({ kind: "story" });
     expect(model.toggleMapTracking(mapPlace(model, salvagers.id))).toBe(true);
-    expect(flight.track).toMatchObject({ id: salvagers.id, kind: "point" });
+    expect(flight.track).toEqual({ id: "job:1:delivery", kind: "quest" });
     expect(model.mapTracking(mapPlace(model, growers.id))).toEqual({
       kind: "other",
       tracked: false,
@@ -494,7 +531,7 @@ describe("Map tracking", () => {
       tracked: false,
     });
     expect(model.toggleMapTracking(mapPlace(model, workshop.id))).toBe(true);
-    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "generic" }]);
+    expect(tracked(model)).toEqual([{ id: workshop.id, taskCategory: "story" }]);
   });
 
   it("keeps a wrapped selection through Continue, clears a tombstone and starts a new visit on the story", () => {
