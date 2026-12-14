@@ -199,3 +199,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0714 | Fill the selected Galaxy Map marker silhouette                                  | [ada-0714.md](../work/ada-0714.md) |
 | ada-0724 | Align Station Shop, Jobs, Projects and Trade rows                               | [ada-0724.md](../work/ada-0724.md) |
 | ada-0725 | Keep the Settings footer divider stable                                         | [ada-0725.md](../work/ada-0725.md) |
+| ada-0727 | Put travel refusal reasons above map actions                                    | [ada-0727.md](../work/ada-0727.md) |
