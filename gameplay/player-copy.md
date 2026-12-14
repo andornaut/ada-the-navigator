@@ -1055,9 +1055,10 @@ On a repeat Scan at an unsold chart's landmark, name the tracked station for
 the sale, or say “a station” if no destination is tracked.
 
 When Ada asks for a reminder at a completed step, Astra starts with “We’ve
-already scanned this spot,” “The tow line’s already attached,” or “The calf’s
-already following us” when applicable. Otherwise she says “We’ve taken care
+already scanned this spot” or “The calf’s already following us” when applicable. Otherwise she says “We’ve taken care
 of that part.” She follows with the current instruction in the same dialogue.
+A hooked craft offers no Use reminder. Astra still gives the initial tow
+confirmation and handoff guidance.
 
 ## Repeated mechanical Use briefs
 

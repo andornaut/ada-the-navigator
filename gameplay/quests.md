@@ -140,7 +140,9 @@ visible and preserve existing quest and job identities.
 Ada attaches the tow with Use (Tow) within the attach range, which is Talk
 range, of the stranded craft. The craft trails on a line of the tow line
 length, pulled along when the line is taut, and passes through scenery so it
-never snags. While towing:
+never snags. After attachment, hide the craft's HUD Use action and in-world
+Use marker. The tow stays attached until handoff or an existing flight exit.
+While towing:
 
 - Ada's top speed takes the top speed multiplier.
 - `accelerationSeconds` and `brakingSeconds` take the acceleration and braking
@@ -1052,7 +1054,7 @@ repeated reconciliation without duplicate rewards or notices.
 
 Check contextual Use for Scan before and after completion, a repeatable Dock,
 a blocked story step, an authored pilot response, a spent delivery stop and
-existing tow and calf reminders. Verify single and multiple linked Quest
+a hooked craft with no Use action, and the existing calf reminder. Verify single and multiple linked Quest
 details, their return paths, proximity and gesture guards. Inspect the centred
 quest icon. See the [scan scope](#scan-scope) for available evidence.
 
