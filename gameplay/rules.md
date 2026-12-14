@@ -451,10 +451,13 @@ them. All values are provisional tuning:
   clearance from stations, story destinations, landmarks and quantum jump
   arrivals. Asteroids
   are not placed in currents, and chunk generation keeps them clear.
-- The flow adds to a ship's own velocity as drift, outside its physics and
-  maximum speed: riding a current gives Ada at her base engine up to the riding speed in the
-  table, and pushing against its centre still makes the peak flow. Ada steers, docks and fights normally in a
-  current.
+- Whirlpool currents carry Ada along the local flow even with her engines off.
+  At peak flow, her drift is 25% of her current engine's normal top speed.
+  Scale drift by the existing current strength across its width and ends.
+  Ease the drift in and out over about one second. Add the flow vector to
+  Ada's engine motion, so it speeds up downstream travel, slows upstream
+  travel and pushes sideways during a crossing. Ada can steer, dock and fight
+  in a current.
 - Currents never trap Ada. The peak flow stays well below her slowest top speed,
   towing included (the table's reference speed), every current ends in open space, and she can always
   leave across it.
@@ -482,7 +485,7 @@ All values are provisional tuning:
 | 600           | End fade length at each end, world units                                                      | Flow                        |
 | about a tenth | Share of open space covered by currents                                                       | Placement                   |
 | 800           | Clearance from stations, story destinations, landmarks and quantum jump arrivals, world units | Placement                   |
-| 245           | Top drift speed riding a current at the base engine, world units per second                   | Ada                         |
+| 25%           | Ada drift at peak flow, as a share of her current engine top speed                            | Ada                         |
 | about 114     | Slowest top speed, towing included, world units per second                                    | Reference for the peak flow |
 | about a third | Share of currents that carry a debris river                                                   | Debris rivers               |
 
