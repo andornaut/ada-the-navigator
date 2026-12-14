@@ -697,6 +697,59 @@ function mapMeasurement() {
   vi.stubGlobal("devicePixelRatio", 1);
 }
 
+it.each([
+  ["nearby", { distance: 360 }, "Too close to warp"],
+  ["stardust", { stardust: 49 }, "Not enough Stardust"],
+  ["danger", { inDanger: true }, "Get clear of the fight first"],
+  ["towing", { towing: true }, "Tow the craft to safety first"],
+  ["carrying", { carrying: true }, "Deliver your cargo first"],
+] as const)("shows the %s Travel reason between the details and action row", (key, patch, text) => {
+  mapMeasurement();
+  const { modal, pause, root } = cards();
+  const distance = "distance" in patch ? patch.distance : 361;
+  const selectedMap = {
+    ...MAP,
+    places: [STATION],
+    player: { x: STATION.x - distance, y: STATION.y },
+  };
+  pause.setState(state({ ...patch, map: selectedMap }));
+  pause.open();
+  button(modal, "pause-map").click();
+  const map = root.querySelector('[data-dialog="map"]')!;
+  buttonsOf(map)
+    .find((node) => node.dataset.place === STATION.id)!
+    .click();
+  const panel = map.querySelector(".ada-map-panel")!;
+  const [details, empty, reason, actions] = panel.children;
+  expect(details?.className).toBe("ada-map-row");
+  expect(details?.hidden).toBe(false);
+  expect(empty?.hidden).toBe(true);
+  expect(reason?.className).toBe("ada-map-reason");
+  expect(reason?.children.find((node) => node.hasAttribute("data-shown"))?.textContent).toBe(text);
+  expect(actions?.classList.contains("ada-map-place-actions")).toBe(true);
+  const travel = button(map, "map-travel");
+  expect(actions?.contains(travel)).toBe(true);
+  expect(travel.getAttribute("aria-describedby")).toBe(`ada-map-travel-${key}`);
+  pause.dispose();
+});
+
+it("keeps the empty note before danger and hides the action row without a place", () => {
+  mapMeasurement();
+  const { map, root } = standaloneMap();
+  map.open();
+  map.setState({ ...mapState([]), inDanger: true });
+  const panel = root.querySelector(".ada-map-panel")!;
+  const [details, empty, reason, actions] = panel.children;
+  expect(details?.hidden).toBe(true);
+  expect(empty?.className).toBe("ada-map-empty");
+  expect(empty?.hidden).toBe(false);
+  expect(reason?.children.find((node) => node.hasAttribute("data-shown"))?.textContent).toBe(
+    "Get clear of the fight first",
+  );
+  expect(actions?.hidden).toBe(true);
+  map.dispose();
+});
+
 it("shows the nearby Travel reason without a press and restores the same button outside the view", () => {
   mapMeasurement();
   const { modal, options, pause, root } = cards();

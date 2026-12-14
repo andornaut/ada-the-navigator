@@ -46,7 +46,6 @@ export function mapPanelTree(): LayoutNode<MapPanelSchema> {
         leaf("chip"),
         group("text", [leaf("name"), leaf("detail0"), leaf("detail1")]),
       ]),
-      group("actions", [leaf("travel"), leaf("quest"), leaf("job"), leaf("track")]),
     ]),
     // With no places the empty note comes first and the danger line follows it (art/map.md).
     leaf("empty"),
@@ -57,5 +56,6 @@ export function mapPanelTree(): LayoutNode<MapPanelSchema> {
       leaf("nearby"),
       leaf("stardust"),
     ]),
+    group("actions", [leaf("travel"), leaf("quest"), leaf("job"), leaf("track")]),
   ]);
 }

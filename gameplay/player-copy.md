@@ -1940,7 +1940,7 @@ On a cross-station job Drop, keep “If you drop this job, you can only accept i
 
 Use the shared blocked-action icon before the reason in a notice that explains
 why a specific action is unavailable. In a map card, place it before the reason
-below the disabled action, including Deliver your cargo first. Use the same
+above the action row, including Deliver your cargo first. Use the same
 treatment for insufficient Stardust and other action restrictions. Keep the
 reason readable as text. General warnings, informational notes and state labels
 such as selected or completed use their own presentation.

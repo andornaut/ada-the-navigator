@@ -230,7 +230,9 @@ describe("map screen place panel", () => {
     expect(panel).not.toContain("min-width:");
     expect(panel).not.toContain("max-width");
     expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-row\{[^}]*display:grid/u);
-    expect(MAP_SCREEN_STYLE).toMatch(/\.ada-map-row \.ada-button\{[^}]*white-space:nowrap/u);
+    expect(MAP_SCREEN_STYLE).toMatch(
+      /\.ada-map-place-actions \.ada-button\{[^}]*white-space:nowrap/u,
+    );
   });
 });
 

@@ -830,7 +830,7 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
 .ada-controls .ada-map-place-actions[hidden]{
   display:none
 }
-.ada-controls .ada-map-row .ada-button{
+.ada-controls .ada-map-place-actions .ada-button{
   min-width:max-content;
   white-space:nowrap
 }
