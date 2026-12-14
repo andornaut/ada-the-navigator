@@ -26,6 +26,7 @@ import {
   hudButtonTarget,
 } from "./layout/core/playView.ts";
 import { LEVEL_PIPS } from "./levelPips.ts";
+import { STATUS_COLOURS } from "./statusPill.ts";
 import {
   AMMO_COUNT_TEXT,
   ammoCount,
@@ -220,13 +221,22 @@ describe("HUD weapon buttons", () => {
     );
   });
 
-  it("draws inactive counts in a navy pill below the disc, clear of the name tab", () => {
+  it("shares the status panel fill across inactive discs and counts, with clear pill spacing", () => {
     expect(HUD_AMMO_COUNT).toEqual({ clearance: 5, height: 14, padding: 4, radius: 4, top: 43 });
     expect(AMMO_COUNT_TEXT).toEqual({ inactive: "#b8b8b8", normal: "#ead4aa" });
     const counts = WEAPON_STYLE.split("}").find((part) =>
       part.includes(".ada-controls .ada-ammo{"),
     );
+    expect(counts).toContain(`background:${HUD_DISC_STATES.idle.face};`);
     expect(counts).toContain(`color:${AMMO_COUNT_TEXT.inactive}`);
+    expect(WEAPON_STYLE).toContain(`@media (forced-colors:none){
+  .ada-controls .ada-weapon-group > .ada-weapon{
+    --weapon-face:${STATUS_COLOURS.panel}
+  }
+  .ada-controls .ada-ammo{
+    background:${STATUS_COLOURS.panel}
+  }
+}`);
     expect(WEAPON_STYLE).not.toContain(".ada-controls .ada-weapon[data-state=empty] .ada-ammo{");
     const selected = ".ada-controls .ada-weapon[data-state=selected] .ada-disc";
     expect(WEAPON_STYLE).toContain(`${selected}{\n  background:${HUD_DISC_STATES.selected.face}`);
@@ -271,7 +281,7 @@ describe("HUD weapon buttons", () => {
   it.each(Object.entries(WEAPON_FILLS))(
     "keeps state glyphs and ring bands legible on %s's solid %s face",
     (_weapon, face) => {
-      // Unselected states draw on the weapon's face; the selected disc draws on cream.
+      // Weapon Details and the forced-colors row retain these solid faces.
       for (const colour of [
         HUD_DISC_STATES.idle.glyph,
         HUD_DISC_STATES.empty.glyph,

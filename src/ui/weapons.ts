@@ -30,6 +30,7 @@ import {
 } from "./layout/index.ts";
 import { setLevelPips } from "./levelPips.ts";
 import { refuse } from "./refusal.ts";
+import { STATUS_COLOURS } from "./statusPill.ts";
 
 export interface WeaponChoice {
   readonly id: Weapon;
@@ -113,7 +114,7 @@ export const HUD_DISC_STATES = {
   selected: { edge: HUD_BUTTON.edge, face: COLOURS.cream, glyph: COLOURS.navy },
 } as const satisfies Record<WeaponButtonState, unknown>;
 
-/** Solid weapon faces use existing dark colours from Ada's fields and HUD palette. */
+/** Solid faces for Weapon Details and the forced-colors weapon row. */
 export const WEAPON_FILLS: Readonly<Record<Weapon, string>> = {
   heavyMissile: COLOURS.heavyMissileFace,
   laser: COLOURS.navy,
@@ -268,7 +269,6 @@ ${hudDiscStyle(".ada-controls span.ada-weapon", ".ada-disc")}
 .ada-controls span.ada-weapon .ada-disc{
   position:relative
 }
-/* Dark faces keep the same readable state glyph colours on every field. */
 ${keysOf(WEAPON_FILLS)
   .map(
     (weapon) => `.ada-controls .ada-weapon[data-weapon="${weapon}"]{
@@ -294,6 +294,16 @@ ${keysOf(WEAPON_FILLS)
   white-space:nowrap;
   color:${AMMO_COUNT_TEXT.inactive};
   pointer-events:none
+}
+/* Forced colors keep opaque faces. A translucent count in that mode gets a separate opaque
+   system background behind the text. */
+@media (forced-colors:none){
+  .ada-controls .ada-weapon-group > .ada-weapon{
+    --weapon-face:${STATUS_COLOURS.panel}
+  }
+  .ada-controls .ada-ammo{
+    background:${STATUS_COLOURS.panel}
+  }
 }
 .ada-controls .ada-ammo-gain{
   position:absolute;
