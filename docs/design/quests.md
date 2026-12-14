@@ -76,3 +76,4 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0721 | Warn before dropping a job from another station                              | [ada-0721.md](../work/ada-0721.md) |
 | ada-0722 | Warn about Restart, dropped progress and active escorts                      | [ada-0722.md](../work/ada-0722.md) |
 | ada-0723 | Clarify remote Drop and mark the visiting-board receipt                      | [ada-0723.md](../work/ada-0723.md) |
+| ada-0726 | Remove the Drop progress warning                                             | [ada-0726.md](../work/ada-0726.md) |

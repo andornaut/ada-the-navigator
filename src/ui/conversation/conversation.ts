@@ -666,7 +666,6 @@ export function createInteractionCard(
   let returnFocus: HTMLElement | null = null;
   let signature = "";
   let presentation: DialogueState["presentation"];
-  let warning: string | undefined;
   let checkedAttached = false;
   const hide = () => {
     modal.hidden = true;
@@ -818,7 +817,6 @@ export function createInteractionCard(
       presentation?.speaker ?? line?.speaker,
       matchingDialogueText(line?.text ?? "", line?.inlineText),
       state.category,
-      warning,
     );
     skip.hidden = !state.canSkip;
     if (reveal) {
@@ -866,12 +864,7 @@ export function createInteractionCard(
       modal.remove();
     },
     isOpen: () => !modal.hidden,
-    show(
-      nextContext: InteractionContext,
-      panel: DialogueState | null,
-      continues = false,
-      nextWarning?: string,
-    ) {
+    show(nextContext: InteractionContext, panel: DialogueState | null, continues = false) {
       if (disposed) {
         return;
       }
@@ -897,10 +890,9 @@ export function createInteractionCard(
       }
       context = nextContext;
       presentation = panel.presentation;
-      warning = nextWarning;
       const copy = interactionCopy(context, panel);
       state.show(copy, panel, continues);
-      const next = JSON.stringify([panel, warning]);
+      const next = JSON.stringify(panel);
       if (signature !== next) {
         signature = next;
         showActivityHeading(

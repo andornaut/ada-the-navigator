@@ -427,7 +427,6 @@ import { chartTrackStation, nearestChartStation } from "./chartTrack.ts";
 import { followingCurrent, leftCurrent, leftNeedlePractice } from "./contextualFlightQuips.ts";
 import { dockedExchange } from "./dockedExchange.ts";
 import { dockedShopGroups, dockedShopOffers, dockedShopSupply } from "./dockedShop.ts";
-import { hasDropProgress } from "./dropProgress.ts";
 import { encounterCues, stationsInRange } from "./encounterCues.ts";
 import {
   admitExplorationSite,
@@ -6493,7 +6492,6 @@ export class GameModel {
         ...(dropped?.flight === f && dropped.station === site.id
           ? { droppedRemote: dropped.row }
           : {}),
-        dropLosesProgress: hasDropProgress(this.state.tasks[f.galaxy], f),
         galaxy: f.galaxy,
         held,
         jobText: (job) => this.jobText(job),
@@ -7542,16 +7540,6 @@ export class GameModel {
   get jobScenery(): JobScenery {
     return projectJobScenery(this.jobNavigation, this.state);
   }
-  /** The flight Talk confirmation's warning, derived from the current held activity. */
-  get activityDropWarning(): string | undefined {
-    const { dialogue, flight } = this.state;
-    return dialogue?.context === "activityDrop" &&
-      flight &&
-      hasDropProgress(heldActivity(flight.galaxy, this.state), flight)
-      ? this.label("jobDropProgressWarning")
-      : undefined;
-  }
-
   /** Whether an offered generic continuation opens another page in the current dialogue flow. */
   dialogueContinues(panel: DialogueState): boolean {
     const flight = this.state.flight;

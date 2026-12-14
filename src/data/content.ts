@@ -435,7 +435,6 @@ export const CONTENT: GameContent = {
     jobComplete: "Job complete: +{amount} Stardust",
     jobDrop: "Drop",
     jobDropCancel: "Cancel",
-    jobDropProgressWarning: "Dropping this will erase your progress on it.",
     jobDropRemoteWarning: "If you drop this job, you can only accept it again at {station}.",
     jobDropTitle: "Drop this job?",
     jobDroppedAt: "Dropped · Available at {station}",

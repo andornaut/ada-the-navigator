@@ -1815,26 +1815,22 @@ it("keeps the held Activity confirmation to Cancel and Drop", () => {
     undefined,
     () => [
       {
-        detail: "Guide the calf.",
-        dropWarning: "Dropping this will erase your progress on it.",
-        id: "guideCalf",
+        detail: "Deliver ore.",
+        id: "miningContract",
         kind: "activity",
         reward: 10,
         rewardText: "10 Stardust",
         state: "held",
-        title: "Guide a calf",
+        title: "Mining Contract",
         type: "activity",
       },
     ],
   );
   f.station.setOpen(true);
   f.activate(f.action("open-jobs"));
-  f.activate(f.parent.querySelector('[data-job="guideCalf"]')!);
+  f.activate(f.parent.querySelector('[data-job="miningContract"]')!);
   const card = f.native.get("confirm-cancel-x")!;
   expect(card.title.textContent).toBe(f.labels.activityDrop);
-  const warning = card.body.querySelector(".ada-confirm-warning");
-  expect(warning?.textContent).toBe("Dropping this will erase your progress on it.");
-  expect(warning?.getAttribute("role")).toBe("status");
   expect(card.footer.querySelectorAll("button")).toEqual([
     f.action("drop-cancel"),
     f.action("drop-confirm"),

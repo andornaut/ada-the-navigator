@@ -2223,7 +2223,6 @@ export function refreshScene(
     },
     interactionPanel,
     interactionPanel !== null && scene.model.dialogueContinues(interactionPanel),
-    scene.model.activityDropWarning,
   );
   const flightGalaxy =
     (state.mode === "space" ? state.flight?.galaxy : undefined) ??

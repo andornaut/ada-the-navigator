@@ -1932,11 +1932,9 @@ and refusal feedback.
 | Action        | When to show                                                                       | Text                                                                                                     |
 | ------------- | ---------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
 | Restart       | Ordinary Restart confirmation                                                      | “Restart clears your run progress, unlocked galaxies and gear. Your settings and achievements are kept.” |
-| Drop          | The held job or activity has progress that Drop would discard                      | “Dropping this will erase your progress on it.”                                                          |
 | Earth or Jump | The action is available and departure returns an active tow or escort to its start | “The craft you're helping will return to where it started.”                                              |
 
-On a cross-station job Drop, keep “If you drop this job, you can only accept it again at {station}.” Show it whether or not the job has made progress. Keep both
-consequences when both apply.
+On a cross-station job Drop, keep “If you drop this job, you can only accept it again at {station}.”
 
 ## Refusal lines
 
