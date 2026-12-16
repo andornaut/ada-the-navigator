@@ -454,10 +454,11 @@ them. All values are provisional tuning:
 - Whirlpool currents carry Ada along the local flow even with her engines off.
   At peak flow, her drift is 25% of her current engine's normal top speed.
   Scale drift by the existing current strength across its width and ends.
-  Ease the drift in and out over about one second. Add the flow vector to
-  Ada's engine motion, so it speeds up downstream travel, slows upstream
-  travel and pushes sideways during a crossing. Ada can steer, dock and fight
-  in a current.
+  Within the flowing band, ease changes in drift over about one second.
+  Where the local flow reaches zero, remove its contribution immediately.
+  Add drift to Ada's engine motion, so it speeds up downstream travel, slows
+  upstream travel and pushes sideways during a crossing. Ada can steer, dock
+  and fight in a current.
 - Currents never trap Ada. The peak flow stays well below her slowest top speed,
   towing included (the table's reference speed), every current ends in open space, and she can always
   leave across it.

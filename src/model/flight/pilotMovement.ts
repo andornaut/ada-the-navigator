@@ -32,12 +32,12 @@ const currentDrifts = new WeakMap<FlightState, Vec>();
 
 function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): Vec {
   const flow = worldFlowAt(flightWorldContext(flight), flight.galaxy, flight.player);
-  const previous = currentDrifts.get(flight);
-  const still = flow.x === 0 && flow.y === 0;
-  if (still && !previous) {
+  if (flow.x === 0 && flow.y === 0) {
+    currentDrifts.delete(flight);
     return flow;
   }
 
+  const previous = currentDrifts.get(flight);
   const scale = currentSpeedScale(normalTop);
   // A steady change settles 95% in one second, at any simulation step size.
   const blend = -Math.expm1(-3 * dt);
@@ -47,10 +47,6 @@ function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): 
     x: x + (flow.x * scale - x) * blend,
     y: y + (flow.y * scale - y) * blend,
   };
-  if (still && magnitude(drift) < 0.001) {
-    currentDrifts.delete(flight);
-    return flow;
-  }
   currentDrifts.set(flight, drift);
   return drift;
 }

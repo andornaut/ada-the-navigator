@@ -6,6 +6,8 @@ import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import { JOB_TUNING } from "../data/jobs.ts";
 import type { Vec } from "../data/types.ts";
+import { SAVE_RESTORE } from "../saving/index.ts";
+import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
 import {
   type Current,
@@ -16,12 +18,16 @@ import {
   nearestOnCurrent,
   pointOnCurrent,
   streakFrame,
+  worldCurrentsNear,
+  worldFlowAt,
 } from "./currents.ts";
 import { createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
 import { stopPilot } from "./flight/pilotMovement.ts";
+import { GameModel } from "./game/index.ts";
 import { stationsNear } from "./stations/index.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 import { shipTuning } from "./upgrades.ts";
+import { flightWorldContext } from "./world/index.ts";
 
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 const grid = (galaxy: 1 | 2 | 3, span: number): Current[] => {
@@ -263,7 +269,37 @@ describe("space currents", () => {
       expect(flight.velocity).toEqual({ x: 0, y: 0 });
     });
 
-    it("keeps the normal-engine drift scale under tow, and eases out as Ada steers clear", () => {
+    it("stops contributing to travel on the first step outside a real current", () => {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [1, 2, 3];
+      model.startGalaxy(3);
+      model.state.progress[3].introduced = true;
+      model.state.dialogue = null;
+      const flight = model.state.flight!;
+      const context = flightWorldContext(flight);
+      const band = worldCurrentsNear(context, 3, 20_000, { x: 0, y: 0 }).find(
+        (entry) => !entry.debris && entry.length > 3500,
+      )!;
+      const centre = middle(band);
+      flight.player = { ...centre.point };
+      flight.objects = [];
+      for (let frame = 0; frame < 60; frame++) {
+        model.step(dt, idle);
+      }
+      const move = { x: -centre.tangent.y, y: centre.tangent.x };
+      const input = { ...idle, move };
+      for (let frame = 0; frame < 360 && speed(worldFlowAt(context, 3, flight.player)); frame++) {
+        model.step(dt, input);
+      }
+      expect(speed(worldFlowAt(context, 3, flight.player))).toBe(0);
+      const outside = { ...flight.player };
+      model.step(dt, input);
+      expect(speed(flight.velocity)).toBeGreaterThan(0);
+      expect((flight.player.x - outside.x) / dt).toBeCloseTo(flight.velocity.x, 6);
+      expect((flight.player.y - outside.y) / dt).toBeCloseTo(flight.velocity.y, 6);
+    });
+
+    it("keeps normal-engine drift under tow until Ada steers clear", () => {
       const flight = emptyFlight(point);
       flight.tow = { x: point.x - tangent.x * 40, y: point.y - tangent.y * 40 };
       const top = normalTop(flight);
@@ -278,13 +314,9 @@ describe("space currents", () => {
       }
       expect(outside).toBe(true);
       expect(flight.tow).toBeDefined();
-      const exit = speed(tick(flight, normal));
-      expect(exit).toBeGreaterThan(0);
+      expect(speed(tick(flight, normal))).toBeCloseTo(0, 6);
+      expect(speed(flight.velocity)).toBeGreaterThan(0);
       expect(speed(flight.velocity)).toBeLessThanOrEqual(top * JOB_TUNING.tow.topSpeedScale + 1e-6);
-      for (let frame = 0; frame < 60; frame++) {
-        tick(flight, normal);
-      }
-      expect(speed(tick(flight, normal))).toBeLessThan(exit * 0.1);
     });
   });
 
