@@ -99,7 +99,7 @@
     "src/data/premiseCopy.ts": "45e91c75f71769faeaa86f538a273699b43d16af3607fa293d7cc4fa1f1a061e",
     "src/data/questRewards.ts": "f3660277925a85c6838b9c6218bcf556d3c0bc22a1969cae387bc5a8e34b49fa",
     "src/data/ranges.ts": "17b7b42b9e6055bd0502a8926effff97e8751f21f4ee2f6912af4111ccbf6615",
-    "src/data/shipPhysics.ts": "19134850fbcdab0d882b1ab3229d53f848b7de59aec700c87c70f83c5296fc77",
+    "src/data/shipPhysics.ts": "bcea4d25a7f10fc458ce7c5feeacaccd1fa7f0fa2be2865429c143fb14fcf864",
     "src/data/spawnTargets.ts": "d013d743c0c063b768df0079050ca76daa1df0f9a8865a539881c9274522e6d9",
     "src/data/targetMarkers.ts": "9f41e69f80c0f021a692d4f6b28303daa4c8f4b73afd913e5ecd697540667954",
     "src/data/types.ts": "0dc9d3a72a9c21805384c601b660c0924bc9861942f081a26a7a34a3584dd483",
