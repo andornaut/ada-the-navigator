@@ -829,6 +829,14 @@ identities; portrait reuse does not turn them into a new keeper. Tech owns the
 representation and deterministic collision handling; stability does
 not require a new save field.
 
+A named point of interest has one canonical display name. Resolve it from its
+galaxy and POI ID through the same name lookup for the map, tracker, markers,
+station cards and job or quest text. Use the resolved name verbatim in all
+generated text, with sentence grammar supplied by the template. Store and pass
+POI identities across these surfaces and resolve names at presentation time,
+including when opening an existing save. Discovery can hide a name behind a
+generic placeholder until Ada learns it.
+
 Generic station labels use the column and row indices of the station's cell in
 the galaxy's 15 by 15 station grid ([Stations](economy.md#stations)). The
 following word lists use the same index order:
@@ -849,7 +857,7 @@ compound station name.
 
 Every label fits one row of the station card title at its minimum size on
 the phone layout. Cartwheel's named station uses “The Mining Hub” on cards,
-the map and the tracker, and “the mining hub” in sentences. A cell holds at
+the map, tracker and in generated text. A cell holds at
 most one station, so a label is unique
 within its galaxy and may recur in another galaxy. Never derive labels from
 discovery order, a station index or a collision-prone hash, and never show raw
