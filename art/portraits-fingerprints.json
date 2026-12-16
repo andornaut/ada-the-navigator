@@ -114,7 +114,7 @@
     "src/data/jobs.ts": "00e56512b57a7e1b723be768f6c9fd30d5ad2b43a57be29e0dc63ea3cbb0842e",
     "src/data/keepers.ts": "a1047669d358c5e3bc44be57b9b61a24fed38ab49cb9bf9ad6fc95caecdc7c14",
     "src/data/landmarkScanCopy.ts": "6821d6eee6107d3b001e7305ff443f69e89c3674b7957e234e0de742809f374d",
-    "src/data/layout.ts": "ebe9172dac42f67555639b7710bf1ce2a82416d17562e50cb1798857344c20e0",
+    "src/data/layout.ts": "78e5af153079efc795d519fcc1787f9fab5f0381a958369f7516473b891d8271",
     "src/data/loadingBar.ts": "7accb188afafb862efded80eafaa041489b27e9b0de71044c9914a88e6db8499",
     "src/data/mapJump.ts": "409a89cbf7f5132858ea0c4328528254099a43e6a4d73a42f3cd48a86e63b152",
     "src/data/meaningColours.test.ts": "fd42a82b77b752fbd86e1536efac2d928603c72c92c149a32375982403cc0fe0",
