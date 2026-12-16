@@ -36,7 +36,7 @@ import {
   SPEAKERS,
   SUNFLOWER_APPROACH_COPY,
 } from "../../data/conversations.ts";
-import { deliveryDestination, DESTINATIONS } from "../../data/destinations.ts";
+import { deliveryDestination, DESTINATIONS, STATION_SENTENCE } from "../../data/destinations.ts";
 import type { DialogueText } from "../../data/dialogueText.ts";
 import { ECONOMY, type UpgradeWeapon } from "../../data/economy.ts";
 import { EXCHANGE_RATES } from "../../data/exchange.ts";
@@ -459,7 +459,7 @@ import {
   jobTarget,
   projectJobScenery,
 } from "./jobNavigation.ts";
-import { projectJobText, projectPlaceLabel } from "./jobText.ts";
+import { projectJobText } from "./jobText.ts";
 import {
   type LocalMapContext,
   mapTrackingWaypoint,
@@ -3103,7 +3103,7 @@ export class GameModel {
     const task = chartsQuestId(flight.galaxy);
     const station = chartTrackStation(flight);
     return taskGuidance(task, "chart", station ?? task, {
-      destination: station ? this.keeperStationName(flight.galaxy, station) : "a station",
+      destination: station ? this.placeLabelIn(flight.galaxy, station) : "a station",
     });
   }
 
@@ -6032,6 +6032,38 @@ export class GameModel {
       : dialogue;
   }
 
+  /** Refresh generated wording in a saved activity card without rebuilding its choices. */
+  private restoreActivityDialogue(flight: FlightState, dialogue: DialogueState): DialogueState {
+    const restored = this.withActivityDock(flight, dialogue);
+    const { galaxy } = flight;
+    const held = heldActivity(galaxy, this.state);
+    const dropping = dialogue.context === "activityDrop";
+    if (
+      (held?.id === "supplyRun" || held?.id === "dockRepairRun") &&
+      (dropping || dialogue.context === `activityActive:${held.place}`)
+    ) {
+      const objective = this.taskObjective(galaxy);
+      if (objective) {
+        return { ...restored, text: dropping ? objective : sentence(objective) };
+      }
+    }
+    const place = /^activity:(.+)$/u.exec(dialogue.context)?.[1];
+    if (
+      place &&
+      placeActivity(galaxy, this.state.progress[galaxy], place)?.id === "dockRepairRun"
+    ) {
+      const target = activityTerms(this.content, this.state, flight, place)?.target;
+      if (target) {
+        const line = fill(this.label("dockRepairOffer"), {
+          destination: this.placeLabelIn(galaxy, target.id),
+        });
+        const reward = dialogue.text.indexOf("\n\n");
+        return { ...restored, text: line + (reward < 0 ? "" : dialogue.text.slice(reward)) };
+      }
+    }
+    return restored;
+  }
+
   reopenInteraction(): boolean {
     this.dropStrandedInteraction();
     const pending = this.suspendedInteraction;
@@ -6046,7 +6078,7 @@ export class GameModel {
       return false;
     }
     this.suspendedInteraction = null;
-    this.state.dialogue = this.withActivityDock(flight, pending.dialogue);
+    this.state.dialogue = this.restoreActivityDialogue(flight, pending.dialogue);
     return true;
   }
   interact(openQuestDetails?: (details: ContextQuestDetails) => void): void {
@@ -6147,7 +6179,7 @@ export class GameModel {
           return;
         }
         postExplorationLead(flight.galaxy, this.state, lead);
-        leadStation = this.keeperStationName(flight.galaxy, lead.station);
+        leadStation = this.placeLabelIn(flight.galaxy, lead.station);
       }
       const wreck = explorationSites(this.current, flight).some(
         ({ id, opportunity }) => id === scan.id && opportunity.kind === "salvage",
@@ -6405,27 +6437,23 @@ export class GameModel {
       ? stationSite(f, job.station)
       : stationById(ECONOMY, this.state.selectedGalaxy, job.station);
   }
-  /**
-   * A place's name inside a sentence, as job titles and objectives use it, with its article: a
-   * station's or a story destination's sentence name (data/destinations.ts), else its Map name.
-   */
   private placeLabel(id: string): string {
     return this.placeLabelIn(this.state.selectedGalaxy, id);
   }
+
   private placeLabelIn(galaxy: GalaxyNumber, id: string): string {
-    return projectPlaceLabel(
-      {
-        chapter: () =>
-          (BUILT.has(galaxy) && this.content.chapters[galaxy]) || placeholderChapter(galaxy),
-        label: (key) => this.label(key),
-        mappedLabel: () =>
-          galaxy === this.state.selectedGalaxy
-            ? this.destinations().find((place) => place.id === id)?.label
-            : undefined,
-        speaker: (chapter) => chapter.dialogue[dialogueKeys[id] ?? id]?.speaker,
-      },
-      id,
-    );
+    const name = this.canonicalPoiName(galaxy, id) ?? this.label(id);
+    if (name) {
+      return name;
+    }
+    if (id.startsWith("station:")) {
+      return STATION_SENTENCE;
+    }
+    if (id.startsWith("settlement:")) {
+      return this.label("settlement");
+    }
+    const chapter = this.chapterFor(galaxy);
+    return chapter.dialogue[dialogueKeys[id] ?? id]?.speaker ?? chapter.name;
   }
   /** A job's title and one line of detail (gameplay/quests.md "Player strings"). */
   jobText(job: JobOffer): { readonly detail: string; readonly title: string } {
@@ -6438,7 +6466,7 @@ export class GameModel {
     return projectJobText(
       (key) => this.label(key),
       (id) => this.placeLabelIn(galaxy, id),
-      galaxy,
+      (id) => this.canonicalPoiName(galaxy, id),
       job,
     );
   }
@@ -6480,7 +6508,7 @@ export class GameModel {
         jobText: (job) => this.jobText(job),
         label: (key) => this.label(key),
         ...(held && held.station !== site.id
-          ? { remoteIssuer: this.keeperStationName(f.galaxy, held.station) }
+          ? { remoteIssuer: this.placeLabelIn(f.galaxy, held.station) }
           : {}),
       },
       board,
@@ -6593,7 +6621,7 @@ export class GameModel {
               reward: held.reward,
               state: "dropped",
               stationNotice: fill(this.label("jobDroppedAt"), {
-                station: this.keeperStationName(flight.galaxy, held.station),
+                station: this.placeLabelIn(flight.galaxy, held.station),
               }),
               type: held.type,
             },
@@ -6749,8 +6777,6 @@ export class GameModel {
   get quests(): readonly QuestEntry[] {
     const entries = projectQuestEntries(
       {
-        hubName: (galaxy, id) => this.cartwheelHubName(galaxy, id),
-        label: (key) => this.label(key),
         placeLabel: (galaxy, id) => this.placeLabelIn(galaxy, id),
         questLines: (galaxy) => this.questLines(galaxy),
       },
@@ -6963,7 +6989,7 @@ export class GameModel {
     if (held.kind === "job" && held.type === "rescue" && flight.tow) {
       guidance.push(
         taskGuidance(task, "tow", id, {
-          destination: this.guidancePlaceLabel(flight.galaxy, id),
+          destination: this.placeLabelIn(flight.galaxy, id),
           item: `the ${carriedItemName(held.item).toLowerCase()}`,
         }),
       );
@@ -6973,14 +6999,13 @@ export class GameModel {
       !this.scannedSite(id) &&
       this.markerStore(flight).get(id) === "identified"
     ) {
-      const site = landmarkById(flight.galaxy, id);
-      if (site) {
-        const name = landmarkLabel((key) => this.label(key), site);
+      const name = this.canonicalPoiName(flight.galaxy, id);
+      if (name) {
         const destination = `the ${name}`;
         guidance.push(taskGuidance(task, "scan", id, { destination, target: destination }));
       }
     } else if (known) {
-      const destination = this.guidancePlaceLabel(flight.galaxy, id);
+      const destination = this.placeLabelIn(flight.galaxy, id);
       const item =
         held.kind === "job" && held.type === "delivery" && held.carrying
           ? held.item
@@ -7047,7 +7072,7 @@ export class GameModel {
       return undefined;
     }
     const task = `story:${flight.galaxy}`;
-    const destination = this.guidancePlaceLabel(flight.galaxy, target);
+    const destination = this.placeLabelIn(flight.galaxy, target);
     const action = this.placeAction(context, target);
     const item = progress.questItem ? STORY_ITEM_NAMES[progress.questItem] : undefined;
     if (item && itemTarget === target && action === "deliver") {
@@ -7067,12 +7092,6 @@ export class GameModel {
     return action === "dock" || (!action && tracked.waypoint)
       ? taskGuidance(task, "visit", target, { destination })
       : undefined;
-  }
-
-  private guidancePlaceLabel(galaxy: GalaxyNumber, id: string): string {
-    return id.startsWith("station:")
-      ? this.keeperStationName(galaxy, id)
-      : this.placeLabelIn(galaxy, id);
   }
 
   private withTaskGuidance(
@@ -7745,7 +7764,7 @@ export class GameModel {
       const { docked, flight } = this.state;
       if (flight) {
         if (this.state.dialogue) {
-          this.state.dialogue = this.withActivityDock(flight, this.state.dialogue);
+          this.state.dialogue = this.restoreActivityDialogue(flight, this.state.dialogue);
         }
         const claim = this.current.claim;
         if (flight.galaxy === 2 && claim?.phase === "active") {

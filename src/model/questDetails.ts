@@ -7,7 +7,7 @@ import { NEEDLE_COURSE_COPY } from "../data/needleCopy.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { questItemDestination } from "./indicators.ts";
-import { landmarkById, landmarkLabel } from "./landmarks.ts";
+import { landmarkById } from "./landmarks.ts";
 import type { QuestDetails, QuestLine } from "./map.ts";
 import { fill } from "./shop.ts";
 import { fillDialogueSlot } from "./taskDialogue.ts";
@@ -58,7 +58,7 @@ export interface QuestDetailContext {
   readonly galaxy: GalaxyNumber;
   readonly label: (key: string) => string;
   /**
-   * Existing sentence-name resolver: for discovered locations, and for the places a delivery or
+   * Canonical POI name or the existing text fallback: for discovered locations, and for the places a delivery or
    * supply run description names whether or not they are mapped.
    */
   readonly placeLabel: (id: string) => string;
@@ -269,13 +269,15 @@ export function questDetails(
         survey: "questSurveyDetail",
       }[task.type];
       const landmark =
-        task.type === "survey" ? landmarkById(context.galaxy, task.target.id) : undefined;
+        task.type === "survey" && landmarkById(context.galaxy, task.target.id)
+          ? context.placeLabel(task.target.id)
+          : undefined;
       const template = context.label(key);
       const values = {
         craft: task.item.replace(/^(?:a|an)\s+/iu, ""),
         item: task.item,
-        landmark: landmark ? landmarkLabel(context.label, landmark) : context.label("questExplore"),
-        // The sentence name, as in the title; only the endpoint lines withhold unmapped places.
+        landmark: landmark ?? context.label("questExplore"),
+        // The canonical name, as in the title; only the endpoint lines withhold unmapped places.
         place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
       };
       const description =

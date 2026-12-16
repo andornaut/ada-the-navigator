@@ -765,6 +765,38 @@ describe("repeatable activities", () => {
     expect(next.state.tasks[2]).toEqual(resumed.state.tasks[2]);
   });
 
+  it.each(["open", "suspended"] as const)(
+    "names the destination of a legacy %s supply-run card from its saved POI ID",
+    (presentation) => {
+      const model = atPlace(1, "growers");
+      const flight = model.state.flight!;
+      const site = supplyStation(flight, flight.player);
+      model.state.progress[1].stations = [site.id];
+      model.interact();
+      model.choose("take");
+      model.interact();
+      const card = model.state.dialogue!;
+      expect(card.context).toBe("activityActive:growers");
+      const held = structuredClone(model.state.tasks[1]);
+      const oldText = "Carry fresh food to the station.";
+      model.state.dialogue = { ...card, text: oldText };
+      if (presentation === "suspended") {
+        model.closeInteraction();
+        expect(model.saveDocument().pendingInteraction?.dialogue.text).toBe(oldText);
+      }
+      const resumed = relaunch(CONTENT, model.save());
+      if (presentation === "suspended") {
+        expect(resumed.reopenInteraction()).toBe(true);
+      }
+      expect(resumed.state.dialogue).toEqual({
+        ...card,
+        text: `Carry fresh food to ${stationDisplayName(site.id)}.`,
+      });
+      expect(resumed.state.tasks[1]).toEqual(held);
+      expect(resumed.state.docked).toBeNull();
+    },
+  );
+
   it("sends a supply run to the nearest known station 3000 away, paying the delivery reward", () => {
     const model = atPlace(1, "growers");
     const flight = model.state.flight!;

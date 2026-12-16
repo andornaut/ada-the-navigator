@@ -4,7 +4,7 @@ import { BUILT, GALAXY_NUMBERS } from "../../data/galaxies.ts";
 import { isNeedleCourseStart } from "../../data/needle.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../campaignState.ts";
-import { flightLandmarkSites, landmarkById, landmarkLabel } from "../landmarks.ts";
+import { flightLandmarkSites, landmarkById } from "../landmarks.ts";
 import {
   type QuestDetailContext,
   questDetails,
@@ -35,8 +35,6 @@ interface QuestLineContext extends QuestDetailContext {
 }
 
 interface QuestEntryContext {
-  readonly hubName: (galaxy: GalaxyNumber, id: string) => string | undefined;
-  readonly label: QuestTextContext["label"];
   readonly placeLabel: (galaxy: GalaxyNumber, id: string) => string;
   readonly questLines: (galaxy: GalaxyNumber) => readonly QuestEntryLine[];
 }
@@ -147,9 +145,7 @@ export function projectQuestEntries(
           (galaxyRoute(galaxy).includes(id) ? ("destination" as const) : undefined));
       return {
         id,
-        label: landmark
-          ? landmarkLabel((key) => context.label(key), landmark)
-          : (context.hubName(galaxy, id) ?? context.placeLabel(galaxy, id)),
+        label: context.placeLabel(galaxy, id),
         ...(symbol ? { symbol } : {}),
       };
     });

@@ -997,7 +997,7 @@ describe("jobs in play", () => {
     model.undock();
     // Without the item, Ada goes back to the issuing station, which the Map marks.
     expect(model.map?.places.find(({ id }) => id === station.id)?.job).toBe(true);
-    expect(model.jobObjective).toBe("Deliver seeds to the growers' outpost");
+    expect(model.jobObjective).toBe("Deliver seeds to Growers' Outpost");
   });
 
   it("tow a rescue: Tow within 150, Travel refused, the tow saved and returned on Return home", () => {

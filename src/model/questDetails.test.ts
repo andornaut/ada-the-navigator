@@ -10,7 +10,7 @@ import { playOpening, supportEntropy } from "../testing/launch.ts";
 import { activityDeliveryItem } from "./activities.ts";
 import { activateRequiredRoute, ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { landmarkSites } from "./landmarks.ts";
+import { landmarkLabel, landmarkSites } from "./landmarks.ts";
 import { newProgress } from "./progress.ts";
 import { type QuestDetailContext, questDetails, type QuestDetailSnapshot } from "./questDetails.ts";
 import type { FlightState, HeldJob, OptionalTask } from "./types.ts";
@@ -512,6 +512,7 @@ describe("revealed objective checklist facts", () => {
       ...context(),
       jobText: () => jobCopy,
       label: (key: string) => CONTENT.labels[key] ?? "",
+      placeLabel: () => landmarkLabel((key) => CONTENT.labels[key] ?? "", target),
     };
     const state = snapshot(model, task);
     const before = structuredClone(state.progress);

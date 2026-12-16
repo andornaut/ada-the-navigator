@@ -83,7 +83,7 @@ describe("GameModel map quest detail integration", () => {
     });
   });
 
-  it("names an unmapped delivery destination by its sentence name while its To endpoint stays unlocated", () => {
+  it("names an unmapped delivery destination by its canonical name while its To endpoint stays unlocated", () => {
     const model = modelAt(1);
     model.state.tasks[1] = {
       carrying: false,
@@ -98,19 +98,19 @@ describe("GameModel map quest detail integration", () => {
     };
     model.state.progress[1].known = ["growers"];
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
-    expect(entry.line.text).toBe("Deliver a crate of seedling trays to the workshop");
-    expect(entry.line.description).toBe("Take a crate of seedling trays to the workshop.");
+    expect(entry.line.text).toBe("Deliver a crate of seedling trays to The Workshop");
+    expect(entry.line.description).toBe("Take a crate of seedling trays to The Workshop.");
     expect(entry.line.objectives?.map(({ label }) => label)).toEqual([
       "Collect a crate of seedling trays",
       "Deliver a crate of seedling trays",
     ]);
     const [from, to] = questRoute(entry, model.map!.places);
-    expect(from?.location?.id).toBe("growers");
+    expect(from?.location).toMatchObject({ id: "growers", label: "Growers' Outpost" });
     expect(to).toEqual({ kind: "target", location: null, place: null });
     expect(CONTENT.labels.questExplore).toBe("Explore to locate");
   });
 
-  it("names an unmapped supply source and destination by sentence name; both endpoints stay unlocated", () => {
+  it("names an unmapped supply source and destination in generated copy while endpoints stay unlocated", () => {
     const model = modelAt(1);
     model.state.tasks[1] = {
       carrying: true,
@@ -126,7 +126,7 @@ describe("GameModel map quest detail integration", () => {
     const entry = model.quests.find(({ line }) => line.kind === "job")!;
     expect(entry.line.text).toBe(`Carry ${SUPPLY_ITEMS.workshop} to the station`);
     expect(entry.line.description).toBe(
-      `Carry ${SUPPLY_ITEMS.workshop} from the workshop to the station.`,
+      `Carry ${SUPPLY_ITEMS.workshop} from The Workshop to the station.`,
     );
     expect(questRoute(entry, model.map!.places)).toEqual([
       { kind: "source", location: null, place: null },
@@ -134,7 +134,7 @@ describe("GameModel map quest detail integration", () => {
     ]);
   });
 
-  it("names Cartwheel's hub on the map and in the linked quest while keeping its sentence name", () => {
+  it("names Cartwheel's hub on the map and in the linked quest and uses the same name in a delivery title", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, 2] });
     model.state.progress[2].opened = true;
@@ -193,7 +193,7 @@ describe("GameModel map quest detail integration", () => {
         target: { id: hub.id, x: hub.x, y: hub.y },
         type: "delivery",
       }).title,
-    ).toBe("Deliver a parcel to the mining hub");
+    ).toBe("Deliver a parcel to The Mining Hub");
   });
 
   it("uses current mining cargo and deposits through the public map getter", () => {
