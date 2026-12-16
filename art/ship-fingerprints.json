@@ -7,7 +7,7 @@
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/build.ts": "eeb694aa744cb7642a90d7db9f83a57330f5ec7d9514d1419169e797ec6dc4f0",
+    "art/build.ts": "cb78cc21bf22ccf24bb7cae8f376121af349177ba6dc7ffb456bbbfcd0d25b90",
     "art/ship-check.ts": "710f3613b7416a500c2a3fbb448748211e8f7ea3711af59bda789ec112348f73",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",

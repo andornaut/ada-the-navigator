@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildCommand, type CommandOptions } from "@andornaut/art-kit/build/build";
+import type { CommandOptions } from "@andornaut/art-kit/build/build";
 
 import paths from "./build-paths.json" with { type: "json" };
 import { GALAXIES, readManifest } from "./tools/manifest.ts";
@@ -137,9 +137,4 @@ export function weaponsPhase(sharedInputs: readonly string[] = []): CommandOptio
       sharedInputs,
     },
   };
-}
-
-if (import.meta.main) {
-  process.chdir(root);
-  process.exitCode = await buildCommand(weaponsPhase(), process.argv.slice(2));
 }

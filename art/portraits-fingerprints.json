@@ -6,7 +6,7 @@
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
-    "art/build.ts": "eeb694aa744cb7642a90d7db9f83a57330f5ec7d9514d1419169e797ec6dc4f0",
+    "art/build.ts": "cb78cc21bf22ccf24bb7cae8f376121af349177ba6dc7ffb456bbbfcd0d25b90",
     "art/portraits-check.ts": "67428b9b57d375c4043d22adf7c7bf446b5d8f7ba6107189c8d80b7ff4753ff4",
     "art/sources/admiral-archie-neutral.png": "cccdc6efeeeb954c57958eaf4856dc7c187ba0b0317abc0aa84f18275d6b70d1",
     "art/sources/face-dog-penny.png": "2e7c0703c419c1ff88b793a43e8a2d29fb31ba2ed12543a79f3c2eb250d842f1",

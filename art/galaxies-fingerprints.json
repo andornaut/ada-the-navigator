@@ -7,7 +7,7 @@
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
     ".prettierignore": "348d10f6b781d68b94e0cda6cc5336dfe7a125b2aaf125c9233497e394cc7be0",
     ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
-    "art/build.ts": "eeb694aa744cb7642a90d7db9f83a57330f5ec7d9514d1419169e797ec6dc4f0",
+    "art/build.ts": "cb78cc21bf22ccf24bb7cae8f376121af349177ba6dc7ffb456bbbfcd0d25b90",
     "art/check-galaxies.ts": "494f3e44ebd58575b728248f6147560f11bd3aba72fa4d5cad6051e1551fcf2a",
     "art/tools/galaxies.ts": "819ad6ff44a539b79bf659408a9326997012229bb627ebf6dde3aadc14589876",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",

@@ -17,8 +17,10 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import { backdropPhase } from "./backdrop-check.ts";
+import { asteroidsPhase, checkAsteroidsManifestLinks } from "./check-asteroids.ts";
 import { galaxiesPhase } from "./check-galaxies.ts";
 import paths from "./build-paths.json" with { type: "json" };
+import { fleetPhase } from "./fleet-check.ts";
 import { jumpPhase } from "./jump-check.ts";
 import { portraitsPhase } from "./portraits-check.ts";
 import { shipPhase } from "./ship-check.ts";
@@ -26,6 +28,7 @@ import { storyPhase } from "./story-check.ts";
 import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 import { uiBuildPhase } from "./ui-build-phase.ts";
+import { weaponsPhase } from "./weapons-check.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -397,6 +400,9 @@ const [mode, phase] = args;
 
 const phases = {
   galaxies: galaxiesPhase(sharedInputs, phase === "galaxies" && mode === "--regenerate-all"),
+  fleet: fleetPhase(),
+  asteroids: asteroidsPhase(phase === "asteroids" && mode === "--regenerate-all"),
+  weapons: weaponsPhase(),
   ship: shipPhase(sharedInputs),
   story: storyPhase(sharedInputs),
   backdrop: backdropPhase(sharedInputs),
@@ -488,7 +494,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | jump | ui | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | fleet | asteroids | weapons | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | jump | ui | fonts)",
 ].join("\n");
 // Art Kit moves declared outputs aside before running the title producer.
 const installedTitle =
@@ -504,6 +510,7 @@ if (mode === "--check-inventory" && args.length === 1) {
 } else if (mode === "--validate" && args.length === 1) {
   buildOrder(sets);
   checkInventory();
+  checkAsteroidsManifestLinks();
   for (const options of Object.values(phases)) {
     const status = await buildCommand(options, [mode]);
     if (status !== 0) {
@@ -518,6 +525,9 @@ if (mode === "--check-inventory" && args.length === 1) {
     (phase !== "app-icon" &&
       phase !== "controls" &&
       phase !== "galaxies" &&
+      phase !== "fleet" &&
+      phase !== "asteroids" &&
+      phase !== "weapons" &&
       phase !== "ship" &&
       phase !== "story" &&
       phase !== "previews" &&

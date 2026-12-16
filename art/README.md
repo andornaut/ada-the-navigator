@@ -269,12 +269,12 @@ from another game's build pipeline are required.
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
 committed input and output fingerprints for app icons, controls, galaxy fields
-and previews, title art, Ship and retro jets, Story and Story Compositions,
+and previews, Fleet, Weapons, Asteroids, title art, Ship and retro jets, Story and Story Compositions,
 Backdrops, portraits, quantum jump art, UI art and AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
 checks and need the deterministic rebuild check for freshness after relevant
 changes.
 
-Use `node art/build.ts --plan` with `app-icon`, `controls`, `galaxies`, `ship`,
+Use `node art/build.ts --plan` with `app-icon`, `controls`, `galaxies`, `fleet`, `weapons`, `asteroids`, `ship`,
 `ship-retro-jets`, `story`, `story-compositions`, `previews`, `title`, `backdrop`,
 `portraits`, `jump`, `ui` or `fonts` to identify affected outputs. In a writable isolated build checkout, use `--regenerate`
 with the same phase to rebuild affected outputs and update its receipt. Review
@@ -363,3 +363,10 @@ the shipped Ada bytes.
 Integration validation checks manifest paths, dimensions, named frame indices
 and idle/thrust geometry. Inspect both ship states at their actual display
 size, then run the project tests and build through the integrated gate.
+
+Fleet, Weapons and Asteroids repair dedicated outputs in scratch. If the
+candidate changes a shared manifest, run the legacy graph with
+`node art/build.ts fleet`, `node art/build.ts weapons`, or the full Art graph
+for Asteroids metadata changes. Review the shared changes, then rebuild the
+affected receipts with `node art/build.ts --regenerate-all PHASE`. A scoped
+Asteroids receipt recovery requires the installed aggregate metadata.

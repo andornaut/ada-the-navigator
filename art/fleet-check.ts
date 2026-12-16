@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { buildCommand, type CommandOptions } from "@andornaut/art-kit/build/build";
+import type { CommandOptions } from "@andornaut/art-kit/build/build";
 
 import paths from "./build-paths.json" with { type: "json" };
 import { GALAXIES, manifestUrl, readManifest, type Sidecars } from "./tools/manifest.ts";
@@ -142,5 +142,3 @@ export function fleetPhase(): CommandOptions {
     },
   };
 }
-
-if (import.meta.main) process.exitCode = await buildCommand(fleetPhase(), process.argv.slice(2));
