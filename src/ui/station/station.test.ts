@@ -1755,9 +1755,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(track.textContent).toBe("Track");
   f.activate(track);
   expect(track.textContent).toBe("Untrack");
-  const titleEnd = card.title.querySelector(".ada-tracked-title-end")!;
-  expect(titleEnd.textContent).toBe(f.labels.jobDropTitle.split(" ").at(-1));
-  const titleBadge = titleEnd.children.at(-1)!;
+  const titleBadge = card.title.children.at(-1)!;
   expect(titleBadge.className).toBe("ada-tracked-badge");
   expect(titleBadge.getAttribute("aria-label")).toBe("Tracked");
   expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);

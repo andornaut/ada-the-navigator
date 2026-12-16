@@ -1539,7 +1539,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const tracked = options.isJobTracked(id);
     trackContract.setContent({ kind: "text", label: trackingLabel(tracked) });
     trackContract.refresh();
-    syncTrackedTitleBadge(confirmCard.title, tracked ? TASK_COLORS.job : null);
+    syncTrackedTitleBadge(confirmCard.title, tracked ? TASK_COLORS.job : null, "trailing");
   };
 
   const toggleContractTracking = (): void => {

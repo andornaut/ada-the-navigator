@@ -15,10 +15,11 @@ export const DETAIL_CARD_STYLE = `
   display:flex;align-items:center;justify-content:center
 }
 .ada-controls .ada-detail-header>:first-child+span,
+.ada-controls .ada-detail-header>.ada-tracked-badge,
 .ada-controls .ada-tracked-title-end>.ada-tracked-badge{
   margin-inline-start:${units(SPACING.markGap)}
 }
-.ada-controls .ada-tracked-title-end{white-space:nowrap}
+.ada-controls .ada-tracked-title-end{display:inline-block;white-space:nowrap}
 .ada-controls .ada-detail-quantity{
   gap:${units(SPACING.gap)}
 }

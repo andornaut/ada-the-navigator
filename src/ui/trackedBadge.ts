@@ -51,18 +51,30 @@ export function createTrackedBadge(
 }
 
 /** Updates the badge while leaving the Details heading text and accessible name in place. */
-export function syncTrackedTitleBadge(title: HTMLElement, face: string | null): void {
+export function syncTrackedTitleBadge(
+  title: HTMLElement,
+  face: string | null,
+  placement: "inline" | "trailing" = "inline",
+): void {
+  const badge = title.querySelector<HTMLElement>(".ada-tracked-badge");
   const end = title.querySelector<HTMLElement>(".ada-tracked-title-end");
   if (face === null) {
     const label = end?.parentElement;
     if (label) {
       label.replaceChildren(label.textContent ?? "");
+    } else {
+      badge?.remove();
     }
     return;
   }
 
-  if (end) {
-    end.querySelector<HTMLElement>(".ada-tracked-badge")?.style.setProperty("--tracked-face", face);
+  if (badge) {
+    badge.style.setProperty("--tracked-face", face);
+    return;
+  }
+
+  if (placement === "trailing") {
+    title.append(createTrackedBadge(document, face));
     return;
   }
 
