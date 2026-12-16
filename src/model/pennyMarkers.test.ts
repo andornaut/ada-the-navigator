@@ -268,7 +268,7 @@ describe("production unified marker facade", () => {
           identified: true,
           onScreen: false,
           symbol: "workshop",
-          trackedLabel: "Workshop",
+          trackedLabel: "The Workshop",
           x: workshop.x + GALAXY_SIDE,
         },
       ]);
@@ -278,7 +278,7 @@ describe("production unified marker facade", () => {
         id: workshop.id,
         onScreen: false,
         symbol: "workshop",
-        trackedLabel: "Workshop",
+        trackedLabel: "The Workshop",
         x: workshop.x + GALAXY_SIDE,
       },
     ]);
@@ -289,11 +289,11 @@ describe("production unified marker facade", () => {
     });
     flight.player = { x: workshop.x, y: workshop.y };
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: workshop.id, onScreen: true, trackedLabel: "Workshop" },
+      { id: workshop.id, onScreen: true, trackedLabel: "The Workshop" },
     ]);
     progress.questItem = null;
     expect(model.targetMarkers(GAME_AREA)).toMatchObject([
-      { id: growers.id, onScreen: false, trackedLabel: "Grower" },
+      { id: growers.id, onScreen: false, trackedLabel: "Growers' Outpost" },
     ]);
   });
 
@@ -324,10 +324,12 @@ describe("production unified marker facade", () => {
         .map(({ id, taskCategory, trackedLabel }) => ({ id, taskCategory, trackedLabel }))
         .sort((a, b) => a.id.localeCompare(b.id));
     expect(tracked()).toEqual([
-      { id: salvagers.id, taskCategory: "job", trackedLabel: "Salvager" },
+      { id: salvagers.id, taskCategory: "job", trackedLabel: "Salvagers' Yard" },
     ]);
     model.state.tasks[1].carrying = false;
-    expect(tracked()).toEqual([{ id: growers.id, taskCategory: "job", trackedLabel: "Grower" }]);
+    expect(tracked()).toEqual([
+      { id: growers.id, taskCategory: "job", trackedLabel: "Growers' Outpost" },
+    ]);
     expect(model.dropJob()).toBe(true);
     expect(model.trackedQuest).toBeNull();
     expect(tracked()).toEqual([]);

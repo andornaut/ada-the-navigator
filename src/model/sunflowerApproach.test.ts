@@ -94,7 +94,9 @@ describe("Sunflower spare-parts approaches", () => {
     expect(resumed.conversation).toMatchObject({
       quest: { category: "story" },
       speaker: "astra",
-      text: expect.stringMatching(/^We’ve taken care of that part\. Let’s take .+ salvagers/u),
+      text: expect.stringMatching(
+        /^We’ve taken care of that part\. Let’s take .+ Salvagers' Yard/u,
+      ),
     });
   });
 

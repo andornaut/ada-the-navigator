@@ -102,7 +102,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     const yard = place(model, "salvagers")!;
     expect(yard).toMatchObject({
       kind: "destination",
-      label: "Salvager",
+      label: "Salvagers' Yard",
       objective: true,
       symbol: "salvagers",
       travel: false,
@@ -124,7 +124,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(marker(model, "salvagers")).toMatchObject({
       identified: true,
       symbol: "salvagers",
-      trackedLabel: "Salvager",
+      trackedLabel: "Salvagers' Yard",
     });
     expect(model.state.progress[1].known).not.toContain("salvagers");
   });
@@ -177,7 +177,7 @@ describe("a quest step reveals its destination when it becomes current", () => {
     expect(marker(model, "workshop")).toMatchObject({
       identified: true,
       symbol: "workshop",
-      trackedLabel: "Workshop",
+      trackedLabel: "The Workshop",
       x: site.x,
       y: site.y,
     });
