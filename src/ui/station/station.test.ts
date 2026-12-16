@@ -51,6 +51,7 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { createTrackedBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
 import {
   renderUpgradeableItemDetail,
@@ -1048,6 +1049,7 @@ function constructedStation(
       return icon;
     },
     createStationTalk,
+    createTrackedBadge,
     document: doc,
     fill,
     fitStationFooterGap,
@@ -1690,6 +1692,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   const rowLead = row.querySelector(".ada-shop-level")!.children[0]!;
   expect([rowLead.tagName, rowLead.textContent]).toEqual(["STRONG", "Delivery"]);
   expect(row.getAttribute("aria-label")).toBe("Job, Delivery · Detail, 10 Stardust");
+  expect(row.querySelector(".ada-tracked-badge")).toBeNull();
   f.activate(row);
   expect(f.acceptJob).not.toHaveBeenCalled();
   expect(f.native.get("confirm-cancel-x")!.title.textContent).toBe("Job");
@@ -1723,6 +1726,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(f.acceptJob).toHaveBeenCalledExactlyOnceWith("job-1");
   const held = f.parent.querySelector('[data-state="inUse"]')!;
   expect(held).toBe(f.doc.activeElement);
+  expect(held.querySelector(".ada-tracked-badge")).toBeNull();
 
   const card = f.native.get("confirm-cancel-x")!;
   const offerAction = f.action("confirm-buy");
@@ -1731,6 +1735,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(headerIcon.getAttribute("aria-hidden")).toBe("true");
   expect(headerIcon.querySelector('[data-art-key="icon-job-delivery"]')).not.toBeNull();
   expect(card.title.textContent).toBe(f.labels.jobDropTitle);
+  expect(card.title.querySelector(".ada-tracked-badge")).toBeNull();
   expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
   expect(card.body.children.slice(0, 3).map((part) => part.textContent)).toEqual([
     "Job",
@@ -1749,19 +1754,37 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(track.textContent).toBe("Track");
   f.activate(track);
   expect(track.textContent).toBe("Untrack");
+  const titleBadge = card.title.children.at(-1)!;
+  expect(titleBadge.className).toBe("ada-tracked-badge");
+  expect(titleBadge.getAttribute("aria-label")).toBe("Tracked");
+  expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
+  const tracked = f.parent.querySelector('[data-state="inUse"]')!;
+  const trailing = tracked.querySelector(".ada-owned")!;
+  expect(trailing.children[0]!.textContent).toBe(f.labels.jobActive);
+  expect(trailing.children[1]!.className).toBe("ada-tracked-badge");
+  expect(trailing.children[1]!.getAttribute("aria-hidden")).toBe("true");
+  expect(tracked.getAttribute("aria-label")).toBe(
+    `Job, Delivery · Detail, ${f.labels.jobActive}, Tracked`,
+  );
   expect(f.doc.activeElement).toBe(track);
   f.activate(track);
   expect(track.textContent).toBe("Track");
+  expect(card.title.querySelector(".ada-tracked-badge")).toBeNull();
   expect(f.doc.activeElement).toBe(track);
+  const untracked = f.parent.querySelector('[data-state="inUse"]')!;
+  expect(untracked.querySelector(".ada-tracked-badge")).toBeNull();
+  expect(untracked.getAttribute("aria-label")).toBe(
+    `Job, Delivery · Detail, ${f.labels.jobActive}`,
+  );
   expect(f.toggleJobTracking.mock.calls).toEqual([["job-1"], ["job-1"]]);
   expect(f.parent.children.find((node) => node.dataset.stationConfirm !== undefined)!.hidden).toBe(
     false,
   );
   close.dispatchEvent(new Event("click"));
-  expect(f.doc.activeElement).toBe(held);
+  expect(f.doc.activeElement).toBe(untracked);
   drop.dispatchEvent(new Event("click"));
   expect(f.dropJob).not.toHaveBeenCalled();
-  f.activate(held);
+  f.activate(untracked);
   expect(f.action("drop-confirm")).toBe(drop);
   drop.dispatchEvent(new Event("click"));
   expect(f.dropJob).toHaveBeenCalledOnce();

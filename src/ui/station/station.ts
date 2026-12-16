@@ -53,6 +53,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
+import { createTrackedBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
 import {
   renderUpgradeableItemDetail,
@@ -364,7 +365,10 @@ function prose(className: string, text: DialogueText, lead?: string): HTMLParagr
 export function createStationView(parent: HTMLElement, options: StationOptions) {
   const { labels } = options;
   const actions = adaActions(parent);
-  function rowTrailing({ className, text }: { className: string; text: string }): HTMLSpanElement {
+  function rowTrailing(
+    { className, text }: { className: string; text: string },
+    badge?: HTMLElement,
+  ): HTMLSpanElement {
     const slot = document.createElement("span");
     slot.className = "ada-shop-slot";
     const trailing = document.createElement("span");
@@ -372,6 +376,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const label = document.createElement("span");
     label.textContent = text;
     trailing.append(label);
+    if (badge) {
+      trailing.append(badge);
+    }
     slot.append(trailing);
     return slot;
   }
@@ -1085,7 +1092,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           components: {
             mark: {
               create(initial) {
-                return { dispose() {}, element: rowTrailing(initial), slots: {}, update() {} };
+                const badge = initial.tracked
+                  ? createTrackedBadge(document, TASK_COLORS.job, false)
+                  : undefined;
+                return {
+                  dispose() {},
+                  element: rowTrailing(initial, badge),
+                  slots: {},
+                  update() {},
+                };
               },
               slots: [],
             },
@@ -1143,7 +1158,11 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
           },
           host,
         },
-        stationJobRowTree(labels, job),
+        stationJobRowTree(
+          labels,
+          job,
+          job.state === "held" && job.kind === "job" && options.isJobTracked(job.id),
+        ),
       ),
     );
     return node;
@@ -1286,12 +1305,10 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       confirmCard.card.dataset.job = pending.job;
     } else if ("drop" in pending) {
       confirmCard.card.dataset.job = pending.drop;
-      if (pending.trackable) {
-        refreshContractLabel(pending.drop);
-      }
     } else {
       delete confirmCard.card.dataset.job;
     }
+    confirmCard.title.querySelector(".ada-tracked-badge")?.remove();
     confirmationRefusal = detail.reason;
     buy.disabled =
       "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
@@ -1315,6 +1332,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       delete confirmCard.title.dataset.state;
     }
     confirmCard.card.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
+    if ("drop" in pending && pending.trackable) {
+      refreshContractLabel(pending.drop);
+    }
 
     const content: HTMLElement[] = [];
     if (detail.subject) {
@@ -1516,11 +1536,15 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     options.jobs().some((job) => job.id === id && job.state === "held");
 
   const refreshContractLabel = (id: string): void => {
-    trackContract.setContent({
-      kind: "text",
-      label: trackingLabel(options.isJobTracked(id)),
-    });
+    const tracked = options.isJobTracked(id);
+    trackContract.setContent({ kind: "text", label: trackingLabel(tracked) });
     trackContract.refresh();
+    const badge = confirmCard.title.querySelector(".ada-tracked-badge");
+    if (tracked && !badge) {
+      confirmCard.title.append(createTrackedBadge(document, TASK_COLORS.job));
+    } else if (!tracked) {
+      badge?.remove();
+    }
   };
 
   const toggleContractTracking = (): void => {
@@ -1531,6 +1555,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     options.toggleJobTracking(pending.drop);
     if (confirm === pending) {
       refreshContractLabel(pending.drop);
+      renderJobs();
       fitConfirmation();
     }
   };

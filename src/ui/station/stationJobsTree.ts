@@ -1,6 +1,7 @@
 import type { ComponentNode } from "@andornaut/game-kit/runtime/ui/layoutTree";
 
 import { STATION_JOB_TYPE_LABELS } from "../../data/jobs.ts";
+import { TRACKED_BADGE_NAME } from "../trackedBadge.ts";
 import type { StationJob, StationLabels } from "./station.ts";
 
 export type StationJobRowSchema = {
@@ -8,6 +9,7 @@ export type StationJobRowSchema = {
     props: {
       readonly className: string;
       readonly text: string;
+      readonly tracked: boolean;
     };
     slots: never;
   };
@@ -37,8 +39,10 @@ export function stationJobTypeLabel(job: Pick<StationJob, "kind" | "type">): str
 export function stationJobRowTree(
   labels: Pick<StationLabels, "jobActive" | "repeatable">,
   job: StationJob,
+  tracked = false,
 ): Extract<ComponentNode<StationJobRowSchema>, { component: "row" }> {
   const held = job.state === "held";
+  const showTracked = held && job.kind === "job" && tracked;
   const dropped = job.state === "dropped";
   const lead = stationJobTypeLabel(job);
   const repeatable = job.kind === "activity" ? labels.repeatable : undefined;
@@ -54,6 +58,7 @@ export function stationJobRowTree(
         dropped ? undefined : description,
         job.stationNotice,
         held ? labels.jobActive : dropped ? undefined : job.rewardText,
+        showTracked ? TRACKED_BADGE_NAME : undefined,
       ]
         .filter(Boolean)
         .join(", "),
@@ -94,6 +99,7 @@ export function stationJobRowTree(
                 props: {
                   className: held ? "ada-owned" : "ada-price",
                   text: held ? labels.jobActive : `+${job.reward}`,
+                  tracked: showTracked,
                 },
               },
             ]),
