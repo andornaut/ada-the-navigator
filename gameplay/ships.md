@@ -93,10 +93,10 @@ Ada's values by engine level:
 
 | Engine level | Top speed | Time to 90% speed (s) | Coast distance (about) | Time to rest (s, about) | `aimTurnSeconds` | `turnSeconds` |
 | ------------ | --------- | --------------------- | ---------------------- | ----------------------- | ---------------- | ------------- |
-| 1            | 175       | 1.20                  | 250                    | 6.65                    | 0.08             | 0.20          |
-| 2            | 200       | 1.10                  | 250                    | 5.81                    | 0.07             | 0.18          |
-| 3            | 225       | 1.00                  | 250                    | 5.17                    | 0.06             | 0.16          |
-| 4            | 250       | 0.90                  | 250                    | 4.65                    | 0.05             | 0.14          |
+| 1            | 175       | 1.20                  | 300                    | 7.97                    | 0.08             | 0.20          |
+| 2            | 200       | 1.10                  | 300                    | 6.98                    | 0.07             | 0.18          |
+| 3            | 225       | 1.00                  | 300                    | 6.20                    | 0.06             | 0.16          |
+| 4            | 250       | 0.90                  | 300                    | 5.58                    | 0.05             | 0.14          |
 
 Top speed is in world units per second. Time to 90% speed is from rest with full
 throttle in a straight line. Releasing movement from full speed coasts the
