@@ -268,15 +268,13 @@ from another game's build pipeline are required.
 
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
-committed input and output fingerprints for app icons, controls, galaxy fields
-and previews, Fleet, Weapons, Asteroids, title art, Ship and retro jets, Story and Story Compositions,
-Backdrops, portraits, quantum jump art, UI art and AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
-checks and need the deterministic rebuild check for freshness after relevant
-changes.
+committed inputs and generated outputs for every producer group. The seven
+shared Core and Galaxy manifests, Needle's band data and ship materials are
+checked byte for byte against their receipts. Routine validation runs zero
+producers.
 
-Use `node art/build.ts --plan` with `app-icon`, `controls`, `galaxies`, `fleet`, `weapons`, `asteroids`, `ship`,
-`ship-retro-jets`, `story`, `story-compositions`, `previews`, `title`, `backdrop`,
-`portraits`, `jump`, `ui` or `fonts` to identify affected outputs. In a writable isolated build checkout, use `--regenerate`
+Use `node art/build.ts --plan <phase>` to identify affected outputs.
+Run `node art/build.ts --plan` to see the phase names. In a writable isolated build checkout, use `--regenerate`
 with the same phase to rebuild affected outputs and update its receipt. Review
 and version the receipt with the source and produced bytes. Use `--regenerate-all` with the phase if its
 declarations change. Run fonts after the Art outputs: the required character
@@ -327,6 +325,15 @@ The `jump` phase stages six files and verifies shared manifests and ship materia
 before installing them. For changes to shared jump metadata or ship materials,
 run `node art/build.ts jump`, then `node art/build.ts --regenerate-all jump`
 to refresh the receipt.
+
+Use `node art/build.ts --plan world` for the scoped World phase. It claims 111
+private outputs and checks the seven shared manifests and Needle band without
+installing changes to those files. Changes to shared World metadata or the
+band require `node art/build.ts world` to rebuild World and downstream Art.
+Then run `node art/build.ts --regenerate-all world` to refresh the exact shared
+manifest hashes. Refresh `ui`, `previews` and `fonts` if their plans report
+changes. Use the same World receipt refresh after other aggregate producers
+legitimately change a shared manifest.
 
 The `ui` phase owns the HUD discs, UI sprites, packed icon sheets, UI manifest
 and staged UI rows. Run it after World has produced the Holodisk sprite pair

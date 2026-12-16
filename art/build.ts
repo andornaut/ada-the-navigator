@@ -29,6 +29,7 @@ import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 import { uiBuildPhase } from "./ui-build-phase.ts";
 import { weaponsPhase } from "./weapons-check.ts";
+import { verifySharedArt, worldPhase } from "./world-check.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -399,6 +400,7 @@ const args = process.argv.slice(2);
 const [mode, phase] = args;
 
 const phases = {
+  world: worldPhase(sharedInputs),
   galaxies: galaxiesPhase(sharedInputs, phase === "galaxies" && mode === "--regenerate-all"),
   fleet: fleetPhase(),
   asteroids: asteroidsPhase(phase === "asteroids" && mode === "--regenerate-all"),
@@ -494,7 +496,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | fleet | asteroids | weapons | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | jump | ui | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | fleet | asteroids | weapons | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | world | jump | ui | fonts)",
 ].join("\n");
 // Art Kit moves declared outputs aside before running the title producer.
 const installedTitle =
@@ -511,6 +513,7 @@ if (mode === "--check-inventory" && args.length === 1) {
   buildOrder(sets);
   checkInventory();
   checkAsteroidsManifestLinks();
+  verifySharedArt();
   for (const options of Object.values(phases)) {
     const status = await buildCommand(options, [mode]);
     if (status !== 0) {
@@ -536,6 +539,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "story-compositions" &&
       phase !== "backdrop" &&
       phase !== "portraits" &&
+      phase !== "world" &&
       phase !== "jump" &&
       phase !== "ui" &&
       phase !== "fonts")
