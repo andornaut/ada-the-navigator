@@ -53,7 +53,7 @@ import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
-import { createTrackedBadge } from "../trackedBadge.ts";
+import { createTrackedBadge, syncTrackedTitleBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
 import {
   renderUpgradeableItemDetail,
@@ -1308,7 +1308,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else {
       delete confirmCard.card.dataset.job;
     }
-    confirmCard.title.querySelector(".ada-tracked-badge")?.remove();
+    syncTrackedTitleBadge(confirmCard.title, null);
     confirmationRefusal = detail.reason;
     buy.disabled =
       "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
@@ -1539,12 +1539,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const tracked = options.isJobTracked(id);
     trackContract.setContent({ kind: "text", label: trackingLabel(tracked) });
     trackContract.refresh();
-    const badge = confirmCard.title.querySelector(".ada-tracked-badge");
-    if (tracked && !badge) {
-      confirmCard.title.append(createTrackedBadge(document, TASK_COLORS.job));
-    } else if (!tracked) {
-      badge?.remove();
-    }
+    syncTrackedTitleBadge(confirmCard.title, tracked ? TASK_COLORS.job : null);
   };
 
   const toggleContractTracking = (): void => {

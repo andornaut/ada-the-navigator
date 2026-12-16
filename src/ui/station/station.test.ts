@@ -51,7 +51,7 @@ import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote, setProseText } from "../prose.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
-import { createTrackedBadge } from "../trackedBadge.ts";
+import { createTrackedBadge, syncTrackedTitleBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
 import {
   renderUpgradeableItemDetail,
@@ -1085,6 +1085,7 @@ function constructedStation(
     stationJobTypeLabel,
     stationMenuTree,
     stationShopRowTree,
+    syncTrackedTitleBadge,
     trackingLabel,
     upgradeDetailTitle,
     window: win,

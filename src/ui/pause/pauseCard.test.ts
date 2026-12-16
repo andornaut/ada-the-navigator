@@ -530,12 +530,14 @@ function cards(
   beforeCreate?: (root: FakeElement) => void,
   paint?: ShipPaintOptions,
   mapTracking?: Parameters<typeof createPauseCards>[1]["mapTracking"],
+  questTracking?: Parameters<typeof createPauseCards>[1]["questTracking"],
 ) {
   const root = detached ? new FakeElement() : mountedRoot();
   beforeCreate?.(root);
   const options = {
     ...(paint ? { paint } : {}),
     ...(mapTracking ? { mapTracking } : {}),
+    ...(questTracking ? { questTracking } : {}),
     labels: LABELS,
     onAchievements: vi.fn(),
     onBackToTitle: vi.fn(),
@@ -865,11 +867,25 @@ it.each([
     mapMeasurement();
     const toggle = vi.fn();
     const openLinked = vi.fn();
-    const { modal, pause, root } = cards(false, undefined, undefined, {
-      label: () => "Track",
-      quests: openLinked,
-      toggle,
-    });
+    let tracked: string | null = null;
+    const { modal, pause, root } = cards(
+      false,
+      undefined,
+      undefined,
+      { label: () => "Track", quests: openLinked, toggle },
+      {
+        canTrack: () => true,
+        isTracked: (id) => id === tracked,
+        stop: () => {
+          tracked = null;
+          return true;
+        },
+        track: (id) => {
+          tracked = id;
+          return true;
+        },
+      },
+    );
     const entries = [
       {
         galaxy: 1 as const,
@@ -924,6 +940,23 @@ it.each([
     expect(toggle).toHaveBeenCalledExactlyOnceWith(site);
     expect(openLinked).not.toHaveBeenCalled();
     expect(dialog.hidden).toBe(true);
+    const verifyTracking = (title: string) => {
+      const heading = dialog.querySelector(".ada-detail-header")!;
+      const action = button(dialog, "quest-track");
+      expect(heading.getAttribute("aria-label")).toBe(title);
+      expect(heading.querySelector(".ada-tracked-badge")).toBeNull();
+      action.click();
+      expect(heading.querySelector(".ada-tracked-badge")?.getAttribute("aria-label")).toBe(
+        "Tracked",
+      );
+      expect(button(dialog, "quest-track")).toBe(action);
+      expect(action.textContent).toBe("Untrack");
+      expect(heading.getAttribute("aria-label")).toBe(title);
+      action.click();
+      expect(heading.querySelector(".ada-tracked-badge")).toBeNull();
+      expect(button(dialog, "quest-track")).toBe(action);
+      expect(action.textContent).toBe("Track");
+    };
     for (const [opener, title] of [
       [quest, "Bring food"],
       [job, "Deliver a parcel"],
@@ -934,6 +967,7 @@ it.each([
       opener.click();
       expect(dialog.hidden).toBe(false);
       expect(texts(dialog)).toContain(title);
+      verifyTracking(title);
       expect(buttonsOf(dialog).some(({ dataset }) => dataset.questId)).toBe(false);
       button(dialog, dismiss).click();
       expect(dialog.hidden).toBe(true);
@@ -941,6 +975,11 @@ it.each([
       expect(chip.getAttribute("aria-pressed")).toBe("true");
       expect(focused()).toBe(opener);
     }
+    const restoreGalaxy = vi.fn();
+    expect(pause.openGalaxyQuest(entries[0]!.id, restoreGalaxy)).toBe(true);
+    verifyTracking(entries[0]!.line.text);
+    button(dialog, "quest-close").click();
+    expect(restoreGalaxy).toHaveBeenCalledOnce();
     pause.setState(
       state({
         galaxy: 1,

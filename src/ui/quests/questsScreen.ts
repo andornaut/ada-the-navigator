@@ -38,7 +38,7 @@ import { refuse } from "../refusal.ts";
 import { createRepeatableMark } from "../repeatableMark.ts";
 import { spriteIconPath } from "../spriteIconPath.ts";
 import { CARGO_ICONS } from "../statusPill.ts";
-import { createTrackedBadge } from "../trackedBadge.ts";
+import { createTrackedBadge, syncTrackedTitleBadge } from "../trackedBadge.ts";
 import { trackingLabel } from "../trackingLabel.ts";
 import {
   type QuestFlightLogEntry,
@@ -406,7 +406,6 @@ export function createQuestsScreen(
     } = {},
   ): void {
     let questFocus: HTMLButtonElement | undefined;
-    let titleBadge: HTMLElement | undefined;
     let updateTrackButton: ((label: string) => void) | undefined;
     let stepPage: (direction: -1 | 1) => void = () => {};
     const scrollTop = focus.track ? card.body.scrollTop : 0;
@@ -443,11 +442,7 @@ export function createQuestsScreen(
       renderItemDetailHeader(card.title, title, icon(detail));
       // The named badge describes tracking without extending the Kit dialog's title.
       card.title.setAttribute("aria-label", title);
-      const face = trackedFace(detail);
-      if (face) {
-        titleBadge = createTrackedBadge(document, face);
-        card.title.append(titleBadge);
-      }
+      syncTrackedTitleBadge(card.title, trackedFace(detail));
     } else {
       const listTitle = listLayout === "pause" ? labels.questsJobs : labels.quests;
       card.setTitle(showingFlightLog ? FLIGHT_LOG_LABEL : listTitle);
@@ -896,14 +891,7 @@ export function createQuestsScreen(
         // The root can then suppress that click for the gesture it already handled.
         renderedTrack = trackKey(next);
         updateTrackButton(next.label);
-        const face = entry && trackedFace(entry);
-        if (face && !titleBadge) {
-          titleBadge = createTrackedBadge(document, face);
-          card.title.append(titleBadge);
-        } else if (!face && titleBadge) {
-          titleBadge.remove();
-          titleBadge = undefined;
-        }
+        syncTrackedTitleBadge(card.title, entry ? trackedFace(entry) : null);
         card.fit();
         focusTarget(renderedTrackButton);
         signature = stateSignature();

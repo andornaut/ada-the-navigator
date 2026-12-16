@@ -49,3 +49,15 @@ export function createTrackedBadge(
   }
   return badge;
 }
+
+/** Updates the badge while leaving the Details heading text and accessible name in place. */
+export function syncTrackedTitleBadge(title: HTMLElement, face: string | null): void {
+  const badge = title.querySelector<HTMLElement>(".ada-tracked-badge");
+  if (face === null) {
+    badge?.remove();
+  } else if (badge) {
+    badge.style.setProperty("--tracked-face", face);
+  } else {
+    title.append(createTrackedBadge(document, face));
+  }
+}
