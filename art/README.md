@@ -269,13 +269,13 @@ from another game's build pipeline are required.
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
 committed input and output fingerprints for app icons, controls, galaxy previews,
-title art, ship retro jets, Story Compositions, portraits, quantum jump art, UI art and
+title art, ship retro jets, Story Compositions, Backdrops, portraits, quantum jump art, UI art and
 AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
 checks and need the deterministic rebuild check for freshness after relevant
 changes.
 
 Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews`, `title`,
-`ship-retro-jets`, `story-compositions`, `portraits`, `jump`, `ui` or `fonts` to identify
+`ship-retro-jets`, `story-compositions`, `backdrop`, `portraits`, `jump`, `ui` or `fonts` to identify
 affected outputs. In a writable isolated build checkout, use `--regenerate`
 with the same phase to rebuild affected outputs and update its receipt. Review
 and version the receipt with the source and produced bytes. Use `--regenerate-all` with the phase if its
@@ -300,6 +300,11 @@ The `story-compositions` phase verifies the generated Core rows and both story
 links before installing composition files. If the registrations change, run
 `node art/build.ts story-compositions`, then refresh the phase receipt with
 `node art/build.ts --regenerate story-compositions`.
+
+The `backdrop` phase rebuilds haze, decorations and lattices in scratch. It
+compares all seven shared manifests before publishing the 21 files. When
+Backdrop changes manifest registrations, run `node art/build.ts backdrop`,
+then `node art/build.ts --regenerate backdrop` to refresh the receipt.
 
 The `portraits` phase stages the Core and Galaxy manifests and the retained
 portrait images, then verifies their bytes before installing the 21 sheets.

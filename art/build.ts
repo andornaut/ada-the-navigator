@@ -16,6 +16,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/build/build";
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
+import { backdropPhase } from "./backdrop-check.ts";
 import paths from "./build-paths.json" with { type: "json" };
 import { jumpPhase } from "./jump-check.ts";
 import { portraitsPhase } from "./portraits-check.ts";
@@ -389,6 +390,7 @@ async function previewPhase() {
 }
 
 const phases = {
+  backdrop: backdropPhase(sharedInputs),
   portraits: portraitsPhase(sharedInputs),
   "story-compositions": storyCompositionsPhase(sharedInputs),
   "app-icon": {
@@ -477,7 +479,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | portraits | jump | ui | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | backdrop | portraits | jump | ui | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -512,6 +514,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "title" &&
       phase !== "ship-retro-jets" &&
       phase !== "story-compositions" &&
+      phase !== "backdrop" &&
       phase !== "portraits" &&
       phase !== "jump" &&
       phase !== "ui" &&
