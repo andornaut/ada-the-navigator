@@ -357,10 +357,6 @@ ${mapCloseStyle(".ada-controls .ada-galaxies-frame .ada-map-card > .ada-close")}
   border-color:var(--route-selection-face);
   background-image:linear-gradient(var(--route-selection-face),var(--route-selection-face))
 }
-/* Show the selection fill around the centred Earth artwork. */
-.ada-controls .ada-route-marker[data-earth][data-selected] > .ada-route-disc::before{
-  inset:${units(marker.earthArtworkInset)}
-}
 .ada-controls .ada-route-pulse{
   position:absolute;
   box-sizing:border-box;

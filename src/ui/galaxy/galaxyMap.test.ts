@@ -30,6 +30,13 @@ it("ties the filled state cues to the marker labels and retains the unlock pulse
   expect(GALAXY_MAP_STYLE).toMatch(
     /\.ada-route-marker\[data-selected\] > \.ada-route-backing\{\s*background:var\(--route-selection-face\)\s*\}/u,
   );
+  // Earth shares the selection ring but keeps the same globe in both states.
+  expect(GALAXY_MAP_STYLE).toMatch(
+    /\.ada-route-marker\[data-earth\] > \.ada-route-disc::before\{[^}]*inset:0;/u,
+  );
+  expect(GALAXY_MAP_STYLE).not.toMatch(
+    /\.ada-route-marker(?:\[data-earth\]\[data-selected\]|\[data-selected\]\[data-earth\]) > \.ada-route-disc::before/u,
+  );
   // A pressed label pill takes the shared pressed face under a white label.
   expect(GALAXY_MAP_STYLE).toMatch(
     /\[data-route-label="earth"\]\{\s*background-color:#3a4466;\s*color:#ffffff\s*\}/u,
