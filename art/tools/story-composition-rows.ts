@@ -29,48 +29,87 @@ const bases: Readonly<Partial<Record<string, string>>> = {
   "story-ada-room-party-ada": "story-ada-room-party",
 };
 
-const input = process.argv[2];
-assert(input && process.argv.length === 3, "Pass the generated story-compositions.json");
-const { assets, scenes } = JSON.parse(readFileSync(input, "utf8")) as Compositions;
-const ordered = [
+const registered = new Set([
   ...reference.assets
     .map(({ id }) => id)
-    .filter((id) => id === sleepGlow || Object.hasOwn(scenes, id)),
+    .filter((id) => id !== skywatch && id !== "story-penny-sitting"),
   ...newScenes,
-];
-const owned = new Set(ordered);
-assert.equal(owned.size, ordered.length, "Duplicate story composition order entry");
-for (const id of Object.keys(scenes)) assert(owned.has(id), `Missing registration order: ${id}`);
+]);
 
-const published = new Map(assets.map((asset) => [asset.id, asset]));
-const rows = ordered.map((id) => {
-  const scene = scenes[id];
-  const asset = published.get(id === sleepGlow ? id : (scene?.base ?? ""));
-  assert(asset, `Missing generated story composition asset: ${id}`);
-  const { path, width, height, displayWidth, displayHeight, at } = asset;
-  const row = { id, path, width, height, displayWidth, displayHeight, facing: "front" };
-  if (id === sleepGlow) {
-    assert(at, "Missing generated sleep glow position");
-    return { ...row, pivot: { x: 0, y: 0 }, at };
-  }
-  assert(scene?.subject, `Missing generated story subject: ${id}`);
-  const base = bases[id];
+export function storyRegistration() {
+  const { assets, storyCompositions, storyOvernight } = readManifest("core");
+  const successor = assets.findIndex(({ id }) => id === skywatch);
   return {
-    ...row,
-    pivot: { x: 0.5, y: 0.5 },
-    subject: scene.subject,
-    ...(base === undefined ? {} : { base }),
-    ...(id === "story-ada-room" ? { thumbnail: ADA_ROOM_THUMBNAIL } : {}),
+    rows: assets.filter(({ id }) => registered.has(id)),
+    beforeSkywatch:
+      successor < 0
+        ? []
+        : assets.slice(Math.max(0, successor - registered.size), successor).map(({ id }) => id),
+    storyCompositions,
+    storyOvernight,
   };
-});
+}
 
-assert(
-  readManifest("core").assets.some(({ id }) => id === skywatch),
-  `Missing Core story composition successor: ${skywatch}`,
-);
-replaceEntries(
-  "core",
-  (id) => owned.has(id),
-  rows,
-  (id) => id === skywatch,
-);
+export function registerStoryCompositions(input: string, verify = false) {
+  const { assets, scenes } = JSON.parse(readFileSync(input, "utf8")) as Compositions;
+  const ordered = [
+    ...reference.assets
+      .map(({ id }) => id)
+      .filter((id) => id === sleepGlow || Object.hasOwn(scenes, id)),
+    ...newScenes,
+  ];
+  const owned = new Set(ordered);
+  assert.equal(owned.size, ordered.length, "Duplicate story composition order entry");
+  for (const id of Object.keys(scenes)) assert(owned.has(id), `Missing registration order: ${id}`);
+
+  const published = new Map(assets.map((asset) => [asset.id, asset]));
+  const rows = ordered.map((id) => {
+    const scene = scenes[id];
+    const asset = published.get(id === sleepGlow ? id : (scene?.base ?? ""));
+    assert(asset, `Missing generated story composition asset: ${id}`);
+    const { path, width, height, displayWidth, displayHeight, at } = asset;
+    const row = { id, path, width, height, displayWidth, displayHeight, facing: "front" };
+    if (id === sleepGlow) {
+      assert(at, "Missing generated sleep glow position");
+      return { ...row, pivot: { x: 0, y: 0 }, at };
+    }
+    assert(scene?.subject, `Missing generated story subject: ${id}`);
+    const base = bases[id];
+    return {
+      ...row,
+      pivot: { x: 0.5, y: 0.5 },
+      subject: scene.subject,
+      ...(base === undefined ? {} : { base }),
+      ...(id === "story-ada-room" ? { thumbnail: ADA_ROOM_THUMBNAIL } : {}),
+    };
+  });
+
+  const manifest = readManifest("core");
+  const successor = manifest.assets.findIndex(({ id }) => id === skywatch);
+  assert(successor >= 0, `Missing Core story composition successor: ${skywatch}`);
+  if (verify) {
+    assert.deepEqual(
+      storyRegistration(),
+      {
+        rows,
+        beforeSkywatch: rows.map(({ id }) => id),
+        storyCompositions: "/art/story-compositions.json",
+        storyOvernight: "/art/story-overnight.json",
+      },
+      "Story composition Core registrations changed. Run the aggregate art build.",
+    );
+    return;
+  }
+  replaceEntries(
+    "core",
+    (id) => owned.has(id),
+    rows,
+    (id) => id === skywatch,
+  );
+}
+
+if (import.meta.main) {
+  const [input, ...extra] = process.argv.slice(2);
+  assert(input && extra.length === 0, "Pass the generated story-compositions.json");
+  registerStoryCompositions(input);
+}

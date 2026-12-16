@@ -17,6 +17,7 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
+import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -385,6 +386,7 @@ async function previewPhase() {
 }
 
 const phases = {
+  "story-compositions": storyCompositionsPhase(sharedInputs),
   "app-icon": {
     check: { paths: ["public/art/app-icon", "art/review/app-icon-contact-sheet.png"] },
     sets: { "app-icon": { ...sets["app-icon"], inputs: appIconInputs } },
@@ -469,7 +471,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -503,6 +505,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "previews" &&
       phase !== "title" &&
       phase !== "ship-retro-jets" &&
+      phase !== "story-compositions" &&
       phase !== "fonts")
   ) {
     console.error(usage);
