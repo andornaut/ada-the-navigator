@@ -5,6 +5,7 @@ import { JOB_TUNING } from "../data/jobs.ts";
 import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
+import { exploreAround } from "../testing/explored.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestination } from "./flight/index.ts";
@@ -63,6 +64,8 @@ describe("the mining hub as a station", () => {
   it("uses the Hub's one name across the map, tracker, Details and Station card", () => {
     const model = atHub(true);
     const flight = model.state.flight!;
+    const hub = flight.objects.find(({ id }) => id === HUB_STATION)!;
+    exploreAround(model.state.progress[2], [hub]);
     const place = model.map?.places.find(({ id }) => id === HUB_STATION);
     expect(place).toMatchObject({ identified: true, label: "The Mining Hub" });
     expect(model.toggleMapTracking(place!)).toBe(true);

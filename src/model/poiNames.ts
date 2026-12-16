@@ -31,7 +31,9 @@ export function canonicalPoiName(
     try {
       return stationDisplayName(id);
     } catch (error) {
-      if (error instanceof RangeError) return undefined;
+      if (error instanceof RangeError) {
+        return undefined;
+      }
       throw error;
     }
   }
