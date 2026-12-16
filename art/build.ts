@@ -17,9 +17,12 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import { backdropPhase } from "./backdrop-check.ts";
+import { galaxiesPhase } from "./check-galaxies.ts";
 import paths from "./build-paths.json" with { type: "json" };
 import { jumpPhase } from "./jump-check.ts";
 import { portraitsPhase } from "./portraits-check.ts";
+import { shipPhase } from "./ship-check.ts";
+import { storyPhase } from "./story-check.ts";
 import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 import { uiBuildPhase } from "./ui-build-phase.ts";
@@ -389,7 +392,13 @@ async function previewPhase() {
   };
 }
 
+const args = process.argv.slice(2);
+const [mode, phase] = args;
+
 const phases = {
+  galaxies: galaxiesPhase(sharedInputs, phase === "galaxies" && mode === "--regenerate-all"),
+  ship: shipPhase(sharedInputs),
+  story: storyPhase(sharedInputs),
   backdrop: backdropPhase(sharedInputs),
   portraits: portraitsPhase(sharedInputs),
   "story-compositions": storyCompositionsPhase(sharedInputs),
@@ -479,10 +488,8 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | backdrop | portraits | jump | ui | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | galaxies | ship | ship-retro-jets | story | story-compositions | previews | title | backdrop | portraits | jump | ui | fonts)",
 ].join("\n");
-const args = process.argv.slice(2);
-const [mode, phase] = args;
 // Art Kit moves declared outputs aside before running the title producer.
 const installedTitle =
   phase === "title" && (mode === "--regenerate" || mode === "--regenerate-all")
@@ -510,6 +517,9 @@ if (mode === "--check-inventory" && args.length === 1) {
     args.length !== 2 ||
     (phase !== "app-icon" &&
       phase !== "controls" &&
+      phase !== "galaxies" &&
+      phase !== "ship" &&
+      phase !== "story" &&
       phase !== "previews" &&
       phase !== "title" &&
       phase !== "ship-retro-jets" &&

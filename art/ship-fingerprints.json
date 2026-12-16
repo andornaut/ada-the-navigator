@@ -1,0 +1,48 @@
+{
+  "contract": "072ec20f85437f7292edcd6b765915929e006f763fdea58a15d6f7d24c571f7c",
+  "derivedInputs": {
+    "ship": "c70800b282fb92e29f0490ea99114e541b57f952f860ccc4641be5ec0a92b855"
+  },
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    ".prettierrc": "6b380994ae171521d31a3e92447de7e80a8cfdff7ced1e4787a26ce98dcfe6ae",
+    "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
+    "art/build.ts": "eeb694aa744cb7642a90d7db9f83a57330f5ec7d9514d1419169e797ec6dc4f0",
+    "art/ship-check.ts": "710f3613b7416a500c2a3fbb448748211e8f7ea3711af59bda789ec112348f73",
+    "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/ship-forward-flight.ts": "cce6eba0b4baf340b9776a9308b1d2059332c569090378f7a10f544a1a5d2191",
+    "art/tools/ship-jet-layers.ts": "2b55796b923f5f1f2617f14ac19a988f873f00b4d02f4189a26c2226c8552094",
+    "art/tools/ship-material-geometry.ts": "f2689c6bf2235827577b4f0602c4dcb12d3f86e89fd4d5b47a20d1849b47d820",
+    "art/tools/ship-materials.ts": "0d5672229661e3ceeffd097e81f3d8c0cf22aa68b98a9d9a64801c4b470e0dec",
+    "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
+    "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
+    "art/tools/ship-plume.ts": "d77c6e2334a49d20cfd37b0a43795047d51eaecae164ecae2b590bf9cda5a5ba",
+    "art/tools/ship-poses.ts": "0b0a886abeddf7905b2d4a5ae4d463103cdf1b3cfe4913abbeddb2cec4fcd4cf",
+    "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
+    "art/tools/ship.ts": "b40f6da139fcea0d1e3a64270cba33de0d92e0e008d8eec7ca0031168c1d4613",
+    "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
+    "package.json": "c73d72d256f960ee454ddf7b05f1cf0a100dcb3e3c2cd2a325a397f8ed2c06fe",
+    "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
+    "public/art/cartwheel/manifest.json": "b949bfbf0581d48f06227295f9be5f5b625d26c88e053df502d0a0d72ebe5d37",
+    "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
+    "public/art/needle/manifest.json": "ab658296f54e28d462c7380da67b85c78335c8c978caec55ed290d0d36b5f6d1",
+    "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
+    "public/art/ship-materials.json": "f667450ce821f5c50c59e37c4222b559a131b2b422a7ab38277518e7243a93eb",
+    "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
+    "public/art/whirlpool/manifest.json": "8ca3b10c52d4bd58be0387f98996eb939a3de23421f265e7deea0d2ea7a2f16d",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "public/art/ship-forward-flight.json": "ef81f089123c8230a6acb4037d62b94dfdab8200c4a927d951b83dcfdf2129ba",
+    "public/art/ship-jets.json": "fed24793b9f33808eec242ed2debe5c734f7c914da622281b85e03f39d51a2f6",
+    "public/art/ship-nose.json": "13e33cac416f2ae67c6707b99979376dcf13deaa0156d70cdbb1d6bcaef29a02",
+    "public/art/ship-paint.json": "938aeaf80c88af95e5826a6031f07c43fe1a945c93c7d388aa9734c38663d5d2"
+  },
+  "schema": 1,
+  "sets": {
+    "ship": "b5ff3ba1df31d6c3c1733e64bddc9bb5015a922c69d43401c8853bd01788f578"
+  }
+}

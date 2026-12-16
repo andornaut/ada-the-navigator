@@ -268,21 +268,25 @@ from another game's build pipeline are required.
 
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
-committed input and output fingerprints for app icons, controls, galaxy previews,
-title art, ship retro jets, Story Compositions, Backdrops, portraits, quantum jump art, UI art and
-AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
+committed input and output fingerprints for app icons, controls, galaxy fields
+and previews, title art, Ship and retro jets, Story and Story Compositions,
+Backdrops, portraits, quantum jump art, UI art and AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
 checks and need the deterministic rebuild check for freshness after relevant
 changes.
 
-Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews`, `title`,
-`ship-retro-jets`, `story-compositions`, `backdrop`, `portraits`, `jump`, `ui` or `fonts` to identify
-affected outputs. In a writable isolated build checkout, use `--regenerate`
+Use `node art/build.ts --plan` with `app-icon`, `controls`, `galaxies`, `ship`,
+`ship-retro-jets`, `story`, `story-compositions`, `previews`, `title`, `backdrop`,
+`portraits`, `jump`, `ui` or `fonts` to identify affected outputs. In a writable isolated build checkout, use `--regenerate`
 with the same phase to rebuild affected outputs and update its receipt. Review
 and version the receipt with the source and produced bytes. Use `--regenerate-all` with the phase if its
 declarations change. Run fonts after the Art outputs: the required character
 set comes from the finished Art JSON, the shipped game source, the play page
 and imported Game Kit strings. Wording that preserves the set of code points
 does not require regenerating the subsets.
+
+The `galaxies` phase repairs the shipped field data against its receipt. If
+the generator changes those bytes, rebuild the full Art graph before resealing
+with `node art/build.ts --regenerate-all galaxies`.
 
 Run previews after station and galaxy Art. Each galaxy owns a normal and a
 locked card. The preview plan compares the galaxy's effective palette and
@@ -295,6 +299,14 @@ changes affect Core registrations or Aboard's ship inputs, run
 `node art/build.ts --regenerate title` to refresh the receipt. The
 `ship-retro-jets` phase rebuilds the retro plume data from the ship model and
 heading contract. The aggregate `ship` set also runs that producer.
+
+The `ship` phase verifies shared manifests, ship materials and Aboard before
+installing Ship outputs. Use the aggregate Ship build for changes to shared
+ship materials or manifest registrations.
+
+The `story` phase stages route sky, storybook and household sprites against all
+seven manifests. If shared rows change, run `node art/build.ts story` to rebuild
+Story, Story Compositions and fonts before refreshing the Story receipt.
 
 The `story-compositions` phase verifies the generated Core rows and both story
 links before installing composition files. If the registrations change, run

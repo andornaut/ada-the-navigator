@@ -1,0 +1,48 @@
+{
+  "contract": "4b92bc65ff2a0a1e6cbeefb968f27044258d8513da43acaaa2eee22b3a9904e8",
+  "derivedInputs": {
+    "story": "011d8c86911f133fb65b74363dd8aaa1caefbf143ea3a75dff94e913b7ce661f"
+  },
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "art/build-paths.json": "7059d5ffe7bbfaa78a80a096920da9fa26615fda91dc50859a08e286bb65d6cb",
+    "art/build.ts": "eeb694aa744cb7642a90d7db9f83a57330f5ec7d9514d1419169e797ec6dc4f0",
+    "art/sources/walker-ada-idle.png": "f2a94d0b0c7bb6872755c9b04787fc6bf06f4637216e579a46551239347d822d",
+    "art/story-check.ts": "f7c6c8ffa173fcfc2c6bb802fbb10e651820af5802aa8427f8775b44edf489e0",
+    "art/tools/ada-sprites.ts": "dcb9accc16d6b8fd871c2f3c8d34d83a722759c6a53d54350f9b2ed1217fb2b3",
+    "art/tools/family-sprites.ts": "f33ebcf33bfee9791d12b4ab1812ed7aa75e952c5636ce94dce2dc76f510ca5f",
+    "art/tools/household-cats.ts": "fb5fa29bc7d5e2a6a793eaea5e017d732d19556ffc534ea17e283406b6795218",
+    "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/route-sky.ts": "d53de46230d156b05c0ec6a05b8a789703371f6ba1d42c5126cc73ff2d603ddb",
+    "art/tools/storybook.ts": "b3d356392d3b478e2e50f68069ebb09a0630e7bcac18febfc1ee2f5fb67ae247",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
+    "package.json": "c73d72d256f960ee454ddf7b05f1cf0a100dcb3e3c2cd2a325a397f8ed2c06fe",
+    "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
+    "public/art/cartwheel/manifest.json": "b949bfbf0581d48f06227295f9be5f5b625d26c88e053df502d0a0d72ebe5d37",
+    "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
+    "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
+    "public/art/needle/manifest.json": "ab658296f54e28d462c7380da67b85c78335c8c978caec55ed290d0d36b5f6d1",
+    "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
+    "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
+    "public/art/whirlpool/manifest.json": "8ca3b10c52d4bd58be0387f98996eb939a3de23421f265e7deea0d2ea7a2f16d",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "public/art/characters/gadget-curled.png": "0cdfdb4eb1750b852bc36bec05989e2005d062deeb0fd80cab42297aacb42c98",
+    "public/art/characters/gadget-sitting.png": "c7bd2e61c2539114a7730b2329013e07626ede7633c56b787f3353fbbce0cab8",
+    "public/art/characters/kiwi-curled.png": "e2bf0d7ff35998a60a61f1ebfa6c5187c6ede4b757063d24772fdc9545a4c8e5",
+    "public/art/characters/kiwi-sitting.png": "e3f85d4395661b12469b6592f337ca0790bc8ce8a48ad7b7137eaba5a855f22a",
+    "public/art/route-ground.png": "8ca6d6710814541b489f40c1bce440441f7e550878ecbd35874229e6f9bf8094",
+    "public/art/route-sky.webp": "00de6faea5feaaed7918b5db5f56a196205a5fec882654768ebbc324760c85a1",
+    "public/art/story-transition.json": "a570aebd2eb23bea02f822a094e9a90e1a6b005c9e3fda97a45020b1d195f307",
+    "public/art/story/ada-skywatch.png": "d6c3005d88199551512f5e7a51ef94f45f532f05c4a53b3a32b2564590ca7e84",
+    "public/art/story/penny-sitting.png": "5dd7002d2d603fa151aa61b34f42e93c135d722829bd6b1d980c2daf2bd0df5f"
+  },
+  "schema": 1,
+  "sets": {
+    "story": "ebb42c339b698b7e9506f62484dac868d5de39be2a27cf53b2b9af95bed264d9"
+  }
+}
