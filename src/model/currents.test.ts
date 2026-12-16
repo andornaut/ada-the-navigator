@@ -207,30 +207,38 @@ describe("space currents", () => {
       };
     };
 
-    it.each([1, 3])("eases level %i drift from rest and keeps drifting in the band", (engine) => {
-      const flight = emptyFlight(point);
-      flight.levels = { ...flight.levels, engine };
-      stopPilot(flight);
-      const peak = normalTop(flight) * 0.25;
-      const first = tick(flight);
-      expect(speed(first)).toBeGreaterThan(0);
-      expect(speed(first)).toBeLessThan(peak * 0.1);
-      let warm = first;
-      for (let frame = 1; frame < 60; frame++) {
-        warm = tick(flight);
-      }
-      expect(speed(warm)).toBeGreaterThan(peak * 0.9);
-      expect(speed(warm)).toBeLessThan(peak);
-      for (let frame = 60; frame < 360; frame++) {
-        warm = tick(flight);
-      }
-      const local = flowAt(3, flight.player);
-      expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.9);
-      expect(speed(warm)).toBeCloseTo((speed(local) / CURRENTS.peakFlow) * peak, 0);
-      expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
-      expect(flight.velocity).toEqual({ x: 0, y: 0 });
-      expect(flight.thrust).toBeUndefined();
-    });
+    it.each([1, 2, 3, 4])(
+      "eases level %i drift from rest and keeps drifting in the band",
+      (engine) => {
+        const flight = emptyFlight(point);
+        flight.levels = { ...flight.levels, engine };
+        stopPilot(flight);
+        const peak = normalTop(flight) * 0.375;
+        const first = tick(flight);
+        expect(speed(first)).toBeGreaterThan(0);
+        expect(speed(first)).toBeLessThan(peak * 0.1);
+        let warm = first;
+        for (let frame = 1; frame < 60; frame++) {
+          warm = tick(flight);
+        }
+        expect(speed(warm)).toBeGreaterThan(peak * 0.9);
+        expect(speed(warm)).toBeLessThan(peak);
+        for (let frame = 60; frame < 360; frame++) {
+          warm = tick(flight);
+        }
+        const local = flowAt(3, flight.player);
+        expect(speed(local)).toBeGreaterThan(CURRENTS.peakFlow * 0.9);
+        const next = tick(flight);
+        const blend = -Math.expm1(-3 * dt);
+        for (const axis of ["x", "y"] as const) {
+          const target = (local[axis] / CURRENTS.peakFlow) * peak;
+          expect(next[axis]).toBeCloseTo(warm[axis] + (target - warm[axis]) * blend, 6);
+        }
+        expect(nearestOnCurrent(current, flight.player).arc).toBeGreaterThan(current.length / 2);
+        expect(flight.velocity).toEqual({ x: 0, y: 0 });
+        expect(flight.thrust).toBeUndefined();
+      },
+    );
 
     it("adds the warm current vector to downstream, upstream and across-band engine motion", () => {
       for (const move of [tangent, { x: -tangent.x, y: -tangent.y }, normal]) {
@@ -243,8 +251,8 @@ describe("space currents", () => {
         flight.facing = move;
         const drift = tick(flight, move);
         expect(dot(flight.velocity, move)).toBeCloseTo(top, 6);
-        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.22);
-        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.25 + 1e-6);
+        expect(dot(drift, tangent)).toBeGreaterThan(top * 0.33);
+        expect(dot(drift, tangent)).toBeLessThanOrEqual(top * 0.375 + 1e-6);
         expect(dot(drift, normal)).toBeCloseTo(0, 0);
       }
     });
@@ -281,6 +289,11 @@ describe("space currents", () => {
         (entry) => !entry.debris && entry.length > 3500,
       )!;
       const centre = middle(band);
+      const wrappedCentre = { ...centre.point, x: centre.point.x + context.worldSide! };
+      const wrappedFlow = worldFlowAt(context, 3, wrappedCentre);
+      const centreFlow = worldFlowAt(context, 3, centre.point);
+      expect(wrappedFlow.x).toBeCloseTo(centreFlow.x, 8);
+      expect(wrappedFlow.y).toBeCloseTo(centreFlow.y, 8);
       flight.player = { ...centre.point };
       flight.objects = [];
       for (let frame = 0; frame < 60; frame++) {
@@ -306,7 +319,7 @@ describe("space currents", () => {
       for (let frame = 0; frame < 60; frame++) {
         tick(flight);
       }
-      expect(speed(tick(flight))).toBeCloseTo(top * 0.25, -1);
+      expect(speed(tick(flight))).toBeCloseTo(top * 0.375, -1);
       let outside = false;
       for (let frame = 0; frame < 360 && !outside; frame++) {
         tick(flight, normal);

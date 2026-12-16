@@ -236,9 +236,9 @@ export function nearestOnCurrent(
   return best;
 }
 
-/** Scales world flow to the equipped ship's normal-speed current contribution. */
+/** Scales world flow to the equipped engine's normal top speed for Ada and asteroid drift. */
 export function currentSpeedScale(normalTop: number): number {
-  return (0.25 * normalTop) / CURRENTS.peakFlow;
+  return (0.375 * normalTop) / CURRENTS.peakFlow;
 }
 
 /**
