@@ -14,6 +14,7 @@ import {
 } from "../asteroids.ts";
 import {
   type Current,
+  currentDriftBlend,
   flowFraction,
   pointOnCurrent,
   worldCurrentInCell,
@@ -259,6 +260,37 @@ function debrisTouchesAda(
   return false;
 }
 
+/** Transient drift belongs to the loaded rock. Its velocity and saves keep intrinsic motion. */
+const rockCurrentDrifts = new WeakMap<SpaceObject, Vec>();
+
+function rockCurrentDrift(
+  world: WorldContext,
+  galaxy: FlightState["galaxy"],
+  rock: SpaceObject,
+  scale: number,
+  dt: number,
+): Vec | undefined {
+  const flow = worldFlowAt(world, galaxy, rock);
+  const previous = rockCurrentDrifts.get(rock);
+  const still = flow.x === 0 && flow.y === 0;
+  if (still && !previous) {
+    return undefined;
+  }
+  const blend = currentDriftBlend(dt);
+  const x = previous?.x ?? 0;
+  const y = previous?.y ?? 0;
+  const drift = {
+    x: x + (flow.x * scale - x) * blend,
+    y: y + (flow.y * scale - y) * blend,
+  };
+  if (still && Math.hypot(drift.x, drift.y) < 0.001) {
+    rockCurrentDrifts.delete(rock);
+    return undefined;
+  }
+  rockCurrentDrifts.set(rock, drift);
+  return drift;
+}
+
 /**
  * Add local current drift to ordinary rock movement without changing intrinsic velocity.
  * Ballistic debris keeps its velocity, and struck static rocks settle before ricochet checks.
@@ -293,8 +325,11 @@ export function moveDebris(
       continue;
     }
     const rock = passableRock(object);
-    const flow = rock && hasCurrent ? worldFlowAt(world, flight.galaxy, object) : undefined;
-    if (!moving && (!flow || (flow.x === 0 && flow.y === 0))) {
+    const drift =
+      rock && hasCurrent
+        ? rockCurrentDrift(world, flight.galaxy, object, currentScale, dt)
+        : undefined;
+    if (!moving && !drift) {
       continue;
     }
     const position = moving
@@ -302,10 +337,7 @@ export function moveDebris(
         ? settleRock(dt, object).position
         : stepDebris(dt, { id: object.id, position: object, velocity }).position
       : object;
-    const next =
-      flow && (flow.x !== 0 || flow.y !== 0)
-        ? { x: position.x + flow.x * currentScale * dt, y: position.y + flow.y * currentScale * dt }
-        : position;
+    const next = drift ? { x: position.x + drift.x * dt, y: position.y + drift.y * dt } : position;
     // Stations and destinations absorb moving debris other than rocks. Zones gate only placement
     // and launch for rocks, which keep moving and pass beneath them (rockPassage.ts).
     if (!exclusionZones) {

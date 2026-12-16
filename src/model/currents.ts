@@ -241,6 +241,11 @@ export function currentSpeedScale(normalTop: number): number {
   return (0.375 * normalTop) / CURRENTS.peakFlow;
 }
 
+/** A steady change in current drift settles 95% in one second. */
+export function currentDriftBlend(dt: number): number {
+  return -Math.expm1(-3 * dt);
+}
+
 /**
  * The flow at a point: strongest at the centre line, zero at the edges, fading over the last
  * `fade` units at each end, along the path's direction.

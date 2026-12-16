@@ -10,6 +10,7 @@ import {
   currentsNear,
   currentSpeedScale,
   flowAt,
+  inCurrent,
   pointOnCurrent,
   worldCurrentsNear,
 } from "../currents.ts";
@@ -165,12 +166,11 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
     ["downstream", 60, 0],
     ["upstream", -60, 0],
     ["sideways", 0, 60],
-    ["crossing", 0, 300],
   ] as const)(
     "adds local flow to a %s ordinary rock without changing its velocity",
     (mode, down, across) => {
       const { flight, step } = fixture(middle, far);
-      const at = along(point, normal, mode === "crossing" ? current.width / 2 - 2 : 0);
+      const at = point;
       const velocity = along({ x: 0, y: 0 }, tangent, down);
       velocity.x += normal.x * across;
       velocity.y += normal.y * across;
@@ -190,18 +190,73 @@ describe("Whirlpool destructive debris and ordinary rock drift", () => {
         expect(Math.hypot(flow.x * scale, flow.y * scale)).toBeCloseTo(150, 9);
       }
       step(dt, scale);
-      expect(rock.x).toBeCloseTo(at.x + (velocity.x + flow.x * scale) * dt, 9);
-      expect(rock.y).toBeCloseTo(at.y + (velocity.y + flow.y * scale) * dt, 9);
+      const first = -Math.expm1(-3 * dt);
+      expect(rock.x).toBeCloseTo(at.x + (velocity.x + flow.x * scale * first) * dt, 9);
+      expect(rock.y).toBeCloseTo(at.y + (velocity.y + flow.y * scale * first) * dt, 9);
       expect(rock.velocity).toEqual(mode === "stationary" ? undefined : velocity);
-      if (mode === "crossing") {
-        expect(flowAt(3, rock)).toEqual({ x: 0, y: 0 });
-        const outside = { x: rock.x, y: rock.y };
-        step(dt, scale);
-        expect(rock.x).toBeCloseTo(outside.x + velocity.x * dt, 9);
-        expect(rock.y).toBeCloseTo(outside.y + velocity.y * dt, 9);
-      }
     },
   );
+
+  it.each([30, 60, 120])(
+    "preserves perpendicular rock motion and eases the exit drift at %i Hz",
+    (rate) => {
+      const { flight, step } = fixture(middle, far);
+      const dt = 1 / rate;
+      const velocity = along({ x: 0, y: 0 }, normal, 300);
+      const rock: SpaceObject = {
+        ...along(point, normal, current.width / 4),
+        asteroid: "asteroid-s1",
+        hp: 3,
+        id: "crossing",
+        kind: "debris",
+        radius: 15,
+        velocity,
+      };
+      flight.objects = [rock];
+      const tick = () => {
+        const { x, y } = rock;
+        step(dt, scale);
+        expect(rock.velocity).toEqual(velocity);
+        return { x: (rock.x - x) / dt - velocity.x, y: (rock.y - y) / dt - velocity.y };
+      };
+      let drift = { x: 0, y: 0 };
+      for (let frame = 0; frame < rate && inCurrent(3, 0, rock); frame++) {
+        drift = tick();
+      }
+      expect(flowAt(3, rock)).toEqual({ x: 0, y: 0 });
+      expect(Math.hypot(drift.x, drift.y)).toBeGreaterThan(1);
+      const exit = tick();
+      expect(exit.x).toBeCloseTo(drift.x * Math.exp(-3 * dt), 7);
+      expect(exit.y).toBeCloseTo(drift.y * Math.exp(-3 * dt), 7);
+      for (let frame = 1; frame < rate; frame++) {
+        expect(flowAt(3, rock)).toEqual({ x: 0, y: 0 });
+        drift = tick();
+      }
+      expect(drift.x).toBeCloseTo(exit.x * Math.exp(-3 * (1 - dt)), 7);
+      expect(drift.y).toBeCloseTo(exit.y * Math.exp(-3 * (1 - dt)), 7);
+    },
+  );
+
+  it("keeps intrinsic travel for a rock that has never entered a current", () => {
+    const { flight, step } = fixture(middle, far);
+    const velocity = along({ x: 0, y: 0 }, normal, 100);
+    const at = { x: 0, y: 0 };
+    const rock: SpaceObject = {
+      ...at,
+      asteroid: "asteroid-s1",
+      hp: 3,
+      id: "clear",
+      kind: "debris",
+      radius: 15,
+      velocity,
+    };
+    flight.objects = [rock];
+    expect(flowAt(3, rock)).toEqual({ x: 0, y: 0 });
+    step(dt, scale);
+    expect(rock.x).toBeCloseTo(at.x + velocity.x * dt, 9);
+    expect(rock.y).toBeCloseTo(at.y + velocity.y * dt, 9);
+    expect(rock.velocity).toEqual(velocity);
+  });
 
   it.each([0, 1])(
     "destroys authored debris shape %i with actual shots and retains its tombstone",

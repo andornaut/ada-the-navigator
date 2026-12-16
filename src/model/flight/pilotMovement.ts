@@ -4,7 +4,7 @@ import { ECONOMY } from "../../data/economy.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
 import { magnitude } from "../../lib/index.ts";
 import { reflectDirection } from "../asteroids.ts";
-import { currentSpeedScale, worldFlowAt } from "../currents.ts";
+import { currentDriftBlend, currentSpeedScale, worldFlowAt } from "../currents.ts";
 import { needleRims } from "../needle/contact/index.ts";
 import { stepShipMotion, turnToward } from "../shipPhysics.ts";
 import type { FlightEvent, FlightInput, FlightState, SpaceObject } from "../types.ts";
@@ -39,8 +39,7 @@ function pilotCurrentDrift(flight: FlightState, normalTop: number, dt: number): 
 
   const previous = currentDrifts.get(flight);
   const scale = currentSpeedScale(normalTop);
-  // A steady change settles 95% in one second, at any simulation step size.
-  const blend = -Math.expm1(-3 * dt);
+  const blend = currentDriftBlend(dt);
   const x = previous?.x ?? 0;
   const y = previous?.y ?? 0;
   const drift = {

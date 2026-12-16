@@ -470,10 +470,11 @@ them. All values are provisional tuning:
 - Pickups drift with the flow until they leave the current; the tractor beam
   pulls them as usual.
 - Add the same local flow vector and engine-level scaling used for Ada's
-  drift to ordinary asteroids inside the current. The flow carries a stationary
-  asteroid, speeds up downstream motion, slows upstream motion and adds sideways
-  drift to a crossing. Remove this contribution where local flow reaches zero.
-  River debris gains the same scaled push along its centre-line route.
+  drift to ordinary asteroids. Keep the drift separate from their own motion.
+  It builds inside the current and fades after exit, settling about 95% of the
+  change in one second. The flow carries a stationary asteroid, speeds up
+  downstream motion, slows upstream motion and adds sideways drift to a
+  crossing. River debris gains the scaled local push along its centre-line route.
 - Whirlpool's floating station pieces take weapon damage and can be destroyed.
   Give each piece the HP of a similar-sized ordinary asteroid and keep its
   normal hazard collision while intact.
