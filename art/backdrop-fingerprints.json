@@ -73,7 +73,7 @@
     "src/data/authoredDialogue.ts": "ebe451f408e0570deef53b1d1bdf88bf133d28749c9bb023bd322f269812fc0a",
     "src/data/capitalBosses.ts": "a78ee84cd9bc76dc6fd64225676918541985350278632fcadd46d5210f227e3c",
     "src/data/capitalCaptains.ts": "a36fbecda76e3b7c2babc83bed8b63e8b78530de17171bb68e40b93b68e84b52",
-    "src/data/content.ts": "94ebb447289ec514f9082c14109921f6dbe822804c313061ff3fe61c3ce34a05",
+    "src/data/content.ts": "132bbaf87297364249f77e048d87ce68c154e45158fce4023efe73d99938a16e",
     "src/data/controlWords.ts": "ae01575a05215344e60496b211488d6384cf907ca4987c3a33d66b318ab799a6",
     "src/data/conversations.ts": "824b04665b2be6167268059a1bd84c4240b64f911c90a35406bb15fc1dd76f5d",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
