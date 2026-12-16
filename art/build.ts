@@ -17,7 +17,7 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
-import { GALAXIES, manifestUrl } from "./tools/manifest.ts";
+import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 process.chdir(root);
@@ -279,6 +279,22 @@ const controlInputs = [
   "art/tools/controls.ts",
   "art/tools/sprite-sheet.ts",
 ];
+const titleInputs = [
+  "art/tools/manifest.ts",
+  "art/tools/oklab.ts",
+  "art/tools/paint.ts",
+  "art/tools/palette.ts",
+  "art/tools/projection.ts",
+  "art/tools/ship-jet-layers.ts",
+  "art/tools/ship-model.ts",
+  "art/tools/ship-paths.ts",
+  "art/tools/ship-surface.ts",
+  "art/tools/svg-text.ts",
+  "art/tools/title-screen.ts",
+  "public/art/space-palette.json",
+  "src/model/shipHeadingContract.ts",
+];
+const coreManifest = "public/art/manifest.json";
 const fontInputs = [
   "art/sources/fonts/liberation",
   "art/tools/ui-fonts.ts",
@@ -375,6 +391,31 @@ const phases = {
       sharedInputs,
     },
   },
+  title: {
+    check: { paths: paths.title },
+    sets: {
+      title: {
+        build: () => run("art/tools/title-screen.ts", "--files-only"),
+        derivedInput: {
+          paths: [coreManifest],
+          read: () => {
+            const { assets, titleScreen } = readManifest("core");
+            return JSON.stringify({
+              assets: assets.filter(({ id }) => id.startsWith("title-")),
+              titleScreen,
+            });
+          },
+        },
+        inputs: titleInputs,
+        outputs: paths.title,
+      },
+    },
+    validation: {
+      inputPaths: [...sharedInputs, ...titleInputs, coreManifest],
+      manifest: "art/title-fingerprints.json",
+      sharedInputs,
+    },
+  },
   fonts: {
     check: { paths: paths.fonts },
     // Finish all Art changes before this phase reads their finished metadata.
@@ -396,7 +437,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -418,7 +459,11 @@ if (mode === "--check-inventory" && args.length === 1) {
 } else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
   if (
     args.length !== 2 ||
-    (phase !== "app-icon" && phase !== "controls" && phase !== "previews" && phase !== "fonts")
+    (phase !== "app-icon" &&
+      phase !== "controls" &&
+      phase !== "previews" &&
+      phase !== "title" &&
+      phase !== "fonts")
   ) {
     console.error(usage);
     process.exitCode = 2;

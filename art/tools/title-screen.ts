@@ -4,6 +4,8 @@
 // Writes public/art/ui/title-wordmark.svg, public/art/title-field.png and
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
+import { deepStrictEqual } from "node:assert";
+
 import { filledImage } from "@andornaut/art-kit/build/raster";
 import { clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
@@ -13,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { rgba, type RgbaImage, writePng } from "./paint.ts";
 import { svgText } from "./svg-text.ts";
 import { INK, SPACE_BG } from "./palette.ts";
-import { linkData, replaceEntries } from "./manifest.ts";
+import { linkData, readManifest, replaceEntries } from "./manifest.ts";
 import { json, SHIP_HEADINGS, SHIP_HEADING_CONTRACT } from "./projection.ts";
 import { JET_LENGTH, plumeReach } from "./ship-jet-layers.ts";
 import { FRAME, mouthEdgeJetMouths } from "./ship-model.ts";
@@ -297,25 +299,6 @@ const titleMouths = mouthEdgeJetMouths(
 );
 
 const mark = wordmark();
-writeFileSync(`${art}ui/title-wordmark.svg`, svgText(mark.svg));
-writePng(`${art}title-field.png`, field(), true);
-writeFileSync(
-  `${art}title-screen.json`,
-  json({
-    version: 1,
-    shipHeadings: SHIP_HEADING_CONTRACT,
-    background: `#${SPACE_BG}`,
-    field: { id: "title-field", at: [FIELD.x, FIELD.y] },
-    ship: {
-      frame: TITLE_SHIP.frame,
-      jetSpeed: TITLE_SHIP.jetSpeed,
-      animated: false,
-      jetLengthScale: TITLE_SHIP.jetLengthScale,
-      jetMouths: titleMouths,
-    },
-    wordmark: { id: "title-wordmark" },
-  }),
-);
 const titleEntries = [
   {
     id: "title-field",
@@ -338,10 +321,40 @@ const titleEntries = [
     pivot: { x: 0, y: 0 },
   },
 ];
-replaceEntries(
-  "core",
-  (id) => id.startsWith("title-"),
-  titleEntries,
-  (id) => id.startsWith("aboard"),
+const filesOnly = process.argv.includes("--files-only");
+if (filesOnly) {
+  const core = readManifest("core");
+  deepStrictEqual(
+    { entries: core.assets.filter(({ id }) => id.startsWith("title-")), link: core.titleScreen },
+    { entries: titleEntries, link: "/art/title-screen.json" },
+    "Title manifest registrations changed. Run the aggregate art build.",
+  );
+}
+writeFileSync(`${art}ui/title-wordmark.svg`, svgText(mark.svg));
+writePng(`${art}title-field.png`, field(), true);
+writeFileSync(
+  `${art}title-screen.json`,
+  json({
+    version: 1,
+    shipHeadings: SHIP_HEADING_CONTRACT,
+    background: `#${SPACE_BG}`,
+    field: { id: "title-field", at: [FIELD.x, FIELD.y] },
+    ship: {
+      frame: TITLE_SHIP.frame,
+      jetSpeed: TITLE_SHIP.jetSpeed,
+      animated: false,
+      jetLengthScale: TITLE_SHIP.jetLengthScale,
+      jetMouths: titleMouths,
+    },
+    wordmark: { id: "title-wordmark" },
+  }),
 );
-linkData("core", { titleScreen: "/art/title-screen.json" });
+if (!filesOnly) {
+  replaceEntries(
+    "core",
+    (id) => id.startsWith("title-"),
+    titleEntries,
+    (id) => id.startsWith("aboard"),
+  );
+  linkData("core", { titleScreen: "/art/title-screen.json" });
+}

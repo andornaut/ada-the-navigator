@@ -1,0 +1,34 @@
+{
+  "contract": "6adc000299ee186edbdf4efa98fed804d40f8c16d56fe69f886cf5d1cf672696",
+  "derivedInputs": {
+    "title": "9e3427c236c9018c3e78f61c2c9cf20cb674ee74e46320e1464d00d16f11dff7"
+  },
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "art/build.ts": "e24acd50dce0736e0ec49d2609b742d53e6017026f76808616a361c989a40e2b",
+    "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
+    "art/tools/palette.ts": "63e9acc68a3702b6b189d2fb299bb108ae988e2d408ea5212bd077be601e4bbd",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/ship-jet-layers.ts": "2b55796b923f5f1f2617f14ac19a988f873f00b4d02f4189a26c2226c8552094",
+    "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
+    "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
+    "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
+    "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
+    "art/tools/title-screen.ts": "f78033da669e51c41ed8f8d340c1ea2628224f691cb6f4bf31b2d19f769f3c59",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
+    "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
+    "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "public/art/title-field.png": "6d91d554a2b3eacf80986ae39344b71a0a68ac8916c7b155207c69947a710120",
+    "public/art/title-screen.json": "8da6f1bfe198005be75cc30bb3f63400ac22c51cb63abb282301d394a74d704f",
+    "public/art/ui/title-wordmark.svg": "11f1f754bc0412a750d1e8d6c81ac323ba15b589691f96186a51864f65bee50f"
+  },
+  "schema": 1,
+  "sets": {
+    "title": "ad09ebccb20e5c0a1440a92b7165f09c59e5057028a886b5f8fba1a6c0717ee6"
+  }
+}
