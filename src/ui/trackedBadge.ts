@@ -52,12 +52,30 @@ export function createTrackedBadge(
 
 /** Updates the badge while leaving the Details heading text and accessible name in place. */
 export function syncTrackedTitleBadge(title: HTMLElement, face: string | null): void {
-  const badge = title.querySelector<HTMLElement>(".ada-tracked-badge");
+  const end = title.querySelector<HTMLElement>(".ada-tracked-title-end");
   if (face === null) {
-    badge?.remove();
-  } else if (badge) {
-    badge.style.setProperty("--tracked-face", face);
-  } else {
-    title.append(createTrackedBadge(document, face));
+    const label = end?.parentElement;
+    if (label) {
+      label.replaceChildren(label.textContent ?? "");
+    }
+    return;
   }
+
+  if (end) {
+    end.querySelector<HTMLElement>(".ada-tracked-badge")?.style.setProperty("--tracked-face", face);
+    return;
+  }
+
+  const label = title.children[title.children.length - 1];
+  const text = label?.textContent;
+  const lastWord = text?.match(/\S+\s*$/u);
+  if (!label || !text || !lastWord) {
+    return;
+  }
+  const tail = document.createElement("span");
+  tail.className = "ada-tracked-title-end";
+  tail.textContent = lastWord[0];
+  tail.append(createTrackedBadge(document, face));
+  label.textContent = text.slice(0, lastWord.index);
+  label.append(tail);
 }

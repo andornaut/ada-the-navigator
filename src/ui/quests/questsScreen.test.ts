@@ -577,7 +577,10 @@ it("stops tracking through the footer and badges only a tracked quest's row and 
   clickQuestAction(row(trackableJob.id));
   // Beside the Quest Details title too.
   const title = root.querySelector("h2")!;
-  const badge = title.querySelector(".ada-tracked-badge");
+  const tail = title.querySelector(".ada-tracked-title-end");
+  const badge = tail?.querySelector(".ada-tracked-badge");
+  expect(tail?.textContent).toBe(trackableJob.line.text.split(" ").at(-1));
+  expect(title.textContent).toBe(trackableJob.line.text);
   expect(badge?.getAttribute("role")).toBe("img");
   expect(badge?.getAttribute("aria-label")).toBe("Tracked");
   expect(title.getAttribute("aria-label")).toBe(trackableJob.line.text);

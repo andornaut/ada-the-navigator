@@ -462,8 +462,7 @@ ${EXCHANGE_DISABLED}{
   inset-inline-start:0
 }
 
-.ada-controls [data-station-confirm]
-.ada-detail-header>span:not(.ada-tracked-badge):is(:last-child,:has(+.ada-tracked-badge)){
+.ada-controls [data-station-confirm] .ada-detail-header>span:last-child{
   min-width:0;
   text-align:start;
   text-wrap:pretty
