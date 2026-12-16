@@ -1,5 +1,6 @@
 {
   "schema": 1,
+  "profile": "games-workspace",
   "git": {
     "main": "main",
     "remote": "origin",
@@ -26,16 +27,6 @@
         "run": "tests/container/check build"
       }
     ]
-  },
-  "resources": {
-    "cpus": 4,
-    "loadLimit": 30,
-    "memoryMiB": 4096
-  },
-  "ci": {
-    "requiredNames": ["AI attributions", "Changes", "Lint", "Test"],
-    "pollSeconds": 60,
-    "timeoutSeconds": 1800
   },
   "deploy": {
     "mode": "cloudflare",
