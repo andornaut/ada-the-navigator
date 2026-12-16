@@ -1,0 +1,23 @@
+{
+  "contract": "9cb75b27abbb8a0797ab20fb41d4c0f56a8e4966807d4ac1f27587379b1e0eff",
+  "inputs": {
+    ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
+    "art/build.ts": "316531f9a446d9d571e476fc5436f458f3bc9bf4c5ce6ec757aa6c0d9af5d717",
+    "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
+    "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
+    "art/tools/ship-jet-layers.ts": "2b55796b923f5f1f2617f14ac19a988f873f00b4d02f4189a26c2226c8552094",
+    "art/tools/ship-model.ts": "3b7ca8bb9d120780a03fe1cab42a668354baf7a143a502011278d137d571c5ca",
+    "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
+    "art/tools/ship-retro-jets.ts": "eadc2d1cd7ca7bad0dbbd4115fb8a678d4401617db86d6e582bbf8849a341140",
+    "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
+    "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
+    "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
+  },
+  "outputs": {
+    "public/art/ship-retro-jets.json": "ce32e6103213e071e766fc6173566db45ae55b695c54aed09d50b021d0b3310f"
+  },
+  "schema": 1,
+  "sets": {
+    "ship-retro-jets": "503086d2d6c3f9c6c4afba29ebb7ec749782cd530aadff6c647884771bf9ac77"
+  }
+}

@@ -279,6 +279,17 @@ const controlInputs = [
   "art/tools/controls.ts",
   "art/tools/sprite-sheet.ts",
 ];
+const retroJetInputs = [
+  "art/tools/oklab.ts",
+  "art/tools/projection.ts",
+  "art/tools/ship-jet-layers.ts",
+  "art/tools/ship-model.ts",
+  "art/tools/ship-paths.ts",
+  "art/tools/ship-retro-jets.ts",
+  "art/tools/ship-surface.ts",
+  "src/model/shipHeadingContract.ts",
+];
+const retroJetOutputs = ["public/art/ship-retro-jets.json"];
 const titleInputs = [
   "art/tools/manifest.ts",
   "art/tools/oklab.ts",
@@ -391,6 +402,21 @@ const phases = {
       sharedInputs,
     },
   },
+  "ship-retro-jets": {
+    check: { paths: retroJetOutputs },
+    sets: {
+      "ship-retro-jets": {
+        build: tools("ship-retro-jets"),
+        inputs: retroJetInputs,
+        outputs: retroJetOutputs,
+      },
+    },
+    validation: {
+      inputPaths: [...sharedInputs, ...retroJetInputs],
+      manifest: "art/ship-retro-jets-fingerprints.json",
+      sharedInputs,
+    },
+  },
   title: {
     check: { paths: paths.title },
     sets: {
@@ -437,7 +463,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -463,6 +489,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "controls" &&
       phase !== "previews" &&
       phase !== "title" &&
+      phase !== "ship-retro-jets" &&
       phase !== "fonts")
   ) {
     console.error(usage);

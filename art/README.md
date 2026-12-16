@@ -268,12 +268,12 @@ from another game's build pipeline are required.
 
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
-committed input and output fingerprints for app icons, controls, galaxy previews and AdaUI fonts. It runs
-zero producers. Other groups retain inventory and consumer checks and need the
+committed input and output fingerprints for app icons, controls, galaxy previews,
+title art, ship retro jets and AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer checks and need the
 deterministic rebuild check for freshness after relevant changes.
 
-Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews` or `fonts`
-to identify affected outputs. In a writable isolated build checkout, use
+Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews`, `title`,
+`ship-retro-jets` or `fonts` to identify affected outputs. In a writable isolated build checkout, use
 `--regenerate` with the same phase to rebuild
 affected outputs and update its receipt. Review and version the receipt with
 the source and produced bytes. Use `--regenerate-all` with the phase if its
@@ -286,6 +286,11 @@ Run previews after station and galaxy Art. Each galaxy owns a normal and a
 locked card. The preview plan compares the galaxy's effective palette and
 layout inputs plus the selected station frame. Changes elsewhere in a station
 sheet do not invalidate its cards.
+
+The `title` phase rebuilds the title field, wordmark and scene data. Changes to
+the title's Core manifest registrations require the aggregate art build. The
+`ship-retro-jets` phase rebuilds the retro plume data from the ship model and
+heading contract. The aggregate `ship` set also runs that producer.
 
 For a producer or asset input change, identify the affected sets in
 [build.ts](build.ts) and run `tests/container/run test:art SET...`. The build
