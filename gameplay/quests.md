@@ -1228,19 +1228,21 @@ Activity lines:
 | `calfFind`              | Find the whale calf                                        |
 | `calfGuide`             | Guide the calf home                                        |
 
-Templates carry no article; every destination has a sentence name with its
-article, used in objectives, job titles and details whether or not the place is
-mapped (only the From and To endpoint lines show "Explore to locate"): a station is "the station", an
-outpost "the growers' outpost", "the workshop" or "the salvagers' yard", and
-other places "the mining hub", "the whale family" or "the settlement". So:
-"Deliver seeds to the station" and "Carry fresh food to the station."
+Templates carry no article. Use a known station's current canonical display
+name, without an article, in job titles, objective and detail copy, and the
+From and To route labels. Resolve each station independently by its POI ID
+and the task galaxy's discovery state. Refresh the displayed name when the
+station becomes known or its canonical name changes. For an unknown station,
+use “the station” in sentences and “Explore to locate” on its route endpoint.
+Authored sentence names such as “the growers' outpost”, “the workshop” and
+“the mining hub” supply the remaining place references.
 
-Quest details use the same sentence names for `{source}` and `{destination}`.
-The Dock repair run uses `questDockRepairDetail`, because every settlement has
-the same sentence name. Quest details never scroll in either layout view: its
-title fits one line and each description fits two lines. The route's From and
-To labels (`questFrom`, `questTo`) are accessible names only; the arrow between
-the endpoint lines shows the direction.
+Quest details use these names for `{source}` and `{destination}`. The Dock
+repair run uses `questDockRepairDetail` because settlements share a sentence
+name. The title can wrap to two lines to fit a known station name on a narrow
+screen. Descriptions fit two lines and details remain scroll-free in both
+layout views. The route's From and To labels (`questFrom`, `questTo`) are
+accessible names only. The arrow between the endpoints shows the direction.
 
 Story quest details describe the current story step. While a galaxy's current
 story objective is its first, "Explore the galaxy", Quest details and the map's
