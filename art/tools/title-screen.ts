@@ -5,13 +5,15 @@
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
 import { deepStrictEqual } from "node:assert";
+import { createHash } from "node:crypto";
 
 import { filledImage } from "@andornaut/art-kit/build/raster";
 import { clamp01, lerp } from "@andornaut/game-kit/runtime/numbers";
 import { seededRandom } from "@andornaut/game-kit/runtime/random";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+import { aboardTitleShip } from "./aboard-title-ship.ts";
 import { rgba, type RgbaImage, writePng } from "./paint.ts";
 import { svgText } from "./svg-text.ts";
 import { INK, SPACE_BG } from "./palette.ts";
@@ -321,6 +323,20 @@ const titleEntries = [
     pivot: { x: 0, y: 0 },
   },
 ];
+const titleJson = json({
+  version: 1,
+  shipHeadings: SHIP_HEADING_CONTRACT,
+  background: `#${SPACE_BG}`,
+  field: { id: "title-field", at: [FIELD.x, FIELD.y] },
+  ship: {
+    frame: TITLE_SHIP.frame,
+    jetSpeed: TITLE_SHIP.jetSpeed,
+    animated: false,
+    jetLengthScale: TITLE_SHIP.jetLengthScale,
+    jetMouths: titleMouths,
+  },
+  wordmark: { id: "title-wordmark" },
+});
 const filesOnly = process.argv.includes("--files-only");
 if (filesOnly) {
   const core = readManifest("core");
@@ -329,26 +345,35 @@ if (filesOnly) {
     { entries: titleEntries, link: "/art/title-screen.json" },
     "Title manifest registrations changed. Run the aggregate art build.",
   );
+  let installedShip;
+  try {
+    const installed =
+      process.env.ADA_ART_INSTALLED_TITLE ?? readFileSync(`${art}title-screen.json`, "utf8");
+    const receipt = JSON.parse(
+      readFileSync(new URL("../title-fingerprints.json", import.meta.url), "utf8"),
+    ) as { outputs: Record<string, string> };
+    if (
+      createHash("sha256").update(installed).digest("hex") !==
+      receipt.outputs["public/art/title-screen.json"]
+    ) {
+      throw new Error("Installed title data does not match the recorded title output");
+    }
+    installedShip = aboardTitleShip(JSON.parse(installed).ship);
+  } catch (cause) {
+    throw new Error(
+      "Installed title data is missing, invalid, or differs from its receipt. Run the aggregate title and world art build.",
+      { cause },
+    );
+  }
+  deepStrictEqual(
+    aboardTitleShip(JSON.parse(titleJson).ship),
+    installedShip,
+    "Title ship inputs for aboard changed. Run the aggregate title and world art build.",
+  );
 }
 writeFileSync(`${art}ui/title-wordmark.svg`, svgText(mark.svg));
 writePng(`${art}title-field.png`, field(), true);
-writeFileSync(
-  `${art}title-screen.json`,
-  json({
-    version: 1,
-    shipHeadings: SHIP_HEADING_CONTRACT,
-    background: `#${SPACE_BG}`,
-    field: { id: "title-field", at: [FIELD.x, FIELD.y] },
-    ship: {
-      frame: TITLE_SHIP.frame,
-      jetSpeed: TITLE_SHIP.jetSpeed,
-      animated: false,
-      jetLengthScale: TITLE_SHIP.jetLengthScale,
-      jetMouths: titleMouths,
-    },
-    wordmark: { id: "title-wordmark" },
-  }),
-);
+writeFileSync(`${art}title-screen.json`, titleJson);
 if (!filesOnly) {
   replaceEntries(
     "core",

@@ -10,6 +10,7 @@ import { fileURLToPath } from "node:url";
 import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { jetPlumes, readEngineJets, readJetMouths } from "../../src/art/shipJets.ts";
+import { aboardTitleShip } from "./aboard-title-ship.ts";
 import { editManifest, linkData, placeEntries } from "./manifest.ts";
 import { INK } from "./palette.ts";
 import { json, SHIP_HEADING_CONTRACT } from "./projection.ts";
@@ -35,10 +36,8 @@ const ASTRA = "#8fe0f2";
 const HOLDS = [400, 250, 400, 600];
 
 // The title ship's frame (title-screen.json) and its hull faces in the material geometry.
-const title = readJson("title-screen.json") as {
-  ship: { frame: number; jetSpeed: number; jetLengthScale: number; jetMouths: unknown };
-};
-const HEADING = title.ship.frame;
+const titleShip = aboardTitleShip(readJson("title-screen.json").ship);
+const HEADING = titleShip.frame;
 const materials = readJson("ship-materials.json") as {
   paths: string[];
   ship: { headings: { index: number; draws: { path: number; slot: string }[] }[] };
@@ -82,15 +81,15 @@ const DRIVE: Xy = [
 
 // The composed ship's ink: hull and the title jets at Engine 1, grown by the keyline.
 const engine = readEngineJets(readJson("ship-jets.json"));
-const mouths = readJetMouths(title.ship.jetMouths);
+const mouths = readJetMouths(titleShip.jetMouths);
 if (!engine || !mouths) throw new Error("ship-jets.json or the title's jet mouths do not read");
 const titleJets = {
   ...engine,
   headings: engine.headings.map((own, heading) => (heading === HEADING ? mouths : own)),
   length: {
     ...engine.length,
-    base: engine.length.base * title.ship.jetLengthScale,
-    scale: engine.length.scale * title.ship.jetLengthScale,
+    base: engine.length.base * titleShip.jetLengthScale,
+    scale: engine.length.scale * titleShip.jetLengthScale,
   },
   layers: engine.engineLevels[0]!,
 };
@@ -98,7 +97,7 @@ const plumes = jetPlumes(
   titleJets,
   { displayHeight: FRAME, displayWidth: FRAME, pivot: { x: 0.5, y: 0.5 } },
   HEADING,
-  title.ship.jetSpeed,
+  titleShip.jetSpeed,
 ).flatMap(({ points }) => points.map(({ x, y }) => [x + FRAME / 2, y + FRAME / 2] as const));
 const hull = bounds(draws.flatMap(({ path }) => vertices(materials.paths[path]!)));
 const shipInk = grow(union([hull, bounds(plumes)]), KEYLINE);

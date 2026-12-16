@@ -291,6 +291,7 @@ const retroJetInputs = [
 ];
 const retroJetOutputs = ["public/art/ship-retro-jets.json"];
 const titleInputs = [
+  "art/tools/aboard-title-ship.ts",
   "art/tools/manifest.ts",
   "art/tools/oklab.ts",
   "art/tools/paint.ts",
@@ -421,7 +422,12 @@ const phases = {
     check: { paths: paths.title },
     sets: {
       title: {
-        build: () => run("art/tools/title-screen.ts", "--files-only"),
+        build: () =>
+          runNode(
+            { ...process.env, ADA_ART_INSTALLED_TITLE: installedTitle },
+            "art/tools/title-screen.ts",
+            "--files-only",
+          ),
         derivedInput: {
           paths: [coreManifest],
           read: () => {
@@ -467,6 +473,13 @@ const usage = [
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
+// Art Kit moves declared outputs aside before running the title producer.
+const installedTitle =
+  phase === "title" && (mode === "--regenerate" || mode === "--regenerate-all")
+    ? existsSync("public/art/title-screen.json")
+      ? readFileSync("public/art/title-screen.json", "utf8")
+      : ""
+    : undefined;
 const fullBuild = args.length === 0 || (mode === "--check" && args.length === 1);
 if (mode === "--check-inventory" && args.length === 1) {
   buildOrder(sets);

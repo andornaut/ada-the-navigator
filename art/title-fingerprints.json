@@ -1,11 +1,12 @@
 {
-  "contract": "6adc000299ee186edbdf4efa98fed804d40f8c16d56fe69f886cf5d1cf672696",
+  "contract": "a4c9b8918aece64efd9f2ac2b1c90d48114c470481e4cfd4ee5db2b05d9fb015",
   "derivedInputs": {
     "title": "9e3427c236c9018c3e78f61c2c9cf20cb674ee74e46320e1464d00d16f11dff7"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "316531f9a446d9d571e476fc5436f458f3bc9bf4c5ce6ec757aa6c0d9af5d717",
+    "art/build.ts": "dd004d02820a040d5487f8c58aa896fb7ef6e285c1c5939181162acc965e227d",
+    "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/paint.ts": "1bc7ac3269174d26ada5be4074f3ab31c939b561d7e4436def87d69c6384b21f",
@@ -16,7 +17,7 @@
     "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
     "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
-    "art/tools/title-screen.ts": "f78033da669e51c41ed8f8d340c1ea2628224f691cb6f4bf31b2d19f769f3c59",
+    "art/tools/title-screen.ts": "833429f0c52d70d7ad401c7728865ff1ac9ad61ce00b216d21aae3e1f6ef4cc3",
     "package-lock.json": "a9614255a7e7ff33346232aafd452f0b472d5126dbf789cfb9439e5b8b366400",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
@@ -29,6 +30,6 @@
   },
   "schema": 1,
   "sets": {
-    "title": "ad09ebccb20e5c0a1440a92b7165f09c59e5057028a886b5f8fba1a6c0717ee6"
+    "title": "e91501eef410dacf77d372c07889b4b11ca00c64da2f639ddadc26514bd41cda"
   }
 }
