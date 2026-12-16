@@ -12,7 +12,7 @@ four CPUs, four test workers and 4 GiB of memory.
 | -------------------------------------- | ---------------------------------------------------------------------- |
 | `npm run check`                        | `check`: `lint`, `test` and `build`, in `CHECK_TASKS` order            |
 | `npm run typecheck`                    | `typecheck`: TypeScript alone, runnable in a plain Node container      |
-| `npm run lint`                         | `lint-only`: ShellCheck 0.11.0, Prettier, ESLint and Markdown lint     |
+| `npm run lint`                         | `lint-only`: ShellCheck 0.12.0, Prettier, ESLint and Markdown lint     |
 | `npm test`                             | `test`: Art inventory, Vitest (up to four workers), and art tool tests |
 | `npm run test:game-kit`                | Five Game Kit consumer suites in the isolated container                |
 | `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`      |
@@ -125,7 +125,7 @@ available on the delivery host. Config changes require separate operational
 approval and do not start or restart the runner.
 
 The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
-0.11.0 by digest. Its empty entrypoint permits Delivery Kit to start
+0.12.0 by digest. Its empty entrypoint permits Delivery Kit to start
 `sleep infinity`. The default `check` stage adds the locked dependencies
 (`npm ci --ignore-scripts`)
 and the inner dispatcher; Make and `tools/checks.mjs` build it on demand, and

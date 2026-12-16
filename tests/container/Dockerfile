@@ -5,7 +5,7 @@ FROM node:24.24.0@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3
 # keep=true exempts the delivery gate image from the host's scheduled Docker image prune.
 LABEL keep=true
 
-COPY --from=koalaman/shellcheck:v0.11.0@sha256:61862eba1fcf09a484ebcc6feea46f1782532571a34ed51fedf90dd25f925a8d /bin/shellcheck /usr/local/bin/shellcheck
+COPY --from=koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 /bin/shellcheck /usr/local/bin/shellcheck
 
 RUN install -d -m 0755 -o 19001 -g 19001 /opt/check
 USER 19001:19001
