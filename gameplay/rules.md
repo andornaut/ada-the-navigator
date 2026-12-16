@@ -829,18 +829,25 @@ identities; portrait reuse does not turn them into a new keeper. Tech owns the
 representation and deterministic collision handling; stability does
 not require a new save field.
 
-Generic station labels use "{column word} {row word} Station": the words for
-the column and row of the station's cell in the galaxy's 15 by 15 station grid
-([Stations](economy.md#stations)), from this ordered alphabet of cell words:
+Generic station labels use the column and row indices of the station's cell in
+the galaxy's 15 by 15 station grid ([Stations](economy.md#stations)). The
+following word lists use the same index order:
 
-Amber, Beacon, Comet, Dawn, Ember, Fern, Haven, Iris, Juniper, Kite, Lantern,
-Meadow, Nova, Orbit, Pebble.
+| Index words      | Names                                                                                                     |
+| ---------------- | --------------------------------------------------------------------------------------------------------- |
+| Base             | Amber, Beacon, Comet, Dawn, Ember, Fern, Haven, Iris, Juniper, Kite, Lantern, Meadow, Nova, Orbit, Pebble |
+| Alternate column | Birch, Cloud, Drift, Dune, Flare, Frost, Lake, Lark, Maple, Pearl, Pine, Reed, Ridge, Shore, Vale         |
+| Equal indices    | Aster, Breeze, Cedar, Clover, Coral, Dusk, Rook, Flint, Grove, Harbor, Loam, Mist, Moss, Opal, Spruce     |
 
-When both words are the same, the label uses it once, such as “Iris Station”
-or “Haven Station”. Its station identity
-still comes from the same cell.
+When the column index exceeds the row index, use the base column and row
+words, as in “Iris Haven Station”. When the column index is lower, use the
+alternate column word and the base row word, as in “Lake Iris Station”. This
+distinguishes cells with swapped indices. When both indices match, use only
+the corresponding equal-index word, as in “Rook Station”. Equal-index words
+are reserved for those stations, so a one-word stem never appears inside a
+compound station name.
 
-Every such label fits one row of the station card title at its minimum size on
+Every label fits one row of the station card title at its minimum size on
 the phone layout. Glimmer is reserved for named stations, such as Cartwheel's
 Glimmer Amber Station. A cell holds at most one station, so a label is unique
 within its galaxy and may recur in another galaxy. Never derive labels from
