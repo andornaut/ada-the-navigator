@@ -3359,7 +3359,7 @@ export class GameModel {
       ...this.current.stations
         .filter((id) => !this.current.known.includes(id))
         .filter((id) => !this.state.flight || stationSite(this.state.flight, id) !== null)
-        .map((id) => ({ id, label: this.label("station") })),
+        .map((id) => ({ id, label: this.keeperStationName(this.state.selectedGalaxy, id) })),
     ];
   }
   private cartwheelHubName(galaxy: GalaxyNumber, id: string): string | undefined {

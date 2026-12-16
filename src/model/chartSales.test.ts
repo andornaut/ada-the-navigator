@@ -312,41 +312,41 @@ describe("chart sales", () => {
   });
 
   it.each(["discovered", "chart-only"] as const)(
-    "stops and restores the %s Iris chart target from the same edge modal",
+    "stops and restores the %s Flint chart target from the same edge modal",
     (visibility) => {
       const model = flying();
       const flight = model.state.flight!;
       const progress = model.state.progress[1];
-      const iris = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:0,0")!;
+      const flint = worldStationById(flightStationContext(flight), ECONOMY, 1, "station:0,0")!;
       const chart = chartsQuestId(1);
       const chartSite = landmarkSites(1)[0]!;
       if (visibility === "discovered") {
-        progress.stations.push(iris.id);
-        exploreAround(progress, [iris]);
+        progress.stations.push(flint.id);
+        exploreAround(progress, [flint]);
       }
       scan(model, chartSite.id);
       expect(model.isTrackedQuest(chart)).toBe(false);
       expect(model.trackQuest(chart)).toBe(true);
       if (visibility === "chart-only") {
-        // Choose the chart station from beside Iris with the actual Quest track action.
+        // Choose the chart station from beside Flint with the actual Quest track action.
         expect(model.stopTrackingQuest(chart)).toBe(true);
-        at(model, iris);
+        at(model, flint);
         expect(model.trackQuest(chart)).toBe(true);
-        expect(progress.stations).not.toContain(iris.id);
+        expect(progress.stations).not.toContain(flint.id);
       }
-      expect(flight.track).toEqual({ id: chart, kind: "quest", station: iris.id });
-      at(model, { x: iris.x + 8600, y: iris.y });
-      const markerAtIris = () =>
-        model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === iris.id);
-      const marker = markerAtIris()!;
-      expect(marker.trackedLabel).toBe("Iris Station");
+      expect(flight.track).toEqual({ id: chart, kind: "quest", station: flint.id });
+      at(model, { x: flint.x + 8600, y: flint.y });
+      const markerAtFlint = () =>
+        model.targetMarkers(GAME_AREA, { readOnly: true }).find(({ id }) => id === flint.id);
+      const marker = markerAtFlint()!;
+      expect(marker.trackedLabel).toBe("Flint Station");
       expect(model.markerDetails(marker)).toMatchObject({
         kind: "point",
-        point: { identified: true, label: "Iris Station" },
+        point: { identified: true, label: "Flint Station" },
       });
       expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: true });
-      const stale = markerAtIris()!;
-      const place = model.map!.places.find(({ id }) => id === iris.id)!;
+      const stale = markerAtFlint()!;
+      const place = model.map!.places.find(({ id }) => id === flint.id)!;
       expect(place.label).toBe(marker.trackedLabel);
       expect(model.mapTracking(place)).toEqual({ kind: "station", tracked: true });
       expect(model.mapPlaceQuests(place).some(({ id }) => id === chart)).toBe(false);
@@ -354,7 +354,7 @@ describe("chart sales", () => {
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
       expect(flight.track).toBeUndefined();
       expect(model.trackedQuest).toBeNull();
-      expect(markerAtIris()?.trackedLabel).toBeUndefined();
+      expect(markerAtFlint()?.trackedLabel).toBeUndefined();
       expect(model.markerPointTracking(stale)).toBeNull();
       expect(model.toggleMarkerPointTracking(stale)).toBe(false);
       expect(model.mapPlaceQuests(place)).toEqual([]);
@@ -369,7 +369,7 @@ describe("chart sales", () => {
         flight.player,
       ).find(
         ({ id, x, y }) =>
-          id !== iris.id && Math.hypot(x - flight.player.x, y - flight.player.y) < 8600,
+          id !== flint.id && Math.hypot(x - flight.player.x, y - flight.player.y) < 8600,
       )!;
       expect(otherStation).toBeDefined();
       if (!progress.stations.includes(otherStation.id)) {
@@ -378,10 +378,13 @@ describe("chart sales", () => {
       expect(model.markerPointTracking(marker)).toEqual({ kind: "station", tracked: false });
       expect(model.toggleMarkerPointTracking(marker)).toBe(true);
       expect(model.isTrackedQuest(chart)).toBe(true);
-      expect(flight.track).toEqual({ id: chart, kind: "quest", station: iris.id });
+      expect(flight.track).toEqual({ id: chart, kind: "quest", station: flint.id });
       expect(restoreSave(model.save())?.flight?.track).toEqual(flight.track);
-      expect(markerAtIris()?.trackedLabel).toBe("Iris Station");
-      expect(progress.stations.includes(iris.id)).toBe(visibility === "discovered");
+      expect(markerAtFlint()?.trackedLabel).toBe("Flint Station");
+      const restored = relaunch(CONTENT, model.save());
+      expect(restored.state.flight?.track).toEqual(flight.track);
+      expect(restored.map?.places.find(({ id }) => id === flint.id)?.label).toBe("Flint Station");
+      expect(progress.stations.includes(flint.id)).toBe(visibility === "discovered");
       expect(progress.markerKnowledge).toEqual(knowledge);
       expect(progress.unsoldCharts).toEqual([chartSite.id]);
     },

@@ -11,6 +11,7 @@ import {
 } from "./ranges.ts";
 import { SHIP_PHYSICS } from "./shipPhysics.ts";
 import { MOVING_ROCK_TOP_SPEED } from "./spawnTargets.ts";
+import { MINING_HUB_NAME } from "./stationCopy.ts";
 import type { GameContent } from "./types.ts";
 import { BASE_PROJECTILE_SPEED } from "./weaponCatalog.ts";
 export const CONTENT: GameContent = {
@@ -156,7 +157,7 @@ export const CONTENT: GameContent = {
         },
       },
       earthTitle: "Room for Sam",
-      name: "The Mining Hub",
+      name: MINING_HUB_NAME,
       objectives: [
         "Explore the galaxy",
         "Mine ore and deposit it at the hub",

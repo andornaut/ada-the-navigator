@@ -13,6 +13,7 @@ import { GameModel } from "./game/gameModel.ts";
 import {
   flightStationContext,
   stationById,
+  stationDisplayName,
   stationInCell,
   stationIndicatorTarget,
   type StationSite,
@@ -220,7 +221,10 @@ describe("station discovery and docking", () => {
   it("discovers a station within its discovery range and offers it as a travel destination", () => {
     const { model, site } = launched();
     expect(model.state.progress[1].stations).toEqual([site.id]);
-    expect(model.destinations()).toContainEqual({ id: site.id, label: "Station" });
+    expect(model.destinations()).toContainEqual({
+      id: site.id,
+      label: stationDisplayName(site.id),
+    });
     const flight = model.state.flight!;
     flight.player = { x: site.x + 6000, y: site.y };
     model.step(1 / 60, idle);

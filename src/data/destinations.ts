@@ -49,7 +49,7 @@ export const DESTINATIONS: Readonly<Record<string, DestinationData>> = {
   workshop: { drawn: true, mapKind: "workshop", sentence: "the workshop" },
 };
 
-/** Every station's name inside a sentence; the Map names it Station. */
+/** The sentence name for a procedural station Ada has yet to discover. */
 export const STATION_SENTENCE = "the station";
 
 const DELIVERY_KINDS: readonly MapSymbol[] = ["growers", "salvagers", "station", "workshop"];

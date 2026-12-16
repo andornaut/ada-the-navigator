@@ -802,7 +802,7 @@ describe("repeatable activities", () => {
       rewardIsFinal: true,
       target: { id: site.id, x: site.x, y: site.y },
     });
-    expect(model.jobObjective).toBe("Carry fresh food to the station");
+    expect(model.jobObjective).toBe(`Carry fresh food to ${stationDisplayName(site.id)}`);
     model.interact();
     expect(model.state.dialogue?.context).toBe("activityActive:growers");
     expect(model.state.dialogue?.choices.map(({ id }) => id)).toEqual(["drop", "continue"]);
@@ -812,7 +812,7 @@ describe("repeatable activities", () => {
     model.choose("continue");
     expect(model.state.dialogue).toBeNull();
     expect(heldActivity(1, model.state)?.carrying).toBe(true);
-    // The delivery sentence uses its generic noun. The identified Map point names the station.
+    // The delivery sentence and the identified Map point name the same station.
     const delivery = {
       id: "job:x",
       item: "seeds",
@@ -822,7 +822,7 @@ describe("repeatable activities", () => {
       target: { id: site.id, x: site.x, y: site.y },
       type: "delivery",
     } as const;
-    expect(model.jobText(delivery).title).toBe("Deliver seeds to the station");
+    expect(model.jobText(delivery).title).toBe(`Deliver seeds to ${stationDisplayName(site.id)}`);
     expect(model.map?.places.find(({ id }) => id === site.id)?.label).toBe(
       stationDisplayName(site.id),
     );

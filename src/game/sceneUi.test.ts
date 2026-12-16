@@ -221,7 +221,7 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
         markerDetails: (marker: PennyMarker) =>
           projectMarkerDetails(
             {
-              label: (key) => (key === point.id ? "Iris Station" : ""),
+              label: (key) => (key === point.id ? "Flint Station" : ""),
               quests: () => [],
               scannableSites: () => [],
               task: () => undefined,
@@ -240,7 +240,7 @@ it("opens point cards with the short wrapped distance and only the disclosed ide
     );
     open(point, origin);
     expect(openMarkerDetails).toHaveBeenLastCalledWith(
-      expect.objectContaining({ description: "Station · 222 km", title: "Iris Station" }),
+      expect.objectContaining({ description: "Station · 222 km", title: "Flint Station" }),
       origin,
       undefined,
     );

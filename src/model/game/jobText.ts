@@ -20,7 +20,7 @@ export function projectPlaceLabel(context: PlaceLabelContext, id: string): strin
     return named;
   }
   if (id.startsWith("station:")) {
-    return STATION_SENTENCE;
+    return context.mappedLabel() ?? STATION_SENTENCE;
   }
   const chapter = context.chapter();
   return (

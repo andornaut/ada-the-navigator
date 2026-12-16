@@ -1,3 +1,5 @@
+export const MINING_HUB_NAME = "The Mining Hub";
+
 export const STATION_NAME_WORDS = [
   "Amber",
   "Beacon",
@@ -5,7 +7,6 @@ export const STATION_NAME_WORDS = [
   "Dawn",
   "Ember",
   "Fern",
-  "Glimmer",
   "Haven",
   "Iris",
   "Juniper",
@@ -15,6 +16,42 @@ export const STATION_NAME_WORDS = [
   "Nova",
   "Orbit",
   "Pebble",
+] as const;
+
+export const STATION_ALTERNATE_COLUMN_WORDS = [
+  "Birch",
+  "Cloud",
+  "Drift",
+  "Dune",
+  "Flare",
+  "Frost",
+  "Lake",
+  "Lark",
+  "Maple",
+  "Pearl",
+  "Pine",
+  "Reed",
+  "Ridge",
+  "Shore",
+  "Vale",
+] as const;
+
+export const STATION_EQUAL_INDEX_WORDS = [
+  "Aster",
+  "Breeze",
+  "Cedar",
+  "Clover",
+  "Coral",
+  "Dusk",
+  "Rook",
+  "Flint",
+  "Grove",
+  "Harbor",
+  "Loam",
+  "Mist",
+  "Moss",
+  "Opal",
+  "Spruce",
 ] as const;
 
 export const KEEPER_NAME_PARTS = {

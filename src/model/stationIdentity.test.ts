@@ -105,40 +105,44 @@ describe("procedural station identity labels", () => {
   });
 
   it.each([
-    ["station:0,0", "Iris"],
-    ["station:0,1", "Iris Juniper"],
+    ["station:0,0", "Flint"],
+    ["station:0,-1", "Iris Haven"],
+    ["station:-1,0", "Lake Iris"],
+    ["station:0,1", "Lark Juniper"],
     ["station:1,0", "Juniper Iris"],
-    ["station:-1,-1", "Haven"],
-    ["station:-7,-7", "Amber"],
-    ["station:-1,2", "Haven Kite"],
-    ["station:-7,7", "Amber Pebble"],
-    [HUB_STATION, "Glimmer Amber"],
+    ["station:-1,-1", "Rook"],
+    ["station:-7,-7", "Aster"],
+    ["station:-1,2", "Lake Kite"],
+    ["station:-7,7", "Birch Pebble"],
   ])("gives %s its stable label", (id, expected) => {
     expect(stationWords(id)).toBe(expected);
     expect(stationDisplayName(id)).toBe(`${expected} Station`);
   });
 
-  it("uses a repeated column and row word once", () => {
-    for (let index = 0; index < PERIOD; index += 1) {
-      const { x, y } = canonicalCell(PERIOD, { x: index, y: index });
-      const column = stationWords(`station:${x},0`).split(" ")[0];
-      expect(stationWords(`station:${x},${y}`)).toBe(column);
-    }
+  it("reserves every single-word stem for its diagonal cell", () => {
+    const stems = IDS.filter((id) => id !== HUB_STATION)
+      .map(stationWords)
+      .map((words) => words.split(" "));
+    const single = stems.filter((words) => words.length === 1).flat();
+    const compound = new Set(stems.filter((words) => words.length > 1).flat());
+    expect(single).toHaveLength(PERIOD);
+    expect(single.filter((word) => compound.has(word))).toEqual([]);
   });
 
   it("names a cell by its canonical cell in the periodic grid", () => {
     expect(stationWords("station:8,0")).toBe(stationWords("station:-7,0"));
-    expect(stationDisplayName(`station:${PERIOD},${-PERIOD}`)).toBe("Iris Station");
+    expect(stationDisplayName(`station:${PERIOD},${-PERIOD}`)).toBe("Flint Station");
     expect(() => stationWords("station:-0,0")).toThrow(RangeError);
     expect(() => stationWords("station:future:0,0")).toThrow(RangeError);
   });
 
   it("gives every identity a unique name of at most four words on one title row", () => {
     const names = IDS.map(stationDisplayName);
+    expect(names).toHaveLength(226);
     expect(new Set(names).size).toBe(IDS.length);
     for (const name of names) {
       expect(name.split(" ").length, name).toBeLessThanOrEqual(4);
-      expect(name).toMatch(/ Station$/u);
+      expect(name).toMatch(/ Station$|^The Mining Hub$/u);
       const width = [...name].reduce((sum, character) => sum + advance(character), 0);
       for (const [view, room] of Object.entries(TITLE_ROOMS)) {
         expect(width, `${name} at ${view}`).toBeLessThanOrEqual(room);

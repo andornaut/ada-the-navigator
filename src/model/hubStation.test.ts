@@ -53,7 +53,9 @@ describe("the mining hub as a station", () => {
     progress.stations = [];
     model.step(0.05, idle);
     expect(progress.stations).toEqual([HUB_STATION]);
-    expect(model.destinations().filter(({ id }) => id === HUB_STATION)).toHaveLength(1);
+    expect(model.destinations().filter(({ id }) => id === HUB_STATION)).toEqual([
+      { id: HUB_STATION, label: "The Mining Hub" },
+    ]);
     expect(restoreSave(model.save())?.progress[2].stations).toEqual([HUB_STATION]);
   });
 
@@ -255,6 +257,7 @@ describe("the mining hub as a station", () => {
   it("saves and restores while docked at the hub with its board", () => {
     const model = atHub(true);
     model.interact();
+    expect(model.dockedStationName).toBe("The Mining Hub");
     model.jobBoard();
     const restored = restoreSave(model.save());
     expect(restored?.docked).toBe(HUB_STATION);
