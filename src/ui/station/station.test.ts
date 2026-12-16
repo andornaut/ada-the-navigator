@@ -1759,10 +1759,11 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   expect(titleBadge.getAttribute("aria-label")).toBe("Tracked");
   expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
   const tracked = f.parent.querySelector('[data-state="inUse"]')!;
-  const trailing = tracked.querySelector(".ada-owned")!;
-  expect(trailing.children[0]!.textContent).toBe(f.labels.jobActive);
-  expect(trailing.children[1]!.className).toBe("ada-tracked-badge");
-  expect(trailing.children[1]!.getAttribute("aria-hidden")).toBe("true");
+  const trailing = tracked.querySelector(".ada-shop-slot")!;
+  expect(trailing.children[0]!.className).toBe("ada-tracked-badge");
+  expect(trailing.children[0]!.getAttribute("aria-hidden")).toBe("true");
+  expect(trailing.children[1]!.className).toBe("ada-owned");
+  expect(trailing.children[1]!.textContent).toBe(f.labels.jobActive);
   expect(tracked.getAttribute("aria-label")).toBe(
     `Job, Delivery · Detail, ${f.labels.jobActive}, Tracked`,
   );

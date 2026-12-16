@@ -726,6 +726,10 @@ ${TILE_FACE} .ada-job-title>.ada-repeatable{
   display:flex;
   justify-content:flex-end
 }
+${TILE_ROW}.ada-job-row .ada-shop-slot{
+  align-items:center;
+  gap:${units(SHOP_ROW.markGap)}
+}
 .ada-controls .ada-price{
   box-sizing:border-box;
   height:${units(SHOP_ROW.pill.pill.height)};

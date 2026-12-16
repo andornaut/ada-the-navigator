@@ -377,7 +377,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     label.textContent = text;
     trailing.append(label);
     if (badge) {
-      trailing.append(badge);
+      slot.append(badge);
     }
     slot.append(trailing);
     return slot;
