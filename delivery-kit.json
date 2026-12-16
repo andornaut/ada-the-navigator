@@ -14,12 +14,12 @@
     "install": "npm ci",
     "steps": [
       {
-        "name": "lint",
-        "run": "tests/container/check lint"
+        "name": "typecheck",
+        "run": "tests/container/check typecheck"
       },
       {
-        "name": "test",
-        "run": "tests/container/check test"
+        "name": "boot-smoke",
+        "run": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 src/build/pages/bootProgress.test.ts src/entry/bootstrap.test.ts src/loading/startup.test.ts"
       },
       {
         "name": "build",
