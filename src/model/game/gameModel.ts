@@ -2172,19 +2172,27 @@ export class GameModel {
       if (!waypointQuest && !point && !this.revealedPlace(flight, current.id)) {
         return null;
       }
-      const action = this.pointTrackingAction(flight, current, waypointQuest);
-      return action.tracked || !waypointQuest || this.canTrackQuest(waypointQuest)
-        ? { action, current, flight, point }
+      const questId = waypointQuest ?? this.markerTrackingQuest(live);
+      if (questId === null) {
+        return null;
+      }
+      const action = this.pointTrackingAction(flight, current, questId);
+      return action.tracked || !questId || this.canTrackQuest(questId)
+        ? { action, current, flight, point, questId }
         : null;
     };
     return {
       details: () => liveQuest()?.context ?? null,
       toggle: () => {
         const current = track();
-        if (!current || !this.togglePointTrack(current.flight, current.current, waypointQuest)) {
+        if (!current || !this.togglePointTrack(current.flight, current.current, current.questId)) {
           return false;
         }
-        this.rememberMarkerStop(marker, current.action.tracked && Boolean(current.point));
+        this.rememberMarkerStop(
+          marker,
+          current.action.tracked && Boolean(current.point),
+          current.questId,
+        );
         return true;
       },
       tracking: () => track()?.action ?? null,
@@ -2322,20 +2330,36 @@ export class GameModel {
     if (!live || live.details.kind !== "point") {
       return null;
     }
-    const { current, flight, questId: liveQuest, view } = live;
-    const questId = view.questTracks.get(current.id);
-    if (questId !== liveQuest) {
-      const sameStoppedQuest =
-        questId !== undefined && liveQuest === undefined && view.stoppedPoint?.questId === questId;
-      if (!sameStoppedQuest || this.tracking(flight) || !this.canTrackQuest(questId)) {
-        return null;
-      }
+    const { current, flight } = live;
+    const questId = this.markerTrackingQuest(live);
+    if (questId === null) {
+      return null;
     }
     const action = this.pointTrackingAction(flight, current, questId);
     if (!action.tracked && !this.markerPoint(flight, current.id)) {
       return null;
     }
     return { action, flight, questId };
+  }
+
+  /** Match the displayed objective to its live quest, including a Stop from this same card. */
+  private markerTrackingQuest({
+    current,
+    flight,
+    questId: liveQuest,
+    view,
+  }: NonNullable<ReturnType<GameModel["liveMarkerDetails"]>>): string | undefined | null {
+    const questId = view.questTracks.get(current.id);
+    if (questId === liveQuest) {
+      return questId;
+    }
+    return questId !== undefined &&
+      liveQuest === undefined &&
+      view.stoppedPoint?.questId === questId &&
+      !this.tracking(flight) &&
+      this.canTrackQuest(questId)
+      ? questId
+      : null;
   }
 
   private liveMarkerDetails(
@@ -2361,13 +2385,17 @@ export class GameModel {
     }
     let current: PennyMarker | undefined = markers.find(({ id }) => id === marker.id);
     const questId = questTracks.get(marker.id);
+    const stoppedQuest = view.stoppedPoint?.questId;
+    const stoppedOwnQuest =
+      stoppedQuest !== undefined &&
+      !this.tracking(flight) &&
+      questId === undefined &&
+      this.canTrackQuest(stoppedQuest);
     const stoppedChart =
       options.allowTrackedLabelChange &&
       marker.identified &&
-      view.stoppedPoint?.questId === chartsQuestId(flight.galaxy) &&
-      !this.tracking(flight) &&
-      questId === undefined &&
-      this.canTrackQuest(view.stoppedPoint.questId) &&
+      stoppedOwnQuest &&
+      stoppedQuest === chartsQuestId(flight.galaxy) &&
       stationSite(flight, marker.id) !== null;
     // Stopping a distant point can remove its edge marker while the same Details modal is open.
     // Only that marker's own successful Stop can admit an unprojected physical point here.
@@ -2377,7 +2405,7 @@ export class GameModel {
       view.stoppedPoint?.id === marker.id &&
       view.stoppedPoint.identified === marker.identified &&
       !waypoints.has(marker.id) &&
-      !this.revealedPlaces(flight).some(({ id }) => id === marker.id)
+      (stoppedOwnQuest || !this.revealedPlaces(flight).some(({ id }) => id === marker.id))
     ) {
       const point = this.markerPoint(flight, marker.id);
       if (point) {

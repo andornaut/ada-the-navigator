@@ -297,6 +297,57 @@ function mapPlace(model: GameModel, id: string): MapPlace {
 }
 
 describe("edge marker point tracking", () => {
+  it("stops the survey already tracked at Wave Light from its open marker Details", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const flight = createFlight(CONTENT, 3, 7, { known: [] });
+    Object.assign(model.state, {
+      flight,
+      mode: "space",
+      prologueSeen: true,
+      selectedGalaxy: 3,
+      started: true,
+      unlocked: [1, 2, 3],
+    });
+    const progress = model.state.progress[3];
+    Object.assign(progress, { introduced: true, resolved: true });
+    const beacon = landmarkSites(3).find(
+      (site) => landmarkLabel((key) => CONTENT.labels[key]!, site) === "Wave Light",
+    )!;
+    flight.player = { x: beacon.x, y: beacon.y - 600 };
+    exploreAround(progress, [beacon]);
+    markerKnowledgeStore(progress, flight, () => true).set(beacon.id, "identified");
+    model.state.tasks[3] = {
+      ...delivery(beacon),
+      id: "wave-light-survey",
+      item: "chart",
+      type: "survey",
+    };
+    const survey = "job:3:wave-light-survey";
+    expect(model.trackQuest(survey)).toBe(true);
+
+    const marker = model
+      .targetMarkers(GAME_AREA, { readOnly: true })
+      .find(({ id }) => id === beacon.id)!;
+    expect(marker).toMatchObject({ identified: true, trackedLabel: "Wave Light" });
+    const details = model.markerDetails(marker);
+    if (details?.kind !== "quest") {
+      throw new Error("Wave Light should offer Quest Details");
+    }
+    const actions = model.markerQuestActions(marker, details.details);
+    expect(actions.details()?.quests.map(({ id }) => id)).toEqual([survey]);
+    expect(model.mapTracking(mapPlace(model, beacon.id))?.tracked).toBe(true);
+    const knowledge = structuredClone(progress.markerKnowledge);
+    expect(actions.tracking()?.tracked).toBe(true);
+    expect(actions.toggle()).toBe(true);
+    expect(flight.track).toBeUndefined();
+    expect(model.mapTracking(mapPlace(model, beacon.id))?.tracked).toBe(false);
+    expect(actions.tracking()?.tracked).toBe(false);
+    expect(actions.details()?.quests.map(({ id }) => id)).toEqual([survey]);
+    expect(actions.toggle()).toBe(true);
+    expect(model.trackedQuest).toBe(survey);
+    expect(progress.markerKnowledge).toEqual(knowledge);
+  });
+
   it("uses one disclosed name across Local Map, tracked HUD and marker Details", () => {
     const { flight, growers, model, progress } = fixture();
     progress.resolved = true;
@@ -690,7 +741,7 @@ describe("Map tracking", () => {
     expect(tracked(model)).toEqual([{ id: salvagers.id, taskCategory: "job" }]);
   });
 
-  it("shares a flight marker pin with the Map and follows the quest that advances", () => {
+  it("shares flight marker quest tracking with the Map and follows the next objective", () => {
     const { flight, growers, model, progress, salvagers } = fixture();
     progress.resolved = true;
     exploreAround(progress, [growers, salvagers]);
@@ -706,8 +757,10 @@ describe("Map tracking", () => {
     }
     const actions = model.markerQuestActions(marker, details.details);
     expect(actions.toggle()).toBe(true);
+    expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(false);
+    expect(actions.toggle()).toBe(true);
     expect(model.mapTracking(mapPlace(model, growers.id))?.tracked).toBe(true);
-    expect(model.trackedQuest).toBeNull();
+    expect(model.trackedQuest).toBe("job:1:delivery");
 
     model.state.tasks[1] = delivery(salvagers);
     look(model);

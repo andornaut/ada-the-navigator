@@ -70,7 +70,7 @@ describe("production unified marker facade", () => {
     { linkedJob: false, onScreen: true },
     { linkedJob: true, onScreen: false },
   ])(
-    "pins the physical marker with linkedJob=$linkedJob and onScreen=$onScreen",
+    "stops the tracked quest from the physical marker with linkedJob=$linkedJob and onScreen=$onScreen",
     ({ linkedJob, onScreen }) => {
       const { flight, model, progress } = fixture();
       Object.assign(progress, { introduced: true, questItem: "food", stage: 1 });
@@ -107,13 +107,13 @@ describe("production unified marker facade", () => {
       const actions = model.markerQuestActions(marker, shown.details);
       expect(actions.details()?.quests.map(({ id }) => id)).toEqual(ids);
       expect(model.trackedQuest).toBe(story);
-      expect(actions.tracking()?.tracked).toBe(false);
-      expect(actions.toggle()).toBe(true);
-      expect(flight.track).toEqual({ id: workshop.id, kind: "point" });
-      expect(actions.details()?.quests.map(({ id }) => id)).toEqual(ids);
       expect(actions.tracking()?.tracked).toBe(true);
       expect(actions.toggle()).toBe(true);
       expect(flight.track).toBeUndefined();
+      expect(actions.details()?.quests.map(({ id }) => id)).toEqual(ids);
+      expect(actions.tracking()?.tracked).toBe(false);
+      expect(actions.toggle()).toBe(true);
+      expect(model.trackedQuest).toBe(story);
       workshop.hp = 0;
       expect(actions.details()).toBeNull();
       expect(actions.tracking()).toBeNull();
