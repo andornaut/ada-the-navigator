@@ -44,7 +44,7 @@ const calm: ConversationFacts = {
   docked: false,
   dronesNear: false,
   encounters: [],
-  frigateInSight: false,
+  frigatesInSight: [],
   guardCues: [],
   heavyDisabled: false,
   holodisks: 0,
@@ -765,16 +765,33 @@ describe("conversation triggers", () => {
 
   it("react to a capital ship and a frigate once each flight", () => {
     const { heard, talk } = director(1, [...lessonsHeard, "arrival:1"]);
-    run(talk, 0.05, { capitalInSight: true, frigateInSight: true });
+    const facts = {
+      capitalInSight: true,
+      frigatesInSight: [{ id: "frigate", live: () => true }],
+    };
+    run(talk, 0.05, facts);
     expect(tapThrough(talk)).toEqual(["reaction:frigate:0", "reaction:frigate:1"]);
-    run(talk, gapSeconds + 0.05, { capitalInSight: true, frigateInSight: true });
+    run(talk, gapSeconds + 0.05, facts);
     expect(tapThrough(talk)).toEqual(["reaction:capital:0", "reaction:capital:1"]);
-    run(talk, gapSeconds + 1, { capitalInSight: true, frigateInSight: true });
+    run(talk, gapSeconds + 1, facts);
     expect(talk.showing).toBeNull();
     expect(heard).not.toContain("reaction:capital");
     talk.beginFlight(1);
     run(talk, 0.05, { capitalInSight: true });
     expect(showing(talk)).toBe("reaction:capital:0");
+  });
+
+  it("withdraws a frigate reaction when its actor is gone even with another frigate in sight", () => {
+    const { talk } = director(1, [...lessonsHeard, "arrival:1"]);
+    let live = true;
+    run(talk, 0.05, { frigatesInSight: [{ id: "first", live: () => live }] });
+    expect(showing(talk)).toBe("reaction:frigate:0");
+
+    live = false;
+    run(talk, 0.05, { frigatesInSight: [{ id: "second", live: () => true }] });
+    expect(showing(talk)).toBeNull();
+    run(talk, gapSeconds + 0.05, { frigatesInSight: [{ id: "second", live: () => true }] });
+    expect(showing(talk)).toBeNull();
   });
 
   it("warn of a low shield once per fight, at a quarter or less, past the repeat memory", () => {
@@ -1023,7 +1040,7 @@ describe("Penny's points of interest", () => {
   });
 });
 
-describe("capital sightings", () => {
+describe("heavy sightings", () => {
   const enemy = (
     id: string,
     archetype: EnemyArchetype,
@@ -1053,6 +1070,22 @@ describe("capital sightings", () => {
     expect(sighted([enemy("capital", "capital", 5000)])).toBe(false);
     expect(sighted([{ ...enemy("capital", "capital", 300), hp: 0 }])).toBe(false);
     expect(sighted([enemy("fighter", "fighter", 100)])).toBe(false);
+  });
+
+  it("sees a live frigate but ignores disabled wrecks, salvaged hulls and defeated frigates", () => {
+    const seesFrigate = (objects: SpaceObject[]) =>
+      heavyInSight(SCREEN, { objects, player: { x: 0, y: 0 } }, "frigate");
+    expect(seesFrigate([])).toBe(false);
+    expect(seesFrigate([enemy("live", "frigate", 300)])).toBe(true);
+    expect(seesFrigate([enemy("wreck", "frigate", 300, { disabled: true })])).toBe(false);
+    expect(seesFrigate([enemy("salvaged", "frigate", 300, { salvaged: true })])).toBe(false);
+    expect(seesFrigate([{ ...enemy("destroyed", "frigate", 300), hp: 0 }])).toBe(false);
+    expect(
+      seesFrigate([
+        enemy("wreck", "frigate", 300, { disabled: true }),
+        enemy("escort", "fighter", 300, { engaged: true, escortOf: "wreck" }),
+      ]),
+    ).toBe(false);
   });
 
   it("cover the capital battle while its escorts or the capital engage Ada off screen", () => {

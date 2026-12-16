@@ -15,7 +15,7 @@ const calm: ConversationFacts = {
   docked: false,
   dronesNear: false,
   encounters: [],
-  frigateInSight: false,
+  frigatesInSight: [],
   guardCues: [],
   heavyDisabled: false,
   holodisks: 0,

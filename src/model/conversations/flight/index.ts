@@ -33,11 +33,12 @@ import {
 } from "../../../data/poiDiscoveryLore.ts";
 import type { DialogueCategory } from "../../../data/taskCategories.ts";
 import type { GalaxyNumber, Vec } from "../../../data/types.ts";
+import { liveEnemy } from "../../geography.ts";
 import type { PhantomChatter } from "../../phantom/index.ts";
 import { holodisksHeld } from "../../progress.ts";
 import type { ScanOutcome } from "../../scanOutcomes.ts";
 import { scanOutcomeLines } from "../../scanOutcomeSpeech.ts";
-import type { FlightState, GalaxyProgress } from "../../types.ts";
+import type { FlightState, GalaxyProgress, SpaceObject } from "../../types.ts";
 import { onScreen } from "../../viewport.ts";
 import { nearestImage, type WorldContext, worldDistance } from "../../world/index.ts";
 
@@ -85,8 +86,8 @@ export interface ConversationFacts {
   readonly docked: boolean;
   /** First-meeting cues this step, in the current galaxy. */
   readonly encounters: readonly EncounterCue[];
-  /** A frigate within sight range. */
-  readonly frigateInSight: boolean;
+  /** Frigates whose battles are in sight, with liveness checked again at presentation. */
+  readonly frigatesInSight: readonly { readonly id: string; readonly live: () => boolean }[];
   /** A live enemy presses Ada (flight.ts dronesNear); damage from debris or hazards is not one. */
   readonly dronesNear: boolean;
   /**
@@ -284,37 +285,56 @@ export function speakerName(
     : SPEAKERS[speaker].name;
 }
 
-/**
- * Whether a heavy ship's battle is in sight: a live frigate or capital on screen, or one of its
- * escorts engaging Ada, so a battle that opens with its escorts still counts.
- */
+export function liveFrigate(object: SpaceObject): boolean {
+  return object.enemy?.archetype === "frigate" && !object.enemy.disabled && liveEnemy(object);
+}
+
+/** A heavy battle is in sight when the ship is visible or it or an escort engages Ada. */
+export function heaviesInSight(
+  view: { readonly height: number; readonly width: number },
+  flight: Pick<FlightState, "objects" | "player">,
+  archetype: "capital" | "frigate",
+  authoredId?: string,
+): readonly string[] {
+  const heavies = flight.objects.filter((object) =>
+    archetype === "frigate"
+      ? object.id !== authoredId && liveFrigate(object)
+      : object.id !== authoredId &&
+        object.kind === "enemy" &&
+        object.hp > 0 &&
+        object.enemy?.archetype === "capital",
+  );
+  if (heavies.length === 0) {
+    return [];
+  }
+  const engagedLeaders = new Set<string>();
+  for (const object of flight.objects) {
+    if (
+      object.kind === "enemy" &&
+      object.hp > 0 &&
+      object.enemy?.engaged === true &&
+      object.enemy.escortOf !== null
+    ) {
+      engagedLeaders.add(object.enemy.escortOf);
+    }
+  }
+  return heavies
+    .filter(
+      (object) =>
+        onScreen(view, flight.player, object) ||
+        object.enemy?.engaged === true ||
+        engagedLeaders.has(object.id),
+    )
+    .map(({ id }) => id);
+}
+
 export function heavyInSight(
   view: { readonly height: number; readonly width: number },
   flight: Pick<FlightState, "objects" | "player">,
   archetype: "capital" | "frigate",
   authoredId?: string,
 ): boolean {
-  const heavies = flight.objects.filter(
-    (object) =>
-      object.id !== authoredId &&
-      object.kind === "enemy" &&
-      object.hp > 0 &&
-      object.enemy?.archetype === archetype,
-  );
-  const ids = new Set(heavies.map((object) => object.id));
-  return (
-    heavies.some(
-      (object) => onScreen(view, flight.player, object) || object.enemy?.engaged === true,
-    ) ||
-    flight.objects.some(
-      (object) =>
-        object.kind === "enemy" &&
-        object.hp > 0 &&
-        object.enemy?.engaged === true &&
-        object.enemy.escortOf !== null &&
-        ids.has(object.enemy.escortOf),
-    )
-  );
+  return heaviesInSight(view, flight, archetype, authoredId).length > 0;
 }
 
 /**
@@ -1226,10 +1246,12 @@ export class ConversationDirector {
       }
     }
     this.observeReturns(galaxy, facts);
-    if (facts.frigateInSight) {
+    const frigate = facts.frigatesInSight[0];
+    if (frigate) {
       this.request(
         (trigger) => trigger.kind === "frigate",
-        (now) => now.frigateInSight,
+        (now) => now.frigatesInSight.some(({ id }) => id === frigate.id),
+        { relevant: frigate.live },
       );
     }
     if (facts.capitalInSight) {

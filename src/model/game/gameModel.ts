@@ -138,7 +138,9 @@ import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
+  heaviesInSight,
   heavyInSight,
+  liveFrigate,
   pennyPoints,
   type PoiApproach,
   type PoiConfirmation,
@@ -5498,7 +5500,12 @@ export class GameModel {
       docked: this.dockedThisFlight,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
-      frigateInSight: heavyInSight(SCREEN, f, "frigate"),
+      frigatesInSight: heaviesInSight(SCREEN, f, "frigate").map((id) => ({
+        id,
+        live: () =>
+          this.state.flight === f &&
+          f.objects.some((object) => object.id === id && liveFrigate(object)),
+      })),
       guardCues: events.flatMap((event) =>
         event.type === "guardCue"
           ? [{ destination: event.id, pick: randomStream(f.seed, `guard-line:${event.id}`)() }]

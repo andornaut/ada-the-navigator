@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
+import { SCREEN } from "../data/screen.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { heavyInSight } from "./conversations/flight/index.ts";
 import type { ExplorationSiteKind } from "./explorationState.ts";
 import { placeExplorationSite, recoverExplorationWreck } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
@@ -67,6 +69,8 @@ describe("exploration wreck sites", () => {
     const world = flightWorldContext(flight);
     const frigate = flight.objects.find(({ id }) => id === `${site.id}:salvage`)!;
     expect(frigate.enemy).toMatchObject({ archetype: "frigate", disabled: true });
+    const wreckView = { objects: [frigate], player: site };
+    expect(heavyInSight(SCREEN, wreckView, "frigate")).toBe(false);
     expect(worldDistance(world, frigate, site)).toBe(0);
     const covering = (state: string) => {
       const objects = flight.objects
@@ -81,6 +85,7 @@ describe("exploration wreck sites", () => {
     expect(covering("disabled")).toEqual({ landmarks: [], objects: [], state: "disabled" });
     expect(recoverExplorationWreck(CONTENT, flight, site.id)).toBe(true);
     expect(frigate.enemy?.salvaged).toBe(true);
+    expect(heavyInSight(SCREEN, wreckView, "frigate")).toBe(false);
     expect(covering("recovered")).toEqual({ landmarks: [], objects: [], state: "recovered" });
   });
 });
