@@ -848,8 +848,9 @@ are reserved for those stations, so a one-word stem never appears inside a
 compound station name.
 
 Every label fits one row of the station card title at its minimum size on
-the phone layout. Glimmer is reserved for named stations, such as Cartwheel's
-Glimmer Amber Station. A cell holds at most one station, so a label is unique
+the phone layout. Cartwheel's named station uses “The Mining Hub” on cards,
+the map and the tracker, and “the mining hub” in sentences. A cell holds at
+most one station, so a label is unique
 within its galaxy and may recur in another galaxy. Never derive labels from
 discovery order, a station index or a collision-prone hash, and never show raw
 coordinates or numeric ids. These words are a label code, not new NPC stories.
