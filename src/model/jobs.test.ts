@@ -1320,7 +1320,7 @@ describe("jobs in play", () => {
       type: "delivery",
     };
     model.undock();
-    expect(model.jobObjective).toBe("Deliver seeds to the station");
+    expect(model.jobObjective).toBe(`Deliver seeds to ${stationDisplayName(target.id)}`);
     model.state.flight!.dangerFor = 0;
     model.returnHome();
     // The item stays aboard with the job (rules.md "What each event keeps"), so the indicator

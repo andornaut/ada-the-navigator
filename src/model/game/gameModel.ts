@@ -3360,11 +3360,6 @@ export class GameModel {
   private canonicalPoiName(galaxy: GalaxyNumber, id: string): string | undefined {
     return canonicalPoiName(this.content, galaxy, id);
   }
-  private cartwheelHubName(galaxy: GalaxyNumber, id: string): string | undefined {
-    return galaxy === CARTWHEEL_STORY_SHIPS.galaxy && id === HUB_STATION
-      ? this.canonicalPoiName(galaxy, id)
-      : undefined;
-  }
   private destinationLabel(id: string): string {
     return (
       this.canonicalPoiName(this.state.selectedGalaxy, id) ??
@@ -6442,7 +6437,10 @@ export class GameModel {
   }
 
   private placeLabelIn(galaxy: GalaxyNumber, id: string): string {
-    const name = this.canonicalPoiName(galaxy, id) ?? this.label(id);
+    const name =
+      this.canonicalPoiName(galaxy, id) ??
+      (storyCharacter(galaxy, id) ? DESTINATIONS[id]?.sentence : undefined) ??
+      this.label(id);
     if (name) {
       return name;
     }
