@@ -322,14 +322,14 @@ function setup(onPublish?: (modal: Element) => void) {
   const modal = root.children[0]!;
   const frame = modal.children[0]!;
   const [body, footer, close] = frame.children[0]!.children;
-  const pager = footer!.children[0]!;
+  const pager = footer!.children[1]!;
   const [previous, count, next] = pager.children;
   return {
     body: body!,
     card,
     close: close!,
     count: count!,
-    dismiss: footer!.children[1]!.children[0]!,
+    dismiss: footer!.children[2]!.children[0]!,
     footer: footer!,
     next: next!,
     onOpenChange,
@@ -341,9 +341,16 @@ function setup(onPublish?: (modal: Element) => void) {
 
 describe("Achievements rows", () => {
   it("fits the rows to the body the Kit card leaves at the phone-inset height", () => {
-    // The notched phone's 325.19 px safe rect leaves 193.19 for the body. The summary takes 28,
-    // leaving two 60 px rows and their gap.
-    kit.laidOut = NOTCH.view.height - 16 - NOTCH.insets.bottom - 60 - 8 - 48 - 16;
+    // The footer summary leaves roughly 197 logical pixels for the three 60 px rows and gaps.
+    kit.laidOut = NOTCH.view.height - 16 - NOTCH.insets.bottom - 60 - 8 - 48 - 12;
+    const f = setup();
+    f.card.setEntries(entries(9), 0);
+    expect(f.count.textContent).toBe("1/2");
+    expect(f.body.querySelectorAll(".ada-achievement")).toHaveLength(6);
+  });
+
+  it("keeps two rows when the available body cannot fit the third", () => {
+    kit.laidOut = 195;
     const f = setup();
     f.card.setEntries(entries(9), 0);
     expect(f.count.textContent).toBe("1/3");
@@ -509,19 +516,20 @@ it("audits completed Achievements entry reconciliation before refitting or movin
 });
 
 it("keeps one catalog summary across pages and uses only the applicable locked progress format", () => {
-  const { body, card, next, previous } = setup();
+  const { body, card, footer, next, previous } = setup();
   const formatted = entries(7);
   formatted[0] = { ...formatted[0]!, id: "fullCircle", progress: { have: 83, need: 100 } };
   formatted[1] = { ...formatted[1]!, id: "reliableHand", progress: { have: 3, need: 10 } };
   formatted[2] = { ...formatted[2]!, progress: { have: 5, need: 5 }, unlocked: true };
   card.setEntries(formatted, 14);
-  const summary = body.querySelectorAll(".ada-achievement-summary")[0]!;
+  const summary = footer.querySelectorAll(".ada-achievement-summary")[0]!;
+  expect(body.querySelectorAll(".ada-achievement-summary")).toHaveLength(0);
   expect(summary.textContent).toBe("14% unlocked");
   expect(
     body.querySelectorAll(".ada-achievement-progress").map((node) => node.textContent),
-  ).toEqual(["83% mapped", "3 of 10", "", ""]);
+  ).toEqual(["83% mapped", "3 of 10", "", "", "", ""]);
   next.click();
-  expect(body.querySelectorAll(".ada-achievement-summary")[0]).toBe(summary);
+  expect(footer.querySelectorAll(".ada-achievement-summary")[0]).toBe(summary);
   expect(summary.textContent).toBe("14% unlocked");
   previous.click();
   expect(summary.textContent).toBe("14% unlocked");

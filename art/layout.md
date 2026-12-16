@@ -1342,19 +1342,16 @@ Constants: `ACHIEVEMENTS_CARD`, `ACHIEVEMENTS_LIST_TOP`, `achievementRowsIn`,
 | Name       | `TYPE.label`, one line; a locked counted entry's `{have}/{need}` in `TYPE.body` at the line's right end, `SPACING.gap` 8 from the name                                                                                                                                                                                                                                     |
 | Condition  | `TYPE.body`, in the text column under the name, at most two lines                                                                                                                                                                                                                                                                                                          |
 | Row gap    | `SPACING.gap` 8                                                                                                                                                                                                                                                                                                                                                            |
-| Rows       | As many as fit the body room, so the list never scrolls: `max(1, floor((room + 8) / 68))`, room = the body height the Kit card's last layout leaves between the header and the footer (`bodyRoom`): content height - 60 - `SPACING.gap` - `TEXT_BUTTON.height` - 16. Before the first layout, the same from the modal's padding box height. Every page keeps the same rows |
-| Footer     | The Kit footer, 8 below the list: the [pager](controls.md#cards-and-modals) centred on the full width and primary Close at the right edge; with one page the pager hides and Close centres                                                                                                                                                                                 |
+| Rows       | As many as fit the body room, so the list never scrolls: `max(1, floor((room + 8) / 68))`, room = the body height the Kit card's last layout leaves between the header and the footer (`bodyRoom`): content height - 60 - `SPACING.gap` - `TEXT_BUTTON.height` - 12. Before the first layout, the same from the modal's padding box height. Every page keeps the same rows |
+| Footer     | At the bottom left, the unlocked percentage in body text. The [pager](controls.md#cards-and-modals) stays centred, with Close or Back at the right edge. The footer is 8 below the list and 12 above the card bottom. With one page the pager hides and the dismiss button centres.                                                                                        |
 
-| View    | Content rect | Card    | Column | Body room | Rows | Pages |
-| ------- | ------------ | ------- | -----: | --------: | ---: | ----: |
-| 720x360 | 688x328      | 688x328 |    320 |       196 |    3 |     3 |
-| 874x402 | 671x325      | 671x260 |  311.5 |       193 |    2 |     4 |
+| View    | Content rect | Card    | Column | Body room | Rows |
+| ------- | ------------ | ------- | -----: | --------: | ---: |
+| 720x360 | 688x328      | 688x324 |    320 |       200 |    3 |
+| 874x402 | 671x325      | 671x324 |  311.5 |       197 |    3 |
 
-Each content rect edge rounds to the nearest whole px: at 874x402 it spans
-x 56 to 727 and y 16 to 341. Card height:
-`60 + rows * 60 + (rows - 1) * 8 + 8 + 48 + 16`, 328 at three rows and 260 at
-two. A page holds two columns of the rows; the 14 entries take three pages at
-three rows and four at two.
+Three rows use 196 logical px. A shorter safe rect uses fewer rows before the
+list would scroll. The footer preserves the 48 logical px controls.
 
 - Where the content rect is narrower than 688, the columns narrow; the card
   never scales, as a label never shrinks to fit. At 688 each column is 320 and

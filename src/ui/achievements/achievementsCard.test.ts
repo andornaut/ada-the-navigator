@@ -15,14 +15,14 @@ import {
 } from "./achievementsCard.ts";
 
 describe("Achievements card", () => {
-  it("pages the active catalog four to a page in Gameplay's order", () => {
-    expect(ACHIEVEMENTS_PER_PAGE).toBe(4);
-    const pageCount = Math.ceil(ACHIEVEMENTS.length / 4);
+  it("pages the active catalog six to a page in Gameplay's order", () => {
+    expect(ACHIEVEMENTS_PER_PAGE).toBe(6);
+    const pageCount = Math.ceil(ACHIEVEMENTS.length / 6);
     expect(achievementPages(ACHIEVEMENTS.length)).toBe(pageCount);
     const pages = Array.from({ length: pageCount }, (_, page) =>
       achievementPage(ACHIEVEMENTS, page),
     );
-    expect(pages.slice(0, -1).every((entries) => entries.length === 4)).toBe(true);
+    expect(pages.slice(0, -1).every((entries) => entries.length === 6)).toBe(true);
     expect(pages.flat()).toEqual(ACHIEVEMENTS);
     expect(achievementPages(0)).toBe(1);
   });

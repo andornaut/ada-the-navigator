@@ -5424,10 +5424,10 @@ export function batchCaptures(ctx) {
   async function achievementsInsets() {
     await inTurn(
       [
-        // The summary leaves two rows at all three sizes.
-        { insets: false, rows: "2", viewport: { height: 720, width: 1280 } },
-        { insets: false, rows: "2", viewport: { height: 360, width: 720 } },
-        { ...NOTCH_INSET_VIEW, rows: "2" },
+        // Three full rows fit once the summary shares the footer.
+        { insets: false, rows: "3", viewport: { height: 720, width: 1280 } },
+        { insets: false, rows: "3", viewport: { height: 360, width: 720 } },
+        { ...NOTCH_INSET_VIEW, rows: "3" },
       ],
       async ({ insets, rows, viewport }) => {
         const shot = `ada-0390-achievements-insets-${sizeName(insets, viewport)}`;

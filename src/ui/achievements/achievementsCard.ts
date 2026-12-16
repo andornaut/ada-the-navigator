@@ -79,8 +79,8 @@ export const ACHIEVEMENTS_CARD = {
 const { badge, badgeGap, columnGap, columns, conditionLines, rowGap } = ACHIEVEMENTS_CARD;
 /** One entry's height: its name's line and its condition's lines, each a body line. */
 const ENTRY_HEIGHT = TYPE.label.lineHeight + conditionLines * TYPE.body.lineHeight;
-/** The summary line and the shared Kit body gap before the list. */
-const SUMMARY_ROOM = TYPE.body.lineHeight + CARD_CONTENT.gap;
+// Recover one spacing step inside the card, keeping the page safe area and control height.
+const FOOTER_BOTTOM = CARD_CONTENT.padding - SPACING.rowGap;
 /**
  * The list's top below the card's top: the Kit header, the title's line box with the card
  * padding above and below it, or the close X's clearance where that is taller.
@@ -92,8 +92,7 @@ export const ACHIEVEMENTS_LIST_TOP = Math.max(
 
 /** How many rows fit a list `room` logical px high, as in Chibi: entries and row gaps. */
 export function achievementRowsIn(room: number): number {
-  const remaining = room - SUMMARY_ROOM;
-  return Math.max(1, Math.floor((remaining + rowGap) / (ENTRY_HEIGHT + rowGap)));
+  return Math.max(1, Math.floor((room + rowGap) / (ENTRY_HEIGHT + rowGap)));
 }
 
 /**
@@ -103,7 +102,7 @@ export function achievementRowsIn(room: number): number {
  */
 export function achievementRows(available: number): number {
   return achievementRowsIn(
-    available - ACHIEVEMENTS_LIST_TOP - SPACING.gap - TEXT_BUTTON.height - SPACING.panelPadding,
+    available - ACHIEVEMENTS_LIST_TOP - SPACING.gap - TEXT_BUTTON.height - FOOTER_BOTTOM,
   );
 }
 
@@ -147,9 +146,15 @@ export function fillPage(template: string, page: number, pages: number): string 
 const LARGE_COLUMN_WIDTH = achievementColumnWidth(CARD_WIDTH_CAPS.large);
 
 export const ACHIEVEMENTS_STYLE = `
+${UI_SCOPE} .ada-achievement-footer{position:relative}
 ${UI_SCOPE} .ada-achievement-summary{
+  position:absolute;
+  inset-inline-start:0;
+  inset-block-start:50%;
+  transform:translateY(-50%);
   margin:0;
-  text-align:center;
+  white-space:nowrap;
+  text-align:start;
   color:${TEXT_TOKENS.supporting};
   font-size:${units(TYPE.body.size)};
   line-height:${units(TYPE.body.lineHeight)}
@@ -282,6 +287,7 @@ export function createAchievementsCard(
     cardClose,
     {
       id: "ada-card-achievements",
+      insets: { bottom: FOOTER_BOTTOM },
       middle: () => {
         const size = pager.element.hidden ? undefined : fitPager(pager);
         return size && { element: pager.element, size };
@@ -321,9 +327,10 @@ export function createAchievementsCard(
   pager.next.element.dataset.action = "achievements-next";
   bindings.push(pager);
   const footer = card.footer;
-  footer.append(pager.element, createFooterFace(dismiss));
+  footer.classList.add("ada-achievement-footer");
+  footer.append(summary, pager.element, createFooterFace(dismiss));
   setFooterAction("close", footer);
-  card.body.append(summary, list);
+  card.body.append(list);
   modal.append(card.frame);
   const mount = () =>
     mountLayout<AchievementsLayoutSchema>(
