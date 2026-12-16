@@ -287,8 +287,10 @@ locked card. The preview plan compares the galaxy's effective palette and
 layout inputs plus the selected station frame. Changes elsewhere in a station
 sheet do not invalidate its cards.
 
-The `title` phase rebuilds the title field, wordmark and scene data. Changes to
-the title's Core manifest registrations require the aggregate art build. The
+The `title` phase rebuilds the title field, wordmark and scene data. When title
+changes affect Core registrations or Aboard's ship inputs, run
+`node art/build.ts title` to rebuild Title and downstream World, then run
+`node art/build.ts --regenerate title` to refresh the receipt. The
 `ship-retro-jets` phase rebuilds the retro plume data from the ship model and
 heading contract. The aggregate `ship` set also runs that producer.
 
