@@ -14,7 +14,7 @@
     "art/sources/chibi-controls/ui-settings-card.png": "ef8c2722fab1aae15b042f8dd564b3831a8c1cc68c1a3882ed5dd4ccb70f040a",
     "art/tools/controls.ts": "f94dcc7747cdc578b6b61a696e972d1aa82011b68ba98a56ee560fca0b9b99de",
     "art/tools/sprite-sheet.ts": "a8b74100220750ee7e2c433d6a4d4be2192565f6e476654f582e2daf7b772114",
-    "package-lock.json": "9d917c7136526b8e6d67b127d8432563782b8e63257578febd935196538aa7f5"
+    "package-lock.json": "f5a69130166fae136d35ac023cfd62fdc848e1a7357364bdb0b6dcbb2061a1c5"
   },
   "outputs": {
     "public/art/ui/sprites/ui-button-primary.json": "a1405b40262f4d500042ff2b334284519bec3c20cb8d398b8bb7313963614473",

@@ -233,7 +233,7 @@ local `main` commit on scheduled and user-authorized ad hoc departures. The host
 workflow deploys the admitted artifact after required exact-commit CI passes and the
 remote commit matches.
 The game coordinator submits approved ad hoc departures with
-`delivery-kit request --game ada-the-navigator --id SAFE_ID`. Persisted desired
+`delivery-kit request --app ada-the-navigator --id SAFE_ID`. Persisted desired
 control governs admission to both kinds of departure.
 
 `delivery-kit.json` schedules hourly departures at :00 America/Toronto with
@@ -241,7 +241,7 @@ control governs admission to both kinds of departure.
 or `gameplay/` files (`deploy.skipPattern`) does not deploy. When all changed paths
 are under `docs/` and no deployment is pending, the runner pushes the exact
 commit and starts CI without a local gate or deployment. Reports route to
-`game-coordinator`. The monitor schedule and existing OAuth authentication remain
+`games-workspace`. The monitor schedule and existing OAuth authentication remain
 in place. Credentials are not part of the repository. No manual deployment is
 part of this procedure.
 
