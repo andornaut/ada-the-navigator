@@ -51,14 +51,14 @@ export function projectMarkerDetails(
         );
   const site =
     category === "discovery" ? context.scannableSites().find((site) => site.id === id) : undefined;
-  const label = site
-    ? landmarkLabel(context.label, site)
-    : context.placeName?.(id) ||
-      context.label(id) ||
-      (marker.trackedLabel !== context.label("station") ? marker.trackedLabel : undefined) ||
-      (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
-      (category === "station" ? context.label("station") : "") ||
-      (id.startsWith("settlement:") ? context.label("settlement") : "");
+  const label =
+    context.placeName?.(id) ||
+    (site ? landmarkLabel(context.label, site) : "") ||
+    context.label(id) ||
+    (marker.trackedLabel !== context.label("station") ? marker.trackedLabel : undefined) ||
+    (symbol === "holodisk" ? context.label("mapHolodiskWaypoint") : "") ||
+    (category === "station" ? context.label("station") : "") ||
+    (id.startsWith("settlement:") ? context.label("settlement") : "");
   const point = { category, distance, identified, symbol, ...(label ? { label } : {}) };
   return quests.length
     ? { details: { quests, targetId: id }, kind: "quest", point }

@@ -11,7 +11,7 @@ import { capitalBossActor } from "../capitalBossEncounter.ts";
 import { exploredStations } from "../exploredStations.ts";
 import { hostileStationMapPlaces } from "../hostileStations/index.ts";
 import { questItemDestination } from "../indicators.ts";
-import { landmarkLabel, type LandmarkSite, landmarkSites } from "../landmarks.ts";
+import { type LandmarkSite, landmarkSites } from "../landmarks.ts";
 import {
   type AreaMapPlace,
   destinationSymbol,
@@ -25,6 +25,7 @@ import {
 } from "../map.ts";
 import { NEEDLE_CADENCE } from "../needle/runtime/index.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
+import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { questDetails, type QuestEntry, storyQuestId, taskQuestId } from "../questDetails.ts";
 import { type QuestObjectLink, questsForObject, taskMarkerCategory } from "../questObjectLinks.ts";
@@ -167,10 +168,7 @@ function mapAreaPlaces(
         identified: context.scannedSite(site.id) || seen(site.id),
         ...sensed(site.id),
         kind: "landmark",
-        label:
-          "opportunity" in site
-            ? context.label(site.name)
-            : landmarkLabel((key) => context.label(key), site),
+        label: canonicalPoiName(context.content, f.galaxy, site.id) ?? context.label(site.name),
         symbol: site.kind,
         x: site.x,
         y: site.y,
@@ -340,7 +338,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
       if (kind === "station" && id === objective) {
         return context.keeperStationName(f.galaxy, id);
       }
-      return labels.get(id) ?? id;
+      return labels.get(id) ?? canonicalPoiName(context.content, f.galaxy, id) ?? id;
     },
     landmarks: {
       charted: landmarks
@@ -348,7 +346,7 @@ export function projectLocalMap(context: LocalMapContext, f: FlightState) {
         .map((site) => ({
           id: site.id,
           kind: site.kind,
-          label: landmarkLabel((key) => context.label(key), site),
+          label: canonicalPoiName(context.content, f.galaxy, site.id) ?? context.label(site.name),
           x: site.x,
           y: site.y,
         })),

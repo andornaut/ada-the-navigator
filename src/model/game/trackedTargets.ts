@@ -5,7 +5,7 @@
 import { CAST } from "../../data/cast.ts";
 import type { JobType } from "../../data/jobs.ts";
 import { PHANTOM_FLAGSHIP } from "../../data/phantom.ts";
-import type { Vec } from "../../data/types.ts";
+import type { GalaxyNumber, Vec } from "../../data/types.ts";
 import { courierScoutTarget } from "../andromeda/index.ts";
 import {
   CARTWHEEL_APPROACH_TARGET,
@@ -13,7 +13,6 @@ import {
 } from "../cartwheel/approach/index.ts";
 import { chartsQuestId } from "../chartSales.ts";
 import { type IndicatorTarget, sunflowerApproachWaypoint } from "../indicators.ts";
-import { landmarkById, landmarkLabel } from "../landmarks.ts";
 import type { RevealedMapPlace } from "../map.ts";
 import { NEEDLE_ACTIVITY_TARGET } from "../needle/activity/index.ts";
 import { needleCourses } from "../needle/index.ts";
@@ -21,7 +20,6 @@ import type { NeedleTrackedObjective } from "../needle/runtime/index.ts";
 import type { PennyPoint } from "../pennyMarkers.ts";
 import { type PhantomContext, phantomWaypoint } from "../phantom/index.ts";
 import { taskQuestId } from "../questDetails.ts";
-import { HUB_STATION, stationDisplayName } from "../stations/index.ts";
 import type { TrackedTarget } from "../targetMarkers.ts";
 import type { FlightState, GalaxyProgress, GameState } from "../types.ts";
 import { flightWorldContext } from "../world/index.ts";
@@ -45,6 +43,7 @@ export function questTrackOwners(
 
 /** What the tracked targets read from GameModel. */
 export interface TrackedTargetContext {
+  readonly canonicalPoiName: (galaxy: GalaxyNumber, id: string) => string | undefined;
   readonly chapterContext: () => PhantomContext | undefined;
   /** The selected galaxy's progress. */
   readonly current: () => GalaxyProgress;
@@ -62,10 +61,6 @@ export interface TrackedTargetContext {
   ) => { readonly id: string; readonly story: boolean } | null;
   readonly whirlpoolDiskWaypoint: (flight: FlightState) => Vec | null;
 }
-
-/** A procedural station's map name without its galaxy word, as an edge marker's label shows it. */
-export const trackedStationName = (id: string): string =>
-  id.startsWith("station:") || id === HUB_STATION ? stationDisplayName(id) : "Station";
 
 /**
  * The tracked target in the current galaxy (gameplay/quests.md "Tracked quest objective"): the
@@ -126,13 +121,9 @@ function trackedPlace(
   id: string,
 ): TrackedTrackTarget | undefined {
   if (known.has(id) || model.markerPoint(f, id)?.known) {
-    const site = landmarkById(f.galaxy, id);
     const label =
-      id.startsWith("station:") || model.current().stations.includes(id)
-        ? trackedStationName(id)
-        : site
-          ? landmarkLabel((key) => model.label(key), site)
-          : model.destinationLabel(id);
+      model.canonicalPoiName(f.galaxy, id) ??
+      (model.current().stations.includes(id) ? model.label("station") : model.destinationLabel(id));
     return { id, label };
   }
   // A step's named place is explicitly revealed: marked at any distance, before it is placed too.
@@ -197,7 +188,8 @@ export function storyTrackTarget(
   revealed: () => readonly RevealedMapPlace[],
 ): TrackedTrackTarget | undefined {
   if (needle) {
-    const label = needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : model.label(needle.id);
+    const label =
+      needle.step === "ring" ? `Ring ${needle.ringIndex + 1}` : model.destinationLabel(needle.id);
     return trackedWaypoint(needle.id, needle.point, "destination", label);
   }
   const approach = cartwheelApproachWaypoint(f);
@@ -226,7 +218,7 @@ export function storyTrackTarget(
     const context = model.chapterContext();
     const point = context && phantomWaypoint(context);
     if (point) {
-      return trackedWaypoint(id, point, "destination", model.label(id));
+      return trackedWaypoint(id, point, "destination", model.destinationLabel(id));
     }
   }
   return undefined;

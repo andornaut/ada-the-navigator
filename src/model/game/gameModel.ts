@@ -260,6 +260,7 @@ import {
 } from "../phantom/index.ts";
 import { SEARCH_GLINT } from "../pickupBody.ts";
 import { ambientSecondThread } from "../poiDiscourse.ts";
+import { canonicalPoiName } from "../poiNames.ts";
 import type { ProceduralPoi } from "../proceduralPois.ts";
 import { holodisksHeld } from "../progress.ts";
 import {
@@ -521,12 +522,7 @@ import {
   type TaskGuidance,
   taskGuidance,
 } from "./taskGuidance.ts";
-import {
-  storyTrackTarget,
-  trackedMarkers,
-  trackedStationName,
-  type TrackedTargetContext,
-} from "./trackedTargets.ts";
+import { storyTrackTarget, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
 import {
   floatingHolodisk,
   holodiskTouched,
@@ -930,6 +926,7 @@ export class GameModel {
       state: () => this.state,
     };
     this.trackedTargets = {
+      canonicalPoiName: (galaxy, id) => this.canonicalPoiName(galaxy, id),
       chapterContext: () => this.chapterContext(),
       current: () => this.current,
       destinationLabel: (id) => this.destinationLabel(id),
@@ -2009,8 +2006,7 @@ export class GameModel {
     if (!site) {
       return null;
     }
-    const label =
-      "opportunity" in site ? this.label(site.name) : landmarkLabel((key) => this.label(key), site);
+    const label = this.canonicalPoiName(f.galaxy, id) ?? this.label(site.name);
     return { id, kind: "landmark", label, symbol: site.kind, x: site.x, y: site.y };
   }
 
@@ -2401,8 +2397,7 @@ export class GameModel {
     const details = projectMarkerDetails(
       {
         label: (key) => this.label(key),
-        placeName: (id) =>
-          stationSite(flight, id) ? this.keeperStationName(flight.galaxy, id) : undefined,
+        placeName: (id) => this.canonicalPoiName(flight.galaxy, id),
         quests: () => this.quests,
         scannableSites: () => this.scannableSites(flight),
         task: () => this.state.tasks[flight.galaxy],
@@ -3362,14 +3357,17 @@ export class GameModel {
         .map((id) => ({ id, label: this.keeperStationName(this.state.selectedGalaxy, id) })),
     ];
   }
+  private canonicalPoiName(galaxy: GalaxyNumber, id: string): string | undefined {
+    return canonicalPoiName(this.content, galaxy, id);
+  }
   private cartwheelHubName(galaxy: GalaxyNumber, id: string): string | undefined {
     return galaxy === CARTWHEEL_STORY_SHIPS.galaxy && id === HUB_STATION
-      ? this.content.chapters[galaxy]?.name
+      ? this.canonicalPoiName(galaxy, id)
       : undefined;
   }
   private destinationLabel(id: string): string {
     return (
-      this.cartwheelHubName(this.state.selectedGalaxy, id) ??
+      this.canonicalPoiName(this.state.selectedGalaxy, id) ??
       (this.label(id) ||
         (id.startsWith("settlement:")
           ? this.label("settlement")
@@ -4084,7 +4082,7 @@ export class GameModel {
     return docked && flight ? this.keeperStationName(flight.galaxy, docked) : undefined;
   }
   private keeperStationName(galaxy: GalaxyNumber, id: string): string {
-    return keeperStationName(galaxy, id);
+    return this.canonicalPoiName(galaxy, id) ?? keeperStationName(galaxy, id);
   }
   /** A tap on the keeper block: the greeting's next line, the last staying on show. */
   advanceGreeting(): void {
@@ -5820,15 +5818,12 @@ export class GameModel {
       mapped?.label ??
       (!known
         ? UNKNOWN_SIGNAL_LABEL
-        : site
-          ? "opportunity" in site
+        : (this.canonicalPoiName(f.galaxy, id) ??
+          (site
             ? this.label(site.name)
-            : landmarkLabel((key) => this.label(key), site)
-          : point?.symbol === "station"
-            ? trackedStationName(id)
-            : id === "holodisk"
-              ? this.label("mapHolodiskWaypoint")
-              : this.destinationLabel(id));
+            : point?.symbol === "station"
+              ? this.label("station")
+              : this.destinationLabel(id))));
     const waypoint = named ?? mapped;
     return {
       category: "generic",

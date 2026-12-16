@@ -6,6 +6,7 @@ import { CARTWHEEL_STORY_SHIPS } from "../data/storyShips.ts";
 import { restoreSave, SAVE_RESTORE } from "../saving/index.ts";
 import { visitCartwheelHubFixture } from "../testing/cartwheel.fixture.ts";
 import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
+import { GAME_AREA } from "./edgeMarkers.ts";
 import { ensureDestination } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { postExplorationLead } from "./jobs.ts";
@@ -57,6 +58,22 @@ describe("the mining hub as a station", () => {
       { id: HUB_STATION, label: "The Mining Hub" },
     ]);
     expect(restoreSave(model.save())?.progress[2].stations).toEqual([HUB_STATION]);
+  });
+
+  it("uses the Hub's one name across the map, tracker, Details and Station card", () => {
+    const model = atHub(true);
+    const flight = model.state.flight!;
+    const place = model.map?.places.find(({ id }) => id === HUB_STATION);
+    expect(place).toMatchObject({ identified: true, label: "The Mining Hub" });
+    expect(model.toggleMapTracking(place!)).toBe(true);
+    const marker = model
+      .targetMarkers(GAME_AREA, { readOnly: true })
+      .find(({ id }) => id === HUB_STATION);
+    expect(marker).toMatchObject({ identified: true, trackedLabel: "The Mining Hub" });
+    expect(model.markerDetails(marker!)).toMatchObject({ point: { label: "The Mining Hub" } });
+    model.state.docked = HUB_STATION;
+    expect(model.dockedStationName).toBe("The Mining Hub");
+    expect(flight.track).toMatchObject({ id: HUB_STATION, kind: "point" });
   });
 
   it("offers Deposit while Ada carries ore, then Dock, with no Talk", () => {

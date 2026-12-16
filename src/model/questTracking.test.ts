@@ -11,10 +11,10 @@ import { chartsQuestId } from "./chartSales.ts";
 import { GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight, ensureDestinationAt, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
-import { landmarkSites } from "./landmarks.ts";
+import { landmarkLabel, landmarkSites } from "./landmarks.ts";
 import type { MapPlace } from "./map.ts";
 import { markerKnowledgeStore } from "./markerBindings.ts";
-import { flightStationContext, worldStationsNear } from "./stations/index.ts";
+import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, HeldJob } from "./types.ts";
 import { flightWorldContext, worldPoint } from "./world/index.ts";
 
@@ -297,6 +297,39 @@ function mapPlace(model: GameModel, id: string): MapPlace {
 }
 
 describe("edge marker point tracking", () => {
+  it("uses one disclosed name across Local Map, tracked HUD and marker Details", () => {
+    const { flight, growers, model, progress } = fixture();
+    progress.resolved = true;
+    const station = worldStationsNear(flightStationContext(flight), ECONOMY, 1, 40_000, {
+      x: 0,
+      y: 0,
+    })[0]!;
+    ensureStation(CONTENT, station.id, flight);
+    progress.stations.push(station.id);
+    const site = landmarkSites(1).find(({ nameWords }) => nameWords !== undefined)!;
+    progress.charted.push(site.id);
+    exploreAround(progress, [station, site, growers]);
+
+    for (const [point, name] of [
+      [growers, "Growers' Outpost"],
+      [station, stationDisplayName(station.id)],
+      [site, landmarkLabel((key) => CONTENT.labels[key]!, site)],
+    ] as const) {
+      flight.player = { x: point.x, y: point.y + 1000 };
+      expect(mapPlace(model, point.id)).toMatchObject({ identified: true, label: name });
+      expect(model.toggleMapTracking(mapPlace(model, point.id))).toBe(true);
+      const marker = model
+        .targetMarkers(GAME_AREA, { readOnly: true })
+        .find(({ id }) => id === point.id);
+      expect(marker).toMatchObject({ identified: true, trackedLabel: name });
+      expect(model.markerDetails(marker!)).toMatchObject({ point: { label: name } });
+      expect(model.toggleMapTracking(mapPlace(model, point.id))).toBe(true);
+    }
+
+    model.state.docked = station.id;
+    expect(model.dockedStationName).toBe(stationDisplayName(station.id));
+  });
+
   it("toggles the same unknown marker twice outside the explored map, replacing the quest track", () => {
     const { flight, growers, model, progress, salvagers, workshop } = fixture();
     progress.known = progress.known.filter((id) => id !== growers.id);
@@ -310,6 +343,8 @@ describe("edge marker point tracking", () => {
     const markers = () => model.targetMarkers(GAME_AREA, { readOnly: true });
     const marker = markers().find(({ id }) => id === growers.id)!;
     expect(marker).toMatchObject({ identified: false });
+    expect(model.markerDetails(marker)).toMatchObject({ point: { identified: false } });
+    expect(model.markerDetails(marker)?.point).not.toHaveProperty("label");
     expect(model.map?.places.some(({ id }) => id === growers.id)).toBe(false);
     expect(model.markerPointTracking(marker)).toEqual({ kind: "other", tracked: false });
     expect(model.markerPointTracking({ ...marker })).toBeNull();
