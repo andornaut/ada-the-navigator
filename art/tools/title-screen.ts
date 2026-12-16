@@ -5,6 +5,7 @@
 // public/art/title-screen.json, with the core manifest's `title-` entries and `titleScreen` link.
 // Rebuild with `node art/tools/title-screen.ts`; reruns are byte-identical.
 import { deepStrictEqual } from "node:assert";
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 
 import { filledImage } from "@andornaut/art-kit/build/raster";
@@ -345,23 +346,15 @@ if (filesOnly) {
     { entries: titleEntries, link: "/art/title-screen.json" },
     "Title manifest registrations changed. Run the aggregate art build.",
   );
+  let installed: string;
   let installedShip;
   try {
-    const installed =
+    installed =
       process.env.ADA_ART_INSTALLED_TITLE ?? readFileSync(`${art}title-screen.json`, "utf8");
-    const receipt = JSON.parse(
-      readFileSync(new URL("../title-fingerprints.json", import.meta.url), "utf8"),
-    ) as { outputs: Record<string, string> };
-    if (
-      createHash("sha256").update(installed).digest("hex") !==
-      receipt.outputs["public/art/title-screen.json"]
-    ) {
-      throw new Error("Installed title data does not match the recorded title output");
-    }
     installedShip = aboardTitleShip(JSON.parse(installed).ship);
   } catch (cause) {
     throw new Error(
-      "Installed title data is missing, invalid, or differs from its receipt. Run the aggregate title and world art build.",
+      "Installed title data is missing or invalid. Run the aggregate title and world art build.",
       { cause },
     );
   }
@@ -370,6 +363,29 @@ if (filesOnly) {
     installedShip,
     "Title ship inputs for aboard changed. Run the aggregate title and world art build.",
   );
+  const receipt = JSON.parse(
+    readFileSync(new URL("../title-fingerprints.json", import.meta.url), "utf8"),
+  ) as { outputs: Record<string, string> };
+  if (
+    createHash("sha256").update(installed).digest("hex") !==
+    receipt.outputs["public/art/title-screen.json"]
+  ) {
+    try {
+      execFileSync(
+        process.execPath,
+        [fileURLToPath(new URL("./aboard.ts", import.meta.url)), "--verify"],
+        {
+          env: { ...process.env, ADA_ART_INSTALLED_TITLE: installed },
+          stdio: ["ignore", "ignore", "pipe"],
+        },
+      );
+    } catch (cause) {
+      throw new Error(
+        "Installed title data differs from its receipt and Aboard parity failed. Run the aggregate title and world art build.",
+        { cause },
+      );
+    }
+  }
 }
 writeFileSync(`${art}ui/title-wordmark.svg`, svgText(mark.svg));
 writePng(`${art}title-field.png`, field(), true);

@@ -4,6 +4,7 @@
 // Usage: node art/tools/aboard.ts writes public/art/aboard-holodisk-sheet.svg and
 // public/art/aboard.json, places the holodisk frames' core manifest entries and links aboard.json
 // as `aboard`. Reruns are byte-identical.
+import { deepStrictEqual } from "node:assert";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -11,7 +12,7 @@ import { packAtlas } from "@andornaut/art-kit/build/atlasLayout";
 
 import { jetPlumes, readEngineJets, readJetMouths } from "../../src/art/shipJets.ts";
 import { aboardTitleShip } from "./aboard-title-ship.ts";
-import { editManifest, linkData, placeEntries } from "./manifest.ts";
+import { editManifest, linkData, placeEntries, readManifest } from "./manifest.ts";
 import { INK } from "./palette.ts";
 import { json, SHIP_HEADING_CONTRACT } from "./projection.ts";
 import { FRAME } from "./ship-model.ts";
@@ -36,7 +37,12 @@ const ASTRA = "#8fe0f2";
 const HOLDS = [400, 250, 400, 600];
 
 // The title ship's frame (title-screen.json) and its hull faces in the material geometry.
-const titleShip = aboardTitleShip(readJson("title-screen.json").ship);
+const verify = process.argv.includes("--verify");
+const title =
+  verify && process.env.ADA_ART_INSTALLED_TITLE !== undefined
+    ? JSON.parse(process.env.ADA_ART_INSTALLED_TITLE)
+    : readJson("title-screen.json");
+const titleShip = aboardTitleShip(title.ship);
 const HEADING = titleShip.frame;
 const materials = readJson("ship-materials.json") as {
   paths: string[];
@@ -174,28 +180,20 @@ const roots = frames.map(({ id, body }, k) => {
   const { x, y } = slots[k]!;
   return `<svg id="${id}" x="${x}" y="${y}" width="${box.width}" height="${box.height}" viewBox="${box.x} ${box.y} ${box.width} ${box.height}">${body}</svg>`;
 });
-writeFileSync(
-  art + sheetFile,
-  `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${page.height}" viewBox="0 0 ${wide} ${page.height}">${roots.join("")}</svg>\n`,
-);
-
+const sheet = `<svg xmlns="http://www.w3.org/2000/svg" width="${wide}" height="${page.height}" viewBox="0 0 ${wide} ${page.height}">${roots.join("")}</svg>\n`;
 const at = { x: box.x, y: box.y };
-placeEntries(
-  "core",
-  "aboard",
-  ids.map((id) => ({
-    id,
-    path: `/art/${sheetFile}`,
-    width: box.width,
-    height: box.height,
-    displayWidth: box.width,
-    displayHeight: box.height,
-    facing: "front",
-    pivot: { x: 0, y: 0 },
-    at,
-    svgSheet: true,
-  })),
-);
+const entries = ids.map((id) => ({
+  id,
+  path: `/art/${sheetFile}`,
+  width: box.width,
+  height: box.height,
+  displayWidth: box.width,
+  displayHeight: box.height,
+  facing: "front",
+  pivot: { x: 0, y: 0 },
+  at,
+  svgSheet: true,
+}));
 
 // The aboard canvas, placed by the story camera as a story background is (storybook.md#canvas):
 // the ship's frame box on it, and its subject band, everything aboard pages draw (the ship ink
@@ -221,37 +219,49 @@ const ship = {
 };
 const subject = { top: BAND_TOP, bottom: BAND_TOP + bandRows(size) };
 
-writeFileSync(
-  `${art}aboard.json`,
-  json({
-    version: 1,
-    shipHeadings: SHIP_HEADING_CONTRACT,
-    frame: HEADING,
-    field: { zoom: FIELD_ZOOM },
-    canvas: CANVAS,
-    // The title ship's 96 px frame drawn `size` square about `centre`, canvas logical px.
-    ship,
-    subject,
-    emergency: EMERGENCY,
-    // The holodisk sequence in story-overnight.json's step schema; each overlay's `at` is its
-    // top-left in the ship's frame px, drawn at the ship frame's scale.
-    holodisk: {
-      overlays: Object.fromEntries(ids.map((id) => [id, { at }])),
-      steps: ids.map((id, k) => ({ overlay: id, fadeMs: 0, holdMs: HOLDS[k] })),
-      durationMs: HOLDS.reduce((sum, ms) => sum + ms, 0),
-      reducedMotion: [
-        { overlay: ids[0], fadeMs: 0, holdMs: 0 },
-        { overlay: ids[3], fadeMs: 300, holdMs: 0 },
-      ],
-      reducedMotionMs: 300,
-      exitFadeMs: 200,
-    },
-  }),
-);
-editManifest("core", (manifest) => {
-  delete (manifest as Record<string, unknown>).aboardHolodisk;
+const aboard = json({
+  version: 1,
+  shipHeadings: SHIP_HEADING_CONTRACT,
+  frame: HEADING,
+  field: { zoom: FIELD_ZOOM },
+  canvas: CANVAS,
+  // The title ship's 96 px frame drawn `size` square about `centre`, canvas logical px.
+  ship,
+  subject,
+  emergency: EMERGENCY,
+  // The holodisk sequence in story-overnight.json's step schema; each overlay's `at` is its
+  // top-left in the ship's frame px, drawn at the ship frame's scale.
+  holodisk: {
+    overlays: Object.fromEntries(ids.map((id) => [id, { at }])),
+    steps: ids.map((id, k) => ({ overlay: id, fadeMs: 0, holdMs: HOLDS[k] })),
+    durationMs: HOLDS.reduce((sum, ms) => sum + ms, 0),
+    reducedMotion: [
+      { overlay: ids[0], fadeMs: 0, holdMs: 0 },
+      { overlay: ids[3], fadeMs: 300, holdMs: 0 },
+    ],
+    reducedMotionMs: 300,
+    exitFadeMs: 200,
+  },
 });
-linkData("core", { aboard: "/art/aboard.json" });
+if (verify) {
+  const core = readManifest("core");
+  deepStrictEqual(
+    core.assets.filter(({ id }) => id.startsWith("aboard")),
+    entries,
+  );
+  deepStrictEqual(core.aboard, "/art/aboard.json");
+  deepStrictEqual(Object.hasOwn(core, "aboardHolodisk"), false);
+  deepStrictEqual(readFileSync(art + sheetFile, "utf8"), sheet);
+  deepStrictEqual(readFileSync(`${art}aboard.json`, "utf8"), aboard);
+} else {
+  writeFileSync(art + sheetFile, sheet);
+  placeEntries("core", "aboard", entries);
+  writeFileSync(`${art}aboard.json`, aboard);
+  editManifest("core", (manifest) => {
+    delete (manifest as Record<string, unknown>).aboardHolodisk;
+  });
+  linkData("core", { aboard: "/art/aboard.json" });
+}
 
 const round1 = (v: number) => Math.round(v * 10) / 10;
 const toCanvas = (y: number) => ship.centre.y + ((y - FRAME / 2) * size) / FRAME;
