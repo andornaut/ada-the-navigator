@@ -1520,7 +1520,7 @@ describe("upgrade effects", () => {
       expect(tuning.shieldMax / tuning.shieldRechargeRate).toBeCloseTo(fill, 9);
       expect(tuning.physics.maxSpeed).toBe(speed);
       expect(tuning.physics.accelerationSeconds).toBeCloseTo(acceleration, 5);
-      expect(tuning.physics.brakingSeconds).toBe(250 / (0.99 * speed));
+      expect(tuning.physics.brakingSeconds).toBe(300 / (0.99 * speed));
       expect(tuning.physics.aimTurnSeconds).toBe(aimTurn);
       expect(tuning.physics.turnSeconds).toBe(turn);
     },
@@ -1531,13 +1531,13 @@ describe("upgrade effects", () => {
     [2, 200],
     [3, 225],
     [4, 250],
-  ])("coasts about 250 units from engine level %i's top speed in clear space", (engine, top) => {
+  ])("coasts about 300 units from engine level %i's top speed in clear space", (engine, top) => {
     const value = flight();
     value.levels.engine = engine;
     value.velocity = { x: top, y: 0 };
     const start = value.player.x;
     const step = SIMULATION_STEP_SECONDS;
-    const timeToThreshold = (250 / (0.99 * top)) * Math.log(100);
+    const timeToThreshold = (300 / (0.99 * top)) * Math.log(100);
     const finalTick = Math.floor(timeToThreshold / step) + 1;
     for (let tick = 1; tick < finalTick; tick++) {
       stepFlight(CONTENT, step, idle, value);
@@ -1546,8 +1546,8 @@ describe("upgrade effects", () => {
     stepFlight(CONTENT, step, idle, value);
     expect(value.velocity).toEqual({ x: 0, y: 0 });
     // The pilot advances using each slice's ending velocity, rounding the coast down.
-    expect(value.player.x - start).toBeGreaterThan(250 - top * step);
-    expect(value.player.x - start).toBeLessThanOrEqual(250);
+    expect(value.player.x - start).toBeGreaterThan(300 - top * step);
+    expect(value.player.x - start).toBeLessThanOrEqual(300);
   });
 
   it.each([

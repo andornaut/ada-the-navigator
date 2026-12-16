@@ -279,8 +279,8 @@ describe("Needle contextual Use and automatic guidance", () => {
     expect(lit()).toBe(4);
     expect(model.state.flight!.needle?.eyeBend).toBe(true);
     expect(needleCourses(model.state.flight!)!.eye.gates[4]).toEqual(gate);
-    // A coast from top speed falls below the gate's half speed after about 91 units.
-    approach(130);
+    // A coast from top speed falls below the gate's half speed after about 110 units.
+    approach(160);
     for (let frame = 0; frame < 120 && lit() === 4; frame++) {
       model.step(SIMULATION_STEP_SECONDS, idle);
     }

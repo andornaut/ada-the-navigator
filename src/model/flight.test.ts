@@ -368,7 +368,7 @@ it("stops movement and fresh exploration after released controls finish braking"
   const flight = empty();
   flight.player = { x: 100, y: 100 };
   stepFlight(CONTENT, 0.2, { ...idle, move: { x: 1, y: 0 } }, flight);
-  stepFlight(CONTENT, 5, idle, flight);
+  stepFlight(CONTENT, 8, idle, flight);
   const position = { ...flight.player };
   const explored = flight.freshDistance;
   stepFlight(CONTENT, 1, idle, flight);
@@ -755,12 +755,12 @@ describe("analog movement speed", () => {
   });
 
   it.each([
-    [1, 175, 1.2, 6.65],
-    [2, 200, 1.1, 5.82],
-    [3, 225, 1, 5.18],
-    [4, 250, 0.9, 4.67],
+    [1, 175, 1.2, 7.97],
+    [2, 200, 1.1, 6.98],
+    [3, 225, 1, 6.2],
+    [4, 250, 0.9, 5.58],
   ])(
-    "reaches 90%% speed on schedule and coasts about 250 units at engine level %i",
+    "reaches 90%% speed on schedule and coasts about 300 units at engine level %i",
     (level, top, t90, stop) => {
       const dt = SIMULATION_STEP_SECONDS;
       const flight = empty();
@@ -780,7 +780,7 @@ describe("analog movement speed", () => {
       const start = { ...flight.player };
       let ticks = 0;
       let lastSpeed = top;
-      while (speed(flight) > 0 && ticks * dt < 8) {
+      while (speed(flight) > 0 && ticks * dt < 9) {
         lastSpeed = speed(flight);
         stepFlight(CONTENT, dt, idle, flight);
         ticks++;
@@ -788,8 +788,8 @@ describe("analog movement speed", () => {
       const distance = flight.player.x - start.x;
       expect(ticks * dt).toBeCloseTo(stop, 1);
       // The 60 Hz step lands slightly short of the continuous coast distance.
-      expect(distance).toBeGreaterThanOrEqual(250 * 0.985);
-      expect(distance).toBeLessThanOrEqual(250);
+      expect(distance).toBeGreaterThanOrEqual(300 * 0.985);
+      expect(distance).toBeLessThanOrEqual(300);
       expect(flight.player.y).toBe(start.y);
       expect(lastSpeed).toBeGreaterThanOrEqual(0.01 * top);
       expect(lastSpeed).toBeLessThan(0.011 * top);
