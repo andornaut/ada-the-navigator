@@ -18,6 +18,7 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
 import { jumpPhase } from "./jump-check.ts";
+import { portraitsPhase } from "./portraits-check.ts";
 import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 import { uiBuildPhase } from "./ui-build-phase.ts";
@@ -388,6 +389,7 @@ async function previewPhase() {
 }
 
 const phases = {
+  portraits: portraitsPhase(sharedInputs),
   "story-compositions": storyCompositionsPhase(sharedInputs),
   "app-icon": {
     check: { paths: ["public/art/app-icon", "art/review/app-icon-contact-sheet.png"] },
@@ -475,7 +477,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | jump | ui | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | portraits | jump | ui | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -510,6 +512,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "title" &&
       phase !== "ship-retro-jets" &&
       phase !== "story-compositions" &&
+      phase !== "portraits" &&
       phase !== "jump" &&
       phase !== "ui" &&
       phase !== "fonts")

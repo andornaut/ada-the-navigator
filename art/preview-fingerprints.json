@@ -10,7 +10,7 @@
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "1835d9e9d2417212e5b8548caaf60fb208063dd0be84ea39c9666feb4339f878",
+    "art/build.ts": "4a72436915af157d8a3740c370d5ffc148c783916d89e9f59e6dc1bbfeece5b7",
     "art/tools/galaxy-previews.ts": "332e9b93ef356bc7a14f5602dc613ed2894392b4b5255cbc54f012a4810b432f",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
