@@ -17,6 +17,7 @@ import { buildCommand, buildOrder, type BuildSets } from "@andornaut/art-kit/bui
 
 import { collectUiStrings, uiStringsExport } from "../tools/ui-strings-collect.ts";
 import paths from "./build-paths.json" with { type: "json" };
+import { jumpPhase } from "./jump-check.ts";
 import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
 
@@ -450,6 +451,7 @@ const phases = {
       sharedInputs,
     },
   },
+  jump: jumpPhase(sharedInputs),
   fonts: {
     check: { paths: paths.fonts },
     // Finish all Art changes before this phase reads their finished metadata.
@@ -471,7 +473,7 @@ const phases = {
 
 const usage = [
   "Usage: node art/build.ts [--check] [SET...] | --check-inventory | --validate",
-  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | fonts)",
+  "       node art/build.ts (--plan | --regenerate | --regenerate-all) (app-icon | controls | previews | title | ship-retro-jets | story-compositions | jump | fonts)",
 ].join("\n");
 const args = process.argv.slice(2);
 const [mode, phase] = args;
@@ -506,6 +508,7 @@ if (mode === "--check-inventory" && args.length === 1) {
       phase !== "title" &&
       phase !== "ship-retro-jets" &&
       phase !== "story-compositions" &&
+      phase !== "jump" &&
       phase !== "fonts")
   ) {
     console.error(usage);

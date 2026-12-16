@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "07ae8dd205766531a885842b30a4899a5f277789792c445ff54b4cb375fb1994",
+    "art/build.ts": "1d84d34e8a60394814818ac9a1e825605997f68886aa24c920412b47afe3daac",
     "art/sources/fonts/liberation/LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
     "art/sources/fonts/liberation/LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
     "art/tools/ui-fonts.ts": "ca371df46ed5bc9072ebfcdfde822de8ccb5cdb8acf6bdd01bdf01c5a4ec9757",
