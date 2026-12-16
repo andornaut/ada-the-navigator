@@ -50,12 +50,47 @@ import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
 import { jumpScene } from "./sceneJump.ts";
 import {
   finishRescueReceipt,
+  rescueGlideSeconds,
   type RescueHandoffDisplay,
   rescueHandoffLine,
 } from "./sceneRescueHandoff.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 describe("rescue receipt completion", () => {
+  it.each([
+    ["a seed pod", false, 1, 1.3],
+    ["a scrap barge", false, 0.4, 0.7],
+    ["a seed pod", true, 1, 0.2],
+  ] as const)("times the %s receipt with reduced motion %s", (item, reducedMotion, glide, end) => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    model.startGalaxy(1);
+    const flight = model.state.flight!;
+    const target = { id: "station", x: 0, y: 0 };
+    const display: RescueHandoffDisplay = {
+      flight,
+      handoff: {
+        contact: { name: "Astra", speaker: "astra" },
+        craft: { ...target, item },
+        galaxy: 1,
+        quest: {
+          icon: { jobType: "rescue", symbol: "job" },
+          id: "test:rescue",
+          itemText: item,
+          name: item,
+        },
+        recipient: target,
+        reward: { amount: 100, kind: "stardust" },
+      },
+      started: 0,
+    };
+
+    expect(rescueGlideSeconds(display.handoff)).toBe(glide);
+    flight.time = end - 0.001;
+    expect(rescueHandoffLine(display, reducedMotion)).toBeNull();
+    flight.time = end;
+    expect(rescueHandoffLine(display, reducedMotion)?.quest?.reward).toBeDefined();
+  });
+
   it.each(["elapsed", "dismissed"] as const)("finishes an exposed receipt once when %s", (end) => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);

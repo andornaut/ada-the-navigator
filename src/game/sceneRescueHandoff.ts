@@ -6,7 +6,8 @@ import { fill, fillDialogueSlot, type FlightState } from "../model/index.ts";
 import type { ConversationLineView } from "../ui/conversation/index.ts";
 import { chipGlyph } from "../ui/map/index.ts";
 
-export const GLIDE_SECONDS = 0.4;
+const GLIDE_SECONDS = 0.4;
+const SEED_POD_GLIDE_SECONDS = 1;
 const TELEPORT_SECONDS = 0.3;
 export const REDUCED_FADE_SECONDS = 0.2;
 
@@ -20,8 +21,14 @@ export interface RescueHandoffDisplay {
   dismissed?: boolean;
 }
 
-export function rescueHandoffSeconds(reducedMotion: boolean): number {
-  return reducedMotion ? REDUCED_FADE_SECONDS : GLIDE_SECONDS + TELEPORT_SECONDS;
+export function rescueGlideSeconds(handoff: RescueHandoff): number {
+  return handoff.galaxy === 1 && handoff.craft.item === "a seed pod"
+    ? SEED_POD_GLIDE_SECONDS
+    : GLIDE_SECONDS;
+}
+
+export function rescueHandoffSeconds(handoff: RescueHandoff, reducedMotion: boolean): number {
+  return reducedMotion ? REDUCED_FADE_SECONDS : rescueGlideSeconds(handoff) + TELEPORT_SECONDS;
 }
 
 /** Complete only an exposed receipt, whether its timer elapsed or Ada dismissed it. */
@@ -38,7 +45,7 @@ export function rescueHandoffLine(
   reducedMotion: boolean,
 ): ConversationLineView | null {
   const { flight, handoff, started } = display;
-  if (display.dismissed || flight.time - started < rescueHandoffSeconds(reducedMotion)) {
+  if (display.dismissed || flight.time - started < rescueHandoffSeconds(handoff, reducedMotion)) {
     return null;
   }
   const { name, portrait, speaker } = handoff.contact;
