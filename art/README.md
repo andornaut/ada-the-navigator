@@ -269,14 +269,16 @@ from another game's build pipeline are required.
 Routine unfiltered tests run `node art/build.ts --validate`. This checks the
 whole shipped inventory against [build-paths.json](build-paths.json), then checks
 committed input and output fingerprints for app icons, controls, galaxy previews,
-title art, ship retro jets, Story Compositions, quantum jump art and AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer checks and need the
-deterministic rebuild check for freshness after relevant changes.
+title art, ship retro jets, Story Compositions, quantum jump art, UI art and
+AdaUI fonts. It runs zero producers. Other groups retain inventory and consumer
+checks and need the deterministic rebuild check for freshness after relevant
+changes.
 
 Use `node art/build.ts --plan` with `app-icon`, `controls`, `previews`, `title`,
-`ship-retro-jets`, `story-compositions`, `jump` or `fonts` to identify affected outputs. In a writable isolated build checkout, use
-`--regenerate` with the same phase to rebuild
-affected outputs and update its receipt. Review and version the receipt with
-the source and produced bytes. Use `--regenerate-all` with the phase if its
+`ship-retro-jets`, `story-compositions`, `jump`, `ui` or `fonts` to identify
+affected outputs. In a writable isolated build checkout, use `--regenerate`
+with the same phase to rebuild affected outputs and update its receipt. Review
+and version the receipt with the source and produced bytes. Use `--regenerate-all` with the phase if its
 declarations change. Run fonts after the Art outputs: the required character
 set comes from the finished Art JSON, the shipped game source, the play page
 and imported Game Kit strings. Wording that preserves the set of code points
@@ -303,6 +305,12 @@ The `jump` phase stages six files and verifies shared manifests and ship materia
 before installing them. For changes to shared jump metadata or ship materials,
 run `node art/build.ts jump`, then `node art/build.ts --regenerate-all jump`
 to refresh the receipt.
+
+The `ui` phase owns the HUD discs, UI sprites, packed icon sheets, UI manifest
+and staged UI rows. Run it after World has produced the Holodisk sprite pair
+and Controls has produced the pause sprite metadata. Its plan checks the
+effective light-field ink and outline and the layout values used by the HUD and
+touch chrome.
 
 For a producer or asset input change, identify the affected sets in
 [build.ts](build.ts) and run `tests/container/run test:art SET...`. The build
