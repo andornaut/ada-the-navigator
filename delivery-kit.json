@@ -28,6 +28,9 @@
       }
     ]
   },
+  "ci": {
+    "requiredNames": ["AI attributions", "Changes", "Lint", "Test"]
+  },
   "deploy": {
     "mode": "cloudflare",
     "skipPattern": "(\\.md$|^art/|^gameplay/)"
