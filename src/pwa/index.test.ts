@@ -430,13 +430,13 @@ describe("launch", () => {
     expect(states).toEqual(["unavailable", "updating"]);
   });
 
-  it.each([false, true])("asks for persistent storage as the installed app: %s", async (app) => {
+  it.each([false, true])("asks for persistent storage, installed or not: %s", async (app) => {
     const { requestPersistentStorage } =
       await import("@andornaut/game-kit/runtime/web/pwa/storagePersistence");
     stubDevice({ app });
     const pwa = await import("./index.ts");
     pwa.setupPhoneApp();
-    expect(vi.mocked(requestPersistentStorage)).toHaveBeenCalledExactlyOnceWith(app, undefined);
+    expect(vi.mocked(requestPersistentStorage)).toHaveBeenCalledExactlyOnceWith(undefined);
   });
 });
 

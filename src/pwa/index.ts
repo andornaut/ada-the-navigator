@@ -15,7 +15,6 @@ import type {
 import {
   type InstallFlow,
   type InstallOutcome,
-  pageRunsAsApp,
   watchInstall,
 } from "@andornaut/game-kit/runtime/web/pwa/dom/installFlow";
 import {
@@ -126,12 +125,9 @@ function guardBack(): void {
 export function setupPhoneApp(): void {
   installFlow();
   guardBack();
-  // Asked once per launch of the installed app, never in a browser tab. Not waited for: the game
-  // runs whatever the browser answers, or if it never does.
-  void requestPersistentStorage(
-    pageRunsAsApp(window),
-    "storage" in navigator ? navigator.storage : undefined,
-  );
+  // Asked once per launch, installed or in a browser tab, unless storage is persisted already.
+  // Not waited for: the game runs whatever the browser answers, or if it never does.
+  void requestPersistentStorage("storage" in navigator ? navigator.storage : undefined);
   screenWakeLock = createScreenWakeLock(
     window,
     document,

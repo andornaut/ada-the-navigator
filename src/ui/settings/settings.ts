@@ -18,7 +18,7 @@ import { prefersReducedMotion } from "@andornaut/game-kit/runtime/web/ui/dom/red
 import {
   type GraphicsContext,
   mountGraphicsStatus,
-} from "@andornaut/game-kit/runtime/web/view/graphicsStatus";
+} from "@andornaut/game-kit/runtime/web/view/dom/graphicsStatus";
 
 import { CONTENT } from "../../data/content.ts";
 import { SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
