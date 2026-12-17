@@ -69,12 +69,14 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0498 | Share duplicated helpers and finish the remaining layer moves             | [ada-0498.md](../work/ada-0498.md) |
 | ada-0531 | Prune the routine test suite                                              | [ada-0531.md](../work/ada-0531.md) |
 | ada-0560 | Refine source layout and cooperating interfaces                           | [ada-0560.md](../work/ada-0560.md) |
+| ada-0562 | Refactor Ada's private module boundaries                                  | [ada-0562.md](../work/ada-0562.md) |
 | ada-0579 | Pin source and test tooling to Node 24.23.0                               | [ada-0579.md](../work/ada-0579.md) |
 | ada-0585 | Pin Markdown checks to markdownlint-cli2 0.24.2                           | [ada-0585.md](../work/ada-0585.md) |
 | ada-0588 | Qualify the Delivery Kit 8.10.0 app pin                                   | [ada-0588.md](../work/ada-0588.md) |
 | ada-0591 | Prepare the GitHub CI delivery build                                      | [ada-0591.md](../work/ada-0591.md) |
 | ada-0592 | Qualify the Delivery Kit 8.10.1 app pin                                   | [ada-0592.md](../work/ada-0592.md) |
 | ada-0604 | Use a supported patched minimatch in the lint tooling                     | [ada-0604.md](../work/ada-0604.md) |
+| ada-0659 | Audit and adopt reusable Game Kit features                                | [ada-0659.md](../work/ada-0659.md) |
 | ada-0660 | Reduce intermittent flight and map slowdowns                              | [ada-0660.md](../work/ada-0660.md) |
 | ada-0699 | Audit hidden flight rendering under full-screen overlays                  | [ada-0699.md](../work/ada-0699.md) |
 | ada-0661 | Reuse the Delivery Kit Docker setup in CI                                 | [ada-0661.md](../work/ada-0661.md) |
@@ -83,3 +85,10 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0678 | Pin published Delivery Kit 11.1.0                                         | [ada-0678.md](../work/ada-0678.md) |
 | ada-0687 | Pin published Delivery Kit 11.2.0                                         | [ada-0687.md](../work/ada-0687.md) |
 | ada-0718 | Pin published Delivery Kit 12.2.0                                         | [ada-0718.md](../work/ada-0718.md) |
+| ada-0735 | Bring the routine Ada test gate under ten minutes                         | [ada-0735.md](../work/ada-0735.md) |
+| ada-0736 | Adopt shared art validation and rebuild selection                         | [ada-0736.md](../work/ada-0736.md) |
+| ada-0756 | Adopt Game Kit 0.179.1 focus fixes                                        | [ada-0756.md](../work/ada-0756.md) |
+| ada-0758 | Shorten Ada's scheduled pre-push gate                                     | [ada-0758.md](../work/ada-0758.md) |
+| ada-0759 | Adopt Delivery Kit 12.3.0                                                 | [ada-0759.md](../work/ada-0759.md) |
+| ada-0768 | Pin ShellCheck 0.12.0 in Ada check images                                 | [ada-0768.md](../work/ada-0768.md) |
+| ada-0769 | Adopt Delivery Kit 12.4.0                                                 | [ada-0769.md](../work/ada-0769.md) |

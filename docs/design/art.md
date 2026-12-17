@@ -127,6 +127,7 @@ Reference: [art](../../art/README.md).
 | ada-0449 | Recolor Ada's Rapid and Heavy Missiles                                    | [ada-0449.md](../work/ada-0449.md) |
 | ada-0488 | Redraw Earth story backgrounds as pixel scenes around a house cutaway     | [ada-0488.md](../work/ada-0488.md) |
 | ada-0495 | Redraw the soft space backdrops in flat tones                             | [ada-0495.md](../work/ada-0495.md) |
+| ada-0643 | Preserve asteroid art during destruction                                  | [ada-0643.md](../work/ada-0643.md) |
 | ada-0677 | Reuse Art Kit raster operations in art producers                          | [ada-0677.md](../work/ada-0677.md) |
 | ada-0684 | Stage enemy ship defeat effects by hull size                              | [ada-0684.md](../work/ada-0684.md) |
 | ada-0685 | Reuse published runtime RGB byte conversion in backdrops                  | [ada-0685.md](../work/ada-0685.md) |

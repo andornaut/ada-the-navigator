@@ -34,6 +34,7 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0522 | Track destinations from the Local Map                                        | [ada-0522.md](../work/ada-0522.md) |
 | ada-0525 | Match the Local Map action colors                                            | [ada-0525.md](../work/ada-0525.md) |
 | ada-0527 | Shorten the Local Map travel label                                           | [ada-0527.md](../work/ada-0527.md) |
+| ada-0529 | Reconcile Gameplay documentation and the player guide                        | [ada-0529.md](../work/ada-0529.md) |
 | ada-0532 | Keep station jobs and projects in place when selected                        | [ada-0532.md](../work/ada-0532.md) |
 | ada-0533 | Track and untrack points from flight marker details                          | [ada-0533.md](../work/ada-0533.md) |
 | ada-0534 | Stabilize tracked badges along viewport edges                                | [ada-0534.md](../work/ada-0534.md) |
@@ -52,6 +53,16 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0554 | Award exploration badges for complete map coverage                           | [ada-0554.md](../work/ada-0554.md) |
 | ada-0555 | Award equipment and combat achievement milestones                            | [ada-0555.md](../work/ada-0555.md) |
 | ada-0557 | Award 100 Stardust for completed Phantom finales                             | [ada-0557.md](../work/ada-0557.md) |
+| ada-0563 | Keep Use callouts and tracked markers clear of each other                    | [ada-0563.md](../work/ada-0563.md) |
+| ada-0564 | Give and repeat the current task objective through Astra                     | [ada-0564.md](../work/ada-0564.md) |
+| ada-0565 | Repeat Astra’s chart-sale direction at a scanned landmark                    | [ada-0565.md](../work/ada-0565.md) |
+| ada-0566 | Use Track and Untrack for tracking buttons                                   | [ada-0566.md](../work/ada-0566.md) |
+| ada-0567 | Acknowledge completed steps in Astra’s quest reminders                       | [ada-0567.md](../work/ada-0567.md) |
+| ada-0569 | Fix tracking and names in flight marker details                              | [ada-0569.md](../work/ada-0569.md) |
+| ada-0570 | Share tracking behavior across flight markers, the Local Map and Quests      | [ada-0570.md](../work/ada-0570.md) |
+| ada-0572 | Anchor in-world target markers above object artwork                          | [ada-0572.md](../work/ada-0572.md) |
+| ada-0573 | Keep tracked badges steady when Use replaces the world pin                   | [ada-0573.md](../work/ada-0573.md) |
+| ada-0574 | Show Shop quotes consistently in lists and details                           | [ada-0574.md](../work/ada-0574.md) |
 | ada-0575 | Match Station job descriptions to Shop description gray                      | [ada-0575.md](../work/ada-0575.md) |
 | ada-0576 | Share the item detail modal layout                                           | [ada-0576.md](../work/ada-0576.md) |
 | ada-0577 | Add space between detail title icons and labels                              | [ada-0577.md](../work/ada-0577.md) |
@@ -59,6 +70,7 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0581 | Remove the duplicate Achievements summary gap                                | [ada-0581.md](../work/ada-0581.md) |
 | ada-0593 | Use enabled Shop detail icons for owned items                                | [ada-0593.md](../work/ada-0593.md) |
 | ada-0594 | Show upgrade levels consistently in Shop details                             | [ada-0594.md](../work/ada-0594.md) |
+| ada-0652 | Give interactable points actionable guidance                                 | [ada-0652.md](../work/ada-0652.md) |
 | ada-0663 | Make Hammer's Ore cache clear and worthwhile                                 | [ada-0663.md](../work/ada-0663.md) |
 | ada-0669 | Remove Hammer's cache marker after pickup                                    | [ada-0669.md](../work/ada-0669.md) |
 | ada-0674 | Count prior Ore toward Cartwheel’s final story milestone                     | [ada-0674.md](../work/ada-0674.md) |
@@ -77,3 +89,10 @@ repeatable activities, achievements, markers and scan feedback.
 | ada-0722 | Warn about Restart, dropped progress and active escorts                      | [ada-0722.md](../work/ada-0722.md) |
 | ada-0723 | Clarify remote Drop and mark the visiting-board receipt                      | [ada-0723.md](../work/ada-0723.md) |
 | ada-0726 | Remove the Drop progress warning                                             | [ada-0726.md](../work/ada-0726.md) |
+| ada-0748 | Keep the hidden Hunt item out of navigation cues                             | [ada-0748.md](../work/ada-0748.md) |
+| ada-0750 | Keep environmental wrecks visible and scannable                              | [ada-0750.md](../work/ada-0750.md) |
+| ada-0751 | Use Search consistently for lost-item jobs                                   | [ada-0751.md](../work/ada-0751.md) |
+| ada-0767 | Slow the rescue handoff glide                                                | [ada-0767.md](../work/ada-0767.md) |
+| ada-0773 | Align flight marker tracking with the active quest objective                 | [ada-0773.md](../work/ada-0773.md) |
+| ada-0774 | Suppress frigate warnings for absent threats                                 | [ada-0774.md](../work/ada-0774.md) |
+| ada-0777 | Name known stations in job and quest details                                 | [ada-0777.md](../work/ada-0777.md) |

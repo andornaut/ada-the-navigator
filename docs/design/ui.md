@@ -173,6 +173,19 @@ The same 48-pixel press target handles dismissal.
 | ada-0635 | Open and use targets from their marker details                                  | [ada-0635.md](../work/ada-0635.md) |
 | ada-0636 | Keep Station footer actions in one horizontal row                               | [ada-0636.md](../work/ada-0636.md) |
 | ada-0637 | Limit modal titles to two lines                                                 | [ada-0637.md](../work/ada-0637.md) |
+| ada-0641 | Align Station Talk paging on first open                                         | [ada-0641.md](../work/ada-0641.md) |
+| ada-0642 | Fit Station job and Quest copy in two lines                                     | [ada-0642.md](../work/ada-0642.md) |
+| ada-0645 | Fit Cheats action stacks to their labels                                        | [ada-0645.md](../work/ada-0645.md) |
+| ada-0646 | Show the broken shield before the escape warp                                   | [ada-0646.md](../work/ada-0646.md) |
+| ada-0647 | Align the Exchange labels and rates with quantity buttons                       | [ada-0647.md](../work/ada-0647.md) |
+| ada-0648 | Explain unavailable Dock actions on station markers                             | [ada-0648.md](../work/ada-0648.md) |
+| ada-0649 | Disable local Map Travel to nearby stations                                     | [ada-0649.md](../work/ada-0649.md) |
+| ada-0651 | Verify modal heading and detail text centring                                   | [ada-0651.md](../work/ada-0651.md) |
+| ada-0653 | Remove transient yellow paint when Settings opens                               | [ada-0653.md](../work/ada-0653.md) |
+| ada-0654 | Flash at every visible warp ship endpoint                                       | [ada-0654.md](../work/ada-0654.md) |
+| ada-0655 | Use consistent level pips on equipment glyphs                                   | [ada-0655.md](../work/ada-0655.md) |
+| ada-0656 | Align modal footers to the card midpoint                                        | [ada-0656.md](../work/ada-0656.md) |
+| ada-0658 | Paint only the control that owns the press                                      | [ada-0658.md](../work/ada-0658.md) |
 | ada-0664 | Show clear feedback on every shield hit                                         | [ada-0664.md](../work/ada-0664.md) |
 | ada-0666 | Restore visible shield-hit feedback in the live game                            | [ada-0666.md](../work/ada-0666.md) |
 | ada-0667 | Add distinct sound cues for missing player feedback                             | [ada-0667.md](../work/ada-0667.md) |
@@ -202,3 +215,17 @@ The same 48-pixel press target handles dismissal.
 | ada-0727 | Put travel refusal reasons above map actions                                    | [ada-0727.md](../work/ada-0727.md) |
 | ada-0728 | Tighten Galaxy Map labels and distinguish the current galaxy                    | [ada-0728.md](../work/ada-0728.md) |
 | ada-0730 | Use a single focus band on dark Settings switches                               | [ada-0730.md](../work/ada-0730.md) |
+| ada-0731 | Pair Settings switch focus with system colors                                   | [ada-0731.md](../work/ada-0731.md) |
+| ada-0732 | Equalize Station row gaps across availability states                            | [ada-0732.md](../work/ada-0732.md) |
+| ada-0733 | Hide Use on an attached tow target                                              | [ada-0733.md](../work/ada-0733.md) |
+| ada-0734 | Make quest completion more visible in flight                                    | [ada-0734.md](../work/ada-0734.md) |
+| ada-0737 | Track active tasks from their exact map objective                               | [ada-0737.md](../work/ada-0737.md) |
+| ada-0738 | Show a visible completion notice for accepted jobs                              | [ada-0738.md](../work/ada-0738.md) |
+| ada-0747 | Use the lime selection band on the active weapon                                | [ada-0747.md](../work/ada-0747.md) |
+| ada-0752 | Explain out-of-range docking in marker details                                  | [ada-0752.md](../work/ada-0752.md) |
+| ada-0753 | Match the selected ammo pill to the weapon face                                 | [ada-0753.md](../work/ada-0753.md) |
+| ada-0755 | Match unselected weapon discs and ammo pills                                    | [ada-0755.md](../work/ada-0755.md) |
+| ada-0757 | Lower the weapon ammo pill one logical pixel                                    | [ada-0757.md](../work/ada-0757.md) |
+| ada-0760 | Show tracked jobs on the Station Jobs board                                     | [ada-0760.md](../work/ada-0760.md) |
+| ada-0761 | Preserve the selected Earth globe artwork                                       | [ada-0761.md](../work/ada-0761.md) |
+| ada-0764 | Show achievement completion in the footer and fit three rows                    | [ada-0764.md](../work/ada-0764.md) |

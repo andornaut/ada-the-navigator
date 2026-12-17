@@ -54,6 +54,9 @@ prices and pacing.
 | ada-0528 | Keep the disabled button face during refusal feedback                                  | [ada-0528.md](../work/ada-0528.md) |
 | ada-0530 | Remove the Next level label from Shop item details                                     | [ada-0530.md](../work/ada-0530.md) |
 | ada-0551 | Protect existing Cartwheel funding when project prices rise                            | [ada-0551.md](../work/ada-0551.md) |
+| ada-0561 | Clarify Stardust rewards and donations across Jobs and Projects                        | [ada-0561.md](../work/ada-0561.md) |
 | ada-0683 | Unlock Cartwheel Ore deposit in the same docked visit                                  | [ada-0683.md](../work/ada-0683.md) |
 | ada-0694 | Require full project donations and align station rows                                  | [ada-0694.md](../work/ada-0694.md) |
 | ada-0700 | Make station project donation costs explicit                                           | [ada-0700.md](../work/ada-0700.md) |
+| ada-0742 | Increase Stardust cache value and show resource gains longer                           | [ada-0742.md](../work/ada-0742.md) |
+| ada-0754 | Share item Details across Shop, Ship, and flight                                       | [ada-0754.md](../work/ada-0754.md) |

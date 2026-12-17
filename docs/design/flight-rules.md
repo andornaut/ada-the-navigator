@@ -78,4 +78,17 @@ and scan feedback.
 | ada-0473 | Draw points of interest above rocks and let overlapping rocks pass through                                 | [ada-0473.md](../work/ada-0473.md) |
 | ada-0478 | Clump rocks, set flat mover share and size-based mover speeds                                              | [ada-0478.md](../work/ada-0478.md) |
 | ada-0500 | Collide with the part of a rock outside a point of interest                                                | [ada-0500.md](../work/ada-0500.md) |
+| ada-0568 | Preserve flight speed through dropped frames and prepare arrivals during warp                              | [ada-0568.md](../work/ada-0568.md) |
 | ada-0610 | Loosen asteroid clumps and increase moving rocks and ricochet                                              | [ada-0610.md](../work/ada-0610.md) |
+| ada-0740 | Carry Ada with Whirlpool currents at rest                                                                  | [ada-0740.md](../work/ada-0740.md) |
+| ada-0743 | Preserve Whirlpool debris through the current exit                                                         | [ada-0743.md](../work/ada-0743.md) |
+| ada-0744 | Increase moving asteroid share and minimum launch speeds                                                   | [ada-0744.md](../work/ada-0744.md) |
+| ada-0745 | Make Whirlpool debris destructible and drift asteroids                                                     | [ada-0745.md](../work/ada-0745.md) |
+| ada-0749 | Increase Ada's damage from closing ship impacts                                                            | [ada-0749.md](../work/ada-0749.md) |
+| ada-0765 | Stop Whirlpool current drift at the edge                                                                   | [ada-0765.md](../work/ada-0765.md) |
+| ada-0766 | Increase Ada's engine-off coast to 300 units                                                               | [ada-0766.md](../work/ada-0766.md) |
+| ada-0770 | Give similar station names distinct words                                                                  | [ada-0770.md](../work/ada-0770.md) |
+| ada-0771 | Resolve one canonical name for every known point of interest                                               | [ada-0771.md](../work/ada-0771.md) |
+| ada-0772 | Strengthen Whirlpool currents for Ada and asteroids                                                        | [ada-0772.md](../work/ada-0772.md) |
+| ada-0775 | Ease asteroid drift through Whirlpool current boundaries                                                   | [ada-0775.md](../work/ada-0775.md) |
+| ada-0776 | Stop recurring work on idle game screens                                                                   | [ada-0776.md](../work/ada-0776.md) |

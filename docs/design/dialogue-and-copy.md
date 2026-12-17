@@ -35,5 +35,10 @@ explicit answer.
 | ada-0558 | Format Stardust amounts consistently in dialogue and details | [ada-0558.md](../work/ada-0558.md) |
 | ada-0559 | Format Ore amounts consistently in named text                | [ada-0559.md](../work/ada-0559.md) |
 | ada-0620 | Show Stardust grants as an unsigned icon amount in dialogue  | [ada-0620.md](../work/ada-0620.md) |
+| ada-0638 | Define character voices and revise Earth dialogue            | [ada-0638.md](../work/ada-0638.md) |
+| ada-0639 | Revise finale and in-flight dialogue for voice and context   | [ada-0639.md](../work/ada-0639.md) |
+| ada-0640 | Name Ada's dad Bini                                          | [ada-0640.md](../work/ada-0640.md) |
+| ada-0644 | Add timely flight guidance and more Penny reactions          | [ada-0644.md](../work/ada-0644.md) |
+| ada-0657 | Show the rock carrying Ada and Penny aboard                  | [ada-0657.md](../work/ada-0657.md) |
 | ada-0692 | Recheck Penny’s target before each pending line              | [ada-0692.md](../work/ada-0692.md) |
 | ada-0696 | Use Done for terminal dialogue actions                       | [ada-0696.md](../work/ada-0696.md) |
