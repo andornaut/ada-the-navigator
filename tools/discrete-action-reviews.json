@@ -218,5 +218,27 @@
       "file": "src/ui/weaponsHold.test.ts",
       "title": "cancels through the shared guard on drag, cancel, leave, disable/re-enable, keyboard, blur and disposal"
     }
+  },
+  {
+    "path": "src/game/frameDemand.ts",
+    "kind": "unresolved-event",
+    "digest": "6ebea6fa27e6b3a4",
+    "verdict": "continuous",
+    "reason": "Each Phaser wake event only asks frame demand for a frame; no action runs.",
+    "probe": {
+      "file": "src/game/frameDemand.test.ts",
+      "title": "asks for a frame on each window event and emitter event until stopped"
+    }
+  },
+  {
+    "path": "src/game/frameDemand.ts",
+    "kind": "unresolved-event",
+    "digest": "d76d165df7cb1e49",
+    "verdict": "continuous",
+    "reason": "Each passive capture-phase window event only asks frame demand for a frame; no action runs.",
+    "probe": {
+      "file": "src/game/frameDemand.test.ts",
+      "title": "asks for a frame on each window event and emitter event until stopped"
+    }
   }
 ]
