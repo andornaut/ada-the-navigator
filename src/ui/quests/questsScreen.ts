@@ -579,6 +579,8 @@ export function createQuestsScreen(
         ...(!rows ? { emptyText: labels.questsEmpty } : {}),
       };
     }
+    // Each route's stacking check, which reports whether it moved To to or from its own row.
+    const routeFits: (() => boolean)[] = [];
     bodyLayout = mountLayout<QuestsBodySchema>(
       {
         components: {
@@ -810,12 +812,13 @@ export function createQuestsScreen(
                 faces.push(button);
               }
               // From, the arrow and To share one row when they fit with BUTTON_GAP each side of
-              // the arrow; otherwise To drops to a second row (data-stacked).
+              // the arrow; otherwise To drops to a second row (data-stacked). True when that
+              // changed the route's height, so the card fits its body again.
               const view = document.defaultView;
               const fit = () => {
                 const [from, to] = faces;
                 if (!view || !from || !to || !arrow) {
-                  return;
+                  return false;
                 }
                 // Layout widths, untransformed by the play frame's scale or turn.
                 const width = (element: Element) =>
@@ -827,10 +830,23 @@ export function createQuestsScreen(
                   route.clientWidth -
                   parseFloat(style.paddingLeft) -
                   parseFloat(style.paddingRight);
-                route.toggleAttribute("data-stacked", needed > room + 0.5);
+                const stacked = needed > room + 0.5;
+                if (stacked === route.hasAttribute("data-stacked")) {
+                  return false;
+                }
+                route.toggleAttribute("data-stacked", stacked);
+                return true;
               };
+              routeFits.push(fit);
+              // A later width change, such as a view resize, restacks the route and refits the card.
               const resized =
-                faces.length > 1 && view?.ResizeObserver ? new view.ResizeObserver(fit) : undefined;
+                faces.length > 1 && view?.ResizeObserver
+                  ? new view.ResizeObserver(() => {
+                      if (fit()) {
+                        card.fit();
+                      }
+                    })
+                  : undefined;
               resized?.observe(route);
 
               return {
@@ -1089,6 +1105,11 @@ export function createQuestsScreen(
     adaActions(root).assertBound(card.frame);
     modal.hidden = false;
     card.fit();
+    // The route stacks at the card's laid-out width; the card then fits the body it makes, so the
+    // body scrolls only past the content rect (art/layout.md "Quest detail").
+    if (routeFits.map((fit) => fit()).includes(true)) {
+      card.fit();
+    }
     if (fitList && bodyData.mode === "list") {
       const measurePages = () =>
         questPages(bodyData.groups, PAUSE_QUEST_LIST_PAGE_SIZE, body, card.bodyRoom());

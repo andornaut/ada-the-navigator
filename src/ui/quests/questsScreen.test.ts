@@ -96,6 +96,8 @@ it("presents only canonical supplied quest identities and never uses a label dic
   expect(questContextIcon({ quests: [unknown] })).toBe(uiIconUrl("map-destination"));
 });
 
+// The route box's clientWidth in route stacking tests.
+let routeWidth = 0;
 class QuestNode extends EventTarget {
   parentElement: QuestNode | null = null;
   children: QuestNode[] = [];
@@ -145,6 +147,10 @@ class QuestNode extends EventTarget {
   set textContent(value: string) {
     this.replaceChildren();
     this.text = value;
+  }
+  // The laid-out width a route reads for its stacking check; 0 while unlaid-out.
+  get clientWidth(): number {
+    return this.className === "ada-quest-route" ? routeWidth : 0;
   }
   readonly tag: string;
   constructor(tag = "div") {
@@ -1153,6 +1159,54 @@ it("splits the detail 3:2 and sets the Reward heading and value on one row", () 
   expect(style).toContain("grid-template-columns:minmax(0,3fr) minmax(0,2fr);");
   expect(style).toMatch(/\.ada-quest-reward\{display:flex; flex-wrap:wrap;/u);
   expect(style).not.toContain("small");
+});
+
+it("fits the card again whenever the route moves To to or from its own row", () => {
+  const { root, screen } = screenFixture();
+  let resized: (() => void) | undefined;
+  // Each endpoint face is 200 wide and the arrow 18, with BUTTON_GAP (16) each side of the arrow
+  // and 8 of box padding each side: one row needs 450, so a 300 route stacks and a 500 one does not.
+  Object.assign(document.defaultView!, {
+    ResizeObserver: class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      disconnect() {}
+      observe() {}
+    },
+    getComputedStyle: (element: QuestNode) => ({
+      columnGap: "16px",
+      getPropertyValue: () => "",
+      paddingLeft: "8px",
+      paddingRight: "8px",
+      width: element.tag === "svg" ? "18px" : "200px",
+    }),
+  });
+  const route = () => root.querySelector(".ada-quest-route")!;
+  // Whether the route was stacked at each card fit.
+  const fits: boolean[] = [];
+  producer.fit.mockImplementation(() => {
+    fits.push(Boolean(root.querySelector(".ada-quest-route")?.hasAttribute("data-stacked")));
+  });
+  try {
+    routeWidth = 300;
+    screen.setState([entry], [place("growers"), place("workshop")], 1);
+    screen.open(entry.id, "list");
+    expect(route().hasAttribute("data-stacked")).toBe(true);
+    // The last fit measured the stacked route, so the body has its second row.
+    expect(fits.at(-1)).toBe(true);
+    fits.length = 0;
+    resized!();
+    expect(fits).toEqual([]);
+    routeWidth = 500;
+    resized!();
+    expect(route().hasAttribute("data-stacked")).toBe(false);
+    expect(fits).toEqual([false]);
+  } finally {
+    routeWidth = 0;
+    producer.fit.mockReset();
+    screen.dispose();
+  }
 });
 
 it("edges the quest detail, its column rule and the route in the card rim at one game pixel", () => {
