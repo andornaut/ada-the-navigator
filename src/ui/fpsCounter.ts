@@ -26,12 +26,20 @@ export function createFpsCounter(fps: () => number, document: Document) {
     },
     document,
   );
+  let enabled = false;
+  let active = true;
+  const updateVisibility = () => readout.setVisible(enabled && active);
   return {
     dispose(): void {
       readout.dispose();
     },
     set(on: boolean): void {
-      readout.setVisible(on);
+      enabled = on;
+      updateVisibility();
+    },
+    setActive(on: boolean): void {
+      active = on;
+      updateVisibility();
     },
   };
 }

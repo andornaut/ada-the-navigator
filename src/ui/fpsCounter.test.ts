@@ -81,3 +81,22 @@ it("shows rounded FPS, preserves an active interval, and removes the readout on 
   expect(f.element.hidden).toBe(true);
   expect(f.element.remove).toHaveBeenCalledOnce();
 });
+
+it("stops sampling when idle and restores the enabled readout on wake", () => {
+  vi.useFakeTimers();
+  const f = fixture();
+  const sample = vi.fn(() => 60);
+  const counter = createFpsCounter(sample, f.document as unknown as Document);
+  counter.set(true);
+  expect(sample).toHaveBeenCalledOnce();
+
+  counter.setActive(false);
+  expect(f.element.hidden).toBe(true);
+  vi.advanceTimersByTime(5_000);
+  expect(sample).toHaveBeenCalledOnce();
+
+  counter.setActive(true);
+  expect(f.element.hidden).toBe(false);
+  expect(sample).toHaveBeenCalledTimes(2);
+  counter.dispose();
+});
