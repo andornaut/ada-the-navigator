@@ -15,7 +15,7 @@
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
     "art/tools/silhouette.ts": "566d5bf4e3435fea5a8e4124bdc25c131885abd4b2ba7fa9f104266fca9a6e09",
     "art/tools/svg-text.ts": "1f82fdc5a8b8f8b1203263780a1e9048e769dd644d3f800dc2f61d9b4c6988f0",
-    "package-lock.json": "047c42c059b93846853964bff432ccb1984927fc956972d8599b72321a4155b4",
+    "package-lock.json": "bb51d85ca846d5ecf4d0f439aff6960cbfcd11902d85c451b8edbb5cf6e44a36",
     "public/art/galaxies.json": "ba14211ea97b8f4292e535d815367880b79206f434aa2c126149fe1e71462cc7",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"

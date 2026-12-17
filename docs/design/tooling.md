@@ -93,3 +93,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0768 | Pin ShellCheck 0.12.0 in Ada check images                                 | [ada-0768.md](../work/ada-0768.md) |
 | ada-0769 | Adopt Delivery Kit 12.4.0                                                 | [ada-0769.md](../work/ada-0769.md) |
 | ada-0779 | Memoize enemy fire order with getOrInsertComputed                         | [ada-0779.md](../work/ada-0779.md) |
+| ada-0781 | Adopt Art Kit 0.43.0                                                      | [ada-0781.md](../work/ada-0781.md) |
