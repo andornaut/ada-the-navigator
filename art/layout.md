@@ -1388,9 +1388,12 @@ opens the same card.
 
 Title:
 
-- Every Quest detail title fits one line at 874x402. Gameplay holds each
-  title to the title cap below, and a check measures every authored and
-  generated title against it.
+- Every Quest detail title fits one line at 874x402, except a title naming
+  a known station, which may take two. Gameplay holds each title to the
+  title cap below, and a check measures every authored and generated title
+  against it.
+- A second title line grows the card by one heading line. The body keeps
+  its room.
 - The quest chip, the title and the tracked badge centre as one group, the
   chip and the badge `SPACING.markGap` from the text.
 
