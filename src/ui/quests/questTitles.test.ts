@@ -46,7 +46,7 @@ const places = (galaxy: GalaxyNumber) => [
   STATION_SENTENCE,
   ...galaxyRoute(galaxy)
     .filter(deliveryDestination)
-    .flatMap((id) => DESTINATIONS[id]?.sentence ?? []),
+    .flatMap((id) => canonicalPoiName(CONTENT, galaxy, id) ?? DESTINATIONS[id]?.sentence ?? []),
 ];
 const settlements = PHANTOM_DESTINATIONS.map((id) => label(id));
 const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
