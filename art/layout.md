@@ -1447,13 +1447,18 @@ Reward: the Reward heading and its value share one row, `SPACING.gap` apart.
 The value moves under the heading only when the row cannot hold both.
 
 No Quest detail body scrolls at either view. Measured over every story stage,
-project, chart sale and lead and a job board sample, with one-line titles:
+project, chart sale and lead, a job board sample, and deliveries and supply
+runs between the widest known stations:
 
-| Body                             | 720x360 | 874x402 |
-| -------------------------------- | ------- | ------- |
-| Body room under a one-line title | 196     | 193.43  |
-| Spare under the tallest body     | 18      | 16.12   |
-| Bodies that scroll               | 0       | 0       |
+| Body                                      | 720x360 | 874x402 |
+| ----------------------------------------- | ------- | ------- |
+| Body room under a one-line title          | 196     | 193.43  |
+| Spare under the tallest body              | 18      | 16.12   |
+| Tallest delivery body, To on a second row | 140     | 139.70  |
+| Spare under it with a two-line title      | 28      | 25.73   |
+| Bodies that scroll                        | 0       | 0       |
+
+When the route drops To to a second row, the card refits to the taller body.
 
 ### Ship card
 
