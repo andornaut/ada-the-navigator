@@ -484,7 +484,7 @@
     "src/model/hostileStationIdentification.test.ts": "b8d609b559518003fca3f29e71a91eb0a5a2466dae648ca3897d6ee80ef5ea35",
     "src/model/hostileStationMap.test.ts": "3a5b67b65a32607725d4da43e3b83a2c500d4c9957c4c67826df31031dc166d3",
     "src/model/hostileStationPersistence.test.ts": "b309cc0472a78c8ac19b46bff98d348c01084774931d291eb53a997ccbe0cf77",
-    "src/model/hostileStationPolicy.test.ts": "90e228a166ddf047939ee9a0a6d7af710df2718f6e9028247ade841b02499da8",
+    "src/model/hostileStationPolicy.test.ts": "4814bc5792e2c5746215da9a41dc56d4181a73e46b082fc6e8e84f43358bda2c",
     "src/model/hostileStationReward.test.ts": "5deefe033a9af1b811242751e77399c2704090bf092eb93e6e21b1eb964409c4",
     "src/model/hostileStationRuntime.test.ts": "e727542a32058713b925ff99b4491c24342fc83ff4c65fcbe11bd17b7f5804b5",
     "src/model/hostileStationSave.test.ts": "da81abb8dc7ac3d5d99a81dc428c5547fd1d90688f5c9d64be22f13dd73255cf",
