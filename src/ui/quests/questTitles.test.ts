@@ -11,16 +11,24 @@ import { GALAXIES } from "../../data/storybook.ts";
 import type { GalaxyNumber } from "../../data/types.ts";
 import { galaxyRoute } from "../../model/campaignState.ts";
 import { landmarkLabel, landmarkSites } from "../../model/landmarks.ts";
+import { canonicalPoiName } from "../../model/poiNames.ts";
 import { fill } from "../../model/shop.ts";
+import { stationDisplayName } from "../../model/stations/index.ts";
 import { lineCount, measure } from "../../testing/textMetrics.ts";
 
-// Quest details never scroll: every title fits one line and each description two (art/layout.md
-// "Quest detail", gameplay/quests.md).
+// Quest details never scroll: every title fits one line, or two when it names a known station,
+// and each description two (art/layout.md "Quest detail", gameplay/quests.md).
 
 /** The title cap: TYPE.heading text room beside the chip and tracked badge, at both views. */
 const TITLE_CAP = 512;
+/** Lines a title naming a known station may take (gameplay/quests.md). */
+const STATION_TITLE_LINES = 2;
 /** The left (3/5) column's width at 874x402, the narrower view. */
 const DESCRIPTION_COLUMN = 357.81;
+/** The narrowest Jobs row text column, at 874x402 (art/layout.md "Job board row"). */
+const JOB_ROW_COLUMN = 510.41;
+/** Cell coordinates past the station grid's period on each side, so every label appears. */
+const CELL_REACH = 20;
 
 const label = (key: string): string => {
   const text = CONTENT.labels[key];
@@ -43,6 +51,25 @@ const places = (galaxy: GalaxyNumber) => [
 const settlements = PHANTOM_DESTINATIONS.map((id) => label(id));
 const landmarks = GALAXY_NUMBERS.flatMap((galaxy) =>
   landmarkSites(galaxy).map((site) => landmarkLabel(label, site)),
+);
+const cells = Array.from({ length: 2 * CELL_REACH + 1 }, (_, index) => index - CELL_REACH);
+/** Every grid station's display name, each once. */
+const STATION_NAMES = [
+  ...new Set(cells.flatMap((x) => cells.map((y) => stationDisplayName(`station:${x},${y}`)))),
+];
+/** A galaxy's delivery items, each with every known station's name. */
+const stationDeliveries = (galaxy: GalaxyNumber) =>
+  (JOB_POOL[galaxy]?.delivery ?? []).flatMap((item) =>
+    STATION_NAMES.map((place) => ({ item, place })),
+  );
+const deliveryGalaxies = GALAXY_NUMBERS.filter((galaxy) => stationDeliveries(galaxy).length > 0);
+/** Each supply run's item and source with every known station's name. */
+const supplyRuns = Object.entries(SUPPLY_ITEMS).flatMap(([source, item]) =>
+  STATION_NAMES.map((destination) => ({
+    destination,
+    item,
+    source: canonicalPoiName(CONTENT, 1, source) ?? source,
+  })),
 );
 const chartCount = Math.max(...GALAXY_NUMBERS.map((galaxy) => landmarkSites(galaxy).length));
 
@@ -137,5 +164,46 @@ describe("Quest details titles", () => {
     expect(
       lineCount(label(key), TYPE.body.size, "regular", () => DESCRIPTION_COLUMN),
     ).toBeLessThanOrEqual(2);
+  });
+});
+
+describe("Known station names in job and quest copy", () => {
+  const titleLines = (text: string) => lineCount(text, TYPE.heading.size, "bold", () => TITLE_CAP);
+  const descriptionLines = (text: string) =>
+    lineCount(text, TYPE.body.size, "regular", () => DESCRIPTION_COLUMN);
+
+  it("covers every grid station label", () => {
+    expect(STATION_NAMES.length).toBeGreaterThan(1);
+    expect(STATION_NAMES.every((name) => name.endsWith(" Station"))).toBe(true);
+  });
+
+  it.each(deliveryGalaxies)(
+    "galaxy %i delivery titles fit two title lines and one Jobs row line",
+    (galaxy) => {
+      for (const values of stationDeliveries(galaxy)) {
+        const title = fill(label("deliveryTitle"), values);
+        expect(titleLines(title), title).toBeLessThanOrEqual(STATION_TITLE_LINES);
+        expect(measure(title, TYPE.body.size, "bold"), title).toBeLessThanOrEqual(JOB_ROW_COLUMN);
+      }
+    },
+  );
+
+  it.each(deliveryGalaxies)(
+    "galaxy %i delivery descriptions fit two lines of the description column",
+    (galaxy) => {
+      for (const values of stationDeliveries(galaxy)) {
+        const text = fill(label("questDeliveryDetail"), values);
+        expect(descriptionLines(text), text).toBeLessThanOrEqual(2);
+      }
+    },
+  );
+
+  it("supply run titles fit two title lines and descriptions two description lines", () => {
+    for (const values of supplyRuns) {
+      const title = fill(label("supplyObjective"), values);
+      expect(titleLines(title), title).toBeLessThanOrEqual(STATION_TITLE_LINES);
+      const text = fill(label("questSupplyDetail"), values);
+      expect(descriptionLines(text), text).toBeLessThanOrEqual(2);
+    }
   });
 });

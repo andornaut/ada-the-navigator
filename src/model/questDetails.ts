@@ -58,8 +58,9 @@ export interface QuestDetailContext {
   readonly galaxy: GalaxyNumber;
   readonly label: (key: string) => string;
   /**
-   * Canonical POI name or the existing text fallback: for discovered locations, and for the places a delivery or
-   * supply run description names whether or not they are mapped.
+   * Canonical POI name or the existing text fallback, with "the station" for a station the galaxy
+   * does not know yet: for located places, and for the places a delivery or supply run
+   * description names whether or not they are mapped.
    */
   readonly placeLabel: (id: string) => string;
   readonly jobText: (job: Readonly<HeldJob>) => { readonly detail: string; readonly title: string };
@@ -277,7 +278,7 @@ export function questDetails(
         craft: task.item.replace(/^(?:a|an)\s+/iu, ""),
         item: task.item,
         landmark: landmark ?? context.label("questExplore"),
-        // The canonical name, as in the title; only the endpoint lines withhold unmapped places.
+        // The same name as the title; only the endpoint lines withhold unmapped places.
         place: task.type === "delivery" ? context.placeLabel(task.target.id) : "",
       };
       const description =

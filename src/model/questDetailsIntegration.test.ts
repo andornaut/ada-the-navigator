@@ -2,16 +2,20 @@ import { describe, expect, it } from "vitest";
 
 import { SUPPLY_ITEMS } from "../data/activities.ts";
 import { CONTENT } from "../data/content.ts";
+import { STATION_SENTENCE } from "../data/destinations.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import {
   completeCartwheelHubIntroductionFixture,
   visitCartwheelHubFixture,
 } from "../testing/cartwheel.fixture.ts";
+import { relaunch } from "../testing/launch.ts";
 import { supportEntropy } from "../testing/launchSeeds.ts";
 import { questRoute } from "../ui/quests/questsScreen.ts";
-import { ensureDestination } from "./flight/index.ts";
+import { ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { fill } from "./shop.ts";
+import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 import type { HeldJob } from "./types.ts";
 
 function modelAt(galaxy: 1 | 2) {
@@ -213,5 +217,161 @@ describe("GameModel map quest detail integration", () => {
     expect(model.map!.quests.find((quest) => quest.kind === "story")).toMatchObject({
       nextStep: fill(CONTENT.labels.questCollect!, { item: "ore" }),
     });
+  });
+});
+
+describe("Known station names in job and quest details", () => {
+  /** Two distinct galaxy one stations near Ada: the issuer and the delivery's destination. */
+  function stations(model: GameModel) {
+    const flight = model.state.flight!;
+    const [source, target] = worldStationsNear(
+      flightStationContext(flight),
+      ECONOMY,
+      1,
+      20_000,
+      flight.player,
+    );
+    expect(source && target).toBeTruthy();
+    return { source: source!, target: target! };
+  }
+  function holdDelivery(model: GameModel, source: string, target: string, carrying: boolean) {
+    const task: HeldJob = {
+      carrying,
+      id: "named-delivery",
+      item: "seeds",
+      kind: "job",
+      reward: 40,
+      rewardIsFinal: true,
+      station: source,
+      target: { id: target, x: 0, y: 0 },
+      type: "delivery",
+    };
+    model.state.tasks[1] = task;
+    return task;
+  }
+  const jobEntry = (model: GameModel) =>
+    model.quests.find(({ galaxy, line }) => galaxy === 1 && line.kind === "job")!;
+  const endpoints = (model: GameModel) =>
+    questRoute(jobEntry(model), model.map!.places).map(({ kind, location }) => [
+      kind,
+      location?.label ?? null,
+    ]);
+
+  it("names both known stations in the title, description, map details and route", () => {
+    const model = modelAt(1);
+    const { source, target } = stations(model);
+    model.state.progress[1].stations = [source.id, target.id];
+    holdDelivery(model, source.id, target.id, true);
+    const name = stationDisplayName(target.id);
+    const entry = jobEntry(model);
+    expect(entry.line.text).toBe(`Deliver seeds to ${name}`);
+    expect(entry.line.description).toBe(`Take seeds to ${name}.`);
+    expect(model.jobObjective).toBe(`Deliver seeds to ${name}`);
+    expect(model.map!.quests.find(({ kind }) => kind === "job")).toMatchObject({
+      description: `Take seeds to ${name}.`,
+      text: `Deliver seeds to ${name}`,
+    });
+    expect(endpoints(model)).toEqual([
+      ["source", stationDisplayName(source.id)],
+      ["target", name],
+    ]);
+  });
+
+  it("keeps an unknown destination generic beside a known issuer, then names it once discovered", () => {
+    const model = modelAt(1);
+    const { source, target } = stations(model);
+    model.state.progress[1].stations = [source.id];
+    // Without the item, Ada heads back to the issuer, so no quest step reveals the destination.
+    holdDelivery(model, source.id, target.id, false);
+    expect(jobEntry(model).line).toMatchObject({
+      description: `Take seeds to ${STATION_SENTENCE}.`,
+      text: `Deliver seeds to ${STATION_SENTENCE}`,
+    });
+    expect(endpoints(model)).toEqual([
+      ["source", stationDisplayName(source.id)],
+      ["target", null],
+    ]);
+    model.state.progress[1].stations.push(target.id);
+    const name = stationDisplayName(target.id);
+    expect(jobEntry(model).line).toMatchObject({
+      description: `Take seeds to ${name}.`,
+      text: `Deliver seeds to ${name}`,
+    });
+    expect(endpoints(model)).toEqual([
+      ["source", stationDisplayName(source.id)],
+      ["target", name],
+    ]);
+  });
+
+  it("names a known supply-run destination and keeps an unknown one generic", () => {
+    const model = modelAt(1);
+    const { target } = stations(model);
+    model.state.progress[1].stations = [];
+    model.state.tasks[1] = {
+      carrying: false,
+      id: "supplyRun",
+      kind: "activity",
+      place: "workshop",
+      reward: 50,
+      rewardIsFinal: true,
+      target: { id: target.id, x: target.x, y: target.y },
+    };
+    const item = SUPPLY_ITEMS.workshop!;
+    expect(jobEntry(model).line.text).toBe(`Carry ${item} to ${STATION_SENTENCE}`);
+    model.state.progress[1].stations = [target.id];
+    const name = stationDisplayName(target.id);
+    expect(jobEntry(model).line).toMatchObject({
+      description: `Carry ${item} from The Workshop to ${name}.`,
+      text: `Carry ${item} to ${name}`,
+    });
+  });
+
+  it("titles the Jobs board's held row and offers by what the galaxy knows", () => {
+    const model = modelAt(1);
+    const { source, target } = stations(model);
+    const flight = model.state.flight!;
+    ensureStation(CONTENT, source.id, flight);
+    flight.player = { x: source.x, y: source.y };
+    model.state.docked = source.id;
+    model.state.progress[1].stations = [source.id];
+    const held = holdDelivery(model, source.id, target.id, false);
+    const row = () => model.jobBoard().find(({ id }) => id === held.id);
+    expect(row()?.title).toBe(`Deliver seeds to ${STATION_SENTENCE}`);
+    model.state.progress[1].stations.push(target.id);
+    expect(row()?.title).toBe(`Deliver seeds to ${stationDisplayName(target.id)}`);
+    const offer = { ...held, id: "offer", target: { id: source.id, x: 0, y: 0 } };
+    expect(model.jobText(offer).title).toBe(`Deliver seeds to ${stationDisplayName(source.id)}`);
+  });
+
+  it("resolves the current canonical name from a saved station ID after relaunch", () => {
+    const model = modelAt(1);
+    const { source, target } = stations(model);
+    model.state.progress[1].stations = [source.id, target.id];
+    holdDelivery(model, source.id, target.id, true);
+    const resumed = relaunch(CONTENT, model.save());
+    const name = stationDisplayName(target.id);
+    expect(jobEntry(resumed).line.text).toBe(`Deliver seeds to ${name}`);
+    expect(endpoints(resumed)).toEqual([
+      ["source", stationDisplayName(source.id)],
+      ["target", name],
+    ]);
+  });
+
+  it("uses a renamed station's current label for its unchanged ID", () => {
+    const model = modelAt(1);
+    // The equal-index cell's station is Rook Station, formerly Haven Station.
+    const renamed = "station:-1,-1";
+    model.state.progress[1].stations = [renamed];
+    const offer = {
+      id: "renamed",
+      item: "seeds",
+      reward: 40,
+      rewardIsFinal: true,
+      station: renamed,
+      target: { id: renamed, x: 0, y: 0 },
+      type: "delivery",
+    } as const;
+    expect(stationDisplayName(renamed)).toBe("Rook Station");
+    expect(model.jobText(offer).title).toBe("Deliver seeds to Rook Station");
   });
 });

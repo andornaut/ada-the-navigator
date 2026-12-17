@@ -6468,7 +6468,40 @@ export class GameModel {
       : stationById(ECONOMY, this.state.selectedGalaxy, job.station);
   }
   private placeLabel(id: string): string {
-    return this.placeLabelIn(this.state.selectedGalaxy, id);
+    return this.questPlaceLabelIn(this.state.selectedGalaxy, id);
+  }
+  /**
+   * A place's name in job titles, objectives, quest details and their route labels
+   * (gameplay/quests.md "Repeatable activities"): an unknown station's sentence name, else its
+   * canonical name or sentence fallback, read afresh on each call.
+   */
+  private questPlaceLabelIn(galaxy: GalaxyNumber, id: string): string {
+    return id.startsWith("station:") && !this.knownStation(galaxy, id)
+      ? STATION_SENTENCE
+      : this.placeLabelIn(galaxy, id);
+  }
+  /**
+   * Set while knownStation reads the quest reveals. The reveals read the held job's title, which
+   * then uses discovery alone; the reveal keeps only that target's ID.
+   */
+  private locatingStations = false;
+  /**
+   * Whether a galaxy knows a station as its quest details locate places: discovered, or revealed
+   * in flight by a current quest step (locatedProgress).
+   */
+  private knownStation(galaxy: GalaxyNumber, id: string): boolean {
+    if (this.state.progress[galaxy].stations.includes(id)) {
+      return true;
+    }
+    if (this.locatingStations) {
+      return false;
+    }
+    this.locatingStations = true;
+    try {
+      return this.locatedProgress(galaxy).stations.includes(id);
+    } finally {
+      this.locatingStations = false;
+    }
   }
 
   private placeLabelIn(galaxy: GalaxyNumber, id: string): string {
@@ -6498,7 +6531,7 @@ export class GameModel {
   ): { readonly detail: string; readonly title: string } {
     return projectJobText(
       (key) => this.label(key),
-      (id) => this.placeLabelIn(galaxy, id),
+      (id) => this.questPlaceLabelIn(galaxy, id),
       (id) => this.canonicalPoiName(galaxy, id),
       job,
     );
@@ -6761,7 +6794,7 @@ export class GameModel {
       galaxy,
       jobText: (job) => this.jobTextIn(galaxy, job),
       label: (key) => this.label(key),
-      placeLabel: (id) => this.placeLabelIn(galaxy, id),
+      placeLabel: (id) => this.questPlaceLabelIn(galaxy, id),
     };
   }
   private taskObjective(galaxy: GalaxyNumber): string | null {
@@ -6810,7 +6843,7 @@ export class GameModel {
   get quests(): readonly QuestEntry[] {
     const entries = projectQuestEntries(
       {
-        placeLabel: (galaxy, id) => this.placeLabelIn(galaxy, id),
+        placeLabel: (galaxy, id) => this.questPlaceLabelIn(galaxy, id),
         questLines: (galaxy) => this.questLines(galaxy),
       },
       Object.fromEntries(
