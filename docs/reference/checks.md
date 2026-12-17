@@ -57,11 +57,16 @@ writing to the read-only container root.
 writable checkout, for example `node art/build.ts --regenerate world`. It
 bind-mounts the checkout at `/opt/check/work` and a scratch tmpfs at
 `/opt/check/scratch` (`TMPDIR`), so Node resolves the image's locked
-`/opt/check/node_modules` from sources and their temporary copies. The command
-runs as the host user with bridge networking, after load admission, without
-the check recipes. Git metadata and any host `node_modules` are masked. A
-`container-exec-active` marker in the Git directory blocks other launcher runs
-until the container is confirmed absent.
+`/opt/check/node_modules` from sources and their temporary copies. The same
+image directory is mounted read-only at the checkout's `node_modules` (a Docker
+image mount, Docker Engine 28 or later), so checkout-relative reads such as
+`node_modules/@andornaut/game-kit/package.json` resolve the locked
+dependencies. It masks any host `node_modules` directory; a symlinked one is
+refused. When the directory is absent, the launcher creates the empty mount
+point and removes it after the container exits. The command runs as the host
+user with bridge networking, after load admission, without the check recipes.
+Git metadata is masked. A `container-exec-active` marker in the Git directory
+blocks other launcher runs until the container is confirmed absent.
 
 Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and

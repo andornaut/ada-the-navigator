@@ -5,7 +5,7 @@ checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 action=${1:-check}
 if (( $# )); then shift; fi
 read -r -a tasks <<< "${CHECK_TASKS:-}"
-if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != command && ${action} != test:game-kit && ${action} != test:art ]]; then
+if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != test:game-kit && ${action} != test:art ]]; then
     printf '%s\n' 'CHECK_TASKS must declare at least one of lint, test or build.' >&2
     exit 2
 fi
@@ -16,7 +16,7 @@ for task in "${tasks[@]}"; do
     declared[${task}]=1
 done
 case "${action}" in
-    check|command) ;;
+    check) ;;
     exec)
         if (( $# == 0 )); then printf '%s\n' 'Usage: tests/container/run exec <command> [arguments]' >&2; exit 2; fi
         CHECK_ADMISSION=tests/container/admit
@@ -73,6 +73,7 @@ cidfile=${scratch}/container.id
 run_id=${scratch##*/}
 marker_owned=false
 exec_attempted=false
+node_modules_created=false
 cleanup() {
     result=$?
     trap - EXIT INT TERM HUP
@@ -100,6 +101,9 @@ cleanup() {
         fi
     elif [[ ${action} == exec && ( -e ${marker_path} || -L ${marker_path} ) ]]; then
         preserve=true
+    fi
+    if [[ ${absent} == true && ${node_modules_created} == true ]]; then
+        rmdir -- "${checkout}/node_modules" 2>/dev/null || true
     fi
     if [[ ${absent} == false || ${preserve} == true ]]; then
         printf 'Container cleanup is unconfirmed; preserve marker %s and scratch %s.\n' "${marker_path}" "${scratch}" >&2
@@ -254,7 +258,7 @@ for output in "${outputs[@]}"; do
     done
 done
 run_category() {
-    local category=$1 network=none status dispatcher=${1} phase=${1}
+    local category=$1 network=none status phase=${1}
     local export_category=${export_requested}
     shift
     local -a deadline=(timeout --signal=TERM --kill-after=10 "${limit}")
@@ -271,6 +275,8 @@ run_category() {
     if [[ ${category} == exec ]]; then
         # Writable exec mounts the checkout and scratch beside the image's /opt/check/node_modules,
         # so ESM resolution from sources and their TMPDIR copies finds the locked dependencies.
+        # The same image directory is mounted read-only at the checkout's node_modules, which masks
+        # any host copy and serves checkout-relative reads such as node_modules/<package>/package.json.
         workspace=/opt/check/work
         scratch_dir=/opt/check/scratch
         mounts+=(--mount "type=bind,source=${checkout},target=${workspace}")
@@ -280,20 +286,22 @@ run_category() {
             : > "${scratch}/git-mask"
             mounts+=(--mount "type=bind,source=${scratch}/git-mask,target=${workspace}/.git,readonly")
         fi
-        # A host node_modules would shadow the image's locked dependencies.
+        # A symlinked mount point would place the mount outside the checkout.
         if [[ -L ${checkout}/node_modules ]] || [[ -e ${checkout}/node_modules && ! -d ${checkout}/node_modules ]]; then
             printf '%s\n' 'Writable exec requires node_modules to be absent or a directory.' >&2
             return 2
-        elif [[ -d ${checkout}/node_modules ]]; then
-            mounts+=(--tmpfs "${workspace}/node_modules:ro,nosuid,noexec,size=4k,mode=0555")
+        elif [[ ! -e ${checkout}/node_modules ]]; then
+            # The host user owns the empty mount point; cleanup removes it once the container is absent.
+            mkdir -- "${checkout}/node_modules"
+            node_modules_created=true
         fi
+        mounts+=(--mount "type=image,source=${image},target=${workspace}/node_modules,image-subpath=opt/check/node_modules,readonly")
     else
         mounts+=(--mount "type=bind,source=${scratch}/source.tar,target=/source.tar,readonly" --tmpfs "/work:rw,exec,nosuid,size=${work_size},uid=${container_uid},gid=${container_gid},mode=1777")
     fi
     if [[ -n ${identity_pins} ]]; then
         mounts+=(--mount "type=bind,source=${scratch}/identity,target=/source-identity,readonly")
     fi
-    if [[ ${category} == command ]]; then dispatcher='exec'; phase='exec'; fi
     if [[ ${category} == test:* ]]; then phase='test'; fi
     run_admission "${phase}"
     if [[ ${category} == exec ]]; then
@@ -319,7 +327,7 @@ run_category() {
         --env "PYTHONPYCACHEPREFIX=${scratch_dir}/pycache" --env "RUFF_CACHE_DIR=${scratch_dir}/ruff" \
         --env "CHECK_WORKSPACE=${workspace}" \
         --env "CHECK_SOURCE_IDENTITY=${identity_pins}" --env "CHECK_SOURCE_IDENTITY_DIR=$([[ -n ${identity_pins} ]] && printf /source-identity)" \
-        --env "CHECK_TASKS=${CHECK_TASKS:-}" --env "COMMAND=${COMMAND:-}" \
+        --env "CHECK_TASKS=${CHECK_TASKS:-}" \
         --env "CHECK_REVISION=${revision}" --env "CHECK_SOURCE_SHA256=${source_hash}" --env "CHECK_SOURCE_DIRTY=${source_dirty}" \
         --env "SOURCE_DATE_EPOCH=${source_epoch}" \
         --env "BUILD_OUTPUTS=${BUILD_OUTPUTS:-}" --env "TEST_OUTPUTS=${TEST_OUTPUTS:-}" --env "CHECK_EXPORT=${export_category}" \
@@ -351,7 +359,7 @@ run_category() {
             else
                 exec /opt/check/run "$@"
             fi
-        ' sh "${dispatcher}" "$@"
+        ' sh "${category}" "$@"
     status=$?
     set -e
     return "${status}"
