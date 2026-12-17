@@ -11,7 +11,7 @@ import type { StoreLoadResult } from "@andornaut/game-kit/runtime/save/saveStore
 import { safeGameArea } from "@andornaut/game-kit/runtime/view/playView";
 import { viewShift } from "@andornaut/game-kit/runtime/view/renderScale";
 import { watchVisibilitySignals } from "@andornaut/game-kit/runtime/web/pwa/dom/visibility";
-import { GameObjects, Loader, Scene, Scenes } from "phaser";
+import { GameObjects, Loader, Renderer, Scale, Scene, Scenes, Textures } from "phaser";
 
 import {
   type AboardArt,
@@ -176,6 +176,13 @@ import { StoryShell } from "../ui/start/index.ts";
 import { cameraWorldView, parentFit, playViewport, sceneFit } from "./camera/index.ts";
 import { preloadTouchChrome } from "./chrome/index.ts";
 import { createControls } from "./controls/index.ts";
+import {
+  createFrameDemand,
+  type FrameDemand,
+  idleFrame,
+  WAKE_WINDOW_EVENTS,
+  wakeOn,
+} from "./frameDemand.ts";
 import {
   clearPhantomJump,
   clearPhantomSong,
@@ -507,6 +514,8 @@ export class GameScene extends Scene {
   useRefusals = 0;
   private durable = "";
   private savedAt = 0;
+  // The game loop's frame demand while the entry is current (frameDemand.ts).
+  private frames: FrameDemand | undefined;
   feedback = new ModelFeedback();
   feedbackSound = new FeedbackSound();
   screenShake = true;
@@ -805,6 +814,28 @@ export class GameScene extends Scene {
       resetFlightFrameClock,
     );
     resetFlightFrameClock();
+    const frames = createFrameDemand(
+      { document, window },
+      (active) => this.fpsCounter.setActive(active),
+      this.game.loop,
+    );
+    this.frames = frames;
+    const stopWakes = wakeOn(
+      {
+        emitters: [
+          [this.scale, [Scale.Events.RESIZE]],
+          [this.load, [Loader.Events.START, Loader.Events.COMPLETE]],
+          [this.textures, [Textures.Events.ADD]],
+          [this.game.renderer, [Renderer.Events.RESTORE_WEBGL]],
+        ],
+        targets: [
+          [window, WAKE_WINDOW_EVENTS],
+          [window.visualViewport, ["resize"]],
+          [document.fonts, ["loadingdone"]],
+        ],
+      },
+      frames,
+    );
     let disposedRenderer = false;
     const disposeRenderer = () => {
       if (disposedRenderer) {
@@ -814,6 +845,11 @@ export class GameScene extends Scene {
       this.events.off(Scenes.Events.SHUTDOWN, disposeRenderer);
       this.events.off(Scenes.Events.DESTROY, disposeRenderer);
       stopVisibility();
+      stopWakes();
+      frames.dispose();
+      if (this.frames === frames) {
+        this.frames = undefined;
+      }
       if (this.arrivalDraw) {
         this.events.off(Scenes.Events.RENDER, this.arrivalDraw.onRender);
         this.arrivalDraw = undefined;
@@ -840,6 +876,33 @@ export class GameScene extends Scene {
     this.events.once(Scenes.Events.SHUTDOWN, disposeRenderer);
     this.events.once(Scenes.Events.DESTROY, disposeRenderer);
     this.registerEntryCleanup?.(disposeRenderer);
+  }
+
+  /** Something changed that a frame must show: wakes a sleeping game loop. */
+  requestFrame(): void {
+    this.frames?.request();
+  }
+
+  /** Whether this frame left nothing to animate (frameDemand.ts idleFrame). */
+  private idleFrame(covered: boolean): boolean {
+    return idleFrame({
+      covered,
+      docked: Boolean(this.model.state.docked),
+      flightLive: this.flightLive,
+      motion:
+        this.jumping ||
+        this.holdSource ||
+        this.emergencyReturn.pending ||
+        this.arrivalDraw !== undefined ||
+        this.load.isLoading() ||
+        this.model.sleeping ||
+        this.model.refusalShowing ||
+        this.feedback.pulses.length > 0 ||
+        this.cameras.main.shakeEffect.isRunning ||
+        hitFlashAlpha(this.reducedMotion, this.time.now - this.hitAt) > 0,
+      paused: this.settingsOpen,
+      screen: this.model.screen,
+    });
   }
 
   /** Wait for a newly drawn destination to reach Phaser's renderer. */
@@ -1152,7 +1215,9 @@ export class GameScene extends Scene {
       state.economy,
       state.seenConversations,
     ]);
-    if (durable !== this.durable || time - this.savedAt >= 1000) {
+    // A sleeping loop saves on its last frame; an input wakes it before any change.
+    const sleeps = this.frames?.frame(this.idleFrame(covered)) ?? false;
+    if (durable !== this.durable || time - this.savedAt >= 1000 || sleeps) {
       flushScene(this);
       this.durable = durable;
       this.savedAt = time;

@@ -1213,7 +1213,7 @@ export class GameModel {
   get warningShowing(): boolean {
     return this.state.mode === "space" && this.talk.warningShowing && !this.refusalShowing;
   }
-  private get refusalShowing(): boolean {
+  get refusalShowing(): boolean {
     return this.noticeShowing && this.noticeRank === "refusal";
   }
   private spokenNoticeView(
@@ -8226,7 +8226,7 @@ export class GameModel {
   }
   /** Seconds the sleep scene on show has played; any other page resets it. */
   private slept = 0;
-  private get sleeping(): boolean {
+  get sleeping(): boolean {
     return Boolean(this.story && this.screen === "story" && currentPage(this.story).sleep);
   }
   /** Plays the sleep scene on, moving to morning once its `sleepSeconds` are up. */

@@ -197,7 +197,7 @@ const pausedMapFrames = new WeakMap<
 const shieldOreFlights = new WeakMap<object, FlightState | null>();
 
 /** The scene state and methods this module's functions use. */
-export type UiContext = Partial<Pick<GameScene, "fieldLight">> &
+export type UiContext = Partial<Pick<GameScene, "fieldLight" | "requestFrame">> &
   Scene &
   Pick<
     GameScene,
@@ -2161,6 +2161,9 @@ export function refreshScene(
   covered = false,
   source: "event" | "frame" = "event",
 ): void {
+  if (source === "event") {
+    scene.requestFrame?.();
+  }
   const fromVisibleFrame = source === "frame" && !covered;
   if (!fromVisibleFrame) {
     pausedMapFrames.delete(scene);
