@@ -6,10 +6,14 @@ import { output, save, toWorld, waitForWarpEnd } from "./browser-support.mjs";
 // The idle frames set for tools/browser-captures.mjs (docs/work/ada-0776.md): at 720x360 with the
 // FPS readout on, each screen settles without input, then the set counts the page's animation
 // frame callbacks, Phaser's game loop steps among them, over a window. Idle screens (the Start
-// screen, a covering Earth page, the Paused card with its Settings, Local map and Galaxy map, and
-// a docked station) must show the readout's Idle text through the window and take at most
-// IDLE_MAX_STEPS; flight must show "<n> FPS" and take at least FLIGHT_MIN_STEPS. Each screen saves
-// idle-frames-<screen>.png; idle-frames.json records each screen's steps and readout text.
+// screen, a covering Earth page, the galaxy map at Earth, the Paused card with its Settings, Local
+// map and Galaxy map, and a docked station) must show the readout's Idle text through the window
+// and take at most IDLE_MAX_STEPS. Running screens (flight, an aboard page and flight shown again
+// after the page was hidden) must show "<n> FPS" and take at least RUNNING_MIN_STEPS. The page
+// hidden during flight (document visibility overridden and visibilitychange dispatched, as headless
+// Chromium does not hide a page) must keep the rate the readout showed as it hid, through the
+// window, and take at most IDLE_MAX_STEPS. Each screen saves idle-frames-<screen>.png;
+// idle-frames.json records each screen's steps and readout text.
 
 const [
   { GameModel },
@@ -40,8 +44,10 @@ const SETTLE_MS = 1500;
 const WINDOW_MS = 2000;
 /** Most animation frame callbacks an idle screen may take in the window. */
 const IDLE_MAX_STEPS = 3;
-/** Fewest animation frame callbacks flight may take in the window. */
-const FLIGHT_MIN_STEPS = 30;
+/** Fewest animation frame callbacks a running screen may take in the window. */
+const RUNNING_MIN_STEPS = 30;
+/** The boarding scene's aboard page, Astra welcoming Ada; its next press opens the galaxy map. */
+const ABOARD_PAGE = { page: "boarding:1", reference: { id: "boarding" } };
 const LESSONS = ["lesson:move", "lesson:aim", "lesson:dock", "lesson:stardust"];
 const OPEN = { countFrames: true, fpsCounter: true, viewport: VIEWPORT };
 
@@ -92,6 +98,23 @@ function readFrames() {
   };
 }
 
+/**
+ * Hides or shows the page as a hidden tab does: visibilityState and hidden (the capture freeze,
+ * which also holds the flight) report it, and visibilitychange fires. Returns the readout as shown.
+ */
+function setHidden(hidden) {
+  if (!Object.hasOwn(document, "visibilityState")) {
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => (window.adaCaptureFrozen === true ? "hidden" : "visible"),
+    });
+  }
+  window.adaCaptureFrozen = hidden;
+  document.dispatchEvent(new Event("visibilitychange"));
+  const readout = document.querySelector(".ui-fps-readout");
+  return readout && { hidden: readout.hidden, text: readout.textContent };
+}
+
 /** Builds the idle frames set over the runner's helpers: openFixture, openHome, fixtureFile and page. */
 export function idleFrameCaptures(ctx) {
   const visible = (page, selector) => page.locator(`${selector} >> visible=true`);
@@ -103,7 +126,7 @@ export function idleFrameCaptures(ctx) {
     return serialized;
   }
   /** Settles the open page, counts its frame callbacks over the window and saves its shot. */
-  async function count(screen, idle) {
+  async function count(screen, expect, extra = {}) {
     const page = ctx.page();
     await page.waitForTimeout(SETTLE_MS);
     const before = await page.evaluate(readFrames);
@@ -111,7 +134,8 @@ export function idleFrameCaptures(ctx) {
     const after = await page.evaluate(readFrames);
     await page.screenshot({ path: `${output}/idle-frames-${screen}.png` });
     report.push({
-      idle,
+      ...extra,
+      expect,
       mode: after.mode,
       readout: { after: after.readout, before: before.readout },
       screen,
@@ -126,20 +150,24 @@ export function idleFrameCaptures(ctx) {
     });
     const page = ctx.page();
     await page.clock.resume();
-    await count("flight", false);
+    await count("flight", "running");
+    const atHide = await page.evaluate(setHidden, true);
+    await count("hidden", "hidden", { atHide });
+    await page.evaluate(setHidden, false);
+    await count("shown", "running");
     await visible(page, '[data-ui-navigation="pause"]').click();
     await visible(page, '[data-action="pause-resume"]').waitFor();
-    await count("paused", true);
+    await count("paused", "idle");
     await visible(page, '[data-action="pause-settings"]').click();
     await visible(page, '[data-action="settings-close"]').waitFor();
-    await count("paused-settings", true);
+    await count("paused-settings", "idle");
     await visible(page, '[data-action="settings-close"]').click();
     await visible(page, '[data-action="pause-map"]').click();
     await visible(page, '[data-dialog="map"]').waitFor();
-    await count("local-map", true);
+    await count("local-map", "idle");
     await visible(page, '[data-dialog="map"] [data-action="map-galaxies"]').click();
     await visible(page, '[data-dialog="galaxies"]').waitFor();
-    await count("galaxy-map", true);
+    await count("galaxy-map", "idle");
   }
   async function stationScreen() {
     await ctx.openFixture(canonical(stationModel(), "idle-frames-station"), {
@@ -147,11 +175,11 @@ export function idleFrameCaptures(ctx) {
       frozen: false,
     });
     await ctx.page().clock.resume();
-    await count("station", true);
+    await count("station", "idle");
   }
   async function startScreen() {
     await ctx.openHome(canonical(flightModel(), "idle-frames-start"), OPEN);
-    await count("start", true);
+    await count("start", "idle");
   }
   async function earthPage() {
     const reference = { id: "prologue" };
@@ -160,13 +188,28 @@ export function idleFrameCaptures(ctx) {
     await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
     await waitForWarpEnd(page);
     await page.locator(".ada-story-background[data-background]").waitFor({ state: "attached" });
-    await count("earth-page", true);
+    await count("earth-page", "idle");
+  }
+  /** The boarding scene's aboard page, then the galaxy map at Earth its next press opens. */
+  async function aboardAndEarthGalaxyMap() {
+    const page = await ctx.openHome(heldStorySave(ABOARD_PAGE), OPEN);
+    await page.locator('.ada-start > .ui-layout-row > [data-action="continue"]').click();
+    await waitForWarpEnd(page);
+    await page
+      .locator('.ada-story-background[data-background="aboard"]')
+      .waitFor({ state: "attached" });
+    await count("aboard", "running");
+    await visible(page, '.ada-story-panel [data-action="story-next"]').click();
+    await waitForWarpEnd(page);
+    await visible(page, '[data-dialog="galaxies"]').waitFor();
+    await count("earth-galaxy-map", "idle");
   }
 
   async function idleFrames() {
     try {
       await startScreen();
       await earthPage();
+      await aboardAndEarthGalaxyMap();
       await flightScreens();
       await stationScreen();
     } finally {
@@ -175,19 +218,35 @@ export function idleFrameCaptures(ctx) {
     const shows = (readout, pattern) =>
       readout !== null && !readout.hidden && pattern.test(readout.text);
     const idleText = new RegExp(`^${FPS_IDLE_TEXT}$`, "u");
+    const rate = /^\d+ FPS$/u;
+    const meets = {
+      hidden: ({ atHide, readout: { after, before }, steps }) =>
+        steps !== null &&
+        steps <= IDLE_MAX_STEPS &&
+        shows(atHide, rate) &&
+        before?.text === atHide.text &&
+        after?.text === atHide.text,
+      idle: ({ readout: { after, before }, steps }) =>
+        steps !== null &&
+        steps <= IDLE_MAX_STEPS &&
+        shows(before, idleText) &&
+        shows(after, idleText),
+      running: ({ readout: { after }, steps }) =>
+        steps !== null && steps >= RUNNING_MIN_STEPS && shows(after, rate),
+    };
     assert.deepEqual(
       report
-        .filter(({ idle, readout: { after, before }, steps }) =>
-          idle
-            ? steps === null ||
-              steps > IDLE_MAX_STEPS ||
-              !shows(before, idleText) ||
-              !shows(after, idleText)
-            : steps === null || steps < FLIGHT_MIN_STEPS || !shows(after, /^\d+ FPS$/u),
-        )
-        .map(({ readout, screen, steps }) => ({ readout, screen, steps })),
+        .filter((entry) => !meets[entry.expect](entry))
+        .map(({ atHide, expect, readout, screen, steps }) => ({
+          atHide,
+          expect,
+          readout,
+          screen,
+          steps,
+        })),
       [],
-      "Idle screens let the game loop sleep with the readout at Idle, and flight keeps running",
+      "Idle screens let the game loop sleep with the readout at Idle, running screens keep " +
+        "running with a rate, and a hidden page keeps its last rate",
     );
   }
 
