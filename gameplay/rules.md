@@ -467,8 +467,8 @@ them. All values are provisional tuning:
 - Projectiles, missiles and beams ignore currents, so aim stays readable.
 - The whales' current is the current that passes nearest the whale family,
   chosen by the seed with the rest. The Map shows no currents.
-- Pickups drift with the flow until they leave the current; the tractor beam
-  pulls them as usual.
+- Currents never move pickups, including the holodisk and placed pickups; the
+  tractor beam pulls them as usual.
 - Add the same local flow vector and engine-level scaling used for Ada's
   drift to ordinary asteroids. Keep the drift separate from their own motion.
   It builds inside the current and fades after exit, settling about 95% of the

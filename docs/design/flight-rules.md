@@ -92,3 +92,4 @@ and scan feedback.
 | ada-0772 | Strengthen Whirlpool currents for Ada and asteroids                                                        | [ada-0772.md](../work/ada-0772.md) |
 | ada-0775 | Ease asteroid drift through Whirlpool current boundaries                                                   | [ada-0775.md](../work/ada-0775.md) |
 | ada-0776 | Stop recurring work on idle game screens                                                                   | [ada-0776.md](../work/ada-0776.md) |
+| ada-0783 | Pickups ignore currents                                                                                    | [ada-0783.md](../work/ada-0783.md) |

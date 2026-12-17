@@ -1,6 +1,5 @@
 import { ORE_FIELDS } from "../../data/galaxyFeatures.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { worldFlowAt } from "../currents.ts";
 import { carriesStardust } from "../drops.ts";
 import { worldOreFieldsNear } from "../oreFields.ts";
 import { pickupOutline } from "../pickupBody.ts";
@@ -13,9 +12,9 @@ import { claimedOreFields, oreFieldClear } from "./placement.ts";
 type TractorTuning = Pick<ShipTuning, "tractorRadius" | "tractorSpeed">;
 
 /**
- * A pickup's motion over `dt`, alike for every kind (gameplay/rules.md): a current drifts it
- * until it leaves the current, and the tractor beam draws it toward Ada at its pull speed while
- * its centre lies within the pull radius of hers.
+ * A pickup's motion over `dt`, alike for every kind (gameplay/rules.md): currents leave it in
+ * place, and the tractor beam draws it toward Ada at its pull speed while its centre lies within
+ * the pull radius of hers.
  */
 export function carryPickup(
   ship: TractorTuning,
@@ -23,10 +22,6 @@ export function carryPickup(
   flight: FlightState,
   pickup: Vec,
 ): void {
-  const drift = worldFlowAt(flightWorldContext(flight), flight.galaxy, pickup);
-  pickup.x += drift.x * dt;
-  pickup.y += drift.y * dt;
-  canonicalPosition(flight, pickup);
   const delta = worldDelta(flightWorldContext(flight), pickup, flight.player);
   const gap = Math.hypot(delta.x, delta.y);
   if (gap > ship.tractorRadius || gap === 0) {

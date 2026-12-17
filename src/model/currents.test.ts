@@ -21,7 +21,7 @@ import {
   worldCurrentsNear,
   worldFlowAt,
 } from "./currents.ts";
-import { createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
+import { carryPickup, createFlight, ensureDestination, stepFlight } from "./flight/index.ts";
 import { stopPilot } from "./flight/pilotMovement.ts";
 import { GameModel } from "./game/index.ts";
 import { stationsNear } from "./stations/index.ts";
@@ -128,10 +128,10 @@ describe("space currents", () => {
     );
   });
 
-  it("drift every pickup kind alike with the flow, out of the tractor beam's reach", () => {
+  it("leave every pickup kind in place in the flow while the tractor beam still pulls it", () => {
     const current = currents.find((entry) => entry.length > 3500)!;
     const { point } = middle(current);
-    const flow = flowAt(3, point);
+    expect(speed(flowAt(3, point))).toBeGreaterThan(0);
     const kinds = [
       { amount: 1, radius: ECONOMY.stardustPickupRadius, role: "stardust" },
       { amount: 3, radius: 10, role: "discovery" },
@@ -139,20 +139,43 @@ describe("space currents", () => {
       { radius: 10, weapon: "rapidMissile" },
     ] as const;
     for (const [index, extra] of kinds.entries()) {
-      const flight = createFlight(CONTENT, 3, 5, { known: [] });
-      flight.objects = [{ hp: 1, id: `pickup:${index}`, kind: "pickup", ...point, ...extra }];
-      flight.player = { x: point.x + 200, y: point.y + 200 };
-      flight.velocity = { x: 0, y: 0 };
-      stepFlight(
-        CONTENT,
-        1 / 60,
-        { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false },
-        flight,
-      );
-      const moved = flight.objects.find((object) => object.id === `pickup:${index}`)!;
-      expect(moved.x - point.x, String(index)).toBeCloseTo(flow.x / 60, 6);
-      expect(moved.y - point.y, String(index)).toBeCloseTo(flow.y / 60, 6);
+      for (const pulled of [false, true]) {
+        const label = `${index}:${pulled}`;
+        const flight = createFlight(CONTENT, 3, 5, { known: [] });
+        const { tractorRadius, tractorSpeed } = shipTuning(ECONOMY, CONTENT, flight.levels);
+        flight.objects = [{ hp: 1, id: `pickup:${index}`, kind: "pickup", ...point, ...extra }];
+        flight.player = pulled
+          ? { x: point.x + tractorRadius - 10, y: point.y }
+          : { x: point.x + 200, y: point.y + 200 };
+        flight.velocity = { x: 0, y: 0 };
+        stepFlight(CONTENT, 1 / 60, idle, flight);
+        const moved = flight.objects.find((object) => object.id === `pickup:${index}`)!;
+        if (!pulled) {
+          expect({ x: moved.x, y: moved.y }, label).toEqual(point);
+          continue;
+        }
+        // The pull alone: toward Ada at the pull speed, with no flow added.
+        const toAda = { x: flight.player.x - point.x, y: flight.player.y - point.y };
+        const gap = speed(toAda);
+        const step = tractorSpeed / 60;
+        expect(moved.x - point.x, label).toBeCloseTo((toAda.x / gap) * step, 6);
+        expect(moved.y - point.y, label).toBeCloseTo((toAda.y / gap) * step, 6);
+      }
     }
+  });
+
+  it("leave the model's own pickups, the holodisk and a lost item, in place in the flow", () => {
+    const current = currents.find((entry) => entry.length > 3500)!;
+    const { point } = middle(current);
+    const flight = emptyFlight({ x: point.x + 200, y: point.y + 200 });
+    const ship = shipTuning(ECONOMY, CONTENT, flight.levels);
+    const spot = { ...point };
+    carryPickup(ship, 1, flight, spot);
+    expect(spot).toEqual(point);
+    flight.player = { x: point.x + ship.tractorRadius - 10, y: point.y };
+    carryPickup(ship, 1 / 60, flight, spot);
+    expect(spot.x - point.x).toBeCloseTo(ship.tractorSpeed / 60, 6);
+    expect(spot.y).toBeCloseTo(point.y, 6);
   });
 
   it("draw streaks on the path with a tangent that turns smoothly at each vertex", () => {
@@ -333,7 +356,7 @@ describe("space currents", () => {
     });
   });
 
-  it("adds flow to active small craft and pickups while frigates use only their own velocity", () => {
+  it("adds flow to active small craft while frigates use only their own velocity and pickups hold", () => {
     // A current without a river, so no river rock on the centre line meets the ship.
     const current = currents.find((entry) => entry.length > 3500 && !entry.debris)!;
     const { point } = middle(current);
@@ -372,15 +395,15 @@ describe("space currents", () => {
     const dt = 1 / 600;
     stepFlight(CONTENT, dt, idle, flight);
     const swarmFlow = flowAt(3, swarmStart);
-    const pickupFlow = flowAt(3, pickupStart);
     expect(speed(swarmFlow)).toBeGreaterThan(0);
+    expect(speed(flowAt(3, pickupStart))).toBeGreaterThan(0);
     expect(speed(flowAt(3, frigateStart))).toBeGreaterThan(0);
     for (const axis of ["x", "y"] as const) {
       expect((swarm[axis] - swarmStart[axis]) / dt).toBeCloseTo(
         swarm.enemy!.velocity[axis] + swarmFlow[axis],
         5,
       );
-      expect((pickup[axis] - pickupStart[axis]) / dt).toBeCloseTo(pickupFlow[axis], 5);
+      expect(pickup[axis]).toBe(pickupStart[axis]);
       expect((frigate[axis] - frigateStart[axis]) / dt).toBeCloseTo(
         frigate.enemy!.velocity[axis],
         5,

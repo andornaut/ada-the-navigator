@@ -5999,7 +5999,8 @@ export class GameModel {
   }
   /**
    * The pickups the model holds outside the flight's objects, the floating holodisk and a search's
-   * lost item, move as every pickup does: a current drifts them and the tractor beam pulls them.
+   * lost item, move as every pickup does: currents leave them in place and the tractor beam pulls
+   * them.
    */
   private carryStoryPickups(dt: number, f: FlightState): void {
     const ship = shipTuning(ECONOMY, this.content, f.levels);
