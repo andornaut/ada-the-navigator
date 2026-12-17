@@ -148,7 +148,9 @@ dependencies as UID 19001, disconnects networking and runs the three configured
 ## Source identity in isolated checks
 
 The published DeliveryKit source-identity API supplies the exact commit, shallow
-HEAD and index for independently copied working files. The producer uses the
+HEAD and index for independently copied working files. The game's
+`@andornaut/delivery-kit` devDependency supplies only this module; the delivery
+runner uses the Games Workspace root install. The producer uses the
 public module from the prepared locked image in temporary scratch, so resident
 host dependencies and Git configuration remain untouched. Complete safety-approved
 tracked inventory is required before capture. Copied edits, deletions and
@@ -238,20 +240,22 @@ that file into the Cloudflare Build Output `.cloudflare/output/v1/`: `config.jso
 validates that tree, dry-runs `cf deploy --prebuilt` and deploys it with its
 own locked `cf` version. The container's `build` category runs only `bundle`.
 
-The existing Delivery Kit runner uses the same gate and push path for the exact
-local `main` commit on scheduled and user-authorized ad hoc departures. The hosted
-workflow deploys the admitted artifact after required exact-commit CI passes and the
-remote commit matches.
-The game coordinator submits approved ad hoc departures with
-`delivery-kit request --app ada-the-navigator --id SAFE_ID`. Persisted desired
-control governs admission to both kinds of departure.
+The Delivery Kit root runner, installed at the Games Workspace root, uses the same
+gate and push path for the exact local `main` commit on scheduled and
+user-authorized ad hoc deliveries. The hosted workflow deploys the admitted
+artifact after required exact-commit CI passes and the remote commit matches.
+The game coordinator submits approved ad hoc deliveries with
+`delivery-kit deliver ada-the-navigator --key KEY`. Persisted desired control
+governs admission to both kinds of delivery.
 
-`delivery-kit.json` schedules hourly departures at :00 America/Toronto with
-`deploy.mode` set to `cloudflare`. A pushed range that changes only Markdown, `art/`
-or `gameplay/` files (`deploy.skipPattern`) does not deploy. When all changed paths
-are under `docs/` and no deployment is pending, the runner pushes the exact
-commit and starts CI without a local gate or deployment. Reports route to
-`games-workspace`. The monitor schedule and existing OAuth authentication remain
+`delivery-kit.json` names the app `ada-the-navigator` and schedules hourly
+deliveries at minute `00` in the system time zone with `deploy.mode` set to
+`cloudflare`. A pushed range that changes only Markdown, `art/` or `gameplay/`
+files (`deploy.skipPattern`) does not deploy. When all changed paths are under
+`docs/` and no deployment is pending, the runner pushes the exact commit and
+starts CI without a local gate or deployment. Delivery messages go to this app's
+Coordination Kit address; the root runner's `start --notify` adds other
+recipients. The monitor schedule and existing OAuth authentication remain
 in place. Credentials are not part of the repository. No manual deployment is
 part of this procedure.
 

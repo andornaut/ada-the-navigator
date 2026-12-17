@@ -1,8 +1,10 @@
 # Hosted delivery workflow
 
-[The caller](../../.github/workflows/delivery-artifact.yml) pins
-the reusable workflow to the commit for the Delivery Kit release in
-[`package.json`](../../package.json).
+[The caller](../../.github/workflows/delivery-artifact.yml) and the
+[Test workflow](../../.github/workflows/test.yml) pin every Delivery Kit
+workflow and action call to the source commit of the Delivery Kit release
+installed at the Games Workspace root. Delivery Kit `check` rejects any other
+commit.
 Its `Protected delivery` job supplies Ada's inputs and the shared workflow
 owns admission, artifact retention, CI verification and the protected upload.
 

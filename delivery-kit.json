@@ -1,5 +1,7 @@
 {
   "schema": 1,
+  "app": "ada-the-navigator",
+  "name": "Ada the Navigator",
   "profile": "standard-ci",
   "git": {
     "main": "main",
@@ -7,8 +9,7 @@
     "github": "andornaut/ada-the-navigator"
   },
   "schedule": {
-    "departures": ["00"],
-    "timezone": "America/Toronto"
+    "minutes": ["00"]
   },
   "gate": {
     "image": "sha256:b902ab0acc246d01afff3313330eb22b37dd4537a9cb80b4372df1db80ec2215",
@@ -36,8 +37,6 @@
     "skipPattern": "(\\.md$|^art/|^gameplay/)"
   },
   "reports": {
-    "scheduledTicks": true,
-    "recipient": "games-workspace",
-    "workerParents": ["games-workspace"]
+    "scheduledTicks": true
   }
 }
