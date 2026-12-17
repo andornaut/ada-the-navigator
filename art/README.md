@@ -271,7 +271,10 @@ whole shipped inventory against [build-paths.json](build-paths.json), then check
 committed inputs and generated outputs for every producer group. The seven
 shared Core and Galaxy manifests, Needle's band data and ship materials are
 checked byte for byte against their receipts. Routine validation runs zero
-producers.
+producers. It checks every phase and prints one line for each stale phase,
+naming its sets and the regenerate command, such as
+`Stale: sunflower, cartwheel (regenerate with: node art/build.ts --regenerate previews)`.
+It exits with the first failing phase's status.
 
 Use `node art/build.ts --plan <phase>` to identify affected outputs.
 Run `node art/build.ts --plan` to see the phase names. Use `--regenerate`

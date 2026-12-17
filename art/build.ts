@@ -27,6 +27,7 @@ import { shipPhase } from "./ship-check.ts";
 import { storyPhase } from "./story-check.ts";
 import { storyCompositionsPhase } from "./story-compositions-check.ts";
 import { GALAXIES, manifestUrl, readManifest } from "./tools/manifest.ts";
+import { validatePhases } from "./tools/validate-report.ts";
 import { uiBuildPhase } from "./ui-build-phase.ts";
 import { weaponsPhase } from "./weapons-check.ts";
 import { verifySharedArt, worldPhase } from "./world-check.ts";
@@ -514,14 +515,18 @@ if (mode === "--check-inventory" && args.length === 1) {
   checkInventory();
   checkAsteroidsManifestLinks();
   verifySharedArt();
-  for (const options of Object.values(phases)) {
-    const status = await buildCommand(options, [mode]);
-    if (status !== 0) {
-      process.exitCode = status;
-      break;
-    }
-  }
-  if (!process.exitCode) process.exitCode = await buildCommand(await previewPhase(), [mode]);
+  process.exitCode = await validatePhases(
+    { error: console.error, log: console.log },
+    async (output, name) =>
+      buildCommand(
+        {
+          ...(name === "previews" ? await previewPhase() : phases[name as keyof typeof phases]),
+          ...output,
+        },
+        [mode],
+      ),
+    [...Object.keys(phases), "previews"],
+  );
 } else if (mode === "--plan" || mode === "--regenerate" || mode === "--regenerate-all") {
   if (
     args.length !== 2 ||

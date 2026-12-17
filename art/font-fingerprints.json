@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "0251afe3f167113abcd722e9ad74c375c700a816d10999402cbb73f3c0c27beb",
+    "art/build.ts": "c797ec12e156f950a2240721e08773cb21f2fb34823ccdc31717c315c264d74d",
     "art/sources/fonts/liberation/LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
     "art/sources/fonts/liberation/LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
     "art/tools/ui-fonts.ts": "ca371df46ed5bc9072ebfcdfde822de8ccb5cdb8acf6bdd01bdf01c5a4ec9757",
@@ -210,7 +210,7 @@
     "src/build/phaserBuild.ts": "e745813e05908e1fbc53d86bbdf52a1f1f46b6002e81c00e243e89cab821f502",
     "src/build/precache/precacheArt.test.ts": "abe92a20fd03c53166fa0e424e18256f39324fa0cf0d5756a2970c22c2929896",
     "src/build/precache/precacheArt.ts": "946aed64e75e99810e123ea00c408e8acdb0b21f3fe0b17954e8eb218f439510",
-    "src/build/precache/precachePlugin.test.ts": "fe38a9a76bd6a4017fd6a202672dc83aa8af192a9619a3beb7d977c78f1f9f89",
+    "src/build/precache/precachePlugin.test.ts": "d4f9a585347f2b760c69a33f7fd94b25cb8115b7c43b7a7107d1f9b3d6a7a986",
     "src/build/precache/precachePlugin.ts": "fa2ec633bb1697ba63374dd60d049e605e41f726d7d91b137c5fbd6d34400b8c",
     "src/buildLabel.test.ts": "1565d30a5b82fb408495c08b5b47ba9081948910de25bcfa7064b3fedc2aa045",
     "src/buildLabel.ts": "a7eaf1f12cbcf89b91d6ea2b3f99bd674e6445c1a2ba9bc8b16462e698c5d9ad",

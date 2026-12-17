@@ -5,7 +5,7 @@
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
-    "art/build.ts": "0251afe3f167113abcd722e9ad74c375c700a816d10999402cbb73f3c0c27beb",
+    "art/build.ts": "c797ec12e156f950a2240721e08773cb21f2fb34823ccdc31717c315c264d74d",
     "art/tools/aboard-title-ship.ts": "77e8a2cc1431d70002b36496dd1fd5574d9307c82c0e8d805d04f4bc0bba4851",
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
