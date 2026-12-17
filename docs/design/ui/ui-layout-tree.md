@@ -7,7 +7,7 @@ expressions or implement another renderer. Action registries, current availabili
 modal lifecycle and return context stay outside tree data.
 
 `stationDropTree` and `mountStationDropDetails` in
-[src/ui/station/stationDropDetails.ts](../../../src/ui/station/stationDropDetails.ts) serve the station's
+`src/ui/station/stationDropDetails.ts` serve the station's
 job/activity Drop confirmation and the isolated component fixture. The confirmation preserves its
 small card, authored labels, secondary Cancel and primary Drop actions.
 
@@ -39,9 +39,9 @@ and prose ports; consumers can also supply their own native component ports.
 | Consumer                                                                                              | Typed composition                                                                                   | Native or caller-owned boundary                                                                         |
 | ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
 | [Station](../../../src/ui/station/station.ts)                                                         | `stationMenuTree`, `stationShopTree`, `stationShopRowTree`, `stationJobsTree`, `stationJobRowTree`  | Card shells, item icons, selection, purchasing and job policy, confirmation and Back callbacks          |
-| [Drop](../../../src/ui/station/stationDropDetails.ts), [Restart](../../../src/ui/restart/index.ts)    | `stationDropTree`, `restartTree` card and footer                                                    | Original confirmation actions, availability, focus and modal lifecycle                                  |
+| [Drop](../../../src/ui/station/station.ts), [Restart](../../../src/ui/restart/index.ts)               | `stationDropTree`, `restartTree` card and footer                                                    | Original confirmation actions, availability, focus and modal lifecycle                                  |
 | [Resource](../../../src/ui/resource/index.ts), [Weapon detail](../../../src/ui/weaponDetail/index.ts) | `resourceTree`, `weaponDetailTree` content and footer ports                                         | Existing card/header nodes, icons, quantity and level formatting, original actions and foreground scope |
-| [Update](../../../src/ui/updateDialog.ts)                                                             | `updateTree` native card and ordered footer                                                         | Offer subscription, accept/defer policy, outside-tap guard, focus and modal lifecycle                   |
+| [Update](../../../src/ui/updateCard.ts)                                                               | `updateTree` native card and ordered footer                                                         | Offer subscription, accept/defer policy, outside-tap guard, focus and modal lifecycle                   |
 | [Settings](../../../src/ui/settings/index.ts)                                                         | `settingsTree` columns, device rows, divider, conditional install row and build; Back in the footer | Stateful widgets, install guide, preferences and callbacks                                              |
 | [Pause and Menu](../../../src/ui/pause/index.ts)                                                      | Kit `columns` node, equal sizing: Pause's two Kit action groups or the Menu's one, axis `stack`     | Navigation, context, modal scope and return focus; Ship's Back is its Kit card's pinned footer action   |
 | [Ship](../../../src/ui/ship/index.ts)                                                                 | `shipTree` sections and rows                                                                        | Model-selected contents, canonical icons, completion widgets and detail callbacks                       |
@@ -107,13 +107,13 @@ an additional header icon does not move or replace the row's icon.
 
 ## Registered actions and completed producers
 
-[Action metadata](../../../src/ui/actions/actionBinding.ts) registers each discrete control and
+Action metadata registers each discrete control and
 its original availability and callback. `assertAdaActionMetadata` checks completed
 producers while detached; `assertAdaActionBindings` additionally requires attached
 controls beneath live registered roots. These structural checks do not invoke
 availability or execution policy.
 
-[Action roots](../../../src/ui/actions/holdActionsAdapter.ts) own published tap/hold dispatch and
+[Action roots](../../../src/ui/actions/actionRoot.ts) own published tap/hold dispatch and
 nearest-root eligibility. The current Ada hold duration is 500 ms, independent of
 display scale. A hold uses its registered override or falls back to the tap action.
 Factory bindings register metadata only: the factory keeps its original guarded
