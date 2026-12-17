@@ -311,7 +311,8 @@ export function questTitleCaptures(ctx) {
       const style = getComputedStyle(endpoint, "::before");
       const face = box(endpoint);
       // The press area's top and bottom offsets from the face, in CSS px.
-      return { bottom: -parseFloat(style.bottom), top: -parseFloat(style.top), face };
+      const chip = endpoint.firstElementChild !== endpoint.lastElementChild;
+      return { bottom: -parseFloat(style.bottom), chip, face, top: -parseFloat(style.top) };
     };
     return {
       body: scroller && { client: scroller.clientHeight, scroll: scroller.scrollHeight },
@@ -360,10 +361,11 @@ export function questTitleCaptures(ctx) {
           !text.startsWith(title) ||
           // A described story step fills the left column.
           (DESCRIBED.includes(fixture) && !description) ||
-          // Every endpoint face is its chip and place on one line, enabled or refused.
-          (route?.endpoints ?? []).some(
-            ({ face }) => Math.abs(face.height - route.endpoints[0].face.height) > 0.5,
-          ) ||
+          // Every chip endpoint face is its chip and place on one line, enabled or refused. An
+          // unlocated endpoint has no chip, so its face is its text line.
+          (route?.endpoints ?? [])
+            .filter(({ chip }) => chip)
+            .some(({ face }, _, chips) => Math.abs(face.height - chips[0].face.height) > 0.5) ||
           titleLines < 1 ||
           titleLines > lineLimit ||
           overflow !== null ||
