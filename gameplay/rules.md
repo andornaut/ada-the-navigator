@@ -2360,9 +2360,9 @@ in [Ships](ships.md#ambient-admission) apply to the planner's output.
   all. A blocked group retries only inside its own lattice cell, redrawing its
   offset within the cell's anchor box, up to the table's anchor count, then is
   dropped. Group
-  sizes follow each galaxy's roster in [Ships](ships.md); only swarm, fighter
-  and interceptor groups shrink to fit an admission budget, never below their
-  range minimum, and a group is placed whole at its admitted size.
+  sizes follow each galaxy's roster in [Ships](ships.md); only swarm, fighter,
+  interceptor and retaliator groups shrink to fit an admission budget, never
+  below their range minimum, and a group is placed whole at its admitted size.
 - Ambient enemy group anchors sit on the encounter lattice, one cell per
   [encounter spacing](ships.md#ambient-admission). Each time a cell loads, it rolls an unseeded draw to hold a group at the
   galaxy's [cell occupancy](ships.md#ambient-admission); each
@@ -2481,7 +2481,9 @@ authored placements.
 
 [Ambient admission](ships.md#ambient-admission) sets lattice spacing and cell
 occupancy. The table below sets feature requests and gives relative weights for
-choosing the enemy group kind after a successful occupancy roll. Distance from
+choosing the enemy group kind after a successful occupancy roll. A type absent
+from a galaxy's roster has density 0; the remaining densities share its
+selection, and occupancy is unchanged. Distance from
 the galactic center in world units determines the region.
 Feature and enemy densities blend
 linearly between the two regions' values across the blend zones in the table,
@@ -2501,11 +2503,11 @@ radii.
 | Galaxy    | Region | Features | `swarm` | `fighter` | `interceptor` | `retaliator` | `frigate` | `capital` |
 | --------- | ------ | -------: | ------: | --------: | ------------: | -----------: | --------: | --------: |
 | Sunflower | inner  |     2.25 |   0.080 |     0.066 |             0 |            0 |         0 |         0 |
-|           | middle |     2.40 |   0.066 |     0.058 |             0 |        0.022 |         0 |         0 |
-|           | outer  |     2.25 |   0.058 |     0.051 |             0 |        0.022 |         0 |         0 |
-| Whirlpool | inner  |     1.95 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
-|           | middle |     1.80 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
-|           | outer  |     1.65 |   0.044 |     0.053 |         0.026 |        0.018 |     0.019 |         0 |
+|           | middle |     2.40 |   0.066 |     0.058 |             0 |            0 |         0 |         0 |
+|           | outer  |     2.25 |   0.058 |     0.051 |             0 |            0 |         0 |         0 |
+| Whirlpool | inner  |     1.95 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
+|           | middle |     1.80 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
+|           | outer  |     1.65 |   0.044 |     0.053 |             0 |        0.018 |     0.019 |         0 |
 | Needle    | inner  |     1.95 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
 |           | middle |     2.10 |   0.044 |     0.056 |         0.056 |        0.018 |     0.028 |     0.006 |
 |           | outer  |     2.10 |   0.043 |     0.053 |         0.053 |        0.017 |     0.028 |     0.006 |
