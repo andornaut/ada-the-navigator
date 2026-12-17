@@ -274,8 +274,10 @@ checked byte for byte against their receipts. Routine validation runs zero
 producers.
 
 Use `node art/build.ts --plan <phase>` to identify affected outputs.
-Run `node art/build.ts --plan` to see the phase names. In a writable isolated build checkout, use `--regenerate`
-with the same phase to rebuild affected outputs and update its receipt. Review
+Run `node art/build.ts --plan` to see the phase names. Use `--regenerate`
+with the same phase to rebuild affected outputs and update its receipt, in the
+writable isolated container:
+`tests/container/run exec node art/build.ts --regenerate <phase>`. Review
 and version the receipt with the source and produced bytes. Use `--regenerate-all` with the phase if its
 declarations change. Run fonts after the Art outputs: the required character
 set comes from the finished Art JSON, the shipped game source, the play page

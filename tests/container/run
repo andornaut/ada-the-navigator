@@ -16,7 +16,11 @@ for task in "${tasks[@]}"; do
     declared[${task}]=1
 done
 case "${action}" in
-    check|exec|command) ;;
+    check|command) ;;
+    exec)
+        if (( $# == 0 )); then printf '%s\n' 'Usage: tests/container/run exec <command> [arguments]' >&2; exit 2; fi
+        CHECK_ADMISSION=tests/container/admit
+        ;;
     test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
     test:art)
         CHECK_ADMISSION=tests/container/admit
@@ -263,13 +267,25 @@ run_category() {
     if [[ ${category} == lint ]]; then network=${CHECK_NETWORK_LINT:-none}; fi
     case "${network}" in none|bridge) ;; *) printf 'Unsupported check network: %s\n' "${network}" >&2; return 2 ;; esac
     mounts=()
+    local workspace=/work/source scratch_dir=/scratch
     if [[ ${category} == exec ]]; then
-        mounts+=(--mount "type=bind,source=${checkout},target=/work")
+        # Writable exec mounts the checkout and scratch beside the image's /opt/check/node_modules,
+        # so ESM resolution from sources and their TMPDIR copies finds the locked dependencies.
+        workspace=/opt/check/work
+        scratch_dir=/opt/check/scratch
+        mounts+=(--mount "type=bind,source=${checkout},target=${workspace}")
         if [[ -d ${checkout}/.git ]]; then
-            mounts+=(--tmpfs '/work/.git:ro,nosuid,noexec,size=4k,mode=0555')
+            mounts+=(--tmpfs "${workspace}/.git:ro,nosuid,noexec,size=4k,mode=0555")
         elif [[ -e ${checkout}/.git ]]; then
             : > "${scratch}/git-mask"
-            mounts+=(--mount "type=bind,source=${scratch}/git-mask,target=/work/.git,readonly")
+            mounts+=(--mount "type=bind,source=${scratch}/git-mask,target=${workspace}/.git,readonly")
+        fi
+        # A host node_modules would shadow the image's locked dependencies.
+        if [[ -L ${checkout}/node_modules ]] || [[ -e ${checkout}/node_modules && ! -d ${checkout}/node_modules ]]; then
+            printf '%s\n' 'Writable exec requires node_modules to be absent or a directory.' >&2
+            return 2
+        elif [[ -d ${checkout}/node_modules ]]; then
+            mounts+=(--tmpfs "${workspace}/node_modules:ro,nosuid,noexec,size=4k,mode=0555")
         fi
     else
         mounts+=(--mount "type=bind,source=${scratch}/source.tar,target=/source.tar,readonly" --tmpfs "/work:rw,exec,nosuid,size=${work_size},uid=${container_uid},gid=${container_gid},mode=1777")
@@ -297,10 +313,11 @@ run_category() {
         --cpus 4 --memory "${memory_limit}" --ulimit nofile=256:256 \
         --read-only --cap-drop ALL --security-opt no-new-privileges \
         --pids-limit 512 --network "${network}" \
-        "${mounts[@]}" --tmpfs "/scratch:rw,exec,nosuid,size=${scratch_size},mode=1777" \
+        "${mounts[@]}" --tmpfs "${scratch_dir}:rw,exec,nosuid,size=${scratch_size},mode=1777" \
         --tmpfs "/tmp:rw,exec,nosuid,size=${tmp_size},mode=1777" \
-        --env HOME=/tmp --env TMPDIR=/scratch "${deadline_env[@]}" \
-        --env PYTHONPYCACHEPREFIX=/scratch/pycache --env RUFF_CACHE_DIR=/scratch/ruff \
+        --env HOME=/tmp --env "TMPDIR=${scratch_dir}" "${deadline_env[@]}" \
+        --env "PYTHONPYCACHEPREFIX=${scratch_dir}/pycache" --env "RUFF_CACHE_DIR=${scratch_dir}/ruff" \
+        --env "CHECK_WORKSPACE=${workspace}" \
         --env "CHECK_SOURCE_IDENTITY=${identity_pins}" --env "CHECK_SOURCE_IDENTITY_DIR=$([[ -n ${identity_pins} ]] && printf /source-identity)" \
         --env "CHECK_TASKS=${CHECK_TASKS:-}" --env "COMMAND=${COMMAND:-}" \
         --env "CHECK_REVISION=${revision}" --env "CHECK_SOURCE_SHA256=${source_hash}" --env "CHECK_SOURCE_DIRTY=${source_dirty}" \
@@ -308,15 +325,18 @@ run_category() {
         --env "BUILD_OUTPUTS=${BUILD_OUTPUTS:-}" --env "TEST_OUTPUTS=${TEST_OUTPUTS:-}" --env "CHECK_EXPORT=${export_category}" \
         --env "CHECK_WRITABLE=$([[ ${category} == exec ]] && printf 1 || printf 0)" \
         --entrypoint /bin/sh "${image}" -ec '
-            mkdir -p /scratch/home
-            workspace=/work
+            mkdir -p "$TMPDIR/home"
+            workspace=$CHECK_WORKSPACE
             if [ "$CHECK_WRITABLE" = 0 ]; then
-                workspace=/work/source
                 mkdir -p "$workspace"
                 tar --extract --file /source.tar --directory "$workspace" --no-same-owner
             fi
             cd "$workspace"
-            if [ "$CHECK_WRITABLE" = 1 ]; then export HUSKY=0; fi
+            if [ "$CHECK_WRITABLE" = 1 ]; then
+                export HUSKY=0
+                shift
+                exec "$@"
+            fi
             if [ "$CHECK_EXPORT" = 1 ]; then
                 /opt/check/run "$@" >&2
                 case "$1" in test|test:unit) set -- $TEST_OUTPUTS ;; *) set -- $BUILD_OUTPUTS ;; esac

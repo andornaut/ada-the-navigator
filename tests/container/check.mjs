@@ -29,6 +29,9 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 // - build: bundle.
 // - bundle: the Vite build, naming the checked commit, which writes the Cloudflare Build Output
 //   to .cloudflare/output/v1/.
+// Writable `tests/container/run exec <command...>` skips these recipes: the launcher runs the
+// command directly in the checkout mounted at /opt/check/work, with TMPDIR at /opt/check/scratch,
+// so both resolve the image's locked /opt/check/node_modules.
 const [category = "check", ...args] = process.argv.slice(2);
 const evidence = "/tmp/evidence";
 const checkStarted = performance.now();

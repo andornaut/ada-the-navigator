@@ -51,7 +51,17 @@ dependency-cache image from the explicit `tests/container/context` inputs.
 The source Dockerfile uses Node.js 24.24.0 for local and CI checks.
 Read-only Make categories extract into `/work/source` on the existing `/work`
 tmpfs. Its writable parent permits atomic source-identity restoration without
-writing to the read-only container root. Writable exec retains `/work`.
+writing to the read-only container root.
+
+`tests/container/run exec <command> [arguments]` runs one command in the
+writable checkout, for example `node art/build.ts --regenerate world`. It
+bind-mounts the checkout at `/opt/check/work` and a scratch tmpfs at
+`/opt/check/scratch` (`TMPDIR`), so Node resolves the image's locked
+`/opt/check/node_modules` from sources and their temporary copies. The command
+runs as the host user with bridge networking, after load admission, without
+the check recipes. Git metadata and any host `node_modules` are masked. A
+`container-exec-active` marker in the Git directory blocks other launcher runs
+until the container is confirmed absent.
 
 Make exports the category list, build/test output paths and resource admission
 callback. The launcher calls `tests/container/admit` before every image and
