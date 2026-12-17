@@ -98,8 +98,15 @@ it("preserves the public production rejection for missing clean Git identity", a
     policy: { cacheNamePrefix: "test-", hashedAssetPrefix: "/assets/" },
     serviceWorkerSource: "/source/worker.ts",
   });
-  const hook = plugin.configResolved as (config: { root: string; define: object }) => void;
-  expect(() => hook({ define: {}, root: "/tmp/no-release-git-identity" })).toThrow(
-    "matching clean source and full buildId",
-  );
+  const hook = plugin.configResolved as (config: {
+    build: { assetsDir: string };
+    define: object;
+    root: string;
+  }) => void;
+  const config = {
+    build: { assetsDir: "assets" },
+    define: {},
+    root: "/tmp/no-release-git-identity",
+  };
+  expect(() => hook(config)).toThrow("matching clean source and full buildId");
 });
