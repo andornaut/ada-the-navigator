@@ -1,25 +1,28 @@
 # Typed layout consumers
 
 The public GameKit release pinned in [package.json](../../../package.json) supplies the
-typed tree and DOM reconciler. The local adapter wraps
-`createCard`, `createButton`, `createActions` and `createProse`; it does not interpret
-expressions or implement another renderer. Action registries, current availability,
-modal lifecycle and return context stay outside tree data.
-
-`stationDropTree` and `mountStationDropDetails` in
-`src/ui/station/stationDropDetails.ts` serve the station's
-job/activity Drop confirmation and the isolated component fixture. The confirmation preserves its
-small card, authored labels, secondary Cancel and primary Drop actions.
+typed tree and DOM reconciler. The local adapter supplies `card`, `button` and `text`
+component ports; it does not interpret expressions or implement another renderer. Tree
+data carries action IDs only. Callers supply the action callbacks, current availability,
+modal lifecycle and return context.
 
 The card port builds its card on the Game Kit modal frame
 ([src/ui/kitCard.ts](../../../src/ui/kitCard.ts)): the Kit header with a centred
 title and the footer pinned below the scrolling body.
 
 `restartTree` in [src/ui/restart/restartTree.ts](../../../src/ui/restart/restartTree.ts) supplies the
-Restart confirmation through the same card and button ports. The small card keeps
-its secondary Cancel and primary Restart actions. A footer-only card sets `body:
-false` to omit the empty content slot. Restart's caller retains dismissal, focus,
-press scope and the original restart callback; callbacks are not stored in tree data.
+Restart, exit and quest rewind confirmations through the adapter's card, text and button
+ports. The small card keeps its secondary Cancel and primary confirm actions. A
+footer-only card sets `body: false` to omit the empty content slot. The caller,
+`createRestartCard` in [src/ui/restart/restartCard.ts](../../../src/ui/restart/restartCard.ts),
+retains dismissal, focus, press scope and the confirm callback; callbacks are not stored
+in tree data.
+
+The station's job and activity Drop confirmation is native, not tree data.
+[src/ui/station/station.ts](../../../src/ui/station/station.ts) shows it in the station's
+small Kit confirmation card, shared with purchase confirmations, with authored labels,
+secondary Cancel and primary Drop actions. A contract job adds a secondary tracking
+action between them.
 
 `resourceTree` in [src/ui/resource/resourceTree.ts](../../../src/ui/resource/resourceTree.ts) drives Resource
 content and footer reconciliation through a native card component port. The existing
@@ -36,66 +39,74 @@ reconciler from `@andornaut/game-kit/runtime/web/ui/dom/layoutTree`.
 [The local adapter](../../../src/ui/layoutTree.ts) supplies shared native card, button
 and prose ports; consumers can also supply their own native component ports.
 
-| Consumer                                                                                              | Typed composition                                                                                   | Native or caller-owned boundary                                                                         |
-| ----------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
-| [Station](../../../src/ui/station/station.ts)                                                         | `stationMenuTree`, `stationShopTree`, `stationShopRowTree`, `stationJobsTree`, `stationJobRowTree`  | Card shells, item icons, selection, purchasing and job policy, confirmation and Back callbacks          |
-| [Drop](../../../src/ui/station/station.ts), [Restart](../../../src/ui/restart/index.ts)               | `stationDropTree`, `restartTree` card and footer                                                    | Original confirmation actions, availability, focus and modal lifecycle                                  |
-| [Resource](../../../src/ui/resource/index.ts), [Weapon detail](../../../src/ui/weaponDetail/index.ts) | `resourceTree`, `weaponDetailTree` content and footer ports                                         | Existing card/header nodes, icons, quantity and level formatting, original actions and foreground scope |
-| [Update](../../../src/ui/updateCard.ts)                                                               | `updateTree` native card and ordered footer                                                         | Offer subscription, accept/defer policy, outside-tap guard, focus and modal lifecycle                   |
-| [Settings](../../../src/ui/settings/index.ts)                                                         | `settingsTree` columns, device rows, divider, conditional install row and build; Back in the footer | Stateful widgets, install guide, preferences and callbacks                                              |
-| [Pause and Menu](../../../src/ui/pause/index.ts)                                                      | Kit `columns` node, equal sizing: Pause's two Kit action groups or the Menu's one, axis `stack`     | Navigation, context, modal scope and return focus; Ship's Back is its Kit card's pinned footer action   |
-| [Ship](../../../src/ui/ship/index.ts)                                                                 | `shipTree` sections and rows                                                                        | Model-selected contents, canonical icons, completion widgets and detail callbacks                       |
-| [Achievements](../../../src/ui/achievements/index.ts)                                                 | `achievementsTree` entries; the Kit pager in the Kit card's pinned footer                           | Measured pagination, native card and Close footer, completion component and callbacks                   |
-| [Quests](../../../src/ui/quests/questsScreen.ts)                                                      | `questsBodyTree` list/detail body and `questsTree` in the Kit card's pinned footer                  | Objective and route facts, icon resolution, rewards, filtering, pagination and return context           |
-| [Start](../../../src/ui/start/startScreen.ts)                                                         | `startScreenTree` action row and optional note                                                      | Field, ship/jet and wordmark Art, canonical coordinates and shell actions                               |
-| [Local map](../../../src/ui/map/mapScreen.ts)                                                         | `mapPanelTree` selected-object panel and `mapChromeTrees` header, tools and navigation              | Canvas, place chips, current selection, survey/travel policy and native control handlers                |
-| [Galaxy selector](../../../src/ui/galaxy/galaxyMap.ts)                                                | `galaxyPanelTree` selected panel and footer                                                         | Route Art, current selection, unlock checks and jump/close callbacks                                    |
-| [Dialogue](../../../src/ui/conversation/index.ts), [Storybook](../../../src/ui/story/storybook.ts)    | `dialoguePanelTree`, `storyPanelTree` copy, portrait, choices and navigation slots                  | Native text and choice updates, Art composition/crop, timing and original navigation callbacks          |
-| [Cheats](../../../src/ui/cheats/index.ts)                                                             | `cheatsTree` one scrolling column of action and switch rows, Close in its own slot                  | Native controls, browser-only eligibility at open and at each action                                    |
-| [Exchange](../../../src/ui/exchange/index.ts)                                                         | `exchangeTree` fixed 1/10/100 Buy ore/Sell ore actions, result and status                           | Model-owned availability and immediate atomic trades; native buttons, refusal text and callbacks        |
+| Consumer                                                                                              | Typed composition                                                                                  | Native or caller-owned boundary                                                                         |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| [Station](../../../src/ui/station/station.ts)                                                         | `stationMenuTree`, `stationShopTree`, `stationShopRowTree`, `stationJobsTree`, `stationJobRowTree` | Card shells, item icons, selection, purchasing and job policy, Buy and Drop confirmations, Back         |
+| [Restart](../../../src/ui/restart/index.ts)                                                           | `restartTree` card, optional body text and footer                                                  | Confirm callbacks, availability, focus and modal lifecycle                                              |
+| [Resource](../../../src/ui/resource/index.ts), [Weapon detail](../../../src/ui/weaponDetail/index.ts) | `resourceTree`, `weaponDetailTree` content and footer ports                                        | Existing card/header nodes, icons, quantity and level formatting, original actions and foreground scope |
+| [Settings](../../../src/ui/settings/index.ts)                                                         | `settingsTree` one or two device columns around a divider, build; Back and optional Install        | Stateful widgets, install guide, preferences and callbacks                                              |
+| [Pause and Menu](../../../src/ui/pause/index.ts)                                                      | Kit `columns` node, equal sizing: Pause's two Kit action groups or the Menu's one, axis `stack`    | Navigation, context, modal scope and return focus; Ship's Back is its Kit card's pinned footer action   |
+| [Ship](../../../src/ui/ship/index.ts)                                                                 | `shipTree` sections and rows                                                                       | Model-selected contents, canonical icons, completion widgets and detail callbacks                       |
+| [Achievements](../../../src/ui/achievements/index.ts)                                                 | `achievementsTree` entries; the Kit pager in the Kit card's pinned footer                          | Measured pagination, native card and Close footer, completion component and callbacks                   |
+| [Quests](../../../src/ui/quests/questsScreen.ts)                                                      | `questsBodyTree` list/detail body and `questsTree` in the Kit card's pinned footer                 | Objective and route facts, icon resolution, rewards, filtering, pagination and return context           |
+| [Start](../../../src/ui/start/startScreen.ts)                                                         | `startScreenTree` action row and optional note                                                     | Field, ship/jet and wordmark Art, canonical coordinates and shell actions                               |
+| [Local map](../../../src/ui/map/mapScreen.ts)                                                         | `mapPanelTree` selected-object panel and `mapChromeTrees` header, tools and navigation             | Canvas, place chips, current selection, survey/travel policy and native control handlers                |
+| [Galaxy selector](../../../src/ui/galaxy/galaxyMap.ts)                                                | `galaxyPanelTree` selected panel and footer                                                        | Route Art, current selection, unlock checks and jump/close callbacks                                    |
+| [Cheats](../../../src/ui/cheats/index.ts)                                                             | `cheatsTree` two natural-width action columns, resource grants above the tools; Back in the footer | Native text buttons, each action's availability and refusal reason, open state and callbacks            |
+| [Exchange](../../../src/ui/exchange/index.ts)                                                         | `exchangeTree` Stardust and ore buy rows of fixed 1/10/100 quantity actions, then status           | Model-owned availability and immediate atomic trades; row headings, rates, refusal text and callbacks   |
+
+The update offer ([src/ui/updateCard.ts](../../../src/ui/updateCard.ts)) is the Game Kit
+update offer card (`mountUpdateOfferCard`) in Ada's modal and skin; the Kit builds its
+controls and owns its focus and Back routing. Dialogue and Storybook panels use
+`createDialoguePanel` in [src/ui/dialoguePanel.ts](../../../src/ui/dialoguePanel.ts) on the
+Game Kit hosted dialogue panel. Neither is tree-managed.
 
 Adoption is scoped to these managed slots. Native ports retain their geometry,
 Art, widget identity and policy; their presence does not imply an unfinished
 replacement or establish that every UI wrapper is tree-managed.
 
-[The action footer](../../../src/ui/actionFooter.ts) places a card's footer
-buttons with the Game Kit action group: a sole action centred, and two actions
-centred as one pair, secondary left and primary right 16 px apart, stacked 8 px
-apart at one width when the row does not fit. Each button sits in a face, its presentation wrapper or a
-`createFooterFace` wrapper, and the face is its press area. The caller fits the
-footer when it shows; the footer refits on view resizes.
+A Kit card footer centres a sole action, or two actions without a middle slot as one
+pair; otherwise secondary actions sit at the left and the primary at the right, as
+they do for any count with `footerAlign: "edges"`.
+[The action footer](../../../src/ui/actionFooter.ts) supplies `createFooterFace` for a
+native button without its own presentation wrapper, and the Game Kit action group row
+(`createFooterGroup`, `FOOTER_ROW`, `fittedFooter`) for action rows outside a card:
+faces 16 px apart, stacking 8 px apart at one width when the row does not fit. Each
+face is its button's press area.
 
-Runtime and fixture callers supply the same data, production styles, fonts, skins,
-view-unit bridge and action availability. Every `createAdaLayoutPorts` text button
-uses the published Game Kit renderer through `createStandardTextAction`.
-Callers supply the owning action root and the available action. Other native
-ports retain their existing widget and action bindings.
-The `mountAdaLayout` wrapper's `settle()` waits for fonts, explicit art readiness and image decoding before fitting
-updated descendants. The caller's active-view predicate blocks dormant actions.
+Each `createAdaLayoutPorts` text button is a Game Kit button from its owning action
+root with Ada's text-button appearance. A press dispatches the button's action ID
+through the caller's availability and action map. Resource and Weapon detail mount
+these ports beside their own native card port with the published `mountLayout`; other
+native ports retain their existing widget and action bindings. `mountAdaLayout`, used
+by the Restart card, wraps `mountLayout` with the same ports. Its `settle()` waits for
+fonts, the caller's `artReady` promise and image decoding before fitting the cards.
 Reconciliation retains keyed component and slot identities. `fit()` requests the
-native card fit for an already shown view; it does not make physical inspection
-ready. Call `settle()` before interpreting the measurement report.
+native card fit for an already shown view; it does not make inspection ready.
+`inspect()` reports `unavailable` until the latest `settle()` completes, then returns
+the published reconciler's report.
 
 ```ts
-const detail = mountStationDropDetails(
-  { active, artReady, availability, onCancel, onDrop },
-  host,
-  data,
+const layout = mountAdaLayout(
+  { actionRoot, actions, availability },
+  { artReady, host },
+  restartTree(labels, kind),
 );
-await detail.settle();
-const evidence = detail.inspect(viewport);
+await layout.settle();
+const report = layout.inspect(viewport);
 ```
 
-The viewport and physical measurements use the production view bridge's logical
-units. The inspector in
-[src/ui/layoutTreeMeasurements.ts](../../../src/ui/layoutTreeMeasurements.ts) retains one
-current keyed DOM snapshot. It reports available and required rectangles, actual
-text fragments, clipping and overlaps, including native title and Close controls.
-Card capacity comes from its modal's measured content box, including the canonical
-Close hit area. Integer scroll dimensions do not replace subpixel text geometry.
+[src/ui/layoutTreeMeasurements.ts](../../../src/ui/layoutTreeMeasurements.ts) supplies a
+physical `measure` port for `mountLayout`; no runtime surface mounts it.
+`createPhysicalLayoutInspector` retains one current keyed DOM snapshot and reports
+available and required rectangles, wrapped text line rectangles, clipping and overlaps,
+including native card title and Close controls. Boxes are read in the host's frame
+axes and divided by the caller's view unit. A modal frame's available rectangle is its
+`.ada-modal` content box inside the modal padding. Integer scroll overflow of 1 px or
+less is ignored; text line rectangles keep subpixel overflow.
 
-Hidden, disconnected, zero-size or missing evidence yields `unavailable`. A pending
-font/art fit also stays unavailable. Actual scroll/clipping remains visible in the
+Hidden, disconnected or zero-size elements yield no measurement, which the report
+marks `unavailable`. Actual scroll/clipping remains visible in the
 report; it cannot establish fit by hiding excess content. Physical reports and
 rendered artifacts are both required for visual review.
 
@@ -105,28 +116,24 @@ item descriptor selects the canonical sprite, weapon upgrade composite or paint
 swatch. Header icons are decorative and preserve the visible item name. Rendering
 an additional header icon does not move or replace the row's icon.
 
-## Registered actions and completed producers
+## Action roots and bindings
 
-Action metadata registers each discrete control and
-its original availability and callback. `assertAdaActionMetadata` checks completed
-producers while detached; `assertAdaActionBindings` additionally requires attached
-controls beneath live registered roots. These structural checks do not invoke
-availability or execution policy.
+[Action roots](../../../src/ui/actions/actionRoot.ts) are Game Kit action roots
+(`createActionRoot`) with Ada's policy: the press scope's current view and modal gate,
+the required-resource fence, a 500 ms hold independent of display scale, and the drag
+threshold as hold slop. A root owns tap/hold dispatch for the controls bound to it, and
+`adaActions(element)` returns the live root that owns an element. A hold runs the
+action's hold callback or falls back to its tap action. A root with `pointerRelease` is
+the sole pointer-release owner; its callers have no parallel release activation. Press
+scope, page visibility and required-resource changes cancel captured presses.
 
-[Action roots](../../../src/ui/actions/actionRoot.ts) own published tap/hold dispatch and
-nearest-root eligibility. The current Ada hold duration is 500 ms, independent of
-display scale. A hold uses its registered override or falls back to the tap action.
-Factory bindings register metadata only: the factory keeps its original guarded
-callback and native click listener. A `pointerRelease` root is the sole semantic
-pointer-release owner; callers remove parallel release activation. Captured presses
-are persistently cancelled by view, readiness, visibility and lifetime invalidation,
-so eligibility returning does not restore the old gesture.
-
-Shared roots, Start, loading/crash recovery, Menu, Achievements, Quests, Ship,
-Resource and Weapon detail have integrated action wiring and their applicable
-completed-producer checks. This is not universal control closure: additional domain
-hooks, spatial controls and ambient controls remain open. Structural coverage does
-not establish physical fit, native interaction acceptance or Art acceptance.
+`assertBound(subtree)` throws when a discrete control in the subtree has no binding on
+the root. Ada's read-only completion indicator is not a discrete control. UI surfaces
+call it after building or updating their controls; the layout ports call it for each
+button and card, and `mountAdaLayout` audits its host after mounting and each update,
+disposing the layout on failure. The check reads bindings only: it does not invoke
+availability or actions, and it does not establish physical fit, native interaction
+acceptance or Art acceptance.
 
 ## Galaxy selector
 
@@ -153,6 +160,4 @@ quest view. A null getter forwards the original Use sample to the model, so
 current real actions, including every Dock visit, retain priority. A successful
 quest open consumes that sample and clears movement/fire for the opening frame.
 Both single and filtered plural routes have gameplay as their outer return;
-plural detail Back returns to its filtered list. The existing Use ring displays
-the canonical quest target icon at its rendered centre without a new action ID
-or world pointer target.
+plural detail Back returns to its filtered list.
