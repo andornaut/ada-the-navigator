@@ -51,25 +51,22 @@ function occupied(flight: FlightState, id: string): SpaceObject {
 }
 
 it("requires a defender count within the galaxy's swarm range at the station", () => {
-  // Phantom's swarm range is 3 to 5.
+  // Phantom's swarm range is 3 to 4.
   const flight = createUnpopulatedFlight(CONTENT, 6, 173);
   const before = structuredClone(flight);
   const extra = (index: number) => ({
     id: `station-proof:swarm:${index}`,
     point: { x: point.x + 400 * Math.cos(index), y: 400 * Math.sin(index) },
   });
-  for (const defenders of [
-    plan.defenders.slice(0, 2),
-    [...plan.defenders, extra(3), extra(4), extra(5)],
-  ]) {
+  for (const defenders of [plan.defenders.slice(0, 2), [...plan.defenders, extra(3), extra(4)]]) {
     expect(materializeHostileStation(context(flight), { ...plan, defenders }).status).toBe(
       "rejected",
     );
     expect(flight).toEqual(before);
   }
-  const five = { ...plan, defenders: [...plan.defenders, extra(3), extra(4)] };
-  expect(materializeHostileStation(context(flight), five).status).toBe("created");
-  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(5);
+  const four = { ...plan, defenders: [...plan.defenders, extra(3)] };
+  expect(materializeHostileStation(context(flight), four).status).toBe("created");
+  expect(flight.objects.filter((actor) => actor.enemy?.archetype === "swarm")).toHaveLength(4);
 });
 
 it("counts reserved required occupants once and rejects the entire station without consuming them", () => {
