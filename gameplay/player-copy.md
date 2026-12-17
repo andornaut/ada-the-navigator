@@ -1692,7 +1692,9 @@ or replay rewards.
 - Restart card: Restart? with Restart and Cancel.
 - Settings: FPS counter (Shown or Hidden), Hidden by default. Help below the label:
   "Shows FPS in the bottom right." The choice stays on the device across
-  sessions and updates.
+  sessions and updates. While Shown, the readout is "<n> FPS"; while the game
+  loop sleeps with nothing to draw it reads "Idle", and it returns to
+  "<n> FPS" when the loop wakes.
 - Cheats opens from Menu or Pause in a browser tab or installed app. See
   [Cheats](../docs/design/cheats.md) for action labels. Back returns to the
   invoking menu.
