@@ -632,8 +632,8 @@ capitals in every region of every galaxy from Needle on.
 Spawn admission counts only the group being placed, in its own lattice cell; the
 lattice spacing keeps groups apart ([Spawn targets](rules.md#spawn-targets)). The
 whole group must fit the local budget (the group size limit) and archetype
-limit. Swarm, fighter and interceptor groups draw a size within their roster
-range and shrink to the largest size that fits the budget, never below the
+limit. Swarm, fighter, interceptor and retaliator groups draw a size within
+their roster range and shrink to the largest size that fits the budget, never below the
 range minimum. Escorts and defenders of heavies, platforms and hostile
 stations consume no budget slots and count toward no archetype limit; the heavy,
 platform or station body counts as one hull.
@@ -770,6 +770,10 @@ persistent enemies and already engaged enemies first. Only the new sighted
 engagement term is gated; existing engaged AI, damage and summons, and returning
 ships' rearm behaviour remain unchanged.
 
+When Ada hits any retaliator in a group, all surviving members of that group
+become hostile together, including when the hit destroys its target. Other
+groups keep their own behaviour.
+
 ## Sunflower roster
 
 Encounter location selects Sunflower's region. The table lists unblended base
@@ -778,13 +782,14 @@ the local budget as in [Ambient admission](#ambient-admission); Sunflower swarms
 may be a single drone. Weights are relative among eligible groups; a type absent
 from a stage cannot spawn ambiently.
 
-| Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight | Retaliator group / weight |
-| ---------------------------------: | --------------: | -------------------- | ---------------------- | ------------------------- |
-|                                  0 |               2 | 1–2 / 0.55           | 1–2 / 0.45             | None                      |
-|                              15000 |               2 | 1–3 / 0.45           | 1–3 / 0.40             | 1 / 0.15                  |
-|                              35000 |               2 | 2–3 / 0.40           | 2–3 / 0.35             | 1 / 0.15                  |
+| Region base distance (world units) | Archetype limit | Swarm group / weight | Fighter group / weight |
+| ---------------------------------: | --------------: | -------------------- | ---------------------- |
+|                                  0 |               2 | 1–3 / 0.55           | 1–2 / 0.45             |
+|                              15000 |               2 | 1–3 / 0.45           | 1–3 / 0.40             |
+|                              35000 |               2 | 1–3 / 0.40           | 2–3 / 0.35             |
 
-No Sunflower region admits ambient interceptors or frigates. Required guards remain.
+No Sunflower region admits ambient interceptors, retaliators or frigates.
+Required guards remain.
 Swarm packs use `swarm` and flee after losses; fighters use `hitAndRun` and share
 pack morale; retaliators use `retaliate`, then `chase`, with a three-bolt spread;
 interceptors use `strafe`. Values not listed keep their catalog values. Each
@@ -795,13 +800,12 @@ galaxy below has its own roster. All values are provisional playtest tuning.
 Whirlpool's drones are hunters tracking the whale family, which knows where the
 holodisk drifted. They chase rather than hit and run.
 
-| Archetype     | Encounter    | Group | Weight | Behaviours                                   |
-| ------------- | ------------ | ----: | -----: | -------------------------------------------- |
-| `swarm`       | Pack         |   2–3 |   0.25 | `swarm`; packs `flee` after losses           |
-| `fighter`     | Hunting pack |   2–3 |   0.30 | `chase`; a group shares pack morale          |
-| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                     |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
-| `frigate`     | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                   |
+| Archetype    | Encounter    | Group | Weight | Behaviours                                   |
+| ------------ | ------------ | ----: | -----: | -------------------------------------------- |
+| `swarm`      | Pack         |   2–3 |   0.25 | `swarm`; packs `flee` after losses           |
+| `fighter`    | Hunting pack |   2–3 |   0.30 | `chase`; a group shares pack morale          |
+| `retaliator` | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread |
+| `frigate`    | Solo         |     1 |  0.109 | `siege`; size 5 Ada widths                   |
 
 See [Captain Sounder](quests.md#captain-sounder) for the authored guards and the
 holodisk encounter. Hunting packs appear near whale destinations and along the
@@ -817,10 +821,10 @@ Needle's drones gather at the mouths of its narrow channels and fly fast passes.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                                |
 | ------------- | ------------ | ----: | -----: | --------------------------------------------------------- |
-| `swarm`       | Pack         |   2–4 |   0.20 | `swarm`; packs `flee` after losses                        |
+| `swarm`       | Pack         |   2–3 |   0.20 | `swarm`; packs `flee` after losses                        |
 | `fighter`     | Patrol       |   2–4 |   0.25 | `chase`; a group shares pack morale                       |
-| `interceptor` | Solo to trio |   1–3 |   0.25 | `strafe`                                                  |
-| `retaliator`  | Solo         |     1 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
+| `interceptor` | Solo         |     1 |   0.25 | `strafe`                                                  |
+| `retaliator`  | Solo or pair |   1–2 |   0.08 | `retaliate`, then `chase`; three-bolt spread              |
 | `frigate`     | Solo         |     1 |  0.127 | `siege`; size 5 Ada widths                                |
 | `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [escort counts](#escort-counts)      |
 | `platform`    | Wreck guard  |     1 |      – | `stationary`; a Cargo Hauler worker; placed, not weighted |
@@ -837,10 +841,10 @@ Andromeda's drones hunt in the open, in larger patrols with more frigates.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                           |
 | ------------- | ------------ | ----: | -----: | ---------------------------------------------------- |
-| `swarm`       | Pack         |   3–4 |   0.20 | `swarm`; packs `flee` after losses                   |
+| `swarm`       | Pack         |   2–4 |   0.20 | `swarm`; packs `flee` after losses                   |
 | `fighter`     | Patrol       |   2–4 |   0.30 | `hitAndRun`; a group shares pack morale              |
-| `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                             |
-| `retaliator`  | Solo         |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread         |
+| `interceptor` | Solo or pair |   1–2 |   0.15 | `strafe`                                             |
+| `retaliator`  | Solo to trio |   1–3 |   0.10 | `retaliate`, then `chase`; three-bolt spread         |
 | `frigate`     | Solo         |     1 |  0.143 | `siege`; size 5 Ada widths                           |
 | `capital`     | Solo         |     1 |  0.028 | `siege`; escorts per [escort counts](#escort-counts) |
 
@@ -854,10 +858,10 @@ any miner who comes near, Ada included. Fixed turret platforms guard ore fields.
 
 | Archetype     | Encounter       | Group | Weight | Behaviours                                                    |
 | ------------- | --------------- | ----: | -----: | ------------------------------------------------------------- |
-| `swarm`       | Pack            |   3–5 |   0.25 | `swarm`; packs `flee` after losses                            |
+| `swarm`       | Pack            |   2–4 |   0.25 | `swarm`; packs `flee` after losses                            |
 | `fighter`     | Claim jumpers   |   2–4 |   0.40 | `hitAndRun`; a group shares pack morale                       |
-| `interceptor` | Pair or trio    |   2–3 |   0.12 | `strafe`                                                      |
-| `retaliator`  | Solo            |     1 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
+| `interceptor` | Solo to trio    |   1–3 |   0.12 | `strafe`                                                      |
+| `retaliator`  | Pair or trio    |   2–3 |   0.10 | `retaliate`, then `chase`; three-bolt spread                  |
 | `frigate`     | Solo or pair    |   1–2 |  0.191 | `siege`; size 5 Ada widths                                    |
 | `capital`     | Solo            |     1 |  0.044 | `siege`; escorts per [escort counts](#escort-counts)          |
 | `platform`    | Ore-field guard |     1 |      – | `stationary`; a Mining Freighter worker; placed, not weighted |
@@ -929,12 +933,12 @@ Phantom's drones are Archie's home guard: heavier, and they chase.
 
 | Archetype     | Encounter    | Group | Weight | Behaviours                                            |
 | ------------- | ------------ | ----: | -----: | ----------------------------------------------------- |
-| `swarm`       | Pack         |   3–5 |   0.18 | `swarm`; packs `flee` after losses                    |
+| `swarm`       | Pack         |   3–4 |   0.18 | `swarm`; packs `flee` after losses                    |
 | `fighter`     | Home guard   |   2–4 |   0.25 | `chase`; a group shares pack morale                   |
-| `interceptor` | Pair to four |   2–4 |   0.15 | `strafe`                                              |
+| `interceptor` | Pair or trio |   2–3 |   0.15 | `strafe`                                              |
 | `frigate`     | Solo or pair |   1–2 |  0.145 | `siege`; size 5 Ada widths                            |
 | `capital`     | Solo or pair |   1–2 |  0.038 | `siege`; escorts per [escort counts](#escort-counts)  |
-| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–5; placed, not weighted |
+| `platform`    | Wreck guard  |     1 |      – | `stationary`; swarm drones, 3–4; placed, not weighted |
 
 Phantom has no retaliators: Archie's home guard flies only attack ships. Each
 time a wreck loads, an unseeded draw gives it a [platform](#platforms) at its
