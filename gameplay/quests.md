@@ -1232,10 +1232,13 @@ Templates carry no article. Use a known station's current canonical display
 name, without an article, in job titles, objective and detail copy, and the
 From and To route labels. Resolve each station independently by its POI ID
 and the task galaxy's discovery state. Refresh the displayed name when the
-station becomes known or its canonical name changes. For an unknown station,
-use “the station” in sentences and “Explore to locate” on its route endpoint.
-Authored sentence names such as “the growers' outpost”, “the workshop” and
-“the mining hub” supply the remaining place references.
+station becomes known or its canonical name changes. A station is known once
+its galaxy has discovered it or a current quest step reveals it on the Map, so
+the title and the Map name agree. For an unknown station, use “the station” in
+sentences and “Explore to locate” on its route endpoint. Outposts and
+Cartwheel's hub always use their canonical names: “Growers' Outpost”,
+“Salvagers' Yard”, “The Workshop” and “The Mining Hub”. Other places keep
+their sentence names, “the whale family” or “the settlement”.
 
 Quest details use these names for `{source}` and `{destination}`. The Dock
 repair run uses `questDockRepairDetail` because settlements share a sentence

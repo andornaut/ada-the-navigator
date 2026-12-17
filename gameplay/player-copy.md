@@ -27,7 +27,8 @@ Quests rows and Details titles, job, project and activity names, panel and
 chapter titles. A question title keeps its question mark (“Buy {name}?”). Where a title is
 spoken or used as body text (an objective in Astra's next-step line, a board
 description), it takes a closing period. A title never wraps, so it needs no
-wrapped layout.
+wrapped layout. The one exception is a Quest details title that names a known
+station, which can wrap to two lines (see [quests](quests.md)).
 Body text, dialogue and detail lines keep their punctuation.
 
 Choices converge. The choice column scrolls if needed. Top-right Skip appears
