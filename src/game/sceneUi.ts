@@ -882,7 +882,10 @@ export function buildScene(scene: UiContext): void {
     onFeedbackChange: (settings) => {
       scene.feedbackSound.enabled = settings.sound;
       scene.screenShake = screenShakes(settings);
-      scene.reducedMotion = settings.reducedMotion;
+      if (scene.reducedMotion !== settings.reducedMotion) {
+        scene.reducedMotion = settings.reducedMotion;
+        scene.storybook?.refreshPortraitMotion();
+      }
       if (!scene.screenShake) {
         scene.cameras.main.shakeEffect.reset();
       }

@@ -583,13 +583,10 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     if (!portrait) {
       return;
     }
+    const reduced = options.reducedMotion();
     let ticks = 0;
     const draw = () => {
-      const index = storyPortraitFrame(
-        options.reducedMotion(),
-        portrait,
-        (ticks * SPEAKING_FRAME_MS) / 1000,
-      );
+      const index = storyPortraitFrame(reduced, portrait, (ticks * SPEAKING_FRAME_MS) / 1000);
       face.dataset.frame = String(index);
       face.style.backgroundPositionX = units(-index * PORTRAIT_IMAGE);
     };
@@ -597,7 +594,7 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
     const compact = Object.hasOwn(COMPACT_PORTRAITS, portrait.speaker)
       ? COMPACT_PORTRAITS[portrait.speaker as keyof typeof COMPACT_PORTRAITS]
       : undefined;
-    if (compact && "speaking" in compact) {
+    if (!reduced && compact && "speaking" in compact) {
       portraitTimer = setInterval(() => {
         ticks += 1;
         draw();
@@ -1228,6 +1225,12 @@ export function createStorybook(root: HTMLElement, options: StoryOptions) {
       window.removeEventListener(VIEW_SCALE_EVENT, relayout);
       dialogue.dispose();
       layer.remove();
+    },
+    /** Refresh only the portrait when Settings changes the motion preference. */
+    refreshPortraitMotion(): void {
+      if (!disposed && rendered && !panel.hidden) {
+        playPortrait(rendered);
+      }
     },
     show,
     /** How long the sleep page lasts, from Art's overnight sequence, or null until it loads. */

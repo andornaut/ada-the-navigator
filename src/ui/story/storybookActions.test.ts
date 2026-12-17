@@ -254,13 +254,14 @@ function setup(
       host as unknown as HTMLElement,
     );
   const unregister = actions.dispose;
+  let reducedMotion = true;
   const options = {
     labels: { done: "Done", next: "Next", previous: "Previous", skip: "Skip" },
     onChoose: vi.fn(),
     onNext: vi.fn(),
     onPrevious: vi.fn(),
     onSkip: vi.fn(),
-    reducedMotion: () => true,
+    reducedMotion: () => reducedMotion,
   };
   let story: ReturnType<typeof createStorybook>;
   try {
@@ -284,6 +285,10 @@ function setup(
     options,
     resolve,
     resolveFonts,
+    setReducedMotion: (value: boolean) => {
+      reducedMotion = value;
+      story.refreshPortraitMotion();
+    },
     story,
     unregister,
   };
@@ -292,6 +297,33 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+it("schedules speaking frames only while the shown portrait uses regular motion", () => {
+  vi.useFakeTimers();
+  const interval = vi.spyOn(globalThis, "setInterval");
+  const { host, setReducedMotion, story, unregister } = setup();
+  story.show({ ...page, speaker: "Astra" });
+  const face = host.all().find((node) => node.dataset.frame !== undefined)!;
+  const fixed = face.dataset.frame;
+  expect(interval).not.toHaveBeenCalled();
+
+  setReducedMotion(false);
+  expect(interval).toHaveBeenCalledExactlyOnceWith(expect.any(Function), 120);
+  vi.advanceTimersByTime(120);
+  expect(face.dataset.frame).not.toBe(fixed);
+
+  setReducedMotion(true);
+  expect(face.dataset.frame).toBe(fixed);
+  vi.advanceTimersByTime(360);
+  expect(face.dataset.frame).toBe(fixed);
+  expect(vi.getTimerCount()).toBe(0);
+
+  story.show(null);
+  setReducedMotion(false);
+  expect(interval).toHaveBeenCalledTimes(1);
+  story.dispose();
+  unregister();
 });
 
 // The root's audit throws as for an unbound control when unbound(subtree) holds.
