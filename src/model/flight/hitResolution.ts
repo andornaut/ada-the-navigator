@@ -2,7 +2,7 @@ import { FLAGSHIP_SURRENDER_HP } from "../../data/enemyIdentity.ts";
 import { ROUTE_POSITION } from "../../data/galaxies.ts";
 import { PHANTOM_FLAGSHIP, PHANTOM_TUNING } from "../../data/phantom.ts";
 import type { GameContent, Vec } from "../../data/types.ts";
-import { damageEnemy, enemyDefeated, type EnemyState } from "../ai/index.ts";
+import { damageEnemy, enemyDefeated, type EnemyState, provokeEnemy } from "../ai/index.ts";
 import { enemyEquipmentDefinition } from "../enemyEquipment.ts";
 import { interruptHullRecovery } from "../enemyHullRecovery.ts";
 import { liveEnemy } from "../geography.ts";
@@ -21,8 +21,33 @@ import { armed } from "./mines.ts";
 import { projectileContact, projectileSceneryContact, shotRadius } from "./projectileContact.ts";
 import { blastCoversRock } from "./rockBlastCoverage.ts";
 
+type Retaliator = SpaceObject & { enemy: EnemyState };
+
+/** The struck retaliator's live spawn group peers, loaded or retained. */
+function retaliatorPeers(
+  flight: FlightState,
+  struck: SpaceObject,
+  before: EnemyState,
+): Retaliator[] {
+  return before.archetype !== "retaliator" || before.packId === null
+    ? []
+    : [...flight.objects, ...Object.values(flight.world.notables)].filter(
+        (member): member is Retaliator =>
+          member !== null &&
+          member.id !== struck.id &&
+          member.enemy?.archetype === "retaliator" &&
+          member.enemy.packId === before.packId &&
+          liveEnemy(member),
+      );
+}
+
 /** Shows one pulse for the first attack on a neutral retaliator spawn group. */
-function cueRetaliatorGroup(flight: FlightState, struck: SpaceObject, before: EnemyState): void {
+function cueRetaliatorGroup(
+  flight: FlightState,
+  struck: SpaceObject,
+  before: EnemyState,
+  peers: readonly Retaliator[],
+): void {
   if (
     before.archetype !== "retaliator" ||
     before.provocationCued ||
@@ -31,17 +56,6 @@ function cueRetaliatorGroup(flight: FlightState, struck: SpaceObject, before: En
   ) {
     return;
   }
-  const peers =
-    before.packId === null
-      ? []
-      : [...flight.objects, ...Object.values(flight.world.notables)].filter(
-          (member): member is SpaceObject & { enemy: EnemyState } =>
-            member !== null &&
-            member.id !== struck.id &&
-            member.enemy?.archetype === "retaliator" &&
-            member.enemy.packId === before.packId &&
-            liveEnemy(member),
-        );
   if (
     peers.some(({ enemy }) => enemy.provocationCued || enemy.hitAt !== undefined || enemy.engaged)
   ) {
@@ -117,7 +131,15 @@ export function hit(
     object.hp = enemyDefeated(after) ? 0 : Math.max(1, after.hp);
     interruptHullRecovery(flight.time, object);
     if (source === "attack") {
-      cueRetaliatorGroup(flight, object, before);
+      const peers = retaliatorPeers(flight, object, before);
+      cueRetaliatorGroup(flight, object, before, peers);
+      // An attack on any retaliator, lethal or not, turns its whole loaded spawn group hostile.
+      // A retained member out of range stays settled at home, as any ship streaming out is stored.
+      for (const peer of peers) {
+        if (flight.objects.includes(peer)) {
+          peer.enemy = provokeEnemy(flight.player, peer.enemy);
+        }
+      }
     }
     if (object.hp <= 0) {
       queueHostileStationReward(flight, events, object, content);

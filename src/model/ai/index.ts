@@ -29,6 +29,7 @@ export {
   heldRange,
   leadPoint,
   nextVolleyAim,
+  provokeEnemy,
   recordVelocity,
   retaliating,
   type RetreatState,

@@ -33,6 +33,7 @@ import {
   hardpointOffset,
   leadPoint,
   nextVolleyAim,
+  provokeEnemy,
   recordVelocity,
   stepDebris,
   stepEnemy,
@@ -668,6 +669,38 @@ describe("enemy rules", () => {
     const later = { ...hit, age: hit.age + ENEMY_RETALIATION_SECONDS + 0.1 };
     expect(stepEnemy(definition, unknown, later).fire).toEqual([]);
     expect(stepEnemy(definition, unknown, later).state.lastSeen).toBeNull();
+  });
+
+  it("turns a provoked retaliator hostile without a hit: it fights a seen Ada but not a hidden one", () => {
+    const definition = enemyCatalog.retaliator;
+    const player = { x: 300, y: 0 };
+    const returning: EnemyState = {
+      ...spawn("retaliator"),
+      facing: { x: 1, y: 0 },
+      pursuitSeconds: 12,
+      returnSeconds: 0.5,
+      returning: true,
+    };
+    const provoked = provokeEnemy(player, returning);
+    expect(provoked).toEqual({
+      ...returning,
+      engaged: true,
+      lastSeen: player,
+      lastSeenAge: 0,
+      pursuitSeconds: 0,
+      returnSeconds: 0,
+      returning: false,
+    });
+    expect(provoked.hitAt).toBeUndefined();
+    const step = stepEnemy(definition, observation(provoked), provoked);
+    expect(step.state.engaged).toBe(true);
+    expect(step.fire.map((shot) => shot.weapon)).toEqual(["rapidMissile"]);
+    const hidden = { ...observation(provoked), visibility: "unknown" as const };
+    expect(stepEnemy(definition, hidden, provoked).fire).toEqual([]);
+
+    expect(provokeEnemy(player, { ...returning, fleeing: true }).returning).toBe(true);
+    const defeated = { ...returning, hp: 0 };
+    expect(provokeEnemy(player, defeated)).toBe(defeated);
   });
 
   it("preserves independent mount firing phases and steering after legacy part damage", () => {

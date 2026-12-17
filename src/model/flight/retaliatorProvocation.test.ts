@@ -39,18 +39,32 @@ function member(
   return actor;
 }
 
-function combatState(actor: SpaceObject): SpaceObject {
-  const snapshot = structuredClone(actor);
-  delete snapshot.enemy!.provocationCued;
-  return snapshot;
+/** The ship as an attack on its group leaves it: hostile, knowing where Ada was, unhurt. */
+function provoked(flight: FlightState, actor: SpaceObject): SpaceObject {
+  return {
+    ...actor,
+    enemy: {
+      ...actor.enemy!,
+      engaged: true,
+      lastSeen: { ...flight.player },
+      lastSeenAge: 0,
+      provocationCued: true,
+      pursuitSeconds: 0,
+      returnSeconds: 0,
+      returning: false,
+    },
+  };
 }
 
 describe("retaliator provocation", () => {
-  it("cues a neutral pack once and leaves the unhit ships' AI and health alone", () => {
+  it("cues a neutral pack once and turns its loaded members hostile, but no other group", () => {
     const flight = encounter();
     const first = member(flight, "first", "pack");
     const peer = member(flight, "peer", "pack");
     const outsider = member(flight, "outsider", "another-pack");
+    const retained = structuredClone(member(flight, "retained", "pack"));
+    flight.objects.pop();
+    flight.world.notables[retained.id] = retained;
     Object.assign(peer.enemy!, {
       lastSeen: { x: 25, y: 30 },
       lastSeenAge: 3,
@@ -58,8 +72,9 @@ describe("retaliator provocation", () => {
       returnSeconds: 1,
       returning: true,
     });
-    const peerBefore = combatState(peer);
-    const outsiderBefore = combatState(outsider);
+    const peerBefore = structuredClone(peer);
+    const outsiderBefore = structuredClone(outsider);
+    const retainedBefore = structuredClone(retained);
 
     hit(CONTENT, 0, null, first, flight, []);
     expect(activeProvocationPulses(flight)).toEqual([]);
@@ -68,42 +83,52 @@ describe("retaliator provocation", () => {
 
     hit(CONTENT, 1, null, first, flight, []);
     expect(first.enemy!.engaged).toBe(true);
-    expect(peer.enemy!.provocationCued).toBe(true);
-    expect(combatState(peer)).toEqual(peerBefore);
+    expect(peer).toEqual(provoked(flight, peerBefore));
+    expect(peer.enemy!.hitAt).toBeUndefined();
     expect(outsider).toEqual(outsiderBefore);
+    expect(retained).toEqual({
+      ...retainedBefore,
+      enemy: { ...retainedBefore.enemy!, provocationCued: true },
+    });
     expect(activeProvocationPulses(flight)).toEqual([
       { age: 0, kind: "provocation", x: first.x, y: first.y },
     ]);
 
     hit(CONTENT, 1, null, first, flight, []);
-    expect(combatState(peer)).toEqual(peerBefore);
+    expect(peer).toEqual(provoked(flight, peerBefore));
     expect(activeProvocationPulses(flight)).toHaveLength(1);
 
+    // A member back on patrol turns hostile again at the next attack on its group.
+    Object.assign(peer.enemy!, { engaged: false, lastSeen: null, returning: true });
     hit(CONTENT, first.hp, null, first, flight, []);
     flight.objects = flight.objects.filter((object) => object !== first);
+    expect(peer).toEqual(provoked(flight, peerBefore));
     ageFlashes(1, flight);
     expect(activeProvocationPulses(flight)).toEqual([]);
-    expect(combatState(peer)).toEqual(peerBefore);
     hit(CONTENT, 1, null, peer, flight, []);
     expect(activeProvocationPulses(flight)).toEqual([]);
+    expect(outsider).toEqual(outsiderBefore);
 
     hit(CONTENT, 1, null, outsider, flight, []);
     expect(activeProvocationPulses(flight)).toHaveLength(1);
   });
 
-  it("centers a lethal first-hit cue on a live packmate without changing its AI", () => {
+  it("turns the survivors hostile and cues a live packmate on a lethal first hit", () => {
     const flight = encounter();
     const first = member(flight, "first", "pack");
     const dead = member(flight, "dead", "pack");
     dead.hp = dead.enemy!.hp = 0;
     const peer = member(flight, "peer", "pack");
-    const peerBefore = combatState(peer);
+    const outsider = member(flight, "outsider", "another-pack");
+    const peerBefore = structuredClone(peer);
     const deadBefore = structuredClone(dead);
+    const outsiderBefore = structuredClone(outsider);
 
     hit(CONTENT, first.hp, null, first, flight, []);
     expect(first.hp).toBe(0);
-    expect(combatState(peer)).toEqual(peerBefore);
+    expect(peer).toEqual(provoked(flight, peerBefore));
     expect(dead).toEqual(deadBefore);
+    expect(outsider).toEqual(outsiderBefore);
     expect(activeProvocationPulses(flight)).toEqual([
       { age: 0, kind: "provocation", x: peer.x, y: peer.y },
     ]);
@@ -137,6 +162,7 @@ describe("retaliator provocation", () => {
     const collidedBefore = structuredClone(collided);
     hit(CONTENT, 1, null, peer, flight, []);
     expect(peer.enemy!.provocationCued).toBeUndefined();
+    // Already hostile from its collision, it stays so with the same knowledge of Ada.
     expect(collided).toEqual(collidedBefore);
     expect(activeProvocationPulses(flight)).toEqual([]);
 
@@ -147,7 +173,7 @@ describe("retaliator provocation", () => {
     ]);
   });
 
-  it("accepts saves without cue bookkeeping and remembers a cued group after restore", () => {
+  it("accepts saves without cue bookkeeping and keeps a provoked group hostile after restore", () => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
     playOpening(model);
@@ -159,12 +185,13 @@ describe("retaliator provocation", () => {
     const legacy = restoreSave(model.save());
     expect(legacy?.flight?.objects.find(({ id }) => id === peer.id)).toEqual(peer);
 
+    const peerBefore = structuredClone(peer);
     hit(CONTENT, first.hp, null, first, flight, []);
     flight.objects = flight.objects.filter((object) => object !== first);
+    expect(peer).toEqual(provoked(flight, peerBefore));
     const restored = restoreSave(model.save())!.flight!;
     const survivor = restored.objects.find(({ id }) => id === peer.id)!;
     expect(survivor).toEqual(peer);
-    expect(survivor.enemy!.provocationCued).toBe(true);
     expect(activeProvocationPulses(restored)).toEqual([]);
     hit(CONTENT, 1, null, survivor, restored, []);
     expect(activeProvocationPulses(restored)).toEqual([]);

@@ -648,16 +648,35 @@ export function damageEnemy(
   ) {
     return state;
   }
-  const wake = state.returning && !state.fleeing;
   return {
     ...state,
     disabled: false,
-    engaged: true,
-    ...(wake ? { pursuitSeconds: 0, returnSeconds: 0, returning: false } : {}),
-    ...(hit.from ? { lastSeen: { x: hit.from.x, y: hit.from.y }, lastSeenAge: 0 } : {}),
+    ...engagement(hit.from, state),
     hitAt: state.age,
     hp: Math.max(definition.hullFloor ?? 0, state.hp - hit.amount),
   };
+}
+
+/** Engages the ship, wakes it from a return unless it is fleeing and tells it where Ada was. */
+function engagement(from: Point | undefined, state: EnemyState): Partial<EnemyState> {
+  const wake = state.returning && !state.fleeing;
+  return {
+    engaged: true,
+    ...(wake ? { pursuitSeconds: 0, returnSeconds: 0, returning: false } : {}),
+    ...(from ? { lastSeen: { x: from.x, y: from.y }, lastSeenAge: 0 } : {}),
+  };
+}
+
+/**
+ * Turns a live ship hostile without damaging it, as an attack on its retaliator spawn group does
+ * (gameplay/ships.md "Ambient admission"): it engages as a hit would, learning that Ada was at `from`,
+ * but records no hit, so it does not retaliate through her cover.
+ */
+export function provokeEnemy(from: Point, state: EnemyState): EnemyState {
+  if (enemyDefeated(state) || state.disabled || state.salvaged || state.surrendered) {
+    return state;
+  }
+  return { ...state, ...engagement(from, state) };
 }
 
 /** Within ENEMY_RETALIATION_SECONDS of its last hit, a ship knows where Ada is as though it sees her. */
