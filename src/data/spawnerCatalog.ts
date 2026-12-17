@@ -43,7 +43,7 @@ const sunflower: SpawnerPolicy = {
       localCap: 2,
       maxNearbyArchetypes: 2,
       roster: [
-        { archetype: "swarm", groupSize: [1, 2], weight: 0.55 },
+        { archetype: "swarm", groupSize: [1, 3], weight: 0.55 },
         { archetype: "fighter", groupSize: [1, 2], weight: 0.45 },
       ],
     },
@@ -54,7 +54,6 @@ const sunflower: SpawnerPolicy = {
       roster: [
         { archetype: "swarm", groupSize: [1, 3], weight: 0.45 },
         { archetype: "fighter", groupSize: [1, 3], weight: 0.4 },
-        { archetype: "retaliator", groupSize: [1, 1], weight: 0.15 },
       ],
     },
     {
@@ -62,9 +61,8 @@ const sunflower: SpawnerPolicy = {
       localCap: 4,
       maxNearbyArchetypes: 2,
       roster: [
-        { archetype: "swarm", groupSize: [2, 3], weight: 0.4 },
+        { archetype: "swarm", groupSize: [1, 3], weight: 0.4 },
         { archetype: "fighter", groupSize: [2, 3], weight: 0.35 },
-        { archetype: "retaliator", groupSize: [1, 1], weight: 0.15 },
       ],
     },
   ],

@@ -753,42 +753,41 @@ export const galaxyEncounters: Readonly<Partial<Record<RoutePosition, readonly E
     2: [
       { archetype: "swarm", groupSize: [2, 3], weight: 0.25 },
       { archetype: "fighter", groupSize: [2, 3], weight: 0.3 },
-      { archetype: "interceptor", groupSize: [1, 2], weight: 0.15 },
       { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.109 },
     ],
     // Needle
     3: [
-      { archetype: "swarm", groupSize: [2, 4], weight: 0.2 },
+      { archetype: "swarm", groupSize: [2, 3], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [1, 3], weight: 0.25 },
-      { archetype: "retaliator", groupSize: [1, 1], weight: 0.08 },
+      { archetype: "interceptor", groupSize: [1, 1], weight: 0.25 },
+      { archetype: "retaliator", groupSize: [1, 2], weight: 0.08 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.127 },
       ambientCapital(0.028),
     ],
     // Andromeda
     4: [
-      { archetype: "swarm", groupSize: [3, 4], weight: 0.2 },
+      { archetype: "swarm", groupSize: [2, 4], weight: 0.2 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.3 },
-      { archetype: "interceptor", groupSize: [2, 3], weight: 0.15 },
-      { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
+      { archetype: "interceptor", groupSize: [1, 2], weight: 0.15 },
+      { archetype: "retaliator", groupSize: [1, 3], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 1], weight: 0.143 },
       ambientCapital(0.028),
     ],
     // Cartwheel
     5: [
-      { archetype: "swarm", groupSize: [3, 5], weight: 0.25 },
+      { archetype: "swarm", groupSize: [2, 4], weight: 0.25 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.4 },
-      { archetype: "interceptor", groupSize: [2, 3], weight: 0.12 },
-      { archetype: "retaliator", groupSize: [1, 1], weight: 0.1 },
+      { archetype: "interceptor", groupSize: [1, 3], weight: 0.12 },
+      { archetype: "retaliator", groupSize: [2, 3], weight: 0.1 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.191 },
       ambientCapital(0.044),
     ],
     // Phantom: Archie's home guard flies no retaliators.
     6: [
-      { archetype: "swarm", groupSize: [3, 5], weight: 0.18 },
+      { archetype: "swarm", groupSize: [3, 4], weight: 0.18 },
       { archetype: "fighter", groupSize: [2, 4], weight: 0.25 },
-      { archetype: "interceptor", groupSize: [2, 4], weight: 0.15 },
+      { archetype: "interceptor", groupSize: [2, 3], weight: 0.15 },
       { archetype: "frigate", groupSize: [1, 2], weight: 0.145 },
       ambientCapital(0.038, 2),
     ],

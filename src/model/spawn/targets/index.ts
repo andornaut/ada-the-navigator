@@ -94,7 +94,12 @@ export function encounterLatticeSpacing(galaxy: GalaxyNumber): number {
 }
 
 /** The kinds whose groups shrink to fit the local budget, never below their range minimum. */
-const FLEXIBLE_KINDS: ReadonlySet<string> = new Set(["fighter", "interceptor", "swarm"]);
+const FLEXIBLE_KINDS: ReadonlySet<string> = new Set([
+  "fighter",
+  "interceptor",
+  "retaliator",
+  "swarm",
+]);
 /**
  * One band's enemy densities and formations from the spawner stage's roster. Flexible groups
  * may shrink to their range minimum to fit the local budget. A heavy group has one escort

@@ -90,21 +90,22 @@ describe("spawner admission", () => {
   });
 
   it("blends only composition weights within the centered transition bands", () => {
-    for (const [distance, swarm, retaliator, interceptor] of [
-      [14000, 0.55, 0, 0],
-      [14500, 0.525, 0.0375, 0],
-      [15000, 0.5, 0.075, 0],
-      [15500, 0.475, 0.1125, 0],
-      [16000, 0.45, 0.15, 0],
-      [34000, 0.45, 0.15, 0],
-      [35000, 0.425, 0.15, 0],
-      [36000, 0.4, 0.15, 0],
+    for (const [distance, swarm, fighter] of [
+      [14000, 0.55, 0.45],
+      [14500, 0.525, 0.4375],
+      [15000, 0.5, 0.425],
+      [15500, 0.475, 0.4125],
+      [16000, 0.45, 0.4],
+      [34000, 0.45, 0.4],
+      [35000, 0.425, 0.375],
+      [36000, 0.4, 0.35],
     ]) {
       const stage = spawnerStage(1, distance!);
       const weight = (kind: string) => stage.roster.find((e) => e.archetype === kind)?.weight ?? 0;
       expect(weight("swarm")).toBeCloseTo(swarm!, 12);
-      expect(weight("retaliator")).toBeCloseTo(retaliator!, 12);
-      expect(weight("interceptor")).toBeCloseTo(interceptor!, 12);
+      expect(weight("fighter")).toBeCloseTo(fighter!, 12);
+      expect(weight("retaliator")).toBe(0);
+      expect(weight("interceptor")).toBe(0);
       expect(stage.localCap).toBe(distance! < 15000 ? 2 : distance! < 35000 ? 3 : 4);
     }
   });
@@ -291,8 +292,10 @@ describe("spawner admission", () => {
   it("uses Whirlpool's remaining ambient weights at every stage and transition", () => {
     for (const distance of [0, 14500, 15000, 25000, 34500, 35000, 45000]) {
       const stage = spawnerStage(3, distance);
-      expect(stage.roster.some(({ archetype }) => archetype === "capital")).toBe(false);
-      expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.909);
+      for (const absent of ["capital", "interceptor"]) {
+        expect(stage.roster.some(({ archetype }) => archetype === absent)).toBe(false);
+      }
+      expect(stage.roster.reduce((total, { weight }) => total + weight, 0)).toBeCloseTo(0.759);
       expect(stage.roster.filter(({ weight }) => weight > 0).at(-1)?.archetype).toBe("frigate");
     }
   });

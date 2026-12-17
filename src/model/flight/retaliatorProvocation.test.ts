@@ -10,7 +10,9 @@ import { newProgress } from "../progress.ts";
 import type { FlightState, SpaceObject } from "../types.ts";
 import { hit } from "./hitResolution.ts";
 import { activeProvocationPulses, ageFlashes } from "./impactFeedback.ts";
-import { createFlight } from "./index.ts";
+import { createFlight, stepFlight, useEncounterRandom } from "./index.ts";
+
+const CARTWHEEL = 2;
 
 function encounter() {
   const flight = createFlight(CONTENT, 1, 173, newProgress());
@@ -195,5 +197,41 @@ describe("retaliator provocation", () => {
     expect(activeProvocationPulses(restored)).toEqual([]);
     hit(CONTENT, 1, null, survivor, restored, []);
     expect(activeProvocationPulses(restored)).toEqual([]);
+  });
+
+  it("spawns Cartwheel retaliators in shared groups that one attack turns hostile together", () => {
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    Object.assign(model.state, { prologueSeen: true, started: true, unlocked: [1, CARTWHEEL] });
+    model.state.progress[CARTWHEEL].opened = true;
+    model.startGalaxy(CARTWHEEL);
+    const flight = model.state.flight!;
+    const retaliators = (pack: string) =>
+      flight.objects.filter(
+        ({ enemy, hp }) => hp > 0 && enemy?.packId === pack && enemy.archetype === "retaliator",
+      );
+    let group: SpaceObject[] = [];
+    for (let visit = 0; visit < 18 && !group.length; visit++) {
+      // Centre the first eligible cell, occupy it, select the retaliator entry and its largest size.
+      const draws = [0.5, 0.5, 0, 0.74, 0.999999, 0.5];
+      useEncounterRandom(flight, () => draws.shift() ?? 0.999999);
+      flight.player = { x: 12000 + (visit % 9) * 3800, y: (Math.floor(visit / 9) - 2) * 8200 };
+      stepFlight(CONTENT, 1e-6, idle, flight);
+      const pack = Object.values(flight.encounterCells ?? {}).find(
+        (id): id is string => id !== null && retaliators(id).length > 1,
+      );
+      group = pack ? retaliators(pack) : [];
+    }
+    // Cartwheel's retaliators fly as a pair or trio sharing one pack ID.
+    expect(group.length).toBeGreaterThanOrEqual(2);
+    expect(group.length).toBeLessThanOrEqual(3);
+    expect(group.some(({ enemy }) => enemy!.engaged)).toBe(false);
+
+    const [first, ...peers] = group;
+    hit(CONTENT, 1, null, first!, flight, []);
+    for (const peer of peers) {
+      expect(peer.enemy, peer.id).toMatchObject({ engaged: true, lastSeen: flight.player });
+      expect(peer.enemy!.hitAt).toBeUndefined();
+    }
   });
 });

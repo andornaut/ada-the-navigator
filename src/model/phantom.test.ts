@@ -200,7 +200,7 @@ describe("Phantom chapter", () => {
   });
   it("uses the explicit sixth roster's exact group ranges", () => {
     const table = encounterTable(6);
-    expect(table.find((entry) => entry.archetype === "swarm")?.groupSize).toEqual([3, 5]);
+    expect(table.find((entry) => entry.archetype === "swarm")?.groupSize).toEqual([3, 4]);
     expect(table.find((entry) => entry.archetype === "fighter")?.groupSize).toEqual([2, 4]);
     expect(table.find((entry) => entry.archetype === "capital")?.groupSize).toEqual([1, 2]);
     expect(table.some((entry) => entry.archetype === "retaliator")).toBe(false);

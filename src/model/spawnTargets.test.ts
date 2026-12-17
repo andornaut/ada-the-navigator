@@ -74,7 +74,7 @@ describe("spawn target catalog", () => {
     ]);
     // A retaliator's hull follows from its ship id, its pack's chunk and its index, so each member
     // takes its own hull's; the largest, the Cargo Hauler's, bounds the group's reach.
-    const retaliator = target(1, "retaliator");
+    const retaliator = target(3, "retaliator");
     expect(retaliator.radius).toBe(45);
     const radii = new Set<number>();
     for (let x = 0; x < 30; x++) {

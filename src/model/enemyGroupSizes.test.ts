@@ -53,22 +53,21 @@ const ARCHETYPE_LIMITS: Readonly<Record<GalaxyNumber, number>> = {
 const everywhere = (ranges: Ranges): readonly Ranges[] => [ranges, ranges, ranges];
 const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
   1: [
-    { fighter: [1, 2], swarm: [1, 2] },
-    { fighter: [1, 3], retaliator: [1, 1], swarm: [1, 3] },
-    { fighter: [2, 3], retaliator: [1, 1], swarm: [2, 3] },
+    { fighter: [1, 2], swarm: [1, 3] },
+    { fighter: [1, 3], swarm: [1, 3] },
+    { fighter: [2, 3], swarm: [1, 3] },
   ],
   2: everywhere({
     capital: [1, 1],
     fighter: [2, 4],
     frigate: [1, 2],
-    interceptor: [2, 3],
-    retaliator: [1, 1],
-    swarm: [3, 5],
+    interceptor: [1, 3],
+    retaliator: [2, 3],
+    swarm: [2, 4],
   }),
   3: everywhere({
     fighter: [2, 3],
     frigate: [1, 1],
-    interceptor: [1, 2],
     retaliator: [1, 1],
     swarm: [2, 3],
   }),
@@ -76,27 +75,27 @@ const RANGES: Readonly<Record<GalaxyNumber, readonly Ranges[]>> = {
     capital: [1, 1],
     fighter: [2, 4],
     frigate: [1, 1],
-    interceptor: [1, 3],
-    retaliator: [1, 1],
-    swarm: [2, 4],
+    interceptor: [1, 1],
+    retaliator: [1, 2],
+    swarm: [2, 3],
   }),
   5: everywhere({
     capital: [1, 1],
     fighter: [2, 4],
     frigate: [1, 1],
-    interceptor: [2, 3],
-    retaliator: [1, 1],
-    swarm: [3, 4],
+    interceptor: [1, 2],
+    retaliator: [1, 3],
+    swarm: [2, 4],
   }),
   6: everywhere({
     capital: [1, 2],
     fighter: [2, 4],
     frigate: [1, 2],
-    interceptor: [2, 4],
-    swarm: [3, 5],
+    interceptor: [2, 3],
+    swarm: [3, 4],
   }),
 };
-const FLEXIBLE = ["fighter", "interceptor", "swarm"];
+const FLEXIBLE = ["fighter", "interceptor", "retaliator", "swarm"];
 const REGIONS = ["inner", "middle", "outer"] as const;
 
 /** One region's enemy groups, planned on every lattice cell of a square of chunks. */
@@ -163,12 +162,13 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("flies no ambient interceptor in any Sunflower region", () => {
+  it("flies no ambient interceptor or retaliator in any Sunflower region", () => {
     for (const [region, stage] of SPAWNER_POLICIES[SUNFLOWER].stages.entries()) {
-      expect(stage.roster.some(({ archetype }) => archetype === "interceptor")).toBe(false);
-      expect(spawnRules(SUNFLOWER).bands[region]!.enemies.map(({ kind }) => kind)).not.toContain(
-        "interceptor",
-      );
+      const kinds = spawnRules(SUNFLOWER).bands[region]!.enemies.map(({ kind }) => kind);
+      for (const archetype of ["interceptor", "retaliator"]) {
+        expect(stage.roster.some((entry) => entry.archetype === archetype)).toBe(false);
+        expect(kinds).not.toContain(archetype);
+      }
     }
   });
 
@@ -204,6 +204,8 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
       ).toEqual(Array(3).fill(capital[galaxy]));
     }
     expect(SPAWN_TARGETS[SUNFLOWER].map(({ enemies }) => enemies.interceptor)).toEqual([0, 0, 0]);
+    expect(SPAWN_TARGETS[SUNFLOWER].map(({ enemies }) => enemies.retaliator)).toEqual([0, 0, 0]);
+    expect(SPAWN_TARGETS[WHIRLPOOL].map(({ enemies }) => enemies.interceptor)).toEqual([0, 0, 0]);
   });
 
   it("places ambient capitals in the inner region from Needle on", () => {
@@ -218,7 +220,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
     }
   });
 
-  it("draws swarm, fighter and interceptor sizes over their ranges, shrinking to the budget", () => {
+  it("draws swarm, fighter, interceptor and retaliator sizes over their ranges, shrinking to the budget", () => {
     for (const galaxy of GALAXY_NUMBERS) {
       spawnRules(galaxy).bands.forEach((band, region) => {
         for (const target of band.enemies) {
@@ -260,7 +262,7 @@ describe("enemy group limits (gameplay/ships.md Ambient admission)", () => {
             expect(leaders.length, label).toBeGreaterThanOrEqual(least);
             expect(leaders.length, label).toBeLessThanOrEqual(most);
             if (galaxy === SUNFLOWER) {
-              expect(kind).not.toBe("interceptor");
+              expect(["interceptor", "retaliator"]).not.toContain(kind);
             }
             sizes.set(kind, (sizes.get(kind) ?? new Set()).add(leaders.length));
             groups++;
