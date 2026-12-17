@@ -9,6 +9,7 @@ import {
   batchCaptures,
   destroyWeapons,
 } from "./browser-captures-batch.mjs";
+import { idleFrameCaptures } from "./browser-captures-idle-frames.mjs";
 import { jobCopyCaptures } from "./browser-captures-job-copy.mjs";
 import { questTitleCaptures } from "./browser-captures-quest-titles.mjs";
 import { storyCaptures } from "./browser-captures-story.mjs";
@@ -90,6 +91,26 @@ function freezable() {
   });
 }
 
+/**
+ * Counts the page's animation frame callbacks in `window.adaFrameSteps`, Phaser's game loop steps
+ * among them. Added after the page clock installs, so it wraps the clock's requestAnimationFrame.
+ */
+function countFrames() {
+  const request = window.requestAnimationFrame;
+  window.adaFrameSteps = 0;
+  window.requestAnimationFrame = (callback) =>
+    request.call(window, (time) => {
+      window.adaFrameSteps += 1;
+      callback(time);
+    });
+}
+
+/** The device preferences a fixture opens with, as storage entries. */
+const deviceEntries = ({ fpsCounter, reducedMotion }) => [
+  ...(fpsCounter ? [[DEVICE_STORAGE_KEYS.fpsCounter, "on"]] : []),
+  ...(reducedMotion ? [[DEVICE_STORAGE_KEYS.reducedMotion, "on"]] : []),
+];
+
 let browser;
 let context;
 let page;
@@ -118,7 +139,8 @@ function deviceScale(viewport, requested) {
  * waits until every enemy and rock in view draws Art's frames. The clock is then paused, so
  * each frame is taken at a stepped time rather than whenever its screenshot lands.
  * `deviceScaleFactor` sets the device pixels per CSS px, at least the view's own (deviceScale);
- * the game renders at up to 2.
+ * the game renders at up to 2. `fpsCounter` opens with the FPS readout on, and `countFrames`
+ * counts animation frame callbacks (countFrames).
  */
 async function closeFixture() {
   await context?.close();
@@ -126,7 +148,9 @@ async function closeFixture() {
 async function openFixture(
   serialized,
   {
+    countFrames: counted = false,
     deviceScaleFactor = 1,
+    fpsCounter = false,
     frozen = true,
     reducedMotion = false,
     viewport = { width: 1280, height: 720 },
@@ -152,16 +176,16 @@ async function openFixture(
       }
     },
     {
-      entries: [
-        [storageKey, serialized],
-        ...(reducedMotion ? [[DEVICE_STORAGE_KEYS.reducedMotion, "on"]] : []),
-      ],
+      entries: [[storageKey, serialized], ...deviceEntries({ fpsCounter, reducedMotion })],
     },
   );
   page = await opened.newPage();
   page.setDefaultTimeout(30000);
   observe(events, page);
   await page.clock.install();
+  if (counted) {
+    await opened.addInitScript(countFrames);
+  }
   await page.goto(`${previewOrigin}/play/`);
   await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
   await stepContinueIntoFlight(page);
@@ -541,11 +565,16 @@ async function captureHub() {
 
 /**
  * Opens a canonical save, or with null the browser's own, at the start screen without
- * continuing, one renderer at a time.
+ * continuing, one renderer at a time. `fpsCounter` and `countFrames` act as in openFixture.
  */
 async function openHome(
   serialized,
-  { deviceScaleFactor = 1, viewport = { width: 1280, height: 720 } } = {},
+  {
+    countFrames: counted = false,
+    deviceScaleFactor = 1,
+    fpsCounter = false,
+    viewport = { width: 1280, height: 720 },
+  } = {},
 ) {
   await closeFixture();
   const opened = await browser.newContext({
@@ -557,18 +586,26 @@ async function openHome(
   await opened.addInitScript(reportViolations);
   await opened.route("**/*", previewOnly);
   await opened.addInitScript(
-    ({ key, value }) => {
-      if (value !== null && !sessionStorage.getItem("ada-captures.seeded")) {
-        localStorage.setItem(key, value);
+    ({ entries, key, value }) => {
+      if (!sessionStorage.getItem("ada-captures.seeded")) {
+        for (const [name, entry] of entries) {
+          localStorage.setItem(name, entry);
+        }
+        if (value !== null) {
+          localStorage.setItem(key, value);
+        }
         sessionStorage.setItem("ada-captures.seeded", "1");
       }
     },
-    { key: storageKey, value: serialized },
+    { entries: deviceEntries({ fpsCounter }), key: storageKey, value: serialized },
   );
   page = await opened.newPage();
   page.setDefaultTimeout(30000);
   observe(events, page);
   await page.clock.install();
+  if (counted) {
+    await opened.addInitScript(countFrames);
+  }
   await page.goto(`${previewOrigin}/play/`);
   await page.locator('#game-status[data-mode="home"]').waitFor({ state: "attached" });
   return page;
@@ -606,6 +643,7 @@ const SETS = {
     served: servedJson,
     shot,
   }),
+  ...idleFrameCaptures({ fixtureFile, openFixture, openHome, page: () => page }),
   ...jobCopyCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
   ...questTitleCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
   ...storyCaptures({ openHome, pageShot, phoneInsets }),

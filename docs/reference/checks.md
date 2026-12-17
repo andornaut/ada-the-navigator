@@ -381,7 +381,15 @@ To on a second row, and Sunflower's widest supply run. Each set saves
 `<set>-<view>-<fixture>.png` and `<set>.json`, with the scroll body's client and
 scroll heights and each route's box, endpoint press areas and arrow, and fails
 on a title over its line limit (one, or two in `quest-bodies`), a description
-over two, a described step without its description or a box that scrolls. `ada-0659-policy`, `ada-0659-policy-flight` and
+over two, a described step without its description or a box that scrolls. `idle-frames`
+opens each idle screen at 720x360 with the FPS readout on (the Start screen, the
+prologue's first Earth page, the Paused card with its Settings, Local map and
+Galaxy map, and a station docked at), lets it settle 1.5 seconds without input,
+then counts the page's animation frame callbacks, Phaser's loop steps among
+them, over 2 seconds. It saves `idle-frames-<screen>.png` and
+`idle-frames.json` and fails when an idle screen takes more than 3 callbacks or
+its readout does not show Idle throughout, or when flight takes fewer than 30 or
+its readout shows no rate. `ada-0659-policy`, `ada-0659-policy-flight` and
 `ada-0659-policy-story` take each view on the notched phone, at its device pixel
 ratio 3, and at 720x360: the start screen's Menu, Settings with the FPS counter off and on and the
 website's Menus table; the Paused card and the galaxy map after D, L, H and A with
