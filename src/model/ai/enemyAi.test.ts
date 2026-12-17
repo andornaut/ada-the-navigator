@@ -29,6 +29,7 @@ import {
   enemyEffects,
   enemySpeedFraction,
   type EnemyState,
+  fireOrder,
   hardpointOffset,
   leadPoint,
   nextVolleyAim,
@@ -695,6 +696,22 @@ describe("enemy rules", () => {
       result.state,
     );
     expect(ready.fire.map(({ hardpointId }) => hardpointId)).toContain("port");
+  });
+
+  it("orders a heavy's mounts by fill then its front guns, others by hardpoint, reusing one list", () => {
+    for (const ship of Object.values(enemyCatalog)) {
+      const weapons = ship.hardpoints.filter((part) => part.kind === "weapon");
+      const expected = ship.mounts
+        ? [
+            ...ship.mounts.fill.flatMap((id) => weapons.filter((part) => part.id === id)),
+            ...weapons.filter((part) => part.fixed),
+          ]
+        : weapons;
+      const order = fireOrder(ship);
+      expect(order).toEqual(expected);
+      expect(fireOrder(ship)).toBe(order);
+    }
+    expect(fireOrder({ ...enemyCatalog.capital })).not.toBe(fireOrder(enemyCatalog.capital));
   });
 
   it("fires each hardpoint's projectiles at its profile's speed", () => {

@@ -1,4 +1,5 @@
 import { isPositive } from "@andornaut/game-kit/runtime/json";
+import { getOrInsertComputed } from "@andornaut/game-kit/runtime/maps";
 import { easeProgress } from "@andornaut/game-kit/runtime/motion";
 import { clamp, clamp01, clampFromMinimum } from "@andornaut/game-kit/runtime/numbers";
 
@@ -1459,11 +1460,11 @@ const fireOrders = new WeakMap<EnemyDefinition, readonly WeaponHardpoint[]>();
  * A ship's weapon hardpoints in fire order: a mounted heavy's fill order, then its fixed front
  * guns; otherwise their hardpoint order. A staggered heavy phases its clocks in this order.
  */
-function fireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
-  const known = fireOrders.get(definition);
-  if (known) {
-    return known;
-  }
+export function fireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
+  return getOrInsertComputed(definition, computeFireOrder, fireOrders);
+}
+
+function computeFireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
   const fill = definition.mounts
     ? [
         ...definition.mounts.fill,
@@ -1472,12 +1473,10 @@ function fireOrder(definition: EnemyDefinition): readonly WeaponHardpoint[] {
         ),
       ]
     : definition.hardpoints.map((part) => part.id);
-  const order = fill.flatMap((id) => {
+  return fill.flatMap((id) => {
     const part = definition.hardpoints.find((part) => part.id === id);
     return part?.kind === "weapon" ? [part] : [];
   });
-  fireOrders.set(definition, order);
-  return order;
 }
 
 function firingInterval(profile: Pick<FireProfile, "interval">): number {
