@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
+import { createFpsCounter, FPS_IDLE_TEXT } from "../ui/fpsCounter.ts";
 import {
   createFrameDemand,
   type FrameView,
   idleFrame,
+  type LoopState,
   SETTLE_FRAMES,
   WAKE_WINDOW_EVENTS,
   wakeOn,
@@ -45,14 +47,14 @@ function fixture() {
       loop.running = true;
     }),
   };
-  const fps = vi.fn<(active: boolean) => void>();
-  const demand = createFrameDemand({ document, window }, fps, loop);
+  const readout = vi.fn<(state: LoopState) => void>();
+  const demand = createFrameDemand({ document, window }, readout, loop);
   const settle = () => {
     for (let index = 0; index < SETTLE_FRAMES; index++) {
       demand.frame(true);
     }
   };
-  return { demand, document, fps, loop, settle, window };
+  return { demand, document, loop, readout, settle, window };
 }
 
 class Emitter {
@@ -80,7 +82,7 @@ const STILL: FrameView = {
 };
 
 describe("frame demand", () => {
-  it("sleeps after the settle frames of an idle screen and stops FPS sampling", () => {
+  it("sleeps after the settle frames of an idle screen and reports the loop idle", () => {
     const f = fixture();
     for (let index = 1; index < SETTLE_FRAMES; index++) {
       expect(f.demand.frame(true)).toBe(false);
@@ -88,7 +90,7 @@ describe("frame demand", () => {
     expect(f.loop.sleep).not.toHaveBeenCalled();
     expect(f.demand.frame(true)).toBe(true);
     expect(f.loop.sleep).toHaveBeenCalledOnce();
-    expect(f.fps.mock.calls).toEqual([[false]]);
+    expect(f.readout.mock.calls).toEqual([["idle"]]);
   });
 
   it("keeps busy frames running and restarts the settle after one", () => {
@@ -97,10 +99,10 @@ describe("frame demand", () => {
       f.demand.frame(index % SETTLE_FRAMES !== 0);
     }
     expect(f.loop.sleep).not.toHaveBeenCalled();
-    expect(f.fps).not.toHaveBeenCalled();
+    expect(f.readout).not.toHaveBeenCalled();
   });
 
-  it("wakes at the next animation frame on request and samples FPS again", () => {
+  it("wakes at the next animation frame on request and reports the loop running", () => {
     const f = fixture();
     f.settle();
     f.demand.request();
@@ -110,7 +112,7 @@ describe("frame demand", () => {
     f.window.animate();
     expect(f.loop.wake).toHaveBeenCalledOnce();
     f.demand.frame(true);
-    expect(f.fps.mock.calls).toEqual([[false], [true]]);
+    expect(f.readout.mock.calls).toEqual([["idle"], ["running"]]);
     expect(f.loop.sleep).toHaveBeenCalledOnce();
   });
 
@@ -138,11 +140,73 @@ describe("frame demand", () => {
     expect(f.loop.wake).toHaveBeenCalledOnce();
   });
 
-  it("stops FPS sampling when the page hides during play", () => {
+  it("reports a page hidden during play, and an idle loop stays idle as the page hides", () => {
     const f = fixture();
     f.document.visibilityState = "hidden";
     f.window.dispatchEvent(new Event("pagehide"));
-    expect(f.fps.mock.calls).toEqual([[false]]);
+    expect(f.readout.mock.calls).toEqual([["hidden"]]);
+
+    const idle = fixture();
+    idle.settle();
+    idle.document.visibilityState = "hidden";
+    idle.document.dispatchEvent(new Event("visibilitychange"));
+    expect(idle.readout.mock.calls).toEqual([["idle"]]);
+  });
+
+  it("shows Idle on the FPS readout without waking the loop or restarting the settle", () => {
+    vi.useFakeTimers();
+    try {
+      const f = fixture();
+      const shown = {
+        className: "",
+        hidden: true,
+        remove: () => undefined,
+        setAttribute: () => undefined,
+        style: { getPropertyValue: () => "", setProperty: () => undefined },
+        textContent: "",
+      };
+      const page = {
+        createElement: () => shown,
+        defaultView: { clearInterval, setInterval },
+        documentElement: { append: () => undefined },
+      };
+      const counter = createFpsCounter(() => 60, page as unknown as Document);
+      counter.set(true);
+      const demand = createFrameDemand(
+        { document: f.document, window: f.window },
+        (state) => counter.setState(state),
+        f.loop,
+      );
+      const stopWakes = wakeOn(
+        { emitters: [], targets: [[f.window, WAKE_WINDOW_EVENTS]] },
+        { request: () => demand.request() },
+      );
+      const request = vi.spyOn(demand, "request");
+      for (let index = 1; index < SETTLE_FRAMES; index++) {
+        demand.frame(true);
+      }
+      expect(shown.textContent).toBe("60 FPS");
+      expect(demand.frame(true)).toBe(true);
+      expect(shown.textContent).toBe(FPS_IDLE_TEXT);
+      expect(shown.hidden).toBe(false);
+      vi.advanceTimersByTime(5_000);
+      expect(shown.textContent).toBe(FPS_IDLE_TEXT);
+      expect(request).not.toHaveBeenCalled();
+      expect(f.window.frames.size).toBe(0);
+      expect(f.loop.wake).not.toHaveBeenCalled();
+      expect(f.loop.running).toBe(false);
+      // The settle count was not restarted: a woken loop still needs every settle frame.
+      f.loop.wake();
+      for (let index = 1; index < SETTLE_FRAMES; index++) {
+        expect(demand.frame(true)).toBe(false);
+      }
+      expect(demand.frame(true)).toBe(true);
+      stopWakes();
+      demand.dispose();
+      counter.dispose();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("cancels a pending wake once disposed", () => {

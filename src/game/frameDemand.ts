@@ -6,10 +6,11 @@ import {
 // Frame demand: Phaser's game loop sleeps on an idle screen and wakes when a frame is needed. The
 // scene reports each frame whether it was idle (nothing on show moves and no clock runs). After
 // SETTLE_FRAMES idle frames in a row the loop sleeps once the current frame is drawn, and the FPS
-// readout stops sampling. A wake source (input, resize, a model change, a load or a new texture)
+// readout shows it idle. A wake source (input, resize, a model change, a load or a new texture)
 // asks for a frame; the loop wakes at the next animation frame, once the event's own handlers
 // have run. Phaser's wake steps at once, so it never runs inside a frame. While the page is
-// hidden the entry's visibility follower keeps the loop asleep; showing the page asks for a frame.
+// hidden the entry's visibility follower keeps the loop asleep and the readout stops sampling;
+// showing the page asks for a frame. The readout's state is reported, never a wake source.
 
 /** The parts of Phaser's TimeStep that frame demand drives. */
 export interface FrameLoop {
@@ -32,23 +33,29 @@ export interface FrameDemand {
   dispose(): void;
 }
 
+/**
+ * The loop's state for the FPS readout: `running`, `idle` once frame demand sleeps it, or
+ * `hidden` while the page is hidden and the loop was not already idle.
+ */
+export type LoopState = "hidden" | "idle" | "running";
+
 /** Idle frames in a row before the loop sleeps, so a change's follow-up frames still run. */
 export const SETTLE_FRAMES = 10;
 
 export function createFrameDemand(
   page: { readonly document: VisibilitySource; readonly window: FrameWindow },
-  fps: (active: boolean) => void,
+  readout: (state: LoopState) => void,
   loop: FrameLoop,
 ): FrameDemand {
   let idleFrames = 0;
-  let active = true;
+  let state: LoopState = "running";
   let disposed = false;
   let wakeFrame: number | undefined;
   const hidden = () => page.document.visibilityState === "hidden";
-  const setActive = (on: boolean) => {
-    if (active !== on) {
-      active = on;
-      fps(on);
+  const report = (next: LoopState) => {
+    if (state !== next) {
+      state = next;
+      readout(next);
     }
   };
   const request = () => {
@@ -66,8 +73,8 @@ export function createFrameDemand(
   const stopVisibility = watchVisibility(page.window, page.document, (visible) => {
     if (visible) {
       request();
-    } else {
-      setActive(false);
+    } else if (state !== "idle") {
+      report("hidden");
     }
   });
   return {
@@ -85,10 +92,12 @@ export function createFrameDemand(
       }
       idleFrames = idle ? idleFrames + 1 : 0;
       const sleep = idleFrames >= SETTLE_FRAMES;
-      setActive(!sleep && !hidden());
       if (sleep) {
         idleFrames = 0;
         loop.sleep();
+        report("idle");
+      } else {
+        report(hidden() ? "hidden" : "running");
       }
       return sleep;
     },

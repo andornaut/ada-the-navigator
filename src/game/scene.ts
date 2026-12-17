@@ -816,7 +816,7 @@ export class GameScene extends Scene {
     resetFlightFrameClock();
     const frames = createFrameDemand(
       { document, window },
-      (active) => this.fpsCounter.setActive(active),
+      (state) => this.fpsCounter.setState(state),
       this.game.loop,
     );
     this.frames = frames;

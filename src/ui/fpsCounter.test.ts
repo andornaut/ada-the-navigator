@@ -2,7 +2,7 @@ import { FPS_READOUT_CLASS } from "@andornaut/game-kit/runtime/web/ui/dom/fpsRea
 import { afterEach, expect, it, vi } from "vitest";
 
 import { FPS_READOUT } from "../data/layout.ts";
-import { createFpsCounter } from "./fpsCounter.ts";
+import { createFpsCounter, FPS_IDLE_TEXT } from "./fpsCounter.ts";
 import { UNLISTED_COLOURS } from "./layout/core/index.ts";
 
 afterEach(() => {
@@ -82,7 +82,7 @@ it("shows rounded FPS, preserves an active interval, and removes the readout on 
   expect(f.element.remove).toHaveBeenCalledOnce();
 });
 
-it("stops sampling when idle and restores the enabled readout on wake", () => {
+it("shows Idle at once while the loop sleeps and the rate again on waking", () => {
   vi.useFakeTimers();
   const f = fixture();
   const sample = vi.fn(() => 60);
@@ -90,13 +90,42 @@ it("stops sampling when idle and restores the enabled readout on wake", () => {
   counter.set(true);
   expect(sample).toHaveBeenCalledOnce();
 
-  counter.setActive(false);
-  expect(f.element.hidden).toBe(true);
+  counter.setState("idle");
+  expect(f.element.hidden).toBe(false);
+  expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
+  sample.mockReturnValue(1);
   vi.advanceTimersByTime(5_000);
+  expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
   expect(sample).toHaveBeenCalledOnce();
 
-  counter.setActive(true);
-  expect(f.element.hidden).toBe(false);
+  counter.setState("running");
+  expect(f.element.textContent).toBe("1 FPS");
   expect(sample).toHaveBeenCalledTimes(2);
+  counter.dispose();
+});
+
+it("keeps its last rate while the page is hidden", () => {
+  vi.useFakeTimers();
+  const f = fixture();
+  const sample = vi.fn(() => 58);
+  const counter = createFpsCounter(sample, f.document as unknown as Document);
+  counter.set(true);
+  counter.setState("hidden");
+  sample.mockReturnValue(3);
+  vi.advanceTimersByTime(5_000);
+  expect(f.element.textContent).toBe("58 FPS");
+  expect(sample).toHaveBeenCalledOnce();
+  counter.dispose();
+});
+
+it("shows Idle when first shown on a sleeping loop", () => {
+  vi.useFakeTimers();
+  const f = fixture();
+  const sample = vi.fn(() => 42);
+  const counter = createFpsCounter(sample, f.document as unknown as Document);
+  counter.setState("idle");
+  expect(f.element.hidden).toBe(true);
+  counter.set(true);
+  expect(f.element.textContent).toBe(FPS_IDLE_TEXT);
   counter.dispose();
 });
