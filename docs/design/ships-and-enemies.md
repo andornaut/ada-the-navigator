@@ -42,3 +42,4 @@ See [Ships](../../gameplay/ships.md) for physics, rosters and
 | ada-0693 | Show the first retaliator provocation                                    | [ada-0693.md](../work/ada-0693.md) |
 | ada-0729 | Extend selected enemy weapon reaches                                     | [ada-0729.md](../work/ada-0729.md) |
 | ada-0741 | Give all Ada engine levels the same clear-space coast                    | [ada-0741.md](../work/ada-0741.md) |
+| ada-0778 | Turn a provoked retaliator group hostile together                        | [ada-0778.md](../work/ada-0778.md) |
