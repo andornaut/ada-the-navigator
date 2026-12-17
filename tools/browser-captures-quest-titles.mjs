@@ -4,12 +4,15 @@ import { NOTCH_VIEW } from "../src/testing/deviceViews.ts";
 import { measureJobCopy } from "./browser-job-copy.mjs";
 import { output, pauseClock, save } from "./browser-support.mjs";
 
-// The Quest details review set for tools/browser-captures.mjs (art/layout.md "Quest detail"):
-// `quest-titles` opens Quest details for the fixtures below (the widest story titles, Sunflower's
-// tool kit and spare parts steps with their two-endpoint routes, and a posted lead) at 720x360
-// and on the notched phone, saves quest-title-<view>-<fixture>.png and quest-titles.json, and
-// fails when a title takes more than one line, a description more than two, or a box in the card
-// scrolls. The JSON records each route's box, endpoint faces and press areas, and arrow in CSS px.
+// The Quest details review sets for tools/browser-captures.mjs (art/layout.md "Quest detail"),
+// each at 720x360 and on the notched phone. `quest-titles` opens the widest story titles,
+// Sunflower's tool kit and spare parts steps with their two-endpoint routes, and an accepted
+// posted lead. `quest-bodies` opens held jobs naming the widest known stations: deliveries in
+// Sunflower and Andromeda, whose routes drop To to a second row, and Sunflower's widest supply run.
+// Each saves <set>-<view>-<fixture>.png and <set>.json, and fails when a title takes more lines
+// than it may (two for a known station name, else one), a description more than two, or a box in
+// the card scrolls. The JSON records the scroll body's client and scroll heights and each route's
+// box, endpoint faces and press areas, and arrow in CSS px.
 
 const [
   { GameModel },
@@ -18,7 +21,12 @@ const [
   { SAVE_RESTORE, restoreSave },
   { ECONOMY },
   { ensureStation },
-  { stationsNear },
+  { flightStationContext, stationDisplayName, stationsNear, worldStationsNear },
+  { JOB_POOL },
+  { SUPPLY_ITEMS },
+  { measure },
+  { TYPE },
+  { fill },
 ] = await Promise.all([
   import(new URL("../src/model/game/gameModel.ts", import.meta.url)),
   import(new URL("../src/data/content.ts", import.meta.url)),
@@ -27,6 +35,11 @@ const [
   import(new URL("../src/data/economy.ts", import.meta.url)),
   import(new URL("../src/model/flight/index.ts", import.meta.url)),
   import(new URL("../src/model/stations/index.ts", import.meta.url)),
+  import(new URL("../src/data/jobs.ts", import.meta.url)),
+  import(new URL("../src/data/activities.ts", import.meta.url)),
+  import(new URL("../src/testing/textMetrics.ts", import.meta.url)),
+  import(new URL("../src/data/layout.ts", import.meta.url)),
+  import(new URL("../src/model/shop.ts", import.meta.url)),
 ]);
 
 /** Each view's viewport and whether it takes the notched phone's insets. */
@@ -111,8 +124,9 @@ function storyModel({ galaxy, index, progress }) {
 }
 
 /**
- * Sunflower's flight with a posted, untaken lead: a seeded station's search or rescue offer under a
- * point-of-interest lead id, as an exploration discovery posts it.
+ * Sunflower's flight holding a posted lead: a seeded station's search or rescue offer under a
+ * point-of-interest lead id, as an exploration discovery posts it, accepted on its issuer's board.
+ * Quests lists a posted lead only once it is accepted (gameplay/quests.md "Posted leads").
  */
 function leadModel() {
   const galaxy = 1;
@@ -130,23 +144,107 @@ function leadModel() {
     .find(({ type }) => type === "search" || type === "rescue");
   assert.ok(offer, "A Sunflower board offers a search or rescue to post as a lead");
   model.state.progress[galaxy].stations = sites.map(({ id }) => id);
-  model.state.jobs.boards[galaxy] = {
-    [offer.station]: [{ ...structuredClone(offer), id: `lead:poi:${galaxy}:0,0:0` }],
-  };
-  const questId = `lead:${galaxy}:${offer.station}`;
-  const entry = model.quests.find(({ id }) => id === questId);
-  assert.ok(entry, "The posted lead lists in Quests");
-  return { model, questId, title: entry.line.text };
+  const lead = { ...structuredClone(offer), id: `lead:poi:${galaxy}:0,0:0` };
+  model.state.jobs.boards[galaxy] = { [offer.station]: [lead] };
+  model.state.docked = offer.station;
+  model.jobBoard();
+  assert.equal(model.acceptJob(lead.id), "accepted", "Ada accepts the posted lead");
+  model.undock();
+  return heldJobQuest(model, galaxy);
 }
 
-/** Every fixture by name. */
-const FIXTURES = [
-  ...STORIES.map((story) => [story.name, () => storyModel(story)]),
-  ["lead", leadModel],
-];
+/** The galaxy's held job or activity as its Quests row lists it. */
+function heldJobQuest(model, galaxy) {
+  const entry = model.quests.find((quest) => quest.galaxy === galaxy && quest.line.kind === "job");
+  assert.ok(entry, `Galaxy ${galaxy} lists its held job in Quests`);
+  return { model, questId: entry.id, title: entry.line.text };
+}
+
+/** Width of `text` in the Quest detail title's type. */
+const titleWidth = (text) => measure(text, TYPE.heading.size, "bold");
+
+/** The galaxy's seeded stations around Ada, widest display name first. */
+function widestStations(model, galaxy) {
+  const flight = model.state.flight;
+  const sites = worldStationsNear(
+    flightStationContext(flight),
+    ECONOMY,
+    galaxy,
+    130000,
+    flight.player,
+  );
+  assert.ok(sites.length > 1, `Galaxy ${galaxy} has stations`);
+  return sites
+    .map((site) => ({ site, width: titleWidth(stationDisplayName(site.id)) }))
+    .sort((a, b) => b.width - a.width)
+    .map(({ site }) => site);
+}
+
+/** The galaxy's flight carrying a delivery between its two widest known stations. */
+function deliveryModel(galaxy) {
+  const model = flightModel(galaxy);
+  const [target, source] = widestStations(model, galaxy);
+  model.state.progress[galaxy].stations = [source.id, target.id];
+  const place = stationDisplayName(target.id);
+  const title = (item) => titleWidth(fill(CONTENT.labels.deliveryTitle, { item, place }));
+  const [item] = [...JOB_POOL[galaxy].delivery].sort((a, b) => title(b) - title(a));
+  model.state.tasks[galaxy] = {
+    carrying: true,
+    id: "named-delivery",
+    item,
+    kind: "job",
+    reward: 60,
+    rewardIsFinal: true,
+    station: source.id,
+    target: { id: target.id, x: target.x, y: target.y },
+    type: "delivery",
+  };
+  return heldJobQuest(model, galaxy);
+}
+
+/** Sunflower's flight holding its widest supply run, bound for its widest known station. */
+function supplyModel() {
+  const galaxy = 1;
+  const model = flightModel(galaxy);
+  const [target] = widestStations(model, galaxy);
+  model.state.progress[galaxy].stations = [target.id];
+  const [place] = Object.keys(SUPPLY_ITEMS).sort(
+    (a, b) => titleWidth(SUPPLY_ITEMS[b]) - titleWidth(SUPPLY_ITEMS[a]),
+  );
+  model.state.tasks[galaxy] = {
+    carrying: false,
+    id: "supplyRun",
+    kind: "activity",
+    place,
+    reward: 50,
+    rewardIsFinal: true,
+    target: { id: target.id, x: target.x, y: target.y },
+  };
+  return heldJobQuest(model, galaxy);
+}
+
+/** Each set's fixtures by name, and the most lines their titles may take. */
+const SETS = {
+  "quest-bodies": {
+    fixtures: [
+      ["delivery-sunflower", () => deliveryModel(1)],
+      ["delivery-andromeda", () => deliveryModel(5)],
+      ["supply", supplyModel],
+    ],
+    // A title naming a known station may take two lines (art/layout.md "Quest detail").
+    titleLines: 2,
+  },
+  "quest-titles": {
+    fixtures: [
+      ...STORIES.map((story) => [story.name, () => storyModel(story)]),
+      ["lead", leadModel],
+    ],
+    titleLines: 1,
+  },
+};
 
 /**
- * Builds the quest title set over the runner's fixture helpers: `ctx` supplies openFixture,
+ * Builds the Quest details sets over the runner's fixture helpers: `ctx` supplies openFixture,
  * phoneInsets, fixtureFile and page.
  */
 export function questTitleCaptures(ctx) {
@@ -192,6 +290,7 @@ export function questTitleCaptures(ctx) {
         }
       }
     }
+    const scroller = card.querySelector(".ui-modal-body");
     const scrolling = [card, ...card.querySelectorAll("*")]
       .filter(
         (node) =>
@@ -215,6 +314,7 @@ export function questTitleCaptures(ctx) {
       return { bottom: -parseFloat(style.bottom), top: -parseFloat(style.top), face };
     };
     return {
+      body: scroller && { client: scroller.clientHeight, scroll: scroller.scrollHeight },
       description: card.querySelector(".ada-quest-description")?.textContent.trim() ?? null,
       overflow: heading.dataset.titleOverflow ?? null,
       route: route && {
@@ -229,13 +329,14 @@ export function questTitleCaptures(ctx) {
     };
   }
 
-  async function questTitles() {
+  async function questDetails(set) {
+    const { fixtures, titleLines: lineLimit } = SETS[set];
     const report = [];
     try {
       await inTurn(Object.keys(VIEWS), (view) =>
-        inTurn(FIXTURES, async ([fixture, build]) => {
+        inTurn(fixtures, async ([fixture, build]) => {
           const { model, questId, title } = build();
-          const name = `quest-title-${view}-${fixture}`;
+          const name = `${set}-${view}-${fixture}`;
           const page = await open(model, name, VIEWS[view]);
           await visible(page, '[data-ui-navigation="pause"]').click();
           await visible(page, '[data-action="pause-quests"]').click();
@@ -251,7 +352,7 @@ export function questTitleCaptures(ctx) {
         }),
       );
     } finally {
-      save("quest-titles.json", report);
+      save(`${set}.json`, report);
     }
     assert.deepEqual(
       report.filter(
@@ -263,15 +364,16 @@ export function questTitleCaptures(ctx) {
           (route?.endpoints ?? []).some(
             ({ face }) => Math.abs(face.height - route.endpoints[0].face.height) > 0.5,
           ) ||
-          titleLines !== 1 ||
+          titleLines < 1 ||
+          titleLines > lineLimit ||
           overflow !== null ||
           copy.length > 0 ||
           scrolling.length > 0,
       ),
       [],
-      "Each Quest details title fits one line, its route faces match and no box scrolls",
+      "Each Quest details title fits its lines, its route faces match and no box scrolls",
     );
   }
 
-  return { "quest-titles": questTitles };
+  return Object.fromEntries(Object.keys(SETS).map((set) => [set, () => questDetails(set)]));
 }
