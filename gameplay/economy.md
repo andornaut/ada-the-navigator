@@ -545,7 +545,7 @@ shop pack of ammo.
 | Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |
 | Rapid Missile | missiles |          12 |           30 |        90 |           180 |
 | Heavy Missile | missiles |           9 |           25 |        75 |           150 |
-| Scattershot   | volleys  |           7 |           30 |        90 |           180 |
+| Scattershot   | volleys  |           7 |           25 |        75 |           150 |
 | Phaser        | shots    |           5 |           25 |        75 |           150 |
 
 | Ammunition value                         |      Amount |
