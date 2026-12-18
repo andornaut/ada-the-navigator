@@ -77,7 +77,7 @@
     "src/data/controlWords.ts": "ae01575a05215344e60496b211488d6384cf907ca4987c3a33d66b318ab799a6",
     "src/data/conversations.ts": "824b04665b2be6167268059a1bd84c4240b64f911c90a35406bb15fc1dd76f5d",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
-    "src/data/economy.ts": "6d80da08ffc22bfdf8002bc9b3d723363f5b86d2ccd6d1009145d9320d6b4e83",
+    "src/data/economy.ts": "9dfd0f9f7c4263fd39c8cc090f8ff608ff41015b8fd4e6c60611cdef7e1d4595",
     "src/data/enemyActors.ts": "cfa784e668226d68bfabfa408350d00e2a1ab88f79fe28d55507a7b390e44fb0",
     "src/data/enemyCatalog.ts": "201313173a16e53661547e05708049cc4e0dd76db73b09892a332f7d9e8eb7b8",
     "src/data/enemyDefeat.ts": "1d82968d684f0eb7c5913beffbbabea360592436fb57595d2cd0f2ac2b887a38",

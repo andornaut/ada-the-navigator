@@ -68,7 +68,7 @@
     "src/data/destinations.test.ts": "73628c5e9a88561debf34254e91c9315c41ac7614c851d3fcab5247974cb5114",
     "src/data/destinations.ts": "389ab4d9976ce62fb59316136f06727b1c010f217b2d9f46388869e66c08b1e3",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
-    "src/data/economy.ts": "6d80da08ffc22bfdf8002bc9b3d723363f5b86d2ccd6d1009145d9320d6b4e83",
+    "src/data/economy.ts": "9dfd0f9f7c4263fd39c8cc090f8ff608ff41015b8fd4e6c60611cdef7e1d4595",
     "src/data/edgeMarkers.ts": "25d70850775b776bc28c2f6fb78d1e4b30cf67ae7b2bc62c6a8c49443d088081",
     "src/data/emergencyReturn.ts": "67dc7fe53885f71befed157f7fda1e6d1bf7eccf4de2c8c647f128b7f58316ab",
     "src/data/enemyActorDefinition.ts": "2a2656b3f6d8f5ebb60061cfec424b82080598b1385515d9e95ae452a76826f0",
@@ -166,7 +166,7 @@
     "src/data/weaponCatalog.test.ts": "7b4b7cc3362252c1a8a5d9f9adc47ad1c059fcbdcaf525a0bccf00eefacb5d16",
     "src/data/weaponCatalog.ts": "648d6b551d88eedfe22a4fcee8aafc69591e478d4725de3e41346f273f84a88b",
     "src/data/weaponDetails.test.ts": "7466a6f8a58150bf09fcc3263f2d70316891bb9435bcd922a84b71b4501d3324",
-    "src/data/weaponDetails.ts": "2cf54265695cfc75daa60976174fcacfcbde057f4b3006dab36247cc35b5598c",
+    "src/data/weaponDetails.ts": "ba747e9be1d754f8ebe41a38e6609f4c06eb4c59c221708027a3cd54815de56e",
     "src/data/weaponGlyphs.ts": "4f96b1c8e1d01e732acdc0907108030233d59d84738df0987448bc8519eee8fa",
     "src/data/world.ts": "bc9ba28adb36f4f2ff5a1dbf2936907b0c46cd6606a995ec2f7c54c1babe502a",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
