@@ -174,12 +174,12 @@ export function selectFlightWeapon(weapon: Weapon, flight: FlightState): boolean
 
 /**
  * Adds and equips a found weapon with its starting ammunition. A weapon Ada already owns
- * gives its duplicate ammo instead and returns false.
+ * gives one shop pack of its ammunition instead and returns false.
  */
 export function collectWeapon(weapon: UpgradeWeapon, flight: FlightState): boolean {
   const owned = ensureOwnedWeapons(flight);
   if (owned.includes(weapon)) {
-    addAmmo(ECONOMY, weapon, ECONOMY.ammo.duplicate[weapon], flight.ammo);
+    addPacks(ECONOMY, weapon, 1, flight.ammo);
     return false;
   }
   owned.push(weapon);

@@ -1493,12 +1493,12 @@ describe("tractor beam and pickup reach", () => {
     expect(value.objects.find((object) => object.id === "upgrade")!.x).toBeCloseTo(70 - 0.2, 6);
   });
 
-  it("turns a found weapon Ada already owns into its fixed duplicate ammo grant", () => {
+  it("turns a found weapon Ada already owns into one shop pack of its ammo", () => {
     const value = flight();
     value.ownedWeapons = ["rapidMissile"];
     value.ammo.rapidMissile = 7;
     expect(collectWeapon("rapidMissile", value)).toBe(false);
-    expect(value.ammo.rapidMissile).toBe(7 + 260);
+    expect(value.ammo.rapidMissile).toBe(7 + 90);
     expect(value.weapon).toBe("laser");
   });
 });

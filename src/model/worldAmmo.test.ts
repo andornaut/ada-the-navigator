@@ -20,11 +20,11 @@ import {
 } from "./weapons.ts";
 
 const PACKS = [
-  ["multiLaser", 90, 30, 180, 90],
-  ["rapidMissile", 90, 30, 180, 260],
-  ["heavyMissile", 75, 25, 150, 40],
-  ["scattershot", 75, 25, 150, 60],
-  ["phaser", 75, 25, 150, 40],
+  ["multiLaser", 90, 30, 180],
+  ["rapidMissile", 90, 30, 180],
+  ["heavyMissile", 75, 25, 150],
+  ["scattershot", 75, 25, 150],
+  ["phaser", 75, 25, 150],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -54,6 +54,15 @@ describe("world ammunition quantities", () => {
     expect(ECONOMY.ammo.grant[weapon]).toBe(pack * 2);
     expect(ECONOMY.ammo.worldPack[weapon]).toBe(pack / 3);
     expect(Number.isInteger(pack / 3)).toBe(true);
+  });
+
+  it.each(PACKS)("grants one %s shop pack for a found weapon Ada already owns", (weapon, shop) => {
+    const flight = createFlight(CONTENT, 1, 7, { known: [] });
+    flight.ownedWeapons = [weapon];
+    flight.ammo[weapon] = 7;
+    expect(collectWeapon(weapon, flight)).toBe(false);
+    expect(flight.ammo[weapon]).toBe(7 + shop);
+    expect(flight.weapon).toBe("laser");
   });
 
   it("keeps world and shop quantities independent when either table changes", () => {
@@ -135,7 +144,7 @@ describe("world ammunition quantities", () => {
 
   it.each(PACKS.filter(([weapon]) => weapon === "multiLaser" || weapon === "scattershot"))(
     "shows and sells %s shop packs for 25 Stardust while preserving acquisition and duplicate grants",
-    (weapon, shop, _world, grant, duplicate) => {
+    (weapon, shop, _world, grant) => {
       const economy = newEconomy(ECONOMY);
       economy.stardust = 10000;
       expect(buy(ECONOMY, { kind: "weapon", weapon }, economy).kind).toBe("bought");
@@ -160,7 +169,7 @@ describe("world ammunition quantities", () => {
       expect(collectWeapon(weapon, flight)).toBe(true);
       expect(flight.ammo[weapon]).toBe(grant);
       expect(collectWeapon(weapon, flight)).toBe(false);
-      expect(flight.ammo[weapon]).toBe(grant + duplicate);
+      expect(flight.ammo[weapon]).toBe(grant + shop);
       expect(grantedAmmo([weapon])[weapon]).toBe(grant);
     },
   );

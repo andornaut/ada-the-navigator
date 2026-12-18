@@ -105,8 +105,8 @@ export interface EconomyCatalog {
     readonly weapons: Readonly<Record<Weapon, number>>;
   };
   /**
-   * Ammunition for every upgrade weapon (Laser is unlimited). A new weapon grants two shop packs
-   * and a world pickup a third of one; found duplicates award their own quantities. Eligible
+   * Ammunition for every upgrade weapon (Laser is unlimited). A new weapon grants two shop packs,
+   * a found duplicate one, and a world pickup a third of one. Eligible
    * destroyed small craft roll at `dropChance`, and non-crystal asteroids at their size's
    * `rockDropChance`. Ada must own a weapon other than Laser. The pack's weapon is selected among
    * eligible owned weapons by `dropWeights` on collection, including an upgrade pickup that falls
@@ -118,7 +118,6 @@ export interface EconomyCatalog {
     dropChance: number;
     rockDropChance: Readonly<Record<AsteroidSize, number>>;
     dropWeights: Readonly<Record<UpgradeWeapon, number>>;
-    duplicate: Readonly<Record<UpgradeWeapon, number>>;
     grant: Readonly<Record<UpgradeWeapon, number>>;
     pack: Readonly<Record<UpgradeWeapon, number>>;
     packPrice: number;
@@ -293,13 +292,6 @@ export const ECONOMY: EconomyCatalog = {
     dropChance: 0.15,
     // Each weapon about three quarters as likely as the one before it in weapon order.
     dropWeights: { heavyMissile: 9, multiLaser: 16, phaser: 5, rapidMissile: 12, scattershot: 7 },
-    duplicate: {
-      heavyMissile: 40,
-      multiLaser: 90,
-      phaser: 40,
-      rapidMissile: 260,
-      scattershot: 60,
-    },
     grant: fromAmmoPacks((pack) => pack * 2),
     pack: SHOP_AMMO_PACK,
     packPrice: 25,

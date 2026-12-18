@@ -61,3 +61,4 @@ prices and pacing.
 | ada-0742 | Increase Stardust cache value and show resource gains longer                           | [ada-0742.md](../work/ada-0742.md) |
 | ada-0754 | Share item Details across Shop, Ship, and flight                                       | [ada-0754.md](../work/ada-0754.md) |
 | ada-0784 | Two shop packs of starting ammo                                                        | [ada-0784.md](../work/ada-0784.md) |
+| ada-0785 | Duplicate weapons grant one shop pack                                                  | [ada-0785.md](../work/ada-0785.md) |
