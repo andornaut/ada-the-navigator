@@ -276,7 +276,7 @@ describe("status pill count", () => {
     vi.unstubAllGlobals();
   });
   const pill = (
-    reducedMotion = true,
+    animated = false,
     onResource?: (kind: "ore" | "stardust" | "aboard", origin: HTMLElement) => void,
     onShield?: (origin: HTMLElement) => void,
     ownership: "rooted" | "unrooted" | "failing" = "rooted",
@@ -307,7 +307,7 @@ describe("status pill count", () => {
     const status = createStatusPill(parent as unknown as HTMLElement, {
       ...(onResource ? { onResource } : {}),
       ...(onShield ? { onShield } : {}),
-      reducedMotion: () => reducedMotion,
+      reducedMotion: () => !animated,
       shieldLabel: "Shield",
       shieldLevelLabel: "Level {level}",
     });
@@ -327,7 +327,7 @@ describe("status pill count", () => {
     try {
       expect(() =>
         pill(
-          true,
+          false,
           () => {},
           () => {},
           "failing",
@@ -355,7 +355,7 @@ describe("status pill count", () => {
 
   it("paints the Shield and resource presses from the action root's shared press", () => {
     const { parent, resource, shield, status } = pill(
-      true,
+      false,
       () => {},
       () => {},
     );
@@ -382,8 +382,8 @@ describe("status pill count", () => {
   });
 
   it("requires a live root for Shield but allows a connected passive status pill", () => {
-    expect(() => pill(true, undefined, () => {}, "unrooted")).toThrow("No live action root");
-    const { root, shield, status } = pill(true, undefined, undefined, "unrooted");
+    expect(() => pill(false, undefined, () => {}, "unrooted")).toThrow("No live action root");
+    const { root, shield, status } = pill(false, undefined, undefined, "unrooted");
     expect(root.querySelectorAll('[role="button"], [data-action]')).toEqual([]);
     expect(shield.tag).toBe("div");
     status.dispose();
@@ -391,7 +391,7 @@ describe("status pill count", () => {
 
   it("makes the whole shield a dialog button and stops its press before flight input", () => {
     const onShield = vi.fn();
-    const { parent, shield, status } = pill(true, undefined, onShield);
+    const { parent, shield, status } = pill(false, undefined, onShield);
     expect(shield.getAttribute("type")).toBe("button");
     expect(shield.getAttribute("aria-label")).toBe("Shield");
     expect(shield.getAttribute("aria-haspopup")).toBe("dialog");
@@ -429,7 +429,7 @@ describe("status pill count", () => {
   });
 
   it("paints only upgraded Shield levels without replacing the original action", () => {
-    const { shield, status } = pill(true, undefined, vi.fn());
+    const { shield, status } = pill(false, undefined, vi.fn());
     const pips = shield.children.find((node) => node.className === "ada-level-pips")!;
     const view = {
       ...full,
@@ -613,7 +613,7 @@ describe("status pill count", () => {
     const reduced = true;
     for (const remainder of [1, 7, 10]) {
       for (const end of ["full", "exhausted", "interrupted"] as const) {
-        const { slot, status } = pill(reduced);
+        const { slot, status } = pill(!reduced);
         const view = {
           ...full,
           aboard: null,
@@ -700,7 +700,7 @@ describe("status pill count", () => {
   it.each([false, true])(
     "ticks only explicit paid ore, including the last ore, with reduced motion %s",
     (reduced) => {
-      const { count, shield, slot, status } = pill(reduced);
+      const { count, shield, slot, status } = pill(!reduced);
       const view = {
         ...full,
         aboard: null,
@@ -800,7 +800,7 @@ describe("status pill count", () => {
 
   it("registers every HUD hit alias with the same stable resource origin and disposes them", () => {
     const onResource = vi.fn();
-    const { count, parent, resource, slot, status } = pill(true, onResource);
+    const { count, parent, resource, slot, status } = pill(false, onResource);
     status.setShown(true);
     status.setStatus(
       {
@@ -845,7 +845,7 @@ describe("status pill count", () => {
 
   it("activates each resource once from its HUD pointer target", () => {
     const onResource = vi.fn();
-    const { resource, status } = pill(true, onResource);
+    const { resource, status } = pill(false, onResource);
     status.setShown(true);
     status.setStatus(
       {
@@ -879,7 +879,7 @@ describe("status pill count", () => {
   ] as const)(
     "shows gain %d as %s for 1200 ms with reduced motion %s",
     (gain, text, reduced, hold) => {
-      const { slot, status } = pill(reduced);
+      const { slot, status } = pill(!reduced);
       const view = (amount: number) => ({
         aboard: null,
         capacity: 100,
@@ -950,19 +950,19 @@ describe("status pill count", () => {
 describe("paid shield ore batches", () => {
   it("starts from the loaded total, emits each crossed paid batch once, and resets a new total", () => {
     const counter = new ShieldOreSpendCounter();
-    expect(counter.update(29)).toBe(0);
-    expect(counter.update(30)).toBe(0);
-    expect(counter.update(30)).toBe(0);
-    expect(counter.update(39)).toBe(10);
-    expect(counter.update(60)).toBe(20);
-    expect(counter.update(0)).toBe(0);
-    expect(counter.update(9)).toBe(0);
-    expect(counter.update(10)).toBe(10);
+    expect(counter.update(29, true)).toBe(0);
+    expect(counter.update(30, true)).toBe(0);
+    expect(counter.update(30, true)).toBe(0);
+    expect(counter.update(39, true)).toBe(10);
+    expect(counter.update(60, true)).toBe(20);
+    expect(counter.update(0, true)).toBe(0);
+    expect(counter.update(9, true)).toBe(0);
+    expect(counter.update(10, true)).toBe(10);
     counter.reset(200);
-    expect(counter.update(200)).toBe(0);
-    expect(counter.update(210)).toBe(10);
-    expect(counter.update()).toBe(0);
-    expect(counter.update(900)).toBe(0);
+    expect(counter.update(200, true)).toBe(0);
+    expect(counter.update(210, true)).toBe(10);
+    expect(counter.update(undefined, true)).toBe(0);
+    expect(counter.update(900, true)).toBe(0);
   });
 
   it("flushes only new paid ore after reload, interruptions and resumed batches", () => {
@@ -987,8 +987,8 @@ describe("paid shield ore batches", () => {
   it("rejects non-finite, fractional, negative and unsafe totals as baselines", () => {
     const counter = new ShieldOreSpendCounter();
     for (const total of [NaN, Infinity, -1, 0.5, Number.MAX_SAFE_INTEGER + 1]) {
-      expect(counter.update(total)).toBe(0);
-      expect(counter.update(100)).toBe(0);
+      expect(counter.update(total, true)).toBe(0);
+      expect(counter.update(100, true)).toBe(0);
     }
   });
 });

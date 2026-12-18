@@ -87,7 +87,7 @@ export interface ShipRow {
   /** Live quest identity supplied by the inventory fact, independent of its display label. */
   readonly questId?: string;
   /** Empty status rows have no details action. */
-  readonly interactive?: boolean;
+  readonly inert?: boolean;
   readonly icon: ShipIcon;
   readonly label: string;
   /** A hint naming the action of the existing row button. */
@@ -172,7 +172,7 @@ export function shipSections(labels: Labels, view: ShipView): ShipSections {
     },
     label: (kind === "towing" ? labels.shipTowingTitle : labels.shipCarryingTitle) ?? "",
     ...(fact?.questId ? { questId: fact.questId } : {}),
-    ...(!fact ? { interactive: false } : {}),
+    ...(!fact ? { inert: true } : {}),
   });
   cargo.push(
     ...(carried.length
@@ -252,12 +252,11 @@ function rowPart(
   let disposed = false;
   const kit = actions.formRow({
     className: "ada-ship-row",
-    getAction: (line) =>
-      disposed || row.interactive === false ? null : { activate: () => onItem(row, line) },
+    getAction: (line) => (disposed || row.inert ? null : { activate: () => onItem(row, line) }),
     getState: () => {
       const value = row.count || row.ammo;
       return {
-        availability: { kind: row.interactive === false ? "disabled" : "available" },
+        availability: { kind: row.inert ? "disabled" : "available" },
         ...(value ? { value } : {}),
       };
     },
@@ -277,7 +276,7 @@ function rowPart(
     kit.setLabel(compactLevelName(row.tier, row.label));
     kit.setNote(row.actionLabel);
     kit.refresh();
-    line.tabIndex = row.interactive === false ? -1 : 0;
+    line.tabIndex = row.inert ? -1 : 0;
     // The note and the value are the row's description; the name is its full label and level.
     line.setAttribute("aria-label", [row.label, row.level].filter(Boolean).join(", "));
     if (row.tier === undefined) {

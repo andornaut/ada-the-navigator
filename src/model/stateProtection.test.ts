@@ -54,13 +54,11 @@ function incoming(flight: FlightState): void {
   });
 }
 
-function sunflower(seen = true): GameModel {
+function sunflower(): GameModel {
   const model = new GameModel(content, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
   model.state.progress[1].opened = true;
-  if (seen) {
-    model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
-  }
+  model.state.seenConversations.push(...CONVERSATIONS.map(({ id }) => id));
   model.startGalaxy(1);
   return model;
 }

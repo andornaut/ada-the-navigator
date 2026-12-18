@@ -31,7 +31,7 @@ if (handlers.length !== 1) {
 
 function fixture(
   details: { kind: string; questId?: string; text: string; title: string } | null,
-  accepts = true,
+  refuses = false,
 ) {
   const icon = {
     dataset: {},
@@ -55,7 +55,7 @@ function fixture(
       options: { aboardResource, pause: { labels: { mapScreen: { quests: "Quests" } } } },
       pause,
       resource,
-      state: { accepts: () => accepts },
+      state: { accepts: () => !refuses },
       statusView: { ore: 0, stardust: 7 },
     }),
   ) as (kind: "aboard" | "ore" | "stardust", origin: unknown) => void;
@@ -96,7 +96,7 @@ it.each(["ore", "stardust"] as const)(
 );
 
 it("retains the input-availability guard before reading cargo or opening a modal", () => {
-  const f = fixture(cargo, false);
+  const f = fixture(cargo, true);
   f.handler("aboard", f.origin);
   expect(f.aboardResource).not.toHaveBeenCalled();
   expect(f.resource.open).not.toHaveBeenCalled();

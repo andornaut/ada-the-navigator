@@ -1797,7 +1797,7 @@ describe("new sight engagement admission", () => {
     const state = spawn("fighter");
     const intent = stepEnemy(
       enemyCatalog.fighter,
-      { ...observation(state), engagementAdmitted: false },
+      { ...observation(state), engagementDenied: true },
       state,
     );
     expect(intent.state.engaged).toBe(false);
@@ -1808,7 +1808,7 @@ describe("new sight engagement admission", () => {
 
   it("keeps damage, summons and existing combat authoritative when admission is false", () => {
     const state = spawn("fighter");
-    const context = { ...observation(state), engagementAdmitted: false };
+    const context = { ...observation(state), engagementDenied: true };
     const hit = damageEnemy(enemyCatalog.fighter, { amount: 1, hardpointId: null }, state);
     expect(stepEnemy(enemyCatalog.fighter, context, hit).state.engaged).toBe(true);
     expect(
@@ -1823,13 +1823,13 @@ describe("new sight engagement admission", () => {
   it("preserves the default context and the existing return rearm rule", () => {
     const state = spawn("fighter");
     expect(
-      stepEnemy(enemyCatalog.fighter, { ...observation(state), engagementAdmitted: true }, state),
+      stepEnemy(enemyCatalog.fighter, { ...observation(state), engagementDenied: false }, state),
     ).toEqual(stepEnemy(enemyCatalog.fighter, observation(state), state));
     const returning = { ...state, returnSeconds: 5, returning: true };
     expect(
       stepEnemy(
         enemyCatalog.fighter,
-        { ...observation(returning), engagementAdmitted: false },
+        { ...observation(returning), engagementDenied: true },
         returning,
       ).state.engaged,
     ).toBe(stepEnemy(enemyCatalog.fighter, observation(returning), returning).state.engaged);

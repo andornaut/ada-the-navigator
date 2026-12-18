@@ -87,7 +87,8 @@ export interface CampaignSave {
 }
 
 interface AdaSaves extends SaveStore<GameSave> {
-  load(options?: { readonly bindModel?: boolean }): ReturnType<SaveStore<GameSave>["load"]>;
+  /** A detached load reads the save without binding the model to its generation. */
+  load(options?: { readonly detached?: boolean }): ReturnType<SaveStore<GameSave>["load"]>;
   readCampaign(): Promise<CampaignSave | null>;
   commitCampaign(
     authorized: CampaignSave,
@@ -278,11 +279,11 @@ export function createAdaSaves(
         return null;
       }
     },
-    async load({ bindModel = true } = {}) {
+    async load({ detached = false } = {}) {
       const loaded = await store.load();
       if (loaded.status === "unavailable" || loaded.status === "newer") {
         blocked ??= loaded.reason;
-      } else if (bindModel) {
+      } else if (!detached) {
         modelGeneration = decodedStamps.get(loaded.save)?.generation ?? null;
       }
       return loaded;

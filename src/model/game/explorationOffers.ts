@@ -102,7 +102,7 @@ export function admitExplorationSite(
       return explorationOffer(context, flight, "placement", candidate, kind, stations) !== null;
     },
     inRegion,
-    opportunityEligibility: { jobTemplates, region },
+    opportunityEligibility: { jobTemplates, none: true, region, salvage: true },
     protectedSites: Object.values(context.current().requiredSites ?? {}),
   });
   if (site) {

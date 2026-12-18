@@ -53,7 +53,6 @@ const ring = (site: { x: number; y: number }) => {
 function seededLayout(
   galaxy: GalaxyNumber,
   seed: number,
-  dense = true,
 ): { full: StationSite[]; placed: StationSite[] } {
   const world = { worldSide: GALAXY_SIDE };
   const context = densityStationContext(world, ECONOMY, galaxy, seed);
@@ -65,7 +64,7 @@ function seededLayout(
     if (site) {
       full.push(site);
     }
-    const kept = dense ? seededStationInCell(context, ECONOMY, seed, cell) : site;
+    const kept = seededStationInCell(context, ECONOMY, seed, cell);
     if (kept) {
       placed.push(kept);
     }

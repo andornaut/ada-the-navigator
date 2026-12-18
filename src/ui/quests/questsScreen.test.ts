@@ -337,7 +337,7 @@ afterEach(() => {
   producer.room = undefined;
 });
 function screenFixture(
-  owned = true,
+  orphan = false,
   beforeCreate?: (root: QuestNode) => void,
   tracking?: Parameters<typeof createQuestsScreen>[1]["tracking"],
 ) {
@@ -360,7 +360,7 @@ function screenFixture(
   });
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "", rowGap: "8px" }));
   const root = new QuestNode();
-  if (owned) {
+  if (!orphan) {
     fixtureActionRoot(root);
   }
   root.attached = true;
@@ -405,7 +405,7 @@ function unbindNextView(root: QuestNode) {
 it("rejects a missing permanent Quests binding before first attachment", () => {
   const attached = vi.fn();
   expect(() =>
-    screenFixture(true, (root) => {
+    screenFixture(false, (root) => {
       unbindNextView(root);
       vi.spyOn(root, "append").mockImplementation(attached);
     }),
@@ -418,7 +418,7 @@ it("releases the permanent Quests binding if attachment throws after insertion",
   let publishedRoot: QuestNode | undefined;
   let close: HTMLElement | undefined;
   expect(() =>
-    screenFixture(true, (root) => {
+    screenFixture(false, (root) => {
       publishedRoot = root;
       const append = root.append.bind(root);
       vi.spyOn(root, "append").mockImplementation((...nodes) => {
@@ -449,7 +449,7 @@ it("rejects a missing dynamic Quests row binding before reveal", () => {
 });
 
 it("builds no Quests screen without a live action root", () => {
-  expect(() => screenFixture(false)).toThrow("No live action root");
+  expect(() => screenFixture(true)).toThrow("No live action root");
   expect(producer.reveal).not.toHaveBeenCalled();
 });
 
@@ -484,7 +484,7 @@ it.each([228, 300])("fits Quest pages to %i logical pixels and reconciles filter
     id: `job:1:delivery-${index}`,
   }));
   const entries = [...jobs, entry];
-  const { root, screen } = screenFixture(true, undefined, untracked());
+  const { root, screen } = screenFixture(false, undefined, untracked());
   const buttons = () => root.querySelectorAll("button");
   const rows = () => buttons().flatMap(({ dataset }) => dataset.questId ?? []);
   const headings = () => root.querySelectorAll("h3").map(({ textContent }) => textContent);
@@ -556,7 +556,7 @@ it("stops tracking through the footer and badges only a tracked quest's row and 
     tracked = false;
     return true;
   });
-  const { root, screen } = screenFixture(true, undefined, {
+  const { root, screen } = screenFixture(false, undefined, {
     canTrack: () => !tracked,
     isTracked: (id) => tracked && id === trackableJob.id,
     stop,
@@ -608,7 +608,7 @@ it("tracks in place, then Back returns to the same list page and row", () => {
     isTracked: (id: string) => tracked && id === trackableJob.id,
     track,
   };
-  const { onClose, root, screen } = screenFixture(true, undefined, tracking);
+  const { onClose, root, screen } = screenFixture(false, undefined, tracking);
   screen.setState([entry, { ...trackableJob, id: "survey:other" }, trackableJob], [], 1);
   screen.open();
   clickQuestAction(
@@ -646,7 +646,7 @@ it("tracks in place, then Back returns to the same list page and row", () => {
 });
 
 it("keeps a named delivery item inline in the existing description and the reward separate", () => {
-  const { root, screen } = screenFixture(true);
+  const { root, screen } = screenFixture(false);
   const description = "Take the maps to Rivet.";
   const inlineDescription = {
     icons: [{ end: 13, icon: "cargo", start: 9 }],
@@ -701,7 +701,7 @@ it.each([
   "Deliver 100 ore in one shipment.",
   "Deposit 30 ore at the hub after accepting this contract.",
 ])("keeps the named contract amount unsigned in Quest Details: %s", (description) => {
-  const { root, screen } = screenFixture(true);
+  const { root, screen } = screenFixture(false);
   const contract: QuestEntry = {
     galaxy: 2,
     id: "activity:2:miningContract",
@@ -738,7 +738,7 @@ it("rechecks tracking on a held action and keeps the flight detail open after su
       return true;
     })
     .mockReturnValueOnce(false);
-  const { onClose, root, screen } = screenFixture(true, undefined, {
+  const { onClose, root, screen } = screenFixture(false, undefined, {
     ...untracked(canTrack),
     isTracked: () => tracked,
     track,
@@ -1230,7 +1230,7 @@ it("offers Track and Untrack on a galaxy's chart sale row", () => {
     tracked = false;
     return true;
   });
-  const { root, screen } = screenFixture(true, undefined, {
+  const { root, screen } = screenFixture(false, undefined, {
     canTrack: (id) => !tracked && id === charts.id,
     isTracked: (id) => tracked && id === charts.id,
     stop,
@@ -1265,7 +1265,7 @@ it("updates marker use across context changes without replacing Track or opening
       return true;
     }),
   };
-  const { onClose, root, screen } = screenFixture(true, undefined, tracking);
+  const { onClose, root, screen } = screenFixture(false, undefined, tracking);
   const state = [trackableJob];
   let reason: string | null = null;
   let label: string | null = null;

@@ -16,7 +16,7 @@ import type { FlightState, SpaceObject } from "../../types.ts";
 import { flightWorldContext, worldDistance, worldPoint } from "../../world/index.ts";
 
 export interface StationPlacementContext {
-  readonly checkPlayer?: boolean;
+  readonly ignorePlayer?: boolean;
   readonly bodyOf?: (object: SpaceObject) => Parts | null;
   readonly overlapOf?: (obstacle: Parts, origin: Vec, body: Parts, position: Vec) => boolean;
   readonly ignoreIds?: ReadonlySet<string>;
@@ -55,7 +55,7 @@ export function stationFormationClear(
       context.arrivals.some(
         (point) => worldDistance(world, point, actor) < content.tuning.flight.arrivalCalm + reach,
       ) ||
-      (context.checkPlayer !== false &&
+      (!context.ignorePlayer &&
         overlaps(
           shipBody(flight.facing),
           flight.player,

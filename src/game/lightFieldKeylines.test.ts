@@ -155,8 +155,8 @@ describe("light-field craft jets", () => {
 });
 
 describe("light-field keyline kinds", () => {
-  const record = (kind: string, light = true) => {
-    const scene = { keyed: [] as unknown[], light };
+  const record = (kind: string, dark = false) => {
+    const scene = { keyed: [] as unknown[], light: !dark };
     keylineSprite(scene as never, kind, "key", {} as never);
     return scene.keyed;
   };
@@ -180,7 +180,7 @@ describe("light-field keyline kinds", () => {
     expect(LIGHT_FIELD.keylined).toEqual(expect.arrayContaining(added));
     for (const kind of added) {
       expect(record(kind), kind).toEqual([expect.objectContaining({ width: LIGHT_FIELD.keyline })]);
-      expect(record(kind, false), kind).toEqual([]);
+      expect(record(kind, true), kind).toEqual([]);
     }
     for (const kind of LIGHT_FIELD.destinationKeyline.kinds) {
       expect(record(kind), kind).toEqual([expect.objectContaining({ width: 2 })]);

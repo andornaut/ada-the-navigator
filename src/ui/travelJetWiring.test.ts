@@ -62,7 +62,7 @@ const sheet: SheetArt = {
   url: "sheet.svg",
 };
 
-function dom(hasActionRoot = true) {
+function dom(orphan = false) {
   let request = 0;
   const callbacks = new Map<number, FrameRequestCallback>();
   const nodes: ElementFake[] = [];
@@ -327,7 +327,7 @@ function dom(hasActionRoot = true) {
   vi.stubGlobal("cancelAnimationFrame", (id: number) => callbacks.delete(id));
   vi.spyOn(performance, "now").mockReturnValue(0);
   const host = new ElementFake("host");
-  if (hasActionRoot) {
+  if (!orphan) {
     fixtureActionRoot(host);
   }
   return {
@@ -581,7 +581,7 @@ it.each(["1", "galaxy-jump", "galaxy-quest", "galaxy-close-x"])(
 );
 
 it("builds no Galaxy Map without a live action root", () => {
-  const fixture = dom(false);
+  const fixture = dom(true);
   const mount = vi.spyOn(fixture.host, "insertBefore");
   expect(() => createGalaxyMap(fixture.host, galaxyConstructionOptions())).toThrow(
     "No live action root",

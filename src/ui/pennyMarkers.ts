@@ -461,7 +461,6 @@ export function createPennyMarkerLayer(
       area: Rect,
       directionStyle: DirectionStyle | undefined,
       targets: readonly PresentedPennyMarker[],
-      acknowledge = true,
     ) {
       const style: DirectionStyle = directionStyle ?? {
         color: COLOURS.cream,
@@ -683,9 +682,7 @@ export function createPennyMarkerLayer(
           node.style.height = "";
           setPosition(target.id, at);
         }
-        if (acknowledge) {
-          style.markerShown?.(target);
-        }
+        style.markerShown?.(target);
       }
       // The label and chip share one action on screen and at the edge.
       const labelled = new Set<string>();
@@ -700,7 +697,7 @@ export function createPennyMarkerLayer(
           const pill = doc.createElement("span");
           pill.className = "ada-penny-tracked";
           pill.setAttribute("aria-hidden", "true");
-          const badge = createTrackedBadge(doc, entry.face, false);
+          const badge = createTrackedBadge(doc, entry.face, true);
           const text = doc.createElement("span");
           pill.replaceChildren(badge, text);
           parts = { badge, pill, text };

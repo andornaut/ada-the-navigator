@@ -10,7 +10,6 @@ export interface PennyPoint extends Vec {
   readonly category: PennyCategory;
   readonly id: string;
   readonly known: boolean;
-  readonly identifiable?: boolean;
   readonly symbol: TargetSymbol;
   readonly jobType?: JobType;
 }

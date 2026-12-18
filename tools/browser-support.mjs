@@ -490,7 +490,7 @@ export function backdropFixture(rockArt, debris, galaxy) {
   return serialized;
 }
 
-export function asteroidFixture(rockArt, debris, galaxy, drifting = true) {
+export function asteroidFixture(rockArt, debris, galaxy, still = false) {
   const model = emptyFlight(rockArt, debris, galaxy, [1, 2, 3]);
   const flight = model.state.flight;
   const origin = { ...flight.player };
@@ -518,7 +518,7 @@ export function asteroidFixture(rockArt, debris, galaxy, drifting = true) {
     y: origin.y + centre.y,
   };
   const motion = orbitMotion(flight.time, orbit);
-  if (drifting) {
+  if (!still) {
     flight.objects.push({
       asteroid: small.id,
       hp: 99,

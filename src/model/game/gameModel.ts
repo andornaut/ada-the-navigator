@@ -1343,7 +1343,7 @@ export class GameModel {
       return;
     }
     const point = this.markerPoint(f, id);
-    if (!point || point.identifiable === false) {
+    if (!point) {
       return;
     }
     store.set(id, "identified");
@@ -1756,7 +1756,6 @@ export class GameModel {
       const point = this.markerPoint(flight, id);
       return point &&
         (point.known || this.markerStore(flight).get(id) === "identified") &&
-        point.identifiable !== false &&
         worldDistance(world, flight.player, point) <= range
         ? point
         : null;
@@ -1901,7 +1900,6 @@ export class GameModel {
             ? "discovery"
             : "objective",
       id,
-      identifiable: true,
       known:
         firstIndex(progress.known, id) !== undefined ||
         firstIndex(progress.stations, id) !== undefined ||
@@ -5812,7 +5810,7 @@ export class GameModel {
       delete flight.track;
     } else {
       flight.track = { id, kind: "point", ...(waypoint ? { waypoint: true } : {}) };
-      this.followQuestSteps(false);
+      this.followQuestSteps(true);
     }
     return true;
   }
@@ -5898,8 +5896,11 @@ export class GameModel {
     )[0]?.id;
   }
 
-  /** Follow an advancing quest selected directly or through its previous tracked location. */
-  private followQuestSteps(apply = true): void {
+  /**
+   * Follow an advancing quest selected directly or through its previous tracked location;
+   * `recordOnly` records the current steps without following them.
+   */
+  private followQuestSteps(recordOnly = false): void {
     const f = this.state.flight;
     if (!f || f.galaxy !== this.state.selectedGalaxy) {
       return;
@@ -5920,7 +5921,7 @@ export class GameModel {
       const step = `${id}#${index}#${checked}`;
       const target = point === undefined ? undefined : this.questStepTarget(f, id, isStory);
       steps.set(key, { step, target });
-      if (!apply || !previous) {
+      if (recordOnly || !previous) {
         continue;
       }
       const before = previous.get(key);

@@ -51,7 +51,7 @@ const startBreak = effects.statements
   .getText(effects)
   .replace(/^export /u, "");
 
-function fixture(galaxy = 1, ready = true, reducedMotion = false) {
+function fixture(galaxy = 1, loading = false, reducedMotion = false) {
   const ink = {
     fillEllipse: vi.fn(),
     fillPoints: vi.fn(),
@@ -88,7 +88,7 @@ function fixture(galaxy = 1, ready = true, reducedMotion = false) {
     return sprite;
   });
   const rockFrameTexture = vi.fn((_scene: unknown, art: AsteroidArt, frame: number) =>
-    ready ? `${art.id}-${frame}` : undefined,
+    loading ? undefined : `${art.id}-${frame}`,
   );
   const art = new Map(
     ([2, 3] as const).map((id) => [
@@ -220,7 +220,7 @@ describe("traveling debris rendering", () => {
   });
 
   it("keeps neutral stone variants and animation stable through reordering and holds reduced motion", () => {
-    const f = fixture(1, true, true);
+    const f = fixture(1, false, true);
     const ids = Array.from({ length: 32 }, (_, index) => `ballistic:${index}`);
     const draw = (id: string) => {
       f.context.drawObject(f.scene, debris(id));
@@ -236,7 +236,7 @@ describe("traveling debris rendering", () => {
   });
 
   it("draws the same scaled stone footprint while its texture loads, without a red oval", () => {
-    const f = fixture(1, false);
+    const f = fixture(1, true);
     const object = debris();
     f.context.drawObject(f.scene, object);
     expect(f.objectSprite).not.toHaveBeenCalled();
@@ -273,7 +273,7 @@ describe("traveling debris rendering", () => {
   );
 
   it("binds Cartwheel rim art at a non-ore mover's existing radius", () => {
-    const f = fixture(2, true, true);
+    const f = fixture(2, false, true);
     const object = plannedMover(false);
     const before = structuredClone(object);
     const art = f.scene.debrisArt.get(2)!;
@@ -301,7 +301,7 @@ describe("traveling debris rendering", () => {
         plannedMover(false),
         { ...plannedMover(true), asteroid: "asteroid-m1", kind: "rock" as const, spinStart: 5 },
       ]) {
-        const f = fixture(2, true, reducedMotion);
+        const f = fixture(2, false, reducedMotion);
         f.context.drawObject(f.scene, object);
         const last = f.sprite;
         const expected = {
@@ -480,7 +480,7 @@ describe("ore quantity rendering", () => {
   });
 
   it("keeps the large ore frame under reduced motion", () => {
-    const f = fixture(1, true, true);
+    const f = fixture(1, false, true);
     const object: SpaceObject = {
       amount: 5,
       hp: 1,

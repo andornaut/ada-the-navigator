@@ -30,9 +30,9 @@ const ECONOMY_DOC = readFileSync(new URL("../../gameplay/economy.md", import.met
 
 const sunflower = PROJECTS[1]!;
 const cost = (id: string) => sunflower.find((project) => project.id === id)!.cost;
-const progress = (resolved = true, donated: Record<string, number> = {}): ProjectProgress => ({
+const progress = (open = false, donated: Record<string, number> = {}): ProjectProgress => ({
   donated,
-  resolved,
+  resolved: !open,
   revealed: [],
 });
 
@@ -114,8 +114,8 @@ describe("community projects", () => {
   );
 
   it("are offered once the galaxy's chapter is complete", () => {
-    expect(projectsOffered(progress(false))).toBe(false);
-    expect(projectsOffered(progress(true))).toBe(true);
+    expect(projectsOffered(progress(true))).toBe(false);
+    expect(projectsOffered(progress(false))).toBe(true);
   });
 
   it.each([0, 299, 300, 301])("quotes and funds atomically at a balance of %i", (balance) => {
@@ -141,12 +141,12 @@ describe("community projects", () => {
     expect(
       donate(
         sunflower,
-        progress(true, { salvageBeacons: cost("salvageBeacons") }),
+        progress(false, { salvageBeacons: cost("salvageBeacons") }),
         999,
         "salvageBeacons",
       ),
     ).toEqual({ kind: "refused" });
-    expect(donate(sunflower, progress(false), 999, "salvageBeacons")).toEqual({ kind: "refused" });
+    expect(donate(sunflower, progress(true), 999, "salvageBeacons")).toEqual({ kind: "refused" });
     expect(donate(sunflower, progress(), 999, "hubRepairs")).toEqual({ kind: "refused" });
   });
 
@@ -184,7 +184,7 @@ describe("community projects", () => {
   });
 
   it("make one ally and one world change per funded project, at its site", () => {
-    const funded = progress(true, {
+    const funded = progress(false, {
       greenhouseRing: cost("greenhouseRing"),
       salvageBeacons: 120,
       workshopCrane: cost("workshopCrane"),
@@ -200,7 +200,7 @@ describe("community projects", () => {
   });
 
   it("play each world change's reveal once, and only once funded", () => {
-    const paid = progress(true, { greenhouseRing: cost("greenhouseRing"), salvageBeacons: 1 });
+    const paid = progress(false, { greenhouseRing: cost("greenhouseRing"), salvageBeacons: 1 });
     expect(revealWorldChange(sunflower, paid, "salvageBeacons")).toBe(false);
     expect(revealWorldChange(sunflower, paid, "greenhouseRing")).toBe(true);
     expect(revealWorldChange(sunflower, paid, "greenhouseRing")).toBe(false);

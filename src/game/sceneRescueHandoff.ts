@@ -79,7 +79,7 @@ export function rescueHandoffLine(
     ...(portrait === undefined ? {} : { portrait }),
     quest: {
       category: "job",
-      icon: uiIconUrl(chipGlyph(quest.icon)!),
+      icon: uiIconUrl(chipGlyph({ ...quest.icon, identified: true })!),
       ...(reward.amount > 0
         ? {
             reward: {

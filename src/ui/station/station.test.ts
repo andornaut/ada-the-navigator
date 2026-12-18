@@ -106,16 +106,16 @@ describe("Jobs pane rows", () => {
     board: readonly JobOffer[],
     {
       activity = { held: false, id: "miningContract", reward: 180 },
-      docked = true,
       heldJob = held,
+      inFlight = false,
     }: {
       activity?: { held: boolean; id: string; reward: number } | null;
-      docked?: boolean;
       heldJob?: JobOffer | null;
+      inFlight?: boolean;
     } = {},
   ) =>
     stationJobsRows(
-      docked ? services : null,
+      inFlight ? null : services,
       dockedJobRows(
         {
           activity,
@@ -144,7 +144,7 @@ describe("Jobs pane rows", () => {
       "job:1:busy",
       "job:held:held",
     ]);
-    expect(pane(board, { activity: null, docked: false })).toEqual(["job:held:held"]);
+    expect(pane(board, { activity: null, inFlight: true })).toEqual(["job:held:held"]);
   });
 });
 
@@ -255,11 +255,11 @@ function strictStation() {
       removeListener.call(this, type, listener, options);
     }
     connected: boolean;
-    constructor(tag = "div", connected = true) {
+    constructor(tag = "div", detached = false) {
       super();
       this.tagName = tag.toUpperCase();
       this.button = tag === "button";
-      this.connected = connected;
+      this.connected = !detached;
     }
     nodeType = 1;
     type = "";
@@ -316,7 +316,7 @@ function strictStation() {
     append(...nodes: (Node | string)[]) {
       for (const node of nodes) {
         if (typeof node === "string") {
-          const text = new Node("#text", false);
+          const text = new Node("#text", true);
           text.nodeType = 3;
           text.text = node;
           this.insertBefore(text, null);
@@ -693,8 +693,8 @@ const compiledStation = ts.transpileModule(
 
 function constructedStation(
   fault = "",
-  connected = true,
-  owned = true,
+  detached = false,
+  orphan = false,
   permits: () => boolean = () => true,
   projects = false,
   beforeCreate?: (parent: StationFixtureNode) => void,
@@ -705,8 +705,8 @@ function constructedStation(
 ) {
   const f = strictStation();
   const { Node } = f;
-  const parent = new Node("div", connected);
-  if (owned) {
+  const parent = new Node("div", detached);
+  if (!orphan) {
     strictCleanup.push(
       createAdaActionRoot(
         { required: { ready: permits, subscribe: () => () => {} } },
@@ -716,8 +716,7 @@ function constructedStation(
   }
   const state = { corruptConfirmation: false, corruptRow: "" };
   const native = new Map<string, ReturnType<typeof parts>>();
-  const button = (label: string) =>
-    Object.assign(new Node("button", false), { textContent: label });
+  const button = (label: string) => Object.assign(new Node("button", true), { textContent: label });
   function unbound() {
     const node = button("Unregistered");
     node.hidden = true;
@@ -729,14 +728,14 @@ function constructedStation(
     if (!closeAction) {
       throw new Error("Station fixture requires a named close action");
     }
-    const frame = new Node("div", false),
-      card = new Node("section", false),
-      body = new Node("div", false),
-      footer = new Node("div", false),
-      header = new Node("header", false),
-      title = new Node("h2", false),
-      choices = new Node("div", false),
-      controls = new Node("div", false),
+    const frame = new Node("div", true),
+      card = new Node("section", true),
+      body = new Node("div", true),
+      footer = new Node("div", true),
+      header = new Node("header", true),
+      title = new Node("h2", true),
+      choices = new Node("div", true),
+      controls = new Node("div", true),
       skip = button("Skip");
     frame.className = "ui-modal-frame";
     body.className = "ui-modal-content";
@@ -829,10 +828,10 @@ function constructedStation(
   function dialoguePanel(options: {
     paging: { next: InstanceType<typeof Node>; previous: InstanceType<typeof Node> };
   }) {
-    const card = new Node("section", false),
-      choices = new Node("div", false),
-      controls = new Node("div", false),
-      title = new Node("h2", false);
+    const card = new Node("section", true),
+      choices = new Node("div", true),
+      controls = new Node("div", true),
+      title = new Node("h2", true);
     card.append(choices, controls);
     controls.append(options.paging.previous, options.paging.next);
     const panel = {
@@ -857,7 +856,7 @@ function constructedStation(
     createRange: () => ({ getClientRects: () => [], selectNodeContents: () => {} }),
   });
   doc.createElement = (tag) => {
-    const node = new Node(tag, false);
+    const node = new Node(tag, true);
     node.onAttribute = (name) => {
       if (
         name === "aria-label" &&
@@ -1027,12 +1026,12 @@ function constructedStation(
       host: InstanceType<typeof Node>,
     ) => {
       expect(actionRoot).toBe(parent);
-      const root = new Node("section", false);
+      const root = new Node("section", true);
       host.append(root);
       return { back: () => false, dispose: () => root.remove(), render: vi.fn(), root };
     },
     createFooterFace: (button: InstanceType<typeof Node>) => {
-      const face = new Node("div", false);
+      const face = new Node("div", true);
       face.className = "ada-footer-face";
       face.append(button);
       return face;
@@ -1044,7 +1043,7 @@ function constructedStation(
     createRepeatableMark,
     createStandardCloseAction,
     createStationItemIcon: (glyph: { readonly key?: string }) => {
-      const icon = new Node("span", false);
+      const icon = new Node("span", true);
       icon.setAttribute("data-art-key", glyph.key ?? "");
       return icon;
     },
@@ -1184,7 +1183,7 @@ it("publishes both hidden Station roots with their permanent actions bound", () 
   const geometry = vi.fn(() => {
     throw Error("Station construction read connected geometry");
   });
-  const f = constructedStation("", true, true, undefined, false, (parent) => {
+  const f = constructedStation("", false, false, undefined, false, (parent) => {
     vi.stubGlobal("getComputedStyle", geometry);
     const append = parent.append.bind(parent);
     vi.spyOn(parent, "append").mockImplementation((...nodes) => {
@@ -1229,7 +1228,7 @@ it.each(["station-back", "confirm-actions"])(
   (fault) => {
     const published = vi.fn();
     expect(() =>
-      constructedStation(fault, true, true, undefined, false, (parent) => {
+      constructedStation(fault, false, false, undefined, false, (parent) => {
         const append = parent.append.bind(parent);
         vi.spyOn(parent, "append").mockImplementation((...nodes) => {
           published();
@@ -1245,7 +1244,7 @@ it("refuses to build a Station without a live action root and publishes nothing"
   const published = vi.fn();
   let parent: StationFixtureNode | undefined;
   expect(() =>
-    constructedStation("", true, false, undefined, false, (root) => {
+    constructedStation("", false, true, undefined, false, (root) => {
       parent = root;
       const append = root.append.bind(root);
       vi.spyOn(root, "append").mockImplementation((...nodes) => {
@@ -1407,8 +1406,8 @@ interface ListEvent {
 function stationList(kind: "shop" | "jobs") {
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -1664,8 +1663,8 @@ it("decorates the mining contract's unsigned amount in its offer", () => {
   };
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -1823,8 +1822,8 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
   const didDrop = (): boolean => f.dropJob.mock.calls.length > 0;
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -1872,8 +1871,8 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
 it("keeps the held Activity confirmation to Cancel and Drop", () => {
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -1924,8 +1923,8 @@ function stationWithTalk(
 ) {
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -2123,7 +2122,7 @@ it.each([
   ["open-projects", "projects-back"],
   ["open-exchange", "exchange-back"],
 ])("restores %s when its Kit Close runs %s", (opener, id) => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action(opener));
   const close = f.action(id);
@@ -2167,7 +2166,7 @@ it("uses one standard native click for footer and confirmation actions", () => {
 });
 
 it("identifies earnings and donations in board headings and spoken cues", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.station.setOpen(true);
   const hints = ["jobs", "projects"].flatMap((page) => {
     f.activate(f.action(`open-${page}`));
@@ -2233,8 +2232,8 @@ it("fills four Jobs rows apart from unfunded projects and shows the next offer a
   ];
   const f = constructedStation(
     "",
-    true,
-    true,
+    false,
+    false,
     undefined,
     false,
     undefined,
@@ -2275,7 +2274,7 @@ it("fills four Jobs rows apart from unfunded projects and shows the next offer a
 });
 
 it("opens separate Jobs and Projects pages and can donate at a station with Projects", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.station.setOpen(true);
   expect(f.action("open-shop").hidden).toBe(false);
   expect(f.action("open-jobs").hidden).toBe(false);
@@ -2322,7 +2321,7 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
 });
 
 it("keeps Donate disabled one Stardust below the full required amount", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.balance.mockReturnValue({ ore: 25, stardust: 9 });
   f.request.mockReturnValue({ kind: "refused" });
   f.station.setOpen(true);
@@ -2347,7 +2346,7 @@ it("keeps Donate disabled one Stardust below the full required amount", () => {
 });
 
 it("rechecks affordability and the amount before a project donation", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-projects"));
   const row = f.parent.querySelector('[data-item="project:orchard"]')!;
@@ -2368,7 +2367,7 @@ it("rechecks affordability and the amount before a project donation", () => {
 });
 
 it("cancels a guarded project confirmation through its X and returns focus", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   f.station.setOpen(true);
   f.activate(f.action("open-projects"));
   f.request.mockReturnValue({ kind: "refused" });
@@ -2411,7 +2410,7 @@ const stockOffer = (key: string, name = key): stationSource.StationRow => ({
   state: "forSale",
 });
 const stockFixture = (groups: () => stationSource.StationShopGroups | undefined) =>
-  constructedStation("", true, true, undefined, false, undefined, groups);
+  constructedStation("", false, false, undefined, false, undefined, groups);
 const approvedGroups = (
   left: readonly stationSource.StationRow[],
   right: readonly stationSource.StationRow[],
@@ -2603,7 +2602,7 @@ it("keeps an unbound fixed Shop offer out of the mounted pane", () => {
 });
 
 it("reopens the Station welcome card after a final contribution undocks from Projects", () => {
-  const f = constructedStation("", true, true, undefined, true);
+  const f = constructedStation("", false, false, undefined, true);
   // A Station page's dialog is its Kit card; the hidden state is its frame's.
   const welcomeCard = f.native.get("station-back")!.card;
   const welcome = f.native.get("station-back")!.frame;

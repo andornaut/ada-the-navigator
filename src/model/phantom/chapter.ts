@@ -578,18 +578,18 @@ export function prepareNextPhantomEncounter(context: PhantomContext): void {
     objects: [...objects, ...fixed],
     world: { notables: {}, version: 1 },
   });
-  const placement = (objects: readonly SpaceObject[], checkPlayer: boolean) => ({
+  const placement = (objects: readonly SpaceObject[], ignorePlayer: boolean) => ({
     ...questGuardPlacementContext(context.content, placementFlight(objects)),
-    checkPlayer,
     fixedIds: new Set([PHANTOM_FLAGSHIP]),
+    ignorePlayer,
     waypoint: state.waypoint,
   });
   const placed =
-    placePhantomEncounter(placement(represented, false), groups) ??
+    placePhantomEncounter(placement(represented, true), groups) ??
     placePhantomEncounter(
       placement(
         represented.filter((actor) => exclusionZoneRadius(context.content, actor) !== null),
-        false,
+        true,
       ),
       groups,
     );

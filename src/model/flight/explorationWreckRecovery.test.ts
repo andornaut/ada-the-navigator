@@ -28,7 +28,7 @@ function admittedWreck() {
   const flight = model.state.flight!;
   const beacon = progress.requiredSites!.darkBeacon!;
   const center = { x: beacon.x / 2, y: beacon.y / 2 };
-  const opportunityEligibility = { jobTemplates: [] };
+  const opportunityEligibility = { jobTemplates: [], none: true, salvage: true };
   const candidate = proceduralPoisNear(
     { opportunityEligibility, worldSide: GALAXY_SIDE },
     5,

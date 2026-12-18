@@ -29,8 +29,8 @@ export interface ProceduralPoiContext {
 }
 export interface ProceduralPoiOpportunityEligibility {
   readonly region?: "near" | "far";
-  readonly none?: boolean;
-  readonly salvage?: boolean;
+  readonly none: boolean;
+  readonly salvage: boolean;
   /** Existing templates with an eligible offer, supplied by the canonical job owner. */
   readonly jobTemplates?: readonly JobType[];
 }
@@ -59,7 +59,8 @@ function opportunity(
   const eligibility = context.opportunityEligibility;
   const templates = JOB_TYPES.filter((type) => eligibility?.jobTemplates?.includes(type));
   const eligible = (eligibility?.region === "far" ? T.outerOpportunities : T.opportunities).filter(
-    (entry) => (entry.kind === "job" ? templates.length > 0 : eligibility?.[entry.kind] !== false),
+    (entry) =>
+      entry.kind === "job" ? templates.length > 0 : !eligibility || eligibility[entry.kind],
   );
   const total = eligible.reduce((sum, entry) => sum + entry.weight, 0);
   if (!total) {
@@ -208,7 +209,10 @@ export function spawnSalvagePoisNear(
   range: number,
   point: Vec,
 ): readonly Vec[] {
-  const query = { ...context, opportunityEligibility: { jobTemplates: [] } };
+  const query = {
+    ...context,
+    opportunityEligibility: { jobTemplates: [], none: true, salvage: true },
+  };
   const { worldSide } = query;
   if (worldSide === undefined) {
     return [];

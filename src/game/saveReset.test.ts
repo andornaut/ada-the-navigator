@@ -345,7 +345,7 @@ it("fences only pre-rewind models and binds the new generation on real handoff o
   const fenced = { reason: expect.stringContaining("another tab"), status: "unavailable" };
   expect(await confirming.save(original)).toEqual(fenced);
   expect(await stale.readCampaign()).toBeNull();
-  expect((await stale.load({ bindModel: false })).save).toEqual(next);
+  expect((await stale.load({ detached: true })).save).toEqual(next);
   expect(await stale.save(original)).toEqual(fenced);
   expect(f.values.get(SAVE_KEYS.save)).toBe(committed);
   expect(f.port.write).toHaveBeenCalledExactlyOnceWith(SAVE_KEYS.save, committed);

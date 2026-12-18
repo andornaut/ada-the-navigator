@@ -106,7 +106,7 @@ it("tracks, locks and fires the ordinary lance, cancelling for owner, mount or s
     expect(authoredLanceAction({ age: 1, owner: unavailable })).toBe("cancel");
   }
   for (const age of [0.4, 0.8, 1]) {
-    expect(authoredLanceAction({ age, owner }, false)).toBe("cancel");
+    expect(authoredLanceAction({ age, owner }, true)).toBe("cancel");
   }
 });
 

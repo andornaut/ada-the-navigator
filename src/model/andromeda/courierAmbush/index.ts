@@ -351,8 +351,8 @@ export function evictCourierAmbient(
             !stationFormationClear(
               {
                 ...context,
-                checkPlayer: false,
                 ignoreIds: new Set([...ambientIds].filter((id) => id !== object.id)),
+                ignorePlayer: true,
               },
               actors,
             ),

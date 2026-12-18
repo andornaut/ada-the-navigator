@@ -265,7 +265,7 @@ type AuthoredLanceAction = "cancel" | "track" | "lock" | "fire";
  */
 export function authoredLanceAction(
   { age, owner }: AuthoredLanceStatus,
-  sectorAllowsLine = true,
+  sectorBlocksLine = false,
 ): AuthoredLanceAction {
   if (
     !owner ||
@@ -274,7 +274,7 @@ export function authoredLanceAction(
     owner.salvaged ||
     owner.mountHp === null ||
     owner.mountHp <= 0 ||
-    !sectorAllowsLine
+    sectorBlocksLine
   ) {
     return "cancel";
   }

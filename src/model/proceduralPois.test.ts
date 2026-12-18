@@ -218,11 +218,19 @@ const geometry = (sites: ReturnType<typeof proceduralPoisNear>) =>
 
 describe("useful procedural POI opportunities", () => {
   it("draws None at half the near-route weight and never outside the envelope", () => {
-    const none = { ...context, opportunityEligibility: { salvage: false } };
-    const near = { ...context, opportunityEligibility: { jobTemplates: [] } };
+    const none = { ...context, opportunityEligibility: { none: true, salvage: false } };
+    const near = {
+      ...context,
+      opportunityEligibility: { jobTemplates: [], none: true, salvage: true },
+    };
     const outside = {
       ...context,
-      opportunityEligibility: { jobTemplates: [], region: "far" as const },
+      opportunityEligibility: {
+        jobTemplates: [],
+        none: true,
+        region: "far" as const,
+        salvage: true,
+      },
     };
     let drawn = 0;
     let total = 0;
@@ -284,11 +292,15 @@ describe("useful procedural POI opportunities", () => {
   it("filters unavailable job intents without losing a usable place or rerolling geometry", () => {
     const jobsEnabled = {
       ...context,
-      opportunityEligibility: { jobTemplates: ["delivery", "rescue"] as readonly JobType[] },
+      opportunityEligibility: {
+        jobTemplates: ["delivery", "rescue"] as readonly JobType[],
+        none: true,
+        salvage: true,
+      },
     };
     const baseline = proceduralPoisNear(jobsEnabled, 2, 42, 25000, far);
     const noJobs = proceduralPoisNear(
-      { ...context, opportunityEligibility: { jobTemplates: [] } },
+      { ...context, opportunityEligibility: { jobTemplates: [], none: true, salvage: true } },
       2,
       42,
       25000,
@@ -309,11 +321,15 @@ describe("useful procedural POI opportunities", () => {
     expect(proceduralPoiById(unavailable, 1, 42, known.id)).toBeUndefined();
   });
   it("keeps visual kinds and canonical geometry separate from opportunity eligibility and seam images", () => {
-    const none = { ...context, opportunityEligibility: { salvage: false } };
-    const salvage = { ...context, opportunityEligibility: { none: false } };
+    const none = { ...context, opportunityEligibility: { none: true, salvage: false } };
+    const salvage = { ...context, opportunityEligibility: { none: false, salvage: true } };
     const all = {
       ...context,
-      opportunityEligibility: { jobTemplates: ["survey", "rescue"] as readonly JobType[] },
+      opportunityEligibility: {
+        jobTemplates: ["survey", "rescue"] as readonly JobType[],
+        none: true,
+        salvage: true,
+      },
     };
     const baseline = proceduralPoisNear(context, 6, 42, 25000, corner);
     expect(geometry(proceduralPoisNear(none, 6, 42, 25000, corner))).toEqual(geometry(baseline));

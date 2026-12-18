@@ -33,9 +33,9 @@ function actual(name: string): ts.ArrowFunction {
 function render(
   enabled: boolean,
   covered: boolean,
-  coarse = true,
+  fine = false,
   map = false,
-  foreground = true,
+  background = false,
   {
     desktop = false,
     maxTouchPoints = 0,
@@ -63,7 +63,7 @@ function render(
     enabled,
     // The start screen's Exit disc exists only where Exit shows.
     exitButton: undefined,
-    inCurrentView: () => foreground,
+    inCurrentView: () => !background,
     modalOpen: () => covered,
     navigation,
     noticePlaces: () => ({ x: 0, y: 0 }),
@@ -86,7 +86,7 @@ function render(
     useRefused: refusedAt,
     useShown: false,
     weapons,
-    window: { matchMedia: () => ({ matches: coarse }), navigator: { maxTouchPoints } },
+    window: { matchMedia: () => ({ matches: !fine }), navigator: { maxTouchPoints } },
   });
   const statements = [...(actual("draw").body as ts.Block).statements];
   const end = statements.findIndex((node) => node.getText(source).startsWith("const size ="));
@@ -124,18 +124,18 @@ describe("actual controls paint under modal covers", () => {
     expect(view.button.hidden).toBe(true);
   });
   it("keeps desktop touch chrome absent while retaining its HUD", () => {
-    const view = render(true, true, false);
+    const view = render(true, true, true);
     expect(view.status.setShown).toHaveBeenCalledWith(true);
     expect(view.target.hidden).toBe(true);
     expect(view.button.hidden).toBe(true);
   });
   it("keeps Use visible when a touchscreen with a mouse or keyboard is in desktop input mode", () => {
-    const view = render(true, false, false, false, true, { desktop: true, maxTouchPoints: 1 });
+    const view = render(true, false, true, false, false, { desktop: true, maxTouchPoints: 1 });
     expect(view.target.hidden).toBe(true);
     expect(view.button).toMatchObject({ hidden: false, inert: false });
   });
   it("retains the Menu pose behind the full-screen Map and blocks its action", () => {
-    const view = render(true, true, true, true);
+    const view = render(true, true, false, true);
     expect(view.navigation.setMode).toHaveBeenCalledWith("menu");
     expect(view.pauseButton).toEqual({ hidden: false, inert: true });
     expect(view.status.setShown).toHaveBeenCalledWith(false);
@@ -146,13 +146,13 @@ describe("actual controls paint under modal covers", () => {
 });
 
 it("does not exempt Map navigation when an actual child foreground covers it", () => {
-  const view = render(true, true, true, true, false);
+  const view = render(true, true, false, true, true);
   expect(view.navigation.setMode).toHaveBeenCalledWith("menu");
   expect(view.pauseButton).toEqual({ hidden: false, inert: true });
 });
 
 it("keeps navigation inactive behind direct modal scopes outside the controls modal flag", () => {
-  const view = render(false, false, false, false, false);
+  const view = render(false, false, true, false, true);
   expect(view.pauseButton).toEqual({ hidden: false, inert: true });
 });
 
@@ -164,14 +164,14 @@ describe("the Use disc's refusal cue", () => {
     [200, true, 37],
     [320, false, 40],
   ])("at %i ms shows the refused face %s with the disc at x %d", (elapsed, tinted, x) => {
-    const view = render(true, false, true, false, true, { now: 1000 + elapsed, refusedAt: 1000 });
+    const view = render(true, false, false, false, false, { now: 1000 + elapsed, refusedAt: 1000 });
     expect(view.use.setRefused).toHaveBeenLastCalledWith(tinted);
     expect(view.button.style.left).toBe(units(x));
   });
 
   it("holds the refused face without a shake under reduced motion", () => {
     for (const elapsed of [0, 40, 200, 319]) {
-      const view = render(true, false, true, false, true, {
+      const view = render(true, false, false, false, false, {
         now: 1000 + elapsed,
         reduced: true,
         refusedAt: 1000,
@@ -192,7 +192,7 @@ describe("the Use disc's refusal cue", () => {
 describe("Use and aim touches held together", () => {
   // The actual router: a touch on the Use disc's press circle goes to the disc, any other touch
   // on the canvas to the sticks, each pointer on its own.
-  function router(useShown = true) {
+  function router(useHidden = false) {
     const canvas = { id: "canvas" };
     const useButton = { contains: () => false };
     const size = { height: 720, width: 1280 };
@@ -212,7 +212,7 @@ describe("Use and aim touches held together", () => {
       useButton,
       useLayout: useDiscLayout(size, insets),
       usePressed,
-      useShown,
+      useShown: !useHidden,
     });
     const code = `this.resolve = ${actual("resolveUsePointer").getText(source)};`;
     runInContext(
@@ -238,7 +238,7 @@ describe("Use and aim touches held together", () => {
   });
 
   it("gives the sticks every touch while the disc is hidden", () => {
-    const { insets, size, touch } = router(false);
+    const { insets, size, touch } = router(true);
     const disc = useDiscLayout(size, insets).frame;
     expect(touch(disc.x + disc.width / 2, disc.y + disc.height / 2)).toBeUndefined();
   });

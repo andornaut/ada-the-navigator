@@ -63,7 +63,7 @@ function approach(kind: "none" | "salvage", seed: number) {
   const beacon = progress.requiredSites?.darkBeacon;
   const center = beacon ? { x: beacon.x / 2, y: beacon.y / 2 } : { x: 0, y: 0 };
   const candidate = proceduralPoisNear(
-    { ...world, opportunityEligibility: { jobTemplates: [] } },
+    { ...world, opportunityEligibility: { jobTemplates: [], none: true, salvage: true } },
     galaxy,
     seed,
     TARGET_MARKER_RANGE,
@@ -174,7 +174,10 @@ it("admits an optional Scan from fresh piloting and retains its exact map identi
 it("drops saved sites of the retired Resources kind on restore", () => {
   const { model, progress } = fixture("salvage");
   const sites = proceduralPoisNear(
-    { opportunityEligibility: { jobTemplates: [] }, worldSide: GALAXY_SIDE },
+    {
+      opportunityEligibility: { jobTemplates: [], none: true, salvage: true },
+      worldSide: GALAXY_SIDE,
+    },
     5,
     69,
     25000,
@@ -398,7 +401,10 @@ it("posts an admitted near-route search on Scan, then accepts and pays through t
       continue;
     }
     const site = proceduralPoisNear(
-      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
+      {
+        ...world,
+        opportunityEligibility: { jobTemplates: ["rescue", "search"], none: true, salvage: true },
+      },
       1,
       seed,
       TARGET_MARKER_RANGE,
@@ -581,7 +587,10 @@ it("keeps an unsuccessful Search scan available to retry, then posts the seeded 
     y: 0,
   }).slice(0, 2);
   const site = proceduralPoisNear(
-    { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
+    {
+      ...world,
+      opportunityEligibility: { jobTemplates: ["rescue", "search"], none: true, salvage: true },
+    },
     1,
     seed,
     20_000,
@@ -702,7 +711,15 @@ function admittedFarRescue() {
   const far = { x: 25_000, y: 31_800 };
   for (let seed = 1; seed <= 20; seed++) {
     const site = proceduralPoisNear(
-      { ...world, opportunityEligibility: { jobTemplates: ["rescue"], region: "far" } },
+      {
+        ...world,
+        opportunityEligibility: {
+          jobTemplates: ["rescue"],
+          none: true,
+          region: "far",
+          salvage: true,
+        },
+      },
       1,
       seed,
       12_000,
@@ -836,7 +853,10 @@ describe("a posted lead's issuer", () => {
     model.startGalaxy(1);
     const flight = model.state.flight!;
     const site = proceduralPoisNear(
-      { ...world, opportunityEligibility: { jobTemplates: ["rescue", "search"] } },
+      {
+        ...world,
+        opportunityEligibility: { jobTemplates: ["rescue", "search"], none: true, salvage: true },
+      },
       1,
       seed,
       20_000,

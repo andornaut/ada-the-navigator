@@ -74,7 +74,7 @@ const jumpSource = {
   heading: shipHeading({ x: 1, y: 0 }),
   specks: [{ x: 11, y: 22 }],
 };
-function setup(quantum = true) {
+function setup(bare = false) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.prologueSeen = true;
   model.startGalaxy(1);
@@ -152,9 +152,9 @@ function setup(quantum = true) {
     model,
     occludedHull: { image: { setVisible: vi.fn() } },
     overlay: { clear: vi.fn() },
-    quantum: quantum
-      ? { active: vi.fn(() => true), play: vi.fn<(play: JumpPlay) => void>() }
-      : undefined,
+    quantum: bare
+      ? undefined
+      : { active: vi.fn(() => true), play: vi.fn<(play: JumpPlay) => void>() },
     reducedMotion: false,
     releaseFlightDisplay: vi.fn(),
     savedAt: 0,
@@ -409,7 +409,7 @@ describe("emergency return presentation", () => {
     expect(scene.controls.overlay.inert).toBe(false);
   });
   it("advances only the failure visual clock while world and paused time stay held", () => {
-    const { compromisedShield, document, flight, frame, scene } = setup(false);
+    const { compromisedShield, document, flight, frame, scene } = setup(true);
     frame();
     const frozen = structuredClone(flight);
     frame();
@@ -433,7 +433,7 @@ describe("emergency return presentation", () => {
     expect(scene.quantum).toBeUndefined();
   });
   it("finishes without jump art and releases the input lock", () => {
-    const { frame, scene } = setup(false);
+    const { frame, scene } = setup(true);
     for (let i = 0; i < 96; i++) {
       frame();
     }

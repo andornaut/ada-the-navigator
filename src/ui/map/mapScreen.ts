@@ -995,9 +995,9 @@ export function chipFace(place: Pick<MapPlace, "job" | "taskCategory" | "symbol"
  * job's own spot its job type's, every other place its symbol's.
  */
 export function chipGlyph(
-  place: Pick<MapPlace, "jobType" | "symbol"> & { readonly identified?: boolean },
+  place: Pick<MapPlace, "identified" | "jobType" | "symbol">,
 ): string | null {
-  if (place.identified === false) {
+  if (!place.identified) {
     return MAP_UNKNOWN_GLYPH;
   }
   return place.jobType ? `map-job-${jobArtKind(place.jobType)}` : MAP_GLYPHS[place.symbol];

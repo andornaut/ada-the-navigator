@@ -117,6 +117,19 @@ the same grid cells around Ada.
   [`src/buildLabel.ts`](buildLabel.ts) formats them for the Settings card's last
   line. The checks pass the checked revision as the build's commit.
 
+## Code style
+
+- An omitted Boolean (optional parameter, option-object key, optional prop or field, config,
+  CLI option or environment variable) means false.
+- Where callers want true, keep the name and pass true explicitly, or name the other state
+  with a positive word (`flat` for `lit: true`, `hidden` for `visible: true`, `manual` for
+  `auto: true`), or use an enum. Never use a `no`, `disable`, `skip` or `without` prefix or a
+  double negative.
+- Required Booleans, computed values, state with no omission case and external schemas
+  (TypeScript, npm, Cloudflare, DOM) are exempt.
+- Saved data (player settings, save files, stored records) keeps its stored names or migrates.
+- A change updates docs, callers and tests together and leaves outputs unchanged.
+
 ## Save data
 
 The persistence contract distinguishes an interrupted flight from leaving a galaxy:

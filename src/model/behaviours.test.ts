@@ -46,13 +46,13 @@ const rotate = (vector: { x: number; y: number }, angle: number) => ({
   y: vector.x * Math.sin(angle) + vector.y * Math.cos(angle),
 });
 const ada = { x: 0, y: 0 };
-const spawn = (archetype: EnemyArchetype, position: { x: number; y: number }, engaged = true) => ({
+const spawn = (archetype: EnemyArchetype, position: { x: number; y: number }, idle = false) => ({
   ...createEnemy(
     enemyCatalog[archetype],
     { archetype, id: archetype, packId: null, phase: 0.7 },
     position,
   ),
-  engaged,
+  engaged: !idle,
 });
 /** The visible game area at the 720x360 base, with no safe insets. */
 const view = { bottom: 180, left: 360, right: 360, top: 180 };
@@ -282,7 +282,7 @@ describe("flee", () => {
 
 describe("retaliate", () => {
   it("ignores Ada until hit, then attacks from its preferred range", () => {
-    const ships = [spawn("retaliator", { x: 200, y: 0 }, false)];
+    const ships = [spawn("retaliator", { x: 200, y: 0 }, true)];
     const idle = run(ships, 180);
     expect(ships[0]!.engaged).toBe(false);
     expect(Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y)).toBeGreaterThan(0);
@@ -756,7 +756,7 @@ describe("engine thrust", () => {
     });
     return Math.hypot(ships[0]!.velocity.x, ships[0]!.velocity.y);
   }
-  const capital = () => spawn("capital", { x: 0, y: 0 }, false);
+  const capital = () => spawn("capital", { x: 0, y: 0 }, true);
   const legacyEngineDamage = (ids: readonly string[], state: EnemyState): EnemyState => ({
     ...state,
     hardpoints: state.hardpoints.map((part) => (ids.includes(part.id) ? { ...part, hp: 0 } : part)),
@@ -812,7 +812,7 @@ describe("independent weapon aim", () => {
     "turns each %s turret toward its own target line with aimTurnSeconds, whatever the hull faces",
     (archetype) => {
       const definition = enemyCatalog[archetype];
-      const base = spawn(archetype, { x: 0, y: 0 }, false);
+      const base = spawn(archetype, { x: 0, y: 0 }, true);
       for (const facing of [
         { x: 0, y: -1 },
         { x: 1, y: 0 },
@@ -848,7 +848,7 @@ describe("independent weapon aim", () => {
   it("points the retaliator's fixed forward launcher along its hull", () => {
     const definition = enemyCatalog.retaliator;
     const base = {
-      ...spawn("retaliator", { x: 0, y: 0 }, false),
+      ...spawn("retaliator", { x: 0, y: 0 }, true),
       aim: { x: 1, y: 0 },
       lastSeen: target,
     };

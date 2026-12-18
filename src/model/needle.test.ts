@@ -126,7 +126,7 @@ describe("Needle course geometry", () => {
   });
   it("shortens the transfer, keeps story spacing and carries the disk and patrol past the Eye", () => {
     const eye = course();
-    const legacy = createNeedleCourse({ anchor, eyeBend: false }, "eye");
+    const legacy = createNeedleCourse({ anchor, straightEye: true }, "eye");
     const practice = course("practice");
     const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.y - b.y);
     const entry = eye.path[0]!;

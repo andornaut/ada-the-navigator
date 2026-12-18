@@ -253,8 +253,8 @@ export function stepEnemyBeams(
               salvaged: enemy.salvaged,
             },
           },
-          early?.kind !== "crossbow" ||
-            Boolean(
+          early?.kind === "crossbow" &&
+            !(
               sector &&
               crossbowAllowsAttack(flightWorldContext(flight), sector, {
                 fireBy: 0,
@@ -265,7 +265,7 @@ export function stepEnemyBeams(
                     travel: { x: beam.direction.x * beam.range, y: beam.direction.y * beam.range },
                   },
                 ],
-              }),
+              })
             ),
         );
         if (action === "cancel") {

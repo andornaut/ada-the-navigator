@@ -8,7 +8,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(admits = true, reduced = { motion: false }) {
+function setup(refuses = false, reduced = { motion: false }) {
   const document = new FixtureDocument();
   vi.stubGlobal("document", document);
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
@@ -20,7 +20,7 @@ function setup(admits = true, reduced = { motion: false }) {
   const run = vi.fn();
   const use = createUseDisc(root as unknown as HTMLElement, host as unknown as HTMLElement, {
     available: () => true,
-    beforeClick: () => admits,
+    beforeClick: () => !refuses,
     current: () => true,
     name: "Use",
     reducedMotion: () => reduced.motion,
@@ -52,7 +52,7 @@ it("mounts the hidden Use disc in its host as a Kit disc with Art's faces at the
 
 it("plays the pressed strip at once under Ada's reduced-motion setting", () => {
   const reduced = { motion: true };
-  const { attachment, face, use } = setup(true, reduced);
+  const { attachment, face, use } = setup(false, reduced);
   expect(face("--ui-hud-disc-pressed-duration")).toBe("0ms");
   reduced.motion = false;
   use.refreshMotion();
@@ -104,7 +104,7 @@ it.each([
 ])(
   "when beforeClick admits a native click (%s), the Kit disc runs Use, else refuses it",
   (admits, runs) => {
-    const { attachment, button, run, use } = setup(admits);
+    const { attachment, button, run, use } = setup(!admits);
     button.hidden = false;
     const click = new Event("click", { cancelable: true });
     Object.defineProperty(click, "target", { value: button });

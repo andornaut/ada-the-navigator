@@ -235,8 +235,8 @@ export interface EnemyContext extends WorldContext {
   miner?: { readonly candidates?: readonly MinerRock[]; readonly edge?: TracedEdge };
   /** The galaxy's encounter member spacing, the least gap on a pack's shared route. */
   packSpacing?: number;
-  /** Admission for new sight aggression only; damage, summons and existing pursuit bypass it. */
-  engagementAdmitted?: boolean;
+  /** Refuses new sight aggression only; damage, summons and existing pursuit bypass it. */
+  engagementDenied?: boolean;
   /** Local current velocity, in addition to the hull's retained physics velocity. */
   enemyDrift?: Point;
   dormantPackMembers?: Readonly<Record<string, number>>;
@@ -1536,8 +1536,7 @@ export function stepEnemy(
   /** The ship sees Ada, within its perception. */
   const perceived = observed;
   /** A sight-aggressive ship sees Ada within its perception. */
-  const sighted =
-    perceived && definition.aggression === "sight" && context.engagementAdmitted !== false;
+  const sighted = perceived && definition.aggression === "sight" && !context.engagementDenied;
   /** The ship's fighting range: Ada is in its fight within it. */
   const reach = fightingRange(definition);
   /** The ship sees Ada within its fighting range. */
@@ -1593,7 +1592,7 @@ export function stepEnemy(
     }
   }
   next.fleeing = retreatActive(next) && next.retreat!.kind === "morale";
-  const admitted = context.engagementAdmitted !== false;
+  const admitted = !context.engagementDenied;
   const recovering = next.retreat?.endedAt !== undefined;
   const reacquired = recovering && perceived && admitted;
   next.engaged = next.engaged || reacquired || summoned;

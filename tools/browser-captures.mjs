@@ -136,7 +136,7 @@ function deviceScale(viewport, requested) {
 }
 /**
  * Opens a canonical save in a fresh context, one renderer at a time, with the flight held still
- * (`frozen`) and the page clock under the run's control, then continues into the flight and
+ * (unless `live`) and the page clock under the run's control, then continues into the flight and
  * waits until every enemy and rock in view draws Art's frames. The clock is then paused, so
  * each frame is taken at a stepped time rather than whenever its screenshot lands.
  * `deviceScaleFactor` sets the device pixels per CSS px, at least the view's own (deviceScale);
@@ -152,7 +152,7 @@ async function openFixture(
     countFrames: counted = false,
     deviceScaleFactor = 1,
     fpsCounter = false,
-    frozen = true,
+    live = false,
     reducedMotion = false,
     viewport = { width: 1280, height: 720 },
   } = {},
@@ -192,7 +192,7 @@ async function openFixture(
   await stepContinueIntoFlight(page);
   await page.evaluate((held) => {
     window.adaCaptureFrozen = held;
-  }, frozen);
+  }, !live);
   await page.clock.resume();
   await waitForWarpEnd(page);
   await page.locator('#game-status[data-enemies="art"]').waitFor({ state: "attached" });
@@ -420,7 +420,7 @@ async function captureRocks() {
     scope: "Canonical rock layout for Art review of spin frames",
     state: JSON.parse(spinning),
   });
-  await openFixture(spinning, { frozen: false });
+  await openFixture(spinning, { live: true });
   await shot("asteroids-spin-0.png");
   await page.clock.runFor(2000);
   await shot("asteroids-spin-1.png");
@@ -428,7 +428,7 @@ async function captureRocks() {
   await shot("asteroids-spin-2.png");
   // Art's footprint overlay: still rocks under reduced motion, so each draws and collides with
   // frame 0; each rock's footprint is outlined over the sprite, with its pivot marked.
-  const still = asteroidFixture(rockArt, debris, 1, false);
+  const still = asteroidFixture(rockArt, debris, 1, true);
   await openFixture(still, { reducedMotion: true });
   const canvas = page.locator("#game-canvas > canvas");
   const image = await canvas.screenshot();

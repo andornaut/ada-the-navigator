@@ -20,11 +20,11 @@ import { createStandardCloseAction } from "./modalClose.ts";
 import { createProse, setProseText } from "./prose.ts";
 
 export interface AdaCardProps<A extends string> {
-  /** Footer-only confirmations omit the empty content slot without reserving a gap. */
-  readonly body?: boolean;
   readonly closeAction: A;
   readonly closeLabel: string;
   readonly footerAction: "back" | "close";
+  /** Footer-only confirmations omit the empty content slot without reserving a gap. */
+  readonly footerOnly?: boolean;
   readonly size: CardSize;
   readonly title: string;
 }
@@ -162,7 +162,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
         body.setAttribute("data-card-contents", "");
         body.style.alignSelf = "stretch";
         body.style.minWidth = "0";
-        body.hidden = initial.body === false;
+        body.hidden = initial.footerOnly === true;
         const footer = parts.footer;
         setFooterAction(initial.footerAction, footer);
         parts.body.append(body);
@@ -172,7 +172,7 @@ export function createAdaLayoutPorts<A extends string>(context: AdaLayoutContext
             return;
           }
           current = next;
-          body.hidden = next.body === false;
+          body.hidden = next.footerOnly === true;
           parts.setTitle(next.title);
           parts.setSize(next.size);
           closeButton.setAttribute("aria-label", next.closeLabel);

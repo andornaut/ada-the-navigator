@@ -21,10 +21,10 @@ export function restartTree<K extends ConfirmKind = "restart">(
     key: kind,
     kind: "component",
     props: {
-      body: Boolean(body),
       closeAction: `close-${kind}`,
       closeLabel: labels.close,
       footerAction: "close",
+      footerOnly: !body,
       size: "small",
       title: labels.title,
     },

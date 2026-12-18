@@ -291,7 +291,7 @@ export function jobCopyCaptures(ctx) {
     return serialized;
   }
   async function open(model, name, [viewport, insets]) {
-    await ctx.openFixture(canonical(model, name), { frozen: false, viewport });
+    await ctx.openFixture(canonical(model, name), { live: true, viewport });
     const page = ctx.page();
     if (insets) {
       await pauseClock(page);

@@ -14,12 +14,12 @@ export interface ScanFeedbackContent {
 }
 /** Format only the committed receipt. A Survey quest is never inferred to be a task. */
 export function scanFeedbackContents(outcome: ScanOutcome): readonly ScanFeedbackContent[] {
-  const questGlyph = (quest: ScanQuestIdentity) => chipGlyph(quest.icon);
+  const questGlyph = (quest: ScanQuestIdentity) => chipGlyph({ ...quest.icon, identified: true });
   if (!outcome.completions.length) {
     return [
       {
         checkbox: false,
-        glyph: chipGlyph({ symbol: outcome.target.symbol }),
+        glyph: chipGlyph({ identified: true, symbol: outcome.target.symbol }),
         kind: "scan",
         outcome,
         text: outcome.target.name,

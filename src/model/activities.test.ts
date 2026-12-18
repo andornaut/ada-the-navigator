@@ -88,7 +88,7 @@ function showHubActivityCard(model: GameModel): void {
 }
 
 /** Ada at a story place, its chapter complete and resolved, else with its holodisk to recover. */
-function atPlace(galaxy: GalaxyNumber, place: string, chapterDone = true) {
+function atPlace(galaxy: GalaxyNumber, place: string, chapterOpen = false) {
   const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
   model.state.unlocked = [1, 2, 3];
   if (galaxy === 1) {
@@ -97,10 +97,10 @@ function atPlace(galaxy: GalaxyNumber, place: string, chapterDone = true) {
   }
   const progress = model.state.progress[galaxy];
   Object.assign(progress, {
-    holodisk: chapterDone,
+    holodisk: !chapterOpen,
     introduced: true,
     questComplete: true,
-    resolved: chapterDone,
+    resolved: !chapterOpen,
     stage: galaxy === 1 ? 4 : 5,
   });
   progress.known = [...new Set([...progress.known, place])];
@@ -399,7 +399,7 @@ describe("repeatable activities", () => {
     });
 
     it("works the offers out again when the chapter completes", () => {
-      const model = atPlace(1, "growers", false);
+      const model = atPlace(1, "growers", true);
       Object.assign(model.state.progress[1], { holodisk: false, questComplete: false, stage: 3 });
       expect(badged(model)).toBe(false);
       Object.assign(model.state.progress[1], { holodisk: true, questComplete: true, stage: 4 });
@@ -509,7 +509,7 @@ describe("repeatable activities", () => {
   });
 
   it("offers nothing before the chapter is complete, and Not now leaves the slot empty", () => {
-    const early = atPlace(1, "growers", false);
+    const early = atPlace(1, "growers", true);
     Object.assign(early.state.progress[1], { questComplete: false, stage: 1 });
     early.interact();
     expect(early.state.dialogue?.context).toBe("grower");

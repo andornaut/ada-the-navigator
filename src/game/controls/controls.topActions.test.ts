@@ -265,7 +265,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-function fixture(exit = true, audit?: (actions: ActionRoot) => void, onStartBack?: () => void) {
+function fixture(exit: boolean, audit?: (actions: ActionRoot) => void, onStartBack?: () => void) {
   vi.useFakeTimers();
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1" }));
   vi.stubGlobal("fetch", () => Promise.reject(new Error("No pose asset in this fixture")));
@@ -401,7 +401,7 @@ function fixture(exit = true, audit?: (actions: ActionRoot) => void, onStartBack
   };
 }
 it("routes actual Exit through one hold and the current native callback", () => {
-  const f = fixture();
+  const f = fixture(true);
   const node = f.exitButton!;
   expect(node.matches("button")).toBe(true);
   expect(node.matches(".ui-standard-button")).toBe(true);
@@ -428,7 +428,7 @@ it("routes actual Exit through one hold and the current native callback", () => 
 });
 
 it("keeps actual Exit unavailable under hidden, inert, covered, readiness and disposal guards", () => {
-  const f = fixture();
+  const f = fixture(true);
   const node = f.exitButton!;
   const run = f.options.exit!.onExit;
   f.click(node);
@@ -491,7 +491,7 @@ it("keeps optional Exit absent and retains the owned Use binding", () => {
 });
 
 it("routes Start Q once and guards the game fallback and phone Back through disposal", () => {
-  const f = fixture();
+  const f = fixture(true);
   const exit = f.options.exit!.onExit;
   const button = f.exitButton!;
   f.setExitButton(true);
@@ -524,7 +524,7 @@ it("routes Start Q once and guards the game fallback and phone Back through disp
 });
 
 it("fences phone Back on an empty stack until required resources are ready", () => {
-  const f = fixture();
+  const f = fixture(true);
   f.setReady(false);
   f.phoneBack();
   expect(f.openNavigation).not.toHaveBeenCalled();
@@ -535,7 +535,7 @@ it("fences phone Back on an empty stack until required resources are ready", () 
 });
 
 it("fences phone Back on an open stack, then restores focus one layer at a time", () => {
-  const f = fixture();
+  const f = fixture(true);
   let parentOpen = true;
   let focused: "child" | "parent" | "opener" = "child";
   const defer = vi.fn(() => {
@@ -568,7 +568,7 @@ it("fences phone Back on an open stack, then restores focus one layer at a time"
 });
 
 it("holds the update offer until loading finishes, then gives it every Back before the game", () => {
-  const f = fixture();
+  const f = fixture(true);
   const loading = createRequiredLoading([
     { retry() {}, status: () => (f.options.requiredReady() ? "ready" : "loading") },
   ]);
@@ -679,7 +679,7 @@ it("keeps Q fenced by runtime capability, readiness, menu context and the regist
   const absent = fixture(false);
   absent.updateContext({ menuContext: "start" });
   expect(absent.key("KeyQ").defaultPrevented).toBe(false);
-  const f = fixture();
+  const f = fixture(true);
   const exit = f.options.exit!.onExit;
   f.setExitButton(true);
   f.updateContext({ menuContext: "nonplay" });
@@ -704,7 +704,7 @@ it("keeps Q fenced by runtime capability, readiness, menu context and the regist
 it.each(["hidden", "inert", "disabled", "detached", "background", "covered"] as const)(
   "bare Start Exit contract refuses Q while its native action is %s",
   (kind) => {
-    const f = fixture();
+    const f = fixture(true);
     const button = f.exitButton!;
     const exit = f.options.exit!.onExit;
     f.setExitButton(kind !== "hidden");
@@ -736,7 +736,7 @@ it.each(["hidden", "inert", "disabled", "detached", "background", "covered"] as 
 );
 
 it("bare Start Exit contract refuses Q from editable content", () => {
-  const f = fixture();
+  const f = fixture(true);
   f.setExitButton(true);
   f.updateContext({ menuContext: "start" });
   const edit = f.document.createElement();

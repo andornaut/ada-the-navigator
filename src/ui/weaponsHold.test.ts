@@ -150,7 +150,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
-function setup(withOverride = true) {
+function setup(bare = false) {
   vi.useFakeTimers();
   activeDocument = new FixtureDocument();
   vi.stubGlobal("document", activeDocument);
@@ -162,7 +162,7 @@ function setup(withOverride = true) {
   const onSelect = vi.fn(() => false);
   const selector = createWeaponSelector(host as unknown as HTMLElement, {
     labels,
-    ...(withOverride ? { onHold } : {}),
+    ...(bare ? {} : { onHold }),
     onSelect,
     reducedMotion: () => false,
   });
@@ -304,7 +304,7 @@ it("does not interrupt another UI action when an already disabled weapon group i
 });
 
 it("falls back to ordinary weapon selection exactly once when no Details override is supplied", () => {
-  const f = setup(false);
+  const f = setup(true);
   f.down();
   vi.advanceTimersByTime(500);
   expect(f.onSelect).toHaveBeenCalledExactlyOnceWith("laser");

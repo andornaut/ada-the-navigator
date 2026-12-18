@@ -96,7 +96,7 @@ describe("Ship card", () => {
       "cargo:carrying:empty",
       "cargo:towing:empty",
     ]);
-    expect(rows.every((row) => row.interactive === false && row.questId === undefined)).toBe(true);
+    expect(rows.every((row) => row.inert === true && row.questId === undefined)).toBe(true);
   });
 });
 

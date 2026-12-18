@@ -90,7 +90,7 @@ it.each(["combat", "summoned", "lastSeen"])(
       adaWidth: 20,
       aim: 1,
       dt: SIMULATION_STEP_SECONDS,
-      engagementAdmitted: true,
+      engagementDenied: false,
       initialPackSizes: {},
       peers: [],
       player: { x: 1000, y: 0 },

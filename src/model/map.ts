@@ -254,7 +254,7 @@ export interface MapContext extends StationPlacementContext {
   readonly chapterWaypoint?: Vec & {
     readonly id: string;
     readonly label: string;
-    readonly objective?: boolean;
+    readonly objective: boolean;
     readonly optionalEncounter?: true;
     readonly symbol?: MapSymbol;
   };
@@ -368,7 +368,7 @@ export function localMap(context: MapContext): LocalMap {
       job: false,
       kind: "destination",
       label,
-      objective: context.chapterWaypoint.objective ?? true,
+      objective: context.chapterWaypoint.objective,
       ...(optionalEncounter ? { optionalEncounter } : {}),
       symbol: context.chapterWaypoint.symbol ?? "holodisk",
       x,

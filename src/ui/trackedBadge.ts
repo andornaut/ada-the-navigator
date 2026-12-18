@@ -36,16 +36,16 @@ mask:url('${uiIconUrl("map-destination")}') center / contain no-repeat;
 export function createTrackedBadge(
   doc: Pick<Document, "createElement">,
   face: string,
-  named = true,
+  decorative = false,
 ): HTMLElement {
   const badge = doc.createElement("span");
   badge.className = "ada-tracked-badge";
   badge.style.setProperty("--tracked-face", face);
-  if (named) {
+  if (decorative) {
+    badge.setAttribute("aria-hidden", "true");
+  } else {
     badge.setAttribute("role", "img");
     badge.setAttribute("aria-label", TRACKED_BADGE_NAME);
-  } else {
-    badge.setAttribute("aria-hidden", "true");
   }
   return badge;
 }

@@ -424,8 +424,8 @@ function reserveAndromedaCourier(context: ChapterContext): void {
   const candidate = admitCourierAmbush(
     {
       ...placement,
-      checkPlayer: false,
       ignoreAmbient: true,
+      ignorePlayer: true,
       plannedClear: () => true,
       stage: progress.stage,
     },

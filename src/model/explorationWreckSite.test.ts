@@ -22,7 +22,11 @@ function admittedSite(seed: number, kind: "rescue" | "salvage") {
   playOpening(model);
   model.state.dialogue = null;
   const flight = model.state.flight!;
-  const opportunityEligibility = { jobTemplates: kind === "rescue" ? (["rescue"] as const) : [] };
+  const opportunityEligibility = {
+    jobTemplates: kind === "rescue" ? (["rescue"] as const) : [],
+    none: true,
+    salvage: true,
+  };
   const candidates = proceduralPoisNear(
     { opportunityEligibility, worldSide: flightWorldContext(flight).worldSide! },
     1,

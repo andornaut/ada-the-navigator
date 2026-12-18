@@ -12,7 +12,7 @@ const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   aim: 1,
   dt,
-  engagementAdmitted: false,
+  engagementDenied: true,
   initialPackSizes: {},
   peers: [state],
   player: { x: 300, y: 0 },

@@ -1092,7 +1092,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             mark: {
               create(initial) {
                 const badge = initial.tracked
-                  ? createTrackedBadge(document, TASK_COLORS.job, false)
+                  ? createTrackedBadge(document, TASK_COLORS.job, true)
                   : undefined;
                 return {
                   dispose() {},

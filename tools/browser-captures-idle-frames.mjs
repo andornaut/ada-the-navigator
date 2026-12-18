@@ -146,7 +146,7 @@ export function idleFrameCaptures(ctx) {
   async function flightScreens() {
     await ctx.openFixture(canonical(flightModel(), "idle-frames-flight"), {
       ...OPEN,
-      frozen: false,
+      live: true,
     });
     const page = ctx.page();
     await page.clock.resume();
@@ -172,7 +172,7 @@ export function idleFrameCaptures(ctx) {
   async function stationScreen() {
     await ctx.openFixture(canonical(stationModel(), "idle-frames-station"), {
       ...OPEN,
-      frozen: false,
+      live: true,
     });
     await ctx.page().clock.resume();
     await count("station", "idle");

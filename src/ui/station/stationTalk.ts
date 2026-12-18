@@ -91,7 +91,7 @@ export function createStationTalk(
       placement: "choice" | "start" | "end",
       preferFocus = false,
       status?: "completed" | "quest",
-      enabled = true,
+      disabled = false,
       route = false,
     ) => {
       const current = (button: HTMLButtonElement): boolean => {
@@ -128,11 +128,11 @@ export function createStationTalk(
         appearance: ADA_FACED_TEXT_BUTTON,
         content: { kind: "text", label },
         getAction: (button) => (current(button) ? { activate } : null),
-        getState: () => ({ availability: { kind: enabled ? "available" : "disabled" } }),
+        getState: () => ({ availability: { kind: disabled ? "disabled" : "available" } }),
       });
       const { element: button } = action;
       actions.push(action);
-      button.disabled = !enabled;
+      button.disabled = disabled;
       button.classList.add("ada-story-button");
       setButtonRole("secondary", button);
       if (route) {
@@ -141,7 +141,7 @@ export function createStationTalk(
       if (status) {
         showDialogueChoiceStatus(button, label, status);
       }
-      if (enabled && (preferFocus || preferred === undefined)) {
+      if (!disabled && (preferFocus || preferred === undefined)) {
         preferred = button;
       }
       choices.push(button);
@@ -176,7 +176,7 @@ export function createStationTalk(
         "choice",
         true,
         undefined,
-        true,
+        false,
         state.routeTopicExit,
       );
     } else if (state.nextAction === "page") {
@@ -191,7 +191,7 @@ export function createStationTalk(
           "choice",
           state.choices.length === 1,
           !choice.refused && state.questChoice(choice.id, visit.context) ? "quest" : undefined,
-          !choice.refused && state.canReplayChoice(choice.id),
+          choice.refused || !state.canReplayChoice(choice.id),
           state.routeChoice(choice.id),
         );
       }

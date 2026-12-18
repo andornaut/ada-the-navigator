@@ -32,10 +32,10 @@ function fixture(archetype: "capital" | "fighter" | "frigate", id = "fixture") {
   const range = fightingRange(definition);
   const near = { x: object.x + range - 1, y: object.y };
   const far = { x: object.x + range + 1, y: object.y };
-  const step = (time: number, outside: boolean, visible = true) => {
+  const step = (time: number, outside: boolean, hidden = false) => {
     flight.time = time;
     flight.player = outside ? far : near;
-    stepHullRecovery(CONTENT, flight, visible, object);
+    stepHullRecovery(CONTENT, flight, !hidden, object);
   };
   return { definition, enemy, flight, object, step };
 }
@@ -53,7 +53,7 @@ it("requires both grace expiry and range, then heals at Ada's rate and restarts 
   expect(enemy.hp).toBe(object.hp);
 
   step(20, false);
-  step(40, false, false);
+  step(40, false, true);
   const damaged = object.hp;
   step(41, true);
   step(41 + delay, true);

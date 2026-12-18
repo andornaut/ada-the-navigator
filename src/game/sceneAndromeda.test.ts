@@ -27,7 +27,11 @@ vi.mock("./sceneHud.ts", () => ({ drawCraftJets: vi.fn(), keylineSprite: vi.fn()
 
 const frames = core.assets.filter(({ id }) => /^craft-pip-\d+$/u.test(id)) as unknown as Asset[];
 const craft = { frames, jets: undefined };
-function scene(complete = false, ready = true, redact?: GalaxyProgress["redact"]): ObjectsContext {
+function scene(
+  complete = false,
+  loading = false,
+  redact?: GalaxyProgress["redact"],
+): ObjectsContext {
   return {
     craftArt: new Map([["pip", craft]]),
     galaxyManifests: new Map([[5, manifest]]),
@@ -40,7 +44,7 @@ function scene(complete = false, ready = true, redact?: GalaxyProgress["redact"]
     passes: vi.fn(),
     project: (point: { x: number; y: number }) => point,
     shipAssets: [],
-    textures: { exists: () => ready },
+    textures: { exists: () => !loading },
     time: { now: 0 },
   } as unknown as ObjectsContext;
 }
@@ -77,15 +81,15 @@ describe("Andromeda authored rendering", () => {
   it("draws the existing guide beacon only for Redact's resolved relay", () => {
     const relay = destination(ANDROMEDA_REDACT.relayId);
     const record = { relay: { x: 0, y: 0 }, site: { x: 500, y: 0 } };
-    expect(drawAndromeda(scene(true, true, { ...record, phase: "active" }), relay)).toBe(true);
+    expect(drawAndromeda(scene(true, false, { ...record, phase: "active" }), relay)).toBe(true);
     expect(calls.single).not.toHaveBeenCalled();
     expect(
       drawAndromeda(
-        scene(true, false, { ...record, outcome: "salvaged", phase: "resolved" }),
+        scene(true, true, { ...record, outcome: "salvaged", phase: "resolved" }),
         relay,
       ),
     ).toBe(false);
-    const resolved = scene(true, true, { ...record, outcome: "defeated", phase: "resolved" });
+    const resolved = scene(true, false, { ...record, outcome: "defeated", phase: "resolved" });
     expect(drawAndromeda(resolved, relay)).toBe(true);
     expect(calls.single).toHaveBeenCalledExactlyOnceWith(
       resolved,
@@ -129,7 +133,7 @@ describe("Andromeda authored rendering", () => {
 
   it("leaves missing textures and unrelated objects to the existing renderer", () => {
     for (const id of ["darkBeacon", "pip", "settlement:2,-2"]) {
-      expect(drawAndromeda(scene(false, false), destination(id))).toBe(false);
+      expect(drawAndromeda(scene(false, true), destination(id))).toBe(false);
     }
     expect(drawAndromeda(scene(), destination("growers"))).toBe(false);
     expect(calls.outpost).not.toHaveBeenCalled();
@@ -140,13 +144,13 @@ describe("Andromeda authored rendering", () => {
 
 describe("visible Andromeda courier", () => {
   function frame({
-    complete = true,
-    live = true,
-    ready = true,
-    visible = true,
+    loading = false,
+    offscreen = false,
+    paused = false,
+    pending = false,
     warpCover = false,
   } = {}) {
-    const context = scene(complete, ready) as unknown as WorldContext;
+    const context = scene(!pending, loading) as unknown as WorldContext;
     const flight = context.model.state.flight!;
     const beacon = destination("darkBeacon");
     Object.assign(flight, {
@@ -156,8 +160,8 @@ describe("visible Andromeda courier", () => {
       world: { notables: {} },
     });
     Object.assign(context, {
-      flightLive: live,
-      project: () => (visible ? { x: 20, y: 40 } : { x: -200, y: 40 }),
+      flightLive: !paused,
+      project: () => (offscreen ? { x: -200, y: 40 } : { x: 20, y: 40 }),
       warpCover,
     });
     context.model.andromedaCourierDisplayed = vi.fn();
@@ -185,7 +189,7 @@ describe("visible Andromeda courier", () => {
     expect(context.model.andromedaCourierDisplayed).toHaveBeenCalledWith(flight);
   });
 
-  it.each([{ complete: false }, { ready: false }, { visible: false }])(
+  it.each([{ pending: true }, { loading: true }, { offscreen: true }])(
     "records no sight or sprite for %j",
     (condition) => {
       const { context } = frame(condition);
@@ -194,7 +198,7 @@ describe("visible Andromeda courier", () => {
     },
   );
 
-  it.each([{ live: false }, { warpCover: true }])("records no sight under %j", (condition) => {
+  it.each([{ paused: true }, { warpCover: true }])("records no sight under %j", (condition) => {
     const { context } = frame(condition);
     expect(context.model.andromedaCourierDisplayed).not.toHaveBeenCalled();
   });

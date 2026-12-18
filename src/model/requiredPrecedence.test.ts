@@ -360,13 +360,13 @@ function formationClears(
     {
       ...context,
       arrivals: arrivals ? context.arrivals : [],
-      checkPlayer: player,
       // The formation's own members are checked against each other, not as obstacles.
       ignoreIds: new Set(
         stationPopulationObjects(guarded.flight)
           .map(({ id }) => id)
           .filter((id) => !keep.includes(id)),
       ),
+      ignorePlayer: !player,
     },
     placed,
   );

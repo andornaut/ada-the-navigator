@@ -1704,7 +1704,7 @@ describe("shield ore spend caller", () => {
       }),
       setStatus: vi.fn((view: StatusView) => {
         order.push("status");
-        const debit = counter.update(view.shieldOreSpent);
+        const debit = counter.update(view.shieldOreSpent, true);
         if (debit) {
           ticks.push(debit);
         }

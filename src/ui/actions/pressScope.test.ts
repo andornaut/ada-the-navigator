@@ -183,7 +183,7 @@ function gesture(
   x = 0,
   target: HTMLElement = element,
   pointerId = 1,
-  isPrimary = true,
+  secondary = false,
 ) {
   const event = new Event(type, { cancelable: true });
   Object.defineProperties(event, {
@@ -191,7 +191,7 @@ function gesture(
     clientX: { value: x },
     clientY: { value: 0 },
     detail: { value: type === "click" ? 1 : 0 },
-    isPrimary: { value: isPrimary },
+    isPrimary: { value: !secondary },
     pointerId: { value: pointerId },
     target: { value: target },
   });
@@ -316,7 +316,7 @@ it.each(["card-up", "missing-up", "different-pointer", "different-click"])(
         1,
         kind === "card-up" ? card : backdrop,
         kind === "different-pointer" ? 2 : 1,
-        kind !== "secondary-up",
+        kind === "secondary-up",
       );
     }
     gesture(backdrop, "click", 1, backdrop, kind === "different-click" ? 2 : 1);

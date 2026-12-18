@@ -141,7 +141,7 @@ export function explorationSiteScanned(site: ExplorationSite | undefined): boole
   return typeof site === "boolean" ? site : (site?.scanned ?? false);
 }
 
-const noOffers = { jobTemplates: [] };
+const noOffers = { jobTemplates: [], none: true, salvage: true };
 const siteCache = new WeakMap<
   ExplorationSites,
   {

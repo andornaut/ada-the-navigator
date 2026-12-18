@@ -58,7 +58,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
         box: { x: number; y: number; width: number; height: number },
         edge: number,
         fill: string,
-        shown = true,
+        hidden = false,
       ) => {
         const { height, width, x, y } = box;
         const node = nodes[index]!;
@@ -66,7 +66,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
         node.setAttribute("fill-rule", "evenodd");
         const outer = `M${x},${y}h${width}v${height}h${-width}z`;
         const inner = `M${x + edge},${y + edge}h${width - 2 * edge}v${height - 2 * edge}h${2 * edge - width}z`;
-        node.setAttribute("d", shown ? `${outer} ${inner}` : "");
+        node.setAttribute("d", hidden ? "" : `${outer} ${inner}`);
       };
       rect(0, 0, 0, g.width, g.height, bar.tone === "normal" ? colours.panel : colours.lowPanel);
       nodes[0]!.setAttribute("rx", String(g.radius));
@@ -112,7 +112,7 @@ export function createShieldDrawing(colours: typeof STATUS_COLOURS) {
         x: g.timer.x - g.edge,
         y: g.timer.y - g.edge,
       };
-      outline(7, timerBox, g.edge, colours.rechargeEdge, bar.recharge !== null);
+      outline(7, timerBox, g.edge, colours.rechargeEdge, bar.recharge === null);
       rect(
         8,
         g.timer.x,

@@ -1932,13 +1932,13 @@ try {
   // Each fixture loads in a fresh context at the same URL and viewport, carrying the stored
   // settings over: a reloaded tab keeps every earlier load's images alive until the context
   // closes, which the container's memory ceiling cannot hold across the run. A mid-flight
-  // fixture continues into its flight unless resume is false.
-  async function seedOnce(value, marker, { resume = true } = {}) {
+  // fixture continues into its flight unless hold is true.
+  async function seedOnce(value, marker, { hold = false } = {}) {
     const fixture = await openFixture(await leaveFixture(), value, marker);
     context = fixture.context;
     page = fixture.page;
     await page.goto(fixture.url);
-    if (resume && JSON.parse(value).mode === "space") {
+    if (!hold && JSON.parse(value).mode === "space") {
       await continueFlight();
     }
   }
@@ -2002,7 +2002,7 @@ try {
   // resumes it where the save left off. On this touch page no key has been pressed, so nothing is
   // focused by default (Game Kit focusDefault); the fine pointer's app window below focuses the
   // default.
-  await seedOnce(JSON.stringify(calm), "ada-browser.calm-launch.v1", { resume: false });
+  await seedOnce(JSON.stringify(calm), "ada-browser.calm-launch.v1", { hold: true });
   const midFlightContinue = page.locator('.ada-start > .ui-layout-row > [data-action="continue"]');
   await midFlightContinue.waitFor({ state: "visible" });
   await page.waitForFunction(() => document.querySelector(".ada-start-ship")?.complete);

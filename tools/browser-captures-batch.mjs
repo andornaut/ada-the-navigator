@@ -717,7 +717,7 @@ export function batchCaptures(ctx) {
       { height: 720, width: 1280 },
     ];
     await inTurn(views, async (viewport) => {
-      await ctx.openFixture(fixture, { frozen: false, viewport });
+      await ctx.openFixture(fixture, { live: true, viewport });
       await ctx.awaitGalaxyArt();
       const page = ctx.page();
       await page.clock.resume();
@@ -875,7 +875,7 @@ export function batchCaptures(ctx) {
     ship.state.flight.objects = [];
     ship.state.flight.cargo = 12;
     ship.state.economy.stardust = 345;
-    await open(canonical(ship, "resources-ship"), { frozen: false });
+    await open(canonical(ship, "resources-ship"), { live: true });
     const shipPage = ctx.page();
     await shipPage.clock.resume();
     await shipPage.locator('[data-ui-navigation="pause"]').click();
@@ -892,7 +892,7 @@ export function batchCaptures(ctx) {
     )[0];
     docked.state.docked = nearest.id;
     docked.state.flight.cargo = 12;
-    await open(canonical(docked, "resources-station"), { frozen: false });
+    await open(canonical(docked, "resources-station"), { live: true });
     const station = ctx.page();
     await station.clock.resume();
     const view = async (action, file) => {
@@ -925,7 +925,7 @@ export function batchCaptures(ctx) {
     Object.assign(quest.state.progress[2], { deposited: 3, stage: 1 });
     quest.state.flight.cargo = 4;
     withoutEnemies(quest.state.flight);
-    await open(canonical(quest, "resources-quest"), { frozen: false });
+    await open(canonical(quest, "resources-quest"), { live: true });
     const questPage = ctx.page();
     await questPage.clock.resume();
     await questPage.locator('[data-ui-navigation="pause"]').click();
@@ -1117,7 +1117,7 @@ export function batchCaptures(ctx) {
     model.state.progress[1].opened = true;
     model.state.progress[3].opened = true;
     model.state.flight.objects = [];
-    await ctx.openFixture(canonical(model, name), { ...options, frozen: false });
+    await ctx.openFixture(canonical(model, name), { ...options, live: true });
     const page = ctx.page();
     await page.clock.resume();
     await page.locator('[data-ui-navigation="pause"]').click();
@@ -1160,7 +1160,7 @@ export function batchCaptures(ctx) {
     const prefix = withLandmarks ? "ada-0603" : "ada-0602";
     await open(canonical(model, `${prefix}-galaxy-warp`), {
       deviceScaleFactor: withLandmarks ? 2 : 1,
-      frozen: false,
+      live: true,
       viewport,
     });
     const page = ctx.page();
@@ -1320,7 +1320,7 @@ export function batchCaptures(ctx) {
       model.state.flight.objects = [];
       const name = `map-bounds-${GALAXY_ID[galaxy]}`;
       await ctx.openFixture(canonical(model, name), {
-        frozen: false,
+        live: true,
         viewport: { height: 360, width: 720 },
       });
       const page = ctx.page();
@@ -1393,7 +1393,7 @@ export function batchCaptures(ctx) {
     model.state.prologueSeen = true;
     model.state.progress[1].opened = true;
     model.state.flight.objects = [];
-    await ctx.openFixture(canonical(model, "focus-and-galaxy-action"), { frozen: false });
+    await ctx.openFixture(canonical(model, "focus-and-galaxy-action"), { live: true });
     const page = ctx.page();
     await page.clock.resume();
     await page.locator('[data-ui-navigation="pause"]').click();
@@ -1452,7 +1452,7 @@ export function batchCaptures(ctx) {
     hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
     assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
     assert.ok(hub.stationTalk?.panel, "The hub's introduction waits in Talk");
-    await ctx.openFixture(canonical(hub, "focus-and-galaxy-action-station"), { frozen: false });
+    await ctx.openFixture(canonical(hub, "focus-and-galaxy-action-station"), { live: true });
     const station = ctx.page();
     await station.clock.resume();
     await station.locator('[data-station] [data-action="open-talk"]').click();
@@ -1669,7 +1669,7 @@ export function batchCaptures(ctx) {
       '.ada-start > .ui-layout-row > [data-action="continue"]',
       "ui-policy-flight-home.png",
     );
-    await ctx.openFixture(serialized, { frozen: false });
+    await ctx.openFixture(serialized, { live: true });
     const page = ctx.page();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
     await inPolicyViews(page, async (view) => {
@@ -1718,7 +1718,7 @@ export function batchCaptures(ctx) {
     assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
     fund(hub, 2, ["dockingBay"]);
     hub.state.economy.stardust = 0;
-    await ctx.openFixture(canonical(hub, "ui-policy-station"), { frozen: false });
+    await ctx.openFixture(canonical(hub, "ui-policy-station"), { live: true });
     const station = ctx.page();
     await station.clock.resume();
     await station.locator("[data-station]").waitFor({ state: "visible" });
@@ -2006,7 +2006,7 @@ export function batchCaptures(ctx) {
     model.state.flight.objects = [];
     const serialized = canonical(model, set);
     await inTurn(FOCUS_RING_VIEWS, async (view) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      await ctx.openFixture(serialized, { live: true, viewport: view.viewport });
       const page = ctx.page();
       await page.clock.resume();
       await ringView(page, view);
@@ -2031,7 +2031,7 @@ export function batchCaptures(ctx) {
     const set = "focus-ring-station";
     const serialized = canonical(shopStockHub(1000), set);
     await inTurn(FOCUS_RING_VIEWS, async (view) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      await ctx.openFixture(serialized, { live: true, viewport: view.viewport });
       const page = ctx.page();
       await page.clock.resume();
       await ringView(page, view);
@@ -2137,7 +2137,7 @@ export function batchCaptures(ctx) {
     await inTurn(POLICY_VIEWS, async (view) => {
       await ctx.openFixture(serialized, {
         deviceScaleFactor: view.deviceScaleFactor,
-        frozen: false,
+        live: true,
         viewport: view.viewport,
       });
       const page = ctx.page();
@@ -2191,7 +2191,7 @@ export function batchCaptures(ctx) {
     model.state.flight.objects = [];
     const serialized = canonical(model, "gk0124-shells");
     await inTurn(POLICY_VIEWS, async (view) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport: view.viewport });
+      await ctx.openFixture(serialized, { live: true, viewport: view.viewport });
       const page = ctx.page();
       await page.clock.resume();
       await page.locator('[data-ui-navigation="pause"]').waitFor({ state: "visible" });
@@ -2973,7 +2973,7 @@ export function batchCaptures(ctx) {
       model.state.economy.levels[name] = 3;
       model.state.flight.levels[name] = 3;
     }
-    await ctx.openFixture(canonical(model, "controls-paint-notice"), { frozen: false });
+    await ctx.openFixture(canonical(model, "controls-paint-notice"), { live: true });
     const flightPage = ctx.page();
     await flightPage.clock.resume();
     await flightPage.locator('[data-ui-navigation="pause"]').click();
@@ -3032,7 +3032,7 @@ export function batchCaptures(ctx) {
       },
     ];
     refusalFlight.dangerFor = 1;
-    await ctx.openFixture(canonical(refusal, "controls-use-refusal"), { frozen: false });
+    await ctx.openFixture(canonical(refusal, "controls-use-refusal"), { live: true });
     const refusalPage = ctx.page();
     await refuseDock(refusalPage);
     await refusalPage.clock.runFor(40);
@@ -3046,7 +3046,7 @@ export function batchCaptures(ctx) {
     const drones = stationModel(1);
     addEnemy(drones, { archetype: "fighter", screen: { x: 240, y: -60 } });
     drones.state.flight.dangerFor = 1;
-    await ctx.openFixture(canonical(drones, "controls-use-refusal-drones"), { frozen: false });
+    await ctx.openFixture(canonical(drones, "controls-use-refusal-drones"), { live: true });
     const dronesPage = ctx.page();
     const slot = dronesPage.locator("#app");
     const line = dronesPage.locator(".ada-conversation-line");
@@ -3483,7 +3483,7 @@ export function batchCaptures(ctx) {
       (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
     );
     docked.state.docked = nearest.id;
-    const station = await opened(canonical(docked, `palette-${view}-station`), { frozen: false });
+    const station = await opened(canonical(docked, `palette-${view}-station`), { live: true });
     await station.clock.resume();
     await station.locator('[data-station] [data-action="open-shop"] >> visible=true').click();
     await station.locator(".ada-shop-row:has(.ada-price) >> visible=true").first().click();
@@ -4323,7 +4323,7 @@ export function batchCaptures(ctx) {
     model.state.flight.objects = [];
     model.state.flight.cargo = 12;
     model.state.economy.stardust = 345;
-    await open(canonical(model, "ada-0388-polish-ship"), { frozen: false });
+    await open(canonical(model, "ada-0388-polish-ship"), { live: true });
     const page = ctx.page();
     await page.clock.resume();
     const pause = page.locator('[data-ui-navigation="pause"]');
@@ -4548,7 +4548,7 @@ export function batchCaptures(ctx) {
         y: station.y + (left.y / unit) * distance,
       };
       const name = `approach-ring-${distance}`;
-      await ctx.openFixture(canonical(model, name), { frozen: false });
+      await ctx.openFixture(canonical(model, name), { live: true });
       await ctx.awaitGalaxyArt();
       const page = ctx.page();
       if (distance <= CONTENT.tuning.talkRange) {
@@ -4610,7 +4610,7 @@ export function batchCaptures(ctx) {
       ],
       async ([name, model]) => {
         await ctx.openFixture(canonical(model, name), {
-          frozen: false,
+          live: true,
           viewport: NOTCH_VIEW.viewport,
         });
         await ctx.awaitGalaxyArt();
@@ -4676,7 +4676,7 @@ export function batchCaptures(ctx) {
     assert.deepEqual(model.useTarget, { action: "deliver", id: "workshop" });
     const serialized = canonical(model, "salvagers-yard");
 
-    await ctx.openFixture(serialized, { frozen: false, viewport: { height: 360, width: 800 } });
+    await ctx.openFixture(serialized, { live: true, viewport: { height: 360, width: 800 } });
     await ctx.awaitGalaxyArt();
     const page = ctx.page();
     await page.clock.resume();
@@ -4842,7 +4842,7 @@ export function batchCaptures(ctx) {
     withoutEnemies(flight);
     flight.dangerFor = 0;
     await open(canonical(model, "job-completion-dialogue"), {
-      frozen: false,
+      live: true,
       viewport: { height: 360, width: 800 },
     });
     const page = ctx.page();
@@ -4924,7 +4924,7 @@ export function batchCaptures(ctx) {
         const name = `quest-handover-${chapter}-${sizeName(insets, viewport)}`;
         const model = build();
         assert.equal(model.state.progress[model.state.flight.galaxy].holodisk, true);
-        await open(canonical(model, name), { frozen: false, viewport });
+        await open(canonical(model, name), { live: true, viewport });
         const page = ctx.page();
         if (insets) {
           await ctx.phoneInsets();
@@ -5019,7 +5019,7 @@ export function batchCaptures(ctx) {
       ],
       async ({ name, reducedMotion }) => {
         await open(serialized, {
-          frozen: false,
+          live: true,
           reducedMotion,
           viewport: NOTCH_VIEW.viewport,
         });
@@ -5217,7 +5217,7 @@ export function batchCaptures(ctx) {
     if (!flight) {
       return ctx.openHome(serialized, { viewport });
     }
-    await ctx.openFixture(serialized, { frozen: false, viewport });
+    await ctx.openFixture(serialized, { live: true, viewport });
     const page = ctx.page();
     await page.clock.resume();
     return page;
@@ -6114,7 +6114,7 @@ export function batchCaptures(ctx) {
       model.interact();
       assert.equal(model.state.dialogue?.context, "grower", "Use at the growers opens Clover");
       const shot = `growers-greeting-${sizeName(insets, viewport)}`;
-      await open(canonical(model, shot), { frozen: false, viewport });
+      await open(canonical(model, shot), { live: true, viewport });
       const page = ctx.page();
       if (insets) {
         await ctx.phoneInsets();
@@ -6166,7 +6166,7 @@ export function batchCaptures(ctx) {
       offer.interact();
       assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
       const shot = `ada-0659-art-policy-dialogue-offer-${size}`;
-      await open(canonical(offer, shot), { frozen: false, viewport });
+      await open(canonical(offer, shot), { live: true, viewport });
       const page = ctx.page();
       if (insets) {
         await ctx.phoneInsets();
@@ -6205,7 +6205,7 @@ export function batchCaptures(ctx) {
     );
     await inTurn(ART_POLICY_VIEWS, async ({ insets, viewport }) => {
       const shot = `activity-keep-${sizeName(insets, viewport)}`;
-      await open(canonical(model, shot), { frozen: false, viewport });
+      await open(canonical(model, shot), { live: true, viewport });
       const page = ctx.page();
       if (insets) {
         await ctx.phoneInsets();
@@ -7656,7 +7656,7 @@ export function batchCaptures(ctx) {
       const name = `shop-row-centring-${stardust}`;
       await ctx.openFixture(canonical(shopStockHub(stardust), name), {
         deviceScaleFactor: 2,
-        frozen: false,
+        live: true,
         viewport: NOTCH_VIEW.viewport,
       });
       const page = ctx.page();
@@ -8227,7 +8227,7 @@ export function batchCaptures(ctx) {
       model.state.dialogue = null;
       const name = `story-spacing-sunflower-${level}`;
       await open(canonical(model, name), {
-        frozen: false,
+        live: true,
         viewport: { height: 720, width: 1280 },
       });
       const page = ctx.page();
@@ -8278,7 +8278,7 @@ export function batchCaptures(ctx) {
       const name = `map-explored-${GALAXY_ID[galaxy]}`;
       const shots = async (level) => {
         await open(canonical(model, `${name}-${level}`), {
-          frozen: false,
+          live: true,
           viewport: { height: 360, width: 800 },
         });
         const page = ctx.page();
@@ -8385,7 +8385,7 @@ export function batchCaptures(ctx) {
           { x: 0, y: 0 },
         ).length,
       });
-      await open(canonical(model, name), { frozen: false, viewport: { height: 360, width: 800 } });
+      await open(canonical(model, name), { live: true, viewport: { height: 360, width: 800 } });
       const page = ctx.page();
       await page.clock.resume();
       await page.waitForTimeout(400);
@@ -8431,7 +8431,7 @@ export function batchCaptures(ctx) {
       },
     ];
     await open(canonical(model, "map-leads"), {
-      frozen: false,
+      live: true,
       viewport: { height: 360, width: 800 },
     });
     const page = ctx.page();
@@ -8485,7 +8485,7 @@ export function batchCaptures(ctx) {
       await page.waitForTimeout(400);
     };
     const shots = async (model, name) => {
-      await open(canonical(model, name), { frozen: false, viewport });
+      await open(canonical(model, name), { live: true, viewport });
       const page = ctx.page();
       await page.clock.resume();
       await page.waitForTimeout(400);
@@ -8530,7 +8530,7 @@ export function batchCaptures(ctx) {
     model.state.dialogue = null;
     withoutEnemies(flight);
     flight.shots = [];
-    await open(canonical(model, "quest-tracking"), { frozen: false, viewport });
+    await open(canonical(model, "quest-tracking"), { live: true, viewport });
     const page = ctx.page();
     await page.clock.resume();
     await page.waitForTimeout(600);
@@ -8600,7 +8600,7 @@ export function batchCaptures(ctx) {
       assert.equal(model.trackQuest("job:1:capture-search"), true);
       withoutEnemies(flight);
       flight.dangerFor = 0;
-      await open(canonical(model, name), { frozen: false, viewport });
+      await open(canonical(model, name), { live: true, viewport });
       const page = ctx.page();
       await page.clock.resume();
       const marker = page.locator('[data-target="job:capture-search:search"]');
@@ -8695,7 +8695,7 @@ export function batchCaptures(ctx) {
     await inTurn(["before", "after"], async (state) => {
       const shot = `chart-sales-${state}`;
       const serialized = fixture(state === "after");
-      await open(serialized, { frozen: false, viewport });
+      await open(serialized, { live: true, viewport });
       let page = ctx.page();
       await page.clock.resume();
       await page.locator('[data-ui-navigation="pause"]').click();
@@ -8712,7 +8712,7 @@ export function batchCaptures(ctx) {
         await ctx.pageShot(`${shot}-2-quest.png`);
       }
       // Dock from flight on a fresh load of the same fixture.
-      await open(serialized, { frozen: false, viewport });
+      await open(serialized, { live: true, viewport });
       page = ctx.page();
       await page.clock.resume();
       await page.evaluate(() => document.activeElement?.blur());
@@ -8743,7 +8743,7 @@ export function batchCaptures(ctx) {
     progress.unsoldCharts = [first.id, second.id];
     withoutEnemies(flight);
     flight.dangerFor = 0;
-    await open(canonical(model, "chart-track"), { frozen: false, viewport });
+    await open(canonical(model, "chart-track"), { live: true, viewport });
     await ctx.phoneInsets();
     const page = ctx.page();
     await page.clock.resume();
@@ -8953,7 +8953,7 @@ export function batchCaptures(ctx) {
     flight.objects = [];
     flight.ownedWeapons = [...new Set([...flight.ownedWeapons, "scattershot"])];
     flight.ammo.scattershot = Math.max(flight.ammo.scattershot, 20);
-    await ctx.openFixture(canonical(model, "focus-order-flight"), { frozen: false });
+    await ctx.openFixture(canonical(model, "focus-order-flight"), { live: true });
     const page = ctx.page();
     await page.clock.resume();
     await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
@@ -9081,7 +9081,7 @@ export function batchCaptures(ctx) {
     hub.state.flight.dangerFor = 0;
     hub.step(1 / 60, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: true });
     assert.equal(hub.state.docked, "hub", "The fixture docks at the hub");
-    await ctx.openFixture(canonical(hub, "focus-order-station"), { frozen: false });
+    await ctx.openFixture(canonical(hub, "focus-order-station"), { live: true });
     const page = ctx.page();
     await page.clock.resume();
     const station = "[data-station]";
@@ -9128,7 +9128,7 @@ export function batchCaptures(ctx) {
           type: "delivery",
         },
       };
-      await ctx.openFixture(canonical(model, "focus-order-drop"), { frozen: false });
+      await ctx.openFixture(canonical(model, "focus-order-drop"), { live: true });
       const dropPage = ctx.page();
       await dropPage.clock.resume();
       await visibleAction(dropPage, "open-jobs").click();
@@ -9247,7 +9247,7 @@ export function batchCaptures(ctx) {
     const menu = '[data-dialog="pause"][data-navigation="menu"]';
     const action = (id) => `:is([data-action="${id}"], [data-ui-navigation="${id}"])`;
     await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport });
+      await ctx.openFixture(serialized, { live: true, viewport });
       const page = ctx.page();
       await page.clock.resume();
       await page.locator(".ada-weapon-group > .ada-weapon").first().waitFor({ state: "visible" });
@@ -9399,7 +9399,7 @@ export function batchCaptures(ctx) {
     const serialized = canonical(hub, "pause-keyboard-station");
     const station = "[data-station]";
     await inTurn(FOCUS_VIEWS, async ({ name: view, viewport }) => {
-      await ctx.openFixture(serialized, { frozen: false, viewport });
+      await ctx.openFixture(serialized, { live: true, viewport });
       const page = ctx.page();
       await page.clock.resume();
       await visibleAction(page, "undock").waitFor({ state: "visible" });
@@ -9920,7 +9920,7 @@ export function batchCaptures(ctx) {
       exploreAround(progress, [site, flight.player]);
       const name = `map-landmark-kinds-${GALAXY_ID[galaxy]}-${kind}`;
       await open(canonical(model, name), {
-        frozen: false,
+        live: true,
         viewport: { height: 360, width: 800 },
       });
       const page = ctx.page();
@@ -9969,7 +9969,7 @@ export function batchCaptures(ctx) {
       exploreAround(progress, [site, flight.player]);
       const size = sizeName(insets, viewport);
       const name = [`map-ring-${GALAXY_ID[galaxy]}`, suffix, size].filter(Boolean).join("-");
-      await open(canonical(model, name), { deviceScaleFactor: 2, frozen: false, viewport });
+      await open(canonical(model, name), { deviceScaleFactor: 2, live: true, viewport });
       const page = ctx.page();
       if (insets) {
         await ctx.phoneInsets();
@@ -10103,7 +10103,7 @@ export function batchCaptures(ctx) {
         progress.known.push(workshop.id);
         exploreAround(progress, [growers, workshop]);
         assert.ok(model.trackQuest("greenhouseRing"));
-        await open(canonical(model, `${name}-local`), { ...options, frozen: false });
+        await open(canonical(model, `${name}-local`), { ...options, live: true });
         const local = ctx.page();
         await local.clock.resume();
         await policyView(local, view);
@@ -10372,7 +10372,7 @@ export function batchCaptures(ctx) {
       await inTurn(POLICY_VIEWS, async (view) => {
         await open(serialized, {
           deviceScaleFactor: view.deviceScaleFactor,
-          frozen: false,
+          live: true,
           viewport: view.viewport,
         });
         const page = ctx.page();
@@ -10421,7 +10421,7 @@ export function batchCaptures(ctx) {
       await page.waitForTimeout(400);
     };
     const shots = async (model, name, forced = false) => {
-      await open(canonical(model, name), { frozen: false, viewport });
+      await open(canonical(model, name), { live: true, viewport });
       const page = ctx.page();
       if (forced) {
         await page.emulateMedia({ forcedColors: "active" });
@@ -10476,7 +10476,7 @@ export function batchCaptures(ctx) {
     const { model: offer } = supplyModel({ x: -40, y: -10 });
     offer.interact();
     assert.ok(offer.state.dialogue, "Talk at the growers offers the supply run");
-    await open(canonical(offer, "repeatable-labels-1-talk"), { frozen: false, viewport });
+    await open(canonical(offer, "repeatable-labels-1-talk"), { live: true, viewport });
     const talk = ctx.page();
     await talk.clock.resume();
     await talk.waitForTimeout(500);
@@ -10486,7 +10486,7 @@ export function batchCaptures(ctx) {
     Object.assign(hub.state.progress[2], { holodisk: true });
     hub.state.docked = "hub";
     hub.jobBoard();
-    await open(canonical(hub, "repeatable-labels-2-board"), { frozen: false, viewport });
+    await open(canonical(hub, "repeatable-labels-2-board"), { live: true, viewport });
     const board = ctx.page();
     await board.clock.resume();
     await board.locator('[data-action="open-jobs"]').click();
@@ -10496,7 +10496,7 @@ export function batchCaptures(ctx) {
 
     offer.choose("take");
     offer.state.dialogue = null;
-    await open(canonical(offer, "repeatable-labels-3-quests"), { frozen: false, viewport });
+    await open(canonical(offer, "repeatable-labels-3-quests"), { live: true, viewport });
     const quests = ctx.page();
     await quests.clock.resume();
     await quests.locator('[data-ui-navigation="pause"]').click();

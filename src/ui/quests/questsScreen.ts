@@ -178,7 +178,7 @@ export function questObjectiveIcon(entry: QuestEntry, objective: QuestObjective)
   }
   const location = objectiveLocation(entry, objective);
   if (location?.symbol) {
-    const glyph = chipGlyph({ symbol: location.symbol });
+    const glyph = chipGlyph({ identified: true, symbol: location.symbol });
     return glyph ? uiIconUrl(glyph) : null;
   }
   if (objective.location === undefined && entry.jobType) {
@@ -211,7 +211,7 @@ export function questContextIcon(
   const [entry] = context.quests;
   if (context.quests.length === 1 && entry) {
     if (entry.jobType) {
-      return uiIconUrl(chipGlyph({ jobType: entry.jobType, symbol: "job" })!);
+      return uiIconUrl(chipGlyph({ identified: true, jobType: entry.jobType, symbol: "job" })!);
     }
     const step = questChecklist(entry).find((row) => !row.checked);
     if (step) {
@@ -221,7 +221,7 @@ export function questContextIcon(
       }
     }
   }
-  return uiIconUrl(chipGlyph({ symbol: "destination" })!);
+  return uiIconUrl(chipGlyph({ identified: true, symbol: "destination" })!);
 }
 
 export function createQuestsScreen(
@@ -343,7 +343,7 @@ export function createQuestsScreen(
       symbol: symbol ?? (job ? "job" : "destination"),
     };
     image.style.background = chipFace(shape);
-    const glyph = symbol === undefined ? null : chipGlyph(shape);
+    const glyph = symbol === undefined ? null : chipGlyph({ ...shape, identified: true });
     const path =
       symbol === undefined
         ? questContextIcon({ quests: [entry] })

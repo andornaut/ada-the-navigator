@@ -19,8 +19,8 @@ import {
 } from "./mapScreen.ts";
 
 it("uses the native hostile-station asset while retaining friendly station identity", () => {
-  expect(chipGlyph({ symbol: "hostileStation" })).toBe("map-hostile-station");
-  expect(chipGlyph({ symbol: "station" })).toBe("map-station");
+  expect(chipGlyph({ identified: true, symbol: "hostileStation" })).toBe("map-hostile-station");
+  expect(chipGlyph({ identified: true, symbol: "station" })).toBe("map-station");
   expect(MAP_GLYPHS.hostileStation).not.toBe(MAP_GLYPHS.station);
   const source = readFileSync(
     new URL(`../../../public${uiIconUrl("map-hostile-station")}`, import.meta.url),

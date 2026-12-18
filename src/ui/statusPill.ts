@@ -197,7 +197,7 @@ export class ShieldOreSpendCounter {
     this.pending = 0;
   }
 
-  update(total?: number, recharging = true): number {
+  update(total: number | undefined, recharging: boolean): number {
     const previous = this.previous;
     if (!isNonnegativeSafeInteger(total) || previous === undefined || total < previous) {
       this.reset(total);

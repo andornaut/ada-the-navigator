@@ -262,7 +262,7 @@ export function questTitleCaptures(ctx) {
     const serialized = model.save();
     assert.deepEqual(restoreSave(serialized), model.state, `Canonical restore accepts ${name}`);
     ctx.fixtureFile(name, "Quest title fixture", serialized);
-    await ctx.openFixture(serialized, { frozen: false, viewport });
+    await ctx.openFixture(serialized, { live: true, viewport });
     const page = ctx.page();
     if (insets) {
       await pauseClock(page);

@@ -17,7 +17,7 @@ const context = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   aim: 1,
   dt,
-  engagementAdmitted: true,
+  engagementDenied: false,
   initialPackSizes: {},
   peers: [state],
   player: { x: 300, y: 0 },
@@ -113,13 +113,13 @@ it("requires admission, perception and the home leash before recovery can reenga
   let state = spawn("retaliator");
   state.hp = 1;
   state = step(state).state;
-  const denied = { ...context(state), engagementAdmitted: false };
+  const denied = { ...context(state), engagementDenied: true };
   for (let frame = 0; frame < 110; frame++) {
     state = step(state, denied).state;
   }
   expect(state.engaged).toBe(false);
   expect(
-    step(state, { ...denied, engagementAdmitted: true, player: { x: 1600, y: 0 } }).state.engaged,
+    step(state, { ...denied, engagementDenied: false, player: { x: 1600, y: 0 } }).state.engaged,
   ).toBe(false);
   expect(step(state).state.engaged).toBe(true);
   const outside = { ...state, position: { x: 2490, y: 0 } };
@@ -174,7 +174,7 @@ it("does not restart morale withdrawal while waiting for engagement admission", 
   let state = spawn("retaliator");
   state.hp = 1;
   state = step(state).state;
-  const denied = { ...context(state), engagementAdmitted: false };
+  const denied = { ...context(state), engagementDenied: true };
   for (let frame = 0; frame < 110; frame++) {
     state = step(state, denied).state;
   }

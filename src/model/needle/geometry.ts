@@ -88,13 +88,13 @@ function bendEye(course: NeedleCourse): NeedleCourse {
 export function createNeedleCourse(
   context: {
     readonly anchor: Vec;
-    readonly eyeBend?: boolean;
+    readonly straightEye?: boolean;
     readonly seed?: number;
   },
   kind: NeedleCourse["kind"],
 ): NeedleCourse {
   const practice = kind === "practice";
-  const bent = kind === "eye" && context.eyeBend !== false;
+  const bent = kind === "eye" && !context.straightEye;
   const next = randomStream(context.seed ?? 0, "needle:activity");
   const translation =
     kind === "activity"
@@ -435,7 +435,7 @@ export function needleCourses(flight: NeedleCourseSource): {
   if (!held) {
     held = {
       activity: createNeedleCourse({ anchor: state.anchor, seed: flight.seed }, "activity"),
-      eye: createNeedleCourse({ anchor: state.anchor, eyeBend: state.eyeBend === true }, "eye"),
+      eye: createNeedleCourse({ anchor: state.anchor, straightEye: state.eyeBend !== true }, "eye"),
       practice: createNeedleCourse({ anchor: state.anchor }, "practice"),
     };
     courses.set(state, held);
