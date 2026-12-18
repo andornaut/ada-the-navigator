@@ -70,7 +70,7 @@ The original TTF files remain source assets, not a second required web format.
 Ring and knob are procedural
 and require no raster asset.
 
-`node art/tools/ui-fonts.ts [--strings <ui-strings.json>] [output-directory]`
+`node art/tools/ui-fonts.ts --strings <ui-strings.json> [output-directory]`
 regenerates both WOFF2 files from the preserved TTFs with `subsetWoff2` from published
 `@andornaut/art-kit/build/woff2` (0.31.0 or newer) and its optional producer peers
 `harfbuzzjs@1.6.4` and `wawoff2@2.0.1`. Provision the peers in an isolated toolchain;
@@ -85,7 +85,7 @@ is 13,668 bytes.
 Each font keeps exactly the characters of the UI strings plus a safety set:
 
 - UI strings: the build's export of every string set in the UI fonts,
-  `var/ui-strings.json` by default, shaped `{ "strings": [{ "source", "text" }] }`.
+  the `--strings` file, shaped `{ "strings": [{ "source", "text" }] }`.
 - Safety set: printable ASCII (U+0020 to U+007E) and U+00A0, covering digits, signs and
   separators of numbers, percents, prices, counts, versions and the build label.
 
@@ -94,12 +94,12 @@ keeps the glyphs those characters reach through composites and default GSUB feat
 their outlines, advances, vertical metrics, hinting and GPOS kerning, and the Windows name
 records (copyright, licence and licence URL included). It drops the legacy `kern` table and
 the Mac name records, which browsers do not read when GPOS and Windows records exist.
-`node tools/ui-strings.ts [output.json]` writes that export, to `var/ui-strings.json` by
-default, from every string literal and template text in shipped `src/` TypeScript, the
-game-kit modules and JSON it imports, quoted strings in `src/` CSS, `pages/play/index.html`
-and the keys and values of every `public/art/**/*.json` file. It omits U+2713, which is set
-in generic sans-serif. The test gate reads the same strings and fails when a shipped subset
-does not map one of their characters.
+`node tools/ui-strings.ts <output.json>` writes that export from every string literal and
+template text in shipped `src/` TypeScript, the game-kit modules and JSON it imports, quoted
+strings in `src/` CSS, `pages/play/index.html` and the keys and values of every
+`public/art/**/*.json` file. It omits U+2713, which is set in generic sans-serif. The test
+gate reads the same strings and fails when a shipped subset does not map one of their
+characters.
 
 A new character in a UI string needs a producer run before it ships.
 

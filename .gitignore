@@ -7,7 +7,6 @@ node_modules/
 /.claude/*
 !/.claude/skills
 .codex/
-var/
 .dev.vars
 .env
 .env.*

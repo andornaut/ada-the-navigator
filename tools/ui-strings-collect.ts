@@ -1,5 +1,5 @@
 // The text the game page can set in the AdaUI fonts, exported for Art's font producer
-// (tools/ui-strings.ts writes var/ui-strings.json, art/tools/ui-fonts.ts reads it) and checked
+// (tools/ui-strings.ts writes the export file, art/tools/ui-fonts.ts --strings reads it) and checked
 // against the shipped subsets (src/tests/uiStrings.test.ts). It is a superset of the
 // player-visible strings: every string literal and template text in shipped source, the kit
 // modules and JSON it imports, the game page and the JSON art data under public/art/.

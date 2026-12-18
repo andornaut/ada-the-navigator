@@ -103,7 +103,6 @@ export default defineConfig(
       ".worktrees/",
       ".wrangler/",
       "node_modules/",
-      "var/",
     ],
   },
   js.configs.recommended,

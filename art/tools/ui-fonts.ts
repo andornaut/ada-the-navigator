@@ -5,7 +5,7 @@ import { parseArgs } from "node:util";
 
 import { subsetWoff2 } from "@andornaut/art-kit/build/woff2";
 
-const USAGE = "Usage: node art/tools/ui-fonts.ts [--strings <ui-strings.json>] [output-directory]";
+const USAGE = "Usage: node art/tools/ui-fonts.ts --strings <ui-strings.json> [output-directory]";
 
 // Printable ASCII and the no-break space: digits, signs and separators for numbers,
 // percents, prices, counts, versions and the build label, whatever their source.
@@ -20,11 +20,11 @@ const { positionals, values } = parseArgs({
   allowPositionals: true,
   options: { strings: { type: "string" } },
 });
-if (positionals.length > 1) {
+if (positionals.length > 1 || !values.strings) {
   throw new Error(USAGE);
 }
 const output = positionals[0] ? resolve(positionals[0]) : `${root}public/art/ui/fonts/adaui`;
-const stringsPath = resolve(values.strings ?? `${root}var/ui-strings.json`);
+const stringsPath = resolve(values.strings);
 
 // The build's export of every string set in the UI fonts: { strings: [{ source, text }] }.
 const exported: unknown = JSON.parse(readFileSync(stringsPath, "utf8"));

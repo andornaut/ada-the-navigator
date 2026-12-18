@@ -8,7 +8,7 @@
     "art/build.ts": "c797ec12e156f950a2240721e08773cb21f2fb34823ccdc31717c315c264d74d",
     "art/sources/fonts/liberation/LiberationSans-Bold.ttf": "3973aa5054fb467dd5627245d3dc82e37bf16fe075756156a570455871351582",
     "art/sources/fonts/liberation/LiberationSans-Regular.ttf": "4659bc0c58c5028dd488ec928d41d9265db43d9b669fc14ca8b0832daca7b144",
-    "art/tools/ui-fonts.ts": "ca371df46ed5bc9072ebfcdfde822de8ccb5cdb8acf6bdd01bdf01c5a4ec9757",
+    "art/tools/ui-fonts.ts": "7ca013d9aa5f552e5d6e06bc9c9f92f139b5593cc5533b7f4ff7d91be0a96ec0",
     "package-lock.json": "d9ddd0b0eda07722d23f3c3948a029b72185a94eb05f34413148e23b74fc1bd1",
     "package.json": "d9987afcf29c96e30dc8179a9b13c129b33516ab225f8a2cb23f30c23e221a94",
     "pages/play/index.html": "bc96636fed8303056615d36bad3d104e946ce0fb4fa6acd88a9b3ec5924ef858",
@@ -126,7 +126,7 @@
     "public/art/whirlpool/friendly-tow.json": "c2771009e5e66a14ead8d5560ad202ec52a5bb6067e8a227343da0f35d2a29da",
     "public/art/whirlpool/manifest.json": "8ca3b10c52d4bd58be0387f98996eb939a3de23421f265e7deea0d2ea7a2f16d",
     "public/art/whirlpool/projects.json": "dae925d2dcc5320eedace94c1e381244d013b82868ac1706e85c385ece6a7859",
-    "src/README.md": "455e05ccd89069b0bc550cf584686a266a2b717961d82814492f93c73cf8928b",
+    "src/README.md": "099b11ebbd2ed039497cebdee88b8ec25a175e421290813b5f7c974bdd3f9dbb",
     "src/art/aboardArt.ts": "5af48ab1871d9356fc61ecfeb5d9b9385f2c4a543f661af03630ada6ecbbea1c",
     "src/art/artManifest.ts": "6297bdef8c10438197eea8cba8d8bdf7033680dfe1fa54cede60851134c895a8",
     "src/art/asteroidArt.ts": "a413ddc6fb1c8be0b67f8b324ab437c7a22bc540dd2883c781bf14bccbb54687",
@@ -1420,8 +1420,8 @@
     "src/ui/weapons.test.ts": "c18a3c4a7a1a120f3cf846bc303144acd991c8faed7ac2cece2253d74a1a034a",
     "src/ui/weapons.ts": "3048d41cc304d8bbc1b916fc3db1ac6f5e8ac162f2c1f3407ff9fdb9c7895b41",
     "src/ui/weaponsHold.test.ts": "e14dcaee4f7928a88645822bdbda0f894e5f117ef47e928541c19c0ce92cb0c5",
-    "tools/ui-strings-collect.ts": "6a0c40bc0a4aa61a393ecd3c21fd410265414f80d03efaacb5c63deae031ca68",
-    "tools/ui-strings.ts": "7bda024cd71c450cfa826d12d3c69a6c87a03fd90998309bf3a35d3b86b1abb7"
+    "tools/ui-strings-collect.ts": "70a375a79d742e2505c53134c364ecba2818dc1c52e4ad66068eb9166d6e3257",
+    "tools/ui-strings.ts": "b966d4f5c1de8f2c42c88e8da697e2c64fe808f4702f952c9f751e6cef6032be"
   },
   "outputs": {
     "public/art/ui/fonts/adaui/AdaUI-Bold.woff2": "dc6ec91f61d80ea48a3fea1b0357170c6a125561ea341d4590b4a09aacfc2155",
