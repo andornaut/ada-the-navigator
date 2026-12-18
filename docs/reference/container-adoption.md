@@ -15,7 +15,7 @@ inventory and test suites. Run `tests/container/run test:art` separately for
 a rebuild comparison. See [check commands](checks.md#container-profile-and-ci)
 for time limits and focused runs.
 Read-only Make categories use `/work/source` inside the existing writable `/work`
-tmpfs, so identity staging remains on that filesystem. Writable exec mounts the
+tmpfs. Writable exec mounts the
 checkout at `/opt/check/work` with the image's locked dependencies read-only at
 its `node_modules` (see [check commands](checks.md#container-profile-and-ci)).
 

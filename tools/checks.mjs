@@ -2,7 +2,6 @@ import { spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
 import {
   closeSync,
-  copyFileSync,
   lstatSync,
   mkdirSync,
   mkdtempSync,
@@ -13,8 +12,8 @@ import {
   writeFileSync,
 } from "node:fs";
 import { loadavg, tmpdir } from "node:os";
-import { basename, join, relative, resolve, sep } from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { join, relative, resolve, sep } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const results = resolve(root, ".check-results");
@@ -148,74 +147,6 @@ export function snapshot(checkout = root) {
   return { head, files, fingerprint: hash.digest("hex") };
 }
 
-/** Caller approval covers every tracked path before the public API reads tree blobs. */
-export async function captureSourceIdentity(context, source) {
-  const checkout = context.sourceRoot ?? root;
-  const tracked = run("git", ["-C", checkout, "ls-tree", "-r", "--name-only", "-z", source.head])
-    .split("\0")
-    .filter(Boolean);
-  const approved = new Set(source.files);
-  if (tracked.some((path) => !approved.has(path))) {
-    throw new Error("Source identity requires the complete approved tracked inventory");
-  }
-  const { snapshotSourceIdentity } = await import(pathToFileURL(context.sdkModule).href);
-  const manifest = snapshotSourceIdentity(
-    { artifactDir: context.artifactDir, sourceRoot: checkout },
-    { approvedPaths: tracked, expectedCommit: source.head },
-  );
-  if (snapshot(checkout).fingerprint !== source.fingerprint) {
-    throw new Error("Source changed during identity capture");
-  }
-  return manifest;
-}
-
-/** Export the installed public bundle, not the resident host dependency or Git metadata. */
-async function prepareSourceIdentity(context, source) {
-  const name = `ada-source-sdk-${randomUUID()}`;
-  const sdkModule = join(context.scratch, "source-identity.mjs");
-  const container = run("docker", [
-    "create",
-    "--name",
-    name,
-    "--cpus",
-    "4",
-    "--memory",
-    "4g",
-    "--user",
-    "19001:19001",
-    "--network",
-    "none",
-    "--pull",
-    "never",
-    "--read-only",
-    "--workdir",
-    "/opt/check",
-    "--entrypoint",
-    "node",
-    context.image,
-    "--input-type=module",
-    "--eval",
-    'import { fileURLToPath } from "node:url"; ' +
-      'process.stdout.write(fileURLToPath(import.meta.resolve("@andornaut/delivery-kit/build/source-identity")));',
-  ]);
-  try {
-    const resolved = run("docker", ["start", "--attach", container]);
-    if (
-      !resolved.startsWith("/opt/check/node_modules/@andornaut/delivery-kit/") ||
-      resolved.includes("\n")
-    ) {
-      throw new Error("Public source identity export resolved outside the installed Delivery Kit");
-    }
-    run("docker", ["cp", `${container}:${resolved}`, sdkModule]);
-  } finally {
-    run("docker", ["rm", container]);
-  }
-  return captureSourceIdentity(
-    { artifactDir: join(context.scratch, "identity"), sdkModule, sourceRoot: root },
-    source,
-  );
-}
-
 export function guard(ci) {
   if (ci) {
     if (
@@ -338,7 +269,7 @@ writeFileSync('/tmp/evidence/result.json',JSON.stringify({code})+'\\n');
 process.exitCode=code;
 `;
 
-async function start(mode, ci) {
+function start(mode, ci) {
   if (!["all", "lint", "test"].includes(mode)) {
     throw new Error("Unknown check mode");
   }
@@ -365,25 +296,6 @@ async function start(mode, ci) {
     const { image, tag } = prepareImage();
     receipt.image = image;
     receipt.imageTag = tag;
-    receipt.stage = "identity";
-    saveReceipt();
-    guard(ci);
-    receipt.identityScratch = mkdtempSync(join(tmpdir(), "ada-check-identity-"));
-    const identity = await prepareSourceIdentity(
-      { image, scratch: receipt.identityScratch },
-      source,
-    );
-    Object.assign(receipt, {
-      sourceIdentity: {
-        commit: identity.commit,
-        digest: identity.digest,
-        tree: identity.tree,
-      },
-    });
-    copyFileSync(
-      join(receipt.identityScratch, "identity", "identity.json"),
-      resolve(directory, "source-identity.json"),
-    );
     saveReceipt();
     // The file list goes in a file beside the receipt: as an argument it outgrows the kernel's
     // per-argument limit.
@@ -415,12 +327,6 @@ async function start(mode, ci) {
       "nofile=256:256",
       "--mount",
       `type=bind,source=${root},target=/checkout,readonly`,
-      "--mount",
-      `type=bind,source=${join(receipt.identityScratch, "identity")},target=/source-identity,readonly`,
-      "--env",
-      `CHECK_SOURCE_IDENTITY=${JSON.stringify(receipt.sourceIdentity)}`,
-      "--env",
-      "CHECK_SOURCE_IDENTITY_DIR=/source-identity",
       "--env",
       "HOME=/tmp",
       "--env",
@@ -450,12 +356,13 @@ async function start(mode, ci) {
     saveReceipt();
   } catch (error) {
     receipt.error = error.message;
-    if (["image", "identity"].includes(receipt.stage)) {
+    if (receipt.stage === "image") {
       receipt.cleanup = "not-created";
     }
-    let recovery = ["image", "identity"].includes(receipt.stage)
-      ? "No check container was created; fix the image or identity input before retrying."
-      : `Creation is unconfirmed; inspect container name ${name} before retrying.`;
+    let recovery =
+      receipt.stage === "image"
+        ? "No check container was created; fix the image input before retrying."
+        : `Creation is unconfirmed; inspect container name ${name} before retrying.`;
     if (receipt.containerId) {
       recovery = `Container retained; collect with: node tools/checks.mjs collect ${name}`;
       try {
@@ -562,16 +469,6 @@ function collect(name) {
     `${JSON.stringify(verification, null, 2)}\n`,
   );
   run("docker", ["rm", name]);
-  const startup = JSON.parse(readFileSync(resolve(directory, "startup.json"), "utf8"));
-  if (startup.identityScratch) {
-    const identityName = basename(startup.identityScratch);
-    if (
-      /^ada-check-identity-[A-Za-z0-9]{6}$/.test(identityName) &&
-      join(tmpdir(), identityName) === startup.identityScratch
-    ) {
-      rmSync(startup.identityScratch, { recursive: true });
-    }
-  }
   console.log(directory);
   if (!stable) {
     throw new Error("Source changed during checks: discard results");
@@ -583,22 +480,11 @@ if (resolve(process.argv[1] ?? "") === fileURLToPath(import.meta.url)) {
   try {
     const [command, argument, flag] = process.argv.slice(2);
     if (command === "start") {
-      await start(argument ?? "all", flag === "--ci");
-    } else if (command === "identity") {
-      const source = snapshot();
-      const identity = await prepareSourceIdentity(
-        { image: argument, scratch: resolve(flag) },
-        source,
-      );
-      console.log(
-        JSON.stringify({ commit: identity.commit, digest: identity.digest, tree: identity.tree }),
-      );
+      start(argument ?? "all", flag === "--ci");
     } else if (command === "collect") {
       collect(argument);
     } else {
-      throw new Error(
-        "Usage: node tools/checks.mjs start [all|lint|test] [--ci] | collect <name> | identity <image> <scratch>",
-      );
+      throw new Error("Usage: node tools/checks.mjs start [all|lint|test] [--ci] | collect <name>");
     }
   } catch (error) {
     console.error(error.message);

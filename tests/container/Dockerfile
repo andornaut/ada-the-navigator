@@ -22,5 +22,4 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY --chown=19001:19001 tests/container/check /opt/check/run
 COPY --chown=19001:19001 tests/container/check.mjs /opt/check/check.mjs
 COPY --chown=19001:19001 tests/container/routine-test-budget.mjs /opt/check/routine-test-budget.mjs
-COPY --chown=19001:19001 tests/container/sourceIdentity.mjs /opt/check/sourceIdentity.mjs
 WORKDIR /work

@@ -21,11 +21,7 @@ case "${action}" in
         if (( $# == 0 )); then printf '%s\n' 'Usage: tests/container/run exec <command> [arguments]' >&2; exit 2; fi
         CHECK_ADMISSION=tests/container/admit
         ;;
-    typecheck|test:boot|test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
-    test:art)
-        CHECK_ADMISSION=tests/container/admit
-        CHECK_SOURCE_IDENTITY=${CHECK_SOURCE_IDENTITY:-tools/checks.mjs}
-        ;;
+    typecheck|test:boot|test:game-kit|test:art) CHECK_ADMISSION=tests/container/admit ;;
     lint|test|build)
         if [[ -z ${declared[${action}]:-} ]]; then printf 'This project does not declare a %s check.\n' "${action}" >&2; exit 2; fi
         ;;
@@ -232,15 +228,6 @@ timeout --signal=TERM --kill-after=10 "${limit}" \
     --tag "${image}" --iidfile "${scratch}/image.id" --file tests/container/Dockerfile "${build_args[@]}" - \
     < "${scratch}/context.tar" >&2
 image=$(cat "${scratch}/image.id")
-identity_pins=
-if [[ ${action} != exec && -n ${CHECK_SOURCE_IDENTITY:-} ]]; then
-    contained "${CHECK_SOURCE_IDENTITY}"
-    if excluded "${CHECK_SOURCE_IDENTITY}" || [[ ! -f ${checkout}/${CHECK_SOURCE_IDENTITY} || -L ${checkout}/${CHECK_SOURCE_IDENTITY} ]]; then
-        printf '%s\n' 'Invalid source identity adapter.' >&2
-        exit 2
-    fi
-    identity_pins=$(node "${checkout}/${CHECK_SOURCE_IDENTITY}" identity "${image}" "${scratch}")
-fi
 outputs=()
 export_requested=0
 if [[ ${action} == build ]]; then
@@ -299,9 +286,6 @@ run_category() {
     else
         mounts+=(--mount "type=bind,source=${scratch}/source.tar,target=/source.tar,readonly" --tmpfs "/work:rw,exec,nosuid,size=${work_size},uid=${container_uid},gid=${container_gid},mode=1777")
     fi
-    if [[ -n ${identity_pins} ]]; then
-        mounts+=(--mount "type=bind,source=${scratch}/identity,target=/source-identity,readonly")
-    fi
     if [[ ${category} == test:* ]]; then phase='test'; fi
     run_admission "${phase}"
     if [[ ${category} == exec ]]; then
@@ -326,7 +310,6 @@ run_category() {
         --env HOME=/tmp --env "TMPDIR=${scratch_dir}" "${deadline_env[@]}" \
         --env "PYTHONPYCACHEPREFIX=${scratch_dir}/pycache" --env "RUFF_CACHE_DIR=${scratch_dir}/ruff" \
         --env "CHECK_WORKSPACE=${workspace}" \
-        --env "CHECK_SOURCE_IDENTITY=${identity_pins}" --env "CHECK_SOURCE_IDENTITY_DIR=$([[ -n ${identity_pins} ]] && printf /source-identity)" \
         --env "CHECK_TASKS=${CHECK_TASKS:-}" \
         --env "CHECK_REVISION=${revision}" --env "CHECK_SOURCE_SHA256=${source_hash}" --env "CHECK_SOURCE_DIRTY=${source_dirty}" \
         --env "SOURCE_DATE_EPOCH=${source_epoch}" \

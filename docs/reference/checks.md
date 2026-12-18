@@ -51,8 +51,7 @@ The launcher `tests/container/run` builds the repository's custom
 dependency-cache image from the explicit `tests/container/context` inputs.
 The source Dockerfile uses Node.js 24.24.0 for local and CI checks.
 Read-only Make categories extract into `/work/source` on the existing `/work`
-tmpfs. Its writable parent permits atomic source-identity restoration without
-writing to the read-only container root.
+tmpfs.
 
 `tests/container/run exec <command> [arguments]` runs one command in the
 writable checkout, for example `node art/build.ts --regenerate world`. It
@@ -133,27 +132,6 @@ The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
 (`npm ci --ignore-scripts`) and the inner dispatcher; Make and
 `tools/checks.mjs` build it on demand. Native and Make lint both use
 `lint-only`, including ShellCheck. No runtime download provisions ShellCheck.
-
-## Source identity in isolated checks
-
-The published DeliveryKit source-identity API supplies the exact commit, shallow
-HEAD and index for independently copied working files. The game's
-`@andornaut/delivery-kit` devDependency supplies only this module; the delivery
-runner uses the Games Workspace root install. The producer uses the
-public module from the prepared locked image in temporary scratch, so resident
-host dependencies and Git configuration remain untouched. Complete safety-approved
-tracked inventory is required before capture. Copied edits, deletions and
-untracked source remain dirty; restoration does not repair them.
-
-Both detached checks and the native Make profile pass pinned commit, tree and
-artifact digest to the inner copy boundary. Make opts in with
-`CHECK_SOURCE_IDENTITY`. The check restores identity before the lint placeholder
-repository can be initialized and verifies its identity between categories.
-GameKit independently withholds a full build ID for dirty source or a CI mismatch.
-
-The Delivery Kit gate's source admission is a separate source consumer. Publishing
-the API or pinning its package does not adopt that runner's producer or runtime
-binding.
 
 ## Detached receipt compatibility
 
