@@ -188,12 +188,13 @@ Shared files are:
 ### Generator code
 
 Every Boolean that can be omitted (optional parameters, option-object keys, optional
-fields) defaults to false, so omitting it means false. Where true is the wanted default,
-the name is a positive word for the other state, as in `bare`, `dark`, `dim`, `resting`,
-`bareTips` and `bluntStalk`, or an enum; no `no`, `disable`, `skip` or `without` prefixes
-and no double negatives. Required Booleans, computed values and external schemas are out
-of scope. Saved data keeps its stored names or ships with a migration. An inversion changes
-docs, callers and tests together, with outputs unchanged.
+fields) defaults to false, so omitting it means false. A caller that wants true passes it.
+A flag usually set to true may instead take a positive word for the other state, as in
+`bare`, `dark`, `dim`, `resting`, `bareTips` and `bluntStalk`, or become an enum; no `no`,
+`disable`, `skip` or `without` prefixes and no double negatives. Required Booleans,
+computed values and external schemas are out of scope. Saved data keeps its stored names
+or ships with a migration. An inversion changes docs, callers and tests together, with
+outputs unchanged.
 
 ### SVG output
 
