@@ -533,20 +533,20 @@ fires a full fan of its level's bolt count even with only one unit left.
 Scattershot fires all three rows of its volley for one shell.
 
 Ammunition is sold per weapon in the shop. Every pack costs the same and
-gives three world pickups' worth, as the table lists. A new weapon includes its
-own starting ammo. The shop shows the ammo name and its pack size on separate
-lines, for example "Rapid Missile ammo" and "×180". A pack that would pass the
+gives three world pickups' worth, as the table lists. A new weapon includes
+starting ammo of two shop packs. The shop shows the ammo name and its pack size on separate
+lines, for example "Rapid Missile ammo" and "×90". A pack that would pass the
 ammunition cap fills the weapon to the cap at the full pack price. Ammunition
 persists across flights and the jump home. A duplicate Multi-Laser grants a
 shop pack of ammo.
 
 | Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo |
 | ------------- | -------- | ----------: | -----------: | --------: | ------------: |
-| Multi-Laser   | volleys  |          16 |           30 |        90 |           270 |
-| Rapid Missile | missiles |          12 |           60 |       180 |           780 |
-| Heavy Missile | missiles |           9 |           25 |        75 |           120 |
-| Scattershot   | volleys  |           7 |           40 |       120 |           180 |
-| Phaser        | shots    |           5 |           25 |        75 |           120 |
+| Multi-Laser   | volleys  |          16 |           30 |        90 |           180 |
+| Rapid Missile | missiles |          12 |           30 |        90 |           180 |
+| Heavy Missile | missiles |           9 |           25 |        75 |           150 |
+| Scattershot   | volleys  |           7 |           40 |       120 |           240 |
+| Phaser        | shots    |           5 |           25 |        75 |           150 |
 
 | Ammunition value                         |      Amount |
 | ---------------------------------------- | ----------: |
@@ -834,7 +834,7 @@ The shield shop row reuses the existing `shield` label.
 | `shipPaint`                  | Ship paint                                                                |
 | `detailMaxed`                | Fully upgraded.                                                           |
 | `detailUnlimited`            | Unlimited                                                                 |
-| `detailIncludesAmmo`         | Comes with 3 ammo packs.                                                  |
+| `detailIncludesAmmo`         | Comes with 2 ammo packs.                                                  |
 | `detailClose`                | Close                                                                     |
 
 ## Trade

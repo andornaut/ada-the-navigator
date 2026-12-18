@@ -1744,7 +1744,7 @@ or replay rewards.
   level 1 and `[2]` or `[3]` at upgraded levels, beside its canonical glyph.
   The body contains only its description. Below it, show the actual ammunition
   icon and current `{count}`; Laser instead shows its own canonical glyph and
-  "Unlimited". An unowned shop weapon uses "Comes with 3 ammo packs." instead
+  "Unlimited". An unowned shop weapon uses "Comes with 2 ammo packs." instead
   of a current count.
 - Shield pill detail header: the canonical shield icon and "Shield", with no
   suffix at level 1 and `[2]` or `[3]` at upgraded levels. Show live current/max
