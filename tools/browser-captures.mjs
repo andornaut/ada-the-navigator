@@ -11,6 +11,7 @@ import {
 } from "./browser-captures-batch.mjs";
 import { idleFrameCaptures } from "./browser-captures-idle-frames.mjs";
 import { jobCopyCaptures } from "./browser-captures-job-copy.mjs";
+import { pressedCaptures } from "./browser-captures-pressed.mjs";
 import { questTitleCaptures } from "./browser-captures-quest-titles.mjs";
 import { storyCaptures } from "./browser-captures-story.mjs";
 import {
@@ -645,6 +646,15 @@ const SETS = {
   }),
   ...idleFrameCaptures({ fixtureFile, openFixture, openHome, page: () => page }),
   ...jobCopyCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
+  ...pressedCaptures({
+    awaitGalaxyArt,
+    fixtureFile,
+    openFixture,
+    openHome,
+    page: () => page,
+    phoneInsets,
+    release,
+  }),
   ...questTitleCaptures({ fixtureFile, openFixture, page: () => page, phoneInsets }),
   ...storyCaptures({ openHome, pageShot, phoneInsets }),
 };

@@ -397,7 +397,23 @@ since headless Chromium keeps the page visible. It saves
 takes more than 3 callbacks or its readout does not show Idle throughout, when
 a running screen takes fewer than 30 or its readout shows no rate, or when the
 hidden page takes more than 3 or its readout leaves the rate it showed as the
-page hid. `ada-0659-policy`, `ada-0659-policy-flight` and
+page hid. `pressed-<view>` (views `720x360` and `874x402-notch`)
+(`tools/browser-captures-pressed.mjs`) holds each control whose press feedback
+the action root owns, on the paused clock so no hold fires, in normal and
+forced colours: the Status pill's Stardust and Shield, an unselected weapon
+disc, a Ship card row, the Ship card's close X by pointer and by a held Space
+key, a Local Map tool disc, and a Station Shop, Jobs and Projects row and a held
+job's row in Sunflower's resolved nearest station. Each capture saves
+`pressed-<control>-<view>-<normal|forced>.png` of the whole view and, with the
+game canvas hidden, since the flight behind the HUD differs between runs,
+`pressed-<control>-<view>-<normal|forced>-html.png`. `pressed-<view>.json`
+records each control's box in CSS px, the device pixel ratio and its press
+marks (`data-ui-pressed`, `data-weapon-pressed`, `:active`) as shot, for a
+paired pixel comparison of two revisions.
+`pressed-crash-<view>` holds the crash screen's Reload the same way, by pointer
+and by a held Space key, after the page dispatches its own error event (so the
+run records no page error), and saves `pressed-crash-<view>.json`. Name one
+view per run. `ada-0659-policy`, `ada-0659-policy-flight` and
 `ada-0659-policy-story` take each view on the notched phone, at its device pixel
 ratio 3, and at 720x360: the start screen's Menu, Settings with the FPS counter off and on and the
 website's Menus table; the Paused card and the galaxy map after D, L, H and A with
