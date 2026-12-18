@@ -133,7 +133,7 @@ const WORKSHOP: Flower = {
   reach: 72,
   disc: 30,
   stalk: 58,
-  bulb: false,
+  bluntStalk: true,
 };
 const HAMLET: Saucer = { reach: 58, bulge: [36, 24, 16], turret: [12, 12], keel: 58 };
 const LAMPHOUSE: Saucer = { reach: 44, bulge: [30, 20, 16], turret: [14, 34], keel: 40 };

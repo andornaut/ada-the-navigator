@@ -193,7 +193,7 @@ export type Flower = {
   reach?: number;
   disc?: number;
   stalk?: number;
-  bulb?: boolean;
+  bluntStalk?: boolean;
   angles?: readonly number[];
   half?: number;
   // The workshop crane's angle and the greenhouse ring.
@@ -203,12 +203,13 @@ export type Flower = {
 
 // Petal slabs round a seed disc on a stalk.
 export function flower(lit: boolean, options: Flower = {}): Mesh {
-  const { petals = 8, reach = 76, disc = 31, stalk = 86, bulb = true, half = 15 } = options;
+  const { petals = 8, reach = 76, disc = 31, stalk = 86, bluntStalk = false, half = 15 } = options;
   const cream = lamp(CREAM, lit);
   const mesh: Mesh = [];
   drum(mesh, ORIGIN, -8, -8 - stalk, disc * 0.5, 7, SEED, 32);
   cyl(mesh, ORIGIN, -15, -8, disc * 0.68, SEED);
-  if (bulb) meshDome(mesh, [0, 0, -12 - stalk], 11, SEED, { full: true, sides: 20, bands: 5 });
+  if (!bluntStalk)
+    meshDome(mesh, [0, 0, -12 - stalk], 11, SEED, { full: true, sides: 20, bands: 5 });
   cyl(mesh, ORIGIN, -8, 9, disc, SEED);
   band(mesh, ORIGIN, 1.5, 5, disc, cream);
   const angles =
@@ -519,9 +520,9 @@ export type Twin = {
   // The arm of the top slab that ends short, or carries the lamp collar over its old break.
   cracked?: number;
   mended?: number;
-  // Degrees each tier turns from the one below, and whether arm tips carry lamp blocks.
+  // Degrees each tier turns from the one below, and whether arm tips are bare of lamp blocks.
   twist?: number;
-  tips?: boolean;
+  bareTips?: boolean;
   // The slab tones and the lamp colour, and the light in mesh space for a model drawn turned.
   paint?: { pale: Tones; violet: Tones; lamp: string };
   light?: Point;
@@ -608,7 +609,7 @@ export function twin(lit: boolean, options: Twin = {}): Mesh {
     tip = 4,
     keel = 0,
     twist = 0,
-    tips = true,
+    bareTips = false,
     paint = { pale: PALE, violet: VIOLET, lamp: "#62f0c4" },
   } = options;
   const mint = lamp(paint.lamp, lit);
@@ -629,7 +630,7 @@ export function twin(lit: boolean, options: Twin = {}): Mesh {
         z0,
         z0 + 12,
         tones === "pale" ? paint.pale : stem,
-        tips ? mint : undefined,
+        bareTips ? undefined : mint,
         top && options.cracked === k ? 0.52 : 1,
         top && options.mended === k,
       );
@@ -769,7 +770,7 @@ export function hostileCoral(light?: Point): Hostile {
     notch: 20,
     tip: 7.5,
     keel: 24,
-    tips: false,
+    bareTips: true,
     paint: { pale: CORAL, violet: MAROON, lamp: "#ffd27a" },
     ...(light && { light }),
   });

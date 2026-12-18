@@ -98,20 +98,20 @@ type Paint = {
   base: string;
   shade?: string;
   light?: string;
-  outline?: boolean;
+  bare?: boolean;
   shadeDepth?: number;
   rim?: string;
   rimDark?: string;
 };
 
 /**
- * One part: a 1 px ink inner edge (unless `outline` is false), the base colour, a lower-right
+ * One part: a 1 px ink inner edge (unless `bare`), the base colour, a lower-right
  * shade crescent `shadeDepth` deep on the right and 1 deep below, and a 1 px upper-left light.
  * `rim` and `rimDark` light dark fur instead: `rim` along the inner edge except the lower right,
  * `rimDark` down the right side.
  */
 export function paint(frame: Frame, mask: Mask, options: Paint): void {
-  const { base, light, outline = true, rim, rimDark, shade, shadeDepth = 2 } = options;
+  const { base, bare = false, light, rim, rimDark, shade, shadeDepth = 2 } = options;
   const covered: Point[] = [];
   for (const [y, row] of mask.entries()) {
     for (const [x, on] of row.entries()) {
@@ -121,7 +121,7 @@ export function paint(frame: Frame, mask: Mask, options: Paint): void {
   if (covered.length === 0) return;
   const cx = covered.reduce((sum, [x]) => sum + x, 0) / covered.length;
   const cy = covered.reduce((sum, [, y]) => sum + y, 0) / covered.length;
-  const edge = maskOf((x, y) => outline && edgeOf(mask, x, y));
+  const edge = maskOf((x, y) => !bare && edgeOf(mask, x, y));
   const inner = maskOf((x, y) => has(mask, x, y) && !has(edge, x, y));
   for (const [x, y] of covered) {
     if (has(edge, x, y)) {

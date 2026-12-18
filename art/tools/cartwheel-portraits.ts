@@ -73,10 +73,13 @@ function cobble(stone: Stone, shape: Shape): Frame {
   return frame;
 }
 
-// Pebble hands; the right one waves unless `wave` is false.
-function hands(frame: Frame, stone: Stone, wave = true): void {
+// Pebble hands; the right one waves unless `resting`.
+function hands(frame: Frame, stone: Stone, resting = false): void {
   paint(frame, ellipse(4.5, 27.5, 2.6, 2.3), { base: stone.light, shade: stone.base });
-  paint(frame, ellipse(28, wave ? 18 : 26.5, 2.4, 2.3), { base: stone.light, shade: stone.base });
+  paint(frame, ellipse(28, resting ? 26.5 : 18, 2.4, 2.3), {
+    base: stone.light,
+    shade: stone.base,
+  });
 }
 
 function keeperHeadset(frame: Frame, accent: string, top = 5): void {
@@ -175,7 +178,7 @@ function opal(): Frame {
 
 function jasper(): Frame {
   const frame = cobble(STONES.jasper, "round");
-  hands(frame, STONES.jasper, false);
+  hands(frame, STONES.jasper, true);
   // Ochre bands.
   for (const y of [20, 24]) {
     for (let x = 4; x < 28; x++) {

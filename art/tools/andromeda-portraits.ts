@@ -163,7 +163,7 @@ function munix(role: Role, mood: Mood): Frame {
         [15.5, 28.5],
         [19.5, 24.5],
       ]),
-      { base: PEARL.base, outline: false, shade: PEARL.shade },
+      { base: PEARL.base, bare: true, shade: PEARL.shade },
     );
     const tie: Point[] = [26, 27, 28, 29].flatMap((y): Point[] => [
       [15, y],
@@ -400,7 +400,7 @@ function greeter(): Frame {
       [15.5, 28.5],
       [19.5, 24.5],
     ]),
-    { base: PEARL.base, outline: false, shade: PEARL.shade },
+    { base: PEARL.base, bare: true, shade: PEARL.shade },
   );
   dome(frame);
   antenna(frame, 22, 0, 6);

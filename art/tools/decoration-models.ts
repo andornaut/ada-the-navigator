@@ -129,13 +129,13 @@ function needle(mesh: Mesh, axis: Point, reach: number, radius: number): void {
   }
 }
 
-// A saucer about (x, y) with its rim's underside at height z: a keel, a rim, a cabin and a lamp.
+// A saucer about (x, y) with its rim's underside at height z: a keel, a rim, a cabin and, unless `dark`, a lamp.
 function saucer(
   mesh: Mesh,
   centre: readonly [number, number],
   radius: number,
   z = 0,
-  lamp = true,
+  dark = false,
 ): void {
   drum(mesh, centre, [z - radius * 0.16, z], [radius * 0.62, radius], MAIN, 64);
   drum(mesh, centre, [z, z + radius * 0.07], [radius, radius], MAIN, 64);
@@ -146,7 +146,7 @@ function saucer(
     [radius * 0.52, radius * 0.34],
     SECOND,
   );
-  if (lamp) {
+  if (!dark) {
     meshDome(mesh, [centre[0], centre[1], z + radius * 0.22], radius * 0.22, MAIN, {
       sides: 36,
       bands: 9,
@@ -260,7 +260,7 @@ export function decorationMesh(galaxy: GalaxyId, variant: number): Mesh {
     if (variant === 0) {
       saucer(mesh, [0, 0], 200);
     } else if (variant === 1) {
-      saucer(mesh, [0, 0], 190, -70, false);
+      saucer(mesh, [0, 0], 190, -70, true);
       saucer(mesh, [0, 0], 130, 60);
       drum(mesh, [0, 0], [-40, 60], [30, 30], SECOND);
     } else {

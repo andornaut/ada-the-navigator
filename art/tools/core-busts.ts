@@ -147,7 +147,7 @@ export function grandma(): Frame {
       [15.5, 28.5],
       [19.5, 24.5],
     ]),
-    { base: "ead4aa", outline: false, shade: "c28569" },
+    { base: "ead4aa", bare: true, shade: "c28569" },
   );
   // Garden apron straps and bib.
   paint(frame, union(rect(8, 25, 10, 31), rect(21, 25, 23, 31), rect(10, 29, 21, 31)), {

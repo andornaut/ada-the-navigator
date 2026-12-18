@@ -82,8 +82,8 @@ function spiral(n: number, cx: number, cy: number, scale: number): Set<number> {
 }
 
 // Dug up: dithered greys with dirt. Polished: smooth bands, a glint and the engraved spiral.
-// Glow: the spiral lit in the in-between ramp; `bright` picks the brighter pulse step.
-function rock(n: number, state: State, bright = true, seed = 3): Frame {
+// Glow: the spiral lit in the in-between ramp; `dim` picks the dimmer pulse step.
+function rock(n: number, state: State, dim = false, seed = 3): Frame {
   const { cells, cx, cy, inside, rx, ry } = mask(n, seed);
   const random = seededRandom(seed + 11);
   const px: Frame = Array.from({ length: n }, () => Array<string | null>(n).fill(null));
@@ -150,8 +150,8 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
     }
     return px;
   }
-  const core = bright ? IN_BETWEEN[4] : IN_BETWEEN[3];
-  const halo = bright ? IN_BETWEEN[3] : IN_BETWEEN[2];
+  const core = dim ? IN_BETWEEN[3] : IN_BETWEEN[4];
+  const halo = dim ? IN_BETWEEN[2] : IN_BETWEEN[3];
   if (n >= 24) {
     for (const k of pattern) {
       const x = k % 4096;
@@ -172,7 +172,7 @@ function rock(n: number, state: State, bright = true, seed = 3): Frame {
   for (const k of pattern) {
     px[Math.floor(k / 4096)]![k % 4096] = core;
   }
-  if (bright) {
+  if (!dim) {
     px[roundHalfEven(cy + ry * 0.1)]![roundHalfEven(cx + rx * 0.08)] = WHITE;
   }
   return px;
@@ -246,7 +246,7 @@ for (const [name, n] of ITEMS) {
     await sheet(name, [
       rock(n, "raw"),
       rock(n, "polished"),
-      rock(n, "glow", false),
+      rock(n, "glow", true),
       rock(n, "glow"),
     ]),
   );
@@ -256,10 +256,10 @@ const CLOSE = 64;
 const CLOSE_SEED = 8;
 entries.push(
   await sheet("rock-closeup", [
-    padded(rock(CLOSE, "raw", true, CLOSE_SEED)),
-    padded(rock(CLOSE, "polished", true, CLOSE_SEED)),
-    aura(rock(CLOSE, "glow", false, CLOSE_SEED), 0.5),
-    aura(rock(CLOSE, "glow", true, CLOSE_SEED), 1),
+    padded(rock(CLOSE, "raw", false, CLOSE_SEED)),
+    padded(rock(CLOSE, "polished", false, CLOSE_SEED)),
+    aura(rock(CLOSE, "glow", true, CLOSE_SEED), 0.5),
+    aura(rock(CLOSE, "glow", false, CLOSE_SEED), 1),
   ]),
 );
 
