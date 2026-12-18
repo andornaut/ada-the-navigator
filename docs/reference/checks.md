@@ -8,24 +8,25 @@ Most npm scripts call the check recipes in `tests/container/check` directly.
 container. Local admission requires load below 20. The container limits are
 four CPUs, four test workers and 4 GiB of memory.
 
-| Command                                | Work                                                                   |
-| -------------------------------------- | ---------------------------------------------------------------------- |
-| `npm run check`                        | `check`: `lint`, `test` and `build`, in `CHECK_TASKS` order            |
-| `npm run typecheck`                    | `typecheck`: TypeScript alone, runnable in a plain Node container      |
-| `npm run lint`                         | `lint-only`: ShellCheck 0.12.0, Prettier, ESLint and Markdown lint     |
-| `npm test`                             | `test`: Art inventory, Vitest (up to four workers), and art tool tests |
-| `npm run test:game-kit`                | Five Game Kit consumer suites in the isolated container                |
-| `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`      |
-| `make check`                           | Complete container profile, the default Make target                    |
-| `make lint`, `make test`, `make build` | Optional aliases for this repository's categories                      |
+| Command                                | Work                                                                    |
+| -------------------------------------- | ----------------------------------------------------------------------- |
+| `npm run check`                        | `check`: `lint`, `test` and `build`, in `CHECK_TASKS` order             |
+| `npm run typecheck`                    | `typecheck`: TypeScript alone, runnable in a plain Node container       |
+| `npm run lint`                         | `lint-only`: ShellCheck 0.12.0, Prettier, ESLint and Markdown lint      |
+| `npm test`                             | `test`: Art inventory, Vitest (up to four workers), and art tool tests  |
+| `npm run test:game-kit`                | Five Game Kit consumer suites in the isolated container                 |
+| `npm run build`                        | `bundle`: Vite, writing the Build Output `.cloudflare/output/v1/`       |
+| `make check`                           | Complete container profile, the default Make target                     |
+| `make lint`, `make test`, `make build` | Optional aliases for this repository's categories                       |
+| `make typecheck`                       | `typecheck` in the check container, the first delivery gate step        |
+| `make boot-smoke`                      | `test:boot`: the three boot smoke suites, the second delivery gate step |
 
 Hook verification creates its own scratch Git repository and preserves the
 caller's working files and index. `--output <proof.json>` selects explicit hook
 evidence; the default output remains in owned scratch. Normal staged-file
 formatting and fixes are unchanged. The container's `lint` category is
 `typecheck`, the hook proof and `lint-only`; its `build` category is `bundle`.
-The recipes hold the direct commands the delivery
-runner, the container and the npm scripts use.
+The recipes hold the direct commands the container and the npm scripts use.
 
 The test category runs the suite once, with every test case on a pinned
 launch-seed sequence (`src/testSetup.ts`), and runs no routine alternate-world
@@ -112,42 +113,25 @@ workflow.
 
 See [container compatibility](container-adoption.md) for runner boundaries.
 
-## Scheduled gate image
+## Delivery gate
 
-The scheduled gate selects a prepared toolchain image by the immutable local ID
-in `delivery-kit.json`. Changing the source Dockerfile leaves that selection
-in place. The image contains Node, ShellCheck and the non-root check user, and
-the gate installs dependencies with `npm ci`. The toolchain stage carries
-`LABEL keep=true`, so the scheduled Docker image prune keeps it. Prepare a
-toolchain image on the delivery host before approving config adoption.
-
-```bash
-mkdir -p .check-results
-tar --create --file .check-results/gate-context.tar \
-  --mode='u+rwX,go+rX' --files-from tests/container/context
-tests/container/admit build-image
-docker build --resource cpu-period=100000 --resource cpu-quota=400000 \
-  --resource memory=4g --ulimit nofile=256:256 --target toolchain \
-  --iidfile .check-results/gate-image.id \
-  --file tests/container/Dockerfile - < .check-results/gate-context.tar
-node --input-type=module -e \
-  'import{readFileSync}from"node:fs";const c=JSON.parse(readFileSync("delivery-kit.json"));if(readFileSync(".check-results/gate-image.id","utf8").trim()!==c.gate.image)throw Error("Prepared image differs from the approved image ID")'
-```
-
-Image IDs are local and content addressed. A rebuild can produce a different ID;
-review and verify that image before changing the pin. Keep the prepared image
-available on the delivery host. Config changes require separate operational
-approval and do not start or restart the runner.
+`delivery-kit.json` lists the delivery gate as two host commands, `make typecheck`
+and `make boot-smoke`. Delivery Kit runs each in order with `sh -c` in a
+detached worktree of the exact commit, after its source admission, and the first
+failure stops the gate. Delivery Kit starts no container of its own. Each Make
+target runs one category through `tests/container/run`, so the gate uses the
+same load admission (one-minute load below 20), source snapshot, read-only
+copy, disabled networking and limits (four CPUs, four test workers, 4 GiB) as
+the other Make categories, and writes nothing to the worktree. `make typecheck`
+runs `typecheck`; `make boot-smoke` runs `test:boot`, Vitest on
+`src/build/pages/bootProgress.test.ts`, `src/entry/bootstrap.test.ts` and
+`src/loading/startup.test.ts`. The gate omits the build: the hosted delivery
+workflow builds and deploys the Build Output.
 
 The source Dockerfile's `toolchain` stage pins `node:24.24.0` and ShellCheck
-0.12.0 by digest. Its empty entrypoint permits Delivery Kit to start
-`sleep infinity`. The default `check` stage adds the locked dependencies
-(`npm ci --ignore-scripts`)
-and the inner dispatcher; Make and `tools/checks.mjs` build it on demand, and
-`delivery-kit.json` never names it. Make selects `/bin/sh` explicitly and
-dispatches the same inner checks. The kit copies the read-only checkout into `/tmp/work`, installs locked
-dependencies as UID 19001, disconnects networking and runs the three configured
-`tests/container/check` categories directly. Native and scheduled lint both use
+0.12.0 by digest. The default `check` stage adds the locked dependencies
+(`npm ci --ignore-scripts`) and the inner dispatcher; Make and
+`tools/checks.mjs` build it on demand. Native and Make lint both use
 `lint-only`, including ShellCheck. No runtime download provisions ShellCheck.
 
 ## Source identity in isolated checks
@@ -167,8 +151,9 @@ artifact digest to the inner copy boundary. Make opts in with
 repository can be initialized and verifies its identity between categories.
 GameKit independently withholds a full build ID for dirty source or a CI mismatch.
 
-The DeliveryKit stock gate is a separate source consumer. Publishing the API or
-pinning its package does not adopt that runner's producer or runtime binding.
+The Delivery Kit gate's source admission is a separate source consumer. Publishing
+the API or pinning its package does not adopt that runner's producer or runtime
+binding.
 
 ## Detached receipt compatibility
 
@@ -218,7 +203,7 @@ Logs and build outputs leave through `docker cp`. The gate copies the Build
 Output `.cloudflare/output/v1/` into evidence as `build-output/` for the bus and
 the browser harness. It passes the checked
 revision as `CHECK_REVISION`; the inner checks build with it as
-`WORKERS_CI_COMMIT_SHA` unless a deploy gate sets that itself, so the build
+`WORKERS_CI_COMMIT_SHA` unless the environment already sets it, so the build
 names its commit without Git metadata.
 
 Local starts are refused when one-minute load is at least 20. `--ci` skips only
@@ -253,9 +238,11 @@ The game coordinator submits approved ad hoc deliveries with
 `delivery-kit deliver ada-the-navigator --key KEY`. Persisted desired control
 governs admission to both kinds of delivery.
 
-`delivery-kit.json` names the app `ada-the-navigator` and schedules hourly
-deliveries at minute `00` in the system time zone with `deploy.mode` set to
-`cloudflare`. A pushed range that changes only Markdown, `art/` or `gameplay/`
+`delivery-kit.json` names the app `ada-the-navigator`, schedules hourly
+deliveries with `cron` `0 * * * *` in the system time zone and sets
+`deploy.mode` to `cloudflare`. Delivery Kit takes the remote, the delivered
+branch and the GitHub repository from the checkout's only remote and its remote
+HEAD. A pushed range that changes only Markdown, `art/` or `gameplay/`
 files (`deploy.skipPattern`) does not deploy. When all changed paths are under
 `docs/` and no deployment is pending, the runner pushes the exact commit and
 starts CI without a local gate or deployment. Delivery messages go to this app's

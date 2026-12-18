@@ -26,6 +26,7 @@ import { restoreCheckSourceIdentity } from "./sourceIdentity.mjs";
 //   most four processes. ship-materials-check.ts stays on demand: it takes about 2 minutes building
 //   the ship geometry.
 // - test:art: Compare regenerated output bytes for all sets or the named sets and their dependants.
+// - test:boot: the boot smoke suites, which the delivery gate runs through `make boot-smoke`.
 // - build: bundle.
 // - bundle: the Vite build, naming the checked commit, which writes the Cloudflare Build Output
 //   to .cloudflare/output/v1/.
@@ -53,8 +54,8 @@ if (
   );
   process.exit(2);
 }
-// The build's commit for the kit's gameViteConfig: a deploy gate's own WORKERS_CI_COMMIT_SHA, else
-// the checked revision. A source-only legacy copy still cannot qualify a full build identity.
+// The build's commit for the kit's gameViteConfig: an explicit WORKERS_CI_COMMIT_SHA, else the
+// checked revision. A source-only legacy copy still cannot qualify a full build identity.
 if (!process.env.WORKERS_CI_COMMIT_SHA && process.env.CHECK_REVISION) {
   process.env.WORKERS_CI_COMMIT_SHA = process.env.CHECK_REVISION;
 }
@@ -101,6 +102,16 @@ const RECIPES = {
   ],
   test: routineTest ? [artInventoryCheck, ...unitTests] : unitTests,
   "test:art": [artRebuildCheck],
+  "test:boot": [
+    node(
+      "node_modules/vitest/vitest.mjs",
+      "run",
+      "--maxWorkers=4",
+      "src/build/pages/bootProgress.test.ts",
+      "src/entry/bootstrap.test.ts",
+      "src/loading/startup.test.ts",
+    ),
+  ],
   "test:unit": unitTests,
   "test:game-kit": [
     node(

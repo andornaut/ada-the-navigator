@@ -5,7 +5,7 @@ checkout=$(CDPATH='' cd -- "$(dirname -- "$0")/../.." && pwd)
 action=${1:-check}
 if (( $# )); then shift; fi
 read -r -a tasks <<< "${CHECK_TASKS:-}"
-if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != test:game-kit && ${action} != test:art ]]; then
+if (( ${#tasks[@]} == 0 )) && [[ ${action} != exec && ${action} != typecheck && ${action} != test:boot && ${action} != test:game-kit && ${action} != test:art ]]; then
     printf '%s\n' 'CHECK_TASKS must declare at least one of lint, test or build.' >&2
     exit 2
 fi
@@ -21,7 +21,7 @@ case "${action}" in
         if (( $# == 0 )); then printf '%s\n' 'Usage: tests/container/run exec <command> [arguments]' >&2; exit 2; fi
         CHECK_ADMISSION=tests/container/admit
         ;;
-    test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
+    typecheck|test:boot|test:game-kit) CHECK_ADMISSION=tests/container/admit ;;
     test:art)
         CHECK_ADMISSION=tests/container/admit
         CHECK_SOURCE_IDENTITY=${CHECK_SOURCE_IDENTITY:-tools/checks.mjs}

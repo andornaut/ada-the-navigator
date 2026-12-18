@@ -21,12 +21,12 @@ its `node_modules` (see [check commands](checks.md#container-profile-and-ci)).
 
 ## Runner and hook compatibility
 
-The delivery runner and detached receipt adapter keep their direct
-`tests/container/check` categories and their recipes. Hook and type
+The detached receipt adapter keeps its direct `tests/container/check`
+categories and their recipes. The delivery gate runs `make typecheck` and
+`make boot-smoke` (see [delivery gate](checks.md#delivery-gate)). Hook and type
 checks belong to `lint`; tests use at most four workers; build writes the
 Build Output `.cloudflare/output/v1/`. Source checks build with Node.js
-24.24.0. The scheduled runner uses the immutable gate image ID in
-`delivery-kit.json`.
+24.24.0.
 
 Hook proof uses an owned scratch Git repository and explicit container evidence
 output, preserving dirty caller files, hooks and staged changes. Default native

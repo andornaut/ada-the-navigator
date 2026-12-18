@@ -1,42 +1,13 @@
 {
   "schema": 1,
   "app": "ada-the-navigator",
-  "name": "Ada the Navigator",
-  "profile": "standard-ci",
-  "git": {
-    "main": "main",
-    "remote": "origin",
-    "github": "andornaut/ada-the-navigator"
-  },
-  "schedule": {
-    "minutes": ["00"]
-  },
-  "gate": {
-    "image": "sha256:b902ab0acc246d01afff3313330eb22b37dd4537a9cb80b4372df1db80ec2215",
-    "install": "npm ci",
-    "steps": [
-      {
-        "name": "typecheck",
-        "run": "tests/container/check typecheck"
-      },
-      {
-        "name": "boot-smoke",
-        "run": "node node_modules/vitest/vitest.mjs run --maxWorkers=4 src/build/pages/bootProgress.test.ts src/entry/bootstrap.test.ts src/loading/startup.test.ts"
-      },
-      {
-        "name": "build",
-        "run": "tests/container/check build"
-      }
-    ]
-  },
+  "cron": "0 * * * *",
+  "gate": ["make typecheck", "make boot-smoke"],
   "ci": {
     "requiredNames": ["AI attributions", "Changes", "Lint", "Test"]
   },
   "deploy": {
     "mode": "cloudflare",
     "skipPattern": "(\\.md$|^art/|^gameplay/)"
-  },
-  "reports": {
-    "scheduledTicks": true
   }
 }

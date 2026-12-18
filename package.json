@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@andornaut/art-kit": "https://github.com/andornaut/art-kit/releases/download/v0.43.0/art-kit-0.43.0.tgz",
-    "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v16.0.0/delivery-kit-16.0.0.tgz",
+    "@andornaut/delivery-kit": "https://github.com/andornaut/delivery-kit/releases/download/v18.0.1/delivery-kit-18.0.1.tgz",
     "@cloudflare/config": "1.0.0",
     "@cloudflare/vite-plugin": "2.0.1",
     "@eslint/js": "^10.0.1",

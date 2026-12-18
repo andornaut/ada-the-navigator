@@ -1,8 +1,7 @@
 # The source toolchain provides Node, ShellCheck and the non-root check user.
-# The scheduled gate uses the prepared image ID in delivery-kit.json and runs its own npm ci.
 FROM node:24.24.0@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS toolchain
 
-# keep=true exempts the delivery gate image from the host's scheduled Docker image prune.
+# keep=true exempts the check images from the host's scheduled Docker image prune.
 LABEL keep=true
 
 COPY --from=koalaman/shellcheck:v0.12.0@sha256:58f379f5dc85dd049c9795f66706745f7cf9c8638f5149f4a5b87c0d42de4149 /bin/shellcheck /usr/local/bin/shellcheck
@@ -14,7 +13,7 @@ WORKDIR /work
 ENTRYPOINT []
 
 # The check stage, the default target that make and tools/checks.mjs build on demand: the
-# toolchain plus the locked dependencies and the inner dispatcher. delivery-kit.json never names it.
+# toolchain plus the locked dependencies and the inner dispatcher.
 FROM toolchain AS check
 
 WORKDIR /opt/check

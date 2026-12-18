@@ -1,7 +1,10 @@
 import { loadavg } from "node:os";
 
 const [phase, ...extra] = process.argv.slice(2);
-if (!["build-image", "lint", "test", "build", "exec"].includes(phase) || extra.length) {
+if (
+  !["build-image", "typecheck", "lint", "test", "build", "exec"].includes(phase) ||
+  extra.length
+) {
   console.error("Resource admission requires one known phase.");
   process.exit(2);
 }

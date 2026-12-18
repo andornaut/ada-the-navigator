@@ -19,8 +19,9 @@ owns admission, artifact retention, CI verification and the protected upload.
   Build Output and deploys it with the shared workflow's own `cf` lock.
 - The required checks are `AI attributions` from `ai-attributions.yml` and
   `Changes`, `Lint`, and `Test` from `test.yml`. They match
-  `delivery-kit.json`. The shared job verifies the newest eligible push
-  runs for the exact commit.
+  `ci.requiredNames` in `delivery-kit.json`, which the shared job reads from
+  the admitted commit. It verifies the newest eligible push runs for the
+  exact commit.
 - The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It holds
   the validated Build Output directory and a root manifest. A deploy retry in the same run can consume
   its earlier successful producing attempt by ID and digest. A rebuild
