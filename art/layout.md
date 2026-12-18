@@ -2122,7 +2122,9 @@ from the play view's top. At markers 3 and 4 the resting hull starts at 10.3 and
 Galaxy and Earth markers use native buttons with accessible names. Keyboard
 focus draws the circular [focus ring](controls.md#focus-ring) around the
 marker backing in every state. The label pill provides the press cue: it fills with the pressed
-face `#3a4466` under a white label (9.55:1).
+face `#3a4466` under a white label (9.55:1). The pill is a separate visual, so
+it follows the marker's shared Kit press state (`data-ui-pressed`), never
+`:active` on the pill.
 In forced colors, keep the unselected marker artwork. Use `SelectedItem`
 across the selected face, edge and backing and `SelectedItemText` for its
 number. Earth keeps its centred artwork. Keep the selected label
