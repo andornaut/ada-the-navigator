@@ -93,25 +93,6 @@ export const CRASH_RECOVERY_STYLE = `
   display: none;
 }
 
-.crash-panel
-  .crash-button[data-ui-button-role="primary"]:is(:active, [data-ui-pressed]):not(
-    :disabled
-  ) {
-  background-color: var(--crash-text);
-  color: var(--crash-ink);
-}
-
-@media (forced-colors: active) {
-  .crash-panel
-    .crash-button[data-ui-button-role="primary"]:is(:active, [data-ui-pressed]):not(
-      :disabled
-    ) {
-    forced-color-adjust: none;
-    background-color: ButtonText;
-    color: ButtonFace;
-  }
-}
-
 /* Crash buttons darken on hover. A disabled one takes the standard text button's disabled look
    at full opacity (art/controls.md "Disabled states"): the flat Disabled face over the full
    height with no lip, its label in Disabled label, or GrayText in forced colors. */

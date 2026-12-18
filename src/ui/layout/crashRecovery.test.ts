@@ -21,6 +21,13 @@ it("draws a disabled crash button with the standard disabled look at full opacit
   expect(CRASH_RECOVERY_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "")).not.toMatch(/opacity/u);
 });
 
+it("leaves the crash press face to the Kit's shared press state, never native :active", () => {
+  // The Kit's crash.css draws each press from data-ui-pressed, set by its dispatchers.
+  const css = CRASH_RECOVERY_STYLE.replace(/\/\*[\s\S]*?\*\//gu, "");
+  expect(css).not.toMatch(/:active\b/u);
+  expect(css).not.toMatch(/data-ui-pressed/u);
+});
+
 it("balances the startup title without moving the body or scaling its panel", () => {
   const normal = loadingFailureLayout(1);
   const compact = loadingFailureLayout(0.75);

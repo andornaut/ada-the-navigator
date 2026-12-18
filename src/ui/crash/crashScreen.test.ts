@@ -3,10 +3,12 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 type Attach = (action: { readonly element: HTMLElement }) => () => void;
 const host = vi.hoisted(() => ({
   attach: undefined as Attach | undefined,
+  bound: [] as unknown[],
   duringBind: undefined as (() => void) | undefined,
   newRoot: vi.fn(() => ({
     assertBound: vi.fn(),
-    bindHoldAction: () => {
+    bindHoldAction: (action: unknown) => {
+      host.bound.push(action);
       host.duringBind?.();
       return host.unbind;
     },
@@ -37,6 +39,7 @@ function pageWindow() {
 beforeEach(() => {
   vi.resetModules();
   vi.clearAllMocks();
+  host.bound = [];
   host.duringBind = undefined;
   vi.stubGlobal("window", pageWindow());
 });
@@ -98,4 +101,41 @@ it("releases a binding retired during construction and audits only the next live
   expect(retired.assertBound).not.toHaveBeenCalled();
   expect(host.newRoot.mock.results[1]!.value.assertBound).toHaveBeenCalledOnce();
   expect(host.unbind).toHaveBeenCalledTimes(2);
+});
+
+it("passes each crash action's press feedback on to the action root", async () => {
+  await import("./crashScreen.ts");
+  const body = {};
+  const dialog = {
+    getAttribute: () => "alertdialog",
+    parentElement: body,
+    querySelector: () => null,
+    querySelectorAll: () => [copy, reload],
+  };
+  const details = { open: true };
+  const button = (inDetails: boolean) =>
+    ({
+      closest: () => (inDetails ? details : null),
+      hidden: false,
+      ownerDocument: { body },
+      parentElement: dialog,
+    }) as unknown as HTMLElement;
+  const copy = button(true);
+  const reload = button(false);
+  const action = (element: HTMLElement) => ({
+    activate: vi.fn(),
+    available: () => true,
+    beginPressFeedback: vi.fn(),
+    element,
+  });
+  const copyAction = action(copy);
+  const reloadAction = action(reload);
+
+  host.attach!(copyAction);
+  host.attach!(reloadAction);
+  const [boundCopy, boundReload] = host.bound as (typeof copyAction)[];
+  expect(boundCopy!.beginPressFeedback).toBe(copyAction.beginPressFeedback);
+  expect(boundReload).toBe(reloadAction);
+  details.open = false;
+  expect(boundCopy!.available()).toBe(false);
 });
