@@ -96,13 +96,13 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up delivery Docker
-        uses: andornaut/delivery-kit/.github/actions/setup-delivery-docker@9ca87bf0944169efca4ec8965bf86c11be3f2b2e
+        uses: andornaut/delivery-kit/.github/actions/setup-delivery-docker@3c300e39cd778a78084c2924d2fb9b2e01274924
 
       - name: Check delivery admission
         id: delivery-admission
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         continue-on-error: true
-        uses: andornaut/delivery-kit/.github/actions/delivery-admission@9ca87bf0944169efca4ec8965bf86c11be3f2b2e
+        uses: andornaut/delivery-kit/.github/actions/delivery-admission@3c300e39cd778a78084c2924d2fb9b2e01274924
         with:
           admission_actor_id: ${{ vars.DELIVERY_ADMISSION_ACTOR_ID }}
 
@@ -158,7 +158,7 @@ jobs:
           node-version-file: .nvmrc
 
       - name: Set up delivery Docker
-        uses: andornaut/delivery-kit/.github/actions/setup-delivery-docker@9ca87bf0944169efca4ec8965bf86c11be3f2b2e
+        uses: andornaut/delivery-kit/.github/actions/setup-delivery-docker@3c300e39cd778a78084c2924d2fb9b2e01274924
 
       # Includes markdownlint, pinned in package.json, so this gate and a local
       # `make lint` run one version from the lockfile.
