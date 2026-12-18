@@ -229,3 +229,4 @@ The same 48-pixel press target handles dismissal.
 | ada-0760 | Show tracked jobs on the Station Jobs board                                     | [ada-0760.md](../work/ada-0760.md) |
 | ada-0761 | Preserve the selected Earth globe artwork                                       | [ada-0761.md](../work/ada-0761.md) |
 | ada-0764 | Show achievement completion in the footer and fit three rows                    | [ada-0764.md](../work/ada-0764.md) |
+| ada-0786 | Adopt shared press feedback and counted dotted pagers                           | [ada-0786.md](../work/ada-0786.md) |

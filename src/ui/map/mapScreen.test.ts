@@ -96,7 +96,7 @@ describe("explored places and posted leads on the map", () => {
   });
 
   it("presses a Map tool disc to the shared pressed face under a white glyph", () => {
-    const pressed = /\.ada-map-tool-group > \.ada-map-tool:active\{([^}]*)\}/u.exec(
+    const pressed = /\.ada-map-tool-group > \.ada-map-tool\[data-ui-pressed\]\{([^}]*)\}/u.exec(
       MAP_SCREEN_STYLE,
     )![1]!;
     expect(pressed).toContain("--map-tool-face:#3a4466");

@@ -420,7 +420,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      pressFeedback: "manual",
     });
     const button = kit.element;
     // The row layout provides its own name, face and direct children.

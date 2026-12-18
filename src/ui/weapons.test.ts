@@ -160,15 +160,14 @@ describe("HUD weapon buttons", () => {
     it("fills the selected disc SelectedItem under a SelectedItemText glyph in forced colours", () => {
       const face =
         ".ada-controls .ada-weapon-group > .ada-weapon[data-state=selected]" +
-        ":not(:active,[data-weapon-pressed],:disabled) .ada-disc";
+        ":not([data-weapon-pressed],:disabled) .ada-disc";
       expect(rules(face)).toEqual([
         "\n    forced-color-adjust:none;\n    background:SelectedItem;\n    --disc-glyph:SelectedItemText\n  ",
       ]);
     });
 
     it("fills an unselected pressed disc ButtonText under a ButtonFace glyph in forced colours", () => {
-      const pressed =
-        ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
+      const pressed = ".ada-controls .ada-weapon[data-weapon-pressed]:not(:disabled) .ada-disc";
       const [face, forced] = rules(pressed);
       expect(face).toContain("background:#3a4466");
       expect(forced).toContain("background:ButtonText");
@@ -208,7 +207,7 @@ describe("HUD weapon buttons", () => {
     const lightWeapon =
       '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > .ada-weapon';
     const inactiveMark =
-      ':is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+      ':is([data-state="empty"]:not([data-weapon-pressed]),:disabled:not([data-state="selected"]))';
     const selector = `${lightWeapon}${inactiveMark}`;
     expect(WEAPON_STYLE).toContain(`@media (forced-colors:none){
   ${selector}{
@@ -220,7 +219,7 @@ describe("HUD weapon buttons", () => {
   ${selector} .ada-disc::after{
     border-color:#a6a2b8
   }
-  ${lightWeapon}[data-state=empty]:not(:active,[data-weapon-pressed],:disabled){
+  ${lightWeapon}[data-state=empty]:not([data-weapon-pressed],:disabled){
     --disc-glyph:#b8b3c9
   }
 }`);

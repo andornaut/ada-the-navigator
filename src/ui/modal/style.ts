@@ -64,11 +64,9 @@ const switchImages = (suffix: "" | "-disabled") => `
   --ui-switch-on-image:url('${uiIconUrl(`ui-switch-on${suffix}`)}');
   --ui-switch-off-image:url('${uiIconUrl(`ui-switch-off${suffix}`)}')`;
 
-// Settings switches use the action root's owned press. A touch opening Settings can give a
-// newly exposed row native :active even though that row did not receive the press.
-const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true]):is(
-  :active:not([data-setting]),[data-setting][data-ui-pressed]
-)`;
+// Settings switches show the controls' shared press (setPressed). A touch opening Settings can
+// give a newly exposed row native :active even though that row did not receive the press.
+const SWITCH_CUE = `${UI_SCOPE} .ada-row[role=switch]:not(:disabled,[aria-disabled=true])[data-ui-pressed]`;
 
 const ENABLED_TEXT_CONTROL = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])

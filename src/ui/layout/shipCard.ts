@@ -103,15 +103,15 @@ ${UI_SCOPE} .ada-ship-row:disabled{
   }
 }
 /* Paint the text and value cells in place so the icon stays on its authored background. */
-${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
+${UI_SCOPE} .ada-ship-row:not(:disabled)[data-ui-pressed] > :is(.ui-form-row-text,.ui-form-row-value){
   background-color:${TEXT_TOKENS.label};
   color:${TEXT_TOKENS.buttonLabel}
 }
-${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
+${UI_SCOPE} .ada-ship-row:not(:disabled)[data-ui-pressed] > :is(.ui-form-row-text,.ui-form-row-value){
   background-color:${BUTTON_FACE.primary}
 }
 @media (forced-colors: active){
-  ${UI_SCOPE} .ada-ship-row:not(:disabled):active > :is(.ui-form-row-text,.ui-form-row-value){
+  ${UI_SCOPE} .ada-ship-row:not(:disabled)[data-ui-pressed] > :is(.ui-form-row-text,.ui-form-row-value){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText

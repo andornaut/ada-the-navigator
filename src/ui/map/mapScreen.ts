@@ -736,11 +736,11 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
   -webkit-mask:var(--glyph) center / 100% 100% no-repeat;
   mask:var(--glyph) center / 100% 100% no-repeat
 }
-.ada-controls .ada-map-tool-group > .ada-map-tool:active{
+.ada-controls .ada-map-tool-group > .ada-map-tool[data-ui-pressed]{
   --map-tool-face:${COLOURS.pressedFace};
   color:${TEXT_TOKENS.title}
 }
-.ada-controls .ada-map-tool-group > .ada-map-tool:active > .ada-disc{
+.ada-controls .ada-map-tool-group > .ada-map-tool[data-ui-pressed] > .ada-disc{
   background:var(--map-tool-face);
   color:inherit
 }
@@ -751,11 +751,11 @@ ${mapCloseStyle(".ada-controls .ada-map-frame .ada-map-card > .ada-close", HUD_D
     color:ButtonText
   }
   .ada-controls .ada-map-tool-group > .ada-map-tool > .ada-disc,
-  .ada-controls .ada-map-tool-group > .ada-map-tool:active > .ada-disc{
+  .ada-controls .ada-map-tool-group > .ada-map-tool[data-ui-pressed] > .ada-disc{
     forced-color-adjust:none;
     box-shadow:inset 0 0 0 ${units(HUD_BUTTON.edge)} currentColor
   }
-  .ada-controls .ada-map-tool-group > .ada-map-tool:active{
+  .ada-controls .ada-map-tool-group > .ada-map-tool[data-ui-pressed]{
     --map-tool-face:ButtonText;
     color:ButtonFace
   }
@@ -1235,7 +1235,6 @@ export function createMapScreen(root: HTMLElement, options: MapScreenOptions) {
       }),
       icon,
       name: toolLabels[id],
-      pressFeedback: "manual",
       size: "tool",
       sizes: MAP_TOOL_SIZES,
     });

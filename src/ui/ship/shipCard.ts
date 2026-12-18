@@ -263,7 +263,6 @@ function rowPart(
     },
     icon: withIconLevel(document, initial.tier, shipIconNode(initial.icon)),
     label: compactLevelName(initial.tier, initial.label),
-    pressFeedback: "manual",
   });
   const line = kit.element;
   rowKits.set(line, kit);

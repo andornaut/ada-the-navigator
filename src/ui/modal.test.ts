@@ -138,9 +138,7 @@ describe("modal buttons", () => {
     const enabled = `:where(
   :not(:disabled,.ada-unavailable,[aria-disabled=true])
 )`;
-    expect(PRESS_CUE).toBe(
-      ':is([data-ui-pressed],:active:where(:not([data-ui-press-feedback="owned"])))',
-    );
+    expect(PRESS_CUE).toBe("[data-ui-pressed]");
     expect(rule(`${UI_SCOPE} .ada-button${PRESS_CUE}${enabled}`)).toContain(padding(4, 0));
     expect(
       rule(`${UI_SCOPE} .ada-button[data-ui-button-role="primary"]${PRESS_CUE}${enabled}`),

@@ -1,3 +1,7 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+
 import { describe, expect, it } from "vitest";
 
 import { COLOURS } from "./layout/core/colours.ts";
@@ -155,5 +159,48 @@ describe("disabled states (art/controls.md Disabled states)", () => {
     expect(declarations(".ada-controls [data-state=unaffordable] .ada-glyph-swatch")).toMatch(
       /^\s*background:GrayText\s*$/u,
     );
+  });
+});
+
+describe("press feedback (game policy: shared press state)", () => {
+  it("draws every press cue from the action root's press state, never native :active", () => {
+    const active = RULES.flatMap(({ selector }) => selector.split(/,(?![^()]*\))/u))
+      .map((selector) => selector.trim())
+      .filter((selector) => selector.includes(":active"));
+    // The only native :active selectors reset an unpressed look in every state; none shows a press.
+    expect(active).toEqual([
+      ".ada-controls [data-dialog=settings] .ada-build-info .ui-standard-button" +
+        '[data-action="copy-graphics-diagnostics"]:is(:active,[data-ui-pressed])',
+      ":is(.ada-controls,.ada-start) .ada-button.ada-unavailable:active",
+      ':is(.ada-controls,.ada-start) .ada-button[aria-disabled="true"]:active',
+      ".ada-controls .ada-quest-content .ada-quest-route>.ada-quest-endpoint:is(*,:active,[aria-disabled=true])",
+    ]);
+  });
+
+  it("keeps manual press feedback to controls painted from the root's press or with no press cue", () => {
+    const ui = fileURLToPath(new URL(".", import.meta.url));
+    const sources = (directory: string): string[] =>
+      readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
+        const path = join(directory, entry.name);
+        return entry.isDirectory()
+          ? sources(path)
+          : entry.name.endsWith(".ts") && !entry.name.endsWith(".test.ts")
+            ? [path]
+            : [];
+      });
+    const manual = sources(ui)
+      .filter((path) => readFileSync(path, "utf8").includes('pressFeedback: "manual"'))
+      .map((path) => relative(ui, path))
+      .sort();
+    // Settings, weapons and the Use disc paint the controls root's pointer-release press
+    // (onPressChange); the conversation notice and Penny markers draw no press cue. Every other
+    // control lets its root own the press, which marks it data-ui-pressed.
+    expect(manual).toEqual([
+      "conversation/conversation.ts",
+      "pennyMarkers.ts",
+      "settings/settings.ts",
+      "useDisc.ts",
+      "weapons.ts",
+    ]);
   });
 });

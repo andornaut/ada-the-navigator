@@ -353,6 +353,34 @@ describe("status pill count", () => {
     }
   });
 
+  it("paints the Shield and resource presses from the action root's shared press", () => {
+    const { parent, resource, shield, status } = pill(
+      true,
+      () => {},
+      () => {},
+    );
+    status.setShown(true);
+    const actions = adaActions(parent as unknown as HTMLElement);
+    for (const control of [shield, resource("stardust")]) {
+      expect(control.getAttribute("data-ui-press-feedback")).toBe("owned");
+      const end = actions.resolveHold(control as unknown as HTMLElement)?.beginPressFeedback?.();
+      expect(control.getAttribute("data-ui-pressed")).toBe("");
+      end?.();
+      expect(control.getAttribute("data-ui-pressed")).toBeNull();
+    }
+    status.dispose();
+  });
+
+  it("styles the pill's press visuals from the shared press state, never native :active", () => {
+    const style = STATUS_PILL_STYLE.replace(/forced-colors:active/gu, "");
+    expect(style).not.toContain(":active");
+    expect(style).toContain(
+      '.ada-controls .ada-status button.ada-resource:where(:not(:disabled,[aria-disabled="true"]))' +
+        "[data-ui-pressed] :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){",
+    );
+    expect(style).toMatch(/button\.ada-shield[^{]*\[data-ui-pressed\] \.ada-status-shield\{/u);
+  });
+
   it("requires a live root for Shield but allows a connected passive status pill", () => {
     expect(() => pill(true, undefined, () => {}, "unrooted")).toThrow("No live action root");
     const { root, shield, status } = pill(true, undefined, undefined, "unrooted");

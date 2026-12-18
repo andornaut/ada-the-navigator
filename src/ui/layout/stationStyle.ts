@@ -62,9 +62,9 @@ const STATION_ROW_LIST =
   ".ada-controls :is(.ada-job-list,.ada-station-projects,.ada-stock-rows,.ada-exchange-rows)";
 const STATION_ROW = ":is(.ada-shop-row,.ada-exchange-row)";
 const TILE_ROW = ".ada-controls .ada-shop-row";
-const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not(:active)`;
+const TILE_FACE = `${TILE_ROW}[data-state=inUse]:not([data-ui-pressed])`;
 const BOARD_ACTIVE_FACE =
-  `${TILE_ROW}:is(.ada-job-row[data-state=inUse]:not(:active),` +
+  `${TILE_ROW}:is(.ada-job-row[data-state=inUse]:not([data-ui-pressed]),` +
   ".ada-station-projects [data-state=owned])";
 const BOARD_ACTIVE_FILL = `color-mix(in srgb,${COLOURS.tileFace} 96%,${COLOURS.white})`;
 // The station footer's current page stripe along its bottom edge.
@@ -522,10 +522,10 @@ ${CONFIRM_DISABLED}:not([data-ui-refusal-red]) .ui-control-label{
 .ada-controls .ada-shop-row:disabled{
   cursor:default
 }
-.ada-controls .ada-shop-row:active:not([data-state=unaffordable],:disabled){
+.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable],:disabled){
   border-image-source:var(${buttonSkinProperty("ui-button-tile", "pressed")})
 }
-.ada-controls .ada-shop-row:active:not([data-state=unaffordable],:disabled) > *{
+.ada-controls .ada-shop-row[data-ui-pressed]:not([data-state=unaffordable],:disabled) > *{
   translate:0 ${units(TEXT_BUTTON.pressedSink)}
 }
 /* The shared flat frame for unaffordable actions and the inactive visit receipt. */

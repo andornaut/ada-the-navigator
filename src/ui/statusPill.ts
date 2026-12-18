@@ -515,26 +515,26 @@ ${SHIELD_PILL.bars
 .ada-controls .ada-status-tick[data-kind=ore]{
   color:${STATUS_COLOURS.oreTick}
 }
-/* A press flashes the icon and the count's slot. */
-${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
+/* The action root's shared press flashes the icon and the count's slot. */
+${RESOURCE_ACTION}[data-ui-pressed] :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
   background-color:${STATUS_COLOURS.flash};
   color:${STATUS_COLOURS.rechargeEdge}
 }
 /* Recolour only the shield icon. The bars, borders and recharge keep their own state. */
-${SHIELD_ACTION}:active .ada-status-shield{
+${SHIELD_ACTION}[data-ui-pressed] .ada-status-shield{
   background-color:${STATUS_COLOURS.flash}
 }
 @media (forced-colors:active){
-  ${RESOURCE_ACTION}:active :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
+  ${RESOURCE_ACTION}[data-ui-pressed] :is(.ada-status-stardust,.ada-status-cargo,.ada-status-slot){
     forced-color-adjust:none;
     background-color:Highlight;
     color:HighlightText
   }
-  ${SHIELD_ACTION}:active .ada-status-shield{
+  ${SHIELD_ACTION}[data-ui-pressed] .ada-status-shield{
     forced-color-adjust:none;
     background-color:HighlightText
   }
-  ${SHIELD_ACTION}:active .ada-shield-drawing [data-part=pill]{
+  ${SHIELD_ACTION}[data-ui-pressed] .ada-shield-drawing [data-part=pill]{
     forced-color-adjust:none;
     fill:Highlight
   }
@@ -727,7 +727,6 @@ export function createStatusPill(
             ? { kind: "disabled" }
             : { kind: "available" },
       }),
-      pressFeedback: "manual",
     });
     const button = kit.element;
     button.dataset.action = "shield-details";
@@ -812,7 +811,6 @@ export function createStatusPill(
       getState: (button) => ({
         availability: button.hidden ? { kind: "omitted" } : { kind: "available" },
       }),
-      pressFeedback: "manual",
     });
     const button = kit.element;
     // The pill paints the button's face; the Kit's classes stay for its focus ring.

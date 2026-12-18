@@ -158,7 +158,7 @@ describe("shop style", () => {
       /\.ada-controls :is\(\.ada-shop-row,\.ada-exchange-row\)\{[^}]*border:0 solid;/u,
     );
     // A held job fills the face inside the slices.
-    expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:not(:active){`);
+    expect(STATION_STYLE).toContain(`${tile}[data-state=inUse]:not([data-ui-pressed]){`);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*::after/u);
     expect(STATION_STYLE).not.toMatch(/[.]ada-shop-row[^{}]*\{[^}]*outline-offset/u);
     // The current page takes the card face under a cream label and keeps the gold underline.
@@ -1464,6 +1464,19 @@ function stationList(kind: "shop" | "jobs") {
   };
   return { ...f, action, calls, card, dispatch, drag, id, item, list, row };
 }
+
+it.each(["shop", "jobs"] as const)(
+  "paints a %s row press from the action root's shared press state",
+  (kind) => {
+    const f = stationList(kind);
+    expect(f.row.getAttribute("data-ui-press-feedback")).toBe("owned");
+    // The root's press dispatcher begins the row's feedback for each admitted press.
+    const end = f.action.beginPressFeedback?.();
+    expect(f.row.getAttribute("data-ui-pressed")).toBe("");
+    end?.();
+    expect(f.row.getAttribute("data-ui-pressed")).toBeNull();
+  },
+);
 
 it("rejects the click of a drag from a locked Shop row on the row under its release", () => {
   const f = stationList("shop");

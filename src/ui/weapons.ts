@@ -131,14 +131,13 @@ const INK = COLOURS.ink;
 // A disabled disc's band and glyph: Disc disabled, the Empty glyph colour (art/controls.md).
 export const WEAPON_DISABLED_MARK = COLOURS.emptyGlyph;
 // An enabled disc without a press.
-const ENABLED_AT_REST = ":not(:active,[data-weapon-pressed],:disabled)";
+const ENABLED_AT_REST = ":not([data-weapon-pressed],:disabled)";
 const LIGHT_WEAPON =
   '.ada-controls .ada-weapon-selector[data-field="light"] .ada-weapon-group > .ada-weapon';
 const INACTIVE_MARK =
-  ':is([data-state="empty"]:not(:active,[data-weapon-pressed]),:disabled:not([data-state="selected"]))';
+  ':is([data-state="empty"]:not([data-weapon-pressed]),:disabled:not([data-state="selected"]))';
 const LIGHT_INACTIVE_MARK = `${LIGHT_WEAPON}${INACTIVE_MARK}`;
-const PRESSED_WEAPON =
-  ".ada-controls .ada-weapon:is(:active,[data-weapon-pressed]):not(:disabled) .ada-disc";
+const PRESSED_WEAPON = ".ada-controls .ada-weapon[data-weapon-pressed]:not(:disabled) .ada-disc";
 
 // Permanent disc edges. The level details are transparent on discs without a level.
 const LEVEL_SHADOWS = `inset 0 0 0 ${units(HUD_BUTTON.edge)} var(--level-edge, transparent)`;
@@ -350,7 +349,7 @@ ${PRESSED_WEAPON}{
     --disc-glyph:ButtonFace
   }
 }
-.ada-controls .ada-weapon[data-ui-refusal-red]:is(:active,[data-weapon-pressed]) .ada-disc{
+.ada-controls .ada-weapon[data-ui-refusal-red][data-weapon-pressed] .ada-disc{
   --disc-glyph:currentColor
 }
 @media (forced-colors:active){

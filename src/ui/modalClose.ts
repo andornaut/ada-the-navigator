@@ -105,6 +105,7 @@ export function createStandardCloseAction(
     getState: (button) => ({ availability: availability(button) }),
     glyph,
     name: label,
+    pressFeedback: "owned",
     rule: {
       holdMs: ADA_ACTION_HOLD_MS,
       get slopPx() {
