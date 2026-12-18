@@ -28,7 +28,7 @@ export const WEAPON_DETAIL_LINES = {
 
 export const WEAPON_DETAIL_LABELS = {
   detailAmmoLeft: "Ammo: {count} left",
-  detailIncludesAmmo: "Comes with 3 ammo packs.",
+  detailIncludesAmmo: "Comes with 2 ammo packs.",
   detailUnlimited: "Unlimited",
 } as const;
 

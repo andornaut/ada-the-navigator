@@ -1768,7 +1768,7 @@ describe("shop purchases", () => {
     expect(economy.stardust).toBe(4600);
     expect(economy.ownedWeapons).toEqual(["multiLaser"]);
     // A bought weapon includes its own starting ammo.
-    expect(economy.ammo.multiLaser).toBe(270);
+    expect(economy.ammo.multiLaser).toBe(180);
   });
 
   it("sells packs of an owned weapon's ammunition, never sold out, and none for others", () => {
@@ -1777,8 +1777,8 @@ describe("shop purchases", () => {
       heavyMissile: 75,
       multiLaser: 90,
       phaser: 75,
-      rapidMissile: 180,
-      scattershot: 120,
+      rapidMissile: 90,
+      scattershot: 75,
     });
     const pack = { kind: "ammo", weapon: "phaser" } as const;
     expect(requestPurchase(ECONOMY, economy, pack)).toEqual({

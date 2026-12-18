@@ -68,8 +68,8 @@ describe("weapon switching", () => {
     flight.dangerFor = 1;
     expect(model.weapons()).toEqual([
       { ammo: null, id: "laser", level: 1, selected: true },
-      { ammo: 270, id: "multiLaser", level: 1, selected: false },
-      { ammo: 780, id: "rapidMissile", level: 1, selected: false },
+      { ammo: 180, id: "multiLaser", level: 1, selected: false },
+      { ammo: 180, id: "rapidMissile", level: 1, selected: false },
     ]);
     flight.fireCooldown = 0.24;
     expect(model.selectWeapon("rapidMissile")).toBe(true);

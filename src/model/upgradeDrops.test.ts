@@ -221,13 +221,13 @@ describe("upgrade drop selection", () => {
     const economy = newEconomy(ECONOMY);
     applyUpgrade(ECONOMY, { kind: "weapon", weapon: "heavyMissile" }, economy);
     expect(economy.ownedWeapons).toEqual(["heavyMissile"]);
-    expect(economy.ammo.heavyMissile).toBe(120);
+    expect(economy.ammo.heavyMissile).toBe(150);
     applyUpgrade(ECONOMY, { kind: "track", level: 2, track: "shield" }, economy);
     expect(economy.levels.shield).toBe(2);
     applyUpgrade(ECONOMY, { kind: "weaponLevel", level: 2, weapon: "laser" }, economy);
     expect(economy.levels.weapons.laser).toBe(2);
     applyUpgrade(ECONOMY, { kind: "ammo", weapon: "heavyMissile" }, economy);
-    expect(economy.ammo.heavyMissile).toBe(145);
+    expect(economy.ammo.heavyMissile).toBe(175);
   });
 });
 
@@ -362,7 +362,7 @@ describe("collecting an upgrade pickup", () => {
     const flight = model.state.flight!;
     expect(model.state.economy.ownedWeapons).toContain("multiLaser");
     expect(flight.weapon).toBe("multiLaser");
-    expect(flight.ammo.multiLaser).toBe(270);
+    expect(flight.ammo.multiLaser).toBe(180);
     expect(gains).toEqual([{ kind: "weapon", weapon: "multiLaser" }]);
     expect(model.drainPickupFeedback()).toEqual([]);
   });

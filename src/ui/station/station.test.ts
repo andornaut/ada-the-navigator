@@ -1492,7 +1492,7 @@ it.each([
   expect(row.disabled).toBe(false);
   f.request.mockReturnValue({
     action: f.labels.confirmBuy,
-    item: { description: "", name: "Offer", ...(id === "ammo-0" ? { quantity: "×180" } : {}) },
+    item: { description: "", name: "Offer", ...(id === "ammo-0" ? { quantity: "×90" } : {}) },
     kind: "inspect",
     price,
     reason,
@@ -1512,7 +1512,7 @@ it.each([
     expect(row.querySelector(".ada-price")?.textContent).toBe(String(price));
     expect(details.title.textContent).toBe("Offer");
     expect(details.body.children.map((node) => node.textContent)).toEqual([
-      "×180",
+      "×90",
       String(price),
       reason,
     ]);

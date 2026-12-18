@@ -77,8 +77,8 @@ describe("owned upgrade weapons", () => {
     // Each found weapon includes its own starting ammo.
     expect(model.weapons()).toEqual([
       { ammo: null, id: "laser", level: 1, selected: false },
-      { ammo: 270, id: "multiLaser", level: 1, selected: true },
-      { ammo: 780, id: "rapidMissile", level: 1, selected: false },
+      { ammo: 180, id: "multiLaser", level: 1, selected: true },
+      { ammo: 180, id: "rapidMissile", level: 1, selected: false },
     ]);
     const before = model.save();
     expect(model.selectWeapon("scattershot")).toBe(false);
@@ -146,7 +146,7 @@ describe("owned upgrade weapons", () => {
     expect(model.state.flight!.encounterSeed).not.toBe(encounterSeed);
     expect(model.weapons()).toEqual([
       { ammo: null, id: "laser", level: 1, selected: true },
-      { ammo: 270, id: "multiLaser", level: 1, selected: false },
+      { ammo: 180, id: "multiLaser", level: 1, selected: false },
     ]);
     expect(model.state.progress[1].deposited).toBe(42);
   });

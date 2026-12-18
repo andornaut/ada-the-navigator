@@ -20,11 +20,11 @@ import {
 } from "./weapons.ts";
 
 const PACKS = [
-  ["multiLaser", 90, 30, 270, 90],
-  ["rapidMissile", 180, 60, 780, 260],
-  ["heavyMissile", 75, 25, 120, 40],
-  ["scattershot", 120, 40, 180, 60],
-  ["phaser", 75, 25, 120, 40],
+  ["multiLaser", 90, 30, 180, 90],
+  ["rapidMissile", 90, 30, 180, 260],
+  ["heavyMissile", 75, 25, 150, 40],
+  ["scattershot", 75, 25, 150, 60],
+  ["phaser", 75, 25, 150, 40],
 ] as const;
 const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
 
@@ -47,6 +47,13 @@ describe("world ammunition quantities", () => {
     expect(ammo[weapon]).toBe(7 + world);
     expect(addPacks(ECONOMY, weapon, 1, ammo)).toBe(shop);
     expect(ammo[weapon]).toBe(7 + world + shop);
+  });
+
+  it.each(UPGRADE_WEAPONS)("starts %s with two shop packs and drops a third of one", (weapon) => {
+    const pack = ECONOMY.ammo.pack[weapon];
+    expect(ECONOMY.ammo.grant[weapon]).toBe(pack * 2);
+    expect(ECONOMY.ammo.worldPack[weapon]).toBe(pack / 3);
+    expect(Number.isInteger(pack / 3)).toBe(true);
   });
 
   it("keeps world and shop quantities independent when either table changes", () => {

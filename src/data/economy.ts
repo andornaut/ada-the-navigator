@@ -105,9 +105,9 @@ export interface EconomyCatalog {
     readonly weapons: Readonly<Record<Weapon, number>>;
   };
   /**
-   * Ammunition for every upgrade weapon (Laser is unlimited). Shop packs, new weapons, found
-   * duplicates, and world pickups each award their own quantities. Eligible destroyed small craft
-   * roll at `dropChance`, and non-crystal asteroids at their size's
+   * Ammunition for every upgrade weapon (Laser is unlimited). A new weapon grants two shop packs
+   * and a world pickup a third of one; found duplicates award their own quantities. Eligible
+   * destroyed small craft roll at `dropChance`, and non-crystal asteroids at their size's
    * `rockDropChance`. Ada must own a weapon other than Laser. The pack's weapon is selected among
    * eligible owned weapons by `dropWeights` on collection, including an upgrade pickup that falls
    * back to ammo.
@@ -258,9 +258,20 @@ const SHOP_AMMO_PACK = {
   heavyMissile: 75,
   multiLaser: 90,
   phaser: 75,
-  rapidMissile: 180,
-  scattershot: 120,
+  rapidMissile: 90,
+  scattershot: 75,
 };
+
+/** Derives a per-weapon quantity from each shop pack, so starting and world ammo track packs. */
+function fromAmmoPacks(scale: (pack: number) => number): Record<UpgradeWeapon, number> {
+  return {
+    heavyMissile: scale(SHOP_AMMO_PACK.heavyMissile),
+    multiLaser: scale(SHOP_AMMO_PACK.multiLaser),
+    phaser: scale(SHOP_AMMO_PACK.phaser),
+    rapidMissile: scale(SHOP_AMMO_PACK.rapidMissile),
+    scattershot: scale(SHOP_AMMO_PACK.scattershot),
+  };
+}
 
 // Provisional tuning from gameplay/economy.md; station geometry is Tech's provisional layout.
 function shipDestruction(
@@ -289,17 +300,11 @@ export const ECONOMY: EconomyCatalog = {
       rapidMissile: 260,
       scattershot: 60,
     },
-    grant: { heavyMissile: 120, multiLaser: 270, phaser: 120, rapidMissile: 780, scattershot: 180 },
+    grant: fromAmmoPacks((pack) => pack * 2),
     pack: SHOP_AMMO_PACK,
     packPrice: 25,
     rockDropChance: { huge: 0.09, large: 0.06, medium: 0.03, small: 0.01 },
-    worldPack: {
-      heavyMissile: SHOP_AMMO_PACK.heavyMissile / 3,
-      multiLaser: SHOP_AMMO_PACK.multiLaser / 3,
-      phaser: SHOP_AMMO_PACK.phaser / 3,
-      rapidMissile: SHOP_AMMO_PACK.rapidMissile / 3,
-      scattershot: SHOP_AMMO_PACK.scattershot / 3,
-    },
+    worldPack: fromAmmoPacks((pack) => pack / 3),
   },
   defaultPaint: "classic",
   destruction: {
