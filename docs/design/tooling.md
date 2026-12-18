@@ -97,3 +97,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0782 | Adopt Game Kit 0.180.0                                                    | [ada-0782.md](../work/ada-0782.md) |
 | ada-0787 | Adopt Game Kit 0.181.0                                                    | [ada-0787.md](../work/ada-0787.md) |
 | ada-0790 | Stop using Delivery Kit source identity                                   | [ada-0790.md](../work/ada-0790.md) |
+| ada-0791 | Adopt Art Kit 0.44.0                                                      | [ada-0791.md](../work/ada-0791.md) |
