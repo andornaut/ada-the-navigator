@@ -25,7 +25,6 @@ it("forwards the build identity, boot files and grouped first install to the kit
   expect(options.buildId).toBe(full);
   expect(options.packs).toBeUndefined();
   expect(Object.hasOwn(options, "wholeBuild")).toBe(false);
-  expect(options.omitDecodedGroupCopies).toBeUndefined();
   expect(options.groupedFirstInstall!.deferDynamicImports).toBe(true);
   const archiveOnly = (url: string) =>
     options.groupedFirstInstall!.archiveOnly!({ isEmittedOutsideStaticClosure: () => false }, url);

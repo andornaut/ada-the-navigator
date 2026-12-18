@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CONTENT } from "../../data/content.ts";
 import { createAdaActionRoot } from "../actions/index.ts";
 import { enterPressView, rootPressGuard } from "../actions/pressScope.ts";
+import { holdModalStack } from "../modalLayer.ts";
 import { createRestartCard } from "./restartCard.ts";
 
 const resolveHold = (root: HTMLElement, target: EventTarget | null) =>
@@ -246,12 +247,18 @@ vi.mock("@andornaut/game-kit/runtime/web/ui/dom/modalLayer", async (original) =>
   ...(await original<typeof import("@andornaut/game-kit/runtime/web/ui/dom/modalLayer")>()),
   createModalLayer: (root: unknown) => {
     published.roots.push(root);
+    const open = new Set<unknown>();
     return {
       back: () => false,
+      dialogs: () => [...open],
       dispose: published.dispose,
       open: (options: unknown, dialog: unknown) => {
         published.open(options, dialog);
-        return published.leave;
+        open.add(dialog);
+        return () => {
+          open.delete(dialog);
+          published.leave();
+        };
       },
     };
   },
@@ -553,7 +560,10 @@ it("keeps rewind confirmation open on failed commit and accepts a successful ret
   const f = fixture(commit);
   f.card.open();
   // The confirm opens on the Kit modal stack, which draws it over Cheats; it does not pause play.
-  expect(published.open.mock.calls.at(-1)![0]).toMatchObject({ pausesPlay: false });
+  const held = holdModalStack(f.root as unknown as HTMLElement);
+  expect(held.stack.dialogs()).toHaveLength(1);
+  expect(held.pausesPlay()).toBe(false);
+  held.release();
   const reset = f.action("rewind-quests-confirm");
   expect(f.modal.querySelector(".ada-confirm-warning")).toBeNull();
   reset.dispatchEvent(new Event("click"));

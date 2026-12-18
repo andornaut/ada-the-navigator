@@ -65,7 +65,6 @@ function modalStack() {
       open.add(card);
       notify();
     },
-    pauses: () => open.size > 0,
     subscribe(listener: () => void) {
       listeners.add(listener);
       listener();
@@ -119,7 +118,7 @@ function harness(cached: boolean) {
     exitButton: undefined,
     host: undefined,
     inCurrentView: () => true,
-    modals: { stack },
+    modals: { pausesPlay: stack.isOpen, stack },
     navigation: { setMode: vi.fn() },
     options: { onPauseChange, update: { offer } },
     pausable: true,

@@ -888,7 +888,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       pressDialog = next;
       leavePress = next
         ? stationLayer.open(
-            { backdrop: modal, close: () => back(), isolation: "dialog", pausesPlay: false },
+            { backdrop: modal, besidePlay: true, close: () => back(), isolation: "dialog" },
             next,
           )
         : undefined;
@@ -903,9 +903,9 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         ? confirmationLayer.open(
             {
               backdrop: confirmModal,
+              besidePlay: true,
               close: () => back(),
               isolation: "dialog",
-              pausesPlay: false,
             },
             nextConfirmation,
           )

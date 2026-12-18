@@ -910,11 +910,11 @@ export function createInteractionCard(
       leaveView ??= layer.open(
         {
           backdrop: modal,
+          besidePlay: true,
           close,
           focus: defaultFocus() ?? closeAction.element,
           foreground: { skip: () => actionRoot.resolveForeground(skip) },
           isolation: "dialog",
-          pausesPlay: false,
           restore: () => returnFocus,
         },
         card.frame,

@@ -165,8 +165,7 @@ it loads, the web app manifest and its icons, every file under `public/art/`
 except `app-icon/`.
 Each update group ([`src/build/precache/precachePlugin.ts`](build/precache/precachePlugin.ts)) ships
 as a gzip archive at `/.game-kit/group-<sha256>.bin`, served as emitted without
-HTTP coding, and as a decoded copy at `/.game-kit/archive-<sha256>-0.bin` for
-installed builds on GameKit 0.72.0 or earlier. `/.game-kit/build.json` is served
+HTTP coding. `/.game-kit/build.json` is served
 `no-store`, and each manifest and group archive as immutable (Game Kit's
 `GAME_FILE_RULES`, written by `securityHeadersPlugin` in [`vite.config.ts`](../vite.config.ts)).
 

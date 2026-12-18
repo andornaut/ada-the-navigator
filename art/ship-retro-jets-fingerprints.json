@@ -10,7 +10,7 @@
     "art/tools/ship-paths.ts": "25cdc2eb05c1d41764ee9923fa0fdd099865bc4c6c1f663192cfc7a9f72df240",
     "art/tools/ship-retro-jets.ts": "eadc2d1cd7ca7bad0dbbd4115fb8a678d4401617db86d6e582bbf8849a341140",
     "art/tools/ship-surface.ts": "672c9c0863fde36d22d59c3c2fc74d0bfb6770228c30241fed64d317973451d2",
-    "package-lock.json": "1679d16a5100ea59b6d0d25898f02a503cffa6fed7ed70e3e4121f6f8bee6c19",
+    "package-lock.json": "1af9d7ce446e5098b94a20d64e332d6199efcebd086ebe41a6f3f9e7d75529ab",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {

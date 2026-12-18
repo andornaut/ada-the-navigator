@@ -136,7 +136,7 @@ function overlay(...names: string[]) {
     const created = createModalLayer(html(modal));
     return {
       ...created,
-      open: (options: { close?: () => void; pausesPlay?: boolean; pinned?: boolean } = {}) =>
+      open: (options: { besidePlay?: boolean; close?: () => void; pinned?: boolean } = {}) =>
         created.open(options, html(dialog)),
     };
   };
@@ -274,12 +274,13 @@ describe("modal stack", () => {
     const stop = f.held.stack.subscribe(listener);
     const station = f.layer("station");
     const resource = f.layer("resource");
-    const leaveStation = station.open({ pausesPlay: false });
+    const leaveStation = station.open({ besidePlay: true });
     expect(f.held.stack.isOpen()).toBe(true);
-    expect(f.held.stack.pauses()).toBe(false);
+    expect(f.held.pausesPlay()).toBe(false);
     const leaveResource = resource.open();
-    expect(f.held.stack.pauses()).toBe(true);
+    expect(f.held.pausesPlay()).toBe(true);
     leaveResource();
+    expect(f.held.pausesPlay()).toBe(false);
     leaveStation();
     expect(f.held.stack.isOpen()).toBe(false);
     // Once on subscribe, then each open and close.

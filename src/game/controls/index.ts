@@ -535,7 +535,7 @@ export function createControls(scene: Scene, options: ControlsOptions): Controls
     (update?.isOpen() ?? false);
   // A card that pauses play is open on the modal stack, or the Paused card's views show, its map
   // page included.
-  const modalOpen = (): boolean => modals.stack.pauses() || pause.isOpen();
+  const modalOpen = (): boolean => modals.pausesPlay() || pause.isOpen();
   const syncNavigationEntry = () => {
     navigation.setMode(pausable && !pause.mapOpen() ? "pause" : "menu");
     pauseButton.hidden = false;

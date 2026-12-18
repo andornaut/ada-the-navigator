@@ -69,7 +69,7 @@ export function createRestartCard(
     modal.hidden = !open;
     root.classList.toggle(`ada-${kind}-open`, open);
     if (open) {
-      leaveView ??= layer.open({ close: cancelRestart, focus: cancel, pausesPlay: false }, frame);
+      leaveView ??= layer.open({ besidePlay: true, close: cancelRestart, focus: cancel }, frame);
     } else {
       leaveView?.();
       leaveView = undefined;

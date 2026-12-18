@@ -23,8 +23,7 @@ compression settings and source fingerprints with comparisons.
 
 Game Kit serves gzip group archives independently of HTTP content encoding.
 Count the archive requests the browser makes, the encoded body bytes, and the
-complete deployable file inventory separately. The deployable inventory also
-includes decoded copies used by older installed clients.
+complete deployable file inventory separately.
 
 The deferred game loads Phaser and the authored geometry in separate groups.
 Both groups are reusable across updates if their contents stay the same.
