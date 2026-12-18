@@ -242,9 +242,11 @@ The game coordinator submits approved ad hoc deliveries with
 `delivery-kit deliver ada-the-navigator --key KEY`. Persisted desired control
 governs admission to both kinds of delivery.
 
-`delivery-kit.json` names the app `ada-the-navigator`, schedules hourly
-deliveries with `cron` `0 * * * *` in the system time zone and sets
-`deploy.mode` to `cloudflare`. Delivery Kit takes the remote, the delivered
+`delivery-kit.json` schedules hourly deliveries with `cron` `0 * * * *` in the
+system time zone and sets `deploy.mode` to `cloudflare`. It names no app:
+Delivery Kit takes the app `ada-the-navigator` from the Coordination Kit entry
+whose path holds the file. It sets no `loadLimit`, so the runner's load limit is
+twice the CPU count. Delivery Kit takes the remote, the delivered
 branch and the GitHub repository from the checkout's only remote and its remote
 HEAD. A pushed range that changes only Markdown, `art/` or `gameplay/`
 files (`deploy.skipPattern`) does not deploy. When all changed paths are under
