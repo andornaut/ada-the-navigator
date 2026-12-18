@@ -108,8 +108,12 @@ export function snapshot(checkout = root) {
       );
     })
     .sort();
+  // Agent skills are tracked for agents, not inputs to any check.
   const unsupported = candidates.filter(
-    (name) => !files.includes(name) && !/^(?:AGENTS|CLAUDE|GEMINI)(?:\.local)?\.md$/.test(name),
+    (name) =>
+      !files.includes(name) &&
+      !/^(?:AGENTS|CLAUDE|GEMINI)(?:\.local)?\.md$/.test(name) &&
+      !/^\.(?:agents|claude)\/skills\//.test(name),
   );
   if (unsupported.length) {
     throw new Error(`Unsupported source paths: ${unsupported.join(", ")}`);
