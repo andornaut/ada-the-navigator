@@ -2,7 +2,10 @@ node_modules/
 .cloudflare/
 .wrangler/
 .worktrees/
-.claude/
+/.agents/*
+!/.agents/skills/
+/.claude/*
+!/.claude/skills/
 .codex/
 var/
 .dev.vars
