@@ -172,7 +172,7 @@ export function admitRequiredFormation(
   const projection = { ...flight, objects: [...formation.occupants] };
   const placement = questGuardPlacementContext(content, projection);
   const arrivals = arrivalPoints(flight);
-  const settled = { ...placement, arrivals: [], ignorePlayer: true };
+  const settled = { ...placement, arrivals: [], playerAbsent: true };
   const everyone = stationPopulationObjects(projection).map(({ id }) => id);
   const allPopulation = new Set(everyone);
   const rank = (offset: Vec): SpotRank => {

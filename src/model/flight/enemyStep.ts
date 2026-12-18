@@ -632,7 +632,7 @@ export function enemies(
         dormantPackMembers,
         dt,
         enemyDrift: drift,
-        engagementDenied: !admissions.has(object.id),
+        engagementHeld: !admissions.has(object.id),
         fireDelay,
         ...(command ? { escortTarget: command.target } : {}),
         initialPackSizes: combat(flight).initialPackSizes,

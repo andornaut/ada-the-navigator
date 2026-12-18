@@ -352,7 +352,7 @@ export function evictCourierAmbient(
               {
                 ...context,
                 ignoreIds: new Set([...ambientIds].filter((id) => id !== object.id)),
-                ignorePlayer: true,
+                playerAbsent: true,
               },
               actors,
             ),

@@ -366,7 +366,7 @@ function formationClears(
           .map(({ id }) => id)
           .filter((id) => !keep.includes(id)),
       ),
-      ignorePlayer: !player,
+      playerAbsent: !player,
     },
     placed,
   );

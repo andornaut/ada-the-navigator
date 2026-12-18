@@ -75,7 +75,7 @@ export function questGuardHomePorts(context: StationPlacementContext): LegacyGua
       distance >= minimum &&
       distance <= minimum + ENEMY_AVOIDANCE.clearance &&
       stationFormationClear(
-        { ...context, ignoreIds: new Set(actors.map((actor) => actor.id)), ignorePlayer: true },
+        { ...context, ignoreIds: new Set(actors.map((actor) => actor.id)), playerAbsent: true },
         actors,
       )
     );

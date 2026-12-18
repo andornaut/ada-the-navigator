@@ -578,10 +578,10 @@ export function prepareNextPhantomEncounter(context: PhantomContext): void {
     objects: [...objects, ...fixed],
     world: { notables: {}, version: 1 },
   });
-  const placement = (objects: readonly SpaceObject[], ignorePlayer: boolean) => ({
+  const placement = (objects: readonly SpaceObject[], playerAbsent: boolean) => ({
     ...questGuardPlacementContext(context.content, placementFlight(objects)),
     fixedIds: new Set([PHANTOM_FLAGSHIP]),
-    ignorePlayer,
+    playerAbsent,
     waypoint: state.waypoint,
   });
   const placed =

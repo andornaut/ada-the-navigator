@@ -18,7 +18,7 @@ const observation = (state: EnemyState): EnemyContext => ({
   adaWidth: 20,
   aim: 1,
   dt: 1 / 60,
-  engagementDenied: false,
+  engagementHeld: false,
   initialPackSizes: {},
   peers: [state],
   player: { x: -half + 60, y: -half + 30 },

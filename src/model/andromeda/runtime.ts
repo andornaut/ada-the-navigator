@@ -425,8 +425,8 @@ function reserveAndromedaCourier(context: ChapterContext): void {
     {
       ...placement,
       ignoreAmbient: true,
-      ignorePlayer: true,
       plannedClear: () => true,
+      playerAbsent: true,
       stage: progress.stage,
     },
     leg,
