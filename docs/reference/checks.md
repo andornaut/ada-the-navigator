@@ -209,7 +209,7 @@ names its commit without Git metadata.
 Local starts are refused when one-minute load is at least 20. `--ci` skips only
 this local resource check and requires `GITHUB_ACTIONS=true` plus
 `RUNNER_ENVIRONMENT=github-hosted`. Hosted CI uses the same Docker isolation and
-emits the required `Lint` and `Test` checks.
+emits the `Lint` and `Test` checks.
 The separate `AI attributions` workflow uses the canonical attribution action.
 
 Do not change source between start and collect. Fingerprints include allowed
@@ -232,8 +232,11 @@ own locked `cf` version. The container's `build` category runs only `bundle`.
 
 The Delivery Kit root runner, installed at the Games Workspace root, uses the same
 gate and push path for the exact local `main` commit on scheduled and
-user-authorized ad hoc deliveries. The hosted workflow deploys the admitted
-artifact after required exact-commit CI passes and the remote commit matches.
+user-authorized ad hoc deliveries. After each push, the runner waits until
+every push workflow run on the exact commit, except `delivery-artifact.yml`,
+has passed with every job passed or skipped. The hosted workflow deploys the
+admitted artifact after every other push run on the commit passes and the
+remote commit matches.
 The game coordinator submits approved ad hoc deliveries with
 `delivery-kit deliver ada-the-navigator --key KEY`. Persisted desired control
 governs admission to both kinds of delivery.

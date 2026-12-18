@@ -3,9 +3,6 @@
   "app": "ada-the-navigator",
   "cron": "0 * * * *",
   "gate": ["make typecheck", "make boot-smoke"],
-  "ci": {
-    "requiredNames": ["AI attributions", "Changes", "Lint", "Test"]
-  },
   "deploy": {
     "mode": "cloudflare",
     "skipPattern": "(\\.md$|^art/|^gameplay/)"

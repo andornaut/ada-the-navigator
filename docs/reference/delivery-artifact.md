@@ -17,11 +17,10 @@ owns admission, artifact retention, CI verification and the protected upload.
   [`cloudflare.config.ts`](../../cloudflare.config.ts) declares for the
   assets-only Worker, which has no entrypoint. The deploy job validates the
   Build Output and deploys it with the shared workflow's own `cf` lock.
-- The required checks are `AI attributions` from `ai-attributions.yml` and
-  `Changes`, `Lint`, and `Test` from `test.yml`. They match
-  `ci.requiredNames` in `delivery-kit.json`, which the shared job reads from
-  the admitted commit. It verifies the newest eligible push runs for the
-  exact commit.
+- Before upload, the deploy job waits for every other push workflow run on
+  the admitted commit to pass: the newest run of `ai-attributions.yml` and
+  `test.yml`, with every job passed or skipped. It fails early when one has
+  already failed. The shared workflow does not read `delivery-kit.json`.
 - The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It holds
   the validated Build Output directory and a root manifest. A deploy retry in the same run can consume
   its earlier successful producing attempt by ID and digest. A rebuild
@@ -36,10 +35,11 @@ canonical launcher's `--resource` and `--ulimit` flags.
 The build depends on the shared admission action's eligibility result,
 and deploy depends on build. Confirmed absent admission skips both jobs.
 An indeterminate result stops eligibility. An admitted build still verifies
-the exact actor, workflow, revision and tag.
+the exact actor, workflow, revision and tag. The caller runs on every push to
+`main`, and the Delivery Kit runner's CI wait excludes it.
 
 The Test job uses the same pinned admission action on main pushes and keeps
-its required context and classifier. A successful `admitted` result runs
+its job names and classifier. A successful `admitted` result runs
 `make test` while the shared producer builds the deployable output. A
 skipped, absent, indeterminate, or failed probe keeps `make test build`
 and its build evidence. Both lanes retain test logs and source receipts.
