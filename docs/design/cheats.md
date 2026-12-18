@@ -58,17 +58,3 @@ what it clears and keeps.
   and new repeatable jobs and activities still pay their usual rewards.
   Cancel or X returns to Cheats. A failed write leaves the save and current view
   in place.
-
-## Work items
-
-| ID       | Title                                                                    | Link                               |
-| -------- | ------------------------------------------------------------------------ | ---------------------------------- |
-| ada-0215 | Define the browser-only cheats and run-only grants                       | [ada-0215.md](../work/ada-0215.md) |
-| ada-0311 | Add session-only cheats, Show tips again, the FPS counter and Reset save | [ada-0311.md](../work/ada-0311.md) |
-| ada-0317 | Keep Show tips again effective in the stored save during a cheat session | [ada-0317.md](../work/ada-0317.md) |
-| ada-0319 | Apply Art's Cheats card review and wire the FPS counter icon             | [ada-0319.md](../work/ada-0319.md) |
-| ada-0356 | Fit Cheats in two columns and open it from game navigation               | [ada-0356.md](../work/ada-0356.md) |
-| ada-0372 | Keep full-save restart on the Start screen                               | [ada-0372.md](../work/ada-0372.md) |
-| ada-0382 | Remove the cheat session so cheats act on the real save                  | [ada-0382.md](../work/ada-0382.md) |
-| ada-0415 | Refill ammunition through Unlock all weapons                             | [ada-0415.md](../work/ada-0415.md) |
-| ada-0650 | Align multi-button rows in button stacks                                 | [ada-0650.md](../work/ada-0650.md) |

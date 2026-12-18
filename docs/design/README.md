@@ -1,6 +1,6 @@
 # Design
 
-Area pages summarize the design and index their work items. The [UI topic notes](ui/README.md)
+Area pages summarize the design. The [UI topic notes](ui/README.md)
 document individual interface contracts.
 The [documentation index](../README.md) links the detailed references, and
 the [work-file guide](../work/README.md) explains the linked work records.

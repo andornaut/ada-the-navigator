@@ -1,7 +1,7 @@
 # UI design notes
 
 These pages describe individual interface contracts. See the [UI area](../ui.md) for its design
-summary and work index.
+summary.
 
 - [Typed layout consumers](ui-layout-tree.md) covers component boundaries, action ownership,
   and modal routing.
