@@ -7,6 +7,7 @@ import { snapshot } from "./checks.mjs";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const commands = { lint: "make lint", test: "make test", "test-build": "make test build" };
+const started = performance.now();
 const [action, mode, status, ...extra] = process.argv.slice(2);
 if (
   !Object.hasOwn(commands, mode) ||
@@ -74,3 +75,12 @@ if (action === "begin") {
   save("verification.json", proof);
   process.exitCode = proof.stable ? proof.exitCode : 125;
 }
+// Stays off stdout, like the launcher's events, so the hosted log shows the cost of each action.
+console.error(
+  JSON.stringify({
+    event: "ci-evidence",
+    action,
+    mode,
+    elapsedMs: Math.round(performance.now() - started),
+  }),
+);

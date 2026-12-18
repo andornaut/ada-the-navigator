@@ -106,6 +106,9 @@ diff entirely under `docs/`. A forced push, a new branch, a manual run,
 a base that is not an ancestor or a failed `Changes` job runs `Test`.
 Both Make jobs set up Node.js from `.nvmrc` and use pinned Docker and Buildx.
 `tools/ci-evidence.mjs` records the command, exit code and source fingerprints.
+On stderr, it logs a `ci-evidence` event with each action's elapsed time, and
+`tests/container/run` logs a `source-snapshot` event for the source snapshots
+taken before and after the checks.
 Both jobs retain their logs and receipts as CI artifacts. A successful legacy
 build also retains the verified Build Output copy as `build-output/`. `AI attributions` is a separate
 workflow.

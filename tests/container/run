@@ -125,45 +125,95 @@ excluded() {
     return 1
 }
 contained() {
-    local path=$1 resolved relative
+    local path=$1 resolved name
     resolved=$(realpath -m -- "${checkout}/$(dirname -- "${path}")")
+    name=$(basename -- "${path}")
+    contained_in "${path}" "${resolved}" "${name}"
+}
+# Checks a path whose parent directory resolves to $2 and whose last component is $3.
+contained_in() {
+    local path=$1 resolved=$2 name=$3 relative
     case "${resolved}" in
         "${checkout}"|"${checkout}"/*) ;;
         *) printf 'Source path escapes checkout: %s\n' "${path}" >&2; return 2 ;;
     esac
     if [[ ${resolved} == "${checkout}" ]]; then
-        relative=$(basename -- "${path}")
+        relative=${name}
     else
         relative=${resolved#"${checkout}/"}
         if excluded "${relative}" || excluded "${relative}/"; then
             printf 'Source parent resolves to an excluded location: %s\n' "${path}" >&2
             return 2
         fi
-        relative+=/$(basename -- "${path}")
+        relative+=/${name}
     fi
     if excluded "${relative}"; then printf 'Source path resolves to an excluded location: %s\n' "${path}" >&2; return 2; fi
 }
+# Sets directory and name to dirname and basename of a relative path, without a process per call.
+split_path() {
+    local trimmed=$1
+    while [[ ${trimmed} == */ ]]; do trimmed=${trimmed%/}; done
+    name=${trimmed##*/}
+    directory=.
+    if [[ ${trimmed} == */* ]]; then
+        directory=${trimmed%/*}
+        while [[ ${directory} == */ ]]; do directory=${directory%/}; done
+    fi
+}
+# One realpath call resolves every parent directory: a call per path cost most of the snapshot's
+# time.
 collect_source() {
-    local root=$1 prefix=$2 path relative entries
+    local root=$1 prefix=$2 path relative entries directory name index
+    local -a paths=() names=() path_parents=() directories=() resolved=()
+    local -A parents=()
     entries=${scratch}/git-files-$(printf '%s' "${root}" | sha256sum | cut -c1-16)
     "${git_metadata[@]}" -C "${root}" ls-files --cached --others --exclude-standard -z > "${entries}"
     while IFS= read -r -d '' path; do
         relative=${prefix}${path}
         if excluded "${relative}"; then continue; fi
-        contained "${relative}"
+        split_path "${relative}"
+        # The slash keeps keys such as @ and * literal.
+        if [[ -z ${parents["/${directory}"]+set} ]]; then
+            parents["/${directory}"]=${#directories[@]}
+            directories+=("${directory}")
+        fi
+        paths+=("${path}")
+        names+=("${name}")
+        path_parents+=("${parents["/${directory}"]}")
+    done < "${entries}"
+    if (( ${#directories[@]} )); then
+        for directory in "${directories[@]}"; do printf '%s/%s\0' "${checkout}" "${directory}"; done > "${entries}.parents"
+        xargs -0 realpath -m -z -- < "${entries}.parents" > "${entries}.resolved"
+        mapfile -d '' -t resolved < "${entries}.resolved"
+        if (( ${#resolved[@]} != ${#directories[@]} )); then
+            printf 'Cannot resolve source directories under %s.\n' "${root}" >&2
+            return 2
+        fi
+    fi
+    for index in "${!paths[@]}"; do
+        path=${paths[${index}]}
+        relative=${prefix}${path}
+        contained_in "${relative}" "${resolved[${path_parents[${index}]}]}" "${names[${index}]}"
         if [[ -d ${root}/${path} && ! -L ${root}/${path} ]]; then
             if [[ -e ${root}/${path}/.git ]]; then collect_source "${root}/${path}" "${relative}/"; fi
         elif [[ -e ${root}/${path} || -L ${root}/${path} ]]; then
             printf '%s\0' "${relative}"
         fi
-    done < "${entries}"
+    done
 }
+# Records the snapshot's timing, so a hosted run's log shows the cost of each pass.
 snapshot() {
-    local output=$1
+    local output=$1 phase=$2 started collected finished files
+    started=${EPOCHREALTIME//[!0-9]/}
     collect_source "${checkout}" '' > "${scratch}/source.list"
+    collected=${EPOCHREALTIME//[!0-9]/}
     tar --create --file "${output}" --directory "${checkout}" \
         --null --verbatim-files-from --no-recursion --files-from "${scratch}/source.list"
     chmod 0644 "${output}"
+    finished=${EPOCHREALTIME//[!0-9]/}
+    files=$(tr -cd '\0' < "${scratch}/source.list" | wc -c)
+    printf '{"event":"source-snapshot","phase":"%s","files":%s,"collectMs":%s,"elapsedMs":%s}\n' \
+        "${phase}" "${files}" "$(( (collected - started) / 1000 ))" "$(( (finished - started) / 1000 ))" >&2
 }
 admission_path=
 if [[ -n ${CHECK_ADMISSION:-} ]]; then
@@ -205,7 +255,7 @@ source_dirty=false
 if [[ -n $("${git_metadata[@]}" -C "${checkout}" status --porcelain=v1 --untracked-files=all) ]]; then source_dirty=true; fi
 source_hash=
 if [[ ${action} != exec ]]; then
-    snapshot "${scratch}/source.tar"
+    snapshot "${scratch}/source.tar" before
     source_hash=$(sha256sum "${scratch}/source.tar" | cut -d ' ' -f1)
     before=$("${git_metadata[@]}" -C "${checkout}" status --porcelain=v1 --untracked-files=all; printf '%s\n%s\n' "${revision}" "${source_hash}")
 fi
@@ -367,7 +417,7 @@ else
 fi
 if [[ ${action} != exec ]]; then
     if [[ -e ${marker_path} || -L ${marker_path} ]]; then printf 'Source has active writable execution: %s\n' "${marker_path}" >&2; exit 125; fi
-    snapshot "${scratch}/after.tar"
+    snapshot "${scratch}/after.tar" after
     after=$("${git_metadata[@]}" -C "${checkout}" status --porcelain=v1 --untracked-files=all; "${git_metadata[@]}" -C "${checkout}" rev-parse HEAD; sha256sum "${scratch}/after.tar" | cut -d ' ' -f1)
     if [[ ${before} != "${after}" ]]; then printf '%s\n' 'Discarding check result: source changed during verification.' >&2; exit 125; fi
 fi
