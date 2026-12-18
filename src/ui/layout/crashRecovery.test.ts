@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 
+import { TEXT_BUTTON } from "../../data/layout.ts";
 import { loadingFailureLayout } from "./core/loadingFailureLayout.ts";
 import { CRASH_RECOVERY_STYLE } from "./crashRecovery.ts";
 
@@ -44,4 +45,12 @@ it("balances the crash title and retains the short viewport bottom inset", () =>
     "margin-block-end:18px;",
     "margin-block-end:14px;",
   ]);
+});
+
+it("draws crash button labels in the standard text button label weight", () => {
+  // art/controls.md: the crash screen's buttons follow the standard text button rows.
+  const [action] = declarations(
+    ".crash-panel > button.crash-button,\n.crash-panel > .crash-actions > button.crash-button",
+  );
+  expect(action).toContain(`font-weight:${TEXT_BUTTON.label.weight};`);
 });

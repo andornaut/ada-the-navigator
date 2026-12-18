@@ -72,6 +72,7 @@ export const CRASH_RECOVERY_STYLE = `
   padding-inline: var(--ada-crash-action-inset, ${pixels(CRASH_RECOVERY.fallbackActionInset)});
   font-family: system-ui, sans-serif;
   font-size: var(--ada-crash-action-label, ${pixels(TEXT_BUTTON.label.size)});
+  font-weight: ${TEXT_BUTTON.label.weight};
   line-height: var(--ada-crash-action-line, normal);
   white-space: normal;
   overflow-wrap: anywhere;
