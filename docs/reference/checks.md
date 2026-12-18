@@ -236,7 +236,8 @@ user-authorized ad hoc deliveries. After each push, the runner waits until
 every push workflow run on the exact commit, except `delivery-artifact.yml`,
 has passed with every job passed or skipped. The hosted workflow deploys the
 admitted artifact after every other push run on the commit passes and the
-remote commit matches.
+remote commit matches. When a later push cancels the commit's push runs, both
+report the delivery as superseded, not failed, and do not deploy it.
 The game coordinator submits approved ad hoc deliveries with
 `delivery-kit deliver ada-the-navigator --key KEY`. Persisted desired control
 governs admission to both kinds of delivery.

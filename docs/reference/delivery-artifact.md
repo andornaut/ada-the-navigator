@@ -20,7 +20,10 @@ owns admission, artifact retention, CI verification and the protected upload.
 - Before upload, the deploy job waits for every other push workflow run on
   the admitted commit to pass: the newest run of `ai-attributions.yml` and
   `test.yml`, with every job passed or skipped. It fails early when one has
-  already failed. The shared workflow does not read `delivery-kit.json`.
+  already failed. When a later push to `main` cancels one of those runs, the
+  delivery is superseded: it ends without deploying or failing and the later
+  commit's delivery decides. The shared workflow does not read
+  `delivery-kit.json`.
 - The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It holds
   the validated Build Output directory and a root manifest. A deploy retry in the same run can consume
   its earlier successful producing attempt by ID and digest. A rebuild
