@@ -22,8 +22,8 @@ decided or delivered, and why, in a line or two each.
 - Only `main` edits design index tables and approved scope. Approval commits the work-file stub
   and its index row on `main`, and that commit allocates the ID.
 - Workers edit only their own work file and the design prose that ships with their feature.
-  Integration sets `status: done` with the landing commit. The delivery receipt records deployment
-  when a release is required.
+  The owner sets `status: done` with the shipped revision in the Outcome; Coordination Kit's
+  `work verify` closes the item once that commit is on `origin/main` with green CI.
 - A changed or reverted decision is a new work item with `supersedes`. A finished item's outcome
   is never rewritten.
 - Work files are public: no session IDs, hostnames, local home-directory paths or quoted
