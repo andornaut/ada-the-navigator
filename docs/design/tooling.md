@@ -95,3 +95,4 @@ Reference: [checks](../reference/checks.md), [container adoption](../reference/c
 | ada-0779 | Memoize enemy fire order with getOrInsertComputed                         | [ada-0779.md](../work/ada-0779.md) |
 | ada-0781 | Adopt Art Kit 0.43.0                                                      | [ada-0781.md](../work/ada-0781.md) |
 | ada-0782 | Adopt Game Kit 0.180.0                                                    | [ada-0782.md](../work/ada-0782.md) |
+| ada-0787 | Adopt Game Kit 0.181.0                                                    | [ada-0787.md](../work/ada-0787.md) |
