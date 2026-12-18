@@ -107,7 +107,7 @@ the same grid cells around Ada.
 
 ### Assets and build
 
-- **Shared kits:** game-kit, art-kit and delivery-kit are installed from their
+- **Shared kits:** game-kit and art-kit are installed from their
   version-pinned GitHub release tarballs in `package.json`, with checksum integrity
   in `package-lock.json`.
 - **Icons:** the build writes each icon in [`src/build/pages/icons.ts`](build/pages/icons.ts) again

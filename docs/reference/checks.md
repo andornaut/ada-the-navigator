@@ -230,7 +230,7 @@ HEAD. A pushed range that changes only Markdown, `art/` or `gameplay/`
 files (`deploy.skipPattern`) does not deploy. When all changed paths are under
 `docs/` and no deployment is pending, the runner pushes the exact commit and
 starts CI without a local gate or deployment. Delivery messages go to this app's
-Coordination Kit address; the root runner's `start --notify` adds other
+Coordination Kit address; `runner start --notify` adds other
 recipients. The monitor schedule and existing OAuth authentication remain
 in place. Credentials are not part of the repository. No manual deployment is
 part of this procedure.

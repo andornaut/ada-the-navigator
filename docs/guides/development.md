@@ -1,8 +1,8 @@
 # Development
 
 Ada uses [Phaser](https://phaser.io/), TypeScript and Vite. The
-[package manifest](../../package.json) and [lockfile](../../package-lock.json) pin art-kit, game-kit and
-delivery-kit. The [source architecture](../../src/README.md) describes how the game uses them.
+[package manifest](../../package.json) and [lockfile](../../package-lock.json) pin art-kit and
+game-kit. The [source architecture](../../src/README.md) describes how the game uses them.
 
 ## Run locally
 

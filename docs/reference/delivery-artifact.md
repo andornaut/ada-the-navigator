@@ -11,17 +11,17 @@ owns admission, artifact retention, CI verification and the protected upload.
 ## Ada inputs
 
 - `make build` builds the exact checkout with frozen dependencies and exports
-  the Cloudflare Build Output to the default `build_output`,
-  `.cloudflare/output/v1`, with the site, including `.game-kit/`, in
+  the Cloudflare Build Output to `.cloudflare/output/v1`, the fixed path the
+  shared workflow reads, with the site, including `.game-kit/`, in
   `workers/default/assets/`. `worker_name` is `ada-the-navigator`, the name
   [`cloudflare.config.ts`](../../cloudflare.config.ts) declares for the
   assets-only Worker, which has no entrypoint. The deploy job validates the
   Build Output and deploys it with the shared workflow's own `cf` lock.
 - Before upload, the deploy job waits for every other push workflow run on
   the admitted commit to pass: the newest run of `ai-attributions.yml` and
-  `test.yml`, with every job passed or skipped. It fails early when one has
-  already failed. When a later push to `main` cancels one of those runs, the
-  delivery is superseded: it ends without deploying or failing and the later
+  `test.yml`, with every job passed or skipped. It fails when one fails.
+  When a later push to `main` cancels one of those runs, the delivery is
+  superseded: it ends without deploying or failing and the later
   commit's delivery decides. The shared workflow does not read
   `delivery-kit.json`.
 - The artifact is named `delivery-kit-<run-id>-<producing-attempt>`. It holds
