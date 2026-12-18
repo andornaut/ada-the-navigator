@@ -1,5 +1,5 @@
 # The source toolchain provides Node, ShellCheck and the non-root check user.
-FROM node:24.24.0@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS toolchain
+FROM node:26.15.0@sha256:dbb2466ce9312874d6fb2e7424c0b85a11ba3da17d1c322d0760c78c47d031ff AS toolchain
 
 # keep=true exempts the check images from the host's scheduled Docker image prune.
 LABEL keep=true
