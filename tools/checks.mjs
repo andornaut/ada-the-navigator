@@ -113,7 +113,7 @@ export function snapshot(checkout = root) {
     (name) =>
       !files.includes(name) &&
       !/^(?:AGENTS|CLAUDE|GEMINI)(?:\.local)?\.md$/.test(name) &&
-      !/^\.(?:agents|claude)\/skills\//.test(name),
+      !/^\.(?:agents|claude)\/skills(?:\/|$)/.test(name),
   );
   if (unsupported.length) {
     throw new Error(`Unsupported source paths: ${unsupported.join(", ")}`);

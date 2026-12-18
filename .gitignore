@@ -5,7 +5,7 @@ node_modules/
 /.agents/*
 !/.agents/skills/
 /.claude/*
-!/.claude/skills/
+!/.claude/skills
 .codex/
 var/
 .dev.vars
