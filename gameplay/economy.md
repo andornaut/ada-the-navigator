@@ -537,8 +537,8 @@ gives three world pickups' worth, as the table lists. A new weapon includes
 starting ammo of two shop packs. The shop shows the ammo name and its pack size on separate
 lines, for example "Rapid Missile ammo" and "×90". A pack that would pass the
 ammunition cap fills the weapon to the cap at the full pack price. Ammunition
-persists across flights and the jump home. A duplicate Multi-Laser grants a
-shop pack of ammo.
+persists across flights and the jump home. Finding a weapon Ada already owns
+grants one shop pack of its ammo instead.
 
 | Weapon        | Unit     | Drop weight | World pickup | Shop pack | Starting ammo |
 | ------------- | -------- | ----------: | -----------: | --------: | ------------: |
