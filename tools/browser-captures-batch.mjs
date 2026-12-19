@@ -8730,8 +8730,8 @@ export function batchCaptures(ctx) {
 
   // A station's target details card (art/layout.md "Target details") at 720x360 and on the
   // notched phone: Sunflower's nearest station 240 right and 60 up of Ada, outside docking range,
-  // as a held delivery's tracked pickup (Quest, Dock, Untrack and Close) and as a tracked point
-  // (Dock, Untrack and Close). Saves target-card-<fixture>-<view>.png and target-card.json with
+  // as a held delivery's tracked pickup (Quest, Untrack, Dock and Close) and as a tracked point
+  // (Untrack, Dock and Close). Saves target-card-<fixture>-<view>.png and target-card.json with
   // the card, each footer face and the natural face width of each label Use, Quest, Track and
   // Close can show, in logical px, then fails on a footer face other than one 48 high line or a
   // body that scrolls.

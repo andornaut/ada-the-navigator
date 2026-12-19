@@ -32,20 +32,6 @@ export function resourceFooterTree(
             },
           },
         ]),
-    ...(useLabel === null
-      ? []
-      : [
-          {
-            component: "button" as const,
-            key: `use:${useLabel}`,
-            kind: "component" as const,
-            props: {
-              actionId: "resource-use" as const,
-              label: useLabel,
-              role: "secondary" as const,
-            },
-          },
-        ]),
     ...(trackingLabel === null
       ? []
       : [
@@ -56,6 +42,20 @@ export function resourceFooterTree(
             props: {
               actionId: "resource-track" as const,
               label: trackingLabel,
+              role: "secondary" as const,
+            },
+          },
+        ]),
+    ...(useLabel === null
+      ? []
+      : [
+          {
+            component: "button" as const,
+            key: `use:${useLabel}`,
+            kind: "component" as const,
+            props: {
+              actionId: "resource-use" as const,
+              label: useLabel,
               role: "secondary" as const,
             },
           },

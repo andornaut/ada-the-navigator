@@ -975,7 +975,7 @@ token above; strings are Gameplay's.
 | Projects       | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                           | None         |
 | Trade          | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
 | Shop detail    | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                                                                                                                            | None         |
-| Target details | Header with the target's title, close X. Kind and distance, then the reason when Use is disabled, in the body. Footer: Quest, Use, Track or Untrack, then primary Close ([Target details](#target-details))                                                                                                                              | Body         |
+| Target details | Header with the target's title, close X. Kind and distance, then the reason when Use is disabled, in the body. Footer: Quest, Track or Untrack, Use, then primary Close ([Target details](#target-details))                                                                                                                              | Body         |
 | Achievements   | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred                                                                                                  | Body         |
 
 The Paused card shows no objective or job lines. Both columns start at the same
@@ -1466,7 +1466,7 @@ When the route drops To to a second row, the card refits to the taller body.
 
 Pressing a world marker opens the Small resource card
 (`src/ui/resource/resourceCard.ts`) for its target. The footer holds, in order,
-Quest, the target's Use action (such as Dock or Talk), Track or Untrack, and
+Quest, Track or Untrack, the target's Use action (such as Dock or Talk), and
 primary Close; each shows only where the target offers it, and a disabled Use
 keeps its slot.
 
@@ -1475,9 +1475,9 @@ keeps its slot.
   alone centres.
 - Otherwise the Kit footer grid (`footerGrid` on `createKitCard`): two equal
   columns `BUTTON_GAP` apart, rows `STACK_BUTTON_GAP` apart, filled left to
-  right with Close last, so four actions end with Close at the bottom right. A
-  lone action on the last row centres. Reading and keyboard order follow the
-  rows.
+  right with Close last, so four actions put Quest and Track or Untrack on the
+  top row and Use and Close on the bottom row. A lone action on the last row
+  centres. Reading and keyboard order follow the rows.
 - A face wider than its column moves every action to one full-width column.
 
 | Footer       | Small card |
