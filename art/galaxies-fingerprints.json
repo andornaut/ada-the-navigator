@@ -13,8 +13,8 @@
     "art/tools/manifest.ts": "b3339e2176670a73a4e8421bd436a6c3d873c2668af4062412f40e9195760f9b",
     "art/tools/oklab.ts": "68890dcbfec4856c3aff916ab9d353d776fe0cfbcc7804ebafe4ddb3724e9fe4",
     "art/tools/projection.ts": "482fa09b0f0a2b330902b048ce21695e0afaae96472a3fcbcc647d6e30d0cf95",
-    "package-lock.json": "1af9d7ce446e5098b94a20d64e332d6199efcebd086ebe41a6f3f9e7d75529ab",
-    "package.json": "c17d327913ac6db4d875ed366ecabf81f38fd2d480362212c86969d61a6b2321",
+    "package-lock.json": "ec49cddac63289e464b11b69f59101f73831fc138e03ea7c5adfbb6bff69d972",
+    "package.json": "909b6180cacbcab6f4de7c93ba77333b3a4dd58ceb97e5807b30e14fd9e6d369",
     "public/art/andromeda/manifest.json": "c3f843a5d641db86a42a6a851f9bb0ae7644140084a37a634432dfa75e2de316",
     "public/art/cartwheel/manifest.json": "b949bfbf0581d48f06227295f9be5f5b625d26c88e053df502d0a0d72ebe5d37",
     "public/art/manifest.json": "09160281771b7cddc25c76c51316f5c3633b6f1a949aad55f3b39c46fbd4344b",
@@ -22,7 +22,7 @@
     "public/art/phantom/manifest.json": "97ead294f2a16d7e1aa170dedcd4c661038042235ab30fc4d6885749bd5e019f",
     "public/art/space-palette.json": "c89e3d0aec60821d5ea2b029b96a3bb6ecd55042e1fbc0c956c8758d3d746c64",
     "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
-    "public/art/whirlpool/manifest.json": "8ca3b10c52d4bd58be0387f98996eb939a3de23421f265e7deea0d2ea7a2f16d",
+    "public/art/whirlpool/manifest.json": "a4479dabe5ac869476944644b542a58524fb51075528b30a52f3d66110599607",
     "src/model/shipHeadingContract.ts": "8dada4f7907657198b209ff8302974739a644f138c2f5bac5d69754b23232a32"
   },
   "outputs": {
