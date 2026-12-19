@@ -447,24 +447,21 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 | Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                        | See below         |
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free               | By purchase order |
 
-Each weapon or equipment upgrade costs twice the price of its previous upgrade.
-Level 2 prices are the starting point. For weapons, the level 2 price starts at
-300 for Laser, increases by 25% for each later weapon in order and rounds up to
-the next 100. Apply rounding only to level 2, then double this price for level 3
-and double again for level 4. An unowned weapon's purchase price equals its
-level 2 upgrade price.
+Each weapon or equipment upgrade costs twice the price of its previous upgrade:
+the table sets level 2, level 3 doubles it and level 4 doubles it again. An
+unowned weapon's purchase price equals its level 2 upgrade price.
 
 | Upgrade       | Level 2 | Level 3 | Level 4 |
 | ------------- | ------: | ------: | ------: |
-| Laser         |     300 |     600 |    1200 |
+| Laser         |     400 |     800 |    1600 |
 | Multi-Laser   |     400 |     800 |    1600 |
 | Rapid Missile |     500 |    1000 |    2000 |
 | Heavy Missile |     600 |    1200 |    2400 |
 | Scattershot   |     800 |    1600 |    3200 |
 | Phaser        |    1000 |    2000 |    4000 |
 | Shield        |     450 |     900 |    1800 |
-| Engine tuning |     220 |     440 |     880 |
-| Tractor beam  |     190 |     380 |     760 |
+| Engine tuning |     350 |     700 |    1400 |
+| Tractor beam  |     250 |     500 |    1000 |
 
 Engine tuning raises Ada's top speed. See [ship speeds](ships.md#values) for
 how it compares with enemy craft. A purchased gear offer stays in the same
