@@ -134,7 +134,7 @@ const HOLO = {
 const AMMO = mat("#b4e67e", "#8fd14f", "#5e9a2e");
 const GLINT = mat("#ffffff", "#e3d6ea", "#c4afcc");
 const CACHE = {
-  body: mat("#a99dba", "#7a6f8c", "#544a66"),
+  body: mat("#e3cf98", "#c0a060", "#937a40"),
   lit: glow("#f0ddf8"),
   low: glow("#c4afcc"),
 };

@@ -68,7 +68,7 @@ Its rows are in the core manifest on `/art/pickups/pickups-sheet.svg`.
 
 | Tone         | Top       | Left wall | Right wall |
 | ------------ | --------- | --------- | ---------- |
-| Vault        | `#a99dba` | `#7a6f8c` | `#544a66`  |
+| Vault        | `#e3cf98` | `#c0a060` | `#937a40`  |
 | Band, lit A  | `#f0ddf8` |           |            |
 | Band, lit B  | `#c4afcc` |           |            |
 | Band, hidden | `#3a3448` | `#2a2536` | `#181425`  |
