@@ -505,12 +505,18 @@ ${UI_SCOPE} .ada-setting-note{
   color:${TEXT_TOKENS.supporting}
 }
 
-/* Install steps: the row icons, a gap, then the wrapped body text. */
+/* Install steps: the row icons, a gap, then the wrapped body text, its lines balanced and
+   left-aligned. The text takes its longest line's width (settings.ts fitSteps), so the icons
+   and text centre as one group. */
 ${UI_SCOPE} .ada-steps{
   display:flex;
   align-items:center;
+  justify-content:center;
   gap:${units(CONTROL_ROW.gap)};
   margin:0
+}
+${UI_SCOPE} .ada-steps>p{
+  text-wrap:balance
 }
 
 /* Native intrinsic sizing follows the labels and lets both columns wrap inside a narrow card. */

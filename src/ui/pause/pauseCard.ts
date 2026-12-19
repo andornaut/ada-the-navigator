@@ -163,11 +163,11 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
   let context: PauseContext = "pause";
   // The X, an outside tap, back and Escape take the bottom action: Resume in flight, else Close.
   const pausedClose = closeControl("close-pause", labels.close, dismiss);
-  // The Paused card's actions fill its body; it has no footer. Pause is Medium, Menu Small.
+  // The Paused card's actions fill its body; it has no footer. Pause and Menu are both Small.
   const paused = createKitCard(
     document,
     pausedClose,
-    { id: "ada-card-pause", size: "medium", title: labels.title },
+    { id: "ada-card-pause", size: "small", title: labels.title },
     () => [],
   );
   paused.card.dataset.dialog = "pause";
@@ -220,7 +220,6 @@ export function createPauseCards(root: HTMLElement, options: PauseOptions) {
       refresh();
     }
     actions.place(pauseColumns(next).map((column) => column.map((id) => buttons.get(id)!)));
-    paused.setSize(next === "pause" ? "medium" : "small");
     paused.setTitle(next === "pause" ? labels.title : labels.menuTitle);
     paused.card.dataset.navigation = next === "pause" ? "pause" : "menu";
     paused.card.dataset.menuContext = next;

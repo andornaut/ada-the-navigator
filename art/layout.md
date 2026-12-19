@@ -256,9 +256,10 @@ below.
   applies.
 - Families: every modal takes one family's width, never a content-fitted
   width. Large: Settings in two columns, Ship, Achievements, Cheats, Quests,
-  Map Quests and the Station pages. Medium: Paused, Settings in one column,
-  install steps. Small: Menu, Restart, the Cheats selective reset confirmation,
-  Update offer, resource and weapon details and Station decision dialogs. A
+  Map Quests and the Station pages. Medium: Settings in one column. Small:
+  Paused, Menu, install steps, Restart, the Cheats selective reset
+  confirmation, Update offer, resource and weapon details and Station decision
+  dialogs. A
   card created without a family is Medium. Settings is Large when its rows fit
   two columns and Medium when they take one.
 - Scrolling: a card taller than the content rect caps there and its body
@@ -961,7 +962,7 @@ token above; strings are Gameplay's.
 | Screen        | Groups (top to bottom)                                                                                                                                                                                                                                                                                                                   | Scroll group |
 | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | Settings      | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                                                                                                                            | Body         |
-| Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions in the body. Footer: centred secondary Back                                                                                                                                                                                                     | Body         |
+| Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions, lines balanced and left-aligned, in the body, centred with the glyphs as one group. Footer: centred secondary Back                                                                                                                             | Body         |
 | Update offer  | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge. The card itself takes focus on open                                                                                                                                | None         |
 | Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                                                                                                                            | Body         |
 | Menu          | Header, close. Equal-size action stack in the body: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. Faces `STACK_BUTTON_GAP` (8) apart; where the body would scroll, every gap shrinks by the overflow over the gap count, rounded up, to no less than `SPACING.rowGap` (4). No footer | Body         |

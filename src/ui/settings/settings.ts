@@ -19,6 +19,7 @@ import {
   type GraphicsContext,
   mountGraphicsStatus,
 } from "@andornaut/game-kit/runtime/web/view/dom/graphicsStatus";
+import { readFrameTurn } from "@andornaut/game-kit/runtime/web/view/dom/watchFrameTurn";
 
 import { CONTENT } from "../../data/content.ts";
 import { SETTINGS_STATE_LABELS } from "../../data/settingsCopy.ts";
@@ -650,7 +651,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   const stepsParts = createKitCard(
     document,
     closeControl("close-install-steps", () => closeSteps()),
-    { fontRole: FONT_ROLES.heading, id: "ada-card-install-steps", size: "medium", title: "" },
+    { fontRole: FONT_ROLES.heading, id: "ada-card-install-steps", size: "small", title: "" },
     () => presentedFooterActions(stepsParts.footer),
   );
   const { body: stepsBody, card: stepsCard, frame: stepsFrame } = stepsParts;
@@ -828,6 +829,30 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
   graphicsSize?.observe(buildInfo);
   window.addEventListener("resize", fitSettings);
   window.addEventListener(VIEW_SCALE_EVENT, fitSettings);
+  // The balanced steps text takes its longest drawn line's width, so the glyphs and the text
+  // centre as one group.
+  const fitSteps = (): void => {
+    if (disposed || stepsFrame.hidden) {
+      return;
+    }
+    stepsText.style.removeProperty("max-inline-size");
+    stepsParts.fit();
+    // Without line boxes to measure, the text keeps the body's full width.
+    if (!document.createRange) {
+      return;
+    }
+    const axis = readFrameTurn(document.documentElement) === 0 ? "width" : "height";
+    const range = document.createRange();
+    range.selectNodeContents(stepsText);
+    const width = Math.max(0, ...Array.from(range.getClientRects(), (line) => line[axis]));
+    if (width > 0) {
+      const room = Math.ceil(width / readViewUnit(stepsText));
+      stepsText.style.setProperty("max-inline-size", units(room));
+      stepsParts.fit();
+    }
+  };
+  window.addEventListener("resize", fitSteps);
+  window.addEventListener(VIEW_SCALE_EVENT, fitSteps);
   const stepsOpen = () => !stepsFrame.hidden;
   const closeSteps = () => {
     if (stepsOpen()) {
@@ -869,7 +894,7 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     leaveSettingsPressView = undefined;
     cardFrame.hidden = true;
     stepsFrame.hidden = false;
-    stepsParts.fit();
+    fitSteps();
     actionRoot.assertBound(stepsFrame);
     leaveStepsPressView = layer.open(
       {
@@ -958,6 +983,8 @@ export function createSettings(parent: HTMLElement, options: SettingsOptions) {
     stopInstallRow();
     window.removeEventListener("resize", fitSettings);
     window.removeEventListener(VIEW_SCALE_EVENT, fitSettings);
+    window.removeEventListener("resize", fitSteps);
+    window.removeEventListener(VIEW_SCALE_EVENT, fitSteps);
     arrangement.dispose();
     settingsCard.dispose();
     stepsParts.dispose();
