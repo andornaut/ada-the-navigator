@@ -51,8 +51,18 @@ export function createDetailCardFrame(
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
-  const card = createKitCard(document, close, { id, size: "small", title: "" }, () =>
-    presentedFooterActions(card.footer),
+  // A target's actions (Quest, Use, Track or Untrack, Close) that do not fit one row take two
+  // equal columns (art/layout.md "Target details").
+  const card = createKitCard(
+    document,
+    close,
+    {
+      ...(dialog === "resource" && { footerGrid: { cellWidth: "fill", columns: 2 } }),
+      id,
+      size: "small",
+      title: "",
+    },
+    () => presentedFooterActions(card.footer),
   );
   card.card.dataset.dialog = dialog;
   const levelSubtitle = createItemLevelSubtitle();

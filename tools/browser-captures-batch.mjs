@@ -8728,6 +8728,173 @@ export function batchCaptures(ctx) {
     });
   }
 
+  // A station's target details card (art/layout.md "Target details") at 720x360 and on the
+  // notched phone: Sunflower's nearest station 240 right and 60 up of Ada, outside docking range,
+  // as a held delivery's tracked pickup (Quest, Dock, Untrack and Close) and as a tracked point
+  // (Dock, Untrack and Close). Saves target-card-<fixture>-<view>.png and target-card.json with
+  // the card, each footer face and the natural face width of each label Use, Quest, Track and
+  // Close can show, in logical px, then fails on a footer face other than one 48 high line or a
+  // body that scrolls.
+  async function targetCard() {
+    const [{ LANDMARK_SCAN_COPY }, { TASK_GUIDANCE_COPY }, { ANDROMEDA_CONVERSATIONS }] =
+      await Promise.all([
+        import(new URL("../src/data/landmarkScanCopy.ts", import.meta.url)),
+        import(new URL("../src/data/taskGuidance.ts", import.meta.url)),
+        import(new URL("../src/data/andromeda.ts", import.meta.url)),
+      ]);
+    const { labels } = CONTENT;
+    const offered = [
+      "Quest",
+      "Track",
+      "Untrack",
+      labels.close,
+      ...["deliver", "deposit", "dock", "salvage", "talk", "tow", "use"].map((key) => labels[key]),
+      LANDMARK_SCAN_COPY.action,
+      TASK_GUIDANCE_COPY.repeat,
+      ANDROMEDA_CONVERSATIONS.repaired.topicExit.label,
+    ];
+    const fixture = (kind) => {
+      const model = flightModel(1);
+      const { flight } = model.state;
+      const progress = model.state.progress[1];
+      const [site, far] = stationsNear(ECONOMY, 1, 40000, { x: 0, y: 0 }).sort(
+        (a, b) => Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y),
+      );
+      assert.ok(site && far, "Sunflower has two seeded stations");
+      const station = ensureStation(CONTENT, site.id, flight);
+      ensureStation(CONTENT, far.id, flight);
+      progress.stations.push(site.id, far.id);
+      exploreAround(progress, [station, far]);
+      withoutEnemies(flight);
+      flight.dangerFor = 0;
+      beside(flight, station, { x: 240, y: -60 });
+      if (kind === "four") {
+        model.state.tasks[1] = {
+          carrying: false,
+          id: "target-card",
+          item: "seeds",
+          kind: "job",
+          reward: 17,
+          rewardIsFinal: true,
+          station: site.id,
+          target: { id: far.id, x: far.x, y: far.y },
+          type: "delivery",
+        };
+        assert.equal(model.trackQuest("job:1:target-card"), true);
+      } else {
+        flight.track = { id: site.id, kind: "point" };
+      }
+      return { model, station: site.id };
+    };
+    const report = {};
+    const problems = [];
+    await inTurn(["four", "three"], async (kind) => {
+      await inTurn(
+        [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW],
+        async (view) => {
+          const size = sizeName(view.insets, view.viewport);
+          const name = `target-card-${kind}-${size}`;
+          const { model, station } = fixture(kind);
+          await open(canonical(model, name), { live: true, viewport: view.viewport });
+          const page = ctx.page();
+          if (view.insets) {
+            await ctx.phoneInsets();
+          }
+          await page.clock.resume();
+          const marker = page.locator(`.ada-penny-marker[data-target="${station}"]`);
+          await marker.waitFor({ state: "visible" });
+          await page.waitForTimeout(400);
+          await marker.click();
+          const card = page.locator('[data-dialog="resource"] >> visible=true').first();
+          await card.waitFor({ state: "visible" });
+          await page.waitForTimeout(400);
+          await pauseClock(page);
+          await ctx.pageShot(`${name}.png`);
+          const measured = await card.evaluate((node, texts) => {
+            const unit =
+              Number(
+                getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
+              ) || 1;
+            const round = (value) => Math.round(value * 100) / 100;
+            const box = (element) => {
+              const rect = element.getBoundingClientRect();
+              return {
+                height: round(rect.height / unit),
+                width: round(rect.width / unit),
+                x: round(rect.left / unit),
+                y: round(rect.top / unit),
+              };
+            };
+            // The footer's faces: the Kit footer group's shown children.
+            const faces = [...node.querySelectorAll(".ada-action-footer > *")].filter(
+              (face) => face.getClientRects().length > 0 && !face.closest("[hidden]"),
+            );
+            if (faces.length === 0) {
+              throw new Error("The target card shows no footer faces");
+            }
+            // The label's lines: its text's line boxes, one top per line.
+            const lines = (element) => {
+              const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+              const tops = new Set();
+              for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+                const range = document.createRange();
+                range.selectNodeContents(text);
+                for (const rect of range.getClientRects()) {
+                  tops.add(Math.round(rect.top));
+                }
+              }
+              return tops.size;
+            };
+            // A face's width at its natural size, as the Kit measures it, with `text` as its
+            // label: a copy of the first face, measured in the footer.
+            const footer = faces[0].parentElement;
+            const natural = (text) => {
+              const copy = faces[0].cloneNode(true);
+              const walker = document.createTreeWalker(
+                copy.querySelector("button"),
+                NodeFilter.SHOW_TEXT,
+              );
+              const label = walker.nextNode();
+              label.nodeValue = text;
+              for (let rest = walker.nextNode(); rest; rest = walker.nextNode()) {
+                rest.nodeValue = "";
+              }
+              footer.setAttribute("data-ui-action-measuring", "");
+              footer.append(copy);
+              const width = copy.getBoundingClientRect().width / unit;
+              copy.remove();
+              footer.removeAttribute("data-ui-action-measuring");
+              return round(width);
+            };
+            const scroll = node.querySelector(".ui-modal-body");
+            return {
+              body: { client: scroll.clientHeight, scroll: scroll.scrollHeight },
+              card: box(node),
+              faces: faces.map((face) => ({
+                ...box(face),
+                disabled: face.querySelector("button").disabled,
+                label: face.querySelector("button").textContent.trim(),
+                lines: lines(face.querySelector("button")),
+              })),
+              labels: Object.fromEntries(texts.map((text) => [text, natural(text)])),
+            };
+          }, offered);
+          report[name] = measured;
+          problems.push(
+            ...measured.faces
+              .filter(({ height, lines }) => Math.abs(height - 48) > 0.05 || lines !== 1)
+              .map(({ label }) => `${name}: ${label} is not one 48 high line`),
+            ...(measured.body.scroll > measured.body.client + 1
+              ? [`${name}: the body scrolls`]
+              : []),
+          );
+          save("target-card.json", { problems, report });
+        },
+      );
+    });
+    assert.deepEqual(problems, []);
+  }
+
   // Chart sale tracking (gameplay/quests.md "Chart sales") on the notched phone:
   // Sunflower with two unsold charts and no station discovered. The chart row's Quest Details
   // stays open and updates through Track and Untrack. Back returns to the list, then the
@@ -11180,6 +11347,7 @@ export function batchCaptures(ctx) {
     "chart-track": chartTrack,
     "quest-tracking": questTracking,
     "quest-tracking-label": questTrackingLabel,
+    "target-card": targetCard,
     "use-proximity": useProximity,
     "salvagers-yard": salvagersYard,
     "rescue-delivery": rescueDelivery,

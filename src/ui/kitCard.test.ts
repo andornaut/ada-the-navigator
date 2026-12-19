@@ -3,7 +3,14 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { createFooterFace } from "./actionFooter.ts";
 import { createKitCard, KIT_CARD_CLOSE } from "./kitCard.ts";
-import { BUTTON_GAP, CARD_CLOSE, CARD_CONTENT, TYPE, UI_FONT_FACE } from "./layout/index.ts";
+import {
+  BUTTON_GAP,
+  CARD_CLOSE,
+  CARD_CONTENT,
+  STACK_BUTTON_GAP,
+  TYPE,
+  UI_FONT_FACE,
+} from "./layout/index.ts";
 
 vi.mock("./layoutDom/index.ts", () => ({
   VIEW_SCALE_EVENT: "ada-view-scale",
@@ -164,6 +171,7 @@ function setup(
   extra: {
     readonly fill?: boolean;
     readonly footerAlign?: "auto" | "edges";
+    readonly footerGrid?: boolean;
     readonly insets?: { readonly bottom: number };
     readonly start?: boolean;
   } = {},
@@ -194,6 +202,7 @@ function setup(
     {
       ...(extra.fill ? { fill: true } : {}),
       ...(extra.footerAlign === undefined ? {} : { footerAlign: extra.footerAlign }),
+      ...(extra.footerGrid ? { footerGrid: { cellWidth: "fill" as const, columns: 2 } } : {}),
       ...(extra.insets === undefined ? {} : { insets: extra.insets }),
       ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
@@ -392,6 +401,73 @@ it("centres two actions as one pair, the secondary left and the primary right, i
   expect(Math.abs(left - right)).toBeLessThanOrEqual(1);
   expect(left).toBe((368 - 80 - BUTTON_GAP - 120) / 2);
   expect(f.prop(restart, "--ui-action-x")).toBe(String(left + 80 + BUTTON_GAP));
+});
+
+// Each face's place in the small card's 368 footer, in screen (focus) order.
+const facePlaces = (f: ReturnType<typeof setup>) =>
+  (f.card.footer as unknown as Node).children.map((face) => ({
+    width: Number(f.prop(face, "--ui-action-width")),
+    x: Number(f.prop(face, "--ui-action-x")),
+    y: Number(f.prop(face, "--ui-action-y")),
+  }));
+// The small footer's two grid columns: (368 - BUTTON_GAP) / 2 each.
+const CELL = (368 - BUTTON_GAP) / 2;
+const RIGHT = CELL + BUTTON_GAP;
+const ROW = 48 + STACK_BUTTON_GAP;
+
+it("lays footer actions too wide for one row in two equal columns, Close last", () => {
+  const four = setup(
+    [
+      { role: "secondary", width: 90 },
+      { role: "secondary", width: 90 },
+      { role: "secondary", width: 110 },
+      { role: "primary", width: 90 },
+    ],
+    undefined,
+    { footerGrid: true },
+  );
+  four.card.fit();
+  expect(facePlaces(four)).toEqual([
+    { width: CELL, x: 0, y: 0 },
+    { width: CELL, x: RIGHT, y: 0 },
+    { width: CELL, x: 0, y: ROW },
+    { width: CELL, x: RIGHT, y: ROW },
+  ]);
+  expect((four.card.footer as unknown as Node).children.at(-1)).toBe(four.nodes[3]!.parentElement);
+  // Three that do not fit one row: the first two on the top row, Close alone below, centred.
+  const three = setup(
+    [
+      { role: "secondary", width: 150 },
+      { role: "secondary", width: 150 },
+      { role: "primary", width: 90 },
+    ],
+    undefined,
+    { footerGrid: true },
+  );
+  three.card.fit();
+  expect(facePlaces(three)).toEqual([
+    { width: CELL, x: 0, y: 0 },
+    { width: CELL, x: RIGHT, y: 0 },
+    { width: CELL, x: (368 - CELL) / 2, y: ROW },
+  ]);
+});
+
+it("keeps a footer that fits one row in that row, the primary at the right edge", () => {
+  const f = setup(
+    [
+      { role: "secondary", width: 80 },
+      { role: "secondary", width: 100 },
+      { role: "primary", width: 80 },
+    ],
+    undefined,
+    { footerGrid: true },
+  );
+  f.card.fit();
+  expect(facePlaces(f)).toEqual([
+    { width: 80, x: 0, y: 0 },
+    { width: 100, x: 80 + BUTTON_GAP, y: 0 },
+    { width: 80, x: 368 - 80, y: 0 },
+  ]);
 });
 
 it("waits for the card to show, refits on view resizes and stops after disposal", () => {

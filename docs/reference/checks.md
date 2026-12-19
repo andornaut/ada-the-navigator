@@ -429,6 +429,13 @@ range, where Use offers Dock.
 space after closing the growers' question at the growers, where Use offers
 nothing, then Ada 150 world units from Sunflower's nearest station, where Use
 offers Dock.
+`target-card` opens Sunflower's nearest station's target details at 720x360 and
+on the notched phone, outside docking range, as a held delivery's tracked pickup
+(Quest, Dock, Untrack and Close) and as a tracked point (Dock, Untrack and
+Close). It saves `target-card-<fixture>-<view>.png` and `target-card.json` with
+the card, each footer face and the natural face width of every label the card
+can show, in logical px, then fails on a footer face not 48 high on one line or
+a body that scrolls.
 `growers-greeting` opens Clover's first greeting at Sunflower's growers in the
 Interaction card on the notched phone and at 720x360, then its topic list again
 after the first topic's answer (`growers-greeting-<view>-return.png`), and fails

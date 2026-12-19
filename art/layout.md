@@ -959,23 +959,24 @@ token above; strings are Gameplay's.
 
 ### Cards
 
-| Screen        | Groups (top to bottom)                                                                                                                                                                                                                                                                                                                   | Scroll group |
-| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| Settings      | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                                                                                                                            | Body         |
-| Install steps | Header and close X. Browser and Install glyphs where applicable and wrapped instructions, lines balanced and left-aligned, in the body, centred with the glyphs as one group. Footer: centred secondary Back                                                                                                                             | Body         |
-| Update offer  | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge. The card itself takes focus on open                                                                                                                                | None         |
-| Cheats        | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                                                                                                                            | Body         |
-| Menu          | Header, close. Equal-size action stack in the body: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. Faces `STACK_BUTTON_GAP` (8) apart; where the body would scroll, every gap shrinks by the overflow over the gap count, rounded up, to no less than `SPACING.rowGap` (4). No footer | Body         |
-| Paused        | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                                                                                                                                          | Body         |
-| Ship          | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                                                                                                                                              | Body         |
-| Conversation  | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                                                                                                                                      | Text column  |
-| Station       | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))                                                                                                                                 | None         |
-| Shop          | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                                                                                                                      | None         |
-| Jobs          | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                                             | None         |
-| Projects      | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                           | None         |
-| Trade         | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
-| Shop detail   | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                                                                                                                            | None         |
-| Achievements  | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred                                                                                                  | Body         |
+| Screen         | Groups (top to bottom)                                                                                                                                                                                                                                                                                                                   | Scroll group |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| Settings       | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                                                                                                                            | Body         |
+| Install steps  | Header and close X. Browser and Install glyphs where applicable and wrapped instructions, lines balanced and left-aligned, in the body, centred with the glyphs as one group. Footer: centred secondary Back                                                                                                                             | Body         |
+| Update offer   | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge. The card itself takes focus on open                                                                                                                                | None         |
+| Cheats         | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                                                                                                                            | Body         |
+| Menu           | Header, close. Equal-size action stack in the body: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. Faces `STACK_BUTTON_GAP` (8) apart; where the body would scroll, every gap shrinks by the overflow over the gap count, rounded up, to no less than `SPACING.rowGap` (4). No footer | Body         |
+| Paused         | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                                                                                                                                          | Body         |
+| Ship           | Header, close. Cargo, Equipment and Weapons columns. Footer: centred primary Back ([Ship card](#ship-card))                                                                                                                                                                                                                              | Body         |
+| Conversation   | Speaker tab, portrait and line. Topic choices and page controls. Close X and eligible Skip on the HUD row ([Conversation card](#conversation-card))                                                                                                                                                                                      | Text column  |
+| Station        | Kit header: shared balances in the start slot, centred station title, close X. Single keeper greeting when authored, or Talk's choices, in the body. Pinned Kit footer ([Station pages](#station-pages))                                                                                                                                 | None         |
+| Shop           | Kit header: shared balances, centred title, close X. Two stock panes ([Shop panes](#shop-panes)). Pinned Kit footer                                                                                                                                                                                                                      | None         |
+| Jobs           | Kit header: shared balances, centred Jobs page title, close X. One full-width Jobs pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                                             | None         |
+| Projects       | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                           | None         |
+| Trade          | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
+| Shop detail    | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                                                                                                                            | None         |
+| Target details | Header with the target's title, close X. Kind and distance, then the reason when Use is disabled, in the body. Footer: Quest, Use, Track or Untrack, then primary Close ([Target details](#target-details))                                                                                                                              | Body         |
+| Achievements   | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred                                                                                                  | Body         |
 
 The Paused card shows no objective or job lines. Both columns start at the same
 height, with `BUTTON_GAP` between columns and `STACK_BUTTON_GAP` between
@@ -1460,6 +1461,56 @@ runs between the widest known stations:
 | Bodies that scroll                        | 0       | 0       |
 
 When the route drops To to a second row, the card refits to the taller body.
+
+### Target details
+
+Pressing a world marker opens the Small resource card
+(`src/ui/resource/resourceCard.ts`) for its target. The footer holds, in order,
+Quest, the target's Use action (such as Dock or Talk), Track or Untrack, and
+primary Close; each shows only where the target offers it, and a disabled Use
+keeps its slot.
+
+- One row when the padded faces and gaps fit, secondary actions from the left
+  edge and Close at the right edge; two actions centre as one pair, and Close
+  alone centres.
+- Otherwise the Kit footer grid (`footerGrid` on `createKitCard`): two equal
+  columns `BUTTON_GAP` apart, rows `STACK_BUTTON_GAP` apart, filled left to
+  right with Close last, so four actions end with Close at the bottom right. A
+  lone action on the last row centres. Reading and keyboard order follow the
+  rows.
+- A face wider than its column moves every action to one full-width column.
+
+| Footer       | Small card |
+| ------------ | ---------: |
+| Inner width  |        368 |
+| Column       |        176 |
+| Column gap   |         16 |
+| Row gap      |          8 |
+| Two-row grid |        104 |
+
+Faces are the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold)
+plus 2 x 16 insets, measured by the `target-card` capture set in logical px.
+The Kit rounds a face up to a whole px; a column takes a face of at most 176.
+
+| Label            | 720x360 | 874x402 |
+| ---------------- | ------: | ------: |
+| Repeat next step |  176.05 |     176 |
+| Fix the beacon   |  158.03 |  157.98 |
+| Salvage          |  100.05 |  100.02 |
+| Untrack          |   99.03 |      99 |
+| Deposit          |   98.02 |   97.98 |
+| Deliver          |   92.05 |   92.01 |
+| Quest            |   83.02 |   82.99 |
+| Close            |   81.03 |   80.99 |
+| Track            |   79.05 |   79.02 |
+| Dock             |   76.02 |   75.99 |
+| Scan             |   75.03 |      75 |
+| Talk             |   66.69 |   66.66 |
+| Tow              |   66.66 |   66.63 |
+| Use              |   65.03 |   65.01 |
+
+Every label fits a column except Repeat next step at 720x360, whose face
+rounds to 177: a footer with it and no room for one row takes one column.
 
 ### Ship card
 

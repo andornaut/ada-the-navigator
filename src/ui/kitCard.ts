@@ -9,7 +9,10 @@ import {
   modalFrameRooms,
   type ModalTitleSize,
 } from "@andornaut/game-kit/runtime/ui/modalFrame";
-import { watchRefits } from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
+import {
+  type DomActionGridContext,
+  watchRefits,
+} from "@andornaut/game-kit/runtime/web/ui/dom/actionGroup";
 import { mountModalCard } from "@andornaut/game-kit/runtime/web/ui/dom/modalCard";
 import {
   createModalFrame,
@@ -60,6 +63,12 @@ export interface KitCardOptions {
    * the right whatever their count.
    */
   readonly footerAlign?: ActionFooterAlign;
+  /**
+   * The Kit grid the footer takes where its actions do not fit one row, in place of the stack:
+   * rows of `columns` filled left to right in screen order, the primary last. Needs automatic
+   * alignment and no middle slot.
+   */
+  readonly footerGrid?: Pick<DomActionGridContext, "cellWidth" | "columns">;
   /** Opt into a row with the chosen gap when the visible faces fit the footer room. */
   readonly footerRowGap?: (
     context: { readonly width: number },
@@ -285,6 +294,9 @@ export function createKitCard(
                       press: { margin: 0 },
                       ...(middle === undefined ? {} : { middle }),
                     },
+                    ...(options.footerGrid === undefined
+                      ? {}
+                      : { fallbackGrid: options.footerGrid }),
                   },
                 }),
             // A filling body asks for the whole content height, which the Kit caps at its room.

@@ -218,7 +218,7 @@ const fixture = vi.hoisted(() => {
     frame: new Node(),
     title: new Node(),
   };
-  return { Node, card };
+  return { Node, card, footerGrid: undefined as unknown };
 });
 vi.mock("../modal.ts", async (original) => ({
   ...(await original<typeof import("../modal.ts")>()),
@@ -234,7 +234,12 @@ vi.mock("../modal.ts", async (original) => ({
 }));
 vi.mock("../kitCard.ts", async (original) => ({
   ...(await original<typeof import("../kitCard.ts")>()),
-  createKitCard: (_document: unknown, close: InstanceType<typeof fixture.Node>) => {
+  createKitCard: (
+    _document: unknown,
+    close: InstanceType<typeof fixture.Node>,
+    options: { readonly footerGrid?: unknown },
+  ) => {
+    fixture.footerGrid = options.footerGrid;
     fixture.card.close = close;
     fixture.card.card.replaceChildren(
       fixture.card.title,
@@ -299,6 +304,8 @@ it("uses the shared card and reports exactly one pause/close transition, restori
   expect(detailParts()[0]!.textContent).toBe("Approved description");
   expect(onOpenChange).toHaveBeenLastCalledWith(true);
   expect(fixture.card.fit).toHaveBeenCalledOnce();
+  // Actions too wide for one row take two equal columns (art/layout.md "Target details").
+  expect(fixture.footerGrid).toEqual({ cellWidth: "fill", columns: 2 });
   resource.close();
   resource.close();
   expect(resource.isOpen()).toBe(false);
