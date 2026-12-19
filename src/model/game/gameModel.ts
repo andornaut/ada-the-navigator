@@ -7536,7 +7536,7 @@ export class GameModel {
     }
     const calf = f.calf;
     const following = calf.following;
-    stepCalf(f.galaxy, this.content.tuning.physics, dt, f.player, calf);
+    stepCalf(flightWorldContext(f), f.galaxy, this.content.tuning.physics, dt, f.player, calf);
     if (calfHome(family, calf)) {
       delete f.calf;
       this.finishActivity(f.galaxy);

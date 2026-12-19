@@ -4,22 +4,31 @@ import { CALF } from "../data/activities.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
 import { distance } from "../lib/index.ts";
-import { flowAt, inCurrent } from "./currents.ts";
+import { worldFlowAt, worldInCurrent } from "./currents.ts";
 import type { GuidedCalf } from "./types.ts";
+import type { WorldCellContext } from "./world/index.ts";
 
 // Guide a calf (gameplay/quests.md "Repeatable activities"): a whale calf waits at a seeded spot
 // across a current from its family, follows Ada while she stays close, drifts with currents and
 // completes the guide once it is home. Drones ignore it and it takes no damage: it is no flight
 // object, only this state beside the flight.
 
-/** Whether the straight line between two points crosses a current's band. */
-export function crossesCurrent(galaxy: GalaxyNumber, from: Vec, to: Vec): boolean {
+/** Whether the straight line between two points crosses a current's band on the flight's chart. */
+export function crossesCurrent(
+  world: WorldCellContext,
+  galaxy: GalaxyNumber,
+  from: Vec,
+  to: Vec,
+): boolean {
   const step = CURRENTS.width[0] / 2;
   const count = Math.ceil(distance(from, to) / step);
   for (let index = 0; index <= count; index++) {
     const t = index / count;
     if (
-      inCurrent(galaxy, 0, { x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t })
+      worldInCurrent(world, galaxy, 0, {
+        x: from.x + (to.x - from.x) * t,
+        y: from.y + (to.y - from.y) * t,
+      })
     ) {
       return true;
     }
@@ -32,14 +41,19 @@ export function crossesCurrent(galaxy: GalaxyNumber, from: Vec, to: Vec): boolea
  * of guides, 5000 to 8000 away with the line home crossing a current. Null when no tried spot
  * qualifies for the family where it is this flight.
  */
-export function calfStart(galaxy: GalaxyNumber, family: Vec, guides: number): Vec | null {
+export function calfStart(
+  world: WorldCellContext,
+  galaxy: GalaxyNumber,
+  family: Vec,
+  guides: number,
+): Vec | null {
   const next = randomStream(guides, `calf:${galaxy}`);
   const [near, far] = CALF.distance;
   for (let attempt = 0; attempt < CALF.tries; attempt++) {
     const reach = near + next() * (far - near);
     const angle = next() * Math.PI * 2;
     const offset = { x: Math.cos(angle) * reach, y: Math.sin(angle) * reach };
-    if (crossesCurrent(galaxy, { x: family.x + offset.x, y: family.y + offset.y }, family)) {
+    if (crossesCurrent(world, galaxy, { x: family.x + offset.x, y: family.y + offset.y }, family)) {
       return offset;
     }
   }
@@ -68,6 +82,7 @@ export function calfRouteMidpoint(family: Vec, start: Vec): Vec {
  * time; waiting, it slows to rest. It drifts with the currents as Ada does.
  */
 export function stepCalf(
+  world: WorldCellContext,
   galaxy: GalaxyNumber,
   ship: { readonly accelerationSeconds: number; readonly maxSpeed: number },
   dt: number,
@@ -92,7 +107,7 @@ export function stepCalf(
   const size = Math.hypot(change.x, change.y);
   const scale = size > most ? most / size : 1;
   calf.velocity = { x: calf.velocity.x + change.x * scale, y: calf.velocity.y + change.y * scale };
-  const drift = flowAt(galaxy, calf);
+  const drift = worldFlowAt(world, galaxy, calf);
   calf.x += (calf.velocity.x + drift.x) * dt;
   calf.y += (calf.velocity.y + drift.y) * dt;
 }

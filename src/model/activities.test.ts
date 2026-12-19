@@ -25,12 +25,14 @@ import {
 } from "./activities.ts";
 import { calfRouteMidpoint, calfStart, crossesCurrent } from "./calf.ts";
 import { interactionCopy } from "./conversations/interaction/index.ts";
+import { inCurrent, pointOnCurrent, worldCurrentsNear, worldFlowAt } from "./currents.ts";
 import { hit } from "./flight/hitResolution.ts";
 import { activateRequiredRoute, ensureDestination, ensureStation } from "./flight/index.ts";
 import { GameModel } from "./game/gameModel.ts";
 import { activityTerms } from "./game/stationVisits.ts";
 import { flightStationContext, stationDisplayName, worldStationsNear } from "./stations/index.ts";
 import type { FlightState, GameState, HeldActivity } from "./types.ts";
+import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext } from "./world/index.ts";
 
 // Counts how often GameModel works out a place's activity terms (repeat badge offers).
 vi.mock("./game/stationVisits.ts", async (importOriginal) => {
@@ -159,11 +161,15 @@ const OFFERS = [
   ],
 ] as const;
 
-// A family position whose first guide has a qualifying calf start.
+// Launched flights use the wrapping chart.
+const CHART = { worldSide: CURRENT_FLIGHT_TOPOLOGY.side };
+// A family position whose first guide has a qualifying calf start on the flight's chart, and a
+// different one on the legacy chart, so an offer read from the wrong chart shows.
 const FAMILY = ((): Vec => {
   for (let x = -20000; x <= 20000; x += 2500) {
     for (let y = -20000; y <= 20000; y += 2500) {
-      if (calfStart(3, { x, y }, 0)) {
+      const start = calfStart(CHART, 3, { x, y }, 0);
+      if (start && JSON.stringify(start) !== JSON.stringify(calfStart({}, 3, { x, y }, 0))) {
         return { x, y };
       }
     }
@@ -979,21 +985,21 @@ describe("repeatable activities", () => {
 describe("Guide a calf", () => {
   it("starts the calf 5000 to 8000 from the family, with the line home crossing a current", () => {
     for (let guides = 0; guides < 6; guides++) {
-      const start = calfStart(3, FAMILY, guides);
+      const start = calfStart(CHART, 3, FAMILY, guides);
       if (!start) {
         continue;
       }
       const reach = Math.hypot(start.x, start.y);
       expect(reach).toBeGreaterThanOrEqual(CALF.distance[0]);
       expect(reach).toBeLessThanOrEqual(CALF.distance[1]);
-      expect(crossesCurrent(3, { x: FAMILY.x + start.x, y: FAMILY.y + start.y }, FAMILY)).toBe(
-        true,
-      );
+      expect(
+        crossesCurrent(CHART, 3, { x: FAMILY.x + start.x, y: FAMILY.y + start.y }, FAMILY),
+      ).toBe(true);
     }
     // The same galaxy and count give the same spot.
-    expect(calfStart(3, FAMILY, 0)).toEqual(calfStart(3, FAMILY, 0));
+    expect(calfStart(CHART, 3, FAMILY, 0)).toEqual(calfStart(CHART, 3, FAMILY, 0));
     // With no current to cross, no spot qualifies and the family makes no offer.
-    expect(calfStart(1, { x: 0, y: 0 }, 0)).toBeNull();
+    expect(calfStart(CHART, 1, { x: 0, y: 0 }, 0)).toBeNull();
   });
 
   it.each(["dismiss", "finish"] as const)(
@@ -1075,7 +1081,8 @@ describe("Guide a calf", () => {
     expect(model.state.dialogue).not.toBeNull();
     model.choose("take");
     const held = heldActivity(3, model.state) as HeldActivity;
-    expect(held.start).toEqual(calfStart(3, FAMILY, 0));
+    expect(held.start).toEqual(calfStart(flightWorldContext(flight), 3, FAMILY, 0));
+    expect(flightWorldContext(flight)).toEqual(CHART);
     expect(model.state.progress[3].guides).toBe(1);
     expect(model.calfAway).toBe(true);
     model.step(0.05, idle);
@@ -1125,6 +1132,28 @@ describe("Guide a calf", () => {
     expect(model.calfAway).toBe(false);
     expect(model.state.economy.stardust).toBe(before + 150);
     expect(model.state.notice).toBe("Job complete: +150 Stardust");
+  });
+
+  it("drifts the waiting calf with the currents of the flight's chart", () => {
+    const { flight, model } = atFamily();
+    model.interact();
+    model.choose("take");
+    model.step(0.05, idle);
+    const world = flightWorldContext(flight);
+    // A band centre of the flight's chart outside every legacy band, far from Ada.
+    const point = worldCurrentsNear(world, 3, 20_000, FAMILY)
+      .map((current) => pointOnCurrent(current, current.length / 2).point)
+      .find(
+        (at) =>
+          !inCurrent(3, 0, at) &&
+          Math.hypot(at.x - flight.player.x, at.y - flight.player.y) > CALF.release * 2,
+      )!;
+    Object.assign(flight.calf!, { following: false, velocity: { x: 0, y: 0 }, ...point });
+    const flow = worldFlowAt(world, 3, point);
+    expect(Math.hypot(flow.x, flow.y)).toBeGreaterThan(0);
+    model.step(0.05, idle);
+    expect(flight.calf!.x - point.x).toBeCloseTo(flow.x * 0.05, 6);
+    expect(flight.calf!.y - point.y).toBeCloseTo(flow.y * 0.05, 6);
   });
 
   it("returns the calf to its start and places its pack again on reset, Drop and leaving", () => {

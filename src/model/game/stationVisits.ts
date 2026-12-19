@@ -125,7 +125,12 @@ export function activityTerms(
     return target ? { reward: activity.reward!, target } : null;
   }
   if (activity.id === "guideCalf") {
-    const start = calfStart(f.galaxy, at, state.progress[f.galaxy].guides ?? 0);
+    const start = calfStart(
+      flightWorldContext(f),
+      f.galaxy,
+      at,
+      state.progress[f.galaxy].guides ?? 0,
+    );
     return start ? { reward: activity.reward!, start } : null;
   }
   return activity.id === "miningContract"
