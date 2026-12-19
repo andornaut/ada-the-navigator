@@ -204,3 +204,51 @@ describe("press feedback (game policy: shared press state)", () => {
     ]);
   });
 });
+
+// A selector list's complex selectors, or a complex selector's compounds, split at the top level.
+const splitTop = (selector: string, separator: RegExp): string[] => {
+  const parts = [""];
+  let depth = 0;
+  for (const character of selector) {
+    depth += "([".includes(character) ? 1 : ")]".includes(character) ? -1 : 0;
+    if (depth === 0 && separator.test(character)) {
+      parts.push("");
+    } else {
+      parts[parts.length - 1] += character;
+    }
+  }
+  return parts.map((part) => part.trim()).filter(Boolean);
+};
+
+describe("Kit-placed actions (Game Kit actionGroup.css)", () => {
+  // Kit's placement rule (.ui-action-group > .ui-action) sizes each placed action at its arranged
+  // whole units with the same specificity as Ada's button rules, which come later in the sheet.
+  it("leaves each Ada button a Kit action group places at its arranged size", () => {
+    // Every rule that sizes an Ada button, by the compound the rule styles.
+    const sizing = RULES.filter(({ declarations }) =>
+      /(?:^|[;\s])(?:width|height)\s*:/u.test(declarations),
+    ).flatMap(({ declarations, selector }) =>
+      splitTop(selector, /,/u)
+        .filter((complex) => /\.ada-button(?![-\w])/u.test(splitTop(complex, /[\s>~+]/u).at(-1)!))
+        .map((complex) => ({ declarations, selector: complex })),
+    );
+    const placed = /:not\(:where\([^]*\.ui-action\)\)/u;
+    const guarded = sizing.filter(({ selector }) => placed.test(selector));
+    expect(guarded.map(({ declarations }) => declarations.trim()).sort()).toEqual([
+      "height:auto",
+      "width:max-content",
+    ]);
+    // The rest size buttons no action group places: a Kit layout node's children and quest rows.
+    expect(
+      sizing
+        .filter(({ selector }) => !placed.test(selector))
+        .map(({ selector }) => selector)
+        .sort(),
+    ).toEqual([
+      ".ada-controls .ada-quest-list[data-pause-list] .ada-button[data-quest-id]",
+      expect.stringMatching(
+        /:is\(\.ui-layout-stack,\.ui-layout-columns\[data-ui-layout-sizing="fill"\]\) > \.ada-button$/u,
+      ),
+    ]);
+  });
+});

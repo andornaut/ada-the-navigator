@@ -681,8 +681,10 @@ focus sequences and activation counts as `held-key-focus.json`.
 so staging copies every entry by digest. Continue leaves the start screen, which
 asks for an update check, the page clock runs past the check cooldown and the
 card opens over the flight. It saves `update-card-<view>.png` with the card as
-it opens and `update-card-<view>-focus.png` after Tab, and fails unless Tab
-keeps the focus on the card and Update now closes it.
+it opens, `update-card-<view>-focus.png` after Tab and `update-card.json` with
+each footer button's box in logical px, and fails unless each button takes the
+width the Kit footer arranged for it, the two `BUTTON_GAP` apart, Tab keeps the
+focus on the card and Update now closes it.
 `switch-disabled` opens Settings from the start screen's Menu, marks
 Sound (on) and Reduced motion (off) disabled as a disabled switch row does, and
 saves Settings at 1280x720 and 720x360 at rest and with Aim, an enabled

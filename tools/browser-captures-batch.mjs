@@ -9800,14 +9800,16 @@ export function batchCaptures(ctx) {
   // digest. Continue leaves the start screen, which asks for an update check; the clock runs past
   // the shared check cooldown, the build stages and the card opens over the flight. Saves
   // update-card-<view>.png open, with the card focused as it opens, and
-  // update-card-<view>-focus.png after Tab gives a control keyboard focus, then fails unless Update
-  // now closes the card.
+  // update-card-<view>-focus.png after Tab gives a control keyboard focus, and update-card.json
+  // with each footer button's box in logical px, then fails unless each button takes the width Kit
+  // arranged for it, BUTTON_GAP apart, and Update now closes the card.
   const UPDATE_CARD_VIEWS = [
     { insets: false, name: "720x360", viewport: { height: 360, width: 720 } },
     { insets: true, name: NOTCH_VIEW.name, viewport: NOTCH_VIEW.viewport },
   ];
   async function updateCard() {
     const serialized = canonical(flightModel(1), "update-card");
+    const report = {};
     await inTurn(UPDATE_CARD_VIEWS, async ({ insets, name, viewport }) => {
       const page = await ctx.openHome(serialized, { viewport });
       if (insets) {
@@ -9844,6 +9846,39 @@ export function batchCaptures(ctx) {
       await card.waitFor({ state: "visible", timeout: 60000 });
       await page.waitForTimeout(500);
       await ctx.pageShot(`update-card-${name}.png`);
+      // The footer's buttons, which the Kit footer group places itself, in logical px.
+      const { buttons, gap } = await card.evaluate((node) => {
+        const unit =
+          Number(getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit")) ||
+          1;
+        const round = (value) => Math.round(value * 100) / 100;
+        const placed = [...node.querySelectorAll(".ada-action-footer > .ui-action:not([hidden])")];
+        const rects = placed.map((button) => button.getBoundingClientRect());
+        return {
+          buttons: placed.map((button, index) => ({
+            arranged: Number(button.style.getPropertyValue("--ui-action-width")),
+            height: round(rects[index].height / unit),
+            label: button.textContent.trim(),
+            width: round(rects[index].width / unit),
+            x: round(rects[index].left / unit),
+          })),
+          gap: rects.length === 2 ? round((rects[1].left - rects[0].right) / unit) : null,
+        };
+      });
+      report[name] = { buttons, gap };
+      save("update-card.json", report);
+      assert.equal(buttons.length, 2, `The update card's footer places two buttons at ${name}`);
+      // Within one 1/64 CSS px layout unit of the arrangement.
+      for (const button of buttons) {
+        assert.ok(
+          Math.abs(button.width - button.arranged) <= 0.02,
+          `${button.label} takes its arranged ${button.arranged} at ${name}: ${button.width}`,
+        );
+      }
+      assert.ok(
+        Math.abs(gap - BUTTON_GAP) <= 0.02,
+        `The update card's buttons are ${BUTTON_GAP} apart at ${name}: ${gap}`,
+      );
       // Update now carries the Kit button role mark, which draws Ada's primary face; Cancel does
       // not.
       const roles = await card.evaluate((node) =>
