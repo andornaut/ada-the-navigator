@@ -220,7 +220,7 @@ admitted artifact after every other push run on the commit passes and the
 remote commit matches. When a later push cancels the commit's push runs, both
 report the delivery as superseded, not failed, and do not deploy it.
 The game coordinator submits approved ad hoc deliveries with
-`delivery-kit delivery request ada-the-navigator --key KEY`. Persisted desired control
+`delivery-kit delivery ship ada-the-navigator --key KEY`. Persisted desired control
 governs admission to both kinds of delivery.
 
 `delivery-kit.json` schedules hourly deliveries with `cron` `0 * * * *` in the
