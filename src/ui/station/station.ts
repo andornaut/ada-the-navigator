@@ -39,7 +39,6 @@ import { keeperName } from "../keeperBlock.ts";
 import { createKitCard, type KitCard, presentedFooterActions } from "../kitCard.ts";
 import {
   cardHeaderLayout,
-  type CardSize,
   CONFIRM_ITEM,
   fitStationFooterGap,
   SCROLL,
@@ -139,7 +138,6 @@ interface StationDetail {
   readonly glyph: ItemGlyph;
   readonly iconDisabled?: boolean;
   readonly tier?: number | undefined;
-  readonly size?: CardSize;
   readonly subject?: string;
   readonly upgrade?: UpgradeableItemDetail;
   readonly levelSubtitle?: string | undefined;
@@ -1312,7 +1310,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     buy.disabled =
       "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
     confirmCard.frame.hidden = false;
-    confirmCard.setSize(detail.size ?? "small");
     confirmCard.body.classList.toggle("ada-detail-body", detail.upgrade !== undefined);
     cancelAction.setContent({
       kind: "text",
@@ -1457,7 +1454,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title,
         ...(upgrade ? { upgrade } : {}),
-        ...(item?.quantity ? { quantity: item.quantity, size: "medium" } : {}),
+        ...(item?.quantity ? { quantity: item.quantity } : {}),
         levelSubtitle: item?.levelSubtitle,
         tier: row.tier ?? item?.level,
         ...(item
