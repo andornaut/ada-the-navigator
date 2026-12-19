@@ -5,7 +5,7 @@
 Most npm scripts call the check recipes in `tests/container/check` directly.
 `npm run test:game-kit` launches the isolated profile through
 `tests/container/run`. Only `typecheck` and `bundle` can run outside the check
-container. Local admission requires load below 20. The container limits are
+container. Local admission requires one-minute load below twice the CPU count. The container limits are
 four CPUs, four test workers and 4 GiB of memory.
 
 | Command                                | Work                                                                    |
@@ -122,7 +122,7 @@ and `make boot-smoke`. Delivery Kit runs each in order with `sh -c` in a
 detached worktree of the exact commit, after its source admission, and the first
 failure stops the gate. Delivery Kit starts no container of its own. Each Make
 target runs one category through `tests/container/run`, so the gate uses the
-same load admission (one-minute load below 20), source snapshot, read-only
+same load admission (one-minute load below twice the CPU count), source snapshot, read-only
 copy, disabled networking and limits (four CPUs, four test workers, 4 GiB) as
 the other Make categories, and writes nothing to the worktree. `make typecheck`
 runs `typecheck`; `make boot-smoke` runs `test:boot`, Vitest on
@@ -187,7 +187,7 @@ revision as `CHECK_REVISION`; the inner checks build with it as
 `WORKERS_CI_COMMIT_SHA` unless the environment already sets it, so the build
 names its commit without Git metadata.
 
-Local starts are refused when one-minute load is at least 20. `--ci` skips only
+Local starts are refused when one-minute load is at least twice the CPU count. `--ci` skips only
 this local resource check and requires `GITHUB_ACTIONS=true` plus
 `RUNNER_ENVIRONMENT=github-hosted`. Hosted CI uses the same Docker isolation and
 emits the `Lint` and `Test` checks.

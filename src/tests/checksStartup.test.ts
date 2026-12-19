@@ -84,7 +84,7 @@ function attempt(scenario: string) {
   writeFileSync(join(scratch, "docker"), fakeDocker, { mode: 0o755 });
   const preload = `import os from 'node:os'; import {syncBuiltinESMExports} from 'node:module';
 let calls = 0;
-os.loadavg = () => [${JSON.stringify(scenario)} === 'load-rises' && ++calls >= 2 ? 20 : 0,0,0];
+os.loadavg = () => [${JSON.stringify(scenario)} === 'load-rises' && ++calls >= 2 ? 1e6 : 0,0,0];
 syncBuiltinESMExports();`;
   const result = spawnSync(
     process.execPath,
@@ -160,7 +160,7 @@ describe("isolated check startup ownership", () => {
   it("removes only its owned unstarted container when load rises after creation", () => {
     const { commands, receipt, result } = attempt("load-rises");
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("load >=20");
+    expect(result.stderr).toContain("Start blocked: load >=");
     expect(result.stderr).toContain("startup.json");
     expect(receipt.cleanup).toBe("removed-unstarted");
     expect(containerCommands(commands).map(({ command }) => command)).toEqual([

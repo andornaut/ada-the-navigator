@@ -3,7 +3,7 @@
 The npm build, check, lint, test and typecheck scripts call `tests/container/check`.
 Only `typecheck` and `bundle` can run directly. Make starts the check container
 from the dependency image CI also uses. Containers start below a one-minute
-load of 20 and use at most four CPUs and four test workers.
+load of twice the CPU count and use at most four CPUs and four test workers.
 
 The `Test` workflow always runs lint. A verified change confined to `docs/`
 skips its test job. An admitted main push runs `make test` and delegates the
