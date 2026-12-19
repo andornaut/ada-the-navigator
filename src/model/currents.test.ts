@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -9,6 +9,7 @@ import type { Vec } from "../data/types.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
 import { supportEntropy } from "../testing/launch.ts";
 import { createEnemy } from "./ai/index.ts";
+import { ConversationDirector } from "./conversations/flight/index.ts";
 import {
   type Current,
   currentInCell,
@@ -298,6 +299,26 @@ describe("space currents", () => {
       expect(arc).toBeGreaterThan(start);
       expect(arc).toBeLessThan(current.length);
       expect(flight.velocity).toEqual({ x: 0, y: 0 });
+    });
+
+    it("reports Ada in a current to the dialogue on the flight's chart", () => {
+      const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+      model.state.unlocked = [1, 2, 3];
+      model.startGalaxy(3);
+      model.state.progress[3].introduced = true;
+      model.state.dialogue = null;
+      const flight = model.state.flight!;
+      const context = flightWorldContext(flight);
+      // A band centre of the wrapping chart outside every legacy band.
+      flight.player = worldCurrentsNear(context, 3, 20_000, { x: 0, y: 0 })
+        .map((band) => middle(band).point)
+        .find((point) => !inCurrent(3, 0, point))!;
+      flight.objects = [];
+      const step = vi.spyOn(ConversationDirector.prototype, "step");
+      model.step(dt, idle);
+      expect(step).toHaveBeenCalled();
+      expect(step.mock.lastCall![2].inCurrent).toBe(true);
+      step.mockRestore();
     });
 
     it("stops contributing to travel on the first step outside a real current", () => {

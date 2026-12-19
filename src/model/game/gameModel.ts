@@ -146,7 +146,7 @@ import {
   type PoiConfirmation,
   speakerName,
 } from "../conversations/flight/index.ts";
-import { inCurrent } from "../currents.ts";
+import { worldInCurrent } from "../currents.ts";
 import { carriesStardust, isDiscoveryCache } from "../drops.ts";
 import { EARLY_ENCOUNTER_CUES } from "../earlyEncounterRuntime.ts";
 import { edgeMarkerKind } from "../edgeMarkers.ts";
@@ -5520,7 +5520,7 @@ export class GameModel {
           event.id !== CARTWHEEL_CLAIM.id,
       ),
       holodisks: holodisksHeld(this.state.progress),
-      inCurrent: inCurrent(f.galaxy, 0, f.player),
+      inCurrent: worldInCurrent(flightWorldContext(f), f.galaxy, 0, f.player),
       inDanger: this.inDanger,
       jobMoments,
       moved: Math.hypot(input.move.x, input.move.y) > 0,
