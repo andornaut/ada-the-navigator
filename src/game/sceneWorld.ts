@@ -45,12 +45,12 @@ import { SCREEN } from "../data/screen.ts";
 import { CARTWHEEL_STORY_SHIPS, STORY_SHIP_CRAFT } from "../data/storyShips.ts";
 import type { Vec } from "../data/types.ts";
 import {
-  currentsNear,
   drawnHeading,
   type FlightState,
   flowFraction,
   hubBay,
   storyShips,
+  worldCurrentsNear,
 } from "../model/index.ts";
 import { flightWorldContext, worldPoint } from "../model/world/index.ts";
 import type { GameScene } from "./scene.ts";
@@ -263,7 +263,18 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
       at.y < SCREEN.height + margin
     );
   };
-  for (const current of currentsNear(flight.galaxy, reach, flight.player)) {
+  // The flight's chart places the bands where worldFlowAt carries Ada.
+  const world = flightWorldContext(flight);
+  for (const current of worldCurrentsNear(world, flight.galaxy, reach, flight.player)) {
+    // Each band is drawn at its image nearest Ada, across the periodic seam.
+    const first = current.points[0]!;
+    const last = current.points.at(-1)!;
+    const centre = { x: (first.x + last.x) / 2, y: (first.y + last.y) / 2 };
+    const image = worldPoint(world, flight.player, centre);
+    const local = (point: Vec): Vec => ({
+      x: point.x + image.x - centre.x,
+      y: point.y + image.y - centre.y,
+    });
     const marks = streakMarks(
       spec,
       current,
@@ -271,13 +282,13 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
       (arc, offset) => flowFraction(current, arc, offset),
       flight.time,
       scene.reducedMotion,
-      near,
+      (point) => near(local(point)),
     );
     for (const mark of marks) {
       scene.ink.fillStyle(color, mark.alpha);
       scene.ink.fillPoints(
         mark.points.map((point) => {
-          const at = scene.project(point);
+          const at = scene.project(local(point));
           return new PhaserMath.Vector2(at.x, at.y);
         }),
         true,
