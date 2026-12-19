@@ -68,7 +68,7 @@
     "src/data/destinations.test.ts": "73628c5e9a88561debf34254e91c9315c41ac7614c851d3fcab5247974cb5114",
     "src/data/destinations.ts": "389ab4d9976ce62fb59316136f06727b1c010f217b2d9f46388869e66c08b1e3",
     "src/data/dialogueText.ts": "bdb036841857fada55514827fdb68ddd96a448f66fcb58e37309574f87b1d375",
-    "src/data/economy.ts": "659d8e3f4b29b81d4ca4430b586d2d4381198dddbc5738122df2d85792beb656",
+    "src/data/economy.ts": "e4e36ac433024b6c611ae492d9882e9f9f4bb2ebdf2b7a22256bd7725495208e",
     "src/data/edgeMarkers.ts": "25d70850775b776bc28c2f6fb78d1e4b30cf67ae7b2bc62c6a8c49443d088081",
     "src/data/emergencyReturn.ts": "67dc7fe53885f71befed157f7fda1e6d1bf7eccf4de2c8c647f128b7f58316ab",
     "src/data/enemyActorDefinition.ts": "2a2656b3f6d8f5ebb60061cfec424b82080598b1385515d9e95ae452a76826f0",

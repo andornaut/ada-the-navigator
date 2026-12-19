@@ -217,13 +217,14 @@ export function upgradeLevelCap(position: RoutePosition): 3 | 4 {
   return position >= ROUTE_POSITION[2] ? 4 : 3;
 }
 
+/** Each upgrade level costs this multiple of the level before it. */
+export const UPGRADE_PRICE_FACTOR = 2;
+
 /** Price levels 2 through 4 from the authored level 2 price. */
-function tierPrices(base: number): readonly [number, number, number] {
-  return [base, 2 * base, 4 * base];
+function tierPrices(levelTwo: number): readonly [number, number, number] {
+  return [levelTwo, levelTwo * UPGRADE_PRICE_FACTOR, levelTwo * UPGRADE_PRICE_FACTOR ** 2];
 }
 
-/** Laser's upgrade prices, starting from the level 2 base used for every weapon. */
-export const LASER_UPGRADE_PRICES = tierPrices(300);
 /** The units in one world ammo pickup. */
 export function worldAmmoPack(
   catalog: Pick<EconomyCatalog, "ammo">,
@@ -232,27 +233,15 @@ export function worldAmmoPack(
   return catalog.ammo.worldPack[weapon];
 }
 
-/** Each later weapon in weapon order costs this much more to upgrade, compounded. */
-export const UPGRADE_PRICE_STEP = 1.25;
-
-/**
- * Round each weapon's level 2 price up to the next 100 after compounding from Laser's base.
- * Each later level doubles that weapon's preceding price.
- */
-export function weaponUpgradePrices(
-  laserBase: number,
-  step: number,
-): Record<Weapon, readonly number[]> {
-  const order: Weapon[] = ["laser", ...unlockedWeapons(6)];
-  return Object.fromEntries<readonly number[]>(
-    order.map((weapon, index) => [
-      weapon,
-      tierPrices(Math.ceil((laserBase * step ** index) / 100) * 100),
-    ]),
-  ) as Record<Weapon, readonly number[]>;
-}
-
-const UPGRADE_PRICES = weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP);
+/** Each weapon's upgrade prices from its authored level 2 price. */
+const UPGRADE_PRICES: Readonly<Record<Weapon, readonly number[]>> = {
+  heavyMissile: tierPrices(600),
+  laser: tierPrices(400),
+  multiLaser: tierPrices(400),
+  phaser: tierPrices(1000),
+  rapidMissile: tierPrices(500),
+  scattershot: tierPrices(800),
+};
 const SHOP_AMMO_PACK = {
   heavyMissile: 75,
   multiLaser: 90,
@@ -366,9 +355,9 @@ export const ECONOMY: EconomyCatalog = {
     radius: 60,
   },
   trackPrices: {
-    engine: tierPrices(220),
+    engine: tierPrices(350),
     shield: tierPrices(450),
-    tractor: tierPrices(190),
+    tractor: tierPrices(250),
   },
   // The tractor beam's pull radius and speed by level, alike for every pickup.
   tractorRadius: { base: 60, levels: [90, 120, 150] },

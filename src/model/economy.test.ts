@@ -14,13 +14,7 @@ import {
 } from "../data/asteroidLoot.ts";
 import { ASTEROID_FIELDS, CHUNK_CATALOG } from "../data/chunkCatalog.ts";
 import { CONTENT } from "../data/content.ts";
-import {
-  ECONOMY,
-  LASER_UPGRADE_PRICES,
-  UPGRADE_PRICE_STEP,
-  type UpgradeWeapon,
-  weaponUpgradePrices,
-} from "../data/economy.ts";
+import { ECONOMY, UPGRADE_PRICE_FACTOR, type UpgradeWeapon } from "../data/economy.ts";
 import { type EnemyArchetype, enemyCatalog, HEAVIES } from "../data/enemyCatalog.ts";
 import { byPosition } from "../data/galaxies.ts";
 import { SCREEN } from "../data/screen.ts";
@@ -1747,7 +1741,7 @@ describe("shop purchases", () => {
         item: { kind: "weaponUpgrade", weapon: "laser" },
         level: { current: 1, max: 4 },
         owned: false,
-        price: 300,
+        price: 400,
       },
     ]);
     expect(buy(ECONOMY, { kind: "weapon", weapon: "multiLaser" }, economy)).toEqual({
@@ -1799,10 +1793,10 @@ describe("shop purchases", () => {
   });
 
   it.each([
-    [{ kind: "weaponUpgrade", weapon: "laser" }, [300, 600]],
+    [{ kind: "weaponUpgrade", weapon: "laser" }, [400, 800]],
     [{ kind: "track", track: "shield" }, [450, 900]],
-    [{ kind: "track", track: "engine" }, [220, 440]],
-    [{ kind: "track", track: "tractor" }, [190, 380]],
+    [{ kind: "track", track: "engine" }, [350, 700]],
+    [{ kind: "track", track: "tractor" }, [250, 500]],
   ] as const)(
     "prices levels 2 and 3 of %j and stops at level 3 in early galaxies",
     (item, prices) => {
@@ -2027,22 +2021,20 @@ describe("shop purchases", () => {
     ]);
   });
 
-  it("rounds only the level 2 weapon prices, then doubles for each later tier", () => {
-    expect(weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP)).toEqual({
+  it("prices levels 2 to 4 from Gameplay's table, each level twice the one before", () => {
+    expect(UPGRADE_PRICE_FACTOR).toBe(2);
+    expect(ECONOMY.weaponUpgradePrices).toEqual({
       heavyMissile: [600, 1200, 2400],
-      laser: [300, 600, 1200],
+      laser: [400, 800, 1600],
       multiLaser: [400, 800, 1600],
       phaser: [1000, 2000, 4000],
       rapidMissile: [500, 1000, 2000],
       scattershot: [800, 1600, 3200],
     });
-    expect(ECONOMY.weaponUpgradePrices).toEqual(
-      weaponUpgradePrices(LASER_UPGRADE_PRICES[0], UPGRADE_PRICE_STEP),
-    );
     expect(ECONOMY.trackPrices).toEqual({
-      engine: [220, 440, 880],
+      engine: [350, 700, 1400],
       shield: [450, 900, 1800],
-      tractor: [190, 380, 760],
+      tractor: [250, 500, 1000],
     });
   });
 

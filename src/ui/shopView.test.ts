@@ -265,7 +265,7 @@ describe("shop rows on the station view", () => {
   });
 
   it("puts paint rows in their own group with levels and prices for the rest", () => {
-    const economy = { ...newEconomy(ECONOMY), stardust: 200 };
+    const economy = { ...newEconomy(ECONOMY), stardust: 300 };
     const rows = shopRows(ECONOMY, economy, 1, "ship").map((row) =>
       stationRow(ECONOMY, CONTENT.labels, economy.stardust, row),
     );
@@ -277,7 +277,7 @@ describe("shop rows on the station view", () => {
       price: 450,
       state: "unaffordable",
     });
-    expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 190, state: "forSale" });
+    expect(rows[2]).toMatchObject({ name: "Tractor beam", price: 250, state: "forSale" });
     expect(rows.slice(3).map((row) => [row.group, row.name, row.state])).toEqual([
       ["paint", "Classic paint", "inUse"],
       ["paint", "Cobalt paint", "unaffordable"],

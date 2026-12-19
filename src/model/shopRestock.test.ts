@@ -79,10 +79,10 @@ describe("shop stock purchases", () => {
     const cartwheel: StationShopVisit = { ...visit, galaxy: 2 };
     expect(requestPurchase(ECONOMY, economy, laser, cartwheel)).toEqual({
       kind: "confirm",
-      left: balance - 1200,
-      price: 1200,
+      left: balance - 1600,
+      price: 1600,
     });
-    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 1200 });
+    expect(buy(ECONOMY, laser, economy, cartwheel)).toEqual({ kind: "bought", price: 1600 });
     expect(stationShopRows(ECONOMY, economy, visit.stock, "weapons", cartwheel)[1]).toMatchObject({
       item: laser,
       level: { current: 4, max: 4 },
