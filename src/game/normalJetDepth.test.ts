@@ -5,7 +5,7 @@ import ts from "typescript";
 import { expect, it, vi } from "vitest";
 
 import { playDepth } from "../art/asteroidArt.ts";
-import { ADA_LAYERS, adaDepth, boxWith, drawnBox } from "../art/drawOrder.ts";
+import { ADA_DEPTH, ADA_LAYERS } from "../art/drawOrder.ts";
 import { jetsInFront } from "../art/index.ts";
 
 it("places forward occluded plumes above the hull and their ink with the hull keyline", () => {
@@ -22,7 +22,7 @@ it("places forward occluded plumes above the hull and their ink with the hull ke
       method = node;
     }
     if (ts.isCallExpression(node) && node.expression.getText(source) === "this.placeAda") {
-      eligibility = node.arguments[1];
+      eligibility = node.arguments[0];
     }
     ts.forEachChild(node, visit);
   };
@@ -37,8 +37,8 @@ it("places forward occluded plumes above the hull and their ink with the hull ke
     );
   const place = evaluate(
     `class Fixture { ${method.getText(source)} }; Fixture.prototype.placeAda`,
-    { ADA_LAYERS, adaDepth, boxWith, drawnBox, playDepth },
-  ) as (this: object, flames: object[], front?: boolean) => void;
+    { ADA_DEPTH, ADA_LAYERS },
+  ) as (this: object, front?: boolean) => void;
   const region = [
     { x: 0, y: 0 },
     { x: 1, y: 0 },
@@ -59,36 +59,24 @@ it("places forward occluded plumes above the hull and their ink with the hull ke
       const fixture = {
         jetKeyline: { setDepth: vi.fn() },
         jets: { setDepth: vi.fn() },
-        passable: [],
-        ship: {
-          displayHeight: 42,
-          displayWidth: 42,
-          originX: 0.5,
-          originY: 0.5,
-          setDepth: vi.fn(),
-          x: 200,
-          y: 200,
-        },
-        towDepth: 0.1,
-        towInk: { setDepth: vi.fn() },
+        ship: { setDepth: vi.fn(), y: 200 },
       };
-      place.call(fixture, [], front);
+      place.call(fixture, front);
       const depth = fixture.ship.setDepth.mock.calls[0]![0] as number;
       const fill = fixture.jets.setDepth.mock.calls[0]![0] as number;
       const ink = fixture.jetKeyline.setDepth.mock.calls[0]![0] as number;
       expect(ink).toBeLessThan(fill);
       // The plumes' ink shares the hull keyline's depth (drawKeylines' depth - 2e-6), front or
-      // behind, so no ink falls between hull and plume; it stays above the tow line.
+      // behind, so no ink falls between hull and plume.
       expect(ink).toBe(depth + ADA_LAYERS.jetKeyline);
       expect(ink).toBe(depth - 2e-6);
-      expect(ink).toBeGreaterThan(depth + ADA_LAYERS.towLine);
       expect(fill).toBe(depth + (front ? -ADA_LAYERS.jetKeyline : ADA_LAYERS.jets));
       if (front) {
         expect(fill).toBeGreaterThan(depth);
       }
-      expect(fixture.towInk.setDepth).toHaveBeenCalledWith(
-        Math.min(depth, fixture.towDepth) - 1e-6,
-      );
+      // Ada keeps her band above every play object, whatever her screen y.
+      expect(depth).toBe(ADA_DEPTH);
+      expect(ink).toBeGreaterThan(playDepth(1e9));
     }
   }
 });

@@ -218,8 +218,8 @@ Every frame passes the floor.
 Whirlpool's two [community projects](projects.md) change the world at the whale
 family and along the whales' current: the current passing nearest the family
 destination. Both are passable decoration with no collision: they block neither
-Ada nor shots, and Ada draws in front of them while overlapping. Neither appears
-on the Map. The calves keep their idle loop and offsets in the beacon's light.
+Ada nor shots, and Ada draws in front of them. Neither appears on the Map. The
+calves keep their idle loop and offsets in the beacon's light.
 
 Both are [friendly objects](friendly-redesign.md), drawn from the model layer
 in the galaxy's station family palette. The pivot is the float's centre on the

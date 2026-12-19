@@ -54,6 +54,7 @@ import {
   routePreviews,
   staticShipJets,
   TELEPORT_DISTANCE,
+  TOW_LINE_DEPTH,
 } from "../art/index.ts";
 import { CHEAT_COPY, CHEAT_IDS, type CheatId } from "../data/cheatCopy.ts";
 import { CONTENT } from "../data/content.ts";
@@ -488,7 +489,7 @@ export function buildScene(scene: UiContext): void {
   scene.jetKeyline = scene.add.graphics();
   scene.jets = scene.add.graphics().setDepth(9);
   scene.ship = scene.add.image(0, 0, "ship").setDepth(10);
-  scene.towInk = scene.add.graphics();
+  scene.towInk = scene.add.graphics().setDepth(TOW_LINE_DEPTH);
   scene.towSprite = scene.add.image(0, 0, "ship").setVisible(false);
   const manifest = scene.cache.json.get("art-manifest") as CoreManifest<Asset> | undefined;
   // Sunflower's outposts come from Sunflower's manifest, loaded with the boot set.

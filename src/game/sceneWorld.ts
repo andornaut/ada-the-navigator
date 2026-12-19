@@ -33,6 +33,7 @@ import {
   stationFrame,
   strandedCraftId,
   streakMarks,
+  TOW_DEPTH,
   towClamp,
   towCurve,
   type TowLine,
@@ -133,7 +134,6 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "palette"
     | "partAssets"
     | "partLoads"
-    | "passes"
     | "project"
     | "projectArt"
     | "quantum"
@@ -152,7 +152,6 @@ export type WorldContext = Partial<Pick<GameScene, "fieldLight">> &
     | "streakSpec"
     | "textures"
     | "time"
-    | "towDepth"
     | "towInk"
     | "towLine"
     | "towSprite"
@@ -191,7 +190,6 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
         .setPosition(point.x, point.y)
         .setDepth(playDepth(point.y));
       keylineSprite(scene, "mooringBuoy", key, sprite, undefined, null);
-      scene.passes(sprite);
     }
   }
   const progress = scene.model.state.progress[flight.galaxy];
@@ -214,7 +212,6 @@ export function drawStoryShips(scene: WorldContext, flight: FlightState): void {
         .setPosition(point.x, point.y)
         .setDepth(depth);
       keylineSprite(scene, "storyCraft", key, sprite, depth - 2e-6, null);
-      scene.passes(sprite);
       drawCraftJets(
         scene,
         "storyCraft",
@@ -300,9 +297,9 @@ export function drawCurrents(scene: WorldContext, flight: FlightState): void {
 /**
  * Whirlpool's funded world changes (art/whirlpool.md "Project world changes"): the nursery
  * beacon at the family with its light pool on the field below every play object, and the
- * current-map buoys along both edges of the whales' current. Both are passable decoration that
- * Ada draws in front of while she overlaps them. A change not yet revealed stays unseen until
- * the first frame its site is on screen in live flight, then fades in (reduced motion cuts).
+ * current-map buoys along both edges of the whales' current. Both are passable decoration. A
+ * change not yet revealed stays unseen until the first frame its site is on screen in live
+ * flight, then fades in (reduced motion cuts).
  */
 export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState): void {
   const art = scene.whirlpoolProjects;
@@ -382,7 +379,6 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
         .setDepth(playDepth(point.y))
         .setAlpha(alpha);
       keylineSprite(scene, "nurseryBeacon", key, sprite);
-      scene.passes(sprite);
     }
   }
   const buoys = art.currentBuoys;
@@ -428,7 +424,6 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
         .setAlpha(alpha!)
         .setVisible(true);
       keylineSprite(scene, "currentBuoy", `current-buoy:${key}`, sprite);
-      scene.passes(sprite);
     }
   }
   pruneBuoys(scene, drawn);
@@ -715,7 +710,8 @@ export function drawLandmarkLayer(
 
 /**
  * A rescue's craft facing Ada, and its tow line while attached: the flight's galaxy's stranded
- * craft, keylined on a light field, and Art's cable, else the placeholder ellipse and line.
+ * craft, keylined on a light field, on its layer above every play object (TOW_DEPTH), and Art's
+ * cable, else the placeholder ellipse and line.
  */
 export function drawTow(
   scene: WorldContext,
@@ -734,8 +730,6 @@ export function drawTow(
     const ship = scene.project(flight.player);
     if (scene.towLine) {
       drawTowLine(scene, scene.towLine, flight, craft, offset);
-      // placeAda sets the line's depth once Ada's is known.
-      scene.towDepth = playDepth(point.y);
     } else {
       scene.ink.lineStyle(1, scene.palette.pointOfInterest, 0.8);
       scene.ink.lineBetween(ship.x, ship.y, point.x, point.y);
@@ -747,10 +741,9 @@ export function drawTow(
       .setDisplaySize(frame.displayWidth!, frame.displayHeight!)
       .setOrigin(frame.pivot.x, frame.pivot.y)
       .setPosition(point.x, point.y)
-      .setDepth(playDepth(point.y))
+      .setDepth(TOW_DEPTH)
       .setAlpha(alpha)
       .setVisible(true);
-    scene.passes(scene.towSprite);
     keylineSprite(scene, "strandedCraft", "tow-craft", scene.towSprite);
     if (craft.id) {
       recordPoiSpriteTop(scene, craft.id, scene.towSprite, keylineReach(scene, "strandedCraft"));

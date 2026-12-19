@@ -41,7 +41,6 @@ function scene(
         progress: { 5: { questComplete: complete, redact } },
       },
     },
-    passes: vi.fn(),
     project: (point: { x: number; y: number }) => point,
     shipAssets: [],
     textures: { exists: () => !loading },
@@ -181,11 +180,9 @@ describe("visible Andromeda courier", () => {
 
   it("registers sight after placing the existing textured craft with a retained sprite owner", () => {
     const { context, flight } = frame();
-    const sprite = calls.sprite.mock.results[0]!.value;
     const key = partKey("darkBeacon", "andromeda:lane-courier");
     expect(calls.sprite).toHaveBeenCalledWith(context, key, expect.stringMatching(/^craft-pip-/u));
     expect(staleSpriteKeys(new Set(flight.objects.map(({ id }) => id)), [key])).toEqual([]);
-    expect(context.passes).toHaveBeenCalledWith(sprite);
     expect(context.model.andromedaCourierDisplayed).toHaveBeenCalledWith(flight);
   });
 

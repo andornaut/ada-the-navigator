@@ -163,16 +163,24 @@ Tech:
   stations, destinations and launch points, and stay out of passages. Any
   clearance written as radius plus margin uses `silhouetteRadius`;
   centre-to-centre spacings are unchanged.
-- Draw play objects in ascending pivot screen y, except that Ada's ship draws
-  in front of every pass-through object it overlaps: stations and docks,
-  outposts and destinations, story ships and buoys, towed craft, whales and the
-  calf, wrecks, the holodisk and landmarks. Those carry no `collision`; solid
-  objects (rocks, debris, enemies and heavies) contact where drawn.
+- Draw play objects in ascending pivot screen y. Pass-through objects
+  (stations and docks, outposts and destinations, story ships and buoys, the
+  tow craft, whales and the calf, wrecks, the holodisk and landmarks) carry no
+  `collision`; solid objects (rocks, debris, enemies and heavies) contact where
+  drawn.
 - Points of interest (stations, outposts, destinations, wrecks, landmarks and
   other sites) draw above every rock, whatever their screen y. A rock that
   overlaps one draws beneath it. Only its contacts inside the point's
   footprint (the drawn art plus the 20 gap) are ignored; the rest of the rock
   collides and takes damage as usual.
+- The tow craft (stranded, towed or handed off) and the tow line collide with
+  nothing, so they draw above every rock and other play object, whatever their
+  screen y.
+- Ada's ship, with her jets and keyline, draws above every play object, the
+  tow craft and the tow line, whatever their screen y. Shots, hit effects and
+  indicators draw above her. The one exception is a Needle ring gate she
+  threads: its front layer draws over her
+  ([ring gates](needle.md#ring-gates)).
 
 ## Drift cue
 

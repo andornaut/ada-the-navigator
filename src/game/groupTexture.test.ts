@@ -105,7 +105,6 @@ function scene(scale: number) {
     add: { renderTexture },
     drawnTops: new Map<string, number>(),
     light: false,
-    passes: vi.fn(),
     rasters: { mark: vi.fn(), scale },
     revealGroups: new Map(),
     salvagedGroups: new Map(),

@@ -101,7 +101,6 @@ export function createGuideLights() {
         .setDepth(depth)
         .setAlpha(alpha);
       keylineSprite(scene, kind, key, sprite);
-      scene.passes(sprite);
       drawn.push(key);
     };
     const visible = (frame: Asset, point: Vec) =>

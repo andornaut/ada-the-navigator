@@ -1,8 +1,7 @@
 import { clamp } from "@andornaut/game-kit/runtime/numbers";
-// Ada's draw order among the objects she flies through. Play objects sort by pivot screen y
-// (playDepth); while Ada's drawn bounds overlap a fly-through object's, she draws above it, so
-// she is never hidden. Solid objects (rocks, enemies, debris) keep the plain sort: Ada never
-// overlaps them.
+// The layers over the backdrop: play objects sort by pivot screen y (playDepth); the tow craft
+// and its line draw above them; Ada draws above all of those; shots, indicators, flashes and
+// markers draw above her.
 import { edgeBoxesOverlap as overlaps } from "@andornaut/game-kit/runtime/rect";
 
 import type { Vec } from "../data/types.ts";
@@ -26,29 +25,36 @@ export interface Placed {
   readonly y: number;
 }
 
-/** A fly-through object's drawn rectangle and Phaser depth this frame. */
-export interface PassableDraw {
-  readonly box: DrawnBox;
-  readonly depth: number;
-}
-
 /**
- * Ada's layers below her hull, by depth offset: her own shots still over her hull, her jets, the
- * one keyline round hull and jets, then her tow line. A lift clears the lowest of them.
+ * Ada's layers about her hull, by depth offset: her jets, the one keyline round hull and jets,
+ * and her own shots under the hull; the hull redrawn over forward plumes above it.
  */
 export const ADA_LAYERS = {
   jetKeyline: -2e-6,
   jets: -1e-6,
   launch: -0.5e-6,
-  towLine: -3e-6,
+  occludedHull: 3e-6,
 } as const;
 
-// Above an overlapped object and its parts (1e-7 apart) with Ada's lowest layer still above it.
-const LIFT = 5e-6;
+/**
+ * The tow craft's layer, stranded, towed or handed off (art/asteroids.md "Placement and draw
+ * order"): it collides with nothing, so it draws above every play object whatever its screen y,
+ * under Ada.
+ */
+export const TOW_DEPTH = 2.5;
+
+/** The tow line's layer: above every play object, under the tow craft's keyline (2e-6 under it). */
+export const TOW_LINE_DEPTH = TOW_DEPTH - 3e-6;
 
 /**
- * The edge markers' layer (model/edgeMarkers.ts): above every play object, Ada at her highest
- * lift, the shots and indicators (3) and the destruction flash (4). The HTML HUD stays above the
+ * Ada's hull depth (art/asteroids.md "Placement and draw order"): with all her layers above every
+ * play object, the tow craft and its line, under the shots and indicators (3).
+ */
+export const ADA_DEPTH = 2.75;
+
+/**
+ * The edge markers' layer (model/edgeMarkers.ts): above every play object, Ada, the shots and
+ * indicators (3) and the destruction flash (4). The HTML HUD stays above the
  * canvas.
  */
 export const EDGE_MARKER_DEPTH = 5;
@@ -75,19 +81,6 @@ export function drawnBox(sprite: Placed): DrawnBox {
     right: left + sprite.displayWidth,
     top,
   };
-}
-
-/** The smallest rectangle holding a box and points, such as Ada's hull and her jet flames. */
-export function boxWith(box: DrawnBox, points: readonly { x: number; y: number }[]): DrawnBox {
-  return points.reduce<DrawnBox>(
-    (held, point) => ({
-      bottom: Math.max(held.bottom, point.y),
-      left: Math.min(held.left, point.x),
-      right: Math.max(held.right, point.x),
-      top: Math.min(held.top, point.y),
-    }),
-    box,
-  );
 }
 
 /** The smallest rectangle holding every drawn effect shape, or undefined for none. */
@@ -120,22 +113,6 @@ export function effectBox(shapes: readonly EffectShape[]): DrawnBox | undefined 
 }
 
 export { overlaps };
-
-/**
- * Ada's hull depth: her own pivot depth, or just above the frontmost fly-through object her
- * drawn bounds overlap, whichever is higher. Objects she does not overlap keep their sort, so one
- * further forward still draws in front of her.
- */
-export function adaDepth(
-  passable: readonly PassableDraw[],
-  ada: DrawnBox,
-  pivotDepth: number,
-): number {
-  return passable.reduce(
-    (depth, drawn) => (overlaps(ada, drawn.box) ? Math.max(depth, drawn.depth + LIFT) : depth),
-    pivotDepth,
-  );
-}
 
 /**
  * The backdrop layers (art/backdrop.md), back to front over the field's background fill: the sky

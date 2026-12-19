@@ -82,19 +82,19 @@ export {
   wreckFlashAt,
 } from "./destructionArt.ts";
 export {
+  ADA_DEPTH,
   ADA_LAYERS,
-  adaDepth,
   BACKDROP_DEPTH,
   backdropRockDepth,
-  boxWith,
   type DrawnBox,
   drawnBox,
   EDGE_MARKER_DEPTH,
   effectBox,
   HIT_FLASH_DEPTH,
   overlaps,
-  type PassableDraw,
   type Placed,
+  TOW_DEPTH,
+  TOW_LINE_DEPTH,
   USE_CALLOUT_DEPTH,
 } from "./drawOrder.ts";
 export {

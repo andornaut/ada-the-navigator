@@ -214,7 +214,8 @@ listed here for reference. The line is a vector Tech draws (`line` in
 - `craft[i].headings[k].tow` is the tow point for heading `k` in frame px of
   that craft's frame (the pod's lug, the hauler's nose).
 - Draw the line under both Ada and the craft, so it leaves from under Ada's
-  hull.
+  hull, and above every play object
+  ([draw order](asteroids.md#placement-and-draw-order)).
 - Taut (the craft at the full line length), the line is straight. Slack, at
   chord `d` world units under length `L`, it is a quadratic curve whose middle
   sags `sqrt(3 d (L - d) / 8)` world units from the chord (control point twice

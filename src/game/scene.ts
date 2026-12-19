@@ -15,16 +15,15 @@ import { GameObjects, Loader, Renderer, Scale, Scene, Scenes, Textures } from "p
 
 import {
   type AboardArt,
+  ADA_DEPTH,
   ADA_LAYERS,
   ADA_MISSILES,
-  adaDepth,
   type BackdropHaze,
   type BackdropRules,
   backdropTint,
   beam,
   blastEdges,
   type BlinkArt,
-  boxWith,
   type CacheArt,
   clipBehind,
   type CoreManifest,
@@ -82,10 +81,7 @@ import {
   missileSolid,
   ModelFeedback,
   overlaps,
-  type PassableDraw,
   pellet,
-  type Placed,
-  playDepth,
   type ProjectArtSet,
   readDestruction,
   readForwardFlightJets,
@@ -348,10 +344,6 @@ export class GameScene extends Scene {
   /** Craft whose jets join their keyline: each one's jets in its own depth slot, by key. */
   craftJets = new Map<string, GameObjects.Graphics>();
   craftJetsDrawn = new Set<string>();
-  // This frame's fly-through objects as drawn, which Ada draws above while she overlaps them
-  // (drawOrder.ts), and the tow craft's pivot depth while its line is drawn.
-  private passable: PassableDraw[] = [];
-  towDepth: number | undefined;
   silhouettes = new Silhouettes();
   // Every SVG's raster scale (art/svg/rasters.ts), from the canvas's fit when preload starts.
   rasters!: SvgRasters;
@@ -1465,8 +1457,6 @@ export class GameScene extends Scene {
     this.towInk.clear();
     this.towSprite.setVisible(false);
     this.keyed = [];
-    this.passable = [];
-    this.towDepth = undefined;
     for (const sprite of [
       ...this.enemySprites.values(),
       ...this.missileSprites.values(),
@@ -1660,7 +1650,6 @@ export class GameScene extends Scene {
     // Authored direction frames already include perspective and must not rotate in screen space.
     this.ship.setRotation(0);
     let composed = false;
-    const flames: Vec[] = [];
     let tailRegions: readonly (readonly Vec[])[] = [];
     if (activeJets && ship?.directionIndex !== undefined) {
       this.jets.setPosition(this.ship.x, this.ship.y);
@@ -1672,7 +1661,7 @@ export class GameScene extends Scene {
       };
       composed =
         travel === "forward" &&
-        this.drawForwardJetComposition(activeJets, display, ship.directionIndex, speed, flames);
+        this.drawForwardJetComposition(activeJets, display, ship.directionIndex, speed);
       if (!composed) {
         if (travel === "forward") {
           tailRegions = jetOccluderRegions(activeJets, display, ship.directionIndex);
@@ -1680,11 +1669,6 @@ export class GameScene extends Scene {
         // The jet graphics sit at Ada's pivot, so the triangles draw at their own coordinates.
         const pivot = { x: 0, y: 0 };
         const triangles = jetTriangles(activeJets, display, ship.directionIndex, speed);
-        for (const { points } of triangles) {
-          for (const corner of points) {
-            flames.push({ x: this.ship.x + corner.x, y: this.ship.y + corner.y });
-          }
-        }
         // On a light field Ada's plumes join her hull keyline as one shape, at its depth.
         const keyline = this.light && joinsJets(LIGHT_FIELD, "ship");
         if (keyline) {
@@ -1694,10 +1678,7 @@ export class GameScene extends Scene {
       }
     }
     keylineSprite(this, "ship", "player-ship", this.ship);
-    this.placeAda(
-      flames,
-      travel === "forward" && jetsInFront(activeJets, ship?.directionIndex ?? -1),
-    );
+    this.placeAda(travel === "forward" && jetsInFront(activeJets, ship?.directionIndex ?? -1));
     if (composed) {
       this.forwardJetComposition?.place(this.ship.depth);
     }
@@ -1748,11 +1729,6 @@ export class GameScene extends Scene {
     drawUseCallout(this, flight);
   }
 
-  /** Records a drawn fly-through object, which Ada draws above while she overlaps it. */
-  passes(sprite: Placed & { readonly depth: number }): void {
-    this.passable.push({ box: drawnBox(sprite), depth: sprite.depth });
-  }
-
   /** Redraws the loaded hull image inside the plume occluders, over the plumes drawn in front. */
   private readonly acceptForwardFlight = (): void => {
     if (this.entryCurrent()) {
@@ -1785,7 +1761,6 @@ export class GameScene extends Scene {
     display: JetDisplay,
     index: number,
     speed: number,
-    flames: Vec[],
   ): boolean {
     if (this.jumping || !(speed > 0) || !this.ship.visible) {
       return false;
@@ -1823,11 +1798,6 @@ export class GameScene extends Scene {
       return false;
     }
     this.rasters.mark(this.ship.texture.key);
-    for (const { points } of plumes) {
-      for (const point of points) {
-        flames.push({ x: this.ship.x + point.x, y: this.ship.y + point.y });
-      }
-    }
     return true;
   }
 
@@ -1865,26 +1835,19 @@ export class GameScene extends Scene {
     image.setDisplaySize(ship.displayWidth, ship.displayHeight);
     image.setRotation(ship.rotation);
     image.setAlpha(ship.alpha);
-    image.setDepth(ship.depth - ADA_LAYERS.towLine);
+    image.setDepth(ship.depth + ADA_LAYERS.occludedHull);
     image.setVisible(true);
   }
 
   /**
-   * Ada's depth: her pivot's, raised above any fly-through object her hull and jet flames
-   * overlap. Normal aperture jets draw above her hull; legacy jets and the tow line stay below.
+   * Ada's depth: her fixed band above every play object and the tow craft (ADA_DEPTH). Normal
+   * aperture jets draw above her hull; legacy jets stay below.
    */
-  private placeAda(flames: readonly Vec[], normalFront = false): void {
-    const pivot = playDepth(this.ship.y);
-    const depth = adaDepth(this.passable, boxWith(drawnBox(this.ship), flames), pivot);
+  private placeAda(normalFront = false): void {
+    const depth = ADA_DEPTH;
     this.ship.setDepth(depth);
     this.jets.setDepth(depth + (normalFront ? -ADA_LAYERS.jetKeyline : ADA_LAYERS.jets));
     // The plumes' ink sits with the hull keyline, so no ink falls between hull and plume.
     this.jetKeyline.setDepth(depth + ADA_LAYERS.jetKeyline);
-    if (this.towDepth !== undefined) {
-      // Lifted, the line rides above what Ada overlaps; otherwise behind both of its ends.
-      this.towInk.setDepth(
-        depth > pivot ? depth + ADA_LAYERS.towLine : Math.min(depth, this.towDepth) - 1e-6,
-      );
-    }
   }
 }

@@ -1,17 +1,13 @@
-import { readFileSync } from "node:fs";
-
 import { describe, expect, it } from "vitest";
 
 import { playDepth } from "../art/asteroidArt.ts";
 import {
+  ADA_DEPTH,
   ADA_LAYERS,
-  adaDepth,
-  boxWith,
-  drawnBox,
   EDGE_MARKER_DEPTH,
   effectBox,
   overlaps,
-  type Placed,
+  TOW_DEPTH,
 } from "../art/drawOrder.ts";
 import {
   clipBehind,
@@ -23,143 +19,28 @@ import {
 import { SCREEN } from "../data/screen.ts";
 import { nosePoint, shipSilhouette } from "../model/nose.ts";
 
-interface Frame {
-  readonly displayHeight: number;
-  readonly displayWidth: number;
-  readonly id: string;
-  readonly pivot: { readonly x: number; readonly y: number };
-}
+// The frontmost a play object draws: the last pivot playDepth sorts, with a heavy's parts and
+// lifts stacked on it.
+const FRONT_PLAY = playDepth(1e9) + 1e-5;
+// Ada's lowest and highest layers about her hull, and a threaded Needle gate's front layer.
+const ADA_LOWEST = Math.min(...Object.values(ADA_LAYERS));
+const ADA_HIGHEST = Math.max(...Object.values(ADA_LAYERS), 1e-6);
+// The indicator ink, just under the shots and overlay (3) (sceneUi.ts).
+const INDICATORS = 3 - 1e-6;
 
-// Art's frames by id, wherever a manifest nests them.
-function frameIn(manifest: string, id: string): Frame {
-  const found: Frame[] = [];
-  const walk = (value: unknown): void => {
-    if (Array.isArray(value)) {
-      value.forEach(walk);
-    } else if (value && typeof value === "object") {
-      const record = value as Partial<Frame>;
-      if (record.id === id && record.displayWidth && record.displayHeight && record.pivot) {
-        found.push(record as Frame);
-      }
-      Object.values(value).forEach(walk);
-    }
-  };
-  // The galaxy's manifest first, then core, where art several galaxies draw is listed.
-  for (const file of [manifest, "manifest.json"]) {
-    walk(JSON.parse(readFileSync(new URL(`../../public/art/${file}`, import.meta.url), "utf8")));
-  }
-  expect(found.length, `${manifest}: ${id}`).toBeGreaterThan(0);
-  return found[0]!;
-}
-
-const station = frameIn("manifest.json", "station-a");
-const buoy = frameIn("cartwheel/manifest.json", "mooring-buoy-a");
-const whale = frameIn("whirlpool/manifest.json", "whale-whale-13-0");
-// Sample large, small and vertically offset frames.
-const FLY_THROUGH: readonly [string, Frame][] = [
-  ["station dock", station],
-  ["mooring buoy", buoy],
-  ["whale", whale],
-  ["holodisk", frameIn("manifest.json", "holodisk")],
-];
-
-const shipFrame = frameIn("manifest.json", "ship-0");
-// Ada sits at the play view's centre.
-const ada: Placed = {
-  displayHeight: shipFrame.displayHeight,
-  displayWidth: shipFrame.displayWidth,
-  originX: shipFrame.pivot.x,
-  originY: shipFrame.pivot.y,
-  x: 360,
-  y: 180,
-};
-const adaBox = drawnBox(ada);
-const pivot = playDepth(ada.y);
-
-function placed(frame: Frame, x: number, y: number): Placed {
-  return {
-    displayHeight: frame.displayHeight,
-    displayWidth: frame.displayWidth,
-    originX: frame.pivot.x,
-    originY: frame.pivot.y,
-    x,
-    y,
-  };
-}
-
-// The passable draw of a frame with its pivot at x, y, sorted by its pivot as the scene sorts it.
-function drawn(frame: Frame, x: number, y: number) {
-  return { box: drawnBox(placed(frame, x, y)), depth: playDepth(y) };
-}
-
-describe("Ada's draw order among the objects she flies through", () => {
-  // Pivot offsets from Ada's: ahead and behind, left and right, near and far within reach.
-  const offsets = (frame: Frame) => {
-    const reachX = (frame.displayWidth + ada.displayWidth) / 2 - 2;
-    const reachY = (frame.displayHeight + ada.displayHeight) / 2 - 2;
-    return [
-      [0, 1],
-      [0, reachY * 0.5],
-      [reachX * 0.6, reachY * 0.3],
-      [-reachX * 0.6, reachY * 0.7],
-      [reachX * 0.2, -reachY * 0.5],
-    ].map(([dx, dy]) => ({ x: ada.x + dx!, y: ada.y + dy! }));
-  };
-
-  it.each(FLY_THROUGH)("draws Ada above a %s she overlaps", (_name, frame) => {
-    const objects = offsets(frame)
-      .map(({ x, y }) => drawn(frame, x, y))
-      .filter(({ box }) => overlaps(adaBox, box));
-    expect(objects.some(({ depth }) => depth > pivot)).toBe(true);
-    for (const object of objects) {
-      const depth = adaDepth([object], adaBox, pivot);
-      expect(depth, frame.id).toBeGreaterThan(object.depth);
-      // Her lowest layer, the tow line, clears it too.
-      expect(depth + ADA_LAYERS.towLine).toBeGreaterThan(object.depth + 1e-6);
-    }
+describe("Ada's band", () => {
+  it("draws Ada with all her layers above every play object, whatever its screen y", () => {
+    expect(ADA_DEPTH + ADA_LOWEST).toBeGreaterThan(FRONT_PLAY);
+    expect(ADA_DEPTH + ADA_LOWEST).toBeGreaterThan(playDepth(-1e9));
   });
 
-  it("keeps a station she does not overlap in front of her when it is further forward", () => {
-    const below = ada.y + ada.displayHeight + station.displayHeight + 40;
-    const apart = drawn(station, ada.x, below);
-    expect(overlaps(adaBox, apart.box)).toBe(false);
-    expect(adaDepth([apart], adaBox, pivot)).toBe(pivot);
-    expect(apart.depth).toBeGreaterThan(pivot);
-    // Lifted above an overlapped station, Ada still draws behind it.
-    const lifted = adaDepth([drawn(station, ada.x, ada.y + 10), apart], adaBox, pivot);
-    expect(lifted).toBeGreaterThan(playDepth(ada.y + 10));
-    expect(apart.depth).toBeGreaterThan(lifted);
+  it("draws Ada above the tow craft", () => {
+    expect(ADA_DEPTH + ADA_LOWEST).toBeGreaterThan(TOW_DEPTH);
   });
 
-  it("counts Ada's jet flames as part of her drawn bounds", () => {
-    // A whale clear of the hull but under a flame trailing below it.
-    const y = adaBox.bottom + whale.displayHeight * whale.pivot.y + 4;
-    const object = drawn(whale, ada.x, y);
-    expect(overlaps(adaBox, object.box)).toBe(false);
-    expect(adaDepth([object], adaBox, pivot)).toBe(pivot);
-    const flames = boxWith(adaBox, [{ x: ada.x, y: adaBox.bottom + 12 }]);
-    expect(adaDepth([object], flames, pivot)).toBeGreaterThan(object.depth);
-  });
-
-  it("raises Ada above the frontmost of several objects she overlaps", () => {
-    const near = drawn(station, ada.x, ada.y + 4);
-    const front = drawn(buoy, ada.x + 8, ada.y + 18);
-    expect(adaDepth([near, front], adaBox, pivot)).toBeGreaterThan(front.depth);
-  });
-
-  it("leaves Ada at her pivot's depth with nothing overlapping", () => {
-    expect(adaDepth([], adaBox, pivot)).toBe(pivot);
-  });
-
-  it("keeps the edge markers above Ada at her highest lift and the destruction flash", () => {
-    // The frontmost play depth with a heavy's parts stacked on it, all overlapping Ada.
-    const front = 1e4;
-    const parts = Array.from({ length: 20 }, (_, index) => ({
-      box: adaBox,
-      depth: playDepth(front) + index * 1e-7,
-    }));
-    expect(adaDepth(parts, adaBox, playDepth(front))).toBeLessThan(EDGE_MARKER_DEPTH);
-    // Shots and indicators draw at 3, the destruction flash at 4.
+  it("keeps the shots, indicators, destruction flash and edge markers above Ada", () => {
+    expect(ADA_DEPTH + ADA_HIGHEST).toBeLessThan(INDICATORS);
+    // The destruction flash draws at 4.
     expect(EDGE_MARKER_DEPTH).toBeGreaterThan(4);
   });
 });
@@ -239,7 +120,7 @@ describe("Ada's own shots leaving her nose", () => {
       expect(overlaps(effectBox(missileFlame("heavy", at(80), facing, 0))!, hull)).toBe(false);
       // That layer sits just beneath the hull and above every other layer of Ada's.
       expect(ADA_LAYERS.launch).toBeLessThan(0);
-      for (const layer of [ADA_LAYERS.jets, ADA_LAYERS.jetKeyline, ADA_LAYERS.towLine]) {
+      for (const layer of [ADA_LAYERS.jets, ADA_LAYERS.jetKeyline]) {
         expect(ADA_LAYERS.launch).toBeGreaterThan(layer);
       }
     },

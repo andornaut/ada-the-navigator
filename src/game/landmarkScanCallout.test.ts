@@ -142,7 +142,6 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
     },
     outpostArt: new Map(),
     palette: { pointOfInterest: 0xd4d4d4 },
-    passes: vi.fn(),
     project: (point: unknown) => point,
     reducedMotion: true,
     textures: { exists: vi.fn(() => true) },
@@ -184,7 +183,6 @@ it("draws Elder Loom's published Needle glider and clears its visible pixels wit
   expect(sprite.setDisplaySize).toHaveBeenCalledWith(49, 49);
   expect(sprite.setOrigin).toHaveBeenCalledWith(0.5, 0.5);
   expect(keylineSprite).toHaveBeenCalledWith(scene, "storyCraft", id, sprite);
-  expect(scene.passes).toHaveBeenCalledWith(sprite);
   expect(scene.ink.fillEllipse).not.toHaveBeenCalled();
 
   render.drawUseCallout(scene, flight);

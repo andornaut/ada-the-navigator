@@ -127,7 +127,6 @@ export type EnemiesContext = Partial<Pick<GameScene, "fieldLight">> &
     | "palette"
     | "partAssets"
     | "partLoads"
-    | "passes"
     | "project"
     | "quantum"
     | "rasters"
@@ -496,7 +495,6 @@ export function drawSalvaged(
     .setDepth(playDepth(point.y))
     .setAlpha(1)
     .setVisible(true);
-  scene.passes(group);
 }
 
 /**

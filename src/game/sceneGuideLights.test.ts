@@ -50,7 +50,6 @@ function fixture(galaxy: 3 | 4 | 5, player: Vec) {
       worldChanges: () => changes,
     },
     outpostArt: new Map(),
-    passes: vi.fn(),
     project: (point: Vec) => ({ x: 360 + point.x - player.x, y: 180 + point.y - player.y }),
     projectArt: { revealMs: 600 },
     reducedMotion: false,
@@ -118,7 +117,6 @@ describe("project guide lights", () => {
     expect(on.get("project:channelLights:0:1")).toBe("needle-lamp-b");
     expect(on.get("project:channelLights:1:-1")).toBe("needle-lamp-b");
     expect(calls.keyline.mock.calls.every((call) => call[1] === "needleLamp")).toBe(true);
-    expect(f.scene.passes).toHaveBeenCalledTimes(calls.sprite.mock.calls.length);
 
     f.scene.time.now = 700;
     expect(f.run()).toEqual([...on.keys()]);

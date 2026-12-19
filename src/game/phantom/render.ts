@@ -155,12 +155,10 @@ function drawAllyJump(scene: ObjectsContext, id: string, age: number, point: Vec
     if (frame === undefined) {
       continue;
     }
-    scene.passes(
-      objectSprite(scene, partKey(id, `jump:${texture}`), texture, frame)
-        .setPosition(point.x, point.y)
-        .setDisplaySize(asset!.displayWidth!, asset!.displayHeight!)
-        .setDepth(playDepth(point.y) + 0.00001),
-    );
+    objectSprite(scene, partKey(id, `jump:${texture}`), texture, frame)
+      .setPosition(point.x, point.y)
+      .setDisplaySize(asset!.displayWidth!, asset!.displayHeight!)
+      .setDepth(playDepth(point.y) + 0.00001);
   }
 }
 const questAllies = { clover: 1, marlo: 3, mica: 2, pip: 5, reed: 4 } as const;
@@ -248,7 +246,6 @@ function drawAllyBody(
       sprite,
       depth - 2e-6,
     );
-    scene.passes(sprite);
     if (authored?.jump) {
       paintAllyJump(scene, authored.jump, frame, depth, key, point, visual);
     }

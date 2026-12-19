@@ -48,7 +48,6 @@ export function drawAndromedaLaneCourier(scene: WorldContext, flight: FlightStat
     .setPosition(point.x, point.y)
     .setDepth(playDepth(point.y));
   keylineSprite(scene, "storyCraft", id, sprite);
-  scene.passes(sprite);
   if (scene.flightLive && !scene.warpCover) {
     model.andromedaCourierDisplayed(flight);
   }
@@ -116,7 +115,6 @@ export function drawAndromeda(scene: ObjectsContext, object: SpaceObject): boole
       .setPosition(point.x, point.y)
       .setDepth(playDepth(point.y));
     keylineSprite(scene, "storyCraft", object.id, sprite);
-    scene.passes(sprite);
     return true;
   }
   const relay = object.id === ANDROMEDA_REDACT.relayId;

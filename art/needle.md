@@ -126,10 +126,12 @@ hoop. They mark the gate's field and have no collision.
   (`|axis . view|` for the unit view `(1, 1, 1)`): 0.577 at 0 and 4, 0.754 at 1
   and 3, 0.816 at 2.
 - A quad is in the front layer when its centre lies toward the viewer from the
-  hoop's centre. Draw the back layer, then any ship whose centre is within
-  `rim.outer` (40) world units of the pivot, then the front layer, so Ada
-  visibly threads the gate. Otherwise both layers sort together with the play
-  objects at the gate's pivot. The guide field draws only in the back layer.
+  hoop's centre. While Ada's centre is within `rim.outer` (40) world units of
+  the pivot, draw the back layer under her and the front layer over her, so she
+  visibly threads the gate. This is the one exception to Ada drawing above
+  every play object ([draw order](asteroids.md#placement-and-draw-order)).
+  Otherwise both layers sort together with the play objects at the gate's
+  pivot. The guide field draws only in the back layer.
   Its dark and lit alpha values are 0.24 and 0.30, below the keyline threshold
   even when both states overlap.
 

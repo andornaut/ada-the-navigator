@@ -190,7 +190,6 @@ export type ObjectsContext = Partial<Pick<GameScene, "fieldLight">> &
     | "palette"
     | "partAssets"
     | "partLoads"
-    | "passes"
     | "pickupSeen"
     | "project"
     | "projectArt"
@@ -402,7 +401,6 @@ export function placeStationFrame(
     .setPosition(point.x, point.y)
     .setDepth(playDepth(point.y) + layer * 1e-7);
   keylineSprite(scene, kind, key, sprite);
-  scene.passes(sprite);
 }
 
 /**
@@ -489,7 +487,6 @@ export function drawOutpostParts(
     } else {
       keylineSprite(scene, "outpost", key, sprite, keylineDepth);
     }
-    scene.passes(sprite);
   }
 }
 
@@ -563,7 +560,6 @@ export function drawRevealGroup(
     .setDepth(playDepth(point.y) + parts[parts.length - 1]!.order * 1e-7 + 1e-7)
     .setAlpha(alpha)
     .setVisible(true);
-  scene.passes(group);
 }
 
 /**
@@ -634,7 +630,6 @@ export function drawDestination(
           .setPosition(point.x, point.y)
           .setDepth(playDepth(point.y));
         keylineSprite(scene, "storyCraft", object.id, sprite);
-        scene.passes(sprite);
         return;
       }
     }
@@ -742,7 +737,6 @@ export function drawWhale(
     .setDepth(playDepth(point.y));
   // Each whale, calf and family member keylines in its own slot.
   keylineSprite(scene, "whale", key, sprite);
-  scene.passes(sprite);
   return true;
 }
 
@@ -783,7 +777,6 @@ export function drawHolodisk(scene: ObjectsContext, object: SpaceObject, point: 
     .setPosition(point.x, point.y)
     .setDepth(playDepth(point.y));
   keylineSprite(scene, "holodisk", object.id, sprite);
-  scene.passes(sprite);
 }
 
 /**
@@ -1037,7 +1030,6 @@ export function drawWreck(scene: ObjectsContext, object: SpaceObject, point: Vec
         const spriteId = partKey(object.id, `hull:${index}`);
         const sprite = wreckSprite(scene, spriteId, part, point, index).setAlpha(alpha);
         keylineSprite(scene, wreck.archetype, spriteId, sprite);
-        scene.passes(sprite);
       });
     } else {
       drawHullSections(scene, object.id, point, frame, sprites, profile, time);
