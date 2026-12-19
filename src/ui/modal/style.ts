@@ -281,14 +281,6 @@ ${UI_SCOPE} .ada-button:not(:where(${SPECIAL_BUTTON_SHAPES})){
   max-width:100%;
   overflow-wrap:anywhere
 }
-/* A Kit action group sizes the buttons it places (.ui-action, actionGroup.css) at its arranged
-   whole units; these rules would win over its equal-specificity placement by coming later. */
-${UI_SCOPE} .ada-button:not(:where(.ui-action)){
-  height:auto
-}
-${UI_SCOPE} .ada-button:not(:where(${SPECIAL_BUTTON_SHAPES},.ui-action)){
-  width:max-content
-}
 /* Numeric amount controls and quest list entries keep their purpose-specific geometry. */
 ${UI_SCOPE} .ada-button:where(${SPECIAL_BUTTON_SHAPES}){
   --ada-button-inset-y:${units((height - topEdge - lipHeight - TYPE.label.lineHeight) / 2)};

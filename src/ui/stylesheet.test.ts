@@ -220,31 +220,19 @@ const splitTop = (selector: string, separator: RegExp): string[] => {
   return parts.map((part) => part.trim()).filter(Boolean);
 };
 
-describe("Kit-placed actions (Game Kit actionGroup.css)", () => {
-  // Kit's placement rule (.ui-action-group > .ui-action) sizes each placed action at its arranged
-  // whole units with the same specificity as Ada's button rules, which come later in the sheet.
-  it("leaves each Ada button a Kit action group places at its arranged size", () => {
+describe("Ada button size", () => {
+  // A Kit action group sizes the buttons it places (.ui-action, actionGroup.css) at its arranged
+  // whole units; no Ada rule of equal specificity later in the sheet overrides that size.
+  it("sets a width or height only on Cheats column buttons and pause-list quest rows", () => {
     // Every rule that sizes an Ada button, by the compound the rule styles.
     const sizing = RULES.filter(({ declarations }) =>
       /(?:^|[;\s])(?:width|height)\s*:/u.test(declarations),
-    ).flatMap(({ declarations, selector }) =>
-      splitTop(selector, /,/u)
-        .filter((complex) => /\.ada-button(?![-\w])/u.test(splitTop(complex, /[\s>~+]/u).at(-1)!))
-        .map((complex) => ({ declarations, selector: complex })),
+    ).flatMap(({ selector }) =>
+      splitTop(selector, /,/u).filter((complex) =>
+        /\.ada-button(?![-\w])/u.test(splitTop(complex, /[\s>~+]/u).at(-1)!),
+      ),
     );
-    const placed = /:not\(:where\([^]*\.ui-action\)\)/u;
-    const guarded = sizing.filter(({ selector }) => placed.test(selector));
-    expect(guarded.map(({ declarations }) => declarations.trim()).sort()).toEqual([
-      "height:auto",
-      "width:max-content",
-    ]);
-    // The rest size buttons no action group places: a Kit layout node's children and quest rows.
-    expect(
-      sizing
-        .filter(({ selector }) => !placed.test(selector))
-        .map(({ selector }) => selector)
-        .sort(),
-    ).toEqual([
+    expect(sizing.sort()).toEqual([
       ".ada-controls .ada-quest-list[data-pause-list] .ada-button[data-quest-id]",
       expect.stringMatching(
         /:is\(\.ui-layout-stack,\.ui-layout-columns\[data-ui-layout-sizing="fill"\]\) > \.ada-button$/u,
