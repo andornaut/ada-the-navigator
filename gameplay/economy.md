@@ -447,9 +447,14 @@ every weapon Ada owns, in any galaxy (see [Ammunition](#ammunition)).
 | Tractor beam   | Adds 30 units of pull radius and 25 units per second of pull speed.                        | See below         |
 | Ship paint     | Cosmetic colour schemes for Ada's ship; the white and blue scheme stays free               | By purchase order |
 
-Each weapon or equipment upgrade costs twice the price of its previous upgrade:
-the table sets level 2, level 3 doubles it and level 4 doubles it again. An
+Every upgrade level costs twice the level before it, for every weapon and
+equipment track: level n costs the level 2 price × 2^(n − 2). Only level 2
+prices are set per item; levels 3 and 4 in the table follow from the rule. An
 unowned weapon's purchase price equals its level 2 upgrade price.
+
+| Upgrade price rule           | Amount |
+| ---------------------------- | -----: |
+| Price factor per later level |     ×2 |
 
 | Upgrade       | Level 2 | Level 3 | Level 4 |
 | ------------- | ------: | ------: | ------: |
