@@ -79,7 +79,7 @@ describe("Sunflower spare-parts approaches", () => {
     besideSunflowerPlace(resumed, "growers");
     resumed.step(0.05, idle);
     resumed.dismissNotice();
-    expect(resumed.contextLabel).toBe("Repeat next step");
+    expect(resumed.contextLabel).toBe("Next step");
     const before = resumed.save();
     resumed.interact();
     expect(resumed.save()).toBe(before);

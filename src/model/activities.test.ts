@@ -1062,7 +1062,7 @@ describe("Guide a calf", () => {
 
       const reach = CONTENT.tuning.talkRange;
       afterFlight.player = { x: afterCalf.x + reach + 1, y: afterCalf.y };
-      expect(after.contextLabel).not.toBe("Repeat next step");
+      expect(after.contextLabel).not.toBe("Next step");
       afterFlight.player = { x: afterCalf.x + reach - 1, y: afterCalf.y };
       expect(after.useTarget).toEqual({ action: "use", id: "activity:calf" });
 

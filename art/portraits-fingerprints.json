@@ -154,7 +154,7 @@
     "src/data/storybook.ts": "393d2b2890f9fa923fd9a70bcf661d5bdfa80afb63cc403967d71c757e3f7449",
     "src/data/targetMarkers.ts": "9f41e69f80c0f021a692d4f6b28303daa4c8f4b73afd913e5ecd697540667954",
     "src/data/taskCategories.ts": "01d5427bd7d4397d12fc797a3f0c955dec6bac3178a9d1efd0366989882ad8d1",
-    "src/data/taskGuidance.ts": "24feb09e0d9581b202f5311e38eacb8dcd1e9a4d2a36e65f10986e4ce130f9e0",
+    "src/data/taskGuidance.ts": "7063ac1994fc08ddf3dfce47c3f688b84cecd2116878d23bd8f9526fd7188ec5",
     "src/data/titles.test.ts": "b6ddcc45ea8754af3342ab188426b01895196800bae0990b094d33eb2e6858ed",
     "src/data/tunableCopy.test.ts": "bbc9ece37ec64025ecbaf38ec33d204f89b0dd13dac44ad8b6683d8c0e832cf4",
     "src/data/types.ts": "0dc9d3a72a9c21805384c601b660c0924bc9861942f081a26a7a34a3584dd483",
