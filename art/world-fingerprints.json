@@ -1,7 +1,7 @@
 {
   "contract": "9c1451f14084e4dd8121ef1fdf356f05203b36c50e51baebdc2e110686553837",
   "derivedInputs": {
-    "world": "e6184b43aebd589a19a3254eebbe115ded984ae703dc0c0d5925eea23667c0a5"
+    "world": "5ec1a36eae6052d5e47421e647ef3669e983f4755663d39a0b59898753332665"
   },
   "inputs": {
     ".nvmrc": "b97641592daa193e7ff61a44969dabe6aeff702ee4a0e12ca0c53760af079466",
@@ -22,7 +22,7 @@
     "art/tools/enemy-size.ts": "79d504ac5269ae5f9213a7512bff62ce6aad0e3a357acb02140ae60c73b33cf7",
     "art/tools/fleet-models.ts": "ec6f31321d8dfe3b049fee2ad421feb193d8bc32caf965b0c368b5439d0514fc",
     "art/tools/fleet.ts": "16b6563f84f41845fabc27b0790d2e733aecc0270d8f2a1b24e4f7615da923d3",
-    "art/tools/friendly-craft-models.ts": "dc6d07794d457d5c261a1ba20189649a7d9201c7189a3721cdbb1b52e4481948",
+    "art/tools/friendly-craft-models.ts": "36a4b0d9d7267487229ac4107e0df8f91d1c80d04c1da58ff9fd47203aa8217f",
     "art/tools/friendly-craft.ts": "e9487ea8e29f8fee76c73592d6d76c8b5ce4491c7f58e2b75d98cfb8ff0eedb7",
     "art/tools/friendly-models.ts": "ec8f3df76f76ec549082794c4ef163bb506e1dd7634dab70b5c64f3b3e4334f6",
     "art/tools/friendly-projects.ts": "c6b2139b61a19bbb10d8750cec00a8bb5046a1967fed381f7d5e8b8fcfb0456e",
@@ -101,7 +101,7 @@
     "public/art/stardust.json": "351687028510cfe38a5656fa18d82bd2489bc2267c711c69091d921adc30b032",
     "public/art/sunflower/manifest.json": "263082afd4cc29595ca8e49f6b75a11f630719911ff9fb6b5d671ad482f1c000",
     "public/art/title-screen.json": "8da6f1bfe198005be75cc30bb3f63400ac22c51cb63abb282301d394a74d704f",
-    "public/art/whirlpool/manifest.json": "8ca3b10c52d4bd58be0387f98996eb939a3de23421f265e7deea0d2ea7a2f16d",
+    "public/art/whirlpool/manifest.json": "a4479dabe5ac869476944644b542a58524fb51075528b30a52f3d66110599607",
     "src/art/jetGeometry.ts": "efa66a5842b7a973b0d97a45188facd855c4a4e3dae78a4803c59b86dabb1ffe",
     "src/art/shipJets.ts": "b694a8a2ae84e4c3036d24ee88c7ae322a49783ed43da616ed48aeab52d9ba36",
     "src/data/achievements.ts": "35795b43911f8d0c2f8cb6197fe67c5ade2a4ad68bebc72ddd1a40c1c0257b21",
@@ -879,9 +879,9 @@
     "public/art/whirlpool/beacons-sheet.svg": "486443c6e4e6a767c4acd10001ff16fda2047ddd6a9871689ed77c66625a78c2",
     "public/art/whirlpool/currents.json": "d52b4515ab721e93c399780a27a4c029a6ffc431d7d7c1e519c728941e98967e",
     "public/art/whirlpool/debris.json": "70672f3df534534e002046c34959c8bbaf054a157ea33c8f5dbc206ca1f2b949",
-    "public/art/whirlpool/friendly-stranded-current-skimmer-sheet.svg": "5d93e9b9bfc5c4c2721166b6084a3df3fc1965cd323afdc7dedfd277ffd85ead",
+    "public/art/whirlpool/friendly-stranded-current-skimmer-sheet.svg": "4f52fce12f6819ac8146fb0a798fa8f5434793b92f3116852e26a8319e0e9e86",
     "public/art/whirlpool/friendly-stranded-whirlpool-pod-sheet.svg": "38e655a6a5950c3688e842bcfadddad5292b1661ea6ee6dd500436395c38b7e8",
-    "public/art/whirlpool/friendly-tow.json": "c2771009e5e66a14ead8d5560ad202ec52a5bb6067e8a227343da0f35d2a29da",
+    "public/art/whirlpool/friendly-tow.json": "f520e6dc2b47fa3e06c1fa9d5e3b9d22e1863cd944e0a6cd876abb14580527ab",
     "public/art/whirlpool/landmarks-sheet.svg": "62600d59f0cbce469724bd455d6b9ab467227ec341b6a4fc1cc2ff72ad0f14a7",
     "public/art/whirlpool/projects.json": "dae925d2dcc5320eedace94c1e381244d013b82868ac1706e85c385ece6a7859",
     "public/art/whirlpool/ramp-station-sheet.svg": "1535aa939cfab76d1ded0e91da46f1c96343edeb6de0d4cf80512156ebaa775d",

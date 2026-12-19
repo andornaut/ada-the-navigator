@@ -9,6 +9,7 @@ import {
   meshBall,
   meshBlock,
   meshBox,
+  meshExtrude,
   meshHoop,
   meshLoft,
   meshRing,
@@ -27,6 +28,13 @@ const teal = mat("#2a6676", "#1c4a57", "#123842");
 const needleNavy = mat("#3a3f63", "#282c49", "#1b1d30");
 const navy = mat("#34376f", "#25275a", "#1a1b3c");
 const lilac = mat("#a292c8", "#7e6ea8", "#5f5088");
+const ROSE: Palette = {
+  body: mat("#e8a3b4", "#c47e90", "#9c5f70"),
+  trim: mat("#5a3a6e", "#442b55", "#31203e"),
+  acc: mat("#cbb8ee", "#a794cc", "#8472a8"),
+  lamp: glow("#fff2c4"),
+};
+const CANOPY = mat("#2b2f4a", "#202338", "#171a2a");
 const SUN: Palette = {
   body: mat("#fff4d6"),
   trim: mat("#6a4630", "#4b3020", "#35211a"),
@@ -457,6 +465,77 @@ const glider =
     return m.built(k);
   };
 
+// A flat plate through `points`, `thick` deep along its normal.
+function plate(m: Yard, points: readonly Point[], tones: Tones, thick: number): void {
+  const [a, b, c] = points as [Point, Point, Point];
+  const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const v = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const n = [
+    u[1]! * v[2]! - u[2]! * v[1]!,
+    u[2]! * v[0]! - u[0]! * v[2]!,
+    u[0]! * v[1]! - u[1]! * v[0]!,
+  ];
+  const k = thick / Math.hypot(...n);
+  meshExtrude(m.mesh, points, [n[0]! * k, n[1]! * k, n[2]! * k], tones);
+}
+// A square spar of side `r` from `a` to `b`.
+const spar = (m: Yard, a: Point, b: Point, r: number, tones: Tones) =>
+  plate(m, [a, b, [b[0], b[1], b[2] + r], [a[0], a[1], a[2] + r]], tones, r);
+
+// Stranded current skimmer: the skimmer hull in rose with a dark canopy, and a ribbed lilac fan
+// sail spread low off each side, like a fish's fins, with a steady lamp on the canopy.
+const FAN_RIBS = 6;
+const FAN_RADIUS = 12;
+const sailSkimmer: Model = (light) => {
+  const pal = ROSE;
+  const m = new Yard(light);
+  m.body(
+    [
+      [-13, 4.5, 2.2, 4],
+      [-7, 7.5, 3.2, 4],
+      [3, 7.5, 3.2, 4],
+      [11, 4.5, 2.4, 4],
+      [14.5, 2.2, 1.4, 4],
+    ],
+    pal.body,
+  );
+  m.hull(
+    [
+      [0, 3.6, 4.2, 8.6, 1],
+      [4, 3.6, 4.2, 8.6, 1],
+      [10, 2.5, 4.2, 7.1, 0.7],
+    ],
+    CANOPY,
+  );
+  m.pod(-16, -9, 0, 4.4, 3.6, pal.trim, { aft: JET });
+  m.mouths.push({ at: [-16, 0, 4.4], radius: 3.6 });
+  for (const s of [-1, 1]) {
+    // The fan's root on the hull side; its rim sweeps from aft to forward, rising outboard.
+    const root: Point = [-1, s * 7, 4.6];
+    const rim = (t: number, r: number): Point => {
+      const a = Math.PI * (0.08 + 0.84 * t);
+      return [
+        root[0] - r * Math.cos(a),
+        root[1] + s * r * Math.sin(a),
+        root[2] + r * Math.sin(a) * 0.35,
+      ];
+    };
+    const edge = Array.from({ length: FAN_RIBS + 1 }, (_, i) => rim(i / FAN_RIBS, FAN_RADIUS));
+    plate(m, [root, ...edge], pal.acc, 0.4);
+    for (let i = 0; i <= FAN_RIBS; i += 2) {
+      spar(
+        m,
+        [root[0], root[1], root[2] + 0.4],
+        rim(i / FAN_RIBS, FAN_RADIUS + 0.4),
+        0.6,
+        pal.trim,
+      );
+    }
+  }
+  m.lamp(-3, 0, 8.6, 1.4, pal.lamp);
+  return m.built(1.05);
+};
+
 // Current skimmer: a flat rounded hull, a canopy and one stern drum, with buoys on deck for the
 // tender.
 const skimmer =
@@ -771,7 +850,7 @@ export const friendlyCrafts = (): FriendlyCraft[] => [
   },
   stranded("hauler", "hauler", "cartwheel", hauler(false)),
   lifeboat("ore-pod", "ore pod", "cartwheel", pod(CART, "wheel")),
-  stranded("current-skimmer", "current skimmer", "whirlpool", skimmer(1.05)),
+  stranded("current-skimmer", "current skimmer", "whirlpool", sailSkimmer),
   lifeboat("whirlpool-pod", "whirlpool pod", "whirlpool", pod(WH, "drum")),
   {
     name: "glider",

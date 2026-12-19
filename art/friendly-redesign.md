@@ -237,7 +237,7 @@ part splits its two tones on the light as that heading sees it.
 | `blocker`                  | cartwheel | Two white high beams                      |    96 |                        39 x 26 |
 | `stranded-hauler`          | cartwheel | Two side bins, no drill                   |   128 |                        47 x 33 |
 | `stranded-ore-pod`         | cartwheel | White wheel rim at the waist              |    72 |                        24 x 21 |
-| `stranded-current-skimmer` | whirlpool | Flat rounded hull, one stern drum         |    96 |                        33 x 22 |
+| `stranded-current-skimmer` | whirlpool | Rose hull, a lilac fan sail each side     |   120 |                        44 x 28 |
 | `stranded-whirlpool-pod`   | whirlpool | Family drum on its back                   |    72 |                        24 x 24 |
 | `glider`                   | needle    | Saucer in three tiers, centred dome       |   112 |                        41 x 28 |
 | `stranded-glider`          | needle    | Long cabin with one window band           |   128 |                        45 x 29 |

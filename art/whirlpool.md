@@ -287,12 +287,13 @@ in frame px.
 
 | Craft                      | Job subject       | Manifest ids                             | Frame | Display | Frames per heading       | Hull top on field | Keyline |
 | -------------------------- | ----------------- | ---------------------------------------- | ----: | ------: | ------------------------ | ----------------: | ------: |
-| `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |    80 |      35 | one                      |  `#aaa5e6` 1.37:1 | 10.86:1 |
+| `stranded-current-skimmer` | a current skimmer | `craft-stranded-current-skimmer-{k}`     |   120 |    52.5 | one                      |  `#e8a3b4` 1.23:1 | 10.86:1 |
 | `stranded-whirlpool-pod`   | a pod             | `craft-stranded-whirlpool-pod-{k}-{a,b}` |    64 |      28 | `a` lit, `b` dim, 700 ms |  `#aaa5e6` 1.37:1 | 10.86:1 |
 
-- Current skimmer: a low lilac lens hull with a whale-glow band `#cbb8ee`, a
-  dark bubble canopy, two cream spindle floats on struts and dead twin nozzles
-  astern; power off, listing 14 degrees to port and 3 nose up.
+- Current skimmer: a flat rounded rose hull (`#e8a3b4`, `#c47e90`, `#9c5f70`)
+  with a dark canopy, a plum stern drum and a steady cream lamp `#fff2c4`. A
+  ribbed lilac fan sail (`#cbb8ee`, `#a794cc`, `#8472a8`) spreads low off each
+  side like a fish's fin, rising outboard, with four plum ribs.
 - Shell pod: a low lilac rescue capsule in a serrated stabilizer collar.
   Its glow lamp blinks over the dark canopy; reduced motion holds frame A.
 - Each tow point is the bow lug's face.
