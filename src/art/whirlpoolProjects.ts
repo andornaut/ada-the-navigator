@@ -3,7 +3,13 @@ import { modulo } from "@andornaut/game-kit/runtime/numbers";
 
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import type { GalaxyNumber, Vec } from "../data/types.ts";
-import { type Current, currentsNear, nearestOnCurrent, pointOnCurrent } from "../model/index.ts";
+import {
+  type Current,
+  pointOnCurrent,
+  worldCurrentsNear,
+  worldNearestOnCurrent,
+} from "../model/index.ts";
+import type { WorldCellContext } from "../model/world/index.ts";
 import { type PlacedProjectArt, readPlacedProject } from "./projectArt.ts";
 
 // Whirlpool's two community-project world changes (art/whirlpool.md "Project world changes"),
@@ -189,17 +195,22 @@ export function poolRings(
 }
 
 /**
- * The whales' current: the current that passes nearest the family destination. Currents stay in
- * their placement cells, so the search widens one cell at a time until no unsearched cell can hold
- * a nearer one.
+ * The whales' current: the current on the flight's chart that passes nearest the family
+ * destination. Currents stay in their placement cells, so the search widens one cell at a time
+ * until no unsearched cell can hold a nearer one.
  */
-export function whalesCurrent(galaxy: GalaxyNumber, family: Vec, maxCells = 6): Current | null {
+export function whalesCurrent(
+  world: WorldCellContext,
+  galaxy: GalaxyNumber,
+  family: Vec,
+  maxCells = 6,
+): Current | null {
   let best: Current | null = null;
   let nearest = Infinity;
   for (let cells = 1; cells <= maxCells; cells++) {
     const radius = cells * CURRENTS.cellSize;
-    for (const current of currentsNear(galaxy, radius, family)) {
-      const { distance } = nearestOnCurrent(current, family);
+    for (const current of worldCurrentsNear(world, galaxy, radius, family)) {
+      const { distance } = worldNearestOnCurrent(world, current, family);
       if (distance < nearest) {
         best = current;
         nearest = distance;

@@ -20,6 +20,7 @@ export {
   pointOnCurrent,
   streakFrame,
   worldCurrentsNear,
+  worldNearestOnCurrent,
 } from "./currents.ts";
 export { debrisFrameIndex, debrisPieceIndex } from "./debrisBody.ts";
 export {

@@ -388,12 +388,13 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
   const buoys = art.currentBuoys;
   const drawn = new Set<string>();
   if (buoys) {
+    const world = flightWorldContext(flight);
     if (
       scene.whalesCurrentFor?.family.x !== family.x ||
       scene.whalesCurrentFor.family.y !== family.y
     ) {
       scene.whalesCurrentFor = {
-        current: whalesCurrent(flight.galaxy, family),
+        current: whalesCurrent(world, flight.galaxy, family),
         family: { x: family.x, y: family.y },
       };
     }
@@ -404,7 +405,8 @@ export function drawWhirlpoolProjects(scene: WorldContext, flight: FlightState):
             ...place,
             frame:
               buoys.frames[buoyFrame(art, buoys, place.k, scene.reducedMotion, scene.time.now)],
-            screen: scene.project(place.point),
+            // Each buoy stands at its image nearest Ada, across the periodic seam.
+            screen: scene.project(worldPoint(world, flight.player, place.point)),
           }))
           .filter(({ frame, screen }) => boundsOnScreen(SCREEN, screen, frameBounds(frame)))
       : [];

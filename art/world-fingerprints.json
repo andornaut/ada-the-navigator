@@ -503,7 +503,7 @@
     "src/model/hubStation.test.ts": "e62f15bb935ed2aff275cee16ea3381a8931153215b42a48e8e79cae7c0f196f",
     "src/model/huntingPacks.test.ts": "eabee1184e94f7a4a228ff4185761a7b7f86241409a29baa2d4726d9edb87ef5",
     "src/model/immediateExchange.test.ts": "8481f67993036a19574155bdb2e49ecfae633b152437c710140227e5d712cdfe",
-    "src/model/index.ts": "02e6297bbcff3db05e1845bccf24f30b25bfbf00e33c6202c68153b00671845e",
+    "src/model/index.ts": "a566834be664955a1e28d8002111a03b7761b47ebea6387d2ad60eee7ef19acb",
     "src/model/indicators.test.ts": "fe902e1577dc2bbf2c79a92319589e2f64f3d6893c9916c1c7a3310620518b51",
     "src/model/indicators.ts": "a66c1a24360b3a7eefb0b943d41e1b9b7c5dacb07a48c2a8010c6dd78e020972",
     "src/model/interactionFlow.test.ts": "5b80c6f910615b28e94e98b86177663888f9a0f3ed4fb73ba4c67f5b53fc7ba9",

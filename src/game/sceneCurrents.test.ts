@@ -3,13 +3,21 @@ import { readFileSync } from "node:fs";
 import { expect, it, vi } from "vitest";
 
 import { readStreakSpec } from "../art/currentStreaks.ts";
+import { type ProjectFrame, readWhirlpoolProjects } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { SCREEN } from "../data/screen.ts";
 import type { Vec } from "../data/types.ts";
-import { pointOnCurrent, worldCurrentsNear, worldFlowAt } from "../model/currents.ts";
+import {
+  inCurrent,
+  pointOnCurrent,
+  worldCurrentsNear,
+  worldFlowAt,
+  worldNearestOnCurrent,
+} from "../model/currents.ts";
 import { createUnpopulatedFlight } from "../model/flight/index.ts";
 import { CURRENT_FLIGHT_TOPOLOGY, flightWorldContext, wrapPoint } from "../model/world/index.ts";
-import { drawCurrents, type WorldContext } from "./sceneWorld.ts";
+import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
+import { drawCurrents, drawWhirlpoolProjects, type WorldContext } from "./sceneWorld.ts";
 
 vi.mock("phaser", () => ({
   Math: {
@@ -23,7 +31,7 @@ vi.mock("phaser", () => ({
     },
   },
 }));
-vi.mock("./sceneHud.ts", () => ({}));
+vi.mock("./sceneHud.ts", () => ({ keylineSprite: () => {} }));
 vi.mock("./sceneObjects.ts", () => ({}));
 vi.mock("./sceneSprites.ts", () => ({}));
 
@@ -92,4 +100,73 @@ it("draws Whirlpool streaks only on the bands whose flow carries Ada on her char
   const images = drawn();
   expect(images).toHaveLength(centres.length);
   expect(images.filter((point) => !flowing(wrapPoint(world.worldSide!, point)))).toEqual([]);
+});
+
+it("lines the whales' current on the flight's chart with buoys", () => {
+  const art = readWhirlpoolProjects(
+    GALAXY_MANIFESTS.get(3)!.assets as unknown as ProjectFrame[],
+    publicJson("/art/whirlpool/projects.json"),
+  )!;
+  const buoys = art.currentBuoys!;
+  const flight = createUnpopulatedFlight(CONTENT, 3, 11);
+  flight.topology = CURRENT_FLIGHT_TOPOLOGY;
+  const world = flightWorldContext(flight);
+  // The family on a band of the wrapping chart, outside every legacy band.
+  const band = worldCurrentsNear(world, 3, 20_000, { x: 0, y: 0 }).find(
+    (current) => !inCurrent(3, 0, pointOnCurrent(current, current.length / 2).point),
+  )!;
+  const family = pointOnCurrent(band, band.length / 2).point;
+  flight.objects = [{ hp: 1, id: "family", kind: "destination", radius: 30, ...family }];
+  flight.player = { ...family };
+  const positions: Vec[] = [];
+  const sprite = {
+    setAlpha: () => sprite,
+    setDepth: () => sprite,
+    setDisplaySize: () => sprite,
+    setOrigin: () => sprite,
+    setPosition: (x: number, y: number) => {
+      positions.push({ x, y });
+      return sprite;
+    },
+    setTexture: () => sprite,
+    setVisible: () => sprite,
+  };
+  const scene = {
+    add: { image: () => sprite },
+    buoySprites: new Map(),
+    flightClock: 0,
+    model: { worldChanges: () => [{ project: "currentBuoys", revealed: true }] },
+    passes: () => {},
+    project: (point: Vec): Vec => {
+      const x = point.x - flight.player.x;
+      const y = point.y - flight.player.y;
+      return { x: SCREEN.width / 2 + x - y, y: SCREEN.height / 2 + (x + y) / 2 };
+    },
+    reducedMotion: true,
+    reveals: new Map(),
+    time: { now: 0 },
+    whirlpoolProjects: { currentBuoys: buoys, reducedFrame: art.reducedFrame },
+  } as unknown as WorldContext;
+  const drawn = () => {
+    positions.length = 0;
+    scene.whalesCurrentFor = undefined;
+    drawWhirlpoolProjects(scene, flight);
+    return positions.map((at) => {
+      const across = at.x - SCREEN.width / 2;
+      const down = 2 * (at.y - SCREEN.height / 2);
+      return {
+        x: flight.player.x + (across + down) / 2,
+        y: flight.player.y + (down - across) / 2,
+      };
+    });
+  };
+  // Buoys stand the edge offset outside the band; a bend's inner side brings some slightly closer.
+  const offBand = (point: Vec) =>
+    Math.abs(worldNearestOnCurrent(world, band, point).distance - (band.width / 2 + buoys.edge));
+  const placed = drawn();
+  expect(placed.length).toBeGreaterThan(0);
+  expect(Math.max(...placed.map(offBand))).toBeLessThan(buoys.edge / 4);
+  // One world side away, the same buoys stand beside Ada.
+  flight.player = { ...flight.player, x: flight.player.x + world.worldSide! };
+  expect(drawn()).toHaveLength(placed.length);
 });

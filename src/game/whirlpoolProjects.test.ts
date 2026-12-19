@@ -12,7 +12,15 @@ import {
 } from "../art/index.ts";
 import { CURRENTS } from "../data/galaxyFeatures.ts";
 import { PROJECTS } from "../data/projects.ts";
-import { currentsNear, nearestOnCurrent } from "../model/currents.ts";
+import {
+  currentsNear,
+  inCurrent,
+  nearestOnCurrent,
+  pointOnCurrent,
+  worldCurrentsNear,
+  worldNearestOnCurrent,
+} from "../model/currents.ts";
+import { CURRENT_FLIGHT_TOPOLOGY } from "../model/world/index.ts";
 import { GALAXY_MANIFESTS, publicJson } from "../testing/publicArt.ts";
 
 const FILE = publicJson("/art/whirlpool/projects.json") as {
@@ -120,11 +128,21 @@ describe("Whirlpool's project world changes", () => {
 
   it("takes the whales' current as the current passing nearest the family", () => {
     const family = { x: 3 * CURRENTS.cellSize, y: -2 * CURRENTS.cellSize };
-    const found = whalesCurrent(3, family)!;
+    const found = whalesCurrent({}, 3, family)!;
     expect(found).not.toBeNull();
     const distance = nearestOnCurrent(found, family).distance;
     for (const current of currentsNear(3, 8 * CURRENTS.cellSize, family)) {
       expect(nearestOnCurrent(current, family).distance).toBeGreaterThanOrEqual(distance);
     }
+  });
+
+  it("takes the whales' current from the flight's chart", () => {
+    const chart = { worldSide: CURRENT_FLIGHT_TOPOLOGY.side };
+    // A family on a band of the wrapping chart, outside every legacy band.
+    const family = worldCurrentsNear(chart, 3, 20_000, { x: 0, y: 0 })
+      .map((current) => pointOnCurrent(current, current.length / 2).point)
+      .find((point) => !inCurrent(3, 0, point))!;
+    const found = whalesCurrent(chart, 3, family)!;
+    expect(worldNearestOnCurrent(chart, found, family).distance).toBeLessThan(1e-6);
   });
 });
