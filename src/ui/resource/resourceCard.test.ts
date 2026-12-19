@@ -186,12 +186,16 @@ const fixture = vi.hoisted(() => {
       }
       this.parentElement = null;
     });
-    append(...nodes: Node[]) {
+    append(...nodes: (Node | string)[]) {
       for (const node of nodes) {
-        this.insertBefore(node, null);
+        if (typeof node === "string") {
+          this.text += node;
+        } else {
+          this.insertBefore(node, null);
+        }
       }
     }
-    replaceChildren(...nodes: Node[]) {
+    replaceChildren(...nodes: (Node | string)[]) {
       for (const child of [...this.children]) {
         child.remove();
       }
@@ -456,6 +460,58 @@ it("routes Track and Untrack through the same focused action and drops it on unr
   action.activate();
   expect(toggle).toHaveBeenCalledTimes(2);
   expect(onOpenChange.mock.calls).toEqual([[true], [false], [true]]);
+  detail.dispose();
+});
+
+it("shows the tracked badge after a tracked target's title and toggles it live", () => {
+  vi.stubGlobal("document", {
+    createElement: (tag: string) =>
+      Object.assign(new fixture.Node(), { tagName: tag.toUpperCase() }),
+  });
+  const host = attachedActionRoot() as unknown as HTMLElement;
+  const detail = createResourceCard(host, { closeLabel: "Close", onOpenChange: vi.fn() });
+  let tracked = true;
+  const tracking = {
+    label: () => (tracked ? "Untrack" : "Track"),
+    toggle: () => {
+      tracked = !tracked;
+      return true;
+    },
+    trackedFace: () => (tracked ? "#ead4aa" : null),
+  };
+  const title = fixture.card.title;
+  const badge = () => title.querySelector(".ada-tracked-badge");
+  detail.open("Iris Haven Station", "Station", new fixture.Node() as unknown as HTMLElement, {
+    tracking,
+  });
+  // The badge stays with the last word, as on Quest Details, and keeps its name.
+  expect(title.querySelector(".ada-tracked-title-end")?.children).toEqual([badge()]);
+  expect(badge()?.getAttribute("aria-label")).toBe("Tracked");
+  expect(badge()?.style.setProperty).toHaveBeenCalledWith("--tracked-face", "#ead4aa");
+  expect(title.getAttribute("aria-label")).toBe("Iris Haven Station");
+  expect(title.textContent).toBe("Iris Haven Station");
+
+  const track = detailParts()[2]!.querySelector('[data-action="resource-track"]')!;
+  track.dispatchEvent(new Event("click"));
+  expect(track.textContent).toBe("Track");
+  expect(badge()).toBeNull();
+  expect(title.querySelector(".ada-tracked-title-end")).toBeNull();
+  expect(title.getAttribute("aria-label")).toBeNull();
+  expect(title.textContent).toBe("Iris Haven Station");
+
+  track.dispatchEvent(new Event("click"));
+  expect(track.textContent).toBe("Untrack");
+  expect(badge()).not.toBeNull();
+
+  // An untracked target, or one without tracking, opens with no badge.
+  tracked = false;
+  detail.open("Iris Haven Station", "Station", new fixture.Node() as unknown as HTMLElement, {
+    tracking,
+  });
+  expect(badge()).toBeNull();
+  tracked = true;
+  detail.open("Ore", "A resource", new fixture.Node() as unknown as HTMLElement);
+  expect(badge()).toBeNull();
   detail.dispose();
 });
 

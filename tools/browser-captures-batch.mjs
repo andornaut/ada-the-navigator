@@ -56,7 +56,7 @@ const [
   },
   { flightStationContext, stationsNear, worldStationsNear },
   { settlementsNear },
-  { landmarkSites },
+  { landmarkLabel, landmarkSites },
   { guideBeaconSlots },
   { needleCourses, needleGateOrientation },
   { ensureNeedleDebris },
@@ -8733,17 +8733,45 @@ export function batchCaptures(ctx) {
   // as a held delivery's tracked pickup (Quest, Untrack, Dock and Close) and as a tracked point
   // (Untrack, Dock and Close), and 600 right, off screen, as the same pickup with nothing tracked
   // (Quest, Track, Dock and Close). Saves target-card-<fixture>-<view>.png and target-card.json
-  // with the card, each footer face and the natural face width of each label Use, Quest, Track and
-  // Close can show, in logical px, then fails on other footer labels, four faces off two rows or
-  // three off one, a footer face other than one 48 high line or a body that scrolls.
+  // with the card, the title, each footer face and the natural face width of each label Use, Quest,
+  // Track and Close can show, in logical px, then fails on other footer labels, four faces off two
+  // rows or three off one, a footer face other than one 48 high line, a body that scrolls, or a
+  // tracked badge that is missing when tracked, shown when untracked, other than SPACING.markGap
+  // after the title text, or off centre with the title as one group. `titleWraps` lists each station
+  // or landmark name that takes one title line alone and two with the badge.
   async function targetCard() {
-    const [{ LANDMARK_SCAN_COPY }, { TASK_GUIDANCE_COPY }, { ANDROMEDA_CONVERSATIONS }] =
-      await Promise.all([
-        import(new URL("../src/data/landmarkScanCopy.ts", import.meta.url)),
-        import(new URL("../src/data/taskGuidance.ts", import.meta.url)),
-        import(new URL("../src/data/andromeda.ts", import.meta.url)),
-      ]);
+    const [
+      { LANDMARK_SCAN_COPY },
+      { TASK_GUIDANCE_COPY },
+      { ANDROMEDA_CONVERSATIONS },
+      {
+        MINING_HUB_NAME,
+        STATION_ALTERNATE_COLUMN_WORDS,
+        STATION_EQUAL_INDEX_WORDS,
+        STATION_NAME_WORDS,
+      },
+    ] = await Promise.all([
+      import(new URL("../src/data/landmarkScanCopy.ts", import.meta.url)),
+      import(new URL("../src/data/taskGuidance.ts", import.meta.url)),
+      import(new URL("../src/data/andromeda.ts", import.meta.url)),
+      import(new URL("../src/data/stationCopy.ts", import.meta.url)),
+    ]);
     const { labels } = CONTENT;
+    // Every generated station name (rules.md "Generic station labels") and landmark name.
+    const placeNames = [
+      ...new Set([
+        MINING_HUB_NAME,
+        ...STATION_EQUAL_INDEX_WORDS.map((word) => `${word} Station`),
+        ...STATION_NAME_WORDS.flatMap((row, r) =>
+          STATION_NAME_WORDS.flatMap((column, c) =>
+            c === r ? [] : [`${c > r ? column : STATION_ALTERNATE_COLUMN_WORDS[c]} ${row} Station`],
+          ),
+        ),
+        ...ALL.flatMap((galaxy) =>
+          landmarkSites(galaxy).map((site) => landmarkLabel((key) => labels[key] ?? "", site)),
+        ),
+      ]),
+    ].filter(Boolean);
     const offered = [
       "Quest",
       "Track",
@@ -8754,6 +8782,7 @@ export function batchCaptures(ctx) {
       TASK_GUIDANCE_COPY.repeat,
       ANDROMEDA_CONVERSATIONS.repaired.topicExit.label,
     ];
+    const measures = [offered, placeNames];
     const fixture = (kind) => {
       const model = flightModel(1);
       const { flight } = model.state;
@@ -8821,7 +8850,7 @@ export function batchCaptures(ctx) {
           await page.waitForTimeout(400);
           await pauseClock(page);
           await ctx.pageShot(`${name}.png`);
-          const measured = await card.evaluate((node, texts) => {
+          const measured = await card.evaluate((node, [texts, names]) => {
             const unit =
               Number(
                 getComputedStyle(document.querySelector("#app")).getPropertyValue("--ada-unit"),
@@ -8878,9 +8907,74 @@ export function batchCaptures(ctx) {
               return round(width);
             };
             const scroll = node.querySelector(".ui-modal-body");
+            // The title's text, its tracked badge and the card's inner centre.
+            const heading = node.querySelector(".ada-detail-header");
+            const range = document.createRange();
+            range.selectNodeContents(heading);
+            const textRects = [...range.getClientRects()].filter((rect) => rect.width > 0);
+            const badge = heading.querySelector(".ada-tracked-badge");
+            const lastLine = (() => {
+              const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT);
+              let last = null;
+              for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+                if (text.nodeValue.trim()) {
+                  last = text;
+                }
+              }
+              const line = document.createRange();
+              line.selectNodeContents(last);
+              const rects = [...line.getClientRects()];
+              return rects[rects.length - 1];
+            })();
+            const cardRect = node.getBoundingClientRect();
+            // A copy of the tracked heading with each name, with and without its badge.
+            const titleWraps = [];
+            if (badge) {
+              const copy = heading.cloneNode(true);
+              copy.removeAttribute("id");
+              copy.style.cssText = `position:absolute;visibility:hidden;width:${getComputedStyle(heading).width}`;
+              heading.parentElement.append(copy);
+              const label = copy.lastElementChild;
+              const end = label.querySelector(".ada-tracked-title-end");
+              const copyBadge = end.querySelector(".ada-tracked-badge");
+              for (const name of names) {
+                const words = name.match(/^(.*?)(\S+)$/u);
+                label.firstChild.nodeValue = words[1];
+                end.firstChild.nodeValue = words[2];
+                const tracked = lines(copy);
+                copyBadge.remove();
+                const plain = lines(copy);
+                end.append(copyBadge);
+                if (tracked > plain) {
+                  titleWraps.push(name);
+                }
+              }
+              copy.remove();
+            }
+            const group = badge
+              ? {
+                  left: Math.min(...textRects.map((rect) => rect.left)),
+                  right: badge.getBoundingClientRect().right,
+                }
+              : {
+                  left: Math.min(...textRects.map((rect) => rect.left)),
+                  right: Math.max(...textRects.map((rect) => rect.right)),
+                };
             return {
               body: { client: scroll.clientHeight, scroll: scroll.scrollHeight },
               card: box(node),
+              title: {
+                badge: badge ? box(badge) : null,
+                gap: badge
+                  ? round((badge.getBoundingClientRect().left - lastLine.right) / unit)
+                  : null,
+                lines: lines(heading),
+                offCentre: round(
+                  ((group.left + group.right) / 2 - (cardRect.left + cardRect.right) / 2) / unit,
+                ),
+                text: heading.textContent,
+              },
+              titleWraps,
               faces: faces.map((face) => ({
                 ...box(face),
                 disabled: face.querySelector("button").disabled,
@@ -8889,7 +8983,7 @@ export function batchCaptures(ctx) {
               })),
               labels: Object.fromEntries(texts.map((text) => [text, natural(text)])),
             };
-          }, offered);
+          }, measures);
           report[name] = measured;
           const shown = measured.faces.map(({ label }) => label);
           const rows = new Set(measured.faces.map(({ y }) => y)).size;
@@ -8906,6 +9000,15 @@ export function batchCaptures(ctx) {
             ...(measured.body.scroll > measured.body.client + 1
               ? [`${name}: the body scrolls`]
               : []),
+            ...((measured.title.badge !== null) === shown.includes("Untrack")
+              ? []
+              : [`${name}: the tracked badge does not follow tracking`]),
+            ...(measured.title.gap === null || Math.abs(measured.title.gap - SPACING.markGap) <= 0.5
+              ? []
+              : [`${name}: the badge is ${measured.title.gap} from the title`]),
+            ...(Math.abs(measured.title.offCentre) <= 0.5
+              ? []
+              : [`${name}: the title is ${measured.title.offCentre} off centre`]),
           );
           save("target-card.json", { problems, report });
         },

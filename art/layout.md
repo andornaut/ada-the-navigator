@@ -975,7 +975,7 @@ token above; strings are Gameplay's.
 | Projects       | Kit header: shared balances, centred Projects page title, close X. One full-width Community projects pane ([Job board row](#job-board-row)). Pinned Kit footer                                                                                                                                                                           | None         |
 | Trade          | Kit header: shared balances, centred title, close X. Two rate and quantity rows. Pinned Kit footer                                                                                                                                                                                                                                       | None         |
 | Shop detail    | Centred glyph and title, top-right X, body and actions in shared [Station detail](shop.md#buy-confirm) order.                                                                                                                                                                                                                            | None         |
-| Target details | Header with the target's title, close X. Kind and distance, then the reason when Use is disabled, in the body. Footer: Quest, Track or Untrack, Use, then primary Close ([Target details](#target-details))                                                                                                                              | Body         |
+| Target details | Header with the target's title and, when tracked, the tracked badge, close X. Kind and distance, then the reason when Use is disabled, in the body. Footer: Quest, Track or Untrack, Use, then primary Close ([Target details](#target-details))                                                                                         | Body         |
 | Achievements   | Header, close. Entry list, two columns ([Achievements card](#achievements-card)). Footer: the pager (Previous, the page count, Next) centred on the full width and primary Close at the right edge; with one page, Close alone, centred                                                                                                  | Body         |
 
 The Paused card shows no objective or job lines. Both columns start at the same
@@ -1469,6 +1469,12 @@ Pressing a world marker opens the Small resource card
 Quest, Track or Untrack, the target's Use action (such as Dock or Talk), and
 primary Close; each shows only where the target offers it, and a disabled Use
 keeps its slot.
+
+A tracked target's title carries the tracked badge (`TRACKED_BADGE`) after its
+last word, in the target's task tint or neutral without a known task, centred
+with the title as one group like the Quest Details title. Track and Untrack add
+and remove it in place. An untracked target, or one that cannot be tracked,
+shows none.
 
 - Four actions always take the Kit footer grid (`footerGrid` on
   `createKitCard`, `from` 4), even when their faces fit one row.

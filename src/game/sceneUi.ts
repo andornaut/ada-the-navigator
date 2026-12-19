@@ -65,6 +65,7 @@ import { BUILT, ROUTE, ROUTE_POSITION } from "../data/galaxies.ts";
 import { HIT_SHAKE } from "../data/layout.ts";
 import STATION_JOB_BRIEFS from "../data/station-job-briefs.json" with { type: "json" };
 import { type AboardBackground, galaxyCard, isAboard } from "../data/storybook.ts";
+import { TASK_COLORS } from "../data/taskCategories.ts";
 import { coarsePointer } from "../input/index.ts";
 import { requiredLoading, requiredReady } from "../loading/index.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
@@ -455,6 +456,11 @@ export function buildScene(scene: UiContext): void {
                 }
                 return changed;
               },
+              // The tracked highlight's task tint, neutral for a point with no known task.
+              trackedFace: () =>
+                (quest ? quest.tracking() : scene.model.markerPointTracking(marker))?.tracked
+                  ? TASK_COLORS[marker.taskCategory ?? "generic"]
+                  : null,
             },
           },
           origin,

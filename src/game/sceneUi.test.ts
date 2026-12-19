@@ -18,6 +18,7 @@ import { STATUS_PILL_LAYOUT } from "../data/layout.ts";
 import { SCREEN } from "../data/screen.ts";
 import { FLIGHT_FRAME_STEPS, SIMULATION_STEP_SECONDS } from "../data/simulation.ts";
 import { START_SHIP_HEADING } from "../data/startShip.ts";
+import { TASK_COLORS } from "../data/taskCategories.ts";
 import { CHEAT_AMOUNT } from "../model/cheats.ts";
 import { ensureDestination, ensureStation, takeFlightAudio } from "../model/flight/index.ts";
 import { openRewoundCampaign } from "../model/game/campaignRewind.ts";
@@ -332,6 +333,7 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   const open = runInContext(
     callback("open"),
     createContext({
+      TASK_COLORS,
       apply: (run: () => void) => run(),
       document: { hidden: false },
       mapDistance,
@@ -360,7 +362,7 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   expect(requestUse).toHaveBeenCalledOnce();
   expect(openMarkerDetails).not.toHaveBeenCalled();
   // The ordinary marker still opens the target's details.
-  open({ id: "station" }, { hasAttribute: () => false });
+  open({ id: "station", taskCategory: "job" }, { hasAttribute: () => false });
   expect(openMarkerDetails).toHaveBeenCalledOnce();
   expect(requestUse).toHaveBeenCalledOnce();
   const [card] = openMarkerDetails.mock.lastCall!;
@@ -371,6 +373,12 @@ it("presses Use from the in-world Use icon instead of opening its quest details"
   expect(renderConversation).toHaveBeenCalledWith(scene, true);
   expect(card.quests()).toBe(details);
   expect(quest.toggle).toHaveBeenCalledOnce();
+  // The title's tracked badge takes the target's task tint only while it is tracked.
+  expect(card.tracking.trackedFace()).toBeNull();
+  quest.tracking.mockReturnValue({ tracked: false });
+  expect(card.tracking.trackedFace()).toBeNull();
+  quest.tracking.mockReturnValue({ tracked: true });
+  expect(card.tracking.trackedFace()).toBe(TASK_COLORS.job);
 });
 
 function controlArgument(name: string): string {

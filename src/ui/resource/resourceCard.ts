@@ -13,6 +13,7 @@ import type { MarkerDetailUse } from "../markerDetailUse.ts";
 import { createStandardCloseAction } from "../modalClose.ts";
 import { createModalLayer } from "../modalLayer.ts";
 import { createCardNote } from "../prose.ts";
+import { syncTrackedTitleBadge } from "../trackedBadge.ts";
 import {
   type ResourceAction,
   type ResourceLayoutData,
@@ -27,7 +28,12 @@ export interface ResourceDetails {
   readonly quantity?: string;
   readonly levelSubtitle?: string | undefined;
   readonly quests?: { readonly label: string; readonly onOpen: () => boolean | void };
-  readonly tracking?: { readonly label: () => string | null; readonly toggle: () => boolean };
+  readonly tracking?: {
+    readonly label: () => string | null;
+    readonly toggle: () => boolean;
+    /** The tracked badge's face while the target is tracked, else null. */
+    readonly trackedFace?: () => string | null;
+  };
   readonly use?: MarkerDetailUse;
 }
 
@@ -115,6 +121,16 @@ export function createResourceCard(
     returnFocus = null;
     close();
   };
+  // The tracked badge follows the title like Quest Details; the dialog keeps the plain title name.
+  const syncBadge = () => {
+    const face = tracking?.trackedFace?.() ?? null;
+    syncTrackedTitleBadge(card.title, face);
+    if (face === null) {
+      card.title.removeAttribute("aria-label");
+    } else {
+      card.title.setAttribute("aria-label", data.title);
+    }
+  };
   const toggleTracking = () => {
     const port = tracking;
     const current = data;
@@ -130,11 +146,12 @@ export function createResourceCard(
       return;
     }
     const next = label === null ? null : port.label();
+    syncBadge();
     if (next !== trackingLabel) {
       trackingLabel = next;
       mounted.update(resourceTree(data, trackingLabel, useLabel));
-      card.fit();
     }
+    card.fit();
   };
   const updateUse = (label: string | null) => {
     const reason = (label && use?.reason?.()) || "";
@@ -265,6 +282,7 @@ export function createResourceCard(
         ...(details.quests ? { questsLabel: details.quests.label } : {}),
       };
       mounted.update(resourceTree(data, trackingLabel, useLabel));
+      syncBadge();
       refreshUse();
       adaActions(root).assertBound(modal);
       adaActions(root).assertBound(modal);

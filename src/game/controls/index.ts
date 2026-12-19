@@ -217,6 +217,7 @@ export interface Controls {
       readonly tracking: {
         readonly label: () => string | null;
         readonly toggle: () => boolean;
+        readonly trackedFace: () => string | null;
       };
     },
     origin: HTMLElement,
