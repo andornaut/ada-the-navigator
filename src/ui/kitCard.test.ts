@@ -171,7 +171,7 @@ function setup(
   extra: {
     readonly fill?: boolean;
     readonly footerAlign?: "auto" | "edges";
-    readonly footerGrid?: boolean;
+    readonly footerGrid?: boolean | { readonly from: number };
     readonly insets?: { readonly bottom: number };
     readonly start?: boolean;
   } = {},
@@ -202,7 +202,15 @@ function setup(
     {
       ...(extra.fill ? { fill: true } : {}),
       ...(extra.footerAlign === undefined ? {} : { footerAlign: extra.footerAlign }),
-      ...(extra.footerGrid ? { footerGrid: { cellWidth: "fill" as const, columns: 2 } } : {}),
+      ...(extra.footerGrid
+        ? {
+            footerGrid: {
+              cellWidth: "fill" as const,
+              columns: 2,
+              ...(extra.footerGrid === true ? {} : extra.footerGrid),
+            },
+          }
+        : {}),
       ...(extra.insets === undefined ? {} : { insets: extra.insets }),
       ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
@@ -467,6 +475,42 @@ it("keeps a footer that fits one row in that row, the primary at the right edge"
     { width: 80, x: 0, y: 0 },
     { width: 100, x: 80 + BUTTON_GAP, y: 0 },
     { width: 80, x: 368 - 80, y: 0 },
+  ]);
+});
+
+it("grids four actions from the grid's count even when they fit one row; three keep the row", () => {
+  // Quest, Track, Dock and Close: 360 with gaps, inside the 368 footer.
+  const fourFaces = [
+    { role: "secondary", width: 80 },
+    { role: "secondary", width: 76 },
+    { role: "secondary", width: 76 },
+    { role: "primary", width: 80 },
+  ] as const;
+  const row = setup(fourFaces, undefined, { footerGrid: true });
+  row.card.fit();
+  expect(facePlaces(row).map(({ y }) => y)).toEqual([0, 0, 0, 0]);
+  const four = setup(fourFaces, undefined, { footerGrid: { from: 4 } });
+  four.card.fit();
+  expect(facePlaces(four)).toEqual([
+    { width: CELL, x: 0, y: 0 },
+    { width: CELL, x: RIGHT, y: 0 },
+    { width: CELL, x: 0, y: ROW },
+    { width: CELL, x: RIGHT, y: ROW },
+  ]);
+  const three = setup(
+    [
+      { role: "secondary", width: 84 },
+      { role: "secondary", width: 80 },
+      { role: "primary", width: 82 },
+    ],
+    undefined,
+    { footerGrid: { from: 4 } },
+  );
+  three.card.fit();
+  expect(facePlaces(three)).toEqual([
+    { width: 84, x: 0, y: 0 },
+    { width: 80, x: 84 + BUTTON_GAP, y: 0 },
+    { width: 82, x: 368 - 82, y: 0 },
   ]);
 });
 

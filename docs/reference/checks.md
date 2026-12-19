@@ -432,10 +432,12 @@ offers Dock.
 `target-card` opens Sunflower's nearest station's target details at 720x360 and
 on the notched phone, outside docking range, as a held delivery's tracked pickup
 (Quest, Untrack, Dock and Close) and as a tracked point (Untrack, Dock and
-Close). It saves `target-card-<fixture>-<view>.png` and `target-card.json` with
+Close), and off screen as the same pickup with nothing tracked (Quest, Track,
+Dock and Close). It saves `target-card-<fixture>-<view>.png` and `target-card.json` with
 the card, each footer face and the natural face width of every label the card
-can show, in logical px, then fails on a footer face not 48 high on one line or
-a body that scrolls.
+can show, in logical px, then fails on other footer labels, four faces off two
+rows or three off one, a footer face not 48 high on one line or a body that
+scrolls.
 `growers-greeting` opens Clover's first greeting at Sunflower's growers in the
 Interaction card on the notched phone and at 720x360, then its topic list again
 after the first topic's answer (`growers-greeting-<view>-return.png`), and fails

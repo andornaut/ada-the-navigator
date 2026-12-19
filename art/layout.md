@@ -1470,14 +1470,15 @@ Quest, Track or Untrack, the target's Use action (such as Dock or Talk), and
 primary Close; each shows only where the target offers it, and a disabled Use
 keeps its slot.
 
-- One row when the padded faces and gaps fit, secondary actions from the left
-  edge and Close at the right edge; two actions centre as one pair, and Close
-  alone centres.
-- Otherwise the Kit footer grid (`footerGrid` on `createKitCard`): two equal
-  columns `BUTTON_GAP` apart, rows `STACK_BUTTON_GAP` apart, filled left to
-  right with Close last, so four actions put Quest and Track or Untrack on the
-  top row and Use and Close on the bottom row. A lone action on the last row
-  centres. Reading and keyboard order follow the rows.
+- Four actions always take the Kit footer grid (`footerGrid` on
+  `createKitCard`, `from` 4), even when their faces fit one row.
+- Three or fewer take one row when the padded faces and gaps fit, secondary
+  actions from the left edge and Close at the right edge; two actions centre as
+  one pair, and Close alone centres. Otherwise they take the grid.
+- The grid has two equal columns `BUTTON_GAP` apart and rows `STACK_BUTTON_GAP`
+  apart, filled left to right with Close last, so four actions put Quest and
+  Track or Untrack on the top row and Use and Close on the bottom row. A lone
+  action on the last row centres. Reading and keyboard order follow the rows.
 - A face wider than its column moves every action to one full-width column.
 
 | Footer       | Small card |

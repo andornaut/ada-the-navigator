@@ -65,10 +65,13 @@ export interface KitCardOptions {
   readonly footerAlign?: ActionFooterAlign;
   /**
    * The Kit grid the footer takes where its actions do not fit one row, in place of the stack:
-   * rows of `columns` filled left to right in screen order, the primary last. Needs automatic
-   * alignment and no middle slot.
+   * rows of `columns` filled left to right in screen order, the primary last. `from` is the visible
+   * action count at which the grid applies even when the row fits. Needs automatic alignment and
+   * no middle slot.
    */
-  readonly footerGrid?: Pick<DomActionGridContext, "cellWidth" | "columns">;
+  readonly footerGrid?: Pick<DomActionGridContext, "cellWidth" | "columns"> & {
+    readonly from?: number;
+  };
   /** Opt into a row with the chosen gap when the visible faces fit the footer room. */
   readonly footerRowGap?: (
     context: { readonly width: number },

@@ -304,8 +304,9 @@ it("uses the shared card and reports exactly one pause/close transition, restori
   expect(detailParts()[0]!.textContent).toBe("Approved description");
   expect(onOpenChange).toHaveBeenLastCalledWith(true);
   expect(fixture.card.fit).toHaveBeenCalledOnce();
-  // Actions too wide for one row take two equal columns (art/layout.md "Target details").
-  expect(fixture.footerGrid).toEqual({ cellWidth: "fill", columns: 2 });
+  // Four actions, or actions too wide for one row, take two equal columns (art/layout.md
+  // "Target details").
+  expect(fixture.footerGrid).toEqual({ cellWidth: "fill", columns: 2, from: 4 });
   resource.close();
   resource.close();
   expect(resource.isOpen()).toBe(false);

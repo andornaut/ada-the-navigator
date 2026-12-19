@@ -8731,10 +8731,11 @@ export function batchCaptures(ctx) {
   // A station's target details card (art/layout.md "Target details") at 720x360 and on the
   // notched phone: Sunflower's nearest station 240 right and 60 up of Ada, outside docking range,
   // as a held delivery's tracked pickup (Quest, Untrack, Dock and Close) and as a tracked point
-  // (Untrack, Dock and Close). Saves target-card-<fixture>-<view>.png and target-card.json with
-  // the card, each footer face and the natural face width of each label Use, Quest, Track and
-  // Close can show, in logical px, then fails on a footer face other than one 48 high line or a
-  // body that scrolls.
+  // (Untrack, Dock and Close), and 600 right, off screen, as the same pickup with nothing tracked
+  // (Quest, Track, Dock and Close). Saves target-card-<fixture>-<view>.png and target-card.json
+  // with the card, each footer face and the natural face width of each label Use, Quest, Track and
+  // Close can show, in logical px, then fails on other footer labels, four faces off two rows or
+  // three off one, a footer face other than one 48 high line or a body that scrolls.
   async function targetCard() {
     const [{ LANDMARK_SCAN_COPY }, { TASK_GUIDANCE_COPY }, { ANDROMEDA_CONVERSATIONS }] =
       await Promise.all([
@@ -8767,8 +8768,9 @@ export function batchCaptures(ctx) {
       exploreAround(progress, [station, far]);
       withoutEnemies(flight);
       flight.dangerFor = 0;
-      beside(flight, station, { x: 240, y: -60 });
-      if (kind === "four") {
+      // An untracked target on screen has no marker, so the untracked pickup sits off screen.
+      beside(flight, station, { x: kind === "four-track" ? 600 : 240, y: -60 });
+      if (kind === "four" || kind === "four-track") {
         model.state.tasks[1] = {
           carrying: false,
           id: "target-card",
@@ -8780,7 +8782,11 @@ export function batchCaptures(ctx) {
           target: { id: far.id, x: far.x, y: far.y },
           type: "delivery",
         };
-        assert.equal(model.trackQuest("job:1:target-card"), true);
+        if (kind === "four") {
+          assert.equal(model.trackQuest("job:1:target-card"), true);
+        } else {
+          delete flight.track;
+        }
       } else {
         flight.track = { id: site.id, kind: "point" };
       }
@@ -8788,7 +8794,12 @@ export function batchCaptures(ctx) {
     };
     const report = {};
     const problems = [];
-    await inTurn(["four", "three"], async (kind) => {
+    const expected = {
+      four: ["Quest", "Untrack", labels.dock, labels.close],
+      "four-track": ["Quest", "Track", labels.dock, labels.close],
+      three: ["Untrack", labels.dock, labels.close],
+    };
+    await inTurn(Object.keys(expected), async (kind) => {
       await inTurn(
         [{ insets: false, viewport: BASE_VIEW.viewport }, NOTCH_INSET_VIEW],
         async (view) => {
@@ -8880,7 +8891,15 @@ export function batchCaptures(ctx) {
             };
           }, offered);
           report[name] = measured;
+          const shown = measured.faces.map(({ label }) => label);
+          const rows = new Set(measured.faces.map(({ y }) => y)).size;
           problems.push(
+            ...(JSON.stringify(shown) === JSON.stringify(expected[kind])
+              ? []
+              : [`${name}: the footer shows ${shown.join(", ")}`]),
+            ...(rows === (shown.length === 4 ? 2 : 1)
+              ? []
+              : [`${name}: ${shown.length} faces take ${rows} rows`]),
             ...measured.faces
               .filter(({ height, lines }) => Math.abs(height - 48) > 0.05 || lines !== 1)
               .map(({ label }) => `${name}: ${label} is not one 48 high line`),

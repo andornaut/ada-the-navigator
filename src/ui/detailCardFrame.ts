@@ -51,13 +51,13 @@ export function createDetailCardFrame(
   const modal = document.createElement("div");
   modal.className = "ada-modal";
   modal.hidden = true;
-  // A target's actions (Quest, Use, Track or Untrack, Close) that do not fit one row take two
-  // equal columns (art/layout.md "Target details").
+  // A target's actions (Quest, Track or Untrack, Use, Close) take two equal columns when four show
+  // or when they do not fit one row (art/layout.md "Target details").
   const card = createKitCard(
     document,
     close,
     {
-      ...(dialog === "resource" && { footerGrid: { cellWidth: "fill", columns: 2 } }),
+      ...(dialog === "resource" && { footerGrid: { cellWidth: "fill", columns: 2, from: 4 } }),
       id,
       size: "small",
       title: "",
