@@ -442,7 +442,8 @@ on other footer labels, four faces off two rows or three off one, a footer face
 not 48 high on one line, a label wider than a grid column, a set of three wider
 than the footer, a body that scrolls, or a tracked badge missing when tracked,
 shown when untracked, other than `SPACING.markGap` after the title text or off
-centre with the title as one group.
+centre with the title as one group, or a one-row footer (`row` in the JSON) not
+centred as one group, `BUTTON_GAP` apart with equal margins and Close last.
 `growers-greeting` opens Clover's first greeting at Sunflower's growers in the
 Interaction card on the notched phone and at 720x360, then its topic list again
 after the first topic's answer (`growers-greeting-<view>-return.png`), and fails

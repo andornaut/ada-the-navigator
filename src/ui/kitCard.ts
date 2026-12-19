@@ -50,6 +50,15 @@ export const KIT_CARD_CLOSE: ModalClose = { face: CARD_CLOSE.art, press: CARD_CL
 
 const HIDDEN_SIZE = { height: 1, width: 1 };
 
+/**
+ * The default footer alignment (art/layout.md "Groups"): a small or medium card centres its row as
+ * one group, any count with the primary rightmost; a large card, or a footer with a middle slot
+ * such as a pager, keeps auto.
+ */
+function footerAlign(size: CardSize, middle: boolean): ActionFooterAlign {
+  return size !== "large" && !middle ? "centre" : "auto";
+}
+
 /** The Kit card width families: CARD_WIDTH_CAPS. */
 const KIT_CARD_FAMILIES: Readonly<Record<CardSize, number>> = CARD_WIDTH_CAPS;
 
@@ -58,9 +67,11 @@ export interface KitCardOptions {
    * content, so the card fills the modal's content height. */
   readonly fill?: boolean;
   /**
-   * The footer's alignment. auto, the default, centres exactly two visible actions without a
-   * middle slot as one pair; edges keeps the secondary actions at the left edge and the primary at
-   * the right whatever their count.
+   * The footer's alignment. By default a small or medium card without a middle slot centres its
+   * row as one group (centre), and a large card or one with a middle slot takes auto, which
+   * centres exactly two visible actions as one pair and keeps three or more at the edges. edges
+   * keeps the secondary actions at the left edge and the primary at the right whatever their
+   * count.
    */
   readonly footerAlign?: ActionFooterAlign;
   /**
@@ -185,8 +196,9 @@ export function kitCardPlacement(modal: HTMLElement, size: CardSize) {
 /**
  * An Ada card on the Game Kit modal card (mountModalCard): the Kit header with its centred title
  * between the close X's mirrored clearances, the scroll body, and the footer pinned below it with
- * secondary actions at the left and the primary at the right; a sole action, or two without a
- * middle slot as one pair, centred unless footerAlign is edges. Width families are
+ * secondary actions at the left and the primary at the right; a sole action, two without a middle
+ * slot as one pair, and on a small or medium card any count without a middle slot as one group,
+ * centred unless footerAlign is edges. Width families are
  * KIT_CARD_FAMILIES, inside the modal's padding. Ada's modal layer, focus and dismissal stay with
  * the caller; the card refits on view resizes, view scale changes and font loads. The Kit
  * measures the title and body; the two-line title clamp and the title's ink offset from the first
@@ -290,7 +302,7 @@ export function createKitCard(
                       size: faces[index]!.hidden ? HIDDEN_SIZE : sizes[index]!,
                     })),
                     context: {
-                      ...(options.footerAlign === undefined ? {} : { align: options.footerAlign }),
+                      align: options.footerAlign ?? footerAlign(size, middle !== undefined),
                       ...(rowGap === undefined
                         ? { gap: "standard" as const }
                         : { axis: "row" as const, gap: rowGap }),

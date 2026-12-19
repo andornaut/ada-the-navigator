@@ -8740,7 +8740,8 @@ export function batchCaptures(ctx) {
   // scrolls, or a tracked badge that is missing when tracked, shown when untracked, other than
   // SPACING.markGap after the title text, or off centre with the title as one group.
   // `titleWraps` lists each station or landmark name that takes one title line alone and two with
-  // the badge, which the card accepts.
+  // the badge, which the card accepts. A one-row footer must centre as one group, BUTTON_GAP
+  // apart with equal margins and Close last (`row`).
   async function targetCard() {
     const [
       { LANDMARK_SCAN_COPY },
@@ -9006,7 +9007,32 @@ export function batchCaptures(ctx) {
           report[name] = measured;
           const shown = measured.faces.map(({ label }) => label);
           const rows = new Set(measured.faces.map(({ y }) => y)).size;
+          // A one-row footer centres as one group (art/layout.md "Groups"): BUTTON_GAP between
+          // faces and equal spare width each side, within the Kit's odd unit.
+          const round2 = (value) => Math.round(value * 100) / 100;
+          const row = [...measured.faces].sort((a, b) => a.x - b.x);
+          const gaps = row
+            .slice(1)
+            .map((face, index) => round2(face.x - (row[index].x + row[index].width)));
+          const margins = {
+            left: round2(row[0].x - (measured.card.x + CARD_CONTENT.padding)),
+            right: round2(
+              measured.card.x +
+                measured.card.width -
+                CARD_CONTENT.padding -
+                (row.at(-1).x + row.at(-1).width),
+            ),
+          };
+          measured.row = { gaps, margins };
           problems.push(
+            ...(rows !== 1 ||
+            (gaps.every((gap) => Math.abs(gap - BUTTON_GAP) <= 0.5) &&
+              Math.abs(margins.left - margins.right) <= 1.05 &&
+              row.at(-1).label === labels.close)
+              ? []
+              : [
+                  `${name}: the row is not centred as one group, Close last: ${JSON.stringify(measured.row)}`,
+                ]),
             ...(JSON.stringify(shown) === JSON.stringify(expected[kind])
               ? []
               : [`${name}: the footer shows ${shown.join(", ")}`]),

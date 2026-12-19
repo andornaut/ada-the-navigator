@@ -1480,9 +1480,9 @@ the badge.
 
 - Four actions always take the Kit footer grid (`footerGrid` on
   `createKitCard`, `from` 4), even when their faces fit one row.
-- Three or fewer take one row when the padded faces and gaps fit, secondary
-  actions from the left edge and Close at the right edge; two actions centre as
-  one pair, and Close alone centres. Otherwise they take the grid.
+- Three or fewer take one row when the padded faces and gaps fit, centred as
+  one group `BUTTON_GAP` apart with Close rightmost. Otherwise they take the
+  grid.
 - The grid has two equal columns `BUTTON_GAP` apart and rows `STACK_BUTTON_GAP`
   apart, filled left to right with Close last, so four actions put Quest and
   Track or Untrack on the top row and Use and Close on the bottom row. A lone
@@ -2353,8 +2353,9 @@ Tests:
   group. Keep neighbouring standard faces `STACK_BUTTON_GAP` apart stacked
   and `BUTTON_GAP` apart side by side, footers included, with
   `SMALL_BUTTON_GAP` in any direction when either is small. Verify that each
-  pinned footer keeps its secondary actions on the left edge and its primary
-  on the right edge.
+  unpaged footer row centres as one group with the primary rightmost, except a
+  Large card's three or more, which keep the secondary actions on the left
+  edge and the primary on the right edge.
 - At 874x402 (insets left and right 55.52, bottom 18.81 logical), every
   HUD drawn rect lies in its safe rect and the top clusters' press areas keep
   `SPACING.pageInset` apart.

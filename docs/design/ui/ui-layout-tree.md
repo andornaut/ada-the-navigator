@@ -65,9 +65,11 @@ Adoption is scoped to these managed slots. Native ports retain their geometry,
 Art, widget identity and policy; their presence does not imply an unfinished
 replacement or establish that every UI wrapper is tree-managed.
 
-A Kit card footer centres a sole action, or two actions without a middle slot as one
-pair; otherwise secondary actions sit at the left and the primary at the right, as
-they do for any count with `footerAlign: "edges"`.
+A Kit card footer without a middle slot centres its actions as one group, the primary
+rightmost: any count on a Small or Medium card (Game Kit `align: "centre"`), and one or
+two on a Large card. A Large card's three or more, a footer with a middle slot, and any
+count with `footerAlign: "edges"` keep secondary actions at the left and the primary at
+the right.
 [The action footer](../../../src/ui/actionFooter.ts) supplies `createFooterFace` for a
 native button without its own presentation wrapper, and the Game Kit action group row
 (`createFooterGroup`, `FOOTER_ROW`, `fittedFooter`) for action rows outside a card:

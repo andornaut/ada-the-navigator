@@ -173,6 +173,7 @@ function setup(
     readonly footerAlign?: "auto" | "edges";
     readonly footerGrid?: boolean | { readonly from: number };
     readonly insets?: { readonly bottom: number };
+    readonly size?: "large" | "medium" | "small";
     readonly start?: boolean;
   } = {},
   fonts?: EventTarget,
@@ -214,7 +215,7 @@ function setup(
       ...(extra.insets === undefined ? {} : { insets: extra.insets }),
       ...(extra.start ? { start: () => start as unknown as HTMLElement } : {}),
       id: "ada-card-test",
-      size: "small",
+      size: extra.size ?? "small",
       title: "Restart",
       ...(middle
         ? {
@@ -460,22 +461,60 @@ it("lays footer actions too wide for one row in two equal columns, Close last", 
   ]);
 });
 
-it("keeps a footer that fits one row in that row, the primary at the right edge", () => {
-  const f = setup(
-    [
-      { role: "secondary", width: 80 },
-      { role: "secondary", width: 100 },
-      { role: "primary", width: 80 },
-    ],
-    undefined,
-    { footerGrid: true },
-  );
+// Three actions that fit one row: 260 of faces and two gaps.
+const THREE = [
+  { role: "secondary", width: 80 },
+  { role: "secondary", width: 100 },
+  { role: "primary", width: 80 },
+] as const;
+const THREE_ROW = 80 + 100 + 80 + 2 * BUTTON_GAP;
+// The row's places centred as one group in a footer `width` wide, BUTTON_GAP apart.
+const centredRow = (width: number) => {
+  const x = (width - THREE_ROW) / 2;
+  return [
+    { width: 80, x, y: 0 },
+    { width: 100, x: x + 80 + BUTTON_GAP, y: 0 },
+    { width: 80, x: x + 80 + 100 + 2 * BUTTON_GAP, y: 0 },
+  ];
+};
+
+it.each([
+  { footer: 368, size: "small" as const },
+  { footer: 468, size: "medium" as const },
+])(
+  "centres a $size card's three actions as one group, the primary rightmost",
+  ({ footer, size }) => {
+    const f = setup(THREE, undefined, { size });
+    f.card.fit();
+    const places = facePlaces(f);
+    expect(places).toEqual(centredRow(footer));
+    // Equal spare width on each side, and the primary last in screen order.
+    const last = places.at(-1)!;
+    expect(places[0]!.x).toBe(footer - (last.x + last.width));
+    expect((f.card.footer as unknown as Node).children.at(-1)).toBe(f.nodes[2]!.parentElement);
+  },
+);
+
+it("keeps a large card's three actions at the footer's edges", () => {
+  const f = setup(THREE, undefined, { size: "large" });
   f.card.fit();
   expect(facePlaces(f)).toEqual([
     { width: 80, x: 0, y: 0 },
     { width: 100, x: 80 + BUTTON_GAP, y: 0 },
-    { width: 80, x: 368 - 80, y: 0 },
+    { width: 80, x: 656 - 80, y: 0 },
   ]);
+});
+
+it("keeps edges on a small card that asks for them", () => {
+  const f = setup(THREE, undefined, { footerAlign: "edges" });
+  f.card.fit();
+  expect(facePlaces(f).map(({ x }) => x)).toEqual([0, 80 + BUTTON_GAP, 368 - 80]);
+});
+
+it("keeps a footer with a grid fallback that fits one row in that row, centred", () => {
+  const f = setup(THREE, undefined, { footerGrid: true });
+  f.card.fit();
+  expect(facePlaces(f)).toEqual(centredRow(368));
 });
 
 it("grids four actions from the grid's count even when they fit one row; three keep the row", () => {
@@ -507,10 +546,12 @@ it("grids four actions from the grid's count even when they fit one row; three k
     { footerGrid: { from: 4 } },
   );
   three.card.fit();
+  // Untrack, Dock and Close centre as one group.
+  const x = (368 - (84 + 80 + 82 + 2 * BUTTON_GAP)) / 2;
   expect(facePlaces(three)).toEqual([
-    { width: 84, x: 0, y: 0 },
-    { width: 80, x: 84 + BUTTON_GAP, y: 0 },
-    { width: 82, x: 368 - 82, y: 0 },
+    { width: 84, x, y: 0 },
+    { width: 80, x: x + 84 + BUTTON_GAP, y: 0 },
+    { width: 82, x: x + 84 + 80 + 2 * BUTTON_GAP, y: 0 },
   ]);
 });
 
