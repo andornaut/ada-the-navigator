@@ -557,9 +557,9 @@ the rows differ from two.
 9999 ore at 1280x720, 720x360 and on the notched phone, saves
 the header's figures in a fixture file, and fails if the title breaks inside
 a word, meets the balances or leaves the card's centre.
-`ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome
-idle and with Undock held, then Talk, Shop, Jobs, Trade and a purchase
-confirmation.
+`ada-0390-station-footer` docks at Cartwheel's hub at both sizes: the welcome,
+Talk's topic list, idle and with Undock held, then the first topic's answer,
+Shop, Jobs, Trade and a purchase confirmation.
 `ada-0642-station-pages-720x360` and `-874x402-notch` (the notched phone) dock at Cartwheel's hub with its introduction due in Talk, before
 and after its galaxy's projects unlock, and take each page the footer offers.
 Each saves, in logical px, each page's card, footer faces and the gaps between
@@ -628,13 +628,13 @@ saves the figures and fails if a part's centre sits more than 0.5 from its
 face's, or a line reaches past its column or overflows it without an ellipsis.
 `two-button-centre` takes the Restart confirmation, Drop and a job's Quests
 detail (Track and Back), and `two-button-centre-station` Cartwheel hub's
-welcome and a Shop purchase confirmation, each at 1280x720 and on the notched
-phone, in normal and forced colours. Each saves its footer faces in
-a fixture file and fails unless a two-action footer centres its pair, the
-primary on the right `BUTTON_GAP` from the secondary and the spare width equal
-on each side within the Kit's odd unit and a device pixel, or unless the
-Station welcome keeps its services and Undock at the footer's edges and its
-greeting's lone Next at the right edge. `two-button-centre-paging` takes a
+welcome topic list, its first topic's answer and a Shop purchase confirmation,
+each at 1280x720 and on the notched phone, in normal and forced colours. Each
+saves its footer faces in a fixture file and fails unless a two-action footer
+centres its pair, the primary on the right `BUTTON_GAP` from the secondary and
+the spare width equal on each side within the Kit's odd unit and a device
+pixel, or unless the Station welcome keeps its services and Undock at the
+footer's edges and the answer's Previous and Next at their row's edges. `two-button-centre-paging` takes a
 first launch's storybook on its first page and the page after it, at the same
 views, and fails unless Previous keeps its row's left edge and a linear Next its
 right edge; then the paged Achievements and Quests list, and fails unless each

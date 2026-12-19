@@ -6266,8 +6266,9 @@ export function batchCaptures(ctx) {
     });
   }
   // Ada-0390 Station footer: docked at Cartwheel's hub with its introduction due in Talk, at both
-  // views. The welcome with Undock held down, then Talk, Shop, Jobs and Trade, each
-  // with the pinned footer, and a purchase confirmation's Cancel and Buy.
+  // views. The welcome, Talk's topic list, with Undock held down, then the first topic's answer,
+  // Shop, Jobs and Trade, each with the pinned footer, and a purchase confirmation's Cancel and
+  // Buy.
   async function stationFooter() {
     await inTurn(FOOTER_VIEWPORTS, async (viewport) => {
       const hub = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
@@ -6294,9 +6295,15 @@ export function batchCaptures(ctx) {
       await ctx.pageShot(`${shot}-welcome-undock-pressed.png`);
       await page.mouse.move(0, 0);
       await page.mouse.up();
+      await page
+        .locator("[data-station] .ada-story-choices button >> visible=true")
+        .first()
+        .click();
+      await page.locator("[data-station] .ada-dialogue-controls >> visible=true").waitFor();
+      await page.waitForTimeout(300);
+      await ctx.pageShot(`${shot}-talk.png`);
       await inTurn(
         [
-          ["talk", "open-talk"],
           ["shop", "open-shop"],
           ["jobs", "open-jobs"],
           ["exchange", "open-exchange"],
@@ -6920,16 +6927,30 @@ export function batchCaptures(ctx) {
     });
     assertPairs("two-button-centre", figures);
   }
-  // Docked at Cartwheel's hub: the welcome's services and Undock at the edges, then the Shop's
-  // purchase confirmation, Cancel and Buy on Ada's action footer.
+  // Docked at Cartwheel's hub: the welcome's services and Undock at the edges, on the keeper's
+  // topic list and on the first topic's answer, then the Shop's purchase confirmation, Cancel and
+  // Buy on Ada's action footer.
   async function twoButtonCentreStation() {
     const figures = {};
-    // The keeper's greeting above it pages on with a lone Next, which keeps the right edge.
     await pairFooter(figures, "two-button-centre-station-welcome", {
       edges: true,
       flight: true,
       model: () => shopStockHub(2000),
       open: async () => {},
+      primary: "undock",
+    });
+    // The answer pages with Previous and Next, each at its row's edge.
+    await pairFooter(figures, "two-button-centre-station-topic", {
+      edges: true,
+      flight: true,
+      model: () => shopStockHub(2000),
+      open: async (page) => {
+        await page
+          .locator("[data-station] .ada-story-choices button >> visible=true")
+          .first()
+          .click();
+        await page.locator("[data-station] .ada-dialogue-controls >> visible=true").waitFor();
+      },
       paging: "[data-station] .ada-dialogue-controls",
       primary: "undock",
     });
