@@ -8735,10 +8735,12 @@ export function batchCaptures(ctx) {
   // (Quest, Track, Dock and Close). Saves target-card-<fixture>-<view>.png and target-card.json
   // with the card, the title, each footer face and the natural face width of each label Use, Quest,
   // Track and Close can show, in logical px, then fails on other footer labels, four faces off two
-  // rows or three off one, a footer face other than one 48 high line, a body that scrolls, or a
-  // tracked badge that is missing when tracked, shown when untracked, other than SPACING.markGap
-  // after the title text, or off centre with the title as one group. `titleWraps` lists each station
-  // or landmark name that takes one title line alone and two with the badge.
+  // rows or three off one, a footer face other than one 48 high line, a label wider than a grid
+  // column, a reachable set of three that would not fit one row (`widestThree`), a body that
+  // scrolls, or a tracked badge that is missing when tracked, shown when untracked, other than
+  // SPACING.markGap after the title text, or off centre with the title as one group.
+  // `titleWraps` lists each station or landmark name that takes one title line alone and two with
+  // the badge, which the card accepts.
   async function targetCard() {
     const [
       { LANDMARK_SCAN_COPY },
@@ -8984,6 +8986,23 @@ export function batchCaptures(ctx) {
               labels: Object.fromEntries(texts.map((text) => [text, natural(text)])),
             };
           }, measures);
+          // Every reachable set of three (Close with two of Quest, Track or Untrack, and a Use
+          // label) as one row of whole-px faces BUTTON_GAP apart, against the footer's width.
+          const face = (label) => Math.ceil(measured.labels[label] - 0.01);
+          const footerWidth = measured.card.width - 2 * CARD_CONTENT.padding;
+          const uses = offered.filter(
+            (label) => !["Quest", "Track", "Untrack", labels.close].includes(label),
+          );
+          const threes = [
+            ...["Track", "Untrack"].map((track) => ["Quest", track]),
+            ...uses.map((use) => ["Quest", use]),
+            ...["Track", "Untrack"].flatMap((track) => uses.map((use) => [track, use])),
+          ].map((pair) => {
+            const set = [...pair, labels.close];
+            return { labels: set, width: set.map(face).reduce((a, b) => a + b) + 2 * BUTTON_GAP };
+          });
+          const widestThree = threes.reduce((a, b) => (b.width > a.width ? b : a));
+          measured.widestThree = { ...widestThree, footer: footerWidth };
           report[name] = measured;
           const shown = measured.faces.map(({ label }) => label);
           const rows = new Set(measured.faces.map(({ y }) => y)).size;
@@ -8999,6 +9018,17 @@ export function batchCaptures(ctx) {
               .map(({ label }) => `${name}: ${label} is not one 48 high line`),
             ...(measured.body.scroll > measured.body.client + 1
               ? [`${name}: the body scrolls`]
+              : []),
+            ...(widestThree.width <= footerWidth
+              ? []
+              : [
+                  `${name}: ${widestThree.labels.join(", ")} (${widestThree.width}) needs two rows`,
+                ]),
+            // Four faces fill the grid's columns: every label the card can show fits one.
+            ...(shown.length === 4
+              ? Object.entries(measured.labels)
+                  .filter(([, width]) => width > measured.faces[0].width + 0.05)
+                  .map(([label, width]) => `${name}: ${label} (${width}) is wider than a column`)
               : []),
             ...((measured.title.badge !== null) === shown.includes("Untrack")
               ? []

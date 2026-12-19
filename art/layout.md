@@ -1474,7 +1474,8 @@ A tracked target's title carries the tracked badge (`TRACKED_BADGE`) after its
 last word, in the target's task tint or neutral without a known task, centred
 with the title as one group like the Quest Details title. Track and Untrack add
 and remove it in place. An untracked target, or one that cannot be tracked,
-shows none.
+shows none. A tracked title whose name fills one line takes a second line for
+the badge.
 
 - Four actions always take the Kit footer grid (`footerGrid` on
   `createKitCard`, `from` 4), even when their faces fit one row.
@@ -1516,7 +1517,9 @@ The Kit rounds a face up to a whole px; a column takes a face of at most 176.
 | Tow        |   66.66 |   66.63 |
 | Use        |   65.03 |   65.01 |
 
-Every label fits a column.
+Every label fits a column, and every reachable set of three fits one row: the
+widest, Untrack, Fix beacon and Close, takes 100 + 127 + 82 + 2 x 16 = 341 of
+the 368 inner width.
 
 ### Ship card
 

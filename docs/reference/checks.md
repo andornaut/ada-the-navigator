@@ -433,11 +433,16 @@ offers Dock.
 on the notched phone, outside docking range, as a held delivery's tracked pickup
 (Quest, Untrack, Dock and Close) and as a tracked point (Untrack, Dock and
 Close), and off screen as the same pickup with nothing tracked (Quest, Track,
-Dock and Close). It saves `target-card-<fixture>-<view>.png` and `target-card.json` with
-the card, each footer face and the natural face width of every label the card
-can show, in logical px, then fails on other footer labels, four faces off two
-rows or three off one, a footer face not 48 high on one line or a body that
-scrolls.
+Dock and Close). It saves `target-card-<fixture>-<view>.png` and
+`target-card.json` with the card, its title, each footer face and the natural
+face width of every label the card can show, in logical px; `titleWraps`, each
+station or landmark name the tracked badge moves to a second title line; and
+`widestThree`, the widest reachable set of three actions as one row. It fails
+on other footer labels, four faces off two rows or three off one, a footer face
+not 48 high on one line, a label wider than a grid column, a set of three wider
+than the footer, a body that scrolls, or a tracked badge missing when tracked,
+shown when untracked, other than `SPACING.markGap` after the title text or off
+centre with the title as one group.
 `growers-greeting` opens Clover's first greeting at Sunflower's growers in the
 Interaction card on the notched phone and at 720x360, then its topic list again
 after the first topic's answer (`growers-greeting-<view>-return.png`), and fails
