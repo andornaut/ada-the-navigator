@@ -65,7 +65,7 @@ import {
 } from "./sceneHud.ts";
 import {
   REDUCED_FADE_SECONDS,
-  rescueGlideSeconds,
+  RESCUE_GLIDE_SECONDS,
   type RescueHandoffDisplay,
   rescueHandoffSeconds,
 } from "./sceneRescueHandoff.ts";
@@ -770,7 +770,7 @@ export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDispla
     return;
   }
   const age = flight.time - started;
-  if (age < 0 || age >= rescueHandoffSeconds(handoff, scene.reducedMotion)) {
+  if (age < 0 || age >= rescueHandoffSeconds(scene.reducedMotion)) {
     return;
   }
   const world = flightWorldContext(flight);
@@ -780,9 +780,8 @@ export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDispla
     return;
   }
   const to = worldPoint(world, from, handoff.recipient);
-  const glide = rescueGlideSeconds(handoff);
-  if (age < glide) {
-    const fraction = Math.min(1, age / glide);
+  if (age < RESCUE_GLIDE_SECONDS) {
+    const fraction = Math.min(1, age / RESCUE_GLIDE_SECONDS);
     const point: Vec = {
       x: lerp(from.x, to.x, fraction),
       y: lerp(from.y, to.y, fraction),
@@ -790,7 +789,7 @@ export function drawRescueHandoff(scene: GameScene, display: RescueHandoffDispla
     drawTow(scene, { ...point, item: handoff.craft.item }, false);
     return;
   }
-  const pulse = { ...to, age: age - glide, kind: "teleport" as const };
+  const pulse = { ...to, age: age - RESCUE_GLIDE_SECONDS, kind: "teleport" as const };
   if (scene.light) {
     drawPulse(scene, LIGHT_FIELD.keyline, pulse);
   }

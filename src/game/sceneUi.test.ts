@@ -50,18 +50,18 @@ import { aboardGalaxy } from "../ui/story/storyPresentation.ts";
 import { jumpScene } from "./sceneJump.ts";
 import {
   finishRescueReceipt,
-  rescueGlideSeconds,
   type RescueHandoffDisplay,
   rescueHandoffLine,
+  rescueHandoffSeconds,
 } from "./sceneRescueHandoff.ts";
 import { poiArtTops } from "./sceneTargetMarkers.ts";
 
 describe("rescue receipt completion", () => {
   it.each([
-    ["a seed pod", false, 1, 1.3],
-    ["a scrap barge", false, 0.4, 0.7],
-    ["a seed pod", true, 1, 0.2],
-  ] as const)("times the %s receipt with reduced motion %s", (item, reducedMotion, glide, end) => {
+    ["a seed pod", false, 1.8],
+    ["a scrap barge", false, 1.8],
+    ["a seed pod", true, 0.2],
+  ] as const)("times the %s receipt with reduced motion %s", (item, reducedMotion, end) => {
     const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
     model.startGalaxy(1);
     const flight = model.state.flight!;
@@ -84,7 +84,6 @@ describe("rescue receipt completion", () => {
       started: 0,
     };
 
-    expect(rescueGlideSeconds(display.handoff)).toBe(glide);
     flight.time = end - 0.001;
     expect(rescueHandoffLine(display, reducedMotion)).toBeNull();
     flight.time = end;
@@ -120,7 +119,7 @@ describe("rescue receipt completion", () => {
     expect(rescueHandoffLine(display, false)).toBeNull();
     expect(onReceiptFinished).not.toHaveBeenCalled();
 
-    flight.time += 1;
+    flight.time += rescueHandoffSeconds(false);
     expect(rescueHandoffLine(display, false)?.quest?.reward).toBeDefined();
     expect(onReceiptFinished).not.toHaveBeenCalled();
     if (end === "elapsed") {
