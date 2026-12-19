@@ -1023,7 +1023,7 @@ Track opens only when no interaction is available. In Use range, the tracked
 name above the Use icon belongs to the same control and also presses Use;
 out of range, the pin and its name open Quest details. When a nearby object
 has no real action and is the completed step of exactly one ongoing linked
-task with actionable guidance, offer “Repeat next step” through Use. A
+task with actionable guidance, offer “Next step” through Use. A
 scanned point uses the Scan glyph and action for its
 [repeat guidance](#repeat-scan-and-use-guidance). Otherwise offer Quest details
 for an eligible quest-linked object or a dialogue response at another
