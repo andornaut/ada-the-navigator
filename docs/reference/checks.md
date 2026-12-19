@@ -5,7 +5,8 @@
 Most npm scripts call the check recipes in `tests/container/check` directly.
 `npm run test:game-kit` launches the isolated profile through
 `tests/container/run`. Only `typecheck` and `bundle` can run outside the check
-container. Local admission requires one-minute load below twice the CPU count. The container limits are
+container. Local admission (`tests/container/admit`) requires one-minute load below twice
+the CPU count and otherwise exits 75. The container limits are
 four CPUs, four test workers and 4 GiB of memory.
 
 | Command                                | Work                                                                    |
@@ -187,7 +188,7 @@ revision as `CHECK_REVISION`; the inner checks build with it as
 `WORKERS_CI_COMMIT_SHA` unless the environment already sets it, so the build
 names its commit without Git metadata.
 
-Local starts are refused when one-minute load is at least twice the CPU count. `--ci` skips only
+Local starts run `tests/container/admit` first and are refused when it rejects. `--ci` skips only
 this local resource check and requires `GITHUB_ACTIONS=true` plus
 `RUNNER_ENVIRONMENT=github-hosted`. Hosted CI uses the same Docker isolation and
 emits the `Lint` and `Test` checks.

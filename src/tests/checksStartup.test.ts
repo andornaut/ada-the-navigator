@@ -54,7 +54,15 @@ function attempt(scenario: string) {
   writeFileSync(join(project, "tests/container/Dockerfile"), "FROM scratch\n");
   writeFileSync(
     join(project, "tests/container/admit"),
-    '#!/bin/sh\n[ "$CHECK_STARTUP_CASE" != admission-rejects ]\n',
+    [
+      "#!/bin/sh",
+      // Only the image phase is rejected, after the startup receipt exists.
+      '[ "$CHECK_STARTUP_CASE:$*" != admission-rejects:build-image ] || exit 75',
+      // The third admission is the recheck just before docker start.
+      'n=$(($(cat "$ADMIT_COUNT" 2>/dev/null || echo 0) + 1)); echo "$n" > "$ADMIT_COUNT"',
+      '[ "$CHECK_STARTUP_CASE" != load-rises ] || [ "$n" -lt 3 ] || exit 75',
+      "",
+    ].join("\n"),
     { mode: 0o755 },
   );
   writeFileSync(join(project, "package.json"), '{"private":true,"type":"module"}\n');
@@ -82,31 +90,18 @@ function attempt(scenario: string) {
   const commandsPath = join(scratch, "commands.jsonl");
   writeFileSync(commandsPath, "");
   writeFileSync(join(scratch, "docker"), fakeDocker, { mode: 0o755 });
-  const preload = `import os from 'node:os'; import {syncBuiltinESMExports} from 'node:module';
-let calls = 0;
-os.loadavg = () => [${JSON.stringify(scenario)} === 'load-rises' && ++calls >= 2 ? 1e6 : 0,0,0];
-syncBuiltinESMExports();`;
-  const result = spawnSync(
-    process.execPath,
-    [
-      "--import",
-      `data:text/javascript,${encodeURIComponent(preload)}`,
-      join(project, "tools/checks.mjs"),
-      "start",
-      "all",
-    ],
-    {
-      cwd: project,
-      encoding: "utf8",
-      env: {
-        ...process.env,
-        CHECK_STARTUP_CASE: scenario,
-        PATH: `${scratch}:${process.env.PATH}`,
-        PROOF_COMMANDS: commandsPath,
-      },
-      timeout: 10000,
+  const result = spawnSync(process.execPath, [join(project, "tools/checks.mjs"), "start", "all"], {
+    cwd: project,
+    encoding: "utf8",
+    env: {
+      ...process.env,
+      ADMIT_COUNT: join(scratch, "admit-count"),
+      CHECK_STARTUP_CASE: scenario,
+      PATH: `${scratch}:${process.env.PATH}`,
+      PROOF_COMMANDS: commandsPath,
     },
-  );
+    timeout: 10000,
+  });
   if (result.error) {
     throw result.error;
   }
@@ -152,7 +147,7 @@ describe("isolated check startup ownership", () => {
 
   it("builds nothing when resource admission rejects the image phase", () => {
     const { commands, receipt, result } = attempt("admission-rejects");
-    expect(result.status).toBe(1);
+    expect(result.status).toBe(75);
     expect(receipt.containerId).toBeNull();
     expect(commands).toEqual([]);
   });
@@ -160,7 +155,7 @@ describe("isolated check startup ownership", () => {
   it("removes only its owned unstarted container when load rises after creation", () => {
     const { commands, receipt, result } = attempt("load-rises");
     expect(result.status).toBe(1);
-    expect(result.stderr).toContain("Start blocked: load >=");
+    expect(result.stderr).toContain("Start blocked:");
     expect(result.stderr).toContain("startup.json");
     expect(receipt.cleanup).toBe("removed-unstarted");
     expect(containerCommands(commands).map(({ command }) => command)).toEqual([

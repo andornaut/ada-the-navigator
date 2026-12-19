@@ -11,7 +11,7 @@ import {
   rmSync,
   writeFileSync,
 } from "node:fs";
-import { availableParallelism, loadavg, tmpdir } from "node:os";
+import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -161,9 +161,10 @@ export function guard(ci) {
     }
     return;
   }
-  const limit = 2 * availableParallelism();
-  if (loadavg()[0] >= limit) {
-    throw new Error(`Start blocked: load >=${limit}`);
+  try {
+    run(resolve(root, "tests/container/admit"), []);
+  } catch (error) {
+    throw new Error(`Start blocked: ${error.message}`, { cause: error });
   }
 }
 
