@@ -176,8 +176,8 @@ function repairBeacon(initial: GameModel): GameModel {
   expect(model.ship.aboard).toEqual({ kind: "carrying", name: "Beacon parts" });
   visit(model, "darkBeacon");
   expect(model.contextAction).toBe("deliver");
-  expect(model.contextLabel).toBe("Fix the beacon");
-  expect(model.useView?.label).toBe("Fix the beacon");
+  expect(model.contextLabel).toBe("Fix beacon");
+  expect(model.useView?.label).toBe("Fix beacon");
   const redactEligible = () =>
     andromedaRedactEligible({
       content: CONTENT,
@@ -1081,7 +1081,7 @@ describe("reserves Pip's unmodified seeded route and gates the real fighter pair
     expect(returned.enemy?.lastSeen).toBeNull();
     expect(model.state.progress[5]).toMatchObject({ questItem: "beaconParts", stage: 5 });
     visit(model, "darkBeacon");
-    expect(model.contextLabel).toBe("Fix the beacon");
+    expect(model.contextLabel).toBe("Fix beacon");
     model.interact();
     expect(model.state.progress[5]).toMatchObject({ questItem: null, stage: 6 });
     expect(model.state.dialogue?.context).toBe("andromeda:repaired");

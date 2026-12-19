@@ -1499,22 +1499,22 @@ Faces are the label's advance in `TEXT_BUTTON.label` (18 bold, AdaUI Bold)
 plus 2 x 16 insets, measured by the `target-card` capture set in logical px.
 The Kit rounds a face up to a whole px; a column takes a face of at most 176.
 
-| Label          | 720x360 | 874x402 |
-| -------------- | ------: | ------: |
-| Fix the beacon |  158.03 |  157.98 |
-| Next step      |  113.03 |  112.99 |
-| Salvage        |  100.05 |  100.02 |
-| Untrack        |   99.03 |      99 |
-| Deposit        |   98.02 |   97.98 |
-| Deliver        |   92.05 |   92.01 |
-| Quest          |   83.02 |   82.99 |
-| Close          |   81.03 |   80.99 |
-| Track          |   79.05 |   79.02 |
-| Dock           |   76.02 |   75.99 |
-| Scan           |   75.03 |      75 |
-| Talk           |   66.69 |   66.66 |
-| Tow            |   66.66 |   66.63 |
-| Use            |   65.03 |   65.01 |
+| Label      | 720x360 | 874x402 |
+| ---------- | ------: | ------: |
+| Fix beacon |  126.03 |  125.99 |
+| Next step  |  113.03 |  112.99 |
+| Salvage    |  100.05 |  100.02 |
+| Untrack    |   99.03 |      99 |
+| Deposit    |   98.02 |   97.98 |
+| Deliver    |   92.05 |   92.01 |
+| Quest      |   83.02 |   82.99 |
+| Close      |   81.03 |   80.99 |
+| Track      |   79.05 |   79.02 |
+| Dock       |   76.02 |   75.99 |
+| Scan       |   75.03 |      75 |
+| Talk       |   66.69 |   66.66 |
+| Tow        |   66.66 |   66.63 |
+| Use        |   65.03 |   65.01 |
 
 Every label fits a column.
 

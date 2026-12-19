@@ -244,7 +244,7 @@ export const ANDROMEDA_CONVERSATIONS = {
         text: "The beacon Pip clipped. The parts have repaired it.",
       },
     ],
-    topicExit: { label: "Fix the beacon", target: "fix-beacon" },
+    topicExit: { label: "Fix beacon", target: "fix-beacon" },
   },
 } as const satisfies Readonly<Record<string, AndromedaConversation>>;
 
