@@ -149,12 +149,13 @@ space nor a gap.
   wrapping row. Keep the primary last in visual order and rightmost on its
   line. Centre a row's sole visible action, including a dismissal footer.
   Count visible buttons inside their wrappers and skip hidden controls.
-- Footer: the second row pattern, beside the centred or right-aligned action
-  row, for a page or card footer that spans the inner width. Pin the
-  secondary actions to the left edge and the primary to the right edge; the
-  spare width falls between the two ends. Neighbouring faces at either end
-  stay `BUTTON_GAP` apart. A footer whose only content is two actions centres
-  the pair instead, primary on the right, `BUTTON_GAP` between the faces.
+- Footer: a page or card footer that spans the inner width. Without a pager
+  its actions centre as one group, `BUTTON_GAP` apart, primary rightmost: any
+  number of actions on Small and Medium cards, and one or two on Large cards.
+  A Large card's footer of three or more pins the secondary actions to the
+  left edge and the primary to the right edge, the spare width between the
+  two ends and neighbouring faces at either end `BUTTON_GAP` apart. Pager
+  footers and grid fallbacks follow their own rules below.
 - Action stack: buttons stretch to the group's shared inner width,
   `STACK_BUTTON_GAP` apart, with the primary at the bottom.
 - Control grid: non-action tiles keep equal widths in up to two columns,
@@ -963,7 +964,7 @@ token above; strings are Gameplay's.
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
 | Settings       | Header and close X. Control columns and supporting build label in the body. Footer: Install when available and primary Back ([Settings card](#settings-card))                                                                                                                                                                            | Body         |
 | Install steps  | Header and close X. Browser and Install glyphs where applicable and wrapped instructions, lines balanced and left-aligned, in the body, centred with the glyphs as one group. Footer: centred secondary Back                                                                                                                             | Body         |
-| Update offer   | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) at the left edge, accept (primary) at the right edge. The card itself takes focus on open                                                                                                                                | None         |
+| Update offer   | The Game Kit update offer card (`mountUpdateOfferCard`). Header, close. Empty body. Footer: decline (secondary) and accept (primary) centred as a pair. The card itself takes focus on open                                                                                                                                              | None         |
 | Cheats         | Header and close X. Two headingless columns of three aligned rows ([Cheats card](#cheats-card)). Footer: centred primary Back                                                                                                                                                                                                            | Body         |
 | Menu           | Header, close. Equal-size action stack in the body: Achievements, Cheats, Settings; then Back to title (not on the Start screen); then primary Close. Faces `STACK_BUTTON_GAP` (8) apart; where the body would scroll, every gap shrinks by the overflow over the gap count, rounded up, to no less than `SPACING.rowGap` (4). No footer | Body         |
 | Paused         | Header, close. Two top-aligned action columns of equal width in the body, ending with primary Resume. No footer                                                                                                                                                                                                                          | Body         |
