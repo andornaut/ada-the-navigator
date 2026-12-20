@@ -625,12 +625,15 @@ list row and tracking, as does withdrawing the last chart from sale.
 
 The first chart of a save adds Astra's chart hint after its "New place mapped."
 conversation ([In-flight conversations](player-copy.md#in-flight-conversations)).
-While unsold charts remain in Ada's current galaxy, periodically remind her:
-“Let's dock at a station to sell our charts.” Use the existing 60-second
-ordinary narration interval in active flight time and the ordinary dialogue
-priority and safety rules. Recheck unsold charts and relevance before display.
-Stop and clear queued reminders when no charts remain in the current galaxy.
-Returning to a galaxy with unsold charts restores the reminder eligibility.
+A new unsold chart schedules one delayed Astra reminder: “Let's dock at a
+station to sell our charts.” The delay is 60 seconds of active flight in that
+galaxy. Several charts acquired before the pending reminder plays share one
+reminder. A later acquisition can schedule another. After the reminder plays,
+no further reminder is due until Ada acquires another chart. Use the existing
+ordinary dialogue priority and safety rules. Recheck unsold charts and
+relevance before display. Selling or withdrawing all unsold charts cancels the
+pending reminder. Preserve pending and played state through save and Continue,
+and suspend the delay while Ada is in another galaxy.
 
 | Key           | Text                             |
 | ------------- | -------------------------------- |
