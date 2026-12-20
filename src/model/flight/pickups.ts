@@ -46,6 +46,9 @@ export function stepPickup(
     return;
   }
   const ore = object.role === "cargo" ? (object.amount ?? 1) : undefined;
+  if (ore === undefined && !carriesStardust(object) && !object.upgrade && !object.ammoPack) {
+    return;
+  }
   const fieldOre =
     flight.galaxy === 2 &&
     ore !== undefined &&

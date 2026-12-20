@@ -73,6 +73,7 @@ import { type CompletionCue, GameModel, openRewoundCampaign } from "../model/gam
 import {
   canFundProject,
   fill,
+  type FlightEvent,
   type FlightState,
   gainSnapshot,
   type ImmediateExchangeOrder,
@@ -2024,8 +2025,13 @@ export function observeWeaponEquip(
   }
 }
 
-export function observeFeedback(scene: UiContext, shieldLost = false, audio?: FlightAudio): void {
-  const kinds = scene.feedback.observe(TELEPORT_DISTANCE, scene.model.state);
+export function observeFeedback(
+  scene: UiContext,
+  shieldLost = false,
+  audio?: FlightAudio,
+  stepEvents?: readonly FlightEvent[],
+): void {
+  const kinds = scene.feedback.observe(TELEPORT_DISTANCE, scene.model.state, stepEvents);
   // A depletion return has already cleared the flight when the observer reads the model.
   if (shieldLost && !kinds.includes("damage")) {
     kinds.unshift("damage");

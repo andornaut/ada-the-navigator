@@ -1078,7 +1078,7 @@ export class GameScene extends Scene {
             this.rescueHandoff = { flight, handoff, started: flight.time };
           }
           observeWeaponEquip(this, flight, previousWeapon);
-          observeFeedback(this, shieldLost, takeFlightAudio(flight));
+          observeFeedback(this, shieldLost, takeFlightAudio(flight), this.model.flightEvents);
           startRockBreaks(this, time);
           startZips(this, time);
           return this.canStepFlight(flight);

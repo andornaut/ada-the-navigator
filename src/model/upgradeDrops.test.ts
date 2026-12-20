@@ -1,6 +1,7 @@
 import { randomStream } from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it } from "vitest";
 
+import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY, worldAmmoPack } from "../data/economy.ts";
 import type { Weapon } from "../data/types.ts";
@@ -336,7 +337,11 @@ describe("collecting an upgrade pickup", () => {
       { ...flight.player, hp: 1, id: "drop:1", kind: "pickup", radius: 10, upgrade: true },
     ];
     const before = gainSnapshot(model.state.economy.paints, model.ship);
+    const feedback = new ModelFeedback();
+    feedback.baseline(model.state);
     model.step(0.01, idle);
+    expect(feedback.observe(20, model.state, model.flightEvents)).toContain("pickup");
+    expect(feedback.pulses.filter(({ kind }) => kind === "pickup")).toHaveLength(1);
     const gains = itemGains(false, before, gainSnapshot(model.state.economy.paints, model.ship));
     return { gains, model };
   }

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import * as random from "@andornaut/game-kit/runtime/random";
 import { describe, expect, it, vi } from "vitest";
 
+import { ModelFeedback } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
 import { CONVERSATION_TUNING, CONVERSATIONS } from "../data/conversations.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -1264,7 +1265,11 @@ describe("jobs in play", () => {
     flyTo(model, { x: spot.x + 150, y: spot.y });
     expect(model.jobScenery.glint).toEqual({ ...spot, id: `job:${held.id}` });
     const stardust = model.state.economy.stardust;
+    const feedback = new ModelFeedback();
+    feedback.baseline(model.state);
     flyTo(model, spot);
+    expect(feedback.observe(Infinity, model.state, model.flightEvents)).toContain("pickup");
+    expect(feedback.pulses.filter(({ kind }) => kind === "pickup")).toHaveLength(1);
     expect(model.state.tasks[1]).toBeUndefined();
     // Collected at contact, with the event the view zips its glint into the ship from.
     expect(model.flightEvents).toContainEqual({

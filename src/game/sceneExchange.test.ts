@@ -72,8 +72,13 @@ describe("station Exchange caller", () => {
     expect(exchange).toHaveBeenCalledExactlyOnceWith({ amount: 10, resource: "ore" });
     expect(flush).toHaveBeenCalledTimes(1);
     expect(refresh).toHaveBeenCalledTimes(1);
-    model.state.flight!.cargo += 1;
-    expect(feedback.observe(20, model.state)).toEqual(["pickup"]);
+    const flight = model.state.flight!;
+    flight.objects = [
+      { ...flight.player, amount: 1, hp: 1, id: "ore", kind: "pickup", radius: 10, role: "cargo" },
+    ];
+    model.state.docked = null;
+    model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    expect(feedback.observe(20, model.state, model.flightEvents)).toContain("pickup");
   });
 
   it("refuses a trade during emergency presentation before model mutation", () => {

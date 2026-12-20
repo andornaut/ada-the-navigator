@@ -5008,9 +5008,11 @@ export class GameModel {
   }
 
   private pickUpWhirlpoolDisk(flight: FlightState): void {
-    if (!this.takeHolodisk()) {
+    const disk = this.floatingHolodisk(flight);
+    if (!disk || !this.takeHolodisk()) {
       return;
     }
+    this.flightEvents.push({ id: disk.id, type: "collected", x: disk.x, y: disk.y });
     const pickup = whirlpoolDiskPickupId(flight);
     // Resume unheard lines on Continue in the pickup flight. Older saves already have a story.
     this.state.seenConversations.push(pickup);

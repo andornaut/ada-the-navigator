@@ -5,25 +5,30 @@ import type { Point, Rect } from "@andornaut/game-kit/runtime/rect";
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
 import type { Vec } from "../data/types.ts";
 import { activeProjectileImpacts, wreckId } from "../model/flight/index.ts";
-import { archivedObjectIds, type GameState } from "../model/index.ts";
+import {
+  archivedObjectIds,
+  type FlightEvent,
+  type FlightState,
+  type GameState,
+} from "../model/index.ts";
 
 /** A frame-to-frame jump of Ada's ship farther than this, in world units, reads as a teleport. */
 export const TELEPORT_DISTANCE = 20;
 
-export type FeedbackKind = "hit" | "disabled" | "damage" | "pickup" | "deposit" | "teleport";
+export type FeedbackKind =
+  "hit" | "disabled" | "damage" | "pickup" | "credit" | "deposit" | "teleport";
 export interface FeedbackPulse extends Vec {
   /** A static presentation cue after the model has committed an emergency return. */
   compromised?: true;
-  kind: FeedbackKind;
+  kind: Exclude<FeedbackKind, "credit">;
   age: number;
 }
 interface Snapshot {
+  flight: FlightState;
   seed: number;
   galaxy: number;
   player: Vec;
   shield: number;
-  cargo: number;
-  weapon: string;
   stardust: number;
   deposited: number;
   destroyedEnemies: number;
@@ -35,6 +40,7 @@ interface Snapshot {
 export class ModelFeedback {
   readonly pulses: FeedbackPulse[] = [];
   private previous: Snapshot | undefined;
+  private readonly collectedSteps = new WeakSet<readonly FlightEvent[]>();
 
   advance(seconds: number): void {
     for (const pulse of this.pulses) {
@@ -53,7 +59,11 @@ export class ModelFeedback {
     this.observe(TELEPORT_DISTANCE, state);
   }
 
-  observe(teleportDistance: number, state: GameState): FeedbackKind[] {
+  observe(
+    teleportDistance: number,
+    state: GameState,
+    stepEvents?: readonly FlightEvent[],
+  ): FeedbackKind[] {
     const flight = state.flight;
     const previous = this.previous;
     if (!flight || state.mode !== "space") {
@@ -61,10 +71,19 @@ export class ModelFeedback {
       this.pulses.length = 0;
       return [];
     }
+    // The scene supplies events only after a completed simulation step. Repeated observations
+    // of the same step cannot replay contact feedback while a card or frame holds.
+    const collected =
+      stepEvents !== undefined &&
+      !this.collectedSteps.has(stepEvents) &&
+      stepEvents.some((event) => event.type === "collected");
+    if (collected) {
+      this.collectedSteps.add(stepEvents);
+    }
     const next: Snapshot = {
-      cargo: flight.cargo,
       deposited: state.progress[flight.galaxy].deposited,
       destroyedEnemies: state.progress[flight.galaxy].destroyedEnemies,
+      flight,
       galaxy: flight.galaxy,
       impacts: new Set([
         ...flight.shots.flatMap((shot) => shot.hitIds.map((id) => `${shot.id}:${id}`)),
@@ -85,11 +104,19 @@ export class ModelFeedback {
       seed: flight.seed,
       shield: flight.shield,
       stardust: state.economy.stardust,
-      weapon: flight.weapon,
     };
     this.previous = next;
-    if (!previous || previous.seed !== next.seed || previous.galaxy !== next.galaxy) {
+    if (
+      !previous ||
+      previous.flight !== flight ||
+      previous.seed !== next.seed ||
+      previous.galaxy !== next.galaxy
+    ) {
       this.pulses.length = 0;
+      if (collected) {
+        this.pulses.push({ ...next.player, age: 0, kind: "pickup" });
+        return ["pickup"];
+      }
       return [];
     }
     const contactFor = (id: string) =>
@@ -97,12 +124,12 @@ export class ModelFeedback {
         (impact) => impact.targetId === id && !previous.impacts.has(impact.id),
       );
     const events = new Set<FeedbackKind>();
-    const emit = (kind: FeedbackKind, point: Vec) => {
+    const emit = (kind: FeedbackPulse["kind"], point: Vec) => {
       events.add(kind);
       this.pulses.push({ ...point, age: 0, kind });
     };
     // A destroyed enemy's destruction art replaces its markers: the cue sounds, no bracket.
-    const destroyed = (id: string, kind: FeedbackKind, point: Vec) => {
+    const destroyed = (id: string, kind: "hit" | "disabled", point: Vec) => {
       if (kind === "disabled" && next.objects.has(wreckId(id))) {
         events.add(kind);
         return;
@@ -113,12 +140,11 @@ export class ModelFeedback {
     if (next.shield < previous.shield) {
       emit("damage", next.player);
     }
-    if (
-      next.cargo > previous.cargo ||
-      next.stardust > previous.stardust ||
-      (next.weapon !== "laser" && next.weapon !== previous.weapon)
-    ) {
+    if (collected) {
       emit("pickup", next.player);
+    } else if (next.stardust > previous.stardust) {
+      // Job rewards and other balance credits keep their existing tone without a contact pulse.
+      events.add("credit");
     }
     if (next.deposited > previous.deposited) {
       emit("deposit", next.player);

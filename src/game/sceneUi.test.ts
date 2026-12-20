@@ -994,7 +994,12 @@ describe("in-flight weapon selection", () => {
     const input = { aim: { x: 0, y: -1 }, fire: true, move: { x: 0, y: 0 }, use: false };
     expect(equip).not.toHaveBeenCalled();
     dispatch.call(scene, current, input);
-    expect(feedback).toHaveBeenLastCalledWith(scene, false, { playerRelease: true });
+    expect(feedback).toHaveBeenLastCalledWith(
+      scene,
+      false,
+      { playerRelease: true },
+      model.flightEvents,
+    );
     expect(current.ammo.rapidMissile).toBe(0);
     expect(current.weapon).toBe("laser");
     expect(state.notice).toBe("Rapid Missile empty. Laser equipped.");

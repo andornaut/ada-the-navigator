@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ModelFeedback } from "../art/index.ts";
 import { WHIRLPOOL_CAPITAL_BOSS } from "../data/capitalBosses.ts";
 import { CONTENT } from "../data/content.ts";
 import { ECONOMY } from "../data/economy.ts";
@@ -522,7 +523,13 @@ describe("galaxy three's holodisk", () => {
 
     f.player = { ...site };
     f.dangerFor = 0;
+    const feedback = new ModelFeedback();
+    feedback.baseline(model.state);
     model.step(0.01, idle);
+    expect(model.flightEvents).toContainEqual(
+      expect.objectContaining({ id: "holodisk", type: "collected" }),
+    );
+    expect(feedback.observe(20, model.state, model.flightEvents)).toContain("pickup");
     expect(model.screen).toBe("space");
     expect(model.storyView).toBeNull();
     expect(model.state.dialogue).toBeNull();

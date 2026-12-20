@@ -8,6 +8,7 @@ import type { EnemyArchetype } from "../data/enemyCatalog.ts";
 import type { FlightAudio } from "../model/flight/index.ts";
 
 const tones: Record<FeedbackKind, [number, number]> = {
+  credit: [520, 780],
   damage: [110, 70],
   deposit: [440, 660],
   disabled: [180, 80],

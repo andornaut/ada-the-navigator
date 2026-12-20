@@ -14,14 +14,16 @@ import {
   readSpacePalette,
 } from "../art/index.ts";
 import { CONTENT } from "../data/content.ts";
+import { ECONOMY } from "../data/economy.ts";
 import { enemyCatalog } from "../data/enemyCatalog.ts";
 import { HIT_FLASH, HIT_SHAKE } from "../data/layout.ts";
 import { createEnemy } from "../model/ai/index.ts";
 import { wreckId } from "../model/flight/index.ts";
 import { GameModel } from "../model/game/gameModel.ts";
 import { syncFlightRegion } from "../model/geography.ts";
+import type { SpaceObject } from "../model/index.ts";
 import { SAVE_RESTORE } from "../saving/index.ts";
-import { playOpening, supportEntropy } from "../testing/launch.ts";
+import { playOpening, relaunch, supportEntropy } from "../testing/launch.ts";
 import { publicJson } from "../testing/publicArt.ts";
 
 function launched() {
@@ -30,7 +32,7 @@ function launched() {
   playOpening(model);
   const feedback = new ModelFeedback();
   feedback.observe(100, model.state);
-  return { feedback, flight: model.state.flight!, state: model.state };
+  return { feedback, flight: model.state.flight!, model, state: model.state };
 }
 
 describe("model feedback", () => {
@@ -52,11 +54,11 @@ describe("model feedback", () => {
     expect(flight.objects[0]!.hp).toBe(enemyCatalog.frigate.hp);
   });
 
-  it("copies mutable shield and cargo values rather than retaining the flight reference", () => {
+  it("copies shield values without treating cargo changes as contact", () => {
     const { feedback, flight, state } = launched();
     flight.shield -= 10;
     flight.cargo++;
-    expect(feedback.observe(100, state)).toEqual(["damage", "pickup"]);
+    expect(feedback.observe(100, state)).toEqual(["damage"]);
     expect(feedback.observe(100, state)).toEqual([]);
   });
 
@@ -70,19 +72,88 @@ describe("model feedback", () => {
     expect(feedback.pulses).toEqual([]);
   });
 
-  it("does not report switching back to laser fire as a pickup", () => {
+  it("does not report switching weapons as a pickup", () => {
     const { feedback, flight, state } = launched();
     flight.weapon = "rapidMissile";
-    feedback.observe(100, state);
+    expect(feedback.observe(100, state)).toEqual([]);
     flight.weapon = "laser";
-    expect(feedback.observe(100, state)).not.toContain("pickup");
+    expect(feedback.observe(100, state)).toEqual([]);
   });
 
-  it("reports collected Stardust as a pickup", () => {
+  it("keeps a balance credit sound without a contact pulse", () => {
     const { feedback, state } = launched();
     feedback.observe(100, state);
     state.economy.stardust += 5;
-    expect(feedback.observe(100, state)).toEqual(["pickup"]);
+    expect(feedback.observe(100, state)).toEqual(["credit"]);
+    expect(feedback.pulses).toEqual([]);
+  });
+
+  it.each([
+    ["Stardust", { amount: 5, role: "stardust" }],
+    ["discovery cache", { amount: ECONOMY.discoveryStardust, role: "discovery" }],
+    ["ore", { amount: 5, role: "cargo" }],
+    ["ammo", { ammoPack: true }],
+    ["upgrade", { upgrade: true }],
+  ] as const)("emits one fresh pulse for actual %s contact", (_name, fields) => {
+    const { feedback, flight, model, state } = launched();
+    flight.ownedWeapons = ["multiLaser"];
+    flight.ammo.multiLaser = 5;
+    flight.weapon = "multiLaser";
+    feedback.baseline(state);
+    const pickup: SpaceObject = {
+      ...flight.player,
+      hp: 1,
+      id: "pickup",
+      kind: "pickup",
+      radius: 10,
+      ...fields,
+    };
+    flight.objects = [pickup];
+    model.step(0.01, { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false });
+    expect(model.flightEvents).toContainEqual(
+      expect.objectContaining({ id: pickup.id, type: "collected" }),
+    );
+    expect(feedback.observe(100, state, model.flightEvents)).toContain("pickup");
+    expect(feedback.pulses.filter(({ kind }) => kind === "pickup")).toEqual([
+      { age: 0, kind: "pickup", ...flight.player },
+    ]);
+    expect(feedback.observe(100, state)).toEqual([]);
+    expect(feedback.observe(100, state, model.flightEvents)).toEqual([]);
+    const loaded = relaunch(CONTENT, model.save());
+    expect(feedback.observe(100, loaded.state, loaded.flightEvents)).not.toContain("pickup");
+    expect(feedback.pulses).toEqual([]);
+  });
+
+  it("coalesces simultaneous contact and emits on the next fresh collection step", () => {
+    const { feedback, flight, model, state } = launched();
+    flight.objects = ["one", "two"].map((id) => ({
+      ...flight.player,
+      amount: 5,
+      hp: 1,
+      id,
+      kind: "pickup",
+      radius: 10,
+      role: "stardust",
+    }));
+    const idle = { aim: { x: 0, y: 0 }, move: { x: 0, y: 0 }, use: false };
+    model.step(0.01, idle);
+    expect(model.flightEvents.filter(({ type }) => type === "collected")).toHaveLength(2);
+    expect(feedback.observe(100, state, model.flightEvents)).toEqual(["pickup"]);
+    expect(feedback.pulses).toHaveLength(1);
+    flight.objects = [
+      {
+        ...flight.player,
+        amount: 5,
+        hp: 1,
+        id: "three",
+        kind: "pickup",
+        radius: 10,
+        role: "stardust",
+      },
+    ];
+    model.step(0.01, idle);
+    expect(feedback.observe(100, state, model.flightEvents)).toEqual(["pickup"]);
+    expect(feedback.pulses).toHaveLength(2);
   });
 
   it("ignores object streaming removals without recorded combat evidence", () => {
