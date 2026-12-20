@@ -13,6 +13,7 @@ import { GALAXY_NUMBERS } from "../data/galaxies.ts";
 import { PHANTOM_DESTINATIONS } from "../data/phantom.ts";
 import type { Weapon } from "../data/types.ts";
 import { isHostileStationSiteId } from "../model/hostileStations/index.ts";
+import { isLandmark } from "../model/index.ts";
 import { namesSavedStation } from "../model/stations/index.ts";
 
 function strings(value: unknown): boolean {
@@ -121,6 +122,17 @@ export function achievementState(value: unknown): boolean {
       (Array.isArray(value.brokenBlockades) &&
         new Set(value.brokenBlockades).size === value.brokenBlockades.length &&
         value.brokenBlockades.every((id) => PHANTOM_DESTINATIONS.some((site) => site === id)))) &&
+    (value.saleableCharts === undefined ||
+      (isRecord(value.saleableCharts) &&
+        Object.entries(value.saleableCharts).every(([key, ids]) => {
+          const galaxy = GALAXY_NUMBERS.find((id) => String(id) === key);
+          return (
+            galaxy !== undefined &&
+            Array.isArray(ids) &&
+            new Set(ids).size === ids.length &&
+            ids.every((id) => typeof id === "string" && isLandmark(galaxy, id))
+          );
+        }))) &&
     isRecord(value.charted) &&
     Object.values(value.charted).every(strings)
   );

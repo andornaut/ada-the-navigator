@@ -41,6 +41,8 @@ export interface AchievementState {
   unlocked: string[];
   /** Landmarks charted, by galaxy number, Phantom's included. */
   charted: Record<string, string[]>;
+  /** Distinct saleable chart acquisitions over the lifetime of the save. */
+  saleableCharts?: Partial<Record<GalaxyNumber, string[]>>;
   jobs: number;
   /** The highest Local Map coverage reached in each galaxy. */
   mapped?: Partial<Record<GalaxyNumber, number>>;
@@ -109,6 +111,7 @@ export type AchievementEvent =
   | { readonly id: ActivityId; readonly kind: "activityCompleted" }
   | { readonly kind: "jobCompleted" }
   | { readonly galaxy: number; readonly id: string; readonly kind: "landmarkCharted" }
+  | { readonly galaxy: GalaxyNumber; readonly id: string; readonly kind: "chartAcquired" }
   | { readonly id: string; readonly kind: "projectFunded" }
   | { readonly kind: "shieldRecoveredFromCritical" }
   | { readonly kind: "emergencyReturn" }
@@ -175,6 +178,9 @@ export function recordAchievement(achievements: AchievementState, event: Achieve
       return;
     case "shieldRecoveredFromCritical":
       achievements.secondWind = true;
+      return;
+    case "chartAcquired":
+      addOnce(((achievements.saleableCharts ??= {})[event.galaxy] ??= []), event.id);
       return;
     case "landmarkCharted":
       addOnce((achievements.charted[event.galaxy] ??= []), event.id);
@@ -289,6 +295,9 @@ export function recordSavedAchievementFacts(
     }
   }
   for (const galaxy of GALAXY_NUMBERS) {
+    for (const id of progress[galaxy].unsoldCharts ?? []) {
+      recordAchievement(achievements, { galaxy, id, kind: "chartAcquired" });
+    }
     for (const id of progress[galaxy].charted) {
       recordAchievement(achievements, { galaxy, id, kind: "landmarkCharted" });
     }
@@ -333,6 +342,14 @@ export function achievementProgress(
   achievements: AchievementState,
 ): { readonly have: number; readonly need: number } {
   switch (goal.kind) {
+    case "saleableCharts":
+      return {
+        have: GALAXY_NUMBERS.reduce(
+          (sum, galaxy) => sum + (achievements.saleableCharts?.[galaxy]?.length ?? 0),
+          0,
+        ),
+        need: goal.need,
+      };
     case "chartOne": {
       const galaxies = Object.keys(totals.landmarks)
         .map(Number)
@@ -505,6 +522,7 @@ const achievementJudge = judge<AchievementGoal, "game", AchievementFacts>({
     holds: ({ game }) => game.prologueSeen,
     scopes: ["game"],
   },
+  saleableCharts: counted,
   secondWind: counted,
   trackLevel: counted,
   tracksMaxed: counted,

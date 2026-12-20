@@ -541,6 +541,7 @@ describe("chart sales", () => {
     scan(model, held.target.id);
     expect(model.state.tasks[1]).toBeUndefined();
     expect(model.state.progress[1].unsoldCharts).toEqual([other.id]);
+    expect(model.state.achievements.saleableCharts).toEqual({ 1: [other.id] });
   });
 
   it("withdraws an unsold chart that a later survey of its landmark pays", () => {
@@ -562,6 +563,7 @@ describe("chart sales", () => {
     expect(model.state.economy.stardust).toBeGreaterThan(before);
     expect(model.state.progress[1].unsoldCharts).toBeUndefined();
     expect(model.state.progress[1].chartSaleReminder).toBeUndefined();
+    expect(model.state.achievements.saleableCharts).toEqual({ 1: [offer.target.id] });
   });
 
   it("replaces a survey offer for a landmark whose chart has sold, so it never pays twice", () => {
@@ -671,6 +673,32 @@ describe("chart sales", () => {
       const galaxy = { ...saved.progress[1], unsoldCharts };
       expect(restoreSave({ ...saved, progress: { ...saved.progress, 1: galaxy } })).toBeNull();
     }
+  });
+
+  it("unlocks Chart Collector on the fiftieth actual saleable chart, once", () => {
+    const model = flying();
+    const prior = landmarkSites(2)
+      .slice(0, 49)
+      .map(({ id }) => id);
+    expect(prior).toHaveLength(49);
+    model.state.achievements.saleableCharts = { 2: prior };
+    const first = landmarkSites(1)[0]!;
+    const entry = () => model.achievements.find(({ id }) => id === "chartCollector");
+    expect(entry()?.progress).toEqual({ have: 49, need: 50 });
+    scan(model, first.id);
+    expect(entry()?.unlocked).toBe(true);
+    expect(model.state.achievements.saleableCharts[1]).toEqual([first.id]);
+    expect(listen(model, 180, "achievement:chartCollector")).toContain(
+      "achievement:chartCollector",
+    );
+    dock(model);
+    expect(model.state.progress[1].unsoldCharts).toBeUndefined();
+    expect(model.state.achievements.saleableCharts[1]).toEqual([first.id]);
+    const resumed = relaunch(CONTENT, model.save());
+    expect(resumed.state.achievements.saleableCharts).toEqual({ 1: [first.id], 2: prior });
+    expect(resumed.achievements.find(({ id }) => id === "chartCollector")?.unlocked).toBe(true);
+    resumed.undock();
+    expect(listen(resumed, 90, "unused")).not.toContain("achievement:chartCollector");
   });
 
   it("coalesces chart acquisitions into one delayed reminder and persists its playback", () => {

@@ -6265,6 +6265,7 @@ export class GameModel {
       // A chart that pays no survey sells at the galaxy's stations (quests.md "Chart sales").
       const charts = (this.current.unsoldCharts ??= []);
       charts.push(scan.id);
+      this.recordAchievement({ galaxy: flight.galaxy, id: scan.id, kind: "chartAcquired" });
       this.chartedForSale = true;
       if (!this.current.chartSaleReminder || this.current.chartSaleReminder.played) {
         this.current.chartSaleReminder = { remaining: CHART_SALE_REMINDER_SECONDS };

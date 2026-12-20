@@ -196,7 +196,7 @@ it.each(["Restart", "rewind"] as const)(
     expect(resumed.canContinue).toBe(true);
     resumed.continueGame();
     expect(resumed.state.achievements).toEqual(expected);
-    expect(resumed.achievements).toHaveLength(30);
+    expect(resumed.achievements).toHaveLength(31);
     expect(resumed.achievementUnlockedPercent).toBe(100);
     expect(resumed.achievementNotice).toBeUndefined();
     resumed.startGalaxy(1);

@@ -14,6 +14,7 @@ export type AchievementGoal =
   | { readonly kind: "chartOne" }
   /** Landmarks charted across all six galaxies, of all their landmarks. */
   | { readonly kind: "chartAll" }
+  | { readonly kind: "saleableCharts"; readonly need: number }
   | { readonly kind: "mapOne" }
   | { readonly kind: "mapAll" }
   | { readonly kind: "jobs"; readonly need: number }
@@ -94,6 +95,14 @@ const CAMPAIGN_ACHIEVEMENTS: readonly Achievement[] = [
     goal: { kind: "hostileStations", need: 10 },
     id: "strongholdBreaker",
     name: "Stronghold Breaker",
+  },
+  {
+    astra: "Fifty charts collected. That's a lot of exploring.",
+    condition: "Collect 50 saleable charts across all galaxies.",
+    counted: true,
+    goal: { kind: "saleableCharts", need: 50 },
+    id: "chartCollector",
+    name: "Chart Collector",
   },
   {
     astra: "You charted every landmark in this galaxy.",

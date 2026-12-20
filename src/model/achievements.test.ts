@@ -44,14 +44,15 @@ function launched(): GameModel {
   return model;
 }
 describe("Gameplay's achievements", () => {
-  it("lists the 25 campaign badges followed by five galaxy Builders in route order", () => {
-    expect(ACHIEVEMENTS.slice(0, 25).map(({ id }) => id)).toEqual([
+  it("lists the 26 campaign badges followed by five galaxy Builders in route order", () => {
+    expect(ACHIEVEMENTS.slice(0, 26).map(({ id }) => id)).toEqual([
       "newNavigator",
       "homeAgain",
       "aDifferentWay",
       "captainsChallenge",
       "clearSkies",
       "strongholdBreaker",
+      "chartCollector",
       "cartographer",
       "astrasAtlas",
       "fullCircle",
@@ -72,9 +73,9 @@ describe("Gameplay's achievements", () => {
       "stillFlying",
       "oreAndAway",
     ]);
-    expect(ACHIEVEMENTS).toHaveLength(30);
+    expect(ACHIEVEMENTS).toHaveLength(31);
     expect(
-      ACHIEVEMENTS.slice(25).map(({ condition, counted, id, name }) => ({
+      ACHIEVEMENTS.slice(26).map(({ condition, counted, id, name }) => ({
         condition,
         counted,
         id,
@@ -118,6 +119,7 @@ describe("Gameplay's achievements", () => {
     expect(ACHIEVEMENTS.filter(({ counted }) => counted).map(({ id }) => id)).toEqual([
       "clearSkies",
       "strongholdBreaker",
+      "chartCollector",
       "cartographer",
       "astrasAtlas",
       "fullCircle",
@@ -141,6 +143,69 @@ describe("Gameplay's achievements", () => {
       "builder:andromeda",
       "builder:cartwheel",
     ]);
+  });
+});
+
+describe("Chart Collector lifetime evidence", () => {
+  it("counts the same landmark once per galaxy and persists credit through Restart", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const first = landmarkSites(1)[0]!.id;
+    const other = landmarkSites(2)[0]!.id;
+    for (const galaxy of [1, 2] as const) {
+      const landmark = galaxy === 1 ? first : other;
+      model.recordAchievement({ galaxy, id: landmark, kind: "chartAcquired" });
+      model.recordAchievement({ galaxy, id: landmark, kind: "chartAcquired" });
+    }
+    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+    model.restart();
+    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+    model.recordAchievement({ galaxy: 1, id: first, kind: "chartAcquired" });
+    expect(view(model, "Chart Collector").progress).toEqual({ have: 2, need: 50 });
+  });
+
+  it("backfills only unsold charts in a legacy save and preserves the evidence through rewind", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const saved = model.saveDocument();
+    const [saleable, unproven] = landmarkSites(1);
+    saved.progress[1].charted = [saleable!.id, unproven!.id];
+    saved.progress[1].unsoldCharts = [saleable!.id];
+    saved.achievements.charted = { 1: [saleable!.id, unproven!.id] };
+    expect(saved.achievements.saleableCharts).toBeUndefined();
+    const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
+    expect(view(continued, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
+    expect(continued.state.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
+    const rewind = rewindCampaign(saved);
+    expect(rewind.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
+    delete rewind.progress[1].unsoldCharts;
+    const again = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, rewindCampaign(rewind));
+    expect(view(again, "Chart Collector").progress).toEqual({ have: 1, need: 50 });
+    expect(restoreSave(again.save())?.achievements.saleableCharts).toEqual({ 1: [saleable!.id] });
+  });
+
+  it("silently unlocks from proven legacy stock and rejects invalid lifetime identities", () => {
+    const model = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE);
+    const saved = model.saveDocument();
+    const charts = landmarkSites(1)
+      .slice(0, 50)
+      .map(({ id }) => id);
+    expect(charts).toHaveLength(50);
+    saved.progress[1].charted = charts;
+    saved.progress[1].unsoldCharts = charts;
+    const continued = new GameModel(CONTENT, supportEntropy, SAVE_RESTORE, saved);
+    expect(view(continued, "Chart Collector").unlocked).toBe(true);
+    expect(continued.achievementNotice).toBeUndefined();
+    expect(continued.state.achievements.pendingFlightCelebrations ?? []).not.toContain(
+      "chartCollector",
+    );
+    for (const saleableCharts of [
+      { 1: [charts[0], charts[0]] },
+      { 1: ["unknown"] },
+      { 9: [charts[0]] },
+    ]) {
+      expect(
+        restoreSave({ ...saved, achievements: { ...saved.achievements, saleableCharts } }),
+      ).toBeNull();
+    }
   });
 });
 
