@@ -2092,6 +2092,13 @@ return) has a pool of variants on one
 theme and draws them in a shuffled order, never the same variant twice in a row,
 starting a new shuffle once all have played.
 
+A frigate sighting cue requires a live frigate visible on screen or eligible
+for its own identified edge marker under the shared
+[marker rules](quests.md#marker-eligibility). Recheck the same frigate and its
+eligibility immediately before showing the cue. Escort engagement alone does
+not establish the frigate's visibility. Narration reveals no additional
+targets.
+
 Penny rides in the second seat and never barks aloud. Sensing uses the approved
 shared point of interest sensing range ([Ranges](#ranges)). Her conversation is narration only: it does not
 create, expire or replace a target marker. Penny's "Woof! Woof!" and Ada's
