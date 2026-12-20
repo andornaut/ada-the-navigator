@@ -71,8 +71,8 @@ Below the header, show the `projectAbout<Project>` description and the
 Donation amount with the Stardust icon and equivalent spoken text. Omit
 the projected balance and the amount that would remain unfunded.
 
-Back is on the left and Donate is on the right. An eligible Donate action
-shows the quoted amount. An unavailable donation keeps its reason and the
+Back is on the left and Donate is on the right. The quoted amount appears in
+the body and the accessible Donate label. An unavailable donation keeps its reason and the
 [refusal cue](controls.md#refusal-cue).
 
 An eligible contribution pays as much of the remaining cost as Ada's

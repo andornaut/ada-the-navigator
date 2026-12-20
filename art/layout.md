@@ -233,13 +233,13 @@ below.
   body starts at 60. A two-line title spans 16 to 72 and the body starts at 88.
 - The Kit rounds the measured title up to a whole px with no slack. The title
   box is 28 and the header 60 at both views.
-- Station confirmations supply their title inset and ink offset to the shared
+- Station details supply their title inset and ink offset to the shared
   frame. Balance the title between the frame's inner top edge and the first
   visible body content, allowing for close-X clearance. Use the measured title
-  height and first body ink for compound titles. Keep the confirmation actions
-  in one pinned footer so they stay visible when the body scrolls. Put Cancel
+  height and first body ink for compound titles. Keep the detail actions
+  in one pinned footer so they stay visible when the body scrolls. Put Back
   first, followed by optional actions and then the primary action. Project
-  quotes place Cancel before Donate, including when Donate is unavailable. The button shows Donate. Its accessible
+  details place Back before Donate, including when Donate is unavailable. The button shows Donate. Its accessible
   name and the body quote include the full Stardust charge. Match visual and
   keyboard order. Use a row when the padded faces and standard gaps fit, with
   the primary at the right. Use the shared stack otherwise. Controls tied to a
@@ -247,6 +247,9 @@ below.
 - Centre each detail title with its leading glyph and any tracked badge as one
   group, each `SPACING.markGap` (6) from the text, and keep 8 px between a
   quantity glyph and its value (`src/ui/layout/detailCard.ts`).
+- Detail and inspection headers use the subject name once. Use Back for a
+  nested detail returning to a parent view and Close for a standalone detail.
+  A cancellable action confirmation uses Cancel before its action.
 - [Game Kit action groups][game-kit-action-groups] define footer sizing,
   spacing, centring, edge placement and stacking. Station pages pin service
   buttons to the left and Undock to the right so the footer stays in place
