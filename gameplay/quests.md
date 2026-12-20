@@ -50,9 +50,10 @@ return one layer to the Station welcome. Projects follow
 - Ada holds at most one station job per galaxy. An unavailable Accept
   preserves the refusal text “Finish or drop your current job first.”
 - The held job is marked Active, with Drop, on every board in its galaxy.
-  The held-job detail shows the job name as its title and Back, Track and Drop
-  in that order. If Ada already tracks this job, show Untrack
-  in the same position. Tracking toggles Ada's single selection and keeps the
+  The held-job details use the job title as the heading and show Back, Track
+  and Drop in that order. Omit a repeated job title from the body. If Ada
+  already tracks this job, show Untrack in the same position. Tracking toggles
+  Ada's single selection and keeps the
   modal open. Dropping loses the job's progress and returns it to the board
   that offered it. For a job accepted at another station, show
   “Accepted at {station}” on the active row. Before Drop, show the shared

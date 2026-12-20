@@ -484,7 +484,7 @@ Ownership, shop categories, prices and the one-time story
 holodisk follow their existing rules. Restocking never buys gear for Ada.
 Names, prices and unlocks follow the canonical catalogue.
 
-A purchasable Shop row opens item details with the item title, icon, price,
+A purchasable Shop row opens item details with the item name, icon, price,
 Back and Buy. Most details use a Small card. Ammo uses a Medium card
 with the pack quantity in the heading, such as “Multi-Laser ammo [×90]”.
 The ammo card omits the description row. On return, focus goes to the same
@@ -605,7 +605,10 @@ A quest item in the HUD opens its matching quest details, with no generic
 quantity row. A nonquest fallback shows only known item details and never
 fabricates a count.
 
-The contextual dismissal is Close or Back. A sole Close button is centered.
+Details and inspection cards use the actual subject name as their heading.
+Avoid repeating it in the body. Use Back when nested and Close when
+standalone. Reserve Cancel for a pending action that can be cancelled.
+A sole Close button is centered.
 Multi-action rows place the secondary action on the left and the primary action
 on the right. Close returns from flight details to flight; Back returns to the
 originating parent view. The close X, Escape and other supported dismissals
@@ -712,9 +715,9 @@ than the remaining cost. Show the required amount. Ada can open the details to
 read the description. Donate is disabled.
 Existing donations count toward the remaining cost.
 
-Activating an affordable row opens “Donate to {name}?” with the project’s
-description. Its primary action reads “Donate [Stardust icon] {amount}
-Stardust” and speaks “Donate {amount} Stardust”. The amount is the full
+Activating an affordable row opens the project details with its name as the
+heading, its description, Back and Donate. The body shows the quoted Stardust
+amount and Donate's accessible name includes it. The amount is the full
 remaining cost. Recheck affordability on confirmation, then pay that amount
 in one transaction. Funding closes the card and plays the thank-you line in
 the conversation card. A world change is Art's
