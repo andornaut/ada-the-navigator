@@ -24,12 +24,40 @@ import {
 } from "../targetMarkers.ts";
 import { placeTarget } from "../targetSensing.ts";
 import type { FlightState, GalaxyProgress, GameState, SpaceObject } from "../types.ts";
-import { flightWorldContext, worldDistance } from "../world/index.ts";
+import { onScreen } from "../viewport.ts";
+import { flightWorldContext, worldDistance, worldPoint } from "../world/index.ts";
 import { storyBoss } from "./capitalBossPlacement.ts";
 import { explorationSites } from "./explorationOffers.ts";
 import { type MarkerTaskContext, markerTaskContext } from "./localMapProjection.ts";
 import { knownTargetPlace, markerSensing, type MarkerSensingContext } from "./markerSensing.ts";
 import { questTrackOwners, trackedMarkers, type TrackedTargetContext } from "./trackedTargets.ts";
+
+/** Route guards and authored bosses use the shared target range. */
+function actorMarkerRange(flight: FlightState, actor: SpaceObject): number {
+  return actor.kind === "enemy" &&
+    actor.routeId === undefined &&
+    !storyBoss(flight.galaxy, actor.id)
+    ? ENEMY_MARKER_RANGE
+    : TARGET_MARKER_RANGE;
+}
+
+/** A displayed enemy remains in sight while its hull or its identified edge marker can show. */
+export function identifiedEnemyInSight(
+  flight: FlightState,
+  actor: SpaceObject,
+  identified: boolean,
+  view: { readonly height: number; readonly width: number },
+): boolean {
+  if (!identified) {
+    return false;
+  }
+  const world = flightWorldContext(flight);
+  const point = worldPoint(world, flight.player, actor);
+  return (
+    onScreen(view, flight.player, { ...point, radius: actor.radius }) ||
+    worldDistance(world, flight.player, actor) <= actorMarkerRange(flight, actor)
+  );
+}
 
 /** What the target-marker projection reads from GameModel. */
 export interface TargetMarkerContext {
@@ -265,12 +293,10 @@ export function projectTargetMarkers(
     // Every enemy but a required route guard or a boss is marked within the enemy marker range
     // (gameplay/rules.md "Ranges").
     const actor = resolved.state === "present" ? resolved.object : undefined;
-    const ordinaryEnemy =
-      actor?.kind === "enemy" && actor.routeId === undefined && !storyBoss(f.galaxy, id);
     return {
       identified: (!waypoint && point.known) || store.get(id) === "identified",
       point,
-      ...(ordinaryEnemy ? { range: ENEMY_MARKER_RANGE } : {}),
+      ...(actor ? { range: actorMarkerRange(f, actor) } : {}),
       state: "present",
       symbol: point.symbol,
       taskCategory: waypoint

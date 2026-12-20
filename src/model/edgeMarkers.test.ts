@@ -26,6 +26,7 @@ import { PLAY_AREA, SAFE_AREA } from "../ui/layout/core/playView.ts";
 import { createEnemy } from "./ai/index.ts";
 import { edgeMarkerKind, edgePoint, GAME_AREA } from "./edgeMarkers.ts";
 import { createFlight } from "./flight/index.ts";
+import { identifiedEnemyInSight } from "./game/targetMarkerProjection.ts";
 import type { FlightState, SpaceObject } from "./types.ts";
 
 const { gap, range } = EDGE_MARKERS;
@@ -173,6 +174,38 @@ describe("canonical edge marker lifecycle", () => {
       expect(markerEdges(model)).toEqual([]);
     }
   });
+  it.each([false, true])(
+    "keeps frigate sight within its own displayed marker range (guard: %s)",
+    (guard) => {
+      const actor = enemy("frigate", OFF);
+      if (guard) {
+        actor.routeId = "quest";
+      }
+      actor.enemy!.engaged = true;
+      const state = flight([actor]);
+      const model = markerModel(state);
+      const inSight = () =>
+        identifiedEnemyInSight(
+          state,
+          actor,
+          state.markerActors?.knowledge[actor.id] === "identified",
+          SCREEN,
+        );
+      expect(inSight()).toBe(false);
+      expect(markerEdges(model)).toEqual([]);
+      Object.assign(actor, NEAR);
+      displayMarkerFixtures(model);
+      expect(inSight()).toBe(true);
+      expect(markerEdges(model)).toEqual([]);
+      const range = guard ? TARGET_MARKER_RANGE : ENEMY_MARKER_RANGE;
+      actor.x = range;
+      expect(inSight()).toBe(true);
+      expect(markerEdges(model)).toHaveLength(1);
+      actor.x++;
+      expect(inSight()).toBe(false);
+      expect(markerEdges(model)).toEqual([]);
+    },
+  );
   it.each(["swarm", "frigate", "capital"] as const)(
     "hides a %s outside 2560 and restores it within range without a second sighting",
     (archetype) => {

@@ -138,7 +138,6 @@ import { chartSaleLine, chartsPrice, chartsQuestEntry, chartsQuestId } from "../
 import { applyEconomyCheat, economyCheatAvailable } from "../cheats.ts";
 import {
   ConversationDirector,
-  heaviesInSight,
   heavyInSight,
   liveFrigate,
   pennyPoints,
@@ -514,6 +513,7 @@ import {
   storyRoomPage,
 } from "./storyView.ts";
 import {
+  identifiedEnemyInSight,
   projectTargetMarkers,
   scanLeadAvailable,
   type TargetMarkerContext,
@@ -5488,6 +5488,13 @@ export class GameModel {
     const ship = shipTuning(ECONOMY, this.content, f.levels);
     this.offerShieldOreGuidance(ship, events, f);
     this.offerTaskGuidance(f);
+    const view = {
+      height: input.viewportHeight ?? SCREEN.height,
+      width: input.viewportWidth ?? SCREEN.width,
+    };
+    const frigateInSight = (object: SpaceObject) =>
+      liveFrigate(object) &&
+      identifiedEnemyInSight(f, object, this.markerStore(f).get(object.id) === "identified", view);
     this.talk.step(dt, foreground, {
       achievementCovered: achievementPresentationCovered,
       aimed: Math.hypot(input.aim.x, input.aim.y) > 0,
@@ -5498,11 +5505,11 @@ export class GameModel {
       docked: this.dockedThisFlight,
       dronesNear: dronesNear(f),
       encounters: encounterCues(f),
-      frigatesInSight: heaviesInSight(SCREEN, f, "frigate").map((id) => ({
+      frigatesInSight: f.objects.filter(frigateInSight).map(({ id }) => ({
         id,
         live: () =>
           this.state.flight === f &&
-          f.objects.some((object) => object.id === id && liveFrigate(object)),
+          f.objects.some((object) => object.id === id && frigateInSight(object)),
       })),
       guardCues: events.flatMap((event) =>
         event.type === "guardCue"
