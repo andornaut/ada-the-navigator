@@ -1186,11 +1186,10 @@ export function buildScene(scene: UiContext): void {
       }));
     },
     labels: {
-      activityDrop: label("activityDrop"),
+      back: label("questBack"),
       close: label("close"),
       communityProjects: label("communityProjects"),
       confirmBuy: label("confirmBuy"),
-      confirmCancel: label("confirmCancel"),
       continue: label("continue"),
       inUse: label("inUse"),
       jobAccept: label("jobAccept"),
@@ -1199,8 +1198,6 @@ export function buildScene(scene: UiContext): void {
       jobBoardIntro: label("jobBoardIntro"),
       jobBusy: label("jobBusy"),
       jobDrop: label("jobDrop"),
-      jobDropCancel: label("jobDropCancel"),
-      jobDropTitle: label("jobDropTitle"),
       jobs: label("jobs"),
       owned: label("owned"),
       projectFunded: label("projectFunded"),
@@ -1228,7 +1225,7 @@ export function buildScene(scene: UiContext): void {
               action: label("donate"),
               kind: "confirm",
               price: donation.amount,
-              title: fill(label("donateTitle"), { name: view.name }),
+              title: view.name,
             };
       }
       const offer = scene.model
@@ -1251,7 +1248,7 @@ export function buildScene(scene: UiContext): void {
       const details = {
         action: label("confirmBuy"),
         item: detail,
-        title: fill(label("confirmTitle"), { name: detailTitle }),
+        title: detailTitle,
       };
       if (request.kind === "confirm") {
         return { ...details, kind: "confirm", price: request.price };

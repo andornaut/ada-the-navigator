@@ -36,11 +36,8 @@ const JOB_TITLE_KEYS = [
 /** Card and panel titles. */
 const CARD_TITLE_KEYS = [
   "activityDrop",
-  "confirmTitle",
-  "donateTitle",
   "galaxyEarthTitle",
   "jobBoard",
-  "jobDropTitle",
   "pauseTitle",
   "questDetails",
   "quests",

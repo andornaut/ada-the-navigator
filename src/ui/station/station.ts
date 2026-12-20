@@ -78,20 +78,17 @@ import { createStationTalk, type StationTalkVisit } from "./stationTalk.ts";
 // (layout.md "Shop item row").
 
 export interface StationLabels {
+  readonly back: string;
   readonly close: string;
   readonly communityProjects: string;
   readonly confirmBuy: string;
-  readonly confirmCancel: string;
   readonly inUse: string;
   readonly jobAccept: string;
   readonly jobActive: string;
   readonly jobBoard: string;
   readonly jobBoardIntro: string;
-  readonly activityDrop: string;
   readonly jobBusy: string;
   readonly jobDrop: string;
-  readonly jobDropCancel: string;
-  readonly jobDropTitle: string;
   readonly jobs: string;
   /** The keeper block's name while it shows the next line. */
   readonly continue: string;
@@ -134,11 +131,9 @@ type StationDetailAmount =
 
 interface StationDetail {
   readonly title: string;
-  readonly ariaLabel?: string;
   readonly glyph: ItemGlyph;
   readonly iconDisabled?: boolean;
   readonly tier?: number | undefined;
-  readonly subject?: string;
   readonly upgrade?: UpgradeableItemDetail;
   readonly levelSubtitle?: string | undefined;
   readonly description?:
@@ -223,7 +218,7 @@ export interface StationRow {
 export type StationRequest =
   | ({
       readonly about?: string;
-      /** The primary action's label: Buy, or Accept for a project. */
+      /** The primary action's label: Buy or Donate. */
       readonly action: string;
       readonly item?: ItemDetail | UpgradeableItemDetail;
       readonly title: string;
@@ -670,12 +665,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
   let confirm: StationConfirmation | null = null;
   const confirmClose = closeControl("confirm-cancel-x");
   let confirmationRefusal: string | undefined;
-  const cancelAction = textAction(
-    labels.confirmCancel,
-    "secondary",
-    () => back(),
-    "confirm-cancel",
-  );
+  const cancelAction = textAction(labels.back, "secondary", () => back(), "confirm-cancel");
   const cancel = cancelAction.element;
   const buyAction = textAction(
     labels.confirmBuy,
@@ -685,12 +675,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     () => confirmationRefusal,
   );
   const buy = buyAction.element;
-  const dropCancel = textAction(
-    labels.jobDropCancel,
-    "secondary",
-    () => back(),
-    "drop-cancel",
-  ).element;
+  const dropCancel = textAction(labels.back, "secondary", () => back(), "drop-cancel").element;
   const dropAction = textAction(
     labels.jobDrop,
     "primary",
@@ -1311,12 +1296,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       "catalog" in pending && pending.catalog === "projects" && pending.projectAmount === undefined;
     confirmCard.frame.hidden = false;
     confirmCard.body.classList.toggle("ada-detail-body", detail.upgrade !== undefined);
-    cancelAction.setContent({
-      kind: "text",
-      label: detail.upgrade
-        ? (CONTENT.labels.questBack ?? labels.confirmCancel)
-        : labels.confirmCancel,
-    });
     if (!detail.upgrade) {
       const icon = well(detail.glyph, { tier: detail.tier });
       icon.setAttribute("aria-hidden", "true");
@@ -1327,15 +1306,12 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     } else {
       delete confirmCard.title.dataset.state;
     }
-    confirmCard.card.setAttribute("aria-label", detail.ariaLabel ?? detail.title);
+    confirmCard.card.setAttribute("aria-label", detail.title);
     if ("drop" in pending && pending.trackable) {
       refreshContractLabel(pending.drop);
     }
 
     const content: HTMLElement[] = [];
-    if (detail.subject) {
-      content.push(prose("ada-confirm-about ada-confirm-emphasis", detail.subject));
-    }
     if (detail.levelSubtitle) {
       content.push(createItemLevelSubtitle(detail.levelSubtitle));
     }
@@ -1449,7 +1425,6 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
       },
       {
         action: request.action,
-        ariaLabel: request.kind === "inspect" ? title : request.title,
         glyph: row.glyph,
         ...(request.kind === "inspect" && request.owned ? { iconDisabled: false } : {}),
         title,
@@ -1535,7 +1510,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
     const tracked = options.isJobTracked(id);
     trackContract.setContent({ kind: "text", label: trackingLabel(tracked) });
     trackContract.refresh();
-    syncTrackedTitleBadge(confirmCard.title, tracked ? TASK_COLORS.job : null, "trailing");
+    syncTrackedTitleBadge(confirmCard.title, tracked ? TASK_COLORS.job : null);
   };
 
   const toggleContractTracking = (): void => {
@@ -1559,8 +1534,7 @@ export function createStationView(parent: HTMLElement, options: StationOptions) 
         brief: job.brief,
         description: jobDescription(job),
         glyph: jobGlyph(job.kind === "activity" ? "activity" : job.type),
-        subject: job.title,
-        title: job.kind === "activity" ? labels.activityDrop : labels.jobDropTitle,
+        title: job.title,
         warning: job.dropWarning,
       },
     );

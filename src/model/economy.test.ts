@@ -2055,7 +2055,6 @@ describe("shop purchases", () => {
     ]);
     expect(labels.inUse).toBe("In use");
     expect(labels.stationWelcome).toBe("Welcome aboard. Trade your Stardust, or take a job.");
-    expect(fill(labels.confirmTitle!, { name: "Multi-Laser" })).toBe("Buy Multi-Laser?");
     expect(fill(labels.confirmLeft!, { amount: 50 })).toBe("50 left after");
     expect(fill(labels.level!, { level: 1, max: 3 })).toBe("Level 1 of 3");
     expect(fill(labels.stardustAmount!, { amount: 7 })).toBe("7 Stardust");

@@ -873,19 +873,16 @@ function constructedStation(
   vi.stubGlobal("getComputedStyle", () => ({ getPropertyValue: () => "1", height: "0" }));
   const labels = Object.fromEntries(
     [
+      "back",
       "close",
       "confirmBuy",
-      "confirmCancel",
       "inUse",
       "jobAccept",
       "jobActive",
       "jobBoard",
       "jobBoardIntro",
-      "activityDrop",
       "jobBusy",
       "jobDrop",
-      "jobDropCancel",
-      "jobDropTitle",
       "jobs",
       "continue",
       "owned",
@@ -901,7 +898,7 @@ function constructedStation(
       "station",
       "stationWelcome",
       "undock",
-    ].map((key) => [key, key]),
+    ].map((key) => [key, key === "back" ? "Back" : key]),
   ) as unknown as stationSource.StationLabels;
   const rows: stationSource.StationRow[] = Array.from({ length: 8 }, (_, index) => ({
     glyph: { kind: "mask", path: uiIconUrl("weapon-laser") },
@@ -1267,7 +1264,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
     item: upgradeableItemDetail({ id: "tractor", kind: "equipment" }, 3),
     kind: "confirm",
     price: 10,
-    title: "Buy Tractor beam [3]?",
+    title: "Tractor beam [3]",
   });
   expect(
     resolveHold(f.parent as unknown as HTMLElement, row as unknown as HTMLElement),
@@ -1276,7 +1273,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
   expect(f.request).toHaveBeenCalledExactlyOnceWith("item-0");
   const confirmation = f.native.get("confirm-cancel-x")!;
   expect(confirmation.title.textContent).toBe("Tractor beam [3]");
-  expect(confirmation.card.getAttribute("aria-label")).toBe("Buy Tractor beam [3]?");
+  expect(confirmation.card.getAttribute("aria-label")).toBe("Tractor beam [3]");
   expect(confirmation.card.hasAttribute("aria-labelledby")).toBe(false);
   expect(confirmation.title.children).toHaveLength(2);
   expect(confirmation.title.querySelector(".ada-level-pips")?.children).toHaveLength(3);
@@ -1297,7 +1294,7 @@ it("registers completed Shop rows and preserves confirmation and retry", () => {
     }),
     kind: "confirm",
     price: 10,
-    title: "Buy Shield [4]?",
+    title: "Shield [4]",
   });
   f.activate(retry);
   const [description, status, quantity, price] = detail.children[0]!.children;
@@ -1335,7 +1332,7 @@ it("keeps a pinned update offer over a Shop purchase card, then draws a job offe
       item: { description: "", level: 3, levelSubtitle: "Level 3 of 4", name: "Shield" },
       kind: "confirm",
       price: 10,
-      title: "Buy Shield?",
+      title: "Shield",
     });
     f.activate(f.parent.querySelector('[data-item="item-0"]')!);
     expect(confirm.hidden).toBe(false);
@@ -1508,13 +1505,14 @@ it.each([
     kind: "inspect",
     price,
     reason,
-    title: "Buy Offer?",
+    title: "Offer",
   });
   f.activate(row);
   expect(f.request).toHaveBeenCalledExactlyOnceWith(id);
   const details = f.native.get("confirm-cancel-x")!;
   expect(details.frame.closest("[hidden]")).toBeNull();
   expect(details.card.getAttribute("aria-label")).toBe("Offer");
+  expect(f.parent.querySelector('[data-action="confirm-cancel"]')?.textContent).toBe(f.labels.back);
   expect(details.title.dataset.state).toBe("unaffordable");
   expect(details.body.querySelector('[role="status"]')?.textContent).toBe(reason);
   expect(details.body.querySelector(".ada-confirm-price")?.textContent).toBe(
@@ -1709,6 +1707,7 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   f.activate(row);
   expect(f.acceptJob).not.toHaveBeenCalled();
   expect(f.native.get("confirm-cancel-x")!.title.textContent).toBe("Job");
+  expect(f.action("confirm-cancel").textContent).toBe(f.labels.back);
   expect(f.action("confirm-buy").textContent).toBe(f.labels.jobAccept);
   const detail = f.native.get("confirm-cancel-x")!.body;
   expect(detail.children.slice(0, 2).map((part) => part.textContent)).toEqual([
@@ -1747,11 +1746,10 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   const headerIcon = card.title.children[0]!;
   expect(headerIcon.getAttribute("aria-hidden")).toBe("true");
   expect(headerIcon.querySelector('[data-art-key="icon-job-delivery"]')).not.toBeNull();
-  expect(card.title.textContent).toBe(f.labels.jobDropTitle);
+  expect(card.title.textContent).toBe("Job");
   expect(card.title.querySelector(".ada-tracked-badge")).toBeNull();
-  expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
-  expect(card.body.children.slice(0, 3).map((part) => part.textContent)).toEqual([
-    "Job",
+  expect(card.card.getAttribute("aria-label")).toBe("Job");
+  expect(card.body.children.map((part) => part.textContent)).toEqual([
     "Delivery · Detail",
     "Keeper brief.",
   ]);
@@ -1762,15 +1760,17 @@ it("opens unmutated Jobs details then accepts and focuses the same active row", 
   const drop = f.action("drop-confirm");
   const track = f.action("drop-track-contract");
   expect(card.footer.querySelectorAll("button")).toEqual([f.action("drop-cancel"), track, drop]);
+  expect(f.action("drop-cancel").textContent).toBe(f.labels.back);
   expect(f.doc.activeElement).toBe(f.action("drop-cancel"));
   track.focus();
   expect(track.textContent).toBe("Track");
   f.activate(track);
   expect(track.textContent).toBe("Untrack");
-  const titleBadge = card.title.children.at(-1)!;
+  const titleBadge = card.title.querySelector(".ada-tracked-badge")!;
+  expect(titleBadge.parentElement?.className).toBe("ada-tracked-title-end");
   expect(titleBadge.className).toBe("ada-tracked-badge");
   expect(titleBadge.getAttribute("aria-label")).toBe("Tracked");
-  expect(card.card.getAttribute("aria-label")).toBe(f.labels.jobDropTitle);
+  expect(card.card.getAttribute("aria-label")).toBe("Job");
   const tracked = f.parent.querySelector('[data-state="inUse"]')!;
   const trailing = tracked.querySelector(".ada-shop-slot")!;
   expect(trailing.children[0]!.className).toBe("ada-tracked-badge");
@@ -1816,7 +1816,7 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
     rewardText: "10 Stardust",
     state: "held",
     stationNotice: "Accepted at Iris Haven Station",
-    title: "Parcel",
+    title: "Deliver a parcel to Iris Haven Station",
     type: "delivery",
   };
   const didDrop = (): boolean => f.dropJob.mock.calls.length > 0;
@@ -1851,6 +1851,14 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
   const warning = card.body.querySelector(".ada-confirm-warning")!;
   expect(warning.textContent).toBe(active.dropWarning);
   expect(warning.getAttribute("role")).toBe("status");
+  expect(card.title.textContent).toBe(active.title);
+  expect(card.card.getAttribute("aria-label")).toBe(active.title);
+  expect(card.body.children.map((part) => part.textContent)).not.toContain(active.title);
+  expect(f.action("drop-cancel").textContent).toBe(f.labels.back);
+  f.activate(f.action("drop-track-contract"));
+  expect(card.title.textContent).toBe(active.title);
+  expect(card.title.querySelector(".ada-tracked-title-end")?.textContent).toBe("Station");
+  expect(card.title.querySelector(".ada-tracked-badge")).not.toBeNull();
   expect(card.body.querySelector(".ada-confirm-reason")).toBeNull();
   const drop = f.action("drop-confirm");
   expect(card.footer.querySelectorAll("button")).toEqual([
@@ -1868,7 +1876,7 @@ it("shows a remote warning in the notice slot and keeps the dropped row non-acce
   expect(f.acceptJob).not.toHaveBeenCalled();
 });
 
-it("keeps the held Activity confirmation to Cancel and Drop", () => {
+it("shows the held Activity name with Back and Drop", () => {
   const f = constructedStation(
     "",
     false,
@@ -1896,7 +1904,10 @@ it("keeps the held Activity confirmation to Cancel and Drop", () => {
   f.activate(f.action("open-jobs"));
   f.activate(f.parent.querySelector('[data-job="miningContract"]')!);
   const card = f.native.get("confirm-cancel-x")!;
-  expect(card.title.textContent).toBe(f.labels.activityDrop);
+  expect(card.title.textContent).toBe("Mining Contract");
+  expect(card.card.getAttribute("aria-label")).toBe("Mining Contract");
+  expect(card.body.children.map((part) => part.textContent)).not.toContain("Mining Contract");
+  expect(f.action("drop-cancel").textContent).toBe(f.labels.back);
   expect(card.footer.querySelectorAll("button")).toEqual([
     f.action("drop-cancel"),
     f.action("drop-confirm"),
@@ -2314,6 +2325,8 @@ it("opens separate Jobs and Projects pages and can donate at a station with Proj
     button,
   ]);
   expect(button.textContent).toBe("Donate");
+  expect(f.action("confirm-cancel").textContent).toBe(f.labels.back);
+  expect(confirmation.card.getAttribute("aria-label")).toBe("Orchard");
   expect(button.getAttribute("aria-label")).toBe("Donate 10 Stardust");
   f.activate(button);
   expect(f.buy).toHaveBeenCalledExactlyOnceWith("project:orchard");
@@ -2537,6 +2550,8 @@ it("shows the Ammo and Weapons quote in the same price pill and Buy dialog", () 
     f.activate(row);
     const detail = f.native.get("confirm-cancel-x")!.body;
     expect(detail.querySelector(".ada-confirm-price")?.textContent).toBe(String(offer.price));
+    expect(f.native.get("confirm-cancel-x")!.title.textContent).toBe(offer.name);
+    expect(f.action("confirm-cancel").textContent).toBe(f.labels.back);
     expect(f.action("confirm-buy").getAttribute("aria-disabled")).not.toBe("true");
     f.activate(f.action("confirm-cancel"));
   }
