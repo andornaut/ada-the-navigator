@@ -154,6 +154,7 @@ describe("top navigation controls adapter", () => {
             pause: { buttonLabel: "Pause", menuLabel: "Menu" },
           },
           reducedMotion: false,
+          refreshDiscMotion: () => {},
           settings: { root },
         },
       ) as {

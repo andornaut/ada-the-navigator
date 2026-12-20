@@ -247,6 +247,17 @@ it("consumes a native touch that opens a modal before compatibility activation",
     dispatch("pointerup", control);
     expect(dispatch("touchend", control).defaultPrevented).toBe(false);
     expect(dispatch("click", control).defaultPrevented).toBe(false);
+    // Both native cancellation signals discard the recorded touch and release witness.
+    for (const cancellation of ["pointercancel", "touchcancel"]) {
+      dispatch("pointerdown", control);
+      dispatch("touchstart", control);
+      leave?.();
+      dispatch(cancellation, control);
+      dispatch("pointerup", control);
+      expect(dispatch("touchend", control).defaultPrevented).toBe(false);
+      expect(dispatch("click", opener).defaultPrevented).toBe(false);
+      actions.resolveHold(html(opener))!.activate();
+    }
   } finally {
     leave?.();
     unbind();
